@@ -205,7 +205,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     public BoundStatement BindExit(Core.ExitStatementContext e)
     {
         if (e.PARAGRAPH() is not null) return new BoundExitParagraph(ctx.SourceLine(e));   // SR10: no violating program exists
-        if (e.PERFORM() is not null)
+        if (e.EXIT_PERFORM() is not null)
         {
             var where = ctx.Enclosing;
             // §2023:14.9.14.3 SR8 sentence 1. The rule is what makes §2023:14.9.14.4 GR5a meaningful at all: control

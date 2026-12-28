@@ -130,7 +130,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
 
     /// <summary>The storage image <paramref name="sender"/> gives a plain GROUP formal (§2023:14.9.25.4 GR4: "no conversion of data from one form of internal representation to
     /// another"), at the sender's own size, or null when the formal is no plain group or the argument's own carrier already is its image. The one codec of a MOVE to the group
-    /// (<see cref="StorageImage.GroupMoveSender"/>) gives the image of an item of USAGE BIT or NATIONAL, of a literal (docs/conformance D-B3, D-B4) and of the value of a
+    /// (<see cref="StorageImage.GroupMoveSender"/>) gives the image of a numeric item (its storage, whatever its USAGE), of an item of USAGE BIT or NATIONAL, of a literal (docs/conformance D-B3, D-B4) and of the value of a
     /// function or of a counter register: its digits.</summary>
     /// <param name="sender">The argument.</param>
     /// <param name="formal">The formal parameter.</param>
@@ -138,7 +138,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     public EmitExpr? GroupMoveSender(ArgumentSender sender, DataItem formal, string context)
     {
         if (FillOf(formal) is not RecordFill.GroupMove) return null;
-        bool ofItsImage = sender.Place is { } place ? StorageImage.CarrierDiffersFromStorage(place)
+        bool ofItsImage = sender.Place is { } place ? place.DescribedItem is { Pic.IsClassNumeric: true } || StorageImage.CarrierDiffersFromStorage(place)
             : sender.Value is BoundStringLiteral or BoundNumericLiteral or BoundComputedOperand { IsNumericFunctionValue: true } or BoundComputedOperand { CounterRegisterValue: true }
                 or BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } };
         return ofItsImage ? StorageImage.GroupMoveSender(Tree, new OperandCharacters(num), sender.Operand!, context) : null;
@@ -213,6 +213,21 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         return num.AsNum(new BoundFieldOperand(argument), ComputeResultant(formalPic), outermost: true);
     }
 
+    /// <summary>The value of the data item <paramref name="argument"/> as the same COMPUTE sends it to a formal the activating element does not know, or null where the conversion
+    /// changes nothing. The formal's usage then has no part in the choice of the arithmetic here; where it does, the activation boundary makes it
+    /// (<see cref="FormalChoosesArithmetic"/>).</summary>
+    public NumX? ComputeSending(Place argument)
+    {
+        using var arithmetic = InComputeArithmetic(argument, null);
+        return num.ComputeConverts(num.ReadCarrier(argument))
+            ? num.ComputeSent(num.AsNum(new BoundFieldOperand(argument), ReceiverContext.None, SendingRef.MoveToNumeric), rounded: false)
+            : null;
+    }
+
+    /// <summary>Whether the usage of the formal chooses the arithmetic of the COMPUTE: under ARITHMETIC IS STANDARD a formal of a native usage makes it native, and every other one leaves
+    /// it standard (§2002:8.8.1.3, §2014:8.8.1.3). Under standard-decimal arithmetic no usage does.</summary>
+    public bool FormalChoosesArithmetic => num.StandardIntermediate;
+
     /// <summary>Whether that conversion may change the value of <paramref name="argument"/> (<see cref="NumericRenderer.ComputeConverts"/>), answered from its description. Where it
     /// cannot, the item's own carrier may cross and the formal lands the same value.</summary>
     public bool ComputeConverts(Place argument, PicInfo formalPic)
@@ -227,7 +242,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
 
     /// <summary>The arithmetic of the COMPUTE as an operation of its own: under ARITHMETIC IS STANDARD it is native when its operand, the argument, or its resultant, the
     /// formal's record, is of a usage native arithmetic applies to (§2002:8.8.1.3, §2014:8.8.1.3).</summary>
-    private Scoped<bool>.RestoreScope InComputeArithmetic(Place argument, PicInfo formalPic) =>
+    private Scoped<bool>.RestoreScope InComputeArithmetic(Place argument, PicInfo? formalPic) =>
         ctx.NativeArithmeticOperation.Push(NativeOperands.IsNativeOperand(formalPic) || NativeOperands.IsNativeOperand(argument.Item.OperandPic));
 
     // ── The SET ────────────────────────────────────────────────────────────────────────────────

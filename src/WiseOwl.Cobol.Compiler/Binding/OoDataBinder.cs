@@ -383,7 +383,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         var header = pd is null ? ProcedureHeader.None
             : ProcedureHeaderBinder.Bind(data, pd, m.Binding!.LinkageRoots,
                 () => LinkageNames.SharedBy(data.ClaimScans, data.Symbols.Prototypes,
-                    [.. StorageClaimScan.DivisionsOf(definition.environmentDivision(), definition.dataDivision(), pd)]), new ProcedureHeaderScreen(Edition, where), method: true);
+                    [.. StorageClaimScan.DivisionsOf(definition.environmentDivision(), definition.dataDivision(), pd)], contained: []), new ProcedureHeaderScreen(Edition, where), method: true);
         foreach (var f in header.Formals)
         {
             // A resident formal's every reference reads and writes its argument's storage through the method-local

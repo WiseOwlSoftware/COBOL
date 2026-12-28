@@ -31,13 +31,17 @@ internal static class NumericLanding
     /// GR9/GR10's "COMPUTE statement without the ROUNDED phrase"), or null when the carrier is outside this
     /// ABI's numeric vocabulary: the drift boundary <c>CallAbiNumericCarrierDriftTests</c> pins, which the
     /// callers turn into a failed activation (<see cref="ArgumentAdoption.Unreadable{T}"/>) rather than a reinterpretation of storage.
+    /// <para>The sending operand is the value the activating element states for that COMPUTE (<see cref="CobolArg.ComputeSent"/>), and the carrier's where it states none.</para>
     /// <para>One scalar landing for both sides of the boundary. The activating side
     /// (<see cref="LandForFormal"/>, which is where GR9/GR10 put the COMPUTE whenever the formal's description
     /// is knowable there) and the activated side (<see cref="NumericArgumentAdapter.NumValue"/>, the residual landing for a crossing
     /// whose formal the caller could not know) are the same carrier arms and the same
     /// <see cref="Land(Int128, int, in NumProfile, bool)"/>; only <paramref name="checking"/> differs.</para></summary>
-    internal static Int128? LandScalar(in CobolArg a, in NumProfile formal, bool checking) =>
-        a.Carrier switch
+    internal static Int128? LandScalar(in CobolArg argument, in NumProfile formal, bool checking)
+    {
+        CobolArg a = SentTo(argument, formal);
+        return a.ComputeSent is { } sent ? checking ? FixedPointStore.StoreOrRaise(sent.Value, formal) : FixedPointStore.Store(sent.Value, formal)
+        : a.Carrier switch
         {
             // §2023:14.2.3 GR10's COMPUTE from the float lane: the value lands at the formal's scale and
             // truncates, exactly what an un-ROUNDED COMPUTE does.
@@ -55,6 +59,15 @@ internal static class NumericLanding
             ManagedPointer<string> sp => LandImage(sp.Value, a.Num is { ByteForm: not NumericByteForm.None } own ? own : formal, formal, checking),
             _ => null,
         };
+    }
+
+    /// <summary>The argument the COMPUTE of the crossing sends to <paramref name="formal"/>: the one its usage's arithmetic gives (<see cref="CobolArg.NativeSent"/>), formed for its
+    /// kind (<see cref="CobolArg.FloatSent"/>).</summary>
+    private static CobolArg SentTo(in CobolArg argument, in NumProfile formal)
+    {
+        CobolArg sent = argument.NativeSent is { } native && formal.IsNativeUsage ? native.Value : argument;
+        return sent.FloatSent is { } real && IsFloatFormal(formal) ? real.Value : sent;
+    }
 
     /// <summary>The value of a storage image, decoded through the description <paramref name="described"/>, landed into a record of the formal's.</summary>
     internal static Int128 LandImage(string image, in NumProfile described, in NumProfile formal, bool checking) =>
@@ -87,8 +100,9 @@ internal static class NumericLanding
     /// EC-SIZE-TRUNCATION raises (<see cref="CobolSizeError.FloatTruncation"/>) on the activating side when
     /// enabled (with <paramref name="underflowIsSizeError"/>, for a nonzero value the formal would hold as zero too), and the no-phrase unchecked landing stands otherwise (docs/conformance DOC-A.1-70). Null when the
     /// carrier is outside the numeric vocabulary. The landed binary64 is exact in a binary32 formal's carrier.</summary>
-    internal static double? LandFloat(in CobolArg a, in NumProfile formal, bool checking, bool underflowIsSizeError = false)
+    internal static double? LandFloat(in CobolArg argument, in NumProfile formal, bool checking, bool underflowIsSizeError = false)
     {
+        CobolArg a = SentTo(argument, formal);
         bool single = formal.ByteForm is NumericByteForm.Ieee32;
         const CobolRounding Mode = CobolRounding.Truncation;   // "without the ROUNDED phrase"
         double Real(double v) => checking ? FloatResultant.FromRealOrRaise(v, Mode, single, underflowIsSizeError) : FloatResultant.FromReal(v, Mode, single);
@@ -96,6 +110,8 @@ internal static class NumericLanding
             checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromScaled(u, scale, Mode, single);
         double Unsigned(UInt128 u, int scale) =>
             checking ? FloatResultant.FromUnsignedScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromUnsignedScaled(u, scale, Mode, single);
+        if (a.ComputeSent is { } sent)
+            return checking ? FloatResultant.FromExactOrRaise(sent.Value, Mode, single, underflowIsSizeError) : FloatResultant.FromExact(sent.Value, Mode, single);
         return a.Carrier switch
         {
             { } rp when NumericCell.ReadReal(rp) is { } rv => Real(rv),
@@ -155,8 +171,8 @@ internal static class NumericLanding
             if (LandFloat(arg, formal, checking, underflowIsSizeError) is not { } fv) return arg;
             T floatLanded = T.CreateTruncating(fv);
             return arg.Carrier is ManagedPointer<T> sameFloat && sameFloat.Value == floatLanded
-                ? arg with { Num = formal }
-                : arg with { Carrier = ManagedPointer<T>.Cell(floatLanded), Num = formal };
+                ? arg with { Num = formal, ComputeSent = null, NativeSent = null, FloatSent = null }
+                : arg with { Carrier = ManagedPointer<T>.Cell(floatLanded), Num = formal, ComputeSent = null, NativeSent = null, FloatSent = null };
         }
         // A carrier outside the numeric vocabulary (a variable-length group, an object/pointer handle) is not a
         // numeric crossing to land: it reaches the callee unchanged and takes that side's own arm.
@@ -171,7 +187,7 @@ internal static class NumericLanding
         // The meta is the formal's whole description, sign and byte form included: an image-carried formal
         // reads the landed record through it.
         if (arg.Carrier is ManagedPointer<T> same && arg.Scale == formalScale && same.Value == landed)
-            return arg with { Num = formal };
-        return arg with { Carrier = ManagedPointer<T>.Cell(landed), Num = formal };
+            return arg with { Num = formal, ComputeSent = null, NativeSent = null, FloatSent = null };
+        return arg with { Carrier = ManagedPointer<T>.Cell(landed), Num = formal, ComputeSent = null, NativeSent = null, FloatSent = null };
     }
 }

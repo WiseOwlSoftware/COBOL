@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -135,14 +136,8 @@ public sealed partial class DataBinder
     /// <c>01 DET TYPE DE SIGN LEADING SEPARATE. 02 COLUMN 1 PIC S9(3) SOURCE WN.</c> would print the trailing
     /// over-punch <c>00N</c> for -5 where GR6 a) and b) require <c>-005</c>).</item>
     /// </list></summary>
-    private ReportItemDescription? EnclosingReportItem(ReportEntryLocation at)
-    {
-        int level = ReportEntryLevel(at.Entry);
-        for (int j = at.Index - 1; j >= 0 && level > 1; j--)
-            if (ReportEntryLevel(at.Entries[j]) < level)
-                return DescribeReportItem(at with { Index = j });
-        return null;
-    }
+    private ReportItemDescription? EnclosingReportItem(ReportEntryLocation at) =>
+        ReportEntryHierarchy.EnclosingOf(at.Entries, at.Index) is >= 0 and var group ? DescribeReportItem(at with { Index = group }) : null;
 
     /// <summary>The one PICTURE ISO §2023:13.15.3 SR14 implies for a report group entry whose VALUE clause has the operands <paramref name="values"/>, or null when it
     /// implies none. A clause of several literals gives one to each repetition of the entry (§2023:13.18.63.3 SR35), and the entry has one description, so they imply

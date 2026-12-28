@@ -13,6 +13,8 @@
     <DefaultProjectTypeGuid>{13B669BE-BB05-4DDF-9536-439F39A36129}</DefaultProjectTypeGuid>
     <!-- No C# analyzer reads a COBOL source. -->
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <!-- The setting the cobol command writes for a program it compiles: with the concurrent collector a deep recursion costs the square of its depth. -->
+    <ConcurrentGarbageCollection Condition="'$(ConcurrentGarbageCollection)' == ''">false</ConcurrentGarbageCollection>
   </PropertyGroup>
 
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />

@@ -267,11 +267,52 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
     private void Ban<TStmt>(IEnumerable<IParseTree> region, Func<TStmt, bool> offends,
         DiagnosticArm rule) where TStmt : Antlr4.Runtime.ParserRuleContext
     {
-        foreach (var stmt in region.SelectMany(r => ParseTreeWalk.Descendants(r).OfType<TStmt>()).Where(offends))
+        foreach (var stmt in region.SelectMany(BannedKindsIn).OfType<TStmt>().Where(offends))
         {
             using var at = ctx.Edition.At(stmt);
             ctx.Edition.Error(rule);
         }
+    }
+
+    /// <summary>The statements of the kinds the bans ask about in the tree read last, in the order they are written, and the part of them each statement block holds. One walk of the tree
+    /// answers for every exception-checking PERFORM in it, so a PERFORM within another is not read again for each one around it.</summary>
+    private (IParseTree Root, List<IParseTree> Statements, Dictionary<IParseTree, Range> Blocks)? _bannedKinds;
+
+    private List<IParseTree> BannedKindsIn(IParseTree block)
+    {
+        var root = block;
+        while (root.Parent is { } parent) root = parent;
+        if (_bannedKinds is not { } read || !ReferenceEquals(read.Root, root)) _bannedKinds = read = ReadBannedKinds(root);
+        return read.Statements[read.Blocks[block]];
+    }
+
+    private static (IParseTree, List<IParseTree>, Dictionary<IParseTree, Range>) ReadBannedKinds(IParseTree root)
+    {
+        var statements = new List<IParseTree>();
+        var blocks = new Dictionary<IParseTree, Range>(ReferenceEqualityComparer.Instance);
+        var pending = new Stack<(IParseTree Node, int From)>();
+        pending.Push((root, -1));
+        while (pending.TryPop(out var next))
+        {
+            if (next.From >= 0)
+            {
+                blocks.Add(next.Node, next.From..statements.Count);
+                continue;
+            }
+            switch (next.Node)
+            {
+                case Core.StatementBlockContext:
+                    pending.Push((next.Node, statements.Count));
+                    break;
+                case Core.InitiateStatementContext or Core.TerminateStatementContext or Core.ValidateFacilityStatementContext or Core.DeleteFileStatementContext
+                    or Core.CloseStatementContext or Core.InitializeStatementContext or Core.MergeStatementContext or Core.OpenStatementContext or Core.SortStatementContext
+                    or Core.GoToStatementContext or Core.RaiseStatementContext:
+                    statements.Add(next.Node);
+                    break;
+            }
+            for (int i = next.Node.ChildCount - 1; i >= 0; i--) pending.Push((next.Node.GetChild(i), -1));
+        }
+        return (root, statements, blocks);
     }
 
     /// <summary>The cross-statement bans (§2023:14.9.28 + the cited sibling-statement SRs), by lexical region over the

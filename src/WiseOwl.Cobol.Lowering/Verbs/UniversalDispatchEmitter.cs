@@ -223,34 +223,31 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
             // argument"): it sees the argument's leading positions and stores back over only those (§2023:14.2.3 GR8's shared storage area), the fixed-image carrier a smaller
             // group formal takes. A §2023:9.3.6 match hands it an argument of its own length, which the same carrier sees whole.
             bool? carried = UniversalGroupCarried(fi) ?? (AcceptsGroupArgumentByName(fi) ? false : null);
-            var (written, received) = CarrierView.Parameters(b, crossing);
-            EmitExpr unbox, rebox;
-            if (carried is { } variable)
-            {
-                // A group formal's write-back is a view over storage (ManagedPointer.OverStorage): the method's fresh area hands it the receiving references made through the formal
-                // (__r), so a store past the capacity of the argument's dynamic-capacity table creates the occurrence whatever image it stored (§2023:8.5.1.9.3).
-                unbox = b.Call(variable ? RuntimeRefs.UniversalGroupCarrier.VariableCarrier : RuntimeRefs.UniversalGroupCarrier.FixedImage, null, u.ArgValue(i), u.ArgDescription(i), u.Case(c, i));
-                rebox = b.Call(variable ? RuntimeRefs.UniversalGroupCarrier.WriteBackVariable : RuntimeRefs.UniversalGroupCarrier.WriteBackFixed, null, u.ArgValue(i), u.ArgDescription(i),
-                    u.Case(c, i), written, received);
-            }
-            else
-            {
-                unbox = UniversalUnbox(b, fi, u.ArgValue(i));
-                rebox = ObjectNodes.ToObject(b, written);
-            }
-            var store = b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Arg(i), rebox));
             var carrier = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [crossing]);
             var view = b.NewLocal($"__p{i}", carrier);
-            var overArgument = CarrierView.Over(b, crossing, unbox, store, overStorage: carried is not null);
+            var overArgument = carried is false ? b.Call(RuntimeRefs.UniversalGroupCarrier.FixedView, null, u.Arg(i), u.Case(c, i))
+                : carried is null && EmitTypeText.Is(crossing, Primitive.String) ? b.Call(RuntimeRefs.CobolInvokeArg.CharacterView, u.Arg(i))
+                : ViewOverBox(carried is true);
             if (several)
                 overArgument = b.Conditional(b.Call(RuntimeRefs.CobolInvokeArg.get_IsSent, u.Arg(i)),
-                    b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, ActivationCrossing.LeafCarried(fi) ? unbox
+                    b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, ActivationCrossing.LeafCarried(fi) ? UniversalUnbox(b, fi, u.ArgValue(i))
                         : boundary.Landed(b, fi, b.Call(RuntimeRefs.CobolInvokeArg.Landed, u.Arg(i), items.LandingItem(b, fi)))),
                     overArgument);
             arm.Add(b.LocalDecl(view, b.Conditional(b.Load(b.LocalAt(omitted)), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)), overArgument)));
             callArgs.Add(b.Load(b.LocalAt(view)));
             callArgs.Add(b.Conditional(b.Load(b.LocalAt(omitted)), b.Constant(new NullableType(RuntimeRefs.Types.CellPointer), null), b.Call(RuntimeRefs.CobolInvokeArg.get_Area, u.Arg(i))));
             callArgs.Add(b.Load(b.LocalAt(omitted)));
+
+            // A view over the whole box. A variable-length group formal's is a view over storage (ManagedPointer.OverStorage): the method's fresh area hands it the receiving references
+            // made through the formal (__r), so a store past the capacity of the argument's dynamic-capacity table creates the occurrence whatever content it stored (§2023:8.5.1.9.3).
+            EmitExpr ViewOverBox(bool variable)
+            {
+                var (written, received) = CarrierView.Parameters(b, crossing);
+                var unbox = variable ? b.Call(RuntimeRefs.UniversalGroupCarrier.VariableCarrier, null, u.ArgValue(i), u.ArgDescription(i), u.Case(c, i)) : UniversalUnbox(b, fi, u.ArgValue(i));
+                var rebox = variable ? b.Call(RuntimeRefs.UniversalGroupCarrier.WriteBackVariable, null, u.ArgValue(i), u.ArgDescription(i), u.Case(c, i), written, received)
+                    : ObjectNodes.ToObject(b, written);
+                return CarrierView.Over(b, crossing, unbox, b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Arg(i), rebox)), overStorage: variable);
+            }
         }
         if (OoSignatureNodes.ReturnsAnyLength(m)) callArgs.Add(b.Call(RuntimeRefs.CobolInvokeArg.get_Length, u.Ret));
         // a universal INVOKE delivers into a declared item, which has its own count, and asks nothing

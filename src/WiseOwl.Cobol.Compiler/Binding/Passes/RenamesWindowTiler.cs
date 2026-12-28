@@ -20,6 +20,8 @@ internal sealed class RenamesWindowTiler
 {
     private readonly DataItem _owner;
     private readonly IReadOnlyDictionary<DataItem, long> _offsets;
+    private WrittenExtent[]? _extents;   // the owner's leaves by the place they begin at, taken once its first window is tiled
+    private long[] _furthest = [];       // over _extents, a tree of the furthest end beneath each node: which leaves reach a window
 
     /// <summary>A tiler over the record <paramref name="owner"/> belongs to: <paramref name="owner"/> is the record whose level-66
     /// entries are tiled, or the group a TYPEDEF's RENAMES was cloned onto (§2023:13.18.58.4 GR1). Offsets are measured from the
@@ -34,11 +36,16 @@ internal sealed class RenamesWindowTiler
     /// §2023:13.18.45.3 SR10 and SR11 measure.</summary>
     public (long Start, long End) ExtentOf(DataItem item) => (_offsets[item], RecordLayout.Plus(_offsets[item], RecordLayout.OccupiedBits(item)) - 1);
 
+    /// <summary>A leaf of the owner with the table groups it stands in, outermost first, and the first and last bit of its storage with every occurrence of them; <paramref name="Written"/>, its
+    /// place among the leaves in the order of the source.</summary>
+    private sealed record WrittenExtent(DataItem Leaf, DataItem[] Tables, long Start, long End, int Written);
+
     /// <summary>A leaf's run of occurrences: <paramref name="Count"/> cells of <paramref name="Cell"/> bits, one every
     /// <paramref name="Stride"/> bits from <paramref name="Start"/>, at the occurrences <paramref name="Outer"/> of its table groups.</summary>
-    private readonly record struct Run(DataItem Leaf, long Start, long Cell, long Stride, int Count, int[] Outer)
+    private readonly record struct Run(DataItem Leaf, long Start, long Cell, long Stride, int Count, int[] Outer, int Written)
     {
         public long Bits => RecordLayout.Plus(RecordLayout.Product(Stride, Count - 1), Cell);
+        public long End => Start + Bits - 1;
     }
 
     /// <summary>The distance in bits from one occurrence of <paramref name="table"/> to the next: a bit item's occurrences follow one another
@@ -66,38 +73,46 @@ internal sealed class RenamesWindowTiler
     /// character, and an interior byte only half a national character covers (an alphanumeric REDEFINES view shorter than the
     /// national item it redefines), are bytes of the record's storage like any other, and the alias is "an alphanumeric group
     /// item" over that storage (§2023:13.18.45.4 GR2).</para>
+    /// <para>The runs are taken in the order they begin, so a position is compared with the runs that hold it and not with every run of the
+    /// window, and the leaves a window reaches are found by their place, so an entry costs its own window and not the record.</para>
     /// <para>IMPLICIT FILLER: where no leaf holds the position, the bits up to the next leaf are what §2023:8.5.1.6.3 generates to reach the
     /// next byte boundary (after a run of bit items, between the occurrences of an ALIGNED table). They are bits of the area
     /// and of no part, and there are fewer than eight of them.</para></summary>
     public bool Tile(long first, long last, List<RenamesSpanPart> span)
     {
         var runs = new List<Run>();
-        Walk(_owner, []);
+        foreach (var extent in ExtentsIn(first, last)) AddRuns(extent, 0, 0, []);
+        // By the place they begin at; of two that begin together, the one written first.
+        runs.Sort(static (a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Written.CompareTo(b.Written));
 
+        var holding = new List<Run>();   // the runs begun at or before pos that do not end before it
+        int begun = 0;
         long pos = first;
         while (pos <= last)
         {
             RenamesSpanPart? best = null;
-            long next = last + 1;   // where the nearest cell after pos begins
-            foreach (var run in runs)
+            int bestWritten = 0;
+            holding.RemoveAll(run => run.End < pos);
+            for (; begun < runs.Count && runs[begun].Start <= pos; begun++)
+                if (runs[begun].End >= pos) holding.Add(runs[begun]);
+            long next = begun < runs.Count ? Math.Min(last + 1, runs[begun].Start) : last + 1;   // where the nearest cell after pos begins
+            foreach (var run in holding)
             {
-                if (pos < run.Start) { next = Math.Min(next, run.Start); continue; }
                 long k = (pos - run.Start) / run.Stride;                    // the occurrence that begins at or before pos, zero-based
-                if (k >= run.Count) continue;
                 long cell = run.Start + k * run.Stride;
                 if (pos >= cell + run.Cell)                                 // the pad after an aligned occurrence
                 {
-                    if (k + 1 < run.Count) next = Math.Min(next, cell + run.Stride);
+                    next = Math.Min(next, cell + run.Stride);
                     continue;
                 }
                 // the whole leaf (every occurrence) starting exactly here and fitting the window
-                if (run.Start == pos && pos + run.Bits - 1 <= last)
-                    Consider(new RenamesSpanPart(run.Leaf, null, pos - first, 0, run.Bits, run.Outer));
+                if (run.Start == pos && run.End <= last)
+                    Consider(new RenamesSpanPart(run.Leaf, null, pos - first, 0, run.Bits, run.Outer), run.Written);
                 int occurrence = (int)k + 1;
                 if (cell == pos && cell + run.Cell - 1 <= last)             // a whole cell (or the whole 1-occurrence leaf)
-                    Consider(new RenamesSpanPart(run.Leaf, run.Count == 1 ? null : occurrence, pos - first, 0, run.Cell, run.Outer));
+                    Consider(new RenamesSpanPart(run.Leaf, run.Count == 1 ? null : occurrence, pos - first, 0, run.Cell, run.Outer), run.Written);
                 else                                                        // a partial slice of the containing cell
-                    Consider(new RenamesSpanPart(run.Leaf, occurrence, pos - first, pos - cell, Math.Min(last + 1, cell + run.Cell) - pos, run.Outer));
+                    Consider(new RenamesSpanPart(run.Leaf, occurrence, pos - first, pos - cell, Math.Min(last + 1, cell + run.Cell) - pos, run.Outer), run.Written);
             }
             if (best is { } chosen)
             {
@@ -108,47 +123,86 @@ internal sealed class RenamesWindowTiler
             if (!_owner.HasBitDescendant || next > BitLayout.Characters(pos) * BitLayout.BitsPerCharacter) return false;
             pos = next;
 
-            void Consider(RenamesSpanPart c)
+            void Consider(RenamesSpanPart c, int written)
             {
-                // prefer: whole (non-partial) over partial; then the longest cover; then the narrowest leaf
-                if (best is not { } b
-                    || (b.IsPartial && !c.IsPartial)
-                    || (b.IsPartial == c.IsPartial && c.LengthBits > b.LengthBits)
-                    || (b.IsPartial == c.IsPartial && c.LengthBits == b.LengthBits
-                        && RenamesSpanPart.CellBits(c.Leaf) < RenamesSpanPart.CellBits(b.Leaf)))
-                    best = c;
+                // prefer: whole (non-partial) over partial; then the longest cover; then the narrowest leaf; then the one written first
+                if (best is { } b && Preference(b, bestWritten).CompareTo(Preference(c, written)) <= 0) return;
+                (best, bestWritten) = (c, written);
             }
+
+            static (bool Partial, long Uncovered, long Cell, int Written) Preference(RenamesSpanPart part, int written) =>
+                (part.IsPartial, -part.LengthBits, RenamesSpanPart.CellBits(part.Leaf), written);
         }
         return span.Count > 0;
 
-        void Walk(DataItem n, List<DataItem> tables)
+        void AddRuns(WrittenExtent of, int level, long delta, List<int> outer)
         {
-            if (n.IsElementary) { if (RecordLayout.OccupiedBits(n) > 0) AddRuns(n, tables, 0, 0, []); return; }
-            if (n.IsDynamicTable) return;
-            bool isTable = n.Occurs is not null;
-            if (isTable) tables.Add(n);
-            foreach (var c in n.Children) Walk(c, tables);
-            if (isTable) tables.RemoveAt(tables.Count - 1);
-        }
-
-        void AddRuns(DataItem leaf, List<DataItem> tables, int level, long delta, List<int> outer)
-        {
-            if (level == tables.Count)
+            if (level == of.Tables.Length)
             {
-                var run = new Run(leaf, _offsets[leaf] + delta, RenamesSpanPart.CellBits(leaf), StrideOf(leaf), RecordLayout.Occurrences(leaf), [.. outer]);
-                if (run.Start + run.Bits - 1 >= first && run.Start <= last) runs.Add(run);
+                var run = new Run(of.Leaf, _offsets[of.Leaf] + delta, RenamesSpanPart.CellBits(of.Leaf), StrideOf(of.Leaf), RecordLayout.Occurrences(of.Leaf), [.. outer], of.Written);
+                if (run.End >= first && run.Start <= last) runs.Add(run);
                 return;
             }
-            var table = tables[level];
+            var table = of.Tables[level];
             long stride = StrideOf(table), start = _offsets[table] + delta;
             long from = first <= start ? 1 : (first - start) / stride + 1;
             long to = last < start ? 0 : Math.Min(table.Occurs!.Value, (last - start) / stride + 1);
             for (long k = from; k <= to; k++)
             {
                 outer.Add((int)k);
-                AddRuns(leaf, tables, level + 1, delta + (k - 1) * stride, outer);
+                AddRuns(of, level + 1, delta + (k - 1) * stride, outer);
                 outer.RemoveAt(outer.Count - 1);
             }
+        }
+    }
+
+    /// <summary>The leaves whose storage, with every occurrence, reaches the bits <paramref name="first"/> to <paramref name="last"/>: from the leaves in the order they
+    /// begin, those that begin by <paramref name="last"/>, a half of them passed over where none beneath it ends at <paramref name="first"/> or after.</summary>
+    private List<WrittenExtent> ExtentsIn(long first, long last)
+    {
+        var extents = _extents ??= Extents();
+        var reached = new List<WrittenExtent>();
+        if (extents.Length > 0) Find(1, 0, extents.Length - 1);
+        return reached;
+
+        void Find(int node, int low, int high)
+        {
+            if (_furthest[node] < first || extents[low].Start > last) return;
+            if (low == high) { reached.Add(extents[low]); return; }
+            int middle = (low + high) / 2;
+            Find(2 * node, low, middle);
+            Find(2 * node + 1, middle + 1, high);
+        }
+
+        WrittenExtent[] Extents()
+        {
+            var written = new List<WrittenExtent>();
+            Walk(_owner, []);
+            var ordered = written.OrderBy(static e => e.Start).ToArray();
+            if (ordered.Length == 0) return ordered;
+            _furthest = new long[4 * ordered.Length];
+            Furthest(1, 0, ordered.Length - 1);
+            return ordered;
+
+            void Walk(DataItem n, List<DataItem> tables)
+            {
+                if (n.IsElementary)
+                {
+                    if (RecordLayout.OccupiedBits(n) <= 0) return;
+                    long end = RecordLayout.Plus(_offsets[n], RecordLayout.OccupiedBits(n)) - 1;
+                    foreach (var table in tables) end = RecordLayout.Plus(end, RecordLayout.Product(StrideOf(table), table.Occurs!.Value - 1));
+                    written.Add(new WrittenExtent(n, [.. tables], _offsets[n], end, written.Count));
+                    return;
+                }
+                if (n.IsDynamicTable) return;
+                bool isTable = n.Occurs is not null;
+                if (isTable) tables.Add(n);
+                foreach (var c in n.Children) Walk(c, tables);
+                if (isTable) tables.RemoveAt(tables.Count - 1);
+            }
+
+            long Furthest(int node, int low, int high) => _furthest[node] = low == high ? ordered[low].End
+                : Math.Max(Furthest(2 * node, low, (low + high) / 2), Furthest(2 * node + 1, (low + high) / 2 + 1, high));
         }
     }
 }

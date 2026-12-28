@@ -26,6 +26,8 @@ internal readonly record struct NamedFile(FileModel File, Core.DataReferenceCont
 /// each message citing the verb being bound.</summary>
 internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindContext host)
 {
+    private readonly Model.RecordOffsets _offsets = new();
+
     /// <summary>The declarative leg of the SORT/MERGE placement rules: at COBOL-85 a SORT "may appear
     /// anywhere in the Procedure Division except in the declarative portion" (§1985:XI.4.4.3 SR1), a MERGE "may appear anywhere in the
     /// Procedure Division except in the declaratives portion" (§1985:XI.4.1.3 SR1), and a use for debugging section is in it (§1985:XV.3.2.3 SR1). "A SORT statement shall not
@@ -161,7 +163,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             if (!file.HoldsRecord(root))
                 return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyNotDescribedRecord.With(WrittenSource.Of(dref),
                     file.DisplayName, SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
-            if (Model.RecordLayout.OffsetInRecord(root, item) is null)
+            if (Model.RecordLayout.OffsetInRecord(root, item, _offsets) is null)
                 return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyKeyDataNames.With(WrittenSource.Of(dref),
                     SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
             // The window is in bytes. OffsetInRecord above walks the PHYSICAL codec
@@ -179,7 +181,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // carries its record's layout and is located per record at run time (D-KWV); it is not refused by
             // name here, which would reject legal source whenever trailing fixed material keeps it
             // within the minimum record size.
-            if (Model.FileKeyMatching.KeyWindowOf(root, item, len, []) is not { } win)
+            if (Model.FileKeyMatching.KeyWindowOf(root, item, len, [], _offsets) is not { } win)
                 return Reject(DiagnosticArms.StatementOperandRule.SortMergeKeyKeyDataNames.With(WrittenSource.Of(dref),
                     SortKeyAdmission.Clause(rules, ctx.Edition.Edition)));
             // §2023:14.9.40.3 SR6g / §2023:14.9.24.3 SR4g: with variable-length records every key lies within the first
@@ -209,7 +211,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             foreach (var (element, occurrences) in SortKeyElements.Of(item))
             {
                 int width = ReferenceEquals(element, item) ? len : element.ByteWidth;
-                if (Model.FileKeyMatching.KeyWindowOf(root, element, width, occurrences) is not { } at)
+                if (Model.FileKeyMatching.KeyWindowOf(root, element, width, occurrences, _offsets) is not { } at)
                     throw new InvalidOperationException($"the elementary item '{element.CobolName}' of the key '{item.CobolName}' has no position in its record");
                 // The class is the operand's, and it is asked once. §2023:14.9.40.4 GR5 / §2023:14.9.24.4 GR5
                 // select the collating sequence by the KEY's class, so the key descriptor carries the class rather
@@ -422,7 +424,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             for (int i = 0; i < prime.Segments.Count; i++)
             {
                 var s = prime.Segments[i];
-                if (Model.FileKeyMatching.KeyWindowOf(s.Root, s, s.ByteWidth, prime.OccurrenceOf(i)) is not { } w) return (false, null);
+                if (Model.FileKeyMatching.KeyWindowOf(s.Root, s, s.ByteWidth, prime.OccurrenceOf(i), _offsets) is not { } w) return (false, null);
                 contiguous &= run is not { } r || w.Offset == r.End;
                 run = (run?.Offset ?? w.Offset, w.Offset + w.Bytes);
             }

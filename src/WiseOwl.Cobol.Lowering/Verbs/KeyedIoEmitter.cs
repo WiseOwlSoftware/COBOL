@@ -69,13 +69,12 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             FileRegistrationEmitter.Or(b, indexed, 9, NationalSequence(b, file.PrimeKeyCollation)),
             b.Constant(Str, file.CobolName), b.Constant(Int, ctx.Data.DialectLevel))));
         // In the connector's order (ConnectorKeyIndex): the verbs below name a key by that index.
-        var registrations = AlternateRegistrations(file);
         var add = RuntimeRefs.CobolFile.AddAlternateKey;
-        foreach (int i in Enumerable.Range(0, registrations.Count).OrderBy(i => ConnectorKeyIndex(file, i)))
+        foreach (var (clause, registration) in ConnectorKeys(file).InOrder)
         {
-            if (registrations[i] is not { } alternate)
+            if (registration is not { } alternate)
             {
-                list.Add(LoudStmt(b, $"indexed file '{file.DisplayName}': ALTERNATE RECORD KEY '{file.AlternateKeys[i].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
+                list.Add(LoudStmt(b, $"indexed file '{file.DisplayName}': ALTERNATE RECORD KEY '{file.AlternateKeys[clause].Key.Face}' not locatable in the record image (ISO §2023:12.4.5.6)"));
                 continue;
             }
             list.Add(b.Do(b.Call(add, null, UseTierEmitter.FileKey(b, file, ctx.Tree?.Self), KeySegments(b, alternate.Windows), b.Constant(Flag, alternate.Duplicates),
@@ -116,14 +115,26 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     /// numerically (so the usual entry, whose keys are written in record order, keeps its clause order), then DUPLICATES, collation
     /// and suppression value; never a data-name or a clause position. Equal descriptors keep declaration order and a key with no
     /// locatable window goes last.</summary>
-    private int ConnectorKeyIndex(FileModel file, int clauseIndex)
+    private int ConnectorKeyIndex(FileModel file, int clauseIndex) =>
+        clauseIndex < 0 || file.Organization != FileOrganization.Indexed ? clauseIndex : ConnectorKeys(file).IndexOfClause[clauseIndex];
+
+    /// <summary>A file's ALTERNATE RECORD KEY clauses in the connector's order (<see cref="ConnectorKeyIndex"/>), each with its registration, and the connector's index of each clause.</summary>
+    private sealed record ConnectorKeyTable(ImmutableArray<(int Clause, AlternateRegistration? Registration)> InOrder, ImmutableArray<int> IndexOfClause);
+
+    private readonly Binding.Model.RecordOffsets _offsets = new();
+    private readonly Dictionary<FileModel, ConnectorKeyTable> _connectorKeys = new(ReferenceEqualityComparer.Instance);
+
+    private ConnectorKeyTable ConnectorKeys(FileModel file)
     {
-        if (clauseIndex < 0 || file.Organization != FileOrganization.Indexed) return clauseIndex;
+        if (_connectorKeys.TryGetValue(file, out var known)) return known;
         var registrations = AlternateRegistrations(file);
         var order = new KeyDescriptorOrder(ctx.Data.Configuration.Collating, ctx.Data.Configuration.NationalCollating);
-        return Enumerable.Range(0, registrations.Count)
-            .OrderBy(i => registrations[i], order)
-            .ToList().IndexOf(clauseIndex);
+        ImmutableArray<(int, AlternateRegistration?)> inOrder = [.. registrations.Select((registration, i) => (i, registration)).OrderBy(k => k.registration, order)];
+        var indexes = new int[registrations.Count];
+        for (int i = 0; i < inOrder.Length; i++) indexes[inOrder[i].Item1] = i;
+        var table = new ConnectorKeyTable(inOrder, [.. indexes]);
+        _connectorKeys.Add(file, table);
+        return table;
     }
 
     /// <summary>The order of <see cref="ConnectorKeyIndex"/> over two keys' physical descriptors: each window's offset, width and whether a layout locates it (a window at a
@@ -191,7 +202,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
     private (int Offset, Place? LayoutOf)? KeyWindow(Binding.Model.DataItem key, IReadOnlyList<int> occurrence, bool fixedForm)
     {
         var root = key.Root;
-        if (Binding.Model.FileKeyMatching.KeyWindowOf(root, key, key.ByteWidth, occurrence) is { FollowsVariable: true } win
+        if (Binding.Model.FileKeyMatching.KeyWindowOf(root, key, key.ByteWidth, occurrence, _offsets) is { FollowsVariable: true } win
             && places.Of(root) is { } place)
             // In a file of FIXED-length records (D-FRA (vi)) every record has the one fixed form, so the key sits at
             // one position, the fixed-run offset plus the maximum extent of every member that precedes it
@@ -199,7 +210,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             // second program describing the same file with plain fields declares (§2023:9.1.6, §2023:14.9.27.4 GR10).
             return fixedForm ? ((int)(win.MaxEnd - key.ByteWidth), null) : (win.Offset, place);
         // Every other key registers its area offset (§2023:12.4.5.12.4 GR4's byte positions).
-        return Binding.Model.RecordLayout.OffsetOf(key, occurrence) is { } off ? (off, null) : null;
+        return Binding.Model.RecordLayout.OffsetOf(key, occurrence, _offsets) is { } off ? (off, null) : null;
     }
 
     /// <summary>The §2023:12.4.5.7 key collating sequence as a runtime <c>CobolCollation</c> (<see cref="ObjectComputerEmit.CollationOf"/> against the program

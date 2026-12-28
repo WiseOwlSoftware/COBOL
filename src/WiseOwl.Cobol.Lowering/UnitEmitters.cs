@@ -133,7 +133,7 @@ internal sealed class UnitEmitters
         Places = places;
         EcState = ecState;
         var containerUnits = containers.ToArray();
-        Ctx = new EmitContext(data, names, atoms, masks, whenCompiledStamp, rangeCollations, element,
+        Ctx = new EmitContext(data, names, atoms, masks, resolution, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFields(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
@@ -144,7 +144,8 @@ internal sealed class UnitEmitters
         OperandEvaluation = new OperandEvaluationEmitter(Ctx, ecState, dispatchState);
         RaiseStatements = new RaiseStatementEmitter(Ctx, dispatchState, Raises);
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
-        Ptr = new PtrEmitter(Ctx, Num, ecState, Raises, Brackets);
+        ArgumentFacts = new ArgumentFacts(Ctx);
+        Ptr = new PtrEmitter(Ctx, Num, ecState, Raises, Brackets, ArgumentFacts);
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers
@@ -182,7 +183,6 @@ internal sealed class UnitEmitters
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Raises, dispatchState);
         Boundary = new BoundaryImages(Ctx, Num);
-        ArgumentFacts = new ArgumentFacts(Ctx);
         MoveSending = new MoveSendingNodes(Ctx, Num, ParameterRecord, ArgumentFacts);
         BoundaryItems = new BoundaryItemNodes(Ctx, Records);
         ResultLengths = new ResultLengthNodes(Ctx, Places);

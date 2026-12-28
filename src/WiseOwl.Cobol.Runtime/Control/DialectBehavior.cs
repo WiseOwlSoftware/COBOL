@@ -916,6 +916,19 @@ public enum DialectBehavior
     /// (<see cref="ActiveClassRaisingAgreesOnFactory"/>); its GOBACK rule names the class and its superclasses and not the FACTORY phrase
     /// (§2014:14.9.17.2 SR4c), and the disagreement raises EC-OO-EXCEPTION at run time (§2014:14.6.12.1.4 item 1).</summary>
     ActiveClassGobackRaisingAgreesOnFactory = 105,
+
+    /// <summary>§2014:11.6.2 SR6: "A given interface-name shall not appear more than once in an INHERITS clause" (§2023:11.6.3 SR6 the same).
+    /// COBOL-2002 has that rule for the class names of a CLASS-ID paragraph only (§2002:11.2.2 SR8); its INTERFACE-ID paragraph has none
+    /// (§2002:11.5.2 ends at SR5), so at <c>--std 2002</c> <c>INHERITS FROM A A</c> is accepted and inherits A once, which is all a second
+    /// mention of one interface can say (§2002:11.5.3 GR2). The consumer is <c>OoClassTableBuilder.Build</c>.</summary>
+    InterfaceNameAppearsOnceInInheritsClause = 106,
+
+    /// <summary>§2002:13.16.52.3 GR9 (§2014:13.18.54.3 GR9 and §2023:13.18.54.4 GR9 the same): "If the SUM clause specifies more than one addend, the
+    /// result is the same as when all the addends were summed separately according to the above rules and the results added together". §1985:XIII.3.19.4
+    /// GR9 has one counter and no separate totals: "The report writer control system adds each individual addend into the sum counter". The two differ where
+    /// an addend is finer than the counter: 1.000 and -0.005 into a counter of two decimal places are 1.00 + 0.00 from 2002, and 1.00 then 0.99 at
+    /// <c>--std 85</c>. The consumer is <c>ReportSumEmitter.TotalOf</c>.</summary>
+    SumAddendsAreTotalledSeparately = 107,
 }
 
 /// <summary>
@@ -1415,6 +1428,15 @@ public static class DialectBehaviors
             "a GOBACK RAISING identifier-1 described with ACTIVE-CLASS must agree with the header's RAISING phrase on the FACTORY "
             + "phrase only from COBOL-2023; before, the disagreement is accepted and the statement raises EC-OO-EXCEPTION instead "
             + "of the object"),
+        new(DialectBehavior.InterfaceNameAppearsOnceInInheritsClause, "interface-name-appears-once-in-inherits-clause", 2014,
+            "7.163", "§2014:11.6.2 SR6", "§2002:11.5.3 GR2",
+            "a given interface-name shall not appear more than once in the INHERITS clause of an INTERFACE-ID paragraph only from "
+            + "COBOL-2014; at COBOL-2002 a repeated interface-name is accepted and the interface is inherited once"),
+        new(DialectBehavior.SumAddendsAreTotalledSeparately, "sum-addends-are-totalled-separately", 2002,
+            "7.164", "§2002:13.16.52.3 GR9", "§1985:XIII.3.19.4 GR9",
+            "the addends of a SUM clause of more than one are totalled each by itself, at the counter's description, and the totals "
+            + "added together only from COBOL-2002; COBOL-85 adds each addend into the one sum counter, so an addend finer than the "
+            + "counter is cut together with what the others left there"),
     ];
 
     static DialectBehaviors()

@@ -27,6 +27,9 @@ public struct CharacterArea
     /// <summary>The characters a store writes in place, null until the first store of a part of the area.</summary>
     private char[]? _chars;
 
+    /// <summary>How many positions of <see cref="_chars"/> the area has. The rest is room an area that grows (<see cref="Extend"/>) has ahead.</summary>
+    private int _held;
+
     /// <summary>An area that holds <paramref name="image"/>.</summary>
     /// <param name="image">The content, one character for each position.</param>
     [GeneratedCodeCallable]
@@ -46,6 +49,7 @@ public struct CharacterArea
         {
             _image = value;
             _chars = null;
+            _held = 0;
         }
     }
 
@@ -57,7 +61,7 @@ public struct CharacterArea
     {
         if (_chars is null) return "";
         AreaCopies++;
-        return new string(_chars);
+        return new string(_chars, 0, _held);
     }
 
     /// <summary>Whether the area is the default value, storage that does not exist: every view of it is the empty value and not a window of spaces
@@ -65,10 +69,10 @@ public struct CharacterArea
     private readonly bool IsNoStorage => _image is null && _chars is null;
 
     /// <summary>The number of character positions of the area.</summary>
-    internal readonly int Length => _image?.Length ?? _chars?.Length ?? 0;
+    internal readonly int Length => _image?.Length ?? _held;
 
     /// <summary>The area's characters, to read.</summary>
-    internal readonly ReadOnlySpan<char> Characters => _image is { } image ? image : _chars;
+    internal readonly ReadOnlySpan<char> Characters => _image is { } image ? image : _chars.AsSpan(0, _held);
 
     /// <summary>The area's characters, to store into: from here on <see cref="_image"/> is composed again when it is asked for.</summary>
     internal Span<char> Writable()
@@ -79,9 +83,36 @@ public struct CharacterArea
             string image = _image ?? "";
             _chars = GC.AllocateUninitializedArray<char>(image.Length);
             image.CopyTo(_chars);
+            _held = image.Length;
         }
         _image = null;
-        return _chars;
+        return _chars.AsSpan(0, _held);
+    }
+
+    /// <summary>Drop the positions of the area past <paramref name="length"/>. The room they had stays.</summary>
+    internal void Truncate(int length)
+    {
+        if (length >= Length) return;
+        Writable();
+        _held = length;
+    }
+
+    /// <summary>Make the area <paramref name="length"/> positions long when it is shorter, the new ones filled with <paramref name="fill"/>: the content of a dynamic-length item grows
+    /// (ISO §2023:8.5.1.10.4). It is copied only when the room it has is used up, and then gets twice the room, so filling an item part by part costs the parts.</summary>
+    internal void Extend(int length, char fill)
+    {
+        int before = Length;
+        if (length <= before) return;
+        if (_chars is null || _chars.Length < length)
+        {
+            AreaCopies++;
+            var room = GC.AllocateUninitializedArray<char>((int)Math.Min(Array.MaxLength, Math.Max(length, 2L * before)));
+            Characters.CopyTo(room);
+            _chars = room;
+        }
+        _image = null;
+        _held = length;
+        _chars.AsSpan(before, length - before).Fill(fill);
     }
 
     /// <summary>The characters of a view: <paramref name="length"/> positions from 1-based <paramref name="leftmost"/>, by the window rule
@@ -188,7 +219,7 @@ public struct CharacterArea
         ? new(Held.Slice(view - 1, length), national: false) : new(IsNoStorage ? "" : CobolString.Window(Characters, view, length));
 
     /// <summary>The area's characters, to hold on to: a later store in place is seen through them.</summary>
-    private readonly ReadOnlyMemory<char> Held => _image is { } image ? image.AsMemory() : _chars;
+    private readonly ReadOnlyMemory<char> Held => _image is { } image ? image.AsMemory() : _chars.AsMemory(0, _held);
 
     /// <summary>The boolean positions of a bit view (<see cref="CobolBits.ReadWindow(string?, int, int)"/>).</summary>
     /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>

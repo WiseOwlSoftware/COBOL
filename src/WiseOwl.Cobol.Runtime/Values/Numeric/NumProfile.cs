@@ -193,6 +193,12 @@ public readonly record struct NumProfile
     [GeneratedCodeCallable]
     public bool StandardFloat { get; init; }
 
+    /// <summary>Is the item of a usage native arithmetic applies to (§2002:8.8.1.3, §2014:8.8.1.3): BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE, FLOAT-SHORT, FLOAT-LONG or
+    /// FLOAT-EXTENDED? A binary item of those has no PICTURE and holds numbers of as many digits as the greatest of its container, some of which are past it; the digits of a PICTURE
+    /// always fit the container they choose.</summary>
+    internal bool IsNativeUsage => ByteForm is NumericByteForm.Ieee32 or NumericByteForm.Ieee64 ? !StandardFloat
+        : Truncation is NumericTruncation.BinaryCapacity && StorageLength <= 8 && Pow10.AsWide(Digits) - 1 > (Int128.One << (8 * StorageLength - (Signed ? 1 : 0))) - 1;
+
     /// <summary>What the content of an item of this floating-point description is where it converts to decimal.</summary>
     internal FloatKind FloatKind => StandardFloat ? FloatKind.Standard : ByteForm is NumericByteForm.Ieee32 ? FloatKind.Short : FloatKind.Long;
 

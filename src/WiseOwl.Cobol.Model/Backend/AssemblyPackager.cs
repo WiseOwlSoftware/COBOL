@@ -233,6 +233,11 @@ public static class AssemblyPackager
     /// <summary>
     /// Write the <c>.runtimeconfig.json</c> next to the emitted assembly so it is launchable via
     /// <c>dotnet &lt;name&gt;.dll</c>, targeting the same shared framework the compiler is running on.
+    /// <para>The collector is not concurrent, because of recursion. Every collection scans the whole stack, a run unit's stack holds up to a hundred thousand activations
+    /// (<c>ActivationStack</c>), and what each activation holds survives while it is active. The concurrent collector keeps the budget of its youngest generation small whatever
+    /// survives, so the collections of a recursion are as many as its depth and each costs its depth; the other one lets that budget grow with what survives, and the time of a
+    /// recursion then follows its depth. A run unit is one thread, which a collection on a thread of its own would not spare much. A .NET application that calls COBOL keeps
+    /// its own configuration.</para>
     /// </summary>
     private static string WriteRuntimeConfig(string outputDllPath)
     {
@@ -244,6 +249,9 @@ public static class AssemblyPackager
             "framework": {
               "name": "Microsoft.NETCore.App",
               "version": "{{v.Major}}.{{v.Minor}}.0"
+            },
+            "configProperties": {
+              "System.GC.Concurrent": false
             }
           }
         }

@@ -181,7 +181,7 @@ public static class ActivationCategory
 /// admits a dynamic-capacity table opposite a fixed one). Every field here is read by one of the two relations.</para>
 /// <para>The compiler builds every description in one place (<c>ActivationDescriptions</c>) from the data
 /// description entry; the generated code constructs it with an object initializer. It is a record so that a fact only
-/// the run time knows, a reference-modified argument's evaluated length (<see cref="CobolInvokeArg.ReferenceModified"/>),
+/// the run time knows, a reference-modified argument's evaluated length (<see cref="SliceMeasure.Evaluated"/>),
 /// is set with <c>with</c>, never by a second field-by-field copy.</para>
 /// </summary>
 [GeneratedCodeCallable]

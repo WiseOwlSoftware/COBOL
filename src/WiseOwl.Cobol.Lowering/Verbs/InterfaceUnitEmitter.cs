@@ -80,8 +80,8 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
                 .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
             var baseNames = carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
                 .Concat(implemented.Select(i => i.ClrName)).ToList();
-            var hidden = new HashSet<MethodSlotKey>(carriedAncestors
-                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.Slot)
+            var hidden = new HashSet<MethodSlotKey>(OoClassSymbol.LineageOf(carriedAncestors)
+                .SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.Slot)
                 .Concat(implemented.SelectMany(i => i.InheritedClosure(includeSelf: true)).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory })));
             var seen = new HashSet<MethodSlotKey>();
             var members = ImmutableArray.CreateBuilder<EmitMember>();

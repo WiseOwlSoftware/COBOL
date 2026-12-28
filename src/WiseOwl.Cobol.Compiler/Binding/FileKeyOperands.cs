@@ -12,14 +12,14 @@ internal static class FileKeyOperands
     /// <summary>One operand per data-name-2 of a SOURCE phrase, in the order specified; the
     /// SUPPRESS WHEN operand rides the first only, so SR7 is asked once per clause.</summary>
     private static IEnumerable<FileKeyOperand> SourceOperands(FileKeyRole role, string face, RecordKeySource source,
-                                                              SuppressWhenOperand? suppressWhen, int ordinal, EditionInfo edition)
+                                                              SuppressWhenOperand? suppressWhen, int ordinal, EditionInfo edition, FileKeyPositions placed)
     {
         for (int k = 0; k < source.Operands.Count; k++)
         {
             var op = source.Operands[k];
             yield return new FileKeyOperand(role, face, op.Operand.Name, op.Item, op.At, edition,
                 SuppressWhen: k == 0 ? suppressWhen : null, Ordinal: ordinal, Source: source, SourceIndex: k, Subscripts: op.Subscripts,
-                Refused: op.Refused);
+                Refused: op.Refused, Placed: placed);
         }
     }
 
@@ -30,16 +30,17 @@ internal static class FileKeyOperands
     /// clause is absent, which is what lets an absence rule and an operand rule be the same kind of row.</summary>
     internal static IEnumerable<FileKeyOperand> Operands(FileModel file, FileKeyRole role, EditionInfo edition)
     {
+        var placed = new FileKeyPositions(file);
         switch (role)
         {
             case FileKeyRole.PrimeRecordKey:
                 // A SOURCE-phrase clause contributes its data-name-2 operands; an absent clause, one operand with a
                 // null name (which every prime-key row of FileControlKeyRules tests; the clause's absence is RequiredClauses' subject).
                 if (file.RecordKeySource is { } pks)
-                    foreach (var op in SourceOperands(role, "RECORD KEY", pks, null, 0, edition)) yield return op;
+                    foreach (var op in SourceOperands(role, "RECORD KEY", pks, null, 0, edition, placed)) yield return op;
                 else
                     yield return new FileKeyOperand(role, "RECORD KEY", file.RecordKeyOperand?.Name, file.PrimeKey?.Item,
-                        file.RecordKeyAt, edition, Subscripts: file.RecordKeySubscripts, Refused: file.RecordKeyRefused);
+                        file.RecordKeyAt, edition, Subscripts: file.RecordKeySubscripts, Refused: file.RecordKeyRefused, Placed: placed);
                 break;
             case FileKeyRole.AlternateRecordKey:
                 // The clauses as written, not FileModel.AlternateKeys: a clause whose data-name-1 resolved to
@@ -48,10 +49,10 @@ internal static class FileKeyOperands
                 {
                     var alt = file.AlternateKeyNames[i];
                     if (alt.Source is { } aks)
-                        foreach (var op in SourceOperands(role, "ALTERNATE RECORD KEY", aks, alt.SuppressWhen, i, edition)) yield return op;
+                        foreach (var op in SourceOperands(role, "ALTERNATE RECORD KEY", aks, alt.SuppressWhen, i, edition, placed)) yield return op;
                     else
                         yield return new FileKeyOperand(role, "ALTERNATE RECORD KEY", alt.Operand.Name, alt.Item, alt.At, edition,
-                            SuppressWhen: alt.SuppressWhen, Ordinal: i, Subscripts: alt.Subscripts, Refused: alt.Refused);
+                            SuppressWhen: alt.SuppressWhen, Ordinal: i, Subscripts: alt.Subscripts, Refused: alt.Refused, Placed: placed);
                 }
                 break;
             case FileKeyRole.RelativeKey:

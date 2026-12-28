@@ -49,6 +49,21 @@ internal static class WindowsByteRangeLocks
         return Marshal.GetLastPInvokeError() == ErrorLockViolation ? RegionLockResult.Held : RegionLockResult.Unavailable;
     }
 
+    /// <summary>Whether another handle holds the byte at <paramref name="offset"/> exclusively, asked by reading it: the locks are mandatory, so the read is refused
+    /// where one stands (also past the end of the file, where nothing is read otherwise), and it takes nothing, so a question never refuses the lock another run
+    /// unit asks for at that moment. <see cref="RegionLockResult.Unavailable"/> through a handle that is not open for reading. A shared hold is not seen.</summary>
+    internal static RegionLockResult HeldExclusivelyByAnother(SafeFileHandle handle, long offset)
+    {
+        Span<byte> one = stackalloc byte[1];
+        try
+        {
+            _ = RandomAccess.Read(handle, one, offset);
+            return RegionLockResult.Ok;
+        }
+        catch (IOException e) when ((e.HResult & 0xFFFF) == ErrorLockViolation) { return RegionLockResult.Held; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or NotSupportedException) { return RegionLockResult.Unavailable; }
+    }
+
     /// <summary>Unlock exactly the range a <see cref="Lock"/> took. A range not held is the documented no-op
     /// (ERROR_NOT_LOCKED).</summary>
     internal static void Unlock(SafeFileHandle handle, long offset, long length)

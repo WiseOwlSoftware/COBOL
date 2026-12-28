@@ -45,7 +45,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
         classDefs.AddRange(tree.classDefinition());
         ifaceDefs.AddRange(tree.interfaceDefinition());   // §2023:11.6: collected, never silently dropped
         foreach (var pu in tree.programUnit())
-            CollectProgram(pu, null);
+            CollectProgram(pu, null, parentIsEnded: true);
         // §2023:9.3.12 / §2023:9.3.13: a parameterized definition is a skeleton, never a class; each
         // REPOSITORY EXPANDS phrase creates one, and from here on an expansion is an ordinary definition.
         var expanded = OoExpansion.Expand(tree, classDefs, ifaceDefs, edition, inputs.Words, importer, inputs);
@@ -63,14 +63,14 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
             .Where(e => e.Origin.Skeleton.State.BindsAs(inputs.At(e.Origin.Entry.Start.Line))).Select(e => e.Text)];
         return new(all, classes, table, elements, texts, sources);
 
-        void CollectProgram(Core.ProgramUnitContext ctx, BoundUnit? parent)
+        void CollectProgram(Core.ProgramUnitContext ctx, BoundUnit? parent, bool parentIsEnded)
         {
-            var unit = ProgramIdParagraphBinder.Bind(ctx, parent, all.Count, usedClassNames, edition, variables);
+            var unit = ProgramIdParagraphBinder.Bind(ctx, parent, parentIsEnded, all.Count, usedClassNames, edition, variables);
             sources.Add(unit, ctx);
             all.Add(unit);
             parent?.Children.Add(unit);
             foreach (var nested in ctx.nestedProgram())
-                CollectProgram(Reparent(nested), unit);
+                CollectProgram(Reparent(nested), unit, parentIsEnded: ctx.endProgramHeader() is not null);
         }
     }
 

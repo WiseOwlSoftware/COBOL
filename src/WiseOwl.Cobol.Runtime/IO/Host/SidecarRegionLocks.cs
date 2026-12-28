@@ -24,7 +24,10 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// for a shared one) skipping only its own file. Two exclusive requests at the same instant cannot both pass, because
 /// whichever completes its publication second finds the first; both may be refused (each saw the other), which is a
 /// refused statement and not a violated lock, and a waiting request retries after a jittered pause, so one of them
-/// goes through. A refused or unavailable hold leaves no file behind.</para>
+/// goes through. A refused or unavailable hold leaves no file behind.
+/// <para>A waiting exclusive request that only shared holders stand in the way of leaves its file published while it waits: the next
+/// shared request meets it and waits, so the shared holders, each of which holds for a part of one statement, run out. Taken back
+/// between two looks, it would wait for an instant at which no reader holds the byte, which readers in number never leave it.</para></para>
 /// <para><b>Dead holders refuse nobody, and holders this process cannot observe refuse everybody.</b> A file whose
 /// lock nobody holds is a killed run unit's leftover and is swept by whoever finds it; a file the process may not open
 /// is <see cref="HostFile.LockFileState.Unobservable"/> and is neither: a non-waiting hold reports it
@@ -53,6 +56,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
     private sealed class SidecarHost : IRegionLockHost
     {
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new SidecarRegionLocks(hostPath, writable, HostRegionLocks.StoreMutexByte);
+
+        public HoldCost HoldCost => HoldCost.PerByte;
     }
 
     /// <summary>An endpoint on the physical file at <paramref name="hostPath"/> that is held through no handle on it: the
@@ -86,6 +91,9 @@ internal sealed class SidecarRegionLocks : RegionLocks
     /// <summary>Whether the last <see cref="Look"/> listed the file it was asked to exclude (<c>ownName</c>): a toggling holder's
     /// proof that its name is still visible to the other holders.</summary>
     private bool _lastLookSawOwn;
+
+    /// <summary>Whether the last <see cref="Look"/> that met a live holder met an exclusive one.</summary>
+    private bool _lastLookSawExclusive;
 
     private readonly record struct Held(SidecarLockFiles.LockFileHolder Holder, bool Exclusive, Guid Id);
 
@@ -242,6 +250,16 @@ internal sealed class SidecarRegionLocks : RegionLocks
                     holder!.Dispose();
                     continue;
                 }
+                for (int drain = 0; wait && exclusive && seen == Conflict.Live && !_lastLookSawExclusive; drain++)
+                {
+                    Backoff(Math.Min(drain, 2));
+                    try { seen = Look(offset, exclusive, holder!.Name); }
+                    catch
+                    {
+                        GiveBack(offset, holder!, published);
+                        throw;
+                    }
+                }
                 switch (seen)
                 {
                     case Conflict.None:
@@ -297,7 +315,7 @@ internal sealed class SidecarRegionLocks : RegionLocks
     {
         ListingObserver.Value?.Invoke(ownName);
         string prefix = Prefix(offset);
-        _lastLookSawOwn = false;
+        (_lastLookSawOwn, _lastLookSawExclusive) = (false, false);
         IEnumerable<string> entries;
         try { entries = Directory.EnumerateFileSystemEntries(_directory!, prefix + "*").ToList(); }
         catch (DirectoryNotFoundException) { return Conflict.None; }   // no holder has ever published here, or the last one closed
@@ -312,8 +330,12 @@ internal sealed class SidecarRegionLocks : RegionLocks
             if (!exclusive && !otherExclusive) continue;   // shared beside shared
             switch (SidecarLockFiles.Observe(path))
             {
-                case HostFile.LockFileState.Live: return Conflict.Live;
-                case HostFile.LockFileState.Unobservable: found = Conflict.Unobservable; break;
+                case HostFile.LockFileState.Live:
+                    found = Conflict.Live;
+                    if (!otherExclusive) break;
+                    _lastLookSawExclusive = true;
+                    return found;
+                case HostFile.LockFileState.Unobservable when found != Conflict.Live: found = Conflict.Unobservable; break;
             }
         }
         return found;

@@ -50,7 +50,7 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
 
     /// <summary>The ACTIVATOR-SIDE pickup of a callee-staged <c>GOBACK / EXIT PROGRAM / method-return … RAISING</c> exception condition: ISO §2023:14.9.18.4 GR1b, raised here,
     /// in the activating runtime element, "as if a RAISE statement" at the end of the activating statement (§2023:14.6.13.1.3 #6). An exception OBJECT (§2023:14.6.13.1.5) is
-    /// set as the current exception object here and dispatched to USE AFTER EXCEPTION OBJECT (GR14); one no declarative took is re-propagated under <c>&gt;&gt;PROPAGATE ON</c>
+    /// set as the current exception object here and dispatched to WHEN OTHER or USE AFTER EXCEPTION OBJECT (<see cref="ConditionRaiseEmitter.SelectObject"/>); one neither took is re-propagated under <c>&gt;&gt;PROPAGATE ON</c>
     /// (item 3), else becomes the named EC-OO-EXCEPTION (item 4), which the named arm raises only if its checking is enabled here. A named condition is raised iff the activator's
     /// checking state (<paramref name="site"/>'s <see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile"/>) enables it, then the Format-3 selection runs over the
     /// run-time name, honoring RESUME, with the propagated fatal flag gating the default. Emitted only in a group that uses the EC machinery (<c>EcState.Active</c>).</summary>
@@ -74,11 +74,10 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetObject, RunUnitNodes.Exceptions(b), Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
-            var taken = raises.ObjectOutcome(raises.ObjectDispatch(Obj()));   // the landing ends the statement where the outcome says so
-            arm.Add(b.Commented(b.LocalDecl(result, taken), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
+            arm.AddRange(raises.SelectObject(result, Obj));   // rule 2; the landing ends the statement where the outcome says so
             EmitExpr Result() => b.Load(b.LocalAt(result));
             arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
-            // The object was raised here iff a USE AFTER EXCEPTION OBJECT declarative took it; one no declarative took becomes the named EC-OO-EXCEPTION below, raised (and
+            // The object was raised here iff a WHEN OTHER phrase or a USE AFTER EXCEPTION OBJECT declarative took it; one neither took becomes the named EC-OO-EXCEPTION below, raised (and
             // reported) only by the named arm's activator-checking gate.
             var noHandler = b.Constant(Int, WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoHandler);
             if (raisedFlag is not null) arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
@@ -88,7 +87,7 @@ internal sealed class ActivationReturnEmitter(EmitContext ctx, EcState ecState, 
             // Item 4: "as if EXCEPTION EC-OO-EXCEPTION were specified in the RAISING phrase, instead of an exception object": re-staged as that named propagation.
             unhandled.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionPropagation.ConvertObjectPropagationToNamed, RunUnitNodes.Propagation(b))), "§2023:14.6.13.1.5 item 4"));
             arm.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, Result(), noHandler), b.Block(unhandled.ToImmutable())),
-                "no declarative took it: item 3 (PROPAGATE ON), else item 4", CommentPlacement.OwnLine));
+                "no handler took it: item 3 (PROPAGATE ON), else item 4", CommentPlacement.OwnLine));
             return arm.ToImmutable();
         }
         var objectArm = ObjectArm();

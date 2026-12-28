@@ -270,6 +270,11 @@
       "changedIn": 2002
     },
     {
+      "id": "interface-name-appears-once-in-inherits-clause",
+      "vcrRow": "7.163",
+      "changedIn": 2014
+    },
+    {
       "id": "io-status-values-outside-1985-lists",
       "vcrRow": "7.86",
       "changedIn": 2002
@@ -503,6 +508,11 @@
       "id": "sort-merge-disposes-its-fatal-conditions",
       "vcrRow": "7.133",
       "changedIn": 2023
+    },
+    {
+      "id": "sum-addends-are-totalled-separately",
+      "vcrRow": "7.164",
+      "changedIn": 2002
     },
     {
       "id": "sum-additions-in-dependency-order",
@@ -1248,6 +1258,7 @@
     "COBOL2994",
     "COBOL2995",
     "COBOL2996",
+    "COBOL2997",
     "COBOL3146",
     "COBOL3317",
     "COBOL3318",
@@ -1760,6 +1771,7 @@
     66,
     69,
     70,
+    71,
     72,
     73,
     74,
@@ -2674,19 +2686,6 @@
       ]
     },
     {
-      "name": "FixedFormRecord",
-      "parameters": [
-        {
-          "name": "file",
-          "optional": false
-        },
-        {
-          "name": "layouts",
-          "optional": false
-        }
-      ]
-    },
-    {
       "name": "GivingForm",
       "parameters": [
         {
@@ -2694,7 +2693,11 @@
           "optional": false
         },
         {
-          "name": "layouts",
+          "name": "givingLayouts",
+          "optional": false
+        },
+        {
+          "name": "sortLayouts",
           "optional": false
         },
         {
@@ -2961,6 +2964,23 @@
         },
         {
           "name": "file",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "UsingRecord",
+      "parameters": [
+        {
+          "name": "file",
+          "optional": false
+        },
+        {
+          "name": "layouts",
+          "optional": false
+        },
+        {
+          "name": "fixedForm",
           "optional": false
         }
       ]

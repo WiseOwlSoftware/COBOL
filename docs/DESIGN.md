@@ -584,22 +584,30 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   The struct holds a reference to its characters, so ⛔ **an area is never copied as a value**: a record's content crosses by
   its image or its leaves, and the tree checker refuses a load of an area (rule B24, `DESIGN-emit-tree.md`).
   <br>**A long item that statements treat part by part has an area of its own.** `PartwiseAreas` makes the one member of a
-  class of: an alphanumeric, national or boolean item, or a fixed table of them, of `LeastPositions` (100) or more bytes that a
-  statement stores a slice of or strings into; and a group of alphanumeric, national and boolean characters that a statement
-  slices, strings into or unstrings. What stands beside the item keeps its own form. A part is then read and stored where it
-  stands (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace`
-  picks for the view's coding (characters, national positions, bits), and an UNSTRING examines its sender there
-  (`UnstringSender`). A formal reaches the argument's area through its carrier (`TextViews`). The statements are read before
-  they bind (`StorageClaimScan`), as for ADDRESS OF, because the storage form is settled before a place is built. The number is
-  measured: below it, copying the item costs no more than keeping the area. A national item in an area is its bytes, so a move
-  of the whole item decodes them; a bit item stored by one bit and then moved whole costs what it costs as a string.
-  <br>Four receivers are stored into through a copy of the whole, a cost and never another result. **A group that holds a
-  number**: an area would convert the number at each reference, and an ADD to a number in an area takes two to four times as
-  long as to one held as its value, so ordinary programs would pay for a store that few make. The items of such a group that
-  are characters have areas of their own when they are stored by parts, so a program that builds a long text in one of them
-  pays only for the parts. **A dynamic-length receiver**: its value is a string of the moment's length; a program that builds
-  a long value by many STRINGs builds it in a fixed-length item and moves it. **An occurs-depending table** and **a member of a
-  strongly-typed group that holds a pointer or an object reference**, whose content crosses element by element.
+  class of each item of `LeastPositions` (100) or more bytes that a statement stores a slice of or strings into, and of each group
+  that a statement slices, strings into or unstrings: elementary items that are characters or bits, tables, occurs-depending ones
+  included, and groups, whatever numbers they hold. What stands beside the item keeps its own form. A `RENAMES ... THRU` is a
+  window of the smallest group that holds what it renames, so that group has the area; the occurrences of a bit table are packed
+  in the bytes of the group they stand in, so that group has it. A part is then read and stored where it stands
+  (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace` picks for
+  the view's coding (characters, national positions, bits), and an UNSTRING examines its sender there (`UnstringSender`). The
+  statements are read before they bind (`StorageClaimScan`), as for ADDRESS OF, because the storage form is settled before a
+  place is built.
+  <br>**A content of varying length stands in a cell.** Three items are held in place by a `StorageCell` alone, and
+  `PartwiseAreas` gives their record one under the same condition: a dynamic-length item, whose content is a component of the cell
+  that doubles its room when it grows (a STRING into it, SET SIZE, a slice and FUNCTION LENGTH cost their positions, and a LIMIT
+  or its absence costs nothing); an element of a dynamic-capacity table; a long member of a strongly-typed group that holds a
+  pointer or an object reference. A slice of a dynamic-length item that is passed BY REFERENCE keeps its storage when the item
+  gets shorter (§2023:8.5.1.10.3).
+  <br>**A formal reaches the argument's characters through its carrier** (`TextViews`, `HeldCharacters`): those of the argument's
+  area or cell BY REFERENCE, and those of the activation's own record BY CONTENT (`TextRecord`). A formal that is passed on is the
+  carrier it came in.
+  <br>**What the area costs is measured.** Below 100 positions, copying the item costs no more than keeping the area. A number in an
+  area is its bytes, so an ADD to it takes 1.1 to 1.7 times as long as to one held as its value, some 40 ns more; a store of
+  three characters into the same group composed from its items takes 250 ns more at 200 positions and 700 ns more at 1,000, so the
+  one store pays for several ADDs at any length above the limit. A national item in an area is its bytes, so a move of the whole item
+  decodes them; a bit item stored by one bit and then moved whole costs what it costs as a string. The guard is
+  `PartwiseItemCostTests`: the bytes one execution allocates are the same at a length and at eight times that length.
 - ~~**C — ByteCanonical**~~ — **DELETED (Step D).** The tier was reserved for puns observing a
   representation with "no fixed character image cross-view" (float, COMP-5, INDEX) and was to become a class-scoped
   `byte[]` canonical. It never needed to exist: once every numeric usage had a pinned `NumericByteForm`, those puns
@@ -877,7 +885,8 @@ banned substrate.)* See §14.8 for the `CobolString` and `CobolInspect`/`CobolSt
   TALLYING/REPLACING share a single left-to-right cycle, ISO §2023:14.9.22.4 GR8). Counters/COUNT route through
   `CobolNum` + `NumProfile` (a counter is NOT initialized, GR11). BACKWARD = reverse target+patterns, run forward,
   reverse back.
-- **STRING** seeds the working buffer from the dest's current value (GR7: only written positions change); pointer is
+- **STRING** writes into the receiver where its characters stand in an area, a cell or a formal's record (§4.2), and otherwise into a working
+  buffer seeded from the receiver's current value (GR7: only written positions change); pointer is
   a C# `int` round-tripped via `CobolNum`; overflow when pointer<1 or >len before a char move (GR8). Overlapping
   operands (§2023:14.9.43.4 GR10, Annex A.2 item 60) run IN PLACE, as libcob does (CONFORMANCE.md D-STR1 to D-STR3):
   `StringEmitter` stores the working image into identifier-3 and reads a sender or an identifier delimiter

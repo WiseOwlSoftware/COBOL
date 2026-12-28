@@ -250,24 +250,29 @@ public sealed class SymbolTable
         if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) CapacityRegisters.DeclareCapacityRegister(null, cap, item);
     }
 
-    /// <summary>The report-section-exclusive names of one report: the data-name of every report group description entry it writes
-    /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each
-    /// only when no data description entry of this element also declares it: a name also declared in ordinary storage resolves there
-    /// (§2023:8.4.2.1), so it is no report-section reference. Read off the written entries (<see cref="ReportModel.NamedEntries"/>):
-    /// the set is about names the programmer declared. The set §2023:13.18.16.3 SR2 asks of a CONTROL operand and
-    /// §2023:13.15.3 SR16 of a PRESENT WHEN condition.</summary>
-    internal List<string> ReportSectionOnlyNames(ReportModel model)
+    /// <summary>The names the reports of this element declare: the data-name of every report group description entry
+    /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each spelling once, the first written, and whether an entry
+    /// of the name holds a SUM clause. Read off the written entries (<see cref="ReportModel.NamedEntries"/>). A report is asked for its names by every word of every operand of its entries, so they
+    /// are one table; it is made again when an entry has been added.</summary>
+    internal IReadOnlyDictionary<string, bool> ReportEntryNames()
     {
-        var names = new List<string>();
-        foreach (var entry in model.NamedEntries)
-            if (entry.Name is { } name && !DataNames.DeclaresOwnDataName(name) && !names.Contains(name, CobolNames.Comparer))
-                names.Add(name);
+        var reports = _data.State.Reports.Declared;
+        int entries = reports.Sum(r => r.NamedEntries.Count);
+        if (_reportEntryNames is { } known && known.Reports == reports.Count && known.Entries == entries) return known.Names;
+        var names = new Dictionary<string, bool>(CobolNames.Comparer);
+        foreach (var entry in reports.SelectMany(r => r.NamedEntries))
+            if (entry.Name is { } name)
+                names[name] = entry.IsSumCounter || names.GetValueOrDefault(name);
+        _reportEntryNames = (reports.Count, entries, names);
         return names;
     }
 
-    /// <summary>The report-section-exclusive names of every report this element declares, each spelling once (the first written).</summary>
-    internal List<string> ReportSectionOnlyNames() =>
-        [.. _data.State.Reports.Declared.SelectMany(ReportSectionOnlyNames).Distinct(CobolNames.Comparer)];
+    private (int Reports, int Entries, IReadOnlyDictionary<string, bool> Names)? _reportEntryNames;
+
+    /// <summary>The report-section-exclusive names of this element, in the order written: those of <see cref="ReportEntryNames"/> that no data description entry of this element also declares: a name also
+    /// declared in ordinary storage resolves there (§2023:8.4.2.1), so it is no report-section reference. The set §2023:13.18.16.3 SR2 asks of a CONTROL operand and
+    /// §2023:13.15.3 SR16 of a PRESENT WHEN condition.</summary>
+    internal List<string> ReportSectionOnlyNames() => [.. ReportEntryNames().Keys.Where(name => !DataNames.DeclaresOwnDataName(name))];
 
     /// <summary>The words of <paramref name="words"/> that are ISO §2023:8.4.2.3.3 SR8's report section counters
     /// (<see cref="Declarations.IsReportSubscriptCounter"/>), each spelling once, in the order first written.</summary>
@@ -542,10 +547,10 @@ public sealed class SymbolTable
     /// groups acting as implicit qualifiers; below 2002 nothing narrows, the whole scope's candidates are counted, and the caller asks
     /// <see cref="DataForests.IsWithinRegion"/> of the one that survives. One name declared in the region and in another record is then
     /// §2023:8.4.2.2.3 SR1's ambiguity (COBOL1639), as in the procedure division.</summary>
-    internal NameCandidates<DataItem> IdentifyRegionOperand(DataItem region, WrittenDataName operand) =>
+    internal NameCandidates<DataItem> IdentifyRegionOperand(RegionNames region, WrittenDataName operand) =>
         Recorded(ClauseOperandsTakeImplicitQualifiers
-            ? SubtreeCandidates(region, operand.Name, operand.Qualifiers)
-            : DataNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(region.Root)), operand);
+            ? RegionCandidates(region, operand.Name, operand.Qualifiers)
+            : DataNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(region.Region.Root)), operand);
 
     /// <summary>The level-number, 66 or 88, of the entry of <paramref name="region"/> the written <paramref name="operand"/> refers to
     /// when no data item of the region's tree answers it (<see cref="IdentifyRegionOperand"/>), or null when neither kind does: a
@@ -559,6 +564,10 @@ public sealed class SymbolTable
         return RecordTree.DescendantsOf(region).Prepend(region).SelectMany(static d => d.Own88s)
             .Any(c => CobolNames.Same(c.Name, operand.Name) && QualifierChains.ConditionQualifierChainMatches(c, operand.Qualifiers)) ? 88 : null;
     }
+
+    /// <summary>The entries of the name in <paramref name="region"/> whose ancestor chain carries the written qualifiers (<see cref="QualifierChains.QualifierChainMatches"/>), counted like every candidate set.</summary>
+    private NameCandidates<DataItem> RegionCandidates(RegionNames region, string name, IReadOnlyList<string> qualifiers) =>
+        new([.. region.Named(name).Where(n => QualifierChains.QualifierChainMatches(n, qualifiers))]);
 
     /// <summary>A data division clause operand's candidate set, its occurrence recorded when the set references one
     /// (<c>ReferenceUniqueness.Referenced</c>): a clause operand
@@ -577,12 +586,12 @@ public sealed class SymbolTable
             Entries.Record(DataNames.DataEntryOf(referenced), new SymbolPosition(operand.Line, operand.Column), operand.Length);
     }
 
-    /// <summary>The candidate set of a written data-name within the record or table <paramref name="root"/> (itself included): a SORT
+    /// <summary>The candidate set of a written data-name within the record or table of <paramref name="root"/> (itself included): a SORT
     /// table key, §2023:14.9.40.3 SR14a) ("The data item identified by a key data-name shall be the same as, or subordinate to, the data
     /// item referenced by data-name-2"), narrowed by the written qualifiers and counted.</summary>
-    internal NameCandidates<DataItem> IdentifyWithin(DataItem root, WrittenQualifiedName written, bool report)
+    internal NameCandidates<DataItem> IdentifyWithin(RegionNames root, WrittenQualifiedName written, bool report)
     {
-        var candidates = SubtreeCandidates(root, written.Name, written.QualifierWords);
+        var candidates = RegionCandidates(root, written.Name, written.QualifierWords);
         if (report && _data.Uniqueness.Referenced(candidates) is { } one) RecordData(one, written, report);
         return candidates;
     }
@@ -652,7 +661,7 @@ public sealed class SymbolTable
         else
         {
             survivors = [];
-            foreach (var cand in candidates)
+            foreach (var cand in QualifierChains.Under(candidates, quals[0]))
                 if (QualifierChains.QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
                     survivors.Add(cand);
         }
@@ -694,13 +703,24 @@ public sealed class SymbolTable
             : 0;
     }
 
+    private readonly Dictionary<DataItem, (int MembersAdded, RegionNames? Names)> _subtreeNames = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>The §2023:8.4.2.2 candidate set of <paramref name="name"/> within one record: every entry of <paramref name="root"/>'s
     /// subtree (itself included) so named whose ancestor chain carries the written qualifiers (<see cref="QualifierChains.QualifierChainMatches"/>).
-    /// For the operands confined to one record: RENAMES data-name-2 / data-name-3 (§2023:13.18.45.3 SR4, "in the same record"), a
-    /// TYPEDEF clone's own OCCURS DEPENDING ON counter and a SORT table key. The tree walk, not the name index, because a TYPEDEF
+    /// For an operand that takes the groups above its subject as implicit qualifiers, a
+    /// TYPEDEF clone's own OCCURS DEPENDING ON counter among them; the operands confined to one record or table have its names in a table (<see cref="RegionNames"/>). The tree walk, not the name index, because a TYPEDEF
     /// template's members are off the name index (§2023:13.18.58.4 GR1). Counted like every other candidate set.</summary>
     private NameCandidates<DataItem> SubtreeCandidates(DataItem root, string name, IReadOnlyList<string> quals)
     {
+        // The second question of a group that has not grown since the first is answered from its table of names, which each group a long record's
+        // entries ask of, one after another, makes once.
+        if (_subtreeNames.TryGetValue(root, out var known) && known.MembersAdded == root.MembersAdded)
+        {
+            var names = known.Names ?? new RegionNames(root);
+            _subtreeNames[root] = (root.MembersAdded, names);
+            return RegionCandidates(names, name, quals);
+        }
+        _subtreeNames[root] = (root.MembersAdded, null);
         List<DataItem> hits = [];
         void Walk(DataItem n)
         {

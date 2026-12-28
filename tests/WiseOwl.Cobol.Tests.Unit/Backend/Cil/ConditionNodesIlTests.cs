@@ -57,11 +57,11 @@ public sealed class ConditionNodesIlTests
             // a boolean comparison extends with boolean zero (§2023:8.8.4.2.8)
             Method("BooleanEqual", [P("a", Str), P("b", Str)], _ => k.Against0(RelationalOperator.Equal, k.Compare(Arg(0, "a", Str), Arg(1, "b", Str), Weights.Boolean))),
             // flag AND 1 / divisor = 1: the right operand is not evaluated when the left is false
-            Method("And", [P("left", Bool), P("divisor", Int)], _ => k.Combine(LogicalOperator.And, Arg(0, "left", Bool),
-                b.Binary(BinaryOp.Equal, b.Binary(BinaryOp.Divide, k.I(1), Arg(1, "divisor", Int)), k.I(1)))),
-            Method("Or", [P("left", Bool), P("divisor", Int)], _ => k.Combine(LogicalOperator.Or, Arg(0, "left", Bool),
-                b.Binary(BinaryOp.Equal, b.Binary(BinaryOp.Divide, k.I(1), Arg(1, "divisor", Int)), k.I(1)))),
-            Method("Xor", [P("left", Bool), P("right", Bool)], _ => k.Combine(LogicalOperator.Xor, Arg(0, "left", Bool), Arg(1, "right", Bool))),
+            Method("And", [P("left", Bool), P("divisor", Int)], _ => k.Combined(LogicalOperator.And, [Arg(0, "left", Bool),
+                b.Binary(BinaryOp.Equal, b.Binary(BinaryOp.Divide, k.I(1), Arg(1, "divisor", Int)), k.I(1))])),
+            Method("Or", [P("left", Bool), P("divisor", Int)], _ => k.Combined(LogicalOperator.Or, [Arg(0, "left", Bool),
+                b.Binary(BinaryOp.Equal, b.Binary(BinaryOp.Divide, k.I(1), Arg(1, "divisor", Int)), k.I(1))])),
+            Method("Xor", [P("left", Bool), P("right", Bool)], _ => k.Combined(LogicalOperator.Xor, [Arg(0, "left", Bool), Arg(1, "right", Bool)])),
             Method("Not", [P("operand", Bool)], _ => k.Not(Arg(0, "operand", Bool))),
             // value < 0 over a 16-byte scaled value: Int128's operator method (§2023:8.8.4.2.4, the algebraic value)
             Method("IsBelowZero", [P("value", Wide)], _ => k.CompareValues(RelationalOperator.Less, Arg(0, "value", Wide), k.I(0))),

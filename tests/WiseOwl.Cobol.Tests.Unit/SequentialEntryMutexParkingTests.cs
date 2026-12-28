@@ -99,11 +99,11 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
                 {
                     Ok(u.Read(out _));
                     Ok(u.Rewrite(next));
-                    Assert.Single(MutexFiles(f));
+                    Assert.Equal(2, MutexFiles(f).Length);   // the READ holds the mutex shared, the REWRITE exclusively, each through its own endpoint
                 }
             }
             finally { SidecarLockFiles.RaceInjector.Value = null; }
-            Assert.Equal(1, publications);
+            Assert.Equal(2, publications);
             Ok(u.Close());
             Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
             Assert.Equal("D1D2D3", File.ReadAllText(f, Encoding.Latin1));

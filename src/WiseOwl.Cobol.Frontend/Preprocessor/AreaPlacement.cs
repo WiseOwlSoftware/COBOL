@@ -108,7 +108,7 @@ public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<st
         int previousLine = 0;
         foreach (var token in tokens)
         {
-            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF || MissingPeriodStream.IsVirtual(token)) continue;
+            if (token.Channel != TokenConstants.DefaultChannel || token.Type == TokenConstants.EOF || VirtualTokens.IsVirtual(token)) continue;
             bool beginsLine = token.Line != previousLine;
             previousLine = LastLineOf(token);
             if (beginsLine && PlacementAt(token.Line, token.Column, beginsLine: true, out _) == AreaPlacement.BeginsLineInAreaA)

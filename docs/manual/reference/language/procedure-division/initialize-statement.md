@@ -150,6 +150,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-DL1** (determination): [§2023:14.9.20.4 GR7](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr7)'s length-zeroing is the GR6c arm's rule, not a post-pass over all three sending-operand arms
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
+- **D-INITIALIZE-VALUE-OCCURRENCE** (determination): INITIALIZE with the VALUE phrase and an occurrence that the VALUE clause gives no value
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
@@ -159,6 +160,9 @@ The conformance statement records these entries for this entry's rules:
 - **Occurs-depending tables with TO VALUE.** The statement initializes the current number of occurrences, taken at
   its start, when the DEPENDING item is outside identifier-1, not the maximum that the VALUE clause uses when the program
   starts (D-ODO1).
+- **Occurrences without a value.** Where a table-format VALUE clause gives an occurrence no value, TO VALUE does not
+  select that occurrence, at `--std 2002` too: REPLACING or TO DEFAULT gives it a value, and without them it keeps the one
+  it has (D-INITIALIZE-VALUE-OCCURRENCE).
 - **Dynamic-length items.** The length becomes zero only where the default applies. TO VALUE restores the VALUE clause
   and REPLACING stores its value (D-DL1).
 - **Message tags.** WiseOwl COBOL provides the message control system (MCS), so message-tag items can be initialized.
@@ -176,7 +180,7 @@ For COBOL-85, see [INITIALIZE statement](../../../../reference/1985/procedure-di
   ([§2002:14.8.19.3 GR5](../../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)). From COBOL 2014, only the occurrences
   that the clause gives a value are receivers
   ([§2014:14.9.19.3 GR5](../../../../standard/2014/clause-14-9-19/#14-9-19-3-gr5)). WiseOwl COBOL leaves the other
-  occurrences to the REPLACING and DEFAULT phrases in every edition.
+  occurrences to the REPLACING and DEFAULT phrases in every edition (D-INITIALIZE-VALUE-OCCURRENCE).
 <!-- /hand:editions -->
 
 ## Examples

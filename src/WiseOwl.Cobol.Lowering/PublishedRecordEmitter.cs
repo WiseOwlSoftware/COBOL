@@ -43,7 +43,7 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
     /// entries; every other fixed table's array has its <see cref="DataItem.Occurs"/> (the maximum, for a DEPENDING ON
     /// item outside the record), and a dynamic-capacity table's array has its current capacity.
     /// <paramref name="Ordinal"/> is its first component's ordinal within its record's components
-    /// (<see cref="OrdinalWithin"/>).</summary>
+    /// (<see cref="OrdinalsWithin"/>).</summary>
     private sealed record Member(DataItem Item, string Name, HostType Type, ModuleType? Record, DataItem? Depending, int Ordinal)
     {
         public int Occurs => RecordLayout.DeclaredOccurrences(Item);
@@ -128,13 +128,14 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         // a member never spells its enclosing type (CS0542); the host entry class needs no reservation: the printer roots a nested type's static access at the module namespace
         scope.Reserve([name]);
         var members = new List<Member>();
+        var ordinals = OrdinalsWithin(group);
         foreach (var m in MembersOf(group))
         {
             string word = CsNames.Sanitize(m.CobolName!);
             string prop = CsNames.Allocate(word, scope);
             HostType type = HostSurface.TypeOf(m);
             string? record = type.Kind is HostTypeKind.Group ? CsNames.Allocate($"{word}_Record", scope) : null;
-            members.Add(new Member(m, prop, type, record is null ? null : new ModuleType($"{qualified}.{record}"), DependingInRecord(root, m), OrdinalWithin(group, m)));
+            members.Add(new Member(m, prop, type, record is null ? null : new ModuleType($"{qualified}.{record}"), DependingInRecord(root, m), ordinals[m]));
         }
         var self = new ModuleType(qualified);
         var r = new PublishedRecordMethods(self);
@@ -316,11 +317,15 @@ internal sealed class PublishedRecordEmitter(EmitBuilder b, string hostClass, Fu
         else if (m.Record is { } record) yield return Set(r, m, me, b.New(new CtorRef(record, [])));
     }
 
+    /// <summary>The places of the members of the group asked of last.</summary>
+    private (DataItem Group, IReadOnlyDictionary<DataItem, int> Starts)? _starts;
+
     /// <summary>The member's bit position in the image, relative to the record's own (<paramref name="group"/>'s) start at <c>__at</c>: the one placement walk
     /// (<see cref="BitLayout.ChildStarts"/>), and for an occurrence the one subscript stride.</summary>
     private EmitExpr Position(DataItem group, Member m, EmitExpr at, Local? occurrence)
     {
-        int rel = BitLayout.StartBitWithin(group, m.Item);
+        if (_starts is not { } read || !ReferenceEquals(read.Group, group)) _starts = read = (group, BitLayout.StartBitsWithin(group));
+        int rel = read.Starts.GetValueOrDefault(m.Item, -1);
         if (rel < 0)   // only a REDEFINES chain can be unplaced, and a redefiner is never a member (MembersOf)
             throw new InvalidOperationException(
                 $"PublishedRecordEmitter: the member '{m.Item.CobolName}' has no place in '{group.CobolName}'");

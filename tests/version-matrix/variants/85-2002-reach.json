@@ -1457,6 +1457,14 @@
    ],
    "judged": "Does a body group of relative lines not fit after a saved NEXT GROUP integer, and does the program read LINE-COUNTER on that page?",
    "why": "the printed lines are the same at both editions: only a reference to LINE-COUNTER shows the change"
+  },
+  "VCR-7.164": {
+   "tokens": [
+    "(?<!FUNCTION )SUM (?:OF )?[^ .(]+(?: (?:IN|OF) [^ .]+)* (?!(?:UPON|RESET|ROUNDED|COLUMN|COL|PIC|PICTURE|LINE|SIGN|USAGE|GROUP|BLANK|JUST|JUSTIFIED)(?: |$)|\\.)[^ .]+",
+    "(?<!FUNCTION )SUM (?:[^ .]+ )+SUM"
+   ],
+   "judged": "Does a SUM clause name several addends of which one has more decimal places than the sum counter, or a total that does not fit it?",
+   "why": "sum counters are written with the SUM clause; the function SUM is no such clause, and an entry with one addend gives one result"
   }
  }
 }

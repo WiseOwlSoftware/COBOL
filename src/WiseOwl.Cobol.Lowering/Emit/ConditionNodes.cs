@@ -59,14 +59,16 @@ internal readonly struct ConditionNodes(EmitBuilder b)
 
     // ── boolean composition ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The operator the bound logical operation names, over two <c>bool</c>s: the short-circuit AND and OR, and the exclusive OR (a non-short-circuit <c>^</c>).</summary>
-    public EmitExpr Combine(LogicalOperator op, EmitExpr left, EmitExpr right) => op switch
+    /// <summary>The operator the bound logical operation names, over its <c>bool</c> operands, one or more: the short-circuit AND and OR, and the exclusive OR (a non-short-circuit <c>^</c>).</summary>
+    public EmitExpr Combined(LogicalOperator op, IReadOnlyList<EmitExpr> operands) => op switch
     {
-        LogicalOperator.And => b.Logical(LogicalOp.AndAlso, left, right),
-        LogicalOperator.Or => b.Logical(LogicalOp.OrElse, left, right),
-        LogicalOperator.Xor => b.Binary(BinaryOp.Xor, left, right),
+        LogicalOperator.And => b.Chain(LogicalOp.AndAlso, operands),
+        LogicalOperator.Or => b.Chain(LogicalOp.OrElse, operands),
+        LogicalOperator.Xor => Xor(b, operands),
         _ => throw new ArgumentOutOfRangeException(nameof(op), op, "not a logical operator"),
     };
+
+    private static EmitExpr Xor(EmitBuilder b, IReadOnlyList<EmitExpr> operands) => operands.Aggregate((left, right) => b.Binary(BinaryOp.Xor, left, right));
 
     /// <summary><c>!operand</c>.</summary>
     public EmitExpr Not(EmitExpr operand) => b.Unary(UnaryOp.Not, operand);

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Verbs;
 /// The STRING (ISO/IEC 1989:2023 §2023:14.9.43) and UNSTRING (§2023:14.9.48) runtime kernels over the typed-native string
 /// substrate: values come in and go out as .NET <see cref="string"/>s; the POINTER item travels as a 1-based
 /// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand, each writing the one working image the
-/// statement holds; one
+/// statement holds, or a transfer of the receiver's own storage (<see cref="Control.StorageCell.StringTransfer"/>, <see cref="Control.TextViews.StringTransfer"/>) where its characters stand there; one
 /// <see cref="UnstringExtract"/> call per UNSTRING receiving area (plus one <see cref="UnstringSkipRun"/> after its
 /// INTO store when the statement has an ALL delimiter): the emitter unrolls the operand lists and stores the
 /// receivers back through the compiler's established store paths.
@@ -41,6 +41,21 @@ public static class CobolStringOps
     {
         var moved = Moved(image.Length, source, delimiter, ref pointer, ref overflow, out int at);
         moved.CopyTo(image.AsSpan(at));                              // GR7: only referenced positions change
+    }
+
+    /// <summary><see cref="StringTransfer"/> into the content of a dynamic-length item, whose size as a receiver is its maximum (determination D-DL2): the content grows to the last
+    /// position a character is moved to, spaces before it (ISO §2023:14.9.43.4 GR7, §2023:8.5.1.10.4), and never to the maximum.</summary>
+    /// <param name="content">The content of the receiving item.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="source">The characters of the sending operand; null counts as empty.</param>
+    /// <param name="delimiter">The DELIMITED BY operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The 1-based position of the receiving item the next character goes to.</param>
+    /// <param name="overflow">Whether the statement has overflowed.</param>
+    [GeneratedCodeCallable]
+    public static void DynStringTransfer(ref string content, int maxSize, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        var moved = Moved(maxSize, source, delimiter, ref pointer, ref overflow, out int at);
+        if (!moved.IsEmpty) content = Values.Text.CobolString.Spliced(content, at, moved);
     }
 
     /// <summary>The one rule of what a STRING sending operand moves, whatever holds the receiver: the characters of <paramref name="source"/> that go into a receiver of

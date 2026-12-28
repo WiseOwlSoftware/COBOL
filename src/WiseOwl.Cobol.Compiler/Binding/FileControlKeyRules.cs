@@ -145,7 +145,7 @@ internal static class FileControlKeyRules
             "data-name-1 and each data-name-2 shall be contained within the first n bytes of the record",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             f => f.RecordSizeVaries,
-            (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
+            (f, op) => BeyondMinimum(f, op) is not null,
             (f, op) => BeyondMinimumMessage(f, op, "n", "ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.12.2 SR4", "§2023:12.4.5.12.3 SR4", y2014: "§2014:12.4.4.11.2 SR4") + "")),
 
         // §2023:12.4.5.2 SR8 sentence 1, over the prime key clause. Screened on every organization except indexed,
@@ -228,7 +228,7 @@ internal static class FileControlKeyRules
             "each data-name-1 and data-name-2 shall be contained within the first x bytes of the record",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             f => f.RecordSizeVaries,
-            (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
+            (f, op) => BeyondMinimum(f, op) is not null,
             (f, op) => BeyondMinimumMessage(f, op, "x", "ISO " + op.Edition.CiteFrom2002("§2002:12.3.4.5.2 SR5", "§2023:12.4.5.6.3 SR5", y2014: "§2014:12.4.4.5.2 SR5") + "")),
 
         // SR7: the SUPPRESS WHEN literal-1. One numbered rule, three obligations, three rows with
@@ -412,8 +412,8 @@ internal static class FileControlKeyRules
     /// §2023:12.4.5.6.3 SR5, "contained within the first n bytes of the record, where n equals the minimum record size
     /// specified for the file"; §2023:13.18.43.4 GR9 supplies the minimum a RECORD clause leaves unstated; at --std 85 the minimum is the smaller of the format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14, never the maximum-sized RecordSizeRange of GR15: FileModel.SpecifiedMinRecordSize), else null.
     /// A key outside this file's records is SR2's to report, and is not measured here.</summary>
-    private static FileKeyMatching.KeyWindow? BeyondMinimum(FileModel f, DataItem? key, IReadOnlyList<int> occurrence) =>
-        FileKeyMatching.KeyWindowInFile(f, key, occurrence) is { } w && w.MaxEnd > f.SpecifiedMinRecordSize ? w : null;
+    private static FileKeyMatching.KeyWindow? BeyondMinimum(FileModel f, FileKeyOperand op) =>
+        FileKeyMatching.KeyWindowInFile(f, op.Item, op.Occurrence, op.PositionsIn(f).Offsets) is { } w && w.MaxEnd > f.SpecifiedMinRecordSize ? w : null;
 
     /// <summary>The key (the prime record key, or another alternate record key clause) whose leftmost byte
     /// position is the position of <paramref name="op"/>'s item (§2023:12.4.5.6.3 SR4), rendered for the message, else
@@ -426,19 +426,16 @@ internal static class FileControlKeyRules
         // SR4's last sentence: "This restriction does not apply in the case where either key is specified using the
         // SOURCE phrase": so a SOURCE-form subject has no rule here, and a SOURCE-form key is no other key to
         // coincide with (its clause's data-name-1 Item is null, and the prime's PrimeKey.Item is null).
-        if (op.Source is not null || FileKeyMatching.KeyWindowInFile(f, op.Item, op.Occurrence) is not { } mine) return null;
-        bool Same(DataItem? other, IReadOnlyList<int> occurrence) =>
-            FileKeyMatching.KeyWindowInFile(f, other, occurrence) is { } w && w.Offset == mine.Offset && w.FollowsVariable == mine.FollowsVariable;
-        if (Same(f.PrimeKey?.Item, f.PrimeKey?.Subscripts ?? [])) return $"the prime record key '{f.RecordKeyOperand?.Name}'";
-        for (int i = 0; i < f.AlternateKeyNames.Count; i++)
-            if (i != op.Ordinal && Same(f.AlternateKeyNames[i].Item, f.AlternateKeyNames[i].Subscripts))
-                return $"another alternate record key '{f.AlternateKeyNames[i].Operand.Name}'";
+        if (op.Source is not null || FileKeyMatching.KeyWindowInFile(f, op.Item, op.Occurrence, op.PositionsIn(f).Offsets) is not { } mine) return null;
+        foreach (int key in op.PositionsIn(f).Keys[(mine.Offset, mine.FollowsVariable)])
+            if (key != op.Ordinal)
+                return key < 0 ? $"the prime record key '{f.RecordKeyOperand?.Name}'" : $"another alternate record key '{f.AlternateKeyNames[key].Operand.Name}'";
         return null;
     }
 
     private static DiagnosticMessage BeyondMinimumMessage(FileModel f, FileKeyOperand op, string n, string citation, string unit = "bytes")
     {
-        string where = BeyondMinimum(f, op.Item, op.Occurrence) switch
+        string where = BeyondMinimum(f, op) switch
         {
             { FollowsVariable: true } w => $"follows a variable-length member of its record and can reach byte {w.MaxEnd}",
             { } w => $"occupies bytes {w.Offset + 1}..{w.MaxEnd} of the record",
@@ -550,14 +547,14 @@ internal static class FileControlKeyRules
             "each alternate record key must be contained within the first x character positions of the record",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
             f => f.RecordSizeVaries,
-            (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
+            (f, op) => BeyondMinimum(f, op) is not null,
             (f, op) => BeyondMinimumMessage(f, op, "x", "ANSI §1985:IX.2.5.3 SR5", "character positions"))
         { Supersedes = "SR-12.4.5.6.3-5" },
         new("1985-SR-IX.2.7.3-4", "IX.2.7.3", "ANSI §1985:IX.2.7.3 SR4",
             "the prime record key must be contained within the first x character positions of the record",
             FileKinds.Indexed, FileKeyRole.PrimeRecordKey,
             f => f.RecordSizeVaries,
-            (f, op) => BeyondMinimum(f, op.Item, op.Occurrence) is not null,
+            (f, op) => BeyondMinimum(f, op) is not null,
             (f, op) => BeyondMinimumMessage(f, op, "x", "ANSI §1985:IX.2.7.3 SR4", "character positions"))
         { Supersedes = "SR-12.4.5.12.3-4" },
 

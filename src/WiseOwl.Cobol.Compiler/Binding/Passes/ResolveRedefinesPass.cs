@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -95,13 +94,13 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // inside a record. Storage offsets are always measured from the record's own root (RenamesWindowTiler).
         foreach (var root in binder.Forests.RenamesOwners())
         {
-            RenamesWindowTiler? tiler = null;   // the record's one offset walk, taken once its first THROUGH alias is tiled
+            var record = new RenamesRecord(root, binder.Edition.Edition);
             foreach (var ren in root.Renames66)
             {
                 // An alias this walk refuses reports why while it is decided, and goes on the refusal ledger then, so a
                 // reference to it is that report's consequence (ReferenceResolver.ItemFailure).
                 int decided = binder.Edition.ErrorsRecorded;
-                ResolveAlias(binder, root, ren, ref tiler);
+                ResolveAlias(binder, record, ren);
                 if (binder.Edition.ErrorsRecorded == decided) continue;
                 binder.Edition.NoteEntryRefusalReported(ren);
                 ren.Renames!.From = ren.Renames.Thru = null;   // a refused alias stands for no item: a reference to it is the alias's fault, never data-name-2's
@@ -109,12 +108,12 @@ internal sealed class ResolveRedefinesPass : IBindPass
         }
     }
 
-    /// <summary>Resolve one level-66 alias <paramref name="ren"/> of <paramref name="root"/>: its operands, the §2023:13.18.45.3
-    /// screens of what they and the range may be, and the THROUGH form's storage window on the record's one offset walk
-    /// (<paramref name="tiler"/>, taken at the record's first THROUGH alias). Every refusal reports here, or was reported where its
+    /// <summary>Resolve one level-66 alias <paramref name="ren"/> of the record: its operands, the §2023:13.18.45.3
+    /// screens of what they and the range may be, and the THROUGH form's storage window on the record's one offset walk. Every refusal reports here, or was reported where its
     /// operand was captured (§2023:13.18.45.3 SR7).</summary>
-    private static void ResolveAlias(DataBinder binder, DataItem root, DataItem ren, ref RenamesWindowTiler? tiler)
+    private static void ResolveAlias(DataBinder binder, RenamesRecord record, DataItem ren)
     {
+        var root = record.Owner;
         var info = ren.Renames!;
         // SR4 confines both operands to this record, so the candidate set is the record's; it is counted:
         // two same-named items there are §2023:8.4.2.2.3 SR1's ambiguity, not the first found.
@@ -127,11 +126,11 @@ internal sealed class ResolveRedefinesPass : IBindPass
         }
         using var __q = binder.Edition.At(ren);
         string face = $"'{ren.DisplayName}' RENAMES";
-        info.From = binder.Uniqueness.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, info.FromOperand), face,
+        info.From = binder.Uniqueness.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(record.Names, info.FromOperand), face,
             info.FromOperand.Written, out bool fromAmbiguous);
         bool thruAmbiguous = false;
         info.Thru = info.ThruOperand is { } t
-            ? binder.Uniqueness.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(root, t), face, t.Written, out thruAmbiguous)
+            ? binder.Uniqueness.UniqueOrReportAmbiguous(binder.Symbols.IdentifyRegionOperand(record.Names, t), face, t.Written, out thruAmbiguous)
             : null;
         // Below 2002 the candidates are the whole scope's: a unique name outside this record is no operand.
         if (info.From is { } from0 && !DataForests.IsWithinRegion(from0, root)) info.From = null;
@@ -162,7 +161,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // §2023:13.18.45.3 SR8: what the range may hold, asked before either form binds: a
         // refused range never reaches the no-THRU forwarding or the tiler, which would otherwise model the
         // alias as a fixed window over storage that has no fixed extent.
-        if (RenamesRangeFault(binder.Edition.Edition, root, info.From, info.Thru) is { } rangeFault)
+        if (record.RangeFault(info.From, info.Thru) is { } rangeFault)
         {
             using var __s = binder.Edition.At(ren);
             binder.Edition.Error(DiagnosticArms.RenamesRangeContent.NoneItemsWithinRangeIncludingData, ren.DisplayName,
@@ -177,7 +176,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // (§2023:13.18.45.4 GR2, a re-grouping of the record's storage; the alias reads/writes as one elementary
         // ALPHANUMERIC item of the window's width), measured and tiled on the record's one offset walk
         // (RenamesWindowTiler over RecordLayout.BitOffsetsInRootWithEveryIndexOne).
-        tiler ??= new RenamesWindowTiler(root);
+        var tiler = record.Tiler;
         long areaStart = tiler.ExtentOf(info.From).Start, areaEnd = tiler.ExtentOf(info.Thru).End;
         long areaBits = areaEnd - areaStart + 1;
         // §2023:13.18.45.3 SR11: data-name-3 neither begins before data-name-2 nor ends at or before its end.
@@ -211,54 +210,6 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // The alias's length is the area's: the bytes its bits fill, which SR10 makes whole (§2023:8.5.1.6.3).
         ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
             Length: RecordLayout.ItemSize(areaBits / BitLayout.BitsPerCharacter), Digits: 0, Scale: 0, Signed: false);
-    }
-
-    /// <summary>The first §2023:13.18.45.3 SR8 violation among the items within a RENAMES range, as the clause of the
-    /// diagnostic naming the item and its shape, or null. SR8: "None of the items within the range,
-    /// including data-name-2 and data-name-3, if specified, shall be of class object, message-tag, or pointer, a
-    /// strongly-typed group item, an item subordinate to a strongly-typed group item, a variable-length data item, or
-    /// an occurs-depending table."
-    /// <para>the RANGE is §2023:13.18.45.4 GR2's: every entry from data-name-2 through the last entry of data-name-3's
-    /// subtree, in declaration order (groups and elementary items alike, a REDEFINES view among them) or, without
-    /// THROUGH, data-name-2 and its subordinates (GR1). It is enumerated over the declaration tree, not over storage
-    /// offsets, because the offending shapes are exactly the ones storage offsets cannot see: a dynamic-length item
-    /// has zero fixed width, and a dynamic-capacity or occurs-depending table's extent is not its declared one.</para>
-    /// <para>The strongly-typed arms are enforced with the rest of the strong-type rules they share a sentence
-    /// with, <c>CheckStrongTypeDeclarations</c> (§2023:13.18.57.3 SR3, COBOL1532); this screen owns the other three.
-    /// The class arm reads §2023:13.18.60.3 SR14's phrase reader, whose five phrases are exactly the usages of classes
-    /// object (OBJECT REFERENCE), message-tag (MESSAGE-TAG) and pointer (POINTER, PROGRAM-POINTER,
-    /// FUNCTION-POINTER).</para></summary>
-    private static string? RenamesRangeFault(EditionInfo edition, DataItem record, DataItem from, DataItem? thru)
-    {
-        var ordered = RecordTree.SelfAndDescendantsOf(record).ToList();
-        int first = ordered.IndexOf(from);
-        var last = thru ?? from;
-        int lastAt = ordered.IndexOf(last);
-        if (first < 0 || lastAt < 0) return null;   // not in this record: reported by the operand resolution
-        int end = lastAt;
-        while (end + 1 < ordered.Count && OdoModel.IsWithin(ordered[end + 1], last)) end++;   // last's subtree
-        for (int i = first; i <= end; i++)
-        {
-            var d = ordered[i];
-            string name = $"'{d.DisplayName}'";
-            if (VariableLengthCompatibility.IsVariableLengthDataItem(d))
-                return $"{name} is a variable-length data item — "
-                    + (d.IsDynamicTable ? "a dynamic-capacity table" : "a dynamic-length elementary item")
-                    + $" ({edition.CiteRuleFrom2014("§2014:8.5.1.8", "§2023:8.5.1.11.1")})";
-            if (d.OccursSpec is { DependingOperand: not null })
-                return $"{name} is an occurs-depending table";
-            if (d is { IsGroup: false, DescriptionRefused: false }
-                && (ItemCategory.Sr14PhraseOf(d.Pic?.Usage) ?? ItemCategory.Sr14PhraseOf(d.OwnUsage)) is { } phrase)
-                return $"{name} is described with USAGE {phrase} — of class " + phrase switch
-                {
-                    "OBJECT REFERENCE" => "object",
-                    "MESSAGE-TAG" => "message-tag",
-                    "POINTER" or "PROGRAM-POINTER" or "FUNCTION-POINTER" => "pointer",
-                    _ => throw new System.Diagnostics.UnreachableException(
-                        $"§2023:13.18.60.3 SR14 phrase '{phrase}' has no §2023:8.5.2 class in the RENAMES SR8 screen"),
-                };
-        }
-        return null;
     }
 
     /// <summary>The entry-level rules over the resolved pair (subject, data-name-2), asked once per REDEFINES clause by

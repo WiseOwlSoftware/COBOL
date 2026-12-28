@@ -115,7 +115,7 @@ public sealed class IlTypeRef : IlNamedType
     public override bool IsValueType { get; }
 
     /// <inheritdoc/>
-    public override string FullName => Enclosing is { } e ? $"{e.FullName}+{Name}" : Namespace.Length == 0 ? Name : $"{Namespace}.{Name}";
+    public override string FullName => field ??= Enclosing is { } e ? $"{e.FullName}+{Name}" : Namespace.Length == 0 ? Name : $"{Namespace}.{Name}";
 
     /// <inheritdoc/>
     public override string ToString() => $"[{Assembly.Name}]{FullName}";
@@ -380,7 +380,7 @@ public sealed class IlTypeDef : IlNamedType
     public override string Name { get; }
 
     /// <inheritdoc/>
-    public override string FullName => DeclaringType is { } d ? $"{d.FullName}+{Name}" : Namespace.Length == 0 ? Name : $"{Namespace}.{Name}";
+    public override string FullName => field ??= DeclaringType is { } d ? $"{d.FullName}+{Name}" : Namespace.Length == 0 ? Name : $"{Namespace}.{Name}";
 
     /// <summary>The TypeDef flags (ECMA-335 II.23.1.15).</summary>
     public TypeAttributes Flags { get; }

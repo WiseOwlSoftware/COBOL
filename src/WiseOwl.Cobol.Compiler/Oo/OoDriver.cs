@@ -173,7 +173,7 @@ internal sealed class OoDriver(BindSession session)
     /// implicitly specified in the configuration section of a source unit that contains other source units apply to
     /// each directly or indirectly contained source unit"), so a method's function-identifier and CALL
     /// program-prototype-name resolve through the same two lookups a program's do.</summary>
-    public void BindClassBody(OoClassUnit cls, IReadOnlyList<BoundUnit> group)
+    public void BindClassBody(OoClassUnit cls, ProgramNameVisibility programs)
     {
         var repository = session.Repository;
         // §2023:12.3.8.4 GR10a / GR11 a): "specified PREVIOUSLY" is relative to the class definition whose REPOSITORY
@@ -183,7 +183,7 @@ internal sealed class OoDriver(BindSession session)
         RepositoryPrototypeBinder.ResolveFunctions(data, unit: null, repository, position, session.Binders);
         // A method contains no program and is contained in none: a CALL or CANCEL literal of its body reaches an outermost program of
         // the compilation group (§2023:8.4.6.3 SR3), the scope both rosters' binders carry.
-        Func<ExternalizedProgramName, BoundUnit?> programReached = name => ProgramNameVisibility.ReachedFrom(caller: null, name, group);
+        Func<ExternalizedProgramName, BoundUnit?> programReached = name => programs.ReachedFrom(caller: null, name);
         var binder = new StatementBindContext(data)
         {
             OoClasses = session.OoClasses,

@@ -201,6 +201,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
         // The operands as written, left to right (§2023:14.6.4 GR7). Identifier-1 is bound already; it is a sending operand where the
         // statement does not store into it (§2023:14.9.22.3 SR8).
         var order = host.OperandOrder.Operands(identificationStep: true);
+        order.StoresBegin();   // identifier-1 is read again after a counter's store too (D-INS1)
         if (ins.inspectReplacingPhrase() is null && ins.inspectConvertingPhrase() is null) order.Operand(() => targetOperand);
         else order.Receiving(() => (targetOperand as BoundFieldOperand)?.Place);
         BoundStatement? refusal = targetOperand is BoundOperandError ? BoundRejected.Reported(ctx.Edition) : null;
@@ -336,6 +337,8 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
         // passes): every operand's subscripts / reference modifier are identified here, left to right, ahead of the statement (BoundIdentify), so a
         // subscript that names a TALLYING counter (`YE(J) … TALLYING J`) still addresses the item the statement identified when the replaced image
         // is stored, and a REPLACING operand `T(ND)` reads the occurrence ND named before the tally incremented it.
+        // A counter is stored before later operands are read (GR19 for a format 3's REPLACING half; D-INS1 for a later tallying operand).
+        order.ReadAtTheirTurnAfterStoresInto(tallying.Select(t => t.Counter));
         var identification = new OperandIdentification(ctx.Data);
         var identifiedTarget = identification.Identify(order.Of(targetOperand));
         var identifiedTallying = new List<BoundInspectTally>(tallying.Count);

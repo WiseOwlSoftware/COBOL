@@ -77,8 +77,8 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-- COBOL 2002 has no rule against a repeated interface-name or parameter-name. WiseOwl COBOL refuses a repeated
-  interface-name with `--std 2002` too.
+- COBOL 2002 has no rule against a repeated interface-name or parameter-name. With `--std 2002`, an interface-name
+  written twice in the INHERITS clause is inherited once.
 - Otherwise the 2014 and 2002 editions state the same rules.
 <!-- /hand:editions -->
 

@@ -108,7 +108,7 @@ static ~[System.Runtime]System.Int128::Sign(~[System.Runtime]System.Int128)i4
 static ~[System.Runtime]System.Double::IsNegative(r8)bool
 static [System.Runtime]System.Object::ReferenceEquals(object,object)bool
 #
-# STRING and UNSTRING (Verbs/StringEmitter.cs): a dynamic-length STRING receiver's working image is its content padded to the maximum size (D-DL2).
+# STRING, UNSTRING and INSPECT operands (Emit/OperandCharacters.cs): the characters of a numeric item, padded to the positions its DISPLAY form has.
 instance [System.Runtime]System.String::PadRight(i4)string
 instance [System.Runtime]System.String::TrimEnd()string
 #

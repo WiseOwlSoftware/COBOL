@@ -38,6 +38,8 @@ internal sealed class HandleRegionLocks(SafeFileHandle handle, bool writable) : 
     private sealed class HandleHost : IRegionLockHost
     {
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new HandleRegionLocks(handle, writable);
+
+        public HoldCost HoldCost => OperatingSystem.IsWindows() ? HoldCost.Independent : HoldCost.PerRun;
     }
 
     /// <summary>Every byte this endpoint holds, and whether exclusively: what <see cref="Dispose"/> unlocks. A hold does
@@ -73,6 +75,9 @@ internal sealed class HandleRegionLocks(SafeFileHandle handle, bool writable) : 
         if (_disposed || handle.IsClosed) return RegionLockResult.Unavailable;
         if (OperatingSystem.IsWindows())
         {
+            // A record's byte is always held exclusively here (ExclusiveNeedsWritableHandle), so the question need not take it.
+            if (HostRegionLocks.IsRecordLockByte(offset)
+                && WindowsByteRangeLocks.HeldExclusivelyByAnother(handle, offset) is var answer and not RegionLockResult.Unavailable) return answer;
             var taken = WindowsByteRangeLocks.Lock(handle, offset, 1, exclusive: true, wait: false);
             if (taken == RegionLockResult.Ok) WindowsByteRangeLocks.Unlock(handle, offset, 1);
             return taken;

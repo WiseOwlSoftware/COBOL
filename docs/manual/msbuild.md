@@ -267,6 +267,7 @@ Where .NET has a property for something, that one is used:
 | `NoWarn` | the diagnostic codes not to report; the C# and NuGet codes in it are not the compiler's. An unknown COBOL code here or in the next three is the warning COBOLSDK06, and an error in `CobolSuppress` |
 | `TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors` | which warnings are errors |
 | `DebugType` | `none` leaves the `.pdb` file out of the output |
+| `ConcurrentGarbageCollection` | `false` unless the project sets it, as in the runtime configuration the `cobol` command writes: with `true`, a recursion of many thousand activations takes longer |
 | `AssemblyName` | the name of the assembly, and so of its .NET namespace |
 | `Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`, `Company`, `Product`, `Description`, `Copyright`, `NeutralLanguage` and the `AssemblyMetadata` items | what the assembly states of itself, by the .NET SDK's rules for a C# project; `GenerateAssemblyInfo` set to `false` leaves it out |
 | `SignAssembly` with `AssemblyOriginatorKeyFile` | the assembly has the strong name of that key and is signed with it; `PublicSign` and `DelaySign` work too. The key is a file that `sn -k` writes, not a `.pfx` file or a key container |

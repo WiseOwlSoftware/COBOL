@@ -251,6 +251,31 @@ public sealed class OoClassSymbol
         return BaseCallReach(position, slot);
     }
 
+    /// <summary>The methods the types of this class's emitted derivation render, from the type at <paramref name="position"/> (0: the class's own type; k: its k-th copy) down
+    /// through the emitted bases, each with the position of its type in the derivation of the class that is there. The first of a CLR member is what
+    /// <see cref="SelfCallReach"/> answers for it, and the next one below a method what <see cref="BaseCallReach"/> answers there, for every member of the derivation in one walk.</summary>
+    public IEnumerable<(int Position, OoMethodSymbol Method)> RenderedMethods(int position)
+    {
+        for (OoClassSymbol? host = this; host is not null; host = host.EmittedBase, position = 0)
+        {
+            if (position == 0)
+                foreach (var own in host.Methods.Concat(host.FactoryMethods)) yield return (0, own);
+            if (host._superclasses.Count < 2) continue;
+            // A copy renders what no class of the emitted base's lineage inspected before the copied class defines (CopyRenders).
+            var derived = new HashSet<OoClassSymbol>(host.EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
+            var defined = new HashSet<MethodSlotKey>();
+            int copy = 0;
+            foreach (var c in host.Lineage().Skip(1))
+            {
+                var methods = c.Methods.Concat(c.FactoryMethods);
+                if (derived.Contains(c)) defined.UnionWith(methods.Select(static m => m.Slot));
+                else if (++copy >= position)
+                    foreach (var m in methods)
+                        if (!defined.Contains(m.Slot)) yield return (copy, m);
+            }
+        }
+    }
+
     /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
     /// <paramref name="position"/> of this class's emitted derivation, is a C# base call: the derivation reaches the selected
     /// method below the caller. Where it does not, the call reaches the selected method's SUPER target (<see cref="SuperTargets"/>)
@@ -511,11 +536,13 @@ public sealed class OoClassSymbol
     /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
     /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)
     /// iterates this, never <see cref="Superclasses"/> in a loop of its own.</summary>
-    public IEnumerable<OoClassSymbol> Lineage()
+    public IEnumerable<OoClassSymbol> Lineage() => LineageOf([this]);
+
+    /// <summary>The classes of the lineages of <paramref name="classes"/> (<see cref="Lineage"/>), one lineage after another, each class once.</summary>
+    public static IEnumerable<OoClassSymbol> LineageOf(IEnumerable<OoClassSymbol> classes)
     {
         var seen = new HashSet<OoClassSymbol>(ReferenceEqualityComparer.Instance);
-        var pending = new Stack<OoClassSymbol>();
-        pending.Push(this);
+        var pending = new Stack<OoClassSymbol>(classes.Reverse());
         while (pending.Count > 0)
         {
             var c = pending.Pop();
@@ -560,8 +587,17 @@ public sealed class OoClassSymbol
     /// (<see cref="MethodRoster.Distinct"/>), over the classes of its <see cref="Lineage"/> that are neither <paramref name="containing"/>
     /// nor a subclass of it. In a lineage of single superclasses they are the containing class's superclass's whatever the runtime
     /// class; a lineage that reaches another arm before it can have others.</summary>
-    public IReadOnlyList<OoMethodSymbol> SuperSearchMethods(OoClassSymbol containing, ExternalizedMethodName key, bool factory) =>
-        MethodRoster.Distinct(Lineage().Where(c => !c.Lineage().Contains(containing, ReferenceEqualityComparer.Instance)).Select(c => c.OwnMethod(key, factory)));
+    public IReadOnlyList<OoMethodSymbol> SuperSearchMethods(OoClassSymbol containing, ExternalizedMethodName key, bool factory)
+    {
+        var ignored = new Dictionary<OoClassSymbol, bool>(ReferenceEqualityComparer.Instance) { [containing] = true };
+        return MethodRoster.Distinct(Lineage().Where(c => !IsIgnored(c)).Select(c => c.OwnMethod(key, factory)));
+
+        bool IsIgnored(OoClassSymbol c)
+        {
+            if (!ignored.TryGetValue(c, out bool subclass)) ignored.Add(c, subclass = c._superclasses.Exists(IsIgnored));
+            return subclass;
+        }
+    }
 
     /// <summary>The names this class's own type resolves, for its universal dispatch and, where there are several methods, for the CLR member that
     /// presents them to a typed invocation: for each, the methods of the name it asks, in the order §2023:9.3.6

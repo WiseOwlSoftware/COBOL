@@ -184,7 +184,7 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm InheritsFromNamesMoreThanOnce = new(DiagnosticCatalog.InheritsClauseRule,
             "interface '{0}': INHERITS FROM names '{1}' more than once; a given interface-name shall not appear more than once in "
             + "an INHERITS clause ({rule0})",
-            new ArmCitation("§2023:11.6.3 SR6", "§2023:11.6.3 SR6", "§2002:11.2.2 SR8", "§2014:11.6.2 SR6"));
+            new ArmCitation("§2023:11.6.3 SR6", "§2023:11.6.3 SR6", null, "§2014:11.6.2 SR6"));
 
         public static readonly DiagnosticArm InheritsGraphCyclicInterfaceName2 = new(DiagnosticCatalog.InheritsClauseRule,
             "interface '{0}': the INHERITS graph is cyclic; interface-name-2 shall not inherit directly or indirectly from "

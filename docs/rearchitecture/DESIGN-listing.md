@@ -1318,7 +1318,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       and the table reads the text it holds, in the referencing element's scope as before. No caller handles the name, so rule (3) has
       nothing to see, and the written word (the USAGE clause's TO phrase, a `ref` slot of the grammar) is the occurrence step 7b records
       where it is declared.
-    - *The AS NESTED table is keyed by an externalized name (correction, slice 6).* `StatementBindContext.NestedCallables` is read with the name
+    - *The AS NESTED table is keyed by an externalized name (correction, slice 6).* `StatementBindContext.NestedCallable` is asked with the name
       a CALL's literal-1 forms (§2023:14.9.4.3 SR15), compared by the implementor's mapping rule exactly as the run-time program table
       compares it (`ExternalizedNames`, DOC-A.1-68), never a word the program writes. Like slice 2's tables keyed by no COBOL user word,
       it is keyed by a type that says so, `ExternalizedProgramName` (in the model layer, which the bound layer's `StatementBinder` may

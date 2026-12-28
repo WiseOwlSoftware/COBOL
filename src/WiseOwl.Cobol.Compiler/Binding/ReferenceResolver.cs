@@ -192,13 +192,14 @@ public sealed class ReferenceResolver
     /// <summary>The one question a report asks first: may this resolution report about
     /// <paramref name="written"/> under <paramref name="rule"/>? False on the <see cref="Prober"/> (a probe never
     /// reports) and for a written reference already reported under the rule (one report per source node, even when a
-    /// statement binder resolves the same node more than once); true exactly once otherwise.</summary>
+    /// statement binder resolves the same node more than once); true exactly once otherwise. While no diagnostic is kept
+    /// (<see cref="EditionContext.KeepsReports"/>) the ledger is asked and not written: the operand is bound again where its report is kept.</summary>
     internal bool ReportOnce(object written, ReferenceReportRule rule = ReferenceReportRule.Reference) =>
-        !Probing && Reports.First(rule, written);
+        !Probing && (_data.Edition.KeepsReports ? Reports.First(rule, written) : !Reports.Holds(rule, written));
 
     /// <summary><see cref="ReportOnce(object, ReferenceReportRule)"/> of a reference: the node it is written at is what is counted.</summary>
     internal bool ReportOnce(WrittenReference written, ReferenceReportRule rule = ReferenceReportRule.Reference) =>
-        !Probing && Reports.First(rule, written.Node);
+        ReportOnce(written.Node, rule);
 
     /// <summary>The resolver of the references written at <paramref name="reportSite"/>: the same binder, statement site,
     /// report ledger and place builder.</summary>

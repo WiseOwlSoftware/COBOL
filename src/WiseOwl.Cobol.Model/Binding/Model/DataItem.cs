@@ -713,7 +713,11 @@ public sealed class DataItem
     {
         member.ClrName = CsNames.Allocate(member.ClrName, _memberNames ??= CsNameScope.RecordStruct());
         _children.Add(member);
+        for (var group = this; group is not null; group = group.Parent) group.MembersAdded++;
     }
+
+    /// <summary>How many times a member has been added to this group or to one under it: while the number stands, the group's subordinates are the same.</summary>
+    public int MembersAdded { get; private set; }
 
     /// <summary>The level-88 condition-names whose conditional variable is this item (ISO §2023:13.16.3 SR24). Normally these
     /// also live in the symbol table's condition-names (the by-name index), but a TYPEDEF template keeps them only

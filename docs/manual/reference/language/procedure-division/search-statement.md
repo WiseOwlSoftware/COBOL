@@ -166,6 +166,7 @@ elements the index indicates is undefined ([§2023:14.9.37.4 GR7](../../../../st
 The conformance statement records these entries for this entry's rules:
 
 - **D-DEBUG-WHOLE-TABLE** (determination): a statement that names a whole table
+- **D-INCREMENT** (determination): the arithmetic of a value that the standard increments or sets without naming a statement ([§2023:14.9.28.4 GR13](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13), [§2023:14.9.22.4 GR12](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr12), [§2023:14.9.37.4 GR3](../../../../standard/2023/clause-14-9-37/#14-9-37-4-gr3), [§2023:14.9.48.4 GR6](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr6))
 - **D-SRCH-DYN** (determination): which enclosing occurrence bounds a SEARCH of a dynamic-capacity table nested under other tables
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
 - **DOC-A.1-170** (Annex A.1, implementor-defined): SEARCH ALL statement — varying of the search index during the search operation
@@ -176,7 +177,8 @@ The conformance statement records these entries for this entry's rules:
   relies on the order the KEY phrase states: in a table that is not in that order it can miss an element that satisfies
   the WHEN phrase, but it never succeeds at one that does not. Search an unordered table with format 1, or sort it first.
   An empty table is unsuccessful with the index at 1. After an unsuccessful search the index holds the last element
-  tested; do not rely on it.
+  tested, and after a search that an exception condition in the WHEN phrase interrupts, the element it was testing. Do not
+  rely on either.
 - **The index's range** (**DOC-A.1-128**). An index holds an occurrence number as a signed 64-bit integer, so it can hold
   a number outside the table. A format 1 SEARCH that starts outside the table is unsuccessful at once.
 - **Nested dynamic-capacity tables** (**D-SRCH-DYN**). The current capacity that ends the search is the one for the outer

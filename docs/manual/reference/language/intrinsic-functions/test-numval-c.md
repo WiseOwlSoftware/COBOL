@@ -52,6 +52,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-TABLE-21-WIDER-ARGUMENTS** (determination): SMALLEST-ALGEBRAIC and TEST-NUMVAL-C take the arguments of their own rules, not the wider cells of the summary table
 - **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **DOC-A.1-90** (Annex A.1, implementor-defined): Function-identifier — the result when argument rules are violated and checking for EC-ARGUMENT-FUNCTION is not enabled
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -59,6 +60,8 @@ The conformance statement records these entries for this entry's rules:
   ([COBOL1627](../../../../reference/diagnostics/cobol1627/), entry **D-TABLE-21-WIDER-ARGUMENTS**).
 - Without argument-2 and LOCALE, a compilation unit that declares more than one currency string draws
   [COBOL1644](../../../../reference/diagnostics/cobol1644/).
+- When the value of argument-2 at run time is no valid currency string and checking for EC-ARGUMENT-FUNCTION is off, the
+  result is the length of argument-1 plus 1 (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

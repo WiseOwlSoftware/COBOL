@@ -298,8 +298,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary><see cref="WrittenListReader.ReadByDeclarations"/> of a list of this unit: every '(' in it given to its owner, or the first
     /// one that has none.</summary>
+    private readonly HashSet<Antlr4.Runtime.ParserRuleContext> _listsRead = new(ReferenceEqualityComparer.Instance);
+
     internal Core.SubscriptPartContext? ReadList(Func<Antlr4.Runtime.ParserRuleContext?> list) =>
-        WrittenListReader.ReadByDeclarations(list, CannotBeSubscripted, data.Edition.Edition, data.CobolWords);
+        WrittenListReader.ReadByDeclarations(list, CannotBeSubscripted, _listsRead, data.Edition.Edition, data.CobolWords);
 
     /// <summary>The one declaration-informed <c>'('</c> predicate, the
     /// segmenter's question "does this name own the <c>'('</c> that follows it, or does that paren open a new
@@ -349,7 +351,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>True when one subscript segment is the bare word <c>ALL</c> (§2023:8.4.2.3.3 SR6): the one test, asked by
     /// the reference reader and the table(ALL) intrinsic argument alike.</summary>
-    internal static bool IsAllSegment(PositionSegment segment) => segment.Tokens is [{ Type: Core.ALL }];
+    internal static bool IsAllSegment(PositionSegment segment) => segment.Operand is null && segment.Tokens is [{ Type: Core.ALL }];
 
     /// <summary>§2023:8.4.2.3.3 SR7, "ALL shall not be specified if qualified-condition-name-1 is specified": the subscript all of a
     /// condition-name is refused wherever the reference stands, so this rule is its report and not the list of the places SR6 admits

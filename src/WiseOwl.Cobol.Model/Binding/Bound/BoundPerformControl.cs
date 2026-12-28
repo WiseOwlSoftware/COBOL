@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -47,7 +48,23 @@ public enum VaryingOperandKind
 /// <para><paramref name="FromKind"/> is the FROM operand's §2023:14.9.28.2 brace-group kind, decided by the binder so
 /// the emitter's §2023:14.9.28.4 GR3 guard asks the rule's question instead of a node's C# type.</para></summary>
 public sealed record VaryingLevel(BoundSetTarget Var, BoundExpr From, BoundExpr By, BoundCondition Until,
-    VaryingOperandKind FromKind);
+    VaryingOperandKind FromKind)
+{
+    /// <summary>The MOVE that sets the numeric induction variable <paramref name="variable"/> to the FROM operand. §2023:14.9.28.4 GR12 makes the initialization value of an identifier "the
+    /// content of the data item referenced by that identifier" and GR13 a sets the variable to it (§1985:VI.6.21.4 GR10d: "is set to literal-1 or the current value of the data item"): one item
+    /// takes the content of another and nothing is computed, so it is the elementary MOVE (§2023:14.9.25.4 GR6) at every edition and in every arithmetic mode, the sender's sign over a value that
+    /// truncates to zero included. The storage analysis and the lowering both ask it here. The activations of the operand are the setting operation's own statements and precede the MOVE.</summary>
+    public BoundMove InitialMove(Place variable) => new(InitialValue(From is BoundPerEvaluationExpr window ? window.Inner : From), [variable]);
+
+    /// <summary>The FROM operand as a sending operand. A literal keeps the sign it is written with (§2023:8.3.3.3.2 SR2), <c>-0</c> and a value that truncates to zero included.</summary>
+    private BoundOperand InitialValue(BoundExpr from) => from switch
+    {
+        BoundNumRef item => item.AsOperand(),
+        BoundNumLiteral literal => literal.AsOperand(),
+        BoundNegate { Operand: BoundNumLiteral literal } => literal.AsOperand() with { Text = "-" + literal.Text },
+        _ => new BoundComputedOperand(from) { FunctionValue = FromKind is VaryingOperandKind.Identifier },
+    };
+}
 
 /// <summary><c>PERFORM … VARYING v FROM f BY b UNTIL c [AFTER …]…</c> (ISO §2023:14.9.28, the VARYING phrase of
 /// Formats 1 and 2, §2023:14.9.28.4 GR13): nested

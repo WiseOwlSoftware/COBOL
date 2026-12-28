@@ -176,15 +176,9 @@ internal sealed class Declarations
     public List<DeclarationFact> ReportEntriesNamed(string name, IReadOnlyList<string> qualifiers) =>
         _table.Reports.EntryDeclarations(name, qualifiers);
 
-    /// <summary>True when <paramref name="name"/> is defined in the report section and nowhere else (<see cref="SymbolTable.ReportSectionOnlyNames(ReportModel)"/>):
+    /// <summary>True when <paramref name="name"/> is defined in the report section and nowhere else (<see cref="SymbolTable.ReportSectionOnlyNames"/>):
     /// the test §2023:13.18.16.3 SR2 needs of a CONTROL operand and §2023:13.15.3 SR16 of a PRESENT WHEN condition.</summary>
-    public bool IsReportSectionOnlyName(string name)
-    {
-        foreach (var r in _data.State.Reports.Declared)
-            foreach (var n in _table.ReportSectionOnlyNames(r))
-                if (CobolNames.Same(n, name)) return true;
-        return false;
-    }
+    public bool IsReportSectionOnlyName(string name) => _table.ReportEntryNames().ContainsKey(name) && !_table.DataNames.DeclaresOwnDataName(name);
 
     /// <summary>Is <paramref name="word"/> one of the identifiers ISO §2023:8.4.2.3.3 SR8 bars as a report section subscript: the
     /// LINE-COUNTER or PAGE-COUNTER register, or a sum counter: the name of a report section entry (and of no ordinary-storage
@@ -192,13 +186,12 @@ internal sealed class Declarations
     public bool IsReportSubscriptCounter(string word) =>
         CobolNames.Same(word, "LINE-COUNTER")
         || CobolNames.Same(word, "PAGE-COUNTER")
-        || (!_table.DataNames.DeclaresOwnDataName(word) && _data.State.Reports.Declared.Any(r => r.NamedEntries.Any(e =>
-            e.IsSumCounter && CobolNames.Same(e.Name, word))));
+        || (_table.ReportEntryNames().GetValueOrDefault(word) && !_table.DataNames.DeclaresOwnDataName(word));
 
     /// <summary>Whether <paramref name="word"/> is the name of a sum counter of <paramref name="report"/>: §2023:13.18.53.3 SR4's
     /// other admitted report-section item of a SOURCE clause ("a sum counter defined in the current report").</summary>
     public bool IsSumCounterOf(ReportModel report, string word) =>
-        report.SumFamilies.Any(f => f.Name is { } sn && CobolNames.Same(sn, word));
+        report.SumFamiliesByName[word].Count > 0;
 
     /// <summary>Is a SUM addend written <paramref name="name"/> OF <paramref name="qualifiers"/> SR4's <c>data-name-1</c> (a report
     /// section item) rather than SR5's identifier-1 (ISO §2023:13.18.54.3)? A name declared in the report section and nowhere else
@@ -207,7 +200,7 @@ internal sealed class Declarations
     public bool IsRolledAddendName(string name, IReadOnlyList<string> qualifiers) =>
         IsReportSectionOnlyName(name)
         || (qualifiers.Any(q => _data.State.Reports.Declared.Any(r => CobolNames.Same(r.Name, q)))
-            && _data.State.Reports.Declared.Any(r => r.EntryFamilies.Any(f => CobolNames.Same(f.Name, name))));
+            && _data.State.Reports.Declared.Any(r => r.EntryFamiliesByName[name].Count > 0));
 
     /// <summary>The FD's REPORT clause against an RD: whether <paramref name="clause"/>, one report-name-1 of an
     /// FD's REPORT clause, names <paramref name="report"/>, a report description entry of this element. A declaration agreement

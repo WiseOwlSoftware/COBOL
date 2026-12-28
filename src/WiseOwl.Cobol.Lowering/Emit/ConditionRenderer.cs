@@ -60,7 +60,23 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     // An empty logical is the tautology (EVALUATE's ANY object composes as an AND over zero terms).
     public EmitExpr Visit(BoundLogical n) => n.Operands.Count == 0
         ? K.Flag(true)
-        : n.Operands.Select(Node).Aggregate((left, right) => K.Combine(n.Op, left, right));
+        : K.Combined(n.Op, OperandsOf(n));
+
+    /// <summary>The operands of <paramref name="n"/> as nodes, those of an operand that is itself an AND, or an OR, like it among them: the chain is one node, whatever the parentheses.</summary>
+    private List<EmitExpr> OperandsOf(BoundLogical n)
+    {
+        var nodes = new List<EmitExpr>();
+        Add(n);
+        return nodes;
+
+        void Add(BoundLogical of)
+        {
+            using var scope = Scope();
+            foreach (var operand in of.Operands)
+                if (operand is BoundLogical { Operands.Count: > 0 } same && same.Op == n.Op && n.Op is not LogicalOperator.Xor) Add(same);
+                else nodes.Add(Node(operand));
+        }
+    }
 
     public EmitExpr Visit(BoundNot n) => K.Not(Node(n.Operand));
 

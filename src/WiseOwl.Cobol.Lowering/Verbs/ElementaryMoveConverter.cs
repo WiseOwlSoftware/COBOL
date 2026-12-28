@@ -224,6 +224,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     {
         var b = B;
         using var family = b.Family(EmitFamily.Move);
+        // An implicit COMPUTE is an arithmetic statement, whose transfer is by the arithmetic of its operand (§2002:8.8.1.3): under ARITHMETIC IS STANDARD the value of
+        // `SOURCE IS A + B` over FLOAT-LONG items is a binary64 that is edited as native arithmetic edits it. No receiver of one is of a native usage (FloatConverted).
+        using var arithmetic = compute is ImplicitCompute.None ? null : (Scoped<bool>.RestoreScope?)ctx.NativeArithmeticOperation.Push(NativeOperands.IsNativeOperand(source));
         var pic = target.OperandPic!;   // an elementary receiver's picture, or a bit / national group's as-if picture
         // The figurative's category is the receiver's character context, §2023:14.9.25.4 GR7 Table 17, i.e. its Table 2
         // class: a numeric-edited USAGE NATIONAL receiver makes HIGH-/LOW-VALUE national.

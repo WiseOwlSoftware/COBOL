@@ -174,7 +174,7 @@ A condition that is not fatal writes no message.
   - the content of an alphanumeric or national sending operand is not numeric
   - the content of a boolean sending item is not valid for its data description
   - the content of the sending operand of a MOVE to a boolean item is not boolean
-  - a dynamic-length item holds *value* characters and its DYNAMIC LENGTH clause allows at most *max size*
+  - a dynamic-length item holds *length* characters and its DYNAMIC LENGTH clause allows at most *max size*
 - `EC-DATA-NOT-FINITE`
   - SORT/MERGE on *select name*: the key at byte position *number* of a record it compared is a NaN or infinite standard-float item
   - a NaN or infinite standard-float sending operand was referenced

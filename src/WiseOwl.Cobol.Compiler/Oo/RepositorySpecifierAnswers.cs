@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -57,6 +58,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     /// PROPERTY clause's synthesized pair included) exist only once its data has bound, so the question is asked
     /// when every roster is complete.</summary>
     private readonly List<(Core.RepositoryEntryContext Entry, string Word, string? Externalized)> _propertySpecifiers = [];
+    private readonly HashSet<Core.RepositoryEntryContext> _deferred = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Declare the word of a class-specifier, interface-specifier or property-specifier
     /// (<see cref="ObjectClassNames.DeclareSpecifier"/>); nothing for another specifier.</summary>
@@ -66,7 +68,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     /// the source elements that inherit it (§2023:12.3.4 GR1), is recorded once.</summary>
     internal void DeferPropertySpecifier(Core.RepositoryEntryContext entry, string word, string? externalized)
     {
-        if (_propertySpecifiers.All(p => !ReferenceEquals(p.Entry, entry))) _propertySpecifiers.Add((entry, word, externalized));
+        if (_deferred.Add(entry)) _propertySpecifiers.Add((entry, word, externalized));
     }
 
     /// <summary>ISO §2023:12.3.8.3 SR16, for every PROPERTY specifier recorded: "a) If literal-4 is specified, there shall be information
@@ -78,13 +80,17 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
     /// when one definition of the paragraph has it.</summary>
     internal void CheckPropertySpecifiers(Action<Core.RepositoryEntryContext, string, string?> report)
     {
+        // The class-specifiers and interface-specifiers of the paragraph read last, which each of its property-specifiers asks.
+        (IParseTree? Paragraph, Core.RepositoryEntryContext[] Declaring) read = (null, []);
         foreach (var (entry, word, externalized) in _propertySpecifiers)
         {
+            if (!ReferenceEquals(read.Paragraph, entry.Parent) || entry.Parent is null)
+                read = (entry.Parent, [.. ((entry.Parent as Core.RepositoryParagraphContext)?.repositoryEntry() ?? []).Where(static r => r.CLASS() is not null || r.INTERFACE() is not null)]);
             string identity = externalized ?? word;
             var scope = elements.RepositoryScopeFor(entry);
             bool found = false;
             var having = new HashSet<OoMethodSymbol>();
-            foreach (var other in (entry.Parent as Core.RepositoryParagraphContext)?.repositoryEntry() ?? [])
+            foreach (var other in read.Declaring)
             {
                 // A parameterized definition's own paragraph declares its formals (§2023:11.3.3 SR8): which class or interface each
                 // stands for, and so which property it has, is each expansion's (§2023:9.3.12), whose re-parsed paragraph this rule asks.
@@ -92,7 +98,7 @@ internal sealed class RepositorySpecifierAnswers(OoClassTable table, SourceEleme
                     || other.interfaceName() is { } formalInterface && other.INTERFACE() is not null && scope.IsFormal(formalInterface.GetText()))
                     found = true;
                 // A class or interface that was refused, or whose INHERITS clause was, may be the one that has the property: the refusal is there.
-                else if ((other.CLASS() is not null || other.INTERFACE() is not null))
+                else
                 {
                     var (cls, ifc) = table.Names.ResolveSpecifier(other);
                     var accessor = cls is not null ? AccessorOf(cls, identity)

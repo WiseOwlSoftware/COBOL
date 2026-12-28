@@ -202,19 +202,19 @@ public sealed class GroupMoveTests
         string[] expected =
         [
             "DA = CobolDynString.Store(G1.AsImage(), ",
-            "DN = CobolDynString.Store(NationalImage.FromStorage(G1.AsImage()), ",
+            ".SetDynAt((int)((long)(0)), NationalImage.Bytes(CobolDynString.Store(NationalImage.FromStorage(G1.AsImage()), ",
             // NI(2:3): three national positions, six bytes, decoded from the fitted area
             "NationalImage.ReadWindow(CobolString.Store(G1.AsImage(), global::System.Math.Max(0, 3) * 2), 0, global::System.Math.Max(0, 3))",
             // NI(L:): the positions from L to the end of NI's six
             "global::System.Math.Max(0L, (((long)(6)) - ((long)(CobolPosition<PositionUse.RefMod>.Read(L, _P_",
             // BI(L:8): eight bit positions, one byte
             "CobolBits.Unpack(CobolString.Store(G1.AsImage(), (global::System.Math.Max(0, 8) + 7) / 8), global::System.Math.Max(0, 8))",
-            // DN(2:): a dynamic-length item's positions are its current length (§2023:8.5.1.10.4)
-            "global::System.Math.Max(0L, (((long)(DN.Length)) - ((long)(2))) + ((long)(1)))",
+            // DN(2:): a dynamic-length item's positions are its current length (§2023:8.5.1.10.4), known without its characters
+            "global::System.Math.Max(0L, (((long)(CobolDynString.AgreedLength(_scell_DN.DynLength((int)((long)(0))) / 2, ",
             // AL: the carrier's current length in national positions, two bytes each
             ".Value = NationalImage.ReadWindow(CobolString.Store(G2.AsImage(), __lnk",
             "DA = CobolDynString.Store(\"XY\", ",
-            "DN = CobolDynString.Store(NI, ",
+            ".SetDynAt((int)((long)(0)), NationalImage.Bytes(CobolDynString.Store(NI, ",
             ".Value = new string(' ', __lnk",
             ".Value = CobolString.Store(G2.C, __lnk",
             // a slice of a group's image, and of a national group's positions, spliced and distributed back (§2023:8.4.3.3.3 SR1; §2023:8.4.3.3.4 GR5a)

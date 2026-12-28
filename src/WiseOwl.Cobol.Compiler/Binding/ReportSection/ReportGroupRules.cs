@@ -109,20 +109,10 @@ internal static class ReportGroupRules
         && entries[self + 1].levelNumber().Value() is { } next && next > level;
 
     /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause": the
-    /// qualifier ISO §2023:13.18.38.3 SR25d ("is subordinate to an entry with a LINE clause") and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ancestor is a
-    /// preceding entry with a strictly lower level-number, taken innermost-first (the §2023:13.15 level hierarchy).</summary>
-    internal static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self)
-    {
-        if (entries[self].levelNumber().Value() is not { } level) return false;
-        for (int k = self - 1; k >= 0; k--)
-        {
-            if (entries[k].levelNumber().Value() is not { } lv || lv >= level) continue;
-            level = lv;
-            if (entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null)) return true;
-            if (lv == 1) break;
-        }
-        return false;
-    }
+    /// qualifier ISO §2023:13.18.38.3 SR25d ("is subordinate to an entry with a LINE clause") and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. The entries it is
+    /// subordinate to are the level hierarchy's (<see cref="ReportEntryHierarchy"/>).</summary>
+    internal static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self) =>
+        ReportEntryHierarchy.AllEnclosing(entries, self).Any(k => entries[k].reportGroupBody().reportGroupClause().Any(c => c.reportLineClause() is not null));
 
     /// <summary>True when <paramref name="tree"/> contains a word terminal spelled <paramref name="word"/>
     /// (case-insensitive): the VARYING-counter / report-section-name reference scans.</summary>

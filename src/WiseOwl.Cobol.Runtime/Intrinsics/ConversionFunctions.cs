@@ -135,6 +135,12 @@ public static class ConversionFunctions
         if (IntrinsicArguments.LengthViolation("CONVERT", 1, arg, 1, null, null, "§2023:15.19.3 AR1") is { } empty)
             return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(empty);
 
+        // §2023:15.19.3 AR4, the value rule of a HEX source: the same class of that row, for the same reason. It is the fatal
+        // EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), not the nonfatal EC-DATA-CONVERSION, which is for an untranslatable result
+        // value (§2023:15.19.4 RV1/r3).
+        if (src == HEX && ConvertHexSourceViolation(arg) is { } bad)
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength($"CONVERT: the HEX source {bad} (§2023:15.19.3 AR4)");
+
         // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX, the one item-33 correspondence
         // DISPLAY-OF/NATIONAL-OF share. Under the total identity the r1/r3 substitution sentences are vacuous
         // (NOTE 1/2 name those functions as "the same facility", and they agree).
@@ -249,19 +255,13 @@ public static class ConversionFunctions
         return b;
     }
 
-    private static byte[] HexDigitsToBytes(string s)
+    /// <summary>The bytes a string of hexadecimal digits represents. <see cref="Convert"/> has asked §2023:15.19.3 AR1 and AR4
+    /// (<see cref="ConvertHexSourceViolation"/>) of it: every character is a digit and two make each byte.</summary>
+    private static byte[] HexDigitsToBytes(string digits)
     {
-        // §2023:15.19.3 AR4: argument-1 "shall be a valid string of hexadecimal digits of display or national usage
-        // representing complete bytes". A violation is the fatal EC-ARGUMENT-FUNCTION (§2023:15.3 AR14), NOT the nonfatal
-        // EC-DATA-CONVERSION (which is only for an untranslatable result value, §2023:15.19.4 RV1/r3). ArgumentError throws
-        // when checking is on; else the documented result stands: a non-digit reads as 0 and an odd final digit is padded
-        // with 0. A zero-length source never reaches here (AR1's screen at the top of Convert).
-        if (ConvertHexSourceViolation(s) is { } bad)
-            RunUnit.Current.Exceptions.Arguments.ArgumentError($"CONVERT: the HEX source {bad} (§2023:15.19.3 AR4)");
-        string t = (s.Length & 1) != 0 ? s + "0" : s;
-        var b = new byte[t.Length / 2];
+        var b = new byte[digits.Length / 2];
         for (int i = 0; i < b.Length; i++)
-            b[i] = (byte)((Math.Max(HexVal(t[2 * i]), 0) << 4) | Math.Max(HexVal(t[2 * i + 1]), 0));
+            b[i] = (byte)((HexVal(digits[2 * i]) << 4) | HexVal(digits[2 * i + 1]));
         return b;
     }
 

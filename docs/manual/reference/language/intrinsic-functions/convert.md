@@ -107,6 +107,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **DOC-A.1-33** (Annex A.1, implementor-defined): Computer's coded character set — correspondence between alphanumeric and national characters
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
+- **DOC-A.1-90** (Annex A.1, implementor-defined): Function-identifier — the result when argument rules are violated and checking for EC-ARGUMENT-FUNCTION is not enabled
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
