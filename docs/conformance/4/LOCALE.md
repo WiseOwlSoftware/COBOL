@@ -56,7 +56,7 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    > argument's ordinals. **L12 covers
    > EVERY locale-sourced string a result carries, not only the patterns**: the date and time separators,
    > the AM/PM designators, the era, the day and month names and the seconds fraction's decimal point are normalized as well,
-   > and WiseOwl COBOL renders `d_fmt` / `t_fmt` from them itself, so ICU's
+   > and Wise Owl COBOL renders `d_fmt` / `t_fmt` from them itself, so ICU's
    > U+200F inside every ar-* date separator and U+00A0 inside the `a. m.` / `p. m.` of es-US, es-CO, es-DO, es-PA,
    > es-PH, es-PR, es-VE, yrl-CO and yrl-VE cannot reach a result through a pattern L10 has already cleaned.
    > **DETERMINATION L13:** the date rendered is the GREGORIAN date argument-1 names (§2023:15.52.3 AR2: "a date in the same
@@ -67,7 +67,7 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    > in the culture's calendar `LOCALE-DATE("20261008")` would read 1405/7/16 under fa-IR and 8/10/2569 under th-TH; it is
    > 2026/10/8 and 8/10/2026.
    > Day and month names and the era come from a Gregorian clone of the culture's format data. In every predefined culture no result
-   > holds a format character or a no-break, narrow or thin space, and every pattern letter is one that WiseOwl COBOL renders. <!-- maintainers: no product source outside the snapshot classes reads a culture's raw `DateTimeFormat` / `NumberFormat`. -->
+   > holds a format character or a no-break, narrow or thin space, and every pattern letter is one that Wise Owl COBOL renders. <!-- maintainers: no product source outside the snapshot classes reads a culture's raw `DateTimeFormat` / `NumberFormat`. -->
 
    > ⚖ **A.4.9 items 2–5 — `LOCALE-COMPARE` (§2023:15.51), `LOCALE-DATE` (§2023:15.52), `LOCALE-TIME` (§2023:15.53),
    > `LOCALE-TIME-FROM-SECONDS` (§2023:15.54) — ARE IMPLEMENTED**. `LOCALE-COMPARE` IS the locale-based relation comparison (§2023:8.8.4.2.11 —
@@ -121,7 +121,7 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    > alphabet** (§2023:8.8.4.4.3 SR2 — COBOL1669, for an alphabet of either class): a
    > LOCALE alphabet defines a collating sequence only (§2023:12.3.7.4 GR7 Table 6), so the "class test specifying an
    > alphabet-name that is associated with a locale" that GR7 b) mentions is a reference the standard's own SR2
-   > forbids — WiseOwl COBOL follows SR2. (d) **A DECLARED but UNAVAILABLE classification locale compiles** (L1 —
+   > forbids — Wise Owl COBOL follows SR2. (d) **A DECLARED but UNAVAILABLE classification locale compiles** (L1 —
    > availability is a run-time property) and every operation that requires it — a class test, a case function without
    > a phrase — raises **`EC-LOCALE-MISSING`** at use (§2023:8.2.1; an available
    > locale without culture data for LC_CTYPE raises `EC-LOCALE-INVALID` the same way), the coded character set's
@@ -159,7 +159,7 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    > the current locale is the run unit's LC_COLLATE locale — the user default from `WISEOWL_COBOL_USER_LOCALE` (else the
    > process culture, else the root) until a SET LOCALE changes it (L2); the LC_COLLATE algorithm
    > is the locale's CLDR collation at its CLDR defaults — its tailoring over the root table at tertiary strength
-   > with non-ignorable punctuation (L11); the collation is WiseOwl COBOL's own derived table generated from Unicode
+   > with non-ignorable punctuation (L11); the collation is Wise Owl COBOL's own derived table generated from Unicode
    > CLDR release-48-2 / UCA 17.0.0 data (never the host's ICU), so the order is identical on every host — the same
    > verbatim conformance statement as item 11; `EC-LOCALE-INCOMPATIBLE` is set for an operand that is not
    > well-formed UTF-16 (an unpaired surrogate) — every well-formed code point is ordered (L6); ORD/CHAR positions
@@ -177,7 +177,7 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    > (section 3).
 
    > ⚖ **A.4.9 item 11 IS IMPLEMENTED — `STANDARD-COMPARE` and the `ORDER TABLE` clause**. The
-   > conformance statement WiseOwl COBOL makes, verbatim: **"Implements collation behavior consistent with ISO/IEC
+   > conformance statement Wise Owl COBOL makes, verbatim: **"Implements collation behavior consistent with ISO/IEC
    > 14651 through derived tables and CLDR/UCA data."** DOC-A.3-25 carries the same claim and the
    > details. Three
    > consequences for this list: the function is accepted, the SPECIAL-NAMES `ORDER TABLE
@@ -188,14 +188,14 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    >
    > ⚖ **DETERMINATION — the value of `STANDARD-COMPARE` when EC-ORDER-NOT-SUPPORTED checking is OFF.**
    > §2023:14.6.13.1.1 does not raise an unchecked condition and §2023:14.6.13.1.3 #8 leaves to the implementor "whether or
-   > not execution will continue, how it will continue, and how any receiving operands are affected". WiseOwl COBOL
+   > not execution will continue, how it will continue, and how any receiving operands are affected". Wise Owl COBOL
    > continues and returns `"="` — a value §2023:15.85.4 RV6 defines, one character long per r7, the same for every
    > invocation. An unresolvable `literal-9` is diagnosed at compile time (COBOL1662, a warning) so this
    > outcome is never a surprise.
 
    > ⚖ **DETERMINATION — `NUMVAL-C`'s `LOCALE` phrase, which A.4.9 does not itself list**. A.4.9 enumerates thirteen optional locale elements and names the `LOCALE`
    > keywords of `LOWER-CASE` (item 6), `TEST-NUMVAL-C` (item 12) and `UPPER-CASE` (item 13) individually, but
-   > **not `NUMVAL-C`'s**. WiseOwl COBOL reads that omission as **editorial**, so `NUMVAL-C`'s `LOCALE` phrase is an
+   > **not `NUMVAL-C`'s**. Wise Owl COBOL reads that omission as **editorial**, so `NUMVAL-C`'s `LOCALE` phrase is an
    > optional element of this module — the reading under which implementing BOTH functions' LOCALE
    > keyword completes the module's claim.
    > Grounds: the `NUMVAL-C` and `TEST-NUMVAL-C` general formats are character-identical, and **§2023:15.94 rule 1

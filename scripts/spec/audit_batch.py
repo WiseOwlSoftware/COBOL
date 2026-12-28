@@ -316,7 +316,7 @@ A RIGHT test meets all four conditions:
     it reads no item's bytes through another description
     (a REDEFINES of a binary, packed or signed item, a group holding numerics MOVEd and read back as characters); a file
     is ASSIGNed to an alphanumeric literal that names a file in the current directory.
-The runs shown after the test are EVIDENCE, never authority: WiseOwl COBOL (the compiler under test) and GnuCOBOL 3.2
+The runs shown after the test are EVIDENCE, never authority: Wise Owl COBOL (the compiler under test) and GnuCOBOL 3.2
 (-std=cobol2002) each compiled and ran it, and either may be wrong. A compiler that disagrees with a right test is wrong,
 except that a compiler refusing an optional element the {year} text lets an implementation omit (the communication
 facility of Annex A is one) is not wrong.
@@ -341,7 +341,7 @@ only when the program COPYs a library text. Keep the program minimal and its PRO
 The JSON object: {"verdict": "RIGHT|WRONG|WEAK|IMPLEMENTOR", "basis": "the {year} words that decide, at most 200
 characters", "implementor": "IMPLEMENTOR only: the {year} words that leave the choice and what they leave open, at most 300
 characters", "annex": "IMPLEMENTOR only: the list item that names the choice (B.1 item 12, B.2 item 3, B.3 item 1), or
-empty when no list names it", "wiseowl": "for a RIGHT or IMPLEMENTOR test WiseOwl failed: what it did wrong and the
+empty when no list names it", "wiseowl": "for a RIGHT or IMPLEMENTOR test Wise Owl failed: what it did wrong and the
 {year} rule it breaks,
 at most 200 characters; otherwise empty", "gnucobol": "the same for GnuCOBOL", "draft": {the test, WRONG, WEAK and
 IMPLEMENTOR only}}; "implementor" and "annex" are empty and "draft" absent unless the verdict asks for them.""",
@@ -1046,7 +1046,7 @@ def plan_review(review_file: pathlib.Path) -> list[dict[str, Any]]:
         rule      the row's rule as the catalog holds it (citation, subject, text)
         edition   the held edition the test is written in (its `{year}`)
         clause    every rule of the row's clause, each {"citation", "text"} (the request's cached group)
-        wiseowl   WiseOwl's run of the test at the edition ("PASS", or its failure and reason)
+        wiseowl   Wise Owl's run of the test at the edition ("PASS", or its failure and reason)
         gnucobol  GnuCOBOL's run likewise ("" when it has none)
         lint      the portability lint's refusals of the test as a suite test (DESIGN-conformance-suite.md §3.3)
         facts     what every request of a run shares: the edition's word lists {"reserved": [...], "functions": [...]}
@@ -1274,7 +1274,7 @@ def request(pass_name: str, cid: str, item: dict[str, Any], model: str, shapes: 
 # -- the answers ----------------------------------------------------------------------------------------------------------
 
 #: A draft's library text's name: a file name, or `<library>/<file name>` for a text in a named library (a folder beside
-#: the program, WiseOwl's DOC-A.1-40 mechanism). Never absolute, never `..`, never deeper than one library.
+#: the program, Wise Owl's DOC-A.1-40 mechanism). Never absolute, never `..`, never deeper than one library.
 DRAFT_FILE = re.compile(r"\A(?:[A-Za-z0-9][A-Za-z0-9_-]*/)?[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
 
 

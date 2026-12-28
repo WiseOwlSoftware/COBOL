@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# User-space WSL toolchain refresh for WiseOwl COBOL: every tool at the version toolchain.env names, the versions CI's
+# User-space WSL toolchain refresh for Wise Owl COBOL: every tool at the version toolchain.env names, the versions CI's
 # ./.github/actions/setup-toolchain installs (parity target: CI and scripts/cloud/setup-env.sh).
 # Run it again after toolchain.env moves (`python scripts/toolchain.py bump`): it installs the new versions, points
 # ~/.local/bin at them, removes the versions it replaced, and ends with `toolchain.py check --scope host`. It exits 1

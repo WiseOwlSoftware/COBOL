@@ -50,7 +50,7 @@ statement for it. At any other time it is inactive ([§2023:13.8.4 p2](../../../
 global names, so contained programs can use them ([§2023:13.14.4 GR1](../../../../standard/2023/clause-13-14/#13-14-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -59,7 +59,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The Report Writer module is optional in the standard, and WiseOwl COBOL claims it (**A.4.11**). PAGE-COUNTER and
+The Report Writer module is optional in the standard, and Wise Owl COBOL claims it (**A.4.11**). PAGE-COUNTER and
 LINE-COUNTER are unsigned integers, and a DISPLAY statement shows each as 10 digits (**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 

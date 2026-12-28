@@ -17,6 +17,8 @@ from pathlib import Path
 
 #: scripts/spec holds the ONE reader of docs/CONFORMANCE.md (conformance_source), and the registers' own modules.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "spec"))
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+import suite_tree  # noqa: E402  (scripts/: the one listing of the tree with the suite)
 
 #: The compiler-side facts the documents state (`tests/doc-facts/compiler-facts.json`, written by the Unit test
 #: DocumentedFactsDriftTests and held equal to the compiler there): the Markdown is checked against THIS FILE, so a
@@ -54,9 +56,8 @@ def facts(root: Path) -> dict:
 
 
 def tracked(root: Path, *pathspecs: str) -> list[str]:
-    """Tracked paths under the pathspecs that exist in the working tree (`git ls-files`)."""
-    out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", *pathspecs], capture_output=True, check=True)
-    return sorted(p for p in out.stdout.decode("utf-8").split("\0") if p and (root / p).is_file())
+    """Tracked paths under the pathspecs that exist in the working tree, the conformance suite's among them (`suite_tree`)."""
+    return [p for p in suite_tree.paths(root, *pathspecs) if (root / p).is_file()]
 
 
 def need(findings: list[str], ok: bool, message: str) -> None:

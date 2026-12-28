@@ -46,14 +46,14 @@ number may exist on it ([§1985:VII.4.3.4 GR20](../../../../standard/1985/sectio
 reel ([§1985:XI.4.1.3 SR6](../../../../standard/1985/section-xi/#xi-4-1-3-sr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL claims no tape device, so the placement of files on a reel is a null facility: the files are ordinary
+Wise Owl COBOL claims no tape device, so the placement of files on a reel is a null facility: the files are ordinary
 disk files, and opening a second file of the clause while the first is open succeeds with I-O status '00'. The rules
 other statements state about these files are enforced. An OPEN EXTEND of a file in the clause, other than a report
 file, is refused ([COBOL6814](../../../../reference/diagnostics/cobol6814/)). So are a MERGE that names two files of the

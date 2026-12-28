@@ -105,7 +105,7 @@ public static class DataItemLayout
                 if (item.IsDynamicLength) return 0;
                 if (item.Pic is not { } pic) return 0;
                 // A USAGE BIT leaf occupies ceil(n/8) character positions, not n. §2023:13.18.60.4 GR5 makes
-                // its representation bits; §2023:8.1.2 leaves bits-per-character to the implementor and WiseOwl COBOL pins 8.
+                // its representation bits; §2023:8.1.2 leaves bits-per-character to the implementor and Wise Owl COBOL pins 8.
                 // This is its OCCUPANCY, deliberately not what FUNCTION LENGTH returns for it: §2023:15.50.4 RV1 gives an
                 // elementary bit item its length in boolean positions (n), so FUNCTION LENGTH does not use this width.
                 if (pic is { Category: PicCategory.Boolean, Usage: Usage.Bit })
@@ -143,15 +143,15 @@ public static class DataItemLayout
         /// from character positions). A group sums each non-redefining child's byte contribution × its own fixed-OCCURS count
         /// (mirroring <see cref="extension(DataItem).ImageWidth"/>; a redefining child overlays its target and adds no storage,
         /// §2023:13.18.44). Per-usage byte widths are implementor-defined (§2023:13.18.60.4 GR4/6/7/8/11/12; §2023:8.1.2 even makes
-        /// bits-per-byte implementor-specified), these are WiseOwl COBOL's pinned, documented widths
+        /// bits-per-byte implementor-specified), these are Wise Owl COBOL's pinned, documented widths
         /// (<c>docs/conformance</c>): DISPLAY = 1 byte per character position; a boolean item of
         /// usage DISPLAY (implied by §2023:13.18.60.3 SR13(b) when no USAGE clause is written) = 1 byte per boolean
         /// position, per §2023:13.18.60.4 GR7's "alphanumeric coded character set"; a boolean item of usage BIT =
         /// <c>ceil(n / 8)</c>, because §2023:13.18.60.4 GR5 says bits shall be used and §2023:8.1.2 leaves bits-per-character to
-        /// the implementor (WiseOwl COBOL pins 8); NATIONAL = 2 bytes per position (UTF-16); BINARY/COMP-5/PACKED/BINARY-CHAR..double =
+        /// the implementor (Wise Owl COBOL pins 8); NATIONAL = 2 bytes per position (UTF-16); BINARY/COMP-5/PACKED/BINARY-CHAR..double =
         /// their <see cref="Model.PicInfo.StorageWidth"/>; COMP-1/FLOAT-SHORT = 4, COMP-2/FLOAT-LONG/-extended = 8
         /// (the .NET Single/Double carriers); INDEX / POINTER / PROGRAM-POINTER / FUNCTION-POINTER / OBJECT REFERENCE
-        /// = 8 (the 64-bit managed carrier). WiseOwl COBOL has no SYNCHRONIZED physical padding, so a group carries no
+        /// = 8 (the 64-bit managed carrier). Wise Owl COBOL has no SYNCHRONIZED physical padding, so a group carries no
         /// implicit-filler bytes (§2023:15.14.4 RV3 is satisfied vacuously).</summary>
         /// <remarks>The rule is <see cref="RecordLayout.ExactByteWidth"/>, the one size computation, in 64 bits, narrowed by
         /// <see cref="RecordLayout.ItemSize"/>: a no-THROUGH level-66 alias of a GROUP item is as wide as the group it

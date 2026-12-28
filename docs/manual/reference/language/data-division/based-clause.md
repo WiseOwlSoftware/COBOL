@@ -43,7 +43,7 @@ exception condition ([§2023:13.18.5.4 GR3](../../../../standard/2023/clause-13-
 sets EC-BOUND-PTR ([§2023:13.18.5.4 GR4](../../../../standard/2023/clause-13-18-5/#13-18-5-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

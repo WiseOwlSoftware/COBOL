@@ -2,7 +2,7 @@
 
 Status: §1 to §5 IMPLEMENTED (owner decision). §6's message control system is IMPLEMENTED on the
 runtime's paged store and a socket bell (owner decision on the transports), and so is §8, the engine entry it needs (DESIGN-runtime-library.md 2.2.1.19).
-§9 lists the slices; the operator commands are slice 5. WiseOwl COBOL implements the facility at COBOL-85 and 2002, so the per-edition suites can witness
+§9 lists the slices; the operator commands are slice 5. Wise Owl COBOL implements the facility at COBOL-85 and 2002, so the per-edition suites can witness
 it and NIST-85's CM module runs.
 
 The authority is §2002:A (Communications facility), with §2002:E.5 as its concepts section, read from `specs/ISO_COBOL_2002.md`. The

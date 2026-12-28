@@ -49,7 +49,7 @@ TYPE clause; group and elementary entries subordinate to it describe the rest of
 ([§1985:XIII.3.4.2 p1](../../../../standard/1985/section-xiii/#xiii-3-4-2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

@@ -1,6 +1,6 @@
-# WiseOwl COBOL
+# Wise Owl COBOL
 
-WiseOwl COBOL compiles standard COBOL to .NET. It implements ISO/IEC 1989:2023 and supports the 1985, 2002 and 2014
+Wise Owl COBOL compiles standard COBOL to .NET. It implements ISO/IEC 1989:2023 and supports the 1985, 2002 and 2014
 editions, each with its own syntax and semantics. The compiler translates a program to typed-native C#, in which a
 COBOL record is a .NET `record struct` and an elementary item is a native field, and Roslyn builds that C# into an
 ordinary .NET assembly.
@@ -116,8 +116,8 @@ CI's merge group runs the whole Linux population; to chase a Linux-only red loca
 The test populations:
 
 - `tests/WiseOwl.Cobol.Tests.Conformance` over `conformance-suite/`: the per-edition conformance suites, programs
-  derived from the standard with their expected output in a folder per ISO clause, and the programs WiseOwl must
-  refuse (`conformance-suite/README.md`); the NIST CCVS suite under `tests/nist/`; and the version matrix, which compiles one corpus at all four editions.
+  derived from the standard with their expected output in a folder per ISO clause, and the programs Wise Owl must
+  refuse (the folder is a private submodule: `git submodule update --init conformance-suite`); the NIST CCVS suite under `tests/nist/`; and the version matrix, which compiles one corpus at all four editions.
 - `tests/WiseOwl.Cobol.Tests.Unit`: the runtime and compiler units, and the drift tests that keep two copies of one rule
   from diverging.
 - `tests/WiseOwl.Cobol.Tests.Characterization`: snapshots of diagnostics and emitted C# over a fixed corpus.

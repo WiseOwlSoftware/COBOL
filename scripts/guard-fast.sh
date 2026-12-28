@@ -98,7 +98,7 @@ fi
 # predecessor of a member is a member); under GUARD_TESTS a consumer's predecessors are compiled though not graded.
 COMPILE="$TMP/gf_compile.txt"
 guard_with_predecessors < "$POP" > "$COMPILE" || exit 1
-# A TERMINATES row's golden records a run that continued past a fatal I-O status nothing covers, which WiseOwl
+# A TERMINATES row's golden records a run that continued past a fatal I-O status nothing covers, which Wise Owl
 # COBOL's Annex A.1 item 103 choice ends, so the program runner checks that the run ENDS naming the declared exception
 # (GUARD_TERMINATES, `NAME=EC-…`). Every other program, a `divergent` one included, is compared with its golden (those
 # goldens are the ISO-conforming output, which NistDifferentialTests also locks byte-exact).
@@ -199,7 +199,7 @@ NIST_FAILS=$(grep -cE "REGRESSION!" "$RESULTS" || true); NIST_FAILS=${NIST_FAILS
 NIST_MATCH=$(grep -cE ": MATCH" "$RESULTS" || true); NIST_MATCH=${NIST_MATCH:-0}
 NIST_TERM=$(grep -cE ": TERMINATES " "$RESULTS" || true); NIST_TERM=${NIST_TERM:-0}
 # ⛔ THE LINE NAMES THE COMPILER. "NIST: 353 MATCH" quoted as
-# evidence about WiseOwl COBOL would be wrong if it measured another oracle; a verdict that does not say what it
+# evidence about Wise Owl COBOL would be wrong if it measured another oracle; a verdict that does not say what it
 # measured is a verdict a reader will attribute to whatever they were thinking about.
 echo "=== NIST (${GUARD_COMPILER}): ${NIST_MATCH} MATCH, ${NIST_TERM} TERMINATES (declared), ${NIST_FAILS} REGRESSION(S) ==="
 

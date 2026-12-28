@@ -17,7 +17,7 @@
          by source-generated COM and so runs on Windows and Linux. Test-only; nothing ships them. -->
     <PackageVersion Include="Microsoft.Diagnostics.DbgShim" Version="10.0.750501" />
     <PackageVersion Include="ClrDebug" Version="0.4.2" />
-    <!-- WiseOwl COBOL (greenfield) backend: Roslyn for runtime C# code generation + compilation -->
+    <!-- Wise Owl COBOL (greenfield) backend: Roslyn for runtime C# code generation + compilation -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <!-- The tasks of the MSBuild SDK (src/WiseOwl.Cobol.Sdk) compile against the oldest MSBuild that has a .NET 11 SDK's interface and run on
          the build's own; nothing ships it. -->

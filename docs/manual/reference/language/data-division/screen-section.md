@@ -51,7 +51,7 @@ VALUE clause and the rules for the initial state say
 ([§2023:13.9.4 GR1](../../../../standard/2023/clause-13-9/#13-9-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

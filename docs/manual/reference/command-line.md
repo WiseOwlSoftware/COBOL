@@ -172,7 +172,7 @@ With `--backend srm` or `--backend cecil` the option is a usage error.
 `--flag-extensions`
 
 <!-- generated:flag-extensions -->
-Warn (COBOL2894) at every use of a nonstandard extension this compiler accepts — a construct ISO/IEC 1989 does not define (ISO 4.2.10). WiseOwl COBOL's conformance statement, section 3.2, lists them.
+Warn (COBOL2894) at every use of a nonstandard extension this compiler accepts — a construct ISO/IEC 1989 does not define (ISO 4.2.10). Wise Owl COBOL's conformance statement, section 3.2, lists them.
 <!-- /generated:flag-extensions -->
 
 <!-- hand:flag-extensions -->
@@ -345,7 +345,7 @@ See [Separately compiled units](../../separately-compiled-units/).
 `--reference <FILE.dll>`
 
 <!-- generated:reference -->
-A compiled WiseOwl COBOL assembly (repeatable) searched, in order, after the --repository directories.
+A compiled Wise Owl COBOL assembly (repeatable) searched, in order, after the --repository directories.
 <!-- /generated:reference -->
 
 <!-- hand:reference -->

@@ -134,7 +134,7 @@ non-independent segments or wholly in one independent segment. When the MERGE st
 segment, the independent segment must be the one that holds the MERGE statement ([§1985:XI.4.1.4 GR13](../../../../standard/1985/section-xi/#xi-4-1-4-gr13)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -193,7 +193,7 @@ file, with or without a USE procedure.
 **DRV-1985-GR-XI.4.1.4-10**: [§1985:XI.4.1.4 GR10](../../../../standard/1985/section-xi/#xi-4-1-4-gr10) restricts what the program may do and names no result, so a
 program that breaks it has undefined results. The compiler does not refuse such a statement.
 
-**D-SWK**: WiseOwl COBOL merges in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
+**D-SWK**: Wise Owl COBOL merges in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
 variable sets another, and uses temporary files beyond it, in the directory `WISEOWL_COBOL_SORT_TMPDIR` names or the
 host's temporary directory. The temporary files never outlive the MERGE statement.
 <!-- /hand:specifics -->

@@ -400,7 +400,7 @@ Data-name-4 and data-name-5 are message-tag data items ([§2023:14.9.39.3 SR35](
 ([§2023:14.9.39.4 GR40](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr40), [§2023:14.9.39.4 GR41](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr41)); the format decides which item receives.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -468,7 +468,7 @@ With `--std 2002` a program sees these differences:
 - An index set from an arithmetic expression, or moved UP BY or DOWN BY, has to stay within its table. With checking for
   EC-BOUND-SUBSCRIPT enabled, a value outside the table makes the SET unsuccessful and sets that condition
   ([§2002:14.8.35.3 GR2](../../../../standard/2002/clause-14-8-35/#14-8-35-3-gr2),
-  [§2002:14.8.35.3 GR3](../../../../standard/2002/clause-14-8-35/#14-8-35-3-gr3)). With checking off, WiseOwl COBOL stores
+  [§2002:14.8.35.3 GR3](../../../../standard/2002/clause-14-8-35/#14-8-35-3-gr3)). With checking off, Wise Owl COBOL stores
   the value (**D-SET-INDEX-UNCHECKED**).
 <!-- /hand:editions -->
 

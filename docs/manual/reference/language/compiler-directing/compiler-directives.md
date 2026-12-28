@@ -154,7 +154,7 @@ currently defined ([§2023:7.3.8.4.4 GR1](../../../../standard/2023/clause-7/#7-
 true when it is not ([§2023:7.3.8.4.4 GR2](../../../../standard/2023/clause-7/#7-3-8-4-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -12,14 +12,14 @@ original count was 175). Each was read from its program and its GnuCOBOL run, an
   (§1985:I.1.5.1), so the omission is not a defect of GnuCOBOL's conformance claim; the cause is the nearest of the three
   the record admits, and the test is portable because it executes no Communication statement.
 - **1 repaired**: `pb421_move_general_formats` displayed a receiving item no statement stores into, which GnuCOBOL leaves
-  as NUL bytes and WiseOwl as spaces; the standard gives it no initial value. `F9` now has `VALUE SPACES`, and the
+  as NUL bytes and Wise Owl as spaces; the standard gives it no initial value. `F9` now has `VALUE SPACES`, and the
   GnuCOBOL record shows the test passing.
 
 By group (clause cited in each test; each checked with `cite.py --check`):
 
 | Group | Tests | Clause |
 |---|---|---|
-| Executes SEND, RECEIVE, ENABLE, DISABLE, PURGE or ACCEPT MESSAGE COUNT against queues, destinations or terminals the MCS must have defined (many seed WiseOwl's `mcs.json` from the program) | 99 | §1985:XIV.2.2.4 GR4 |
+| Executes SEND, RECEIVE, ENABLE, DISABLE, PURGE or ACCEPT MESSAGE COUNT against queues, destinations or terminals the MCS must have defined (many seed Wise Owl's `mcs.json` from the program) | 99 | §1985:XIV.2.2.4 GR4 |
 | USE FOR DEBUGGING output, which needs the object time switch on | 40 | §1985:XV.1.3.4 p1 |
 | CD tests whose expected lines assume the MCS did not schedule the program | 2 | §1985:XIV.2.2.4 GR6 |
 | ALPHABET with ordinal positions to 65536 of the native character set | 2 | §1985:VI.4.5.4 GR4d.1 |

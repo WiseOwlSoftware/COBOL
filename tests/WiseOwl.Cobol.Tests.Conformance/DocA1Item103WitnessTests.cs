@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para><b>The determination</b> (docs/CONFORMANCE.md §7, DOC-A.1-103): §2023:9.1.13.1 — "Certain classes of I-O status
 /// values indicate fatal exception conditions. These are: any that begin with the digit 3, 4, or 7, and any that
 /// begin with the digit 9 that the implementor defines as fatal" — and then "The implementor may either continue or
-/// terminate the execution of the run unit". WiseOwl COBOL continues only when the program is equipped to see the
+/// terminate the execution of the run unit". Wise Owl COBOL continues only when the program is equipped to see the
 /// failure: a FILE STATUS clause on the file, a USE procedure applying to the statement, or the statement's own ON
 /// EXCEPTION phrase. With none of them the run unit terminates abnormally (CLAUDE.md rule 1: GnuCOBOL's default error
 /// handler ends the run unit for a file with no FILE STATUS clause).</para>
@@ -321,7 +321,7 @@ public sealed class DocA1Item103WitnessTests
             """, "AFTER-SORT EC-I-O-PERMANENT-ERROR");
 
     // The implementor-defined '91' (§2023:9.1.13.11 GR1; DOC-A.1-110: a record character with no byte image in the file's
-    // coded character set) is FATAL because WiseOwl COBOL defines it so: §2023:9.1.13.1 makes a status that begins with the
+    // coded character set) is FATAL because Wise Owl COBOL defines it so: §2023:9.1.13.1 makes a status that begins with the
     // digit 9 fatal only when the implementor defines it as fatal (3, 4 and 7 are fatal by their first digit alone), and
     // DOC-A.1-110 records that definition. Its status-to-condition correspondence is EC-I-O-IMP. Both halves are
     // pinned for a WRITE whose record holds U+2603: the FILE STATUS item receives '91' and execution continues while

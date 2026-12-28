@@ -43,7 +43,7 @@ Whenever an input-output statement updates the I-O status of the file connector,
 item does not change the state of the file.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

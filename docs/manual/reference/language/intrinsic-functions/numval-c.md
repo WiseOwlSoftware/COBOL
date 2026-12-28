@@ -85,7 +85,7 @@ grouping separators before the decimal separator are ignored ([§2023:15.68.4 RV
 convention makes the value negative. Without it, CR, DB or a minus sign does ([§2023:15.68.4 RV3](../../../../standard/2023/clause-15/#15-68-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

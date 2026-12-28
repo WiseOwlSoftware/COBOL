@@ -5,7 +5,7 @@
   a zero-length literal is not), and GR2 then treats the literal "as if it were the figurative constant SPACE".
   Table 17 gives SPACE against a Boolean receiving operand the category **boolean**, but §2023:8.3.3.6.4 GR5 defines
   the space format only as "one or more of the character space in the computer's runtime coded character set"
-  and names no boolean value, while §2023:8.3.3.4.3 SR2 admits only '0' and '1' in a boolean item. WiseOwl COBOL fills
+  and names no boolean value, while §2023:8.3.3.4.3 SR2 admits only '0' and '1' in a boolean item. Wise Owl COBOL fills
   with the boolean character '0' — the only boolean character the standard attaches to a fill (§2023:14.6.8.6 aligns
   a boolean receiver "with zero fill or truncation to the right"; §2023:8.3.3.6.4 GR4 gives the ZERO format "one or
   more of the boolean character '0'"), and the same answer GR3 gives a boolean zero-length literal, so the two

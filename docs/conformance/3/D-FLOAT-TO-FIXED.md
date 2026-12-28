@@ -1,6 +1,6 @@
 - **D-FLOAT-TO-FIXED — Floating-point value → fixed-point receiver: the conversion manner (§2023:14.6.8.2 GR1/GR2/GR4).** §2023:14.6.8.2 GR2 leaves "the manner in which the value is converted to a fixed-point value" to the
   implementor for a FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED sending item (§2014:14.6.8.1 GR2, §2002:14.5.8 GR1 the same latitude). For an intermediate or a
-  standard floating-point sender GR1 has the value "treated as if it had been converted to a fixed-point value" and gives no such latitude. WiseOwl COBOL has two manners:
+  standard floating-point sender GR1 has the value "treated as if it had been converted to a fixed-point value" and gives no such latitude. Wise Owl COBOL has two manners:
   - **FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1, COMP-2, and a native arithmetic expression formed in binary64 from them.** A whole number is taken exactly, so its high-order truncation leaves
     its own low-order digits. Any other value is **the shortest decimal that reads back to the same value in the format that holds it**. The value so chosen is aligned by decimal point and truncated, or
     rounded under a ROUNDED phrase, by the receiver's rules. It does not depend on the receiver: one with more places holds the same decimal with zeros after it. The shortest decimal is the one DISPLAY

@@ -41,10 +41,10 @@ The function takes one argument ([§2023:15.84.2](../../../../standard/2023/clau
 With standard-binary or standard-decimal arithmetic, argument-1 is not rounded ([§2023:15.84.4 RV1](../../../../standard/2023/clause-15/#15-84-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:15.84.4 RV3](../../../../standard/2023/clause-15/#15-84-4-rv3)
 <!-- /generated:specifics -->
@@ -54,7 +54,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
   it as the shortest decimal that identifies that value (entry **D-FLOAT-TO-SDIDI**).
 - A negative argument raises the EC-ARGUMENT-FUNCTION exception condition when checking for it is enabled ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)).
   When it is not enabled, the function returns 0 (entry **DOC-A.1-90**).
-- WiseOwl COBOL does not support standard-binary arithmetic.
+- Wise Owl COBOL does not support standard-binary arithmetic.
 <!-- /hand:specifics -->
 
 ## Editions

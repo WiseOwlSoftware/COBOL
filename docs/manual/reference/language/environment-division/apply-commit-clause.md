@@ -79,7 +79,7 @@ Not in a recursive source element ([§2023:12.4.6.3.3 SR5](../../../../standard/
   made since the previous COMMIT to the files of the active clauses ([§2023:9.1.18.5](../../../../standard/2023/clause-9/#9-1-18-5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

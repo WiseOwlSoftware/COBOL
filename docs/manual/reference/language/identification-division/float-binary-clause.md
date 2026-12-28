@@ -38,7 +38,7 @@ endianness-phrase.
 - Without the clause, the implementor chooses which of the two applies ([§2023:11.9.8.3 SR1](../../../../standard/2023/clause-11/#11-9-8-3-sr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -72,7 +72,7 @@ another representation for computing or comparing, the conversion is automatic
 ([§2023:13.18.52.4 GR7](../../../../standard/2023/clause-13-18-52/#13-18-52-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -142,7 +142,7 @@ PROCEDURE DIVISION.
 
 Without a SIGN clause the sign is on the last digit, and LEADING puts it on the first
 ([§2023:13.18.52.4 GR4](../../../../standard/2023/clause-13-18-52/#13-18-52-4-gr4),
-[§2023:13.18.52.4 GR5](../../../../standard/2023/clause-13-18-52/#13-18-52-4-gr5)). The characters are WiseOwl COBOL's
+[§2023:13.18.52.4 GR5](../../../../standard/2023/clause-13-18-52/#13-18-52-4-gr5)). The characters are Wise Owl COBOL's
 `ibm` overpunch (**DOC-A.1-177**).
 
 ```cobol edition=2023 format=free

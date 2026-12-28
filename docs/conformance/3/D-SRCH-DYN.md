@@ -3,7 +3,7 @@
   (§2023:14.9.37.4 GR4, GR9), which for a dynamic-capacity table is its current capacity (§2023:8.5.1.9.1), and each occurrence of an
   enclosing table holds a capacity of its own (§2023:8.5.1.9.2). The standard names the enclosing occurrence only by §2023:14.9.37.4
   GR1 ("The subscript that is used to determine the occurrence of each superordinate table to search is specified by the
-  user in the WHEN phrases") and by §2023:14.9.37.3 SR2, which lets identifier-1 write the enclosing subscripts. **WiseOwl COBOL
+  user in the WHEN phrases") and by §2023:14.9.37.3 SR2, which lets identifier-1 write the enclosing subscripts. **Wise Owl COBOL
   bounds the search by the occurrence identifier-1 names when it writes every enclosing subscript, otherwise by the
   occurrence the FIRST WHEN-phrase reference to the table (or to an item within it), in source order, subscripts; a
   nested dynamic-capacity table that neither names is refused (COBOL2075).** The enclosing subscripts are evaluated

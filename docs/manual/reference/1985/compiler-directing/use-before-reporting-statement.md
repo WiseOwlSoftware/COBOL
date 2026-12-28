@@ -54,7 +54,7 @@ Amendment 2 (X3.23b-1993); the printed 1985 rule omits "the same" and "within th
 A USE BEFORE REPORTING procedure must not contain a GENERATE, INITIATE or TERMINATE statement, and must not PERFORM a
 range that contains one ([§1985:XIII.4.9.3 SR3](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr3)). It must not change the value of any control data
 item ([§1985:XIII.4.9.3 SR4](../../../../standard/1985/section-xiii/#xiii-4-9-3-sr4)). The rule does not say whether this includes
-a change made in a paragraph the procedure performs; WiseOwl COBOL compiles such a program with a warning
+a change made in a paragraph the procedure performs; Wise Owl COBOL compiles such a program with a warning
 ([COBOL9760](../../../../reference/diagnostics/cobol9760/)), so do not rely on it. A declarative procedure must not refer to any nondeclarative
 procedure ([§1985:XIII.4.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-4-9-4-gr2)). Its procedure-names may be referenced from another declarative
 section or from a nondeclarative procedure only by a PERFORM statement
@@ -85,7 +85,7 @@ finds, in this order ([§1985:X.5.6.4 GR1](../../../../standard/1985/section-x/#
 If no qualifying declarative is found, none is executed.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

@@ -101,7 +101,7 @@ statement ([§2023:14.9.43.4 GR9](../../../../standard/2023/clause-14-9-43/#14-9
 storage with identifier-4, the result is undefined ([§2023:14.9.43.4 GR10](../../../../standard/2023/clause-14-9-43/#14-9-43-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -116,7 +116,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-STR1**: when operands overlap, WiseOwl COBOL reads each sending operand when its own transfer begins. A sending
+**D-STR1**: when operands overlap, Wise Owl COBOL reads each sending operand when its own transfer begins. A sending
 operand that shares storage with identifier-3 therefore supplies what the earlier transfers wrote there.
 
 **D-DL2**: a dynamic-length receiving item has its maximum size for STRING.

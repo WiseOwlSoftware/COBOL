@@ -57,7 +57,7 @@ When the file connector is external, every file description in the run unit for 
 data description for data-name-1, at the same position within the record ([§1985:IX.2.7.4 GR4](../../../../standard/1985/section-ix/#ix-2-7-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -77,7 +77,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 **D-85-FORMAT3-KEY-MINIMUM**: when the RECORD clause gives a range (RECORD CONTAINS integer-4 TO integer-5 CHARACTERS)
 and integer-4 differs from the smallest record described, the 1985 text does not say which one is the "minimum record
-size specified for the file" of [§1985:IX.2.7.3 SR4](../../../../standard/1985/section-ix/#ix-2-7-3-sr4). WiseOwl COBOL takes the smaller of the two, so the key must end
+size specified for the file" of [§1985:IX.2.7.3 SR4](../../../../standard/1985/section-ix/#ix-2-7-3-sr4). Wise Owl COBOL takes the smaller of the two, so the key must end
 within both. A key that reaches past it is refused ([COBOL0863](../../../../reference/diagnostics/cobol0863/)).
 
 Only the data-name-1 form of the clause is accepted at `--std 85`.

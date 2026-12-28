@@ -36,7 +36,7 @@ that form is obsolete in COBOL-85 (see the [ALTER statement](../alter-statement/
 </pre>
 
 The highlighted parts are the standard's high level ([notation](../../concepts/notation/)): here, the brackets that make
-procedure-name-1 optional in format 1. WiseOwl COBOL implements the high level, so the highlighted parts are available.
+procedure-name-1 optional in format 1. Wise Owl COBOL implements the high level, so the highlighted parts are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -63,7 +63,7 @@ header and a format 1 GO TO statement ([§1985:VI.6.15.3 SR2](../../../../standa
 ([§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -77,7 +77,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL enforces the placement rule of [§1985:VI.6.15.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr4)
+Wise Owl COBOL enforces the placement rule of [§1985:VI.6.15.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-15-3-sr4)
 at compile time, as entry **D-SEQ** describes: a statement written after a format 1 GO TO in the same run of
 imperative statements is an error. A conditional statement ends the run, so `GO TO P IF A DISPLAY "Y".` is accepted.
 Format 2 is not constrained, because control falls through it when no procedure-name is selected.

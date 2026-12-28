@@ -1,5 +1,5 @@
 - **D-85-OPEN-OF-AN-OPEN-FILE — a second file connector's OPEN of a physical file another connector of the run unit holds
-  open, each edition by its own text.** The case: two or more SELECTs whose ASSIGN values reach one host path, which WiseOwl COBOL maps to one physical file
+  open, each edition by its own text.** The case: two or more SELECTs whose ASSIGN values reach one host path, which Wise Owl COBOL maps to one physical file
   (the content of the ASSIGN literal is the implementor's, `§1985:VII.2.3.3 SR3`). **COBOL-85: '41'.** 1985 has no file sharing
   facility, and it keys its status 41 to the physical file: "The terms 'file referenced by file-name' and 'file' mean the physical
   file regardless of the file-name used in the COBOL program" (`§1985:II.2`); "each subsequent OPEN statement execution for that
@@ -15,7 +15,7 @@
   allowed by all other file connectors that are currently associated with the physical file" (`§2002:9.1.14`, `§2014:9.1.14`;
   2023 reads "the sharing mode and the open mode of that OPEN statement shall be allowed by all other file connectors",
   `§2023:9.1.15`), under the implementor default when no SHARING phrase or clause is written (`§2002:14.8.26.3 GR22`,
-  `§2014:14.9.26.3 GR22`, `§2023:14.9.27.4 GR23`; WiseOwl's default, A.1 item 77: INPUT is SHARING WITH READ ONLY, every other mode
+  `§2014:14.9.26.3 GR22`, `§2023:14.9.27.4 GR23`; Wise Owl's default, A.1 item 77: INPUT is SHARING WITH READ ONLY, every other mode
   SHARING WITH NO OTHER), and a refusal is the file sharing conflict condition, I-O status 61 (`§2002:9.1.12.8`, `§2014:9.1.12.8`,
   `§2023:9.1.13.9 GR1`). Two clause-less readers therefore share the file (00), and every other pair answers 61. Toward another run
   unit COBOL-85 promises nothing: no file lock is taken, and a host refusal by a process outside the run unit answers 30.

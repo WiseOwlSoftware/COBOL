@@ -156,7 +156,7 @@ When a control heading has OR PAGE, the upper limits of body groups depend on th
 | Page footing, report footing | The page limit |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -168,11 +168,11 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**An OR PAGE heading printed again.** WiseOwl COBOL processes each repeated printing as a report group: the sum
+**An OR PAGE heading printed again.** Wise Owl COBOL processes each repeated printing as a report group: the sum
 counters printed in it are reset, its NEXT GROUP clause acts and a USE BEFORE REPORTING procedure of the heading runs
 (**D-RW-OR-PAGE-REPEATED-HEADING**).
 
-The Report Writer module is optional in the standard, and WiseOwl COBOL claims it (**A.4.11**).
+The Report Writer module is optional in the standard, and Wise Owl COBOL claims it (**A.4.11**).
 <!-- /hand:specifics -->
 
 ## Editions

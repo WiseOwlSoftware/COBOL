@@ -19,7 +19,7 @@ public sealed class FigurativeDifferentialTests
     private static void AssertSpec(string source, string expected)
     {
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(CutRunner.Normalize(expected), cout);
     }
 

@@ -4,7 +4,7 @@ kb/Work PB7024's refuter of `1985-SR-VII.2.8.3-1` found, as a side finding, that
 `cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb292_record_delimiter_witness` is not portable. The review of the PB7024 landing
 (lead R1-1) asked for that finding to be tracked. The test writes two clauses no conforming implementation is bound to
 accept:
-- `RECORD DELIMITER IS BINARY-SEQUENTIAL`, WiseOwl's own implementor-name (§1985:C.2 item 12);
+- `RECORD DELIMITER IS BINARY-SEQUENTIAL`, Wise Owl's own implementor-name (§1985:C.2 item 12);
 - `STANDARD-1`, a tape element an implementation without tapes need not implement (§1985:I.1.5.2.5.1).
 
 GnuCOBOL 3.2.0 records the test NOT APPLICABLE.
@@ -18,13 +18,13 @@ reading and its GnuCOBOL baseline entry are re-recorded away. Its four rows (198
 - **GR-VII.2.8.4-4 is OVERTURNED.** It governs a file with no clause, whose length method is the implementor's (GR4), but
   GR1 keeps any method out of the record area and size, and READ reports the length read (§1985:VII.3.8.4 GR11). So the
   lengths written are the lengths read. The new portable test `w85_pb7142_rd_absent_lengths_read_back` shows it.
-  WiseOwl and GnuCOBOL 3.2 print the same four lines.
+  Wise Owl and GnuCOBOL 3.2 print the same four lines.
 
 A sibling sweep (rule 4) is the rest of this note's own fix: a cleared 85 test whose text names an implementor-name or a
 hardware-dependent element is the same defect.
 
 The sweep's candidates, measured on 2026-12-13. These are cleared tests accepting 85 whose code (comments excluded)
-writes a WiseOwl implementor-name. Each needs its own reading, because some use the spelling as a user word, which 1985
+writes a Wise Owl implementor-name. Each needs its own reading, because some use the spelling as a user word, which 1985
 allows (none of these is a 1985 reserved word):
 - `BINARY-SEQUENTIAL`: `12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness` (the twin of the withdrawn test).
 - `LINE-SEQUENTIAL`: `VII.4.4@1985-READ-STATEMENT/pb5903_line_delimited_length_conflict_85` and three tests in

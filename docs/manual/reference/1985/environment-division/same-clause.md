@@ -100,7 +100,7 @@ statement may be named in the same SAME SORT AREA or SAME SORT-MERGE AREA clause
 GIVING file of its SORT statement.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -186,6 +186,6 @@ COPIED: SHARED AREA
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
 <!-- /generated:diagnostics -->

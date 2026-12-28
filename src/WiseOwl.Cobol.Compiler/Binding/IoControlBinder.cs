@@ -287,7 +287,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
     /// the conformance-suite test pb235_same_record_area_close). GR7's other branch (a successful CLOSE with no open
     /// member left makes the area unavailable) carries no obligation a conforming program can observe:
     /// the standard defines nothing about referencing an unavailable record area (and Annex A.2 item 5
-    /// makes the unsuccessful case outright undefined), so WiseOwl COBOL's determination is that the storage
+    /// makes the unsuccessful case outright undefined), so Wise Owl COBOL's determination is that the storage
     /// keeps its last content, documented at docs/conformance/7, A.1 item 24.</para></summary>
     private static void LinkSameRecordArea(SameClause clause)
     {

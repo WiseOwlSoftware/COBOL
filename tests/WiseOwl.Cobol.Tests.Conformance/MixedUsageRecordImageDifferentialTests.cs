@@ -28,7 +28,7 @@ public sealed class MixedUsageRecordImageDifferentialTests
     private static void AssertSpec(string source, string expected)
     {
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(CutRunner.Normalize(expected), cout);
     }
 
@@ -37,7 +37,7 @@ public sealed class MixedUsageRecordImageDifferentialTests
     private static void AssertSpecAt(int edition, string source, string expected)
     {
         var (cok, cout, cdetail) = EditionHarness.CompileAndRun(source, edition);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(CutRunner.Normalize(expected), cout);
     }
 

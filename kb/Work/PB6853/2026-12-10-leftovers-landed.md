@@ -7,13 +7,13 @@ self-test case and a sweep (`generate.py --check` over every test, GREEN at the 
   literal specified for that character position in the ALPHABET clause" (§1989:A.2.9.4 RV1). So `_round_trip_holds` admits
   ORD (CHAR (n)) only for a literal n from 1 to the places the program fixes (at least 1), and CHAR (ORD (c)) only under an
   alphabet of literals with no ALSO phrase. Sweep: 2 tests refused (`func_expr_arg`, `1985-GR-III_2-p143`: an expression n and a
-  CHAR (ORD) pair under the native sequence); both now declare `ALPHABET ISO-SEQ IS STANDARD-1`, WiseOwl PASS, GnuCOBOL verdicts
+  CHAR (ORD) pair under the native sequence); both now declare `ALPHABET ISO-SEQ IS STANDARD-1`, Wise Owl PASS, GnuCOBOL verdicts
   unchanged. Self-test `case_collating_round_trips_hold_under_a_sequence_that_fixes_their_places` and the edited
   `case_collating_functions_pass_results_no_sequence_changes`.
 - **A symbolic character through a MOVE** (`_symbolic_holders`, shared by every lookup): the receiver of a MOVE, STRING, INSPECT
   REPLACING or INITIALIZE REPLACING that puts a symbolic character in is judged as the symbolic character itself. A symbolic
   character defined IN an alphabet of literals that lists its place, or in STANDARD-1/2, is no longer the native set's
-  (§1985:VI.4.5.4 GR8). Sweep: 2 tests refused; `1985-SR-VI_1_3_3-p1` now tests `IF B1 = BANG` and `IF B2 = ALL BANG` (WiseOwl and
+  (§1985:VI.4.5.4 GR8). Sweep: 2 tests refused; `1985-SR-VI_1_3_3-p1` now tests `IF B1 = BANG` and `IF B2 = ALL BANG` (Wise Owl and
   GnuCOBOL PASS), `g85_f06_04` is portable by the IN phrase.
 - **A CLASS clause's THRU range** (`_class_ranges_of_characters`): the range is "the contiguous characters in the native character
   set" (§1985:VI.4.5.4 GR10), and no program collating sequence changes that, so it is refused unless both bounds lie in one run

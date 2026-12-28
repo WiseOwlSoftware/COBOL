@@ -43,7 +43,7 @@ The format above ([§2023:15.38.2](../../../../standard/2023/clause-15/#15-38-2)
 - The implementor defines the accuracy of the time part ([§2023:15.38.4 RV2](../../../../standard/2023/clause-15/#15-38-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

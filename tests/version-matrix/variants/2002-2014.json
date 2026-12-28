@@ -96,7 +96,7 @@
    "verdict": "not-variant",
    "class": "implementor-defined",
    "title": "One character value for each element of the alphanumeric coded character set",
-   "why": "The rule binds the implementor's choice of its coded character set (§2014:8.1.1); WiseOwl's set gave each element one value at 2002 already, so no program behaves otherwise."
+   "why": "The rule binds the implementor's choice of its coded character set (§2014:8.1.1); Wise Owl's set gave each element one value at 2002 already, so no program behaves otherwise."
   },
   {
    "id": "E.2-5",
@@ -398,7 +398,7 @@
    ],
    "verdict": "variant",
    "title": "The case mapping of extended letters",
-   "why": "GR3 b and GR4 c fold letters by the annex, not by an implementor choice, and the annex differs: U+2126 (OHM SIGN) is a permitted letter in 2002 with no mapping, and folds to U+03C9 in 2014, so two 2002 user-defined words so spelled become one. WiseOwl claims extended letters (docs/conformance/5/A.4.6.md), and E.2-6 treats the same rule as a variant.",
+   "why": "GR3 b and GR4 c fold letters by the annex, not by an implementor choice, and the annex differs: U+2126 (OHM SIGN) is a permitted letter in 2002 with no mapping, and folds to U+03C9 in 2014, so two 2002 user-defined words so spelled become one. Wise Owl claims extended letters (docs/conformance/5/A.4.6.md), and E.2-6 treats the same rule as a variant.",
    "quotes-older": [
     [
      "§2002:8.1.2.1 GR3",
@@ -982,7 +982,7 @@
    "verdict": "not-variant",
    "class": "facility-window",
    "title": "Required features made optional",
-   "why": "An optional feature a processor claims keeps its rules; which features WiseOwl claims is docs/CONFORMANCE.md's."
+   "why": "An optional feature a processor claims keeps its rules; which features Wise Owl claims is docs/CONFORMANCE.md's."
   },
   {
    "id": "E.2-24",
@@ -1323,7 +1323,7 @@
    ],
    "verdict": "variant",
    "title": "More characters are permitted in user-defined words",
-   "why": "Not an implementor choice: 2002 GR4 fixes the permitted letters by Annex C, and 2014 permits 9470 more and frees two from the special-character position rule. That is `relaxes` of the rule E.2-6 already names, and WiseOwl claims extended letters.",
+   "why": "Not an implementor choice: 2002 GR4 fixes the permitted letters by Annex C, and 2014 permits 9470 more and frees two from the special-character position rule. That is `relaxes` of the rule E.2-6 already names, and Wise Owl claims extended letters.",
    "quotes-older": [
     [
      "§2002:8.1.2.1 GR4",

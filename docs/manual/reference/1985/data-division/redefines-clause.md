@@ -60,7 +60,7 @@ positions as the subject needs ([§1985:VI.5.10.4 GR1](../../../../standard/1985
 referenced by the data-name of any of them ([§1985:VI.5.10.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-10-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -74,7 +74,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 A redefinition shows the storage of the item it redefines character by character. What it shows of a BINARY,
-COMPUTATIONAL or INDEX item therefore depends on how WiseOwl COBOL represents that usage: see entries **DOC-A.1-208**
+COMPUTATIONAL or INDEX item therefore depends on how Wise Owl COBOL represents that usage: see entries **DOC-A.1-208**
 and **DOC-A.1-211** of the conformance statement, and the [USAGE clause](../usage-clause/).
 <!-- /hand:specifics -->
 

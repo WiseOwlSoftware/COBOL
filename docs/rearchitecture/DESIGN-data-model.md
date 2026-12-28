@@ -176,9 +176,9 @@ the symbol table's dynamic-length-structure-names (`ConfigurationNames.cs`; inhe
 (§2023:12.3.7.4 GR18 — SHORT PREFIXED 65535, SIGNED SHORT PREFIXED 32767, the 32-bit fields past the implementor
 maximum), §2023:13.18.19.3 SR4's bound on the LIMIT phrase, and — as part of the DYNAMIC LENGTH clause — §2023:8.5.3.1's
 same-type test. The layout itself (length field, GR19's binary-zero delimiter) is RECORDED on the model, not
-materialized: §2023:8.5.1.10.3 leaves the item's location to the implementor, and no WiseOwl COBOL operation gives the item a
+materialized: §2023:8.5.1.10.3 leaves the item's location to the implementor, and no Wise Owl COBOL operation gives the item a
 byte image a program can address (a variable-length group has no fixed record window — the record-area image of
-one is the loud `ImagelessGroup` stage). A physical-structure-name is an implementor set WiseOwl COBOL leaves EMPTY
+one is the loud `ImagelessGroup` stage). A physical-structure-name is an implementor set Wise Owl COBOL leaves EMPTY
 (§2023:12.3.7.3 SR32; determination D-DL3 in `docs/CONFORMANCE.md` §3), refused as COBOL2257.
 
 **Key rule (unifies invariant #1 + #2):** `CharImage` is the ONE case that subsumes *every* string-stored leaf,
@@ -802,7 +802,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
   DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
   `EditionContext.GateRefuses`.
-  **A usage WiseOwl does not provide is a refused description**. FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and
+  **A usage Wise Owl does not provide is a refused description**. FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and
   FLOAT-BINARY-128 (`UsageFamilies.IsNotProvided`) are reported by COBOL1564 at the USAGE clause, and
   `DataDescriptionGates.RefuseIfUnavailable`, the one step that also binds an edition-gated description, binds them as
   `PicInfo.NotProvided`: the analysed profile marked `IsRecovery`.

@@ -87,7 +87,7 @@ what an element means and does at compile time or run time
   ([§2023:5.5 GR3](../../../../standard/2023/clause-5/#5-5-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

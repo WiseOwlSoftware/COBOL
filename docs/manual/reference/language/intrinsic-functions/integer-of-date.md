@@ -32,14 +32,14 @@ The format above ([§2023:15.46.2](../../../../standard/2023/clause-15/#15-46-2)
 **Returned value.** The value is in integer date form ([§2023:15.46.4 RV1](../../../../standard/2023/clause-15/#15-46-4-rv1)): the number of days that the date follows December 31, 1600.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

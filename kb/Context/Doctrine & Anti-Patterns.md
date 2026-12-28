@@ -13,7 +13,7 @@ tags:
 
 # Doctrine & Anti-Patterns
 
-The engineering doctrine governing WiseOwl COBOL's development, from [[PROMPT]]. Every rule exists
+The engineering doctrine governing Wise Owl COBOL's development, from [[PROMPT]]. Every rule exists
 because it was violated and corrected. Complements the process rules in [[kb/Context/Goals]].
 
 ## Anti-pattern catalog (must actively search for & correct)

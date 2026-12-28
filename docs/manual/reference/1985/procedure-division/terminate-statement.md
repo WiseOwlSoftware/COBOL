@@ -51,7 +51,7 @@ follow, and every initiated report of the file must be terminated before the CLO
 ([§1985:XIII.4.7.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-7-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -70,7 +70,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85`, WiseOwl COBOL takes the control break at TERMINATE to be at the highest level of the control hierarchy:
+At `--std 85`, Wise Owl COBOL takes the control break at TERMINATE to be at the highest level of the control hierarchy:
 FINAL when the CONTROL clause has FINAL, otherwise the major control. A NEXT GROUP clause of a control footing below
 that level is therefore ignored (**D-85-TERMINATE-BREAK**).
 

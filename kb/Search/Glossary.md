@@ -10,7 +10,7 @@ tags:
 
 # Glossary
 
-Vocabulary of the WiseOwl COBOL project. Each term links to where it is developed.
+Vocabulary of the Wise Owl COBOL project. Each term links to where it is developed.
 
 ## Architecture & pipeline
 - **Bound tree** — the typed semantic model the binder produces; the compiler's single IR (there is no separate

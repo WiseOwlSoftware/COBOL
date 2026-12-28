@@ -3,7 +3,7 @@ heading: "## 13. ISO/IEC 1989:2014 Annex A.3 — processor-dependent language el
 columns: ["A.3 item", "Element", "Shares", "Our disposition at --std 2014", "Pinned by"]
 ---
 Annex A.3 of ISO/IEC 1989:2014 lists the language elements that depend on specific devices or on a specific processor capability.
-This section is the register of WiseOwl COBOL's disposition of each of them at `--std 2014`, as section 2 is of the 2023 Annex A.3
+This section is the register of Wise Owl COBOL's disposition of each of them at `--std 2014`, as section 2 is of the 2023 Annex A.3
 and section 11 of the 2002 Annex B.3.
 
 <!-- maintainers: ⚙ **THE ROW KEY IS THE 2014 INVENTORY RULE-ID.** Each row's first cell is the rule-id of the traceability-inventory row

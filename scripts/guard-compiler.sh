@@ -10,7 +10,7 @@
 # GUARD_CLI_DLL instead. A worker that re-resolved would be a second place the answer lives.
 #
 # ⛔ WHY THIS EXISTS. A guard that drives a binary whose dependency closure does not contain
-# `WiseOwl.Cobol.Compiler` (the Roslyn code generator that IS WiseOwl COBOL) says nothing with its headline
+# `WiseOwl.Cobol.Compiler` (the Roslyn code generator that IS Wise Owl COBOL) says nothing with its headline
 # `guard NIST: 353 MATCH, 0 REGRESSION(S)` about the compiler this project ships: a wrong answer that
 # NistDifferentialTests catches would be invisible to the guard's NIST leg. The guard
 # drives `cobol` (src/WiseOwl.Cobol.Cli) and nothing else, and every verdict line NAMES it.
@@ -18,7 +18,7 @@
 # ⛔ AND THE SELECTION IS ASSERTED AGAINST THE BINARY, NOT TRUSTED. `guard_assert_compiler_identity` reads the
 # resolved CLI's own `.deps.json` — the build's record of its project graph — and refuses to run when the
 # closure does not contain the code generator. A path typo, a stale bin directory or a future project rename can
-# therefore never silently point this gate at a binary that is not WiseOwl COBOL.
+# therefore never silently point this gate at a binary that is not Wise Owl COBOL.
 # `bash scripts/guard-compiler.sh --self-test` proves the refusal actually fires.
 
 # ── Selection ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -59,7 +59,7 @@ guard_cli_closure_has() {
 }
 
 # guard_assert_compiler_identity <cli-dll>
-# Refuses (rc 1) unless the binary about to be driven really is WiseOwl COBOL. Loud on stderr.
+# Refuses (rc 1) unless the binary about to be driven really is Wise Owl COBOL. Loud on stderr.
 guard_assert_compiler_identity() {
     local cli="$1" rc
     if [ ! -f "$cli" ]; then
@@ -78,7 +78,7 @@ guard_assert_compiler_identity() {
     fi
     if [ "$rc" -ne 0 ]; then
         echo "⛔ GUARD REFUSES TO RUN: $cli does NOT reference WiseOwl.Cobol.Compiler." >&2
-        echo "   The guard measures WiseOwl COBOL, but this binary's project graph contains no code generator —" >&2
+        echo "   The guard measures Wise Owl COBOL, but this binary's project graph contains no code generator —" >&2
         echo "   a stale bin dir or a wrong path. This is exactly kb/Work/PB750: every 'NIST: NNN MATCH' line such" >&2
         echo "   a run printed would measure something other than the compiler. Fix the path or rebuild." >&2
         return 1

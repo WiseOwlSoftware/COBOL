@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// ⛔ THE ONE BUILDER OF A REAL NON-COBOL ELEMENT FOR A TEST. The corpus cannot carry a rule whose
 /// subject is a non-COBOL runtime element (every golden's activator is the operating system), so the tests that pin
-/// those determinations build one: a C# assembly compiled here with Roslyn and placed beside WiseOwl COBOL modules,
+/// those determinations build one: a C# assembly compiled here with Roslyn and placed beside Wise Owl COBOL modules,
 /// which a .NET host loads exactly as a user's would. Before this the Roslyn reference set and the host's runtime
 /// configuration were written out in each such test, three copies that could drift (a host missing the runtime
 /// reference compiles in one test and not the next).
@@ -35,7 +35,7 @@ internal static class NonCobolElement
     }
 
     /// <summary>Compile C# <paramref name="source"/> to <c>&lt;dir&gt;/&lt;assemblyName&gt;.dll</c> against the
-    /// framework and the WiseOwl COBOL runtime. A HOST (<paramref name="runtimeConfigOf"/> names a COBOL module in
+    /// framework and the Wise Owl COBOL runtime. A HOST (<paramref name="runtimeConfigOf"/> names a COBOL module in
     /// <paramref name="dir"/>) is a console application and takes that module's runtime configuration, because it is
     /// a framework-dependent app like the modules beside it; a LIBRARY (<paramref name="runtimeConfigOf"/> null) is a
     /// class library. <paramref name="cobolModules"/> names the COBOL modules in <paramref name="dir"/> the element

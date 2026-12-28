@@ -57,7 +57,7 @@ an entry may have depends on whether subordinate entries follow it ([§1985:VI.5
 no VALUE clause, starts with an undefined value ([§1985:VI.5.2.4](../../../../standard/1985/section-vi-5/#vi-5-2-4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

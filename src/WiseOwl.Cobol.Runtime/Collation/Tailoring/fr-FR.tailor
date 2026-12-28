@@ -1,4 +1,4 @@
-# fr-FR — French (France) collation tailoring for WiseOwl COBOL's derived collation table.
+# fr-FR — French (France) collation tailoring for Wise Owl COBOL's derived collation table.
 #
 # Unicode CLDR common/collation/fr.xml (data/unicode/cldr/collation/fr.xml): "The root collation order is valid for
 # this language." — French (France) has NO tailoring; it collates by the root table, in which accents distinguish at

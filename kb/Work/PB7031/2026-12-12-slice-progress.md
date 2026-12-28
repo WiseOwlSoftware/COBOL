@@ -1,7 +1,7 @@
 # PB7031 progress and what remains (2026-12-12)
 
 Eighteen accepted tests were added in the case folders `cases/VII.*@1985-*`, each deriving its expected output from
-specs/ANSI_COBOL_1985.md chapter VII before it was run. WiseOwl PASS 18 of 18; GnuCOBOL 3.2.0 (cobc, WSL) PASS 14, FAIL 4
+specs/ANSI_COBOL_1985.md chapter VII before it was run. Wise Owl PASS 18 of 18; GnuCOBOL 3.2.0 (cobc, WSL) PASS 14, FAIL 4
 (three `gnucobol-nonconformance`, one `non-portable-test`, each recorded in `measurements/gnucobol.json`).
 `suite_status.py --edition 85`: rows 682 -> 634, points 1006 -> 906, NIST 3935 -> 3862, awaiting 59 -> 111 (units whose
 unmet rows are only documented non-support).

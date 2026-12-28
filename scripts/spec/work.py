@@ -89,6 +89,7 @@ import sys
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+import suite_tree  # noqa: E402  (scripts/: the one listing of the tree with the suite)
 from standard_streams import ensure_utf8  # noqa: E402
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import citation  # noqa: E402  (the one citation format and its parser)
@@ -1397,7 +1398,7 @@ def expand_globs(globs: tuple[str, ...], repo: pathlib.Path) -> tuple[str, ...]:
     pattern, never through a hand list of the files it rewrites, which would drift."""
     if not globs:
         return ()
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z", "--", *(f":(glob){g}" for g in globs)],
+    out = subprocess.run(["git", "-C", str(repo), *suite_tree.ARGS, "ls-files", "--recurse-submodules", "-z", "--", *(f":(glob){g}" for g in globs)],
                          capture_output=True, check=True).stdout
     return tuple(sorted({f for f in out.decode("utf-8").split("\0") if f and not is_build_output(f)}))
 
@@ -1656,7 +1657,7 @@ def tracked_paths(repo: pathlib.Path) -> frozenset[str]:
     the filesystem: a build output (the ANTLR parser under `Generated/`) exists in a built checkout and not in CI's,
     so a filesystem test would pass locally and fail CI (CLAUDE.md, the CI invariant). The index is the
     git index of `repo`: a caller that checks many notes reads it once and passes it on."""
-    out = subprocess.run(["git", "-C", str(repo), "ls-files", "-z"], capture_output=True, check=True).stdout
+    out = subprocess.run(["git", "-C", str(repo), *suite_tree.ARGS, "ls-files", "--recurse-submodules", "-z"], capture_output=True, check=True).stdout
     files = [f for f in out.decode("utf-8").split("\0") if f]
     dirs = {"/".join(parts[:k]) for f in files for parts in [f.split("/")] for k in range(1, len(parts))}
     return frozenset(files) | frozenset(dirs)

@@ -397,7 +397,7 @@ public sealed class SizeErrorDispositionTests
     /// of the affected resultant identifiers are undefined" and "control is transferred to the end of the arithmetic statement";
     /// §1985:B.2.2 item 45: "the program will continue and the value of any affected resultant identifier is undefined". A zero
     /// divisor (GR2) and an exponentiation-rule violation (GR1) are size error conditions like any other. The value GR3 leaves
-    /// undefined is WiseOwl COBOL's to choose (docs/CONFORMANCE.md DOC-A.1-70): a resultant whose value cannot be formed keeps
+    /// undefined is Wise Owl COBOL's to choose (docs/CONFORMANCE.md DOC-A.1-70): a resultant whose value cannot be formed keeps
     /// its content, as GnuCOBOL 3.2's does (A = 007, R = 009). No row ends the run unit with EC-SIZE-… (fatal).</summary>
     [Theory]
     [InlineData("COMPUTE A = B / Z.")]

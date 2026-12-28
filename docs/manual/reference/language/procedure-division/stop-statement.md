@@ -32,7 +32,7 @@ run ended normally or in error, and pass it a status value.
 The general format is shown under Syntax ([§2023:14.9.42.2](../../../../standard/2023/clause-14-9-42/#14-9-42-2)).
 
 **Where STOP may appear.** STOP must be the last statement in any discreet block of code ([§2023:14.9.42.3 SR1](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr1)). The standard does not
-define that block; see WiseOwl COBOL specifics.
+define that block; see Wise Owl COBOL specifics.
 
 **The STATUS operand** (since COBOL 2002). Identifier-1 is an integer data item or an item of usage display or usage
 national ([§2023:14.9.42.3 SR2](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr2)). A numeric literal-1 is an integer ([§2023:14.9.42.3 SR3](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr3)), and literal-1 is not a zero-length literal ([§2023:14.9.42.3 SR4](../../../../standard/2023/clause-14-9-42/#14-9-42-3-sr4)).
@@ -47,7 +47,7 @@ mechanism has indicated an error ([§2023:14.9.42.4 GR4](../../../../standard/20
 and the implementor defines any limits on them ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -82,7 +82,7 @@ For COBOL-85, see [STOP statement](../../../../reference/1985/procedure-division
 <!-- hand:editions -->
 The 2014 and 2002 editions say where STOP may appear in other words: in a consecutive sequence of imperative
 statements within a sentence, STOP is the last one ([§2014:14.9.38.2 SR1](../../../../standard/2014/clause-14-9-38/#14-9-38-2-sr1),
-[§2002:14.8.38.2 SR1](../../../../standard/2002/clause-14-8-38/#14-8-38-2-sr1)). WiseOwl COBOL reads the 2023 rule the same way, so a program
+[§2002:14.8.38.2 SR1](../../../../standard/2002/clause-14-8-38/#14-8-38-2-sr1)). Wise Owl COBOL reads the 2023 rule the same way, so a program
 sees no difference.
 <!-- /hand:editions -->
 

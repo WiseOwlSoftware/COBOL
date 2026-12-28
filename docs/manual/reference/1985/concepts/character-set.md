@@ -43,7 +43,7 @@ obsolete feature, to be deleted from the next revision of the standard
 ([§1985:IV.4.1 p3](../../../../standard/1985/section-iv/#iv-4-1-p3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -54,7 +54,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL reads every character of the COBOL character set, lowercase letters included, with its usual graphic.
+Wise Owl COBOL reads every character of the COBOL character set, lowercase letters included, with its usual graphic.
 It specifies no substitute graphic, and double character substitution never applies.
 <!-- /hand:specifics -->
 

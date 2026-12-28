@@ -197,7 +197,7 @@ data](../../concepts/variable-length-data/) page says how such a table grows and
 - Format 4 cannot appear in an item with the CONSTANT RECORD clause or under one ([§2023:13.18.38.3 SR33](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr33)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -4,7 +4,7 @@
   position in each record. The standard bounds it — *"all the data items identified by key data-names shall be
   contained within the first x bytes of the record, where x equals the minimum record size"* (§2023:14.9.40.3 SR6g;
   the same sentence is §2023:14.9.24.3 SR4g, §2023:12.4.5.12.3 SR4 and §2023:12.4.5.6.3 SR5) — and says nothing more.
-  **WiseOwl COBOL's determination:** (i) the rule holds for ANY record, so a key is measured at its furthest reach —
+  **Wise Owl COBOL's determination:** (i) the rule holds for ANY record, so a key is measured at its furthest reach —
   its offset with every preceding variable-length member at its maximum size (§2023:13.18.43.4 GR8b) plus its length —
   against the file's minimum record size (§2023:13.18.43.4 GR9 when no integer-2 is written, which D-FRA (iv) makes every
   dynamic item at zero length); a key that can reach past it is rejected (COBOL0874 for SORT/MERGE, COBOL0863

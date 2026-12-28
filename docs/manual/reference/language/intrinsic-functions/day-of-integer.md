@@ -31,13 +31,13 @@ The function is an integer function ([§2023:15.24.1 p2](../../../../standard/20
 
 **Argument.** Argument-1 is a value in integer date form ([§2023:15.24.3 AR1](../../../../standard/2023/clause-15/#15-24-3-ar1)): a count of days after December 31, 1600, from 1 through 3,067,671 ([§2023:15.5.2](../../../../standard/2023/clause-15/#15-5-2)).
 
-If the value of argument-1 breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If the value of argument-1 breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 
 **Returned value.** The value is the Julian date that corresponds to argument-1 ([§2023:15.24.4 RV1](../../../../standard/2023/clause-15/#15-24-4-rv1)). It is an integer of
 the form YYYYDDD: the year in the Gregorian calendar and the day of that year ([§2023:15.24.4 RV2](../../../../standard/2023/clause-15/#15-24-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

@@ -221,7 +221,7 @@ public static class DeviceNumber
     /// (ISO/IEC 1989:2023 §2023:15.4:"The evaluation of a function produces a returned value in a temporary elementary data item";
     /// §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
     /// by the implementor"; §2023:14.9.11.4 GR1; docs/conformance DOC-A.1-92). The standard leaves the temporary's description to
-    /// the implementor, and WiseOwl COBOL follows GnuCOBOL 3.2.0, whose <c>cob_alloc_field</c> derives it
+    /// the implementor, and Wise Owl COBOL follows GnuCOBOL 3.2.0, whose <c>cob_alloc_field</c> derives it
     /// from the value (<see cref="ReturnedValueProfile(CobolDec, out string, out int)"/>), and DISPLAY then shows the temporary as it shows any numeric item of
     /// that description (<see cref="Compose"/>): <c>FUNCTION INTEGER(-12.5)</c> is <c>-000000013</c>, <c>FUNCTION NUMVAL("12.50")</c>
     /// is <c>00000012.5</c>, <c>FUNCTION NUMVAL("0.000000001")</c> is <c>.000000001</c>.

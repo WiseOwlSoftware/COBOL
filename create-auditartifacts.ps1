@@ -1,5 +1,5 @@
 # Create-AuditArtifacts.ps1
-# Run from WiseOwl COBOL root
+# Run from Wise Owl COBOL root
 
 $folders = @(
     "audit",
@@ -14,9 +14,9 @@ foreach ($f in $folders) {
 
 # --- Modernization Ledger Template ---
 $modernizationLedger = @"
-# WiseOwl COBOL Modernization Ledger
+# Wise Owl COBOL Modernization Ledger
 
-> Single source of truth for all remaining work across the WiseOwl COBOL pipeline.
+> Single source of truth for all remaining work across the Wise Owl COBOL pipeline.
 
 ## 0. Context
 
@@ -76,7 +76,7 @@ Set-Content -Path "audit\plans\ModernizationLedgerTemplate.md" -Value $moderniza
 
 # --- NIST Enablement Roadmap ---
 $nistRoadmap = @"
-# WiseOwl COBOL NIST Enablement Roadmap
+# Wise Owl COBOL NIST Enablement Roadmap
 
 ## 0. Current State
 

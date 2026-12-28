@@ -40,13 +40,13 @@ statements and the SUM clause follow the rules of native arithmetic ([§2023:11.
 and numeric functions follow the rules of standard-decimal arithmetic ([§2023:11.9.5.2 GR3](../../../../standard/2023/clause-11/#11-9-5-2-gr3)).
 
 **STANDARD-BINARY (since COBOL 2014).** The same elements follow the rules of standard-binary arithmetic. The standard
-calls this mode obsolete ([§2023:11.9.5.2 GR2](../../../../standard/2023/clause-11/#11-9-5-2-gr2)). WiseOwl COBOL does not support it.
+calls this mode obsolete ([§2023:11.9.5.2 GR2](../../../../standard/2023/clause-11/#11-9-5-2-gr2)). Wise Owl COBOL does not support it.
 
 **When the clause is absent.** If neither the source element nor a source element that contains it has the clause,
 NATIVE is in effect ([§2023:11.9.5.2 GR4](../../../../standard/2023/clause-11/#11-9-5-2-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -54,7 +54,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-EXPECT** (determination): a syntax error names what the parse expects at the token
 - **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:11.9.5.2 GR2](../../../../standard/2023/clause-11/#11-9-5-2-gr2)
 <!-- /generated:specifics -->
@@ -73,7 +73,7 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-- COBOL 2014 also has a STANDARD phrase for standard arithmetic ([§2014:11.9.4.2 GR2](../../../../standard/2014/clause-11/#11-9-4-2-gr2)). With `--std 2014`, WiseOwl
+- COBOL 2014 also has a STANDARD phrase for standard arithmetic ([§2014:11.9.4.2 GR2](../../../../standard/2014/clause-11/#11-9-4-2-gr2)). With `--std 2014`, Wise Owl
   COBOL accepts it with warning COBOL0903, because it is obsolete there. COBOL 2023 removed it.
 - COBOL 2002 has only NATIVE and STANDARD ([§2002:11.8.4.1](../../../../standard/2002/clause-11/#11-8-4-1), [§2002:11.8.4.2 GR2](../../../../standard/2002/clause-11/#11-8-4-2-gr2)). With `--std 2002`,
   STANDARD-DECIMAL and STANDARD-BINARY are errors.

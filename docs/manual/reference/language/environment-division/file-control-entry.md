@@ -223,7 +223,7 @@ All the entries of a run unit for one external file connector must agree ([§202
 - the sharing mode, the lock mode and single or multiple record locking.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

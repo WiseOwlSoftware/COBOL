@@ -37,7 +37,7 @@ greater than or equal to it and at least half are less than or equal to it ([§2
 the result is the arithmetic mean of the two middle values ([§2023:15.61.4 RV2](../../../../standard/2023/clause-15/#15-61-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

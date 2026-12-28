@@ -119,7 +119,7 @@ indexing. An index name is defined nowhere else: its allocation and format depen
 the program ([§1985:VI.5.8.3 SR14](../../../../standard/1985/section-vi-5/#vi-5-8-3-sr14)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

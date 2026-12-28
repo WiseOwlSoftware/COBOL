@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive stage (ISO §2023:7.3.23): parses each surviving
+/// The Wise Owl COBOL <c>&gt;&gt;REF-MOD-ZERO-LENGTH</c> directive stage (ISO §2023:7.3.23): parses each surviving
 /// <c>&gt;&gt;REF-MOD-ZERO-LENGTH {ON | OFF}</c> line of the final preprocessed text into an
 /// <see cref="OnOffDirectiveEvent"/> and blanks the line (line-count preserving, so every later token line number is
 /// stable, as with the <c>&gt;&gt;TURN</c> stage). The binder's <c>OnOffDirectiveState</c> folds the timeline per

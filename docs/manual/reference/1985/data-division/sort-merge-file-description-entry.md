@@ -59,7 +59,7 @@ Sequential I-O module, and it is an obsolete element ([§1985:XI.3.2.4 GR1](../.
 [DATA RECORDS clause](../data-records-clause/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -68,14 +68,14 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the VARYING format of the RECORD clause, so it is
+Wise Owl COBOL implements the VARYING format of the RECORD clause, so it is
 available in an SD entry ([§1985:XI.3.2.3 SR4](../../../../standard/1985/section-xi/#xi-3-2-3-sr4)).
 
 An SD entry without a RECORD clause follows the same rule as a file description entry (DOC-A.1-147): its records are
 fixed-length at the size of the largest record description, unless a record description is variable in length.
 
 Where a sort or merge file keeps its records is the implementor's choice; the [RELEASE statement](../../procedure-division/release-statement/)
-page describes WiseOwl COBOL's in-memory sort with temporary files beyond a memory limit.
+page describes Wise Owl COBOL's in-memory sort with temporary files beyond a memory limit.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -4,10 +4,10 @@
   "id": "receiving-reference-shape-not-implemented",
   "severity": "error",
   "title": [
-    "A receiving operand names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver. ",
+    "A receiving operand names a declared item in a reference shape Wise Owl COBOL does not yet implement as a receiver. ",
     "The statement is rejected rather than run with the receiver dropped."
   ],
-  "citation": "WiseOwl COBOL implementation limit (no ISO rule)",
+  "citation": "Wise Owl COBOL implementation limit (no ISO rule)",
   "suppressKey": "RecognizedNotImplemented",
   "comment": [
     "A data reference that resolved to a declared item but whose shape this compiler does not implement as a receiving ",
@@ -18,7 +18,7 @@
     {
       "name": "ReceivingOperandNamesDeclaredItemReference",
       "template": [
-        "receiving operand '{0}' names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver ",
+        "receiving operand '{0}' names a declared item in a reference shape Wise Owl COBOL does not yet implement as a receiver ",
         "(rejected rather than dropped)"
       ],
       "citations": []

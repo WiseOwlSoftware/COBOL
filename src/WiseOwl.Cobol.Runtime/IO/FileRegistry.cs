@@ -275,7 +275,7 @@ internal sealed class FileRegistry
     public bool IsOpen(string name) => _files.TryGetValue(name, out var c) && c.Modes.IsOpen;
 
     /// <summary>CLOSE … REEL/UNIT: Table 14's <c>CLOSE UNIT</c> row (§2023:14.9.6.3 SR2 makes REEL and UNIT
-    /// equivalent). On the Non-unit medium WiseOwl COBOL supports that cell is symbol e alone: the file remains
+    /// equivalent). On the Non-unit medium Wise Owl COBOL supports that cell is symbol e alone: the file remains
     /// OPEN with status '07' and nothing else happens. <see cref="CloseStatement"/> executes the cell.</summary>
     public void CloseReelUnit(string name) => new CloseStatement(this, name).Execute(CloseFormat.Unit);
 

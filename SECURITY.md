@@ -26,7 +26,7 @@ Please include as much of the following as you can:
 
 ## Supported versions
 
-WiseOwl COBOL has not yet made a versioned release. Security fixes are made on the `main` branch only.
+Wise Owl COBOL has not yet made a versioned release. Security fixes are made on the `main` branch only.
 
 | Version | Supported |
 |---|---|

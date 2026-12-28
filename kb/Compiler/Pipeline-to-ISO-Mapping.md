@@ -23,7 +23,7 @@ which rules and constraints it enforces, and the IR nodes / semantic rules it co
 
 ## Overview
 
-WiseOwl COBOL runs **6 conceptual phases** (see [[kb/Compiler/Pipeline]]). Mapped onto the classic
+Wise Owl COBOL runs **6 conceptual phases** (see [[kb/Compiler/Pipeline]]). Mapped onto the classic
 lex→parse→AST→IR→validate→optimize→codegen→runtime frame, two collapses matter:
 
 - **AST-building and IR-generation are one step** — `Bind` produces the typed **bound tree**, which is *both* the AST
@@ -107,7 +107,7 @@ two arms, and **halts before emit** on any error. `FlagConformancePass` runs aft
 
 ## Phase 5 — Optimization (delegated)
 
-**Description.** WiseOwl COBOL performs **no bespoke optimization pass**. Because the Roslyn backend emits idiomatic C#,
+**Description.** Wise Owl COBOL performs **no bespoke optimization pass**. Because the Roslyn backend emits idiomatic C#,
 optimization is delegated to the **C# compiler** (constant folding, dead-code, etc.) and the **.NET JIT** (inlining,
 register allocation). The only bound→bound normalization is small desugaring folded inside binder verbs
 (MOVE CORRESPONDING, PERFORM VARYING AFTER, condition-names) — not a separate optimizing tree.

@@ -42,7 +42,7 @@ be executed for the file before INITIATE ([§1985:XIII.4.4.4 GR2](../../../../st
 only after a TERMINATE statement for it ([§1985:XIII.4.4.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -57,7 +57,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in WiseOwl COBOL, and a DISPLAY statement shows each as
+PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in Wise Owl COBOL, and a DISPLAY statement shows each as
 10 digits (**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 
@@ -80,7 +80,7 @@ After INITIATE, PAGE-COUNTER is one and LINE-COUNTER is zero ([§1985:XIII.4.4.4
 no PAGE clause, so the two details go on lines 1 and 2, and LINE-COUNTER then holds 2
 ([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). After TERMINATE the report may be initiated again
 ([§1985:XIII.4.4.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-4-4-gr3)), and the second INITIATE resets LINE-COUNTER to zero. Each counter shows as
-10 digits (see WiseOwl COBOL specifics).
+10 digits (see Wise Owl COBOL specifics).
 
 ```cobol edition=85 format=fixed
        IDENTIFICATION DIVISION.

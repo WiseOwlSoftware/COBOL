@@ -260,7 +260,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     private static string? MalformedOperandOf(DirectiveOperandSyntax s) => s.Form switch
     {
         // A word the set does not admit — for >>CALL-CONVENTION that is an undefined call-convention-name,
-        // which names no convention WiseOwl COBOL defines (DOC-A.1-68).
+        // which names no convention Wise Owl COBOL defines (DOC-A.1-68).
         DirectiveOperandForm.Words => "ZZBOGUS",
         _ when s.OperandRequired => "",
         _ => null,
@@ -495,7 +495,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     /// accepted there.</summary>
     [Theory]
     [InlineData(">>IFF X", ">>IFF is not a compiler directive")]
-    [InlineData(">>IMP X", "WiseOwl COBOL defines none")]
+    [InlineData(">>IMP X", "Wise Owl COBOL defines none")]
     [InlineData(">>", "followed by no directive word")]
     public void UnknownDirective_IsRefusedByName(string line, string message)
     {

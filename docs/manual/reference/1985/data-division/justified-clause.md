@@ -57,7 +57,7 @@ right ([§1985:VI.5.6.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-6-4-gr
 [§1985:IV.4.3.6](../../../../standard/1985/section-iv/#iv-4-3-6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -66,7 +66,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The JUSTIFIED clause leaves nothing to the implementor at COBOL-85, and WiseOwl COBOL does what the rules above say.
+The JUSTIFIED clause leaves nothing to the implementor at COBOL-85, and Wise Owl COBOL does what the rules above say.
 The entry listed above is a 2023 determination about overlapping operands of MOVE; it does not change what JUSTIFIED
 does.
 <!-- /hand:specifics -->

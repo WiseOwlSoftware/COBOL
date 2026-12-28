@@ -141,7 +141,7 @@ not match the class its PICTURE clause or function definition gives it, the resu
 ([§1985:VI.6.4.7 p1](../../../../standard/1985/section-vi-6/#vi-6-4-7-p1)). A class condition lets a program test the content first.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -168,17 +168,17 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave a point open, Wise Owl COBOL decides as follows:
 
 - **DOC-A.1-70**: when a size error condition exists and no ON SIZE ERROR phrase is written, the standard leaves the
-  affected receivers undefined. WiseOwl COBOL continues with the next statement. A result too large for its receiver is
+  affected receivers undefined. Wise Owl COBOL continues with the next statement. A result too large for its receiver is
   stored as its low-order digits, aligned on the receiver's decimal point. When there is no result to store (a division
   by zero, or an exponentiation that breaks its rules), or when the statement has a NOT ON SIZE ERROR phrase, the
   receiver keeps its old value.
 - **D-CORR66**: at `--std 85` an operand of ADD, SUBTRACT or MOVE CORRESPONDING described with level-number 66 is
   refused, as GR3 requires.
 - **DRV-1985-GR-VI.6.4.5-p1**: an overlapping sender and receiver have an undefined result, so no program can rely on
-  one. WiseOwl COBOL reads the whole sender before it writes the receiver (conformance entry D-OVL1), except in the MOVE
+  one. Wise Owl COBOL reads the whole sender before it writes the receiver (conformance entry D-OVL1), except in the MOVE
   statements that entry D-OVL2 lists, such as a MOVE of a shorter item to an overlapping JUSTIFIED item.
 <!-- /hand:specifics -->
 

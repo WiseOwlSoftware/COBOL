@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;PROPAGATE</c> directive stage (ISO/IEC 1989:2023 §2023:7.3.21): the directive controls
+/// The Wise Owl COBOL <c>&gt;&gt;PROPAGATE</c> directive stage (ISO/IEC 1989:2023 §2023:7.3.21): the directive controls
 /// automatic propagation of an unhandled exception condition to the activating runtime element (GR1/GR2, as though
 /// a <c>GOBACK RAISING LAST</c> were executed), scoped over the functions/methods/programs that follow in the
 /// compilation group; the default is <c>PROPAGATE OFF</c> (GR4). This stage collects the ON/OFF toggles, each an

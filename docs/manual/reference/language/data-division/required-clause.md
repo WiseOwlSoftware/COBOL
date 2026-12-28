@@ -52,7 +52,7 @@ well as data that the operator keys ([§2023:13.18.47.3 GR4](../../../../standar
 normal termination key has any effect ([§2023:13.18.47.3 GR6](../../../../standard/2023/clause-13-18-47/#13-18-47-3-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -61,7 +61,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL sounds the audio tone when it refuses a key, and the screen does not change. Enter ends an ACCEPT, and so
+Wise Owl COBOL sounds the audio tone when it refuses a key, and the screen does not change. Enter ends an ACCEPT, and so
 do the function keys F1 to F24, Page Up, Page Down and Escape. No function key can be disabled (**DOC-A.1-91**).
 <!-- /hand:specifics -->
 

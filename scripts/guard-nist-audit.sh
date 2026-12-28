@@ -39,11 +39,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # THE EXPECTED VERDICT, in precedence order:
 #   TERMINATES row   -> TERMINATES <EC>  (a `divergent` row whose note begins `TERMINATES EC-…`: the
 #                                         golden records a run that continued past a fatal I-O status nothing
-#                                         covers, which WiseOwl COBOL's ISO §2023:9.1.13.1 choice — Annex A.1 item 103 —
+#                                         covers, which Wise Owl COBOL's ISO §2023:9.1.13.1 choice — Annex A.1 item 103 —
 #                                         ends; the run must end naming that exception)
 #   golden == none   -> NO BASELINE      (no tests/nist/valid/<name>.txt to compare against)
 #   otherwise        -> MATCH            (a plain `divergent` row included: its golden IS the ISO-conforming output,
-#                                         which WiseOwl COBOL must reproduce byte-exact, as NistDifferentialTests
+#                                         which Wise Owl COBOL must reproduce byte-exact, as NistDifferentialTests
 #                                         does. No row is exempt from the comparison.)
 # ⚠ `pending` is NOT "no golden": it means the program is not yet in the greenfield NistDifferentialTests set.
 # A pending row with a valid golden is expected to MATCH (the manifest can carry such rows), so the expectation
@@ -172,7 +172,7 @@ self_test() {
     : > "$d/tests/nist/valid/AA5A.txt"
 
     # The CONTROL. AA2A (a plain `divergent` row) and AA5A (a TERMINATES row) are the two kinds of
-    # `divergent` row: WiseOwl COBOL must reproduce AA2A's ISO golden exactly and end AA5A's run unit on the
+    # `divergent` row: Wise Owl COBOL must reproduce AA2A's ISO golden exactly and end AA5A's run unit on the
     # declared exception.
     control() {
         printf '  AA1A: MATCH\n  AA2A: MATCH\n  AA3A: NO BASELINE (0 FAIL*)\n'

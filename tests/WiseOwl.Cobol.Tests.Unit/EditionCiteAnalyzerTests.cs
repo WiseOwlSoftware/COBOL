@@ -18,7 +18,7 @@ public sealed class EditionCiteAnalyzerTests
 {
     internal static readonly CSharpParseOptions Parse = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
 
-    /// <summary>The framework, as metadata: the test host's trusted platform assemblies less the WiseOwl ones (the planted source declares
+    /// <summary>The framework, as metadata: the test host's trusted platform assemblies less the Wise Owl ones (the planted source declares
     /// the decider and the mark itself, so a built copy beside it would make each ambiguous).</summary>
     internal static IReadOnlyList<MetadataReference> Framework { get; } =
         [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)

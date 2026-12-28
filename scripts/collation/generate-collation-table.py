@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-generate-collation-table.py — build WiseOwl COBOL's DERIVED collation tables from Unicode CLDR / UCA data.
+generate-collation-table.py — build Wise Owl COBOL's DERIVED collation tables from Unicode CLDR / UCA data.
 
     python scripts/collation/generate-collation-table.py [--data data/unicode] [--out src/WiseOwl.Cobol.Runtime/Collation/Data]
 
@@ -50,7 +50,7 @@ Output, per table: <out>/<name>.bin (deflate-compressed; format documented in Co
 ⚖ LEGAL: this program never reads, copies or embeds ISO/IEC 14651 text or its Common Template Table. Every weight
 comes from the Unicode data files above; the output is a DERIVED table (primaries are re-scaled by
 PRIMARY_SHIFT so tailorings have room to insert between adjacent root primaries; the order is preserved exactly).
-The WiseOwl COBOL conformance statement (verbatim): "Implements collation behavior
+The Wise Owl COBOL conformance statement (verbatim): "Implements collation behavior
 consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."
 
 Element flags: bit 0 = variable (the source's `*` marking — in the CLDR root spaces and punctuation, the CLDR default
@@ -77,7 +77,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 FORMAT_VERSION = 4          # 4: + the last DUCET-variable primary of each group; 3: + the decimal-digit runs; 2: + reordering groups; element flags bit 1 = uppercase (case bit)
 PRIMARY_SHIFT = 4          # stored primaries are the raw 16-bit CLDR values; the runtime shifts them left by this
-MAGIC = b"CNCT"            # "WiseOwl COBOL Collation Table"
+MAGIC = b"CNCT"            # "Wise Owl COBOL Collation Table"
 
 # A DUCET before UCA 6.2 writes a fourth weight, "computable" from the code point (UTS #10 section 3.6 of those versions);
 # the Shifted option replaces it, so it is not read.

@@ -141,7 +141,7 @@ When a condition ends the run unit abnormally, the applicable exception procedur
 The operating system is told that the termination was abnormal, if it can be told ([§2023:14.6.12 p5](../../../../standard/2023/clause-14-6/#14-6-12-p5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

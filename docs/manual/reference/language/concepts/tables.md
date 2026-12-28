@@ -38,7 +38,7 @@ vary during execution. The DEPENDING phrase of the OCCURS clause gives the range
 ([§2023:8.5.1.8 p1](../../../../standard/2023/clause-8-5/#8-5-1-8-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

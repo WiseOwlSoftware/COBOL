@@ -54,7 +54,7 @@ is tested only if it passed format validation ([§2023:13.18.11.4 GR2](../../../
 that a PRESENT WHEN clause or an OCCURS DEPENDING ON leaves out of the processing ([§2023:13.18.11.4 GR4](../../../../standard/2023/clause-13-18-11/#13-18-11-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -65,7 +65,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- WiseOwl COBOL provides the VALIDATE facility, which is optional in the standard. COBOL 2023 makes it obsolete, so with
+- Wise Owl COBOL provides the VALIDATE facility, which is optional in the standard. COBOL 2023 makes it obsolete, so with
   `--std 2023` the compiler warns at the clause and at VALIDATE ([COBOL0903](../../../../reference/diagnostics/cobol0903/)).
 - For a subordinate item of a group that holds no characters, such as a binary item, only a NUMERIC test on a numeric item
   applies. Other tests leave the item unchecked (**D-VALIDATE-CLASS-NON-CHARACTER**).

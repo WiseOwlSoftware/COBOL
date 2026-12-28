@@ -50,7 +50,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
     {
         var limit = DiagnosticCatalog.ProgramTextBeyondLimit;
         string message = "the literals of the compilation group are more text than one .NET assembly holds: 16 MB, about 8,300,000 characters, each different literal counted once "
-            + "(WiseOwl COBOL's conformance statement, D-PROGRAM-TEXT). " + ImplementationLimits.LimitsOfAnImplementationIn(options.Edition);
+            + "(Wise Owl COBOL's conformance statement, D-PROGRAM-TEXT). " + ImplementationLimits.LimitsOfAnImplementationIn(options.Edition);
         return new BackendArtifact(false, [new Diagnostic(limit.Code, limit.Severity, message, null, default) { Descriptor = limit }], null, null, null, [], library) { BeyondLimit = true };
     }
 
@@ -63,7 +63,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
         string inherited = excess.Inherited == 0 ? "" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $" ({excess.Inherited:N0} of them inherited)");
         string message = string.Create(System.Globalization.CultureInfo.InvariantCulture,
             $"{SourceUnitOf(program, excess.ClassNames)} needs {excess.Count:N0} {members} in one generated .NET class{inherited}, and the .NET runtime loads a class of at most {excess.Limit:N0} ")
-            + "(WiseOwl COBOL's conformance statement, D-PROGRAM-MEMBERS): divide it into several source units. " + ImplementationLimits.LimitsOfAnImplementationIn(options.Edition);
+            + "(Wise Owl COBOL's conformance statement, D-PROGRAM-MEMBERS): divide it into several source units. " + ImplementationLimits.LimitsOfAnImplementationIn(options.Edition);
         return new BackendArtifact(false, [new Diagnostic(limit.Code, limit.Severity, message, null, default) { Descriptor = limit }], null, null, null, [], program.MainUnit is null) { BeyondLimit = true };
     }
 

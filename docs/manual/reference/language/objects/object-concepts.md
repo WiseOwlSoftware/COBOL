@@ -83,7 +83,7 @@ an ordinary interface ([§2023:9.3.13 p2](../../../../standard/2023/clause-9/#9-
   part in the run, or when the run unit ends, whichever is first ([§2023:9.3.14.3 p2](../../../../standard/2023/clause-9/#9-3-14-3-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

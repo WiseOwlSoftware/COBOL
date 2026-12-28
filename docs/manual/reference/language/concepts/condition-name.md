@@ -63,7 +63,7 @@ The [general format](../../../../standard/2023/clause-8-4/#8-4-4-2) has two form
   more than once, and subscript it when its conditional variable is in a table.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

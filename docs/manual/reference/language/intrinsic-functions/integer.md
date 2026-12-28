@@ -32,7 +32,7 @@ The format above ([§2023:15.44.2](../../../../standard/2023/clause-15/#15-44-2)
 **Returned value.** The value is the greatest integer less than or equal to the value of argument-1 ([§2023:15.44.4 RV1](../../../../standard/2023/clause-15/#15-44-4-rv1)). So -1.5 gives -2, +1.5 gives +1 and zero gives zero.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -42,7 +42,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-When the argument is a floating-point item, WiseOwl COBOL computes the result in binary64 (entry **DOC-A.1-92b**).
+When the argument is a floating-point item, Wise Owl COBOL computes the result in binary64 (entry **DOC-A.1-92b**).
 <!-- /hand:specifics -->
 
 ## Editions

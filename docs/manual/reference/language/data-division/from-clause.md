@@ -52,7 +52,7 @@ subscripts it would normally need. The OCCURS clause states more rules for such 
 ([§2023:13.18.25.3 SR3](../../../../standard/2023/clause-13-18-25/#13-18-25-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

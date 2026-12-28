@@ -69,7 +69,7 @@ The collating sequence is a fixed attribute of the file. The successful OPEN tha
 - Alphabet-name-3 applies to the keys named ([§2023:12.4.5.7.4 GR6](../../../../standard/2023/clause-12/#12-4-5-7-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

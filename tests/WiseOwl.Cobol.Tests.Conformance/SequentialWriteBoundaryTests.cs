@@ -120,7 +120,7 @@ public sealed class SequentialWriteBoundaryTests
         """;
 
     /// <summary>Every way a run unit ends, with the status its process then has. §2023:14.9.42.4 GR4 (GOBACK: §2023:14.9.18.4 GR9) lets an implementor-defined
-    /// mechanism indicate an error termination where the statement says neither ERROR nor NORMAL, and lost records are WiseOwl COBOL's (docs/CONFORMANCE.md DOC-A.1-193); a
+    /// mechanism indicate an error termination where the statement says neither ERROR nor NORMAL, and lost records are Wise Owl COBOL's (docs/CONFORMANCE.md DOC-A.1-193); a
     /// statement that says how the run unit ends is obeyed (GR2, GR3, GR5).</summary>
     public static TheoryData<int, string, int> Endings() => new()
     {
@@ -159,7 +159,7 @@ public sealed class SequentialWriteBoundaryTests
         bool closed = ending.StartsWith("CLOSE", StringComparison.Ordinal);
         Assert.Equal("WRITE 00" + (closed ? "\nCLOSE 30" : ending.StartsWith("ACCEPT", StringComparison.Ordinal) ? "\nACCEPT 00" : ""), stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
         if (closed) Assert.Equal("", errors.Trim());
-        else Assert.StartsWith($"WiseOwl COBOL: the implicit CLOSE of file F ('{path}') failed with I-O status 30: ", errors, StringComparison.Ordinal);
+        else Assert.StartsWith($"Wise Owl COBOL: the implicit CLOSE of file F ('{path}') failed with I-O status 30: ", errors, StringComparison.Ordinal);
         Assert.Equal(status, exit);
     }
 }

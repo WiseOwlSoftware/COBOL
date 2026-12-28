@@ -5,7 +5,7 @@ order: 12
 > arithmetic expression to the implementor and constrains the DEVELOPMENT: "Operands used in the development of
 > that value shall be in SDIDI form. All additions, subtractions, multiplications and divisions performed in the
 > development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020."
-> **WiseOwl COBOL's equivalent expression is `exp(operand-2 × ln operand-1)`, developed entirely on SDIDI operands —
+> **Wise Owl COBOL's equivalent expression is `exp(operand-2 × ln operand-1)`, developed entirely on SDIDI operands —
 > no binary64 anywhere in it** <!-- maintainers: `DecPower.PowCore` / `Ln` / `LnReduced` / `Exponential` --> (the ln decomposition
 > splits the decimal exponent, then takes the atanh series over one of TWO argument reductions — three exact
 > square roots to m^(1/8) away from 1, and ln(1+δ) over δ = m − 1 directly inside |m − 1| ≤ ¼, where the roots
@@ -16,7 +16,7 @@ order: 12
 > ⛔ **r3 IS NOT PART OF THAT LATITUDE.** r2's latitude is scoped "When the value of
 > operand-2 is greater than zero"; for a NEGATIVE operand-2 r3 fixes the result as the evaluation of
 > `(1 / (operand-1 ** FUNCTION ABS (operand-2)))`, which under per-operation 34-digit rounding is a different
-> value from `exp(-|p| × ln b)`. WiseOwl COBOL takes the reciprocal last, over the same development at
+> value from `exp(-|p| × ln b)`. Wise Owl COBOL takes the reciprocal last, over the same development at
 > |operand-2|, so every negative power follows r3 <!-- maintainers: `CobolDec.Pow` -->. One visible consequence: an out-of-range
 > negative exponent takes its EC name from r3's own expression, because the operation that leaves the range is
 > the INNER power — `2 ** -600000` is EC-SIZE-OVERFLOW and `0.5 ** -600000` EC-SIZE-UNDERFLOW.

@@ -36,7 +36,7 @@ LOG10 is a numeric function ([§2023:15.56.1 p2](../../../../standard/2023/claus
 ([§2023:15.56.4 RV1](../../../../standard/2023/clause-15/#15-56-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

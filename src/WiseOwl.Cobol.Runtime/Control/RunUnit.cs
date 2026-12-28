@@ -162,7 +162,7 @@ public sealed class RunUnit
     public LocaleState Locale { get; } = new();
 
     /// <summary>The X3.23-1985 OBJECT-TIME (run-time) debug switch (the '85 debug module, deleted 2002, absent 2023;
-    /// WiseOwl COBOL models the facility only at <c>--std 85</c>). §1985:XV.1.3.4: "This switch
+    /// Wise Owl COBOL models the facility only at <c>--std 85</c>). §1985:XV.1.3.4: "This switch
     /// cannot be addressed in the program; it is controlled outside the COBOL environment", and "Recompilation of the
     /// source program is not required to provide or take away this facility". The compile-time switch (SOURCE-COMPUTER …
     /// WITH DEBUGGING MODE) gates whether the debug scaffolding is emitted at all; this one gates whether the emitted
@@ -334,7 +334,7 @@ public sealed class RunUnit
     {
         IEnumerable<Exception> failures = failure is AggregateException several ? several.Flatten().InnerExceptions : [failure];
         foreach (string text in failures.Select(f => ProgramTable.EndsRunUnitAbnormally(f) ? ProgramTable.EndingText(f) : f.ToString()).Distinct(StringComparer.Ordinal))
-            if (text != reported) RunUnitReport.Write("WiseOwl COBOL: the end of the run unit failed: " + text);
+            if (text != reported) RunUnitReport.Write("Wise Owl COBOL: the end of the run unit failed: " + text);
         _exitStatus ??= ErrorTerminationStatus;
     }
 

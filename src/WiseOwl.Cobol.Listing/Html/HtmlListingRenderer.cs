@@ -42,7 +42,7 @@ public static class HtmlListingRenderer
         var header = document.Header;
         page.Write("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\"/>\n");
         page.Write("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>\n<title>");
-        Escape(page, header.MainSource + " - WiseOwl COBOL listing");
+        Escape(page, header.MainSource + " - Wise Owl COBOL listing");
         page.Write("</title>\n<style>");
         page.Write(Style);
         page.Write("</style>\n</head>\n<body>\n");

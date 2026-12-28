@@ -8,7 +8,7 @@ sidebar:
 <!-- before the first release -->
 ## Not released yet
 
-WiseOwl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
+Wise Owl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
 public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
 build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for. [Building with MSBuild](../msbuild/) says how to
 make the packages from the source and build COBOL projects with them.
@@ -32,7 +32,7 @@ installs a portable compiler, which starts more slowly and is not tested there.
 
 ## Install the compiler
 
-WiseOwl COBOL is the .NET tool `WiseOwl.COBOL` on NuGet. The releases so far are previews, so ask for one:
+Wise Owl COBOL is the .NET tool `WiseOwl.COBOL` on NuGet. The releases so far are previews, so ask for one:
 
 ```bash
 dotnet tool install --global WiseOwl.COBOL --prerelease

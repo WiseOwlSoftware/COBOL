@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.Intrinsics;
 /// <para>What the field is. A function's temporary has a description - digit positions, fraction digits, a sign - and
 /// DISPLAY shows it exactly as it shows any other numeric item of that description
 /// (<see cref="DeviceNumber.DisplayDecimal(Int128, in NumProfile, bool)"/>): the decimal point at the scale, a signed
-/// item's leading <c>+</c> or <c>-</c>. Because the standard leaves the description to the implementor, WiseOwl COBOL's
+/// item's leading <c>+</c> or <c>-</c>. Because the standard leaves the description to the implementor, Wise Owl COBOL's
 /// determination is the description GnuCOBOL 3.2.0 gives each function's temporary, and it is one of three shapes:</para>
 /// <list type="bullet">
 ///   <item><b>The argument's own description</b> (<see cref="OfItem"/>, <see cref="OfLiteral"/>): ABS, MAX, MIN, an odd

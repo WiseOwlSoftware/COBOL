@@ -44,11 +44,11 @@ second compiler 0 · transcription 0` (unchanged: pb5125 pre2014's rows keep the
 Decided by the test's purpose. Its observable is the key-range boundary: a WRITE with key 2 147 483 648 answers 24 and the
 INVALID KEY branch. The boundary is the implementor's: "The implementor specifies the manner in which these boundaries are
 defined" (§1985:VIII.1.3.4, I-O Status = 24; §2002:14.8.47.3 GR29b, cite.py --check, states the same condition), so the key
-that lies beyond it is WiseOwl's DOC-A.1-107 value, and the test is not portable. No portable test reaches the rule: any key
+that lies beyond it is Wise Owl's DOC-A.1-107 value, and the test is not portable. No portable test reaches the rule: any key
 named is accepted by a processor whose boundary is higher. Measured on cobc 3.2.0 (`-std=cobol2002`, scratch `pb5125-run.log`):
 `K3=00 VALID`, `ABOVE=00 VALID HIGH`, `ZERO=24 INVALID ZERO`, `READ1=00 3 THRE`, `READ2=00`, a 25 769 803 776-byte `pb5125a.dat`,
 10 min 33 s: GnuCOBOL accepts the key, which the text allows. So the test is marked `portable: unverified` with its reason
-(the sibling declarative and 2002 tests already are), no per-test guard exists, and the second compiler never runs it; WiseOwl
+(the sibling declarative and 2002 tests already are), no per-test guard exists, and the second compiler never runs it; Wise Owl
 still runs it (accepted at 85 and 2002, `wiseowl` verdicts unchanged) and its key-range witnesses stay
 (`pb5125_relative_write_key_range` at 2014/2023, the `_declarative` and `_file_status_2002` tests). No `upstream` note:
 GnuCOBOL does not depart from the text.
@@ -59,4 +59,4 @@ GnuCOBOL does not depart from the text.
 sweep: `grep -rl "VII.2.3.4 GR3" conformance-suite/cases` lists 11 files, the other nine accept 85 alone) now cite §2002:12.3.4.2 SR5
 beside it (cite.py --check: "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are
 defined by the implementor"). `pb317_open_no_rewind_85.cob`'s older paragraph said the expected values are '07'; it now says '07' is
-WiseOwl's own answer and the `.out` shows its class, 0.
+Wise Owl's own answer and the `.out` shows its class, 0.

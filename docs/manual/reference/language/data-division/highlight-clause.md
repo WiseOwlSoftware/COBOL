@@ -37,14 +37,14 @@ foreground color at the highest intensity
 ([§2023:13.18.30.3 GR2](../../../../standard/2023/clause-13-18-30/#13-18-30-3-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL sends the item to the terminal in its bold rendition. What the terminal shows for bold is the terminal's
+Wise Owl COBOL sends the item to the terminal in its bold rendition. What the terminal shows for bold is the terminal's
 own choice. See [Screens](../../../../user-guide/screens/).
 <!-- /hand:specifics -->
 

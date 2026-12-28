@@ -40,7 +40,7 @@ The function takes one argument ([§2023:15.91.2](../../../../standard/2023/clau
 | 0 | the date is valid |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

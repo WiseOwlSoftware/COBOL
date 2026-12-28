@@ -1,4 +1,4 @@
-# WiseOwl COBOL project templates
+# Wise Owl COBOL project templates
 
 COBOL projects for `dotnet new`. You need the .NET 11 SDK, on Windows or Linux.
 
@@ -15,7 +15,7 @@ dotnet run
 Each project names the MSBuild SDK `WiseOwl.COBOL.Sdk`, which fetches the compiler. The manual's page on
 [building with MSBuild](https://www.wiseowlsoftware.com/cobol/docs/next/msbuild/) describes the projects.
 
-What WiseOwl COBOL does where the standard leaves the choice to the implementor is in its
+What Wise Owl COBOL does where the standard leaves the choice to the implementor is in its
 [conformance statement](https://github.com/WiseOwlSoftware/COBOL/tree/main/docs/conformance), which the compiler's package holds too, as
 `docs/CONFORMANCE.md`.
 

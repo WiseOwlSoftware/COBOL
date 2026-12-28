@@ -154,7 +154,7 @@ non-independent segments or wholly in one independent segment. When the SORT sta
 segment, the independent segment must be the one that holds the SORT statement ([§1985:XI.4.4.4 GR14](../../../../standard/1985/section-xi/#xi-4-4-4-gr14)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -211,10 +211,10 @@ a GIVING file leaves that one write unsuccessful, and the sort goes on. A write 
 closes that file, as [§1985:XI.4.4.4 GR12](../../../../standard/1985/section-xi/#xi-4-4-4-gr12) says, and the sort goes on.
 
 **DRV-1985-GR-XI.4.4.4-4**: [§1985:XI.4.4.4 GR4](../../../../standard/1985/section-xi/#xi-4-4-4-gr4) leaves the order of records with equal keys undefined when the
-DUPLICATES phrase is absent, so a program must not depend on it. (WiseOwl COBOL's sort is stable, so in practice they
+DUPLICATES phrase is absent, so a program must not depend on it. (Wise Owl COBOL's sort is stable, so in practice they
 come back in the order they went in.)
 
-**D-SWK**: WiseOwl COBOL sorts in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
+**D-SWK**: Wise Owl COBOL sorts in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
 variable sets another, and writes sorted runs to temporary files beyond it, in the directory
 `WISEOWL_COBOL_SORT_TMPDIR` names or the host's temporary directory. The temporary files never outlive the SORT
 statement.

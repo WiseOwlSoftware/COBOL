@@ -1,16 +1,16 @@
 - **D-IO-STATUS-39 — I-O status '39' (fixed-file-attribute conflict, §2023:9.1.13.6 GR7; E.3.3 item 35) — TWO STATEMENTS, TWO SETS OF ATTRIBUTES.**
   OPEN compares a file's attributes with those of the file connector and sets '39' when they differ; DELETE FILE compares none and never sets it.
   - **DELETE FILE — CONFORMING, by definition.** §2023:14.9.10.4 GR19 requires the implementor to *define* which
-    fixed-file attributes DELETE FILE validates; WiseOwl COBOL's definition is **the empty set** (§7, Annex A.1
+    fixed-file attributes DELETE FILE validates; Wise Owl COBOL's definition is **the empty set** (§7, Annex A.1
     item 50 — see there for the full determination). GR19 nowhere requires the set to be non-empty, so with
     nothing validated GR18 has nothing to compare and its '39' is **unreachable by definition, not by
     omission**: a DELETE FILE whose file description contradicts the physical file, in its organization and record size for instance, still deletes the file
     and sets '00'. <!-- maintainers: Golden `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/delete_file_attribute_set_empty`: a DELETE FILE issued through a connector that
     contradicts the physical file in two §2023:9.1.6 attributes (organization and record size) still deletes, '00'. -->
   - **OPEN — CONFORMING, and its set is NOT empty.** §2023:14.9.27.4 GR10 delegates the validated set the same
-    way GR19 does, but the two obligations are not the same question and WiseOwl COBOL answers them differently:
+    way GR19 does, but the two obligations are not the same question and Wise Owl COBOL answers them differently:
     a DELETE FILE destroys the file, so nothing downstream depends on the connector's description having been
-    right, while everything after an OPEN reads the file THROUGH that description. WiseOwl COBOL therefore
+    right, while everything after an OPEN reads the file THROUGH that description. Wise Owl COBOL therefore
     records each physical file's §2023:9.1.6 fixed file attributes when the OPEN statement CREATES it (GR18's
     OUTPUT, GR17's absent OPTIONAL I-O/EXTEND) and compares them on every later OPEN — see §7, Annex A.1
     item 129 for the set. <!-- maintainers: `FixedFileAttributes`. --> The set is **per organization**, as

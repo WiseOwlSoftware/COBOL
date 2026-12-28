@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime.Values.Numeric;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// Drives the WiseOwl COBOL compile pipeline end-to-end: COBOL source → typed-native C# → a runnable .NET assembly.
+/// Drives the Wise Owl COBOL compile pipeline end-to-end: COBOL source → typed-native C# → a runnable .NET assembly.
 /// This is the library entry point the CLI (<c>WiseOwl.Cobol.Cli</c>) and the tests call; it owns no console I/O and
 /// no process control, returning a structured <see cref="Result"/> the caller maps to exit codes / assertions.
 /// </summary>

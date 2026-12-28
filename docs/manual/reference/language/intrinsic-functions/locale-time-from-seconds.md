@@ -44,7 +44,7 @@ an optional locale-name.
 - Its length depends on that format ([§2023:15.54.4 RV3](../../../../standard/2023/clause-15/#15-54-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -56,7 +56,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 `t_fmt` is the long time pattern of the .NET culture of the locale, the one that has seconds, and a fraction in
-argument-1 is carried into the seconds (entry **LOCALE**). WiseOwl COBOL never reports a leap second from the system
+argument-1 is carried into the seconds (entry **LOCALE**). Wise Owl COBOL never reports a leap second from the system
 clock (entry **DOC-A.1-112**). If argument-1 is out of range and checking for EC-ARGUMENT-FUNCTION is off, the result
 is one space (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->

@@ -50,7 +50,7 @@ public sealed class PrintStreamLineEndConformanceTests
     private static void AssertMedium(string source, string file, string expected)
     {
         var (ok, _, detail, bytes) = WiseOwlCobol2023.CompileRunAndReadFile(source, file);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.NotNull(bytes);
         Assert.Equal(expected, Encoding.Latin1.GetString(bytes!));
     }

@@ -48,7 +48,7 @@ it permits passes an IN-ARITHMETIC-RANGE test ([§2023:15.58.4 RV1](../../../../
 ([§2023:15.58.4 RV2](../../../../standard/2023/clause-15/#15-58-4-rv2)). For an unsigned item that value is zero.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -58,7 +58,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-206** (Annex A.1, implementor-defined): USAGE BINARY-CHAR / -SHORT / -LONG / -DOUBLE — wider range than the minimum
 - **DOC-A.1-208** (Annex A.1, implementor-defined): USAGE COMPUTATIONAL clause — alignment and representation of data
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:15.58.3 AR3](../../../../standard/2023/clause-15/#15-58-3-ar3)
 <!-- /generated:specifics -->
@@ -66,7 +66,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- hand:specifics -->
 For a signed BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE item, the value is the lowest of the two's-complement
 range of its size, such as -128 for BINARY-CHAR SIGNED (entry **DOC-A.1-206**). For a floating-point item it is the
-exact negative extreme of the binary format (entry **D-ALGEBRAIC-EXTREME-VALUE**). WiseOwl COBOL does not support
+exact negative extreme of the binary format (entry **D-ALGEBRAIC-EXTREME-VALUE**). Wise Owl COBOL does not support
 standard-binary arithmetic, so the rule for that mode never applies.
 <!-- /hand:specifics -->
 

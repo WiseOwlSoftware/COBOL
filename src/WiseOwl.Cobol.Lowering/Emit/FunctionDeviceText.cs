@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// §2023:15.4.1 - "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
 /// by the implementor"; §2023:14.9.11.4 GR1; docs/conformance DOC-A.1-92). A function's temporary is a data item, DISPLAY shows a
 /// data item by its description (<c>DeviceNumber.DisplayDecimal</c>, DOC-A.1-56), and the standard leaves the description to
-/// the implementor. WiseOwl COBOL follows GnuCOBOL 3.2.0 there, whose temporary is
+/// the implementor. Wise Owl COBOL follows GnuCOBOL 3.2.0 there, whose temporary is
 /// <list type="bullet">
 ///   <item>for ABS, MAX, MIN, an odd count's MEDIAN and a single argument's MEAN (<see cref="FunctionDeviceForm.Argument"/>), a copy of
 ///         the argument whose content is returned: <c>FUNCTION MAX(U S)</c> shows what DISPLAY of the greater item shows;</item>
@@ -211,7 +211,7 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 return HeldField(held);
             // A parenthesized item or literal is described as the item or literal. The binder makes (I2) a
             // computed operand (an arithmetic expression, §2023:8.8.1.1, whose position rules refuse it where a data item is required), but
-            // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), WiseOwl COBOL follows GnuCOBOL
+            // the description of the returned value's temporary is implementor-defined (§2023:15.4.1), Wise Owl COBOL follows GnuCOBOL
             // 3.2.0 there (DOC-A.1-92), and its parser makes `(I2)` the identifier I2: ABS((I3)) shows +03 as ABS(I3) does, not the 9-digit
             // image of an expression such as I3 + 0.
             case BoundComputedOperand { EnclosedOperand: { } enclosed }:

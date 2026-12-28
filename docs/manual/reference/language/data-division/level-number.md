@@ -60,7 +60,7 @@ limits the numbers it may have:
   an RD entry do not ([§2023:13.18.33.4 GR3](../../../../standard/2023/clause-13-18-33/#13-18-33-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -73,7 +73,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL follows the rules above. The entries listed above decide questions about the record area that the level 01
+Wise Owl COBOL follows the rules above. The entries listed above decide questions about the record area that the level 01
 entries of a file share, and about boolean data. A program that only numbers its entries needs none of them.
 <!-- /hand:specifics -->
 
@@ -163,7 +163,7 @@ AB/CDEF
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1746](../../../../reference/diagnostics/cobol1746/) (error): ISO §2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item within the…
 - [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else…
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.

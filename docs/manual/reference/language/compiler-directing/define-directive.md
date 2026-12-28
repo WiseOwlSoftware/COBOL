@@ -76,7 +76,7 @@ defined condition until a later DEFINE defines it again
 ([§2023:7.3.11.4 GR2](../../../../standard/2023/clause-7/#7-3-11-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

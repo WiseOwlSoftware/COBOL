@@ -167,7 +167,7 @@ and the next phrase is tried. The first phrase that matches is selected, and no 
   does not fall through to the next WHEN phrase ([§2023:14.9.13.4 GR5](../../../../standard/2023/clause-14-9-13/#14-9-13-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

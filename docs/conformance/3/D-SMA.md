@@ -3,7 +3,7 @@
   condition a statement raises when it detects two.** A RETURN inside an executing input procedure fails both
   §2023:14.9.40.4 GR10 (EC-SORT-MERGE-ACTIVE) and §2023:14.9.34.4 GR1 (EC-FLOW-RETURN, "any other time"); a RELEASE inside an
   output procedure fails GR13 / MERGE GR8 and §2023:14.9.32.4 GR1. §2023:14.6.13.1.1: "if more than one exception is detected
-  during the execution of a statement, the one that is set to exist is undefined". WiseOwl COBOL raises
+  during the execution of a statement, the one that is set to exist is undefined". Wise Owl COBOL raises
   **EC-SORT-MERGE-ACTIVE** when it is enabled — the rule written for exactly that range — and the EC-FLOW-* name only
   when it is not; a RELEASE's record-range test (EC-SORT-MERGE-RELEASE) comes last. The order does not touch EC-SORT-MERGE-RETURN
   (§2023:14.9.34.4 GR3), which a RETURN after the at end condition raises. **The survey behind (a)**
@@ -20,7 +20,7 @@
   without a condition or a result. **Micro Focus** documents one fatal run-time error, COBRT099 "Illegal operation in
   SORT/MERGE module", for a RELEASE outside the input procedure and a RETURN outside the output procedure alike. Of
   the three, the one that names the condition (Micro Focus) names a single failure for both rules, and none of the
-  three orders two conditions (the ISO exception-checking model of §2023:14.6.13 is WiseOwl COBOL's own to realise), so the
+  three orders two conditions (the ISO exception-checking model of §2023:14.6.13 is Wise Owl COBOL's own to realise), so the
   determination is: -ACTIVE first. The same survey leaves (c) as it is: the answer with checking off is
   the implementor's, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
   this compiler's answer (a RETURN in an input procedure answers at end, a RELEASE in an output procedure is not
@@ -47,7 +47,7 @@
   `pb5612_sort_file_open_fatal_2002`, `pb5612_sort_fatal_io_propagates_2002`. --> A terminated statement performs none of
   its remaining implicit functions (D-SORT-IMPLICIT-TRANSFERS (d)), with one rule that names its own closing: §2023:14.9.24.4 GR6 sets
   EC-SORT-MERGE-SEQUENCE to exist and says "all files associated with the MERGE statement are closed". With an OUTPUT
-  PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so WiseOwl COBOL closes each USING file still open
+  PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so Wise Owl COBOL closes each USING file still open
   when EC-SORT-MERGE-SEQUENCE ends the MERGE (no USE procedure for that CLOSE, the I-O status stored): the program's own
   CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42', with GIVING and with an OUTPUT
   PROCEDURE alike. <!-- maintainers: golden `pb1036_sort_merge_statement_ec` leg G, at 2023; `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both

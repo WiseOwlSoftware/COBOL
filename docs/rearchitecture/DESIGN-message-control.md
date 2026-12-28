@@ -3,7 +3,7 @@
 Status: APPROVED by the owner decision (the decision to implement the facility is PB4117's; §0's nine
 questions are decided as recommended). IMPLEMENTED (§9 names its slices).
 
-WiseOwl COBOL implements the asynchronous messaging facility: SEND (§2023:14.9.38), RECEIVE (§2023:14.9.31), USAGE MESSAGE-TAG
+Wise Owl COBOL implements the asynchronous messaging facility: SEND (§2023:14.9.38), RECEIVE (§2023:14.9.31), USAGE MESSAGE-TAG
 (§2023:13.18.60), the message-tag class and its NULL, comparison, SET, INITIALIZE and BY VALUE, the implicit SEND at run-unit
 end (§2023:14.6.11, §2023:14.6.12) and the EC-MCS exception conditions (§2023:14.6.13.1.6 Table 13). Its message control system (MCS)
 is a peer transport: run units talk directly over AF_UNIX stream sockets, hold every message in memory, and learn of a
@@ -108,7 +108,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
    this way, "unsuccessful, and, if enabled" (14.9.41.4 GR2, GR6 and GR8, lines 36294, 36335 and 36343). EC-MCS-IMP covers
    every failure of the MCS itself: an unusable `mcs.json`, a socket directory the host refuses, a socket error that is
    not a partner's end, a server that cannot be started.
-9. **Witnessing two run units in the conformance suite (IMPLEMENTED: DESIGN-conformance-suite.md §3.1 `servers`, the file a header names, started by `ServerActivation.Launch`).** A case file runs one run unit. **Recommend:** a WiseOwl-only
+9. **Witnessing two run units in the conformance suite (IMPLEMENTED: DESIGN-conformance-suite.md §3.1 `servers`, the file a header names, started by `ServerActivation.Launch`).** A case file runs one run unit. **Recommend:** a Wise Owl-only
    `servers` field, beside `build` (`{BALANCE: "BALSRV"}`: run the named program of the file as a concurrent run unit
    serving the name, in a fresh MCS directory, before the test), which amends the approved
    `DESIGN-conformance-suite.md` §3.1. The portable `cases/` keep the single-run-unit tests (§7).
@@ -794,7 +794,7 @@ to the enumeration. `MaxPathBytes` came with S0.
   by default. So two spellings of one directory name one MCS, a Windows 8.3 short name included (`Path.GetFullPath` expands
   it). The canonical form keeps the case of every other host: on macOS, whose volumes also compare names without regard to case by default,
   two spellings that differ by case are two MCSs to the 2023 facility. Only a listing of every directory on the path could tell them
-  alike, and WiseOwl COBOL claims no support for macOS, so the path is hashed as it is written. That this walk matches the OS's own resolution is not
+  alike, and Wise Owl COBOL claims no support for macOS, so the path is hashed as it is written. That this walk matches the OS's own resolution is not
   verified from documentation here; `McsResolutionTests` witnesses a link in a middle and in the final component, and a
   case variant on Windows. The identity `<h>` is the first 16 lower-case hex digits of the SHA-256 of the canonical
   form's UTF-8 bytes. `Resolve` returns a `McsDirectory` carrying `Path`, `Canonical` and `Identity`; the last two are
@@ -865,7 +865,7 @@ These are case files under the clause folders of the conformance suite (`DESIGN-
 | `cases/14.6.11-Normal-run-unit-termination/no-active-message.cob` | a run unit with no active message ends normally |
 
 Each runs with `WISEOWL_COBOL_MCS` pointing at a fresh empty directory, which the runner supplies to every test
-(S4 gave it through the WiseOwl adapter's `environment` (`WISEOWL_COBOL_MCS` = the test's `{work}` directory) and `CutRunner.RunExit`; `wiseowl/options` still sets no runtime environment, so the cases that need a served name, `receive-poll` and the poll legs, are `conformance-test:MessagingProcessTests` and not case files). The refusals are one test each in
+(S4 gave it through the Wise Owl adapter's `environment` (`WISEOWL_COBOL_MCS` = the test's `{work}` directory) and `CutRunner.RunExit`; `wiseowl/options` still sets no runtime environment, so the cases that need a served name, `receive-poll` and the poll legs, are `conformance-test:MessagingProcessTests` and not case files). The refusals are one test each in
 `wiseowl/diagnostics/`: SEND SR1, SR3, SR4 (both operands), RECEIVE SR1, SR2 (each clause, and CONSTANT RECORD for RECEIVE
 only), SR3; SET Format 17 with a non-tag operand; the relation with a tag and a pointer; an ordering relation over a
 strongly-typed group holding a tag (COBOL1535); a message tag as CALL BY VALUE argument (§2023:14.9.4.3 SR22) and as ACCEPT

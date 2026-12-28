@@ -41,25 +41,25 @@ internal interface ISuiteProgram
 /// <c>directive</c> test; empty for a test that marks none.</param>
 /// <param name="Control">A flagged test's control, the accepted twin without what is flagged; an accepted test has one when it is flagged
 /// too (the kinds <c>directive</c>, <c>repository</c>, <c>obsolete</c> and <c>archaic</c>, design §3.2), and null otherwise.</param>
-/// <param name="InSuite">Whether the per-edition suites carry it (the rest are WiseOwl's own tests).</param>
-/// <param name="Options">A WiseOwl test's WiseOwl compile options (<c>conformance-suite/wiseowl/options/</c>), by
+/// <param name="InSuite">Whether the per-edition suites carry it (the rest are Wise Owl's own tests).</param>
+/// <param name="Options">A Wise Owl test's Wise Owl compile options (<c>conformance-suite/wiseowl/options/</c>), by
 /// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-check</c>, <c>repository-definitions</c>, <c>listing</c>; for a portable test of several
 /// compilations, what its own one asks of the external repository; empty for every other test.</param>
-/// <param name="Build">The compilation steps of a multi-unit test in order: a WiseOwl test's <c>build</c> (its own source among them, where
+/// <param name="Build">The compilation steps of a multi-unit test in order: a Wise Owl test's <c>build</c> (its own source among them, where
 /// the header puts it) or a portable test's <c>compilations</c> (its own source last, design §3.1); null for a test that is one compilation
 /// (DESIGN-external-repository §17.1).</param>
-/// <param name="Servers">A WiseOwl test's message servers in the header's order: the run units the runner starts, each serving its name, before
+/// <param name="Servers">A Wise Owl test's message servers in the header's order: the run units the runner starts, each serving its name, before
 /// the test runs (DESIGN-message-control.md §0 Q9); null for a test that starts none.</param>
 /// <param name="Stdin">An accepted test's declared standard input (the header's <c>stdin</c>, design §3.1): the file the program's run is
 /// fed, relative to the suite root; null for a test whose input is closed (end of file).</param>
 /// <param name="OutputFile">An accepted test's declared output file (the header's <c>output-file</c>, design §3.1), judged after the
 /// process ends; null for a test that declares none.</param>
-/// <param name="Warns">The code or text of the WARNING WiseOwl reports on this program at this edition, where it compiles it
+/// <param name="Warns">The code or text of the WARNING Wise Owl reports on this program at this edition, where it compiles it
 /// (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>); null where it reports none to pin.</param>
-/// <param name="Environment">An accepted WiseOwl test's environment (the header's <c>environment</c>, design §3.1): each runtime variable and its value, set in the
+/// <param name="Environment">An accepted Wise Owl test's environment (the header's <c>environment</c>, design §3.1): each runtime variable and its value, set in the
 /// program's process, and in that test's alone, before its run; null for a test that sets none.</param>
-/// <param name="Failure">The recorded failure of WiseOwl on this test at this edition (<c>conformance-suite/measurements/wiseowl/</c>, the manifest's
-/// <c>recorded-failure</c>, DESIGN-conformance-suite.md §5); null for a test WiseOwl passes. A runner judges the test as an expected failure of
+/// <param name="Failure">The recorded failure of Wise Owl on this test at this edition (<c>conformance-suite/measurements/wiseowl/</c>, the manifest's
+/// <c>recorded-failure</c>, DESIGN-conformance-suite.md §5); null for a test Wise Owl passes. A runner judges the test as an expected failure of
 /// that kind, and a test that binds every accepted program leaves out one whose <see cref="RecordedFailure.Translates"/> is false.</param>
 /// <param name="Comparison">How the output of an accepted test is compared with its expected output (the manifest's <c>comparison</c>).</param>
 /// <param name="Termination">How the run unit of an accepted test is to tell the operating system it ended (the header's
@@ -91,7 +91,7 @@ internal sealed record SuiteTest(
     /// <summary>The operation that shows a flagged test's flag, as <c>run.py</c>'s <c>mechanism</c>.</summary>
     internal string Mechanism => Expect == "flag" ? "flag" : Flag is "obsolete" or "archaic" ? "elements" : "compile";
 
-    /// <summary>Whether WiseOwl translates this test's source: false only for a recorded failure in the translation. The population of every
+    /// <summary>Whether Wise Owl translates this test's source: false only for a recorded failure in the translation. The population of every
     /// test that binds the accepted programs is the tests for which this holds.</summary>
     internal bool Translates => Failure?.Translates ?? true;
 }
@@ -120,7 +120,7 @@ internal sealed record SuiteOutputFile(string Name, string Expected);
 /// test's own source.</param>
 /// <param name="Output">The output's base name (the assembly's file name without <c>.dll</c>); null for the test's own
 /// source, whose output is the test's id.</param>
-/// <param name="Options">The step's WiseOwl compile options (<c>wiseowl/options/</c>, keyed <c>&lt;id&gt;/&lt;file&gt;</c>), or what a
+/// <param name="Options">The step's Wise Owl compile options (<c>wiseowl/options/</c>, keyed <c>&lt;id&gt;/&lt;file&gt;</c>), or what a
 /// step of <c>compilations</c> asks of the two mechanisms of the external repository (§2023:8.13), as the adapter's <c>repository</c>
 /// names them for the <c>cobol</c> command.</param>
 internal sealed record SuiteBuildStep(string? File, string? Output, IReadOnlyDictionary<string, string> Options);
@@ -130,11 +130,11 @@ internal sealed record SuiteBuildStep(string? File, string? Output, IReadOnlyDic
 /// <param name="Name">The server name as the header writes it (compared as a server name is: trailing spaces removed, without regard to case).</param>
 /// <param name="File">The declared unit, relative to the suite root.</param>
 /// <param name="Output">The assembly's base name, the file's stem.</param>
-/// <param name="Options">The unit's WiseOwl compile options (<c>wiseowl/options/</c>, keyed <c>&lt;id&gt;/&lt;file&gt;</c>).</param>
+/// <param name="Options">The unit's Wise Owl compile options (<c>wiseowl/options/</c>, keyed <c>&lt;id&gt;/&lt;file&gt;</c>).</param>
 internal sealed record SuiteServer(string Name, string File, string Output, IReadOnlyDictionary<string, string> Options);
 
-/// <summary>One of WiseOwl COBOL's refusals (<c>conformance-suite/wiseowl/diagnostics/</c>, carried into the
-/// wiseowl manifest): the editions at which WiseOwl refuses the program, and the code or message substring it
+/// <summary>One of Wise Owl COBOL's refusals (<c>conformance-suite/wiseowl/diagnostics/</c>, carried into the
+/// wiseowl manifest): the editions at which Wise Owl refuses the program, and the code or message substring it
 /// reports. An entry that only warns is no refusal: the generator carries it as <see cref="SuiteTest.Warns"/> on the
 /// test's own entry. <c>Build</c> is that of the test (<see cref="SuiteTest.Build"/>): what is refused is its own source, after the units
 /// before it are compiled.</summary>
@@ -145,7 +145,7 @@ internal sealed record SuiteRefusal(
 
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE'S <c>wiseowl</c> MANIFEST, AS EVERY TEST PROJECT READS IT (DESIGN-conformance-suite.md §4,
-/// §5): every test of both trees at each edition it names, and WiseOwl's refusals. The generator
+/// §5): every test of both trees at each edition it names, and Wise Owl's refusals. The generator
 /// is the ONE reader of the test headers (§10), so no test reads a header (which edition a test is accepted at, which
 /// refusals a program carries) any other way.
 /// <para><b>Whose generation.</b> The host generates the suite from the tree it runs, once per test process, by

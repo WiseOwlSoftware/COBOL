@@ -6,5 +6,5 @@
 the digest holds the matcher and its tables, so "unmet raising on a changed reading" is still not true for these. Fix by digesting the tables and
 the crediting functions, or narrow the docstring and design text to what the digest holds.
 
-Also from the same report (not a WiseOwl defect, not filed here): the Debug-module tests (XV.*, g85_z07, pb5768) are non-portable only because
+Also from the same report (not a Wise Owl defect, not filed here): the Debug-module tests (XV.*, g85_z07, pb5768) are non-portable only because
 the gnucobol adapter passes no `-debug`; a per-test flag in `conformance-suite/adapters/gnucobol.json` would turn them into measured verdicts.

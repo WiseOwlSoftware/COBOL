@@ -41,7 +41,7 @@ half of the occurrences are greater than or equal to and at least half are less 
 the result is the arithmetic mean of the two middle values ([§1989:A.2.25.4 RV2](../../../../standard/1985/amendment-1/#a-2-25-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

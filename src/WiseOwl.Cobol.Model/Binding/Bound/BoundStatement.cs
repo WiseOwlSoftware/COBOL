@@ -66,7 +66,7 @@ public closed record BoundStatement : PositionStep
     public bool? NativeArithmeticOperation { get; internal set; }
 }
 
-/// <summary>A deferral, and nothing else: a statement whose construct WiseOwl COBOL has not built. The backend
+/// <summary>A deferral, and nothing else: a statement whose construct Wise Owl COBOL has not built. The backend
 /// emits a loud runtime guard and <c>StatementBinder.BindStatement</c> reports COBOL1756 at
 /// compile time, so the gap is visible before the program is run.
 /// <para>It is not the carrier for an ILL-FORMED operand or an illegal placement. The emitter could not tell
@@ -129,7 +129,7 @@ public sealed record BoundRejected : BoundStatement
     /// operand screen, a placement rule (a bare <c>return new BoundNop();</c> after such a
     /// call would leave nothing to check that the callee had in fact reported). The refusal is put on the ledger, and the
     /// one statement funnel fails the compile with COBOL2362 if the statement drew no error.
-    /// <para>Not for a null from the reference resolver: that null is either reported or a shape WiseOwl COBOL has not
+    /// <para>Not for a null from the reference resolver: that null is either reported or a shape Wise Owl COBOL has not
     /// built, and only the funnel can tell which, bind a <see cref="BoundUnsupported"/> there.</para></summary>
     public static BoundRejected Reported(IRefusalLedger edition)
     {

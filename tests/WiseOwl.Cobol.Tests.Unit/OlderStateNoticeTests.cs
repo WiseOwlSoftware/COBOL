@@ -29,7 +29,7 @@ public sealed class OlderStateNoticeTests
             FileHarness.TearPagesCarrying(host, Encoding.Latin1.GetBytes(FileHarness.Rec(3, "CCCC")));
 
             string said = Reopen(host, org);
-            Assert.StartsWith($"WiseOwl COBOL notice: the file '{host}' was not closed", said, StringComparison.Ordinal);
+            Assert.StartsWith($"Wise Owl COBOL notice: the file '{host}' was not closed", said, StringComparison.Ordinal);
             Assert.Equal(1, said.Count(c => c == '\n'));
             Assert.Equal("", Reopen(host, org));
         }

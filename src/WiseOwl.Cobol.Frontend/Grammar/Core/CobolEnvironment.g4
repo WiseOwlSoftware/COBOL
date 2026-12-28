@@ -332,7 +332,7 @@ specialNameEntry
 
 // LOCALE locale-name-1 IS { external-locale-name-1 | literal-4 } (§2023:12.3.7).
 // Parsed so it can be diagnosed, not so it can be used. This is an §2023:A.4.9 item 10 optional-locale element
-// ("SPECIAL-NAMES paragraph: LOCALE clause and LOCALE phrases in the ALPHABET clause (12.3.7)") and WiseOwl COBOL's
+// ("SPECIAL-NAMES paragraph: LOCALE clause and LOCALE phrases in the ALPHABET clause (12.3.7)") and Wise Owl COBOL's
 // documented non-support of the locale module is conformant per §2023:4.2.7 / §2023:A.4.1 only if it is diagnosed. The
 // binder emits COBOL1518, the same cited message the LOCALE phrase of LOWER-CASE / NUMVAL-C already gets; a
 // raw parse error is not documented non-support, it is an unexplained rejection. Superset-parse / bind-narrow,

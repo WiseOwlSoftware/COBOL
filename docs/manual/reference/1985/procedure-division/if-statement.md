@@ -80,14 +80,14 @@ matched with an ELSE or has not been implicitly or explicitly terminated", and "
 the nearest preceding IF that has not been implicitly or explicitly terminated".
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices.
+Wise Owl COBOL implements the IF statement as the standard defines it, with no implementor choices.
 <!-- /hand:specifics -->
 
 ## Editions

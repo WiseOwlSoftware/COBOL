@@ -488,7 +488,7 @@ public sealed class CliParserTests
     [Fact]
     public void ADeploymentFault_IsReportedAsItsOwnOneLine_WithStatus72()
     {
-        const string message = "The WiseOwl COBOL compiler's runtime X:/r/WiseOwl.Cobol.Runtime.dll is not a whole assembly: the file is 0 bytes.";
+        const string message = "The Wise Owl COBOL compiler's runtime X:/r/WiseOwl.Cobol.Runtime.dll is not a whole assembly: the file is 0 bytes.";
         foreach (Func<int> invoke in (Func<int>[])[
                      () => throw new CompilerDeploymentException(message),
                      () => throw new AggregateException(new CompilerDeploymentException(message), new CompilerDeploymentException(message))])

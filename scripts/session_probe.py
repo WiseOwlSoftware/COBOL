@@ -172,7 +172,7 @@ def vcr() -> list[str]:
     return [f"VCR    : {text.count('<!-- todo -->')} todo anchors remaining (P14 Step 1 drives to zero)"]
 
 
-# ── conformance suite counts: the tests of the clause folders and WiseOwl's refusals ──
+# ── conformance suite counts: the tests of the clause folders and Wise Owl's refusals ──
 def suite() -> list[str]:
     tests = 0
     for cases in ("conformance-suite/cases", "conformance-suite/wiseowl/cases"):
@@ -183,7 +183,7 @@ def suite() -> list[str]:
                         tests += sum(1 for f in files if f.is_file() and f.name.lower().endswith(".cob"))
     with os.scandir(REPO / "conformance-suite" / "wiseowl" / "diagnostics") as files:
         refusals = sum(1 for f in files if f.is_file() and f.name.lower().endswith(".json"))
-    return [f"suite  : {tests} tests · {refusals} WiseOwl refusals (conformance-suite/)"]
+    return [f"suite  : {tests} tests · {refusals} Wise Owl refusals (conformance-suite/)"]
 
 
 # ── the traceability inventory ──

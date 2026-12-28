@@ -58,7 +58,7 @@ item ([§1985:X.4.1.2 p1](../../../../standard/1985/section-x/#x-4-1-2-p1)).
 ([§1985:X.4.1.3](../../../../standard/1985/section-x/#x-4-1-3)): the data is the caller's.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -67,12 +67,12 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-A program whose Procedure Division header has no USING phrase cannot refer to a linkage item at all: WiseOwl COBOL
+A program whose Procedure Division header has no USING phrase cannot refer to a linkage item at all: Wise Owl COBOL
 refuses the reference with [COBOL2746](../../../diagnostics/cobol2746/), which enforces
 [§1985:X.5.1 GR4](../../../../standard/1985/section-x/#x-5-1-gr4). The undefined effect of
 [§1985:X.4.1 p6](../../../../standard/1985/section-x/#x-4-1-p6) is entry **DRV-1985-GR-X.4.1-p6** of the conformance statement.
 
-A WiseOwl COBOL program called from a .NET host receives its BY REFERENCE linkage items as C# `ref` parameters; see
+A Wise Owl COBOL program called from a .NET host receives its BY REFERENCE linkage items as C# `ref` parameters; see
 [.NET interoperability](../../../../dotnet-interop/).
 <!-- /hand:specifics -->
 

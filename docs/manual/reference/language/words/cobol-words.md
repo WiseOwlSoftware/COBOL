@@ -166,7 +166,7 @@ Within an implementation, a system-name is at most one of device-name, feature-n
 [exception condition](../../execution/exception-conditions/) ([§2023:8.3.2.7 p1](../../../../standard/2023/clause-8-3/#8-3-2-7-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -189,7 +189,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL forms a system-name as any COBOL word, with one added restriction: a system-name may not consist of
+Wise Owl COBOL forms a system-name as any COBOL word, with one added restriction: a system-name may not consist of
 digits only, because the compiler reads such a string as an integer literal (**DOC-A.1-198**).
 
 Extended letters are allowed in externalized names, from COBOL 2002 on (**DOC-A.1-219**). Without an AS phrase, the

@@ -53,7 +53,7 @@ section links each of them. In short:
 - [§1985:XV.3.2.4 GR11](../../../../standard/1985/section-xv/#xv-3-2-4-gr11), on [USE FOR DEBUGGING statement](../../../../reference/1985/compiler-directing/use-for-debugging-statement/)
 <!-- /generated:named-by -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -62,7 +62,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- hand:specifics -->
 DEBUG-LINE identifies a source statement in an implementor-defined way
 ([§1985:XV.3.2.4 GR12](../../../../standard/1985/section-xv/#xv-3-2-4-gr12)); do not depend on its contents.
-WiseOwl COBOL treats DEBUG-ITEM as the group item the standard describes, so a store into the whole item reaches the
+Wise Owl COBOL treats DEBUG-ITEM as the group item the standard describes, so a store into the whole item reaches the
 FILLER entries too, and a program may store into DEBUG-ITEM and its members (conformance entry **D-DEBUG-STORE**).
 DEBUG-SUB-1 to DEBUG-SUB-3 are numeric items whose character image is a sign and four digits, such as `+0002`; a
 member that the reference does not set is spaces (conformance entry **D-DEBUG-SUB**). The debugging sections run only

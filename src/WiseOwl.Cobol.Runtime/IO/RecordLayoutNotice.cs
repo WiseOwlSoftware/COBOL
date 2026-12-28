@@ -56,7 +56,7 @@ internal static class RecordLayoutNotice
             if (!Reported.Add(hostPath)) return;
         long whole = byteLength / recordLength;
         RunUnitReport.WriteAsIs(
-            $"WiseOwl COBOL notice: file '{hostPath}' is {byteLength} bytes, which is not a whole multiple "
+            $"Wise Owl COBOL notice: file '{hostPath}' is {byteLength} bytes, which is not a whole multiple "
             + $"of the {recordLength}-byte record described for it ({whole} whole records + {byteLength % recordLength} "
             + "trailing bytes). The file was written with records of another length, or its last record is incomplete. "
             + "In the first case the program reads each record after the first from the wrong position. In a record a BINARY or "

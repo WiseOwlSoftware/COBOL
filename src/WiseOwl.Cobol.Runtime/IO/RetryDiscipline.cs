@@ -67,7 +67,7 @@ internal static class RetryDiscipline
     /// fraction digits (A.1 item 166).</summary>
     private static TimeSpan PeriodOf(long amount) => TimeSpan.FromMilliseconds(amount);
 
-    /// <summary>§2023:14.7.9.3 GR1's <i>"The implementor determines the interval between these attempts"</i>: WiseOwl
+    /// <summary>§2023:14.7.9.3 GR1's <i>"The implementor determines the interval between these attempts"</i>: Wise Owl
     /// COBOL's interval (Annex A.1 item 165, docs/conformance/7): 100 milliseconds before a re-attempt against a
     /// holder outside the executing run unit, and none against a holder inside it. The same interval paces the attempts of
     /// a timeout period (GR2, A.1 item 166) and of a FOREVER wait (GR3).</summary>
@@ -121,7 +121,7 @@ internal static class RetryDiscipline
     /// for OPEN and '62' for DELETE FILE, and no deadlock value, so a file-sharing conflict has no landing but
     /// its own; §2023:14.9.10.4 GR15b is imperative there ("The value … is placed") where its record-conflict twin
     /// GR6b says only "A value". §2023:9.1.13.8 GR2's '52' is a RECORD-conflict value whose detection conditions
-    /// the implementor defines (A.1 item 109, recorded in docs/conformance/7): WiseOwl COBOL detects a deadlock
+    /// the implementor defines (A.1 item 109, recorded in docs/conformance/7): Wise Owl COBOL detects a deadlock
     /// exactly when a FOREVER retry waits on a record locked by another file connector (§2023:9.1.13.8 GR1), since
     /// that holder is inside the executing run unit and can never release while this statement runs, so GR3's
     /// "until the operation has been completed" would never terminate.</para>

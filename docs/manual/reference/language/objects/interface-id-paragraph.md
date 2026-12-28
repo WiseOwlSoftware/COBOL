@@ -54,7 +54,7 @@ prototypes must be such that this interface conforms to all of them ([§2023:11.
   ([§2023:11.6.4 GR4](../../../../standard/2023/clause-11/#11-6-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

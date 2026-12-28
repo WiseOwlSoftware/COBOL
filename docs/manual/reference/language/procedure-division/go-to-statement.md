@@ -56,7 +56,7 @@ procedure-name when identifier-1 is 1, to the second when it is 2, and so on up 
 **Where GO TO is not allowed.** It cannot appear in a WHEN phrase of an exception-checking PERFORM statement ([§2023:14.9.17.3 SR3](../../../../standard/2023/clause-14-9-17/#14-9-17-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -65,7 +65,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL checks the placement of a format 1 GO TO at compile time (D-SEQ): a statement after it in the same
+Wise Owl COBOL checks the placement of a format 1 GO TO at compile time (D-SEQ): a statement after it in the same
 sequence of imperative statements is an error, COBOL2967. A conditional statement ends the sequence, so
 `GO TO P IF A DISPLAY "Y".` is accepted. Format 2 is not restricted, because control can fall through it.
 <!-- /hand:specifics -->

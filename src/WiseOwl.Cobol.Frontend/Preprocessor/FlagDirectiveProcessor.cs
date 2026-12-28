@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> / <c>&gt;&gt;FLAG-85</c> /
+/// The Wise Owl COBOL <c>&gt;&gt;FLAG-02</c> / <c>&gt;&gt;FLAG-14</c> / <c>&gt;&gt;FLAG-85</c> /
 /// <c>&gt;&gt;FLAG-NATIVE-ARITHMETIC</c> migration-flagging directive stage (ISO §2023:7.3.14 / §2023:7.3.15;
 /// §2002:7.2.11 / §2002:7.2.12): parses each surviving
 /// <c>&gt;&gt;FLAG-nn { ALL | option… } { ON | OFF }</c> line of the final preprocessed text into a

@@ -15,7 +15,7 @@ tags:
 
 # Language Features
 
-WiseOwl COBOL implements standard COBOL by **division**, translating source into idiomatic typed-native C# (a COBOL
+Wise Owl COBOL implements standard COBOL by **division**, translating source into idiomatic typed-native C# (a COBOL
 record becomes a `record struct`; an elementary item becomes a native field — no byte substrate; see
 [[kb/Architecture/High-Level Design]]). The implemented surface (README + spec §11–§16):
 

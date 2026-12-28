@@ -55,7 +55,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// are reached when an argument is SDIDI-carried (a NUMVAL value, an approximation), an argument expression the exact wide lane could
     /// not take (beside an SDIDI or binary64, or past 77 digits), a 39-digit container, or a list whose alignment may leave the carrier.
     /// There §2023:8.8.1.3 leaves the method to the implementor and §2023:15.4.1 the value ("an implementor-defined approximation of the value
-    /// of that expression"), and WiseOwl COBOL follows GnuCOBOL there, which evaluates from the exact arguments: each body forms
+    /// of that expression"), and Wise Owl COBOL follows GnuCOBOL there, which evaluates from the exact arguments: each body forms
     /// the value from CobolExact intakes and rounds it once. An SDIDI body would take each wide argument as its
     /// 34-digit image and round every step: ORD-MAX (P - 1, P, NUMVAL ("2")) of a 39-digit P would answer 1 although IF P - 1 &lt; P is true,
     /// MOD (P, 2 ** 10) 0 for 999, and VARIANCE (P, P - 1) 10^10 for 0.25. Under a standard mode the SDIDI evaluation is the
@@ -116,7 +116,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// difference or halved sum is returned unrounded, for the receiver to round once (§2023:14.7.4.3). The SDIDI bodies round the value to
     /// 34 digits first, so SUM (FUNCTION INTEGER (A) F) of 10000 and .9999999999999999999999999999999 would store 10001.00000 where the
     /// Int128 body, the arithmetic expression and SUM (A F) give 10000.99999, and SUM (A B) ROUNDED of a 26-digit A and .004999999
-    /// would store .01 where A + B stores .00 (§2023:15.4.1 leaves the approximation to the implementor; WiseOwl COBOL follows
+    /// would store .01 where A + B stores .00 (§2023:15.4.1 leaves the approximation to the implementor; Wise Owl COBOL follows
     /// GnuCOBOL, whose decimal temporary is exact). Throws for a function this family does not cover.</summary>
     internal NumX RenderWholeAligned(BoundIntrinsicCall ic) =>
         Exact(FunctionRecipes.Numeric(ic).WholeAligned ?? throw FunctionRecipes.NoBody(ic, "whole-value"), numbers.ExactValueArgList(ic), null);
@@ -160,7 +160,7 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
     /// </summary>
     /// <remarks>
     /// <para>Why. §2023:8.8.1.3 makes the method of evaluating "all integer and numeric functions" under native arithmetic the
-    /// implementor's, and §2023:15.4.1 the returned value's characteristics; for that latitude WiseOwl COBOL follows GnuCOBOL,
+    /// implementor's, and §2023:15.4.1 the returned value's characteristics; for that latitude Wise Owl COBOL follows GnuCOBOL,
     /// whose argument temporary is arbitrary-precision. The argument does not reach the function as its 34-digit
     /// round-to-odd image: that would make <c>ABS (BIG * BIG * K3)</c> show <c>…100000</c> for <c>…000999</c>, and MOD of it by 1000 0 for 999.</para>
     /// <para>When (<see cref="FunctionCarrierLaw"/>, <see cref="OnWide"/>). Some argument is wide, or the value may pass the carrier of arguments that are not

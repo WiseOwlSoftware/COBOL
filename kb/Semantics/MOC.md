@@ -11,7 +11,7 @@ tags:
 
 # 🗺 Semantics — Map of Content
 
-How the bound tree is validated and how edition rules are enforced — the diagnostics layer of WiseOwl COBOL.
+How the bound tree is validated and how edition rules are enforced — the diagnostics layer of Wise Owl COBOL.
 
 ## Notes in this domain
 

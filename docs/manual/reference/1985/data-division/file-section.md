@@ -63,7 +63,7 @@ a data item in the File Section is undefined ([§1985:VII.3.1.3 p1](../../../../
 moving data into it or by reading a record.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

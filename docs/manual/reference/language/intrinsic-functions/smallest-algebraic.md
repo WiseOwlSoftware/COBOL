@@ -48,7 +48,7 @@ between two values held in argument-1 ([§2023:15.83.1 p1](../../../../standard/
   ([§2023:15.83.4 RV2](../../../../standard/2023/clause-15/#15-83-4-rv2)). For example, S999 gives +1, S9PP gives +100, 99V9(3) gives +0.001 and BINARY-CHAR gives +1.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -57,7 +57,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-TABLE-21-WIDER-ARGUMENTS** (determination): SMALLEST-ALGEBRAIC and TEST-NUMVAL-C take the arguments of their own rules, not the wider cells of the summary table
 - **DOC-A.1-180** (Annex A.1, implementor-defined): SMALLEST-ALGEBRAIC function — usage of the argument when native arithmetic is in effect
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:15.83.3 AR3](../../../../standard/2023/clause-15/#15-83-3-ar3)
 <!-- /generated:specifics -->
@@ -68,7 +68,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
   2<sup>-1074</sup> for a 64-bit item (entry **DOC-A.1-180**).
 - A numeric-edited argument is an error ([COBOL1516](../../../../reference/diagnostics/cobol1516/)), although the
   function summary table lists wider argument types (entry **D-TABLE-21-WIDER-ARGUMENTS**).
-- WiseOwl COBOL does not support standard-binary arithmetic, so the rule for that mode does not apply.
+- Wise Owl COBOL does not support standard-binary arithmetic, so the rule for that mode does not apply.
 <!-- /hand:specifics -->
 
 ## Editions

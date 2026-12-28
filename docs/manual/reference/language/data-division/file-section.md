@@ -55,7 +55,7 @@ statement runs. The initial value of a data item in the section is undefined, an
 dynamic-length elementary item is zero ([§2023:13.4.4 GR1](../../../../standard/2023/clause-13-4/#13-4-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

@@ -37,7 +37,7 @@ internal sealed record Replayed(Dictionary<string, SuiteResult> Theirs, IReadOnl
 /// <summary>
 /// ⛔ <c>run.py</c> JUDGES WHAT THE IN-PROCESS RUNNER OBSERVED (DESIGN-conformance-suite.md §5). The two runners agree
 /// when each reaches the same verdict from the same observations, and when they make the same observations. The first needs no
-/// compiler and no program: <see cref="Run"/> drives <c>run.py</c> through the REPLAY adapter, the real WiseOwl adapter with its
+/// compiler and no program: <see cref="Run"/> drives <c>run.py</c> through the REPLAY adapter, the real Wise Owl adapter with its
 /// operations answered by <c>Replay/replay_hook.py</c> from the recording of what the in-process runner saw (<see cref="SuiteObservation"/>),
 /// so <c>run.py</c>'s whole verdict logic runs at Python speed over the in-process runner's compiles and runs; the one compile the
 /// in-process runner does not make as the command does, an 85 compile with the command's default listing (<see cref="CommandCompiles"/>),
@@ -105,7 +105,7 @@ internal static class RunnerReplay
     internal static bool CommandCompiles(ObservedOperation op) =>
         op.Options is { Listing: null } options && options.Edition.RequiresSourceListing;
 
-    /// <summary>The replay adapter: the real WiseOwl adapter's own text with the hook named and the recording's and the log's paths as
+    /// <summary>The replay adapter: the real Wise Owl adapter's own text with the hook named and the recording's and the log's paths as
     /// its two variables. Nothing else differs, which is the point: the templates, the compile server, the environment, the editions and
     /// the diagnostic pattern <c>run.py</c> reads are the real adapter's.</summary>
     private static string ReplayAdapter(string recording, string log)

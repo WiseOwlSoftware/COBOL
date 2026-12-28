@@ -5,7 +5,7 @@
   "severity": "error",
   "title": [
     "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an ",
-    "item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent. ",
+    "item of a usage (§2023:13.18.60) that Wise Owl COBOL does not yet represent. ",
     "This is recognized but not yet implemented. Every national item is carried in a record: a ",
     "national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), ",
     "in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE ",

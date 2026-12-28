@@ -20,7 +20,7 @@
     occurrence has the one description it copies.
   - The table SORT's key data-name at COBOL-2002 prints no rule about a subscript (§2002:14.8.36.2 SR14), but it names the key data
     item of every table element: "the table element containing the key data item with the lower value has the lower occurrence
-    number" (§2002:14.8.36.3 GR18), and a subscript would name the key data item of one element. **WiseOwl COBOL refuses it at
+    number" (§2002:14.8.36.3 GR18), and a subscript would name the key data item of one element. **Wise Owl COBOL refuses it at
     COBOL-2002** (COBOL2024), as COBOL-2014 and COBOL-2023 do in words (§2014:14.9.36.2 SR14b, §2023:14.9.40.3 SR14b).
   - The READ and START KEY phrase's record-key-name-1 takes no subscript at COBOL-2002, although its data-name-1 does: a
     record-key-name is qualified only by its file-name (§2002:8.4.1.1.1 Format 6) and names "a record key consisting of the
@@ -76,7 +76,7 @@
     RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of bytes in the
     record just read" (§2002:13.16.41.3 GR13a and GR15, §2014:13.18.43.3, §2023:13.18.43.4).
   - PADDING CHARACTER (COBOL-2002): **any subscript form**: the item's value "at the time the OPEN statement that
-    creates the file is executed, is used as the value of the padding character" (§2002:12.3.4.10.3 GR3). WiseOwl COBOL's devices
+    creates the file is executed, is used as the value of the padding character" (§2002:12.3.4.10.3 GR3). Wise Owl COBOL's devices
     take no padding character (GR2, section 3.6), so the item is never read.
   - SAME AS (COBOL-2002): **any subscript form, never evaluated**: the clause has the effect "as though the data
     description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1), every occurrence of a

@@ -1,10 +1,10 @@
 ---
 name: land-a-fix
-description: Fixing a kb/Work defect or any spec-derived bug in WiseOwl COBOL and taking it to main - the spec citation, the root-cause fix and sibling sweep, the conformance-suite test, the register update, and landing with its chunk's integration branch.
+description: Fixing a kb/Work defect or any spec-derived bug in Wise Owl COBOL and taking it to main - the spec citation, the root-cause fix and sibling sweep, the conformance-suite test, the register update, and landing with its chunk's integration branch.
 ---
 
 > **Generic base:** `brent-tools:engineering-standards`, `brent-tools:dotnet-engineering` and
-> `brent-tools:variant-analysis` carry the reusable engineering. This skill is the WiseOwl COBOL application.
+> `brent-tools:variant-analysis` carry the reusable engineering. This skill is the Wise Owl COBOL application.
 
 # Land a fix
 
@@ -40,14 +40,16 @@ legal source, is debt, recorded as a `kind: decision` note.
 
 ## Tests
 
+- `conformance-suite/` is a private submodule. Commit a test there, on the same branch name, and push it to that repository before the
+  pull request here, which carries its commit id. Never add a suite file to this public repository.
 - A suite test is `conformance-suite/cases/<ISO clause>-<Name>/<id>.cob` with its metadata header (`id`, `rules`,
   `accept`, `source-format`, `files`; `conformance-suite/README.md`, "Adding a test") and its expected `<id>.out`.
   Expected values come from the spec, not from another compiler's output. There is no manifest: the runner
   (`ConformanceSuiteTests`) reads the headers.
-- A program WiseOwl refuses names no `accept` edition and has its own file
+- A program Wise Owl refuses names no `accept` edition and has its own file
   `conformance-suite/wiseowl/diagnostics/<test id>.json` = `{"refuse-at": [<editions>], "expect": "<code or message substring>"}`.
 - An edition-gated rule is covered by one test that accepts at the introducing edition and one refused below it.
-- A test of WiseOwl's own behavior (documented non-support, a WiseOwl option) goes in `conformance-suite/wiseowl/cases/`.
+- A test of Wise Owl's own behavior (documented non-support, a Wise Owl option) goes in `conformance-suite/wiseowl/cases/`.
 - SORT, MERGE and file I/O (I-O status, declaratives, sharing, locking, the runtime's I/O or sort code) are tested on
   the abnormal and exception paths as fully as the success path: each I-O status the statement can answer, EC-I-O with
   and without a USE declarative and FILE STATUS, AT END and INVALID KEY with and without the phrase, lock contention,

@@ -40,7 +40,7 @@ form YYYYMMDD: YYYY is the year in the Gregorian calendar, MM the month of that 
 ([§1989:A.2.12.4 RV2](../../../../standard/1985/amendment-1/#a-2-12-4-rv2)). The value is an integer, so it is the number YYYY * 10000 + MM * 100 + DD.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -49,7 +49,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85` an argument value that breaks the argument rule ends the run unit with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up date.
+At `--std 85` an argument value that breaks the argument rule ends the run unit with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); Wise Owl COBOL never returns a made-up date.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -544,7 +544,7 @@ public sealed class LogicalLineBuilderTests
         Assert.Equal("AUTHOR. .", m.Text.Split('\n')[2].Trim());   // the paragraph is written whole either way: the parse recovers
     }
 
-    [Fact] // D-CE1: in free form (GnuCOBOL 3.2's -free reading, WiseOwl's extension at 85) the header's period is optional.
+    [Fact] // D-CE1: in free form (GnuCOBOL 3.2's -free reading, Wise Owl's extension at 85) the header's period is optional.
     public void FreeFormCommentEntryHeader_PeriodIsOptional()
     {
         var (_, bag) = Normalize("IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\nAUTHOR Pat O'Brien.\nPROCEDURE DIVISION.\n",

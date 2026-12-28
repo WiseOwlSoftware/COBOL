@@ -389,7 +389,7 @@ def case_06_the_widening_plans_and_edits_only_what_can_witness_the_rule(expect):
                                   "cases": {R.BAND: 1, R.WIDEN: 1, R.WIDEN_REFUSAL: 2}})
     d = scratch_dir("lineage-reads-widen")
     cob = d / "a.cob"
-    text = ("      *>--- WiseOwl test\n      *> id: a\n      *> accept: [2023]\n      *> flag: {kind: refuse, at: [2014]}\n"
+    text = ("      *>--- Wise Owl test\n      *> id: a\n      *> accept: [2023]\n      *> flag: {kind: refuse, at: [2014]}\n"
             "      *>---\n       IDENTIFICATION DIVISION.\n")
     cob.write_text(text, encoding="utf-8", newline="")
     edits = R.widen_case(cob, "2002", order)
@@ -411,7 +411,7 @@ def case_06_the_widening_plans_and_edits_only_what_can_witness_the_rule(expect):
     expect("{from: 2023} plus 2002 leaves a gap at 2014, so it is a list",
            "accept: [2002, 2023]" in cob.read_text(encoding="utf-8"), cob.read_text(encoding="utf-8"))
     # a source whose subject is its own line ends: a bare carriage return, and CR LF lines
-    raw = b"*>--- WiseOwl test\n*> accept: [2023]\n*>---\n*> one\rcomment\r\n       STOP RUN.\r\n"
+    raw = b"*>--- Wise Owl test\n*> accept: [2023]\n*>---\n*> one\rcomment\r\n       STOP RUN.\r\n"
     cob.write_bytes(raw)
     edits = R.widen_case(cob, "2002", order)
     expect("a widened source keeps every other byte, a bare carriage return and CR LF included",
@@ -437,7 +437,7 @@ def case_06b_the_stored_kept_rows_are_planned_proven_and_written(expect):
     one population (`unwitnessed`) and the one classifier (`widen_plan`)."""
     e85 = R.edition(1985)
     d = scratch_dir("lineage-reads-stored")
-    text = "      *>--- WiseOwl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
+    text = "      *>--- Wise Owl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
     (d / "a.cob").write_text(text.format("a"), encoding="utf-8", newline="")
     cases = {"cases/X/a": R.CaseInfo("cases/X/a", d / "a.cob", ("2023",), ("2023",), (), ("GR-1",), None),
              "cases/X/b": R.CaseInfo("cases/X/b", R.REPO, ("2023",), ("2023",), (), ("GR-2", "GR-LATE"), None),
@@ -506,7 +506,7 @@ def case_06d_an_edition_with_no_reads_plans_without_a_state(expect):
 def _planted_widening(root):
     """Two accepted cases (p passes at 2002, q fails) and a refusal test, on files in `root`; the plan widens all three.
     The witnesses' `entries` is planted (the generator's own is exercised by the dry runs)."""
-    text = "      *>--- WiseOwl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
+    text = "      *>--- Wise Owl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
     cases = {}
     for name in ("p", "q"):
         (root / f"{name}.cob").write_text(text.format(name), encoding="utf-8", newline="")
@@ -635,7 +635,7 @@ import json, os, pathlib, sys, types
 sys.path[:0] = [sys.argv[3], sys.argv[4]]
 import lineage_reads as R
 root, where = pathlib.Path(sys.argv[1]), sys.argv[2]
-text = "      *>--- WiseOwl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
+text = "      *>--- Wise Owl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
 cases = {}
 for name in ("p", "q"):
     cases[f"cases/X/{name}"] = R.CaseInfo(f"cases/X/{name}", root / f"{name}.cob", ("2023",), ("2023",), (), ("GR-1",), None)
@@ -655,7 +655,7 @@ R.widen_apply(plan, w, R.edition(2002), root / "cobol", root / "scratch", run, o
 
 def case_08_a_killed_widening_leaves_no_unproven_band(expect):
     d = scratch_dir("lineage-reads-kill")
-    text = "      *>--- WiseOwl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
+    text = "      *>--- Wise Owl test\n      *> id: {0}\n      *> accept: [2023]\n      *>---\n"
     for name in ("p", "q"):
         (d / f"{name}.cob").write_text(text.format(name), encoding="utf-8", newline="")
     files = _tree(d)
@@ -822,7 +822,7 @@ def case_12_an_own_verdict_from_a_pointer_is_written_and_audited_like_a_kept_rec
 
 def _format_world():
     """Four planted cases of one syntax rule's target: a refusal test refused at 85 and 2002 in free form and one in
-    fixed form, and a WiseOwl case accepted at 85 in free form and one in fixed form."""
+    fixed form, and a Wise Owl case accepted at 85 in free form and one in fixed form."""
     t = "SR-13.18.33.3-1"
     cases = {
         "cases/X/free-ref": R.CaseInfo("cases/X/free-ref", R.REPO, ("85", "2002"), (), (), (t,), None, ("85", "2002"),
@@ -849,7 +849,7 @@ def case_13_a_witness_at_an_edition_is_text_in_a_format_it_defines(expect):
     expect.equal("a fixed-form refusal test refused at 85 is a witness at both",
                  (w.own_problems(e85, ["conformance:cases/X/fixed-ref"], True, None),
                   w.own_problems(ED, ["conformance:cases/X/fixed-ref"], True, None)), ([], []))
-    expect("a WiseOwl free-form case ACCEPTED at 85 is no witness at 1985 either",
+    expect("a Wise Owl free-form case ACCEPTED at 85 is no witness at 1985 either",
            w.own_problems(e85, ["conformance:wiseowl/cases/X/free-acc"], False, None)
            and not w.own_problems(e85, ["conformance:wiseowl/cases/X/fixed-acc"], False, None))
     lin85 = R.Lineage({"1985-SR-VI.5.7.3-1": "SR"}, {}, R.EvidenceTable.load(), {})

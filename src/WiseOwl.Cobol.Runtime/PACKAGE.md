@@ -1,6 +1,6 @@
-# WiseOwl COBOL runtime
+# Wise Owl COBOL runtime
 
-`WiseOwl.COBOL.Runtime` is the library that programs compiled by the WiseOwl COBOL compiler run on. A .NET project that
+`WiseOwl.COBOL.Runtime` is the library that programs compiled by the Wise Owl COBOL compiler run on. A .NET project that
 calls a compiled COBOL program references this package and the program's assembly:
 
 <!-- before the first release -->

@@ -37,14 +37,14 @@ The format above ([§2023:15.25.2](../../../../standard/2023/clause-15/#15-25-2)
 **Returned value.** The result is `FUNCTION YEAR-TO-YYYY (YY, argument-2, argument-3) * 1000 + nnn`, where YY is the integer part of argument-1 divided by 1000 and nnn is the remainder ([§2023:15.25.4 RV1](../../../../standard/2023/clause-15/#15-25-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

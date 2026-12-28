@@ -42,7 +42,7 @@ The mnemonic-name may appear only in a SET statement
 ([§1985:VI.6.23.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

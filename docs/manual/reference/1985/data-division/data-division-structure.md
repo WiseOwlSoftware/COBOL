@@ -79,7 +79,7 @@ section header.
   ([§1985:IV.6.3.2.1 p6](../../../../standard/1985/section-iv/#iv-6-3-2-1-p6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

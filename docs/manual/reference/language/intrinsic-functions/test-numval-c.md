@@ -45,7 +45,7 @@ The function takes the string, then optionally either LOCALE or a currency strin
 - Otherwise the value is the length of argument-1 plus 1.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

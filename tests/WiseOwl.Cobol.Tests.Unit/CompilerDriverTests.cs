@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// Smoke tests for the greenfield WiseOwl COBOL pipeline via <see cref="CompilerDriver"/>. These anchor the current
+/// Smoke tests for the greenfield Wise Owl COBOL pipeline via <see cref="CompilerDriver"/>. These anchor the current
 /// G2/G3 capability (typed WS fields, MOVE, DISPLAY, arithmetic) and give the G2 bound-tree rebuild a regression
 /// net. (The full 364-program differential harness is <c>NistDifferentialTests</c>; see DESIGN §2.)
 /// </summary>

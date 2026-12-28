@@ -20,7 +20,7 @@ public static class NumericText
     /// The text image of an intrinsic function's returned value. A function's value lives in a
     /// "temporary elementary data item" (ISO §2023:15.4) whose characteristics, under native arithmetic, are
     /// explicitly <b>defined by the implementor</b> (§2023:15.4.1); §2023:14.9.11.4 GR1 likewise makes any conversion
-    /// between a DISPLAY operand and the device implementor-defined. WiseOwl COBOL's determination (documented as
+    /// between a DISPLAY operand and the device implementor-defined. Wise Owl COBOL's determination (documented as
     /// an Annex A.1 item) is the <b>literal form of the value</b>: the significant digits with no leading-zero
     /// padding, a leading <c>-</c> when negative, and a decimal point followed by exactly
     /// <paramref name="scale"/> fraction digits when the value is scaled.
@@ -200,7 +200,7 @@ public static class NumericText
 
     /// <summary>The deterministic digit decode of a character image whose SIZE is already fixed by its own data
     /// description, no size rule is applied here (ISO §2023:14.6.13.2: incompatible content in a numeric context is
-    /// undefined, and WiseOwl COBOL's determination is deterministic, a non-digit position contributes no digit, an
+    /// undefined, and Wise Owl COBOL's determination is deterministic, a non-digit position contributes no digit, an
     /// all-non-digit or empty image is 0). The unsigned magnitude only: no operational sign is decoded.
     /// <para>An ALPHANUMERIC or NATIONAL sending operand takes <see cref="FromAlphanumeric"/> instead, which
     /// applies §2023:14.9.25.4 GR6d 3's 31-character size rule before this scan.</para></summary>

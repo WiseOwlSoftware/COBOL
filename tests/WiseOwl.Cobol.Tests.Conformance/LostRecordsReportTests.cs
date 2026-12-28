@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class LostRecordsReportTests
 {
-    private const string Report = "WiseOwl COBOL: ";
+    private const string Report = "Wise Owl COBOL: ";
 
     private static (string Out, string Err) Run(string source, int edition = 2023)
     {

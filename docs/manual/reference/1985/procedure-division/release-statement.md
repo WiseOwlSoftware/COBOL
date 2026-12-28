@@ -58,7 +58,7 @@ Identifier-1 keeps its value after the statement, even though record-name-1 does
 phrase is the usual way to build each record in working storage and release it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -82,7 +82,7 @@ program. It follows every path the input procedure can take, through PERFORM, GO
 refuses a RELEASE statement that no such path reaches ([COBOL7081](../../../../reference/diagnostics/cobol7081/)). A RELEASE in a declarative procedure is accepted
 only when a statement of the range can cause that declarative to run.
 
-**D-SWK**: the standard does not say where a sort file keeps its records. WiseOwl COBOL sorts in memory up to a limit,
+**D-SWK**: the standard does not say where a sort file keeps its records. Wise Owl COBOL sorts in memory up to a limit,
 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment variable sets another, and writes sorted runs to temporary
 files beyond it, in the directory `WISEOWL_COBOL_SORT_TMPDIR` names or the host's temporary directory. The temporary
 files never outlive the SORT statement. Records with equal keys come back in the order they were released.

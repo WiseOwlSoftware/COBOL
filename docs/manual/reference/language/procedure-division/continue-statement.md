@@ -58,7 +58,7 @@ standard uses to describe the flow of control behave the same way: as AFTER ZERO
   execution continues with the next executable statement.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -69,7 +69,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL uses m = 3 and n = 5, and the largest meaningful value is 86,400 seconds (one day). So the interval is
+Wise Owl COBOL uses m = 3 and n = 5, and the largest meaningful value is 86,400 seconds (one day). So the interval is
 counted in milliseconds, and digits after the third decimal place are dropped. A numeric literal with a nonzero digit
 after the third decimal place draws the warning COBOL9540. The DOC-A.1-39 and DOC-A.3-8 entries of the conformance
 statement give the details.

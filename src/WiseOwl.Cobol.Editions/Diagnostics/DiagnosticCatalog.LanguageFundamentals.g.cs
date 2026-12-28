@@ -47,7 +47,7 @@ public static partial class DiagnosticCatalog
         + "methods of the same method resolution signature break §2023:8.4.6.5 (\"The methods declared in an object class "
         + "definition shall have unique method resolution signatures within that object class definition\"), and methods "
         + "of one name distinguished by their method resolution signatures are parametric polymorphism (§2023:9.3.5.3, "
-        + "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does "
+        + "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support Wise Owl COBOL does "
         + "not claim, so a method-name is defined once per "
         + "definition. See the conformance statement, section 5.",
         "ISO §2023:8.4.6.5 / §2023:4.2.7 / Annex A.4.10 item 3 / §2023:9.3.5.3 / §2002:8.4.5.4",
@@ -63,7 +63,7 @@ public static partial class DiagnosticCatalog
         + "interface: methods of the same method resolution signature break §2014:8.4.5.4 (\"The methods declared in a class "
         + "definition shall have unique method resolution signatures within that class definition\"), and methods of one "
         + "name distinguished by their method resolution signatures are parametric polymorphism (§2014:9.3.5.2, method "
-        + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim, "
+        + "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support Wise Owl COBOL does not claim, "
         + "so a method-name is defined once per definition. "
         + "See the conformance statement, section 5.");
 
@@ -167,7 +167,7 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor NationalData = new(
         NotImplemented, "national-data", DiagnosticSeverity.Error,
         "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an "
-        + "item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent. "
+        + "item of a usage (§2023:13.18.60) that Wise Owl COBOL does not yet represent. "
         + "This is recognized but not yet implemented. Every national item is carried in a record: a "
         + "national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), "
         + "in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE "
@@ -1295,7 +1295,7 @@ public static partial class DiagnosticCatalog
         "COBOL2642", "externalized-name-spaces", DiagnosticSeverity.Warning,
         "An AS phrase's literal has leading or trailing spaces. ISO §2023:8.3.2.2 rule 2 makes the literal's content a "
         + "name externalized to the operating environment and leaves its formation rules to the implementor; "
-        + "WiseOwl COBOL forms every externalized name — an AS literal, a CALL, CANCEL or program-address target, an "
+        + "Wise Owl COBOL forms every externalized name — an AS literal, a CALL, CANCEL or program-address target, an "
         + "INVOKE method name — by removing leading and trailing spaces (the conformance statement, DOC-A.1-68), so the "
         + "name the entity is known by differs from the literal as written.",
         "ISO §2023:8.3.2.2"
@@ -1329,7 +1329,7 @@ public static partial class DiagnosticCatalog
         + "item, and \"The sum of leftmost-position and length minus the value one shall be less than or equal to "
         + "the number of positions in the data item referenced by identifier-1\"; a violation is the fatal "
         + "EC-BOUND-REF-MOD. §2023:14.6.13.1.3 8) (last paragraph) licenses the compiler, when checking is not enabled "
-        + "and it detects a fatal condition, to produce no executable code, and WiseOwl COBOL (as GnuCOBOL) refuses "
+        + "and it detects a fatal condition, to produce no executable code, and Wise Owl COBOL (as GnuCOBOL) refuses "
         + "the statement rather than build a program that can only terminate. Correct the reference, or enable "
         + "checking (>>TURN EC-BOUND-REF-MOD CHECKING ON) to have the run unit raise the condition at run time.",
         "ISO §2023:8.4.3.3.4 GR5b, GR5c"
@@ -1871,7 +1871,7 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor RepositoryEntryUnreadable = new(
         "COBOL5964", "repository-entry-unreadable", DiagnosticSeverity.Error,
         "A file the external repository search reads for a REPOSITORY specifier is not a readable managed (.NET) assembly: it "
-        + "cannot be opened, or it is not a portable executable with metadata. WiseOwl COBOL's external repository entries are "
+        + "cannot be opened, or it is not a portable executable with metadata. Wise Owl COBOL's external repository entries are "
         + "the assemblies the compiler produced (ISO §2023:8.13: \"any other information that the implementor requires\"); the file "
         + "named after the unit (<name>.dll) is read first, so a stray file of that name hides nothing else but cannot answer. A file "
         + "replaced by another build while the compilation read it (one that no longer carries the unit it located) is reported here too.",
@@ -1905,7 +1905,7 @@ public static partial class DiagnosticCatalog
     /// .</summary>
     public static readonly DiagnosticDescriptor RepositoryEntryVersionSkew = new(
         "COBOL5967", "repository-entry-version-skew", DiagnosticSeverity.Error,
-        "A repository entry was written for another repository schema, compiled against another major or a newer minor version of the WiseOwl "
+        "A repository entry was written for another repository schema, compiled against another major or a newer minor version of the Wise Owl "
         + "COBOL runtime, or for another call ABI (the crossing form of every item passed by a CALL) than this compiler's. Its "
         + "signature cannot be read, or its program could not be activated by programs this compiler produces; recompile it. "
         + "The schema version and the two versions are what the repository records beside the signature (Annex A.1 item 67, "
@@ -1951,7 +1951,7 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor RepositoryAssemblyNamespaceCollision = new(
         "COBOL5976", "repository-assembly-namespace-collision", DiagnosticSeverity.Error,
         "A class of the external repository is published in an assembly whose module namespace is another needed assembly's, or "
-        + "this compilation's own. Every type a WiseOwl COBOL assembly emits lives in the namespace Cobol.<assembly simple name>, and "
+        + "this compilation's own. Every type a Wise Owl COBOL assembly emits lives in the namespace Cobol.<assembly simple name>, and "
         + "one assembly simple name names one assembly per load context, so two assemblies of one simple name are one namespace and "
         + "the compiled code could reach either (a source namespace or type meeting an imported one of the same name compiles to "
         + "whichever the C# compiler picks). ISO §2023:12.3.8.4 GR6: \"The compiler shall use the information specified for "

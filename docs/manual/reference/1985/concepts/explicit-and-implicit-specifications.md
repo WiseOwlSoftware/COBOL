@@ -114,7 +114,7 @@ contained statement if it is not yet terminated
 the ELSE belongs to the inner IF; an END-IF before the ELSE ends the inner IF and gives the ELSE to the outer one.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

@@ -74,7 +74,7 @@ after any separator except an opening literal delimiter, where the space is part
 ([§2023:8.3.5 SR9](../../../../standard/2023/clause-8-3/#8-3-5-sr9)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -350,8 +350,8 @@ A condition that is not fatal writes no message.
   - module *registrar* cannot run in this run unit: *reason*
   - module *registrar* cannot run in this run unit: its registrar failed with *fault text*, so none of its programs is registered
   - module *registrar* cannot run in this run unit: it records the runtime version '*runtime version*', which is not a version
-  - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the WiseOwl COBOL runtime, and this run unit's runtime has interface *version* (a different major version): compile it again with this runtime's compiler
-  - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the WiseOwl COBOL runtime, and this run unit's runtime has the older interface *version*, which can lack what it uses: run it with the runtime library of the compiler that compiled it, or compile it again with this runtime's compiler
+  - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the Wise Owl COBOL runtime, and this run unit's runtime has interface *version* (a different major version): compile it again with this runtime's compiler
+  - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the Wise Owl COBOL runtime, and this run unit's runtime has the older interface *version*, which can lack what it uses: run it with the runtime library of the compiler that compiled it, or compile it again with this runtime's compiler
   - module *registrar* cannot run in this run unit: it was compiled for call ABI *call abi*, and this runtime adopts call ABI *call abi*
   - module *registrar* cannot run in this run unit: it was compiled with --sign-encoding *spelling* and *program* with --sign-encoding *spelling*, and each holds a signed item whose sign shares a character position with a digit, which the other would read as another value; compile both with one --sign-encoding
   - module *registrar* cannot run in this run unit: *reason*, and this module was deployed after the process had begun without it
@@ -417,7 +417,7 @@ A condition that is not fatal writes no message.
   - exponentiation: no real number is the result of the negative base (*value*) raised to *exponent*
 - `EC-SIZE-OVERFLOW`
   - FUNCTION *function*: an arithmetic operation took the intermediate outside the Int128 carrier's range
-  - a native intermediate exceeds the exact range (&#124;value&#124; &gt;= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)
+  - a native intermediate exceeds the exact range (&#124;value&#124; &gt;= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, Wise Owl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)
   - standard intermediate data item exceeds its magnitude range
   - standard intermediate data item exceeds its magnitude range after rounding
   - an intermediate value exceeds the native Int128 carrier at this scale
@@ -426,7 +426,7 @@ A condition that is not fatal writes no message.
   - an infinite floating-point operand where an exact numeric value is needed
   - a float intermediate is further from zero than the native Int128 carrier holds at this scale
   - *statement*: the result is farther from zero than the binary64 intermediate allows
-  - operand *value* exceeds the native arithmetic intermediate range (Int128 — the documented native technique, ISO §2023:8.8.1.3; WiseOwl COBOL's conformance statement, DOC-A.1-123)
+  - operand *value* exceeds the native arithmetic intermediate range (Int128 — the documented native technique, ISO §2023:8.8.1.3; Wise Owl COBOL's conformance statement, DOC-A.1-123)
   - scale alignment to *to scale* fraction digits exceeds the Int128 intermediate
   - the rounded value is further from zero than a standard-decimal intermediate data item permits
   - a native intermediate exceeds the exact 256-bit range
@@ -606,7 +606,7 @@ A size error is reported with the name of its condition and `(fatal)`, with chec
 - *text of the condition*; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated, as §1993:p.B-46 allows
 - *text of the condition*; checking for *exception name* is not enabled, so no exception condition is raised and the run unit is terminated (implementor-defined, ISO §2023:14.6.13.1.1)
 - WISEOWL_COBOL_IO_TRACE='*path*': the I-O status trace cannot be written: *reason*
-- SORT/MERGE: a temporary sort work file in '*directory*' could not be *created or used*: *reason* (set WISEOWL_COBOL_SORT_TMPDIR to a writable directory with room for the sort; WiseOwl COBOL's conformance statement, D-SWK)
+- SORT/MERGE: a temporary sort work file in '*directory*' could not be *created or used*: *reason* (set WISEOWL_COBOL_SORT_TMPDIR to a writable directory with room for the sort; Wise Owl COBOL's conformance statement, D-SWK)
 - a subclass carries a copy of the class '*copied*', and *problem*
 - the class '*copied*' in '*name*' no longer carries the definition a subclass's copy of it was made from: recompile the subclass's module against the module now deployed
 - reference-modification position *value* is not an integer
@@ -648,17 +648,17 @@ These reports say that records may be missing, where no I-O status can say it. T
 <!-- generated:reports -->
 | Report | What follows |
 |---|---|
-| WiseOwl COBOL: the end of the run unit failed: *ending text* | Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report. |
-| WiseOwl COBOL: the end of the run unit failed: *fault* | Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report. |
-| WiseOwl COBOL: the SORT or MERGE of *sort file* did not write *records* of its records to the GIVING file *file name*: an implicit WRITE had I-O status *status*, and no USE procedure applies | The program goes on and its exit status is unchanged. |
-| WiseOwl COBOL: the SORT or MERGE of *sort file* did not take the last records of the USING file *file name*: an implicit READ had I-O status *status*, a relative record number with more digits than the RELATIVE KEY item holds | The program goes on and its exit status is unchanged. |
-| WiseOwl COBOL: a RELEASE for the sort file *sort file* released no record: *reason*; others for the same reason are not reported | The program goes on and its exit status is unchanged. |
-| WiseOwl COBOL: I-O status *status* on file *file name* is a fatal exception condition for a file under APPLY COMMIT, so a ROLLBACK is executed: the changes since the last COMMIT are taken back, and the FILE STATUS items are as they were then | The program goes on and its exit status is unchanged. |
-| WiseOwl COBOL: the implicit CLOSE of file *file name* ('*host path*') failed with I-O status *status*: records the program wrote may be missing from the file | Exit status 1, unless the program ended with a status of its own. |
-| WiseOwl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status *status*: the changes since the last COMMIT to the files of the APPLY COMMIT clauses are rolled back | Exit status 1, unless the program ended with a status of its own. |
-| WiseOwl COBOL: the file '*host path*' could not be written at the end of the process: records the program wrote may be missing from it | The process is already ending, and its exit status is the one the system gives it. |
-| WiseOwl COBOL notice: the file '*host path*' was not closed by the program that last changed it, and what its last statements wrote is not whole on the disk (a power failure, or damage): it is opened as it was at its last COMMIT, CLOSE or checkpoint, and later changes are lost | The OPEN succeeds, the program goes on and its exit status is unchanged. |
-| WiseOwl COBOL notice: file '*host path*' is *byte length* bytes, which is not a whole multiple of the *record length*-byte record described for it (*whole* whole records + *record length* trailing bytes). The file was written with records of another length, or its last record is incomplete. In the first case the program reads each record after the first from the wrong position. In a record a BINARY or COMP item takes 1, 2, 4, 8 or 16 bytes and a PACKED-DECIMAL or COMP-3 item two digits a byte. | The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged. |
+| Wise Owl COBOL: the end of the run unit failed: *ending text* | Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report. |
+| Wise Owl COBOL: the end of the run unit failed: *fault* | Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report. |
+| Wise Owl COBOL: the SORT or MERGE of *sort file* did not write *records* of its records to the GIVING file *file name*: an implicit WRITE had I-O status *status*, and no USE procedure applies | The program goes on and its exit status is unchanged. |
+| Wise Owl COBOL: the SORT or MERGE of *sort file* did not take the last records of the USING file *file name*: an implicit READ had I-O status *status*, a relative record number with more digits than the RELATIVE KEY item holds | The program goes on and its exit status is unchanged. |
+| Wise Owl COBOL: a RELEASE for the sort file *sort file* released no record: *reason*; others for the same reason are not reported | The program goes on and its exit status is unchanged. |
+| Wise Owl COBOL: I-O status *status* on file *file name* is a fatal exception condition for a file under APPLY COMMIT, so a ROLLBACK is executed: the changes since the last COMMIT are taken back, and the FILE STATUS items are as they were then | The program goes on and its exit status is unchanged. |
+| Wise Owl COBOL: the implicit CLOSE of file *file name* ('*host path*') failed with I-O status *status*: records the program wrote may be missing from the file | Exit status 1, unless the program ended with a status of its own. |
+| Wise Owl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status *status*: the changes since the last COMMIT to the files of the APPLY COMMIT clauses are rolled back | Exit status 1, unless the program ended with a status of its own. |
+| Wise Owl COBOL: the file '*host path*' could not be written at the end of the process: records the program wrote may be missing from it | The process is already ending, and its exit status is the one the system gives it. |
+| Wise Owl COBOL notice: the file '*host path*' was not closed by the program that last changed it, and what its last statements wrote is not whole on the disk (a power failure, or damage): it is opened as it was at its last COMMIT, CLOSE or checkpoint, and later changes are lost | The OPEN succeeds, the program goes on and its exit status is unchanged. |
+| Wise Owl COBOL notice: file '*host path*' is *byte length* bytes, which is not a whole multiple of the *record length*-byte record described for it (*whole* whole records + *record length* trailing bytes). The file was written with records of another length, or its last record is incomplete. In the first case the program reads each record after the first from the wrong position. In a record a BINARY or COMP item takes 1, 2, 4, 8 or 16 bytes and a PACKED-DECIMAL or COMP-3 item two digits a byte. | The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged. |
 | cannot open the message server log: *reason* | The message server goes on and writes to the console it was started with. |
-| WiseOwl COBOL: messaging fault in *where*: *fault* | The message control system goes on with the other links, and the exit status is unchanged. |
+| Wise Owl COBOL: messaging fault in *where*: *fault* | The message control system goes on with the other links, and the exit status is unchanged. |
 <!-- /generated:reports -->

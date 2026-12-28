@@ -56,7 +56,7 @@ statements, and the ALSO phrase lets it test several subjects at once, like a de
 ╚  [<u>END-EVALUATE</u>]                                                                               ╝
 </pre>
 
-The whole statement is boxed: it is part of the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+The whole statement is boxed: it is part of the standard's high level ([notation](../../concepts/notation/)). Wise Owl
 COBOL implements the high level, so the EVALUATE statement is available.
 <!-- /hand:syntax -->
 
@@ -134,7 +134,7 @@ After the comparisons ([§1985:VI.6.13.4 GR3](../../../../standard/1985/section-
   ([§1985:IV.6.4.3](../../../../standard/1985/section-iv/#iv-6-4-3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -149,7 +149,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-85-SPACE-CLASS.** Where a class is needed outside a MOVE statement, WiseOwl COBOL treats the figurative constant
+**D-85-SPACE-CLASS.** Where a class is needed outside a MOVE statement, Wise Owl COBOL treats the figurative constant
 SPACE as alphanumeric, the class of a nonnumeric literal. So `WHEN SPACE THRU "Z"` is one valid range, and SPACE THROUGH
 an alphabetic item is refused, because the two operands of THROUGH must be of the same class
 ([§1985:VI.6.13.3 SR4](../../../../standard/1985/section-vi-6/#vi-6-13-3-sr4)).

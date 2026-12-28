@@ -74,7 +74,7 @@ identifier-1, except that alphanumeric-edited becomes alphanumeric, national-edi
 numeric-edited become national if the usage is national and alphanumeric otherwise ([§2023:8.4.3.3.4 GR6](../../../../standard/2023/clause-8-4/#8-4-3-3-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -96,9 +96,9 @@ The conformance statement records these entries for this entry's rules:
   warning ([COBOL2671](../../../../reference/diagnostics/cobol2671/)), and the statement raises the condition when it
   runs (**DOC-A.1-69**).
 - A computed position or length that falls outside the item when checking is not enabled ends the run unit with a
-  run-time error that names the reference and the item's size. WiseOwl COBOL never pads or clamps the part named
+  run-time error that names the reference and the item's size. Wise Owl COBOL never pads or clamps the part named
   (**REFMOD-UNCHECKED**).
-- The standard leaves the result of a MOVE between overlapping parts of one item undefined. WiseOwl COBOL reads the
+- The standard leaves the result of a MOVE between overlapping parts of one item undefined. Wise Owl COBOL reads the
   sending part in full before it writes, except in the cases that **D-OVL2** lists.
 <!-- /hand:specifics -->
 

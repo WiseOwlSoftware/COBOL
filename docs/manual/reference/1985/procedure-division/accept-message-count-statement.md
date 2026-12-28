@@ -41,14 +41,14 @@ stored and 20 when a queue or sub-queue is unknown to the MCS
 ([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL counts a message that a run unit has begun to receive but not finished as still in the queue, for every
+Wise Owl COBOL counts a message that a run unit has begun to receive but not finished as still in the queue, for every
 run unit, until its last portion is returned. A run unit that ends takes the remainder of such a message with it, so a
 message partly received by a run unit that has ended is no longer counted.
 <!-- /hand:specifics -->
@@ -70,7 +70,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's
 MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
 from one run to the next). They define a queue `ORDERS` that holds two messages. The first ACCEPT MESSAGE COUNT stores
 2. After a RECEIVE takes one message, the count is 1. A queue the MCS does not know leaves status key 20

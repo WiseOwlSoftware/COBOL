@@ -55,7 +55,7 @@ processor's internal storage, and the SORT/MERGE implementation controls their s
 [RECORD clause](../record-clause/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -64,7 +64,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL keeps the records of a sort file in memory up to a limit, then writes sorted runs to temporary files and
+Wise Owl COBOL keeps the records of a sort file in memory up to a limit, then writes sorted runs to temporary files and
 merges them (**D-SWK**). The environment variable `WISEOWL_COBOL_SORT_MEMORY` sets the limit, as a byte count with an
 optional `K`, `M` or `G` suffix.
 <!-- /hand:specifics -->

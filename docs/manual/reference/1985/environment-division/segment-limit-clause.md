@@ -44,14 +44,14 @@ Either way the segments numbered 0 through 49 make up the fixed portion, which t
 does.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL keeps the whole program in memory, so a fixed overlayable segment behaves as a permanent one: it is always
+Wise Owl COBOL keeps the whole program in memory, so a fixed overlayable segment behaves as a permanent one: it is always
 available in its last used state, which is what [§1985:XVI.1.4.2 p2](../../../../standard/1985/section-xvi/#xvi-1-4-2-p2) requires of it. The clause has no run-time
 effect. Its range is checked: a segment-number outside 1 through 49 is refused
 ([COBOL6819](../../../../reference/diagnostics/cobol6819/)). The conformance statement records this in its section on

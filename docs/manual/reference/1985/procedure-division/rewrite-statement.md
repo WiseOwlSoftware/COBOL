@@ -135,7 +135,7 @@ END-REWRITE ends the scope of the statement ([§1985:VII.4.5.4 GR9](../../../../
 [§1985:IX.4.6.4 GR11](../../../../standard/1985/section-ix/#ix-4-6-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -165,18 +165,18 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **D-FIXED-REWRITE-SIZE**: when a sequential file has a RECORD CONTAINS integer-1 CHARACTERS clause and the program
-rewrites through a record description shorter than integer-1, WiseOwl COBOL compares the size of that description with
+rewrites through a record description shorter than integer-1, Wise Owl COBOL compares the size of that description with
 the record being replaced, which has integer-1 characters. The sizes differ, so by
 [§1985:VII.4.5.4 GR10](../../../../standard/1985/section-vii/#vii-4-5-4-gr10) the REWRITE is unsuccessful with
 status 44 and the record is unchanged. A file with no RECORD clause whose record descriptions all have a fixed size is
 fixed at its largest record, and the same holds for it. Rewrite such a file through a description as long as its record.
 
 **D-WRT1**: a relative or indexed file with fixed-length records can be rewritten through a description shorter than its
-record, and the standard does not say what the character positions past record-name-1 receive. WiseOwl COBOL writes the
+record, and the standard does not say what the character positions past record-name-1 receive. Wise Owl COBOL writes the
 record area's content in those positions, and a space where no record description of the file reaches.
 
 A REWRITE that fails with I-O status 43 or 44 is a logic error. The standard lets the implementor decide what happens
-after any USE procedure for such an error ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues the run unit at the end of
+after any USE procedure for such an error ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). Wise Owl COBOL continues the run unit at the end of
 the REWRITE statement when the file has a FILE STATUS clause or a USE procedure applies (DOC-A.1-218). With neither, the
 run unit terminates abnormally (DOC-A.1-103).
 <!-- /hand:specifics -->
@@ -325,7 +325,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 
 <!-- generated:diagnostics -->
 - [COBOL0871](../../../../reference/diagnostics/cobol0871/) (error): FROM literal-1
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1720](../../../../reference/diagnostics/cobol1720/) (error): An input-output statement specifies a phrase its syntax rules exclude for that file's organization or access mode.
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL1914](../../../../reference/diagnostics/cobol1914/) (error): A function-identifier written as identifier-1 of a FROM phrase references a function whose result class that phrase's…

@@ -43,7 +43,7 @@ write both it and LIMIT, integer-1 is not greater than the maximum length that g
 ([§2023:13.18.19.3 SR4](../../../../standard/2023/clause-13-18-19/#13-18-19-3-sr4)). Without the name, the implementor defines the structure of the item ([§2023:13.18.19.3 SR3](../../../../standard/2023/clause-13-18-19/#13-18-19-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -23,7 +23,7 @@ in the folder of its id (`work.read_notes`). `KEYS` is every key a record may ha
     upstream_ref               the ticket, the revision or the version that shows the state; an unreported record has none
 
 THE BAR (`record_problems`). A record is a report somebody can file, so its body holds, each in a section of its own (`SECTIONS`),
-the smallest program, the environment with the command, the observed result, the expected result with its rule, what WiseOwl
+the smallest program, the environment with the command, the observed result, the expected result with its rule, what Wise Owl
 COBOL does with the same program, the place in GnuCOBOL's source, the state of the report and the text of the issue. No fenced
 block is longer than `MAX_FENCE_LINES`: the text of GnuCOBOL's own test suite is under the GPL and is not kept here. A record
 that turns out to be no fault, or whose fault another record holds, is deleted.

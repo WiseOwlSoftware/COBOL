@@ -21,7 +21,7 @@ internal static class CutRunner
     /// reads all of them as line ends). The committed differential goldens
     /// (<c>tests/differential/**/*.out</c>) and the conformance suite's expected outputs are compared on this basis;
     /// <c>conformance-suite/harness/run.py</c>'s <c>normalize()</c> is the same rule, both held to
-    /// <c>conformance-suite/harness/normalization-fixture.json</c> (<see cref="OutputComparisonTests"/>). WiseOwl COBOL
+    /// <c>conformance-suite/harness/normalization-fixture.json</c> (<see cref="OutputComparisonTests"/>). Wise Owl COBOL
     /// itself DISPLAYs the full field (ISO §2023:14.9.11.4 GR1); a case whose meaning depends on <i>internal</i>
     /// trailing spaces (e.g. <c>DISPLAY WS-X "]"</c>) is pinned to its spec-derived value, which keeps the spaces
     /// before the bracket. A NIST report is compared on its own basis, <see cref="NistRunner.Normalize"/>.
@@ -33,7 +33,7 @@ internal static class CutRunner
     }
 
     /// <summary>The locale every program the harness runs gets as its USER and SYSTEM default (<see cref="RunExit"/>):
-    /// the root locale. The conformance suite's WiseOwl adapter sets the same pin for <c>run.py</c>
+    /// the root locale. The conformance suite's Wise Owl adapter sets the same pin for <c>run.py</c>
     /// (<c>ConformanceSuiteRunnerDriftTests</c> holds the two equal).</summary>
     internal const string LocalePin = "INVARIANT";
 
@@ -98,7 +98,7 @@ internal static class CutRunner
         // and a test that wants another default passes it in `env` (which overrides the pin). A NULL value REMOVES
         // the variable, so a test can reach the run unit's fallback when it is unset (docs/CONFORMANCE.md
         // DOC-A.1-118).
-        // The asynchronous messaging facility's MCS directory is the test's own working directory (DESIGN-message-control.md §7.1; the WiseOwl adapter sets the same):
+        // The asynchronous messaging facility's MCS directory is the test's own working directory (DESIGN-message-control.md §7.1; the Wise Owl adapter sets the same):
         // no two tests share a message control system.
         foreach (var (variable, value) in ProgramPins(workDir, env))
             if (value is null) psi.Environment.Remove(variable);
@@ -111,7 +111,7 @@ internal static class CutRunner
 }
 
 /// <summary>
-/// The greenfield WiseOwl COBOL compiler under test: drives <see cref="CompilerDriver"/> (COBOL → typed-native C# →
+/// The greenfield Wise Owl COBOL compiler under test: drives <see cref="CompilerDriver"/> (COBOL → typed-native C# →
 /// Roslyn) into an isolated temp dir, then runs the produced assembly.
 /// </summary>
 /// <param name="dialectLevel">The targeted ISO edition. Each test names its own: the rule it tests is that edition's.</param>

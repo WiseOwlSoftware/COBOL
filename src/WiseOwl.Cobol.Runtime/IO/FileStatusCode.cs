@@ -125,7 +125,7 @@ internal static class FileStatusCode
     /// <summary>23: record not found on keyed access / keyed access to an absent optional file (§2023:9.1.13.5 GR3).</summary>
     public const string RecordNotFound = "23";
     /// <summary>24, invalid-key boundary violation (§2023:9.1.13.5 GR4): a relative or indexed WRITE or REWRITE whose
-    /// record would take the file past the boundary WiseOwl COBOL defines for those organizations, the host's maximum
+    /// record would take the file past the boundary Wise Owl COBOL defines for those organizations, the host's maximum
     /// file size capped by the format at <see cref="Store.PagedFile.FormatPages"/> (2^32) pages (Annex A.1 item 107,
     /// docs/conformance DOC-A.1-107; §2023:14.9.51.4 GR33b / GR42 d); <c>KeyedConnector.RecordWriteFailed</c>), or a
     /// sequential-access relative WRITE whose relative record number has more significant digits than the relative key
@@ -146,7 +146,7 @@ internal static class FileStatusCode
     /// its lock (§2023:9.1.13.8 GR1).</summary>
     public const string RecordLocked = "51";
     /// <summary>52: the implementor-detected deadlock (§2023:9.1.13.8 GR2; the detection conditions are the
-    /// Annex A.1 item 109 determination recorded in docs/conformance/7). WiseOwl COBOL detects one exactly when
+    /// Annex A.1 item 109 determination recorded in docs/conformance/7). Wise Owl COBOL detects one exactly when
     /// a RETRY FOREVER waits on a record locked by another file connector: that holder is inside the executing
     /// run unit and cannot release while this statement runs, so §2023:14.7.9.3 GR3's "until the operation has been
     /// completed" would never terminate.

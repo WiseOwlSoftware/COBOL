@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ EVERY PUBLISHED UNIT OF THE CORPUS ROUND-TRIPS THROUGH ITS REPOSITORY RECORD (DESIGN-external-repository §17.2).
-/// The corpus is every case of the WiseOwl manifest (<see cref="SuiteManifest"/>: <c>conformance-suite/cases/**</c>
+/// The corpus is every case of the Wise Owl manifest (<see cref="SuiteManifest"/>: <c>conformance-suite/cases/**</c>
 /// and <c>conformance-suite/wiseowl/cases/**</c>), bound at EVERY edition it is accepted at — 85 included, since an 85
 /// program is a legal callee and publishes its record (§13) — and for each outermost program, function and prototype unit,
 /// and each method of each class and interface, <see cref="RepositoryCodecTests.RoundTrip(BoundCompilation, BoundUnit)"/> holds: <c>Decode(Of(unit))</c>
@@ -28,14 +28,14 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class RepositoryRoundTripCorpusTests
 {
-    /// <summary>§17.2's corpus: every case of the WiseOwl manifest at every edition it is accepted at, as (edition, id, path,
+    /// <summary>§17.2's corpus: every case of the Wise Owl manifest at every edition it is accepted at, as (edition, id, path,
     /// reference format, whether the conformance rules are checked: a test of the `conformance-checking: off` option is bound as it is run). The one enumeration both corpus Facts read (this class's and
     /// <c>HostEntryShapeDriftTests.EveryOutermostUnitOfTheCorpus_PublishesExactlyOneEntryAndRecord</c>). A multi-unit case
     /// whose build compiles a unit before its own source (DESIGN-external-repository §17.1) is not in it: its program resolves
     /// REPOSITORY specifiers against those separately compiled assemblies (ISO §2023:12.3.8.4 GR10c), which an in-process bind of
     /// its source alone does not have, and its own run is the suite's (<c>ConformanceSuiteRunner</c>). A case requiring a module or
-    /// element the WiseOwl profile does not claim is NOT APPLICABLE to WiseOwl (<see cref="SuiteProfile.Applies"/>): the
-    /// compiler refuses its syntax by name (A.4.1), so it is not in it. A case WiseOwl wrongly refuses, crashes or hangs on, and the suite records so
+    /// element the Wise Owl profile does not claim is NOT APPLICABLE to Wise Owl (<see cref="SuiteProfile.Applies"/>): the
+    /// compiler refuses its syntax by name (A.4.1), so it is not in it. A case Wise Owl wrongly refuses, crashes or hangs on, and the suite records so
     /// (<see cref="SuiteTest.Translates"/>), has no bound unit to round-trip: it is not in it either, and the suite's own judgement fails when the
     /// compiler accepts the source and the record is left in place.</summary>
     internal static IReadOnlyList<(int Edition, string Id, string Path, InitialReferenceFormat Format, bool ConformanceChecking)> Corpus()

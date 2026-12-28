@@ -4,7 +4,7 @@
   that returning item is zero-length. With a receiver, n is the receiver's length and the standard decides it. The
   standard is silent on the one activation that has NO receiver: a CALL or INVOKE whose RETURNING phrase is absent
   (§2023:14.8.3.1 requires the phrase exactly when the activated element declares a RETURNING item, so only an activation
-  the compiler cannot check statically, a dynamic CALL, can reach it). **WiseOwl COBOL gives the item the length its
+  the compiler cannot check statically, a dynamic CALL, can reach it). **Wise Owl COBOL gives the item the length its
   PICTURE spells (one position for the one-symbol PICTURE §2023:13.18.2.3 SR1 requires).** Rejected readings: zero length
   (a MOVE into it would silently store nothing, and the value is discarded by GR4 anyway, so the choice cannot change
   the activator's data) and a diagnostic (the activation is legal source). GnuCOBOL has no ANY LENGTH RETURNING item, so

@@ -5,7 +5,7 @@
 > exception ledger (§1.1 — the UDF Check, the catalog-driven per-name windows, the three behavioral reads, the
 > owner-disposition SYNC-on-group site). Exec Step E folded the last ~19 inline binder gates into the pass;
 > all 9 PHASE-03 exit criteria hold.
-> How WiseOwl COBOL enforces edition (85 / 2002 / 2014 / 2023) conformance. The gating pass runs **post-bind** as a
+> How Wise Owl COBOL enforces edition (85 / 2002 / 2014 / 2023) conformance. The gating pass runs **post-bind** as a
 > two-arm walk — one arm over the bound tree (semantic gates), one over the raw parse tree (syntactic gates + the
 > §2023:8.9 reserved-word funnel); version *identity* is recovered by the pass itself (bound-node type/attribute or
 > parse-tree re-recognition — no `.Syntax` back-reference, no grammar annotation), while version *numbers* stay
@@ -196,7 +196,7 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
 
 - **The gate's message stands alone**. The binder binds a construct as the edition that has it does, so the rules of that edition are asked of it too. When every report of the group is
   made, `EditionContext.WithdrawReportsBehindAGate` withdraws an error that cites only rules of other editions (`EditionInfo.CitesOnlyOtherEditions`) and stands in the same entry, statement or
-  sentence as a gate's error (`Diagnostic.RefusedByGate`). Three reports stand: one by a rule of the edition compiled, one that says WiseOwl COBOL does not provide a facility
+  sentence as a gate's error (`Diagnostic.RefusedByGate`). Three reports stand: one by a rule of the edition compiled, one that says Wise Owl COBOL does not provide a facility
   (`Diagnostic.StatesNotProvided`), and every report of a removed construct that `--permissive` accepts, whose gate only warns. A new rule needs nothing for this but a citation of the editions that have it.
   A function the edition lacks is asked none of its argument rules (`IntrinsicAvailability.Refuses`).
 

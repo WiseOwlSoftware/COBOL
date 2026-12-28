@@ -86,7 +86,7 @@ Nucleus rules above ([§1985:XVI.2.2.4 GR2](../../../../standard/1985/section-xv
 ([§1985:XVI.2.2.4 GR3](../../../../standard/1985/section-xvi/#xvi-2-2-4-gr3), [SEGMENT-LIMIT clause](../segment-limit-clause/)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -102,7 +102,7 @@ for, on whatever operating system and processor it runs. A program behaves the s
 written without a computer-name, or written with one.
 
 **DOC-A.1-127** (computer-name and configuration): a computer-name is accepted with any spelling that is a system-name
-and identifies no equipment configuration. At `--std 85` it must not be one of WiseOwl COBOL's implementor-names, such
+and identifies no equipment configuration. At `--std 85` it must not be one of Wise Owl COBOL's implementor-names, such
 as `CONSOLE`, `DISK` or `PRINTER` ([COBOL7624](../../../../reference/diagnostics/cobol7624/)).
 <!-- /hand:specifics -->
 

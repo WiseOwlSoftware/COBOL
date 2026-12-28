@@ -145,7 +145,7 @@ user-defined word ([§1985:X.1.3.8.2 p5](../../../../standard/1985/section-x/#x-
 data-name of its table. Index-names cannot be qualified ([§1985:X.1.3.8.3 p1](../../../../standard/1985/section-x/#x-1-3-8-3-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

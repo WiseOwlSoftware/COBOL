@@ -44,7 +44,7 @@ still be a conditional variable, because a condition-name refers only to the val
 itself ([§1985:VI.5.5.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-5-4-gr2)). A FILLER item is still part of its group: a reference to the group includes it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

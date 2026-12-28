@@ -6,7 +6,7 @@ order: 17
 > therefore presented at the SAME vertical position as the line the device stands on — an overprint, never a
 > continuation of that line's text. The standard leaves the device REPRESENTATION to the implementor, so the order of precedence decides (ISO -> GnuCOBOL -> IBM/MF), and GnuCOBOL 3.2 (`libcob/fileio.c`,
 > `cob_seq_write_opt` / `cob_file_write_opt`) writes a **bare carriage return (CR, no line feed)** for AFTER/BEFORE
-> ADVANCING 0. WiseOwl COBOL does the same, at the advance's own placement: AFTER writes the return and then the
+> ADVANCING 0. Wise Owl COBOL does the same, at the advance's own placement: AFTER writes the return and then the
 > record; BEFORE writes the record and then the return. A file with a LINAGE clause counts the zero — the counter stays — and writes the return too. **Two points are the implementor's and are fixed here.** (1) The return is
 > written only while a line IS open — the device stands on a written line that no advance has ended yet. With none open the device is already at the start of a line, there is
 > nothing to overprint and nothing is written (GnuCOBOL writes the return there too; it is a no-op on a line
@@ -29,7 +29,7 @@ order: 17
 > one is at the SAME vertical position as the open one, which is GR25 c)'s zero advance by another route. The
 > standard states the position and does not leave it to the implementor, so ISO controls and GnuCOBOL does not:
 > GnuCOBOL appends the BEFORE record to the open line's text (`AB`), a continuation the standard's "same vertical
-> position" does not describe, and WiseOwl COBOL does not follow it. The device representation is the one above: a bare carriage return, written before the record's characters. Every write that presents onto an open line writes it - a BEFORE write of any amount (a positive count, 0,
+> position" does not describe, and Wise Owl COBOL does not follow it. The device representation is the one above: a bare carriage return, written before the record's characters. Every write that presents onto an open line writes it - a BEFORE write of any amount (a positive count, 0,
 > or PAGE: GR25 g) and h) change the advance and not the place the line is presented), on a file with or without a
 > LINAGE clause, record sequential or line sequential. Three points are fixed here. (1) The return is written only
 > while a line is open AND the device is not already at its start: after a zero advance's own return the next presentation writes none, so AFTER 1 "A", BEFORE 0 "B",

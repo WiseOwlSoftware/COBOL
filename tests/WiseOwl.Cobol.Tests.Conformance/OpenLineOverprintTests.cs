@@ -85,7 +85,7 @@ public sealed class OpenLineOverprintTests
     private static void Assert2(WiseOwlCobolCompiler compiler, string id, string source, string bytes, string stdout)
     {
         var (ok, output, detail, produced) = compiler.CompileRunAndReadFile(source, id + ".prt");
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.NotNull(produced);
         bool hostNewline = source.Contains("LINE SEQUENTIAL", StringComparison.Ordinal)
             || source.Contains("LINAGE IS", StringComparison.Ordinal);

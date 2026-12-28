@@ -5,7 +5,7 @@ using System.Collections.Concurrent;
 namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
-/// The collator factory of WiseOwl COBOL's collation subsystem, the configurations a COBOL program reaches, each a
+/// The collator factory of Wise Owl COBOL's collation subsystem, the configurations a COBOL program reaches, each a
 /// cached, thread-safe <see cref="Collator"/> over the derived <see cref="CollationTable"/>
 /// (<see cref="Collator.Root"/> is the CLDR root order, the order ICU gives an untailored locale):
 /// <list type="bullet">

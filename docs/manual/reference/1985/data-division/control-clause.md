@@ -55,7 +55,7 @@ inequality test ([§1985:XIII.3.7.4 GR3](../../../../standard/1985/section-xiii/
 - any other item is compared as two nonnumeric operands.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

@@ -41,7 +41,7 @@ obsolete element, to be deleted from the next revision of the standard
 ([§1985:IV.4.2.2.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-4-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

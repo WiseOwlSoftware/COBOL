@@ -48,7 +48,7 @@ After the copybook, the format is again the one in effect for the COPY statement
 ([§2023:7.3.24.3 GR5](../../../../standard/2023/clause-7/#7-3-24-3-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

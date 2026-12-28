@@ -119,7 +119,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     /// <summary>READ file [INTO x] [AT END …][NOT AT END …] (ISO §2023:14.9.30): on success the record image is
     /// distributed into the FD record area (and, with INTO, MOVEd to the target); the AT END / NOT AT END imperative
     /// branches on the at-end condition. After an unsuccessful read the record area's content is spec-UNDEFINED
-    /// (§2023:14.9.30.4 GR18 "unless otherwise specified…"); WiseOwl COBOL's documented refinement is that the area is
+    /// (§2023:14.9.30.4 GR18 "unless otherwise specified…"); Wise Owl COBOL's documented refinement is that the area is
     /// unchanged (the store sits in the success branch only) extending the spec's own rule for every other
     /// unsuccessful I-O verb (REWRITE GR14 / WRITE GR15 / DELETE GR8 / START GR2 all say "unaffected").
     /// <para>The one exception is §2023:9.1.13.6 GR4b's '34': the READ is unsuccessful because of what

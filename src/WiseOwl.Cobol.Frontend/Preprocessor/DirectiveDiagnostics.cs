@@ -133,7 +133,7 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag bag, string? sourcePath
     public void UnknownDirective(string word) =>
         Emit(DiagnosticCatalog.UnknownCompilerDirective.Code,
             (word.Length == 0 ? "the compiler directive indicator >> is followed by no directive word"
-                : word == "IMP" ? ">>IMP: the word IMP is reserved for a directive the implementor defines, and WiseOwl COBOL defines none"
+                : word == "IMP" ? ">>IMP: the word IMP is reserved for a directive the implementor defines, and Wise Owl COBOL defines none"
                 : $">>{word} is not a compiler directive")
             + " (ISO " + edition.CiteFrom2002("§2002:7.2.2", "§2023:7.3.3", y2014: "§2014:7.3.2")
             + (word == "IMP" ? " SR9" : " SR6") + ")");

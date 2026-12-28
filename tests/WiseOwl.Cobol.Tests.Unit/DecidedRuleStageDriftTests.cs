@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE DECIDED-RULE INVARIANT: a syntax rule the binder has ALREADY DECIDED is
 /// reported as an ERROR naming the rule — never compiled into the program as a run-time refusal, and never
-/// announced as a gap in WiseOwl COBOL. This covers the procedure-name family (PERFORM, GO TO, GO TO … DEPENDING,
+/// announced as a gap in Wise Owl COBOL. This covers the procedure-name family (PERFORM, GO TO, GO TO … DEPENDING,
 /// ALTER, RESUME AT, SORT/MERGE INPUT and OUTPUT PROCEDURE), the SET Format-3 and Format-4 operand rules, and
 /// §2023:14.9.25.3 SR12's "shall not be reference-modified" half: none ships its verdict as <c>BoundUnsupported</c>.
 /// <para>What a shipped verdict costs: <c>PERFORM NO-SUCH-PARAGRAPH</c> would COMPILE,

@@ -63,7 +63,7 @@ The program may access the records sequentially, randomly, or both ([§2023:12.4
 - A sequential file must not specify RANDOM or DYNAMIC ([§2023:12.4.5.5.2 SR2](../../../../standard/2023/clause-12/#12-4-5-5-2-sr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

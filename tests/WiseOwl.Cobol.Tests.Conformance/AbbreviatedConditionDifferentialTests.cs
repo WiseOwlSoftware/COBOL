@@ -41,7 +41,7 @@ public sealed class AbbreviatedConditionDifferentialTests
     {
         string source = Program(proc);
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(expected, cout);
     }
 

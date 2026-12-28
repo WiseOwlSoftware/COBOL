@@ -35,7 +35,7 @@ time ([§2023:9.3.5.2 p1](../../../../standard/2023/clause-9/#9-3-5-2-p1)).
 
 **Parametric polymorphism** (method overloading) lets one class have several methods of the same name that differ in
 the number and type of their parameters. Method resolution chooses among them ([§2023:9.3.5.3 p1](../../../../standard/2023/clause-9/#9-3-5-3-p1)). It is optional, and
-WiseOwl COBOL does not provide it. A method resolution signature consists of:
+Wise Owl COBOL does not provide it. A method resolution signature consists of:
 
 - the method name ([§2023:9.3.5.3 GR1](../../../../standard/2023/clause-9/#9-3-5-3-gr1));
 - the expected calling convention ([§2023:9.3.5.3 GR2](../../../../standard/2023/clause-9/#9-3-5-3-gr2));
@@ -99,7 +99,7 @@ come from omitted optional parameters, then an exact returning item, then the me
 ([§2023:9.3.6 p10](../../../../standard/2023/clause-9/#9-3-6-p10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -117,7 +117,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-102** (Annex A.1, implementor-defined): INVOKE statement — the runtime resources checked before a method is executed
 - **DOC-A.1-68** (Annex A.1, implementor-defined): Externalized names — formation and mapping rules
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:9.3.5.3 p1](../../../../standard/2023/clause-9/#9-3-5-3-p1)
 - [§2023:9.3.5.3 p2](../../../../standard/2023/clause-9/#9-3-5-3-p2)

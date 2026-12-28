@@ -133,7 +133,7 @@ docs/CONFORMANCE.md
 docs/manual/standard/
 # The conformance statement as pages of the manual (scripts/docs/ref_statement.py --write), a pure function of docs/conformance/.
 docs/manual/conformance/
-# Generated status page for the owner's "WiseOwl COBOL Completion Ledger" artifact (scripts/spec/gen_ledger.py).
+# Generated status page for the owner's "Wise Owl COBOL Completion Ledger" artifact (scripts/spec/gen_ledger.py).
 # A build output for the same reason kb/Conformance/ is: every input it reads IS tracked, so the page can be
 # re-derived at will — and committing it would make `--check` red after every landing that moves a row, which
 # is a gate people learn to ignore. The page is rendered into the coordination directory (<coord>/ledger.html, kb/Work

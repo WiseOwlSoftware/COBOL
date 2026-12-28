@@ -65,7 +65,7 @@ when the function is written within a nested program ([§2023:15.65.3 AR1](../..
   nested program or the outermost program that contains it ([§2023:15.65.4 RV6](../../../../standard/2023/clause-15/#15-65-4-rv6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -460,7 +460,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
 
     /// <summary>Which operands of an UNSTRING are read again while it runs (ISO §2023:14.9.48.4 GR18,
     /// Annex A.2 item 61; docs/conformance D-UNS1 and D-UNS2). The standard leaves an UNSTRING whose identifier-1,
-    /// -2 or -3 shares storage with identifier-4, -5 or -6 undefined, and WiseOwl COBOL follows GnuCOBOL: the
+    /// -2 or -3 shares storage with identifier-4, -5 or -6 undefined, and Wise Owl COBOL follows GnuCOBOL: the
     /// statement runs in place. The operands a store of the statement can reach are exactly the sender and the
     /// identifier delimiters; the stores are the receiving areas, the DELIMITER IN items and the COUNT IN items (the
     /// POINTER and TALLYING items are stored after the last area and cannot steer it). A literal, a figurative or a

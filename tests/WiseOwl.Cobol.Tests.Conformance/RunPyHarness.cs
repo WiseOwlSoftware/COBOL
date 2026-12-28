@@ -32,7 +32,7 @@ internal static class RunPyHarness
 
     /// <summary>The generator's per-edition suites, each with the ids of its tests: the population run.py runs (a suite
     /// is <c>suites/&lt;edition&gt;/manifest.json</c>, an edition being all digits; <c>suites/wiseowl</c> is the
-    /// WiseOwl manifest, not a suite).</summary>
+    /// Wise Owl manifest, not a suite).</summary>
     internal static IEnumerable<(string Edition, IReadOnlyList<string> Ids)> GeneratedSuites(string suites)
     {
         foreach (string dir in Directory.EnumerateDirectories(suites).Order(StringComparer.Ordinal))
@@ -80,7 +80,7 @@ internal static class RunPyHarness
     }
 
     /// <summary>run.py's UNLOCATED, a diagnostic away from the marked line (DESIGN-conformance-suite §3.2), is a FAIL of this
-    /// runner, which judges WiseOwl alone: WiseOwl's diagnostic belongs at the marked line, as its own record of failures has it
+    /// runner, which judges Wise Owl alone: Wise Owl's diagnostic belongs at the marked line, as its own record of failures has it
     /// (measurements.py <c>own_result</c>).</summary>
     private static string AsJudgedHere(string verdict) => verdict == "UNLOCATED" ? ConformanceSuiteRunner.Fail : verdict;
 

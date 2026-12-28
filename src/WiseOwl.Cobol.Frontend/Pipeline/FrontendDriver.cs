@@ -6,17 +6,17 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// The WiseOwl COBOL front-end: source text → preprocessed free-form text → ANTLR parse tree. The composition only: it holds the
+/// The Wise Owl COBOL front-end: source text → preprocessed free-form text → ANTLR parse tree. The composition only: it holds the
 /// compilation's <see cref="FrontendOptions"/> and runs the stages over them, <see cref="TextStages"/> (source to preprocessed text),
 /// <see cref="GroupParse"/> (text to tree, with <see cref="DebuggingLineSyntax"/>'s COBOL-85 rules), inside the §2023:14.9.28.4 GR14 loop
 /// of <see cref="ImplicitOpFixedPoint"/>, and returns the one immutable <see cref="FrontendResult"/>.
 /// </summary>
 /// <remarks>
-/// This is the WiseOwl COBOL front-end (assembly <c>WiseOwl.Cobol.Frontend</c>): the source preprocessor
+/// This is the Wise Owl COBOL front-end (assembly <c>WiseOwl.Cobol.Frontend</c>): the source preprocessor
 /// (reference-format normalization, conditional compilation, COPY expansion, NIST placeholder substitution) and
 /// the ANTLR lexer/parser. The parse tree it returns (<see cref="CobolParserCore.CompilationGroupContext"/>) is a
 /// pure syntactic artifact, no semantic analysis, storage layout, or emission is involved. It is consumed,
-/// unchanged, by the WiseOwl COBOL pipeline.
+/// unchanged, by the Wise Owl COBOL pipeline.
 /// <para>
 /// The parsing stages include the two-stage parse and the <c>ZERO</c>→<c>ZERO_ARITH</c> rewrite.
 /// </para>

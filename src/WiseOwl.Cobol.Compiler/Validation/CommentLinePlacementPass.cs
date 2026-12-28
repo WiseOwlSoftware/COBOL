@@ -17,7 +17,7 @@ using Core = CobolParserCore;
 /// comment line written in the source before a program's header is outside the 1985 reference format, while a blank line "can
 /// appear anywhere in the source program" (§1985:IV.7.2.3 p1). COBOL-2002 lifted the restriction: "A comment line may be written
 /// as any line of a compilation group" (§2002:6.2.6.1 p1), as 2014 and 2023 do.
-/// <para>WiseOwl COBOL accepts such a line at 85, as every other COBOL-85 compiler does, and that acceptance is a nonstandard
+/// <para>Wise Owl COBOL accepts such a line at 85, as every other COBOL-85 compiler does, and that acceptance is a nonstandard
 /// extension (§1985:I.1.5.2.5.2: "An implementation that includes language elements in addition to [those] for which support is
 /// claimed meets the requirements of Standard COBOL"), the register row <see cref="ExtensionIds.CommentLineBeforeIdentificationHeader"/>
 /// (docs/conformance §3.2). The same paragraph requires "a warning mechanism, which optionally may be invoked by the user at

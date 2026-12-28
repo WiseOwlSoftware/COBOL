@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// docs/conformance/3 D-OVL1).
 /// <para>ISO §2023:14.6.10 GR1: "if the operands … are not described by the same data description entry … and the
 /// storage areas overlap, the result of the statement is undefined" (Annex A.2 item 36). The standard leaves the
-/// result open, so WiseOwl COBOL documents what it does, and a rule that depends on overlap needs the overlap
+/// result open, so Wise Owl COBOL documents what it does, and a rule that depends on overlap needs the overlap
 /// to be a fact the binder can read, not a guess the emitter makes. This is that fact. It is known only where the
 /// compiler can prove it: both operands live in one storage area (a REDEFINES class, §2023:13.18.44, or one record) and
 /// every offset and length is a constant. A dynamic or variable-length item, a USAGE NATIONAL or BIT operand, or a

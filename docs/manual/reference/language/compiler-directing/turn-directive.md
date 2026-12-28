@@ -80,7 +80,7 @@ it, the implementor states whether the information is available
 ([§2023:7.3.25.4 GR7](../../../../standard/2023/clause-7/#7-3-25-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -4,7 +4,7 @@
   the hierarchy to which a user-defined name belongs. The superordinate names are called qualifiers"
   (§2023:8.4.2.2.1), and a FILLER group has none to give ("Under no circumstances shall a FILLER
   item be referred to explicitly.", §2023:13.18.20.4 GR1). So an item subordinate to a FILLER group has the qualifiers it
-  would have beside that group, and **WiseOwl COBOL pairs it with a namesake standing there on the other side**, for
+  would have beside that group, and **Wise Owl COBOL pairs it with a namesake standing there on the other side**, for
   MOVE, ADD and SUBTRACT CORRESPONDING alike. Rule 5 is where the standard names the intermediate groups that cut
   their subordinates off, "when the group item contains an OCCURS or REDEFINES clause", so a FILLER group carrying either clause still excludes its whole subtree. The standard controls here,
   so the order of precedence (ISO, then GnuCOBOL, then IBM or Micro Focus) never reaches the model implementations;

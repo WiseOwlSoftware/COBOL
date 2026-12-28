@@ -32,7 +32,7 @@ The format above ([§2023:15.45.2](../../../../standard/2023/clause-15/#15-45-2)
 **Returned value.** The function takes argument-1 as a bit item with the same number of boolean positions and reads those bits as an unsigned binary number ([§2023:15.45.4 RV1](../../../../standard/2023/clause-15/#15-45-4-rv1)). The leftmost position is the most significant.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

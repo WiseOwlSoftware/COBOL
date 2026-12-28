@@ -58,7 +58,7 @@ public sealed record BoundBoolShift(BoundBoolExpr Operand, BoolShiftKind Kind, B
 /// The wrong use is unrepresentable: the constructor is private, and the node is obtainable
 /// only as a <see cref="BoundFailure.Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
 /// fails the compile with COBOL2362 if the statement drew no error) or as a <see cref="BoundFailure.Carry"/> of a failure already
-/// on the ledger from another value channel, which keeps its <see cref="BoundFailure.IsUnbuilt"/> mark (an unbuilt shape is WiseOwl
+/// on the ledger from another value channel, which keeps its <see cref="BoundFailure.IsUnbuilt"/> mark (an unbuilt shape is Wise Owl
 /// COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
 /// run-time abort (a STRING sending ALL literal, §2023:14.9.43.3 SR2, is one such refusal).</summary>
 public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolError>

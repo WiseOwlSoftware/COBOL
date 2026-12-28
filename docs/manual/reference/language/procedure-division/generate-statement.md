@@ -77,7 +77,7 @@ EC-REPORT-INACTIVE exception condition is set to exist, if it is enabled ([§202
 line or report group in logical order ([§2023:14.9.16.4 GR8](../../../../standard/2023/clause-14-9-16/#14-9-16-4-gr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

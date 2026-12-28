@@ -87,7 +87,7 @@ result does not fit its receiving item or the divisor is zero.
 ╚ [ <u>END-DIVIDE</u> ]                                                             ╝
 </pre>
 
-Formats 4 and 5 are boxed: they belong to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+Formats 4 and 5 are boxed: they belong to the standard's high level ([notation](../../concepts/notation/)). Wise Owl
 COBOL implements the high level, so the REMAINDER phrase is available.
 <!-- /hand:syntax -->
 
@@ -137,7 +137,7 @@ results and the scope of END-DIVIDE are described once for all statements ([§19
 above for ROUNDED and ON SIZE ERROR.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -158,7 +158,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The 1985 rules of DIVIDE leave no point open that WiseOwl COBOL decides on its own. How a result that does not fit is
+The 1985 rules of DIVIDE leave no point open that Wise Owl COBOL decides on its own. How a result that does not fit is
 stored when no SIZE ERROR phrase is written is on the [common phrases](../common-phrases/) page.
 <!-- /hand:specifics -->
 
@@ -179,7 +179,7 @@ The 2002 and 2014 editions are between the two.
 
 <!-- hand:examples -->
 Format 1 divides 4 into AMOUNT, which becomes 2.5
-([§1985:VI.6.11.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr1)). WiseOwl COBOL displays a numeric item
+([§1985:VI.6.11.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr1)). Wise Owl COBOL displays a numeric item
 with its decimal point, so DISPLAY shows `02.5` (the conformance entry DOC-A.1-56 describes the form). Format 5
 divides 19 by 5. The quotient 3.8 is rounded to 4 in QUOTIENT, but the remainder is computed with the truncated
 quotient 3: 19 − 3 × 5 = 4 ([§1985:VI.6.11.4 GR6](../../../../standard/1985/section-vi-6/#vi-6-11-4-gr6)). Division

@@ -50,7 +50,7 @@ ON OVERFLOW or ON EXCEPTION phrase says what to do when the called program canno
   [ <u>END-CALL</u> ]
 </pre>
 
-The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). Wise Owl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -128,7 +128,7 @@ that has been entered and has not yet finished
 sit inside another conditional statement.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -171,13 +171,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides as follows:
 
-- **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): a CALL reaches only a WiseOwl COBOL program. The runtime
-  looks first among the programs of the run unit, then for a separately compiled WiseOwl COBOL module named
-  `<program-name>.dll` in the application directory, then for another WiseOwl COBOL module there that contains the
+- **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): a CALL reaches only a Wise Owl COBOL program. The runtime
+  looks first among the programs of the run unit, then for a separately compiled Wise Owl COBOL module named
+  `<program-name>.dll` in the application directory, then for another Wise Owl COBOL module there that contains the
   program (DOC-A.1-14). Any other target, a .NET assembly included, is not found.
-- **Programs in other languages** (DOC-A.1-13): WiseOwl COBOL calls no program written in another language, so the
+- **Programs in other languages** (DOC-A.1-13): Wise Owl COBOL calls no program written in another language, so the
   implementor-defined branches of GR1 and GR9 for such programs never apply. The
   [.NET interoperability](../../../../dotnet-interop/) chapter describes calling COBOL from C#.
 - **Resources checked** (DOC-A.1-14): when the program is found, the one resource checked is the stack the activation

@@ -60,7 +60,7 @@ the result of the reference is undefined ([§1989:A.2.2 p3](../../../../standard
 is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.29.4 RV2](../../../../standard/1985/amendment-1/#a-2-29-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

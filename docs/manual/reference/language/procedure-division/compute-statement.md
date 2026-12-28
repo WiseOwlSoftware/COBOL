@@ -73,7 +73,7 @@ truncated on the right ([§2023:14.6.8.6 p1](../../../../standard/2023/clause-14
 are described on [Common phrases and rules for statements](../common-phrases/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -83,7 +83,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the rules leave a point open, WiseOwl COBOL decides as follows.
+Where the rules leave a point open, Wise Owl COBOL decides as follows.
 
 - **Length in a boolean COMPUTE (D-COMPUTE-BOOLEAN-LENGTH).** A literal counts toward the length of the value, as a
   data item does.

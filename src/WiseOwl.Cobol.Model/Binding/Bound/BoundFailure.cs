@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>The one failure a bound error node carries, in every value channel. An error node
 /// can never compile silently into a run-time abort: it is obtained only as a refusal (the source is wrong and the site
 /// reported the rule; the one statement funnel fails the compile with the ledger's descriptor if the statement drew no
-/// error), as an unbuilt shape (WiseOwl COBOL's gap, announced by that funnel as COBOL1756), or carried from another channel's
+/// error), as an unbuilt shape (Wise Owl COBOL's gap, announced by that funnel as COBOL1756), or carried from another channel's
 /// node already on the ledger. The rule is written here once; each channel's error node (<see cref="BoundExprError"/>,
 /// <see cref="BoundOperandError"/>, <see cref="BoundBoolError"/>, <see cref="BoundConditionError"/>) wraps one and keeps a
 /// private constructor, so every channel has the same four factories and the same unbuilt mark.</summary>
@@ -15,7 +15,7 @@ public readonly record struct BoundFailure
     /// <summary>What could not be bound: the text of the run-time guard.</summary>
     public string Feature { get; }
 
-    /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
+    /// <summary>True for a shape Wise Owl COBOL has not built; false for a refusal of the source.</summary>
     public bool IsUnbuilt { get; }
 
     private BoundFailure(string feature, bool unbuilt) { Feature = feature; IsUnbuilt = unbuilt; }
@@ -38,7 +38,7 @@ public readonly record struct BoundFailure
         return Refused<TNode>(edition, feature);
     }
 
-    /// <summary>A legal shape WiseOwl COBOL has not built: announced by the statement funnel (COBOL1756).</summary>
+    /// <summary>A legal shape Wise Owl COBOL has not built: announced by the statement funnel (COBOL1756).</summary>
     public static TNode Unbuilt<TNode>(IRefusalLedger edition, string feature) where TNode : IBoundErrorNode<TNode>
     {
         edition.NoteUnbuilt(feature);

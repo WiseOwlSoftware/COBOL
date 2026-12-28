@@ -2,7 +2,7 @@
   `FUNCTION LENGTH(argument-2) + 1` (§2023:15.92.4 RV1).** The shape is reachable — §2023:15.92.3 places no
   size rule on argument-2 and the compiler applies none — and §2023:15.92.4 RV1 is silent on it: it answers with "the
   ordinal character position at which the first error in argument-2 was detected", and when the data simply runs
-  out there is no character IN ERROR to point at. **WiseOwl COBOL returns the position one past the last character.**
+  out there is no character IN ERROR to point at. **Wise Owl COBOL returns the position one past the last character.**
   Two grounds. (a) The rule's own words are about the position *at which the error was **detected***, not the
   position *of the character in error* — the wording §2023:15.93.4 RV1b) uses for the other case ("the position of
   the first character in error"), so the drafters distinguished the two inside one family and this clause takes

@@ -17,7 +17,7 @@
       "name": "UsageFloatBinary128Binary128Processor",
       "template": [
         "{0}: USAGE FLOAT-BINARY-128 ({1} binary128, ISO {cite0}) is a processor-dependent language element not supported by ",
-        "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 binary128 type, and the rule pins the format so a double-backed ",
+        "Wise Owl COBOL ({cite1}): .NET provides no IEEE 754 binary128 type, and the rule pins the format so a double-backed ",
         "approximation would be non-conforming"
       ],
       "citations": [
@@ -39,7 +39,7 @@
       "name": "UsageFloatDecimal16Decimal64Processor",
       "template": [
         "{0}: USAGE FLOAT-DECIMAL-16 ({1} decimal64, ISO {cite0}) is a processor-dependent language element not supported by ",
-        "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different format)"
+        "Wise Owl COBOL ({cite1}): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different format)"
       ],
       "citations": [
         {
@@ -60,7 +60,7 @@
       "name": "UsageFloatDecimal34Decimal128Processor",
       "template": [
         "{0}: USAGE FLOAT-DECIMAL-34 ({1} decimal128, ISO {cite0}) is a processor-dependent language element not supported by ",
-        "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal128 type"
+        "Wise Owl COBOL ({cite1}): .NET provides no IEEE 754 decimal128 type"
       ],
       "citations": [
         {

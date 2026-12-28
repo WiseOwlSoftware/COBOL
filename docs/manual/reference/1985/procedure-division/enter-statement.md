@@ -16,8 +16,8 @@ The standard leaves the languages, and how their statements are written, to the 
 
 ENTER is an obsolete element of the 1985 standard: it is to be deleted from the next revision. An implementation may
 include the ENTER statement or not, at the option of the implementor
-([§1985:I.1.5.2.5.5](../../../../standard/1985/section-i/#i-1-5-2-5-5)). WiseOwl COBOL does not include it; see
-WiseOwl COBOL specifics below.
+([§1985:I.1.5.2.5.5](../../../../standard/1985/section-i/#i-1-5-2-5-5)). Wise Owl COBOL does not include it; see
+Wise Owl COBOL specifics below.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -50,7 +50,7 @@ they can, routine-name-1 is not used
 ([§1985:VI.6.12.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-12-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -64,7 +64,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **1985-SR-VI.6.12.3-1** (a COBOL-85 rule not supported): [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
 - **1985-SR-VI.6.12.3-3** (a COBOL-85 rule not supported): [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
 - [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)
@@ -74,7 +74,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL takes the option the standard gives and does not provide the ENTER statement
+Wise Owl COBOL takes the option the standard gives and does not provide the ENTER statement
 ([§1985:I.1.5.2.5.5](../../../../standard/1985/section-i/#i-1-5-2-5-5)). It defines no language-name, so the rules
 listed above as not supported have nothing to apply to. The compiler parses an ENTER statement of the general format
 and refuses it with [COBOL7240](../../../../reference/diagnostics/cobol7240/). A program that used ENTER to reach
@@ -102,7 +102,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-WiseOwl COBOL does not provide the ENTER statement, so this page has no program that runs. The fragment below shows
+Wise Owl COBOL does not provide the ENTER statement, so this page has no program that runs. The fragment below shows
 the shape of the statement; the compiler refuses it with
 [COBOL7240](../../../../reference/diagnostics/cobol7240/).
 

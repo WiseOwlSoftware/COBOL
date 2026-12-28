@@ -25,4 +25,4 @@ report-writer CONTROL/TYPE/SUM RESET operand screens name each edition's own rul
 **Fixed in the same file (plain-text 2023 citations a two-arm scan cannot count).** The MULTIPLY no-multiplicand and DIVIDE no-INTO/BY guards cited
 `ISO §2023:14.9.26.2` and `ISO §2023:14.9.12.2` at every edition; each is now a four-arm `CiteRule`.
 
-**Goldens.** Six `pb6488-s4-*` WiseOwl refusals (ADD at 2002 and 2014, SUBTRACT GIVING, MULTIPLY, DIVIDE GIVING, COMPUTE at 2002) pin the edition's own clause.
+**Goldens.** Six `pb6488-s4-*` Wise Owl refusals (ADD at 2002 and 2014, SUBTRACT GIVING, MULTIPLY, DIVIDE GIVING, COMPUTE at 2002) pin the edition's own clause.

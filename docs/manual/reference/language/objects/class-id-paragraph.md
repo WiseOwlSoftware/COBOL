@@ -58,7 +58,7 @@ inherited from one superclass through several intermediate superclasses may be F
   ([§2023:11.3.4 GR6](../../../../standard/2023/clause-11/#11-3-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

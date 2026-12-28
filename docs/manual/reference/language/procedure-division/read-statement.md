@@ -240,7 +240,7 @@ the file has no record description entry, INTO behaves as though there were one 
 maximum size in the RECORD clause ([§2023:14.9.30.4 GR6](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -265,7 +265,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-75** (Annex A.1, implementor-defined): File sharing — interaction with other facilities and languages
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:14.9.30.4 GR23](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr23)
 <!-- /generated:specifics -->
@@ -274,7 +274,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 - A READ with a KEY phrase on a file in sequential access mode is an error. Such a READ is sequential, and a sequential
   read has no KEY phrase (**D-READ-KEY-ACCESS**). INVALID KEY on a sequential read is also an error.
 - Status 04 compares the record with the minimum and maximum record size of the file, not with the sizes of one record
-  description. WiseOwl COBOL applies it to relative and indexed files too (**D-IO-STATUS-04**).
+  description. Wise Owl COBOL applies it to relative and indexed files too (**D-IO-STATUS-04**).
 - In a file with one record description, a record whose OCCURS DEPENDING ON item makes it larger than the file's maximum
   record size makes the READ unsuccessful with status 34, at `--std 2023` (**D-ODO2**).
 - A READ with INTO that succeeds with a status other than 00 still moves the record (**D-READ-INTO-WARNING**).
@@ -299,7 +299,7 @@ The 2014 and 2002 editions state the same rules for the elements they have, with
 
 - They have no line sequential files and no APPLY COMMIT clause. ORGANIZATION LINE SEQUENTIAL requires `--std 2023`
   ([COBOL0900](../../../../reference/diagnostics/cobol0900/)).
-- With `--std 2002`, identifier-1 must not be the record area of the file ([§2002:14.8.29.2 SR2](../../../../standard/2002/clause-14-8-29/#14-8-29-2-sr2)). WiseOwl COBOL reports
+- With `--std 2002`, identifier-1 must not be the record area of the file ([§2002:14.8.29.2 SR2](../../../../standard/2002/clause-14-8-29/#14-8-29-2-sr2)). Wise Owl COBOL reports
   an error. `--std 2014` and `--std 2023` allow it.
 - With `--std 2014` and `--std 2002`, READ PREVIOUS after an OPEN looks for a record at or before position 1. In a
   relative file without a record 1 it meets the at end condition ([§2014:14.9.29.3 GR19](../../../../standard/2014/clause-14-9-29/#14-9-29-3-gr19),

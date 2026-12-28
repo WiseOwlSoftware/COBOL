@@ -30,8 +30,8 @@ internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phr
             return;
         }
         edition.Removed(DiagnosticCatalog.IoPhraseForbiddenHere.Code,
-            $"READ '{file.DisplayName}' PREVIOUS — the records of the file end at a line delimiter, and WiseOwl COBOL does not read such "
-            + "a file in reverse order (WiseOwl COBOL's conformance statement, section 7, DOC-A.1-150; the PREVIOUS phrase is "
+            $"READ '{file.DisplayName}' PREVIOUS — the records of the file end at a line delimiter, and Wise Owl COBOL does not read such "
+            + "a file in reverse order (Wise Owl COBOL's conformance statement, section 7, DOC-A.1-150; the PREVIOUS phrase is "
             + $"processor-dependent, ISO {info.CiteFrom2002("§2002:B.3 item 25", "§2023:A.3 item 39", y2014: "§2014:A.3 item 33")})");
     }
 

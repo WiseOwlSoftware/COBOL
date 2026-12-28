@@ -67,7 +67,7 @@ METHOD-ID and INTERFACE-ID paragraphs. Each paragraph header identifies the type
 **Options.** The OPTIONS paragraph, when present, comes after that paragraph.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

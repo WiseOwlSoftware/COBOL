@@ -5,7 +5,7 @@ order: 15
 > equal to or exceeds the page size"; arm b) is clamped to "equal to or exceeds the current value of the footing
 > start **and is less than the page size**". Read literally, a WRITE landing the counter
 > exactly ON the page size is arm a): page overflow, the record pushed to the first line of the next logical page,
-> the counter reset to one. **WiseOwl COBOL rejects that reading.** Both arms are evaluated on the counter the write's
+> the counter reset to one. **Wise Owl COBOL rejects that reading.** Both arms are evaluated on the counter the write's
 > advancing operation produces, and the boundary is STRICT: `counter > page size` is arm a); `footing start ≤
 > counter ≤ page size` is arm b). Three other rules force it. §2023:13.18.34.4 GR2 — the page size is "the number of
 > lines that may be written or spaced on the logical page" — and under the literal reading the line NUMBERED page

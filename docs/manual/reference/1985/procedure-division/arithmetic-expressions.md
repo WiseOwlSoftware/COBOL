@@ -98,7 +98,7 @@ limits of the arithmetic statements ([§1985:VI.6.2.3 GR6](../../../../standard/
 evaluate them.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -108,13 +108,13 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave a point open, Wise Owl COBOL decides as follows:
 
 - **D-85-OPERATOR-SPACING**: a left parenthesis may stand in for the space before a unary operator, so `(- M)` is
   accepted. The space after the operator is still required, so `(-M)` is refused at `--std 85`
   ([COBOL2993](../../../../reference/diagnostics/cobol2993/)). Everywhere else an operator needs a space on each side, so `-(M)` is refused too.
 - **DOC-A.1-70**: when a size error condition exists and the statement has no ON SIZE ERROR phrase, the standard
-  leaves the receiver undefined. WiseOwl COBOL continues with the next statement. A result too large for the receiver is stored
+  leaves the receiver undefined. Wise Owl COBOL continues with the next statement. A result too large for the receiver is stored
   as its low-order digits, aligned on the receiver's decimal point. When there is no result to store (a division by
   zero, or an exponentiation that breaks its rules), or when the statement has a NOT ON SIZE ERROR phrase, the receiver
   keeps its old value.

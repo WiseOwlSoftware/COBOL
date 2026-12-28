@@ -92,7 +92,7 @@ public sealed class ReportLineRefusalConformanceTests
     public void RefusedReportLine_IsNotAnIoStatementException(string org, string id, string file)
     {
         var (ok, stdout, detail, bytes) = WiseOwlCobol2023.CompileRunAndReadFile(Program(id, file, org), file);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(
             """
             OPEN FS=00 USE=0
@@ -195,7 +195,7 @@ public sealed class ReportLineRefusalConformanceTests
     {
         var (ok, stdout, detail, bytes) = WiseOwlCobol2023.CompileRunAndReadFile(
             CheckedProgram(id, file, org, fileStatus, use), file);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(
             """
             OPEN [] USE=0
@@ -264,7 +264,7 @@ public sealed class ReportLineRefusalConformanceTests
                 STOP RUN.
             """;
         var (ok, stdout, detail) = WiseOwlCobol2023.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(
             """
             OPEN FS=00 USE=0

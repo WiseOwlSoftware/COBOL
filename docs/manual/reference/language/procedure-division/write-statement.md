@@ -227,7 +227,7 @@ The invalid key condition exists, whatever locks the records have ([§2023:14.9.
 - when the record would lie outside the file's boundaries (24).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -263,7 +263,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 - **DOC-A.1-85** (Annex A.1, implementor-defined): FORMAT clause — exclusions on restoring to the same internal representation
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:14.9.51.4 GR24](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr24)
 <!-- /generated:specifics -->

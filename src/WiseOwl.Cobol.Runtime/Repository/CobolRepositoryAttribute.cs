@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// <c>System.Type</c>, so a reader decodes it from metadata without loading the assembly.</para>
 /// </summary>
 /// <param name="schemaVersion">The repository schema this record follows.</param>
-/// <param name="runtimeVersion">The WiseOwl COBOL runtime version the module was compiled against
+/// <param name="runtimeVersion">The Wise Owl COBOL runtime version the module was compiled against
 /// (<see cref="RuntimeAbi.Version"/> at its compile).</param>
 /// <param name="callAbi">The boundary layout the module was compiled for (<see cref="RuntimeAbi.CallAbi"/> at its
 /// compile).</param>

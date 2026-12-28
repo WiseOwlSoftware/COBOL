@@ -1,6 +1,6 @@
 ---
 title: "Diagnostics reference"
-description: "Every diagnostic code the WiseOwl COBOL compiler reports: its severity, the rule it enforces, its cause and its fix."
+description: "Every diagnostic code the Wise Owl COBOL compiler reports: its severity, the rule it enforces, its cause and its fix."
 sidebar:
   order: 0
 ---
@@ -17,7 +17,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0307](cobol0307/) | error | A period may be missing at the end of the previous sentence. |
 | [COBOL0310](cobol0310/) | error | The INDEXED phrase of the OCCURS clause names at least one index-name: INDEXED [BY] index-name-1 … ({0}). |
 | [COBOL0312](cobol0312/) | error | Unexpected token in FILE-CONTROL paragraph. |
-| [COBOL0313](cobol0313/) | error | A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a… |
+| [COBOL0313](cobol0313/) | error | A word that Wise Owl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a… |
 | [COBOL0314](cobol0314/) | error | The parse of a source reports its first 20 syntax errors. |
 | [COBOL0710](cobol0710/) | error | The exception-name of a RAISE, GOBACK, EXIT or STOP statement is not a level-3 exception-name. |
 | [COBOL0711](cobol0711/) | error | A written exception-name is neither in the §2023:14.6.13.1 catalog nor a valid EC-USER- name (suffix of basic… |
@@ -121,7 +121,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0895](cobol0895/) | error | A numeric literal's decimal separator does not match the DECIMAL-POINT mode: under DECIMAL-POINT IS COMMA the decimal… |
 | [COBOL0897](cobol0897/) | error | A declarative section's USE statement breaks a rule of §2023:14.9.49.3: SR1 "A USE statement, when present, shall… |
 | [COBOL0898](cobol0898/) | error | The VALUE of a national or national-edited item is not a national literal, the literal exceeds the item's size, or a… |
-| [COBOL0899](cobol0899/) | error | An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares… |
+| [COBOL0899](cobol0899/) | error | An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares… |
 | [COBOL0900](cobol0900/) | error | A construct is used below the edition that introduced it (requires a newer --std). |
 | [COBOL0901](cobol0901/) | error | A word reserved in the targeted edition is used as a user-defined word. |
 | [COBOL0902](cobol0902/) | error | A construct removed by the targeted edition is used (error strict / warning permissive). |
@@ -476,14 +476,14 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2309](cobol2309/) | error | A data reference is followed by parentheses with nothing inside them — WS-X or WS-X. |
 | [COBOL2315](cobol2315/) | error | A FOR ALPHANUMERIC / FOR NATIONAL phrase of the SPECIAL-NAMES paragraph is written after the clause's definition. |
 | [COBOL2318](cobol2318/) | error | An operand that is not a condition is written where a conditional expression is required (IF, EVALUATE, PERFORM UNTIL… |
-| [COBOL2319](cobol2319/) | error | WiseOwl COBOL internal error: the binder refused a condition form without reporting the rule it breaks. |
+| [COBOL2319](cobol2319/) | error | Wise Owl COBOL internal error: the binder refused a condition form without reporting the rule it breaks. |
 | [COBOL2324](cobol2324/) | error | The DEPENDING ON operand of a GO TO statement is not a numeric elementary data item that is an integer. |
 | [COBOL2325](cobol2325/) | error | The VARYING operand of a serial SEARCH violates ISO §2023:14.9.37.3 SR5: "Identifier-2 shall reference a data item… |
 | [COBOL2326](cobol2326/) | error | A SET … TO statement of Format 1 (index-assignment, ISO §2023:14.9.39.2) pairs operands its syntax rules do not admit. |
 | [COBOL2333](cobol2333/) | error | A data description entry specifies the PROPERTY clause together with a BASED clause or a TYPEDEF clause. |
 | [COBOL2344](cobol2344/) | warning | A directive that may be specified only between clauses and between statements (PUSH ALL, POP ALL, FLAG-02, FLAG-14, or… |
 | [COBOL2353](cobol2353/) | error | A data-name of an OCCURS clause's ASCENDING / DESCENDING KEY phrase does not identify the entry containing the OCCURS… |
-| [COBOL2362](cobol2362/) | error | WiseOwl COBOL internal error: the binder refused a statement or an operand without reporting the rule it breaks. |
+| [COBOL2362](cobol2362/) | error | Wise Owl COBOL internal error: the binder refused a statement or an operand without reporting the rule it breaks. |
 | [COBOL2363](cobol2363/) | error | Something that is not a subscript is written in a subscript or reference-modifier position. |
 | [COBOL2365](cobol2365/) | error | The ADVANCING phrase of a WRITE statement counts lines with an operand its syntax rules do not admit. |
 | [COBOL2371](cobol2371/) | error | An OPEN statement opens a REPORT FILE (an FD carrying a REPORT clause) in the INPUT or I-O mode: "The OPEN statement… |

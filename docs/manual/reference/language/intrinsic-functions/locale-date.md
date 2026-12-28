@@ -44,7 +44,7 @@ locale-name.
 - Its length depends on that format ([§2023:15.52.4 RV3](../../../../standard/2023/clause-15/#15-52-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -73,7 +73,7 @@ The 2014 and 2002 editions state the same rules for this function.
 
 <!-- hand:examples -->
 The same date in a United States and a German locale ([§2023:15.52.4 RV2](../../../../standard/2023/clause-15/#15-52-4-rv2)). The two patterns come from the locales, as
-WiseOwl COBOL reads them.
+Wise Owl COBOL reads them.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

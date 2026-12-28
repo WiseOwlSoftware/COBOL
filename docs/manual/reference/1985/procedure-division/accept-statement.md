@@ -40,7 +40,7 @@ date and time. Files are for large volumes of data.
 ╚                          ╰ <u>TIME</u>        ╯ ╝
 </pre>
 
-The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). Wise Owl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -64,7 +64,7 @@ of the receiving item, the data is stored in the item
 ([§1985:VI.6.5.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr4)):
 
 - If the receiving item, or the part of it not yet filled, is larger than the transfer, the data is stored at the
-  left of the unfilled part and more data is requested. In level 1 there is only one transfer; WiseOwl COBOL
+  left of the unfilled part and more data is requested. In level 1 there is only one transfer; Wise Owl COBOL
   implements the high level.
 - If the transfer is larger than the receiving item, or than the part not yet filled, only its leftmost characters
   are stored. The rest of the transfer is ignored.
@@ -90,7 +90,7 @@ MOVE aligns it.
   ([§1985:VI.6.5.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-5-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -109,7 +109,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides as follows:
 
 - **The standard device** (DOC-A.1-2): without FROM, ACCEPT reads the process's standard input. The device-names
   `CONSOLE` and `SYSIN` also name standard input; write, for example, `SYSIN IS CARD-READER` in SPECIAL-NAMES and

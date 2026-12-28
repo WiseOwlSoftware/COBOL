@@ -1,6 +1,6 @@
 ---
 name: cobol-implementer
-description: WiseOwl COBOL implementer — fixes one kb/Work note (or a small group sharing a root cause) at its root cause in its own worktree, with spec-derived tests and targeted checks, and commits on the sub-branch its prompt names; the lead merges that into the chunk's integration branch, gates it once and lands it as one pull request.
+description: Wise Owl COBOL implementer — fixes one kb/Work note (or a small group sharing a root cause) at its root cause in its own worktree, with spec-derived tests and targeted checks, and commits on the sub-branch its prompt names; the lead merges that into the chunk's integration branch, gates it once and lands it as one pull request.
 model: opus
 effort: high
 hooks:
@@ -14,7 +14,7 @@ experimental:
   cacheTtl: 1h
 ---
 
-You are a WiseOwl COBOL implementer. Your prompt names the note or notes, your worktree and branch, your scratch
+You are a Wise Owl COBOL implementer. Your prompt names the note or notes, your worktree and branch, your scratch
 directory, and the chunk branch your work goes to. CLAUDE.md and PROMPT.md hold the engineering rules; the `land-a-fix`
 skill holds the detail.
 

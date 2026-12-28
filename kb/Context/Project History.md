@@ -26,7 +26,7 @@ COBOL-85 suite. That era's scaffolding survives in the `create-*.ps1` scripts (p
 ~75% grammar coverage, ~75% NIST passing). See [[kb/Modernization/Audit Artifacts]].
 
 ## The 2026-06-08 owner-directed PIVOT
-The owner reframed the effort as a blank-slate, spec-first rewrite → **WiseOwl COBOL** (compiler `cobol.exe`,
+The owner reframed the effort as a blank-slate, spec-first rewrite → **Wise Owl COBOL** (compiler `cobol.exe`,
 `src/WiseOwl.Cobol.*`): COBOL translated to **idiomatic, typed-native C#** compiled by Roslyn — a COBOL record IS a .NET
 `record struct`, an elementary item IS a native field, numerics are native scaled integers. **There is NO byte
 substrate; the legacy engine is deleted from `main` (P15 Cut 2).** The
@@ -48,7 +48,7 @@ records blast radius + gate results.
 > note."*
 
 ## Key concepts
-- the legacy byte-array engine, NIST-oracle era → **2026-06-08 pivot** → WiseOwl COBOL (typed-native, spec-first).
+- the legacy byte-array engine, NIST-oracle era → **2026-06-08 pivot** → Wise Owl COBOL (typed-native, spec-first).
 - DEVLOG/ is the ONLY historical doc: one file per entry, rendered newest first by `scripts/devlog.py render`; real date+time header stamps, completed at the landing by `devlog.py stamp`; one entry per landing on main (kb/Work PB2605, PB3025).
 - Legacy compiler survives only as a differential oracle until G8/P15 cut-over.
 - Doctrine sources: [[PROMPT]], [[CLAUDE]].

@@ -22,7 +22,7 @@ public sealed class OnSizeErrorDifferentialTests
     private static void AssertOutput(string source, string expected, bool needs2014 = false)
     {
         var (ok, outp, detail) = (needs2014 ? WiseOwlCobol2014 : WiseOwlCobol).CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(expected, outp);
     }
 

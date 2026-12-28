@@ -15,7 +15,7 @@ tags:
 
 # Compiler Pipeline
 
-WiseOwl COBOL is a **6-phase compiler** that translates COBOL into idiomatic, typed-native C# compiled in-process by
+Wise Owl COBOL is a **6-phase compiler** that translates COBOL into idiomatic, typed-native C# compiled in-process by
 Roslyn. There is **no byte `ProgramState` substrate** and — the defining architectural decision — **no lowered
 basic-block/SSA IR**. The bound semantic tree is the single model; emitters only *render* it
 ([[docs/PIPELINE_DESIGN]], decision D1). See [[kb/IR/Node Types]] and

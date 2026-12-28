@@ -153,7 +153,7 @@ You need not write every qualifier that is available ([§2023:8.4.2.2.1 p1](../.
   ([§2023:8.4.2.2.3 SR9](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9), [§2023:8.4.2.2.3 SR10](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

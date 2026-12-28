@@ -144,7 +144,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
             // these alternates are excluded for a standard run (treated as comment lines).
             //
             // 'H' (CLOSE … REEL) and 'E' (CLOSE … UNIT) tag the multi-reel/multi-volume tape
-            // feature (with REELUNIT counters): an optional feature WiseOwl COBOL does not support;
+            // feature (with REELUNIT counters): an optional feature Wise Owl COBOL does not support;
             // the CCVS pairs each such block with a replacement line ('I' for REEL, 'F' for UNIT,
             // e.g. MOVE "CLOSE REEL DELETED" TO RE-MARK) that becomes the controlling IF's body
             // once the 'H'/'E' lines (which carry the period) are deleted. Excluding 'H'/'E' and
@@ -164,7 +164,7 @@ internal sealed class FixedFormConverter(ReferenceFormatDiagnostics gates, strin
             // the configuration of an implementor WITH external switches (the SPECIAL-NAMES switch entries and the
             // IF on their status condition-names), the 'B' lines what a processor without them substitutes ("SWITCHES
             // NOT IMPLEMENTED", and in NC211A level-88 entries spelling the very condition-names the A lines declare
-            // as switch status names). WiseOwl COBOL implements switches (§2023:12.3.7.4 GR2), so 'A' is the active
+            // as switch status names). Wise Owl COBOL implements switches (§2023:12.3.7.4 GR2), so 'A' is the active
             // configuration (kept as ordinary code) and 'B' the excluded alternate: kept, NC211A's B level-88s and
             // its SPECIAL-NAMES switch names are one condition-name declared twice, which §2023:8.4.2.2.1 refuses on an
             // unqualified reference.

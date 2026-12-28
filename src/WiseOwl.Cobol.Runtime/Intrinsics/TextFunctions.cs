@@ -33,7 +33,7 @@ public static class TextFunctions
     /// for a returned value, an EC-ARGUMENT-FUNCTION exception condition is set to exist." The maximum is the
     /// carrier's own ceiling, <see cref="CobolDynString.MaxLength"/> (a returned value is a .NET
     /// <see cref="string"/>), the determination row <c>DOC-A.1-62</c> already makes for a dynamic-length item: where the
-    /// standard leaves the choice, WiseOwl COBOL takes GnuCOBOL's answer, and GnuCOBOL 3.2
+    /// standard leaves the choice, Wise Owl COBOL takes GnuCOBOL's answer, and GnuCOBOL 3.2
     /// returns a 10,000-position UPPER-CASE, REVERSE, CONCAT and SUBSTITUTE whole. It is not the 8,191-position
     /// literal maximum (§2023:8.3.3.4.3 SR1, <c>CobolLiteral.MaxLiteralPositions</c>): that bounds what source text can
     /// write, and a returned value is sized by run-time data.</summary>
@@ -49,7 +49,7 @@ public static class TextFunctions
         : RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
             $"FUNCTION {function}'s returned value reaches {length.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} "
             + $"character positions, past the documented maximum of {ReturnedValueMaximum.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} "
-            + "(ISO §2023:15.4; WiseOwl COBOL's conformance statement, DOC-A.1-93)");
+            + "(ISO §2023:15.4; Wise Owl COBOL's conformance statement, DOC-A.1-93)");
 
     /// <summary>CHAR (§2023:15.15.4): the character in ordinal position <paramref name="n"/> (1-based) of the
     /// alphanumeric program collating sequence, native sequence: position n is char code n−1 (IF105A asserts

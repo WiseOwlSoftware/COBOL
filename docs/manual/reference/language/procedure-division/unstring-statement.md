@@ -130,7 +130,7 @@ receiver, a count, the pointer or the tally; if a receiving item, delimiter rece
 pointer or the tally; or if the pointer and the tally share storage. This holds even when the items are defined by the same data description entry ([§2023:14.9.48.4 GR18](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr18)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -150,7 +150,7 @@ The conformance statement records these entries for this entry's rules:
 - **National data** (**D-UN3**): a numeric identifier-4 of usage national goes with national operands, and a numeric
   identifier-4 of usage display does not.
 - **Dynamic-length receiving item** (**D-DL2**): without DELIMITED BY, its size is its maximum size.
-- **Overlapping operands** (**D-UNS1** to **D-UNS4**): the standard leaves the result undefined. WiseOwl COBOL reads the
+- **Overlapping operands** (**D-UNS1** to **D-UNS4**): the standard leaves the result undefined. Wise Owl COBOL reads the
   sending item and a delimiter item as they stand before each receiving item, reads the pointer once at the start, and
   stores the tally and then the pointer at the end.
 <!-- /hand:specifics -->

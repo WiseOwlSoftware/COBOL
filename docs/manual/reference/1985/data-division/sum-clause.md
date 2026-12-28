@@ -89,7 +89,7 @@ when it processes the level of the control hierarchy that the phrase names ([§1
 [TYPE clause](../type-clause/) gives the order of these steps within control footing processing.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

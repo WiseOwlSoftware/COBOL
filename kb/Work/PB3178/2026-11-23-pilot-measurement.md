@@ -19,12 +19,12 @@ design judges in the diagnosis layer at 85 (§8), never a FAIL.
 
 | outcome | tests | share | how |
 |---|---|---|---|
-| clears as it is | 34 | 40 % | `portable: unverified` removed; lint-clean; WiseOwl PASS at 85; a GnuCOBOL verdict already recorded (7 FAIL, each with its recorded cause) |
+| clears as it is | 34 | 40 % | `portable: unverified` removed; lint-clean; Wise Owl PASS at 85; a GnuCOBOL verdict already recorded (7 FAIL, each with its recorded cause) |
 | clears after a mechanical rewrite | 21 | 24 % | each `DISPLAY` of an unsigned numeric item goes through a numeric-edited item (`MOVE X TO X-E`, `X-E PIC Z..9`), the new output checked equal to the old `.out` under zero suppression (leading `0` to space, a space inserted for a one-digit item) |
 | clears once the lint reads the right text | 11 | 13 % | the lint did not apply `REPLACE` or `COPY ... REPLACING`, so pseudo-text holding `DISPLAY` was read as a statement: a lint defect, fixed at its root in `cobol_source.py` (design section 3.3), self-tested in `generate.py --self-test` |
 | stays | 20 | 23 % | 15 a numeric DISPLAY the rewrite does not reach (a table item `CNT (1)`, a multi-line DISPLAY, a test needing a library text or two program units), 3 unclassifiable names, 1 function result, 1 operand `.` |
 
-No test differed in a way that was a WiseOwl defect or an edition difference: every outcome was a lint outcome. WiseOwl
+No test differed in a way that was a Wise Owl defect or an edition difference: every outcome was a lint outcome. Wise Owl
 passed every cleared test at 85 (`run.py --compiler wiseowl`, 34, 55 and 11 tests, all PASS). GnuCOBOL 3.2.0 at
 `-std=cobol85`: 45 PASS and 10 FAIL of the 55 first-cleared tests, 5 of 5 of the written tests, 10 of 11 of the third
 batch; every FAIL has its recorded cause (the 1 bucket whose text a mojibake garbled was re-bucketed with its cause and
@@ -38,7 +38,7 @@ is the command's own. Orientation (the design sections, the harness, the notes):
 | step | calls | wall time | yield |
 |---|---|---|---|
 | lint a folder: strip the flag, `generate.py --check`, restore the refused (`clear.py`, scratch) | 6 to build, 1 per folder | 45-70 s per run over four folders | 34 tests cleared, 52 refused with the lint's own reason |
-| record what a clearing changes: `coverage.py --record`, `generate.py`, `run.py` on WiseOwl and GnuCOBOL (WSL), `measurements.py record` | 4 per batch | 22 s + 17 s + 12 s + a few s | 3 batches |
+| record what a clearing changes: `coverage.py --record`, `generate.py`, `run.py` on Wise Owl and GnuCOBOL (WSL), `measurements.py record` | 4 per batch | 22 s + 17 s + 12 s + a few s | 3 batches |
 | rewrite the numeric DISPLAYs (`rewrite.py`, scratch; the new output checked against the old `.out`) | 9 to build and tune | about 1 s per test (52 tests in 52 s, each compiled and run) | 21 cleared |
 | fix the lint for REPLACE and COPY REPLACING | 8 | 25 s per gate-less check | 11 cleared |
 | write a test from the text | 12 for 5 tests (rule text read, citation checked, file written, run on both compilers) | 30 s per run of the five | 5 rows with no test witnessed, about 2.4 calls per test |

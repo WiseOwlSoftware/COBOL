@@ -28,7 +28,7 @@ public static class TextManipulationDriver
     /// <param name="text">The source text after the logical conversion, with the origin of each line.</param>
     /// <param name="copyProcessor">What finds and reads library texts; it keeps the inclusions of this run.</param>
     /// <param name="leaveDirectives">The ISO §2023:7.3 directive keywords whose emitting-branch lines are LEFT IN the
-    /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline passes <c>TextStages.LeftDirectives</c>: TURN,
+    /// text for a downstream dedicated stage (the Wise Owl COBOL pipeline passes <c>TextStages.LeftDirectives</c>: TURN,
     /// PUSH, POP, PROPAGATE, REF-MOD-ZERO-LENGTH, the FLAG directives, COBOL-WORDS, LEAP-SECOND); an omitted-branch line still
     /// drops with its branch. Null/empty consumes every recognized directive here. One set,
     /// not one bool per directive (a flag per directive does not scale).</param>

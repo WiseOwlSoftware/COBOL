@@ -35,14 +35,14 @@ The function is numeric ([§2023:15.11.1 p2](../../../../standard/2023/clause-15
 ([§2023:15.11.4 RV1](../../../../standard/2023/clause-15/#15-11-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The standard gives no equivalent arithmetic expression for ATAN, so the value is an approximation. WiseOwl COBOL
+The standard gives no equivalent arithmetic expression for ATAN, so the value is an approximation. Wise Owl COBOL
 computes it in IEEE binary64 (entry **DOC-A.1-92**).
 <!-- /hand:specifics -->
 

@@ -81,7 +81,7 @@ COBOL 2023, that may affect existing programs for the selected option
 - `WRITE-END-OF-PAGE`: a WRITE that allows an END-OF-PAGE phrase and has none.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

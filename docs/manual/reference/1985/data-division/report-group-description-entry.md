@@ -195,7 +195,7 @@ other clauses of the entry, [COLUMN NUMBER](../column-number-clause/), [GROUP IN
 own ([§1985:XIII.3.9.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-9-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -211,7 +211,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85`, WiseOwl COBOL holds every elementary format 3 entry to one row of the table above. A SOURCE entry with
+At `--std 85`, Wise Owl COBOL holds every elementary format 3 entry to one row of the table above. A SOURCE entry with
 JUSTIFIED, BLANK WHEN ZERO or GROUP INDICATE and no COLUMN clause is accepted (it prints nothing); a VALUE entry with
 BLANK WHEN ZERO and a SUM entry with JUSTIFIED are refused. At every edition SOURCE, SUM and VALUE are alternatives,
 and an entry that writes two of them is refused (**D-RW-85**, item e).

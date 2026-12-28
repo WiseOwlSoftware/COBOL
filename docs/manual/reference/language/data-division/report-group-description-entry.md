@@ -114,7 +114,7 @@ number of repetitions is integer-2 of OCCURS or the number of operands of LINE o
 A report item that a repeating entry defines, or an entry subordinate to one, is a repeating item ([§2023:13.15.4 GR3](../../../../standard/2023/clause-13-15/#13-15-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -130,7 +130,7 @@ The entry then has one PICTURE, of the class of the literals and the length of t
 followed by spaces. If the literals are not all of one class, or one is numeric or zero-length, no PICTURE is implied and
 the entry is an error (**D-IMPLIED-PICTURE**).
 
-The Report Writer module is optional in the standard, and WiseOwl COBOL claims it (**A.4.11**).
+The Report Writer module is optional in the standard, and Wise Owl COBOL claims it (**A.4.11**).
 <!-- /hand:specifics -->
 
 ## Editions

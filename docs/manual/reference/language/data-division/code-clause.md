@@ -49,7 +49,7 @@ do count in the size of the logical record ([§2023:13.18.12.4 GR2](../../../../
 the next time it is read ([§2023:13.18.12.4 GR3](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

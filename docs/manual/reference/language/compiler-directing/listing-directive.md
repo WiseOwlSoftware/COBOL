@@ -44,7 +44,7 @@ listing, the directive is ignored ([§2023:7.3.18.3 GR1](../../../../standard/20
   ([§2023:7.3.18.3 GR5](../../../../standard/2023/clause-7/#7-3-18-3-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

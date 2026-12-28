@@ -55,7 +55,7 @@ in place of a MOVE of the condition-name's value.
 <span class="l2" title="Level 2 (high level)"><span class="l2b">║</span> <u>SET</u> { condition-name-1 } … <u>TO</u> <u>TRUE</u> <span class="l2b">║</span></span>
 </pre>
 
-Format 4 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL
+Format 4 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl COBOL
 implements the high level, so the format is available.
 <!-- /hand:syntax -->
 
@@ -115,7 +115,7 @@ the VALUE clause has more than one literal, the variable receives the first ([§
 condition-names act as separate SET statements, in the order written ([§1985:VI.6.23.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-23-4-gr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

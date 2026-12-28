@@ -1,4 +1,4 @@
-# en-US — English (United States) collation tailoring for WiseOwl COBOL's derived collation table.
+# en-US — English (United States) collation tailoring for Wise Owl COBOL's derived collation table.
 #
 # Unicode CLDR common/collation/en.xml (data/unicode/cldr/collation/en.xml): "The root collation order is valid for
 # this language." — English has NO tailoring; every English locale collates by the root table. This file exists so

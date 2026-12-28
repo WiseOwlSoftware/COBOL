@@ -88,7 +88,7 @@ wrote one, and then to the end of the statement ([§2023:14.9.31.4 GR4](../../..
 4. Control then goes to the end of the statement.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

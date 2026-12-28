@@ -128,7 +128,7 @@ alphanumeric ([§1989:A.2.4 p6](../../../../standard/1985/amendment-1/#a-2-4-p6)
 | [WHEN-COMPILED](../when-compiled/) | None | X | Date and time program was compiled |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

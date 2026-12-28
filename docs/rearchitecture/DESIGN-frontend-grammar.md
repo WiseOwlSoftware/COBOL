@@ -3283,7 +3283,7 @@ Two problems a naive DEFAULT-mode rule would reintroduce shape the lexer assist:
   identically, so the relative-offset-vs-signed-literal distinction and the `-15.6` fraction-drop hazard
   (`CobolLexer.g4` SIGNED_DECIMALLIT must precede SIGNED_INTEGERLIT) cannot be re-derived from tokens alone.
 
-### 9.4 THE DECISION — WiseOwl COBOL preserves ISO §2023:8.3.5 space-separated lists
+### 9.4 THE DECISION — Wise Owl COBOL preserves ISO §2023:8.3.5 space-separated lists
 **Resolution: Option A, and the spec leaves no latitude.** §2023:8.3.5 SR1: "The COBOL character space is a separator", and
 2): "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere
 the separator space is used" (`cite.py --check 8.3.5` OK, both) — so `X (I J)` is two subscripts exactly as `X (I, J)`

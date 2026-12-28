@@ -37,7 +37,7 @@ is integer ([§1989:A.2.15.1 p1](../../../../standard/1985/amendment-1/#a-2-15-1
 ([§1989:A.2.15.4 RV1](../../../../standard/1985/amendment-1/#a-2-15-4-rv1)). The standard's examples: -1.5 returns -2, and +1.5 returns +1.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

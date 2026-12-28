@@ -48,7 +48,7 @@ _RETURNS = re.compile(r"\b(Cobol\w+Exception) \w+\([^()]*\) =>\s*\Z")
 _DECLARES = re.compile(r"\b(?!return\b|throw\b|else\b|await\b)(?:void|string|bool|int|long|[A-Z][\w.]*)(?:<[^<>()]*>)?\??\s+\Z")
 #: The rule a message ends with, in parentheses or after a dash.
 _RULE_TAIL = re.compile(r" — ISO §[^—]*(?: — EC-[A-Z-]+)?$| \(<(?:[a-z ]+ rule|rule|not found|resources|recursive call|pointer null|by match rule)>\)$")
-_RULE = re.compile(r"\s*(?:\((?:ISO |by )?(?:§|WiseOwl COBOL's conformance statement|<rule>|<clause>, §)(?:[^()]|\([^()]*\))*\)|\(ISO §[^()]* [a-z]\)[^()]*(?:\)[^()]*)?\)|— ISO §\S+(?: GR\S+)?)\s*$")
+_RULE = re.compile(r"\s*(?:\((?:ISO |by )?(?:§|Wise Owl COBOL's conformance statement|<rule>|<clause>, §)(?:[^()]|\([^()]*\))*\)|\(ISO §[^()]* [a-z]\)[^()]*(?:\)[^()]*)?\)|— ISO §\S+(?: GR\S+)?)\s*$")
 
 
 #: A rule the message takes from a table of the editions' rules: `(ISO <by reference>; <type equivalence>)`.

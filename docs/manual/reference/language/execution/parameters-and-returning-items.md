@@ -154,7 +154,7 @@ element before the ENVIRONMENT DIVISION ([§2023:14.8.4.1 p1](../../../../standa
   ([§2023:14.8.4.4 p1](../../../../standard/2023/clause-14-8/#14-8-4-4-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

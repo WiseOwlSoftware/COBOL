@@ -147,7 +147,7 @@ public sealed class CorpusManifestTests
         Assert.False(text.Contains("bin/Debug/net11.0", StringComparison.OrdinalIgnoreCase),
             "scripts/guard-fast.sh hard-codes a compiler's bin path again — that is exactly kb/Work/PB750");
 
-        // And the one place resolves WiseOwl COBOL.
+        // And the one place resolves Wise Owl COBOL.
         string resolver = File.ReadAllText(TestRepo.Scripts("guard-compiler.sh"));
         Assert.Contains("src/WiseOwl.Cobol.Cli", resolver, StringComparison.Ordinal);
     }
@@ -261,7 +261,7 @@ public sealed class CorpusManifestTests
     /// </summary>
     /// <remarks>
     /// A note beginning <c>TERMINATES EC-…</c> inverts the reading of a <c>divergent</c> row: the golden records a
-    /// run that continued past a fatal I-O status nothing covers, and WiseOwl COBOL's ISO §2023:9.1.13.1 choice (Annex A.1
+    /// run that continued past a fatal I-O status nothing covers, and Wise Owl COBOL's ISO §2023:9.1.13.1 choice (Annex A.1
     /// item 103) ends the run unit there, so the run must end naming that exception. The CLI guard read
     /// every <c>divergent</c> row the plain way, so the two TERMINATES rows (Annex A.1 item 103) would turn the guard red while this assembly's
     /// NistDifferentialTests, which knows the marker, stayed green. The shell has

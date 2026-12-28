@@ -10,7 +10,7 @@
   SUM group. The order of precedence gives no answer past the text: GnuCOBOL 3.2 refuses both programs at
   `-std=cobol2002` ("syntax error, unexpected ("). The SUM-group reading is the one COBOL 2014 and 2023 require of every
   bare SUM in a report description entry (`§2014:13.18.54.2 SR9`, `§2023:13.18.54.3 SR9`), so the program means the same
-  under every edition WiseOwl COBOL compiles it at. <!-- maintainers: Code sites: `CobolLexerBase.IsReportSumClauseKeyword` (the clause
+  under every edition Wise Owl COBOL compiles it at. <!-- maintainers: Code sites: `CobolLexerBase.IsReportSumClauseKeyword` (the clause
   reading) and `ReportSumReading` (the function reading where the clause reading does not parse). --> <!-- maintainers: Witnesses:
   `conformance:wiseowl/cases/13.16.52@2002-SUM-CLAUSE/pb7496_sum_keyword_where_both_parse`,
   `conformance:cases/13.16.52@2002-SUM-CLAUSE/pb7496_sum_function_after_addend`. -->

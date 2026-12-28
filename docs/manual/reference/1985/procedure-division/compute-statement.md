@@ -31,7 +31,7 @@ result does not fit its receiving item.
 </pre>
 
 The whole COMPUTE statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)).
-WiseOwl COBOL implements the high level, so COMPUTE is available.
+Wise Owl COBOL implements the high level, so COMPUTE is available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -55,7 +55,7 @@ results and the scope of END-COMPUTE are described once for all statements ([§1
 [Common phrases and rules for statements](../common-phrases/) and [Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

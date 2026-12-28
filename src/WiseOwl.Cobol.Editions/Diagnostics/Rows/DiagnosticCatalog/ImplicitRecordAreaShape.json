@@ -11,7 +11,7 @@
   ],
   "citation": "ISO §2023:13.18.33.4 GR3 / §2023:12.4.6.4.4 GR2",
   "suppressKey": "RecognizedNotImplemented",
-  "no1985Rule": "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record item with no fixed byte image (a usage WiseOwl COBOL does not yet represent, such as FUNCTION-POINTER), and every COBOL-85 elementary category and usage is carried in the shared area, so it cannot arise from 1985 source.",
+  "no1985Rule": "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record item with no fixed byte image (a usage Wise Owl COBOL does not yet represent, such as FUNCTION-POINTER), and every COBOL-85 elementary category and usage is carried in the shared area, so it cannot arise from 1985 source.",
   "doc": [
     "An FD/SD's level-1 records (ISO §2023:13.18.33.4 GR3) or a record-area SAME clause's files' records",
     "(§2023:12.4.6.4.4 GR2) share one area, and the typed-native storage model cannot yet carry one of them in that",

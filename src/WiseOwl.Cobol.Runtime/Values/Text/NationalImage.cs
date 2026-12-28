@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// The <c>USAGE NATIONAL</c> storage-image codec: a national item's characters as the bytes its storage holds, and back
-/// (the USAGE BIT codec is <see cref="CobolBits"/>). WiseOwl COBOL represents a
+/// (the USAGE BIT codec is <see cref="CobolBits"/>). Wise Owl COBOL represents a
 /// national character position as one UTF-16 code unit in <see cref="BytesPerNational"/> bytes, high-order byte first
 /// (determinations D-N1/D-N3; ISO §2023:13.18.60.4 GR8 leaves the size and representation to the implementor). A byte
 /// image is a string of one character per byte under the storage-byte law (<see cref="StorageByte"/>), the convention
@@ -75,7 +75,7 @@ public static class NationalImage
     /// ("National characters shall be represented in the storage of the computer as characters of a uniform size
     /// equal to or a multiple of the size of characters in the computer's alphanumeric character set. Each
     /// implementor shall specify the size and representation of characters stored for usage NATIONAL") and
-    /// WiseOwl COBOL pins <b>2</b>, determination D-N1/D-N3, and the answer <c>FUNCTION BYTE-LENGTH</c>, CONVERT's
+    /// Wise Owl COBOL pins <b>2</b>, determination D-N1/D-N3, and the answer <c>FUNCTION BYTE-LENGTH</c>, CONVERT's
     /// raw-storage channel and docs/conformance items 33/188 already give.</summary>
     public const int BytesPerNational = 2;
 

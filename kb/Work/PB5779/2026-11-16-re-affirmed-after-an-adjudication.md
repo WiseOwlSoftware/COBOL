@@ -1,4 +1,4 @@
-# Decision (the Mythos lane, Monday 2026-11-16 00:55 PST): at COBOL-85 the class of a file's storage medium is the implementor's, WiseOwl COBOL's files are on a non-reel/unit medium, and I-O status 07 conforms
+# Decision (the Mythos lane, Monday 2026-11-16 00:55 PST): at COBOL-85 the class of a file's storage medium is the implementor's, Wise Owl COBOL's files are on a non-reel/unit medium, and I-O status 07 conforms
 
 This re-affirms the decision of kb/Work PB5779 (2026-11-15) on better grounds, after two refuters and one
 adjudicator read the 1985 text the other way. A third refuter was then given the decision and the adjudication
@@ -45,7 +45,7 @@ UNIT must complete with 00, where the compiler gives 07 at every edition.
    recorded result is nine PASS lines (`tests/nist/valid/SQ123A.txt`).
 
 ## The decision
-- Which media are reel/unit media is the implementor's classification at 1985. WiseOwl COBOL's determination is
+- Which media are reel/unit media is the implementor's classification at 1985. Wise Owl COBOL's determination is
   the one its 2023 register states (`docs/conformance/7/DOC-A.1-24.md`): every physical file is one host path with
   no reel, unit or volume behind it, so it is on a non-reel/unit medium. At `--std 85`, OPEN and CLOSE with NO
   REWIND and CLOSE with REEL, UNIT or FOR REMOVAL complete with 07, and the rules stated for a medium that permits

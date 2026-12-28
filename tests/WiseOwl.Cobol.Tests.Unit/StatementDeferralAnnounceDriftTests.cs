@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ANNOUNCEMENT INVARIANT: a statement the grammar ACCEPTED and the binder REFUSED never leaves the compiler
-/// silent. <c>BoundUnsupported</c> must not be the carrier for THREE incompatible jobs — a construct WiseOwl COBOL
+/// silent. <c>BoundUnsupported</c> must not be the carrier for THREE incompatible jobs — a construct Wise Owl COBOL
 /// has not built, an ill-formed OPERAND, and an illegal PLACEMENT — rendered by <c>StatementEmitter</c> as
 /// the same <c>NotImplemented.Run(...)</c>. Two consequences: the two user-error jobs
 /// tell the programmer THE COMPILER is incomplete when in fact THE SOURCE is wrong, and on a path the flow
@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// is exactly what the per-site habit failed at (two of START's five refusals carried a diagnostic and three
 /// did not).</para>
 /// <para>⛔ WHY THIS IS A GATE AND NOT A GREEN TICK. The facts here are the ones that would go
-/// wrong: the announce must NOT fail the compile (a deferral is WiseOwl COBOL's gap, not the source's error, so a
+/// wrong: the announce must NOT fail the compile (a deferral is Wise Owl COBOL's gap, not the source's error, so a
 /// program whose unimplemented statement is never reached still has a defined meaning and still runs); it must
 /// NOT fire on programs it has no business touching; and a violated SYNTAX RULE must draw an ERROR naming the
 /// rule, never this warning. A test that asserted only "some diagnostic appeared" would pass in every one of

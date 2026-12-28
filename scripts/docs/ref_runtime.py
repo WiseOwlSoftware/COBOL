@@ -106,7 +106,7 @@ def slug(family: str) -> str:
 
 def raised_when(condition: dict, described: dict[str, str]) -> str:
     if condition["raisedBy"] == "none":
-        return "WiseOwl COBOL never raises it. A RAISE statement can"
+        return "Wise Owl COBOL never raises it. A RAISE statement can"
     said = described[condition["name"]].rstrip(".")
     return ref_compiler.cell(said)
 
@@ -288,7 +288,7 @@ def self_test() -> list[str]:
             {"name": "EC-SORT-MERGE-IMP", "fatal": True, "introducedIn": 2002, "raisedBy": "none"}]
     page = ref_pages.render(conditions_parts(rows, said))
     arm("a condition's row", "| `EC-SORT-MERGE-ACTIVE` | One is active | yes | COBOL 2002 |" in page, True)
-    arm("a condition nothing raises says so", "| `EC-SORT-MERGE-IMP` | WiseOwl COBOL never raises it." in page, True)
+    arm("a condition nothing raises says so", "| `EC-SORT-MERGE-IMP` | Wise Owl COBOL never raises it." in page, True)
     for what, bad in (("a report without its effect on the exit status", Reading([Text(None, "RunUnitReport.Write", "K", "a new report", "ReportNew")])),
                       ("a text of the program without what it says", Reading([Text(None, runtime_texts.PROGRAM, "E", "a new text of the program")])),
                       ("a report that cannot be read", Reading(unread=["K.M: detail"]))):

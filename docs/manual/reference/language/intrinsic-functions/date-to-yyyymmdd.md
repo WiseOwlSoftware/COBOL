@@ -42,7 +42,7 @@ format ([§2023:15.23.2](../../../../standard/2023/clause-15/#15-23-2)) has one 
 - The sum of the year at the time of execution and argument-2 is less than 10000 and greater than 1699
   ([§2023:15.23.3 AR6](../../../../standard/2023/clause-15/#15-23-3-ar6)).
 
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 
 **Returned value.** [YEAR-TO-YYYY](../year-to-yyyy/) finds the four-digit year from the first two digits of argument-1,
 and the function appends the month and day ([§2023:15.23.4 RV1](../../../../standard/2023/clause-15/#15-23-4-rv1)):
@@ -54,7 +54,7 @@ FUNCTION YEAR-TO-YYYY (YY, argument-2, argument-3) * 10000 + mmdd
 YY is `FUNCTION INTEGER (argument-1 / 10000)` and mmdd is `FUNCTION MOD (argument-1, 10000)`.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

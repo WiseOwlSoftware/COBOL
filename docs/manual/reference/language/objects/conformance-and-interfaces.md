@@ -83,7 +83,7 @@ correspond (since COBOL 2014, [§2023:9.3.8.2.3 p4](../../../../standard/2023/cl
 throughout the definition, and conformance is judged on the result ([§2023:9.3.8.2.4 p1](../../../../standard/2023/clause-9/#9-3-8-2-4-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

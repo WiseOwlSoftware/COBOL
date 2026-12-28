@@ -45,7 +45,7 @@ be a position of the item: with a five-character `TXT`, `TXT (6:0)` raises EC-BO
 ([§2023:8.4.3.3.4 GR5b](../../../../standard/2023/clause-8-4/#8-4-3-3-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

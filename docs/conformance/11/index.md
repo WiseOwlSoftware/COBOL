@@ -4,7 +4,7 @@ columns: ["B.3 item", "Element", "Shares", "Our disposition at --std 2002", "Pin
 ---
 Annex B.3 of ISO/IEC 1989:2002 lists "the COBOL language elements within this International Standard that depend on
 specific devices or on a specific processor capability, functionality, or architecture" (§2002:B.3). This section is the
-register of WiseOwl COBOL's disposition of each of them at `--std 2002`, as section 2 is of the 2023 Annex A.3 and
+register of Wise Owl COBOL's disposition of each of them at `--std 2002`, as section 2 is of the 2023 Annex A.3 and
 section 10 of the 2002 Annex B.1. There is one row per item, and its key is `2002-DOC-B.3-<n>`.
 
 **A shared disposition names its section 2 row.** Most B.3 items are the same processor-dependent element as an item

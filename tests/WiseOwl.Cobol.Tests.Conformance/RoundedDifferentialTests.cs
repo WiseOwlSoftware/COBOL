@@ -16,15 +16,15 @@ public sealed class RoundedDifferentialTests
 {
     private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(dialectLevel: 2014);   // OPTIONS / ROUNDED MODE IS are ISO-2014+ features
 
-    /// <summary>Compile+run with WiseOwl COBOL and assert its stdout equals the hand-computed spec value.</summary>
+    /// <summary>Compile+run with Wise Owl COBOL and assert its stdout equals the hand-computed spec value.</summary>
     private static void AssertOutput(string source, string expected)
     {
         var (ok, outp, detail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(expected, outp);
     }
 
-    /// <summary>Assert WiseOwl COBOL produces byte-identical stdout to the committed golden.</summary>
+    /// <summary>Assert Wise Owl COBOL produces byte-identical stdout to the committed golden.</summary>
     private static void AssertMatchesGolden(string source) => DifferentialGolden.Assert(source, 2014);
 
     private static string Program(string ws, string proc) => $"""

@@ -232,7 +232,7 @@ public sealed class SortMergeStatementEcTests
     /// <summary>⛔ DRIFT: every Table 13 EC-SORT-MERGE-* name the implementation raises itself has a FLAGGED fatal
     /// gate row, so <c>&gt;&gt;TURN … CHECKING ON</c> arms a raise site — a family left unwired stays green
     /// in the suite. -IMP is the implementor's own name, which
-    /// WiseOwl COBOL never raises (docs/CONFORMANCE.md §7, DOC-A.1-100). A new EC-SORT-MERGE-* row in the catalog
+    /// Wise Owl COBOL never raises (docs/CONFORMANCE.md §7, DOC-A.1-100). A new EC-SORT-MERGE-* row in the catalog
     /// fails here until it is wired.</summary>
     [Fact]
     public void EverySortMergeCondition_HasAFlaggedFatalGate()

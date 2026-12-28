@@ -13,7 +13,7 @@ Each row below was re-probed on the branch's build, read against its rule, and r
 | `1985-GR-VI.4.4.4-1` | 5 | CONFORMS | new `1985-GR-VI_4_4_4-1` (an arbitrary computer-name and MEMORY SIZE 1 WORDS are accepted and the program runs) |
 | `1985-SR-XIII.3.17.3-2` | 6 | CONFORMS | new refusal `1985-SR-XIII_3_17_3-2`: COBOL2422 (the rule's own code) at the entry's line, beside COBOL2198 |
 
-**Left open (13 rows):** classes 1 and 2 (nine rows, and `1985-GR-VI.3.4.4-1`, which is class 2 because WiseOwl produces no source listing, `docs/CONFORMANCE.md` section 3 on >>LISTING) wait for kb/Work PB5374's tooling; the three ENTER rows wait for kb/Work PB5308.
+**Left open (13 rows):** classes 1 and 2 (nine rows, and `1985-GR-VI.3.4.4-1`, which is class 2 because Wise Owl produces no source listing, `docs/CONFORMANCE.md` section 3 on >>LISTING) wait for kb/Work PB5374's tooling; the three ENTER rows wait for kb/Work PB5308.
 
 **Sites:** `docs/CONFORMANCE.md` (section 3, the row 'A program scheduled by the MCS'),
 `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/` (`1985-SR-XIII_3_17_3-2`),

@@ -1,6 +1,6 @@
 - **D-OVL2 — an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order** (Annex A.2 item 36). GnuCOBOL's `libcob` differs from the snapshot of D-OVL1 in five
-  families, all because the library prepares or writes the receiver while it is still reading the sender, and WiseOwl COBOL follows that order. **(a) A JUSTIFIED RIGHT receiver with a shorter alphanumeric sender:**
-  §2023:13.18.32.4 GR2 aligns the data "at the rightmost character position" of a receiver "larger than the sending operand"; WiseOwl COBOL writes the leading pad positions (receiver size minus sender size,
+  families, all because the library prepares or writes the receiver while it is still reading the sender, and Wise Owl COBOL follows that order. **(a) A JUSTIFIED RIGHT receiver with a shorter alphanumeric sender:**
+  §2023:13.18.32.4 GR2 aligns the data "at the rightmost character position" of a receiver "larger than the sending operand"; Wise Owl COBOL writes the leading pad positions (receiver size minus sender size,
   space-filled) FIRST, then moves the sender, so a sender that overlaps those positions reads spaces: with `J1 PIC
   X(4)` holding `ABCD` and `J2 PIC X(3) JUSTIFIED RIGHT` redefining its last three characters, `MOVE J1(1:2) TO J2`
   gives `A A ` (the snapshot `A AB` is not produced). A sender of the same size or larger is a plain `memmove` and
@@ -9,9 +9,9 @@
   PACKED-DECIMAL receiver is IN PLACE** (`cob_move_display_to_display`, `cob_move_alphanum_to_display`,
   `cob_move_display_to_packed`, `cob_move_packed_to_display`): the library clears the receiver and then writes it one
   digit (one digit pair, for PACKED-DECIMAL), left to right, taking each from the sender's bytes AS THE STORAGE THEN
-  HOLDS THEM. A position the receiver has already written is read back as the receiver's content. WiseOwl COBOL runs the same algorithm on the two storage images laid over
+  HOLDS THEM. A position the receiver has already written is read back as the receiver's content. Wise Owl COBOL runs the same algorithm on the two storage images laid over
   each other, for a sending numeric DISPLAY item whose description differs from the receiver's (GnuCOBOL's compiler
-  copies identical descriptions byte for byte, and so does WiseOwl COBOL: the snapshot), for an alphanumeric
+  copies identical descriptions byte for byte, and so does Wise Owl COBOL: the snapshot), for an alphanumeric
   sending item or slice, and for a PACKED-DECIMAL sending item into a numeric DISPLAY receiver; a group sender is a
   group move (§2023:14.9.25.4 GR4) and
   is not touched. Measured results (`9(6)` holding `123456`): `PIC 9(5) PACKED-DECIMAL` over its first three bytes gives
@@ -38,7 +38,7 @@
   holding `ABCD`, gives four spaces; `MOVE NR(1:3) TO NR` is the alphanumeric-to-numeric family. **Measured GnuCOBOL
   differences not adopted:** (i) GnuCOBOL moves a numeric DISPLAY item into a shorter JUSTIFIED RIGHT alphanumeric item
   keeping its LEFTMOST digits (`MOVE 1234 TO X(3) JUSTIFIED RIGHT` gives `123`), which is not an overlap effect and
-  contradicts §2023:13.18.32.4's right alignment; WiseOwl COBOL keeps `234` (the ISO text controls). (ii) The sign of a zero
+  contradicts §2023:13.18.32.4's right alignment; Wise Owl COBOL keeps `234` (the ISO text controls). (ii) The sign of a zero
   a MOVE stores is no difference: both keep the sender's (`MOVE -1000 TO PIC S9(3)` stores `00}` under the IBM convention, and X'000D' in a
   PACKED-DECIMAL receiver; D-EDIT-SIGN-ZERO). (iii) A numeric-edited receiver: `cob_move_display_to_edited` scans the picture while it reads the sender and
   back-patches positions it has already written (floating insertion, sign symbols), so its result for a receiver to the
@@ -49,7 +49,7 @@
   C standard leaves undefined and whose result depends on the C library, not on a rule. (v) Under the IBM convention
   only (`-fsign=EBCDIC`), a signed overpunched DISPLAY sender into a BINARY receiver that covers the sender's sign byte:
   the library re-punches that byte after the binary store; the ASCII convention, which is GnuCOBOL's default, has no
-  such step and agrees with the snapshot. (vi) A P-scaled operand whose digit positions share no decimal position with the other operand's, in a DISPLAY-to-PACKED-DECIMAL move (`9(6)` into `PP9(3) PACKED-DECIMAL`, `PP9(4)` into `9(5) PACKED-DECIMAL`): `cob_move_display_to_packed` then reads the bytes past the sender (storing their nibbles) or writes past the receiver (corrupting the storage after it). That is not a conversion any rule describes, so the snapshot stands. Where the operands do share a position the library counts the STORED digits (a P position stores no byte, it moves the scale), and the in-place algorithm agrees with it (over 320 P-scaled cases, every DISPLAY and PACKED-DECIMAL sender and receiver shape at five offsets, WiseOwl COBOL differs from the library only in (iv) and in this disjoint case). <!-- maintainers: Implemented in `MoveOverlap` (classification: `Classify`, `SharesADigitPosition`, carried on `MoveStore.Overlap`), `StorageExtent` (the overlap
+  such step and agrees with the snapshot. (vi) A P-scaled operand whose digit positions share no decimal position with the other operand's, in a DISPLAY-to-PACKED-DECIMAL move (`9(6)` into `PP9(3) PACKED-DECIMAL`, `PP9(4)` into `9(5) PACKED-DECIMAL`): `cob_move_display_to_packed` then reads the bytes past the sender (storing their nibbles) or writes past the receiver (corrupting the storage after it). That is not a conversion any rule describes, so the snapshot stands. Where the operands do share a position the library counts the STORED digits (a P position stores no byte, it moves the scale), and the in-place algorithm agrees with it (over 320 P-scaled cases, every DISPLAY and PACKED-DECIMAL sender and receiver shape at five offsets, Wise Owl COBOL differs from the library only in (iv) and in this disjoint case). <!-- maintainers: Implemented in `MoveOverlap` (classification: `Classify`, `SharesADigitPosition`, carried on `MoveStore.Overlap`), `StorageExtent` (the overlap
   fact, on `RecordLayout.OffsetInRecord`'s walk), `MoveEmitter.Stores` (the one store: `OverlapPrefill` and `InPlaceStore`) and
   `OverlappingMove` (the four algorithms), held by `OverlappingMoveTests`. Witnesses:
   `conformance:cases/14.6.10-Overlapping-operands/pb1907_overlap_move` (`JUST`, `JUST-SELF`, `JUST-GRP`, `JUST-IN`,

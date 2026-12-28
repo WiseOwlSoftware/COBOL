@@ -104,7 +104,7 @@ allowed in usage display items. Locale-based comparison uses this correspondence
 ([§2023:8.2.1 p12](../../../../standard/2023/clause-8-2/#8-2-1-p12)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -116,14 +116,14 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- WiseOwl COBOL claims the whole locale module (**LOCALE**). A locale is named by a language tag such as `es-ES`;
+- Wise Owl COBOL claims the whole locale module (**LOCALE**). A locale is named by a language tag such as `es-ES`;
   spellings such as `es_ES.UTF-8` are accepted, and `C`, `POSIX` and `root` name the root locale (**DOC-A.1-119**).
 - The user default comes from the variable `WISEOWL_COBOL_USER_LOCALE`, else the process culture, else the root locale.
   The system default comes from `WISEOWL_COBOL_SYSTEM_LOCALE`, else the installed UI culture, else the root locale
   (**DOC-A.1-118**).
 - A switch of locale by non-COBOL code, such as a .NET host, is not recognized after the run unit starts, not even
   by `SET LOCALE … TO USER-DEFAULT` (**DOC-A.1-120**).
-- LC_COLLATE comes from WiseOwl COBOL's own collation data, so text orders the same on every host. LC_CTYPE,
+- LC_COLLATE comes from Wise Owl COBOL's own collation data, so text orders the same on every host. LC_CTYPE,
   LC_MONETARY and LC_TIME come from the .NET culture (**DOC-A.1-119**).
 
 The user guide page [Locale and collation](../../../../user-guide/locale-and-collation/) covers ordering by locale.

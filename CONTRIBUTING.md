@@ -1,6 +1,6 @@
-# Contributing to WiseOwl COBOL
+# Contributing to Wise Owl COBOL
 
-Thank you for your interest in WiseOwl COBOL — a COBOL compiler that implements ISO/IEC 1989:2023, with
+Thank you for your interest in Wise Owl COBOL — a COBOL compiler that implements ISO/IEC 1989:2023, with
 correct support for the 1985, 2002 and 2014 editions, and compiles COBOL to idiomatic typed-native C# built by
 Roslyn.
 
@@ -34,7 +34,7 @@ python scripts/spec/cite.py --check "§2023:14.9.25.3 SR1" "<the text you are qu
 ```
 
 Other compilers (GnuCOBOL, IBM Enterprise COBOL, Micro Focus) and the NIST CCVS suite are useful evidence, but they
-are not authority. Where the standard leaves a choice to the implementor, WiseOwl COBOL chooses a reasonable
+are not authority. Where the standard leaves a choice to the implementor, Wise Owl COBOL chooses a reasonable
 definition. The choice weighs what users expect, what existing programs of GnuCOBOL, IBM Enterprise COBOL and Micro
 Focus rely on, the fit with .NET and with this compiler's design, and consistency with its other choices. Aligning
 with GnuCOBOL is considered each time and is often the best choice, but it is no fixed rule. The choice and its reason
@@ -42,7 +42,7 @@ are recorded in the conformance statement (`docs/conformance/`).
 
 ## Contributor License Agreement
 
-WiseOwl COBOL is distributed under the [Business Source License 1.1](LICENSE), and the licensor also offers commercial
+Wise Owl COBOL is distributed under the [Business Source License 1.1](LICENSE), and the licensor also offers commercial
 licenses. So that every contribution can be distributed under all of those terms, **each contributor signs the
 [Contributor License Agreement](CLA.md) once**, before their first pull request can be merged. You keep the
 copyright in your contribution; the agreement grants the project the licenses it needs to ship it.

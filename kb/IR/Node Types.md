@@ -15,7 +15,7 @@ tags:
 
 # IR — Bound Tree Node Types
 
-> The WiseOwl COBOL compiler has **no separate lowered IR**. The "IR" *is* the typed **bound semantic tree** produced by
+> The Wise Owl COBOL compiler has **no separate lowered IR**. The "IR" *is* the typed **bound semantic tree** produced by
 > the binder and defined in `Binding/Bound/BoundTree.cs`.
 
 It is the single backend-neutral source of truth: the binder resolves every reference to a `Place`, every literal to

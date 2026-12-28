@@ -1,4 +1,4 @@
-# WiseOwl COBOL NIST corpus manifest (rearchitecture P0 step 7). Tab-separated; a leading # is a comment.
+# Wise Owl COBOL NIST corpus manifest (rearchitecture P0 step 7). Tab-separated; a leading # is a comment.
 # The source of the green NIST set + producer/consumer chains for NistDifferentialTests and of the CLI guard's
 # population (scripts/guard-population.sh#guard_nist_population: these rows plus their predecessors; kb/Work PB925).
 # Generated mechanically; a green program is a manifest row, not a code
@@ -7,7 +7,7 @@
 #   name  suite  status(green|divergent|pending)  chain-preds(space-joined or -)  golden(valid|none)  note
 # A divergent row whose note BEGINS `TERMINATES EC-<NAME>` is declared to end its run unit on that fatal exception
 # (the golden records the continuing run); both NIST runners read it: CorpusRow.ExpectedTermination and
-# scripts/guard-population.sh (kb/Work PB1955). Any other divergent row's golden is what WiseOwl COBOL reproduces.
+# scripts/guard-population.sh (kb/Work PB1955). Any other divergent row's golden is what Wise Owl COBOL reproduces.
 # A row whose note BEGINS `BEHAVIOR <id>[,<id>...]:` names the DialectBehaviors rows (by Id) that change its output after
 # COBOL-85: a golden run at edition V (INV-1-strong runs at 2023) reads tests/nist/valid-editions/<E>/<name>.txt for the
 # greatest such row's ChangedIn E <= V, and valid/<name>.txt below every E (CorpusRow.Behaviors, CorpusManifest.GoldenPath).

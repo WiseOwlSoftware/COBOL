@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-WiseOwl COBOL is four compilers in one command. `--std` names the edition of ISO/IEC 1989 the compilation group is
+Wise Owl COBOL is four compilers in one command. `--std` names the edition of ISO/IEC 1989 the compilation group is
 written for, and the compiler accepts what that edition defines, no more and no less.
 
 | `--std` | Edition |

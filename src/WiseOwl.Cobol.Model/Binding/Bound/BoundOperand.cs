@@ -273,7 +273,7 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
 /// The wrong use cannot be represented: the constructor is private, and the node is obtainable
 /// only as a <see cref="BoundFailure.Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
 /// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="BoundFailure.Unbuilt"/> shape
-/// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
+/// (Wise Owl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
 /// run-time abort.</summary>
 public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOperandError>
 {
@@ -283,7 +283,7 @@ public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOper
     /// <summary>What could not be bound: the text of the run-time guard.</summary>
     public string Feature => Failure.Feature;
 
-    /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
+    /// <summary>True for a shape Wise Owl COBOL has not built; false for a refusal of the source.</summary>
     public bool IsUnbuilt => Failure.IsUnbuilt;
 
     private BoundOperandError(BoundFailure failure) { Failure = failure; }

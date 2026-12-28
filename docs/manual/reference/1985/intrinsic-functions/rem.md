@@ -41,7 +41,7 @@ zero ([§1989:A.2.37.3 AR2](../../../../standard/1985/amendment-1/#a-2-37-3-ar2)
 always has the sign of argument-1.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

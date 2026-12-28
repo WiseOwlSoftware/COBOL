@@ -44,7 +44,7 @@ may be the name of a paragraph consisting of the EXIT statement, to which all of
 ([§1985:VI.6.21.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

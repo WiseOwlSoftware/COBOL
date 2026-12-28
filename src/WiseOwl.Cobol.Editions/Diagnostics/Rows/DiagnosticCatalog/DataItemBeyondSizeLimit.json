@@ -28,7 +28,7 @@
     {
       "name": "OneDataItemElementaryGroupWiseOwl",
       "template": [
-        "data item '{0}': {1} for one data item, elementary or group (WiseOwl COBOL's conformance statement, D-ITEM-SIZE). ",
+        "data item '{0}': {1} for one data item, elementary or group (Wise Owl COBOL's conformance statement, D-ITEM-SIZE). ",
         "{cite0}"
       ],
       "citations": [

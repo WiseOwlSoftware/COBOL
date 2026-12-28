@@ -45,7 +45,7 @@ The clause gives the method of finding the length of a variable-length record on
 The delimiter in effect after a successful OPEN is the one in the file control entry of the file-name that the OPEN statement names ([§2023:12.4.5.11.4 GR6](../../../../standard/2023/clause-12/#12-4-5-11-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -56,7 +56,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **DOC-A.1-151** (Annex A.1, implementor-defined): RECORD DELIMITER clause — the method for determining the length of a variable-length record when the clause is NOT specified
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:12.4.5.11.4 GR2](../../../../standard/2023/clause-12/#12-4-5-11-4-gr2)
 - [§2023:12.4.5.11.4 GR3](../../../../standard/2023/clause-12/#12-4-5-11-4-gr3)

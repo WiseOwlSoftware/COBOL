@@ -92,7 +92,7 @@ how a COBOL program writes subroutines and loops.
 </pre>
 
 The highlighted parts are the standard's high level ([notation](../../concepts/notation/)): the WITH TEST phrase of
-format 3 and all of format 4. WiseOwl COBOL implements the high level, so they are available.
+format 3 and all of format 4. Wise Owl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -200,7 +200,7 @@ procedures wholly in its own independent segment
 ([§1985:VI.6.21.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr16)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -221,7 +221,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **D-VARYING-AFTER-ORDER**: at `--std 85`, when an inner condition of a format 4 PERFORM with TEST BEFORE becomes true,
-WiseOwl COBOL augments the outer item first and then resets the inner item to its FROM value, the order that
+Wise Owl COBOL augments the outer item first and then resets the inner item to its FROM value, the order that
 [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 and its figure 2 give. When the
 inner FROM value reads the outer item, the inner item therefore starts from the outer item's new value. From the 2002
 edition the order is the other way. The second example below shows the 1985 order.

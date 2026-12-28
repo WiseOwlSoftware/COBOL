@@ -63,7 +63,7 @@ internal static class RecordLayout
     internal const int MaxCharacterPositions = 1 << 27;
 
     /// <summary>The most bytes one data item's storage occupies, every item that redefines within it included: as many as it may
-    /// hold character positions, so that every BIT offset in it (eight to a byte, §2023:8.1.2 as WiseOwl COBOL pins it) is an
+    /// hold character positions, so that every BIT offset in it (eight to a byte, §2023:8.1.2 as Wise Owl COBOL pins it) is an
     /// <see cref="int"/>. Part of the same limit (D-ITEM-SIZE); a national item of more than 2^26 positions (two bytes each, D-N1)
     /// meets it before its image does.</summary>
     internal const long MaxStorageBytes = MaxCharacterPositions;

@@ -21,7 +21,7 @@
     {
       "name": "WiseOwlCobolDoesNotYetValidate",
       "template": [
-        "VALIDATE '{0}': {1}; WiseOwl COBOL does not yet validate an operand of this form, and a validation of part of the ",
+        "VALIDATE '{0}': {1}; Wise Owl COBOL does not yet validate an operand of this form, and a validation of part of the ",
         "operand would report as valid a record the standard calls invalid ({rule0})"
       ],
       "citations": [

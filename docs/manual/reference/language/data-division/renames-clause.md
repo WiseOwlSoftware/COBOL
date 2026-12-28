@@ -57,7 +57,7 @@ includes all the elementary items from data-name-2 (or the first elementary item
 data-name-3 (or the last elementary item in it, when it is a group) ([§2023:13.18.45.4 GR2](../../../../standard/2023/clause-13-18-45/#13-18-45-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

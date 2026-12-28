@@ -37,7 +37,7 @@ The general format is above ([§1985:XIII.4.3.2](../../../../standard/1985/secti
 **The operand.** Data-name-1 must name a detail report group, and may be qualified by a report-name
 ([§1985:XIII.4.3.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr1)). Report-name-1 may be used only if its report description has a CONTROL
 clause, not more than one detail report group, and at least one body group
-([§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2)). WiseOwl COBOL refuses a GENERATE report-name statement for a report with
+([§1985:XIII.4.3.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-3-3-sr2)). Wise Owl COBOL refuses a GENERATE report-name statement for a report with
 several detail report groups ([COBOL6823](../../../../reference/diagnostics/cobol6823/)).
 
 **Detail and summary processing.** GENERATE data-name-1 makes the RWCS perform detail processing for the named detail
@@ -70,7 +70,7 @@ page heading report groups, if the report defines them ([§1985:XIII.4.3.4 GR4](
 before the TERMINATE statement for it ([§1985:XIII.4.3.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-3-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

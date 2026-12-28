@@ -46,7 +46,7 @@ the new features of the Intrinsic Function Amendment
   ([§1985:B.2.1 SR99](../../../../standard/1985/appendix-b/#b-2-1-sr99)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

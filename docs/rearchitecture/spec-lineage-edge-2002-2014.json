@@ -13,7 +13,7 @@
   "docs/rearchitecture/spec-rule-catalog-2002.json": "05c4d796e320594c",
   "docs/rearchitecture/spec-rule-catalog-2014.json": "f212a4447d12d533",
   "scripts/spec/data/lineage-screen-triggers-2002-2014.json": "2487e48f1cd42bfd",
-  "tests/version-matrix/variants/2002-2014.json": "e53854e41a9bc2b7"
+  "tests/version-matrix/variants/2002-2014.json": "7bffe92c0e8f8f58"
  },
  "counts": {
   "rules": 5455,

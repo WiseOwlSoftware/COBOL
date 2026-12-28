@@ -22,7 +22,7 @@ MANDATORY-PRACTICES gains row P18, and `check_practices.py` pins its presence (`
 
 **Fix 2, the verdict (the sibling):** `run.py`'s `crashed()` tests `returncode < 0`, which never fires on Windows
 because Python reads the exit code unsigned. So an externally killed compiler read as FAIL "did not translate"
-instead of NO VERDICT. The WiseOwl adapter (`conformance-suite/adapters/wiseowl.json`) now lists 4294967295
+instead of NO VERDICT. The Wise Owl adapter (`conformance-suite/adapters/wiseowl.json`) now lists 4294967295
 (TerminateProcess(-1)) among its crash exit codes, beside the three NTSTATUS crash codes it already listed. The
 harness's self-test already holds that an adapter-declared crash code is NO VERDICT (`crashes`, `flag-crash`).
 

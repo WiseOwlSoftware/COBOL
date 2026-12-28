@@ -73,7 +73,7 @@ internal static partial class DiagnosticHelp
         string? page = code is null ? null : Page(code);
         if (page is null)
         {
-            error.WriteLine($"cobol: '{written}' is not a WiseOwl COBOL diagnostic code; a code reads COBOLnnnn, as in COBOL1639. "
+            error.WriteLine($"cobol: '{written}' is not a Wise Owl COBOL diagnostic code; a code reads COBOLnnnn, as in COBOL1639. "
                 + $"The diagnostics reference lists every code: {BaseUrl}");
             return UsageExitCode;
         }
@@ -94,7 +94,7 @@ internal static partial class DiagnosticHelp
             Required = true,
             HelpName = "CODE",
         };
-        var root = new RootCommand("Print the reference page of a WiseOwl COBOL diagnostic.") { codeOption };
+        var root = new RootCommand("Print the reference page of a Wise Owl COBOL diagnostic.") { codeOption };
         root.SetAction(parse => Explain(parse.GetValue(codeOption)!, output ?? Console.Out, error ?? Console.Error));
         return root;
     }

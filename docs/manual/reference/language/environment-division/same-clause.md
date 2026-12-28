@@ -111,7 +111,7 @@ While a SORT or MERGE statement for a named sort or merge file runs, no named fi
 be open ([§2023:12.4.6.4.4 GR5](../../../../standard/2023/clause-12/#12-4-6-4-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -192,7 +192,7 @@ COPIED: SHARED AREA
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
 - [COBOL2974](../../../../reference/diagnostics/cobol2974/) (error): A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written…
 <!-- /generated:diagnostics -->

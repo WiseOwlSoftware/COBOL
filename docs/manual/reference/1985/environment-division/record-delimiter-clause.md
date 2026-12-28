@@ -58,7 +58,7 @@ When the file connector is external, every RECORD DELIMITER clause in the run un
 same specification ([§1985:VII.2.8.4 GR6](../../../../standard/1985/section-vii/#vii-2-8-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -77,21 +77,21 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2)
 - [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DOC-A.1-150**: WiseOwl COBOL provides two implementor-names. BINARY-SEQUENTIAL names the method every sequential file
+**DOC-A.1-150**: Wise Owl COBOL provides two implementor-names. BINARY-SEQUENTIAL names the method every sequential file
 without the clause already has: each record follows a 4-byte length word. LINE-SEQUENTIAL ends each record with a line
 delimiter, so the file is plain text. At `--std 85` such a file is still a sequential file whose delimiter only marks the
 record length: a record is written at its size, trailing spaces included, and a READ of a line shorter than the minimum or longer than the maximum record size completes with I-O status 04
 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5); [§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13) for the short record),
 and a long line is truncated.
 
-**26** (STANDARD-1 not claimed): WiseOwl COBOL provides no magnetic tape device, so it does not support STANDARD-1 and
+**26** (STANDARD-1 not claimed): Wise Owl COBOL provides no magnetic tape device, so it does not support STANDARD-1 and
 the rules [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2) and [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2). The phrase draws a warning
 ([COBOL1778](../../../../reference/diagnostics/cobol1778/)) and the file keeps the method it has without the clause.
 

@@ -13,7 +13,7 @@
   report declarative is neither, so no rule of those editions places it. The clause's own summary still transfers control "to the
   statement following the statement that caused a declarative to be executed" (§2014:14.9.31; §2023:14.9.33.1 "to the statement
   following the statement that caused a declarative or an imperative-statement"), GR3 is unchanged (§2014:14.9.31.3 GR3,
-  §2023:14.9.33.4 GR3), and TERMINATE's rule still presumes the behaviour (§2014:14.9.42.3 GR4, §2023:14.9.46.4 GR4). **WiseOwl COBOL
+  §2023:14.9.33.4 GR3), and TERMINATE's rule still presumes the behaviour (§2014:14.9.42.3 GR4, §2023:14.9.46.4 GR4). **Wise Owl COBOL
   keeps the COBOL-2002 behaviour at all three editions**.
   **What the abandoned statement leaves.** The declarative runs before the group's page fit and LINE clauses (§2002:14.8.45.3 GR9c,
   GR9d), so the group is not produced and LINE-COUNTER does not move for it. Everything the statement did before the declarative

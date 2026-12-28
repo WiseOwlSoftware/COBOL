@@ -27,7 +27,7 @@ A program uses CANCEL to start a called program afresh, or to close the files a 
 ╚        ╰ literal-1    ╯   ╝
 </pre>
 
-The whole statement is highlighted (the standard draws it in a double-line box): it belongs to the high level of the Inter-Program Communication module ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so CANCEL is available.
+The whole statement is highlighted (the standard draws it in a double-line box): it belongs to the high level of the Inter-Program Communication module ([notation](../../concepts/notation/)). Wise Owl COBOL implements the high level, so CANCEL is available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -65,7 +65,7 @@ called and has not yet executed EXIT PROGRAM ([§1985:X.5.3.4 GR5](../../../../s
 A program cannot cancel a program that is still running.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -83,7 +83,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the rules leave the result to the implementor, WiseOwl COBOL decides as follows:
+Where the rules leave the result to the implementor, Wise Owl COBOL decides as follows:
 
 - **Cancelling an active program** (DOC-A.1-18): a CANCEL that names a program that has been called and has not yet
   returned, which GR5 forbids, does not cancel it. The run unit ends abnormally, and the program is never left half

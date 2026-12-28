@@ -348,7 +348,7 @@ other programs, both have the GLOBAL clause
 ([§2023:12.3.7.3 SR4](../../../../standard/2023/clause-12/#12-3-7-3-sr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -403,7 +403,7 @@ alphabet, the ordinal number of a character is its position in the collating seq
 **Ordering tables** (**DOC-A.1-42**): literal-9 names the default table of an edition, such as
 `ISO 14651_2020_TABLE1`, or a locale tag.
 
-**Dynamic-length structures** (**D-DL3**): WiseOwl COBOL supports no physical-structure-name.
+**Dynamic-length structures** (**D-DL3**): Wise Owl COBOL supports no physical-structure-name.
 
 **Currency symbols** (**DOC-A.1-44**): a character outside the COBOL character set may be a currency symbol.
 <!-- /hand:specifics -->

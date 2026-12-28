@@ -56,7 +56,7 @@ argument-1. When they do not, the result can be longer or shorter, depending on 
 correspondence in effect ([§2023:15.57.4 RV5](../../../../standard/2023/clause-15/#15-57-4-rv5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -68,7 +68,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-When no locale is in effect, WiseOwl COBOL uses the Unicode simple case mappings of .NET's invariant culture, one
+When no locale is in effect, Wise Owl COBOL uses the Unicode simple case mappings of .NET's invariant culture, one
 character to one character (entry **D-CASE-MAPPING**). The result therefore has the length of argument-1. `É` becomes
 `é`, and the dotted capital `İ` is returned unchanged. The Turkish mapping is available only through a locale.
 <!-- /hand:specifics -->
@@ -81,7 +81,7 @@ For COBOL-85, see [LOWER-CASE function](../../../../reference/1985/intrinsic-fun
 
 <!-- hand:editions -->
 - With `--std 2002` the function has no LOCALE phrase
-  ([§2002:15.45.1](../../../../standard/2002/clause-15/#15-45-1)), and WiseOwl COBOL reports
+  ([§2002:15.45.1](../../../../standard/2002/clause-15/#15-45-1)), and Wise Owl COBOL reports
   [COBOL0900](../../../../reference/diagnostics/cobol0900/) if a program writes it. A locale in effect for character
   classification still determines the correspondence ([§2002:15.45.3 RV2](../../../../standard/2002/clause-15/#15-45-3-rv2)).
 <!-- /hand:editions -->

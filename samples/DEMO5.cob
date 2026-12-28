@@ -40,9 +40,9 @@
            DISPLAY "   UPPER-CASE: "
                FUNCTION UPPER-CASE("hello world").
            DISPLAY "   REVERSE: "
-               FUNCTION REVERSE("WiseOwl COBOL").
+               FUNCTION REVERSE("Wise Owl COBOL").
            DISPLAY "   LENGTH: "
-               FUNCTION LENGTH("WiseOwl COBOL").
+               FUNCTION LENGTH("Wise Owl COBOL").
 
            DISPLAY "4. OO COBOL parsing: supported".
            DISPLAY "   (CLASS-ID, METHOD-ID, INVOKE)".

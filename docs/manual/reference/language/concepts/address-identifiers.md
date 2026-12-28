@@ -162,7 +162,7 @@ If the run time cannot locate the function, the EC-FUNCTION-NOT-FOUND exception 
 ([§2023:8.4.3.12.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-12-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -186,7 +186,7 @@ The conformance statement records these entries for this entry's rules:
   program or function, and its storage image is eight X"00" bytes (**DOC-A.1-125**).
 - When exception checking is off and `ADDRESS OF PROGRAM` or `ADDRESS OF FUNCTION` finds nothing, the program continues
   and the value is `NULL` (**D-ADDRNF**).
-- WiseOwl COBOL declares support for no other language, so `ADDRESS OF PROGRAM` locates only WiseOwl COBOL programs. Any
+- Wise Owl COBOL declares support for no other language, so `ADDRESS OF PROGRAM` locates only Wise Owl COBOL programs. Any
   other name gives `NULL` (**DOC-A.1-142**).
 - Storing the address of a program or function does nothing to the program or function: it activates nothing and
   initializes nothing (**DOC-A.1-174**, **DOC-A.1-175**).

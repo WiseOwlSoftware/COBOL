@@ -93,7 +93,7 @@ affects a report footing that has only relative LINE clauses: integer-1 sets LIN
 heading ([§2023:13.18.37.4 GR6](../../../../standard/2023/clause-13-18-37/#13-18-37-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

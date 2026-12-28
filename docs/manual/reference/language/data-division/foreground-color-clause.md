@@ -53,7 +53,7 @@ must be from 0 to 7 ([§2023:13.18.23.4 GR1](../../../../standard/2023/clause-13
 ([§2023:13.18.23.4 GR4](../../../../standard/2023/clause-13-18-23/#13-18-23-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

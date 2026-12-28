@@ -31,7 +31,7 @@ public static class AssemblyPackager
             ? os + "-" + RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()
             : RuntimeInformation.RuntimeIdentifier;   // an operating system the build cannot target names no image
 
-    /// <summary>The WiseOwl COBOL runtime assembly the generated program calls (deployed alongside the compiler).
+    /// <summary>The Wise Owl COBOL runtime assembly the generated program calls (deployed alongside the compiler).
     /// Consumed by both halves of a back end: it references this file when it compiles or writes the program and
     /// <see cref="Package"/> deploys it at packaging time, so a program is compiled against the very file it runs
     /// with.
@@ -80,7 +80,7 @@ public static class AssemblyPackager
             ? Directory.GetFiles(dir, "*.dll")   // not a compilation input: the compiler's own deployment, keyed by the cache's tool files; not a COBOL word: a file-system pattern
             : [];
         if (files.Length == 0)
-            throw new CompilerDeploymentException($"The WiseOwl COBOL compiler's deployment has no framework reference "
+            throw new CompilerDeploymentException($"The Wise Owl COBOL compiler's deployment has no framework reference "
                 + $"assemblies at {dir}: the compiler project's build lays them there. Build the compiler again, or reinstall the tool.");
         Array.Sort(files, StringComparer.Ordinal);
         foreach (string file in files)
@@ -107,7 +107,7 @@ public static class AssemblyPackager
     /// <param name="role">What the file is to the compiler, in the message: <c>runtime</c>, <c>framework reference assembly</c>.</param>
     internal static string WholeAssembly(string path, string role) =>
         WhyNotWhole(path) is { } fault
-            ? throw new CompilerDeploymentException($"The WiseOwl COBOL compiler's {role} {path} is not a whole assembly: {fault}. "
+            ? throw new CompilerDeploymentException($"The Wise Owl COBOL compiler's {role} {path} is not a whole assembly: {fault}. "
                 + "A build or an install stopped while it wrote the file leaves it so. Build the compiler again, or reinstall the "
                 + "tool, to replace it; no program is compiled against it.")
             : path;

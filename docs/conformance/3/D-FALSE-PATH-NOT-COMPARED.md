@@ -12,7 +12,7 @@
   resultant text" (`§2023:7.3.16.4 GR3`); and an implementor may optimize the processing "as long as the final result is the
   same" (`§2023:7.2.1`), so whether a compiler omits the lines early cannot change the result, which only reading Q
   provides. GR1 then tells the text of a path from the directive lines, which are never replaced (`§2023:7.3.4 GR1`). The words
-  of COBOL-2002 (`§2002:7.1`, `§2002:7.2.13.3 GR3`) and COBOL-2014 (`§2014:7.2`, `§2014:7.3.14.3 GR3`) are the same. WiseOwl COBOL takes reading Q. A REPLACE statement likewise acts on the selected text of the whole compilation group. GnuCOBOL 3.2.0, measured (`-std=cobol2002`), gives reading Q for a match across, into and out of an omitted
+  of COBOL-2002 (`§2002:7.1`, `§2002:7.2.13.3 GR3`) and COBOL-2014 (`§2014:7.2`, `§2014:7.3.14.3 GR3`) are the same. Wise Owl COBOL takes reading Q. A REPLACE statement likewise acts on the selected text of the whole compilation group. GnuCOBOL 3.2.0, measured (`-std=cobol2002`), gives reading Q for a match across, into and out of an omitted
   `>>IF` block; it does not implement `>>EVALUATE`.
   What is still judged on the library text as written, a false path's lines included: that a literal and a
   constant entry with a FROM phrase are "syntactically correct in the initial source text and library text" (`§2023:7.2.1`), so no

@@ -11,7 +11,7 @@ revised and re-run. One test (`native_sequence`) was deleted: its two rows have 
 `1985-GR-XV.1.2-p2`, got a portable witness (`w85_pb7024_debug_level2_forms`). 26 rulings have a pinning test and are in
 `conformance-suite/implementor-only.json`; 7 of those pins are new `wiseowl/` tests. The other 5 wait in kb/Work PB7146.
 
-**Records.** WiseOwl status readings: 36 entries added. GnuCOBOL 3.2.0, run under WSL: 27 PASS and 9 FAIL.
+**Records.** Wise Owl status readings: 36 entries added. GnuCOBOL 3.2.0, run under WSL: 27 PASS and 9 FAIL.
 - 5 failures are GnuCOBOL nonconformances, each recorded with its citation: ORD and CHAR ignore the program collating
   sequence; a contained program does not inherit it; the ALL subscript is refused.
 - 4 are the missing COMMUNICATION SECTION. They stay `unclassified`, because the cause vocabulary has no entry for an

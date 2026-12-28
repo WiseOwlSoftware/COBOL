@@ -41,7 +41,7 @@ comparisons that pick out the greatest and the least are made by the rules for s
 ([§1989:A.2.36.4 RV1](../../../../standard/1985/amendment-1/#a-2-36-4-rv1)), so a negative argument is less than any positive one.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

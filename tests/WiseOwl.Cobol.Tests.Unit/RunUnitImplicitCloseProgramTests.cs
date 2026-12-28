@@ -154,7 +154,7 @@ public sealed class RunUnitImplicitCloseProgramTests
         }
 
         if (close == "C") Assert.Equal("", errors.ToString());
-        else Assert.Matches($@"^WiseOwl COBOL: the implicit CLOSE of file F \('{System.Text.RegularExpressions.Regex.Escape(files + ".f")}'\) failed with I-O status 30: [^\n]*\n$",
+        else Assert.Matches($@"^Wise Owl COBOL: the implicit CLOSE of file F \('{System.Text.RegularExpressions.Regex.Escape(files + ".f")}'\) failed with I-O status 30: [^\n]*\n$",
             errors.ToString().ReplaceLineEndings("\n"));
 
         Assert.True(refused > 0, "the medium refused nothing, so no CLOSE of F failed and the run shows nothing");

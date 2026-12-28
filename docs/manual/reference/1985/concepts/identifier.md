@@ -69,7 +69,7 @@ programs a reference reaches. The rules of each part are on their own pages:
 of a file, a report or a communication description (cd-name) that contains the item.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

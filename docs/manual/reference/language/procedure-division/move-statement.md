@@ -149,7 +149,7 @@ as one MOVE statement for each pair, except that subscripts on identifier-3 and 
 start of the statement ([§2023:14.9.25.4 GR11](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -186,7 +186,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the standard leaves a point open, WiseOwl COBOL decides as follows:
+Where the standard leaves a point open, Wise Owl COBOL decides as follows:
 
 - **D-BINARY-MOVE-TRUNCATION**: a binary-char, binary-short, binary-long, binary-double or COMP-5 item keeps the low-order
   bits of a value it cannot hold, so the sign can change: moving 40000 to a BINARY-SHORT item gives -25536. A BINARY or

@@ -18,7 +18,7 @@ internal sealed record SuiteProfile(
         return Read(adapter.RootElement.GetProperty("profile").GetString()!);
     }, LazyThreadSafetyMode.ExecutionAndPublication);
 
-    /// <summary>The profile the WiseOwl adapter names (<c>adapters/wiseowl.json</c>'s <c>profile</c>).</summary>
+    /// <summary>The profile the Wise Owl adapter names (<c>adapters/wiseowl.json</c>'s <c>profile</c>).</summary>
     internal static SuiteProfile WiseOwl => s_wiseowl.Value;
 
     /// <summary>Does the profile claim every module, element and construct row the test requires? A test it does not is NOT APPLICABLE

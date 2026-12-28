@@ -46,7 +46,7 @@ The format above ([§2023:15.43.2](../../../../standard/2023/clause-15/#15-43-2)
 - The result is the positive value of greatest finite magnitude that argument-1 can represent ([§2023:15.43.4 RV2](../../../../standard/2023/clause-15/#15-43-4-rv2)). For example, S999 gives +999, 99V9(3) gives +99.999 and a signed BINARY-CHAR item gives +127.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -55,13 +55,13 @@ The conformance statement records these entries for this entry's rules:
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **DOC-A.1-208** (Annex A.1, implementor-defined): USAGE COMPUTATIONAL clause — alignment and representation of data
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:15.43.3 AR3](../../../../standard/2023/clause-15/#15-43-3-ar3)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- WiseOwl COBOL does not support standard-binary arithmetic, so the rule for that mode does not apply.
+- Wise Owl COBOL does not support standard-binary arithmetic, so the rule for that mode does not apply.
 - For a floating-point item, the result is the exact largest number of its format, held as a binary64 value. DISPLAY writes it in the shortest floating-point form, such as `3.4028235E+38` for a 32-bit item (entry **D-ALGEBRAIC-EXTREME-VALUE**).
 <!-- /hand:specifics -->
 

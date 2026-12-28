@@ -97,7 +97,7 @@ a shift has the length of its first operand. If the operands of an operation hav
 - A second operand greater than 1 repeats the shift that many times.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -108,7 +108,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the rules leave a point open, WiseOwl COBOL decides as follows.
+Where the rules leave a point open, Wise Owl COBOL decides as follows.
 
 - **Length in a COMPUTE (D-COMPUTE-BOOLEAN-LENGTH).** A literal counts toward the length of the whole expression, as a
   data item does. With `Z PIC 1 VALUE B"0"`, `Z B-OR B"111"` has three positions.

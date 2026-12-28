@@ -57,7 +57,7 @@ REPLACING and VALUE phrases would give the item ([§2023:13.18.17.4 GR3](../../.
 item that failed its format check, its [DESTINATION](../destination-clause/) clause is ignored ([§2023:13.18.17.4 GR4](../../../../standard/2023/clause-13-18-17/#13-18-17-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -66,7 +66,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the VALIDATE facility (**VALIDATE**). At `--std 2023` it warns that the clause is obsolete,
+Wise Owl COBOL implements the VALIDATE facility (**VALIDATE**). At `--std 2023` it warns that the clause is obsolete,
 [COBOL0903](../../../../reference/diagnostics/cobol0903/).
 <!-- /hand:specifics -->
 

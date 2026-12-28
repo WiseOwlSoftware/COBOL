@@ -1,6 +1,6 @@
-# WiseOwl COBOL — OO COBOL -> .NET classes (deep-dive design)
+# Wise Owl COBOL — OO COBOL -> .NET classes (deep-dive design)
 
-> **Status: LIVE / authoritative subsystem design** for the WiseOwl COBOL rewrite (COBOL -> idiomatic
+> **Status: LIVE / authoritative subsystem design** for the Wise Owl COBOL rewrite (COBOL -> idiomatic
 > typed-native C# via Roslyn; no byte substrate). The condensed cross-referenced view is
 > `docs/DESIGN.md` §10; THIS is the full design (decisions + rationale + C# mapping + hard
 > problems + edge cases). The locked invariants and cross-cutting consistency live in the SSOT.
@@ -260,7 +260,7 @@ no asker carries rule text of its own.
 
 **A GROUP formal or RETURNING item crosses as its CHARACTER IMAGE, through THE ONE CHANNEL.** §2023:14.2.3 GR8 makes
 a BY REFERENCE formal "occupy the same storage area as the argument" and §2023:14.9.23.4 GR8 delivers the RETURNING
-item; WiseOwl COBOL realizes both through the generated `AsImage()`/`FromImage()` round trip. ⛔ `MethodEmitter` does
+item; Wise Owl COBOL realizes both through the generated `AsImage()`/`FromImage()` round trip. ⛔ `MethodEmitter` does
 **not** spell that round trip itself — it routes every group crossing through `PlaceTree.GroupImage` /
 `PlaceTree.WriteFullGroupImage`, the one reader and writer of a group's character image whatever its storage shape (a
 consumer that called `AsImage()` itself would be wrong for a window), building the boundary root's `Place` with

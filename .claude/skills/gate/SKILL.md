@@ -1,10 +1,10 @@
 ---
 name: gate
-description: WiseOwl COBOL's targeted local checks and CI - what to run before a push, how to land through a pull request set to auto-merge, what CI's merge group runs, and the landing log that shows whether the split still pays.
+description: Wise Owl COBOL's targeted local checks and CI - what to run before a push, how to land through a pull request set to auto-merge, what CI's merge group runs, and the landing log that shows whether the split still pays.
 ---
 
 > **Base skill:** `brent-tools:test-gate` (or `tools/claude-skills/skills/test-gate/SKILL.md` when the plugin is not
-> loaded) covers gates in general. This overlay carries the WiseOwl COBOL commands and paths, and where the two differ
+> loaded) covers gates in general. This overlay carries the Wise Owl COBOL commands and paths, and where the two differ
 > this one describes the project.
 
 # Gate

@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// ⛔ THE ONE WAY A TEST READS A CONFORMANCE-SUITE PROGRAM. A portable test writes a placeholder where the standard leaves a name to
-/// the implementor (DESIGN-conformance-suite.md §3.3), so the file as it stands is no program WiseOwl accepts: every reader
-/// compiles the text the runner compiles, the file with the names of WiseOwl's adapter written over the placeholders
+/// the implementor (DESIGN-conformance-suite.md §3.3), so the file as it stands is no program Wise Owl accepts: every reader
+/// compiles the text the runner compiles, the file with the names of Wise Owl's adapter written over the placeholders
 /// (<see cref="SuiteImplementorNames"/>). The file is read byte for byte (Latin-1), as <c>run.py</c>'s <c>stage</c> reads it, so
 /// nothing else of it changes. A file the test declares is read the same way where the manifest says that it holds a placeholder
 /// (<see cref="ISuiteProgram.PlaceholdersIn"/>), and as it stands otherwise.

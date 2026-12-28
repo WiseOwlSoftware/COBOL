@@ -20,7 +20,7 @@
            DISPLAY "   Step through COBOL in VS/VS Code".
 
            DISPLAY "3. NuGet packaging:".
-           DISPLAY "   dotnet tool install -g WiseOwl COBOL".
+           DISPLAY "   dotnet tool install -g Wise Owl COBOL".
 
            DISPLAY "4. Intrinsic functions work end-to-end:".
            COMPUTE WS-RESULT = FUNCTION SQRT(256).

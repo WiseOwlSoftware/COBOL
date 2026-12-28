@@ -53,7 +53,7 @@ out ([§2023:7.3.16.4 GR2](../../../../standard/2023/clause-7/#7-3-16-4-gr2)). W
 text-1 is left out ([§2023:7.3.16.4 GR3](../../../../standard/2023/clause-7/#7-3-16-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

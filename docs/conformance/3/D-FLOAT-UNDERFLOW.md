@@ -1,5 +1,5 @@
 - **D-FLOAT-UNDERFLOW — A nonzero arithmetic result nearer to zero than the resultant permits (§2002:14.6.4; §2014:14.7.4 GR4 and
-  GR5; §2023:14.7.5 GR4).** The editions differ, and so does WiseOwl COBOL. The resultants concerned are those with an exponent, a
+  GR5; §2023:14.7.5 GR4).** The editions differ, and so does Wise Owl COBOL. The resultants concerned are those with an exponent, a
   floating-point numeric-edited item or a floating-point usage, and the value concerned is one that the statement's rounding makes zero.
   | Edition | The size error condition exists for | Without a SIZE ERROR phrase |
   | --- | --- | --- |

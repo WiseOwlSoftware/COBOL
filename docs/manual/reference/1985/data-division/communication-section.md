@@ -53,14 +53,14 @@ usual hierarchical structure: a level-number, the data-name or FILLER clause, an
 [data description entry](../data-description-entry/) and [level-number](../level-number/) pages describe those entries.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's runtime is the message control system. It keeps its definitions of queues, sources, destinations and
+Wise Owl COBOL's runtime is the message control system. It keeps its definitions of queues, sources, destinations and
 terminals in `mcs.json`, and its messages in `mcs.store`, in the directory that the environment variable
 `WISEOWL_COBOL_MCS` names (the current directory when it is unset). With no `mcs.json`, every symbolic name is unknown
 to the MCS, and each statement reports that in the CD's status key. The user guide's

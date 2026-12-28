@@ -27,7 +27,7 @@ It makes the flow of control depend on statements a reader cannot see at the GO 
 </pre>
 
 The highlighted part is the standard's high level ([notation](../../concepts/notation/)): here, the ellipsis that lets
-one ALTER statement change several GO TO statements. WiseOwl COBOL implements the high level, so the highlighted part is available.
+one ALTER statement change several GO TO statements. Wise Owl COBOL implements the high level, so the highlighted part is available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -51,14 +51,14 @@ statement in a section with a different segment-number. Every other use of ALTER
 when procedure-name-1 is in an overlayable fixed segment ([§1985:VI.6.7.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-7-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85` WiseOwl COBOL accepts the ALTER statement and reports warning COBOL0903, because it is an obsolete
+At `--std 85` Wise Owl COBOL accepts the ALTER statement and reports warning COBOL0903, because it is an obsolete
 element. At later editions, where ISO 2002 deleted it, the statement is refused.
 <!-- /hand:specifics -->
 

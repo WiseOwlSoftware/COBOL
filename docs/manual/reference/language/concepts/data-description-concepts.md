@@ -151,7 +151,7 @@ implicit. An attribute that is neither written nor inherited takes its default, 
 if you had written it ([§2023:13.3 p1](../../../../standard/2023/clause-13-3/#13-3-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -249,7 +249,7 @@ procedure division.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1683](../../../../reference/diagnostics/cobol1683/) (error): A bit data item passed BY REFERENCE (ISO §2023:14.9.4.3 syntax rule 6) or used as the CALL RETURNING item (rule 8)…
 - [COBOL2191](../../../../reference/diagnostics/cobol2191/) (error): A PICTURE clause was specified on an entry that has subordinate entries.
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…

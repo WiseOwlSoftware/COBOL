@@ -94,7 +94,7 @@ Alphabet-name-1 gives the alphanumeric program collating sequence and alphabet-n
 The program collating sequences decide the result of alphanumeric and national comparisons in relation conditions, in condition-name conditions and in the control breaks of a report ([§2023:12.3.6.4 GR11](../../../../standard/2023/clause-12/#12-3-6-4-gr11)). A sequence taken from a locale uses the locale's LC_COLLATE category; an alphabet for a locale with no particular locale named follows the locale current at the time of the comparison ([§2023:12.3.6.4 GR12](../../../../standard/2023/clause-12/#12-3-6-4-gr12)). The same sequences order the keys of SORT and MERGE statements unless a SET statement has changed the sort or merge collating sequence or the statement has its own COLLATING SEQUENCE phrase ([§2023:12.3.6.4 GR13](../../../../standard/2023/clause-12/#12-3-6-4-gr13)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

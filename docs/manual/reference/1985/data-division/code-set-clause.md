@@ -54,7 +54,7 @@ When the file connector is external, every CODE-SET clause in the run unit for t
 character set ([§1985:VII.3.4.4 GR3](../../../../standard/1985/section-vii/#vii-3-4-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

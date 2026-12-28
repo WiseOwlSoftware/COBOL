@@ -6,16 +6,16 @@ order: 20
 > "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" as the sender, and
 > §2023:14.9.4.4 GR3d makes a violation EC-PROGRAM-ARG-MISMATCH "if checking for it is enabled in both the activated
 > program and activating runtime element", the call "not successful" (the callee never runs; GR3 h) 1. sends it to
-> ON EXCEPTION). Checked in both, WiseOwl COBOL raises it at call initiation: at a CALL whose activated program the
+> ON EXCEPTION). Checked in both, Wise Owl COBOL raises it at call initiation: at a CALL whose activated program the
 > activating element holds no signature for, over both returning items' whole descriptions (§2023:14.8.3 entire),
 > <!-- maintainers: `BoundaryItem.ReturningViolation` --> elsewhere over the numeric item's PICTURE, SIGN and USAGE and a
-> text-carried item's character length. The standard names no outcome when checking is off in either element, and WiseOwl COBOL
+> text-carried item's character length. The standard names no outcome when checking is off in either element, and Wise Owl COBOL
 > treats it as it treats an unchecked argument COUNT <!-- maintainers: `ProgramTable.CallProgram` --> (a missing
 > argument behaves as omitted, an excess one is ignored): the call proceeds and the result is stored in the
 > RECEIVER'S OWN width — a text receiver by the alphanumeric alignment of §2023:14.6.8.5 ("aligned at the leftmost
 > character position in the data item with space fill or truncation to the right"), a numeric receiver as the value
 > the sender held under the receiver's own PICTURE and USAGE — so an item's image never changes width. This is
-> implementor latitude settled as WiseOwl COBOL settles the same rule elsewhere, not by a survey of other
+> implementor latitude settled as Wise Owl COBOL settles the same rule elsewhere, not by a survey of other
 > compilers. <!-- maintainers: Pinned by `conformance:cases/_unassigned/pb1040_returning_length_conformance`. --> **A returning item on ONE side alone** (§2023:14.8.3.1: "A
 > returning item shall be specified in the activating statement if and only if a returning item is specified in the procedure division
 > header of the activated element") is under the same gate: checked in both elements it is EC-PROGRAM-ARG-MISMATCH and the program is

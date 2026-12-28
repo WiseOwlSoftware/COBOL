@@ -122,7 +122,7 @@ test that condition, raises EC-FUNCTION-ARG-OMITTED, and the results are undefin
 ([§2023:8.4.3.2.4 GR8](../../../../standard/2023/clause-8-4/#8-4-3-2-4-gr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -147,7 +147,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- A function-prototype-name can locate only a COBOL function compiled by WiseOwl COBOL. A name that belongs to anything
+- A function-prototype-name can locate only a COBOL function compiled by Wise Owl COBOL. A name that belongs to anything
   else is not found (**DOC-A.1-88**).
 - The one resource checked before a user-defined function runs is stack space; too little raises EC-PROGRAM-RESOURCES
   (**DOC-A.1-89**).

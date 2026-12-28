@@ -34,7 +34,7 @@ A record description may be hierarchical: a group contains subordinate items, wh
 contain ([§2023:13.11.1 p2](../../../../standard/2023/clause-13-11/#13-11-1-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

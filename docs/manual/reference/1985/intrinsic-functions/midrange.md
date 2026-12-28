@@ -39,7 +39,7 @@ which are found by the comparison rules of simple conditions, that is, by algebr
 The values between them do not affect the result.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

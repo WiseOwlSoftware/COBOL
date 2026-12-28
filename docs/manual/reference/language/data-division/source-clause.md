@@ -74,7 +74,7 @@ when PRESENT WHEN or OCCURS DEPENDING suppresses it
 ([§2023:13.18.53.4 GR4](../../../../standard/2023/clause-13-18-53/#13-18-53-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -84,7 +84,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's report counters are unsigned binary integers of up to ten digits, so a SOURCE of one moves that integer by
+Wise Owl COBOL's report counters are unsigned binary integers of up to ten digits, so a SOURCE of one moves that integer by
 the rules of the MOVE statement (**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 

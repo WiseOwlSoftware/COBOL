@@ -173,7 +173,7 @@ When the activating or the activated element is not COBOL, the implementor defin
 ([§2023:14.2.3 GR13](../../../../standard/2023/clause-14-2/#14-2-3-gr13)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -197,7 +197,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 **DOC-A.1-141**: the only supported non-COBOL element is a .NET program, and only as the activating element. It calls
-the generated entry point of an outermost program or a user-defined function. A CALL reaches only WiseOwl COBOL
+the generated entry point of an outermost program or a user-defined function. A CALL reaches only Wise Owl COBOL
 programs. **DOC-A.1-116**: the linkage items a .NET caller passes are always accessible, and each starts with the
 value the caller passed. The [.NET interoperability](../../../../dotnet-interop/) chapter describes this.
 <!-- /hand:specifics -->

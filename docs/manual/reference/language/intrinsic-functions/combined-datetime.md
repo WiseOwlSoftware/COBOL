@@ -36,14 +36,14 @@ The function is numeric ([§2023:15.17.1 p2](../../../../standard/2023/clause-15
   from zero up to but not including 86,400, or 86,401 under `>>LEAP-SECOND ON`
   ([§2023:15.5.5](../../../../standard/2023/clause-15/#15-5-5)). The value can have a fraction.
 
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 
 **Returned value.** The value follows the equivalent arithmetic expression `argument-1 + (argument-2 / 100000)`
 ([§2023:15.17.4 RV1](../../../../standard/2023/clause-15/#15-17-4-rv1)). The five decimal places hold the whole seconds, so 45,000 seconds (12:30:00) appears as
 `.45000`.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

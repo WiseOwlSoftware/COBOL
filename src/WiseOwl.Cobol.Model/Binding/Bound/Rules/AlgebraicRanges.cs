@@ -144,7 +144,7 @@ internal static class AlgebraicRanges
     /// largest page size that item can hold, its all-nines. The data-name is read from its resolved item
     /// (<see cref="LinageOperand.Item"/>, qualified per §2023:8.4.2.2), never re-looked-up by its bare
     /// name.</item>
-    /// <item>LINE-COUNTER / PAGE-COUNTER, the standard gives no size and no usage, so WiseOwl COBOL takes
+    /// <item>LINE-COUNTER / PAGE-COUNTER, the standard gives no size and no usage, so Wise Owl COBOL takes
     /// GnuCOBOL's: an unsigned 32-bit binary integer (<c>CB_USAGE_UNSIGNED_INT</c>,
     /// cobc/tree.c <c>build_report</c>), capacity 4,294,967,295 (docs/conformance, D-COUNTER-REGISTERS).
     /// It is <see cref="PicInfo.ReportCounterItem"/>, read here and nowhere else.</item>
@@ -276,7 +276,7 @@ internal static class AlgebraicRanges
     /// "temporary elementary data item" §2023:15.4 places it in, for a function whose value is not a binary64 (that
     /// family is asked on its own bits by <c>CobolFloatClass</c>, whose extremes are binary64's). §2023:15.4.1 leaves the
     /// characteristics and representation of the returned value to the implementor under native arithmetic, and
-    /// WiseOwl COBOL's determination (docs/conformance DOC-A.1-92) fixes it:
+    /// Wise Owl COBOL's determination (docs/conformance DOC-A.1-92) fixes it:
     /// <list type="bullet">
     /// <item><paramref name="standardDecimal"/>, a value carried as the SDIDI (NUMVAL / NUMVAL-C in every mode,
     /// every function under a standard arithmetic mode): the SDIDI's own extremes, the same text

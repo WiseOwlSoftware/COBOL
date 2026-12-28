@@ -56,14 +56,14 @@ When the file connector is external, every VALUE OF clause in the run unit for t
 the implementor specifies the consistency rules ([§1985:VII.3.9.4 GR2](../../../../standard/1985/section-vii/#vii-3-9-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL reads and writes no labels (see the [LABEL RECORDS clause](../label-records-clause/)), so the clause has
+Wise Owl COBOL reads and writes no labels (see the [LABEL RECORDS clause](../label-records-clause/)), so the clause has
 no effect at run time. Implementor-name-1 may be any word: no label field is checked, so no name is checked against
 a list (the conformance statement, section 3.7). The compiler accepts the clause at `--std 85` and reports it with the
 obsolete-element warning [COBOL0903](../../../../reference/diagnostics/cobol0903/).
@@ -96,7 +96,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-WiseOwl COBOL processes no labels, so the label field FILE-ID is neither written nor checked, and the file holds only
+Wise Owl COBOL processes no labels, so the label field FILE-ID is neither written nor checked, and the file holds only
 the program's record ([§1985:VII.3.9.4 GR1](../../../../standard/1985/section-vii/#vii-3-9-4-gr1)). The compiler warns that the clause is obsolete (COBOL0903).
 
 ```cobol edition=85 format=fixed

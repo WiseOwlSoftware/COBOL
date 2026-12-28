@@ -3,7 +3,7 @@
   "program-names of outermost programs, object-class-names, function-prototype-names, interface-names, method-names,
   program-prototype-names, property-names, and user-function-names", and the "data-names, file-names, and record-names of items described
   with the EXTERNAL attribute". It states the rule for a run unit, which no compilation sees whole, and leaves open whether a name the
-  user did not write takes part. **WiseOwl COBOL:** (1) The check is made of one compilation group, over every name on the list that the
+  user did not write takes part. **Wise Owl COBOL:** (1) The check is made of one compilation group, over every name on the list that the
   group writes: a definition, a prototype, a REPOSITORY specifier, a METHOD-ID, a PROPERTY clause or property method, an EXTERNAL item. A
   name with an AS phrase takes part as its literal; names compare by the mapping of A.1 item 68, so without regard to case. (2) The kinds
   are the program, the function, the class, the interface, the method, the property, the EXTERNAL data item (a record is one) and the

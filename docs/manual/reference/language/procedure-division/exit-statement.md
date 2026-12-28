@@ -110,7 +110,7 @@ EXIT PARAGRAPH appears only in a paragraph ([§2023:14.9.14.3 SR10](../../../../
   mechanism of the section ([§2023:14.9.14.4 GR7](../../../../standard/2023/clause-14-9-14/#14-9-14-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -125,7 +125,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - **EXIT PERFORM in a loop inside an exception-checking PERFORM** (D-EXIT-PERFORM-NESTED). The innermost PERFORM is the
   one meant, so EXIT PERFORM and EXIT PERFORM CYCLE work in the loop.
-- **Statement placement** (D-SEQ). WiseOwl COBOL checks the EXIT placement rule at compile time at every edition.
+- **Statement placement** (D-SEQ). Wise Owl COBOL checks the EXIT placement rule at compile time at every edition.
 - **A .NET host** (DOC-A.1-65). When a host activates a program that executes EXIT PROGRAM, the host's call returns
   normally. The [.NET interoperability](../../../../dotnet-interop/) chapter describes the entry point.
 - **Archaic feature.** With `--std 2023`, EXIT PROGRAM draws the warning COBOL0903.
@@ -147,10 +147,10 @@ For COBOL-85, see [EXIT statement](../../../../reference/1985/procedure-division
   GLOBAL
   ([§2014:14.9.13.3 GR2](../../../../standard/2014/clause-14-9-13/#14-9-13-3-gr2),
   [§2002:14.8.13.3 GR2](../../../../standard/2002/clause-14-8-13/#14-8-13-3-gr2)). COBOL 2023 has no rule that sets it,
-  and WiseOwl COBOL never raises it at `--std 2023` (D-GLOBAL-EXIT).
+  and Wise Owl COBOL never raises it at `--std 2023` (D-GLOBAL-EXIT).
 - The 2002 and 2014 texts require the sentence of EXIT to be the only one in its paragraph, and do not mention a section
   without paragraphs ([§2014:14.9.13.2 SR1](../../../../standard/2014/clause-14-9-13/#14-9-13-2-sr1),
-  [§2002:14.8.13.2 SR1](../../../../standard/2002/clause-14-8-13/#14-8-13-2-sr1)). WiseOwl COBOL accepts it there at every
+  [§2002:14.8.13.2 SR1](../../../../standard/2002/clause-14-8-13/#14-8-13-2-sr1)). Wise Owl COBOL accepts it there at every
   edition.
 <!-- /hand:editions -->
 

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The WARNING pin of a conformance test (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>, carried as <see cref="SuiteTest.Warns"/>;
-/// DESIGN-conformance-suite.md §4, §9): a program WiseOwl compiles and warns of is judged by its verdict AND by the
+/// DESIGN-conformance-suite.md §4, §9): a program Wise Owl compiles and warns of is judged by its verdict AND by the
 /// warning. The five flagged tests of the 1985 declaratives rows exercise the flagged arm of <see cref="ConformanceSuiteRunner.Judge"/>;
 /// the PLANTED tests here exercise the accepted arm, which no suite test reaches, and each assertion fails when the check is missing.
 /// </summary>
@@ -16,7 +16,7 @@ public sealed class ConformanceSuiteWarnsTests
 {
     private const string Edition = "85";
 
-    /// <summary>A program whose declarative section PERFORMs a nondeclarative paragraph (§1985:VII.4.6.4 GR2): WiseOwl compiles it with
+    /// <summary>A program whose declarative section PERFORMs a nondeclarative paragraph (§1985:VII.4.6.4 GR2): Wise Owl compiles it with
     /// warning COBOL2375 and runs it (the declarative never runs: the file is never opened).</summary>
     private const string ViolatingProgram = """
                IDENTIFICATION DIVISION.

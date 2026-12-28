@@ -325,7 +325,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <summary>
     /// The reference set: the framework's reference assemblies (<see cref="AssemblyPackager.ReferenceAssemblyPaths"/>,
     /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
-    /// host project can build against it) and the WiseOwl COBOL runtime the program is deployed with.
+    /// host project can build against it) and the Wise Owl COBOL runtime the program is deployed with.
     /// Cached for the process lifetime, both are stable per process, and building the set does ~160
     /// <see cref="MetadataReference.CreateFromFile(string, MetadataReferenceProperties, DocumentationProvider)"/> calls; the in-process test battery compiles thousands
     /// of times per run. Every file of it is there and whole, or the set is not built: the two
@@ -342,7 +342,7 @@ public sealed class RoslynBackend : TreePrinterBackend
         var refs = AssemblyPackager.ReferenceAssemblyPaths
             .Select(static p => (MetadataReference)MetadataReference.CreateFromFile(p))
             .ToList();
-        // The WiseOwl COBOL runtime the generated program calls (CobolNum / CobolString).
+        // The Wise Owl COBOL runtime the generated program calls (CobolNum / CobolString).
         refs.Add(MetadataReference.CreateFromFile(AssemblyPackager.RuntimePath));
         return [.. refs];
     }

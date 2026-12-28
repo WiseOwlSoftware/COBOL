@@ -74,7 +74,7 @@ The description of each key, its position in the record and the number of altern
 file was created ([§2023:12.4.5.6.4 GR3](../../../../standard/2023/clause-12/#12-4-5-6-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -85,7 +85,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL provides the SOURCE phrase (**DOC-A.3-40**).
+Wise Owl COBOL provides the SOURCE phrase (**DOC-A.3-40**).
 
 A key that follows a variable-length member of its record is measured at its furthest position, with each such member
 at its largest size, and must still end within the minimum record size (**D-KWV**).

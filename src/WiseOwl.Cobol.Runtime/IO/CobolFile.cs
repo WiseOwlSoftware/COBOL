@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime.Values.Text;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The static file-I/O facade the WiseOwl COBOL backend emits calls to: a pure DELEGATOR onto the one
+/// The static file-I/O facade the Wise Owl COBOL backend emits calls to: a pure DELEGATOR onto the one
 /// <see cref="FileRegistry"/> (polymorphic connector dispatch). The compiler registers every
 /// SELECTed file at program start, then emits a verb call per file statement; the connector owns the ISO §2023:9.1.13
 /// status machine. Records cross this boundary as their <b>character image</b> (a <see cref="string"/>): the

@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 internal enum ObservedOutcome { Done, Crashed, Hung }
 
 /// <summary>
-/// One operation the in-process runner performed for a test, in the terms of the WiseOwl adapter's operations (<c>compile</c>,
+/// One operation the in-process runner performed for a test, in the terms of the Wise Owl adapter's operations (<c>compile</c>,
 /// <c>flag</c>, <c>run</c>): what <c>run.py</c> would read of the same operation done by the <c>cobol</c> command or the program's
 /// own process.
 /// </summary>

@@ -64,7 +64,7 @@ public sealed class ClassConditionDifferentialTests
         string source = Program(ws, proc);
         string want = CutRunner.Normalize(expected);
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(want, cout);                       // ISO §2023:8.8.4.4.4 GR3 n)2
     }
 }

@@ -45,7 +45,7 @@ argument-2. The standard illustrates the rule with four cases:
 | -11 | -5 | -1 |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

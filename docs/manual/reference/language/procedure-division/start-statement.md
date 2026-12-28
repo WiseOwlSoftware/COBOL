@@ -116,7 +116,7 @@ START FIRST positions at record 1 ([§2023:14.9.41.4 GR20](../../../../standard/
 device cannot position there, the status is '23' and START is unsuccessful.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

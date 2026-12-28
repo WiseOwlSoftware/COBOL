@@ -227,7 +227,7 @@ condition, a Procedure Division header, an inline method invocation argument, or
 data-pointer may also appear in the RETURNING phrase of ALLOCATE and in FREE ([§2023:13.18.60.3 SR9](../../../../standard/2023/clause-13-18-60/#13-18-60-3-sr9)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -268,7 +268,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 - **DOC-A.1-86** (Annex A.1, implementor-defined): Format validation — the rules for checking items of usages other than display or national
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:13.18.60.4 GR16](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr16)
 - [§2023:13.18.60.4 GR17](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr17)
@@ -277,7 +277,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL fixes each representation the rules leave to the implementor. Only BIT needs filler for alignment.
+Wise Owl COBOL fixes each representation the rules leave to the implementor. Only BIT needs filler for alignment.
 
 - **DISPLAY** (**DOC-A.1-209**): one byte per character position. **NATIONAL** (**DOC-A.1-213**): two bytes per
   position, one UTF-16 code unit, most significant byte first.
@@ -300,7 +300,7 @@ WiseOwl COBOL fixes each representation the rules leave to the implementor. Only
 - **BIT** (**D-USAGE-BIT**): 8 bits to a byte. A bit item right after an elementary bit item of the same level takes the
   next bit; any other bit item starts a new byte, and filler bits complete a partial byte.
 
-WiseOwl COBOL also accepts COMP-1, COMP-2, COMP-3, COMP-4 and COMP-5, which the standard does not define. With
+Wise Owl COBOL also accepts COMP-1, COMP-2, COMP-3, COMP-4 and COMP-5, which the standard does not define. With
 `--flag-extensions` each one draws [COBOL2894](../../../../reference/diagnostics/cobol2894/). COMP-1 and COMP-2 are single and double floating point, COMP-3 is packed decimal, COMP-4 is BINARY, and COMP-5 is
 binary over the full range of its bytes.
 <!-- /hand:specifics -->
@@ -327,7 +327,7 @@ The other rules of the 2014 and 2002 editions have the same effect for the usage
 **Three representations of one number.** The program moves -1234 to a BINARY item, adds 1, and doubles it into a
 PACKED-DECIMAL item; the results are those of decimal arithmetic
 ([§2023:13.18.60.4 GR2](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr2)). The sizes of the three groups are
-WiseOwl COBOL's choices: four digits take 4 bytes as DISPLAY, 2 as BINARY (**DOC-A.1-205**) and 3 as PACKED-DECIMAL
+Wise Owl COBOL's choices: four digits take 4 bytes as DISPLAY, 2 as BINARY (**DOC-A.1-205**) and 3 as PACKED-DECIMAL
 (**DOC-A.1-215**).
 
 ```cobol edition=2023 format=free
@@ -419,7 +419,7 @@ size error 255
 <!-- generated:diagnostics -->
 - [COBOL0813](../../../../reference/diagnostics/cobol0813/) (error): The class or interface a USAGE OBJECT REFERENCE description names, or the declared class of an INVOKE receiver, is not…
 - [COBOL0881](../../../../reference/diagnostics/cobol0881/) (error): A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO…
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1521](../../../../reference/diagnostics/cobol1521/) (error): A PICTURE clause is written for an item of a floating-point usage, which is picture-less.
 - [COBOL1533](../../../../reference/diagnostics/cobol1533/) (error): A strongly-typed group item may not appear in a class condition.
 - [COBOL1564](../../../../reference/diagnostics/cobol1564/) (error): USAGE FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 binary128, decimal64, decimal128…

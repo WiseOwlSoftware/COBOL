@@ -144,7 +144,7 @@ The clauses have their own pages: [EXTERNAL](../external-clause/), [GLOBAL](../g
 [CODE-SET](../code-set-clause/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

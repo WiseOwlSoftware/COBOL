@@ -1,5 +1,5 @@
 ---
-title: WiseOwl COBOL — Knowledge Base Index
+title: Wise Owl COBOL — Knowledge Base Index
 area: index
 status: draft
 last_updated: 2026-07-23
@@ -8,7 +8,7 @@ tags:
   - index
 ---
 
-# WiseOwl COBOL — Knowledge Base
+# Wise Owl COBOL — Knowledge Base
 > ⚠️ **Role: derived navigational layer — NOT authoritative.** This vault is a paraphrased "second brain" over
 > `docs/*` and the source. The canonical SSOTs are the repo docs (design → [[docs/DESIGN]]; plan →
 > [[docs/REARCHITECTURE_PLAN]] §0; map → [[docs/DOC_INDEX]]). **When a note and a doc disagree, the doc
@@ -16,7 +16,7 @@ tags:
 > Notes are best-effort with a `last_updated` stamp — refresh, don't diverge. Tracking & docs-integration setup:
 > [[kb/Context/Vault & Docs Integration]].
 
-> A cross-linked "second brain" for the **WiseOwl COBOL** compiler: a commercial-quality,
+> A cross-linked "second brain" for the **Wise Owl COBOL** compiler: a commercial-quality,
 > decades-sustainable COBOL compiler that translates standard COBOL into **idiomatic, typed-native C#**
 > compiled by **Roslyn** into a .NET assembly. Built from the **ISO/IEC 1989:2023** specification with
 > correct support for all prior editions (**1985 / 2002 / 2014**).

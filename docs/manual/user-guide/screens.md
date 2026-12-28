@@ -5,7 +5,7 @@ sidebar:
   order: 13
 ---
 
-WiseOwl COBOL provides screen handling whole: the SCREEN SECTION and every clause of a screen description entry, the
+Wise Owl COBOL provides screen handling whole: the SCREEN SECTION and every clause of a screen description entry, the
 screen formats of ACCEPT and DISPLAY, `SET screen-name ATTRIBUTE`, the `CURSOR` and `CRT STATUS` clauses of the
 SPECIAL-NAMES paragraph and the EC-SCREEN exception conditions. It is the optional module of ISO/IEC 1989:2023
 Annex A.4.2 and of ISO/IEC 1989:2014 Annex A.4.1, and the processor-dependent screen facility of ISO/IEC 1989:2002

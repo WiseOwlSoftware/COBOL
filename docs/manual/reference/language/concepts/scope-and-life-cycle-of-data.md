@@ -113,7 +113,7 @@ longer exists or because the pointer points elsewhere ([§2023:8.6.5 p2](../../.
   ([§2023:8.6.7 GR3](../../../../standard/2023/clause-8-6/#8-6-7-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

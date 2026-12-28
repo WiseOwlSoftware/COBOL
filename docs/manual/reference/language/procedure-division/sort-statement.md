@@ -212,7 +212,7 @@ keys are equal, the next key decides ([§2023:14.9.40.4 GR19](../../../../standa
 ([§2023:14.9.40.4 GR3](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr3)). Without it their order is undefined ([§2023:14.9.40.4 GR4](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -239,7 +239,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-SWK**: WiseOwl COBOL sorts a file in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY`
+**D-SWK**: Wise Owl COBOL sorts a file in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY`
 environment variable sets another, and writes sorted runs to temporary files beyond it, in the directory
 `WISEOWL_COBOL_SORT_TMPDIR` names or the host's temporary directory. The temporary files never outlive the SORT
 statement. The sort is stable, so records with equal keys come back in input order even without DUPLICATES. A portable

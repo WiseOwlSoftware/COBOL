@@ -53,7 +53,7 @@ For an external file connector, every file control entry in the run unit for tha
 mode ([§2023:12.4.5.3 GR1](../../../../standard/2023/clause-12/#12-4-5-3-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

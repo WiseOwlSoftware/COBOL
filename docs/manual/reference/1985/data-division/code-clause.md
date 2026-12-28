@@ -38,7 +38,7 @@ The RWCS places literal-1 in the first two character positions of each report wr
 count in the size of the logical record ([§1985:XIII.3.6.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-6-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -51,7 +51,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-A record of a WiseOwl COBOL report file is the two code characters followed by the print line, written as plain text
+A record of a Wise Owl COBOL report file is the two code characters followed by the print line, written as plain text
 (**DOC-A.1-159**). When the file description gives the record a size, the code takes two of its positions, and a
 record too short to hold the code is refused at compile time.
 <!-- /hand:specifics -->

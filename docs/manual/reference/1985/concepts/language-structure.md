@@ -75,7 +75,7 @@ separator except an opening quotation mark, where the space is part of the liter
 ([§1985:IV.4.2.1 SR9](../../../../standard/1985/section-iv/#iv-4-2-1-sr9)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

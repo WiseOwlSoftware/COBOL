@@ -160,7 +160,7 @@ If both are true and more than one element satisfies all the conditions, the sea
 elements the index indicates is undefined ([§2023:14.9.37.4 GR7](../../../../standard/2023/clause-14-9-37/#14-9-37-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -173,7 +173,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- **How SEARCH ALL moves** (**DOC-A.1-170**). WiseOwl COBOL makes a binary search by the keys your WHEN phrase tests. It
+- **How SEARCH ALL moves** (**DOC-A.1-170**). Wise Owl COBOL makes a binary search by the keys your WHEN phrase tests. It
   relies on the order the KEY phrase states: in a table that is not in that order it can miss an element that satisfies
   the WHEN phrase, but it never succeeds at one that does not. Search an unordered table with format 1, or sort it first.
   An empty table is unsuccessful with the index at 1. After an unsuccessful search the index holds the last element

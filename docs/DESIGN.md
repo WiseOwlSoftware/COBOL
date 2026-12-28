@@ -1,13 +1,13 @@
-# WiseOwl COBOL — Consolidated Design (SSOT)
+# Wise Owl COBOL — Consolidated Design (SSOT)
 
-> **Status: LIVE / authoritative.** This is the single, internally-consistent source of truth that the WiseOwl COBOL
+> **Status: LIVE / authoritative.** This is the single, internally-consistent source of truth that the Wise Owl COBOL
 > implementation follows. It synthesizes the 11 subsystem designs (pipeline, data-model, numeric, control-flow,
 > redefines/renames, string-ops, files, interprogram, OO, conditions/exceptions, intrinsics/registers) into one
 > coherent design, reconciling every cross-subsystem conflict. Where two subsystem designs disagreed, the loser is
 > named explicitly (see §14, Cross-Cutting Consistency). It refines `docs/ARCHITECTURE.md` (the thin
 > overview) and supersedes any contradicting statement in it (notably the §3 `decimal` rows — see §3.1 below).
 >
-> **Project:** WiseOwl COBOL — a greenfield compiler translating COBOL → idiomatic, typed-native **C# source**, compiled
+> **Project:** Wise Owl COBOL — a greenfield compiler translating COBOL → idiomatic, typed-native **C# source**, compiled
 > by **Roslyn**. New compiler in `src/WiseOwl.Cobol.Compiler` + the model, the bound tree and the back-end contract in `src/WiseOwl.Cobol.Model` + the lowering of the bound tree to emit text in `src/WiseOwl.Cobol.Lowering` + the C# back end in `src/WiseOwl.Cobol.Backend.CSharp` + `src/WiseOwl.Cobol.Cli` (exe `cobol`) + `src/WiseOwl.Cobol.Runtime`;
 > the reused front-end (ANTLR lexer/parser/preprocessor) is extracted into `src/WiseOwl.Cobol.Frontend` (§17/G0 — DONE;
 > front-end namespaces are `WiseOwl.Cobol.Frontend.*`; the legacy tree is deleted, P15 Cut 2). The legacy byte-array
@@ -54,7 +54,7 @@ C# mapping with worked examples + hard problems + edge cases + ISO citations):
 | §12/§7 | The LOCALE facility (Annex A.4.9 — locale state, collation, classification, monetary editing, the locale intrinsics, STANDARD-COMPARE) | `docs/rearchitecture/DESIGN-locale-facility.md` (implemented whole, the A.4.9 claim included; owner decisions Q1–Q4 in its header) |
 | §7/§12 | The collation ENGINE (the derived CLDR/UCA table, keys, streaming compare, tailoring — the substrate the locale facility's `CobolCollation` carrier and STANDARD-COMPARE run on), the CLDR LOCALE LOADER (every CLDR locale's rules → its table + settings), the KEY CACHE, and the runtime's text-processing overview | `src/WiseOwl.Cobol.Runtime/README.md` (the overview: the six subsystems and their pipelines); `src/WiseOwl.Cobol.Runtime/Collation/README.md` (generator `scripts/collation/`, data provenance `data/unicode/SOURCES.md`); `Collation/CLDR/README.md`; `Collation/Cache/README.md`; `Unicode/README.md` (normalization); `Unicode/Segmentation/README.md` (grapheme clusters) |
 | §9/§10 | The §2023:8.13 EXTERNAL REPOSITORY — the compiled assembly's metadata + the `WiseOwl.Cobol.Runtime.Repository` attribute family as the repository; the ONE `RepositoryResolver` (group provider, then metadata provider, documented search order) every REPOSITORY specifier kind resolves through; name-scoped facts recorded as externalized identities; `--repository-update` / `--repository-check` / `--repository DIR` / `--reference`; cross-assembly classes, interfaces, parameterized definitions and expansions; the locator shared with the run-time probe and the deployment contract; the TYPED ACTIVATION BOUNDARY (`Enter<TProto>`/`Leave`, a prototype interface per signature in its carrier, `ref T + bool` parameters, the dynamic door as a generated adapter onto the typed `Entry`, per-assembly namespaces) and the .NET-platform evaluation the owner requested | `docs/rearchitecture/DESIGN-external-repository.md` (owner decision kb/Work PB1099 Q3; the metadata provider, REPO-1 … -12 and the four options are built; slice 8, OO across assemblies, is its own work item) |
-| §8/§9 | The communication facility of COBOL-85 and 2002 (ISO/IEC 1989:2002 Annex A): the COMMUNICATION SECTION, its statements and WiseOwl COBOL's message control system, a paged store with a socket bell | `docs/rearchitecture/DESIGN-communication-facility.md` |
+| §8/§9 | The communication facility of COBOL-85 and 2002 (ISO/IEC 1989:2002 Annex A): the COMMUNICATION SECTION, its statements and Wise Owl COBOL's message control system, a paged store with a socket bell | `docs/rearchitecture/DESIGN-communication-facility.md` |
 | §8/§9 | The asynchronous messaging facility of COBOL 2023 (§2023:14.9.38 SEND, §2023:14.9.31 RECEIVE, USAGE MESSAGE-TAG): the language, the message-tag type, binding, code generation and its peer transport over AF_UNIX sockets | `docs/rearchitecture/DESIGN-message-control.md` |
 | §8/§9 | The VALIDATE facility of COBOL 2002 and later (§2002:14.8.46 and the validation clauses): bind-time expansion into a per-element plan, the five stages, the internal indicator, VALIDATE-STATUS (DESIGN, not yet built) | `docs/rearchitecture/DESIGN-validate-facility.md` |
 | §2 | The SOURCE LISTING (required at `--std 85`, §1985:IV.7.1; implementor-defined later): ONE listing model in the `WiseOwl.Cobol.Listing` assembly, built from two inputs, the source with its provenance and the one symbol table (`SymbolTable`: every name, its attributes and its occurrences), with diagnostics and the PDB's object-code map placed by source position; backend-neutral (no generated-source reference); paginated text, hyperlinked HTML and versioned JSON with a generated schema; the one compilation timestamp shared with DATE-COMPILED and WHEN-COMPILED (kb/Work PB5925). Built: the text listing and `--listing`, the 1985 minimum; the JSON listing, `--listing-format` and the generated `listing-v1.schema.json`; diagnostics placed on their lines and summarised, as records with their citations as data, with the summary's table of flagged constructs by edition (each edition flag a fact on its diagnostic, `EditionFlag`); the directive hooks (`>>LISTING` with PUSH / POP, `>>PAGE`, COPY SUPPRESS, `>>DISPLAY` into the listing and the lines REPLACE changed) witnessed at 2002, 2014 and 2023 by their own texts; the options section, the program map, the statistics and verb counts, and `--listing-sections`; the symbol table (`WiseOwl.Cobol.Symbols`), the data map and file map, the program attributes and the margin; a classifying label on every name slot of the grammar (`ref`, `qual`, `def`, `nn`, `name`), computed from the parser's ATN; one sequence point per COBOL statement and a portable PDB beside the assembly (a .NET debugger steps through COBOL source), the object-code map and the object code read back from the assembly and its PDB, each method's exception-handling clauses printed among the instructions as ILDASM prints them (`.try`, `catch <Type>`, `filter`, `finally`, `fault`, nested and indented); every class of name owned by `SymbolTable` in the binder layer and identified through it from its written words (`Identify`, `IdentifyDataName`, `IdentifyConditionName`), each entry made where its name is declared (`EntryStore`, a `SymbolId` handed back with every identification); every reference the program writes recorded as an occurrence of its entry, classified read, written or modified through `BoundStores.StorePositionsAmong`, the cross-reference section (`xref`) with the PERFORM and CALL graphs, each source line's names and a statement line's margin; the hyperlinked HTML page (`--listing-format html`, `BASE.lst.html`: one self-contained file, every line present with the lines the text listing omits folded and greyed, each inclusion a folding block, each diagnostic under its line with its column marked and linked from the summary, each statement's object code under its line, the records and names linked to each other, the source coloured from the compiler's own reading at the edition in force) and the section visitor `IListingSectionVisitor<T>` both renderers walk; every format streamed to its file. What the design leaves is DESIGN-listing.md section 11, "What is not built") | `docs/rearchitecture/DESIGN-listing.md` |
@@ -204,7 +204,7 @@ Every node that stands for something the binder could not give a meaning to is o
 that records itself on `EditionContext`: `BoundRejected`, and the value-channel `BoundExprError` /
 `BoundOperandError` / `BoundBoolError` / `BoundConditionError`, each wrapping the one failure payload `BoundFailure` and made
 only by its generic factories: `Refused<T>` (the source is wrong; the site reported the rule —
-`Report<T>(edition, rule, message, feature)` does both), `Unbuilt<T>` (a legal shape WiseOwl COBOL has not built) or `Carry<T>`
+`Report<T>(edition, rule, message, feature)` does both), `Unbuilt<T>` (a legal shape Wise Owl COBOL has not built) or `Carry<T>`
 (the same failure moved to another value channel, or a deferred reference already on the unbuilt ledger). The ONE funnel every statement passes, `StatementBinder.BindStatement`, reads the ledger:
 a statement that bound a refusal and drew no error fails the compile with the internal COBOL2362 (a refused
 condition keeps COBOL2319), and a statement that drew no error announces its `BoundUnsupported` or its first
@@ -1265,7 +1265,7 @@ Instance methods are `virtual` by default (COBOL forbids implicit hiding, §2023
 `override`; FINAL→`sealed override`; ABSTRACT→`abstract`. BY REFERENCE → typed `ref` (§2023:9.3.6 match-rule 3c requires
 same class/category — so `ref` is conformant); RETURNING → C# return value. **Parametric polymorphism is DECLINED, not
 merely deferred** — an OPTIONAL element (ISO **§2023:9.3.5.3**, rule 7 "Parametric polymorphism is an optional feature in
-this Working Draft International Standard"; Annex **A.4.10 item 3**) whose support WiseOwl COBOL does not claim: a duplicate
+this Working Draft International Standard"; Annex **A.4.10 item 3**) whose support Wise Owl COBOL does not claim: a duplicate
 method name in one class is refused BY NAME with `COBOL0822`, naming the facility and its A.4.10 item. (`PIC 9(4)`/`PIC 9(8)`
 both map to `long`, so two methods of one class would collide in the emitted type anyway.) Two methods of one name in different
 classes of a lineage are not the option: docs/OO_DESIGN.md "Method resolution". This paragraph and the
@@ -1734,7 +1734,7 @@ a `RefMod` beside the multi-operand verbs — RefMod/SpliceInto live on `CobolSt
 
 ### 14.10 Diagnostic numbering (settled for new diagnostics)
 
-Every WiseOwl COBOL diagnostic carries ONE prefix, **`COBOL####`**, in ONE number space (owner decision,
+Every Wise Owl COBOL diagnostic carries ONE prefix, **`COBOL####`**, in ONE number space (owner decision,
 kb/Work PB3575): the parser's series is `COBOL0001`-`COBOL0313`, every other compiler diagnostic is `COBOL0400` and up
 (conditions start at `COBOL07xx`), each registered in `DiagnosticCatalog` and numbered from the next free code `session_probe.py`
 prints; the COPY preprocessor's codes are `CBL####`. The two series never overlap. **Named loser:** reusing the
@@ -1762,7 +1762,7 @@ everywhere (§11.1); conditional phrases are always active. The differential har
 2. **Standard-vs-native arithmetic.** v1 ships **NATIVE** arithmetic only (`Int128` fixed-point, §6.2 — fully
    conformant as the default, what the 364-NIST corpus uses). `ARITHMETIC IS STANDARD-DECIMAL` (decimal128, 34
    digits) is incompatible with the locked substrate AND with .NET `decimal`. DECISION NEEDED: (a) permanently scope
-   WiseOwl COBOL to native arithmetic (**recommended**), or (b) later add a quarantined decimal-float intermediate type
+   Wise Owl COBOL to native arithmetic (**recommended**), or (b) later add a quarantined decimal-float intermediate type
    usable ONLY under `ARITHMETIC IS STANDARD-DECIMAL`. STANDARD-BINARY is spec-obsolete → stays unimplemented. Also
    confirm `DIV_GUARD_DIGITS = 14` against the NIST division-rounding tests in G5.
 
@@ -1935,7 +1935,7 @@ engine is in neither the test graph (its differential files are committed golden
 at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); one guard drives `cobol`. Of Cut 3 the static runtime façades are gone, and the final
 architecture/doc pass and the ISO §4.2 conformance document remain; the runtime's root namespace is
 its assembly's, `WiseOwl.Cobol.Runtime` (kb/Work PB3837) (`docs/REARCHITECTURE_PLAN.md` PHASE-15).
-**Checkpoint:** full guard green on WiseOwl COBOL alone; the architecture doc + this SSOT reconciled.
+**Checkpoint:** full guard green on Wise Owl COBOL alone; the architecture doc + this SSOT reconciled.
 
 ---
 
@@ -2080,7 +2080,7 @@ lower → print boundary, generic dispatch, size as a smell) and the C# 15+ / .N
 **OWNER-CONFIRMED.** All four consequential forks were reviewed with the owner and the **recommended**
 option chosen for each: **#1** mixed-USAGE REDEFINES → confined byte[] pun (in-memory program data stays 100% typed);
 **#9** control flow → PC-dispatcher for v1, idiomatic "pretty pass" later; **#2** arithmetic → native only
-(ARITHMETIC IS STANDARD-DECIMAL out of scope); **conformance** → the differential harness (originally legacy vs WiseOwl COBOL
+(ARITHMETIC IS STANDARD-DECIMAL out of scope); **conformance** → the differential harness (originally legacy vs Wise Owl COBOL
 identical stdout; now the committed goldens, R69). The remaining items below stand as the mechanical defaults (owner reviewed the full list).
 
 1. **Byte-at-boundaries (REDEFINES Tier C + file records).** DECISION: in-memory **program data is 100% typed** (no

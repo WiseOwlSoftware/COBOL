@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// ISO §2023:14.9.6.4 GR2: the partition every physical file falls into, and the one place WiseOwl COBOL's medium
+/// ISO §2023:14.9.6.4 GR2: the partition every physical file falls into, and the one place Wise Owl COBOL's medium
 /// determination is written down.
 ///
 /// <para>GR2: <i>"For the purpose of showing the effect of various types of CLOSE statements as applied to
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// which is what makes this an enum on the connector rather than a sentence in a comment. The determination
 /// lives here alone, in one enum, and `docs/conformance` §2 agrees with it.</para>
 ///
-/// <para>WiseOwl COBOL's determination is not free, it is forced by the status the compiler already reports.
+/// <para>Wise Owl COBOL's determination is not free, it is forced by the status the compiler already reports.
 /// §2023:9.1.13.2 GR6 defines '07' as <i>"An OPEN or CLOSE statement is successfully executed but a CLOSE
 /// statement with the NO REWIND, REEL/UNIT, or FOR REMOVAL phrase or an OPEN statement with the NO REWIND
 /// phrase references a physical file on a non-reel/unit medium"</i>, '07' exists only on a non-reel/unit
@@ -76,7 +76,7 @@ internal enum CloseSymbol
     /// <summary>b) No rewind of current reel: <i>"The current unit is left in its current position."</i></summary>
     NoRewindCurrentReel = 1 << 1,
     /// <summary>c) Close file, <i>"Closing operations specified by the implementor are executed."</i>
-    /// (Annex A.1 item 24: those operations are a required documented implementor item; WiseOwl COBOL's are
+    /// (Annex A.1 item 24: those operations are a required documented implementor item; Wise Owl COBOL's are
     /// stated in `docs/conformance` §7's A.1 item 24 row.)</summary>
     CloseFile = 1 << 2,
     /// <summary>d) Unit removal: <i>"The current unit is rewound, when applicable, and the unit is logically
@@ -149,7 +149,7 @@ internal static class Table14
 
     /// <summary>The symbols that can only be performed on a reel/unit-structured medium: a, b, d and f, every
     /// one of which manipulates a unit, a volume pointer or a reel position. §2023:14.9.6.4 GR2 puts no supported
-    /// WiseOwl COBOL medium in category (b) or (c) (see <see cref="PhysicalFileCategory"/>), so no cell this
+    /// Wise Owl COBOL medium in category (b) or (c) (see <see cref="PhysicalFileCategory"/>), so no cell this
     /// dispatch can reach contains one; <see cref="CloseStatement"/> treats their appearance as a compiler defect
     /// rather than silently performing a subset of the cell.</summary>
     public const CloseSymbol UnitStructuredOnly =

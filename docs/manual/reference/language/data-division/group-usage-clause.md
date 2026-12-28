@@ -59,7 +59,7 @@ or implied, is an alphanumeric group item
 ([§2023:13.18.29.4 GR3](../../../../standard/2023/clause-13-18-29/#13-18-29-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

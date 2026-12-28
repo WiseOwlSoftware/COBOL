@@ -56,7 +56,7 @@ Turning the facility on or off needs no recompilation ([§1985:XV.1.3.4 p1](../.
 effect on a program compiled without WITH DEBUGGING MODE ([§1985:XV.1.3.4 p2](../../../../standard/1985/section-xv/#xv-1-3-4-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -67,7 +67,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's object time switch is the environment variable `WISEOWL_COBOL_DEBUG`, read when the run unit first
+Wise Owl COBOL's object time switch is the environment variable `WISEOWL_COBOL_DEBUG`, read when the run unit first
 needs it, or the same setting made by a host that embeds the runtime. `OFF` takes the facility away; `ON`, an empty
 value or no variable at all gives it (compared without regard to case); any other value stops the run with a message
 that names the variable. So a program compiled WITH DEBUGGING MODE runs its debugging sections by default, and the

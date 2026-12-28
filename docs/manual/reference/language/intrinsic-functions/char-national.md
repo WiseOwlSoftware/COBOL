@@ -34,14 +34,14 @@ value of the argument ([§2023:15.16.1 p1](../../../../standard/2023/clause-15/#
 **Argument.** Argument-1 is an integer ([§2023:15.16.3 AR1](../../../../standard/2023/clause-15/#15-16-3-ar1)). Its value is greater than zero and no greater than the
 number of positions in the national program collating sequence ([§2023:15.16.3 AR2](../../../../standard/2023/clause-15/#15-16-3-ar2)).
 
-If the value of argument-1 breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns one space (entry **DOC-A.1-90**).
+If the value of argument-1 breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns one space (entry **DOC-A.1-90**).
 
 **Returned value.** The value is the character at that position of the sequence ([§2023:15.16.4 RV1](../../../../standard/2023/clause-15/#15-16-4-rv1)). When more than one
 character has the position, the value is the first character defined for it. When the order of those characters is
 undefined, the implementor chooses one, and every reference returns the same one ([§2023:15.16.4 RV2](../../../../standard/2023/clause-15/#15-16-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

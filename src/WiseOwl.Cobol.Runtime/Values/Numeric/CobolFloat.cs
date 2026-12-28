@@ -266,7 +266,7 @@ public static class CobolFloat
     /// <para>Scope. GR6 d)4.a binds a receiver "described with a standard floating-point usage": FLOAT-BINARY-32
     /// and FLOAT-BINARY-64 here (§2023:13.18.60.4 GR14/GR15). For COMP-1/COMP-2/FLOAT-SHORT/FLOAT-LONG/FLOAT-EXTENDED
     /// §2023:14.6.8.3 GR1 instead says "the implementor specifies any exception conditions that might be set to
-    /// exist during data conversion", and WiseOwl COBOL's determination is the same condition:
+    /// exist during data conversion", and Wise Owl COBOL's determination is the same condition:
     /// one rule for every float receiver, published in docs/conformance.</para></summary>
     /// <param name="src">The value the MOVE stores.</param>
     /// <param name="single">Whether the receiving item is binary32, and not binary64.</param>
@@ -558,7 +558,7 @@ public static class CobolFloat
     // floating-point, evaluates in binary64 (docs/conformance DOC-A.1-123), so binary64's range is the intermediate
     // data item's range, and §2023:14.7.5 case 5 makes an operation leaving it the size error condition "if native
     // arithmetic is in effect and the implementor defines that the range of values allowed for the intermediate
-    // data item is to be checked", which WiseOwl COBOL defines (DOC-A.1-179). The no-phrase rule 3 names the
+    // data item is to be checked", which Wise Owl COBOL defines (DOC-A.1-179). The no-phrase rule 3 names the
     // condition: "farther from zero or nearer to zero than is allowed for the intermediate data item",
     // EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW. "Nearer to zero than allowed" is a nonzero exact
     // result that rounds to zero: a subnormal is a binary64 value (ISO/IEC 60559 gradual underflow), not an
@@ -583,10 +583,10 @@ public static class CobolFloat
     {
         if (double.IsInfinity(r) && (taken & SizeChecks.Overflow) != 0)
             throw CobolSizeError.Overflow($"{what}: the result is farther from zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 GR5; WiseOwl COBOL's conformance statement, DOC-A.1-179)");
+                + "allows (ISO §2023:14.7.5 GR5; Wise Owl COBOL's conformance statement, DOC-A.1-179)");
         if (r == 0 && nonzero && (taken & SizeChecks.Underflow) != 0)
             throw CobolSizeError.Underflow($"{what}: the nonzero result is nearer to zero than the binary64 intermediate "
-                + "allows (ISO §2023:14.7.5 GR5; WiseOwl COBOL's conformance statement, DOC-A.1-179)");
+                + "allows (ISO §2023:14.7.5 GR5; Wise Owl COBOL's conformance statement, DOC-A.1-179)");
         return r;
     }
 

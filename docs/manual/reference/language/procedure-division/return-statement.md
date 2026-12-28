@@ -71,7 +71,7 @@ alphanumeric group move. No move takes place when the RETURN is unsuccessful. Su
 after the record is returned. The record is then in both places ([§2023:14.9.34.4 GR5](../../../../standard/2023/clause-14-9-34/#14-9-34-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -92,7 +92,7 @@ For COBOL-85, see [RETURN statement](../../../../reference/1985/procedure-divisi
 <!-- hand:editions -->
 The 2014 and 2002 editions state the same rules for the elements they have, with this difference:
 
-- With `--std 2002`, identifier-1 must not be the record area of file-name-1 ([§2002:14.8.32.2 SR1](../../../../standard/2002/clause-14-8-32/#14-8-32-2-sr1)). WiseOwl COBOL reports
+- With `--std 2002`, identifier-1 must not be the record area of file-name-1 ([§2002:14.8.32.2 SR1](../../../../standard/2002/clause-14-8-32/#14-8-32-2-sr1)). Wise Owl COBOL reports
   an error. `--std 2014` and `--std 2023` allow it.
 <!-- /hand:editions -->
 

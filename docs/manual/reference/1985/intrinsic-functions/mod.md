@@ -52,7 +52,7 @@ so a nonzero result always has the sign of argument-2. The standard illustrates 
 | -11 | -5 | -1 |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

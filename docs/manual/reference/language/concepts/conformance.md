@@ -85,7 +85,7 @@ A run unit may reach a situation the standard calls undefined and still conform
 its logic, its data or an implementation limit ([§2023:4.6](../../../../standard/2023/clause-4/#4-6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -131,7 +131,7 @@ The conformance statement records these entries for this entry's rules:
   accepts.
 - [`--conformance-checking`](../../../command-line/#conformance-checking) turns the parameter, returning-item and
   interface checks on or off.
-- WiseOwl COBOL reserves these words at every edition for extensions: `COMP-1` to `COMP-5`, `COMPUTATIONAL-1` to
+- Wise Owl COBOL reserves these words at every edition for extensions: `COMP-1` to `COMP-5`, `COMPUTATIONAL-1` to
   `COMPUTATIONAL-5`, `END-JSON`, `END-XML`, `ENTRY`, `JSON` and `XML` (**D-RW1**). With `--std 2023`, the
   `>>COBOL-WORDS` directive can free them; the earlier editions do not have the directive.
 - The use of an archaic or obsolete element draws the warning
@@ -178,7 +178,7 @@ my data
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0313](../../../../reference/diagnostics/cobol0313/) (error): A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a…
+- [COBOL0313](../../../../reference/diagnostics/cobol0313/) (error): A word that Wise Owl COBOL reserves for a nonstandard extension is written where a user-defined word is due (a…
 - [COBOL0314](../../../../reference/diagnostics/cobol0314/) (error): The parse of a source reports its first 20 syntax errors.
 - [COBOL0806](../../../../reference/diagnostics/cobol0806/) (error): ARITHMETIC IS STANDARD-BINARY is a processor-dependent language element (Annex A.3 item 2) for which support is not…
 - [COBOL0822](../../../../reference/diagnostics/cobol0822/) (error): Two methods of one name in a factory or instance definition, or two method prototypes of one name in an interface…

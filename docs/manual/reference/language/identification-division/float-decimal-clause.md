@@ -12,7 +12,7 @@ Defined in [§2023:11.9.9](../../../../standard/2023/clause-11/#11-9-9).
 
 <!-- hand:purpose -->
 The FLOAT-DECIMAL clause sets the encoding and byte order of the standard decimal floating-point items of a source
-element that do not state their own. WiseOwl COBOL does not provide those items, so the clause has no effect.
+element that do not state their own. Wise Owl COBOL does not provide those items, so the clause has no effect.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -63,14 +63,14 @@ that kind.
 - With neither, the implementor chooses the order ([§2023:11.9.9.3 SR6](../../../../standard/2023/clause-11/#11-9-9-3-sr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
 - **DOC-A.1-48** (Annex A.1, implementor-defined): Default endianness specifications (for standard floating-point usages)
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:11.9.9.2](../../../../standard/2023/clause-11/#11-9-9-2)
 - [§2023:11.9.9.3 SR1](../../../../standard/2023/clause-11/#11-9-9-3-sr1)

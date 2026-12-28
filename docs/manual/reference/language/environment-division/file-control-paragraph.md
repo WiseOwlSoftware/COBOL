@@ -30,7 +30,7 @@ The paragraph specifies file-related information ([§2023:12.4.4.1 p1](../../../
 ([§2023:12.4.4.2](../../../../standard/2023/clause-12/#12-4-4-2)). The paragraph may hold no entry, one entry or several.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

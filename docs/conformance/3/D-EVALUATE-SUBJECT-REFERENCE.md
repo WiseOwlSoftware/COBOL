@@ -7,7 +7,7 @@
   the value and class of the data item referenced by the identifier" (GR3 a). But where the selection object is a partial
   expression (`NUMERIC`, `NOT NUMERIC`, `= 5`, `POSITIVE`), "The corresponding selection subject is treated as though it were
   specified by the word TRUE" (`§2023:14.9.13.3 SR8`), and the subject is an operand of the condition formed. The text does not say
-  what a statement with objects of both kinds does. WiseOwl COBOL decides for each subject:
+  what a statement with objects of both kinds does. Wise Owl COBOL decides for each subject:
   - **Every object paired with it is a partial expression, or some are and the others are ANY:** the statement refers to the
     content only in the conditions. A class condition raises nothing (`§2023:14.6.13.2 GR1`, GR2 and GR3); a relation or a sign
     condition raises when it is evaluated, and one that no pair reaches raises nothing.

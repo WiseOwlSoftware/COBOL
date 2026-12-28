@@ -61,7 +61,7 @@ data description for data-name-1, at the same position within the record, the sa
 same DUPLICATES phrase ([§1985:IX.2.5.4 GR5](../../../../standard/1985/section-ix/#ix-2-5-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -81,7 +81,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **D-85-FORMAT3-KEY-MINIMUM**: when the RECORD clause gives a range and its smallest size differs from the smallest
-record described, WiseOwl COBOL takes the smaller of the two as the minimum record size of [§1985:IX.2.5.3 SR5](../../../../standard/1985/section-ix/#ix-2-5-3-sr5), so
+record described, Wise Owl COBOL takes the smaller of the two as the minimum record size of [§1985:IX.2.5.3 SR5](../../../../standard/1985/section-ix/#ix-2-5-3-sr5), so
 an alternate key must end within both. A key that reaches past it is refused
 ([COBOL0863](../../../../reference/diagnostics/cobol0863/)).
 <!-- /hand:specifics -->

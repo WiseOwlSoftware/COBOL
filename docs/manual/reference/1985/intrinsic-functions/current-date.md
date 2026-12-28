@@ -53,7 +53,7 @@ except as a receiving operand or where the rules need characteristics its value 
 positions 17 through 21 ([§1989:A.2.11.3 RV3](../../../../standard/1985/amendment-1/#a-2-11-3-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -63,13 +63,13 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DRV-1989-RV-A.2.11.3-3** (signed derivation): unpopulatable-antecedent
 - **1989-RV-A.2.11.3-1** (a COBOL-85 rule not supported): [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL reads the system clock with its offset from UTC, so it always provides the hundredths of a second and
+Wise Owl COBOL reads the system clock with its offset from UTC, so it always provides the hundredths of a second and
 the local time differential factor: the cases of [§1989:A.2.11.3 RV2](../../../../standard/1985/amendment-1/#a-2-11-3-rv2) and [§1989:A.2.11.3 RV3](../../../../standard/1985/amendment-1/#a-2-11-3-rv3) do not arise
 (signed derivations **DRV-1989-RV-A.2.11.3-2** and **DRV-1989-RV-A.2.11.3-3**).
 

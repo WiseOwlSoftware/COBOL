@@ -81,7 +81,7 @@ Two constant entries may have the same name only if they specify the same expres
 variable ([§2023:13.10.3 SR9](../../../../standard/2023/clause-13-10/#13-10-3-sr9)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

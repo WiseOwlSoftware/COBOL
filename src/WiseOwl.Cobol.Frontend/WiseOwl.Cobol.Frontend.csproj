@@ -2,7 +2,7 @@
 
   <!--
     WiseOwl.Cobol.Frontend — the reusable COBOL front-end (preprocessor + ANTLR lexer/parser + parse tree +
-    diagnostics) of the WiseOwl COBOL compiler (docs/DESIGN.md §17). Its namespaces are
+    diagnostics) of the Wise Owl COBOL compiler (docs/DESIGN.md §17). Its namespaces are
     WiseOwl.Cobol.Frontend.*.
   -->
   <PropertyGroup>

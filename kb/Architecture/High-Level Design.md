@@ -16,7 +16,7 @@ tags:
 
 # High-Level Design
 
-WiseOwl COBOL is a blank-slate rewrite (`src/WiseOwl.Cobol.*`, exe `cobol.exe`) that translates COBOL into **idiomatic,
+Wise Owl COBOL is a blank-slate rewrite (`src/WiseOwl.Cobol.*`, exe `cobol.exe`) that translates COBOL into **idiomatic,
 typed-native C# source compiled by Roslyn**. The North Star (owner decision **D13**): a commercial-quality,
 decades-sustainable compiler **100% conforming to ISO/IEC 1989:2023** and to all prior editions (1985/2002/2014). The
 design SSOT is [[docs/DESIGN]]; the live plan is [[docs/REARCHITECTURE_PLAN]] §0.

@@ -43,7 +43,7 @@ The general format is shown under Syntax ([§2023:12.4.5.10.2](../../../../stand
 A file control entry without the clause describes a record sequential file ([§2023:12.4.5.10.3 GR6](../../../../standard/2023/clause-12/#12-4-5-10-3-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

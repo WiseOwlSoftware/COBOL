@@ -5,7 +5,7 @@ sidebar:
   order: 11
 ---
 
-This page lists every environment variable that WiseOwl COBOL reads. None is required. The compiler reads the first
+This page lists every environment variable that Wise Owl COBOL reads. None is required. The compiler reads the first
 one and the two directories of collation files, and `cobol mcs` reads `WISEOWL_COBOL_MCS`. The compiled program reads all
 but the first when it runs, so you change how it runs without compiling it again.
 

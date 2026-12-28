@@ -45,14 +45,14 @@ destination that had no partial message to discard
 [§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-When one SEND names the same destination in more than one occurrence of the DESTINATION TABLE, WiseOwl COBOL treats each
+When one SEND names the same destination in more than one occurrence of the DESTINATION TABLE, Wise Owl COBOL treats each
 occurrence as a destination of its own, and PURGE names the same occurrences: each occurrence purges its own partial
 message.
 <!-- /hand:specifics -->
@@ -75,7 +75,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's
 MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
 from one run to the next). They define a queue `ORDERS` and a destination `ECHO` that delivers to it.
 

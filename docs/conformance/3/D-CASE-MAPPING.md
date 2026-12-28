@@ -1,5 +1,5 @@
 - **D-CASE-MAPPING — Case mappings (UPPER-CASE / LOWER-CASE, §2023:15.97.4 RV4 / §2023:15.57.4)**: absent a locale, the case correspondence is
-  **implementor-defined** (§2023:15.97.4 RV4). WiseOwl COBOL uses the .NET invariant Unicode case tables. Because the mapping
+  **implementor-defined** (§2023:15.97.4 RV4). Wise Owl COBOL uses the .NET invariant Unicode case tables. Because the mapping
   is delegated to the implementor, the enumerated 2023 annex changes (E.2 item 14 deletions of DOTLESS I
   `(0131,0069)` and GREEK FINAL SIGMA `(03C2,03C3)`; E.3.3 item 6 additions) are not separately tuned — the invariant
   mapping is the determination (a corner case; the general Latin/basic repertoire matches exactly). This is the case with no locale: a `LOCALE locale-name-1` phrase (§2023:15.97.4 RV2) or a CHARACTER CLASSIFICATION
@@ -13,7 +13,7 @@
   **At `--std 2002`, with no locale in effect:**
   2002 gives the source of the correspondence only for a locale (§2002:15.45.3 RV2: "the correspondence of uppercase to
   lowercase letters is determined from locale category LC_CTYPE") and states none otherwise, so the correspondence is
-  implementor latitude, and WiseOwl COBOL uses the same .NET invariant simple case mappings. Annex D is normative but is
+  implementor latitude, and Wise Owl COBOL uses the same .NET invariant simple case mappings. Annex D is normative but is
   not the functions' rule: it "shows the mapping of uppercase letters to lowercase letters in the COBOL character
   repertoire" (§2002:D), its use in the body is the equivalence of letters in COBOL words (§2002:8.1.2.1 GR3: "folding
   from uppercase to lowercase in accordance with the case mapping described in Annex D"; GR4c for extended letters), and

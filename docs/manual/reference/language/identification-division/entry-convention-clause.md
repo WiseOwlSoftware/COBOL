@@ -48,7 +48,7 @@ definition, a program-prototype definition, or a program definition that is not 
 - every other source element uses COBOL.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -58,7 +58,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL has one convention, COBOL, and defines no entry-convention-name (DOC-A.1-64). It compares program-names
+Wise Owl COBOL has one convention, COBOL, and defines no entry-convention-name (DOC-A.1-64). It compares program-names
 without regard to case. Any other name is error [COBOL2385](../../../../reference/diagnostics/cobol2385/).
 <!-- /hand:specifics -->
 
@@ -70,7 +70,7 @@ This entry's rules began with COBOL 2002.
 
 <!-- hand:editions -->
 - COBOL 2002 prints only entry-convention-name-1 in the format ([§2002:11.8.5.1](../../../../standard/2002/clause-11/#11-8-5-1)).
-  With `--std 2002`, COBOL is the one entry-convention-name that WiseOwl COBOL defines.
+  With `--std 2002`, COBOL is the one entry-convention-name that Wise Owl COBOL defines.
 - In COBOL 2002 the implementor also defines the convention that applies without the clause, except that method-names
   and program-names are named and mapped as the rules for user-defined words say
   ([§2002:11.8.5.3 GR2](../../../../standard/2002/clause-11/#11-8-5-3-gr2)).

@@ -117,7 +117,7 @@ public sealed class SectionDifferentialTests
             HELPER.
                 DISPLAY "TWO-HELPER".
             """));
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal("TWO-HELPER", output);
     }
 

@@ -65,7 +65,7 @@ PAGE clause in the report description ([§1985:XIII.3.20.3 SR3](../../../../stan
 report's CONTROL clause; each control may have at most one control heading and one control footing, and neither is
 required ([§1985:XIII.3.20.3 SR4](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr4)). A report includes at least one body group ([§1985:XIII.3.20.3 SR7](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr7)). When the Procedure
 Division has a GENERATE report-name statement for the report, the report has at most one detail group, and it
-needs none if the program has no GENERATE data-name statement for the report ([§1985:XIII.3.20.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr6)). WiseOwl COBOL
+needs none if the program has no GENERATE data-name statement for the report ([§1985:XIII.3.20.3 SR6](../../../../standard/1985/section-xiii/#xiii-3-20-3-sr6)). Wise Owl COBOL
 refuses a GENERATE report-name statement for a report with several detail groups ([COBOL6823](../../../../reference/diagnostics/cobol6823/)).
 
 **What a footing or page group may reference.** In control footing, page heading, page footing and report footing
@@ -136,7 +136,7 @@ been detected in the highest control. Every other reference sees the current val
 processed ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

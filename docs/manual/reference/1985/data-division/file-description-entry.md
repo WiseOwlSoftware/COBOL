@@ -322,7 +322,7 @@ the REPORT clause, are those of the Sequential I-O module ([§1985:XIII.3.2.4 GR
 page ([§1985:XIII.3.2.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr4)), the [REPORT clause](../report-clause/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

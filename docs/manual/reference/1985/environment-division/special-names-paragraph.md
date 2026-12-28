@@ -152,7 +152,7 @@ The clause exchanges the functions of comma and period in the character-string o
 literals ([§1985:VI.4.5.4 GR12](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr12)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

@@ -84,7 +84,7 @@ a based item ([§2023:14.9.15.3](../../../../standard/2023/clause-14-9-15/#14-9-
 RETURNING.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -96,7 +96,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- Without an OPTIONS INITIALIZE clause, WiseOwl COBOL fills storage that was not INITIALIZED with spaces. A portable
+- Without an OPTIONS INITIALIZE clause, Wise Owl COBOL fills storage that was not INITIALIZED with spaces. A portable
   program does not rely on it.
 - Any INITIALIZE clause in the OPTIONS paragraph supplies the fill character, whichever sections it names
   (**ALLOCATE-FILL**).

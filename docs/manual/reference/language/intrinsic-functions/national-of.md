@@ -46,7 +46,7 @@ argument-2.
 - The length is the number of national character positions that the converted text needs ([§2023:15.66.4 RV4](../../../../standard/2023/clause-15/#15-66-4-rv4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

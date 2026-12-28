@@ -10,13 +10,13 @@ tags:
 
 # Frequently Asked Questions
 
-## What is WiseOwl COBOL?
+## What is Wise Owl COBOL?
 A compiler (`src/WiseOwl.Cobol.*`, exe `cobol`) that translates standard COBOL into **idiomatic, typed-native C#** which
 Roslyn compiles into a .NET assembly. Built from the ISO/IEC 1989:2023 spec with support for editions 1985/2002/2014.
 See [[kb/Architecture/High-Level Design]].
 
 ## Why do older records name other products?
-The repository is `WiseOwlSoftware/COBOL`; the *product* the code builds is **WiseOwl COBOL**, and the code carries its
+The repository is `WiseOwlSoftware/COBOL`; the *product* the code builds is **Wise Owl COBOL**, and the code carries its
 name (`WiseOwl.Cobol.*`). The original byte-engine compiler had another name; a 2026-06-08 owner pivot began the
 blank-slate typed-native rewrite, and the legacy `Legacy.*` projects were deleted at the G8 cut-over
 (`docs/rearchitecture/LEGACY-ARCHIVE.md`). kb/Work PB3837 retired the earlier names everywhere but the history. See [[kb/Context/Project History]].

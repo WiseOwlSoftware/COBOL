@@ -97,7 +97,7 @@ public sealed class ScreenProgramStreamTests : IClassFixture<RunUnitProcessBound
     }
 
     /// <summary>"During execution of a DISPLAY screen statement, the position and visibility of the cursor is undefined"
-    /// (§2002:9.2.4, §2014:9.2.4, §2023:9.2.4). What WiseOwl COBOL documents that it does (docs/conformance,
+    /// (§2002:9.2.4, §2014:9.2.4, §2023:9.2.4). What Wise Owl COBOL documents that it does (docs/conformance,
     /// D-SCREEN-DISPLAY-CURSOR): the cursor is hidden while the statement draws and is left after the last character drawn. The
     /// first record declares its lower item first, so the last character drawn is Y in line 2 and not the last one of the screen.
     /// The second DISPLAY draws over a screen whose cursor shows, so the cursor is hidden again for it.</summary>

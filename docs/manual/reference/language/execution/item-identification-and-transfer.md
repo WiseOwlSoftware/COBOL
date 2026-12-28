@@ -96,7 +96,7 @@ Receiving operands of one statement that share storage with each other may give 
 with one gives an undefined result ([§2023:14.6.10 p3](../../../../standard/2023/clause-14-6/#14-6-10-p3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -189,7 +189,7 @@ PROCEDURE DIVISION.
 ```
 
 The operands of this MOVE overlap and are reference-modified, so the standard leaves the result undefined
-([§2023:14.6.10 p3](../../../../standard/2023/clause-14-6/#14-6-10-p3)). WiseOwl COBOL copies the characters as they were before the statement.
+([§2023:14.6.10 p3](../../../../standard/2023/clause-14-6/#14-6-10-p3)). Wise Owl COBOL copies the characters as they were before the statement.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

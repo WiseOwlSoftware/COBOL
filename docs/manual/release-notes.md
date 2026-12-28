@@ -1,6 +1,6 @@
 ---
 title: Release notes
-description: Where the release notes of each WiseOwl COBOL version live and what they hold.
+description: Where the release notes of each Wise Owl COBOL version live and what they hold.
 sidebar:
   order: 8
 ---

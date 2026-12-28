@@ -53,7 +53,7 @@ function ([§2023:15.85.1 p2](../../../../standard/2023/clause-15/#15-85-1-p2)).
 and `">"` when it is greater ([§2023:15.85.4 RV6](../../../../standard/2023/clause-15/#15-85-4-rv6)). Its length is 1 ([§2023:15.85.4 RV7](../../../../standard/2023/clause-15/#15-85-4-rv7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

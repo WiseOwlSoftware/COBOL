@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// <summary>
 /// The resolved snapshot of one locale's COBOL-relevant categories (ISO/IEC 1989:2023 §2023:8.2.1, LC_COLLATE,
 /// LC_CTYPE, LC_MONETARY, LC_TIME): the one place a <see cref="CultureInfo"/> is read for a locale, cached per tag. LC_COLLATE is not read
-/// from .NET, it is WiseOwl COBOL's own derived CLDR/UCA engine (<see cref="CollationEngine"/>; <see cref="Collate"/>
+/// from .NET, it is Wise Owl COBOL's own derived CLDR/UCA engine (<see cref="CollationEngine"/>; <see cref="Collate"/>
 /// is the tag the engine resolves); the other three categories are .NET culture data: LC_CTYPE the
 /// <see cref="TextInfo"/> (determination L9, simple 1:1 case mapping), LC_MONETARY the <see cref="NumberFormatInfo"/>
 /// currency fields + <see cref="RegionInfo"/>, LC_TIME the <see cref="DateTimeFormatInfo"/> with determination L10:

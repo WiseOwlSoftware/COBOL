@@ -4,9 +4,9 @@
   "id": "external-record-not-cell-backed",
   "severity": "error",
   "title": [
-    "An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit ",
+    "An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit ",
     "shares (§2023:13.18.22): the record is refused rather than compiled without its EXTERNAL sharing. This is ",
-    "recognized but not yet implemented, and no data description WiseOwl COBOL accepts today reaches it: every ",
+    "recognized but not yet implemented, and no data description Wise Owl COBOL accepts today reaches it: every ",
     "category and usage with a representation is carried. A nonconforming EXTERNAL pointer or object item is ",
     "COBOL1796 (§2023:13.18.22.3 SR4)."
   ],

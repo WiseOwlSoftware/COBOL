@@ -40,7 +40,7 @@ unit that contains it has a SOURCE-COMPUTER paragraph, the source computer is th
 without computer-name-1 ([§2023:12.3.5.4 GR3](../../../../standard/2023/clause-12/#12-3-5-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -50,7 +50,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 - A computer-name is any COBOL word of up to 63 characters that is not all digits (**DOC-A.1-198**). It identifies
-  nothing: WiseOwl COBOL compiles on whatever computer runs the compiler.
+  nothing: Wise Owl COBOL compiles on whatever computer runs the compiler.
 - Debugging lines and WITH DEBUGGING MODE belong to earlier editions (**D-DEBUG**); see Editions.
 <!-- /hand:specifics -->
 

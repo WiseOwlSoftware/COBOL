@@ -1,14 +1,14 @@
-# WiseOwl COBOL's conformance statement
+# Wise Owl COBOL's conformance statement
 
 The COBOL standards let an implementation choose in many places, and ask it to tell its users what it chose. This is that
-statement for WiseOwl COBOL. It says, for COBOL-85, COBOL-2002, COBOL-2014 and COBOL-2023:
+statement for Wise Owl COBOL. It says, for COBOL-85, COBOL-2002, COBOL-2014 and COBOL-2023:
 
 * which optional and processor-dependent parts of the language the compiler supports, and which it does not;
 * what the compiler and the runtime do where the standard leaves the choice to the implementor: how an item is stored, how
   an intermediate result is rounded, what a file status means, and several hundred others;
 * which extensions to the standard the compiler accepts, and how to have it name each use.
 
-Every WiseOwl COBOL package carries the whole statement as one file, `docs/CONFORMANCE.md`. The compiler's messages and the
+Every Wise Owl COBOL package carries the whole statement as one file, `docs/CONFORMANCE.md`. The compiler's messages and the
 user manual name its sections and its entries, such as "§7, DOC-A.1-56" or "D-SWK".
 
 | You want to know | Read |

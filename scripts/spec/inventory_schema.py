@@ -1590,7 +1590,7 @@ class Schema:
     def expand_editions(self, value: Any) -> list[str]:
         """The editions a PLACEMENT value names (DESIGN-conformance-suite.md section 3.5): a list of edition spellings, as
         written, or `{from: <edition>}`, that edition and every later one, so a new edition inherits what the value
-        places. THE one reader of the form: a test header's `accept` and a flagged line's `at`, and a WiseOwl
+        places. THE one reader of the form: a test header's `accept` and a flagged line's `at`, and a Wise Owl
         diagnosis's `refuse-at` and `warn-at`, are read through here. Raises ValueError, naming the fault, for any other
         shape, a `from` edition the schema lacks, or a map with another key."""
         if isinstance(value, list):

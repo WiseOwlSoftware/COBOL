@@ -93,7 +93,7 @@ the factory or instance definition, not in a method, and it must not appear in a
 [I-O-CONTROL](../i-o-control-paragraph/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -103,7 +103,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Each paragraph's page says what WiseOwl COBOL does where the standard leaves a choice.
+Each paragraph's page says what Wise Owl COBOL does where the standard leaves a choice.
 <!-- /hand:specifics -->
 
 ## Editions

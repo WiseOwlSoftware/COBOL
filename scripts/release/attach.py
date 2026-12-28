@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""attach.py — adds the docs bundle and the conformance suite archives to a GitHub release (DESIGN-USER-DOCUMENTATION.md section 6).
+"""attach.py — adds the docs bundle to a GitHub release (DESIGN-USER-DOCUMENTATION.md section 6).
 
     python scripts/release/attach.py --tag v1.2.3 --commit SHA FILE...
 

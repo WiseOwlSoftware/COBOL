@@ -54,7 +54,7 @@ public sealed class PlainWriteAdvancingConformanceTests
     {
         string id = $"EQ{(org.StartsWith("LINE", StringComparison.Ordinal) ? "L" : "R")}{(linage ? "G" : "N")}{sequence}";
         var (ok, stdout, detail) = WiseOwlCobol2023.CompileAndRun(EqualityProgram(id, org, linage, sequence));
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         // "EQUAL n": the two files held the same n bytes. n is positive (a write that reached the medium) and
         // host-dependent (CR LF versus LF line ends), which is why only its sign is asserted.
         Assert.StartsWith("EQUAL ", stdout, StringComparison.Ordinal);
@@ -170,7 +170,7 @@ public sealed class PlainWriteAdvancingConformanceTests
             STOP RUN.
         """;
         var (ok, _, detail, bytes) = WiseOwlCobol2023.CompileRunAndReadFile(source, file);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.NotNull(bytes);
         Assert.Equal(expected.Replace("{nl}", Environment.NewLine, StringComparison.Ordinal), Encoding.Latin1.GetString(bytes!));
     }

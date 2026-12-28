@@ -22,7 +22,7 @@
   the record being the content of the record area (the rule of D-WRT1). Every key that the key rules admit is then in the
   record with the value that the program stored; cut short, two records with different keys would have the same key of spaces.
   The rule holds for an indexed file and a sort-merge file with a format 3 RECORD clause at COBOL-85. No portable program
-  can rely on it <!-- maintainers: so its tests are WiseOwl COBOL's own: `pb6827_prime_key_past_odo_record_minimum_written_at_x`,
+  can rely on it <!-- maintainers: so its tests are Wise Owl COBOL's own: `pb6827_prime_key_past_odo_record_minimum_written_at_x`,
   `pb6827_alternate_key_past_odo_record_minimum_written_at_x` and `pb6827_sort_release_odo_record_key_past_minimum` -->.
 
   GnuCOBOL decides the same way (the order of precedence: the text leaves the choice, and GnuCOBOL decides). `cobc -std=cobol85`

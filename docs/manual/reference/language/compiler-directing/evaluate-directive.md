@@ -109,7 +109,7 @@ the others are left out. When none is true, the text of WHEN OTHER is compiled
 ([§2023:7.3.13.4 GR10](../../../../standard/2023/clause-7/#7-3-13-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -135,7 +135,7 @@ The 2014 and 2002 texts say that all blocks are left out when no WHEN is true "o
 [§2002:7.2.10.3 GR6](../../../../standard/2002/clause-7/#7-2-10-3-gr6), and the same in GR10,
 [§2014:7.3.10.3 GR10](../../../../standard/2014/clause-7/#7-3-10-3-gr10),
 [§2002:7.2.10.3 GR10](../../../../standard/2002/clause-7/#7-2-10-3-gr10)). COBOL 2023 corrects the word to "and".
-WiseOwl COBOL applies the corrected rule at every edition (**D-EVALUATE-DIRECTIVE-END**).
+Wise Owl COBOL applies the corrected rule at every edition (**D-EVALUATE-DIRECTIVE-END**).
 <!-- /hand:editions -->
 
 ## Examples

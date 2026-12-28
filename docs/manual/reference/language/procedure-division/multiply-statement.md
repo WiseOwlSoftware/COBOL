@@ -84,7 +84,7 @@ results are described once for all statements ([§2023:14.9.26.4 GR4](../../../.
 [Common phrases and rules for statements](../common-phrases/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -93,7 +93,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DOC-A.1-92b** applies when an operand is an intrinsic function whose argument is floating-point. How WiseOwl COBOL
+**DOC-A.1-92b** applies when an operand is an intrinsic function whose argument is floating-point. How Wise Owl COBOL
 stores a result that does not fit when no SIZE ERROR phrase is written is described on the
 [common phrases](../common-phrases/) page.
 <!-- /hand:specifics -->

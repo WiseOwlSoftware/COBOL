@@ -114,7 +114,7 @@ Identifier-2 must be an integer data item or a data item of usage display or nat
 literal-1 must be an integer ([§2023:14.9.18.3 SR7](../../../../standard/2023/clause-14-9-18/#14-9-18-3-sr7)), and literal-1 cannot be a zero-length literal ([§2023:14.9.18.3 SR8](../../../../standard/2023/clause-14-9-18/#14-9-18-3-sr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

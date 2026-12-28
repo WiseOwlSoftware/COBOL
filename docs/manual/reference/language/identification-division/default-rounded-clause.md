@@ -51,7 +51,7 @@ ROUNDED phrase ([§2023:14.7.4](../../../../standard/2023/clause-14-7/#14-7-4)) 
 ([§2023:11.9.6.3 GR2](../../../../standard/2023/clause-11/#11-9-6-3-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

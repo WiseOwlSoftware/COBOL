@@ -62,7 +62,7 @@ data-name-1 by its own Linkage Section description
 The Procedure Division cannot refer to any other Linkage Section item.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -98,7 +98,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 Most entries above decide points of the later editions. For a COBOL-85 program, one matters: besides a COBOL CALL, the
-only other activator of a WiseOwl COBOL program is a .NET program, which calls the program's generated entry point and
+only other activator of a Wise Owl COBOL program is a .NET program, which calls the program's generated entry point and
 passes the parameters the header names (DOC-A.1-141). The [.NET interoperability](../../../../dotnet-interop/) chapter
 describes it.
 <!-- /hand:specifics -->

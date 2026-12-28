@@ -10,7 +10,7 @@
     "item, and \"The sum of leftmost-position and length minus the value one shall be less than or equal to ",
     "the number of positions in the data item referenced by identifier-1\"; a violation is the fatal ",
     "EC-BOUND-REF-MOD. §2023:14.6.13.1.3 8) (last paragraph) licenses the compiler, when checking is not enabled ",
-    "and it detects a fatal condition, to produce no executable code, and WiseOwl COBOL (as GnuCOBOL) refuses ",
+    "and it detects a fatal condition, to produce no executable code, and Wise Owl COBOL (as GnuCOBOL) refuses ",
     "the statement rather than build a program that can only terminate. Correct the reference, or enable ",
     "checking (>>TURN EC-BOUND-REF-MOD CHECKING ON) to have the run unit raise the condition at run time."
   ],

@@ -43,7 +43,7 @@ Function-prototype-name-1 and its AS literal work the same way for a prototype (
 ([§2023:11.5.3 SR1](../../../../standard/2023/clause-11/#11-5-3-sr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

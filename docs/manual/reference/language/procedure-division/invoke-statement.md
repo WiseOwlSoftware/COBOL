@@ -126,7 +126,7 @@ requires. If identifier-1 is null, the EC-OO-NULL [exception condition](../../ex
 and the statement ends ([§2023:14.9.23.4 GR5](../../../../standard/2023/clause-14-9-23/#14-9-23-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -146,9 +146,9 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- **Non-COBOL methods.** WiseOwl COBOL provides no way to name one. A .NET type named in the REPOSITORY paragraph is
+- **Non-COBOL methods.** Wise Owl COBOL provides no way to name one. A .NET type named in the REPOSITORY paragraph is
   not a class you can invoke, and the members every .NET object has are not COBOL methods (DOC-A.1-101).
-- **Resources.** Before a method runs, WiseOwl COBOL checks that enough stack remains and that the class can be
+- **Resources.** Before a method runs, Wise Owl COBOL checks that enough stack remains and that the class can be
   initialized. Otherwise EC-OO-METHOD exists (DOC-A.1-102).
 - **Expressions without BY CONTENT.** `USING N + 1` is one argument, the sum, and not two arguments (D-ARGEXPR).
 <!-- /hand:specifics -->

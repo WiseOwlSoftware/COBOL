@@ -1,6 +1,6 @@
 THIRD-PARTY NOTICES
 
-WiseOwl COBOL is licensed under the terms of its LICENSE file. It contains or is
+Wise Owl COBOL is licensed under the terms of its LICENSE file. It contains or is
 shipped with the material below, whose owners require these notices to appear
 with every copy.
 

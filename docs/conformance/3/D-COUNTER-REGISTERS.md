@@ -7,17 +7,17 @@
   run time, and the compile-time capacity is the MAXIMUM that operand can specify, its PICTURE's all-nines.
   **PAGE-COUNTER / LINE-COUNTER**: the standard gives them no size and no usage, so the order of precedence
   (ISO → GnuCOBOL → IBM / Micro Focus) takes **GnuCOBOL's, surveyed with cobc 3.2.0**: `build_report`
-  (cobc/tree.c) declares both `CB_USAGE_UNSIGNED_INT`, an **unsigned 32-bit binary integer**. WiseOwl COBOL's
+  (cobc/tree.c) declares both `CB_USAGE_UNSIGNED_INT`, an **unsigned 32-bit binary integer**. Wise Owl COBOL's
   description is therefore the shape of `BINARY-LONG UNSIGNED` (the `OCCURS DYNAMIC` CAPACITY register has the same
   shape) <!-- maintainers: `PicInfo.ReportCounterItem` -->: capacity **4,294,967,295**, which `HIGHEST-ALGEBRAIC`
   returns, the character image is **10 digits**, and `FUNCTION LENGTH` / `BYTE-LENGTH` are **4**. The survey, against
   cobc 3.2.0: `DISPLAY PAGE-COUNTER` prints `0000000001` (10 digits); `MOVE PAGE-COUNTER TO` a `PIC X(4)` item stores
   `0000`; `MOVE 5000000000 TO PAGE-COUNTER` leaves `0705032704` (the 32-bit value) and `ADD 1` to 4,294,967,295 leaves
   `0000000000`; `STRING` refuses the register ("must be USAGE DISPLAY or NATIONAL"); `FUNCTION LENGTH(PAGE-COUNTER)`
-  and `PERFORM PAGE-COUNTER TIMES` are syntax errors there (WiseOwl COBOL admits both, §2023:15.50.3 AR1 and
+  and `PERFORM PAGE-COUNTER TIMES` are syntax errors there (Wise Owl COBOL admits both, §2023:15.50.3 AR1 and
   §2023:8.4.3.15.3 SR1 — the standard decides what GnuCOBOL does not take); `HIGHEST-ALGEBRAIC(PAGE-COUNTER)` prints
   `294967295` and a `MOVE` of the register to `PIC X(14)` shows 9 digits (cobc's attribute digit count for
-  `UNSIGNED-INT` is 9 where its DISPLAY prints 10 — a GnuCOBOL inconsistency WiseOwl COBOL does not copy: the
+  `UNSIGNED-INT` is 9 where its DISPLAY prints 10 — a GnuCOBOL inconsistency Wise Owl COBOL does not copy: the
   description is one 10-digit item, as `BINARY-LONG UNSIGNED` is here). **At run time** every assignment
   to the two counters is reduced modulo 2³², so a page advance
   past the capacity, or `MOVE 5000000000 TO PAGE-COUNTER`, wraps exactly as cobc's does.

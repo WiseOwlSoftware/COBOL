@@ -53,7 +53,7 @@ In a contained program, it is the compilation date and time of the separately co
 the same time, although the representations and precisions may differ ([§1989:A.2.46.3 RV3](../../../../standard/1985/amendment-1/#a-2-46-3-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -64,13 +64,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL reports the true offset of the compiling host from Greenwich Mean Time in positions 17 through 21. On a
+Wise Owl COBOL reports the true offset of the compiling host from Greenwich Mean Time in positions 17 through 21. On a
 host more than 13 hours ahead of Greenwich (UTC+14:00, the Line Islands), positions 18 and 19 hold 14, outside the
 range that [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1) states; a clock pinned 14 hours behind reports 14 after `-`. The
 conformance statement records this departure as D-UTC-OFFSET: no value in the stated range would be true for such a

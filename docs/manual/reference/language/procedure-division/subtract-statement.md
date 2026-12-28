@@ -98,7 +98,7 @@ items after GIVING. Format 3 counts each pair of corresponding items on its own 
 With standard-decimal or standard-binary arithmetic, each result equals the matching arithmetic expression, such as
 `(d - (a + b + c))` for format 2 ([§2023:14.9.44.4 GR1](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr1), [§2023:14.9.44.4 GR2](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr2), [§2023:14.9.44.4 GR3](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr3)). The expression that
 the standard prints for format 3 has its two operands the other way around, against the
-rule's own first sentence; WiseOwl COBOL follows that sentence.
+rule's own first sentence; Wise Owl COBOL follows that sentence.
 
 **Which pairs SUBTRACT CORRESPONDING takes.** The pairs are selected by the rules of the CORRESPONDING phrase
 ([§2023:14.7.6](../../../../standard/2023/clause-14-7/#14-7-6)). The result is the same as a separate SUBTRACT statement for each pair ([§2023:14.9.44.4 GR5](../../../../standard/2023/clause-14-9-44/#14-9-44-4-gr5)).
@@ -113,7 +113,7 @@ CORRESPONDING and multiple results are described once for all statements ([§202
 a sending operand shares storage with a receiving operand ([§2023:14.7.7](../../../../standard/2023/clause-14-7/#14-7-7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -124,7 +124,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the standard leaves the choice to the implementor, WiseOwl COBOL decides as follows:
+Where the standard leaves the choice to the implementor, Wise Owl COBOL decides as follows:
 
 - **Native arithmetic** (DOC-A.1-123): see the entry for the intermediate data item and the techniques used.
 - **Floating-point literals** (DOC-A.1-82) and **the values of numeric intrinsic functions** (DOC-A.1-92) that you use

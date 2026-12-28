@@ -347,7 +347,7 @@ public sealed partial class SpecialNamesBinder
 /// "Their lowercase equivalents" are basic letters: every excluded letter is a basic letter, and no edition's case mapping
 /// (Annex D of 2002, Annex C of 2014 and 2023) pairs one of them with any character but its own small letter; <c>ſ</c>
 /// (U+017F) is in no pair. No character outside the edition's COBOL character repertoire is equivalent to one of them either
-/// (<see cref="CurrencySymbolEquivalence"/>), and WiseOwl COBOL prohibits no "additional characters" (§2014:8.1.1,
+/// (<see cref="CurrencySymbolEquivalence"/>), and Wise Owl COBOL prohibits no "additional characters" (§2014:8.1.1,
 /// §2023:8.1.2; Annex A.1 item 44 of 2023; docs/conformance DOC-A.1-44), so the list is all that is excluded.
 /// <c>CurrencySymbolExclusionDriftTests</c> pins each row's letters to its rule's text.</summary>
 internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool EveryLowercaseLetter, int Year, string Citation)

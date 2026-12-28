@@ -39,7 +39,7 @@ input field declared for the screen item ([§2023:13.18.3.3 GR4](../../../../sta
 successfully ([§2023:13.18.3.3 GR5](../../../../standard/2023/clause-13-18-3/#13-18-3-3-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

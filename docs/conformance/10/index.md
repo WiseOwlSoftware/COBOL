@@ -2,9 +2,9 @@
 heading: "## 10. ISO/IEC 1989:2002 Annex B.1 — implementor-defined language element register at `--std 2002` (§2002:B.1)"
 columns: ["B.1 item", "Element", "Shares", "Our determination at --std 2002", "Pinned by"]
 ---
-At `--std 2002` WiseOwl COBOL compiles the language of ISO/IEC 1989:2002, and Annex B.1 of that edition lists the
+At `--std 2002` Wise Owl COBOL compiles the language of ISO/IEC 1989:2002, and Annex B.1 of that edition lists the
 language elements that "depend on implementor definition to complete the specification of the elements" (§2002:B.1).
-This section is the register of WiseOwl COBOL's determination of each of them. Section 7 is the 2023 Annex A.1
+This section is the register of Wise Owl COBOL's determination of each of them. Section 7 is the 2023 Annex A.1
 register; an edition's annex numbers its own items, so the 2002 items stand here. <!-- maintainers: Each is checked against the 2002 catalog. -->
 
 <!-- maintainers: ⚙ **THE ROW KEY IS THE 2002 INVENTORY RULE-ID.** Each row's first cell is `2002-DOC-B.1-<n>`, the rule-id of the
@@ -14,7 +14,7 @@ the one its inventory row names. One row per item: the key is the row's anchor, 
 nothing. -->
 
 **A shared determination names its section 7 row.** Most 2002 items are the same implementor-defined element as an
-item of the 2023 Annex A.1, and WiseOwl COBOL answers them the same way at `--std 2002`. Such a row names in its
+item of the 2023 Annex A.1, and Wise Owl COBOL answers them the same way at `--std 2002`. Such a row names in its
 `Shares` cell the section 7 row (or rows) whose determination it shares, and its determination says so; the 2002
 item's words are those of the A.1 item apart from its cross-reference unless the row says how they differ, and a
 sentence after the first says what the 2002 edition adds or narrows. A part of a shared determination that speaks of a
@@ -25,4 +25,4 @@ determination of its own, derived from the 2002 text and the compiler's behaviou
 cross-reference, the clause the item points at. `python scripts/doc_audits.py --check` (the conformance register checks) holds every row to the 2002 catalog and to section 7: the key is a B.1 item, the Element
 cell opens with its subject and cites it, and a `Shares` cell names only rows section 7 carries. -->
 
-An item whose facility WiseOwl COBOL does not implement needs no determination and has no row here.
+An item whose facility Wise Owl COBOL does not implement needs no determination and has no row here.

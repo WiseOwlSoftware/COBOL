@@ -120,7 +120,7 @@ character of the line on which the replaced text begins, or a space if that line
 onto an introduced line that is not a debugging line gets a hyphen in the indicator area ([§1985:XII.2.4 GR11](../../../../standard/1985/section-xii/#xii-2-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -138,7 +138,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL finds library text as follows (**DOC-A.1-40**). The default library is a list of places, searched in
+Wise Owl COBOL finds library text as follows (**DOC-A.1-40**). The default library is a list of places, searched in
 order: the current directory of the compiler process, then each `--copy` directory in the order the command line
 gives them. In each place the compiler tries text-name-1 as written, then with the suffixes `.CPY`, `.CBL`, `.COB`,
 `.cpy`, `.cbl` and `.cob` in that order, and the first file that exists is the library text. `OF` or `IN`

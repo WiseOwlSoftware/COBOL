@@ -241,7 +241,7 @@ by a TURN directive within the PERFORM's range. No other checking that the WHEN 
 ([§2023:14.9.28.4 GR22](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr22)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -43,7 +43,7 @@ paragraph names ([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#v
 the clause takes that program's sequence ([§1985:VI.4.4.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -52,7 +52,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The native collating sequence is the implementor's, and it belongs to the one object computer WiseOwl COBOL has (entry
+The native collating sequence is the implementor's, and it belongs to the one object computer Wise Owl COBOL has (entry
 **DOC-A.1-126**). In it a character's ordinal position is its character code plus one: without a PROGRAM COLLATING
 SEQUENCE clause, FUNCTION ORD ("A") returns 66 and FUNCTION ORD (" ") returns 33. Entry **DOC-A.1-183** gives the
 ordinal numbering of the alphabets a code-name names.

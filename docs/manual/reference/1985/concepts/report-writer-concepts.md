@@ -67,7 +67,7 @@ in Procedure Division statements, and only the RWCS may change its value
 subscript ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -78,7 +78,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL describes PAGE-COUNTER and LINE-COUNTER as unsigned 32-bit binary integers: they hold values up to
+Wise Owl COBOL describes PAGE-COUNTER and LINE-COUNTER as unsigned 32-bit binary integers: they hold values up to
 4,294,967,295 and a DISPLAY statement shows each as 10 digits (**D-COUNTER-REGISTERS**).
 
 A report file holds one record per print line, written as plain text, one byte per column, with the host's newline

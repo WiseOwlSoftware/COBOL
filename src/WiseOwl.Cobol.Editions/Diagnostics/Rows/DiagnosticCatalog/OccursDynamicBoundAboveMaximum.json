@@ -18,7 +18,7 @@
     {
       "name": "ValueExceedsImplementationMaximumInteger4",
       "template": [
-        "OCCURS DYNAMIC {0} {1}: the value exceeds this implementation's maximum of {2} for integer-4 and integer-5 (WiseOwl ",
+        "OCCURS DYNAMIC {0} {1}: the value exceeds this implementation's maximum of {2} for integer-4 and integer-5 (Wise Owl ",
         "COBOL's conformance statement, DOC-A.1-60); {rule0}: \"Their values shall not exceed this maximum value.\""
       ],
       "citations": [

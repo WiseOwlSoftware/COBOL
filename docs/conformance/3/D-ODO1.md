@@ -8,7 +8,7 @@
   item"*, which reaches §2023:13.18.38.4 GR8a — *"only that part of the table area that is specified by the value of
   the data item referenced by data-name-1 **at the start of the operation** will be used"* — so for a DEPENDING
   item OUTSIDE identifier-1 it gives the CURRENT value. (Inside identifier-1 the two agree: GR8b's *"If the group
-  is a receiving operand, the maximum length of the group will be used"* is the maximum.) **WiseOwl COBOL follows
+  is a receiving operand, the maximum length of the group will be used"* is the maximum.) **Wise Owl COBOL follows
   §2023:14.9.20.4 GR8**: the INITIALIZE statement's own clause is the more specific rule for how many occurrences that
   statement initializes, and §2023:13.18.63.4 GR6's maximum-pretence governs the occasions on which no statement
   supplies a count, the initial-state seeding, where the DEPENDING item has no meaningful value yet and which is what

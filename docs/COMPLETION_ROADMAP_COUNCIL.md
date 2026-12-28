@@ -13,7 +13,7 @@
 > Dn)"; the Appendix records them with their spec citations. The ratified spine, sequencing, and every owner
 > decision survived validation unchanged.
 
-# WiseOwl COBOL Completion Roadmap — Council Report
+# Wise Owl COBOL Completion Roadmap — Council Report
 
 ## 1. Where the project stands
 

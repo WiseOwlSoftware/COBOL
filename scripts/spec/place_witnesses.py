@@ -14,7 +14,7 @@ rule's text and wrote one record per rule (`{"records": [...]}` files under a di
                          suspect draft; the drafting pass wrote one for a rule the audit never drafted): the record names
                          its `pass` and carries the `draft` and its `redraft_run`, placed when that is MATCH
     HELD                 the witness is a case the suite already holds (`case`, `conformance:cases/<folder>/<id>`, or a
-                         WiseOwl test's `conformance:wiseowl/cases/<folder>/<id>`): nothing is written, the record joins
+                         Wise Owl test's `conformance:wiseowl/cases/<folder>/<id>`): nothing is written, the record joins
                          it to the rule (kb/Work PB5453)
 
 Records whose drafts are EQUAL witness their rules with one program: they are judged once and placed as ONE case, led
@@ -38,7 +38,7 @@ of the rule's own clause of its own edition (`cases/<clause>@<year>-<Name>/`, th
 CLAUSE_FOLDER), its id the rule id (`.` spelled `_`), `portable: unverified` until a clause pass clears its portability (design §6: a draft is a
 model's, checked against its rule, never yet against the portability lint or the profiles' `requires`):
 - an OUTPUT draft is a test accepted at the edition, its `.out` the draft's DISPLAYed lines;
-- a REFUSED draft is a test WiseOwl must refuse, `wiseowl/diagnostics/<id>.json` naming the edition and the code the
+- a REFUSED draft is a test Wise Owl must refuse, `wiseowl/diagnostics/<id>.json` naming the edition and the code the
   compiler reports AT the draft's violating line (read with the adapter's own diagnostic pattern). Its control proved the
   refusal the rule's when it was judged; the control's expected output is no draft's, so the flagged form (design §3.2)
   waits for the clause pass that writes it.
@@ -51,14 +51,14 @@ whose name the folder already holds with other text (another test's) refuses the
 refusal the compiler reports with no error at the violating line is skipped too (a warning alone refuses nothing).
 
 LANDING A FAILING WITNESS (`--land-failing`, DESIGN-conformance-suite.md section 8, the owner's order of work step 1: a test
-WiseOwl fails lands as written, uncleared, with its failure recorded). Without it a witness that does not match on this
+Wise Owl fails lands as written, uncleared, with its failure recorded). Without it a witness that does not match on this
 build is skipped, as above. With it every witness a record gives is placed whatever this build does with it: a CONFIRMED
 draft that does not match, a WEAK or WRONG record's redraft whatever its run (a MISMATCH redraft is the candidate defect the
 writer's text says it is), a DRAFTED record's witness likewise, and an UNDECIDED record's original draft, its question
 written in the test's comment (`UNDECIDED: ...`) for the triage that decides the test or the compiler is wrong. Each
 placed witness this build fails is listed (`failing`), and `measurements.py record --compiler wiseowl` records its failure
-from a run of the placed tests. A refused draft is still placed only with the code WiseOwl reports at its line: a refusal
-WiseOwl does not make has no WiseOwl refusal to write. An accepted witness of a rule whose test id already names a WiseOwl
+from a run of the placed tests. A refused draft is still placed only with the code Wise Owl reports at its line: a refusal
+Wise Owl does not make has no Wise Owl refusal to write. An accepted witness of a rule whose test id already names a Wise Owl
 refusal (the rule's violation, placed earlier) is the rule's legal form, placed beside it as `<id>-legal`.
 
 A rule is placed once, whichever pass's records place it. A run that places a rule whose test the suite already holds
@@ -126,7 +126,7 @@ HELD = "HELD"
 ADJUDICATION = ("verdict", "code-location", "notes")
 #: A fixed-form comment line of a placed test: the indicator `*>` in columns 7-8, the text inside margin R (column 72).
 COMMENT, MARGIN = "      *> ", 72
-#: The two homes of a case under the suite (`<root>/<clause folder>/<id>.cob`): the portable cases and the WiseOwl tests
+#: The two homes of a case under the suite (`<root>/<clause folder>/<id>.cob`): the portable cases and the Wise Owl tests
 #: (a test whose outcome rests on an implementor's choice, as where a library folder's text is found; design §3.1).
 CASE_ROOTS = ("cases", "wiseowl/cases")
 #: A draft's optional `determination`: the docs/conformance determination (`DOC-A.1-<n>`, with what it fixes) its expected
@@ -297,7 +297,7 @@ def render(w: Witness, row: dict[str, Any], ed: inventory_schema.Edition, code: 
         why = (f"An output test: the program must translate and run at {spelling} and DISPLAY exactly the lines its .out "
                f"holds, the outcome the rule requires.")
     else:
-        why = (f"A refusal: the rule forbids line {w.draft['expected']['line']} of the program below, and WiseOwl refuses "
+        why = (f"A refusal: the rule forbids line {w.draft['expected']['line']} of the program below, and Wise Owl refuses "
                f"it at {spelling} with {code} there; a compiler that accepts it fails.")
     if libraries:
         why += (" Its named COBOL libraries are declared in `libraries`, each a folder of its texts beside the test, as every "
@@ -616,7 +616,7 @@ def run_placement(confirm: pathlib.Path, state: pathlib.Path, year: int, adapter
 def self_test() -> int:
     """Three planted records through the harness's stub compiler (run.py `_STUB`): a CONFIRMED output draft of a CHANGED
     rule, a WEAK record's MATCH redraft refusing at its line (a KEPT rule), and an UNDECIDED record; then a redraft that
-    COPYs the library text it carries (placed with it), one whose text lies in a library folder (a WiseOwl test), a refusal the
+    COPYs the library text it carries (placed with it), one whose text lies in a library folder (a Wise Owl test), a refusal the
     compiler only warns about, a MISMATCH redraft, a MATCH record that mismatches on this build and a DRAFTED record its
     pass ran to MISMATCH; then the same records again (nothing written), a draft needing a placed library text's name with
     other text (refused), another pass's records that place two of the rules in the other shape (refused) and the same
@@ -757,7 +757,7 @@ def self_test() -> int:
         ok(again["placed"] == 5 and again["unchanged"] == 5 and snapshot() == before,
            "placing the same records again finds every case already there, byte for byte, and writes nothing")
         # --land-failing (the owner's order of work step 1): every witness lands whatever this build does with it, the
-        # ones it fails listed for measurements.py; an UNDECIDED record's draft lands with its question; a refusal WiseOwl
+        # ones it fails listed for measurements.py; an UNDECIDED record's draft lands with its question; a refusal Wise Owl
         # only warns about still has no refusal to write.
         p.answer_file(custom_id("drafts", undecided)).write_text(json.dumps(
             {"id": undecided, "answer": {"program": "*> STUB run out U", "basis": "planted",

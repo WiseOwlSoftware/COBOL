@@ -1,4 +1,4 @@
-# WiseOwl COBOL — THE PLAN (the ONE rearchitecture + 100%-ISO roadmap · phase detail)
+# Wise Owl COBOL — THE PLAN (the ONE rearchitecture + 100%-ISO roadmap · phase detail)
 
 > **THIS IS THE ONLY PLANNING DOCUMENT.** Part I is the plan; Part II holds live-phase detail and §8 the consolidated
 > residue ledger. Design SSOTs stay separate (`docs/DESIGN.md` + the `DESIGN-*.md` deep-dives) — this doc plans work;
@@ -368,7 +368,7 @@ already-derivable coverage; none change the pipeline.
 - Greenfield conformance: `dotnet test tests/WiseOwl.Cobol.Tests.Conformance` · unit: `tests/WiseOwl.Cobol.Tests.Unit` ·
   characterization: `tests/WiseOwl.Cobol.Tests.Characterization` · the CLI-level NIST run: `bash scripts/guard-fast.sh`, which drives
   `cobol` (`=== NIST (cobol): … ===`).
-- The conformance suite: `conformance-suite/cases/<clause>-<Name>/<id>.cob|.out` (WiseOwl's own behaviour in
+- The conformance suite: `conformance-suite/cases/<clause>-<Name>/<id>.cob|.out` (Wise Owl's own behaviour in
   `wiseowl/cases/`), each with a metadata header (`rules`, `accept`, `source-format`); refused programs are
   `wiseowl/diagnostics/<id>.json` files (`refuse-at`, `expect`); `ConformanceSuiteTests` is the runner
   (conformance-suite/README.md). Matrix rows: `tests/version-matrix/constructs/` (+ `reserved-words.json`); regen `.g.cs` via
@@ -560,7 +560,7 @@ claims); any architecture-relevant surprise is an owner decision (the benchmark 
 #### Step 13 — the GnuCOBOL testsuite (§11 row A4, owner-directed)
 
 **Goal.** Run the GnuCOBOL project's testsuite (the largest maintained external COBOL test corpus: the `tests/testsuite.src/*.at` groups —
-syntax `syn_*.at` + runtime `run_*.at`, ~1000+ groups) through WiseOwl COBOL, and fold every divergence into the traceability inventory /
+syntax `syn_*.at` + runtime `run_*.at`, ~1000+ groups) through Wise Owl COBOL, and fold every divergence into the traceability inventory /
 the conformance dispositions. External corpora find what every in-house instrument is blind to.
 
 **⚖ LICENSING POSTURE (load-bearing — do not deviate):** GnuCOBOL and its testsuite are GPL-licensed; this repo is BSL 1.1. Therefore:
@@ -786,7 +786,7 @@ from `constructs/` + harness results so the conformance doc is regenerated from 
 hand-written narrative wraps the generated tables.
 
 #### 7.3 `docs/CONFORMANCE.md` section map (author to this outline)
-1. **Title / scope / edition.** "ISO/IEC 1989:2023 conformance statement for WiseOwl COBOL (cobol). Default `--std 2023`;
+1. **Title / scope / edition.** "ISO/IEC 1989:2023 conformance statement for Wise Owl COBOL (cobol). Default `--std 2023`;
    supported editions 85/2002/2014/2023." Note conformance is claimed per the edition selected by `--std`.
 2. **§2023:4.2.2 Warning mechanism.** How to invoke conformance/extension/archaic/obsolete/nonstandard warnings (`--std`,
    `--permissive`/strict, the diagnostic codes band). Reference the diagnostic registry / `docs/DIAGNOSTICS.md`.

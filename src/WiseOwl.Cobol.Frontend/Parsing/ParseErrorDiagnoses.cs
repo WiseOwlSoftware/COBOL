@@ -28,7 +28,7 @@ internal static class ParseErrorDiagnoses
         var synonymBy = isSynonym && recognizer is CobolParserCoreBase { CobolWords: { IsEmpty: false } words }
             ? words.SynonymBy(written) : null;
         string rule = FaultTokenFacts.EditionOf(recognizer).Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9");
-        return $"{reserved} is a word this implementation reserves for a nonstandard extension ({EditionInfo.Designated(rule)}; WiseOwl COBOL's conformance statement, D-RW1)"
+        return $"{reserved} is a word this implementation reserves for a nonstandard extension ({EditionInfo.Designated(rule)}; Wise Owl COBOL's conformance statement, D-RW1)"
             + (synonymBy is { Action: WiseOwl.Cobol.Editions.CobolWordsAction.Substitute }
                 ? $"; {synonymBy.AsWritten} replaces it with '{FaultTokenFacts.Truncate(written, 40)}' (ISO §2023:7.3.10.4 GR4), so '{FaultTokenFacts.Truncate(written, 40)}' is that reserved word and no user-defined word"
                 : isSynonym ? $" and '{FaultTokenFacts.Truncate(written, 40)}' is its synonym here (ISO §2023:7.3.10.4 GR2), so neither is a user-defined word"
@@ -132,7 +132,7 @@ internal static class ParseErrorDiagnoses
             string reserved = token.Type == CobolLexer.JSON ? "JSON" : "XML";
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0313, HintRank.Structural,
                 [ExtensionReservationSentence(recognizer, token, reserved)
-                + $"; {reserved} GENERATE and {reserved} PARSE are statements of other compilers that ISO/IEC 1989 does not define, and WiseOwl COBOL does not implement them."]));
+                + $"; {reserved} GENERATE and {reserved} PARSE are statements of other compilers that ISO/IEC 1989 does not define, and Wise Owl COBOL does not implement them."]));
         }
         // 0 again: any other word this implementation reserves for an extension, written where the entry's name is due
         // (`01 ENTRY PIC X.`): the same reservation and sentence, without the vendor statement's tail.

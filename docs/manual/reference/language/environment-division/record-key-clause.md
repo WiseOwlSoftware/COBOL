@@ -46,7 +46,7 @@ With SOURCE, the key is all the data-name-2 items joined in the order written ([
 The description of the key items and their positions in the record must be the same as when the file was created ([§2023:12.4.5.12.4 GR3](../../../../standard/2023/clause-12/#12-4-5-12-4-gr3)). When the file has several record descriptions, a key item need be described in only one of them; its byte positions are the key in all the others too ([§2023:12.4.5.12.4 GR4](../../../../standard/2023/clause-12/#12-4-5-12-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -58,7 +58,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- WiseOwl COBOL provides the SOURCE phrase (**DOC-A.3-40**).
+- Wise Owl COBOL provides the SOURCE phrase (**DOC-A.3-40**).
 - A key that follows a variable-length member of its record is measured at its furthest position, with each such member at its largest size, and must still end within the minimum record size (**D-KWV**).
 - **OPEN checks** (**DOC-A.1-129**): see the OPEN statement for the key attributes an existing file is checked against.
 - **D-CLAUSE-SUBSCRIPT** covers subscripts on clause operands: see Editions.

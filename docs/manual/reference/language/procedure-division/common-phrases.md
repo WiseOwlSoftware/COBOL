@@ -201,7 +201,7 @@ Without RETRY, or with a value of zero or less, a locked file or record makes th
 the retries also fail, the statement is unsuccessful and sets the I-O status for the lock ([§2023:14.7.9.3 GR4](../../../../standard/2023/clause-14-7/#14-7-9-3-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -228,13 +228,13 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:14.7.5 GR6](../../../../standard/2023/clause-14-7/#14-7-5-gr6)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the rules leave a point open, WiseOwl COBOL decides as follows.
+Where the rules leave a point open, Wise Owl COBOL decides as follows.
 
 - **Size error without a phrase (DOC-A.1-70).** When checking for the condition is not enabled, execution continues with
   the next statement and the receiving item gets the low-order digits of the result, aligned on its decimal point. The

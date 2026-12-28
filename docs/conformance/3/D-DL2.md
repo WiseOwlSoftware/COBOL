@@ -4,7 +4,7 @@
   for a receiving operand gives the new CONTENT (*"the new value becomes the content of the item"*), not a size.
   Two statements bound what they store or examine by the receiver's size: STRING (§2023:14.9.43.4 GR6/GR8, *"the number of
   character positions in the data item referenced by identifier-3"*) and UNSTRING without DELIMITED BY (§2023:14.9.48.4
-  GR11b, *"the size of the current receiving area"*). **WiseOwl COBOL reads
+  GR11b, *"the size of the current receiving area"*). **Wise Owl COBOL reads
   that size as the item's MAXIMUM size (§2023:8.5.1.10.1)**: an item "for which the number of character positions
   allocated to the data item may vary during program execution" can receive as many as it may hold. For STRING,
   GR7 (*"only the portion of the data item referenced by identifier-3 that was referenced during the execution
@@ -40,6 +40,6 @@
   §2014:14.9.24.3 GR8 and §2023:14.9.25.4 GR8 send that item to §2014:8.5.1.7.3 and §2023:8.5.1.10.4.
   **An item in an element that the statement creates is of length zero.** A SET or an ACCEPT that refers to an element above the capacity of a
   dynamic-capacity table creates the element (§2014:8.5.1.6.3.2, §2023:8.5.1.9.3), and no rule gives the content that a dynamic-length item of it
-  has before the statement stores: §2014:8.5.1.6.3.4 and §2023:8.5.1.9.5 initialize only items *"not referenced as receiving operands"*. WiseOwl COBOL
+  has before the statement stores: §2014:8.5.1.6.3.4 and §2023:8.5.1.9.5 initialize only items *"not referenced as receiving operands"*. Wise Owl COBOL
   gives it the length of the initial state of an item without a VALUE clause, zero (§2023:8.6.4), so the SET stores no literal in it. <!-- maintainers: Witnessed by
   `conformance:wiseowl/cases/14.9.39-SET/set-condition-name-of-a-new-dynamic-table-element`. -->

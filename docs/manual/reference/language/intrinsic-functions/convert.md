@@ -94,7 +94,7 @@ The destination BYTE requires the source HEX ([§2023:15.19.3 AR9](../../../../s
 | BYTE | Alphanumeric | [§2023:15.19.1 Table 1 row 5](../../../../standard/2023/clause-15/#15-19-1-table-1-row-5) |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -112,10 +112,10 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 The printed diagram requires HEX after ANUM or NAT. The other rules of the function also name ANUM and NAT without
-HEX, and WiseOwl COBOL accepts both forms (entry **D-CONVERT-HEX**).
+HEX, and Wise Owl COBOL accepts both forms (entry **D-CONVERT-HEX**).
 
 A national item takes two bytes for each character, high-order byte first, so its hexadecimal form shows both. When a
-character above U+00FF has to become a single byte, WiseOwl COBOL writes `?` and sets EC-DATA-CONVERSION.
+character above U+00FF has to become a single byte, Wise Owl COBOL writes `?` and sets EC-DATA-CONVERSION.
 
 Two of the examples in the standard's note contradict its rules (entry **D-CONVERT-NOTE-3**). A HEX argument with
 one hexadecimal digit, such as `X"41"`, is half a byte, so the reference is refused.

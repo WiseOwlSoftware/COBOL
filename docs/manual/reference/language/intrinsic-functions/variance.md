@@ -39,7 +39,7 @@ The function takes one or more arguments ([§2023:15.98.2](../../../../standard/
   the squares and divide by the number of arguments.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -9,7 +9,7 @@ found the note's step for the second compiler wrong for the Debug and Communicat
   `portable: unverified` with a `kb/Work PB6842: NOT PORTABLE.` line, the precedent of PB6842's debugging row
   (`pb5296-debug-implicit-reference-and-skipped-store`, `1985-GR-XV_1_2-p2`). GnuCOBOL's FAIL (the switch off) is
   `non-portable-test`, not `gnucobol-nonconformance`.
-- **Communication (R1-2).** The ENABLE, DISABLE, SEND and RECEIVE tests write WiseOwl's own MCS definitions file
+- **Communication (R1-2).** The ENABLE, DISABLE, SEND and RECEIVE tests write Wise Owl's own MCS definitions file
   (`mcs.json`); the queues and terminals a CD names "must have been previously defined to the message control system
   (MCS)" (§1985:XIV.2.2.4 GR4) by the implementor's means, so they are `portable: unverified` too.
   `w85_pb7035_cd_entry_legal_forms` reaches no MCS and stays portable. All five GnuCOBOL refusals are

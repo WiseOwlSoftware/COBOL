@@ -375,8 +375,8 @@ public static class TextListingRenderer
         return string.Join(Separator, fields.Where(f => f.Length > 0)).PadRight(width - pageLabel.Length) + pageLabel;
     }
 
-    /// <summary>The compiler as every renderer names it: <c>WiseOwl COBOL</c> and its version.</summary>
-    public static string CompilerText(ListingHeader header) => "WiseOwl COBOL " + header.CompilerVersion;
+    /// <summary>The compiler as every renderer names it: <c>Wise Owl COBOL</c> and its version.</summary>
+    public static string CompilerText(ListingHeader header) => "Wise Owl COBOL " + header.CompilerVersion;
 
     /// <summary>The edition as every renderer names it: its name and its <c>--std</c> number.</summary>
     public static string EditionText(ListingHeader header) =>

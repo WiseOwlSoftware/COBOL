@@ -103,7 +103,7 @@ meaning of a level-number, and the listing need indent an entry only if the sour
 followed by a separator period ([§1985:IV.7.5 p1](../../../../standard/1985/section-iv/#iv-7-5-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -114,7 +114,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL places margin R immediately to the right of position 72, so area B is positions 12 to 72 and anything
+Wise Owl COBOL places margin R immediately to the right of position 72, so area B is positions 12 to 72 and anything
 after position 72 is not program text (conformance statement entry DOC-A.1-158). At `--std 85` the compiler writes the
 source listing by default, each line as the file holds it (**DOC-A.1-117** above); a line with a slant in the indicator
 area starts a new page of that listing.

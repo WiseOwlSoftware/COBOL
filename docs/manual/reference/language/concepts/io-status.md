@@ -161,7 +161,7 @@ statement ([§2023:9.1.14 GRL2.1](../../../../standard/2023/clause-9/#9-1-14-grl
 if written, and otherwise to the end of the statement ([§2023:9.1.14 GRL2.2](../../../../standard/2023/clause-9/#9-1-14-grl2-2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

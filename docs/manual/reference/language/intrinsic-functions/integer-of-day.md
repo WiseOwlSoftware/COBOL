@@ -41,7 +41,7 @@ that is valid for that year, so day 366 is valid only in a leap year
 31, 1600 ([§2023:15.5.2](../../../../standard/2023/clause-15/#15-5-2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -50,7 +50,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- hand:specifics -->
 If the value of argument-1 breaks the argument rule, the EC-ARGUMENT-FUNCTION exception condition exists
 ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with
-`>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+`>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

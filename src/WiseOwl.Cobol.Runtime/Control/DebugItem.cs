@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// The cause that triggered a debugging declarative for a <c>USE FOR DEBUGGING ON procedure-name / ALL PROCEDURES</c>
 /// subject (X3.23-1985 debug module, the DEBUG-CONTENTS taxonomy, corroborated by the CCVS DB101A witness). The
 /// facility was deleted by ISO/IEC 1989:2002 and is absent from ISO/IEC 1989:2023, so its authoritative behavior is
-/// the 1985 standard; WiseOwl COBOL models it only at <c>--std 85</c>. Each enumerand renders one
+/// the 1985 standard; Wise Owl COBOL models it only at <c>--std 85</c>. Each enumerand renders one
 /// DEBUG-CONTENTS string (<see cref="DebugItem.Populate"/>); the transfer-of-control kind that reaches the subject
 /// procedure selects it (the pc dispatcher knows the transfer kind).
 /// </summary>
@@ -103,7 +103,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
 
     /// <summary>DEBUG-LINE, the source line of the causing statement (the statement whose execution
     /// triggered the debugging declarative, as the CCVS DB101A test expects; implementor-defined
-    /// format: WiseOwl COBOL right-justifies the decimal image in X(6)).</summary>
+    /// format: Wise Owl COBOL right-justifies the decimal image in X(6)).</summary>
     [GeneratedCodeCallable]
     public string DebugLine { get; private set; } = new string(' ', LineWidth);
 

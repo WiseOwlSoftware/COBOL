@@ -11,7 +11,7 @@
   `PROGRAM-ID. PX AS "P"` and `PROGRAM-ID. P AS "Q"` both ahead of `PROGRAM P`, the word and the externalized name are two
   programs and the standard does not rank them; GnuCOBOL 3.2.0 resolves a function by externalized name only (measured).
   §2002:12.2.7.2 and §2002:12.2.7.3, and §2014:12.3.7.2 and §2014:12.3.7.3, state the same rules under the same numbers.
-  **WiseOwl COBOL:** (1) by externalized name: the compilation group (GR10 and GR11 a), then b)), then the external repository's entry of that name (A.1 item 66); whichever hits is the unit. (2) When all miss and
+  **Wise Owl COBOL:** (1) by externalized name: the compilation group (GR10 and GR11 a), then b)), then the external repository's entry of that name (A.1 item 66); whichever hits is the unit. (2) When all miss and
   the specifier writes no literal, the unit that DECLARES the word, in the group (a prototype, or a definition, for a program or a
   function one specified before the referencing element) or in the repository, whose recorded word it is. The unit's own
   externalized name is what is activated, and its details are taken by that name (GR10, GR11). Units of one externalized name are

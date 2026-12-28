@@ -143,7 +143,7 @@ public sealed class PaddingCharacterSpec
 
     /// <summary>The occurrence data-name-1's subscripts name, which COBOL-2002 admits in any form, bound once the operand resolves
     /// (<c>PaddingClauseBinder</c>); none when no subscript is written: the item read "at the time the OPEN
-    /// statement that creates the file is executed" (§2002:12.3.4.10.3 GR3). WiseOwl COBOL has no device to which padding characters are
+    /// statement that creates the file is executed" (§2002:12.3.4.10.3 GR3). Wise Owl COBOL has no device to which padding characters are
     /// applicable, so no padding character is created or recognized (GR2, docs/conformance §3.6) and the item is never read.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
@@ -898,7 +898,7 @@ public sealed class FileModel
         RecordSizeVaries || (Organization is FileOrganization.LineSequential && RecordContains is null);
 
     /// <summary>The PADDING CHARACTER clause as written (§1985:VII.2.7, §2002:12.3.4.10; deleted from 2014), or null when
-    /// the entry writes none. WiseOwl COBOL has no blocking model, so the padding character
+    /// the entry writes none. Wise Owl COBOL has no blocking model, so the padding character
     /// changes no I-O; the clause's readers are its own syntax rules and the external file connector's entry identity,
     /// which §1985:VII.2.7.4 GR6 and §2002:12.3.4.3 GR1h make include "the same specification of the PADDING CHARACTER
     /// clause" (<c>FileEntryIdentity.Segments</c>).</summary>
@@ -1075,7 +1075,7 @@ public sealed class FileModel
 
     /// <summary>Determination D-FRA (docs/conformance/3), ISO §2023:13.18.43.4 GR5: "If the
     /// RECORD clause is not specified, an implicit format 1 or format 2 RECORD clause is assumed to be
-    /// specified. This implicit RECORD clause is defined by the implementor". WiseOwl COBOL implies format 2 exactly
+    /// specified. This implicit RECORD clause is defined by the implementor". Wise Owl COBOL implies format 2 exactly
     /// when a record description is VARIABLE-LENGTH (a dynamic-length elementary record, or a variable-length
     /// group, §2023:8.5.1.12.1): such a record has no one size, and §2023:13.18.43.4 GR13c already sizes a record containing a
     /// variable-occurrence item by its extent at the time of the output statement, which is what WRITE sends.
@@ -1307,7 +1307,7 @@ public sealed class FileModel
     /// premise of §2023:14.9.51.4 GR13 and §2023:14.9.35.4 GR15 (Annex A.2 items 64 and 49), whose content those rules leave
     /// undefined, and of the same rules at COBOL-2002, §2002:14.8.47.3 GR12 and §2002:14.8.33.3 GR15 (the 2002 Annex B.2 items
     /// 68 and 48: "the bytes that extend beyond the end of the record"); the mechanism runs at every edition.
-    /// WiseOwl COBOL's determination is that such a byte is the record AREA's content at its position
+    /// Wise Owl COBOL's determination is that such a byte is the record AREA's content at its position
     /// (§2023:13.18.33.4 GR3: every level-1 entry is an implicit redefinition of the same area), so a statement that
     /// transfers more than record-name-1 sends <see cref="AreaRecord"/>'s image instead of record-name-1's own.
     /// <para>It transfers more exactly when all of these hold. (1) The number of bytes comes from somewhere other

@@ -39,7 +39,7 @@ value true or false, and enclosing one in parentheses does not change its truth 
 
 Several parts of this clause are boxed in the standard, which marks them as its high level
 ([notation](../../concepts/notation/)): arithmetic expressions as operands of a relation, the condition-name and sign
-conditions, complex conditions, abbreviated combined relation conditions and the order of evaluation. WiseOwl COBOL
+conditions, complex conditions, abbreviated combined relation conditions and the order of evaluation. Wise Owl COBOL
 implements the high level, so all of them are available.
 
 ### Relation condition
@@ -288,7 +288,7 @@ The standard illustrates these rules with four flowcharts, which do not dictate 
 ([§1985:VI.6.3.4 p2](../../../../standard/1985/section-vi-6/#vi-6-3-4-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -320,16 +320,16 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 **D-RELLITERAL.** A relation condition must contain at least one reference to a variable
 ([§1985:VI.6.3.1.1 p3](../../../../standard/1985/section-vi-6/#vi-6-3-1-1-p3)), and a sign condition's arithmetic
 expression too ([§1985:VI.6.3.1.5 p2](../../../../standard/1985/section-vi-6/#vi-6-3-1-5-p2)). With `--std 85`,
-WiseOwl COBOL reports a condition that breaks either rule, such as `IF 1 = 1` or `IF 2 * 2 = 4`, as a warning (COBOL7609
+Wise Owl COBOL reports a condition that breaks either rule, such as `IF 1 = 1` or `IF 2 * 2 = 4`, as a warning (COBOL7609
 for the relation, COBOL7610 for the sign condition) and evaluates it as written.
 
 **D-85-OPERATOR-SPACING.** The 1985 text requires a space before and after every word of a relational operator and
-every logical operator. With `--std 85`, WiseOwl COBOL accepts a left parenthesis directly before NOT, as in
+every logical operator. With `--std 85`, Wise Owl COBOL accepts a left parenthesis directly before NOT, as in
 `(NOT (A = 1))`, because the standard's own examples write it that way. It refuses an operator that touches a
 parenthesis anywhere else, such as `NOT(A = 1)`, `(A = 1)AND(B = 2)` or `N GREATER(M)`.
 
 **DOC-A.1-178.** For a signed item without SIGN IS SEPARATE, the implementor defines the valid signs that the NUMERIC
-test accepts ([§1985:VI.6.3.1.2 p5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p5)). WiseOwl COBOL accepts a
+test accepts ([§1985:VI.6.3.1.2 p5](../../../../standard/1985/section-vi-6/#vi-6-3-1-2-p5)). Wise Owl COBOL accepts a
 plain digit in the sign position, meaning positive, and the overpunched sign characters of the program's sign encoding
 (`--sign-encoding`). Any other character there makes the item not numeric.
 

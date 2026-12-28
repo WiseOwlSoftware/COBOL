@@ -1,7 +1,7 @@
-# WiseOwl COBOL — Claude Code Instructions
+# Wise Owl COBOL — Claude Code Instructions
 
 ## The goal
-A production-quality, commercial COBOL compiler that can be supported for decades. WiseOwl COBOL (repo
+A production-quality, commercial COBOL compiler that can be supported for decades. Wise Owl COBOL (repo
 `WiseOwlSoftware/COBOL`; code `src/WiseOwl.Cobol.*`, solution `WiseOwl.Cobol.sln`, exe `cobol`, NuGet `WiseOwl.COBOL`)
 compiles COBOL into idiomatic typed-native C# built by Roslyn: a COBOL record is a .NET `record struct`, an elementary
 item a native field. Target: ISO/IEC 1989:2023 conformance, with correct 1985, 2002 and 2014 support.

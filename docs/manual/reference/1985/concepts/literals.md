@@ -48,7 +48,7 @@ literal is of category numeric. Its size, in standard data format characters, is
 ([§1985:IV.4.2.2.2.2 GR4](../../../../standard/1985/section-iv/#iv-4-2-2-2-2-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

@@ -7,7 +7,7 @@
     "An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2 — ",
     "alphabet-name-1 / alphabet-name-2 shall reference an alphabet defining an alphanumeric / national coded ",
     "character set (a LOCALE alphabet is COBOL1669; a class mismatch or an undeclared name is named here); ",
-    "each class at most once (§2023:5.2.6.4) — or names a coded character set that WiseOwl COBOL provides no representation of on ",
+    "each class at most once (§2023:5.2.6.4) — or names a coded character set that Wise Owl COBOL provides no representation of on ",
     "a medium (Annex A §2023:A.3 item 27 — the CODE-SET clause is dependent upon a device capable of supporting the specified ",
     "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and ",
     "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only; UTF-16 and UCS-4 not for a line ",
@@ -34,7 +34,7 @@
     {
       "name": "WiseOwlCobolProvidesCodedCharacterSet",
       "template": [
-        "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file {1}; ",
+        "CODE-SET: Wise Owl COBOL provides the {0} coded character set for a file {1}; ",
         "{2} ({rule0}: the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance ",
         "statement, DOC-A.3-27)"
       ],
@@ -118,7 +118,7 @@
     {
       "name": "CodedCharacterSetNoRepresentationMedium",
       "template": [
-        "CODE-SET {0}: the {1} coded character set has no representation on the medium that WiseOwl COBOL provides, so the ",
+        "CODE-SET {0}: the {1} coded character set has no representation on the medium that Wise Owl COBOL provides, so the ",
         "clause's conversion cannot be done ({cite0} ; the conformance statement, DOC-A.3-27). The code sets provided on a ",
         "medium are NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8, UTF-16 and the ASCII and EBCDIC code-names"
       ],

@@ -25,7 +25,7 @@ public static class RuntimeAbi
 {
     /// <summary>The runtime's own version: this assembly's <c>AssemblyVersion</c>.</summary>
     public static Version Version { get; } = typeof(RuntimeAbi).Assembly.GetName().Version
-        ?? throw new InvalidOperationException("the WiseOwl COBOL runtime assembly carries no AssemblyVersion");
+        ?? throw new InvalidOperationException("the Wise Owl COBOL runtime assembly carries no AssemblyVersion");
 
     /// <summary>The boundary layout this runtime adopts (§2023:15.4). Bumped whenever a compiler-side crossing decision
     /// changes: <c>ActivationCrossing.Of</c> (the compiler's one crossing classifier), <c>ActivatedFormalEmitter.FormalCarrierTreeType</c>, the
@@ -48,9 +48,9 @@ public static class RuntimeAbi
         if (!System.Version.TryParse(runtimeVersion, out var compiled))
             return $"it records the runtime version '{runtimeVersion}', which is not a version";
         if (compiled.Major != Version.Major)
-            return $"it was compiled against interface {compiled} of the WiseOwl COBOL runtime, and this run unit's runtime has interface {Version} (a different major version): compile it again with this runtime's compiler";
+            return $"it was compiled against interface {compiled} of the Wise Owl COBOL runtime, and this run unit's runtime has interface {Version} (a different major version): compile it again with this runtime's compiler";
         if (compiled.Minor > Version.Minor)
-            return $"it was compiled against interface {compiled} of the WiseOwl COBOL runtime, and this run unit's runtime has the older interface {Version}, which can lack what it uses: run it with the runtime library of the compiler that compiled it, or compile it again with this runtime's compiler";
+            return $"it was compiled against interface {compiled} of the Wise Owl COBOL runtime, and this run unit's runtime has the older interface {Version}, which can lack what it uses: run it with the runtime library of the compiler that compiled it, or compile it again with this runtime's compiler";
         if (callAbi != CallAbi)
             return $"it was compiled for call ABI {callAbi}, and this runtime adopts call ABI {CallAbi}";
         return null;

@@ -3,7 +3,7 @@
   covers both functions because both values are formed in the same way, that of WHEN-COMPILED at compile time and
   that of CURRENT-DATE at run time. §2023:15.21.3 RV1 fixes positions 18–19 at "00 through 13" when position 17
   is `+` and "00 through 12" when it is `–`, and §2023:15.99.3 RV1 carries that table character for character. **Real
-  offsets exceed both bounds.** UTC+14:00 is a shipping zone on both platforms WiseOwl COBOL targets — IANA
+  offsets exceed both bounds.** UTC+14:00 is a shipping zone on both platforms Wise Owl COBOL targets — IANA
   `Pacific/Kiritimati`, Windows `Line Islands Standard Time` ("(UTC+14:00) Kiritimati Island") — and
   the environment variable `WISEOWL_COBOL_CLOCK`, which sets the clock the program reads, takes **−14:00** as well, because its value is a .NET
   `DateTimeOffset`, whose offset range is ±14:00. So the departure is **symmetric: both signs**.

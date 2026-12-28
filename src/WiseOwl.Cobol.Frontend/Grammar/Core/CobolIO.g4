@@ -43,7 +43,7 @@ fileControlClauseGroup
 // ASSIGN [TO] {device-name-1 | literal-1} … [USING data-name-1] | ASSIGN USING data-name-1 (ISO §2023:12.4.5.1, every
 // format). The ellipsis is on the inner brace pair (rendered, folios 312-314), so the TO phrase
 // is a LIST and `assignTarget+` is the general format. What the list means, and which lists are allowed, is the
-// implementor's (§2023:12.4.5.2 SR5): WiseOwl COBOL's determination (docs/conformance/7 row DOC-A.1-71) is applied by
+// implementor's (§2023:12.4.5.2 SR5): Wise Owl COBOL's determination (docs/conformance/7 row DOC-A.1-71) is applied by
 // name at bind, in `AssignTargetRule`; a one-operand grammar would answer a legal list with COBOL0308.
 assignClause
     : ASSIGN TO? refAssignTarget1=assignTarget+ (USING refDataReference1=dataReference)?
@@ -166,7 +166,7 @@ fileReserveClause
 // IoConstructGate.CheckPaddingCharacterClause (registry row `padding-character-removed-2014`, COBOL0902, an error under
 // strict, a warning with the pre-removal no-op reading under --permissive). The rule has to stay for the 85/2002
 // reading: NIST SQ216A writes `PADDING CHARACTER IS "9"` and SQ217A the operand form `PADDING PADDING-CHARACTER`
-// (both compiled at --std 85). WiseOwl COBOL has no blocking model, so the
+// (both compiled at --std 85). Wise Owl COBOL has no blocking model, so the
 // padding character changes no I-O, but the clause is captured (FileModel.Padding) for its two
 // readers: its own syntax rules (§1985:VII.2.7.3 SR1, SR3; PaddingClauseBinder.CapturePadding, COBOL6848) and the external file
 // connector's entry identity (§1985:VII.2.7.4 GR6; FileEntryIdentity.Segments, ExternalFileConnectorRules).

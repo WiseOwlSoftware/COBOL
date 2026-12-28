@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// </summary>
 internal static class BitLayout
 {
-    /// <summary>Bits per character position. §2023:8.1.2 makes this implementor-specified; WiseOwl COBOL pins <b>8</b>,
+    /// <summary>Bits per character position. §2023:8.1.2 makes this implementor-specified; Wise Owl COBOL pins <b>8</b>,
     /// consistent with <see cref="DataItemLayout.extension(DataItem).ByteWidth"/>'s "DISPLAY = 1 byte per character position" and recorded
     /// in <c>docs/conformance</c> §4.2.16.</summary>
     public const int BitsPerCharacter = 8;

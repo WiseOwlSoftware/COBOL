@@ -53,7 +53,7 @@ next executable statement when the implementor-defined procedure for restarting 
 ([§1985:VI.6.24.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -64,12 +64,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL enforces the placement rule of [§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2)
+Wise Owl COBOL enforces the placement rule of [§1985:VI.6.24.3 SR2](../../../../standard/1985/section-vi-6/#vi-6-24-3-sr2)
 at compile time, as entry **D-SEQ** describes: a statement written after STOP RUN in the same run of imperative
 statements is an error, and a conditional statement ends the run. STOP literal-1 is not governed by that rule,
 because execution continues after it.
 
-For STOP literal-1, WiseOwl COBOL writes the literal as one line to the standard error stream, which stands for the
+For STOP literal-1, Wise Owl COBOL writes the literal as one line to the standard error stream, which stands for the
 operator, and then continues with the next statement at once: the run does not wait for a reply. At `--std 85` the
 statement draws warning COBOL0903, because it is an obsolete element; later editions refuse it.
 [Run units](../../../../user-guide/run-units/) describes how STOP RUN ends a run unit under a .NET host.
@@ -117,7 +117,7 @@ ENDING THE RUN
 ```
 
 STOP literal-1 communicates the literal to the operator, and execution continues with the next statement
-([§1985:VI.6.24.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr4)). WiseOwl COBOL writes the literal to standard error, so the standard output below
+([§1985:VI.6.24.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr4)). Wise Owl COBOL writes the literal to standard error, so the standard output below
 holds only the two DISPLAY lines; PAUSED appears on standard error between them. The compiler reports warning
 COBOL0903 for the obsolete statement.
 

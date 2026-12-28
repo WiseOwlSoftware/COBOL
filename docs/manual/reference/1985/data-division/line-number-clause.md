@@ -60,7 +60,7 @@ presents that print line ([§1985:XIII.3.15.4 GR2](../../../../standard/1985/sec
 - NEXT PAGE presents the report group on a new page, starting at the line integer-1 names ([§1985:XIII.3.15.4 GR5](../../../../standard/1985/section-xiii/#xiii-3-15-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -80,7 +80,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-A print line written with PLUS 0 lands on the line of the previous one. WiseOwl COBOL represents such an overprint in
+A print line written with PLUS 0 lands on the line of the previous one. Wise Owl COBOL represents such an overprint in
 the report file by ending the previous line with a carriage return alone, with no line feed, so the next line's
 characters are written over it on a device that honors the carriage return (**ADVANCING-ZERO**).
 <!-- /hand:specifics -->

@@ -66,7 +66,7 @@ sends it to the device that the implementor defines for it
 UPON LISTING ([§2023:7.3.12.4 GR6](../../../../standard/2023/clause-7/#7-3-12-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

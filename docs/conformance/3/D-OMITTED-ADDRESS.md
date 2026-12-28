@@ -5,7 +5,7 @@
   argument is the data-address-identifier, which "creates a unique data item of class pointer and category data-pointer that contains
   the address of identifier-1" (§2023:8.4.3.11.4 GR1); G is identifier-1 of it and is not itself the argument. The exception has a
   meaning only for the parameter written as the argument, whose corresponding parameter is then omitted in its turn (§2023:8.8.4.8.4
-  GR1c); a pointer is supplied, so nothing is omitted in the activated element. **WiseOwl COBOL raises the condition there too when its
+  GR1c); a pointer is supplied, so nothing is omitted in the activated element. **Wise Owl COBOL raises the condition there too when its
   checking is enabled**; with checking off the address of an omitted parameter is NULL. The texts of COBOL-2002 (§2002:14.8.4.3 GR12,
   §2002:8.4.2.2.3 GR7, §2002:14.8.22.3 GR10, all three with EC-PROGRAM-ARG-OMITTED; §2002:8.4.2.11.3 GR1) and COBOL-2014
   (§2014:14.9.4.3 GR12, §2014:8.4.2.2.3 GR8, §2014:14.9.22.3 GR10; §2014:8.4.2.11.3 GR1) have the same words, and the determination is

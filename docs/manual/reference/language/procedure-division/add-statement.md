@@ -109,7 +109,7 @@ CORRESPONDING and multiple results are described once for all statements ([§202
 are defined even when a sending operand shares storage with a receiving operand ([§2023:14.7.7](../../../../standard/2023/clause-14-7/#14-7-7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -120,7 +120,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the standard leaves the choice to the implementor, WiseOwl COBOL decides as follows:
+Where the standard leaves the choice to the implementor, Wise Owl COBOL decides as follows:
 
 - **Native arithmetic** (DOC-A.1-123): see the entry for the intermediate data item and the techniques used.
 - **Floating-point literals** (DOC-A.1-82) and **the values of numeric intrinsic functions** (DOC-A.1-92) that you use

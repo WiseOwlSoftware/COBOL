@@ -37,7 +37,7 @@ is that of the STANDARD-DEVIATION function itself ([§2023:15.86.4 RV1](../../..
 ([§2023:15.98.4 RV1](../../../../standard/2023/clause-15/#15-98-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -34,14 +34,14 @@ applies to each elementary screen item of the group
 ([§2023:13.18.59.3 GR1](../../../../standard/2023/clause-13-18-59/#13-18-59-3-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL sends the clause to the terminal as its underline rendition. What the terminal shows for it is the
+Wise Owl COBOL sends the clause to the terminal as its underline rendition. What the terminal shows for it is the
 terminal's own. See [colors and attributes](../../../../user-guide/screens/#colors-and-attributes).
 <!-- /hand:specifics -->
 

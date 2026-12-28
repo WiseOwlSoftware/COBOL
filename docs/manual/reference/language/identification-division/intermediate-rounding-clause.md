@@ -52,7 +52,7 @@ intermediate data item cannot hold a value exactly:
 | TRUNCATION | the nearest value that is nearer to zero |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -60,7 +60,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-179** (Annex A.1, implementor-defined): Size error condition — whether the intermediate data item's value range is checked
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:11.9.11.2 GR2](../../../../standard/2023/clause-11/#11-9-11-2-gr2)
 <!-- /generated:specifics -->

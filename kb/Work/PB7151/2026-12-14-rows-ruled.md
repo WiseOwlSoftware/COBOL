@@ -11,10 +11,10 @@ each of the 28 rows.
 - system-names: GR-IV.4.2.2.1.2-2, SR-IV.4.2.2.1.2-p3, GR-VI.4.4.4-1.
 
 Each is entered in `implementor-only.json`. A withdrawn test that accepts 85 pins 15 of them. Four have no pin yet:
-GR-VI.6.3.1.4-p2, GR-VI.6.23.4-6, SR-VI.6.23.3-5 and SR-VII.4.7.3-6. Their pins are WiseOwl-tree tests of its documented
+GR-VI.6.3.1.4-p2, GR-VI.6.23.4-6, SR-VI.6.23.3-5 and SR-VII.4.7.3-6. Their pins are Wise Owl-tree tests of its documented
 switches and feature names.
 
-**OVERTURNED, with portable witnesses (9).** Each new test passes on WiseOwl and on GnuCOBOL 3.2:
+**OVERTURNED, with portable witnesses (9).** Each new test passes on Wise Owl and on GnuCOBOL 3.2:
 - `w85_pb7151_accept_formats` covers FMT-VI.6.5.2, GR-VI.6.5.4-1 and -5. It uses format 2 and format 1 with no FROM,
   reading the suite's standard input (design section 3.1). The format's FROM mnemonic-name points still need an
   implementor-name and stay owed.

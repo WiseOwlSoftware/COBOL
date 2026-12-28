@@ -43,7 +43,7 @@ resume there.
 ╚   [ <u>END-UNSTRING</u> ]                                                                ╝
 </pre>
 
-The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl
 COBOL implements the high level, so the statement is available.
 <!-- /hand:syntax -->
 
@@ -151,7 +151,7 @@ item, delimiter receiver or count shares storage with the pointer or the tally, 
 storage, the result is undefined, even when both operands are the same data item ([§1985:VI.6.27.4 GR21](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr21)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -182,7 +182,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DRV-1985-GR-VI.6.27.4-21.** When operands share storage the standard leaves the result undefined; WiseOwl COBOL
+**DRV-1985-GR-VI.6.27.4-21.** When operands share storage the standard leaves the result undefined; Wise Owl COBOL
 gives no guarantee for such a statement.
 <!-- /hand:specifics -->
 

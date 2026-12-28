@@ -19,7 +19,7 @@ and leave it out of production runs by removing one clause.
 The clause is the compile time switch of the debug facility
 ([§1985:XV.1.3.3 p1](../../../../standard/1985/section-xv/#xv-1-3-3)). A program compiled with it also answers to the object time switch, which turns
 the debugging sections on or off at run time without a recompilation
-([§1985:XV.1.3.4 p1](../../../../standard/1985/section-xv/#xv-1-3-4-p1)); in WiseOwl COBOL that switch is the environment variable
+([§1985:XV.1.3.4 p1](../../../../standard/1985/section-xv/#xv-1-3-4-p1)); in Wise Owl COBOL that switch is the environment variable
 `WISEOWL_COBOL_DEBUG` (**D-DEBUG-SWITCH-85**). The object time switch has no effect on a program compiled without the
 clause ([§1985:XV.1.3.4 p2](../../../../standard/1985/section-xv/#xv-1-3-4-p2)). The [debugging](../../concepts/debugging/) page describes the whole facility.
 <!-- /hand:purpose -->
@@ -48,7 +48,7 @@ paragraph, it also applies to the programs contained within the program that spe
 ([§1985:VI.4.3.4 GR1](../../../../standard/1985/section-vi-4/#vi-4-3-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -63,13 +63,13 @@ embeds the runtime sets it, the environment variable `WISEOWL_COBOL_DEBUG` sets 
 off, and `ON`, an empty value or no variable turns them on (case does not matter). Any other value stops the run with a
 message that names the variable.
 
-**D-DEBUG-COMMENT**: without the clause, WiseOwl COBOL removes each declarative section whose first sentence is USE FOR
+**D-DEBUG-COMMENT**: without the clause, Wise Owl COBOL removes each declarative section whose first sentence is USE FOR
 DEBUGGING before it parses the program, so the section's text need not be valid COBOL and its paragraph names declare
 nothing. A DECLARATIVES portion that holds only such sections goes with them. With the clause, a debugging section is a
 declarative section, so a SORT or MERGE statement in one is refused, as in any declarative procedure
 ([COBOL2700](../../../../reference/diagnostics/cobol2700/)).
 
-**D-DEBUG-PROGRAM-RULES**: with the clause in force, WiseOwl COBOL refuses each breach of the debugging sections'
+**D-DEBUG-PROGRAM-RULES**: with the clause in force, Wise Owl COBOL refuses each breach of the debugging sections'
 syntax rules ([§1985:XV.3.2.3 SR1](../../../../standard/1985/section-xv/#xv-3-2-3-sr1) and the rules after it): a debugging section after a declarative section that is
 not one, a reference from outside the debugging sections to a procedure inside them, a USE FOR DEBUGGING statement that
 names such a procedure, a name written twice in USE FOR DEBUGGING statements, and

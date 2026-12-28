@@ -136,7 +136,7 @@ public static partial class DiagnosticCatalog
         + "clause may be specified only in a class definition, a function definition, a function-prototype "
         + "definition, an interface definition, a program prototype definition, or a program definition that is not "
         + "contained within another program.' §2023:11.9.7.4 GR3: 'When entry-convention-name-1 is specified, the "
-        + "meaning of the entry convention is implementor-defined.' WiseOwl COBOL provides only the COBOL convention.",
+        + "meaning of the entry convention is implementor-defined.' Wise Owl COBOL provides only the COBOL convention.",
         "ISO §2023:11.9.7.3 SR1 / §2023:11.9.7.4 GR3",
         No1985Rule: No1985Externalized);
 

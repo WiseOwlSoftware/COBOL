@@ -18,7 +18,7 @@ sentence shape for MOVE CORRESPONDING that way (§1985:VI.6.19.4 GR1 "in separat
 The 2023 explicit sentence states the existing effect, as §2002:F.1 not listing INITIALIZE among the changes affecting existing programs is consistent with (informative only).
 
 **The ruling.** An independent adjudicator (`E:/COBOL-coord/scratch/op1985/init-order/verdict.md`, run by the coordinator, not by this branch's implementer) ruled CONFORMS: `2 aZcdef`, reading B, every citation run
-through `cite.py --check`. Evidence it observed: WiseOwl at `--std 85` `I1=2 aZcdef`, `I2=0   cdef`, `I3=4 aaaabbbbccccdddQ`; GnuCOBOL 3.2.0 `cobc -x -std=cobol85` identical. Were the text judged silent, CLAUDE.md rule 1
+through `cite.py --check`. Evidence it observed: Wise Owl at `--std 85` `I1=2 aZcdef`, `I2=0   cdef`, `I3=4 aaaabbbbccccdddQ`; GnuCOBOL 3.2.0 `cobc -x -std=cobol85` identical. Were the text judged silent, CLAUDE.md rule 1
 (kb/Work R13) hands the choice to GnuCOBOL, which prints the same. Neither reading yields `abZdef` as required behaviour. This implementer did not decide the dispute; an earlier edit of the refuter's record by the
 implementer was a defect and has been reverted (the record is the refuter's own text again).
 

@@ -66,6 +66,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+import suite_tree  # noqa: E402  (scripts/: the one listing of the tree with the suite)
 from standard_streams import ensure_utf8  # noqa: E402
 import csharp_modifiers  # noqa: E402  (scripts/: THE C# modifier vocabulary by position)
 
@@ -980,7 +981,7 @@ def qualifies(segs, i):
 def tracked_tree(under=None):
     """The committed tree's paths (`git ls-files`; those under the repository-relative directory `under`, when given):
     `citing`'s default tree, with the deleted paths added back, and the files `data_files` finds in a register directory."""
-    out = subprocess.run(["git", "-c", "core.quotePath=false", "ls-files", "-z", *(["--", under] if under else [])],
+    out = subprocess.run(["git", *suite_tree.ARGS, "ls-files", "--recurse-submodules", "-z", *(["--", under] if under else [])],
                          cwd=ROOT, check=True,
                          capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
     return [p for p in out.split("\0") if p]

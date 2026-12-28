@@ -104,7 +104,7 @@ computing and comparing is automatic
 ([§1985:XIII.3.17.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-17-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -138,7 +138,7 @@ Programs that exchange signed data in files need the same option too.
 tables of the program's convention are valid. Any other character there makes the item not numeric
 (**DOC-A.1-178**).
 
-**Group SIGN clauses (D-SIGN2).** At `--std 85` WiseOwl COBOL refuses a group SIGN clause when the group contains no
+**Group SIGN clauses (D-SIGN2).** At `--std 85` Wise Owl COBOL refuses a group SIGN clause when the group contains no
 signed numeric entry (SR1), or when a numeric entry it reaches is not DISPLAY (SR2). In a report group description
 entry it refuses a SIGN clause without SEPARATE CHARACTER, and one written on a group.
 <!-- /hand:specifics -->
@@ -199,7 +199,7 @@ DISPLAY of the group `AMOUNTS` shows the characters as stored. The ADD converts 
 Without SEPARATE the sign shares a digit position
 ([§1985:VI.5.12.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr5)), and what it looks like is the
 implementor's choice ([§1985:VI.5.12.4 GR4](../../../../standard/1985/section-vi-5/#vi-5-12-4-gr4)). This example
-shows WiseOwl COBOL's default `ibm` overpunch (**DOC-A.1-177**): `PLAIN` has no SIGN clause and carries its sign on the
+shows Wise Owl COBOL's default `ibm` overpunch (**DOC-A.1-177**): `PLAIN` has no SIGN clause and carries its sign on the
 last digit, and `LEADING-S` carries it on the first.
 
 ```cobol edition=85 format=fixed

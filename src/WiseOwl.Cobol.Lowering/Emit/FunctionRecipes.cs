@@ -294,7 +294,7 @@ internal static class FunctionRecipes
         IntrinsicFunction.DayToYyyyddd => Int128Only(static (r, ic) => r.WindowedYear(ic, DateBody.DayToYyyyddd)),
         IntrinsicFunction.YearToYyyy => Int128Only(static (r, ic) => r.WindowedYear(ic, DateBody.YearToYyyy)),
         // SECONDS-PAST-MIDNIGHT (§2023:15.80), type NUMERIC in standard numeric time form: the runtime returns the local time-of-day TICK count, the
-        // unscaled value at scale 7 (the documented 100 ns WiseOwl COBOL precision, §2023:15.80.3 RV3).
+        // unscaled value at scale 7 (the documented 100 ns Wise Owl COBOL precision, §2023:15.80.3 RV3).
         IntrinsicFunction.SecondsPastMidnight => Int128Only(static (_, _) => new NumX(DateB(DateBody.SecondsPastMidnight), 7)),
         IntrinsicFunction.SecondsFromFormattedTime => Int128Only(static (r, ic) => r.SecondsFromFormattedTime(ic)),
         IntrinsicFunction.IntegerOfFormattedDate => Int128Only(static (r, ic) =>                 // §2023:15.48: analyze a2 per format a1 → integer date

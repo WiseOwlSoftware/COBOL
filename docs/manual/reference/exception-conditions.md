@@ -39,7 +39,7 @@ see [.NET interoperability](../../dotnet-interop/).
 
 **The tables.** *Raised when* is the standard's description (ISO/IEC 1989:2023 section 14.6.13.1.6, Table 13). *From* is the first
 edition that has the name. A name that ends in `-IMP` belongs to the implementor; the conformance statement, section 7,
-DOC-A.1-100, says what WiseOwl COBOL does with each.
+DOC-A.1-100, says what Wise Owl COBOL does with each.
 <!-- /hand:introduction -->
 
 ## EC-ARGUMENT
@@ -50,7 +50,7 @@ Argument error.
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
 | `EC-ARGUMENT-FUNCTION` | Function argument error | yes | COBOL 2002 |
-| `EC-ARGUMENT-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-ARGUMENT-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 <!-- /generated:ec-argument -->
 
 <!-- hand:ec-argument -->
@@ -66,8 +66,8 @@ Boundary violation.
 <!-- generated:ec-bound -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-BOUND-FUNC-RET-VALUE` | WiseOwl COBOL never raises it. A RAISE statement can | no | COBOL 2023 |
-| `EC-BOUND-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-BOUND-FUNC-RET-VALUE` | Wise Owl COBOL never raises it. A RAISE statement can | no | COBOL 2023 |
+| `EC-BOUND-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-BOUND-ODO` | OCCURS ... DEPENDING ON data item out of bounds | yes | COBOL 2002 |
 | `EC-BOUND-OVERFLOW` | Current capacity of dynamic-capacity table greater than expected value | no | COBOL 2014 |
 | `EC-BOUND-PTR` | Data-pointer contains an address that is out of bounds | yes | COBOL 2002 |
@@ -89,7 +89,7 @@ CONTINUE statement exception.
 <!-- generated:ec-continue -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-CONTINUE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2023 |
+| `EC-CONTINUE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2023 |
 | `EC-CONTINUE-LESS-THAN-ZERO` | The arithmetic expression in the AFTER phrase of the CONTINUE statement is less than zero | no | COBOL 2023 |
 <!-- /generated:ec-continue -->
 
@@ -105,7 +105,7 @@ Data exception.
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
 | `EC-DATA-CONVERSION` | Conversion failed because of incomplete character correspondence | no | COBOL 2002 |
-| `EC-DATA-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-DATA-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-DATA-INCOMPATIBLE` | Incompatible data exception | yes | COBOL 2002 |
 | `EC-DATA-NOT-FINITE` | Attempt to use a data item described with a standard floating-point usage when its contents are either a NaN or a representation of infinity | yes | COBOL 2014 |
 | `EC-DATA-OVERFLOW` | Exponent overflow during MOVE to a receiving data item described with a standard floating-point usage | yes | COBOL 2014 |
@@ -127,7 +127,7 @@ External item mismatch.
 | `EC-EXTERNAL-DATA-MISMATCH` | File referencing control item conflict because the linage, file status or relative key references are not to the same item in storage for each runtime element for an external file | yes | COBOL 2023 |
 | `EC-EXTERNAL-FILE-MISMATCH` | File control SELECT statements are not compatible | yes | COBOL 2023 |
 | `EC-EXTERNAL-FORMAT-CONFLICT` | Data definition conflict because the definitions in the separate runtime elements do not conform with each other to the extent that is required for external data items | yes | COBOL 2023 |
-| `EC-EXTERNAL-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2023 |
+| `EC-EXTERNAL-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2023 |
 <!-- /generated:ec-external -->
 
 <!-- hand:ec-external -->
@@ -146,7 +146,7 @@ Execution control flow violation.
 | `EC-FLOW-COMMIT` | Invocation of a COMMIT statement where it is not permitted | yes | COBOL 2023 |
 | `EC-FLOW-GLOBAL-EXIT` | EXIT PROGRAM in a global Declarative | yes | COBOL 2002 |
 | `EC-FLOW-GLOBAL-GOBACK` | GOBACK in a global declarative | yes | COBOL 2002 |
-| `EC-FLOW-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-FLOW-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-FLOW-RELEASE` | RELEASE not in range of SORT | yes | COBOL 2002 |
 | `EC-FLOW-REPORT` | GENERATE, INITIATE, or TERMINATE during USE BEFORE REPORTING declarative | yes | COBOL 2002 |
 | `EC-FLOW-RETURN` | RETURN not in range of MERGE or SORT | yes | COBOL 2002 |
@@ -167,7 +167,7 @@ Function exception.
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
 | `EC-FUNCTION-ARG-OMITTED` | Function argument is omitted | yes | COBOL 2014 |
-| `EC-FUNCTION-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2023 |
+| `EC-FUNCTION-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2023 |
 | `EC-FUNCTION-NOT-FOUND` | Function not found or function pointer does not point to a function | yes | COBOL 2014 |
 | `EC-FUNCTION-PTR-INVALID` | Signature mismatch | yes | COBOL 2014 |
 | `EC-FUNCTION-PTR-NULL` | Function pointer used in calling a function is NULL | yes | COBOL 2014 |
@@ -214,7 +214,7 @@ Any locale related exception.
 <!-- generated:ec-locale -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-LOCALE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-LOCALE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-LOCALE-INCOMPATIBLE` | The referenced locale does not specify the expected characters in LC_COLLATE | yes | COBOL 2002 |
 | `EC-LOCALE-INVALID` | Locale content is invalid or incomplete | yes | COBOL 2002 |
 | `EC-LOCALE-INVALID-PTR` | Pointer does not reference a saved locale | yes | COBOL 2002 |
@@ -259,7 +259,7 @@ Any predefined OO related exception.
 | `EC-OO-ARG-OMITTED` | Reference to an omitted argument | yes | COBOL 2014 |
 | `EC-OO-CONFORMANCE` | Failure for an object-view | yes | COBOL 2002 |
 | `EC-OO-EXCEPTION` | An exception object was not handled | yes | COBOL 2002 |
-| `EC-OO-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-OO-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-OO-METHOD` | Requested method is not available | yes | COBOL 2002 |
 | `EC-OO-NULL` | Method invocation was attempted with a null object reference | yes | COBOL 2002 |
 | `EC-OO-RESOURCE` | Insufficient system resources to create the object | yes | COBOL 2002 |
@@ -278,7 +278,7 @@ Ordering exception.
 <!-- generated:ec-order -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-ORDER-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-ORDER-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-ORDER-NOT-SUPPORTED` | Cultural ordering table or ordering level specified for STANDARD-COMPARE function not supported | yes | COBOL 2002 |
 <!-- /generated:ec-order -->
 
@@ -293,7 +293,7 @@ Overflow condition.
 <!-- generated:ec-overflow -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-OVERFLOW-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-OVERFLOW-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-OVERFLOW-STRING` | STRING overflow condition | no | COBOL 2002 |
 | `EC-OVERFLOW-UNSTRING` | UNSTRING overflow condition | no | COBOL 2002 |
 <!-- /generated:ec-overflow -->
@@ -333,7 +333,7 @@ EXIT … RAISING or GOBACK RAISING exception.
 <!-- generated:ec-raising -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-RAISING-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-RAISING-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-RAISING-NOT-SPECIFIED` | EXIT … RAISING or GOBACK RAISING an EC-USER exception condition not specified in RAISING phrase of procedure division header | yes | COBOL 2002 |
 <!-- /generated:ec-raising -->
 
@@ -348,7 +348,7 @@ Range exception.
 <!-- generated:ec-range -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-RANGE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-RANGE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-RANGE-INDEX` | Index set outside the range of values allowed by the implementor | yes | COBOL 2002 |
 | `EC-RANGE-INSPECT-SIZE` | Size of replace items in INSPECT differs | yes | COBOL 2002 |
 | `EC-RANGE-INVALID` | Starting value of THROUGH range greater than ending value | no | COBOL 2002 |
@@ -372,7 +372,7 @@ Report writer exception.
 | `EC-REPORT-ACTIVE` | INITIATE on an active report | yes | COBOL 2002 |
 | `EC-REPORT-COLUMN-OVERLAP` | Overlapping report items | no | COBOL 2002 |
 | `EC-REPORT-FILE-MODE` | An INITIATE statement was executed for a file connector that was not open in the extend or output mode | yes | COBOL 2002 |
-| `EC-REPORT-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-REPORT-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-REPORT-INACTIVE` | GENERATE or TERMINATE on an inactive report | yes | COBOL 2002 |
 | `EC-REPORT-LINE-OVERLAP` | Overlapping report lines | no | COBOL 2002 |
 | `EC-REPORT-NOT-TERMINATED` | Report file closed with active report | no | COBOL 2002 |
@@ -415,7 +415,7 @@ Size error exception.
 |---|---|---|---|
 | `EC-SIZE-ADDRESS` | Invalid pointer arithmetic | yes | COBOL 2002 |
 | `EC-SIZE-EXPONENTIATION` | Exponentiation rules violated | yes | COBOL 2002 |
-| `EC-SIZE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-SIZE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-SIZE-OVERFLOW` | Arithmetic overflow in calculation | yes | COBOL 2002 |
 | `EC-SIZE-TRUNCATION` | Significant digits truncated in store | yes | COBOL 2002 |
 | `EC-SIZE-UNDERFLOW` | Floating-point underflow | yes | COBOL 2002 |
@@ -438,7 +438,7 @@ SORT or MERGE exception.
 |---|---|---|---|
 | `EC-SORT-MERGE-ACTIVE` | File SORT or MERGE executed when one is already active | yes | COBOL 2002 |
 | `EC-SORT-MERGE-FILE-OPEN` | A USING or GIVING file is open upon execution of a SORT or MERGE | yes | COBOL 2002 |
-| `EC-SORT-MERGE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-SORT-MERGE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-SORT-MERGE-RELEASE` | RELEASE record too long or too short | yes | COBOL 2002 |
 | `EC-SORT-MERGE-RETURN` | RETURN executed when at end condition exists | yes | COBOL 2002 |
 | `EC-SORT-MERGE-SEQUENCE` | Sequence error on MERGE USING file | yes | COBOL 2002 |
@@ -461,7 +461,7 @@ Storage allocation exception.
 <!-- generated:ec-storage -->
 | Exception-name | Raised when | Fatal | From |
 |---|---|---|---|
-| `EC-STORAGE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-STORAGE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-STORAGE-NOT-ALLOC` | The data-pointer specified in a FREE statement does not identify currently allocated storage | no | COBOL 2002 |
 | `EC-STORAGE-NOT-AVAIL` | The amount of storage requested by an ALLOCATE statement or a dynamic-length elementary data item format of a SET statement is not available | no | COBOL 2002 |
 <!-- /generated:ec-storage -->
@@ -479,7 +479,7 @@ VALIDATE exception.
 |---|---|---|---|
 | `EC-VALIDATE-CONTENT` | VALIDATE content error | no | COBOL 2002 |
 | `EC-VALIDATE-FORMAT` | VALIDATE format error | no | COBOL 2002 |
-| `EC-VALIDATE-IMP` | WiseOwl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
+| `EC-VALIDATE-IMP` | Wise Owl COBOL never raises it. A RAISE statement can | yes | COBOL 2002 |
 | `EC-VALIDATE-RELATION` | VALIDATE relation error | no | COBOL 2002 |
 | `EC-VALIDATE-VARYING` | VARYING clause expression noninteger | yes | COBOL 2002 |
 <!-- /generated:ec-validate -->

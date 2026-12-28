@@ -4,3 +4,6 @@
 [submodule "tools/claude-skills"]
 	path = tools/claude-skills
 	url = https://github.com/BrentRector/claude-skills.git
+[submodule "conformance-suite"]
+	path = conformance-suite
+	url = https://github.com/WiseOwlSoftware/COBOL-conformance-suite.git

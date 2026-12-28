@@ -41,7 +41,7 @@ argument.
 value, are the implementor's ([§1989:A.2.3 GR2](../../../../standard/1985/amendment-1/#a-2-3-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

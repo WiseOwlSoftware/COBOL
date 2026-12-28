@@ -4,7 +4,7 @@
   "id": "usage-keyword-unmapped-internal",
   "severity": "error",
   "title": [
-    "WiseOwl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a ",
+    "Wise Owl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a ",
     "compiler defect; please report the source that produced it)."
   ],
   "suppressKey": "RecognizedNotImplemented",

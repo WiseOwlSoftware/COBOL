@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the owner's **WiseOwl COBOL Completion Ledger** artifact: each edition's state, in the owner's order, computed.
+"""Render the owner's **Wise Owl COBOL Completion Ledger** artifact: each edition's state, in the owner's order, computed.
 
     python scripts/spec/gen_ledger.py                       # write the default --out, <coord>/ledger.html
     python scripts/spec/gen_ledger.py --out ledger.html     # write somewhere else
@@ -57,7 +57,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 COORD_DIR = coord.coord_path()
 DEFAULT_OUT = COORD_DIR / "ledger.html"
-TITLE = "WiseOwl COBOL Completion Ledger"
+TITLE = "Wise Owl COBOL Completion Ledger"
 CSS_PATH = REPO / "scripts" / "spec" / "data" / "ledger.css"
 
 #: THE OWNER'S ORDER of the editions (1985 first; 2014 after the other three).

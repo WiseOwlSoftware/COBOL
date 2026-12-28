@@ -10,7 +10,7 @@
     "have\" the same OPTIONAL phrase, a consistent ASSIGN clause and RECORD DELIMITER phrase, the same RESERVE integer, ",
     "organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and ",
     "COBOL-2002 state the same rule and add the PADDING CHARACTER clause (§1985:VII.2.7.4 GR6, §2002:12.3.4.3 GR1h). ",
-    "WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same ",
+    "Wise Owl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same ",
     "specification as written. The file description entries agree too: from COBOL-2002 every entry writes the BLOCK CONTAINS, CODE-SET, ",
     "LINAGE and REPORT clauses if any does, with the same specification, and \"All file description entries shall have the same smallest and ",
     "largest record size\" (§2023:13.4.5.4 GR2); at COBOL-85 each clause states its own rule. Write the clause the same way in every program that describes the file."

@@ -77,7 +77,7 @@ and just before the move. The record is then available both in the record area a
 ([§1985:XI.4.3.4 GR6](../../../../standard/1985/section-xi/#xi-4-3-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

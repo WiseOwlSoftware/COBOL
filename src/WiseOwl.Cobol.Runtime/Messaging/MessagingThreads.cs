@@ -44,5 +44,5 @@ internal static class MessagingThreads
     /// <summary>The process's report of a transport fault: one line on standard error naming the thread or step and the whole exception, its stack included. A server
     /// started by a requestor has its standard error in its log (<c>WISEOWL_COBOL_MCS_LOG</c>, <see cref="ServerActivation"/>), so the log names the fault too.</summary>
     internal static void ReportFault(string where, Exception fault) =>
-        RunUnitReport.WriteAsIs($"WiseOwl COBOL: messaging fault in {where}: {fault}");
+        RunUnitReport.WriteAsIs($"Wise Owl COBOL: messaging fault in {where}: {fault}");
 }

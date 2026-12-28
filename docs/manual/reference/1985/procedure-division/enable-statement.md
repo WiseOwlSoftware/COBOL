@@ -73,7 +73,7 @@ The statement sets the status key of the CD and, for OUTPUT, the error key of ea
 [§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -81,7 +81,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- hand:specifics -->
 A destination, source, queue or terminal starts enabled unless `mcs.json` defines it with `"enabled": false`.
-WiseOwl COBOL's MCS keeps a path for each source and queue: ENABLE INPUT TERMINAL opens a source against every queue,
+Wise Owl COBOL's MCS keeps a path for each source and queue: ENABLE INPUT TERMINAL opens a source against every queue,
 and ENABLE INPUT of a queue opens it, and every queue below it, against every defined source. Status 15 means that every
 path the statement names was already as asked. ENABLE I-O TERMINAL opens the terminal's link to the MCS; a message the
 MCS already holds for the terminal is received whether or not the link is open.
@@ -116,7 +116,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's
 MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
 from one run to the next). They define a destination `PRINTER` that starts disabled and has the password `SECRET`.
 

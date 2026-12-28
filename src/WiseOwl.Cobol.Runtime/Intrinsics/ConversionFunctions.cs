@@ -310,9 +310,9 @@ public static class ConversionFunctions
     /// digit) zero-filled or truncated on the left to exactly <paramref name="length"/> boolean positions.
     /// Left truncation is NORMAL, not an error: the result is <c>value mod 2^length</c> (Annex D.10's
     /// 544→low-6-bits worked example). §2023:15.13.3: argument-2 shall be a positive nonzero integer (r2);
-    /// argument-1 shall be positive (r1), which WiseOwl COBOL reads as admitting 0, all-zero bits
+    /// argument-1 shall be positive (r1), which Wise Owl COBOL reads as admitting 0, all-zero bits
     /// (docs/conformance D-BOOLEAN-OF-INTEGER-ZERO states both readings), and rejects a
-    /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
+    /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented Wise Owl COBOL maximum returned-value length
     /// (§2023:15.4) is <see cref="TextFunctions.ReturnedValueMaximum"/>, the carrier ceiling (docs/conformance row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>
     /// <param name="value">Argument-1.</param>

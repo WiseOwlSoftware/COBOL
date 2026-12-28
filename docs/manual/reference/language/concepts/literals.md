@@ -172,7 +172,7 @@ The general formats are above ([§2023:8.3.3.5.2](../../../../standard/2023/clau
   ([§2023:8.3.3.5.4 GR5](../../../../standard/2023/clause-8-3/#8-3-3-5-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

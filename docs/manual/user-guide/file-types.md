@@ -1,6 +1,6 @@
 ---
 title: File types
-description: The file organizations of WiseOwl COBOL, how each is stored, what it can hold, how files are shared, locked and committed, and the I-O status values.
+description: The file organizations of Wise Owl COBOL, how each is stored, what it can hold, how files are shared, locked and committed, and the I-O status values.
 sidebar:
   order: 14
 ---
@@ -10,7 +10,7 @@ needs: where a file is found, how text is encoded, when a record is on the disk 
 conformance statement records each determination the standard leaves to the implementor; this page names the items it
 takes them from.
 
-A physical file is one file of the host file system. WiseOwl COBOL writes no catalog, index or attribute file beside it.
+A physical file is one file of the host file system. Wise Owl COBOL writes no catalog, index or attribute file beside it.
 
 | Organization | Access modes | Open modes |
 |---|---|---|
@@ -131,7 +131,7 @@ first of bin A1: B200 02
 ## How relative and indexed files are stored
 
 Both organizations use one engine. The file is a sequence of 4,096-byte pages that hold B+ trees: one tree for a relative
-file, and for an indexed file one for the prime key and one for each alternate key. The format is WiseOwl COBOL's own.
+file, and for an indexed file one for the prime key and one for each alternate key. The format is Wise Owl COBOL's own.
 A file of another format, including a file made by another compiler, is refused at OPEN with status `39`, and the file is
 left as it was. Copy a relative or indexed file only when no program has it open.
 

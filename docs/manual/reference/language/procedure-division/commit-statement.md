@@ -50,7 +50,7 @@ element, or of a file SORT or MERGE statement, the EC-FLOW-COMMIT exception cond
    status items and the items that the LINAGE and RECORD clauses of the files name ([§2023:14.9.7.4 GR5](../../../../standard/2023/clause-14-9-7/#14-9-7-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

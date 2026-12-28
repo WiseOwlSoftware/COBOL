@@ -41,7 +41,7 @@ character is returned as it is ([§1989:A.2.22.4 RV1](../../../../standard/1985/
 unchanged ([§1989:A.2.22.4 RV3](../../../../standard/1985/amendment-1/#a-2-22-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

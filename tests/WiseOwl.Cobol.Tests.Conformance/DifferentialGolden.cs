@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The differential golden comparison. Every <c>*DifferentialTests</c> funnel routes through <see cref="Assert"/>,
-/// which compiles and runs the case with WiseOwl COBOL and compares its stdout to a <b>committed golden</b>
+/// which compiles and runs the case with Wise Owl COBOL and compares its stdout to a <b>committed golden</b>
 /// (<c>tests/differential/&lt;TestClass&gt;/&lt;hash&gt;.out</c>). There is one mode: the comparison. A golden is never
 /// generated from a compiler's own output; a new case's expected stdout is derived from the ISO standard and
 /// committed with the test (the goldens on disk were recorded once, from an oracle since retired, kb/Work R69).
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 public static class DifferentialGolden
 {
     /// <summary>
-    /// Assert WiseOwl COBOL's output for <paramref name="source"/> equals its committed golden.
+    /// Assert Wise Owl COBOL's output for <paramref name="source"/> equals its committed golden.
     /// </summary>
     /// <param name="source">The complete COBOL program source.</param>
     /// <param name="edition">The ISO edition to compile at (default 85, the edition most goldens were recorded at).</param>
@@ -32,7 +32,7 @@ public static class DifferentialGolden
         string path = GoldenPath(file, goldenName ?? Hash(edition, source));
 
         var (cok, cout, cdetail) = new WiseOwlCobolCompiler(edition).CompileAndRun(source);
-        Xunit.Assert.True(cok, $"WiseOwl COBOL failed to compile/run:\n{cdetail}\n--- source ---\n{source}");
+        Xunit.Assert.True(cok, $"Wise Owl COBOL failed to compile/run:\n{cdetail}\n--- source ---\n{source}");
 
         if (!File.Exists(path))
             throw new Xunit.Sdk.XunitException(

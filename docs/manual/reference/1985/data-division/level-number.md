@@ -63,7 +63,7 @@ a level-number from 01 through 49 only ([§1985:XIII.3.14.3 SR2](../../../../sta
 entries under one RD are separate report groups, not redefinitions of one area ([§1985:XIII.3.14.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-14-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -133,7 +133,7 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1746](../../../../reference/diagnostics/cobol1746/) (error): ISO §2023:13.18.33.1: "Level numbers 1 through 49 indicate the position of a data item or screen item within the…
 - [COBOL1747](../../../../reference/diagnostics/cobol1747/) (error): ISO §2023:13.18.33.4 GR2 assigns the special level-numbers to particular general formats and permits them nowhere else…
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.

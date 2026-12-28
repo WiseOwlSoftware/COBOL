@@ -1,7 +1,7 @@
 - **D-FLOAT-TO-SDIDI — Floating-point data item → standard-decimal intermediate data item: the conversion mechanism (§2023:8.8.1.5.1).** §2023:8.8.1.5.1 leaves "the mechanisms for conversion of data items described with a usage
   of float-short, float-long, or float-extended into standard-decimal intermediate data items" to the implementor (§2014:8.8.1.5 p2 the same), and
   §2023:8.8.1.5.2 GR1 says an operand that "cannot be expressed exactly in an SDIDI" is "rounded according to the rules in
-  11.9.11"; NOTE 3 of that clause names the binary value as the case. WiseOwl COBOL, under ARITHMETIC IS
+  11.9.11"; NOTE 3 of that clause names the binary value as the case. Wise Owl COBOL, under ARITHMETIC IS
   STANDARD-DECIMAL (and STANDARD, which converts the same way, wherever the operation stays standard: under the 2002 and 2014
   ARITHMETIC IS STANDARD an operation with a float-short, float-long or float-extended operand is NATIVE, §2002:8.8.1.3): **a floating-point data item enters the SDIDI as its
   binary64's EXACT algebraic value — a double is always a terminating decimal, so "the operand value" is never in doubt —

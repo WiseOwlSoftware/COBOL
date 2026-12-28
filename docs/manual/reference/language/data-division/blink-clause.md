@@ -34,14 +34,14 @@ The general format is [§2023:13.18.9.2](../../../../standard/2023/clause-13-18-
 **Groups.** On a group item the clause applies to every elementary item in the group ([§2023:13.18.9.3 GR1](../../../../standard/2023/clause-13-18-9/#13-18-9-3-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- WiseOwl COBOL sends BLINK to the terminal as its blinking rendition. Many terminals show it as steady text. See
+- Wise Owl COBOL sends BLINK to the terminal as its blinking rendition. Many terminals show it as steady text. See
   [Screens](../../../../user-guide/screens/#colors-and-attributes).
 <!-- /hand:specifics -->
 

@@ -376,19 +376,19 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm OrdinalNamesCharacterOutsideNativeCharacter = new(DiagnosticCatalog.AlphabetClauseViolation,
             "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), "
             + "so it has no position in the run of native characters a THROUGH phrase expands ({rule0}; the native set is the 65,536 "
-            + "UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)",
+            + "UTF-16 code units — Wise Owl COBOL's conformance statement, DOC-A.1-188)",
             new ArmCitation("§2002:12.2.6.3 GR12", "§2023:12.3.7.4 GR12", "§2002:12.2.6.3 GR12", "§2014:12.3.6.3 GR12"));
 
         public static readonly DiagnosticArm OrdinalNamesCharacterOutsideNativeCharacterSet = new(DiagnosticCatalog.AlphabetClauseViolation,
             "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), "
             + "so it has no position in the run of native characters a THROUGH phrase expands ({rule0}; the native set is the 65,536 "
-            + "UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)",
+            + "UTF-16 code units — Wise Owl COBOL's conformance statement, DOC-A.1-188)",
             new ArmCitation("§2002:12.2.6.3 GR7k.5", "§2023:12.3.7.4 GR7k.5", "§2002:12.2.6.3 GR7k.5", "§2014:12.3.6.3 GR7k.5"));
 
         public static readonly DiagnosticArm OrdinalNamesCharacterOutsideNativeCharacterSetNeeds = new(DiagnosticCatalog.AlphabetClauseViolation,
             "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), "
             + "so it has no position in the native character set whose characters an ALSO phrase gives one shared ordinal position "
-            + "({rule0}; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)",
+            + "({rule0}; the native set is the 65,536 UTF-16 code units — Wise Owl COBOL's conformance statement, DOC-A.1-188)",
             new ArmCitation("§2002:12.2.6.3 GR7k.6", "§2023:12.3.7.4 GR7k.6", "§2002:12.2.6.3 GR7k.6", "§2014:12.3.6.3 GR7k.6"));
 
         public static readonly DiagnosticArm OperandCharactersEachLiteralWhenSpecified = new(DiagnosticCatalog.AlphabetClauseViolation,
@@ -451,7 +451,7 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm AssignClausePhraseListsOperandsLeaves = new(DiagnosticCatalog.AssignTargetListNotAllowed,
             "SELECT {0}: the ASSIGN clause's TO phrase lists {1} operands ({2}); {rule0} leaves the allowable specification of "
             + "device-name-1 and literal-1 to the implementor, and this implementation allows ONE operand naming the file, or a "
-            + "device class ({4}) followed by ONE operand naming the file (WiseOwl COBOL's conformance statement, section 7, "
+            + "device class ({4}) followed by ONE operand naming the file (Wise Owl COBOL's conformance statement, section 7, "
             + "DOC-A.1-71){5}",
             new ArmCitation("{3}", "§2023:12.4.5.2 SR5", "§2002:12.3.4.2 SR5", "§2014:12.4.4.2 SR5"));
     }
@@ -461,8 +461,8 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm NotPhysicalStructureNameImplementationSupports = new(DiagnosticCatalog.DynamicLengthStructureInvalid,
             "{0} IS {1}: '{2}' is not a physical-structure-name this implementation supports — {rule0} (\"The implementor shall "
-            + "specify the names supported for physical-structure-name-1\") leaves the names to the implementor and WiseOwl COBOL "
-            + "supports none; describe the layout with the PREFIXED and/or DELIMITED phrases (WiseOwl COBOL's conformance statement, "
+            + "specify the names supported for physical-structure-name-1\") leaves the names to the implementor and Wise Owl COBOL "
+            + "supports none; describe the layout with the PREFIXED and/or DELIMITED phrases (Wise Owl COBOL's conformance statement, "
             + "D-DL3)",
             new ArmCitation("§2014:12.3.6.2 SR32", "§2023:12.3.7.3 SR32", "§2014:12.3.6.2 SR32", "§2014:12.3.6.2 SR32"));
     }

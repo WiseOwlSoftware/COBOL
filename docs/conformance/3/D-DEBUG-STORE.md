@@ -1,7 +1,7 @@
 - **D-DEBUG-STORE — a program's store into DEBUG-ITEM or a member**. General rule 11 says how the facility
   updates the members "immediately before control is passed to that debugging section"; no rule of the 1985 Debug module bars a program's own
   store (it states the bar where it means one: LINAGE-COUNTER may be changed only by the input-output control system), and syntax rule 11 restricts
-  only where the register is referenced, within a debugging section. **Determination (the standard is silent, so WiseOwl COBOL does as GnuCOBOL 3.2, which compiles the statement and stores):**
+  only where the register is referenced, within a debugging section. **Determination (the standard is silent, so Wise Owl COBOL does as GnuCOBOL 3.2, which compiles the statement and stores):**
   `MOVE`, `STRING` and the other receiving statements accept DEBUG-ITEM, each member and a reference-modified DEBUG-CONTENTS as receivers; the store
   lands in the register (fitted to the member's width) and stands until
   the facility updates the register for the next section. <!-- maintainers: `DebugItem.StoreImage`, `StoreLine`, `StoreName`, `StoreSub`, `StoreContents`. Witness: `conformance:cases/_unassigned/pb4858-debug-register-receiving`. -->

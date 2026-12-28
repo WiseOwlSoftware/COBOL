@@ -62,7 +62,7 @@ If more bytes are released than record-name-1 has, the content of the extra byte
 ([§2023:14.9.32.4 GR6](../../../../standard/2023/clause-14-9-32/#14-9-32-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -85,7 +85,7 @@ For COBOL-85, see [RELEASE statement](../../../../reference/1985/procedure-divis
 <!-- hand:editions -->
 The 2014 and 2002 editions state the same rules for the elements they have, with these differences:
 
-- With `--std 2002`, record-name-1 and identifier-1 must not be the same storage area ([§2002:14.8.30.2 SR2](../../../../standard/2002/clause-14-8-30/#14-8-30-2-sr2)). WiseOwl COBOL
+- With `--std 2002`, record-name-1 and identifier-1 must not be the same storage area ([§2002:14.8.30.2 SR2](../../../../standard/2002/clause-14-8-30/#14-8-30-2-sr2)). Wise Owl COBOL
   reports an error. `--std 2014` and `--std 2023` allow it.
 <!-- /hand:editions -->
 

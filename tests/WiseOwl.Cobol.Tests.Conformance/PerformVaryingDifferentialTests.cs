@@ -86,7 +86,7 @@ public sealed class PerformVaryingDifferentialTests
             BUMP.
                 ADD 1 TO WS-N.
             """));
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal("008", output);
     }
 

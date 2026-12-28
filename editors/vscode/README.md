@@ -1,8 +1,8 @@
-# WiseOwl COBOL for Visual Studio Code
+# Wise Owl COBOL for Visual Studio Code
 
 Syntax coloring for standard COBOL source: the editions of 1985, 2002, 2014 and 2023, in fixed and free form, in files named
 `.cob`, `.cbl`, `.cobol` and `.cpy`. The extension holds no program: it is a grammar, whose word lists come from the tables
-of the WiseOwl COBOL compiler, and a language configuration.
+of the Wise Owl COBOL compiler, and a language configuration.
 
 The compiler brings the extension with it:
 

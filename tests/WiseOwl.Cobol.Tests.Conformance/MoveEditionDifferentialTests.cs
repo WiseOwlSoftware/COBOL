@@ -45,13 +45,13 @@ public sealed class MoveEditionDifferentialTests
             STOP RUN.
         """;
 
-    /// <summary>Assert WiseOwl COBOL (at --std 85) produces <paramref name="expected"/>: the spec-derived value, or for a
+    /// <summary>Assert Wise Owl COBOL (at --std 85) produces <paramref name="expected"/>: the spec-derived value, or for a
     /// prohibited pre-removal shape the provisional pinned value (fill characters stored at the receiver's fixed width,
     /// NOT NUMERIC, deterministic zero decode), as each case's comment says.</summary>
     private static void AssertSpec(string source, string expected)
     {
         var (cok, cout, cdetail) = WiseOwlCobol85.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(CutRunner.Normalize(expected), cout);
     }
 

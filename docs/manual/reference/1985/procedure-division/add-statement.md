@@ -61,7 +61,7 @@ result does not fit its receiving item.
 </pre>
 
 In format 2 the word TO is not underlined: it is optional, so `ADD A B GIVING C` is also format 2. Format 3 is boxed:
-it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high
+it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl COBOL implements the high
 level, so ADD CORRESPONDING is available.
 <!-- /hand:syntax -->
 
@@ -99,7 +99,7 @@ See [Common phrases and rules for statements](../common-phrases/) and
 [Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -116,7 +116,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave a point open, Wise Owl COBOL decides as follows:
 
 - **D-CORR85**: ADD CORRESPONDING evaluates the subscripts of its group operands once, at the start of the statement,
   as the 1989 amendment of the identifier rules requires. MOVE CORRESPONDING evaluates them again for each pair.

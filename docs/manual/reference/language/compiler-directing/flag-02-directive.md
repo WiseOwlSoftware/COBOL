@@ -70,7 +70,7 @@ COBOL 2014, that may affect existing programs for the selected option
 - `TERMINATE-WITH-VARYING`: a TERMINATE of a report that has a VARYING clause.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

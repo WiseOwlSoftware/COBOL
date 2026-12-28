@@ -40,7 +40,7 @@ implements an interface int-1 when any of these holds ([§2023:11.4.4 GR2](../..
 - its class inherits a class whose factory object implements int-1.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

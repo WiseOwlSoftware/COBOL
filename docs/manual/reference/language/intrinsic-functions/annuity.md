@@ -38,7 +38,7 @@ general format ([§2023:15.9.2](../../../../standard/2023/clause-15/#15-9-2)) ta
 - Its value is greater than or equal to zero ([§2023:15.9.3 AR2](../../../../standard/2023/clause-15/#15-9-3-ar2)).
 - Argument-2, the number of periods, is a positive integer ([§2023:15.9.3 AR3](../../../../standard/2023/clause-15/#15-9-3-ar3)).
 
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 
 **Returned value.** The value follows an equivalent arithmetic expression ([§2023:15.9.4 RV1](../../../../standard/2023/clause-15/#15-9-4-rv1)):
 
@@ -49,7 +49,7 @@ With standard arithmetic in effect the value equals that expression. With native
 the implementor defines ([§2023:15.4.1](../../../../standard/2023/clause-15/#15-4-1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

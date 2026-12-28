@@ -5,17 +5,17 @@ using System.Text.RegularExpressions;
 
 namespace WiseOwl.Cobol.Tests.Shared;
 
-/// <summary>How a recorded WiseOwl failure fails: the kind of its bucket (<c>conformance-suite/harness/measurements.py#bucket_of</c>,
+/// <summary>How a recorded Wise Owl failure fails: the kind of its bucket (<c>conformance-suite/harness/measurements.py#bucket_of</c>,
 /// DESIGN-conformance-suite.md §5), which is what a runner holds a recorded test to.</summary>
 internal enum FailureKind
 {
     /// <summary>Not a failure: the test passed, or the profile does not apply.</summary>
     None,
-    /// <summary>A positive test whose source WiseOwl refuses (<c>refused-legal: </c>).</summary>
+    /// <summary>A positive test whose source Wise Owl refuses (<c>refused-legal: </c>).</summary>
     RefusedLegal,
     /// <summary>A positive test that runs and prints other than its expected output (<c>output-differs: </c>).</summary>
     OutputDiffers,
-    /// <summary>A flagged test whose violation WiseOwl accepts (<c>accepted-must-reject: </c>).</summary>
+    /// <summary>A flagged test whose violation Wise Owl accepts (<c>accepted-must-reject: </c>).</summary>
     AcceptedMustReject,
     /// <summary>The compiler crashed on the source (<c>abend: </c>).</summary>
     Abend,
@@ -52,7 +52,7 @@ internal sealed record RecordedFailure(string Verdict, string Bucket, string Cau
     /// <summary>The kind of this failure: its bucket's prefix.</summary>
     internal FailureKind Kind => Kinds.First(k => Bucket.StartsWith(k.Prefix, StringComparison.Ordinal)).Kind;
 
-    /// <summary>Whether WiseOwl translates the source: false for a failure in its translation (it refuses the source, crashes or
+    /// <summary>Whether Wise Owl translates the source: false for a failure in its translation (it refuses the source, crashes or
     /// hangs on it), whose test has no bound program, so a test that binds every accepted program leaves it out
     /// (<c>measurements.py</c>'s <c>UNPARSED_BUCKETS</c>).</summary>
     internal bool Translates => Kind is not (FailureKind.RefusedLegal or FailureKind.Abend or FailureKind.Hang);

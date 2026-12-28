@@ -1,0 +1,28 @@
+# The conformance suite is a private repository, the submodule `conformance-suite`. Every job that builds a suite, runs one or runs a
+# test assembly takes this step after its checkout. It checks out the commit this commit names, with the read-only deploy key of that
+# one repository (the secret CONFORMANCE_SUITE_KEY), and leaves no credential behind. It is one attempt: a step of a composite action
+# takes no time limit, so the job calls it twice, each with a limit of its own, and a download that hangs leaves time for the second.
+name: Check out the conformance suite
+description: Check out the private conformance suite at the commit this commit names.
+inputs:
+  key:
+    description: The suite repository's read-only deploy key (secrets.CONFORMANCE_SUITE_KEY).
+    required: true
+runs:
+  using: composite
+  steps:
+    - id: commit
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "sha=$(git rev-parse HEAD:conformance-suite)" >> "$GITHUB_OUTPUT"
+    - uses: actions/checkout@v7
+      with:
+        repository: WiseOwlSoftware/COBOL-conformance-suite
+        ref: ${{ steps.commit.outputs.sha }}
+        ssh-key: ${{ inputs.key }}
+        path: conformance-suite
+        persist-credentials: false
+    # git lists the submodule's files with the repository's (scripts/suite_tree.py) once it is registered.
+    - shell: bash
+      run: git submodule init conformance-suite

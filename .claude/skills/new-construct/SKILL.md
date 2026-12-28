@@ -1,9 +1,9 @@
 ---
 name: new-construct
-description: Adding or edition-gating a COBOL construct, grammar rule, or reserved word in WiseOwl COBOL - grammar fragment placement, the version-conformance check, the construct catalogue row, the edition-gate test sweep, and goldens.
+description: Adding or edition-gating a COBOL construct, grammar rule, or reserved word in Wise Owl COBOL - grammar fragment placement, the version-conformance check, the construct catalogue row, the edition-gate test sweep, and goldens.
 ---
 
-> **Generic base:** `brent-tools:engineering-standards` and `brent-tools:variant-analysis`. This skill is the WiseOwl
+> **Generic base:** `brent-tools:engineering-standards` and `brent-tools:variant-analysis`. This skill is the Wise Owl
 > COBOL application.
 
 # New construct

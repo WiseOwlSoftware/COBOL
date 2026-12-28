@@ -91,7 +91,7 @@ it. Once a statement has every permitted occurrence of a phrase, a later one doe
 unterminated from the time it begins until it is explicitly or implicitly terminated ([§2023:14.5.3.3 p2](../../../../standard/2023/clause-14-5/#14-5-3-3-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

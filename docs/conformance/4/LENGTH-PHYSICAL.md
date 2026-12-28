@@ -5,7 +5,7 @@ order: 7
 > Rule 8 splits on whether argument-1 "is physically located where it is defined": if it is not, the returned
 > value "includes only the length of the implementor-defined pointer"; if it is, "LENGTH returns the same value
 > that would be returned had the PHYSICAL argument not been specified".
-> **WiseOwl COBOL determines that a variable-length group IS physically located where it is defined**, so `PHYSICAL`
+> **Wise Owl COBOL determines that a variable-length group IS physically located where it is defined**, so `PHYSICAL`
 > is accepted and semantically transparent — it returns the rule-7 value. Grounds: the rule asks about argument-1, the
 > group itself, and the group's storage is the record (or the part of a record) its description entry defines; nothing
 > stands in its place that leads to it from elsewhere. Some of its SUBORDINATE items do live elsewhere: each

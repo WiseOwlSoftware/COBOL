@@ -117,7 +117,7 @@ public sealed class PerformFormat3SortWorkFileFailureTests
         {
             string work = Directory.CreateDirectory(Path.Combine(dir, "sortwork")).FullName;
             var (ok, stdout, detail) = Run(dir, work);
-            Assert.True(ok, $"WiseOwl COBOL failed: {detail}\nstdout:\n{stdout}");
+            Assert.True(ok, $"Wise Owl COBOL failed: {detail}\nstdout:\n{stdout}");
             // ascending 1 .. 5000 (§2023:14.9.40.4 GR3: the records are returned in key order); the FINALLY phrase runs
             // after the WHEN phrase has completed (§2023:14.9.28.4 GR16: "the end of the PERFORM statement begins at imperative-statement-5")
             Assert.Equal("IN-WHEN 35\nSORTED 00\nAFTER-OPEN\nFINALLY\nRANGE 00000001 00005000\nDONE", stdout);

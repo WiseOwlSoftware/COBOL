@@ -64,7 +64,7 @@ first item that changed, the comparison stops, and control break processing runs
 each control footing is printed, as for a break at the highest level ([§2023:13.18.16.4 GR5](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

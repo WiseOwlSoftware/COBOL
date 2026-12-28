@@ -80,7 +80,7 @@ elements in Standard COBOL "because they are to be deleted from the next revisio
 ([§1985:VI.3.2 p2](../../../../standard/1985/section-vi-3/#vi-3-2-p2)). A COBOL-85 compiler still accepts them.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -89,7 +89,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL accepts each of the five obsolete paragraphs at `--std 85` and gives warning COBOL0903 for each one, so
+Wise Owl COBOL accepts each of the five obsolete paragraphs at `--std 85` and gives warning COBOL0903 for each one, so
 that a program that is to move to a later edition can find them.
 <!-- /hand:specifics -->
 

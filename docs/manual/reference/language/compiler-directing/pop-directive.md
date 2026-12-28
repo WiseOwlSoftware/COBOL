@@ -52,7 +52,7 @@ PERFORM statement ([§2023:7.3.20.3 SR4](../../../../standard/2023/clause-7/#7-3
   ([§2023:7.3.20.4 GR3](../../../../standard/2023/clause-7/#7-3-20-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

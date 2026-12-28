@@ -38,7 +38,7 @@ its value.
 equal to +1 ([§1989:A.2.10.4 RV1](../../../../standard/1985/amendment-1/#a-2-10-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

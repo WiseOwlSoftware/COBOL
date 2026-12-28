@@ -127,7 +127,7 @@ the registry. The language-names are the third disjoint set: say what the gate d
 the figurative constant. The 1985 text does not decide: the ASSIGN clause offers a word (implementor-name-1) and a
 literal in the same place, and a word that is in two classes takes its class from the context. CLAUDE.md rule 1 then
 gives GnuCOBOL's answer, which is the same: MEASURED, GnuCOBOL 3.2.0 at `-std=cobol85` compiles the program and
-creates a file named `SYMA` (`E:/COBOL-coord/scratch/my-20261115/b17-check/gc/`). WiseOwl COBOL: `RAN`, exit 0
+creates a file named `SYMA` (`E:/COBOL-coord/scratch/my-20261115/b17-check/gc/`). Wise Owl COBOL: `RAN`, exit 0
 (`E:/COBOL-coord/scratch/my-20261115/b17-check/run/r5-sym-001`), the file is `syma.txt`.
 **Register sentence owed** (`docs/conformance/7/DOC-A.1-71.md`, by the next records branch): in the ASSIGN clause a
 word that the program also declares as a symbolic-character is the implementor-name (the file's external name), at

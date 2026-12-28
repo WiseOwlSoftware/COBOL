@@ -2,8 +2,8 @@
 heading: "## 12. ISO/IEC 1989:2014 Annex A.1 — implementor-defined language element register at `--std 2014` (§2014:A.1)"
 columns: ["A.1 item", "Element", "Shares", "Our determination at --std 2014", "Pinned by"]
 ---
-At `--std 2014` WiseOwl COBOL compiles the language of ISO/IEC 1989:2014, whose Annex A.1 lists the language elements that depend on
-implementor definition. This section is the register of WiseOwl COBOL's determination of each of them. Section 7 is the 2023
+At `--std 2014` Wise Owl COBOL compiles the language of ISO/IEC 1989:2014, whose Annex A.1 lists the language elements that depend on
+implementor definition. This section is the register of Wise Owl COBOL's determination of each of them. Section 7 is the 2023
 Annex A.1 register and section 10 the 2002 Annex B.1 register; an edition's annex numbers its own items.
 
 <!-- maintainers: ⚙ **THE ROW KEY IS THE 2014 INVENTORY RULE-ID.** Each row's first cell is the rule-id of the traceability-inventory row

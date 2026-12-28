@@ -40,7 +40,7 @@ The format above ([§2023:15.26.2](../../../../standard/2023/clause-15/#15-26-2)
 - The length of the result is the number of character positions that the converted value needs, so it depends on the number of characters in argument-1 ([§2023:15.26.4 RV4](../../../../standard/2023/clause-15/#15-26-4-rv4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

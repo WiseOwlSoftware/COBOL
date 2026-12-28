@@ -56,7 +56,7 @@ public static class ListingJsonSchema
         {
             ["$schema"] = Dialect,
             ["$id"] = ListingDocument.SchemaUrn,
-            ["title"] = "WiseOwl COBOL source listing, schema version " + ListingDocument.CurrentSchemaVersion,
+            ["title"] = "Wise Owl COBOL source listing, schema version " + ListingDocument.CurrentSchemaVersion,
         };
         foreach (string name in generated.Select(p => p.Key).ToList())
         {

@@ -41,7 +41,7 @@ In an indexed file each record is identified by the value of one or more keys wi
 ALTERNATE RECORD KEY clause names further keys.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -50,7 +50,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The conformance statement records no implementor choice for this clause. A WiseOwl COBOL indexed file is one host file
+The conformance statement records no implementor choice for this clause. A Wise Owl COBOL indexed file is one host file
 that holds a keyed store of its records.
 <!-- /hand:specifics -->
 

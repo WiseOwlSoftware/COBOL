@@ -41,14 +41,14 @@ for that month and year. A date such as 20010229 breaks the rule, because 2001 i
 calendar ([§1989:A.2.16.4 RV1](../../../../standard/1985/amendment-1/#a-2-16-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85` an argument value that breaks the argument rule ends the run unit with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up date.
+At `--std 85` an argument value that breaks the argument rule ends the run unit with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); Wise Owl COBOL never returns a made-up date.
 <!-- /hand:specifics -->
 
 ## Editions

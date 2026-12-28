@@ -5,6 +5,6 @@
  "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenBlinkClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-blink",
  "editions": "2014,2023",
- "notes": "WiseOwl COBOL claims and provides the BLINK clause (docs/CONFORMANCE.md, the item of the optional screen module). The program scr-show-word-blink shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
+ "notes": "Wise Owl COBOL claims and provides the BLINK clause (docs/CONFORMANCE.md, the item of the optional screen module). The program scr-show-word-blink shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }

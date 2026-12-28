@@ -132,9 +132,9 @@ public static partial class DiagnosticCatalog
 
     public static readonly DiagnosticDescriptor ExternalRecordNotCellBacked = new(
         NotImplemented, "external-record-not-cell-backed", DiagnosticSeverity.Error,
-        "An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit "
+        "An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit "
         + "shares (§2023:13.18.22): the record is refused rather than compiled without its EXTERNAL sharing. This is "
-        + "recognized but not yet implemented, and no data description WiseOwl COBOL accepts today reaches it: every "
+        + "recognized but not yet implemented, and no data description Wise Owl COBOL accepts today reaches it: every "
         + "category and usage with a representation is carried. A nonconforming EXTERNAL pointer or object item is "
         + "COBOL1796 (§2023:13.18.22.3 SR4).",
         "ISO §2023:13.18.22",
@@ -159,11 +159,11 @@ public static partial class DiagnosticCatalog
         + "implemented.",
         "ISO §2023:13.18.33.4 GR3 / §2023:12.4.6.4.4 GR2",
         RecognizedNotImplemented,
-        No1985Rule: "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record item with no fixed byte image (a usage WiseOwl COBOL does not yet represent, such as FUNCTION-POINTER), and every COBOL-85 elementary category and usage is carried in the shared area, so it cannot arise from 1985 source.");
+        No1985Rule: "COBOL-85 has the sharing rule (\"Multiple level 01 entries subordinate to any given level indicator ... represent implicit redefinitions of the same area\", §1985:VI.5.3.4 GR3), but the not-implemented shape is a record item with no fixed byte image (a usage Wise Owl COBOL does not yet represent, such as FUNCTION-POINTER), and every COBOL-85 elementary category and usage is carried in the shared area, so it cannot arise from 1985 source.");
 
     public static readonly DiagnosticDescriptor UsageKeywordUnmappedInternal = new(
         NotImplemented, "usage-keyword-unmapped-internal", DiagnosticSeverity.Error,
-        "WiseOwl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a "
+        "Wise Owl COBOL internal error: a USAGE keyword the parser accepts has no meaning in the data description (a "
         + "compiler defect; please report the source that produced it).",
         "ISO §2023:13.18.60",
         RecognizedNotImplemented,
@@ -568,7 +568,7 @@ public static partial class DiagnosticCatalog
         "An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2 — "
         + "alphabet-name-1 / alphabet-name-2 shall reference an alphabet defining an alphanumeric / national coded "
         + "character set (a LOCALE alphabet is COBOL1669; a class mismatch or an undeclared name is named here); "
-        + "each class at most once (§2023:5.2.6.4) — or names a coded character set that WiseOwl COBOL provides no representation of on "
+        + "each class at most once (§2023:5.2.6.4) — or names a coded character set that Wise Owl COBOL provides no representation of on "
         + "a medium (Annex A §2023:A.3 item 27 — the CODE-SET clause is dependent upon a device capable of supporting the specified "
         + "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and "
         + "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only; UTF-16 and UCS-4 not for a line "
@@ -704,7 +704,7 @@ public static partial class DiagnosticCatalog
         + "floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is "
         + "specified, 11.9.8, FLOAT-BINARY clause, specifies which of these phrases is implied.\" and d) its "
         + "standard-decimal twin. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/"
-        + "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL "
+        + "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and Wise Owl COBOL "
         + "pins them big-endian (Annex A.1 item 48).",
         "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",
         Rule1985: "§1985:VI.5.14.2");
@@ -1396,14 +1396,14 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:VI.5.9.4 GR7");
 
     /// <summary>COBOL2148: the repeat-expanded character-string describes more character positions than
-    /// WiseOwl COBOL's implementor-defined maximum for one elementary item.</summary>
+    /// Wise Owl COBOL's implementor-defined maximum for one elementary item.</summary>
     public static readonly DiagnosticDescriptor PictureItemTooLarge = new(
         "COBOL2148", "picture-item-too-large", DiagnosticSeverity.Error,
         "IMPLEMENTOR-DEFINED LIMIT. The standard bounds a picture character-string two ways and neither "
         + "bounds its EXPANSION: §2023:13.18.40.3 SR4 bounds the 63 characters it is WRITTEN in, and SR14 bounds a "
         + "numeric or fixed-point numeric-edited item to 1 through 31 DIGIT positions — an alphanumeric, "
         + "alphabetic, national or boolean character-string has no such cap, and Annex A.1 carries no "
-        + "implementor-defined item for the maximum size of a data item. WiseOwl COBOL therefore fixes the maximum "
+        + "implementor-defined item for the maximum size of a data item. Wise Owl COBOL therefore fixes the maximum "
         + "number of character positions in one elementary item at 134 217 728 (2^27), the largest power of two "
         + "whose image of 2 bytes per character position, alphanumeric and national alike, fits one object of the "
         + ".NET runtime.",

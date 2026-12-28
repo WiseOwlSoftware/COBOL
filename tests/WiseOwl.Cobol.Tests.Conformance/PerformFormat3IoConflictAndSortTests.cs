@@ -74,7 +74,7 @@ public sealed class PerformFormat3IoConflictAndSortTests
     private static void AssertRuns(string source, string expected)
     {
         var (ok, stdout, detail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}\nstdout:\n{stdout}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}\nstdout:\n{stdout}");
         Assert.Equal(expected, stdout);
     }
 

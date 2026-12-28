@@ -7,7 +7,7 @@ out. The first round cleared five (rows 781); review rounds 1 and 2 cleared two 
 **How each was decided.** The `portable: unverified` mark was dropped from all 69 and `generate.py --check` run (the one portability
 lint, section 3.3 of DESIGN-conformance-suite.md): it refused 68 (63 on the lint itself, five more on the status reading, whose verdict `continues` means the run goes on
 past a critical I-O status). Each refusal is a rule of the 1985 text that leaves the value to the implementor, so a test that
-needed that value was either made portable by rewriting the leg (five tests, each verified by running WiseOwl at `--std 85`:
+needed that value was either made portable by rewriting the leg (five tests, each verified by running Wise Owl at `--std 85`:
 `EXPECT: MATCH`, and by GnuCOBOL at `-std=cobol85`) or put back with `portable: unverified` and a reason block in its own header
 (`kb/Work PB6904: NOT PORTABLE. ...`, every quotation checked with `cite.py --check`). The five rewrites and the reason texts are
 the only edits to the tests; no expected line was taken from a run.
@@ -150,12 +150,12 @@ One line per test (decision, reason, citation):
 second compiler 0, transcription 0 unchanged.
 
 - **R2-1** `g85_f12_02` cleared (the only witness of `1985-GR-VI.6.5.4-6`): R-SN is SIGN LEADING SEPARATE; the reason block now
-  derives the test from format 2 ACCEPT (§1985:VI.6.5.4 GR6, GR7, GR9, GR10). WiseOwl `EXPECT: MATCH`; GnuCOBOL 85 PASS.
+  derives the test from format 2 ACCEPT (§1985:VI.6.5.4 GR6, GR7, GR9, GR10). Wise Owl `EXPECT: MATCH`; GnuCOBOL 85 PASS.
 - **R2-2** `pb5790-sign-separate-blank-when-zero-85` cleared (the only witness of `1985-SR-VI.5.12.3-1`), but not by the proposed
   `IF WE = -7`: with BLANK WHEN ZERO "the category of the item is considered to be numeric edited" (§1985:VI.5.4.4 GR2), so WE
   compares as a nonnumeric operand and -7 is "treated as though it were moved to an elementary alphanumeric data item"
-  (§1985:VI.6.3.1.1.2 GR1): the outcome then rests on the implementor's sign character (GR5c), and WiseOwl printed nothing for that
-  leg. WE stays declared and is stored but never read; its entry still witnesses SR1. WiseOwl `EXPECT: MATCH`. GnuCOBOL 85 FAIL,
+  (§1985:VI.6.3.1.1.2 GR1): the outcome then rests on the implementor's sign character (GR5c), and Wise Owl printed nothing for that
+  leg. WE stays declared and is stored but never read; its entry still witnesses SR1. Wise Owl `EXPECT: MATCH`. GnuCOBOL 85 FAIL,
   `compile: 'N' cannot have S in PICTURE string and BLANK WHEN ZERO`, cause `gnucobol-nonconformance` (§1985:VI.5.12.3 SR1), the
   adjudication already recorded.
 - **The sweep, done as the reviewer did.** In a detached scratch checkout of 5753e55f50 `portable: unverified` was dropped from all 62

@@ -199,7 +199,7 @@ makes the item valid (VALID) or invalid (INVALID) ([§2023:13.16.4 GR4](../../..
 THROUGH and THRU mean the same ([§2023:13.16.3 SR22](../../../../standard/2023/clause-13-16/#13-16-3-sr22)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

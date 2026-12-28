@@ -5,7 +5,7 @@
   "severity": "error",
   "title": [
     "A class of the external repository is published in an assembly whose module namespace is another needed assembly's, or ",
-    "this compilation's own. Every type a WiseOwl COBOL assembly emits lives in the namespace Cobol.<assembly simple name>, and ",
+    "this compilation's own. Every type a Wise Owl COBOL assembly emits lives in the namespace Cobol.<assembly simple name>, and ",
     "one assembly simple name names one assembly per load context, so two assemblies of one simple name are one namespace and ",
     "the compiled code could reach either (a source namespace or type meeting an imported one of the same name compiles to ",
     "whichever the C# compiler picks). ISO §2023:12.3.8.4 GR6: \"The compiler shall use the information specified for ",

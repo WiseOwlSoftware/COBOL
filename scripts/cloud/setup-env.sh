@@ -284,7 +284,7 @@ fi
 #    ~/.claude/settings.json, never overwriting keys the platform may have put there. ──────────────────────────────
 cat > /usr/local/bin/wiseowl-cobol-session-start <<'EOF'
 #!/usr/bin/env bash
-# User-level SessionStart shim installed by WiseOwl COBOL scripts/cloud/setup-env.sh — see that file's header.
+# User-level SessionStart shim installed by Wise Owl COBOL scripts/cloud/setup-env.sh — see that file's header.
 for repo in "${CLAUDE_PROJECT_DIR:-/home/user}/COBOL" /home/user/COBOL "${CLAUDE_PROJECT_DIR:-/home/user}/COBOL" /home/user/COBOL; do
   [ -f "$repo/scripts/hooks/session_start.py" ] || continue
   [ "$(realpath "${CLAUDE_PROJECT_DIR:-.}")" = "$(realpath "$repo")" ] && exit 0   # the project hook runs instead

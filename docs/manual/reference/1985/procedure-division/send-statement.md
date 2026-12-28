@@ -123,7 +123,7 @@ device that cannot replace characters always superimposes
 always replaces ([§1985:XIV.3.6.4 GR18](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr18)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -135,7 +135,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's devices are files. A destination with no `deliverTo` in `mcs.json`, and a terminal, append each complete
+Wise Owl COBOL's devices are files. A destination with no `deliverTo` in `mcs.json`, and a terminal, append each complete
 message as one line of the file `<name>.out`; a destination with `deliverTo` places the message in a queue, or with
 `terminal:<name>` on a terminal, which is how one run unit sends to another. The devices take variable-length messages,
 so each message begins on the next line. Vertical positioning does not apply to them: the MCS ignores ADVANCING and
@@ -189,7 +189,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's
 MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
 from one run to the next). They define a queue `ORDERS` and a destination `ECHO` that delivers to it, so the program can
 receive what it sends.

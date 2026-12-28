@@ -5,7 +5,7 @@ not open. §1985:VII.2.12.4 GR2 says "The implementor must provide at least one 
 hardware dependent list (§1985:p.XVII-94), so §1985:I.1.5.2.2 asks the function. A determination that declines every form would record a non-conformance.
 
 **Decision.** Provide form d, `RERUN ON implementor-name-1 EVERY integer-1 RECORDS OF file-name-2` (GR2 d). Reasons: it is the one form that applies to every file
-organization and access ("File-name-2 may be either an input or output file with any organization or access"), it needs no reel device WiseOwl COBOL does not claim
+organization and access ("File-name-2 may be either an input or output file with any organization or access"), it needs no reel device Wise Owl COBOL does not claim
 (docs/CONFORMANCE.md section 3.4), and it counts what every connector already reports, the completed READ, WRITE, REWRITE and DELETE. Forms a, b and c (END OF REEL or
 UNIT), e (CLOCK-UNITS), f and g (condition-name-1) stay accepted with their syntax rules asked, and write nothing; the standard leaves their forms to the implementor.
 The determination, with the device, the information, the count's unit and the failure status, is docs/CONFORMANCE.md section 3.11.

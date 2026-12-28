@@ -73,7 +73,7 @@ TARGET_FRAMEWORK = re.compile(r"<TargetFramework>(?P<tfm>net\d+\.\d+)</TargetFra
 
 
 def target_framework(props: Path = BUILD_PROPS) -> str:
-    """The target framework moniker every WiseOwl project builds for (`net11.0`), read from `props`. Raises ValueError
+    """The target framework moniker every Wise Owl project builds for (`net11.0`), read from `props`. Raises ValueError
     unless the file names exactly one."""
     found = TARGET_FRAMEWORK.findall(props.read_text(encoding="utf-8"))
     if len(found) != 1:

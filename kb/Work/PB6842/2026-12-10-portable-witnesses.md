@@ -1,6 +1,6 @@
 **2026-12-10: four portable witnesses written for the rows only the unverified tests carried; what is left.** Of the 21 tests of
 PB6842/PB6843 still `portable: unverified`, 16 carry rows another cleared test already witnesses. Four rows had no cleared
-witness and now have one (each run on WiseOwl PASS and on GnuCOBOL 3.2 under WSL; verdicts recorded in the baseline and the
+witness and now have one (each run on Wise Owl PASS and on GnuCOBOL 3.2 under WSL; verdicts recorded in the baseline and the
 measurements):
 - `1985-GR-VI.5.12.4-4`: `pb6842_default_operational_sign_value_85` (PASS on both).
 - `1985-GR-XIII.3.17.4-2`: `pb6842_report_default_operational_sign_85` (GnuCOBOL FAIL: its sum counter prints `TOT= \0\00`;

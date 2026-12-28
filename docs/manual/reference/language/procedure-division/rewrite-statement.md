@@ -163,7 +163,7 @@ With record locks in effect ([§2023:14.9.35.4 GR12](../../../../standard/2023/c
 - WITH LOCK sets the lock at completion.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -181,7 +181,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - A sequential file whose records have one fixed size refuses a REWRITE through a shorter record description with status
   44, because the sizes differ (**D-FIXED-REWRITE-SIZE**).
-- When more bytes are written than record-name-1 has, WiseOwl COBOL writes the content of the record area there, and a
+- When more bytes are written than record-name-1 has, Wise Owl COBOL writes the content of the record area there, and a
   space where no record description reaches (**D-WRT1**).
 - `REWRITE FILE` is supported (**A.4.13**).
 - A file with no RECORD clause has records of the size of its largest record description, unless a record is variable
@@ -200,7 +200,7 @@ For COBOL-85, see [REWRITE statement](../../../../reference/1985/procedure-divis
 The 2014 and 2002 editions state the same rules for the elements they have, with these differences:
 
 - They have no line sequential files and no APPLY COMMIT clause, so their rules do not apply.
-- With `--std 2002`, record-name-1 and identifier-1 must not be the same storage area ([§2002:14.8.33.2 SR1](../../../../standard/2002/clause-14-8-33/#14-8-33-2-sr1)). WiseOwl
+- With `--std 2002`, record-name-1 and identifier-1 must not be the same storage area ([§2002:14.8.33.2 SR1](../../../../standard/2002/clause-14-8-33/#14-8-33-2-sr1)). Wise Owl
   COBOL reports an error. `--std 2014` and `--std 2023` allow it.
 <!-- /hand:editions -->
 

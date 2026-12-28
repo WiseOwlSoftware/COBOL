@@ -32,14 +32,14 @@ internal static class TrackedTree
     /// <summary>The NUL-separated paths of <paramref name="listing"/>, as <c>git ls-files -z</c> writes them.</summary>
     internal static IReadOnlyList<string> Split(string listing) => listing.Split('\0', StringSplitOptions.RemoveEmptyEntries);
 
-    /// <summary>The tracked paths: <c>git ls-files -z</c> at the repo root, NUL-separated, so a path with a space, a quote
+    /// <summary>The tracked paths, those of the conformance suite (a submodule) among them: <c>git ls-files -z</c> at the repo root, NUL-separated, so a path with a space, a quote
     /// or a non-ASCII character arrives verbatim rather than in git's C-quoted form. git is launched through the ONE observer, not
     /// another private launcher: it drains both pipes asynchronously and RAISES on a launch failure or a timeout instead of
     /// returning an empty string (<c>ProcessObservationDriftTests</c> keeps it collapsed).</summary>
     private static IReadOnlyList<string> Listed()
     {
         ProcessObservation obs = ProcessObserver.ObserveOrThrow(
-            new ProcessStartInfo("git", "ls-files -z") { WorkingDirectory = TestRepo.Root });
+            new ProcessStartInfo("git", "-c submodule.specs-private.active=false -c submodule.tools/claude-skills.active=false ls-files --recurse-submodules -z") { WorkingDirectory = TestRepo.Root });
 
         if (obs.ExitCode != 0)
             throw new InvalidOperationException($"`git ls-files -z` in {TestRepo.Root} exited {obs.ExitCode}: {obs.Stderr}");
