@@ -176,7 +176,8 @@ The conformance statement records these entries for this entry's rules:
   relies on the order the KEY phrase states: in a table that is not in that order it can miss an element that satisfies
   the WHEN phrase, but it never succeeds at one that does not. Search an unordered table with format 1, or sort it first.
   An empty table is unsuccessful with the index at 1. After an unsuccessful search the index holds the last element
-  tested; do not rely on it.
+  tested, and after a search that an exception condition in the WHEN phrase interrupts, the element it was testing. Do not
+  rely on either.
 - **The index's range** (**DOC-A.1-128**). An index holds an occurrence number as a signed 64-bit integer, so it can hold
   a number outside the table. A format 1 SEARCH that starts outside the table is unsuccessful at once.
 - **Nested dynamic-capacity tables** (**D-SRCH-DYN**). The current capacity that ends the search is the one for the outer

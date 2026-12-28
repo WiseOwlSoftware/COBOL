@@ -722,9 +722,10 @@ public static partial class DiagnosticCatalog
         + "shall be identical to the name declared in the corresponding PROGRAM-ID, CLASS-ID, INTERFACE-ID or "
         + "FUNCTION-ID paragraph; SR3 — the END PROGRAM marker of a contained program shall precede the END PROGRAM "
         + "marker of the program that contains it; SR5 — method-name-1 shall be identical to the METHOD-ID's "
-        + "method-name, and shall be omitted for a GET or SET PROPERTY method. The site names the rule it caught.",
+        + "method-name, and shall be omitted for a GET or SET PROPERTY method; or the end marker the general format of "
+        + "a definition prints is missing. The site names the rule it caught.",
         "ISO §2023:10.7.3 SR1, SR3, SR4, SR5, SR6"
-        + " / §2023:10.7.3 SR2, SR7, SR8, SR9",
+        + " / §2023:10.7.3 SR2, SR7, SR8, SR9 / §2023:10.6.1",
         Rule1985: "§1985:X.2.5.4 GR1 / §1985:VI.2.3.3 GR2 / §1985:X.2.5.3 SR3 / §1985:X.2.5.3 SR2");
 
     // §2023:4.2.10's warning mechanism: emitted by EditionContext.Extension, and only under
