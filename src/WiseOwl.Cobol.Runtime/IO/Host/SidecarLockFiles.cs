@@ -24,8 +24,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// descriptor, so a run unit that is killed holds nothing and its file reads <see cref="HostFile.LockFileState.Dead"/>.
 /// No native call is made: <c>fcntl</c> is variadic, which Apple's arm64 ABI passes differently from a fixed signature,
 /// and its open-file-description commands are private there.</para>
-/// <para><b>Publication is atomic.</b> A holder creates and locks <c>pending-&lt;guid&gt;</c>, checks the lock is really
-/// in force, and only then RENAMES it to its final name (a rename keeps the open file description, hence the lock). A
+/// <para><b>Publication is atomic.</b> A holder creates and locks <c>pending-&lt;guid&gt;</c> and only then RENAMES it to
+/// its final name (a rename keeps the open file description, hence the lock). A
 /// tester reads only final names, so a file it can open freely is dead or being closed, never half-published, and it
 /// deletes it, which keeps a crashed run unit's litter from growing. A pending file it can open freely it deletes too;
 /// a publisher that loses that race publishes again.</para>
@@ -33,8 +33,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// run units sweeping one dead file at the same instant both open it, and neither reads the other as a holder.
 /// Exclusive probes would refuse a request '61' for a connector that does not exist.</para>
 /// <para><b>Capability is measured, not assumed.</b> The lock .NET takes is advisory, absent on a network
-/// file system and switched off by <c>DOTNET_SYSTEM_IO_DISABLEFILELOCKING</c>; right after creating its file a holder
-/// probes it and, if the probe is not refused, the host cannot hold the lock here and <see cref="Publish"/> answers
+/// file system and switched off by <c>DOTNET_SYSTEM_IO_DISABLEFILELOCKING</c>; and a file system can lose a file that is renamed
+/// while it is open (the 9P mount of a Windows drive under WSL lists the new name and opens nothing by it until the file closes). So a
+/// holder probes its file as a tester does, by its final name, and, if the probe is not refused, the host cannot hold the lock here and <see cref="Publish"/> answers
 /// <see cref="RegionLockResult.Unavailable"/>, as it throws for a directory the process may not write. The caller maps both to
 /// <see cref="RunUnitFileLock.Outcome.Unavailable"/> (or its region equivalent).</para>
 /// <para><b>No name a prober reads is ever deleted in place</b> (<see cref="Retire"/>): where share modes are mandatory
@@ -134,14 +135,16 @@ internal static class SidecarLockFiles
             try
             {
                 stream = toggling && OperatingSystem.IsWindows() ? HostFile.OpenToggleLockHolder(pending) : HostFile.OpenLockHolder(pending);
-                switch (HostFile.ProbeLockFile(pending))
-                {
-                    case HostFile.LockFileState.Live: break;
-                    case HostFile.LockFileState.Gone: Abandon(stream, pending); continue;   // a tester reaped it before we locked it
-                    default: Abandon(stream, pending); return RegionLockResult.Unavailable;   // the host takes no lock here (or will not say)
-                }
                 string published = Path.Combine(directory, finalName(id));
-                File.Move(pending, published);
+                File.Move(pending, published);   // a pending file a tester reaped before it was locked is not there to rename: a lost race
+                if (HostFile.ProbeLockFile(published) != HostFile.LockFileState.Live)
+                {
+                    // The host takes no lock here, or will not say, or does not reach the locked file by its new name. No tester
+                    // deletes a file whose lock it meets, so its absence is not a lost race.
+                    Abandon(stream, published);
+                    RetireDirectory(directory);
+                    return RegionLockResult.Unavailable;
+                }
                 holder = new LockFileHolder(stream, published, directory, toggling && OperatingSystem.IsWindows());
                 return RegionLockResult.Ok;
             }

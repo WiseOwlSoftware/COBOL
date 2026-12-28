@@ -59,13 +59,13 @@ internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
 
     /// <summary>Hold the entry mutex of the physical file at <paramref name="hostPath"/> (<see cref="HostRegionLocks.EntryMutexByte"/>),
     /// waiting for another run unit's entry step: the returned endpoint holds it until disposed. A host that cannot hold it here (a
-    /// lock directory this process may not create or list) is a refused first change: <see cref="IOException"/>, the statement's
+    /// lock directory this process may not create or list, a file system that does not keep a lock file) is a refused first change: <see cref="IOException"/>, the statement's
     /// '30', with F unchanged.</summary>
     internal RegionLocks HoldEntryMutex(string hostPath)
     {
         var mutex = Medium.EntryMutex(hostPath);
         if (mutex.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) == RegionLockResult.Ok) return mutex;
         mutex.Dispose();
-        throw new IOException($"the entry mutex of '{hostPath}' cannot be held: its lock directory cannot be written here (DOC-A.1-75)");
+        throw new IOException($"the entry mutex of '{hostPath}' cannot be held: its lock directory cannot be written, or its file system does not keep a lock file (DOC-A.1-75)");
     }
 }

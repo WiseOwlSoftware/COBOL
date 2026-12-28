@@ -19,39 +19,36 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// <summary>The text of a statement on one line, as a lambda's body holds it.
     /// Its comments are delimited (<c>/* … */</c>), before it when they stand on their own line and after it when they end it: a <c>//</c> comment would swallow what
     /// follows on the line.</summary>
-    public static string OneLine(EmitStmt statement, CSharpExprPrinter expressions)
+    public static CSharpText OneLine(EmitStmt statement, CSharpExprPrinter expressions)
     {
-        string line = Line(statement, expressions);
+        var line = Line(statement, expressions);
         if (statement.Comments.IsEmpty) return line;
         string Delimited(CommentPlacement placement) =>
             string.Concat(statement.Comments.Where(c => c.Placement == placement).Select(c => $"/* {c.Text.Replace("*/", "* /", StringComparison.Ordinal)} */"));
         string before = Delimited(CommentPlacement.OwnLine), after = Delimited(CommentPlacement.EndOfLine);
-        return (before.Length > 0 ? before + " " : "") + line + (after.Length > 0 ? " " + after : "");
+        return $"{(before.Length > 0 ? before + " " : "")}{line}{(after.Length > 0 ? " " + after : "")}";
     }
 
     /// <summary>The one-line statements of a block, a space apart; a line break instead of the space when the last line of the text so far holds <c>//</c>, which as a comment would otherwise swallow the next.</summary>
-    internal static string JoinOneLines(IEnumerable<string> lines)
+    internal static CSharpText JoinOneLines(IEnumerable<CSharpText> lines)
     {
-        var text = new System.Text.StringBuilder();
-        bool slashes = false;   // the last line of the text holds `//`
-        foreach (string line in lines)
+        var text = new CSharpText();
+        foreach (var line in lines)
         {
-            if (text.Length > 0) text.Append(slashes ? '\n' : ' ');
-            text.Append(line);
-            int last = line.LastIndexOf('\n') + 1;
-            slashes = line.AsSpan(last).Contains("//", StringComparison.Ordinal) || last == 0 && slashes && text.Length > line.Length && text[^(line.Length + 1)] != '\n';
+            if (text.Length > 0) text.Add(text.HoldsSlashesInLastLine ? "\n" : " ");
+            text.Add(line);
         }
-        return text.ToString();
+        return text;
     }
 
-    private static string Line(EmitStmt statement, CSharpExprPrinter expressions) => statement switch
+    private static CSharpText Line(EmitStmt statement, CSharpExprPrinter expressions) => statement switch
     {
-        ExprStmt s => expressions.Print(s.Expr) + ";",
+        ExprStmt s => expressions.Text(s.Expr) + ";",
         // a ref local (a CORRESPONDING operand's anchor) declares its kind; its initializer is the address, which prints `ref place`
-        LocalDecl d => (d.Local.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "") + $"{CSharpTypeText.Of(d.Local.Type)} {d.Local.Name}"
-            + (d.Init is { } init ? $" = {expressions.Target(init)};" : ";"),
-        Return r => r.Value is { } value ? $"return {expressions.Target(value)};" : "return;",
-        Throw t => $"throw {expressions.Print(t.Exception)};",
+        LocalDecl d => $"{(d.Local.Type is ByRefType { Kind: EmitRefKind.Ref } ? "ref " : "")}{CSharpTypeText.Of(d.Local.Type)} {d.Local.Name}"
+            + (d.Init is { } init ? " = " + expressions.Target(init) + ";" : ";"),
+        Return r => r.Value is { } value ? "return " + expressions.Target(value) + ";" : "return;",
+        Throw t => $"throw {expressions.Text(t.Exception)};",
         Rethrow => "throw;",
         Label l => l.Target.Name + ": ;",
         Goto g => "goto " + g.Target.Name + ";",
@@ -60,17 +57,17 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         // a closure environment in a one-line body: a lambda whose parameter a lambda nested in it reads, or a CALL standing in an operand's evaluation step (a
         // user-defined function's activation) that captures its identified storage; its variables' declarations, then its scope's statements, in the scope that holds it, as it
         // prints on lines of its own
-        DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => $"{CSharpTypeText.Of(f.Type)} {f.Name};").Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
-        While w => $"while ({expressions.Print(w.Condition)}) " + OneLine(w.Body, expressions),
+        DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => CSharpText.Of($"{CSharpTypeText.Of(f.Type)} {f.Name};")).Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
+        While w => $"while ({expressions.Text(w.Condition)}) {OneLine(w.Body, expressions)}",
         // a for loop (a cell-backed group's leaf-vector store, PlaceTree.WriteGroupLeaves; the comparison of two dynamic tables): its header and its body's one line. A lambda in
         // it that captures its variables (For.Environment) reads them by name, as on lines of its own
         // an if and a try are the statements of a size error's two phases (an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several
-        For f =>$"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
-        If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
+        For f => $"for ({ForInit(f, expressions)}; {expressions.Text(f.Condition)}; {expressions.Text(f.Step)}) {OneLine(f.Body, expressions)}",
+        If s => $"if ({expressions.Text(s.Condition)}) {OneLine(s.Then, expressions)}{(s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : "")}",
         Try t => "try " + OneLine(t.Body, expressions)
-            + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
-                + (c.Filter is { } f ? $" when ({expressions.Print(f)})" : "") + " " + OneLine(c.Body, expressions)))
+            + CSharpText.Concat(t.Catches.Select(c => CSharpText.Of($" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})")
+                + (c.Filter is { } f ? " when (" + expressions.Text(f) + ")" : "") + " " + OneLine(c.Body, expressions)))
             + (t.Finally is { } final ? " finally " + OneLine(final, expressions) : ""),
         _ => throw new NotSupportedException($"a {statement.GetType().Name} is more than one line and cannot stand in a lambda's one-line body"),
     };
@@ -83,7 +80,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
 
     private void Simple(EmitStmt statement)
     {
-        string text = Line(statement, expressions);
+        string text = Line(statement, expressions).Flat();
         var trailing = statement.Comments.Where(c => c.Placement == CommentPlacement.EndOfLine).ToList();
         writer.Line(trailing.Count == 0 ? text : text + "   // " + string.Join(" ", trailing.Select(c => c.Text)));
     }
@@ -114,7 +111,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
             writer.Line($"{CSharpTypeText.Of(n.Local.Type)} {n.Local.Name};");
             writer.Line($"global::System.Runtime.CompilerServices.Unsafe.SkipInit(out {n.Local.Name});");
             var trailing = n.Comments.Where(c => c.Placement == CommentPlacement.EndOfLine).Select(c => c.Text).ToList();
-            writer.Line($"{n.Local.Name} = {expressions.Target(init)};" + (trailing.Count == 0 ? "" : "   // " + string.Join(" ", trailing)));
+            writer.Line($"{n.Local.Name} = {expressions.Target(init).Flat()};" + (trailing.Count == 0 ? "" : "   // " + string.Join(" ", trailing)));
         }
         else Simple(n);
         return true;
@@ -135,13 +132,13 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// variable to it).</summary>
     bool IEmitStmtVisitor<bool>.Visit(For n)
     {
-        Braced($"for ({ForInit(n, expressions)}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
+        Braced($"for ({ForInit(n, expressions).Flat()}; {expressions.Print(n.Condition)}; {expressions.Print(n.Step)})", n.Body);
         return true;
     }
 
     /// <summary>A for's declaration: one declaration of the first variable's type, each variable with its initial value.</summary>
-    private static string ForInit(For n, CSharpExprPrinter expressions) => $"{CSharpTypeText.Of(n.Init[0].Local.Type)} "
-        + string.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
+    private static CSharpText ForInit(For n, CSharpExprPrinter expressions) => CSharpTypeText.Of(n.Init[0].Local.Type) + " "
+        + CSharpText.Join(", ", n.Init.Select(d => d.Local.Name + (d.Init is { } value ? " = " + expressions.Target(value) : "")));
 
     /// <summary><c>do { … } while (condition);</c>: the body runs once before the first test (the PERFORM ... TEST AFTER loop, §2023:14.9.28.4 GR10).</summary>
     bool IEmitStmtVisitor<bool>.Visit(DoWhile n)

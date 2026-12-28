@@ -246,7 +246,7 @@ public sealed class OoClassTable
         OoInterfaceSymbol isym, Editions.EditionInfo edition)
     {
         List<(OoInterfaceSymbol, IReadOnlyList<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>)> conflicts = [];
-        if (isym.Inherits.Count > 0)
+        if (isym.Inherits.Count > 1)   // through one interface it inherits what that one presents, one prototype for each name (§2023:9.3.10)
         {
             var byName = new Dictionary<ExternalizedMethodName, List<(OoInterfaceSymbol Iface, OoMethodSymbol Proto)>>();
             foreach (var inherited in isym.InheritedClosure(includeSelf: false))

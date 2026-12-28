@@ -32,7 +32,8 @@ internal sealed class ClassMemberCounts : IDisposable
     private readonly MetadataReader _image;
     private readonly IReadOnlyList<string> _repositoryReferences;
     private readonly List<PEReader> _open = [];
-    private readonly Dictionary<Class, Members> _bases = [];
+    private readonly Dictionary<Class, Members> _through = [];
+    private readonly Dictionary<MetadataReader, ILookup<string, TypeDefinitionHandle>> _named = [];
     private Dictionary<string, MetadataReader>? _referenced;
 
     /// <summary>The classes of the assembly <paramref name="image"/> holds, which is read from its beginning and left open; <paramref name="repositoryReferences"/> are the files of the external
@@ -53,12 +54,11 @@ internal sealed class ClassMemberCounts : IDisposable
     /// <summary>What the base classes of <paramref name="type"/> declare together.</summary>
     public Members Inherited(TypeDefinitionHandle type)
     {
+        // up to the first base class whose own total is known, then down again, so a hierarchy is climbed once
         var total = default(Members);
-        for (var up = BaseOf(new Class(_image, type)); up is { } declaring; up = BaseOf(declaring))
-        {
-            if (!_bases.TryGetValue(declaring, out var one)) _bases.Add(declaring, one = DeclaredBy(declaring));
-            total += one;
-        }
+        var climbed = new Stack<Class>();
+        for (var up = BaseOf(new Class(_image, type)); up is { } declaring && !_through.TryGetValue(declaring, out total); up = BaseOf(declaring)) climbed.Push(declaring);
+        while (climbed.TryPop(out var declaring)) _through.Add(declaring, total += DeclaredBy(declaring));
         return total;
     }
 
@@ -130,11 +130,10 @@ internal sealed class ClassMemberCounts : IDisposable
         if (s_framework.Value.Contains(assembly)) return null;
         if (!(_referenced ??= OpenReferenced()).TryGetValue(assembly, out var module))
             throw new InvalidOperationException($"the base class {name} is of the assembly {assembly}, which the compilation does not reference");
-        foreach (var handle in module.TypeDefinitions)
-        {
-            var candidate = module.GetTypeDefinition(handle);
-            if (candidate.GetDeclaringType().IsNil && $"{module.GetString(candidate.Namespace)}.{module.GetString(candidate.Name)}" == name) return new Class(module, handle);
-        }
+        if (!_named.TryGetValue(module, out var named))
+            _named.Add(module, named = module.TypeDefinitions.Where(handle => module.GetTypeDefinition(handle).GetDeclaringType().IsNil)
+                .ToLookup(handle => module.GetString(module.GetTypeDefinition(handle).Namespace) + "." + module.GetString(module.GetTypeDefinition(handle).Name), StringComparer.Ordinal));
+        foreach (var handle in named[name]) return new Class(module, handle);
         throw new InvalidOperationException($"the assembly {assembly} declares no class {name}");
     }
 

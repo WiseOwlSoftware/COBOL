@@ -150,9 +150,11 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     /// </summary>
     internal bool localeClauseAhead() => LocaleClauseAt(1);
 
-    private bool LocaleClauseAt(int at)
+    private bool LocaleClauseAt(int at) => IsLocaleClause(TokenStream.LT(at), TokenStream.LT(at + 1));
+
+    private bool IsLocaleClause(IToken first, IToken? next)
     {
-        if (!parser.Words.Word(TokenStream.LT(at), "LOCALE")) return false;
+        if (!parser.Words.Word(first, "LOCALE")) return false;
         // LOCALE <locale-name> [IS] <external-locale-name | literal>: the second token is the locale-name, a word,
         // so the '85 implementor-switch shapes `LOCALE IS x` / `LOCALE ON|OFF STATUS …` (IS/ON/OFF are tokens) are
         // excluded. Not edition-gated: "SPECIAL-NAMES. LOCALE IS FOO." is a legal '85 switch entry, but the word
@@ -160,7 +162,7 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
         // at every edition is what lets the one construct gate (special-names-locale-2002,
         // EnvironmentConstructGate.CheckLocaleClause) answer below 2002 with the explanatory introduction
         // diagnostic instead of a parse error at the clause's own literal, the ORDER TABLE precedent.
-        return TokenStream.LT(at + 1) is { } second
+        return next is { } second
             && second.Type != CobolLexer.IS && second.Type != CobolLexer.ON && second.Type != CobolLexer.OFF
             && second.Type != CobolLexer.DOT && second.Type != TokenConstants.EOF
             && !parser.Words.Word(second, "IS");
@@ -178,9 +180,34 @@ internal sealed class LocalePredicates(CobolParserCoreBase parser)
     /// that ends the run is that clause's and not the one of a SYMBOLIC CHARACTERS group.</summary>
     internal bool localeClauseWithinWords()
     {
-        for (int i = 1; TokenStream.LT(i) is { } t && (t.Type == CobolLexer.IDENTIFIER || ParserGrammarFacts.IsKeywordNameToken(t.Type)); i++)
-            if (LocaleClauseOpensAt(i)) return true;
-        return false;
+        int here = TokenStream.Index;
+        if (_words is not { } read || here < read.From || here >= read.End || !ReferenceEquals(read.Of, TokenStream)) _words = read = Words(here, _words);
+        return read.LastClause >= here;
+    }
+
+    /// <summary>The last run of words read, from the token it was read from to the one after it, and the last token in it that opens a LOCALE clause (-1: none):
+    /// every word of a list asks about the rest of the list.</summary>
+    private (ITokenStream Of, int From, int End, int LastClause)? _words;
+
+    /// <summary>The run from <paramref name="from"/>, read by the place of each token, up to its end or to the run <paramref name="known"/>.</summary>
+    private (ITokenStream Of, int From, int End, int LastClause) Words(int from, (ITokenStream Of, int From, int End, int LastClause)? known)
+    {
+        bool reserved = parser.EditionWords.reservedHere("LOCALE");
+        int last = -1, at = from;
+        IToken? before = null;
+        for (; ; at++)
+        {
+            if (known is { } run && at == run.From && at > from && ReferenceEquals(run.Of, TokenStream))
+            {
+                if (before is not null && reserved && IsLocaleClause(before, TokenStream.Get(at))) last = before.TokenIndex;
+                return (TokenStream, from, run.End, Math.Max(last, run.LastClause));
+            }
+            var t = TokenStream.Get(at);
+            if (t.Channel != TokenConstants.DefaultChannel) continue;
+            if (before is not null && reserved && IsLocaleClause(before, t)) last = before.TokenIndex;
+            if (t.Type != CobolLexer.IDENTIFIER && !ParserGrammarFacts.IsKeywordNameToken(t.Type)) return (TokenStream, from, at, last);
+            before = t;
+        }
     }
 
     /// <summary>The left edge of a further operand of the ALPHABET clause's literal-phrase. A word is an operand as a constant-name

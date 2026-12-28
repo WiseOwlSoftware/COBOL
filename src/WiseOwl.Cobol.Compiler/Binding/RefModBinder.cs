@@ -68,7 +68,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             if (refusal.Outcome == RefOutcome.Reported) _ = refs.ReportOnce(reference);   // the report was made; only the ledger entry is taken
             return null;
         }
-        if (!ScreenRefModLiterals(reference.Node, FixedPositionCount(described), spec, reference.Node.Start.Line, reference.Text))
+        if (!ScreenRefModLiterals(reference.Node, FixedPositionCount(described), spec, reference.Node.Start.Line, () => reference.Text))
         {
             refusal = RefResolution.Refused(reference.Text);
             return null;
@@ -93,7 +93,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             data.Edition.Error(DiagnosticArms.RefModIdentifierNotPermitted.ReferenceModificationNotPermitted, what, why);
             return null;
         }
-        return ReadRefMod(written[0], out _) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, what)
+        return ReadRefMod(written[0], out _) is { } spec && ScreenRefModLiterals(writtenAt, FixedPositionCount(inner.Item), spec, written[0].Start.Line, () => what)
             ? RefModView(inner.Item, inner, spec) : null;
     }
 
@@ -247,20 +247,20 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// it is known, so <c>X(1:N)</c> is never screened and <c>X(7:N)</c> is refused on its start alone. A known
     /// length that exceeds the whole item is refused whatever the start, because no start in 1..size can make it fit.
     /// Returns the violated clause's words, or null.</para></summary>
-    internal static DiagnosticMessage? LiteralRefModRangeViolation(string what, int size, Int128? start,
+    internal static DiagnosticMessage? LiteralRefModRangeViolation(Func<string> what, int size, Int128? start,
         Int128? length, bool omittedLength, bool allowZeroLength, EditionInfo edition)
     {
         if (start is { } s && (s < 1 || s > size))
-            return DiagnosticArms.RefModLiteralOutOfRange.LeftmostPositionNotPositionPositionItem.With(what, s, size);
+            return DiagnosticArms.RefModLiteralOutOfRange.LeftmostPositionNotPositionPositionItem.With(what(), s, size);
         if (omittedLength || length is not { } len) return null;
         if (len < 0 || len == 0 && !allowZeroLength)
-            return DiagnosticArms.RefModLiteralOutOfRange.LengthNotPositiveNonzeroInteger.With(what, len,
+            return DiagnosticArms.RefModLiteralOutOfRange.LengthNotPositiveNonzeroInteger.With(what(), len,
                 len == 0 && ConstructRegistry.IsAvailable(edition, Constructs.RefModZeroLength2023)
                     ? "; REF-MOD-ZERO-LENGTH is not on)" : ")");   // the directive that permits it begins in COBOL-2023
         // (written `len > size - s2 + 1`, never `s2 + len - 1 > size`: a literal near Int128's top would wrap the sum;
         // s2 is within 1..size here, so the rewritten form cannot overflow)
         if (len > 0 && (start is { } s2 ? len > size - s2 + 1 : len > size))
-            return DiagnosticArms.RefModLiteralOutOfRange.ReferenceModificationExtendsPastPositionItem.With(what,
+            return DiagnosticArms.RefModLiteralOutOfRange.ReferenceModificationExtendsPastPositionItem.With(what(),
                 start is { } s3 ? s3.ToString() : "…", len, size);
         return null;
     }
@@ -288,15 +288,14 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// Whether checking is enabled at the line is the statement site's answer (<see cref="IStatementSite.RefModCheckingAt"/>,
     /// which owns the statement-level TURN fold, overlays included); a data-division resolver has no site, and no
     /// statement exists there for a checking directive to govern, so it reads as not enabled. <paramref name="writtenAt"/> is
-    /// the node the report is keyed by and, unless <paramref name="written"/> names it better (a function result's
-    /// display), the text the message quotes. Every entry that reference-modifies a described item asks it: the
+    /// the node the report is keyed by and <paramref name="written"/> the text the message quotes, read for a report alone: the text of a reference holds that of every one nested in it. Every entry that reference-modifies a described item asks it: the
     /// syntactic path, an inline method invocation, a user-defined function result and an intrinsic function
     /// result whose width its definition fixes.</summary>
     internal bool ScreenRefModLiterals(Antlr4.Runtime.ParserRuleContext writtenAt, int? size, RefModSpec spec, int line,
-        string? written = null)
+        Func<string> written)
     {
         if (refs.Probing || size is not { } positions) return true;   // a probe never diagnoses
-        if (LiteralRefModRangeViolation($"'{written ?? WrittenSource.Of(writtenAt)}'", positions, KnownPosition(spec.Start), KnownPosition(spec.Length),
+        if (LiteralRefModRangeViolation(() => $"'{written()}'", positions, KnownPosition(spec.Start), KnownPosition(spec.Length),
                 spec.Length is null, spec.AllowZeroLength, data.Edition.Edition) is not { } why) return true;
         bool checking = refs.Site?.RefModCheckingAt(line) ?? false;
         if (refs.ReportOnce(writtenAt))

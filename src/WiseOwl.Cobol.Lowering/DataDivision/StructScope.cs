@@ -24,8 +24,8 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     /// <summary>The builder every node of the struct's members is made with.</summary>
     public EmitBuilder B => b;
 
-    /// <summary>The struct's type: a private record struct named by its simple name (<see cref="ModuleTypeKeys"/>).</summary>
-    public ModuleType Self { get; } = new(group.StructName);
+    /// <summary>The struct's type: a record struct, named as every reference to it names it (<see cref="DataItem.StructTypeName"/>).</summary>
+    public ModuleType Self { get; } = new(group.StructTypeName);
 
     // ── places and values ────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -88,7 +88,7 @@ internal sealed class StructScope(EmitContext ctx, EmitBuilder b, DataItem group
     // ── calls of a struct's members ──────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The type of the nested record struct of <paramref name="member"/> (a group item).</summary>
-    public static ModuleType StructOf(DataItem member) => new(member.StructName);
+    public static ModuleType StructOf(DataItem member) => new(member.StructTypeName);
 
     /// <summary>A call of the instance method <paramref name="method"/> of the struct a place holds: the receiver is the place's address.</summary>
     public EmitExpr CallOn(MethodRef method, EmitPlace receiver, params ImmutableArray<EmitExpr> arguments) => b.Call(method, b.AddressOf(receiver), arguments);

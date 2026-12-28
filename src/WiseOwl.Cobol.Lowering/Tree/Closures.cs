@@ -83,7 +83,7 @@ internal static class Closures
     /// <summary>Whether a lambda of the environment <paramref name="environment"/> under <paramref name="scope"/> reads <c>this</c>: the environment then holds it, so the lambda's method reaches the
     /// instance. A <see cref="DisplayClassDecl"/> states the answer; a for's environment (<see cref="For.Environment"/>) has none to state it, and the IL emitter asks.</summary>
     public static bool CapturesThis(int environment, EmitNode scope) =>
-        EmitWalk.Find<Lambda>(scope).Any(l => l.EnvironmentId == environment && EmitWalk.Find<ThisPlace>(l.Body).Count > 0);
+        EmitWalk.Find<Lambda>(scope).Any(l => l.EnvironmentId == environment && EmitWalk.Holds<ThisPlace>(l.Body));
 
     /// <summary>A function whose body holds a node: a method, a constructor, a lambda or a local function.</summary>
     private sealed record Function(EmitNode Node, ImmutableArray<ParameterDecl> Parameters, Block Body)

@@ -288,7 +288,7 @@ internal static class RecordLayout
     /// </list></summary>
     internal static long ExactPhysicalAdvance(DataItem child)
     {
-        if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && cls.Members.Contains(child))
+        if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && cls.Holds(child))
             return child.IsCanonical ? cls.Width : 0;
         if (child.IsAliasView)
             return 0;

@@ -57,7 +57,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             // §2023:14.9.28.3 SR8's out-of-line "under": every procedure this body performs and returns from is in this
             // PERFORM's range (§2023:14.9.28.4 GR1), so an UNTIL EXIT anywhere in those procedures is under it.
             if (varyingOrTest)
-                ctx.UntilExit.AddBarringRanges(ProcedureReach.ReturningTransfersIn(body), ctx.Edition.LineWords(p.Start.Line));
+                ctx.UntilExit.AddBarringBody(body, ctx.Edition.LineWords(p.Start.Line));
             return new BoundInlinePerform(control, body);
         }
 

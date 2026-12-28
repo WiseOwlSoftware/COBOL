@@ -58,7 +58,7 @@ public sealed class RegionLocksDriftTests
         /// <summary><see cref="Endpoint(bool)"/>, and the handle it is over (the Site closes it, after the endpoint).</summary>
         internal RegionLocks Endpoint(out Microsoft.Win32.SafeHandles.SafeFileHandle handle, bool writable = true)
         {
-            var stream = new FileStream(File, FileMode.Open, writable ? FileAccess.ReadWrite : FileAccess.Read, FileShare.ReadWrite);
+            var stream = HostStream.Open(File, FileMode.Open, writable ? FileAccess.ReadWrite : FileAccess.Read, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
             var regions = HostOf(_kind).Open(stream.SafeFileHandle, File, writable);
             _owned.Add(regions);
             _owned.Add(stream);
@@ -770,7 +770,7 @@ public sealed class RegionLocksDriftTests
     {
         using var site = new Site(RegionHostKind.LockFiles);
         string lockDir = SidecarLockFiles.LockDirectoryOf(site.File);
-        using var stream = new FileStream(site.File, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+        using var stream = HostStream.Open(site.File, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
         using var other = SidecarRegionLocks.Host.Open(stream.SafeFileHandle, site.File, writable: true);
         int publications = 0;
         using (var endpoint = SidecarRegionLocks.Host.Open(stream.SafeFileHandle, site.File, writable: true))
@@ -807,7 +807,7 @@ public sealed class RegionLocksDriftTests
     {
         using var site = new Site(RegionHostKind.LockFiles);
         string inner = Path.Combine(site.File, "inner.dat");   // beside a path whose "directory" is a regular file
-        using var stream = new FileStream(site.File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var stream = HostStream.Open(site.File, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
         using var a = SidecarRegionLocks.Host.Open(stream.SafeFileHandle, inner, writable: true);
         Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte1, exclusive: true, wait: false));
         Assert.Equal(RegionLockResult.Unavailable, a.Hold(Byte1, exclusive: true, wait: true));
@@ -830,7 +830,7 @@ public sealed class RegionLocksDriftTests
     public void ForcingAHostIsScopedToTheCallersFlow()
     {
         using var site = new Site(RegionHostKind.OfThisProcess);
-        using var stream = new FileStream(site.File, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite);
+        using var stream = HostStream.Open(site.File, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
         using (HostRegionLocks.Forcing(SidecarRegionLocks.Host))
         {
             using var forced = HostRegionLocks.Open(stream.SafeFileHandle, site.File, writable: true);

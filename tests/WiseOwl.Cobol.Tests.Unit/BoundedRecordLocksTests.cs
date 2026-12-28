@@ -37,7 +37,7 @@ public sealed class BoundedRecordLocksTests
 
         internal BoundedRecordLocks Endpoint(out RegionLocks host)
         {
-            var stream = new FileStream(File, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
+            var stream = HostStream.Open(File, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
             _owned.Add(stream);
             host = (kind == RegionHostKind.LockFiles ? SidecarRegionLocks.Host : HostRegionLocks.HostOfThisProcess).Open(stream.SafeFileHandle, File, writable: true);
             var bounded = new BoundedRecordLocks(host, File, adjacentAreOne: kind == RegionHostKind.OfThisProcess);

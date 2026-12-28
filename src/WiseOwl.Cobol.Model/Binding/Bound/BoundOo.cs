@@ -86,8 +86,8 @@ public sealed record BoundInvoke(
     /// binds a later one of the class's methods (<see cref="MethodRoster.Candidates"/>), which the member then selects.</summary>
     public OoMethodSymbol? Presented { get; init; }
 
-    /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, null when the method
-    /// was found otherwise (SELF, SUPER, an interface's prototype, a property's accessor). Its emitted derivation names the type that declares the method's C# member
+    /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, or for a property of
+    /// such a reference, null when the method was found otherwise (SELF, SUPER, an interface's prototype). Its emitted derivation names the type that declares the method's C# member
     /// (<c>OoClassSymbol.DefinitionSite</c>): a class that carries its superclass as a copy declares the copy's methods in a type of its own.</summary>
     public OoClassSymbol? ReceiverClass { get; init; }
 

@@ -51,7 +51,7 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats { get; init; } = new Dictionary<int, ReferenceFormatMap>();
 
     /// <summary>The replacing actions in force at each place of the run's text.</summary>
-    internal ReplacementsInForce Replacements { get; init; } = new(default, new Dictionary<int, IReadOnlyList<Replacement>>());
+    internal ReplacementsInForce Replacements { get; init; } = new(default, new Dictionary<int, ReplacementSet>());
 
     /// <summary>The inclusion the 1-based resultant <paramref name="line"/> stands in: the innermost library text that holds it, or
     /// the source text (<see cref="CommentEntryPins.SourceText"/>).</summary>

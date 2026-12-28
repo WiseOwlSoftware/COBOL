@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 /// <summary>The DEBUG-ITEM register names of one source element,
 /// over the element's <see cref="ElementEntries"/> and the implicit registers it activates.</summary>
-internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegisters registers, Func<int> takeUid)
+internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegisters registers, Func<ItemUid> takeUid)
 {
     /// <summary>The X3.23-1985 DEBUG-ITEM special register and its members by name (§1985:XV.1.3.2: "The names of the subordinate
     /// data items in DEBUG-ITEM are also reserved words"), empty until a debugging section activates the family. The registers

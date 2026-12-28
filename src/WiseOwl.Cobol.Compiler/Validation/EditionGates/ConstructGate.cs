@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Validation.EditionGates;
@@ -29,4 +30,37 @@ internal closed class ConstructGate(ConformanceWalk walk)
 
     /// <inheritdoc cref="ConformanceWalk.Check"/>
     protected void Check(string constructId, string where) => Walk.Check(constructId, where);
+
+    /// <summary><see cref="Check(string, string)"/> with words that quote the program, which are written only when the edition does not have the
+    /// construct: an operand can hold any number of others, and each is checked.</summary>
+    protected void Check(string constructId, [InterpolatedStringHandlerArgument("", nameof(constructId))] ref Words where)
+    {
+        if (where.Written) Walk.Check(constructId, where.ToStringAndClear());
+    }
+
+    /// <summary>The words of a report that <see cref="ConstructRegistry.VerdictAt"/> may not call for.</summary>
+    [InterpolatedStringHandler]
+    protected ref struct Words
+    {
+        private DefaultInterpolatedStringHandler _text;
+
+        /// <summary>For the compiler: the words after <paramref name="constructId"/> in a call of <see cref="Check(string, ref Words)"/>.</summary>
+        public Words(int literalLength, int formattedCount, ConstructGate gate, string constructId, out bool written)
+        {
+            written = Written = ConstructRegistry.VerdictAt(gate.Edition, constructId) is not null;
+            _text = written ? new(literalLength, formattedCount) : default;
+        }
+
+        /// <summary>The edition does not have the construct, so the words are written.</summary>
+        public bool Written { get; }
+
+        /// <summary>For the compiler.</summary>
+        public void AppendLiteral(string value) => _text.AppendLiteral(value);
+
+        /// <summary>For the compiler.</summary>
+        public void AppendFormatted<T>(T value) => _text.AppendFormatted(value);
+
+        /// <summary>The words, once.</summary>
+        public string ToStringAndClear() => _text.ToStringAndClear();
+    }
 }

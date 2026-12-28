@@ -12,6 +12,9 @@ internal static class MemberNames
     /// USE GLOBAL declarative live (§2023:13.18.27.4 GR2): <c>ProgramClassEmitter</c> declares it and every walk out of a contained program reads it.</summary>
     public const string OuterField = "__outer";
 
+    /// <summary>The name of the field of a program class three or more levels inside others that holds the instance of a containing program farther out (<see cref="ContainerWalk"/>).</summary>
+    public const string FartherField = "__farther";
+
     /// <summary>The name of the engine field of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>), a member of its declaring program's class: a GLOBAL
     /// report (§2023:13.18.27.4 GR2) is one engine, owned by the program that declares it and reached from a contained program through <see cref="OuterField"/>.</summary>
     public static string ReportEngineField(int reportIndex) => $"__RPT_{reportIndex}";

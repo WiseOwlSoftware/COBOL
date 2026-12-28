@@ -83,7 +83,7 @@ internal static class LocalFunctionFrames
         var frame = new Frame([.. functions], [.. captured.Values], [.. parameters.Values], [.. environments], Delegated: false, ReadsThis: false);
         var delegating = lambdas.Where(frame.Reaches).ToList();
         if (delegating.Count == 0) return frame;
-        bool readsThis = functions.Any(f => EmitWalk.Find<ThisPlace>(f.Body).Count > 0) || delegating.Any(l => EmitWalk.Find<ThisPlace>(l.Body).Count > 0);
+        bool readsThis = functions.Any(f => EmitWalk.Holds<ThisPlace>(f.Body)) || delegating.Any(l => EmitWalk.Holds<ThisPlace>(l.Body));
         return frame with { Delegated = true, ReadsThis = readsThis };
     }
 

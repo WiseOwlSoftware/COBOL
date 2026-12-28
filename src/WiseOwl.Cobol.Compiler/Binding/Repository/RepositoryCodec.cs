@@ -423,7 +423,7 @@ internal static class RepositoryCodec
             int serial = ++_serial;
             var item = new DataItem
             {
-                Level = r.Level, CobolName = r.Name, ClrName = $"__rd{serial}", Uid = -serial, IsImported = true,
+                Level = r.Level, CobolName = r.Name, ClrName = $"__rd{serial}", Uid = new(-serial), IsImported = true,
                 IsTypedef = r.IsTypedef, TypedefStrong = r.TypedefStrong, IsExternalTypedef = r.IsExternalTypedef,
                 IsImportedExternal = r.External, Occurs = r.Occurs,
                 OccursSpec = r.Table is { } t ? new OccursSpec

@@ -103,6 +103,18 @@ public sealed class StatementReadingCostTests
         Assert.Contains("operators", Assert.Single(Parse(Text(SourceLimits.Operators + 1)).Messages), StringComparison.Ordinal);
     }
 
+    /// <summary>Each operand written in an ADD or SUBTRACT counts once, the receiving ones too and no other word, and the limit itself is accepted.</summary>
+    [Theory]
+    [InlineData("ADD", "GIVING R", 1)]
+    [InlineData("ADD", "TO R ROUNDED ON SIZE ERROR CONTINUE END-ADD", 1)]
+    [InlineData("SUBTRACT", "FROM R GIVING R R", 3)]
+    public void EachOperand_CountsOnce(string verb, string rest, int others)
+    {
+        string Text(int count) => verb + " " + string.Concat(Enumerable.Repeat("A ", count - others)) + rest;
+        Assert.Empty(Parse(Text(SourceLimits.Operators)).Messages);
+        Assert.Contains("operands", Assert.Single(Parse(Text(SourceLimits.Operators + 1)).Messages), StringComparison.Ordinal);
+    }
+
     /// <summary>A syntax error before the sentence that passes the limit is reported, and nothing the cut makes: the program round the statement has no end marker yet.</summary>
     [Fact]
     public void AnErrorBeforeTheLimit_IsReported()

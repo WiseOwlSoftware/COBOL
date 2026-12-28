@@ -192,6 +192,9 @@ internal static class RepositoryReader
         List(unit.Texts(nameof(CobolUnitAttribute.ExpansionHomes)) ?? []),
         unit.Flag(nameof(CobolUnitAttribute.ExpansionOwnAssembly)));
 
+    /// <summary>The types of a module by their simple names, made when the first class asks for its factory type.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MetadataReader, ILookup<string, TypeDefinition>> s_named = [];
+
     /// <summary>A class's or an interface's own facts (<see cref="ClassRecord"/>): the unit's, then the methods and the
     /// properties of its type and, for a class, of the factory type the unit names. Every class has a factory (its own CLR
     /// type) and no interface has one, so a record that says otherwise is malformed.</summary>
@@ -206,8 +209,8 @@ internal static class RepositoryReader
         if (factoryType is not null)
         {
             string ns = md.GetString(type.Namespace);
-            var factory = md.TypeDefinitions.Select(md.GetTypeDefinition)
-                .Where(t => md.GetString(t.Name) == factoryType && md.GetString(t.Namespace) == ns).ToList();
+            var factory = s_named.GetValue(md, static module => module.TypeDefinitions.Select(module.GetTypeDefinition).ToLookup(t => module.GetString(t.Name), StringComparer.Ordinal))[factoryType]
+                .Where(t => md.GetString(t.Namespace) == ns).ToList();
             if (factory.Count != 1)
                 throw new MalformedEntry($"the factory type '{factoryType}' the class names is {(factory.Count == 0 ? "not in the module" : "in it twice")}");
             methods.AddRange(Methods(md, factory[0], factory: true));

@@ -77,7 +77,7 @@ internal static class StaticStorage
         var arguments = new List<EmitExpr>();
         if (unit.Parent is { } parent)
         {
-            var outer = new ModuleType(ProgramClassEmitter.QualifiedClassName(parent));
+            var outer = new ModuleType(parent.ClassName);
             types.Add(outer);
             arguments.Add(b.Convert(container, outer, ConversionKind.Reference));
         }

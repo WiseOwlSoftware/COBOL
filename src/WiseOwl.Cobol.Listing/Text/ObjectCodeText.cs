@@ -162,11 +162,19 @@ public readonly record struct IlOffset(int Offset) : ISpanFormattable
     internal const int MaxLength = 11;
 
     /// <summary>How many characters the offset takes.</summary>
-    internal int Length => 3 + Math.Max(4, (32 - System.Numerics.BitOperations.LeadingZeroCount((uint)Offset) + 3) / 4);
+    internal int Length => Prefix.Length + Math.Max(4, (32 - System.Numerics.BitOperations.LeadingZeroCount((uint)Offset) + 3) / 4);
+
+    private const string Prefix = "IL_";
 
     /// <inheritdoc/>
-    public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider) =>
-        destination.TryWrite(CultureInfo.InvariantCulture, $"IL_{Offset:X4}", out charsWritten);
+    /// <remarks>The digits are formatted by the number itself: an interpolated string boxes it until the JIT has optimized the handler.</remarks>
+    public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
+    {
+        charsWritten = 0;
+        if (!Prefix.TryCopyTo(destination) || !Offset.TryFormat(destination[Prefix.Length..], out int digits, "X4", CultureInfo.InvariantCulture)) return false;
+        charsWritten = Prefix.Length + digits;
+        return true;
+    }
 
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider) => ToString();

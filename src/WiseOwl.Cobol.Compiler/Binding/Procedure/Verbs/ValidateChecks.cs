@@ -118,7 +118,7 @@ internal static class ValidateChecks
     /// <summary>Whether <paramref name="subject"/>'s entry follows <paramref name="named"/>'s within the subordinate items of
     /// <paramref name="operand"/> (§2002:14.8.46.3 GR10's exception): both are below it and the named item is defined first.</summary>
     public static bool Follows(DataItem subject, DataItem named, DataItem operand) =>
-        IsWithin(named, operand) && IsWithin(subject, operand) && named.Uid < subject.Uid;
+        IsWithin(named, operand) && IsWithin(subject, operand) && named.Uid.Number < subject.Uid.Number;
 
     /// <summary>Whether <paramref name="item"/> is <paramref name="group"/> or a data item subordinate to it (§2023:14.9.50.4 GR2). The item the CAPACITY phrase of an OCCURS clause
     /// defines is subordinate to no group: its place among the entries is for qualification alone (§2023:13.18.38.3 SR30; docs/conformance D-VALIDATE-CAPACITY).</summary>

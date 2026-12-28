@@ -333,7 +333,8 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The user-defined functions this element may name, by function-prototype-name, made by
     /// <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> once the group's REPOSITORY can be searched; empty before.</summary>
-    private Dictionary<CobolName, UserFunctionSignature> _userFunctions = [];
+    private Dictionary<CobolName, UserFunctionSignature?> _userFunctions = [];
+    private Func<string, UserFunctionSignature?>? _groupFunction;
 
     // ---- declaration -----------------------------------------------------------------------------------------------------
 
@@ -372,19 +373,21 @@ internal sealed class PrototypeNames(ElementEntries entries)
     }
 
     /// <summary>The one write of a user-defined-function resolution (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>): the
-    /// table starts from <paramref name="groupFunctions"/> (the group's functions visible at the element, each word's first), then
-    /// applies each of <paramref name="resolved"/> in the order given, keyed by its word: a signature replaces the word's, and a null
-    /// one (a specifier no provider answers) removes the word (§2023:12.3.8.4 GR11). It replaces the element's user-defined
-    /// functions.</summary>
-    internal void FunctionPrototypesResolved(IEnumerable<UserFunctionSignature> groupFunctions,
+    /// table holds each of <paramref name="resolved"/>, the last of a word, a null signature where no provider answers the
+    /// specifier (§2023:12.3.8.4 GR11), and <paramref name="groupFunction"/>, the group's function visible at the element under a word,
+    /// answers every other word when it is asked. It replaces the element's user-defined functions.</summary>
+    internal void FunctionPrototypesResolved(Func<string, UserFunctionSignature?> groupFunction,
         IEnumerable<(string Word, UserFunctionSignature? Signature)> resolved)
     {
-        var map = new Dictionary<CobolName, UserFunctionSignature>();
-        foreach (var signature in groupFunctions) map.TryAdd(NameKeys.Key(signature.Name), signature);
-        foreach (var (word, signature) in resolved)
-            if (signature is null) map.Remove(NameKeys.Key(word));
-            else map[NameKeys.Key(word)] = signature;
-        _userFunctions = map;
+        _groupFunction = groupFunction;
+        _userFunctions = [];
+        foreach (var (word, signature) in resolved) _userFunctions[NameKeys.Key(word)] = signature;
+    }
+
+    private UserFunctionSignature? UserFunction(CobolName key)
+    {
+        if (!_userFunctions.TryGetValue(key, out var signature) && _groupFunction is not null) _userFunctions.Add(key, signature = _groupFunction(key.Word));
+        return signature;
     }
 
     /// <summary>The function-prototype-name one word names here (<see cref="NameClass.FunctionPrototype"/>), or null: a word the
@@ -393,7 +396,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// specifier's REPOSITORY entry.</summary>
     internal (FunctionPrototypeReference? Symbol, SymbolId Id) FunctionPrototypeNamed(CobolName key) =>
         DeclaresFunction(key)
-            ? (new FunctionPrototypeReference(key.Word, _userFunctions.GetValueOrDefault(key), SpecifierEntryOf(key)),
+            ? (new FunctionPrototypeReference(key.Word, UserFunction(key), SpecifierEntryOf(key)),
                 FunctionEntryOf(key))
             : default;
 
@@ -404,7 +407,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     {
         var keys = _containingAreFunctions ? _functionWords.Keys.Union(_containingDefinitions.Keys) : _functionWords.Keys;
         return [.. keys
-            .Select(key => new FunctionPrototypeExternalName(key.Word, _userFunctions.GetValueOrDefault(key)?.Externalized ?? key.Word))
+            .Select(key => new FunctionPrototypeExternalName(key.Word, UserFunction(key)?.Externalized ?? key.Word))
             .Where(static p => !Runtime.Control.ExternalizedNames.Same(p.Word, p.Externalized))];
     }
 
@@ -428,7 +431,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// element's table does not hold.</summary>
     internal RestrictedPrototype? RestrictedFunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic is { Category: PicCategory.FunctionPointer, RestrictedPrototypeName: { } name }
-        && _userFunctions.GetValueOrDefault(NameKeys.Key(name)) is { } function
+        && UserFunction(NameKeys.Key(name)) is { } function
             ? function.Restriction
             : null;
 
@@ -439,7 +442,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// answers whether or not the word is still declared here, as the activation always asked.</summary>
     internal FunctionPrototypeReference? FunctionPrototypeOf(DataItem pointer) =>
         pointer.Pic?.RestrictedPrototypeName is { } name
-            ? new FunctionPrototypeReference(name, _userFunctions.GetValueOrDefault(NameKeys.Key(name)), SpecifierEntryOf(NameKeys.Key(name)))
+            ? new FunctionPrototypeReference(name, UserFunction(NameKeys.Key(name)), SpecifierEntryOf(NameKeys.Key(name)))
             : null;
 
     /// <summary>The signature of the function-prototype a restricted function-pointer <paramref name="pointer"/> names in its USAGE TO
@@ -459,7 +462,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>Whether the table holds a function of the group under <paramref name="word"/> that the element did not declare: the
     /// hint a refused <c>FUNCTION word</c> adds ("the compilation group defines FUNCTION-ID ..., declare it", §2023:12.3.8.4 GR12).</summary>
-    internal bool GroupDefinesFunction(string word) => _userFunctions.ContainsKey(NameKeys.Key(word));
+    internal bool GroupDefinesFunction(string word) => UserFunction(NameKeys.Key(word)) is not null;
 
     /// <summary>The externalized names of the programs the program-specifiers name, in the order the specifiers were written, for the
     /// backend's <see cref="ConfigurationFacts"/>: the resolved prototype's, which is not the specifier's word when the word alone
