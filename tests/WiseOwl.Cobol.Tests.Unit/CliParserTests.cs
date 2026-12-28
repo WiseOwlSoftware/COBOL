@@ -518,6 +518,41 @@ public sealed class CliParserTests
         Assert.Contains("the pass fell over", error.ToString());
     }
 
+    /// <summary>Memory the host did not give is no defect of the pass that asked for it: the user reads one line that says so, with status 71 (EX_OSERR), whatever wraps the failure: a type
+    /// initializer that ran out of memory, a task, a system call that names it.</summary>
+    [Fact]
+    public void MemoryTheHostDidNotGive_IsReportedAsItself_WithStatus71()
+    {
+        var none = new OutOfMemoryException();
+        foreach (Exception fault in (Exception[])[
+                     none, new InsufficientMemoryException(), new TypeInitializationException("System.Threading.Tasks.Task", none), new AggregateException(none, none),
+                     new IOException("The paging file is too small for this operation to complete.", unchecked((int)0x800705AF)),
+                     new FileLoadException("Not enough memory resources are available to process this command.") { HResult = unchecked((int)0x80070008) }])
+        {
+            var error = new StringWriter();
+
+            int status = Program.RunGuarded(["x.cob"], () => throw fault, error);
+
+            Assert.Equal(71, status);
+            Assert.StartsWith("cobol: out of memory: ", error.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain("internal compiler error", error.ToString(), StringComparison.Ordinal);
+            Assert.Single(error.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    /// <summary>A batch in which another fault rode beside a failed allocation is an internal error, printed whole.</summary>
+    [Fact]
+    public void ABatchWithAnotherFaultBesideAFailedAllocation_IsAnInternalCompilerError()
+    {
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["check-batch", "m.tsv"], () => throw new AggregateException(
+            new OutOfMemoryException(), new InvalidOperationException("the pass fell over")), error);
+
+        Assert.Equal(Program.InternalErrorExitCode, status);
+        Assert.Contains("the pass fell over", error.ToString(), StringComparison.Ordinal);
+    }
+
     /// <summary>A command that finishes passes its own status through the guard unchanged.</summary>
     [Theory]
     [InlineData(0)]

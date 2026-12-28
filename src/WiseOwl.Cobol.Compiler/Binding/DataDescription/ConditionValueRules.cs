@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Expressions;
@@ -10,10 +12,19 @@ namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 /// <summary>
 /// The values a condition-name's VALUE clause lists, weighed against each other (ISO §2023:13.18.63.3 SR26 and SR27): every THROUGH pair ascends,
 /// and literal-4 is none of the values that make the condition true. The order is the conditional variable's (<see cref="ConditionValueOrder"/>):
-/// algebraic, or the collating sequence of §2023:14.7.8 GR2.
+/// algebraic, or the collating sequence of §2023:14.7.8 GR2. The rules are asked after the data division is bound (<c>CheckValueLiteralClassesPass</c>),
+/// because a figurative constant is as long as the conditional variable (§2023:8.3.3.6.4 GR2) and a group has its size only when its subordinate items are known.
 /// </summary>
 internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart(host)
 {
+    /// <summary>Weigh the values of <paramref name="cond"/>, a written level-88 entry, by both rules.</summary>
+    internal void Check(Condition88 cond)
+    {
+        var parent = cond.Parent;
+        CheckRangesAscending(cond, parent, cond.Subject, contentEntry: parent.ContentEntryValues.Contains(cond));
+        CheckFalseValueDistinct(cond, parent, cond.Subject + Condition88.FalsePhraseSubject);
+    }
+
     /// <summary>§2023:13.18.63.3 SR26: every THROUGH pair of a condition-name's VALUE clause ascends: "<i>When the
     /// THROUGH phrase is specified: a) when literal-2 is of a class other than alphanumeric or national, the value
     /// of literal-2 shall be less than the value of literal-3. b) when literal-2 is of class alphanumeric or
@@ -34,7 +45,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// <see cref="ConditionValueOf"/> gives it its character value, the sequence's fill character (HIGH-VALUE and
     /// LOW-VALUE the sequence's extremes), repeated to the common width of the pair (§2023:8.3.3.6.4 GR2), so
     /// <c>HIGH-VALUE THRU LOW-VALUE</c> and <c>ALL "Z" THRU ALL "A"</c> are refused like <c>"Z" THRU "A"</c>.</para></summary>
-    internal void CheckRangesAscending(Condition88 cond, DataItem parent, string subject, bool contentEntry)
+    private void CheckRangesAscending(Condition88 cond, DataItem parent, string subject, bool contentEntry)
     {
         ConditionValueOrder? ord = null;
         foreach (var (lo, hi) in cond.Values)
@@ -87,7 +98,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// collating sequence, repeated to the comparison's width (§2023:8.3.3.6.4 GR2), the figurative ZERO family over a
     /// numeric subject keeping its algebraic zero (GR3). Only an operand of no value (a figurative on a numeric
     /// subject other than ZERO, which SR2 refuses) stays unweighed rather than guessed at.</para></summary>
-    internal void CheckFalseValueDistinct(Condition88 cond, DataItem parent, string where)
+    private void CheckFalseValueDistinct(Condition88 cond, DataItem parent, string where)
     {
         if (cond.FalseValue is not { } raw || cond.Values.Count == 0) return;
         var ord = new ConditionValueOrder(_d, cond, parent);
@@ -173,13 +184,15 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     }
 
     /// <summary>The width a comparison of VALUE-clause operands sizes its figurative constants to, the associated
-    /// operand's size, at least one (§2023:8.3.3.6.4 GR2): the conditional variable's picture length where it has
-    /// one, and the longest literal among <paramref name="operands"/>.</summary>
+    /// operand's size, at least one (§2023:8.3.3.6.4 GR2): the character positions of the conditional variable, an elementary item or a group
+    /// (<see cref="CheckGroupValueDeclarationsPass.GroupSubjectPic"/>), and the longest literal among <paramref name="operands"/>. Where the size is known only at run time, an ALL literal
+    /// counts as a literal of its own length: at a smaller size its characters are not those the clause writes.</summary>
     private static int ValueWidth(DataItem parent, params string?[] operands)
     {
-        int width = Math.Max(parent.OperandPic?.Length ?? 0, 1);
+        int width = Math.Max((parent.OperandPic ?? CheckGroupValueDeclarationsPass.GroupSubjectPic(parent)).Length, 1);
+        bool ownLength = parent.IsDynamicLength || parent.IsAnyLength || LengthBinder.HasRuntimeLength(parent);
         foreach (string? raw in operands)
-            if (raw is not null && StringValue(raw) is { } str) width = Math.Max(width, str.Length);
+            if (raw is not null && StringValue(ownLength && FigurativeConstants.Classify(raw).AllLiteral is { } all ? all : raw) is { } str) width = Math.Max(width, str.Length);
         return width;
     }
 
@@ -278,8 +291,8 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// <summary>The ordering a level-88 THROUGH range is evaluated in (ISO §2023:14.7.8 GR2) as the compiler knows
     /// it: the <c>IN alphabet-name-1</c> alphabet when the clause writes one, else the PROGRAM COLLATING SEQUENCE
     /// (§2023:12.3.6), else the native order. <c>Known</c> is false exactly for §2023:13.18.63.3 SR26 NOTE's unknowable arm,
-    /// a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e), and for a phrase
-    /// that was refused (<see cref="Condition88.CollationRefused"/>), and its consumers
+    /// a LOCALE sequence, whose ordering is the locale current at each use (§2023:12.3.7.4 GR7e), and for a phrase or a clause
+    /// that was refused (<see cref="Condition88.CollationRefused"/>, <see cref="ConfigurationSlice.CollatingRefused"/>), and its consumers
     /// then decline to enforce a rule the standard conditions on knowing it.
     /// <para>A null <c>Order</c> with <c>Known</c> true is the NATIVE (identity) sequence: no carrier exists for
     /// it, and the caller's two-argument <c>CobolString.Compare</c> is exactly its ordering.</para></summary>
@@ -291,6 +304,8 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         // ordering; its class is the range's, which TryResolveRangeAlphabet took from the conditional variable's category.
         if (cond.Collation is { } named && _d.SpecialNames.RangeCollation(named) is var collation)
             return collation.Locale is not null ? (null, false) : (collation.Table?.Collation(collation.National), true);
+        var configuration = _d.Forests.State.Configuration;
+        if (national ? configuration.NationalCollatingRefused : configuration.CollatingRefused) return (null, false);
         if (national)
             return _d.Forests.State.Configuration.NationalCollating is { } pn
                 ? pn.Locale is not null ? (null, false) : (pn.Table?.Collation(true), true)

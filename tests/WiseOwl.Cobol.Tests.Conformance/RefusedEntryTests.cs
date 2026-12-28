@@ -336,6 +336,18 @@ public sealed class RefusedEntryTests
     public void ASurplusRightParenthesis_IsReportedWhereItStands(string written, string instead, string expected) =>
         OneMessage(written, instead, expected, null);
 
+    /// <summary>A word that names no division before DIVISION. Everything under the header is right, and the header before it too.</summary>
+    [Theory]
+    [InlineData("DATA DIVISION.", "DTA DIVISION.", "COBOL5506@21")]
+    [InlineData("DATA DIVISION.", "FOO DIVISION.", "COBOL5506@21")]
+    [InlineData("ENVIRONMENT DIVISION.", "ENVIROMENT DIVISION.", "COBOL5506@3")]
+    [InlineData("IDENTIFICATION DIVISION.", "IDENTIFCATION DIVISION.", "COBOL5506@1")]
+    [InlineData("PROCEDURE DIVISION", "PROCEDRE DIVISION", "COBOL5506@76")]
+    [InlineData("PROCEDURE DIVISION", "MAIN DIVISION", "COBOL5506@76")]
+    [InlineData("DATA DIVISION.", "DATA DVISION.", "COBOL5506@21")]
+    public void AMisspeltDivisionHeader_IsReportedOnce(string written, string instead, string expected) =>
+        OneMessage(written, instead, expected, null);
+
     /// <summary>An inline PERFORM without END-PERFORM, which its general format requires (§2023:14.9.28.2), is reported at the PERFORM.</summary>
     [Theory]
     [InlineData("            ADD WS-CELL (RX, CX) TO WS-N\n        END-PERFORM\n", "            ADD WS-CELL (RX, CX) TO WS-N\n", "COBOL2996@93")]
