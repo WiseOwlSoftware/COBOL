@@ -188,7 +188,7 @@ public sealed class WrittenKindRefusalTests
         "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]
     // (An integer there is not this row: a paragraph-name need not contain a letter, ISO §2023:8.3.2.2 3), so `5 DISPLAY "C".`
     // is a header whose period is missing, which hint 14 says.)
-    [InlineData("literal-after-a-sentence-85", 85, Table + "       PROCEDURE DIVISION.\n           DISPLAY \"A\". \"B\" DISPLAY \"C\".\n           STOP RUN.\n",
+    [InlineData("literal-after-a-sentence-85", 85, Table + "       PROCEDURE DIVISION.\n           CONTINUE. \"B\" DISPLAY \"C\".\n           STOP RUN.\n",
         "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral85)]
     [InlineData("literal-after-end-if", 2023, Table + "       PROCEDURE DIVISION.\n           IF W-N = 1 DISPLAY \"A\" END-IF. \"B\".\n           STOP RUN.\n",
         "COBOL5506: unexpected '\"B\"'. The alphanumeric literal \"B\" is not expected here: " + AStatementIsNoLiteral)]

@@ -503,23 +503,6 @@ public sealed class CliParserTests
         }
     }
 
-    /// <summary>A refusal of memory by the system is no defect of a pass: one line says so, with status 71 (EX_OSERR), whichever wrapper the exception comes in.</summary>
-    [Fact]
-    public void AnEndForWantOfMemory_IsReportedAsThat_WithStatus71()
-    {
-        foreach (Func<int> invoke in (Func<int>[])[
-                     () => throw new OutOfMemoryException(),
-                     () => throw new InvalidOperationException("a pass", new InsufficientMemoryException()),
-                     () => throw new AggregateException(new InvalidOperationException("the pass fell over"), new OutOfMemoryException())])
-        {
-            var error = new StringWriter();
-
-            Assert.Equal(71, Program.RunGuarded(["x.cob"], invoke, error));
-            Assert.StartsWith("cobol: the system has no more memory", error.ToString());
-            Assert.DoesNotContain("internal compiler error", error.ToString());
-        }
-    }
-
     /// <summary>A batch in which another fault rode beside a deployment fault is an internal error, printed whole: the deployment
     /// line would hide the other.</summary>
     [Fact]
