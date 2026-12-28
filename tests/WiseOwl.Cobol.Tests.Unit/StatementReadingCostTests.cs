@@ -28,7 +28,7 @@ public sealed class StatementReadingCostTests
         public void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e) => Messages.Add(msg);
     }
 
-    private static (int Consumed, int Tokens, List<string> Messages, int NameReadings) Parse(string statement, string before = "")
+    private static (int Consumed, int Tokens, List<string> Messages, int NameReadings, long Walked) Parse(string statement, string before = "")
     {
         var lexer = new CobolLexer(new AntlrInputStream($"IDENTIFICATION DIVISION. PROGRAM-ID. P. {before} PROCEDURE DIVISION. P-1. {statement}. STOP RUN."));
         lexer.RemoveErrorListeners();
@@ -36,7 +36,7 @@ public sealed class StatementReadingCostTests
         var parser = CobolTokenStream.Parser(tokens, EditionInfo.Of(2023), CobolWordsMap.Empty);
         var witness = new Witness();
         DeepStack.Run(() => CobolTokenStream.ParseWithinLimits(parser, tokens, null, witness));
-        return (tokens.Consumed, tokens.Size, witness.Messages, parser.ProcedureNames.ProcedureNameReadsMade);
+        return (tokens.Consumed, tokens.Size, witness.Messages, parser.ProcedureNames.ProcedureNameReadsMade, parser.WalkWork.Steps);
     }
 
     private static string Sum(int terms) => "COMPUTE R = A " + string.Concat(Enumerable.Range(1, terms - 1).Select(i => i % 2 == 0 ? "+ A " : "- 3 "));
@@ -167,7 +167,7 @@ public sealed class StatementReadingCostTests
             ("IF A < 7", "END-IF"),
             ("PERFORM 1 TIMES", "END-PERFORM"),
         ];
-        (int Consumed, int Tokens, List<string> Messages, int NameReadings) Mixed(int depth)
+        (int Consumed, int Tokens, List<string> Messages, int NameReadings, long Walked) Mixed(int depth)
         {
             var order = new Random(4);
             var levels = Enumerable.Range(0, depth).Select(_ => kinds[order.Next(kinds.Length)]).ToList();
@@ -180,10 +180,10 @@ public sealed class StatementReadingCostTests
     }
 
     /// <summary>The same for a whole compilation group, read as the compiler reads it: every token retyped before the parse, and the source parsed until no reading is left to revise.</summary>
-    private static (int Consumed, int Tokens, List<string> Messages) Group(string statement)
+    private static (int Consumed, int Tokens, List<string> Messages) Group(string statement, string before = "")
     {
         var edition = EditionInfo.Of(2023);
-        var (prepared, _) = CobolTokenStream.Prepare($"IDENTIFICATION DIVISION. PROGRAM-ID. P. PROCEDURE DIVISION. P-1. {statement}. STOP RUN.", edition, TokenRetypes.None,
+        var (prepared, _) = CobolTokenStream.Prepare($"IDENTIFICATION DIVISION. PROGRAM-ID. P. {before} PROCEDURE DIVISION. P-1. {statement}. STOP RUN.", edition, TokenRetypes.None,
             () => new Witness2(), CobolTokenStream.NoDebuggingLines, rewriteZero: true, CobolTokenStream.Retype.WholeText);
         var tokens = new CountingStream(new ListTokenSource(prepared.GetTokens()));
         tokens.Fill();
@@ -254,6 +254,44 @@ public sealed class StatementReadingCostTests
         Assert.Equal(few.NameReadings, many.NameReadings);
     }
 
+    /// <summary>The walk that explains a fault stands on every rule open around it: a nest eight times as deep takes at most about eight times the steps, whichever statement it is of and wherever the fault stands.</summary>
+    [Theory]
+    [InlineData("IF A = 1", "MOVE A TO", "END-IF")]
+    [InlineData("IF A = 1", "MOV A TO B", "END-IF")]
+    [InlineData("IF A = 1", "COMPUTE A = A +", "ELSE CONTINUE END-IF")]
+    [InlineData("IF A = 1", "MOVE A TO . CONTINUE", "")]
+    [InlineData("IF A = 1 DISPLAY A", "MOV 1 TO B", "")]
+    [InlineData("IF A = 1 DISPLAY A", "MOV 1 TO B", "END-IF")]
+    [InlineData("PERFORM UNTIL A = 1", "MOV A TO B", "END-PERFORM")]
+    [InlineData("PERFORM UNTIL A = 1", "COMPUTE A = A +", "")]
+    [InlineData("SEARCH E AT END", "MOV A TO B", "WHEN E(1) = 1 CONTINUE END-SEARCH")]
+    [InlineData("SEARCH E AT END SEARCH E WHEN E(1) = 1 CONTINUE", "MOVE A TO", "WHEN E(1) = 1 CONTINUE END-SEARCH")]
+    [InlineData("EVALUATE A WHEN 1", "MOVE A TO", "END-EVALUATE")]
+    [InlineData("ADD 1 TO A ON SIZE ERROR", "MOV A TO B", "END-ADD")]
+    public void AFaultInANest_IsWalkedOnce_NotOncePerLevel(string open, string fault, string close)
+    {
+        var (few, many) = (Parse(Nest(40, open, fault, close)), Parse(Nest(320, open, fault, close)));
+        Assert.NotEmpty(few.Messages);
+        Assert.Equal(few.Messages, many.Messages);
+        Assert.True(many.Walked < 12 * few.Walked, $"a nest of 40 took {few.Walked} steps, one of 320 {many.Walked}");
+    }
+
+    /// <summary>What the rules open around a position ended with is asked of each once, however many of them the same descent meets.</summary>
+    [Fact]
+    public void WhatTheRulesAroundAPositionEndedWith_IsMetOnce()
+    {
+        var context = new ParserRuleContext(null, 0);
+        var rules = new List<ParserRuleContext>();
+        for (int i = 0; i < 100; i++)
+        {
+            var inner = new ParserRuleContext(context, 0);
+            context.AddChild(inner);
+            rules.Add(context = inner);
+        }
+        context.AddChild(new ParserRuleContext(context, 0));   // a rule that wrote nothing is none of them
+        Assert.Equal(rules.AsEnumerable().Reverse(), ParseTreeTail.LastWrittenRulesAround(context));
+    }
+
     /// <summary>A program that is right but for one word in or after a long list, a long run of statements or a nest. No decision tells its alternatives apart before the fault, so one that read on to be
     /// certain would read all that stands between, once for each item.</summary>
     [Theory]
@@ -269,13 +307,26 @@ public sealed class StatementReadingCostTests
     [InlineData("", "", "", "EVALUATE X", "WHEN 1", "MOV 1 TO X DISPLAY A END-EVALUATE")]
     public void AListWithAFault_IsReadOnce_NotOncePerItem(string entry, string item, string itemsEnd, string statement, string part, string end)
     {
-        (int Consumed, int Tokens, List<string> Messages, int NameReadings) Items(int count) => Parse(
+        (int Consumed, int Tokens, List<string> Messages, int NameReadings, long Walked) Items(int count) => Parse(
             statement + " " + string.Concat(Enumerable.Repeat(part + " ", count)) + end,
             entry + " " + string.Concat(Enumerable.Repeat(item + " ", count)) + itemsEnd);
         var (few, many) = (Items(20), Items(400));
         Assert.NotEmpty(few.Messages);
         Assert.Equal(few.Messages, many.Messages);
         Assert.True(many.Consumed < 12 * many.Tokens, $"{many.Tokens} tokens of 400 items were read as {many.Consumed}, {few.Tokens} of 20 as {few.Consumed}");
+    }
+
+    /// <summary>A text with a fault that is repaired before the source is parsed again, many times: one more parse repairs all of them, and not one each.</summary>
+    [Theory]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 G. 05 D0 PIC 9.", "D{0} PIC 9(3). ", "")]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 G.", "05 D{0} PIC 9(3). E{0} PIC X. ", "")]
+    [InlineData("ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. SELECT F ASSIGN TO \"f\". SELECT G ASSIGN TO \"g\". I-O-CONTROL. SAME AREA FOR F", ". G", ".")]
+    public void AFaultManyTimes_IsRepairedInOneRound(string head, string item, string end)
+    {
+        (int Consumed, int Tokens, List<string> Messages) Items(int count) => Group("CONTINUE", head + " "
+            + string.Concat(Enumerable.Range(1, count).Select(i => item.Replace("{0}", i.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))) + end);
+        var (few, many) = (Items(20), Items(400));
+        Assert.True(many.Consumed * (long)few.Tokens < 2L * few.Consumed * many.Tokens, $"{many.Tokens} tokens of 400 items were read as {many.Consumed}, {few.Tokens} of 20 as {few.Consumed}");
     }
 
     /// <summary>The walk that says which token no reading of a list takes: the items after the first few stand where those stood, so they ask for no memory of their own.
@@ -290,10 +341,11 @@ public sealed class StatementReadingCostTests
         var tokens = new CommonTokenStream(new CobolLexer(CharStreams.fromString($"{head} {string.Concat(Enumerable.Repeat(item + " ", 4000))}")));
         tokens.Fill();
         int[] types = [.. tokens.GetTokens().Where(t => t.Channel == Lexer.DefaultTokenChannel && t.Type != TokenConstants.EOF).Select(t => t.Type)];
+        var parser = CobolTokenStream.Parser(tokens, EditionInfo.Of(2023), CobolWordsMap.Empty);
         long Walked(int count)
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
-            var walk = new ReadingWalk(CobolParserCore._ATN.ruleToStartState[rule], ParserRuleContext.EmptyContext);
+            var walk = new ReadingWalk(parser, CobolParserCore._ATN.ruleToStartState[rule], ParserRuleContext.EmptyContext);
             Assert.All(types.Take(count), type => Assert.True(walk.Over(type)));
             return GC.GetAllocatedBytesForCurrentThread() - before;
         }

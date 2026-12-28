@@ -71,27 +71,30 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
         IToken? first = null;
         bool inProcedureDivision = false;
         var candidates = new List<IToken> { offending };
+        var known = new HashSet<IToken>(ReferenceEqualityComparer.Instance) { offending };
+        (ParserRuleContext? Inner, bool Ends) last = default;
         for (var ctx = parser.Context; ctx is not null; ctx = ctx.Parent as ParserRuleContext)
         {
-            if (ctx.Start is { } start && !candidates.Contains(start)) candidates.Add(start);
+            if (ctx.Start is { } start && known.Add(start)) candidates.Add(start);
             // ... and of the rule it matched last, which ended before the fault (`GO TO READ P-END DEPENDING ON W-N.`: the
             // READ statement the misreading began is complete when DEPENDING is refused).
-            if (ctx.ChildCount > 0 && ctx.GetChild(ctx.ChildCount - 1) is ParserRuleContext { Start: { } last }
-                && !candidates.Contains(last))
-                candidates.Add(last);
+            var matched = ctx.ChildCount > 0 ? ctx.GetChild(ctx.ChildCount - 1) as ParserRuleContext : null;
+            if (matched is { Start: { } began } && known.Add(began)) candidates.Add(began);
             if (ctx.RuleIndex == CobolParserCore.RULE_sentence) { first = ctx.Start; break; }
             // In the PROCEDURE division, or just past its end. A word no statement begins with and no
             // header takes (`ZERO.`, `FILLER.` after `STOP RUN.`) ends the division's paragraph list, so the parser has
             // returned from procedureDivision when the error is read; the division it completed last is the fact that
             // survives, and the word stands where its next paragraph header would.
-            inProcedureDivision |= ctx.RuleIndex == CobolParserCore.RULE_procedureDivision || EndsWithAProcedureDivision(ctx);
+            last = (ctx, matched is not null && (matched.RuleIndex == CobolParserCore.RULE_procedureDivision
+                || (matched == last.Inner ? last.Ends : EndsWithAProcedureDivision(matched))));
+            inProcedureDivision |= ctx.RuleIndex == CobolParserCore.RULE_procedureDivision || last.Ends;
         }
         // A prediction that failed between sentences (`ALTER READ TO P1.`: neither a sentence nor a procedure header
         // survived READ) stands at the first token of the sentence the source writes, which no sentence context holds yet.
         if (first is null && inProcedureDivision && TokenStream.LT(1) is { } next)
         {
             first = next;
-            if (!candidates.Contains(next)) candidates.Add(next);
+            if (known.Add(next)) candidates.Add(next);
         }
         if (first is null || offending.TokenIndex < first.TokenIndex) return null;
         candidates.RemoveAll(t => t.TokenIndex < first.TokenIndex || t.TokenIndex > offending.TokenIndex
@@ -99,10 +102,11 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
         if (candidates.Count == 0) return null;
 
         var span = TokenSpan.Sentence(TokenStream, first.TokenIndex, offending.TokenIndex);
+        var places = new Dictionary<IToken, int>(ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < span.Count; i++) places[span[i]] = i;
         foreach (var word in candidates)
         {
-            int at = span.IndexOf(word);
-            if (at < 0) continue;   // not a default-channel token of the span
+            if (!places.TryGetValue(word, out int at)) continue;   // not a default-channel token of the span
             int[] readings = word == first && !SentenceIsTheVerbsStatement(word)
                 ? [CobolParserCore.RULE_sentence, CobolParserCore.RULE_sectionDefinition, CobolParserCore.RULE_paragraphDefinition]   // a header names it too
                 : [CobolParserCore.RULE_sentence];

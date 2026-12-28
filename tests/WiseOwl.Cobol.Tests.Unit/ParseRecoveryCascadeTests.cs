@@ -551,6 +551,16 @@ public sealed class ParseRecoveryCascadeTests
     public void APermittedPhraseAfterAFaultedStatement_IsNoSecondFault(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
+    /// <summary>A word after a whole statement that nothing around it takes is one fault, and each statement around it keeps its phrases and its scope terminator.</summary>
+    [Theory]
+    [InlineData("PERFORM 2 TIMES EVALUATE W-N WHEN 1 CONTINUE 5 WHEN OTHER CONTINUE END-EVALUATE END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("PERFORM 2 TIMES EVALUATE TRUE WHEN W-N = 1 CONTINUE 5 WHEN W-N = 2 CONTINUE END-EVALUATE END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("PERFORM 2 TIMES IF W-N = 1 CONTINUE 5 ELSE CONTINUE END-IF END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("PERFORM 2 TIMES ADD 1 TO W-N SIZE ERROR CONTINUE 5 NOT SIZE ERROR CONTINUE END-ADD END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("ADD 1 TO W-N SIZE ERROR EVALUATE W-N WHEN 1 EXIT PARAGRAPH 5 WHEN OTHER CONTINUE END-EVALUATE NOT SIZE ERROR CONTINUE END-ADD. MOVE 1 W-N.")]
+    public void AWordNoOpenStatementTakes_IsOneReport(string statements)
+        => AssertDiagnostics(statements, "COBOL2269@5", "COBOL5506@W-N");
+
     /// <summary>A terminator more than the statements written is still a stray one (§2023:14.5.3.2 GR1).</summary>
     [Theory]
     [InlineData("IF W-N = 1 READ F1 AT END ADD TO W-N ON SIZE ERROR DISPLAY \"B\" NOT ON SIZE ERROR DISPLAY \"D\" END-ADD NOT AT END DISPLAY \"C\" END-READ END-READ END-IF. MOVE 1 W-N.",

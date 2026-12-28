@@ -443,10 +443,10 @@ internal sealed class OffendingPosition
     /// has an entry that prints a level-number and an optional name open
     /// (<see cref="ClosedFormats.LevelNumberEntryRules"/>).</summary>
     public bool FollowsALevelNumber
-        => _followsALevelNumber ??= !CarriedForward && TokenSpan.PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { } previous
+        => _followsALevelNumber ??= !CarriedForward && TokenSpan.PreviousDefault((ITokenStream)_recognizer.InputStream, Token.TokenIndex) is { Type: CobolLexer.INTEGERLIT } previous
            && (ClosedFormats.EntryAwaitingItsName(_recognizer.Context) is { } entry
                ? previous.TokenIndex == entry.LevelNumber?.TokenIndex
-               : previous.Type == CobolLexer.INTEGERLIT && ParserTokenIndex == previous.TokenIndex
+               : ParserTokenIndex == previous.TokenIndex
                  && Walk?.OpenRuleNames().Any(ClosedFormats.LevelNumberEntryRules.Contains) == true);
 
     private bool? _followsALevelNumber;
@@ -655,13 +655,19 @@ internal sealed class OffendingPosition
     /// (<see cref="ResimulationWalk.EmptyBlockOwner"/>), even when the parser stands at the token: an expected-set
     /// test alone (every statement start expected, the token none) also holds after a complete statement and
     /// after a condition the token wrongly continues (<c>IF A NOT &lt;&gt; B</c>).</summary>
-    public string? EmptyBlockOwner()
+    public string? EmptyBlockOwner() => OwnerOfAnEmptyBlockBefore(Token.Type);
+
+    /// <summary>Is a statement due at the token, and nothing else, after which the statement that holds it takes <paramref name="terminator"/>? After the word PERFORM alone a procedure-name may be what is
+    /// missing.</summary>
+    public bool IsAnEmptyBlockBefore(int terminator) => Expected()?.Contains(CobolLexer.IDENTIFIER) == false && OwnerOfAnEmptyBlockBefore(terminator) is not null;
+
+    private string? OwnerOfAnEmptyBlockBefore(int next)
     {
         var start = ParserGrammarFacts.StatementBlockStart;
         if (start.Contains(Token.Type)) return null;   // it can start a statement: a later error
         // A block begun at the token expects every statement start. Where the parser stands at the token, its own
         // expected set rules that out without a walk: a necessary condition, never the test.
         if (ParserIsThere && Expected() is { } expected && !start.ToIntegerList().TrueForAll(expected.Contains)) return null;
-        return Walk?.EmptyBlockOwner(Token.Type);
+        return Walk?.EmptyBlockOwner(next);
     }
 }

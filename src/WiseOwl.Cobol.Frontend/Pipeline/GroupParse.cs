@@ -155,12 +155,13 @@ internal sealed class GroupParse(FrontendOptions options)
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4: each separator period the reference format shows forgotten before an area-A
         // opening, reported once at the opening, after the foreign run it ends refused by name, and placed among
         // the parse's reports by position.
-        // Each end marker the source forgot is placed the same way.
-        if (parser.MissingPeriods > 0 || parser.MissingEndMarkers.Count > 0)
+        // Each end marker and each division header the source forgot is placed the same way.
+        if (parser.MissingPeriods > 0 || parser.MissingEndMarkers.Count > 0 || parser.MissingDivisionHeaders.Count > 0)
         {
             var missing = new DiagnosticBag();
             var missingListener = new CobolErrorListener(missing, sourcePath, areas.LineMap, areas, edition);
             foreach (var marker in parser.MissingEndMarkers) missingListener.ParseError(parser, marker.At, marker.Report(edition));
+            foreach (var header in parser.MissingDivisionHeaders) missingListener.ParseError(parser, header.At, header.Report(edition));
             foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, edition))
                 missingListener.ParseError(parser, at, error);
             diagnostics.AddBeforeEffects(missing.Diagnostics, parseStart);
@@ -272,8 +273,10 @@ internal sealed class GroupParse(FrontendOptions options)
         FixedFormAreas areas)
     {
         var parser = CobolTokenStream.Parser(tokens, edition, cobolWordsMap);
-        // An end marker the source forgot is carried by the stream, before anything asks where a line or an entry begins.
+        // An end marker or a division header the source forgot is carried by the stream, before anything asks where a line or an entry begins.
+        MissingProgramMarkers.InsertInto(tokens);
         parser.MissingEndMarkers = MissingEndMarkers.InsertInto(tokens, edition, cobolWordsMap);
+        parser.MissingDivisionHeaders = MissingDivisionHeaders.InsertInto(tokens, edition);
         var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));
         // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each.

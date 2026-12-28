@@ -40,12 +40,29 @@ public sealed class DiagnosticTruthTests
     [InlineData("PERFORM 3 TIMES\nADD 1 TO A.\nDISPLAY A\nEND-PERFORM.\nSTOP RUN.", "COBOL2996@9,1", "the period that ends its sentence")]
     [InlineData("PERFORM VARYING A FROM 1 BY 1 UNTIL A > 3\nIF A = 2 DISPLAY A ELSE DISPLAY \"B\".\nSTOP RUN.", "COBOL2996@9,1", "the period that ends its sentence")]
     [InlineData("PERFORM 3 TIMES\nADD 1 TO A\n", "COBOL2996@9,1", "the end of the source")]
+    [InlineData("PERFORM 3 TIMES.\nSTOP RUN.", "COBOL2996@9,1", "the period that ends its sentence")]
+    [InlineData("PERFORM UNTIL A > 3.\nADD 1 TO A.\nEND-PERFORM.\nSTOP RUN.", "COBOL2996@9,1", "the period that ends its sentence")]
+    [InlineData("IF A = 1\nPERFORM A TIMES\nELSE\nDISPLAY A\nEND-IF.\nSTOP RUN.", "COBOL2996@10,1", "the 'ELSE' of the statement around it")]
+    [InlineData("IF A = 1\nIF A = 2\nPERFORM UNTIL A > 3\nEND-IF\nELSE\nDISPLAY A\nEND-IF.\nSTOP RUN.", "COBOL2996@11,1", "the 'END-IF' of the statement around it")]
+    [InlineData("ADD 1 TO A ON SIZE ERROR\nPERFORM 2 TIMES\nNOT ON SIZE ERROR\nDISPLAY A\nEND-ADD.\nSTOP RUN.", "COBOL2996@10,1", "the 'NOT' of the statement around it")]
     public void AnInlinePerformThatIsNotClosed_IsNamed(string statements, string expected, string before)
     {
         foreach (int edition in EditionHarness.Editions)
         {
             Assert.Equal($"{edition} {expected}", $"{edition} {Places(Program(statements), edition)}");
             Assert.Contains($"no END-PERFORM is written before {before}", Compile(Program(statements), edition).Errors[0]);
+        }
+    }
+
+    /// <summary>After the word PERFORM alone a procedure-name is as well missing as a statement (§2023:14.9.28.2), so the statement is not called one that is not closed.</summary>
+    [Fact]
+    public void APerformWithNothingAfterIt_IsNotCalledUnclosed()
+    {
+        foreach (int edition in EditionHarness.Editions)
+        {
+            string places = Places(Program("PERFORM.\nSTOP RUN."), edition);
+            Assert.NotEmpty(places);
+            Assert.DoesNotContain("COBOL2996", places);
         }
     }
 

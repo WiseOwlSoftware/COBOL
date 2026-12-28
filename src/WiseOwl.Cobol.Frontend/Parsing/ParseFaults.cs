@@ -26,7 +26,9 @@ public sealed class ParseFaults
     public ParseFaults(ParserRuleContext tree)
     {
         int taken = -1;
-        Collect(tree, ref taken);
+        RuleContext? unit = tree;
+        while (unit is not null && !ParserGrammarFacts.EndsWithPeriod(unit.RuleIndex)) unit = unit.Parent;
+        Collect(tree, (ParserRuleContext?)unit, ref taken);
     }
 
     /// <summary>May a screen judge <paramref name="node"/>: did the parse read it as written? Not where it holds a fault, ends at one,
@@ -42,13 +44,14 @@ public sealed class ParseFaults
         return true;
     }
 
-    private void Collect(ParserRuleContext node, ref int taken)
+    /// <summary>Collects the faults of <paramref name="node"/>, whose innermost unit, itself or one around it, is <paramref name="unit"/>.</summary>
+    private void Collect(ParserRuleContext node, ParserRuleContext? unit, ref int taken)
     {
         for (int i = 0; i < node.ChildCount; i++)
             switch (node.GetChild(i))
             {
                 case IErrorNode error:
-                    Fault(node, taken);
+                    Fault(node, unit, taken);
                     // A period the recovery put in where the source lacks it ends the unit: what follows begins one of its own.
                     if (error.Symbol is { TokenIndex: < 0, Type: CobolLexer.DOT }) _resuming = false;
                     break;
@@ -57,22 +60,16 @@ public sealed class ParseFaults
                     if (_resuming) _resumedAt.Add(index);
                     _resuming = false;
                     break;
-                case ParserRuleContext child: Collect(child, ref taken); break;
+                case ParserRuleContext child: Collect(child, ParserGrammarFacts.EndsWithPeriod(child.RuleIndex) ? child : unit, ref taken); break;
             }
-        if (node.exception is not null) Fault(node, taken);   // the rule gave up after what it holds
+        if (node.exception is not null) Fault(node, unit, taken);   // the rule gave up after what it holds
     }
 
-    private void Fault(ParserRuleContext node, int taken)
+    private void Fault(ParserRuleContext node, ParserRuleContext? unit, int taken)
     {
         _cutAt.Add(taken);
         _resuming = true;
-        bool inUnit = false;
-        for (var c = node; c is not null; c = c.Parent as ParserRuleContext)
-        {
-            _faulted.Add(c);
-            if (inUnit || !ParserGrammarFacts.EndsWithPeriod(c.RuleIndex)) continue;
-            inUnit = true;
-            _soundThrough.TryAdd(c, taken);
-        }
+        if (unit is not null) _soundThrough.TryAdd(unit, taken);
+        for (var c = node; c is not null && _faulted.Add(c); c = c.Parent as ParserRuleContext) ;   // the rules around a faulted one are
     }
 }

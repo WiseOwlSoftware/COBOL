@@ -7786,6 +7786,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol2998_1",
+      "page": "docs/manual/reference/diagnostics/cobol2998.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOLEVEL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  INVOICE.\n           05  CUSTOMER    PIC X(5) VALUE \"SMITH\".\n           05  AMOUNT      PIC 9(4) VALUE 120.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY INVOICE\n           STOP RUN.\n",
+      "expected": "SMITH0120\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3146_1",
       "page": "docs/manual/reference/diagnostics/cobol3146.md",
       "edition": 2002,
@@ -21990,6 +21999,19 @@
       "diagnostics": [
         {
           "code": "COBOL2997",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2998_0",
+      "page": "docs/manual/reference/diagnostics/cobol2998.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOLEVEL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  INVOICE.\n           05  CUSTOMER    PIC X(5) VALUE \"SMITH\".\n               AMOUNT      PIC 9(4) VALUE 120.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY INVOICE\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2998",
           "severity": "error"
         }
       ]

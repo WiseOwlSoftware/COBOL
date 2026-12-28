@@ -55,6 +55,9 @@ public closed class CobolParserCoreBase : Parser
     /// <summary>The reserved words that stand for procedure-names.</summary>
     internal ProcedureNameReadings ProcedureNames { get; }
 
+    /// <summary>What the walks after a fault have cost.</summary>
+    internal WalkWork WalkWork { get; } = new();
+
     /// <summary>
     /// The targeted edition: the single source of the dialect year the parser's edition reads consult.
     /// Defaults to COBOL-85 (strict): the level the NIST CCVS corpus targets; the front end sets it explicitly,
@@ -121,7 +124,7 @@ public closed class CobolParserCoreBase : Parser
     private int _diagnosedErrors;
 
     /// <inheritdoc/>
-    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors + MissingPeriods + MissingEndMarkers.Count;
+    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors + MissingPeriods + MissingEndMarkers.Count + MissingDivisionHeaders.Count;
 
     /// <summary>The virtual separator periods the token stream holds (<see cref="MissingPeriodStream"/>): each is a
     /// separator period the source forgot before an area-A opening, a syntax error the parse never meets as such, so the count
@@ -131,6 +134,9 @@ public closed class CobolParserCoreBase : Parser
     /// <summary>The end markers the source forgot, which the token stream holds as virtual ones: each entry is one syntax error, counted as
     /// <see cref="MissingPeriods"/> is.</summary>
     internal IReadOnlyList<MissingEndMarkers> MissingEndMarkers { get; set; } = [];
+
+    /// <summary>The division headers the source forgot, which the token stream holds as virtual ones, counted the same way.</summary>
+    internal IReadOnlyList<MissingDivisionHeaders> MissingDivisionHeaders { get; set; } = [];
 
     /// <summary>The one report of a diagnosed syntax error: counted as ANTLR's
     /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: typed to a <see cref="IParseErrorSink"/>, so its

@@ -64,9 +64,8 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
         {
             CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID or CobolLexer.METHOD_ID
                 => CobolLexer.IDENTIFICATION,
-            CobolLexer.CONFIGURATION or CobolLexer.INPUT_OUTPUT => CobolLexer.ENVIRONMENT,
-            CobolLexer.FILE or CobolLexer.WORKING_STORAGE or CobolLexer.LOCAL_STORAGE or CobolLexer.LINKAGE or CobolLexer.COMMUNICATION
-                or CobolLexer.REPORT or CobolLexer.SCREEN or CobolLexer.INTEGERLIT => CobolLexer.DATA,
+            { } type when DivisionOfSection(type) is { } division => division,
+            CobolLexer.INTEGERLIT => CobolLexer.DATA,
             CobolLexer.IDENTIFIER when TokenSpan.NextDefault(tokenStream, first.TokenIndex)?.Type is CobolLexer.DOT or CobolLexer.SECTION => CobolLexer.PROCEDURE,
             CobolLexer.DECLARATIVES => CobolLexer.PROCEDURE,
             { } type when ParserGrammarFacts.StatementOpeners.Contains(type) => CobolLexer.PROCEDURE,
@@ -74,7 +73,17 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
         };
     }
 
-    private static string NameOf(int division) => CobolLexer.DefaultVocabulary.GetSymbolicName(division);
+    /// <summary>The division whose format prints a section named by the word <paramref name="type"/>, or null.</summary>
+    internal static int? DivisionOfSection(int type) => type switch
+    {
+        CobolLexer.CONFIGURATION or CobolLexer.INPUT_OUTPUT => CobolLexer.ENVIRONMENT,
+        CobolLexer.FILE or CobolLexer.WORKING_STORAGE or CobolLexer.LOCAL_STORAGE or CobolLexer.LINKAGE or CobolLexer.COMMUNICATION
+            or CobolLexer.REPORT or CobolLexer.SCREEN => CobolLexer.DATA,
+        _ => null,
+    };
+
+    /// <summary>The word that names <paramref name="division"/>.</summary>
+    internal static string NameOf(int division) => CobolLexer.DefaultVocabulary.GetSymbolicName(division);
 
     /// <summary>The number of letters to put in, take out or change to make <paramref name="b"/> of <paramref name="a"/>.</summary>
     private static int Distance(string a, string b)

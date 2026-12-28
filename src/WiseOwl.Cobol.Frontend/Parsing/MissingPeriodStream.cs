@@ -39,7 +39,7 @@ internal static class MissingPeriodStream
 {
     /// <summary>Is <paramref name="token"/> a virtual separator period this pass inserted? Its span is empty: it stands at the
     /// start of the opening it precedes and covers no character.</summary>
-    internal static bool IsVirtual(IToken token) => token.Type == CobolLexer.DOT && token is not MissingEndMarkers.MarkerToken && VirtualTokens.IsVirtual(token);
+    internal static bool IsVirtual(IToken token) => token.Type == CobolLexer.DOT && token is not VirtualTokens.PhraseToken && VirtualTokens.IsVirtual(token);
 
     private enum Division { Elsewhere, ProcedureHeader, ProcedureBody, Data }
 

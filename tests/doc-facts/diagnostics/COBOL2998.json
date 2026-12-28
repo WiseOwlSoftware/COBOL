@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2998",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "missing-level-number",
+      "severity": "error",
+      "title": "An entry of the data division has no level-number. A level-number is the first element of each data description, report group description and screen description entry: write it before the name or the first clause.",
+      "rule": "ISO §2023:13.18.33.3 SR1 / §2023:13.15.2",
+      "rule1985": "§1985:VI.5.7.3 SR1 / §1985:XIII.3.14.3 SR1"
+    }
+  ]
+}
