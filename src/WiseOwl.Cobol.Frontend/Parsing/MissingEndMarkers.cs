@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// definition around it stands, or where the text ends, the open definition's own marker is missing. The stream then carries that marker (<see cref="VirtualTokens"/>), so the
 /// parse reads the text as its author meant it, and the fault is reported once, at that place (<see cref="Report"/>).
 /// <para>A program or function definition is no part of this: a program can hold the program written after it, and only the markers further on say which it is
-/// (<c>EndMarkerPass</c>).</para>
+/// (<see cref="MissingProgramMarkers"/>).</para>
 /// </summary>
 /// <param name="At">The token the markers are missing before: the first of the header or marker that follows, or the end of the text.</param>
 /// <param name="Missing">The markers, innermost first, as the source would write them.</param>

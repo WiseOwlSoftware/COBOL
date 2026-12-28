@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -40,7 +41,7 @@ internal static class UnitDataBinder
         // §2023:8.4.6.6 / §2023:8.4.6.8: the no-specifier leg of the two prototype-name scope rules: the one set the prototype
         // tables read (BoundUnit.SelfAndContainers), held by the symbol table and
         // declared before the unit's data binds so its USAGE TO screen reads it.
-        data.Symbols.Prototypes.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the symbol table
+        data.Symbols.Prototypes.DeclareProgram(unit, definition.WrittenEnd()?.programName());   // the unit's own name is an entry of the symbol table
         data.Symbols.Prototypes.DeclareContainingDefinitions(unit);
         data.CallSeedUids(session.TakeUidBand(), sharedBy: unit.Children.Count > 0 ? unit.ClassName : null);
 

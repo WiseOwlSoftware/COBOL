@@ -335,7 +335,7 @@ internal static class ReplacingOperandReader
             bool copyPartialWord = phrase && screen.Rules.Statement == "COPY";
             if (ReadOperand(c, screen, copyPartialWord ? screen.PartialWord2NotPseudoText : nonPseudoText, nestedCopy,
                     copyPartialWord ? null : identifierOperand, placed: kind == ReplaceKind.Whole) is not { } to) return;
-            ScreenOperandPair(screen, from, to, kind);
+            if (!c.IsPastDirective(c.Pos)) ScreenOperandPair(screen, from, to, kind);
             any = true;
             // A replacement operand of COPY that holds the word COPY is refused where it is written (COBOL2451 or COBOL7006, and
             // COBOL0902 where 2023 has no word operand). Placed, it would draw COBOL2574 for the same COPY.
@@ -444,11 +444,12 @@ internal static class ReplacingOperandReader
                 screen.Delimiter(w.Start, $"the opening == follows '{c.Text[w.Start - 1]}' with no space");
             c.Advance(w);
             var elements = new List<TextWord>();
+            int? copy = null;   // the first COPY in the pseudo-text; where no delimiter closes it, that is the fault, and not what it holds
             while (c.TryTake(out var t))
             {
                 if (t.Kind == TextWordKind.PseudoTextDelimiter)
                 {
-                    if (t.End < c.Text.Length)
+                    if (t.End < c.Text.Length && !c.IsPastDirective(t.Start))
                     {
                         char after = c.Text[t.End];
                         if (after is not (',' or ';' or '.') && !CobolSpace.IsSeparator(after))
@@ -457,17 +458,23 @@ internal static class ReplacingOperandReader
                         else if (after is ',' or ';' or '.' && t.End + 1 < c.Text.Length && !CobolSpace.IsSeparator(c.Text[t.End + 1]))
                             screen.Delimiter(t.Start, $"the closing == is followed by '{after}' with no space after it, which makes it no separator");
                     }
+                    if (copy is { } nested && !c.IsPastDirective(nested)) nestedCopy?.Invoke(nested);
                     return new Operand(PseudoTextContent(c, w.End, t.Start, placed), elements, w.Start, IsPseudoText: true);
                 }
-                if (t.IsWord("COPY")) nestedCopy?.Invoke(t.Start);
+                if (t.IsWord("COPY")) copy ??= t.Start;
                 elements.Add(t);
             }
             c.Error(w.Start, "the ==pseudo-text== has no closing delimiter");
             return null;
         }
 
-        nonPseudoText?.Invoke(w.Start);
-        if (w.Kind == TextWordKind.CharacterString) screen.CopyWord(w);
+        bool told = c.IsPastDirective(w.Start);
+        if (told) c.MarkError();
+        else
+        {
+            nonPseudoText?.Invoke(w.Start);
+            if (w.Kind == TextWordKind.CharacterString) screen.CopyWord(w);
+        }
         if (w.Kind == TextWordKind.Literal)
         {
             c.Advance(w);
@@ -483,8 +490,11 @@ internal static class ReplacingOperandReader
         // containing only identifier-1"), and as a replacement it is inserted as written.
         var words = OperandWords(c, w);
         while (c.Pos < words[^1].End && c.TryTake(out _)) { }
-        screen.Identifier(words);
-        if (words.Count > 1) identifierOperand?.Invoke(w.Start);
+        if (!told)
+        {
+            screen.Identifier(words);
+            if (words.Count > 1) identifierOperand?.Invoke(w.Start);
+        }
         return new Operand(c.Slice(w.Start, c.Pos), words, w.Start, IsPseudoText: false);
     }
 

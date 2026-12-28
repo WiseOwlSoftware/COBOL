@@ -273,6 +273,7 @@ internal sealed class GroupParse(FrontendOptions options)
     {
         var parser = CobolTokenStream.Parser(tokens, edition, cobolWordsMap);
         // An end marker the source forgot is carried by the stream, before anything asks where a line or an entry begins.
+        MissingProgramMarkers.InsertInto(tokens);
         parser.MissingEndMarkers = MissingEndMarkers.InsertInto(tokens, edition, cobolWordsMap);
         var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));

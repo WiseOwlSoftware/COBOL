@@ -174,8 +174,9 @@ internal sealed class TextManipulationRun
         var outputOrigins = new List<LineOrigin>(lines.Length);
         var block = new List<string>();
         var blockOrigins = new List<LineOrigin>();
-        string openStatementText = "";   // the text of a COPY / REPLACE statement still open at a directive line (§2023:7.3.3 SR8b)
-        int asked = 0;                   // the lines of the block that text or the answer before it covers
+        var statements = new OpenStatementReader(_edition);
+        int asked = 0;             // the lines of the block that reader has read
+        bool insideCopy = false;   // the last directive line stands inside a COPY statement, which the block holds unfinished
         // The run of ordinary lines omitted since the last directive line, as written: the false path's text, which shall
         // still be syntactically correct (FalsePathSyntax; §2023:7.2.1).
         var omitted = new List<string>();
@@ -189,16 +190,20 @@ internal sealed class TextManipulationRun
             omittedOrigins.Clear();
         }
 
-        // The COPY / REPLACE statement a directive line would interrupt, asked of the text since the statement began: what the last
-        // question left open, and the lines of the block accumulated since.
-        (string Keyword, int Start, bool InPseudoText)? OpenStatement()
+        // The COPY / REPLACE statement a directive line would interrupt: the reader is given the lines of the block accumulated since
+        // the last question.
+        OpenStatement? StatementOpenHere()
         {
-            string text = string.Concat(openStatementText, openStatementText.Length > 0 && block.Count > asked ? "\n" : "",
-                string.Join('\n', block.Skip(asked)));
-            var open = StatementCursor.OpenStatementAt(text, _edition);
-            openStatementText = open is { } within ? text[within.Start..] : "";
-            asked = block.Count;
-            return open;
+            for (; asked < block.Count; asked++) statements.Read(block[asked], blockOrigins[asked]);
+            return statements.Open;
+        }
+
+        // §2023:7.3.3 SR8b: a compiler directive is not specified "within a source text manipulation statement". One statement with
+        // directive lines in it is one fault, reported at the first of them.
+        void RefuseWithin(OpenStatement statement)
+        {
+            if (!statement.Reported) _diag.WithinStatement(statement);
+            statement.Reported = true;
         }
 
         void Flush()
@@ -228,8 +233,11 @@ internal sealed class TextManipulationRun
             // was read from. The block is not flushed (the discarded line takes nothing from the text), and the next directive line
             // asks again of a statement that is still open.
             if (trimmed.Length == 0 && _copy.IsDiscardedFormatDirective(origin.Origin)
-                && OpenStatement() is { } within)
-                _diag.WithinStatement(within.Keyword, within.InPseudoText);
+                && StatementOpenHere() is { } within)
+            {
+                RefuseWithin(within);
+                origin = origin.AsDirectiveInStatement();
+            }
 
             // COBOL-85 has no compiler directive lines (§1985:III.2 GRL4.3): a line there that begins `>>`
             // and lies inside the pseudo-text of a COPY or REPLACE statement is text ("Any other sequence of contiguous
@@ -237,7 +245,7 @@ internal sealed class TextManipulationRun
             // (§1985:XII.3.3 SR3, SR4), not a directive for §2023:7.3.3 SR8b / §2023:7.2.4.3 SR10 to refuse. Outside
             // pseudo-text the line stays the one this loop gates: COBOL0900 names the directive.
             if (!_edition.HasCompilerDirectives && trimmed.StartsWith(">>", StringComparison.Ordinal)
-                && OpenStatement() is { InPseudoText: true })
+                && StatementOpenHere() is { PseudoTextOpens: not null })
             {
                 if (_selection.Emitting) { block.Add(line); blockOrigins.Add(origin); }
                 else { Flush(); output.Add(""); outputOrigins.Add(origin.AsOmitted()); }
@@ -252,9 +260,13 @@ internal sealed class TextManipulationRun
                 {
                     // An omitted ordinary line (ISO §2023:7.3.16.4 GR 3, §2023:7.3.13.4 GR 4 and 5), marked so a diagnostic
                     // never asks of its text; its own text is judged with the rest of the run (JudgeOmitted).
-                    Flush();
-                    output.Add("");
-                    outputOrigins.Add(origin.AsOmitted());
+                    if (insideCopy) { block.Add(""); blockOrigins.Add(origin.AsOmitted()); }
+                    else
+                    {
+                        Flush();
+                        output.Add("");
+                        outputOrigins.Add(origin.AsOmitted());
+                    }
                     omitted.Add(line);
                     omittedOrigins.Add(origin);
                 }
@@ -262,17 +274,17 @@ internal sealed class TextManipulationRun
             }
 
             JudgeOmitted();   // a directive line ends the run of omitted lines before it
-            // §2023:7.3.3 SR8b: a compiler directive is not specified "within a source text manipulation
-            // statement". The block flushed below ends at this line, so a COPY or REPLACE statement still open at the
-            // end of it (no separator period yet) has this directive inside it. The question is asked of the text
-            // since the statement began (carried across directive lines, so a statement split by several is
-            // reported at each) and the directive then takes effect like any other (superset-continue).
-            if (OpenStatement() is { } open) _diag.WithinStatement(open.Keyword, open.InPseudoText);
+            // A COPY or REPLACE statement still open at the end of the block has this directive inside it, which is refused; the
+            // directive then takes effect on this stage like any other and leaves an empty line in the statement.
+            var open = StatementOpenHere();
+            if (open is not null) RefuseWithin(open);
 
-            // A directive ends the current emitting block (a COPY can never span a directive line). Flush first,
+            // A directive ends the current emitting block. Flush first,
             // so the block's copybooks' own directives (a copybook >>DEFINE / >>IF) have already run: the
             // following directive's condition + emitting state see them (ISO §2023:7.2.1 Step-2 encounter order).
-            Flush();
+            // A COPY statement this directive stands in goes on after it, so its block does too.
+            insideCopy = open is { Keyword: "COPY" };
+            if (!insideCopy) Flush();
             _diag.StandOn(line, origin, at);   // Flush may have re-anchored _diag inside a copybook; restore for this line
             // §2023:14.9.28.4 GR14: an implicit PUSH ALL / POP ALL a previous parse placed before this
             // directive acts on the state here first, exactly as a written >>PUSH ALL / >>POP ALL would.
@@ -282,6 +294,8 @@ internal sealed class TextManipulationRun
             var (keyword, rest) = SplitDirective(trimmed);
             int reportedBefore = _bag.Diagnostics.Count;
             JudgeDirective(keyword, rest, emitting);
+            // A directive line inside a COPY statement leaves the resultant text with the statement: it is met where the block begins.
+            int resultantLine = _renderBase + output.Count;
             string emit = "";   // directives are consumed by default (output blank line)
             switch (keyword)
             {
@@ -296,7 +310,7 @@ internal sealed class TextManipulationRun
                     // compilation-variable timeline, recorded at this directive's output-frame line (the encounter's,
                     // below) so the CONSTANT FROM and directive-literal uses can read the table as of their own line
                     // (§2023:7.3.11.4 GR1).
-                    if (_define.ApplyDefine(rest, apply: emitting) is { } effect) _variables.Record(_renderBase + output.Count, effect);
+                    if (_define.ApplyDefine(rest, apply: emitting) is { } effect) _variables.Record(resultantLine, effect);
                     changesState = emitting;
                     break;
                 case "DISPLAY":
@@ -379,9 +393,12 @@ internal sealed class TextManipulationRun
             if (CompilerDirectiveCatalog.IsDirective(keyword) && !_bag.Diagnostics.Skip(reportedBefore).Any(d => d.IsError))
                 foreach (var v in InitialTextLiterals.OfDirectiveLine(line, keyword, _edition))
                     _bag.Report(v.Code, v.Severity, v.Message, origin.Locate(v.At), default, v.Flag);
-            _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
-            output.Add(emit);
-            outputOrigins.Add(emit.Length == 0 ? origin.AsConsumedDirective() : origin);
+            _encounters.Add(new StateEncounter(resultantLine, changesState));
+            var (text, origins) = insideCopy ? (block, blockOrigins) : (output, outputOrigins);
+            // A line at COBOL-85 that begins with >> and heads no directive is text, of the statement too.
+            bool refused = open is not null && _edition.HasCompilerDirectives;
+            text.Add(refused ? "" : emit);
+            origins.Add(refused ? origin.AsDirectiveInStatement() : emit.Length == 0 ? origin.AsConsumedDirective() : origin);
         }
 
         Flush();

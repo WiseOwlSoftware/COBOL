@@ -6,6 +6,7 @@ using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -70,7 +71,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
             all.Add(unit);
             parent?.Children.Add(unit);
             foreach (var nested in ctx.nestedProgram())
-                CollectProgram(Reparent(nested), unit, parentIsEnded: ctx.endProgramHeader() is not null);
+                CollectProgram(Reparent(nested), unit, parentIsEnded: ctx.WrittenEnd() is not null);
         }
     }
 

@@ -269,7 +269,7 @@ extraction (DESIGN-architecture-review §8.3 (3)).
 ### FUNCTION argument shapes: table(ALL) expansion, optional trailing args (e.g. RANDOM seed), and variadic statistical functions — REAL argument parse trees (P7 Step 12).
 
 FUNCTION arguments parse through the grammar (`functionArgList` — the lexer suppresses the SUBSCRIPT push after
-`FUNCTION functionName`, keeps the §2023:8.3.5 comma/semicolon separator as `LIST_SEPARATOR`, and lexes
+`FUNCTION functionName`, reads the §2023:8.3.5 comma/semicolon separator as the space it stands for (a `LIST_SEPARATOR` token before a sign alone), and lexes
 sign-adjacent-after-separator literals as `SIGNED_*` per §2023:8.7.1/§2023:8.3.3.3.2, so `MAX(A -4)` is two arguments and
 `MAX(A - 4)` one). Each argument binds via `BindArgOperand` — non-numeric literals stay categorized literal
 operands, a sole data reference stays a `BoundFieldOperand`, anything arithmetic goes through the ONE

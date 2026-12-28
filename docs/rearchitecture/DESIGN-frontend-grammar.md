@@ -3271,11 +3271,11 @@ argument list already had) records which open parens are LIST REGIONS — an arg
 function-name`, and after the literal-1 of an inline method invocation, `O :: "M" (A, B)`, written as a literal, a
 concatenation or a constant-name) or a
 reference's parenthesized tail (`REF_LPAREN`, typed by the `PreviousTokenCouldBeDataName` trigger).
-Inside a list region the §2023:8.3.5 SR2 separator survives as `LIST_SEPARATOR` where it is a BOUNDARY between
-two items — the token before it ends an item and the character after it begins one (`CobolLexer.ListItemBoundary`);
-after an opening parenthesis, an operator, a qualifier connective or another separator, and before a
-closing parenthesis or a spaced operator, it stands where only a space can and is skipped as the space is, so
-`T (, I)`, `T (I, )` and `T (I +, 1)` are `T (I)`, `T (I)` and `T (I + 1)` — and a sign that follows a separator
+Inside a list region the §2023:8.3.5 SR2 separator is the space it stands for and is skipped as one, so
+`T (, I)`, `T (I +, 1)`, `MAX (FUNCTION, MIN (A B) C)` and `MAX (X, (1:2))` are read as with a space, and whose a `(`
+after a name is stays the definitions' question (`WrittenListReader.ReadByDeclarations`). It survives as `LIST_SEPARATOR`
+only where the character after it would read otherwise without it: before a sign that touches what follows (`MAX (A, -B)`)
+and before a comma decimal without its integer part (`CobolLexer.ListItemBoundary`) — and a sign that follows a separator
 and touches its digits is retyped `SIGNED_INTEGERLIT` / `SIGNED_DECIMALLIT` (actions, never predicates);
 everything else is the DEFAULT vocabulary, so the grammar parses the list by juxtaposition, the shape `functionArgList`
 always had. That is the "minimal WS / sign-adjacency mechanism" Option A predicted, and nothing more.

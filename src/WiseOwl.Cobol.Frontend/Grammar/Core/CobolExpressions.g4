@@ -673,8 +673,8 @@ reservedIntrinsicArgFn
     ;
 
 // Arguments separate by space (no token, plain juxtaposition) or by the §2023:8.3.5 comma/semicolon-plus-space
-// separator, which inside an argument region survives as LIST_SEPARATOR so a following '(' reads as a
-// parenthesized argument, never as a subscript of the previous argument's data-name.
+// separator, which is that space and a token (LIST_SEPARATOR) only before a sign. Whose a '(' after a name is, the
+// name's definition says (WrittenListReader.ReadByDeclarations, IntrinsicBinder.ReadListsByDefinition).
 functionArgList
     : functionArgument (LIST_SEPARATOR? functionArgument)*
     ;
@@ -814,8 +814,8 @@ intrinsicKeywordName
     ;
 
 // The in-line method invocation's arguments (CobolOO.g4): juxtaposed like every COBOL argument list. Its parentheses
-// are a list region of the lexer (FNARG_LPAREN / FNARG_RPAREN), so the §2023:8.3.5 SR2 separator arrives as
-// LIST_SEPARATOR, alone and inside another list alike, exactly as in functionArgList; a bare COMMA (no space after
+// are a list region of the lexer (FNARG_LPAREN / FNARG_RPAREN), so the §2023:8.3.5 SR2 separator is read as in
+// functionArgList, alone and inside another list alike; a bare COMMA (no space after
 // it, so no separator) parses so SeparatorRule names it (COBOL2631), as in subscriptList.
 argumentList
     : argument ((LIST_SEPARATOR | COMMA)? argument)*
@@ -1143,8 +1143,8 @@ propertyObject
 // OnDefaultLParen), and between them sit the ordinary DEFAULT-mode tokens, so the subscripts are parse nodes.
 // ISO §2023:8.4.2.3.2: `qualified-data-name-1 [ ( subscript … ) ]`, a subscript being ALL, arithmetic-expression-1 or
 // `index-name-1 [{+|-} integer-1]` (the last is an arithmetic expression too). §2023:8.3.5 SR1/SR2 make the space, and the
-// comma or semicolon followed by a space, the separators between them, the lexer keeps the second as LIST_SEPARATOR
-// inside the list region and the first is juxtaposition, exactly the shape functionArgList has. A sign touching its
+// comma or semicolon followed by a space, the separators between them: both are juxtaposition, and the second is a token
+// (LIST_SEPARATOR) before a sign alone, exactly the shape functionArgList has. A sign touching its
 // digits after a separator is a signed literal (the list region's SIGNED_* retype), so `T (I -1)` is two subscripts and
 // `T (I - 1)` one (§2023:8.7.1).
 // The SAME paren also carries the keyword-omitted function-identifier's argument list (§2023:8.4.3.2.3 SR2, only the

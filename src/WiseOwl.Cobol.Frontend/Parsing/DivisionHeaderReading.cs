@@ -64,14 +64,35 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
         {
             CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID or CobolLexer.METHOD_ID
                 => CobolLexer.IDENTIFICATION,
-            CobolLexer.CONFIGURATION or CobolLexer.INPUT_OUTPUT => CobolLexer.ENVIRONMENT,
-            CobolLexer.FILE or CobolLexer.WORKING_STORAGE or CobolLexer.LOCAL_STORAGE or CobolLexer.LINKAGE or CobolLexer.COMMUNICATION
-                or CobolLexer.REPORT or CobolLexer.SCREEN or CobolLexer.INTEGERLIT => CobolLexer.DATA,
+            { } type when DivisionOfSection(type) is { } division => division,
+            CobolLexer.INTEGERLIT => CobolLexer.DATA,
             CobolLexer.IDENTIFIER when TokenSpan.NextDefault(tokenStream, first.TokenIndex)?.Type is CobolLexer.DOT or CobolLexer.SECTION => CobolLexer.PROCEDURE,
             CobolLexer.DECLARATIVES => CobolLexer.PROCEDURE,
             { } type when ParserGrammarFacts.StatementOpeners.Contains(type) => CobolLexer.PROCEDURE,
             _ => null,
         };
+    }
+
+    /// <summary>The division whose format prints a section named by the word <paramref name="type"/>, or null.</summary>
+    private static int? DivisionOfSection(int type) => type switch
+    {
+        CobolLexer.CONFIGURATION or CobolLexer.INPUT_OUTPUT => CobolLexer.ENVIRONMENT,
+        CobolLexer.FILE or CobolLexer.WORKING_STORAGE or CobolLexer.LOCAL_STORAGE or CobolLexer.LINKAGE or CobolLexer.COMMUNICATION
+            or CobolLexer.REPORT or CobolLexer.SCREEN => CobolLexer.DATA,
+        _ => null,
+    };
+
+    /// <summary>The name of the division whose header is missing before the section header that begins at <paramref name="token"/>, or null
+    /// where a section header does not begin there or its source element has written that division's header.</summary>
+    internal static string? MissingBefore(ITokenStream tokens, IToken token)
+    {
+        if (TokenSpan.NextDefault(tokens, token.TokenIndex) is not { Type: CobolLexer.SECTION } || DivisionOfSection(token.Type) is not { } division) return null;
+        var after = token;
+        for (var at = TokenSpan.PreviousDefault(tokens, token.TokenIndex);
+             at is { Type: not (CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID or CobolLexer.METHOD_ID or CobolLexer.OBJECT or CobolLexer.FACTORY) };
+             (after, at) = (at, TokenSpan.PreviousDefault(tokens, at.TokenIndex)))
+            if (at.Type == division && after.Type == CobolLexer.DIVISION) return null;
+        return NameOf(division);
     }
 
     private static string NameOf(int division) => CobolLexer.DefaultVocabulary.GetSymbolicName(division);

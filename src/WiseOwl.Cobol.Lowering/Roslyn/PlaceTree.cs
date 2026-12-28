@@ -796,12 +796,13 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The test of <paramref name="p"/>'s own bounds with no read of its content, an <c>int</c> nothing uses
-    /// (<see cref="IdentifiedFragment.Bounds"/>): a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
+    /// (<see cref="IdentifiedFragment.Bounds"/>), and a call, for it stands as a statement: a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
     /// occurs-depending group's current extent, whose computation tests data-name-1 (§2023:13.18.38.4 GR7).</summary>
     public EmitExpr BoundsTest(Place p) => p switch
     {
         RefModPlace r => RefModStartOffset(new RefModSpec(r.Start, r.Length, r.AllowZeroLength), SlicedPositions(r)),
-        OdoGroupPlace o => CurrentPositions(o),
+        OdoGroupPlace { Item.GroupUsage: GroupUsage.Bit } o => CurrentPositions(o),
+        OdoGroupPlace o => CurrentChars(o),
         _ => throw new InvalidOperationException($"the bounds of a {p.GetType().Name}, which tests none of its own (ItemIdentification.TestsBounds)"),
     };
 

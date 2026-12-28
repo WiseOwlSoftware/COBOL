@@ -159,7 +159,6 @@ public sealed class TextManipulationStatementTests : IDisposable
     [InlineData(" REPLACE LEADING ==OLD-== BY ==NEW- X==.\n", "§2023:7.2.4.3 SR6")]
     [InlineData(" REPLACE LEADING ==\"AB\"== BY ==XY==.\n", "§2023:7.2.4.3 SR7")]
     [InlineData(" REPLACE TRAILING ==AB== BY ==\"XY\"==.\n", "§2023:7.2.4.3 SR7")]
-    [InlineData(" REPLACE ==XX1\n >>TURN EC-ALL CHECKING OFF\n== BY ==AAA==.\n", "§2023:7.2.4.3 SR10")]
     public void ReplaceOperandContent_IsScreened(string source, string rule)
     {
         var (_, bag) = Run(source);

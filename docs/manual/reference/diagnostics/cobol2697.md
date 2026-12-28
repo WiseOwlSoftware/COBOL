@@ -33,8 +33,13 @@ the pseudo-text of the REPLACING phrase or the REPLACE statement the rule is sta
 be specified within pseudo-text-1, pseudo-text-2, partial-word-1, or partial-word-2". This holds for every directive,
 `>>SOURCE FORMAT` included.
 
-To fix it, end the COPY or REPLACE statement with its separator period first, or move the directive before the
-statement.
+One statement is reported once, at the first directive line inside it, however many follow. The message names the line the
+statement begins on. A missing period or a missing `==` delimiter there is the usual cause: the statement then goes on
+through the program text below it, and the directive line that is reported can be far from the fault. Where the directive
+line stands inside pseudo-text, the message also names the line of the `==` that is open.
+
+To fix it, end the COPY or REPLACE statement with its delimiter and its separator period first, or move the directive
+before the statement.
 <!-- /hand:cause -->
 
 ## Example
