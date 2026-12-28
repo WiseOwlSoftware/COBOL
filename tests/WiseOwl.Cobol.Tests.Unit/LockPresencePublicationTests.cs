@@ -23,6 +23,8 @@ public sealed class LockPresencePublicationTests
     /// does on a full volume or with its descriptors exhausted (<see cref="RegionLockResult.Unavailable"/>).</summary>
     private sealed class RefusingFirstPresenceHost : IRegionLockHost
     {
+        public HoldCost HoldCost => HostRegionLocks.HostOfThisProcess.HoldCost;
+
         internal bool Refused;
 
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) =>
@@ -56,6 +58,8 @@ public sealed class LockPresencePublicationTests
     /// question and is the host's own.</summary>
     private sealed class QuestionInFlightHost : IRegionLockHost
     {
+        public HoldCost HoldCost => HostRegionLocks.HostOfThisProcess.HoldCost;
+
         internal int NonWaitingPresenceHolds;
 
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) =>

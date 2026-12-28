@@ -90,6 +90,10 @@ internal static class HostRegionLocks
     /// relies on a <c>FileShare.None</c> open, which on Unix is a <c>flock</c> .NET drops when the file system refuses it.</summary>
     internal const long McsStartByte = RegionBase + 0x104;
 
+    /// <summary>"This endpoint keeps the locks of some records in a log": held shared by an endpoint of a host that walks its locks, for as long as
+    /// it has a log (<see cref="BoundedRecordLocks"/>).</summary>
+    internal const long LockLogByte = RegionBase + 0x105;
+
     /// <summary>The endpoint the <see cref="EntryMutexByte"/> of the physical file at <paramref name="hostPath"/> is held through:
     /// a lock file in the file's lock directory, on every host, needing no handle on the file
     /// (<see cref="SidecarRegionLocks.ForPath"/>).</summary>
@@ -113,8 +117,8 @@ internal static class HostRegionLocks
     /// key value, a sequential ordinal: <c>FileConnector.LastReadRecordId</c>), placed in the record region.
     /// <para><b>Consecutive numbers have consecutive bytes.</b> The digits an identity ends with, <see cref="NumberDigits"/> at most, are a number
     /// that is the byte's place in a block, and the rest of the identity chooses the block. A transaction holds the lock of every record it reads (§2023:9.1.16), and
-    /// Linux walks the list of a file's locks at every request but keeps adjacent locks of one holder as one entry, so the time of a request
-    /// does not grow with the records a sequential READ has passed.</para>
+    /// Linux walks the list of a file's locks at every request but keeps adjacent locks of one holder as one entry, so the records a sequential READ has passed
+    /// are one entry. Records that lie apart are bounded by <see cref="BoundedRecordLocks"/>.</para>
     /// <para><b>The block is a hash</b> because a prime key may be any length, and it must be the same in every process, which
     /// <see cref="string.GetHashCode()"/> is not: SHA-256 of the rest's UTF-16 code units and the count of the digits. An identity with no such digits is hashed whole
     /// into the upper half of the region (59 bits); the blocks are the lower half (39 bits, each of 2^20 bytes). Two distinct records of one file share a byte with
@@ -192,8 +196,14 @@ internal static class HostRegionLocks
     /// <summary>Make the endpoint of a connector whose <paramref name="handle"/> is open on
     /// <paramref name="hostPath"/> through the host of this process, or, in a witness, the host
     /// <see cref="Forcing"/> named.</summary>
-    internal static RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) =>
-        (Forced.Value ?? HostOfThisProcess).Open(handle, hostPath, writable);
+    internal static RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable)
+    {
+        var host = Forced.Value ?? HostOfThisProcess;
+        var endpoint = host.Open(handle, hostPath, writable);
+        return host.HoldCost == HoldCost.Independent
+            ? endpoint
+            : new BoundedRecordLocks(endpoint, HostFileIdentity.PathOf(handle) ?? hostPath, adjacentAreOne: host.HoldCost == HoldCost.PerRun);
+    }
 
     /// <summary>A witness seam, as <see cref="RunUnitFileLock.Take(IColumnLockHost?, string, FileSharing, FileOpenMode, out RunUnitFileLock?, bool)"/>
     /// is for the file lock: every connector opened on this async flow, until the scope is disposed, gets its endpoint

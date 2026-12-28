@@ -640,6 +640,8 @@ public sealed class MessageControlTests : IDisposable
     /// liveness region and throws past <see cref="HangBound"/>, the witness's stand-in for a draw that never ends.</summary>
     private sealed class UnobservableHost : IRegionLockHost
     {
+        public HoldCost HoldCost => HoldCost.Independent;
+
         internal const int HangBound = 10_000;
 
         internal int LivenessHolds;
@@ -726,6 +728,8 @@ public sealed class MessageControlTests : IDisposable
 
     internal sealed class UnavailableHost : IRegionLockHost
     {
+        public HoldCost HoldCost => HoldCost.Independent;
+
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new Endpoint(writable);
 
         /// <summary>An endpoint whose every operation answers <see cref="RegionLockResult.Unavailable"/>, as a file system with no locks does.</summary>
