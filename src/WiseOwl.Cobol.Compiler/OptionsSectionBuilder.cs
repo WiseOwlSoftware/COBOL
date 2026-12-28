@@ -24,8 +24,9 @@ internal static class OptionsSectionBuilder
 {
     /// <summary>One row of the table: the property it reads, the name it prints, and the spelling of a value of it. A row is
     /// <see cref="ListingOptionOrigin.Default"/> when its value is spelled as the default options' is, unless
-    /// <paramref name="IsDefault"/> decides it: the source, which has no default, and a default derived from another value (the
-    /// output path), which is the default when the option was not given, whatever it derives to.</summary>
+    /// <paramref name="IsDefault"/> decides it: the source, which has no default; a default derived from another value (the
+    /// output path), which is the default when the option was not given, whatever it derives to; and the listing, whose default is the
+    /// edition's.</summary>
     /// <param name="Property">The name of the property of <see cref="CompilerDriver.Options"/> the row reads.</param>
     /// <param name="Name">The option as the listing prints it.</param>
     /// <param name="Value">The value as the listing prints it.</param>
@@ -94,7 +95,7 @@ internal static class OptionsSectionBuilder
         }),
         new(nameof(CompilerDriver.Options.BuildReportPath), "--build-report", o => o.BuildReportPath ?? "none"),
         new(nameof(CompilerDriver.Options.CheckOnly), "check-only", o => OnOff(o.CheckOnly)),
-        new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null)),
+        new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null), o => o.Listing is not null == o.Edition.RequiresSourceListing),
     ];
 
     /// <summary>The rows of the listing request (<see cref="CompilerDriver.Options.Listing"/>), after the row that says a listing

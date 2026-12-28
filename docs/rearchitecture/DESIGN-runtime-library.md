@@ -493,8 +493,16 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   on it that a sibling's own `FileShare.None` handle would then be refused by. The lock is unlocked explicitly
   before the descriptor closes, so a `fork` holding a copy of it until its `exec` cannot make a CLOSEd lock outlive
   the CLOSE.
+- **The connector's own handle is opened with `open(2)` too (`HostStream.Open`, `LinuxHostHandle`).** .NET takes the
+  share mode of every handle as a `flock` and offers no way to leave it out for one. NFS, SMB and 9P (the Windows
+  drives of WSL) carry a `flock` as a byte-range lock of the WHOLE file, the region map's bytes included, so there a
+  connector's share mode and its own column refuse each other and every OPEN OUTPUT answers `61`. `LinuxHostHandle`
+  asks the file system's type (`fstatfs`): on those it takes the share mode as an OFD range lock over the bytes below
+  2^62, which meets every other handle's share mode, and an outside `flock`, and nothing of the region map; on every
+  other file system it takes the `flock` .NET would. The modes, the failures and the order (share mode, then
+  truncation) are .NET's, held to it by `HostStreamTests`.
 - **Every native call of the runtime is declared once, in `Interop/`.** `LibC`
-  (`open`, `close`, `fsync`, `fcntl`, `statx`, `geteuid`) and `Kernel32` (`LockFileEx`, `UnlockFileEx`, `GetFileType`,
+  (`open`, `close`, `fsync`, `fcntl`, `flock`, `fstatfs`, `ftruncate`, `posix_fadvise`, `statx`, `geteuid`) and `Kernel32` (`LockFileEx`, `UnlockFileEx`, `GetFileType`,
   `GetFileInformationByHandleEx`, `GetVolumeInformationByHandleW`, `CreateFileW`) and `NtDll` (`NtQueryVolumeInformationFile`)
   are source-generated `[LibraryImport]` bindings with their string
   marshalling and library search stated in the declaration (System32 for `kernel32` and `ntdll`; `SafeDirectories` for `libc`, which

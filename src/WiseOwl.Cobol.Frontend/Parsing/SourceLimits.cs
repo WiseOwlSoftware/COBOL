@@ -79,7 +79,7 @@ internal sealed class SourceLimits
         }
         if (rule is CobolParserCore.SendingOperandContext { ChildCount: > 0 } or CobolParserCore.ReceivingIdentifierContext && IsIdentifiedOnce(rule) && (_identified += NamesAndNumbers(rule)) > IdentifiedOperands)
             throw new SourceLimitException(rule.Start, $"the operands of this statement have more than {IdentifiedOperands} names and numbers, those in subscripts and reference modifiers included; divide it into several");
-        if (rule.exception is null && rule is CobolParserCore.AddStatementContext or CobolParserCore.SubtractStatementContext && rule.ChildCount > Operators)
+        if (rule.exception is null && OperandsOf(rule) > Operators)
             throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} operands; divide it into several");
         if (rule.exception is null && rule is CobolParserCore.CallUsingPhraseContext or CobolParserCore.InvokeUsingContext && rule.ChildCount - 1 > Operators)
             throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} arguments; pass them as the items of a group");
@@ -90,6 +90,17 @@ internal sealed class SourceLimits
                 throw new SourceLimitException(rule.Start, $"this {unit} has more than {most} formal parameters; make them the items of a group");
         }
     }
+
+    /// <summary>The operands written in an ADD or SUBTRACT, sent and receiving, each once; 0 for another rule.</summary>
+    private static int OperandsOf(ParserRuleContext rule) => rule switch
+    {
+        CobolParserCore.AddStatementContext add => add.sendingOperand().Length + (add.addToPhrase()?.arithmeticPhraseOperand().Length ?? 0) + Receivers(add.arithmeticGivingPhrase()),
+        CobolParserCore.SubtractStatementContext subtract => subtract.sendingOperand().Length + (subtract.subtractFromPhrase()?.arithmeticPhraseOperand().Length ?? 0)
+            + Receivers(subtract.arithmeticGivingPhrase()),
+        _ => 0,
+    };
+
+    private static int Receivers(CobolParserCore.ArithmeticGivingPhraseContext? giving) => giving?.receivingArithmeticOperand().Length ?? 0;
 
     /// <summary>Nothing is open.</summary>
     public void Reset() => _nested = _expressions = _operators = _identified = 0;
