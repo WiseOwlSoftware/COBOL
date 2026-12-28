@@ -1439,7 +1439,7 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   that accepts the edition and whose header names a row of that edition's own text (at 2002 and 2023, every test of `cases/` accepted or flagged there, `measurements.WHOLE_POPULATION`: GnuCOBOL at 2002 is 3,205 tests; GnuCOBOL at 85: 2,150 tests, cobc 3.2.0, PASS 1,592, FAIL 535,
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
-  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `gnucobol-edition-unclaimed` (cited alike: a facility new in 2023, which no mode of the compiler claims: a feature request and no defect), `non-portable-test`, `wiseowl-expectation-defect`, or
+  one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2014:` at 2014, `§2023:` at 2023), `gnucobol-edition-unclaimed` (cited alike: a facility new in 2023, which no mode of the compiler claims: a feature request and no defect), `non-portable-test`, `wiseowl-expectation-defect`, or
   `unclassified` until it is decided. An UNLOCATED is recorded as `{"verdict": "UNLOCATED", "diagnostics": [...]}`: it is no failure, so it
   has no bucket, cause, citation or link and owes none, and it holds no test out of the suites (no cause could ever lift the hold). In
   WiseOwl's own record it is a FAIL, whose diagnostic belongs at the marked line. A cause is set per test from that test's own diff, re-run on the compiler and read
