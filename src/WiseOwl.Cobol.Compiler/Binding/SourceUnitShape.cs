@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -71,8 +72,8 @@ internal static class SourceUnitShape
     /// <summary>Screen one unit against its format. <paramref name="what"/> names the unit in the message
     /// (<c>FUNCTION-ID 'F'</c>); <paramref name="container"/> is the kind of the unit that contains it, or null for
     /// a unit of the compilation group itself.
-    /// <para>The parse gives a unit without an end marker the units written after it. The missing marker is then the fault, and that a function definition holds them, or is held, is
-    /// no other: <paramref name="container"/> is null for a unit in one without a marker, and what a unit without its marker holds is not asked.</para></summary>
+    /// <para>The parse may give a unit without an end marker the units written after it (<c>MissingProgramMarkers</c>). The missing marker is then the fault, and that a
+    /// function definition holds them, or is held, is no other: <paramref name="container"/> is null for a unit in one without a marker, and what a unit without its marker holds is not asked.</para></summary>
     internal static void Screen(string what, SourceUnitKind kind, SourceUnitKind? container, Core.ProgramUnitContext unit,
         EditionContext edition)
     {
@@ -99,13 +100,13 @@ internal static class SourceUnitShape
         // Where a unit lacks the end marker it must have, the units after it read as contained in it: the missing marker is the one error.
         var nested = unit.nestedProgram();
         foreach (var contained in nested)
-            if (!format.MayContain && unit.endProgramHeader() is not null)
+            if (!format.MayContain && unit.WrittenEnd() is not null)
                 Refuse(contained, DiagnosticArms.SourceUnitFormat.ContainsNoOtherSourceUnitFormat.With(what, format.Noun));
         if (format.MayContain && ContainedFollowProcedureDivision(edition) && nested.Length > 0 && unit.procedureDivision() is null)
             Refuse(nested[0], DiagnosticArms.SourceUnitFormat.ProgramDefinitionContainedProgramsFollowProcedure.With(what));
 
         // The end marker: required where the format prints it unbracketed, and the keyword is the format's own.
-        if (unit.endProgramHeader() is not { } end)
+        if (unit.WrittenEnd() is not { } end)
         {
             if (format.EndMarkerRequired)
                 Refuse(at, DiagnosticArms.SourceUnitFormat.EndMarkerRequiredFormatPrintsEnd.With(what, format.Noun,

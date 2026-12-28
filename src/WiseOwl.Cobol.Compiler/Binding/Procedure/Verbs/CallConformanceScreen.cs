@@ -73,7 +73,7 @@ internal sealed class CallConformanceScreen(BinderContext ctx, StatementBindCont
     /// <summary>Check the RETURNING item, or its absence, against the callee's returning item.</summary>
     internal void CheckReturning(Core.CallStatementContext call, CallTarget target, Place? returning)
     {
-        if (target.Callee is not { } calleeSig) return;
+        if (target.Callee is not { ReturningRefused: false } calleeSig) return;
         // §2023:14.9.4.3 SR25 → §2023:14.8.3, RETURNING items. SR25
         // makes §2023:14.8.3's rules apply to a Format-2 CALL, and wherever the callee's PD header is bound (the
         // AS NESTED containment table, or a program prototype's §2023:12.3.8.4 GR10a definition)

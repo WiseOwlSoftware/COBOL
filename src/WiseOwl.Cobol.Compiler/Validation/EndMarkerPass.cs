@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;                // EditionContext, the At(ParserRuleContext) cursor
 using WiseOwl.Cobol.Editions.Diagnostics;   // DiagnosticCatalog
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;     // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Validation;
@@ -27,9 +28,9 @@ using Core = CobolParserCore;
 /// paragraph. If the PROPERTY phrase is specified in the METHOD-ID paragraph, method-name-1 shall be
 /// omitted."</item>
 /// </list>
-/// <para>A missing marker is named by the PROGRAM that lacks it. The parse carries the marker that a contained program lacks where the
-/// containing one's shows it (<c>MissingEndMarkers</c>), and here such a marker is none (<see cref="Steps"/>). The grammar gives a contained program the next marker
-/// whatever it names, so <see cref="ScreenPrograms"/> reads the markers again as a sequence, each against the programs still open.</para>
+/// <para>A missing marker is named by the PROGRAM that lacks it. The stream carries the marker where the program ends
+/// (<c>MissingProgramMarkers</c>), and this pass reads the markers the source writes, as a sequence, each against the
+/// programs still open (<see cref="ScreenPrograms"/>).</para>
 /// <para>Why one walk, pre-bind. The grammar pairs every marker with the innermost open definition, so a wrong
 /// name, a reversed nesting or a missing marker parses: §2023:10.7.4 GR1 ("An end marker indicates the end of the
 /// specified source unit") then means the program does not say what the parse assumed. The rule lives here alone, for every
@@ -53,14 +54,13 @@ internal static class EndMarkerPass
     internal static void Run(Core.CompilationGroupContext tree, EditionContext edition)
     {
         var units = (tree.children?.OfType<ParserRuleContext>() ?? []).ToList();
-        // Consecutive program units are read as one text: a program without its marker may contain the ones written after it, and
-        // the grammar cannot tell.
+        // Consecutive program units are read as one text: a marker may end a program before the one it follows.
         var programs = new List<ProgramShape>();
         foreach (var unit in units)
         {
             if (unit is Core.ProgramUnitContext p)
             {
-                programs.Add(new(p.identificationDivision(), p.nestedProgram(), p.endProgramHeader()));
+                programs.Add(new(p.identificationDivision(), p.nestedProgram(), p.WrittenEnd()));
                 continue;
             }
             ScreenPrograms(programs, precedeAnother: true, edition);
@@ -128,11 +128,11 @@ internal static class EndMarkerPass
         var fid = body?.functionIdParagraph();
         if ((pid?.programName() ?? fid?.programName()) is not { } declared) return [];
         var inside = shape.Nested.SelectMany(static n =>
-            Steps(new(n.identificationDivision(), n.nestedProgram(), n.endProgramHeader()))).ToList();
+            Steps(new(n.identificationDivision(), n.nestedProgram(), n.WrittenEnd()))).ToList();
         var unit = new Unit(declared, (ParserRuleContext?)pid ?? fid!, pid is not null,
             (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null,
             [.. inside.Where(static s => s.Opens is not null).Select(static s => s.Opens!.Declared)]);
-        return shape.End?.programName() is { } marker && !VirtualTokens.IsVirtual(marker.Start)
+        return shape.End?.programName() is { } marker
             ? [new(unit, null), .. inside, new(null, marker)]
             : [new(unit, null), .. inside];
     }

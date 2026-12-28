@@ -737,7 +737,7 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:13.18.13.3 SR3", "§2023:13.18.13.3 SR3", null, null));
 
         public static readonly DiagnosticArm WiseOwlCobolProvidesCodedCharacterSet = new(DiagnosticCatalog.CodeSetClauseViolation,
-            "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file whose records hold national items only{1}; "
+            "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file {1}; "
             + "{2} ({rule0}: the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance "
             + "statement, DOC-A.3-27)",
             new ArmCitation("Annex B §2002:B.3 item 11", "Annex A §2023:A.3 item 27", "Annex B §2002:B.3 item 11", "Annex A §2014:A.3 item 21"));

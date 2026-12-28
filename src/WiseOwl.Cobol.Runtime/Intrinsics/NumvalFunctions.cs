@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
@@ -217,6 +218,23 @@ public static class NumvalFunctions
     /// r1b.6 leg, or null where the edition and mode state no such leg (the emitter's <c>ArithmeticModes.NumvalFCapacityExponent</c>).</param>
     [GeneratedCodeCallable]
     public static long TestNumvalF(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
+                                   bool embeddedSpacesIgnored = true, int? capacityExponent = null) =>
+        TestNumvalFText(text, commaMode, digitCap, exponentDigits, embeddedSpacesIgnored, capacityExponent);
+
+    /// <summary><see cref="TestNumvalF"/> of an argument examined where it stands: the first character in error ends it.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="digitCap">The §2023:15.95.4 RV1b sub-note cap, 31 native, 34 standard-decimal; the emitter's
+    /// <c>DigitCapFlag</c>, exactly as TEST-NUMVAL/TEST-NUMVAL-C already receive it (a hardcoded 31 would not
+    /// follow the mode's cap).</param>
+    /// <param name="exponentDigits">The edition's exponent width: 3 at 2002, 4 from 2014 (<see cref="NvfScan"/>).</param>
+    /// <param name="embeddedSpacesIgnored">Whether §2014:15.64.2 AR5 ignores an embedded space outside the significand's digits
+    /// (inside the exponent's digits, or after a lone decimal point before the first digit): from 2014, not at 2002, whose
+    /// figure alone admits spaces (<see cref="NvfScan"/>).</param>
+    /// <param name="capacityExponent">The largest adjusted exponent the mode's standard intermediate data item admits for the
+    /// r1b.6 leg, or null where the edition and mode state no such leg (the emitter's <c>ArithmeticModes.NumvalFCapacityExponent</c>).</param>
+    [GeneratedCodeCallable]
+    public static long TestNumvalFText(ExaminedText text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
                                    bool embeddedSpacesIgnored = true, int? capacityExponent = null)
     {
         // §2023:15.95.4 RV1b.6: a conforming scan can still carry the capacity
@@ -277,6 +295,16 @@ public static class NumvalFunctions
     /// 2014.</param>
     [GeneratedCodeCallable]
     public static long TestNumval(string text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) =>
+        TestNumvalText(text, commaMode, digitCap, spacesBeforeFirstDigitIgnored);
+
+    /// <summary><see cref="TestNumval"/> of an argument examined where it stands: the first character in error ends it.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="spacesBeforeFirstDigitIgnored">Whether the edition ignores a space before the first digit, as from
+    /// 2014.</param>
+    [GeneratedCodeCallable]
+    public static long TestNumvalText(ExaminedText text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) =>
         NvScan(text, commaMode, "", false, digitCap, allowGroup: false, spacesBeforeFirstDigitIgnored: spacesBeforeFirstDigitIgnored).ErrPos;
 
     /// <summary>TEST-NUMVAL-C (§2023:15.94.4): the §2023:15.93.4-shaped verdict over the §2023:15.68.3 NUMVAL-C formats,
@@ -299,6 +327,19 @@ public static class NumvalFunctions
     /// <param name="contentUnrestricted">Whether any character is admitted in the currency string, as in COBOL-85.</param>
     [GeneratedCodeCallable]
     public static long TestNumvalC(string text, string currency, bool commaMode = false, bool anycase = false,
+        int digitCap = 31, LocaleFacts? classification = null, bool contentUnrestricted = false) =>
+        TestNumvalCText(text, currency, commaMode, anycase, digitCap, classification, contentUnrestricted);
+
+    /// <summary><see cref="TestNumvalC"/> of an argument examined where it stands: the first character in error ends it.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="currency">Argument-2, the currency string, or the program's own when it is not written.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written, so the currency string matches in either case.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
+    /// <param name="contentUnrestricted">Whether any character is admitted in the currency string, as in COBOL-85.</param>
+    [GeneratedCodeCallable]
+    public static long TestNumvalCText(ExaminedText text, string currency, bool commaMode = false, bool anycase = false,
         int digitCap = 31, LocaleFacts? classification = null, bool contentUnrestricted = false)
     {
         // §2023:15.68.3 AR2 via §2023:15.94.3 AR1, an invalid runtime currency raises EC-ARGUMENT-FUNCTION; the
@@ -385,7 +426,7 @@ public static class NumvalFunctions
     /// §2023:15.68.3 AR4e). The figure already admits every space before the first digit but one after a lone decimal
     /// point, so that space is the one this decides: ignored from 2014 (" . 5" conforms), the first character in error at
     /// 85 and 2002, whose figure alone admits spaces (§1989:A.2.29.3 AR1, §2002:15.54.2 AR1; " . 5" → 3).</param>
-    private static NvParse NvScan(string text, bool commaMode, string currency, bool anycase,
+    private static NvParse NvScan(ExaminedText text, bool commaMode, string currency, bool anycase,
         int digitCap, bool allowGroup, LocaleFacts? classification = null, bool spacesBeforeFirstDigitIgnored = false)
     {
         // The figure brackets the currency (§2023:15.68.3 AR4a), so the content is read with it and, when that reading fails,
@@ -399,9 +440,10 @@ public static class NumvalFunctions
 
     /// <summary>One reading of the content for <see cref="NvScan"/>: with the currency string where the text has it, or, given an
     /// empty <paramref name="currency"/>, without one.</summary>
-    private static NvParse NvScanAs(string text, bool commaMode, string currency, bool anycase,
+    private static NvParse NvScanAs(ExaminedText argument, bool commaMode, string currency, bool anycase,
         int digitCap, bool allowGroup, LocaleFacts? classification, bool spacesBeforeFirstDigitIgnored)
     {
+        var text = new TextCursor(argument);
         char dec = commaMode ? ',' : '.';
         char group = commaMode ? '.' : ',';
         string cur = currency.Trim();                                 // r2: argument-2's edge spaces are ignored
@@ -411,7 +453,6 @@ public static class NumvalFunctions
         // CLASSIFICATION per §2023:15.57.4 RV3 when it has one), applied to the comparison images only: it is
         // length-preserving, so every error position stays ordinal in the original text (the
         // uppercase fold of OrdinalIgnoreCase would disagree with FIND-STRING and SUBSTITUTE).
-        string matchText = anycase ? CobolLocale.FoldLower(text, classification) : text;
         string matchCur = anycase ? CobolLocale.FoldLower(cur, classification) : cur;
         int n = text.Length, i = 0, digits = 0, frac = -1;
         Int128 unscaled = 0;
@@ -422,7 +463,8 @@ public static class NumvalFunctions
         // The at-most-once currency, at its r4a position: "matching character for character the currency string", so of a partly
         // matching string the characters that match conform, and the one that does not is the first in error ("EUX 5" with EUR → 3,
         // as "12CX" → 4 below); text that ends inside it is valid but incomplete (r1c, LENGTH+1).
-        int matched = matchText.AsSpan(i).CommonPrefixLength(matchCur);
+        var there = text.Span(i, Math.Min(cur.Length, n - i));
+        int matched = (anycase ? CobolLocale.FoldLower(there.ToString(), classification) : there).CommonPrefixLength(matchCur);
         i += matched;
         if (matched > 0 && matched < cur.Length) return new(i + 1, false, false, 0, 0);
         while (i < n && text[i] == ' ') i++;                          // spaces after the currency / before the first digit
@@ -508,10 +550,11 @@ public static class NumvalFunctions
     /// except between the first numeric digit and the last digit that precedes a letter 'E'"), false at 2002, whose figure
     /// alone admits spaces. <paramref name="capacityExponent"/> is the largest adjusted exponent of the r1b.6 leg, null
     /// where none applies.</summary>
-    private static NvfParse NvfScan(string text, bool commaMode, int digitCap, int exponentDigits, bool embeddedSpacesIgnored,
+    private static NvfParse NvfScan(ExaminedText argument, bool commaMode, int digitCap, int exponentDigits, bool embeddedSpacesIgnored,
                                     int? capacityExponent)
     {
         char dec = commaMode ? ',' : '.';
+        var text = new TextCursor(argument);
         int n = text.Length, i = 0, sig = 0, frac = -1, exp = 0;
         Int128 unscaled = 0;
         bool anyDigit = false, sawDot = false, pendingSpace = false, neg = false;

@@ -942,21 +942,15 @@ NOTEQUAL    : '<>' ;
 // A period is a separator only when a space follows it (§2023:8.3.5 SR3). The token is every period the literal and
 // PICTURE rules did not take; SeparatorRule reports one with no space after it (COBOL2632).
 DOT         : '.' ;
-// Inside a list region (an argument list, or a reference's subscripts) the ','/';'-plus-
-// space separator (§2023:8.3.5 rules 1/2) is a real token, the boundary must survive to the parser: a '(' right after it
-// opens a parenthesized argument or subscript, and the LPAREN whitelist action sees the separator (not the previous
-// operand's data-name) as the previous token, so `MAX(A * B, (C + 1) / 2, …)` (IF119A/IF123A) and
-// `HARRY (I - 3, 4, (X * 2) - 3)` (ISO Annex D.3.5.3) do not mis-lex the group as a subscript of the operand before
-// it. Outside list regions the action skips it (ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon,
-// immediately followed by a space, are separators that may be used anywhere the separator space is used") so it
-// is skipped exactly as the space is. One rule matches the separator everywhere and its action says which it is,
-// never a predicate choosing between two rules: a predicate on this rule would keep every
-// `, ` and `; ` of every compile off the cached DFA.
-// And inside a list region it is kept only where it marks a boundary between two items. The separator is
-// a space (§2023:8.3.5 SR2; §1985:IV.4.2.1 SR2), so it may stand wherever a space may: after an opening parenthesis and
-// before a closing one (SR8, SR9 of 1985), and around an arithmetic operator, which a space must surround (§2023:8.7.1).
-// There it separates no two items, and keeping it would make `W-E (, I)`, `W-E (I, )` and `W-E (I +, 1)` parse errors
-// (COBOL0001). ListItemBoundary decides, from the token before it and the character after it.
+// The comma or semicolon with a space after it is the space (ISO §2023:8.3.5 SR2: "The COBOL characters comma and semicolon,
+// immediately followed by a space, are separators that may be used anywhere the separator space is used";
+// §1985:IV.4.2.1 SR2), and the action skips it exactly as the space is. Inside a list region (an argument list, or a
+// reference's subscripts) it is a real token where the character after it would read otherwise without it: before a sign
+// that touches what follows, `MAX (A, -B)`, which begins an item there and is an operator after a space alone
+// (ListItemBoundary). Whether a '(' after it belongs to the name before it (`MAX (X, (1:2))`) or begins an item
+// (`MAX (A * B, (C + 1) / 2)`, `HARRY (I - 3, 4, (X * 2) - 3)` of ISO Annex D.3.5.3) is asked of the definitions, as after
+// a space. One rule matches the separator everywhere and its action says which it is, never a predicate choosing between two
+// rules: a predicate on this rule would keep every `, ` and `; ` of every compile off the cached DFA.
 LIST_SEPARATOR : [,;] [ \n]+ { OnListSeparator(); } ;
 // A comma NOT followed by whitespace is preserved for DECIMAL-POINT IS COMMA, where it is a numeric literal's
 // decimal point; anywhere else it is no separator (§2023:8.3.5 SR2) and SeparatorRule reports it (COBOL2631).

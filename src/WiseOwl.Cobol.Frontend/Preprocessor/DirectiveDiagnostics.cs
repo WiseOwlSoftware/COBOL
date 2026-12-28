@@ -107,13 +107,14 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag bag, string? sourcePath
             $">>DISPLAY UPON: {complaint} (ISO §2023:7.3.12.2, §2023:7.3.12.4 GR5)");
 
     /// <summary>COBOL2697: the directive at <see cref="At"/> stands within an unfinished COPY or REPLACE
-    /// statement.</summary>
-    public void WithinStatement(string statementKeyword, bool inPseudoText) =>
+    /// statement, which the message names by its line, with that of the pseudo-text delimiter that is open there.</summary>
+    public void WithinStatement(OpenStatement statement) =>
         Emit(DiagnosticCatalog.DirectiveWithinTextManipulationStatement.Code,
-            $"a compiler directive is specified within a {statementKeyword} statement — the statement has no separator "
-            + $"period before this line ({edition.CiteRuleFrom2002("§2002:7.2.2 SR8 b", "§2023:7.3.3 SR8 b", y2014: "§2014:7.3.2 SR8 b")})"
-            + (inPseudoText
-                ? $"; the line stands inside pseudo-text, which {(statementKeyword == "COPY"
+            $"a compiler directive is specified within a {statement.Keyword} statement — the statement begins at line {statement.Begins.Line} "
+            + (statement.PseudoTextOpens is { } opens ? $"and the pseudo-text that == opens at line {opens.Line} is not closed" : "and has no separator period")
+            + $" before this line ({edition.CiteRuleFrom2002("§2002:7.2.2 SR8 b", "§2023:7.3.3 SR8 b", y2014: "§2014:7.3.2 SR8 b")})"
+            + (statement.PseudoTextOpens is not null
+                ? $"; the line stands inside pseudo-text, which {(statement.Keyword == "COPY"
                     ? edition.CiteFrom2002("§2002:7.1.2.2 SR13", "§2023:7.2.3.3 SR10", y2014: "§2014:7.2.2.2 SR12")
                     : edition.CiteFrom2002("§2002:7.1.3.2 SR11", "§2023:7.2.4.3 SR10", y2014: "§2014:7.2.3.2 SR10"))} "
                 + "also forbids: \"Compiler directive lines shall not be specified within pseudo-text-1, pseudo-text-2, "

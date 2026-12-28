@@ -149,6 +149,9 @@ internal static class NameStems
     public static readonly NameStem InspectImage = new("__ins", NameSequence.Inspect);
     public static readonly NameStem InspectOperand = new("__insOp", NameSequence.Inspect, Indices: 1);
     public static readonly NameStem InspectCounts = new("__cnt", NameSequence.Inspect);
+    /// <summary>The part of identifier-1 the statement changed, and the position it starts at.</summary>
+    public static readonly NameStem InspectChanged = new("__insNew", NameSequence.Inspect);
+    public static readonly NameStem InspectChangedAt = new("__insAt", NameSequence.Inspect);
 
     // ── keyed and record I-O ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem KeyedStatus = new("__kst", NameSequence.Keyed);

@@ -183,7 +183,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-MCS-ARG** (determination): a message-tag argument is checked like a pointer
 - **D-NATIONAL-ARGUMENT** (determination): a national item and an alphanumeric item opposite each other in a CALL without a prototype ([§2023:14.8.2.3.2 GR1](../../../../standard/2023/clause-14-8/#14-8-2-3-2-gr1), [§2023:14.2.3 GR8](../../../../standard/2023/clause-14-2/#14-2-3-gr8))
 - **D-NONCONFORMING-ACTIVATION** (determination): under --conformance-checking off an activation whose argument or returning item does not conform crosses by the MOVE ([§2023:4.2.2](../../../../standard/2023/clause-4/#4-2-2), [§2023:14.2.3 GR9](../../../../standard/2023/clause-14-2/#14-2-3-gr9), [§2023:9.3.6](../../../../standard/2023/clause-9/#9-3-6))
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-SEQ** (determination): the statement-sequence placement rules, and what "a discreet block of code" is
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **D-VGB** (determination): a BY REFERENCE formal's FIXED table stored past the capacity of the argument's dynamic-capacity table creates the occurrences the callee stored into

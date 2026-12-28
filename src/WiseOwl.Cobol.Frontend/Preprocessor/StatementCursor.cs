@@ -62,32 +62,6 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         return -1;
     }
 
-    /// <summary>The COPY or REPLACE statement that <paramref name="text"/> ends inside (its keyword and its position)
-    /// or null when every statement the text starts is finished. A statement ends at its separator period (§2023:7.2.3.4 GR6,
-    /// the REPLACE general formats of §2023:7.2.4.2 both end with their period), and a period inside pseudo-text is a text-word of the operand and ends nothing, so
-    /// the walk is the statements' own: the same <see cref="TextWordScanner"/> words, a statement opened by the keyword
-    /// <see cref="FindStatementKeyword"/> finds, the pseudo-text delimiters toggling. The text-manipulation driver asks it of the
-    /// text before each compiler directive line (§2023:7.3.3 SR8b): "within a source text manipulation statement", so the question has one answer for COPY and REPLACE alike. <c>InPseudoText</c> says the text ends
-    /// between a pair of pseudo-text delimiters: the place §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 bar a directive line from appearing.</summary>
-    internal static (string Keyword, int Start, bool InPseudoText)? OpenStatementAt(string text, EditionInfo edition)
-    {
-        int pos = 0;
-        string? keyword = null;
-        int start = -1;
-        bool inPseudoText = false;
-        while (TextWordScanner.TryNext(text, ref pos, out var word, edition.HasCompilerDirectives))
-        {
-            if (keyword is null)
-            {
-                if (word.IsWord("COPY")) (keyword, start) = ("COPY", word.Start);
-                else if (word.IsWord("REPLACE")) (keyword, start) = ("REPLACE", word.Start);
-            }
-            else if (word.Kind == TextWordKind.PseudoTextDelimiter) inPseudoText = !inPseudoText;
-            else if (!inPseudoText && word.IsSeparatorPeriod) keyword = null;
-        }
-        return keyword is null ? null : (keyword, start, inPseudoText);
-    }
-
         public string Text { get; } = mapped.Text;
 
         /// <summary>Each word the statement consumed and what it was read as, in the order written, its keyword first; null when
@@ -182,11 +156,28 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
             }
         }
 
-        /// <summary>Report a syntax error (the statement's first only).</summary>
+        // The line the statement's keyword ends on, then the last line of the statement asked for a directive line, and the first one that is.
+        private int _asked = mapped.LineIndexAt(pos) - 1;
+        private int? _directive;
+
+        /// <summary>Whether a compiler directive line stands in the statement before position <paramref name="at"/>. That line is refused
+        /// (COBOL2697) by a message that names the statement and says what of it is not finished there, so what the parse meets past it
+        /// is told by that message.</summary>
+        public bool IsPastDirective(int at)
+        {
+            int line = mapped.LineIndexAt(Math.Clamp(at, 0, Text.Length));
+            while (_directive is null && _asked < line)
+                if (mapped.Lines[++_asked].IsDirectiveInStatement) _directive = _asked;
+            return _directive < line;
+        }
+
+        /// <summary>Report a syntax error (the statement's first only, and none past a directive line that is refused:
+        /// <see cref="IsPastDirective"/>).</summary>
         public void Error(int at, string message)
         {
             if (HasError) return;
             HasError = true;
+            if (IsPastDirective(Math.Max(at, Pos))) return;
             diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.TextManipulationStatementSyntax.Code,
                 $"{statement} statement: {message} ({clause})", mapped.LocateAt(Math.Min(at, Math.Max(0, Text.Length - 1))),
                 default);

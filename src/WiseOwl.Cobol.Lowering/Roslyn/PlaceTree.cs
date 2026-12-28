@@ -253,6 +253,7 @@ internal sealed partial class PlaceTree
         // sending read (§2023:14.2.3 GR8: the formal occupies the argument's storage, which the caller wrote through its own DYNAMIC LENGTH clause)
         MemberPlace m when PlaceFacts.ReadsForeignDynamicLength(m.Item) =>
             _b.Call(RuntimeRefs.CobolDynString.Agree, null, Value(Walk(m.Path, AccessDir.Sending)), _b.Constant(Int, m.Item.DynMaxSize)),
+        MemberPlace { Item.HeldInPlace: true } held => InPlaceText.AsString(_b, Value(Walk(held.Path, AccessDir.Sending))),
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
         RedefViewPlace { Coding: null } v => WindowRead(v, v.Width),
@@ -313,6 +314,7 @@ internal sealed partial class PlaceTree
         if (p.Item.IsAsIfElementary && p is MemberPlace _ or DynTablePlace _ or OdoGroupPlace _) return ElementaryWrite(p, rhs, AccessDir.Receiving);
         return p switch
         {
+            MemberPlace { Item.HeldInPlace: true } held => Store(Walk(held.Path, AccessDir.Sending), InPlaceText.Text(_b, rhs)),
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => AfterValue(d, rhs, value => Store(Walk(d.Path, AccessDir.Receiving), value)),
             RedefViewPlace v => WriteView(v, rhs),
@@ -521,14 +523,15 @@ internal sealed partial class PlaceTree
 
     /// <summary>The store of <paramref name="characters"/> into the slice <paramref name="r"/>: <c>CobolString.SpliceInto</c> of its inner item's characters at the slice's
     /// leftmost position and length, written back into the inner item (§2023:8.4.3.3.4 GR5: the slice is a subset of identifier-1's storage). The splice is the §2023:14.6.8 alignment of the slice's own run-time length, so a storing family passes its characters unfitted. A
-    /// boolean slice takes them as boolean positions (determination D-B5) and is padded with boolean zero (§2023:14.6.8.6); a <paramref name="repeat"/> store is the fill.</summary>
-    private EmitStmt SliceWrite(RefModPlace r, EmitExpr characters, bool repeat)
+    /// boolean slice takes them as boolean positions (determination D-B5) and is padded with boolean zero (§2023:14.6.8.6); a <paramref name="repeat"/> store is the fill. <paramref name="positions"/> is the slice's length where the statement
+    /// fixed it already.</summary>
+    private EmitStmt SliceWrite(RefModPlace r, EmitExpr characters, bool repeat, EmitExpr? positions = null)
     {
         bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
         var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
         EmitStmt Splice(EmitExpr taken)
         {
-            ImmutableArray<EmitExpr> slice = [SliceStart(r), SliceLength(r), taken, _b.Constant(Char, boolean ? '0' : ' '), _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)];
+            ImmutableArray<EmitExpr> slice = [SliceStart(r), positions is null ? SliceLength(r) : ToOccurrence(positions), taken, _b.Constant(Char, boolean ? '0' : ' '), _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)];
             // a slice of a view of characters is stored where it stands, whatever the length of the item
             return ViewInPlace(r.Inner, AccessDir.Receiving) is { } v
                 ? PartWrite(v, v.Kernels.StoreSlice, [v.At, v.Size, .. slice])
@@ -559,8 +562,8 @@ internal sealed partial class PlaceTree
         _ => null,
     };
 
-    /// <summary><see cref="ViewInPlace"/> of characters or national positions, and the operations the operands of a STRING (§2023:14.9.43.4 GR7) and an UNSTRING
-    /// (§2023:14.9.48.4 GR11) have on them. Neither statement takes an item of usage bit.</summary>
+    /// <summary><see cref="ViewInPlace"/> of characters or national positions, and the operations the receiver of a STRING (§2023:14.9.43.4 GR7)
+    /// has on them. The statement takes no item of usage bit.</summary>
     private (PartwiseView View, TextKernels Kernels)? CharactersInPlace(Place p, AccessDir dir) => ViewInPlace(p, dir) is { Kernels.Text: { } text } v ? (v, text) : null;
 
     private PartwiseView DynamicInPlace(RedefViewPlace v, DynSlotWindow slot, AccessDir dir)
@@ -620,17 +623,16 @@ internal sealed partial class PlaceTree
     /// <summary>The operations on part of a view for one kind of position, and the carrier of a view of a cell; <paramref name="Text"/> is null for bits.</summary>
     private sealed record PartKernels(AreaKernel Slice, AreaKernel StoreSlice, MethodRef Carrier, TextKernels? Text);
 
-    /// <summary>The further operations on a view of characters or national positions: the operands of STRING and UNSTRING.</summary>
-    private sealed record TextKernels(AreaKernel SliceAt, AreaKernel StringTransfer, AreaKernel UnstringFrom);
+    /// <summary>The further operations on a view of characters or national positions: the receiver of a STRING.</summary>
+    private sealed record TextKernels(AreaKernel SliceAt, AreaKernel StringTransfer);
 
     private static readonly PartKernels CharacterKernels = new(new(RuntimeRefs.StorageCell.Slice, RuntimeRefs.CharacterArea.Slice),
         new(RuntimeRefs.StorageCell.StoreSlice, RuntimeRefs.CharacterArea.StoreSlice), RuntimeRefs.StorageCell.Carrier, new TextKernels(new(RuntimeRefs.StorageCell.SliceAt, RuntimeRefs.CharacterArea.SliceAt),
-        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer), new(RuntimeRefs.StorageCell.UnstringFrom, RuntimeRefs.CharacterArea.UnstringFrom)));
+        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer)));
 
     private static readonly PartKernels NationalKernels = new(new(RuntimeRefs.StorageCell.NationalSlice, RuntimeRefs.CharacterArea.NationalSlice),
         new(RuntimeRefs.StorageCell.StoreNationalSlice, RuntimeRefs.CharacterArea.StoreNationalSlice), RuntimeRefs.StorageCell.NationalCarrier, new TextKernels(new(RuntimeRefs.StorageCell.NationalSliceAt, RuntimeRefs.CharacterArea.NationalSliceAt),
-        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer),
-        new(RuntimeRefs.StorageCell.NationalUnstringFrom, RuntimeRefs.CharacterArea.NationalUnstringFrom)));
+        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer)));
 
     private static readonly PartKernels BitKernels = new(new(RuntimeRefs.StorageCell.BitSlice, RuntimeRefs.CharacterArea.BitSlice),
         new(RuntimeRefs.StorageCell.StoreBitSlice, RuntimeRefs.CharacterArea.StoreBitSlice), RuntimeRefs.StorageCell.BitCarrier, Text: null);
@@ -645,6 +647,40 @@ internal sealed partial class PlaceTree
 
     /// <summary>The carrier of the formal <paramref name="m"/> (<see cref="FormalInPlace"/>).</summary>
     private EmitExpr FormalCarrier(MemberPlace m) => Walk(m.Path, AccessDir.Sending).Carrier ?? throw Unbuilt("the carrier of a formal reached through no carrier");
+
+    /// <summary>The store of <paramref name="image"/>, all the characters of <paramref name="slice"/> a statement examined and changed (INSPECT), a local. The item was examined as a sending operand
+    /// (§2023:14.9.22.4 GR1), so a slice to the end of an occurs-depending group ends here where it ended then, and not at the group's maximum length.</summary>
+    public EmitStmt WriteExamined(RefModPlace slice, EmitExpr image) => SliceWrite(slice, image, repeat: false, positions: _b.Call(StringLength, image));
+
+    /// <summary>Whether the positions of <paramref name="into"/> can be stored a part at a time, where they stand (<see cref="WriteChanged"/>).</summary>
+    public bool StoresParts(Place into)
+    {
+        var whole = into is RefModPlace r ? r.Inner : into;
+        return ViewInPlace(whole, AccessDir.Sending) is not null || whole is MemberPlace m && FormalInPlace(m);
+    }
+
+    /// <summary>The store of the part of <paramref name="into"/> (<see cref="StoresParts"/>) a statement that examined it changed: <paramref name="characters"/> from the 1-based position
+    /// <paramref name="leftmost"/> on, an <c>int</c> that is zero when nothing changed. The statement examined the item as a sending operand (INSPECT, §2023:14.9.22.4 GR1), so an
+    /// occurs-depending group is as long here as it was then. The item is the receiving operand whether or not a position changed.</summary>
+    public EmitStmt WriteChanged(Place into, EmitExpr leftmost, EmitExpr characters)
+    {
+        var whole = into;
+        EmitExpr position = leftmost;
+        if (into is RefModPlace slice)
+        {
+            whole = slice.Inner;
+            // the slice was examined, so its leftmost position is within the item
+            position = _b.Binary(BinaryOp.Subtract, _b.Binary(BinaryOp.Add, ToLong(PositionOf(slice.Start)), ToLong(leftmost)), LongConstant(1));
+            if (whole.Item.OperandPic is { Category: PicCategory.Boolean }) characters = _b.Call(BoolFromCharacters, null, characters);
+        }
+        ImmutableArray<EmitExpr> part = [ToOccurrence(position), ToOccurrence(_b.Call(StringLength, characters)), characters, _b.Constant(Char, ' '), _b.Constant(Bool, false), _b.Constant(Bool, false)];
+        var view = ViewInPlace(whole, AccessDir.Sending);
+        var store = _b.If(_b.Binary(BinaryOp.NotEqual, leftmost, _b.Constant(Int, 0)), _b.Block(_b.Do(
+            view is not null ? PartCall(view, AccessDir.Receiving, view.Kernels.StoreSlice, [view.At, view.Size, .. part])
+            : _b.Call(RuntimeRefs.TextViews.StoreSlice, null, [FormalCarrier((MemberPlace)whole), .. part]))));
+        // the element the receiving operand names is created here when it does not exist (§2023:8.5.1.9.3)
+        return _b.Block([.. ReferenceElements([into], AccessDir.Receiving), view is null ? store : Received(view.View, recordReceipt: true, store)]);
+    }
 
     /// <summary>The receiver of a STRING whose characters are stored where they stand, or null when <paramref name="into"/> has no such storage (<see cref="ViewInPlace"/>,
     /// <see cref="FormalInPlace"/>): each transfer then costs the characters it moves and never the receiver (§2023:14.9.43.4 GR7), and it has stored them when it ends, which is the
@@ -691,12 +727,6 @@ internal sealed partial class PlaceTree
     /// <summary>A receiver of a STRING stored in place (<see cref="StringReceiver"/>): the locals that locate it, its size in positions, and the statement that moves one sending
     /// operand, from the operand's characters, its delimiter, and the addresses of the pointer and the overflow flag.</summary>
     internal sealed record StringTarget(ImmutableArray<EmitStmt> Declared, EmitExpr Size, Func<ImmutableArray<EmitExpr>, EmitStmt> Transfer);
-
-    /// <summary>The sender of an UNSTRING examined where it stands (the runtime's <c>UnstringSender</c>), or null when <paramref name="from"/> has no such storage
-    /// (<see cref="ViewInPlace"/>, <see cref="FormalInPlace"/>), whose characters the statement then reads as a string.</summary>
-    public EmitExpr? UnstringSender(Place from) =>
-        CharactersInPlace(from, AccessDir.Sending) is var (v, kernels) ? PartCall(v, AccessDir.Sending, kernels.UnstringFrom, [v.At, v.Size])
-            : from is MemberPlace m && FormalInPlace(m) ? _b.Call(RuntimeRefs.TextViews.UnstringFrom, null, FormalCarrier(m)) : null;
 
     /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is, or a
     /// reference-modified part of such a view or of a formal (<c>TextViews.SliceCarrier</c>); null when
@@ -756,9 +786,11 @@ internal sealed partial class PlaceTree
     };
 
     /// <summary>The characters of a reference-modified slice's inner item: its read, which must be a string.</summary>
-    private EmitExpr SliceBase(RefModPlace r)
+    private EmitExpr SliceBase(RefModPlace r) => Characters(r.Inner);
+
+    private EmitExpr Characters(Place item)
     {
-        var characters = Read(r.Inner);
+        var characters = Read(item);
         return EmitTypeText.Is(characters.Type, Primitive.String) ? characters : throw Unbuilt($"the characters of a {EmitTypeText.Format(characters.Type)} reference-modified as a string");
     }
 
@@ -799,12 +831,13 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The test of <paramref name="p"/>'s own bounds with no read of its content, an <c>int</c> nothing uses
-    /// (<see cref="IdentifiedFragment.Bounds"/>): a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
+    /// (<see cref="IdentifiedFragment.Bounds"/>), and a call, for it stands as a statement: a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
     /// occurs-depending group's current extent, whose computation tests data-name-1 (§2023:13.18.38.4 GR7).</summary>
     public EmitExpr BoundsTest(Place p) => p switch
     {
         RefModPlace r => RefModStartOffset(new RefModSpec(r.Start, r.Length, r.AllowZeroLength), SlicedPositions(r)),
-        OdoGroupPlace o => CurrentPositions(o),
+        OdoGroupPlace { Item.GroupUsage: GroupUsage.Bit } o => CurrentPositions(o),
+        OdoGroupPlace o => CurrentChars(o),
         _ => throw new InvalidOperationException($"the bounds of a {p.GetType().Name}, which tests none of its own (ItemIdentification.TestsBounds)"),
     };
 
@@ -833,7 +866,11 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
-    private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : LengthInPlace(r.Inner) ?? _b.Call(StringLength, SliceBase(r));
+    private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : VaryingPositions(r.Inner);
+
+    /// <summary>The number of positions an item whose length is a run-time value has now, an <c>int</c>: where it stands when that tells it (<see cref="LengthInPlace"/>), else the
+    /// length of its read.</summary>
+    public EmitExpr VaryingPositions(Place item) => LengthInPlace(item) ?? _b.Call(StringLength, Characters(item));
 
     /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>.
     /// An offset of <c>int</c> terms alone (a leaf walk's own loop counter, <see cref="CSharpLocal"/>) adds as an <c>int</c> (<see cref="Arithmetic"/>) and needs no narrowing.</summary>

@@ -196,6 +196,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // padding); absent a VALUE the initial length is zero (§2023:8.6.4 second sentence, never a fixed-width fill).
         // A figurative VALUE other than `ALL literal` has length one (§2023:8.3.3.6.4 GR3b, FigurativeInitializer fills
         // pic.Length = 1 for the single-symbol X/N picture), so it initializes to a single fill character, not "".
+        if (item.HeldInPlace) return b.Default(InPlaceText.Examined);
         if (item.IsDynamicLength)
         {
             // §2023:13.4.4 GR1: "A data-item format or table format VALUE clause specified in the file

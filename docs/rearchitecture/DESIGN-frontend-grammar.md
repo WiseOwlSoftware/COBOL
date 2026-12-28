@@ -1363,6 +1363,11 @@ reference formats, and the only place source comments are recognized. Its model:
   (`MOVE "B" TO` then `A.`): the reference format's reading wins, the word is a header and the report is the missing period
   at it (COBOL3735 "begins in area A" stays the report for every area-A operand that writes no header). From COBOL-2002 on the
   set is empty and the parse and its diagnostics are unchanged.
+  **What else a source forgot and its tokens prove** the stream carries the same way (`VirtualTokens`), put there by `NewParser`
+  before the periods: the end marker of a class, interface, factory, object or method definition (`MissingEndMarkers`), the end
+  marker of a program or function another unit follows (`MissingProgramMarkers`; reported by the passes that judge the units, to
+  which `EndMarkerCst.WrittenEnd` shows a virtual marker as none), and the header of a division before its first section, statement,
+  procedure or method (`MissingDivisionHeaders`). The parse meets no fault there and needs no recovery.
   **The one half the pass cannot ask is the CONTINUATION line**: X3.23-1985 also requires "Area A of a
   continuation line must be blank" (§1985:IV.7.2.2; VCR row 7.35), the same
   `fixed-form-text-in-area-a-2002` row. A continued literal's tail is no token's start, and a resultant position has no
@@ -1724,7 +1729,9 @@ target:
   the recovery asks it before anything else: a rule that failed ends where the definition around it ends, no END that ends something else is taken for its marker, and no resynchronization passes it. So a
   word that begins no sentence is reported and its sentence skipped, the paragraph and the method going on; an END DECLARATIVES that nothing opened, or a declarative portion that has no end, is reported
   where it stands. A marker or a header paragraph without its period is given one before the next header or marker (`MissingPeriodStream`, COBOL0307), at every edition and in both forms. A contained program whose container's
-  marker shows that it lacks its own is given one (`MissingEndMarkers`, a virtual token, which `EndMarkerPass` counts as none and reports as COBOL2793), so the parse tree has the nest that the text shows.
+  marker shows that it lacks its own is given one (`MissingProgramMarkers`, a virtual token, which `EndMarkerPass` counts as none and reports as COBOL2793), so the parse tree has the nest that the text shows.
+  Two rules of `CobolErrorStrategy` carry this for every construct: `SkipsWhatBeginsNoSentence` for a sentence nothing begins, in a declarative section as in a paragraph, and `EndsWhereItsTextDoes` for a rule that
+  failed, a definition or a declarative portion or section (ISO §2023:14.3).
   A marker with a wrong word in it (`END PROGRM P2.`) is told by its last word, the name of an open definition: it is reported once, and is not a missing one. The header of a definition is never skipped as a stray word.
 - **A scope terminator after a wrong word belongs to the statement before the word** (§2023:14.5.3.2 GR1; `CobolErrorStrategy.UnterminatedBefore`), so the statement around it keeps its own terminator and its phrases.
 - ⛔ **What follows the period of an unclosed statement is no second fault** (`RecoveryLedger.ContinuesAStatementReportedUnclosed`). The phrases and the terminators of the statement reported by COBOL2996, and of each
@@ -3280,11 +3287,11 @@ argument list already had) records which open parens are LIST REGIONS — an arg
 function-name`, and after the literal-1 of an inline method invocation, `O :: "M" (A, B)`, written as a literal, a
 concatenation or a constant-name) or a
 reference's parenthesized tail (`REF_LPAREN`, typed by the `PreviousTokenCouldBeDataName` trigger).
-Inside a list region the §2023:8.3.5 SR2 separator survives as `LIST_SEPARATOR` where it is a BOUNDARY between
-two items — the token before it ends an item and the character after it begins one (`CobolLexer.ListItemBoundary`);
-after an opening parenthesis, an operator, a qualifier connective or another separator, and before a
-closing parenthesis or a spaced operator, it stands where only a space can and is skipped as the space is, so
-`T (, I)`, `T (I, )` and `T (I +, 1)` are `T (I)`, `T (I)` and `T (I + 1)` — and a sign that follows a separator
+Inside a list region the §2023:8.3.5 SR2 separator is the space it stands for and is skipped as one, so
+`T (, I)`, `T (I +, 1)`, `MAX (FUNCTION, MIN (A B) C)` and `MAX (X, (1:2))` are read as with a space, and whose a `(`
+after a name is stays the definitions' question (`WrittenListReader.ReadByDeclarations`). It survives as `LIST_SEPARATOR`
+only where the character after it would read otherwise without it: before a sign that touches what follows (`MAX (A, -B)`)
+and before a comma decimal without its integer part (`CobolLexer.ListItemBoundary`) — and a sign that follows a separator
 and touches its digits is retyped `SIGNED_INTEGERLIT` / `SIGNED_DECIMALLIT` (actions, never predicates);
 everything else is the DEFAULT vocabulary, so the grammar parses the list by juxtaposition, the shape `functionArgList`
 always had. That is the "minimal WS / sign-adjacency mechanism" Option A predicted, and nothing more.

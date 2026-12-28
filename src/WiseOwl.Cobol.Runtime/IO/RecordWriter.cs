@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using System.Text;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -189,28 +189,5 @@ internal sealed class RecordWriter : IDisposable
     {
         foreach (var (writer, _) in Live)
             if (!writer.TrySendWholeRecords()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
-    }
-
-    /// <summary>What ends a process without unwinding it (an interrupt from the terminal, a termination request, a terminal or
-    /// session that goes away, an exception no one handles) watched once per process and left to their default action after the records went out.</summary>
-    private static class UnwoundlessEnds
-    {
-        private static readonly object Watching = new();
-        private static volatile PosixSignalRegistration[]? _registrations;
-
-        public static void Watch()
-        {
-            if (_registrations is not null) return;
-            lock (Watching)
-            {
-                if (_registrations is not null) return;
-                var taken = new List<PosixSignalRegistration>();
-                foreach (var signal in new[] { PosixSignal.SIGINT, PosixSignal.SIGTERM, PosixSignal.SIGHUP, PosixSignal.SIGQUIT })
-                    try { taken.Add(PosixSignalRegistration.Create(signal, static _ => ReleaseAll())); }
-                    catch (Exception e) when (e is PlatformNotSupportedException or IOException) { }   // a host without the signal
-                _registrations = [.. taken];
-                AppDomain.CurrentDomain.UnhandledException += static (_, _) => ReleaseAll();   // the process ends without a CLOSE here too
-            }
-        }
     }
 }

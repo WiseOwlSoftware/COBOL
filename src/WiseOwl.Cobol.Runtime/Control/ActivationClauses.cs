@@ -59,16 +59,23 @@ internal static class ActivationClauses
     /// the pair has another difference: the two lengths, or that the slice's is known only when the program runs, so that no compile-time
     /// rule can find it to be the other's (§2023:14.8.1).</summary>
     private static string? SliceLengthDifference(ActivationDescription slice, ActivationDescription other, string sliceRole, string otherRole) =>
-        slice.Slice is SliceMeasure.None || other.AnyLength || !TypeIdentityText.Same(slice.AnyLengthClauses, other.AnyLengthClauses)
-        || HasLength(slice, other.Positions) ? null : LengthDifference(slice, other, sliceRole, otherRole);
+        !slice.Slice || other.AnyLength || !TypeIdentityText.Same(slice.AnyLengthClauses, other.AnyLengthClauses)
+        || SameLength(slice, other) ? null : LengthDifference(slice, other, sliceRole, otherRole);
 
     /// <summary>How the lengths of two items differ, for a refusal's reader; the empty string when they do not.</summary>
     internal static string LengthDifference(ActivationDescription item, ActivationDescription other, string itemRole, string otherRole) =>
-        item.Slice is SliceMeasure.MaximumExtent
-            ? $": the length of the reference-modified {itemRole} is known only when the program runs, and the {otherRole} has {other.Positions} positions"
-        : item.Positions != other.Positions
-            ? $": the {itemRole} has {item.Positions} positions and the {otherRole} has {other.Positions}"
-        : "";
+        (item.PositionsAreMaximum, other.PositionsAreMaximum) switch
+        {
+            (true, true) => $": the lengths of the {itemRole} and the {otherRole} are known only when the program runs",
+            (true, false) => KnownAtRunTime(item, itemRole, other, otherRole),
+            (false, true) => KnownAtRunTime(other, otherRole, item, itemRole),
+            _ => item.Positions == other.Positions ? "" : $": the {itemRole} has {item.Positions} positions and the {otherRole} has {other.Positions}",
+        };
+
+    private static string KnownAtRunTime(ActivationDescription varying, string role, ActivationDescription item, string itemRole) =>
+        varying.Slice
+            ? $": the length of the reference-modified {role} is known only when the program runs, and the {itemRole} has {item.Positions} positions"
+            : $": the length of the {role} is known only when the program runs, and the {itemRole} has {item.Positions} positions";
 
     /// <summary>A phrase §2023:14.8.2.3.2 "Additionally" d) relaxes opposite an ANY LENGTH formal: the PICTURE clause, whose
     /// length the formal's one-symbol picture does not state, and the ANY LENGTH clause itself (the compiler's
@@ -84,7 +91,7 @@ internal static class ActivationClauses
     /// with the ANY LENGTH clause, the corresponding formal parameter shall be described with the ANY LENGTH clause".
     /// The LOCALE phrase's external identification is compared too (3 e) 3. b.; "Additionally" a)).</summary>
     internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
-        (argument.Slice is not SliceMeasure.None
+        (argument.Slice
             ? SliceIsDescribedAs(argument, formal, clauses)
             : formal.AnyLength && !argument.AnyLength
             ? TypeIdentityText.Same(argument.AnyLengthClauses, formal.Clauses, clauses)
@@ -102,13 +109,13 @@ internal static class ActivationClauses
     private static bool SliceIsDescribedAs(ActivationDescription slice, ActivationDescription item, ConformanceClauses clauses) =>
         item.AnyLength
             ? TypeIdentityText.Same(slice.AnyLengthClauses, item.Clauses, clauses)
-            : item.AnyLengthClauses is { } ofAnyLength && TypeIdentityText.Same(slice.AnyLengthClauses, ofAnyLength, clauses) && HasLength(slice, item.Positions);
+            : item.AnyLengthClauses is { } ofAnyLength && TypeIdentityText.Same(slice.AnyLengthClauses, ofAnyLength, clauses) && SameLength(slice, item);
 
-    /// <summary>Whether <paramref name="item"/> is known to have <paramref name="positions"/> positions: the one answer to every rule that asks for the same
-    /// length (§2023:14.8.2.3.2, §2023:14.8.3.2, §2023:14.8.3.3). A slice whose length is a run-time value is not known to have them at compile
-    /// time, whatever the most it can have is.</summary>
-    internal static bool HasLength(ActivationDescription item, int positions) =>
-        item.Slice is not SliceMeasure.MaximumExtent && item.Positions == positions;
+    /// <summary>Whether two items are known to have the same number of positions: the one answer to every rule that asks for the same
+    /// length (§2023:14.8.2.3.2, §2023:14.8.3.2, §2023:14.8.3.3). An item whose length is a run-time value is not known to have another's at compile
+    /// time, whatever the most it can have is (<see cref="ActivationDescription.PositionsAreMaximum"/>).</summary>
+    internal static bool SameLength(ActivationDescription a, ActivationDescription b) =>
+        !a.PositionsAreMaximum && !b.PositionsAreMaximum && a.Positions == b.Positions;
 
     /// <summary>The ALIGNED half of "the same ... clauses": the same presence or absence of the clause, asked by the
     /// rules that name it (<see cref="ConformanceClauses.ComparesStrongAndAligned"/>).</summary>
@@ -149,7 +156,7 @@ internal static class ActivationClauses
     /// external identification ("Additionally" a)). A reference-modified receiving item is <paramref name="a"/>.</summary>
     internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b, ConformanceClauses clauses) =>
         string.Equals(a.Category, b.Category, StringComparison.Ordinal)
-        && (a.Slice is not SliceMeasure.None ? SliceIsDescribedAs(a, b, clauses) : TypeIdentityText.Same(a.Clauses, b.Clauses, clauses))
+        && (a.Slice ? SliceIsDescribedAs(a, b, clauses) : TypeIdentityText.Same(a.Clauses, b.Clauses, clauses))
         && SameAligned(a, b, clauses)
         && SameLocaleIdentification(a, b);
 
@@ -317,7 +324,7 @@ internal static class ActivationClauses
     internal static bool AsIfElementaryPartners(ActivationDescription a, ActivationDescription b)
     {
         static bool Partner(ActivationDescription group, ActivationDescription other) =>
-            HasLength(other, group.Positions)
+            SameLength(other, group)
             && (other.Shape is ActivationShape.AsIfElementaryGroup
                     ? string.Equals(other.Category, group.Category, StringComparison.Ordinal)
                     : other.Shape is ActivationShape.Elementary

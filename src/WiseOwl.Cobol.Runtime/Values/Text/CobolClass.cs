@@ -29,16 +29,39 @@ public static class CobolClass
     [GeneratedCodeCallable]
     public static bool IsNumeric(string? s)
     {
-        if (string.IsNullOrEmpty(s)) return false;
-        foreach (char c in s)
-            if (c is < '0' or > '9') return false;
-        return true;
+        return !string.IsNullOrEmpty(s) && AreDigits(s);
     }
+
+    private static bool AreDigits(ReadOnlySpan<char> s) => !s.ContainsAnyExceptInRange('0', '9');
+
+    /// <summary>A test of characters that stand together: whether each of them belongs to a class.</summary>
+    private delegate bool ClassTest(ReadOnlySpan<char> characters);
+
+    /// <summary>The class condition <paramref name="test"/> of a text examined where it stands: the first character that does not belong to the class ends it. A zero-length operand
+    /// is false (ISO §2023:8.8.4.4.4 GR1). Two code units that are one character are tested together.</summary>
+    private static bool Holds(in ExaminedText s, ClassTest test)
+    {
+        var text = new TextCursor(s);
+        for (int from = 0; from < text.Length;)
+        {
+            var characters = text.Rest(from);
+            if (characters.Length > 1 && from + characters.Length < text.Length && char.IsHighSurrogate(characters[^1])) characters = characters[..^1];
+            else if (characters.Length == 1 && from + 1 < text.Length && char.IsHighSurrogate(characters[0])) characters = text.Span(from, 2);
+            if (!test(characters)) return false;
+            from += characters.Length;
+        }
+        return text.Length > 0;
+    }
+
+    /// <summary><see cref="IsNumeric"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    [GeneratedCodeCallable]
+    public static bool IsNumericText(ExaminedText s) => Holds(s, AreDigits);
 
     /// <summary>The boolean class test (ISO §2023:8.8.4.4.4 GR3e): "the condition is true if the content of the data
     /// item referenced by identifier-1 consists entirely of the boolean values '0' and '1'". A zero-length operand
     /// is false, like every other class condition (§2023:8.8.4.4.4 GR1).
-    /// <para>The zero-length answer is why <see cref="HasNonBooleanPosition"/> exists beside this. §2023:14.6.13.2
+    /// <para>The zero-length answer is why <see cref="HasNonBooleanPosition(string?)"/> exists beside this. §2023:14.6.13.2
     /// rule 1 asks a nearly identical question of a boolean sending operand, but the two differ exactly at zero
     /// length, where the class condition is false while rule 1 has no content to call invalid (the clause's closing
     /// paragraph: "If the content of a sending operand is not referenced by a given execution of a statement, any
@@ -49,17 +72,21 @@ public static class CobolClass
     [GeneratedCodeCallable]
     public static bool IsBoolean(string? s) => !string.IsNullOrEmpty(s) && !HasNonBooleanPosition(s);
 
+    /// <summary><see cref="IsBoolean"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    [GeneratedCodeCallable]
+    public static bool IsBooleanText(ExaminedText s) => Holds(s, AreBooleans);
+
+    private static bool AreBooleans(ReadOnlySpan<char> s) => !s.ContainsAnyExceptInRange('0', '1');
+
     /// <summary>Does the value carry a position that is neither <c>'0'</c> nor <c>'1'</c>? The scan behind
     /// <see cref="IsBoolean"/> and behind <see cref="CobolBool.Sending"/>'s §2023:14.6.13.2 GR1 test, see the
     /// zero-length note there. A null value has no positions.</summary>
     /// <param name="s">The characters of the operand; null counts as empty.</param>
-    public static bool HasNonBooleanPosition(string? s)
-    {
-        if (s is null) return false;
-        foreach (char c in s)
-            if (c is not ('0' or '1')) return true;
-        return false;
-    }
+    public static bool HasNonBooleanPosition(string? s) => !AreBooleans(s);
+
+    /// <summary><see cref="HasNonBooleanPosition(string?)"/> of a text examined where it stands. A bit has a boolean value whatever it is.</summary>
+    internal static bool HasNonBooleanPosition(in ExaminedText s) => !s.IsBits && s.Length > 0 && !Holds(s, AreBooleans);
 
     /// <summary>ALPHABETIC under a CHARACTER CLASSIFICATION locale (ISO §2023:8.8.4.4.4 GR3 b1, "consists only of characters
     /// identified as alphabetic in locale category LC_CTYPE"): a Unicode letter, or a
@@ -73,12 +100,22 @@ public static class CobolClass
     [GeneratedCodeCallable]
     public static bool IsAlphabetic(string? s, Globalization.LocaleFacts? facts)
     {
+        return IsAlphabeticText(s, facts);
+    }
+
+    /// <summary><see cref="IsAlphabetic(string?, Globalization.LocaleFacts?)"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
+    [GeneratedCodeCallable]
+    public static bool IsAlphabeticText(ExaminedText s, Globalization.LocaleFacts? facts)
+    {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 b1 / §2023:12.3.6.4 GR7b");
-        if (facts is null || !facts.HasCultureData) return IsAlphabetic(s);
-        if (string.IsNullOrEmpty(s)) return false;
-        foreach (var r in s.EnumerateRunes())
-            if (!System.Text.Rune.IsLetter(r) && !IsOfCase(r, facts, upper: true) && !IsOfCase(r, facts, upper: false)) return false;
-        return true;
+        return facts is null || !facts.HasCultureData ? IsAlphabeticText(s) : Holds(s, characters =>
+        {
+            foreach (var r in characters.EnumerateRunes())
+                if (!System.Text.Rune.IsLetter(r) && !IsOfCase(r, facts, upper: true) && !IsOfCase(r, facts, upper: false)) return false;
+            return true;
+        });
     }
 
     /// <summary>ALPHABETIC-UPPER under a classification locale (§2023:8.8.4.4.4 GR3 d1, "uppercase alphabetic in LC_CTYPE",
@@ -88,8 +125,17 @@ public static class CobolClass
     [GeneratedCodeCallable]
     public static bool IsAlphabeticUpper(string? s, Globalization.LocaleFacts? facts)
     {
+        return IsAlphabeticUpperText(s, facts);
+    }
+
+    /// <summary><see cref="IsAlphabeticUpper(string?, Globalization.LocaleFacts?)"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
+    [GeneratedCodeCallable]
+    public static bool IsAlphabeticUpperText(ExaminedText s, Globalization.LocaleFacts? facts)
+    {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC-UPPER under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 d1 / §2023:12.3.6.4 GR7b");
-        return facts is null || !facts.HasCultureData ? IsAlphabeticUpper(s) : AreLettersOfCase(s, facts, upper: true);
+        return facts is null || !facts.HasCultureData ? IsAlphabeticUpperText(s) : Holds(s, characters => AreLettersOfCase(characters, facts, upper: true));
     }
 
     /// <summary>ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4 GR3 c1, the POSIX <c>lower</c> class): every
@@ -99,16 +145,24 @@ public static class CobolClass
     [GeneratedCodeCallable]
     public static bool IsAlphabeticLower(string? s, Globalization.LocaleFacts? facts)
     {
+        return IsAlphabeticLowerText(s, facts);
+    }
+
+    /// <summary><see cref="IsAlphabeticLower(string?, Globalization.LocaleFacts?)"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
+    [GeneratedCodeCallable]
+    public static bool IsAlphabeticLowerText(ExaminedText s, Globalization.LocaleFacts? facts)
+    {
         facts = facts?.Require(LocaleCategory.Ctype, "class condition ALPHABETIC-LOWER under the CHARACTER CLASSIFICATION", "ISO §2023:8.8.4.4.4 GR3 c1 / §2023:12.3.6.4 GR7b");
-        return facts is null || !facts.HasCultureData ? IsAlphabeticLower(s) : AreLettersOfCase(s, facts, upper: false);
+        return facts is null || !facts.HasCultureData ? IsAlphabeticLowerText(s) : Holds(s, characters => AreLettersOfCase(characters, facts, upper: false));
     }
 
     /// <summary>The one membership rule of ALPHABETIC-UPPER and ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4
     /// GR3 d1 and c1, the POSIX <c>upper</c> and <c>lower</c> classes): <paramref name="s"/> is non-empty and every
     /// character is of the asked case.</summary>
-    private static bool AreLettersOfCase(string? s, Globalization.LocaleFacts facts, bool upper)
+    private static bool AreLettersOfCase(ReadOnlySpan<char> s, Globalization.LocaleFacts facts, bool upper)
     {
-        if (string.IsNullOrEmpty(s)) return false;
         foreach (var r in s.EnumerateRunes())
             if (!IsOfCase(r, facts, upper)) return false;
         return true;
@@ -151,35 +205,46 @@ public static class CobolClass
     /// <param name="s">The characters of the operand; null counts as empty.</param>
     /// <param name="kind">The coded character set the characters have to belong to.</param>
     [GeneratedCodeCallable]
-    public static bool IsInCodedSet(string? s, CodedSetKind kind)
+    public static bool IsInCodedSet(string? s, CodedSetKind kind) => IsInCodedSetText(s, kind);
+
+    /// <summary><see cref="IsInCodedSet"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    /// <param name="kind">The coded character set the characters have to belong to.</param>
+    [GeneratedCodeCallable]
+    public static bool IsInCodedSetText(ExaminedText s, CodedSetKind kind) => kind switch
     {
-        if (string.IsNullOrEmpty(s)) return false;
-        switch (kind)
+        CodedSetKind.AllNative => s.Length > 0,
+        CodedSetKind.Ascii => Holds(s, static characters => !characters.ContainsAnyExceptInRange('\0', '\x7F')),
+        _ => Holds(s, AreScalarValues),
+    };
+
+    /// <summary>Well-formed UTF-16: no unpaired surrogate.</summary>
+    private static bool AreScalarValues(ReadOnlySpan<char> s)
+    {
+        for (int i = 0; i < s.Length; i++)
         {
-            case CodedSetKind.AllNative: return true;
-            case CodedSetKind.Ascii:
-                foreach (char c in s) if (c > 0x7F) return false;
-                return true;
-            default:   // ScalarValues: well-formed UTF-16 (no unpaired surrogate)
-                for (int i = 0; i < s.Length; i++)
-                {
-                    if (char.IsHighSurrogate(s[i]))
-                    {
-                        if (i + 1 >= s.Length || !char.IsLowSurrogate(s[i + 1])) return false;
-                        i++;
-                    }
-                    else if (char.IsLowSurrogate(s[i])) return false;
-                }
-                return true;
+            if (char.IsHighSurrogate(s[i]))
+            {
+                if (i + 1 >= s.Length || !char.IsLowSurrogate(s[i + 1])) return false;
+                i++;
+            }
+            else if (char.IsLowSurrogate(s[i])) return false;
         }
+        return true;
     }
 
     /// <summary>True if every character is A-Z, a-z, or space (ISO §2023:8.8.4.4).</summary>
     /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
-    public static bool IsAlphabetic(string? s)
+    public static bool IsAlphabetic(string? s) => !string.IsNullOrEmpty(s) && AreLetters(s);   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
+
+    /// <summary><see cref="IsAlphabetic(string?)"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    [GeneratedCodeCallable]
+    public static bool IsAlphabeticText(ExaminedText s) => Holds(s, AreLetters);
+
+    private static bool AreLetters(ReadOnlySpan<char> s)
     {
-        if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
         foreach (char c in s)
             if (c is not (>= 'A' and <= 'Z' or >= 'a' and <= 'z' or ' ')) return false;
         return true;
@@ -188,9 +253,15 @@ public static class CobolClass
     /// <summary>True if every character is A-Z or space.</summary>
     /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
-    public static bool IsAlphabeticUpper(string? s)
+    public static bool IsAlphabeticUpper(string? s) => !string.IsNullOrEmpty(s) && AreUpperCase(s);   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
+
+    /// <summary><see cref="IsAlphabeticUpper(string?)"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    [GeneratedCodeCallable]
+    public static bool IsAlphabeticUpperText(ExaminedText s) => Holds(s, AreUpperCase);
+
+    private static bool AreUpperCase(ReadOnlySpan<char> s)
     {
-        if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
         foreach (char c in s)
             if (c is not (>= 'A' and <= 'Z' or ' ')) return false;
         return true;
@@ -199,9 +270,15 @@ public static class CobolClass
     /// <summary>True if every character is a-z or space.</summary>
     /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
-    public static bool IsAlphabeticLower(string? s)
+    public static bool IsAlphabeticLower(string? s) => !string.IsNullOrEmpty(s) && AreLowerCase(s);   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
+
+    /// <summary><see cref="IsAlphabeticLower(string?)"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    [GeneratedCodeCallable]
+    public static bool IsAlphabeticLowerText(ExaminedText s) => Holds(s, AreLowerCase);
+
+    private static bool AreLowerCase(ReadOnlySpan<char> s)
     {
-        if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
         foreach (char c in s)
             if (c is not (>= 'a' and <= 'z' or ' ')) return false;
         return true;
@@ -248,11 +325,11 @@ public static class CobolClass
     /// <param name="s">The characters of the operand; null counts as empty.</param>
     /// <param name="members">Every character that belongs to the class.</param>
     [GeneratedCodeCallable]
-    public static bool IsInClass(string? s, string members)
-    {
-        if (string.IsNullOrEmpty(s)) return false;   // a zero-length operand: the class condition is false (ISO §2023:8.8.4.4.4 GR1)
-        foreach (char c in s)
-            if (!members.Contains(c)) return false;
-        return true;
-    }
+    public static bool IsInClass(string? s, string members) => IsInClassText(s, members);
+
+    /// <summary><see cref="IsInClass"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the operand.</param>
+    /// <param name="members">The characters of the class.</param>
+    [GeneratedCodeCallable]
+    public static bool IsInClassText(ExaminedText s, string members) => Holds(s, characters => !characters.ContainsAnyExcept(members));
 }

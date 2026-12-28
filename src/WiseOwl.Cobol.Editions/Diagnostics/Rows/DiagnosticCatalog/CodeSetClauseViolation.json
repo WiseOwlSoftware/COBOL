@@ -10,7 +10,8 @@
     "each class at most once (§2023:5.2.6.4) — or names a coded character set that WiseOwl COBOL provides no representation of on ",
     "a medium (Annex A §2023:A.3 item 27 — the CODE-SET clause is dependent upon a device capable of supporting the specified ",
     "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and ",
-    "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only."
+    "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only; UTF-16 and UCS-4 not for a line ",
+    "sequential file."
   ],
   "citation": "§2023:13.18.52.3 SR2",
   "rule1985": "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3",
@@ -33,7 +34,7 @@
     {
       "name": "WiseOwlCobolProvidesCodedCharacterSet",
       "template": [
-        "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file whose records hold national items only{1}; ",
+        "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file {1}; ",
         "{2} ({rule0}: the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance ",
         "statement, DOC-A.3-27)"
       ],
