@@ -53,12 +53,21 @@ public sealed class Refusal1985CitationTests
         Assert.DoesNotContain("§2023", d);
     }
 
-    [Fact]
-    public void ComputeOfASoleNonNumericLiteral_At2023_KeepsItsBooleanWording()
+    /// <summary>An alphanumeric literal is an operand of neither expression a COMPUTE takes from COBOL-2002 on (§2023:8.8.1.1, §2023:8.8.2), and the
+    /// receiver is numeric, so the statement is Format 1 and its operand is the fault.</summary>
+    [Theory]
+    [InlineData(2002, "ISO §2002:8.8.1")]
+    [InlineData(2014, "ISO §2014:8.8.1")]
+    [InlineData(2023, "ISO §2023:8.8.1.1")]
+    public void ComputeOfASoleNonNumericLiteral_From2002_IsANonNumericArithmeticOperand(int edition, string citation)
     {
-        string d = Joined("       01 A PIC S9(3).", "           COMPUTE A = \"5\".", 2023);
-        Assert.Contains("COBOL1511", d);
-        Assert.Contains("is not a valid boolean operand", d);
+        foreach (string phrase in new[] { "", " ON SIZE ERROR DISPLAY \"SE\"", " NOT ON SIZE ERROR DISPLAY \"NSE\"" })
+        {
+            string d = Joined("       01 A PIC S9(3).", $"           COMPUTE A = \"5\"{phrase}.", edition);
+            Assert.Contains("COBOL0844", d);
+            Assert.Contains(citation, d);
+            Assert.DoesNotContain("boolean", d);
+        }
     }
 
     /// <summary>The SIZE ERROR phrases are legal brackets of a Format 1 COMPUTE, and below COBOL-2002 a sole
@@ -80,25 +89,17 @@ public sealed class Refusal1985CitationTests
         Assert.DoesNotContain("§2023", d);
     }
 
-    [Theory]
-    [InlineData("ON SIZE ERROR DISPLAY \"SE\".")]
-    [InlineData("NOT ON SIZE ERROR DISPLAY \"NSE\".")]
-    public void ComputeOfASoleNonNumericLiteralWithASizeErrorPhrase_At2023_KeepsItsPhraseRefusal(string phrase)
-    {
-        string d = Joined("       01 A PIC S9(3).", $"           COMPUTE A = \"5\" {phrase}", 2023);
-        Assert.Contains("COBOL2269", d);
-        Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
-    }
-
     /// <summary>COBOL-2002 introduced Format 2 (§2002:14.8.7 p1: "assigns to one or more data items the
-    /// value of an arithmetic or boolean expression"), so from 2002 a sole nonnumeric literal is a Format 2 right side that
+    /// value of an arithmetic or boolean expression"), so from 2002 a sole boolean literal is a Format 2 right side that
     /// owns no SIZE ERROR phrase: the boundary of <c>ComputeFormats.PrintsBooleanFormat</c> is 2002, not 2014 or 2023.</summary>
     [Theory]
-    [InlineData(2002)]
-    [InlineData(2014)]
-    public void ComputeOfASoleNonNumericLiteralWithASizeErrorPhrase_From2002_KeepsItsPhraseRefusal(int edition)
+    [InlineData(2002, "ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData(2014, "ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData(2023, "ON SIZE ERROR DISPLAY \"SE\".")]
+    [InlineData(2023, "NOT ON SIZE ERROR DISPLAY \"NSE\".")]
+    public void ComputeOfASoleBooleanLiteralWithASizeErrorPhrase_From2002_IsRefusedForThePhrase(int edition, string phrase)
     {
-        string d = Joined("       01 A PIC S9(3).", "           COMPUTE A = \"5\" ON SIZE ERROR DISPLAY \"SE\".", edition);
+        string d = Joined("       01 A PIC 1(4).", $"           COMPUTE A = B\"1010\" {phrase}", edition);
         Assert.Contains("COBOL2269", d);
         Assert.Contains("this COMPUTE statement specifies a boolean-expression", d);
         Assert.DoesNotContain("COBOL0844", d);
