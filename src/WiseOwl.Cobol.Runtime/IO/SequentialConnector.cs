@@ -1431,7 +1431,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
         // '51': another transaction holds the end of the file (the print stream is covered too), or another file
         // connector holds the record's lock
-        if (EnterChange(JournalAppend, NextRecordId, out releaseStep, appends: true) is { } held) return Status = held;
+        if (EnterChange(JournalAppend, NextRecordId, out releaseStep) is { } held) return Status = held;
         EndTheLineTheFileEndsIn();
         return null;
     }
@@ -1447,28 +1447,14 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// in hand (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.15, rule 7).
     /// <para><paramref name="heldMeanwhile"/> asks again, with the record held, whether another transaction changed it since the step's test: it is
     /// needed where the step keeps nothing (a covered REWRITE), and from here on no one else can change the record before its image is journaled.</para>
-    /// <para>A change that <paramref name="appends"/> names a record that is not there, so no file connector has it locked (§2023:9.1.16). Another run unit's hold on
-    /// it is a READ's at the end of the file, which asks for the lock first and gives it back when it finds no record; it may be waiting for this very step to do so.
-    /// It is waited for and refuses nothing.</para></summary>
-    private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile = null, bool appends = false)
+    /// <para>A WRITE names a record that is not there yet, and nobody asks for the lock of such a record, or whether it is locked
+    /// (<see cref="ReadHoldingsGate"/>), so nothing refuses the hold on it.</para></summary>
+    private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile = null)
     {
         if (RecordHold is not { } hold) return enter(out releaseStep);
         string? refused = null;
         IDisposable? kept = null;
         string status = RetryDiscipline.RetryLoop(() =>
-        {
-            var answer = Attempt();
-            for (int wait = 1; appends && answer.HolderOutsideRunUnit && wait <= FileJournal.LongestPassingWait; wait *= 2)
-            {
-                Thread.Sleep(wait);
-                answer = Attempt();
-            }
-            return answer;
-        }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
-        releaseStep = kept;
-        return refused ?? (status == FileStatusCode.Success ? null : status);
-
-        RetryAttempt Attempt()
         {
             if ((refused = enter(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
             bool taken = false;
@@ -1485,7 +1471,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 return answer;
             }
             finally { if (taken) kept = new HeldChange(hold, step); else step?.Dispose(); }
-        }
+        }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
+        releaseStep = kept;
+        return refused ?? (status == FileStatusCode.Success ? null : status);
     }
 
     /// <summary>A change under its step with its record held: the record goes back before the step, so the next writer the step lets

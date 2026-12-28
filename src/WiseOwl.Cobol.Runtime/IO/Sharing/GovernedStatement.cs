@@ -94,10 +94,17 @@ internal readonly struct GovernedStatement : IDisposable
             // connector whose permanent error is in effect (NoLockQuestion).
             string peek = advancingOnLock || NoLockQuestion(setsLock) ? "" : read.PeekRecordId(c);
             // A sequential file's transactions hold their records in their journals, and the retrieval has the last word on them. The
-            // question is asked before it where the READ would lock the record (a lock on a record a transaction holds would refuse
-            // that transaction's own statements), and after a refusal, where the RETRY phrase waits.
-            if ((held || setsLock) && !advancingOnLock && !ignoringLock && JournalConflict(read.Previous) is { } journaled)
-                return NoRecord(journaled, out image);    // GR10: nothing has moved
+            // question is asked before it where the READ asks for or about the record's lock (a lock on a record a transaction holds would refuse
+            // that transaction's own statements, and one on a record that is not there the WRITE that brings it), and after a refusal, where the RETRY
+            // phrase waits.
+            if (sequential is not null)
+            {
+                bool there = true;
+                if ((held || peek.Length > 0) && !advancingOnLock && JournalConflict(read.Previous, ignoringLock, out there) is { } journaled)
+                    return NoRecord(journaled, out image);    // GR10: nothing has moved
+                sequential.NoRecordWasThere = peek.Length > 0 && !there;
+                if (!there) peek = "";
+            }
             if (peek.Length > 0)
             {
                 if (ConflictOnLockedRecord(peek, ignoringLock) is { } pre)
@@ -573,10 +580,14 @@ internal readonly struct GovernedStatement : IDisposable
     /// file lock admits another run unit's writer, meets it with '51' (§2023:9.1.13.8 GR1; §2023:9.1.16's implementor-specified
     /// circumstance, DOC-A.1-152) and settles a dead owner's transaction first (<see cref="SequentialConnector.ReadHoldingsGate"/>).
     /// A connector whose permanent error is in effect
-    /// asks no lock question (§2023:9.1.13.1). Returns the conflict status (stored on the connector) or null.</summary>
-    private string? JournalConflict(bool previous) =>
-        _connector is SequentialConnector sequential && !PermanentErrorOutranksLocks
-        && sequential.ReadHoldingsGate(previous) is { } held ? Refuse(held) : null;
+    /// asks no lock question (§2023:9.1.13.1). Returns the conflict status (stored on the connector) or null, and in
+    /// <paramref name="recordIsThere"/> whether there is a record to ask about.</summary>
+    private string? JournalConflict(bool previous, bool ignoringLock, out bool recordIsThere)
+    {
+        recordIsThere = true;
+        return _connector is SequentialConnector sequential && !PermanentErrorOutranksLocks
+            && sequential.ReadHoldingsGate(previous, ignoringLock, out recordIsThere) is { } held ? Refuse(held) : null;
+    }
 
     /// <summary>The §2023:12.4.5.9.4 GR7 record-lock ceiling, tested against the record a READ has identified but not
     /// yet made available: <i>"Any I-O statement that attempts to obtain a record lock that would exceed either

@@ -451,6 +451,24 @@ internal static class ParserGrammarFacts
         return tokens;
     });
 
+    /// <summary>The words that tell a clause of the entry <paramref name="rule"/>: each begins one clause and stands in no other (PICTURE, COLUMN; not RECORD, which RECORD KEY and ALTERNATE RECORD KEY share).</summary>
+    internal static IntervalSet ClauseWords(int rule) => ClauseWordsOfRules[rule];
+
+    private static readonly PerIndex<IntervalSet> ClauseWordsOfRules = PerRule(static rule =>
+    {
+        // A rule that only lists clauses holds the words of all of them and is none itself.
+        int[] clauses = [.. RulesReachedFrom(rule, static _ => true).Where(static r => IsAClause(r) && !CallsIn(r).Any(static call => IsAClause(call.target.ruleIndex)))];
+        var words = new IntervalSet();
+        foreach (int clause in clauses)
+            foreach (int word in FirstOf(clause).ToIntegerList())
+                if (clauses.All(other => other == clause || !TokensWithin(other).Contains(word)))
+                    words.Add(word);
+        words.SetReadonly(true);
+        return words;
+
+        static bool IsAClause(int r) => CobolParserCore.ruleNames[r].EndsWith("Clause", StringComparison.Ordinal);
+    });
+
     /// <summary>Every rule that ends at a separator period (<see cref="EndsWithPeriod"/>), by name: the units whose tail a
     /// discarded fault leaves at the period, the list the drift test of the recovery reads
     /// (<c>ParseRecoveryUnitTailTests</c>).</summary>
