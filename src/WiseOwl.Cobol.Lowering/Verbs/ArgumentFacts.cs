@@ -34,6 +34,15 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         return Tree.Places.VaryingArea(p, stated) ?? stated;
     }
 
+    /// <summary><see cref="ArgumentAreaNode"/> of an argument. A whole formal of varying length whose own argument was omitted has no area: the area of its record is reached through the
+    /// formal, and a reference "as an argument" raises nothing (ISO §2023:14.9.4.4 GR12, §2023:14.9.23.4 GR10), so whether it was omitted is asked first.</summary>
+    public EmitExpr? PassedArea(Place p)
+    {
+        var stated = StatedArea(p);
+        if (Tree.Places.VaryingArea(p, stated) is not { } varying) return stated;
+        return ctx.Element.WholeFormalProbe(p) is { } probe ? B.Conditional(Omitted(probe), B.Constant(RuntimeRefs.Types.CellPointer, null), varying) : varying;
+    }
+
     private EmitExpr? StatedArea(Place p) => ctx.Element.WholeFormalArea(p) switch
     {
         null => AreaNode(p),

@@ -150,6 +150,7 @@ internal sealed class UnitEmitters
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers
         dispatchState.OwedBeforeTransferNodesOf = Debug.OwedStatements;
+        dispatchState.DeclarativeGuardsOf = () => Ctx.Element.DeclCount > 0 && Ctx.Tree is { } tree ? dispatchState.UseGuards(tree.Builder, tree.Self) : null;
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Converter);

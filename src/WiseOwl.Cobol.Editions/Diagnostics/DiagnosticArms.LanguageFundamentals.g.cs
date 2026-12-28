@@ -980,6 +980,11 @@ public static partial class DiagnosticArms
             + "— qualification shall establish uniqueness).",
             new ArmCitation("§1985:IV.4.3.8.1 SRL2.1", "§2023:8.4.2.2", "§2002:8.4.1.1", "§2014:8.4.1.1"));
 
+        public static readonly DiagnosticArm InaccessibleToTheMethod = new(DiagnosticCatalog.UndefinedReference,
+            "'{0}' does not identify {1} — '{2}' is declared under the given qualifier{3} ({4}) in the factory or object definition, but this "
+            + "method declares '{2}' itself, and the use of the word in the method refers to its own declaration ({rule0}).",
+            new ArmCitation("§2002:11.6.3 GR5", "§2023:11.7.4 GR5", "§2002:11.6.3 GR5", "§2014:11.7.3 GR5"));
+
         public static readonly DiagnosticArm ConditionNameLevel88EntryIdentifies = new(DiagnosticCatalog.UndefinedReference,
             "'{0}' is a condition-name (a level-88 entry), which identifies no data item, and this reference requires one ({1}).");
 

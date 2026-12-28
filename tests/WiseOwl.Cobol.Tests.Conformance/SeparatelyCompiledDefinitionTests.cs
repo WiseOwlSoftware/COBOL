@@ -698,4 +698,109 @@ public sealed class SeparatelyCompiledDefinitionTests
                 STOP RUN.
             END PROGRAM MAINP.
             """));
+
+    /// <summary>A class copied into a subclass of another module implements what its own OBJECT and FACTORY paragraphs say (ISO §2023:11.8.4 GR2, §2023:11.4.4 GR2). KD inherits
+    /// from KA and KB, so KB is copied, and a method of KB sends SELF where only an object that implements IFT may stand: to a reference described with the interface
+    /// (§2023:14.9.39.3 SR10) and to a formal parameter so described (§2023:14.8.2.3.3).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ACopiedClassImplementsItsInterfaces(int edition) => Prints("ACopiedClassImplementsItsInterfaces", edition, ["KB say", "KB say", "KB fsay"],
+        ("IFT", """
+            IDENTIFICATION DIVISION.
+            INTERFACE-ID. IFT.
+            PROCEDURE DIVISION.
+            METHOD-ID. say.
+            END METHOD say.
+            END INTERFACE IFT.
+            """),
+        ("KA", """
+            IDENTIFICATION DIVISION.
+            CLASS-ID. KA INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            END CLASS KA.
+            """),
+        ("KB", """
+            IDENTIFICATION DIVISION.
+            CLASS-ID. KB INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE INTERFACE IFT.
+            FACTORY. IMPLEMENTS IFT.
+            PROCEDURE DIVISION.
+            METHOD-ID. say.
+            PROCEDURE DIVISION.
+                DISPLAY "KB fsay"
+                GOBACK.
+            END METHOD say.
+            METHOD-ID. fself.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 r USAGE OBJECT REFERENCE IFT.
+            PROCEDURE DIVISION RETURNING r.
+                SET r TO SELF
+                GOBACK.
+            END METHOD fself.
+            END FACTORY.
+            OBJECT. IMPLEMENTS IFT.
+            PROCEDURE DIVISION.
+            METHOD-ID. say.
+            PROCEDURE DIVISION.
+                DISPLAY "KB say"
+                GOBACK.
+            END METHOD say.
+            METHOD-ID. me.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 r USAGE OBJECT REFERENCE IFT.
+            PROCEDURE DIVISION RETURNING r.
+                INVOKE SELF "ask" USING BY CONTENT SELF
+                SET r TO SELF
+                GOBACK.
+            END METHOD me.
+            METHOD-ID. ask.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 q USAGE OBJECT REFERENCE IFT.
+            PROCEDURE DIVISION USING q.
+                INVOKE q "say"
+                GOBACK.
+            END METHOD ask.
+            END OBJECT.
+            END CLASS KB.
+            """),
+        ("KD", """
+            IDENTIFICATION DIVISION.
+            CLASS-ID. KD INHERITS FROM KA KB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS KA CLASS KB.
+            END CLASS KD.
+            """),
+        ("a", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. MAINP.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS KD INTERFACE IFT.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 d USAGE OBJECT REFERENCE KD.
+            01 i USAGE OBJECT REFERENCE IFT.
+            PROCEDURE DIVISION.
+                INVOKE KD "NEW" RETURNING d
+                INVOKE d "me" RETURNING i
+                INVOKE i "say"
+                INVOKE KD "fself" RETURNING i
+                INVOKE i "say"
+                STOP RUN.
+            END PROGRAM MAINP.
+            """));
 }
