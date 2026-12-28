@@ -425,16 +425,19 @@ public sealed class SymbolTable
     internal FileModel? IdentifyFile(Antlr4.Runtime.ParserRuleContext written, bool report, NameReach reach = NameReach.Visible)
         => Identify(written, NameClasses.File, report, reach)?.Symbol;
 
-    /// <summary>The level-01 record among <paramref name="records"/> (one file description entry's) that the DATA RECORDS clause's
+    /// <summary>The level-01 record among <paramref name="records"/> (<see cref="DataRecordsByName"/>) that the DATA RECORDS clause's
     /// data-name-1 <paramref name="written"/> names (§1985:VII.3.5.3 SR1); null when none does. The clause is the reference itself,
     /// so its occurrence is recorded.</summary>
-    internal DataItem? IdentifyDataRecord(IReadOnlyList<DataItem> records, Frontend.Parsing.CobolParserCore.CobolWordContext written)
+    internal DataItem? IdentifyDataRecord(ILookup<CobolName, DataItem> records, Frontend.Parsing.CobolParserCore.CobolWordContext written)
     {
-        var key = NameKeys.Key(written.GetText());
-        var item = records.FirstOrDefault(r => r.Level == 1 && r.CobolName is { } n && NameKeys.Key(n) == key);
+        var item = records[NameKeys.Key(written.GetText())].FirstOrDefault();
         if (item is not null) RecordData(item, written, report: true);
         return item;
     }
+
+    /// <summary>The named level-01 records of one file description entry by their names, for <see cref="IdentifyDataRecord"/>.</summary>
+    internal ILookup<CobolName, DataItem> DataRecordsByName(IEnumerable<DataItem> records) =>
+        records.Where(r => r is { Level: 1, CobolName: not null }).ToLookup(r => NameKeys.Key(r.CobolName!));
 
     /// <summary>The report the written report-name identifies at <paramref name="reach"/>, or null: <see cref="Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/> asked for the report-name class, its occurrence recorded when
     /// <paramref name="report"/> is true. The typed report-name question, the twin of <see cref="IdentifyFile"/>.</summary>
@@ -613,26 +616,20 @@ public sealed class SymbolTable
         return (candidates.Count, reached);
     }
 
-    /// <summary>The entries a REDEFINES clause of <paramref name="redefiner"/> may name, read off the redefiner, which carries its
-    /// data-name-2 as written (<see cref="DataItem.RedefinesTargetName"/>): every entry of <paramref name="scope"/> (the redefiner's
-    /// siblings, or for a level-01 or level-77 entry the roots of its own section's records) that precedes it and is so named, in
-    /// declaration order. Data-name-2 is an entry of the subject's level-number (§2023:13.18.44.3 SR2) that the subject follows
+    /// <summary>The entry the REDEFINES clause of <paramref name="redefiner"/> names, read off the redefiner, which carries its
+    /// data-name-2 as written (<see cref="DataItem.RedefinesTargetName"/>), or null: among the entries of <paramref name="scope"/> that
+    /// precede it and are so named, the one <see cref="DataItem.RedefinedEntry"/> picks. Data-name-2 is an entry of the subject's
+    /// level-number (§2023:13.18.44.3 SR2) that the subject follows
     /// (SR10), and "Data-name-2 shall not be qualified" (SR6), whose NOTE 1 says that when the name is not unique "no ambiguity of
-    /// reference exists because of the required placement", so the caller picks among these by placement
-    /// (<see cref="DataItem.RedefinedEntry"/>), never by a qualifier. A name a symbol carries is resolved by the table from the symbol,
-    /// so no caller compares it.</summary>
-    internal List<DataItem> RedefinitionCandidatesOf(DataItem redefiner, IReadOnlyList<DataItem> scope)
-    {
-        List<DataItem> preceding = [];
-        if (redefiner.RedefinesTargetName is not { } written) return preceding;
-        foreach (var s in scope)
-        {
-            if (ReferenceEquals(s, redefiner)) break;
-            if (CobolNames.Same(s.CobolName, written) && (redefiner.Parent is not null || s.Section == redefiner.Section))
-                preceding.Add(s);
-        }
-        return preceding;
-    }
+    /// reference exists because of the required placement", so it is picked by placement, never by a qualifier. A name a symbol
+    /// carries is resolved by the table from the symbol, so no caller compares it.</summary>
+    internal DataItem? RedefinedEntryOf(DataItem redefiner, RedefinitionScope scope) =>
+        redefiner.RedefinesTargetName is { } written ? DataItem.RedefinedEntry(scope.PrecedingNamed(redefiner, written)) : null;
+
+    /// <summary>Whether <paramref name="entry"/> has the name the REDEFINES clause of <paramref name="redefiner"/> writes.</summary>
+    internal bool IsNamedByRedefinition(DataItem redefiner, DataItem entry) =>
+        redefiner.RedefinesTargetName is { } written && !ReferenceEquals(entry, redefiner) && CobolNames.Same(entry.CobolName, written)
+        && RedefinitionScope.Shares(redefiner, entry);
 
     /// <summary>
     /// The one ISO §2023:8.4.2.2 qualification resolver. Every in-scope declaration of <paramref name="name"/> whose
@@ -792,7 +789,7 @@ public sealed class SymbolTable
         if (scope.Method is { } method && MethodTiers.Declares(method, NameKeys.Key(written.Name))) return none;
         var named = none;
         int nearest = int.MaxValue;
-        foreach (var file in Files.FilesInNameSet)
+        foreach (var file in Files.FilesWithRecordKeyName(NameKeys.Key(written.Name)))
         {
             int depth = _data.State.Inherited.FileDepth(file);
             if (depth > nearest || Files.RecordKeyNamesOf(file, written) is not { Count: > 0 } keys) continue;

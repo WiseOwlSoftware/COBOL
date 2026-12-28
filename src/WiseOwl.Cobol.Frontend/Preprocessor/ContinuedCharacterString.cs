@@ -44,12 +44,20 @@ internal static class ContinuedCharacterString
     /// (<see cref="ReferenceFormatDiagnostics.OnSplitSeparator"/>, <see cref="ReferenceFormatDiagnostics.OnSplitFloatingIndicator"/>).</summary>
     private static readonly string[] MultipleCharacterMarks = ["==", "::", CobolSourceText.CommentIndicator, CompilerDirectiveLine.Indicator];
 
+    /// <summary>How far a joined text is read: the elements before <paramref name="At"/> are complete whatever is appended to the text, and
+    /// <paramref name="Word"/> and <paramref name="WordBefore"/> are the last two of them if they are words, the later one first.</summary>
+    public readonly record struct Reading(int At, string? Word, string? WordBefore);
+
+    /// <summary>The characters after an element that its reading can look at (<see cref="NumericLiteralEnd"/>: an exponent's E, its sign and its first digit).</summary>
+    private const int LookAhead = 4;
+
     /// <summary>What the break at <paramref name="seam"/> of <paramref name="text"/> divides, and that element's text.
-    /// <paramref name="text"/> is the joined program text, begun at a line that is outside any literal.</summary>
-    public static (BrokenElement Element, string Text) At(string text, int seam)
+    /// <paramref name="text"/> is the joined program text from where <paramref name="read"/> stands on, begun at a line that is outside any literal; the reading goes on
+    /// to the last element that the next break cannot change.</summary>
+    public static (BrokenElement Element, string Text) At(string text, int seam, ref Reading read)
     {
-        string word = "", wordBefore = "";   // the last two words read; empty after anything else
-        int at = 0;
+        string word = read.Word ?? "", wordBefore = read.WordBefore ?? "";   // the last two words read; empty after anything else
+        int at = 0, begun = read.At;
         while (at < seam)
         {
             if (text[at] == ' ' || IsSpacedPunctuation(text, at)) { at++; continue; }
@@ -62,6 +70,7 @@ internal static class ContinuedCharacterString
             if (seam < end) return element is BrokenElement.None or BrokenElement.OpeningDelimiter ? default : (element, text[at..end]);
             (wordBefore, word) = element == BrokenElement.CobolWord ? (word, text[at..end]) : ("", "");
             at = end;
+            if (at + LookAhead <= seam) read = new Reading(begun + at, word, wordBefore);
         }
         return default;
     }

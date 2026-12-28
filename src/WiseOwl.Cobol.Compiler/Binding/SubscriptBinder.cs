@@ -439,7 +439,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         var terms = expr.additiveExpression().multiplicativeExpression();
         if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return null;
         if (terms.Length == 1) return (terms[0], null);
-        if (WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT, Text: var literal }])
+        if (WrittenListReader.SoleToken(terms[1]) is { Type: Core.INTEGERLIT, Text: var literal })
             return (terms[0], (literal, $"the integer operand {literal}"));
         // A counter register names no word, so it is no constant-name: N + PAGE-COUNTER is arithmetic-expression-1 (§2023:8.4.3.15.4 GR1).
         return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { ChildCount: 1 } dref

@@ -275,6 +275,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         // phrase blocks, the exact textual-duplication semantics the rule states. The OVERRIDE phrase precedes
         // the whole name list, so GR12's as-if duplication carries it onto every element.
         bool overridden = df.OVERRIDE() is not null;   // §2023:14.9.10.4 GR18 second sentence
+        var (phrases, retry) = (df.conditionalPhrases(), df.retryPhrase());
         var steps = new List<BoundStatement>();
         foreach (var fn in df.fileName())
         {
@@ -290,10 +291,10 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
                 continue;   // the screen reported; a loud runtime stage on top would re-answer it
             steps.Add(host.Statements.ImplicitStatement(() =>
             {
-                var (on, notOn) = PhraseBlocks.Bind(df.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
+                var (on, notOn) = PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
                 return new BoundKeyedDeleteFile(file, on, notOn)
                 {
-                    Retry = fileLock.BindVerbRetry(df.retryPhrase()),   // §2023:14.7.9 / §2023:14.9.10.4 GR15: the '62' re-attempt
+                    Retry = fileLock.BindVerbRetry(retry),   // §2023:14.7.9 / §2023:14.9.10.4 GR15: the '62' re-attempt
                     Override = overridden,                              // §2023:14.9.10.4 GR18: suppress the attribute match
                 };
             })!);

@@ -37,6 +37,10 @@ internal sealed class OffendingPosition
             (Token, LastTokenIndex) = (literal, last);
     }
 
+    /// <summary>The decision whose prediction fails at the token, where the parser went on past it (<see cref="GuessingPrediction.WouldHaveFailedFrom"/>): what the parse admits at the
+    /// token (<see cref="Admitted"/>) is what every reading from there admits, and not the one the parser is in.</summary>
+    public PredictionStart? PredictedFrom { get; init; }
+
     private OffendingPosition(Parser recognizer, IToken token, ResimulationWalk walk, ParserRuleContext closed)
         : this(recognizer, token)
         => (_walk, _walked, CarriedForward, _carriedAsked, _closed) = (walk, true, true, true, closed);
@@ -522,6 +526,7 @@ internal sealed class OffendingPosition
         var atn = _recognizer.Atn;
         return _closed is { } closed
             ? ResimulationWalk.AdmittedAt(_recognizer, atn.ruleToStartState[closed.RuleIndex], closed, closed.Start, Token, whateverTheWordIs)
+            : PredictedFrom is { } from ? ResimulationWalk.AdmittedAt(_recognizer, from.State, from.Context, from.At, Token, whateverTheWordIs)
             : ResimulationWalk.AdmittedAt(_recognizer, atn.states[_recognizer.State], _recognizer.Context,
                 ((ITokenStream)_recognizer.InputStream).LT(1), Token, whateverTheWordIs);
     }

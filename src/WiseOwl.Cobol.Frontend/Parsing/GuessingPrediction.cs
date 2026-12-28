@@ -23,7 +23,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         if (_misleading.Contains(decision)) return Predict(input, decision, outerContext, PredictionMode.LL);
         int index = input.Index;
         _reached = null;
-        int alternative = Known(input, decision) ?? Outlined(input, decision, outerContext) ?? Predict(input, decision, outerContext, PredictionMode.SLL);
+        int alternative = Known(input, decision, outerContext) ?? Outlined(input, decision, outerContext) ?? Predict(input, decision, outerContext, PredictionMode.SLL);
         if (_reached is { requiresFullContext: false }) return alternative;      // the text told the alternatives apart
         // A fault puts the guesses of its own sentence in question.
         if (_guesses is [.., var last] && last.Index < index && input.LA(-1) == CobolLexer.DOT) _guesses.Clear();
@@ -44,7 +44,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
             if (outline.Outlined)
             {
                 _reached = null;
-                NotePassed(index, outline.Through);
+                NotePassed(input.Get(index), outline.Through, decision, outerContext);
             }
             return alternative;
         }
@@ -98,16 +98,22 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     }
 
     /// <summary>The text each decision was answered over without a look at what stands in its parentheses: from the decision through the last closing parenthesis passed.</summary>
-    private readonly List<(int From, int Through)> _outlines = [];
+    private readonly List<(PredictionStart From, int Through)> _outlines = [];
 
-    private void NotePassed(int from, int through)
+    private void NotePassed(IToken from, int through, int decision, ParserRuleContext context)
     {
-        if (_outlines is [.., var last] && last.Through < from) _outlines.Clear();
-        _outlines.Add((from, through));
+        if (_outlines is [.., var last] && last.Through < from.TokenIndex) _outlines.Clear();
+        _outlines.Add((new(atn.GetDecisionState(decision), context, from), through));
     }
 
-    /// <summary>Whether <paramref name="fault"/> stands in parentheses that a decision passed over, so the prediction that reads the text itself would have failed at it.</summary>
-    public bool WouldHaveFailedAt(IToken fault) => _outlines.Exists(read => read.From < fault.TokenIndex && fault.TokenIndex < read.Through);
+    /// <summary>Where <paramref name="fault"/> stands in parentheses that a decision passed over, the first such decision: the prediction that reads the text itself would have
+    /// failed at the fault there. Null where it stands in none.</summary>
+    public PredictionStart? WouldHaveFailedFrom(IToken fault)
+    {
+        foreach (var (from, through) in _outlines)
+            if (from.At.TokenIndex < fault.TokenIndex && fault.TokenIndex < through) return from;
+        return null;
+    }
 
     /// <summary>Did a guess lead the parse to stop at <paramref name="fault"/>, where another reading of the sentence goes on? The decision is then predicted in full
     /// context from now on, and the parse is to be made again. No guess did where the sentence, read in every way from the first guess in it on, takes no such token: the
@@ -160,6 +166,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     private readonly int _statementLoop = Loop<PlusLoopbackState>(atn, CobolParserCore.RULE_statementBlock);
     private readonly int _classLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_classValueSet);
     private readonly int _alphabetLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_alphabetDefinition);
+    private readonly int _residueLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_unrecognizedClause);
+    private readonly int _dataResidueLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_unrecognizedDataClause);
+    private readonly Dictionary<int, int> _lists = Lists(atn);
     private readonly Dictionary<int, (int List, int Modifier)> _parentheses = Parentheses(atn);
     private readonly Choice _argument = new(atn, CobolParserCore.RULE_functionArgument);
     private readonly Choice _condition = new(atn, CobolParserCore.RULE_primaryCondition);
@@ -175,16 +184,22 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     /// <item>A verb after a statement of a block is another statement of that block, as §2023:14.5.3.3 gives a phrase to the innermost statement. The other reading ends the block and the statement around
     /// it before the verb.</item>
     /// <item>A literal after a value of a CLASS or ALPHABET clause is another value. The other reading takes it, and every literal after it, for an entry that no format of the SPECIAL-NAMES paragraph prints.</item>
+    /// <item>A word before another word is another item of a list of words, and an integer before an integer one of a list of integers. The other reading ends the list at any of its
+    /// items, and takes the rest for a clause that no format has.</item>
+    /// <item>A word before another word or the period, in a run of words that no format of its place takes, is the run's. The other reading ends the run at any of its words.</item>
     /// <item>Subscripts or arguments and a reference modification are told apart by the colon between the parentheses.</item>
     /// <item>Parentheses that hold a relational or a logical operator, outside any subscript or argument, hold a condition and not an operand.</item>
     /// <item>A name or a function with its parentheses is the operand, unless an object construct goes on after them; as an argument it is an arithmetic expression where no boolean operator makes it a
     /// boolean one.</item>
     /// </list></summary>
-    private int? Known(ITokenStream input, int decision)
+    private int? Known(ITokenStream input, int decision, ParserRuleContext outerContext)
     {
         if (decision == _sumLoop) return input.LA(1) is CobolLexer.PLUS or CobolLexer.MINUS ? GoRound : null;
         if (decision == _statementLoop) return ParserGrammarFacts.StatementOpeners.Contains(input.LA(1)) ? GoRound : null;
         if (decision == _classLoop || decision == _alphabetLoop) return ParserGrammarFacts.WholeLiterals.Contains(input.LA(1)) ? GoRound : null;
+        if (_lists.TryGetValue(decision, out int item)) return input.LA(1) == item && input.LA(2) == item ? GoRound : null;
+        if (decision == _residueLoop || decision == _dataResidueLoop)
+            return input.LA(1) == CobolLexer.IDENTIFIER && input.LA(2) is (CobolLexer.IDENTIFIER or CobolLexer.DOT) ? GoRound : null;
         if (_parentheses.TryGetValue(decision, out var kinds))
             return input.LA(1) is CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN && GroupAt(input, input.Index) is { } pair ? pair.HoldsColon ? kinds.Modifier : kinds.List : null;
         if (decision == _condition.Decision)
@@ -197,7 +212,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         IToken? after;
         while ((after = TokenSpan.NextDefault(input, group.Close)) is not null && GroupAt(input, after.TokenIndex) is { } next) group = next;
         if (after?.Type is CobolLexer.COLONCOLON or CobolLexer.AS or CobolLexer.OF or CobolLexer.IN) return null;
-        if (!ReferenceEquals(operand, _operands[0])) NotePassed(input.Index, group.Close);   // a term of an expression is a reference or a call as soon as its parenthesis opens
+        if (!ReferenceEquals(operand, _operands[0])) NotePassed(input.LT(1), group.Close, decision, outerContext);   // a term of an expression is a reference or a call as soon as its parenthesis opens
         return operand!.Find(function ? CobolParserCore.RULE_functionCall : CobolParserCore.RULE_dataReference);
     }
 
@@ -271,6 +286,29 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         public int OfToken(int type) => _byToken[type];
     }
 
+    /// <summary>The loops whose whole item is one word or one integer literal: the token of each. A loop that a predicate guards decides by the predicate.</summary>
+    private static Dictionary<int, int> Lists(ATN atn)
+    {
+        var found = new Dictionary<int, int>();
+        foreach (var state in atn.decisionToState.Where(s => s is PlusLoopbackState or StarLoopEntryState))
+        {
+            if (First(state.Transition(0)) is not RuleTransition item || Loops(item.followState) != state) continue;
+            if (item.target.ruleIndex == CobolParserCore.RULE_cobolWord) found[state.decision] = CobolLexer.IDENTIFIER;
+            if (item.target.ruleIndex == CobolParserCore.RULE_integerLiteral) found[state.decision] = CobolLexer.INTEGERLIT;
+        }
+        return found;
+
+        static ATNState? Loops(ATNState after)
+        {
+            while (after is not (PlusLoopbackState or StarLoopEntryState))
+            {
+                if (after.NumberOfTransitions != 1 || after.Transition(0) is not EpsilonTransition step) return null;
+                after = step.target;
+            }
+            return after;
+        }
+    }
+
     /// <summary>The decisions between a list in parentheses, the subscripts of a data item or the arguments of a function, and a reference modification: the alternative of each. Where the list is
     /// optional, the reference modification stands after it, and leaving the list out is the alternative.</summary>
     private static Dictionary<int, (int List, int Modifier)> Parentheses(ATN atn)
@@ -301,3 +339,6 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
 
     private static int Loop<T>(ATN atn, int rule) where T : DecisionState => atn.decisionToState.Single(state => state is T && state.ruleIndex == rule).decision;
 }
+
+/// <summary>A decision the parse came to: its state in the grammar, the rules open there, and the token the parse stood at.</summary>
+internal readonly record struct PredictionStart(ATNState State, ParserRuleContext Context, IToken At);

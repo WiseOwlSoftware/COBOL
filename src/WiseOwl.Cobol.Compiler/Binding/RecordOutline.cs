@@ -290,10 +290,11 @@ internal sealed class RecordOutline
 
     private void LinkRedefinitions(DataItem root)
     {
+        var scopes = new Passes.RedefinitionScopes(_owner);
         foreach (var item in RecordTree.DescendantsOf(root))
         {
             if (item.RedefinesTargetName is null || item.RedefinesTarget is not null) continue;
-            item.SetRedefinition(DataItem.RedefinedEntry(_owner.Symbols.RedefinitionCandidatesOf(item, item.Parent!.Children)), RedefinitionKind.Clause);
+            item.SetRedefinition(_owner.Symbols.RedefinedEntryOf(item, scopes.Of(item)), RedefinitionKind.Clause);
             if (item.RedefinesTarget is null) item.RedefinesTargetName = null;   // as LinkRedefinitionsPass leaves a clause it refuses
         }
     }

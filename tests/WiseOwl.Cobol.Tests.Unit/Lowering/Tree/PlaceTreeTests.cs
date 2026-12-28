@@ -160,7 +160,7 @@ public sealed class PlaceTreeTests
         var ofField = new RedefViewPlace(new AccessPath([TestSegments.RootField("_redef_A", new StorageType.Area())]), new PositionConstant(2), 2, item) { Coding = coding };
         // the positions print with the conversions of their long arithmetic, which this test does not judge
         string Plain(string text) => text.Replace("2 + 1", "3").Replace("(int)((long)(2))", "2").Replace("(int)((long)(16))", "16");
-        string Stored(Place place) => Plain(CSharpStmtPrinter.OneLine(tree.Write(place, b.Constant(new PrimitiveType(Primitive.String), "XY")), printer));
+        string Stored(Place place) => Plain(CSharpStmtPrinter.OneLine(tree.Write(place, b.Constant(new PrimitiveType(Primitive.String), "XY")), printer).Flat());
         Assert.Equal((cellRead, cellStore), (Plain(printer.Print(tree.Read(ofCell))), Stored(ofCell)));
         Assert.Equal((fieldRead, fieldStore), (Plain(printer.Print(tree.Read(ofField))), Stored(ofField)));
     }
@@ -181,12 +181,12 @@ public sealed class PlaceTreeTests
         Assert.Equal("CobolString.RefMod(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)))", printer.Print(tree.Read(fixedSlice)));
         Assert.Equal($"CobolString.RefMod(A, (Occurrence)((long)(5)), (Occurrence)((long)({CobolString.OmittedRefModLength})), true)", printer.Print(tree.Read(toTheEnd)));
         var stringType = new PrimitiveType(Primitive.String);
-        Assert.Equal("A = CobolString.SpliceInto(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"XYZ\");", CSharpStmtPrinter.OneLine(tree.Write(fixedSlice, b.Constant(stringType, "XYZ")), printer));
-        Assert.Equal($"A = CobolString.SpliceInto(A, (Occurrence)((long)(5)), (Occurrence)((long)({CobolString.OmittedRefModLength})), \"XYZ\", ' ', true);", CSharpStmtPrinter.OneLine(tree.Write(toTheEnd, b.Constant(stringType, "XYZ")), printer));
-        Assert.Equal("A = CobolString.SpliceInto(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"*\", ' ', false, true);", CSharpStmtPrinter.OneLine(tree.WriteFill(fixedSlice, b.Constant(stringType, "*")), printer));
+        Assert.Equal("A = CobolString.SpliceInto(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"XYZ\");", CSharpStmtPrinter.OneLine(tree.Write(fixedSlice, b.Constant(stringType, "XYZ")), printer).Flat());
+        Assert.Equal($"A = CobolString.SpliceInto(A, (Occurrence)((long)(5)), (Occurrence)((long)({CobolString.OmittedRefModLength})), \"XYZ\", ' ', true);", CSharpStmtPrinter.OneLine(tree.Write(toTheEnd, b.Constant(stringType, "XYZ")), printer).Flat());
+        Assert.Equal("A = CobolString.SpliceInto(A, (Occurrence)((long)(2)), (Occurrence)((long)(3)), \"*\", ' ', false, true);", CSharpStmtPrinter.OneLine(tree.WriteFill(fixedSlice, b.Constant(stringType, "*")), printer).Flat());
         var flags = new DataItem { Level = 1, CobolName = "B", ClrName = "B", Pic = new PicInfo(PicCategory.Boolean, Usage.Display, Length: 8, Digits: 0, Scale: 0, Signed: false) };
         var booleanSlice = new RefModPlace(new MemberPlace(new AccessPath([TestSegments.RootField("B", StorageType.Characters)]), flags), new PositionConstant(2), new PositionConstant(3));
-        Assert.Equal("B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), CobolBool.FromCharacters(\"101\"), '0');", CSharpStmtPrinter.OneLine(tree.Write(booleanSlice, b.Constant(stringType, "101")), printer));
+        Assert.Equal("B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), CobolBool.FromCharacters(\"101\"), '0');", CSharpStmtPrinter.OneLine(tree.Write(booleanSlice, b.Constant(stringType, "101")), printer).Flat());
     }
 
     /// <summary>A profile is a static field of the class that declares it (kb/Work PB6872): the unit's own class, or for a GLOBAL item of a containing program
@@ -341,6 +341,6 @@ public sealed class PlaceTreeTests
         Assert.Throws<PlaceTree.UnbuiltPlaceException>(() => tree.PathPlace(path, AccessDir.Sending));
         Assert.Equal("__lnk1.Value", printer.Print(tree.Read(place)));
         var rhs = b.Load(b.LocalAt(b.NewLocal("RHS", new PrimitiveType(Primitive.Int64))));
-        Assert.Equal("__lnk1.Value = RHS;", CSharpStmtPrinter.OneLine(tree.Write(place, rhs), printer));
+        Assert.Equal("__lnk1.Value = RHS;", CSharpStmtPrinter.OneLine(tree.Write(place, rhs), printer).Flat());
     }
 }
