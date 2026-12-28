@@ -52,13 +52,18 @@ public static class CobolBool
     /// See <see cref="CobolClass.IsBoolean"/> for the other half of that split.</para></summary>
     /// <param name="v">The value, one character for each boolean position; null counts as empty.</param>
     [GeneratedCodeCallable]
-    public static string Sending(string? v)
+    public static string Sending(string? v) => SendingText(v).ToString();
+
+    /// <summary><see cref="Sending"/> of a value examined where it stands.</summary>
+    /// <param name="v">The value, one character for each boolean position.</param>
+    [GeneratedCodeCallable]
+    public static ExaminedText SendingText(ExaminedText v)
     {
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of a boolean sending item is not valid for its data description "
                 + "(ISO §2023:14.6.13.2 GR1 — it would evaluate to false in a boolean class condition)");
-        return v ?? "";
+        return v;
     }
 
     /// <summary>Conjunction (ISO §2023:8.7.2 B-AND): positionwise AND, shorter operand right-zero-extended, result
@@ -169,13 +174,18 @@ public static class CobolBool
     /// <see cref="NumericText.FromAlphanumericSending"/>. A zero-length sender has no content to call invalid, as in <see cref="Sending"/>.</summary>
     /// <param name="v">The characters of the sending operand; null counts as empty.</param>
     [GeneratedCodeCallable]
-    public static string MoveSending(string? v)
+    public static string MoveSending(string? v) => MoveSendingText(v).ToString();
+
+    /// <summary><see cref="MoveSending"/> of a value examined where it stands.</summary>
+    /// <param name="v">The value, one character for each boolean position.</param>
+    [GeneratedCodeCallable]
+    public static ExaminedText MoveSendingText(ExaminedText v)
     {
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of the sending operand of a MOVE to a boolean item is not boolean "
                 + "(ISO §2002:14.8.24.3 GR4 d) — it would result in a false value in a boolean class condition)");
-        return v ?? "";
+        return v;
     }
 
     /// <summary>The boolean-receiver store (ISO §2023:14.6.8.6): the sending characters converted to boolean positions
@@ -189,6 +199,13 @@ public static class CobolBool
     [GeneratedCodeCallable]
     public static string Store(string? value, int width, bool justifiedRight) =>
         FromCharacters(CobolString.Store(value, width, justifiedRight, pad: '0'));
+
+    /// <summary><see cref="Store"/> of a value examined where it stands.</summary>
+    /// <param name="value">The characters to store.</param>
+    /// <param name="width">The number of boolean positions of the receiving item.</param>
+    /// <param name="justifiedRight">Whether the receiving item has the JUSTIFIED clause.</param>
+    [GeneratedCodeCallable]
+    public static string StoreText(ExaminedText value, int width, bool justifiedRight) => Store(CobolString.StoreText(value, width, justifiedRight, pad: '0'), width, justifiedRight);
 
     /// <summary>A binary operation against a figurative <c>ALL "bits"</c> operand (ISO §2023:8.3.3.6.4 GR2): the
     /// pattern <paramref name="bits"/> is repeated/truncated to the concrete operand's length by the one sizing

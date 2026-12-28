@@ -571,7 +571,8 @@ public static partial class DiagnosticCatalog
         + "each class at most once (§2023:5.2.6.4) — or names a coded character set that WiseOwl COBOL provides no representation of on "
         + "a medium (Annex A §2023:A.3 item 27 — the CODE-SET clause is dependent upon a device capable of supporting the specified "
         + "code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and "
-        + "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only.",
+        + "EBCDIC code-names, and UCS-4 and UTF-8 for a file whose records hold national items only; UTF-16 and UCS-4 not for a line "
+        + "sequential file.",
         "ISO §2023:13.18.13.3 SR1, SR2, SR3 / §2023:A.3 item 27 / §2023:13.18.52.3 SR3 / §1985:VII.3.4.3 SR2"
         + " / §2023:13.18.52.3 SR2",
         Rule1985: "§1985:VII.3.4.3 SR1 / §1985:VII.3.4.3 SR2 / §1985:C.3");

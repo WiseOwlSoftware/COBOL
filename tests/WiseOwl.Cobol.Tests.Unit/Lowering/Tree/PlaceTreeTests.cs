@@ -66,7 +66,7 @@ public sealed class PlaceTreeTests
     {
         var carriers = new[]
         {
-            Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single, Carrier.Decimal, Carrier.String, Carrier.Pointer,
+            Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single, Carrier.Decimal, Carrier.String, Carrier.CharactersInPlace, Carrier.Pointer,
             Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.Unstored, Carrier.ObjectReference(new ClrTypeName("Account")),
         };
         Assert.Equal(Enum.GetValues<CarrierKind>().Length - 1, carriers.Select(c => c.Kind).Distinct().Count());   // every kind but None

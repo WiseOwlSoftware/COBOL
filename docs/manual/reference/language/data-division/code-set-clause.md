@@ -85,7 +85,9 @@ alphabets:
 - The code-name EBCDIC, which is IBM code page 037. Every record that crosses the medium is converted. A character above
   X'FF' cannot be written.
 - UCS-4 and UTF-8 for national data (since COBOL 2002), in a sequential file whose records hold national items only.
-  UTF-8 also applies to a line sequential file, which is UTF-8 text already; UCS-4 does not.
+
+A line sequential file is UTF-8 text. For its national data UTF-8 and NATIVE change nothing; the compiler refuses UTF-16
+and UCS-4, because the byte that ends a line can be part of a character.
 
 A WRITE or REWRITE of a record that holds a character the alphabet does not represent fails with I-O status `91`, or `71`
 on a line sequential file, and nothing reaches the medium. The compiler refuses other alphabets, such as one defined with

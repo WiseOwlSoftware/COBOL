@@ -40,6 +40,38 @@ public static class CobolString
         return value.Length > width ? value[..width] : value.PadRight(width, pad);
     }
 
+    /// <summary><see cref="Store"/> of a value examined where it stands: only the characters the receiver takes are copied.</summary>
+    /// <param name="value">The characters to store.</param>
+    /// <param name="width">The size of the receiving item in character positions.</param>
+    /// <param name="justifiedRight">Whether the receiving item has the JUSTIFIED clause.</param>
+    /// <param name="pad">The character that fills the rest of the receiving item.</param>
+    [GeneratedCodeCallable]
+    public static string StoreText(ExaminedText value, int width, bool justifiedRight = false, char pad = ' ')
+    {
+        int taken = Math.Min(value.Length, Math.Max(width, 0));
+        return Store(value.Text(justifiedRight ? value.Length - taken : 0, taken), width, justifiedRight, pad);
+    }
+
+    /// <summary>The number of characters of a text examined where it stands.</summary>
+    /// <param name="text">The text.</param>
+    [GeneratedCodeCallable]
+    public static int LengthText(ExaminedText text) => text.Length;
+
+    /// <summary>The <paramref name="length"/> characters of a text from the zero-based <paramref name="start"/> on, examined where they stand (<see cref="string.Substring(int, int)"/>).</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="start">The zero-based position of the first character.</param>
+    /// <param name="length">The number of characters.</param>
+    [GeneratedCodeCallable]
+    public static ExaminedText SubstringText(ExaminedText text, int start, int length) => text.Part(start, length);
+
+    /// <summary>As many leading characters of <paramref name="slice"/> as a store into the reference-modified part <paramref name="leftmost"/>, <paramref name="length"/> of an item of
+    /// <paramref name="size"/> positions can take. A part outside the item is refused by the store itself (<see cref="SliceOf"/>).</summary>
+    internal static string Leading(ExaminedText slice, Occurrence leftmost, Occurrence length, int size)
+    {
+        long room = length.Value == OmittedRefModLength ? size - (leftmost.Value - 1L) : length.Value;
+        return slice.Text(0, (int)Math.Clamp(room, 0, Math.Min(size, slice.Length)));
+    }
+
     /// <summary>The character image <paramref name="s"/> repeated <paramref name="n"/> times: it seeds a
     /// Tier-B REDEFINES backing over a fixed-OCCURS entry, where every occurrence takes the VALUE (ISO §2023:13.18.63
     /// GR9). n ≤ 1 returns the image unchanged.</summary>
@@ -146,6 +178,18 @@ public static class CobolString
         return len == 0 ? "" : s.Substring(start, len);
     }
 
+    /// <summary><see cref="RefMod"/> of a text examined where it stands.</summary>
+    /// <param name="s">The characters of the item.</param>
+    /// <param name="leftmost">The 1-based position of the first character.</param>
+    /// <param name="length">The number of characters, or <see cref="OmittedRefModLength"/> for all to the end.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is admitted.</param>
+    [GeneratedCodeCallable]
+    public static ExaminedText RefModText(ExaminedText s, Occurrence leftmost, Occurrence length, bool allowZeroLength = false)
+    {
+        var (start, len) = SliceOf(leftmost, length, s.Length, allowZeroLength, "item");
+        return s.Part(start, len);
+    }
+
     /// <summary>The zero-based offset of a reference modifier's leftmost position, for an operand that needs the POSITION
     /// and not the slice: <c>ADDRESS OF identifier-1(leftmost:length)</c>, whose address is that of the unique data item's
     /// first position (ISO §2023:8.4.3.11.4 GR1 over §2023:8.4.3.3.4 GR5). The range test is the one
@@ -200,6 +244,19 @@ public static class CobolString
         StoreSlice(edit.Chars.Slice(start, len), slice ?? "", pad, repeat);
         return edit.ToImage();
     }
+
+    /// <summary><see cref="SpliceInto"/> of the leading positions of a text examined where it stands.</summary>
+    /// <param name="dst">The characters of the receiving item; null counts as empty.</param>
+    /// <param name="leftmost">The 1-based position of the first character.</param>
+    /// <param name="length">The number of characters, or <see cref="OmittedRefModLength"/> for all to the end.</param>
+    /// <param name="slice">The characters to store.</param>
+    /// <param name="pad">The character that fills the rest of the slice.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is admitted.</param>
+    /// <param name="repeat">Whether <paramref name="slice"/> is a figurative constant, which is repeated to the length of
+    /// the slice.</param>
+    [GeneratedCodeCallable]
+    public static string SpliceIntoText(string? dst, Occurrence leftmost, Occurrence length, ExaminedText slice, char pad = ' ', bool allowZeroLength = false, bool repeat = false) =>
+        SpliceInto(dst, leftmost, length, Leading(slice, leftmost, length, dst?.Length ?? 0), pad, allowZeroLength, repeat);
 
     /// <summary><paramref name="image"/> with <paramref name="characters"/> in the positions from zero-based <paramref name="at"/> on. The content of a dynamic-length item
     /// grows to the last of them, with spaces between its end and the first (ISO §2023:8.5.1.10.4); any other image has them all.</summary>
@@ -313,7 +370,14 @@ public static class CobolString
     /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, char pad = ' ') =>
-        Compare(SizedOperand.Value(left), SizedOperand.Value(right), pad);
+        Compare(new SizedOperand(left), new SizedOperand(right), pad);
+
+    /// <summary><see cref="Compare(string?, string?, char)"/> of operands examined where they stand: the first unequal characters end it.</summary>
+    /// <param name="left">The characters of the first operand.</param>
+    /// <param name="right">The characters of the second operand.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
+    [GeneratedCodeCallable]
+    public static int CompareText(ExaminedText left, ExaminedText right, char pad) => Compare(new SizedOperand(left), new SizedOperand(right), pad);
 
     /// <summary>
     /// Compare two character values under a NON-native collating sequence, the one <see cref="CobolCollation"/>
@@ -327,6 +391,14 @@ public static class CobolString
     /// <param name="collation">The collating sequence that orders the characters.</param>
     [GeneratedCodeCallable]
     public static int Compare(string? left, string? right, CobolCollation collation) => collation.Compare(left, right);
+
+    /// <summary><see cref="Compare(string?, string?, CobolCollation)"/> of operands examined where they stand.</summary>
+    /// <param name="left">The characters of the first operand.</param>
+    /// <param name="right">The characters of the second operand.</param>
+    /// <param name="collation">The collating sequence that orders the characters.</param>
+    [GeneratedCodeCallable]
+    public static int CompareText(ExaminedText left, ExaminedText right, CobolCollation collation) => collation.UsesStandardComparison
+        ? Compare(new SizedOperand(left), new SizedOperand(right), ' ', collation) : collation.Compare(left.ToString(), right.ToString());
 
     /// <summary>
     /// A relation condition in which exactly one operand is a figurative constant or <c>ALL literal-1</c>.
@@ -355,8 +427,16 @@ public static class CobolString
     /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static int CompareFig(string? left, string? right, bool figIsLeft, char pad = ' ') =>
-        figIsLeft ? Compare(SizedOperand.Of(left, true, right), SizedOperand.Value(right), pad)
-                  : Compare(SizedOperand.Value(left), SizedOperand.Of(right, true, left), pad);
+        CompareFigText(left, right, figIsLeft, pad);
+
+    /// <summary><see cref="CompareFig(string?, string?, bool, char)"/> of operands examined where they stand.</summary>
+    /// <param name="left">The characters of the first operand.</param>
+    /// <param name="right">The characters of the second operand.</param>
+    /// <param name="figIsLeft">Whether the first operand is the figurative constant, and not the second.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
+    [GeneratedCodeCallable]
+    public static int CompareFigText(ExaminedText left, ExaminedText right, bool figIsLeft, char pad) =>
+        Compare(new SizedOperand(left, figIsLeft, right.Length), new SizedOperand(right, !figIsLeft, left.Length), pad);
 
     /// <inheritdoc cref="CompareFig(string?,string?,bool,char)"/>
     /// <remarks>The non-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
@@ -364,8 +444,17 @@ public static class CobolString
     /// as the native overload does, and the sequence's own operand rule then applies to the sized pair.</remarks>
     [GeneratedCodeCallable]
     public static int CompareFig(string? left, string? right, bool figIsLeft, CobolCollation collation) =>
-        figIsLeft ? collation.Compare(FigToWidth(left ?? "", (right ?? "").Length), right)
-                  : collation.Compare(left, FigToWidth(right ?? "", (left ?? "").Length));
+        CompareFigText(left, right, figIsLeft, collation);
+
+    /// <summary><see cref="CompareFig(string?, string?, bool, CobolCollation)"/> of operands examined where they stand.</summary>
+    /// <param name="left">The characters of the first operand.</param>
+    /// <param name="right">The characters of the second operand.</param>
+    /// <param name="figIsLeft">Whether the first operand is the figurative constant, and not the second.</param>
+    /// <param name="collation">The collating sequence that orders the characters.</param>
+    [GeneratedCodeCallable]
+    public static int CompareFigText(ExaminedText left, ExaminedText right, bool figIsLeft, CobolCollation collation) => collation.UsesStandardComparison
+        ? Compare(new SizedOperand(left, figIsLeft, right.Length), new SizedOperand(right, !figIsLeft, left.Length), ' ', collation)
+        : collation.Compare(SizedFig(left, figIsLeft, right.Length), SizedFig(right, !figIsLeft, left.Length));
 
     /// <summary>The one detail text for the §2023:14.7.8 GR2 raise, both THROUGH carriers (native here,
     /// non-native on <see cref="CobolCollation"/>) describe the same condition, so they do not describe it
@@ -384,12 +473,30 @@ public static class CobolString
     /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static bool ThruMember(string? read, string? lo, string? hi, char pad = ' ') =>
-        ThruMember(SizedOperand.Value(read), SizedOperand.Value(lo), SizedOperand.Value(hi), pad);
+        ThruMember(new SizedOperand(read), new SizedOperand(lo), new SizedOperand(hi), pad);
+
+    /// <summary><see cref="ThruMember(string?, string?, string?, char)"/> of operands examined where they stand.</summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
+    [GeneratedCodeCallable]
+    public static bool ThruMemberText(ExaminedText read, ExaminedText lo, ExaminedText hi, char pad) =>
+        ThruMember(new SizedOperand(read), new SizedOperand(lo), new SizedOperand(hi), pad);
 
     /// <inheritdoc cref="ThruMember(string?,string?,string?,char)"/>
     [GeneratedCodeCallable]
     public static bool ThruMember(string? read, string? lo, string? hi, CobolCollation collation) =>
         collation.ThruMember(read, lo, hi);
+
+    /// <summary><see cref="ThruMember(string?, string?, string?, CobolCollation)"/> of operands examined where they stand.</summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
+    /// <param name="collation">The collating sequence that orders the characters.</param>
+    [GeneratedCodeCallable]
+    public static bool ThruMemberText(ExaminedText read, ExaminedText lo, ExaminedText hi, CobolCollation collation) =>
+        ThruMemberFigText(read, lo, hi, loFig: false, hiFig: false, collation);
 
     /// <summary>The THROUGH membership of a range one or both of whose ends is a figurative seed: the GR2-aware
     /// twin of <see cref="ThruMember(string?,string?,string?,char)"/>, standing to it exactly as
@@ -420,7 +527,18 @@ public static class CobolString
     /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
     [GeneratedCodeCallable]
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig, char pad = ' ') =>
-        ThruMember(SizedOperand.Value(read), SizedOperand.Of(lo, loFig, read), SizedOperand.Of(hi, hiFig, read), pad);
+        ThruMemberFigText(read, lo, hi, loFig, hiFig, pad);
+
+    /// <summary><see cref="ThruMemberFig(string?, string?, string?, bool, bool, char)"/> of operands examined where they stand.</summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
+    /// <param name="loFig">Whether <paramref name="lo"/> is a figurative seed.</param>
+    /// <param name="hiFig">Whether <paramref name="hi"/> is a figurative seed.</param>
+    /// <param name="pad">The character that fills the shorter operand: a space, or '0' for boolean operands.</param>
+    [GeneratedCodeCallable]
+    public static bool ThruMemberFigText(ExaminedText read, ExaminedText lo, ExaminedText hi, bool loFig, bool hiFig, char pad) =>
+        ThruMember(new SizedOperand(read), new SizedOperand(lo, loFig, read.Length), new SizedOperand(hi, hiFig, read.Length), pad);
 
     /// <inheritdoc cref="ThruMemberFig(string?,string?,string?,bool,bool,char)"/>
     /// <remarks>The non-native collating-sequence overload (an <c>ALPHABET</c> literal phrase or a LOCALE-based
@@ -429,31 +547,47 @@ public static class CobolString
     [GeneratedCodeCallable]
     public static bool ThruMemberFig(string? read, string? lo, string? hi, bool loFig, bool hiFig,
         CobolCollation collation) =>
-        collation.ThruMember(read, SizedFig(lo, loFig, read), SizedFig(hi, hiFig, read));
+        ThruMemberFigText(read, lo, hi, loFig, hiFig, collation);
 
-    /// <summary>ISO §2023:8.3.3.6.4 GR2's materialization, applied only where the operand is a figurative seed: the
-    /// non-native range carrier asks it (a collating sequence weighs the sized string).</summary>
-    private static string? SizedFig(string? seed, bool isFig, string? associated) =>
-        isFig ? FigToWidth(seed ?? "", (associated ?? "").Length) : seed;
+    /// <summary><see cref="ThruMemberFig(string?, string?, string?, bool, bool, CobolCollation)"/> of operands examined where they stand.</summary>
+    /// <param name="read">The characters to test.</param>
+    /// <param name="lo">The first value of the range.</param>
+    /// <param name="hi">The last value of the range.</param>
+    /// <param name="loFig">Whether <paramref name="lo"/> is a figurative seed.</param>
+    /// <param name="hiFig">Whether <paramref name="hi"/> is a figurative seed.</param>
+    /// <param name="collation">The collating sequence that orders the characters.</param>
+    [GeneratedCodeCallable]
+    public static bool ThruMemberFigText(ExaminedText read, ExaminedText lo, ExaminedText hi, bool loFig, bool hiFig, CobolCollation collation) => collation.UsesStandardComparison
+        ? ThruMember(new SizedOperand(read), new SizedOperand(lo, loFig, read.Length), new SizedOperand(hi, hiFig, read.Length), ' ', collation)
+        : collation.ThruMember(read.ToString(), SizedFig(lo, loFig, read.Length), SizedFig(hi, hiFig, read.Length));
 
-    /// <summary>The one native THROUGH test (§2023:14.7.8 GR2, then the inclusive bound test) over three
-    /// <see cref="SizedOperand"/> views: the plain and the figurative-aware carriers both walk it.</summary>
-    private static bool ThruMember(in SizedOperand read, in SizedOperand lo, in SizedOperand hi, char pad)
+    /// <summary>ISO §2023:8.3.3.6.4 GR2's materialization, applied only where the operand is a figurative seed: a comparison that is not made position by position weighs the sized
+    /// string.</summary>
+    private static string SizedFig(ExaminedText operand, bool isFig, int width) => isFig ? FigToWidth(operand.ToString(), width) : operand.ToString();
+
+    /// <summary>The one THROUGH test (§2023:14.7.8 GR2, then the inclusive bound test) over three <see cref="SizedOperand"/> views: the plain and the figurative-aware carriers both
+    /// walk it.</summary>
+    private static bool ThruMember(SizedOperand read, SizedOperand lo, SizedOperand hi, char pad, CobolCollation? collation = null)
     {
-        if (Compare(lo, hi, pad) > 0) { RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeInvalid, InvertedRange); return false; }
-        return Compare(read, lo, pad) >= 0 && Compare(read, hi, pad) <= 0;
+        if (Compare(lo, hi, pad, collation) > 0) { RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeInvalid, InvertedRange); return false; }
+        return Compare(read, lo, pad, collation) >= 0 && Compare(read, hi, pad, collation) <= 0;
     }
 
-    /// <summary>The one native comparison (§2023:8.8.4.2.7) over two <see cref="SizedOperand"/> views: the shorter extended on the
-    /// right with <paramref name="pad"/>, exactly as <see cref="Compare(string?,string?,char)"/> compares two strings.</summary>
-    private static int Compare(in SizedOperand left, in SizedOperand right, char pad)
+    /// <summary>The one position-by-position comparison (§2023:8.8.4.2.7 GR1) over two <see cref="SizedOperand"/> views: the shorter extended on the right with <paramref name="pad"/>,
+    /// the characters ordered as they are, or by their position in <paramref name="collation"/>, whose comparison is a standard one.</summary>
+    private static int Compare(SizedOperand left, SizedOperand right, char pad, CobolCollation? collation = null)
     {
         int n = Math.Max(left.Length, right.Length);
         for (int i = 0; i < n; i++)
         {
-            char a = i < left.Length ? left[i] : pad;
-            char b = i < right.Length ? right[i] : pad;
-            if (a != b) return a < b ? -1 : 1;
+            Run a = left.At(i, pad, n), b = right.At(i, pad, n);
+            int run = Math.Min(a.Length, b.Length), same = a.SameAs(b, run);
+            i += same;
+            if (same == run) { i--; continue; }
+            char x = a[same], y = b[same];
+            if (collation is null) return x < y ? -1 : 1;
+            int first = collation.Weight(x), second = collation.Weight(y);
+            if (first != second) return first < second ? -1 : 1;
         }
         return 0;
     }
@@ -463,25 +597,71 @@ public static class CobolString
     /// string. The sized figurative has <c>max(width, 1)</c> positions and its character at i is <c>seed[i % seed.Length]</c>
     /// (a space for an empty seed): exactly the characters <see cref="FigToWidth"/> returns, which stays the one
     /// materializing form (the compile-time fold and the collating-sequence arms read it).</summary>
-    private readonly ref struct SizedOperand
+    private ref struct SizedOperand
     {
-        private readonly string _text;
         private readonly bool _fig;
+        private TextCursor _text;
 
-        private SizedOperand(string text, bool fig, int length) { _text = text; _fig = fig; Length = length; }
+        /// <summary>The characters of <paramref name="text"/> as they are (a null reads as empty).</summary>
+        public SizedOperand(string? text)
+        {
+            _text = new TextCursor(text.AsSpan());
+            Length = _text.Length;
+        }
 
-        /// <summary><paramref name="text"/> as it is (a null reads as empty).</summary>
-        public static SizedOperand Value(string? text) => new(text ?? "", false, (text ?? "").Length);
-
-        /// <summary><paramref name="text"/> as it is, or (when <paramref name="isFig"/>) the figurative seed it holds sized
-        /// to <paramref name="associated"/>'s character positions: GR2's "equal either to 1 or to … whichever is greater".</summary>
-        public static SizedOperand Of(string? text, bool isFig, string? associated) =>
-            isFig ? new(text ?? "", true, Math.Max((associated ?? "").Length, 1)) : Value(text);
+        /// <summary><paramref name="text"/> as it is, or (when <paramref name="isFig"/>) the figurative seed it holds sized to the <paramref name="width"/> character positions of its
+        /// associated operand: GR2's "equal either to 1 or to … whichever is greater".</summary>
+        public SizedOperand(in ExaminedText text, bool isFig = false, int width = 0)
+        {
+            _text = new TextCursor(text);
+            _fig = isFig;
+            Length = isFig ? Math.Max(width, 1) : text.Length;
+        }
 
         /// <summary>The operand's character positions.</summary>
         public int Length { get; }
 
-        /// <summary>The character at <paramref name="i"/> (0 ≤ i &lt; <see cref="Length"/>).</summary>
-        public char this[int i] => !_fig ? _text[i] : _text.Length == 0 ? ' ' : _text[i % _text.Length];
+        /// <summary>The characters from <paramref name="i"/> on that stand together, in a comparison of <paramref name="n"/> positions: characters of the operand, or one character
+        /// that fills the rest, the only one of the figurative seed or, behind the operand's end, <paramref name="pad"/>.</summary>
+        public Run At(int i, char pad, int n) =>
+            i >= Length ? new Run(pad, n - i)
+            : !_fig ? new Run(_text.Rest(i))
+            : _text.Length <= 1 ? new Run(_text.Length == 0 ? ' ' : _text[0], Length - i)
+            : new Run(Sized(_text.Rest(i % _text.Length), Length - i));
+
+        private static ReadOnlySpan<char> Sized(ReadOnlySpan<char> seed, int positions) => seed.Length > positions ? seed[..positions] : seed;
+    }
+
+    /// <summary>Characters compared together: some that stand side by side, or one character repeated.</summary>
+    private readonly ref struct Run
+    {
+        private readonly ReadOnlySpan<char> _characters;
+        private readonly char _repeated;
+
+        public Run(ReadOnlySpan<char> characters)
+        {
+            _characters = characters;
+            Length = characters.Length;
+        }
+
+        public Run(char repeated, int length)
+        {
+            _repeated = repeated;
+            Length = length;
+        }
+
+        public int Length { get; }
+
+        public char this[int i] => _characters.IsEmpty ? _repeated : _characters[i];
+
+        /// <summary>How many of the first <paramref name="count"/> characters, which both have, are those of <paramref name="other"/>, up to the first that is not.</summary>
+        public int SameAs(Run other, int count)
+        {
+            if (_characters.IsEmpty) return other._characters.IsEmpty ? _repeated == other._repeated ? count : 0 : other.SameAs(this, count);
+            var characters = _characters[..count];
+            if (!other._characters.IsEmpty) return characters.CommonPrefixLength(other._characters);
+            int differs = characters.IndexOfAnyExcept(other._repeated);
+            return differs < 0 ? count : differs;
+        }
     }
 }

@@ -657,6 +657,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         // SR3: "one class only" when record description entries are associated and no SELECT WHEN clause is specified: a fact about the
         // entries' SELECT WHEN clauses, which this FD walk has not bound, so it is CheckCodeSetRecordItemsPass's (it reads CodeSetBothAlphabets).
         file.CodeSetBothAlphabets = alnumName is not null && natName is not null;
+        file.CodeSetNational = natSet;
         // GR2/GR6: which conversion the set asks for. One question, asked of the SET (CodedCharacterSet.Medium)
         // rather than answered from a list of phrase names here: an identity correspondence over the whole
         // one-byte channel converts byte-for-byte and needs nothing; a single-byte code whose correspondence this
