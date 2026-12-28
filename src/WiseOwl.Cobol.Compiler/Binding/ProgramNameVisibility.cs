@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The scope of a program-name at bind time (ISO §2023:8.4.6.3), over the containment tree of the compilation group <paramref name="group"/>: the program a literal reaches
 /// (<see cref="ReachedFrom"/>) and the program AS NESTED names (<see cref="NestedCallable"/>), both read off the one scope rule the
-/// run time applies, <see cref="ProgramNameScope"/>. A name is looked up among the programs of it, not among all of the programs in reach: the programs a program contains are
-/// kept by name, once for all of the calls of the group.
+/// run time applies, <see cref="ProgramNameScope"/>. A name is looked up among the programs its outermost program contains, kept by name once for all of the calls of the group, and
+/// the scope rule is asked of the program found, not of all of the programs in reach.
 /// </summary>
 internal sealed class ProgramNameVisibility(IReadOnlyList<BoundUnit> group)
 {
@@ -29,14 +29,19 @@ internal sealed class ProgramNameVisibility(IReadOnlyList<BoundUnit> group)
     internal BoundUnit? ReachedFrom(BoundUnit? caller, ExternalizedProgramName name)
     {
         _outermost ??= Programs(group.Where(static u => u.Parent is null));
-        return (caller is null ? null : ProgramNameScope.FirstVisible(caller, (u, arm) => arm is not ProgramNameArm.RecursiveSelf || Named(u),
-                container => Of(_externalized, container, Programs)[name], static u => u.Parent, static u => u.Recursive, static u => u.Common))
+        return (caller is null ? null : InScope(caller, Contained(_externalized, caller, Programs)[name], nestedOnly: false))
+            ?? (caller is { Parent: null, Recursive: true } && IsProgram(caller) && new ExternalizedProgramName(caller.ExternalizedName).Equals(name) ? caller : null)   // arm 2 for an outermost program
             ?? _outermost[name].FirstOrDefault();   // arm 4: an outermost program of the compilation group
 
-        bool Named(BoundUnit u) => IsProgram(u) && new ExternalizedProgramName(u.ExternalizedName).Equals(name);
         static bool IsProgram(BoundUnit u) => !u.IsFunction && !u.IsPrototype;
         static ILookup<ExternalizedProgramName, BoundUnit> Programs(IEnumerable<BoundUnit> units) => units.Where(IsProgram).ToLookup(static u => new ExternalizedProgramName(u.ExternalizedName));
     }
+
+    /// <summary>The program of <paramref name="named"/> whose name is in the scope of <paramref name="caller"/> (<see cref="ProgramNameScope.ArmReaching"/>), or null. There is one program of the
+    /// name unless the source repeats a program-name, which is reported (§2023:8.4.6.3).</summary>
+    private static BoundUnit? InScope(BoundUnit caller, IEnumerable<BoundUnit> named, bool nestedOnly) =>
+        named.FirstOrDefault(u => ProgramNameScope.ArmReaching(caller, u, static x => x.Parent, static (outer, inner) => inner.SelfAndContainers().Skip(1).Contains(outer), static x => x.Recursive,
+            static x => x.Common) is { } arm && !(nestedOnly && arm is ProgramNameArm.RecursiveSelf));
 
     /// <summary>The program an AS NESTED call of <paramref name="caller"/> names (§2023:14.9.4.3 SR15 + §2023:10.7.2), or null. Directly-contained children first; a COMMON program
     /// contained in an ancestor is visible too (nearest wins on a name clash, matching §2023:10.7.2's scope), except from
@@ -53,14 +58,14 @@ internal sealed class ProgramNameVisibility(IReadOnlyList<BoundUnit> group)
     /// it was written.</para></summary>
     internal BoundUnit? NestedCallable(BoundUnit caller, ExternalizedProgramName name) =>
         // Arms 1 and 3 of the one scope rule: AS NESTED does not reach the caller itself (arm 2).
-        ProgramNameScope.FirstVisible(caller, static (_, arm) => arm is not ProgramNameArm.RecursiveSelf,
-            container => Of(_named, container, static units => units.ToLookup(static u => new ExternalizedProgramName(u.Name)))[name],
-            static u => u.Parent, static u => u.Recursive, static u => u.Common);
+        InScope(caller, Contained(_named, caller, static units => units.ToLookup(static u => new ExternalizedProgramName(u.Name)))[name], nestedOnly: true);
 
-    private static ILookup<ExternalizedProgramName, BoundUnit> Of(Dictionary<BoundUnit, ILookup<ExternalizedProgramName, BoundUnit>> kept, BoundUnit container,
+    /// <summary>The programs that the outermost program of <paramref name="unit"/> contains, directly or indirectly, by <paramref name="byName"/>.</summary>
+    private static ILookup<ExternalizedProgramName, BoundUnit> Contained(Dictionary<BoundUnit, ILookup<ExternalizedProgramName, BoundUnit>> kept, BoundUnit unit,
         Func<IEnumerable<BoundUnit>, ILookup<ExternalizedProgramName, BoundUnit>> byName)
     {
-        if (!kept.TryGetValue(container, out var contained)) kept.Add(container, contained = byName(container.Children));
+        var outermost = unit.Outermost;
+        if (!kept.TryGetValue(outermost, out var contained)) kept.Add(outermost, contained = byName(CompilationGroupRules.Containees(outermost)));
         return contained;
     }
 }

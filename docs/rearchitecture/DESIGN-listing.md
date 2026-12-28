@@ -1946,7 +1946,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     and `name`), which the occurrence check reads as a reference slot (a program literal's occurrence is demanded) and the name-slot counter
     leaves out of its one-for-one comparison. `CallTargetResolver.RecordProgramName` records the occurrence at the literal of the entry of the program
     the name reaches by the scope of a program-name (§2023:8.4.6.3 SR1, SR2, SR3: `ProgramNameVisibility.ReachedFrom`: arms 1 to 3
-    are `ProgramNameScope.FirstVisible`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
+    are `ProgramNameScope.ArmReaching`, the one spelling of the rule the run-time resolver and the AS NESTED table also ask, with the COMMON
     exception, and arm 4 is an outermost unit of the compilation group, `ListingCallGraphTests` checks every arm). Every
     statement binder carries that question (`StatementBindContext.ProgramReached`): a method or factory method contains no program
     and is contained in none, so its binders (`OoDriver.BindClassBody`) carry arm 4 alone. The occurrence is, where the group defines none, of the group's

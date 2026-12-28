@@ -43,15 +43,16 @@ internal static class CompilationGroupRules
                         root.WrittenName);
                 }
         }
+    }
 
-        // Every program contained directly or indirectly in `root`: §2023:8.4.6.3's own scope words.
-        static IEnumerable<BoundUnit> Containees(BoundUnit root)
+    /// <summary>Every program contained directly or indirectly in <paramref name="root"/> (§2023:8.4.6.3's own scope words), in source order.</summary>
+    internal static IEnumerable<BoundUnit> Containees(BoundUnit root)
+    {
+        var pending = new Stack<BoundUnit>(Enumerable.Reverse(root.Children));
+        while (pending.TryPop(out var unit))
         {
-            foreach (var child in root.Children)
-            {
-                yield return child;
-                foreach (var g in Containees(child)) yield return g;
-            }
+            yield return unit;
+            foreach (var child in Enumerable.Reverse(unit.Children)) pending.Push(child);
         }
     }
 

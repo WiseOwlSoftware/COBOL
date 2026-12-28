@@ -107,10 +107,22 @@ internal sealed class BoundUnit
     /// program-names), formed by the run-time table's own two formers: an outermost unit's is rooted at its externalized
     /// name, which alone identifies it in a run unit (§2023:8.3.2.2 GRL2.1 externalizes the "program-names of outermost programs",
     /// and "when two or more source elements identify something with the same externalized name, they refer to the same
-    /// instance"), so two outermost programs of different externalized names never share one. A run-time datum, never C# text.</summary>
+    /// instance"), so two outermost programs of different externalized names never share one, and a contained unit's is that root and its program-name, which no other unit of
+    /// the outermost program has. A run-time datum, never C# text.</summary>
     public string RegistryKey => field ??= Parent is null
         ? WiseOwl.Cobol.Runtime.Control.ProgramTable.OutermostPath(ExternalizedName)
-        : WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
+        : WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(Outermost.RegistryKey, Name);
+
+    /// <summary>The outermost unit that contains this one, or this one.</summary>
+    public BoundUnit Outermost
+    {
+        get
+        {
+            var unit = this;
+            while (unit.Parent is { } container) unit = container;
+            return unit;
+        }
+    }
 
     /// <summary>The one "CONTAINING DEFINITION" SET of the two prototype-name scope rules: this unit, then each program that contains
     /// it, nearest first. ISO §2023:8.4.6.6 admits "the user-function-name of the containing function definition" and §2023:8.4.6.8 "the

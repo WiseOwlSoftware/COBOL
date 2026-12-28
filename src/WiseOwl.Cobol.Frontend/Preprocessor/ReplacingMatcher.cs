@@ -177,10 +177,11 @@ internal static class ReplacingMatcher
 
         var written = diagnostics is not null && edition.HasCompilerDirectives
             ? new ReplacedElementSyntax(mapped, words, rule.Statement, edition, diagnostics) : null;
+        var matches = replacements.Over(words, substituted);
         int w = 0;
         while (w < words.Count)
         {
-            if (replacements.At(words, w, substituted) is not { } match)
+            if (matches.At(w) is not { } match)
             {
                 w++;
                 continue;

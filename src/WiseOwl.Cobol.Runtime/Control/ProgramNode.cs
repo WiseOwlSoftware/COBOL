@@ -14,7 +14,8 @@ internal sealed class ProgramNode
                                         // PROGRAM-ID/FUNCTION-ID `AS literal-1` when one is written, else Name.
                                         // §2023:14.9.4.4 GR3b routes CALL/CANCEL/ENTRY resolution through §2023:8.3.2.2, so
                                         // this is the name they match (per-outermost unique, §2023:8.4.6.3).
-    public string? ParentPath;
+    public ProgramNode? Container;      // the unit that directly contains it; null for an outermost one
+    public ProgramNode? OutermostContainer;   // null for an outermost unit (Outermost)
     public required string Module;      // the registrar of the module that registered it (Cobol.<S>.__CobolModule):
                                         // what a refused duplicate names (§2023:8.3.2.2; ProgramCatalog.RegisterModule)
     public bool Initial, Common, Recursive;
@@ -46,4 +47,16 @@ internal sealed class ProgramNode
     public string? Signature;           // the identity of a function's signature, which a function-pointer's prototype states too
                                         // (§2023:13.18.60.4 GR26; ProgramAddresses.FunctionSignatureMatches); null for a program
     public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in reverse)
+    /// <summary>The programs an outermost unit contains, directly or indirectly, by <see cref="CallName"/>, which is unique among them (§2023:8.4.6.3); null for a contained
+    /// unit and for one that contains none.</summary>
+    public Dictionary<string, ProgramNode>? ContainedByName;
+    /// <summary>The unit's place in its outermost program and that of the last unit it contains, itself when it contains none: the units are numbered a container before its
+    /// containees and each container's one after the other (<see cref="ProgramCatalog"/>, when it commits the module).</summary>
+    public int Position, LastContained;
+
+    /// <summary>The outermost unit of the compilation unit, this one when nothing contains it.</summary>
+    public ProgramNode Outermost => OutermostContainer ?? this;
+
+    /// <summary>Whether this unit contains <paramref name="other"/>, a unit of the same outermost program, directly or indirectly.</summary>
+    public bool Contains(ProgramNode other) => other.Position > Position && other.Position <= LastContained;
 }

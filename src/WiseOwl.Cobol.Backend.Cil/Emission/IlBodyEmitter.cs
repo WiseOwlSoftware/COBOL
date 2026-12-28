@@ -371,7 +371,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
     }
 
     /// <summary>A jump on an <c>int</c>: the CLI's <c>switch</c> over the dense run of the values from the least (ECMA-335 III.3.66), every gap and value beyond it the default;
-    /// values too sparse for that (a run longer than three times their number, and than 8) are compared one by one instead.</summary>
+    /// values too sparse for that (a run longer than three times their number, and than 8) are found by halving instead (<see cref="Search"/>).</summary>
     public bool Visit(Switch n)
     {
         var sections = n.Sections.Select(_ => _il.DefineLabel()).ToImmutableArray();
@@ -399,15 +399,45 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
             {
                 IlLocal value = _il.DeclareLocal(_refs.Type(n.Value.Type));
                 _il.Emit(IlOp.Stloc, value);
-                foreach ((int v, IlLabel target) in targets)
+                var (keys, labels) = (targets.Keys.ToArray(), targets.Values.ToArray());
+                void Against(int key)
                 {
                     _il.Emit(IlOp.Ldloc, value);
-                    _il.Emit(IlOp.Ldc_I4, v);
-                    _il.Branch(IlOp.Beq, target);
+                    _il.Emit(IlOp.Ldc_I4, keys[key]);
                 }
+                Search(keys.Length, (key, below) => { Against(key); _il.Branch(IlOp.Blt, below); }, key => { Against(key); _il.Branch(IlOp.Beq, labels[key]); });
             }
         }
         return Sections([.. n.Sections.Select(s => s.Body)], sections, n.Default, fallback, end);
+    }
+
+    /// <summary>The jump to the one of <paramref name="count"/> ordered constants that a value equals: the constants are halved until few are left, and those are compared one after the
+    /// other, so a switch costs the logarithm of its number of cases. Falls through when the value equals none.</summary>
+    /// <param name="count">The number of constants.</param>
+    /// <param name="below">Emits the jump to the label when the value is less than the constant of the index.</param>
+    /// <param name="equal">Emits the jump to its section when the value equals the constant of the index.</param>
+    private void Search(int count, Action<int, IlLabel> below, Action<int> equal)
+    {
+        const int Few = 4;
+        IlLabel none = _il.DefineLabel();
+        Half(0, count);
+        _il.MarkLabel(none);
+
+        void Half(int from, int to)
+        {
+            if (to - from <= Few)
+            {
+                for (int i = from; i < to; i++) equal(i);
+                if (to - from < count) _il.Branch(IlOp.Br, none);
+                return;
+            }
+            int middle = from + (to - from) / 2;
+            IlLabel lower = _il.DefineLabel();
+            below(middle, lower);
+            Half(middle, to);
+            _il.MarkLabel(lower);
+            Half(from, middle);
+        }
     }
 
     /// <summary>The sections of a switch, each ending with a jump past the switch when it completes, then the default.</summary>
@@ -436,34 +466,58 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         return completes;
     }
 
-    /// <summary>A jump on a string: each case in the order written, a constant by ordinal equality (<c>string.op_Equality</c>, as C# compares a string switch) and a guard by its
-    /// own value, then the default.</summary>
+    /// <summary>A jump on a string: the cases in the order written, a constant by ordinal equality (<c>string.op_Equality</c>, as C# compares a string switch) and a guard by its
+    /// own value, then the default. The constants between two guards are different strings, so which of them is asked first is not observable and they are found together
+    /// (<see cref="Search"/>, in the ordinal order of <c>string.CompareOrdinal</c>).</summary>
     public bool Visit(StringSwitch n)
     {
         IlLocal value = _il.DeclareLocal(_refs.Type(n.Value.Type));
         _expressions.Push(n.Value);
         _il.Emit(IlOp.Stloc, value);
         var labels = n.Sections.Select(_ => _il.DefineLabel()).ToImmutableArray();
+        var constants = new List<(Constant Key, IlLabel Target)>();
         for (int s = 0; s < n.Sections.Length; s++)
             foreach (SwitchCase c in n.Sections[s].Cases)
-            {
                 switch (c)
                 {
                     case ConstantCase k:
-                        _il.Emit(IlOp.Ldloc, value);
-                        _expressions.Push(k.Value);
-                        _expressions.StringEquality();
+                        constants.Add((k.Value, labels[s]));
                         break;
                     case GuardCase g:
+                        Constants();
                         _expressions.Push(g.Guard);
+                        _il.Branch(IlOp.Brtrue, labels[s]);
                         break;
                     default:
                         throw new IlModelException($"the IL emitter emits no {c.GetType().Name} case");
                 }
-                _il.Branch(IlOp.Brtrue, labels[s]);
-            }
+        Constants();
         IlLabel fallback = _il.DefineLabel(), end = _il.DefineLabel();
         return Sections([.. n.Sections.Select(s => s.Body)], labels, n.Default, fallback, end);
+
+        void Constants()
+        {
+            constants.Sort((x, y) => string.CompareOrdinal((string?)x.Key.Value, (string?)y.Key.Value));
+            Search(constants.Count, (key, below) =>
+            {
+                Against(key);
+                _expressions.StringOrder();
+                _il.Emit(IlOp.Ldc_I4, 0);
+                _il.Branch(IlOp.Blt, below);
+            }, key =>
+            {
+                Against(key);
+                _expressions.StringEquality();
+                _il.Branch(IlOp.Brtrue, constants[key].Target);
+            });
+            constants.Clear();
+        }
+
+        void Against(int key)
+        {
+            _il.Emit(IlOp.Ldloc, value);
+            _expressions.Push(constants[key].Key);
+        }
     }
 
     public bool Visit(Label n)
