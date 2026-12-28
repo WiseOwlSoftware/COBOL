@@ -503,7 +503,7 @@ public sealed class IntrinsicArgumentClassDriftTests
                         ?? IntrinsicArgumentRules.Violation(rule, op, edition, ArithmeticMode.Native, fn);
                     foreach (string why in witnesses.Select(w => Refusal(w.Item2)).OfType<string>().Distinct())
                     {
-                        var m = Regex.Match(why, "(?:requires (class)|shall be of (category)) ([a-z, ()-]+)$");
+                        var m = Regex.Match(why, "shall be of (?:(class)|(category)) ([a-z, ()-]+)$");
                         if (!m.Success) continue;
                         bool category = m.Groups[2].Success;
                         if (category) categoryLists++; else classLists++;

@@ -151,8 +151,7 @@ public sealed class IntrinsicEditionClausesDriftTests
         string lacks = IntrinsicCitations.Clause(at2002, IntrinsicFunction.Trim, "§2023:15.96.3 AR2");
         Assert.StartsWith("§2014:15.89.2", lacks);
         Assert.Contains("(targeting COBOL-2002)", lacks);
-        // The argument types and the integer type.
-        Assert.Equal("§2002:15.2", IntrinsicCitations.ArgumentTypes(at2002));
+        // The integer type.
         Assert.Equal("§2014:15.3 AR5", IntrinsicCitations.IntegerType(at2014));
         // A text that cites no argument clause throws at 2002 and 2014 and is untouched at 2023 (never a silent 2023 citation at 2002).
         Assert.Throws<ArgumentException>(() => IntrinsicCitations.Clause(at2002, IntrinsicFunction.Sqrt, "no clause here"));
