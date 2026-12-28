@@ -19,12 +19,33 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     private readonly FileStream _inner = inner;
 
     /// <summary>The whole point. Reposition at the current end, then write: another connector's record may
-    /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it.</summary>
+    /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it. What the host took of a write it
+    /// refused is cut off again: the WRITE was unsuccessful, and no reader may find a part of its record.</summary>
     public override void Write(byte[] buffer, int offset, int count)
     {
         _inner.Seek(0, SeekOrigin.End);
         if (ReleaseStart < 0) ReleaseStart = _inner.Position;
-        _inner.Write(buffer, offset, count);
+        long at = _inner.Position;
+        try { _inner.Write(buffer, offset, count); }
+        catch (IOException)
+        {
+            CutBackTo(at, count);
+            throw;
+        }
+    }
+
+    /// <summary>Cut the part of a refused write of <paramref name="count"/> bytes that begins at <paramref name="at"/> off the file. No other run unit's
+    /// connector appends meanwhile (a writer holds the entry mutex through its release, or its transaction holds the end of the file), and a file that
+    /// is longer than a part of the write can make it has got another program's bytes: it is left as it is. A host that refuses the cut leaves the part.</summary>
+    private void CutBackTo(long at, int count)
+    {
+        try
+        {
+            long part = _inner.Length - at;
+            if (part > 0 && part < count) _inner.SetLength(at);
+            _inner.Position = at;
+        }
+        catch (IOException) { }
     }
 
     /// <summary>The host stream this one writes through (<see cref="HostFile.FileOf"/>): its handle and the access the

@@ -686,10 +686,20 @@ internal sealed class FileJournal
         var live = new List<Holding>();
         foreach (long id in ids)
         {
-            switch (medium.ProbeHolder(Path.Combine(directory, HolderName(id))))
+            string holder = Path.Combine(directory, HolderName(id));
+            var state = medium.ProbeHolder(holder);
+            Holding? holding = null;
+            for (int wait = 1; state is HostFile.LockFileState.Live; wait *= 2)
+            {
+                holding = HoldingOf(medium, id, Path.Combine(directory, RecordName(id)), out bool passing);
+                if (!passing || wait > LongestPassingWait) break;
+                Thread.Sleep(wait);
+                state = medium.ProbeHolder(holder);
+            }
+            switch (state)
             {
                 case HostFile.LockFileState.Live:
-                    live.Add(HoldingOf(medium, id, Path.Combine(directory, RecordName(id))));
+                    live.Add(holding ?? WholeFileOf(id));
                     break;
                 case HostFile.LockFileState.Unobservable:
                     live.Add(WholeFileOf(id));
@@ -707,17 +717,32 @@ internal sealed class FileJournal
     /// <summary>The holding of the transaction <paramref name="id"/> whose record cannot be read: the whole file.</summary>
     private static Holding WholeFileOf(long id) => new(id, true, null, NoOrdinals);
 
-    /// <summary>A live transaction's holding, read from its record; a record not yet readable (the transaction is being born, or
-    /// this process may not read it) holds the whole file.</summary>
-    private static Holding HoldingOf(IHostMedium medium, long id, string recordPath)
+    /// <summary>The last wait, in milliseconds, for a live transaction whose record is not there or not whole (each wait is twice the one before): a transaction
+    /// is in that state between the publication of its holder and its first sync, and between the removal of its record and that of its holder, and a
+    /// statement that took either for a hold of the whole file would be refused by a transaction that holds none of it. One that stays there
+    /// (its process is stopped) does hold the whole file.</summary>
+    private const int LongestPassingWait = 256;
+
+    /// <summary>A live transaction's holding, read from its record; a record that cannot be read holds the whole file, and
+    /// <paramref name="passing"/> says it is one that is being written or removed (<see cref="LongestPassingWait"/>).</summary>
+    private static Holding HoldingOf(IHostMedium medium, long id, string recordPath, out bool passing)
     {
+        passing = false;
         try
         {
             using var record = medium.OpenTransient(recordPath, FileMode.Open, FileAccess.Read);
-            if (ReadRecord(record) is not { } contents) return WholeFileOf(id);
+            if (ReadRecord(record) is not { } contents)
+            {
+                passing = true;
+                return WholeFileOf(id);
+            }
             return new Holding(id, contents.Replaced, contents.CommittedLength, contents.Images.Select(i => i.Ordinal).ToHashSet());
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return WholeFileOf(id); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            passing = e is IOException;
+            return WholeFileOf(id);
+        }
     }
 
     /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex: <paramref name="held"/> when the caller

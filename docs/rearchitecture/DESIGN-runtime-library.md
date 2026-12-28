@@ -749,13 +749,14 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   No whole-file read or write exists in `Runtime/IO`.
 - **Published RECORD LOCKS (`RecordLockTable.Acquire` / `HolderOf`, `HostRegionLocks.RecordLockByte`).** Every
   lock the run unit grants through a connector that has `RecordLocks` (the keyed organizations) is also held
-  as a region lock on that endpoint, on one byte of the record region (SHA-256 of the record identity, 60 bits,
-  far beyond any record), and every release gives it back. `HolderOf` answers the conflict question once:
+  as a region lock on that endpoint, on one byte of the record region (far beyond any record: the digits the record identity ends with, six at
+  most, are the place in a block that a SHA-256 of the rest chooses, so consecutive records have consecutive bytes, which Linux keeps as ONE entry
+  of the list it walks at every request; an identity with no such digits is hashed whole), and every release gives it back. `HolderOf` answers the conflict question once:
   this run unit's table for its own connectors, the host for every other run unit — and says WHICH, because only a
   holder outside the run unit can release while a statement waits (`RetryAttempt.HolderOutsideRunUnit`). A `RETRY` against such a holder waits OUTSIDE the mutex (`FileConnector.WaitOutsideStatement`),
   since the holder can only release by executing a statement of its own, and re-enters before its next attempt;
   `RETRY FOREVER` against it is therefore not DOC-A.1-109's deadlock. Two distinct records share a byte with
-  probability 2^-60, and the only consequence would be an over-cautious `51` across run units, never a missed one.
+  probability 2^-59 (2^-39 when both end with the same digits), and the only consequence would be an over-cautious `51` across run units, never a missed one.
   **A READ that sets a lock takes it BEFORE its retrieval** (`GovernedStatement.GrantReadLockBeforeRetrieval`):
   the grant is a test-and-set the host arbitrates, so it is the READ's last conflict test, and a refusal is the record
   operation conflict of §2023:14.9.30.4 GR9 — the RETRY phrase applies and GR10a's unchanged file position indicator holds,
@@ -2976,7 +2977,7 @@ rule, unchanged). A parking endpoint's first publication sweeps the dead idle fi
 while it kept one leaves its file with the lock gone), so a killed writer's litter never grows past the next writer's start; a
 parked file removed under the endpoint (the rename finds it gone) is published again. A refused rename never loses the lock:
 the holder is closed and a fresh one published. `unit:SequentialEntryMutexParkingTests` checks the COUNT of publications (one for
-25 WRITEs and for 3 REWRITEs, through `SidecarLockFiles.RaceInjector`) and the lock directory's NAMES between statements (one
+25 WRITEs; two for 3 READs and REWRITEs, the reading and the writing endpoint; through `SidecarLockFiles.RaceInjector`) and the lock directory's NAMES between statements (one
 parked file, the same one every time), two writers interleaving, a killed writer's litter, a parked file removed, and the WRITE the
 medium refuses; on Windows it also checks the contended resource, a handle open on the mutex file that admits no rename (every
 share mode but Delete): the writer goes on, the file keeps its name, and a toggling holder's file reads Live, Idle, Live and Dead. **The RETRY phrase (§2023:14.7.9.3 GR4b, as built in
@@ -3491,6 +3492,9 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
    are: the ordinal for a sequential file, whatever its framing, the prime key or the relative record number for a keyed one. It holds with it every record it appended
    (all from L on), every unique alternate value it freed, and the whole file once replaced. The holding is written before the change is. A COMMIT ends it and with
    it the locks of the READs, so a record that is rewritten after a COMMIT is held by the REWRITE alone, and every later test must find it there.
+   A journal whose holder lives and whose record is not there, or not whole, is being written or removed: the asker looks again, for half a second at most
+   (`FileJournal.LongestPassingWait`), before it takes the transaction to hold the whole file. Without the second look an OPEN that shares the file with a run unit whose
+   transaction begins at that moment is refused '61'.
 5. **A test and the act it permits are one step.** A change tests the holdings and begins its transaction, or makes its record, under one hold of the entry
    mutex. A covered REWRITE whose transaction stands takes the record's lock and asks the holdings again with the lock held, before it takes the image. A READ of a
    sequential file under `SHARING WITH ALL OTHER` holds the entry mutex SHARED from the listing to the last byte of its record, so no transaction begins, rolls back or
