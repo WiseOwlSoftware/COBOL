@@ -1,419 +1,176 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using System.Globalization;
-using System.Numerics;
-using System.Text;
+using System.Runtime.CompilerServices;
+
+using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
 /// <summary>
-/// The parsed form of a rendered runtime-call expression, for the compile-time fold (<see cref="ConstantFold"/>). The
-/// grammar is exactly the subset the intrinsic renderer writes around a call whose arguments are constants: a numeric, string,
-/// character, <c>true</c>, <c>false</c> or <c>null</c> literal, a negation, a cast to a numeric type, a (qualified) static call, a
-/// (qualified) static member such as an enum value, a constructor call, a method or property of such a value, parentheses, an array creation and a collection expression. Anything else
-/// (an identifier of the program, an operator, a lambda) is not a constant and the parse says so by throwing
-/// <see cref="FoldDeclined"/>.
+/// A runtime call whose parts are all constants, as the compile-time fold (<see cref="ConstantFold"/>) evaluates it: literals, enum values and static members of the runtime,
+/// conversions to a numeric type, arrays, and calls over them. A call inside it that the fold has judged already is its value (<see cref="Held"/>).
 /// </summary>
 internal abstract record ConstantNode
 {
-    /// <summary>A literal of a CLR type (<c>int</c>, <c>long</c>, <c>ulong</c>, <c>double</c>, <c>decimal</c>, <c>string</c>, <c>char</c>, <c>bool</c>) or null.</summary>
+    /// <summary>A value of a CLR type (<c>int</c>, <c>long</c>, <c>double</c>, <c>string</c>, <c>char</c>, <c>bool</c>, <c>Int128</c>) or null.</summary>
     internal sealed record Literal(object? Value) : ConstantNode;
 
-    /// <summary>A qualified name that is not called: an enum value or a static field.</summary>
-    internal sealed record Member(string[] Parts) : ConstantNode;
+    /// <summary>The value a call was found to have, under each culture the fold evaluates in.</summary>
+    internal sealed record Held(ConstantEvaluator.Typed[] ByCulture) : ConstantNode;
 
-    /// <summary>One argument of a call, written positionally or by name (<c>unbounded: true</c>).</summary>
+    /// <summary>An enum value or a static field, by the name of its type and its own.</summary>
+    internal sealed record Member(string Type, string Name) : ConstantNode;
+
+    /// <summary>One argument of a call, given by position or by the name of its parameter.</summary>
     internal sealed record Argument(string? Name, ConstantNode Value);
 
-    /// <summary>A static call of a qualified method.</summary>
-    internal sealed record Call(string[] Parts, Argument[] Arguments) : ConstantNode;
+    /// <summary>A static call.</summary>
+    internal sealed record Call(string Type, string Method, Argument[] Arguments) : ConstantNode;
 
-    /// <summary><c>new T(arguments)</c>.</summary>
-    internal sealed record Construct(string[] TypeParts, Argument[] Arguments) : ConstantNode;
-
-    /// <summary><c>target.Method(arguments)</c> on a value of a runtime type.</summary>
+    /// <summary>A call of a method on a value of a runtime type.</summary>
     internal sealed record InstanceCall(ConstantNode Target, string Name, Argument[] Arguments) : ConstantNode;
 
-    /// <summary><c>target.Property</c> on a value of a runtime type.</summary>
+    /// <summary>A property of a value of a runtime type.</summary>
     internal sealed record Property(ConstantNode Target, string Name) : ConstantNode;
 
-    /// <summary><c>new T[] { items }</c>.</summary>
-    internal sealed record NewArray(string[] ElementTypeParts, ConstantNode[] Items) : ConstantNode;
+    /// <summary>An array of <paramref name="Element"/>.</summary>
+    internal sealed record NewArray(Type Element, ConstantNode[] Items) : ConstantNode;
 
-    /// <summary>A collection expression <c>[ items ]</c>, typed by the parameter it initializes.</summary>
+    /// <summary>The elements of a span, typed by the parameter they initialize.</summary>
     internal sealed record Collection(ConstantNode[] Items) : ConstantNode;
 
-    /// <summary><c>(type) operand</c> over a numeric type.</summary>
-    internal sealed record Cast(string[] TypeParts, ConstantNode Operand) : ConstantNode;
-
-    /// <summary>A parenthesized expression: a value a member can follow.</summary>
-    internal sealed record Parenthesis(ConstantNode Inner) : ConstantNode;
-
-    /// <summary>The unary minus.</summary>
-    internal sealed record Negate(ConstantNode Operand) : ConstantNode;
+    /// <summary>A conversion to a numeric type.</summary>
+    internal sealed record Cast(Type Target, ConstantNode Operand) : ConstantNode;
 }
 
 /// <summary>The fold gave up: the expression is not a constant the compiler can evaluate, or evaluating it would not be the run-time
 /// call. Never an error; the call stays in the generated program.</summary>
 internal sealed class FoldDeclined(string reason) : Exception(reason);
 
-/// <summary>The recursive-descent parser of <see cref="ConstantNode"/>.</summary>
-internal sealed class ConstantExpressionParser
+/// <summary>
+/// Reads a runtime call node whose arguments are constants as a <see cref="ConstantNode"/>. Constants, the conversions, arrays, static runtime fields and calls over them that
+/// <see cref="Read"/> names are read; any other node makes the call no constant, so it is left as it is.
+/// <para>The fold is offered a call before the call around it, and what it finds is kept with the node (<see cref="Judge"/>), so a call is read and evaluated once however
+/// deep it stands in others.</para>
+/// </summary>
+internal static class ConstantCalls
 {
-    private static readonly HashSet<string> CastTypes =
-    [
-        "sbyte", "byte", "short", "ushort", "int", "uint", "long", "ulong", "char", "double", "float", "decimal", "Int128", "UInt128",
-    ];
+    /// <summary>What the fold found of a call: its value under each culture, or null where it has none.</summary>
+    private sealed record Judgement(ConstantEvaluator.Typed[]? ByCulture);
 
-    private readonly string _text;
-    private int _pos;
+    private static readonly ConditionalWeakTable<EmitExpr, Judgement> s_judged = [];
 
-    private ConstantExpressionParser(string text) => _text = text;
+    /// <summary>Records what the fold found of <paramref name="call"/>: <paramref name="byCulture"/>, or null, no value. A call that has one without a value among its arguments has
+    /// none either.</summary>
+    public static void Judge(EmitExpr call, ConstantEvaluator.Typed[]? byCulture) => s_judged.AddOrUpdate(call, new Judgement(byCulture));
 
-    /// <summary>Parses <paramref name="text"/> as one expression; throws <see cref="FoldDeclined"/> when it is not in the grammar.</summary>
-    public static ConstantNode Parse(string text)
+    /// <summary>The constant expression <paramref name="node"/> is, or null when any part of it is no constant.</summary>
+    public static ConstantNode? Read(EmitExpr node)
     {
-        var parser = new ConstantExpressionParser(text);
-        var node = parser.Expression();
-        parser.SkipSpace();
-        if (parser._pos != text.Length) throw new FoldDeclined("trailing text");
-        return node;
-    }
-
-    private char Peek => _pos < _text.Length ? _text[_pos] : '\0';
-
-    private void SkipSpace()
-    {
-        while (_pos < _text.Length && char.IsWhiteSpace(_text[_pos])) _pos++;
-    }
-
-    private bool TryEat(char c)
-    {
-        SkipSpace();
-        if (Peek != c) return false;
-        _pos++;
-        return true;
-    }
-
-    private void Expect(char c)
-    {
-        if (!TryEat(c)) throw new FoldDeclined($"expected '{c}'");
-    }
-
-    private ConstantNode Expression()
-    {
-        var node = Primary();
-        // A member of the value just written: `(x).Abs()`, `f(y).DeviceText(false)`, `(x).Length`.
-        while (node is ConstantNode.Call or ConstantNode.Construct or ConstantNode.InstanceCall or ConstantNode.Property or ConstantNode.Parenthesis)
+        switch (node)
         {
-            SkipSpace();
-            if (Peek != '.' || _pos + 1 >= _text.Length || !IsIdentifierStart(_text[_pos + 1])) break;
-            _pos++;
-            var parts = QualifiedParts();
-            if (parts.Length != 1) throw new FoldDeclined("a qualified member of a value");
-            SkipSpace();
-            node = Peek == '(' ? new ConstantNode.InstanceCall(node, parts[0], Arguments()) : new ConstantNode.Property(node, parts[0]);
+            case Call judged when s_judged.TryGetValue(judged, out var found): return found.ByCulture is { } values ? new ConstantNode.Held(values) : null;
+            case Constant { ConstantType: RuntimeType enumType, Value: { } enumValue } when Enumerator(enumType, enumValue) is { } member:
+                return new ConstantNode.Member(enumType.Type.Name, member);
+            case Constant { Value: null, ConstantType: PrimitiveType { Kind: Primitive.String } }: return new ConstantNode.Literal(null);
+            case Constant { Value: long or int or bool or char or string } literal: return new ConstantNode.Literal(literal.Value);
+            case Constant { Value: double real }: return HasLiteral(real) ? new ConstantNode.Literal(real) : null;
+            case New { Ctor.DeclaringType: PrimitiveType { Kind: Primitive.String }, Args: [Constant { Value: char fill }, Constant { Value: int count }] }:
+                return new ConstantNode.Literal(new string(fill, count));   // a figurative constant's one occurrence (§2023:8.3.3.6.4)
+            case New { Ctor.DeclaringType: var wideType, Args: [Constant { Value: ulong high }, Constant { Value: ulong low }] } when wideType is PrimitiveType { Kind: Primitive.Int128 } or RuntimeType { Type.Name: "Int128" }:
+                return new ConstantNode.Literal(new Int128(high, low));
+            case New { Ctor.DeclaringType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 }] }, Args: [var present] }:
+                return Read(present);   // an int entering an int? parameter (a long a long?) folds as the number it is
+            case DefaultValue { ValueType: GenericInstance { Args: [PrimitiveType { Kind: Primitive.Int32 or Primitive.Int64 }] } }:
+            case DefaultValue { ValueType: GenericInstance { Definition: RuntimeType { Type.Name: "Nullable`1" } } }:   // a nullable enum (the rounding a standard-decimal intermediate leaves unstated)
+                return new ConstantNode.Literal(null);
+            case Conversion { Operand: { Type: PrimitiveType { Kind: Primitive.Int64 or Primitive.Int32 } } widened, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
+                return Read(widened);   // a long entering an Int128 parameter folds as the long it is
+            case Conversion { Operand: var operand, To: PrimitiveType { Kind: Primitive.Int128 }, Kind: ConversionKind.UserDefined }:
+                return Read(operand) is { } inner ? new ConstantNode.Cast(typeof(Int128), inner) : null;
+            case Conversion { Operand: { Type: ArrayType } array, Kind: ConversionKind.UserDefined, UserMethod.Name: "op_Implicit" }:
+                return Read(array);   // an array entering a ReadOnlySpan parameter folds as the array it is
+            case Conversion { Operand: var real, To: PrimitiveType { Kind: Primitive.Double }, Kind: ConversionKind.Identity or ConversionKind.NumericWiden }:
+                return Read(real) is { } number ? new ConstantNode.Cast(typeof(double), number) : null;
+            case Load { Place: FieldPlace { Instance: null, Field: { IsStatic: true, DeclaringType: RuntimeType owner } field } }:
+                return new ConstantNode.Member(owner.Type.Name, field.Name);   // CobolDec.E, CobolDec.Pi
+            case SpanInit { Elements: var elements }:
+                return ReadAll(elements) is { } items ? new ConstantNode.Collection(items) : null;
+            case ArrayInit { Element: var element, Elements: var elements }:
+                return ElementType(element) is { } type && ReadAll(elements) is { } entries ? new ConstantNode.NewArray(type, entries) : null;
+            case Call { Target.Definition: { DeclaringType: RuntimeType callee } method, Receiver: null, Args: var arguments }:
+                return Arguments(method, arguments) is { } read ? new ConstantNode.Call(callee.Type.Name, method.Name, read) : null;
+            case Call { Target.Definition: { } method, Receiver: { } receiver, Args: var arguments }:
+                if (Read(receiver) is not { } target || Arguments(method, arguments) is not { } given) return null;
+                return method.Name.StartsWith("get_", StringComparison.Ordinal) && given.Length == 0
+                    ? new ConstantNode.Property(target, method.Name[4..])
+                    : new ConstantNode.InstanceCall(target, method.Name, given);
+            default: return null;
         }
-        return node;
     }
 
-    private ConstantNode Primary()
-    {
-        SkipSpace();
-        char c = Peek;
-        if (c == '-')
-        {
-            _pos++;
-            return new ConstantNode.Negate(Expression());
-        }
-        if (c == '(') return Parenthesized();
-        if (c == '[') return CollectionExpression();
-        if (c == '"') return new ConstantNode.Literal(StringLiteral());
-        if (c == '\'') return new ConstantNode.Literal(CharLiteral());
-        if (char.IsAsciiDigit(c)) return new ConstantNode.Literal(Number());
-        if (IsIdentifierStart(c)) return Name();
-        throw new FoldDeclined("unsupported token");
-    }
+    /// <summary>Has <paramref name="v"/> a literal in the generated program? A NaN, an infinity and a negative zero have none.</summary>
+    internal static bool HasLiteral(double v) => double.IsFinite(v) && !(v == 0 && double.IsNegative(v));
 
-    private ConstantNode Parenthesized()
+    /// <summary>The arguments of a call: one that states the parameter's own default is left out, and the arguments after a left-out one are named; null when an argument is no
+    /// constant.</summary>
+    private static ConstantNode.Argument[]? Arguments(MethodRef method, ImmutableArray<EmitExpr> arguments)
     {
-        _pos++;   // (
-        SkipSpace();
-        // A cast: ( numeric-type ) operand, the operand beginning where a primary can.
-        int save = _pos;
-        if (IsIdentifierStart(Peek))
+        // a params call's expanded form: the elements are the last arguments
+        if (method.IsParams && arguments is [.., ArrayInit expanded])
+            return Arguments(method, arguments[..^1]) is { } before && ReadAll(expanded.Elements) is { } elements
+                ? [.. before, .. elements.Select(static e => new ConstantNode.Argument(null, e))] : null;
+        int count = arguments.Length;
+        while (count > 0 && StatesDefault(method, arguments, count - 1)) count--;
+        var read = new List<ConstantNode.Argument>(count);
+        bool omitted = false;
+        for (int i = 0; i < count; i++)
         {
-            var parts = QualifiedParts();
-            SkipSpace();
-            if (Peek == ')' && parts.Length >= 1 && IsCastType(parts))
+            if (StatesDefault(method, arguments, i))
             {
-                _pos++;
-                SkipSpace();
-                char n = Peek;
-                if (n == '(' || n == '-' || char.IsAsciiDigit(n) || IsIdentifierStart(n))
-                    return new ConstantNode.Cast(parts, Expression());
+                omitted = true;
+                continue;
             }
+            string? name = omitted ? method.Defaults.FirstOrDefault(d => d.Position == i)?.Name : null;
+            if (omitted && name is null || Read(arguments[i]) is not { } value) return null;
+            read.Add(new ConstantNode.Argument(name, value));
         }
-        _pos = save;
-        var inner = Expression();
-        Expect(')');
-        return new ConstantNode.Parenthesis(inner);
+        return [.. read];
     }
 
-    private static bool IsCastType(string[] parts) => CastTypes.Contains(parts[^1]);
+    private static bool StatesDefault(MethodRef method, ImmutableArray<EmitExpr> arguments, int at) =>
+        method.Defaults.FirstOrDefault(d => d.Position == at) is { } declared
+        && (arguments[at] is DefaultValue && declared.Value is null
+            || arguments[at] is Constant { Value: null } && declared.Value is null
+            || arguments[at] is Constant { Value: var stated and not null } && Equals(stated, declared.Value));
 
-    private ConstantNode CollectionExpression()
+    private static Type? ElementType(EmitType element) => element switch
     {
-        _pos++;   // [
-        var items = new List<ConstantNode>();
-        SkipSpace();
-        if (Peek != ']')
+        PrimitiveType { Kind: Primitive.String } => typeof(string),
+        PrimitiveType { Kind: Primitive.Int32 } => typeof(int),
+        PrimitiveType { Kind: Primitive.Int64 } => typeof(long),
+        PrimitiveType { Kind: Primitive.Double } => typeof(double),
+        PrimitiveType { Kind: Primitive.Int128 } => typeof(Int128),
+        _ => null,
+    };
+
+    private static ConstantNode[]? ReadAll(ImmutableArray<EmitExpr> operands)
+    {
+        var read = new ConstantNode[operands.Length];
+        for (int i = 0; i < read.Length; i++)
         {
-            do items.Add(Expression()); while (TryEat(','));
+            if (Read(operands[i]) is not { } value) return null;
+            read[i] = value;
         }
-        Expect(']');
-        return new ConstantNode.Collection([.. items]);
+        return read;
     }
 
-    private ConstantNode Name()
+    /// <summary>The member name of the runtime enum constant <paramref name="value"/>, or null when the type is no enum of the runtime or the value is no one member of it.</summary>
+    private static string? Enumerator(RuntimeType type, object value)
     {
-        var parts = QualifiedParts();
-        if (parts.Length == 1)
-        {
-            switch (parts[0])
-            {
-                case "true": return new ConstantNode.Literal(true);
-                case "false": return new ConstantNode.Literal(false);
-                case "null": return new ConstantNode.Literal(null);
-                case "new": return New();
-            }
-        }
-        SkipSpace();
-        if (Peek == '(') return new ConstantNode.Call(parts, Arguments());
-        return new ConstantNode.Member(parts);
-    }
-
-    private ConstantNode New()
-    {
-        SkipSpace();
-        if (!IsIdentifierStart(Peek)) throw new FoldDeclined("new without a type");
-        var type = QualifiedParts();
-        SkipSpace();
-        if (Peek == '(') return new ConstantNode.Construct(type, Arguments());
-        if (Peek == '[')
-        {
-            _pos++;
-            Expect(']');
-            Expect('{');
-            var items = new List<ConstantNode>();
-            SkipSpace();
-            if (Peek != '}')
-            {
-                do items.Add(Expression()); while (TryEat(','));
-            }
-            Expect('}');
-            return new ConstantNode.NewArray(type, [.. items]);
-        }
-        throw new FoldDeclined("unsupported new form");
-    }
-
-    private ConstantNode.Argument[] Arguments()
-    {
-        Expect('(');
-        var args = new List<ConstantNode.Argument>();
-        SkipSpace();
-        if (Peek != ')')
-        {
-            do args.Add(Argument()); while (TryEat(','));
-        }
-        Expect(')');
-        return [.. args];
-    }
-
-    /// <summary>One argument: an expression, or <c>name: expression</c> (a colon that is not half of <c>::</c>).</summary>
-    private ConstantNode.Argument Argument()
-    {
-        SkipSpace();
-        int save = _pos;
-        if (IsIdentifierStart(Peek))
-        {
-            int s = _pos;
-            while (_pos < _text.Length && IsIdentifierPart(_text[_pos])) _pos++;
-            string word = _text[s.._pos];
-            SkipSpace();
-            if (Peek == ':' && !(_pos + 1 < _text.Length && _text[_pos + 1] == ':'))
-            {
-                _pos++;
-                return new ConstantNode.Argument(word, Expression());
-            }
-        }
-        _pos = save;
-        return new ConstantNode.Argument(null, Expression());
-    }
-
-    /// <summary>An identifier chain <c>a.b.c</c>, a leading <c>global::</c> read as nothing.</summary>
-    private string[] QualifiedParts()
-    {
-        var parts = new List<string>();
-        while (true)
-        {
-            SkipSpace();
-            int s = _pos;
-            if (!IsIdentifierStart(Peek)) throw new FoldDeclined("identifier expected");
-            while (_pos < _text.Length && IsIdentifierPart(_text[_pos])) _pos++;
-            string word = _text[s.._pos];
-            if (!(parts.Count == 0 && word == "global" && string.CompareOrdinal(_text, _pos, "::", 0, 2) == 0)) parts.Add(word);
-            if (string.CompareOrdinal(_text, _pos, "::", 0, 2) == 0) { _pos += 2; continue; }
-            if (Peek == '.' && _pos + 1 < _text.Length && IsIdentifierStart(_text[_pos + 1])) { _pos++; continue; }
-            return [.. parts];
-        }
-    }
-
-    private static bool IsIdentifierStart(char c) => char.IsAsciiLetter(c) || c == '_';
-
-    private static bool IsIdentifierPart(char c) => char.IsAsciiLetterOrDigit(c) || c == '_';
-
-    private object Number()
-    {
-        int s = _pos;
-        bool hex = Peek == '0' && _pos + 1 < _text.Length && (_text[_pos + 1] is 'x' or 'X');
-        if (hex)
-        {
-            _pos += 2;
-            int h = _pos;
-            while (_pos < _text.Length && char.IsAsciiHexDigit(_text[_pos])) _pos++;
-            if (_pos == h) throw new FoldDeclined("empty hex literal");
-            return Suffixed(BigInteger.Parse("0" + _text[h.._pos], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture), isReal: false, digits: null);
-        }
-        while (_pos < _text.Length && char.IsAsciiDigit(_text[_pos])) _pos++;
-        bool real = false;
-        if (Peek == '.' && _pos + 1 < _text.Length && char.IsAsciiDigit(_text[_pos + 1]))
-        {
-            real = true;
-            _pos++;
-            while (_pos < _text.Length && char.IsAsciiDigit(_text[_pos])) _pos++;
-        }
-        if (Peek is 'e' or 'E')
-        {
-            int save = _pos;
-            _pos++;
-            if (Peek is '+' or '-') _pos++;
-            if (char.IsAsciiDigit(Peek))
-            {
-                real = true;
-                while (_pos < _text.Length && char.IsAsciiDigit(_text[_pos])) _pos++;
-            }
-            else _pos = save;
-        }
-        string digits = _text[s.._pos];
-        return real ? Suffixed(default, isReal: true, digits) : Suffixed(BigInteger.Parse(digits, CultureInfo.InvariantCulture), isReal: false, digits);
-    }
-
-    private object Suffixed(BigInteger integer, bool isReal, string? digits)
-    {
-        int s = _pos;
-        while (_pos < _text.Length && _text[_pos] is 'l' or 'L' or 'u' or 'U' or 'd' or 'D' or 'f' or 'F' or 'm' or 'M') _pos++;
-        string suffix = _text[s.._pos].ToUpperInvariant();
-        if (_pos < _text.Length && IsIdentifierPart(_text[_pos])) throw new FoldDeclined("malformed literal");
-        switch (suffix)
-        {
-            case "D": return double.Parse(digits ?? integer.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            case "F": return float.Parse(digits ?? integer.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            case "M": return decimal.Parse(digits ?? integer.ToString(CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
-        }
-        if (isReal)
-        {
-            if (suffix.Length != 0) throw new FoldDeclined("malformed literal");
-            return double.Parse(digits!, CultureInfo.InvariantCulture);
-        }
-        switch (suffix)
-        {
-            case "":
-                if (integer <= int.MaxValue) return (int)integer;
-                if (integer <= uint.MaxValue) return (uint)integer;
-                if (integer <= long.MaxValue) return (long)integer;
-                if (integer <= ulong.MaxValue) return (ulong)integer;
-                break;
-            case "U":
-                if (integer <= uint.MaxValue) return (uint)integer;
-                if (integer <= ulong.MaxValue) return (ulong)integer;
-                break;
-            case "L":
-                if (integer <= long.MaxValue) return (long)integer;
-                if (integer <= ulong.MaxValue) return (ulong)integer;
-                break;
-            case "UL" or "LU":
-                if (integer <= ulong.MaxValue) return (ulong)integer;
-                break;
-        }
-        throw new FoldDeclined("literal out of range");
-    }
-
-    private string StringLiteral()
-    {
-        _pos++;   // opening quote
-        var sb = new StringBuilder();
-        while (true)
-        {
-            if (_pos >= _text.Length) throw new FoldDeclined("unterminated string");
-            char c = _text[_pos++];
-            if (c == '"') break;
-            if (c == '\\') sb.Append(Escape()); else sb.Append(c);
-        }
-        if (_pos < _text.Length && IsIdentifierPart(_text[_pos])) throw new FoldDeclined("string literal suffix");
-        return sb.ToString();
-    }
-
-    private char CharLiteral()
-    {
-        _pos++;   // opening apostrophe
-        if (_pos >= _text.Length) throw new FoldDeclined("unterminated char");
-        char c = _text[_pos++];
-        if (c == '\\')
-        {
-            string e = Escape();
-            if (e.Length != 1) throw new FoldDeclined("char escape past the basic plane");
-            c = e[0];
-        }
-        if (_pos >= _text.Length || _text[_pos++] != '\'') throw new FoldDeclined("malformed char");
-        return c;
-    }
-
-    /// <summary>One escape after a backslash: the letter escapes and <c>\u</c> / <c>\U</c> code points (the ones <see cref="CSharpLiteral"/>
-    /// writes); a <c>\U</c> beyond the basic plane is the two UTF-16 units of its pair.</summary>
-    private string Escape()
-    {
-        if (_pos >= _text.Length) throw new FoldDeclined("dangling escape");
-        char e = _text[_pos++];
-        switch (e)
-        {
-            case '\\': return "\\";
-            case '"': return "\"";
-            case '\'': return "'";
-            case '0': return "\0";
-            case 'a': return "\a";
-            case 'b': return "\b";
-            case 'f': return "\f";
-            case 'n': return "\n";
-            case 'r': return "\r";
-            case 't': return "\t";
-            case 'v': return "\v";
-            case 'u': return ((char)Hex(4)).ToString();
-            case 'U':
-            {
-                int cp = Hex(8);
-                if (cp is < 0 or > 0x10FFFF || cp is >= 0xD800 and <= 0xDFFF) throw new FoldDeclined("invalid code point");
-                return char.ConvertFromUtf32(cp);
-            }
-            default: throw new FoldDeclined("unsupported escape");
-        }
-    }
-
-    private int Hex(int digits)
-    {
-        if (_pos + digits > _text.Length) throw new FoldDeclined("short escape");
-        int v = int.Parse(_text.AsSpan(_pos, digits), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture);
-        _pos += digits;
-        return v;
+        var enumType = typeof(Runtime.Values.Numeric.CobolRounding).Assembly.GetType((type.Type.Namespace.Length == 0 ? "" : type.Type.Namespace + ".") + type.Type.Name, throwOnError: false);
+        return enumType is { IsEnum: true } ? Enum.GetName(enumType, Enum.ToObject(enumType, Convert.ToInt64(value, CultureInfo.InvariantCulture))) : null;
     }
 }

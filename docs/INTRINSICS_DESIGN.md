@@ -1308,13 +1308,14 @@ Owner direction: "for efficiency, the compiler should fold anything it can at co
 runtime folds with no edit to it.
 
 - **What it folds.** The renderer has chosen the body, the carrier and the arguments of a call and builds it as a call node (`IntrinsicNodes.Body` / `Date` and their
-  siblings), and the DISPLAY device text as `FunctionDeviceText`'s nodes. Each such call node is read as the C# a constant call is written in (`ConstantHoles.TextOf`) and
-  parsed; when it is built only of literals, runtime
+  siblings), and the DISPLAY device text as `FunctionDeviceText`'s nodes. Each such call node is read as a constant expression (`ConstantCalls.Read`);
+  when it is built only of literals, runtime
   enum values and calls into the function families, `CobolNum`, `CobolDec`, `CobolExact`, `CobolWide`, `CobolString`, `DecArithmetic` and `FunctionValueField`, it is
   EVALUATED BY CALLING THAT RUNTIME CODE (reflection; a `ReadOnlySpan<T>` parameter through a dynamic method) and replaced by the constant node of the same declared
-  type (`long`, `int`, `bool`, `string`, `Int128`, `CobolDec`). Nested calls fold innermost first. There is no second implementation of any function in the compiler, and the
+  type (`long`, `int`, `bool`, `string`, `Int128`, `CobolDec`). Nested calls fold innermost first, and each is evaluated once: a call whose value has no literal keeps
+  that value with its node, which the call around it reads. There is no second implementation of any function in the compiler, and the
   lowering needed no new project reference.
-- **Same result type, by construction.** The folded text has the type the call had, so a numeric MOVE, a COMPUTE operand, a condition and DISPLAY render from the same
+- **Same result type, by construction.** The constant has the type the call had, so a numeric MOVE, a COMPUTE operand, a condition and DISPLAY render from the same
   carrier, scale and size as before; only the call is gone. A result type with no literal (`CobolExact`, `CobolWide`) keeps the call.
 - **What it never folds.** `RunUnit.TryRunAmbientFree` runs the body with no ambient run unit: a body that reads the run unit (the clock, the random sequence, the locale
   state, the last exception, the activation's edition, or the checking flag `ArgumentExceptions.ArgumentError` consults) is declined, and so is one that throws. So an
