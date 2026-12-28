@@ -68,6 +68,17 @@ public static class DispatchResult
     [GeneratedCodeCallable]
     public static bool IsTransfer(int result) => result >= 0;
 
+    /// <summary>Control goes to a procedure of the nondeclarative portion "as if a GO TO procedure-name-1 were executed" (§2023:14.9.33.4 GR3), so each USE procedure and WHEN phrase of the
+    /// element that is still executing ends: the innermost was interrupted by the statement that lands here, and its own invoker hands the transfer on to the statement that it interrupted.
+    /// Without this the procedure would be executed as a part of the interrupted one, which could not be selected again.</summary>
+    /// <param name="executing">Which USE procedures and WHEN phrases of the element are executing (the emitted <c>__useActive</c>).</param>
+    /// <param name="targetPc">The pc of the procedure.</param>
+    [GeneratedCodeCallable]
+    public static void EndInterruptedProcedures(bool[] executing, int targetPc)
+    {
+        if (Array.IndexOf(executing, true) >= 0) throw Control.Signals.ResumeSignal.HandedOn(targetPc);
+    }
+
     /// <summary>Does this result let execution continue past a fatal condition's raising statement? Only RESUME does
     /// (§2023:14.6.13.1.3 GR5 NOTE 2): RESUME AT NEXT STATEMENT, or a RESUME AT procedure-name transfer the landing
     /// already took. <see cref="NoValue"/>, which no fatal condition has, leaves the operand's evaluation in the same way.</summary>

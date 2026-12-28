@@ -735,7 +735,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     }
 
     /// <summary>A word that begins no sentence, where one may begin, and that nothing around the paragraph takes (the WHEN of <c>DISPLAY "A". WHEN 1 DISPLAY "B".</c>, an END DECLARATIVES that ends none)
-    /// is one fault: it is reported, its sentence is skipped to the period, and the paragraph goes on. Left to the base, every rule up to the definition would end before the word, and the sentences
+    /// is one fault, unless it begins the next definition: it is reported, its sentence is skipped to the period, and the paragraph goes on. Left to the base, every rule up to the definition would end before the word, and the sentences
     /// after it and the definition's own end marker would belong to nothing.</summary>
     private bool SkipsWhatBeginsNoSentence(Parser recognizer)
     {
@@ -744,6 +744,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var stream = (ITokenStream)recognizer.InputStream;
         var word = stream.LT(1);
         if (word.Type is TokenConstants.EOF or CobolLexer.DOT || TokenSpan.PreviousDefault(stream, word.TokenIndex) is not { Type: CobolLexer.DOT }) return false;
+        if (DefinitionExtents.BeginsADefinition(stream, word)) return false;
         var state = recognizer.Atn.states[recognizer.State];
         if (word.Type == CobolLexer.END ? EndsWhatIsOpen(recognizer, word) : Follows(recognizer).MayFollow(state, recognizer.Context, word.Type)) return false;
         // The word after END says what it was written to end.

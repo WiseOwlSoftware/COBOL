@@ -71,6 +71,10 @@ internal sealed class DefinitionExtents
         return null;
     }
 
+    /// <summary>Does the header of a definition begin at <paramref name="word"/>, the first token of a sentence: its identification division header, or its header paragraph without one?</summary>
+    public static bool BeginsADefinition(ITokenStream stream, IToken word) => TokenSpan.NextDefault(stream, word.TokenIndex) is { } next
+        && (word.Type == CobolLexer.IDENTIFICATION ? next.Type == CobolLexer.DIVISION : KindOpenedBy(word.Type) is not null && next.Type == CobolLexer.DOT);
+
     /// <summary>Is <paramref name="rule"/> one that reads a whole definition, its end marker included?</summary>
     public static bool IsADefinition(int rule) => rule is CobolParserCore.RULE_programUnit or CobolParserCore.RULE_nestedProgram or CobolParserCore.RULE_classDefinition
         or CobolParserCore.RULE_factoryParagraph or CobolParserCore.RULE_objectParagraph or CobolParserCore.RULE_interfaceDefinition or CobolParserCore.RULE_methodDefinition;
