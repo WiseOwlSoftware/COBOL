@@ -201,7 +201,7 @@ public sealed class StorageCell
     /// <param name="width">The number of characters.</param>
     [GeneratedCodeCallable]
     public ManagedPointer<string> Carrier(int view, int width) =>
-        ManagedPointer<string>.OverView(() => Window(view, width), v => StoreWindow(view, width, v), null, new CellCharacters(this, view, width, National: false));
+        ManagedPointer<string>.OverView(() => Window(view, width), v => StoreWindow(view, width, v), null, new CellCharacters(this, view, width, CellPosition.Character));
 
     /// <summary><see cref="Carrier"/> of a view of <paramref name="positions"/> national positions from <paramref name="startByte"/>.</summary>
     /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
@@ -209,7 +209,28 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public ManagedPointer<string> NationalCarrier(int startByte, int positions) =>
         ManagedPointer<string>.OverView(() => NationalWindow(startByte, positions), v => StoreNationalWindow(startByte, positions, v), null,
-            new CellCharacters(this, startByte, positions, National: true));
+            new CellCharacters(this, startByte, positions, CellPosition.National));
+
+    /// <summary><see cref="Carrier"/> of a view of <paramref name="positions"/> boolean positions from the bit <paramref name="startBit"/>.</summary>
+    /// <param name="startBit">The 0-based bit of the cell where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the view, in positions.</param>
+    [GeneratedCodeCallable]
+    public ManagedPointer<string> BitCarrier(int startBit, int positions) =>
+        ManagedPointer<string>.OverView(() => BitWindow(startBit, positions), v => StoreBitWindow(startBit, CobolBool.Store(v, positions, false)), null,
+            new CellCharacters(this, startBit, positions, CellPosition.Bit));
+
+    /// <summary>The carrier of a BY REFERENCE argument that is the <paramref name="ordinal"/>-th dynamic-length item of this cell, as <see cref="Carrier"/> is of a view.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="national">Whether the item is national, whose content is held as UTF-16BE bytes.</param>
+    [GeneratedCodeCallable]
+    public ManagedPointer<string> DynCarrier(int ordinal, int maxSize, bool national) =>
+        ManagedPointer<string>.OverView(() => CobolDynString.Agree(national ? NationalImage.FromStorage(DynAt(ordinal)) : DynAt(ordinal), maxSize),
+            v =>
+            {
+                string content = CobolDynString.Store(v, maxSize);
+                SetDynAt(ordinal, national ? NationalImage.Bytes(content) : content);
+            }, null, new DynamicCharacters(this, ordinal, national, maxSize, maxSize));
 
     /// <summary>The boolean positions of a bit view (<see cref="CharacterArea.BitWindow"/>).</summary>
     /// <param name="startBit">The 0-based bit of the cell where the view starts; below 0 for a view of no storage.</param>
@@ -524,7 +545,7 @@ public sealed class StorageCell
                 copy.SetSlotAt(key, slot.Value switch
                 {
                     CobolDynTable<StorageCell> table => table.CopyOf(static e => e.CopyWhole()),
-                    SharedContent shared => shared.Content,
+                    DynamicContent held => held.Content,
                     var value => value,
                 }, slot.Image);
         return copy;
@@ -603,41 +624,139 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public string DynAt(int ordinal) => ordinal < 0 ? "" : ContentAt(ordinal) ?? "";
 
+    /// <summary>The number of characters of <see cref="DynAt"/>, which are not composed for it.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    [GeneratedCodeCallable]
+    public int DynLength(int ordinal) => ordinal < 0 ? 0 : SlotAt(DynKey(ordinal)) switch
+    {
+        string content => content.Length,
+        DynamicContent held => held.Length,
+        _ => 0,
+    };
+
     /// <summary>The content of a dynamic-length component, or null when the cell holds none of that ordinal.</summary>
     private string? ContentAt(int ordinal) => SlotAt(DynKey(ordinal)) switch
     {
         string content => content,
-        SharedContent shared => shared.Content,
+        DynamicContent held => held.Content,
         _ => null,
     };
 
-    /// <summary>The storage of the <paramref name="ordinal"/>-th dynamic-length item's content, for a part of the item that is passed by reference (ISO §2023:14.2.3 GR8: the
-    /// formal parameter "occupies the same storage area as the argument"). From then on the item's content stands in that cell (§2023:8.5.1.10.3).</summary>
-    internal StorageCell DynContentCell(int ordinal)
+    /// <summary>The storage of the <paramref name="ordinal"/>-th dynamic-length item's content, a part of which is stored where it stands (ISO §2023:8.4.3.3.4 GR5): its first
+    /// <see cref="DynLength"/> positions are the content. An ordinal below zero, an occurrence out of range, has no position.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    [GeneratedCodeCallable]
+    public StorageCell DynContent(int ordinal) => ordinal < 0 ? new StorageCell("") : HeldContent(ordinal).Cell;
+
+    /// <summary><see cref="DynContent"/> for a part that is read, which leaves the cell as it is.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    [GeneratedCodeCallable]
+    public StorageCell DynSending(int ordinal) => ordinal >= 0 && SlotAt(DynKey(ordinal)) is DynamicContent held ? held.Cell : new StorageCell(DynAt(ordinal));
+
+    private DynamicContent HeldContent(int ordinal)
     {
-        if (SlotAt(DynKey(ordinal)) is not SharedContent shared)
-            SetSlotAt(DynKey(ordinal), shared = new SharedContent(DynAt(ordinal)));
-        return shared.Cell;
+        if (SlotAt(DynKey(ordinal)) is not DynamicContent held)
+            SetSlotAt(DynKey(ordinal), held = new DynamicContent(DynAt(ordinal)));
+        return held;
     }
 
-    /// <summary>A dynamic-length item's content in a cell of its own. The cell never gets smaller, so a formal laid over a part of the item keeps its storage when the item
-    /// gets shorter.</summary>
-    private sealed class SharedContent(string content)
+    /// <summary><see cref="DynContent"/> for a part of the item that is passed by reference (ISO §2023:14.2.3 GR8: the formal parameter "occupies the same storage area as the
+    /// argument"): from then on the item's content stands in that cell (§2023:8.5.1.10.3).</summary>
+    internal StorageCell DynContentCell(int ordinal)
     {
-        private int _length = content.Length;
+        if (ordinal < 0) return new StorageCell("");
+        var held = HeldContent(ordinal);
+        held.PartIsShared = true;
+        return held.Cell;
+    }
+
+    /// <summary>Move one sending operand of a STRING into the <paramref name="ordinal"/>-th dynamic-length item (<see cref="CobolStringOps.StringTransfer"/>), whose size as a receiver
+    /// is its maximum (determination D-DL2). The content grows to the last position a character is moved to, spaces before it, and the statement costs the characters it moves
+    /// (ISO §2023:14.9.43.4 GR7, §2023:8.5.1.10.4).</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    /// <param name="national">Whether the item is national, whose content is held as UTF-16BE bytes.</param>
+    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
+    /// characters moved.</param>
+    /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
+    /// cleared.</param>
+    [GeneratedCodeCallable]
+    public void DynStringTransfer(int ordinal, int maxSize, bool national, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    {
+        var moved = CobolStringOps.Moved(maxSize, source, delimiter, ref pointer, ref overflow, out int at);
+        if (!moved.IsEmpty && ordinal >= 0) HeldContent(ordinal).Store(at, moved, national);   // a store into no storage is lost
+    }
+
+    /// <summary>Give the <paramref name="ordinal"/>-th dynamic-length item the length <paramref name="size"/> (ISO §2023:14.9.39.4 GR39): the positions it grows by are spaces, the
+    /// others keep their content, which is not copied.</summary>
+    /// <param name="ordinal">The 0-based ordinal of the component.</param>
+    /// <param name="size">The new length, in characters, at most the item's maximum size.</param>
+    /// <param name="national">Whether the item is national, whose content is held as UTF-16BE bytes.</param>
+    /// <param name="notAvailable">Set when the storage to grow by cannot be had, and the length stays as it is (GR38); never cleared.</param>
+    [GeneratedCodeCallable]
+    public void DynResize(int ordinal, int size, bool national, ref bool notAvailable)
+    {
+        if (ordinal < 0) return;
+        try
+        {
+            HeldContent(ordinal).Resize(size, national);
+        }
+        catch (OutOfMemoryException)
+        {
+            notAvailable = true;
+        }
+    }
+
+    /// <summary>A dynamic-length item's content in a cell of its own, where its parts are read and stored in place and where it grows. Once a part of the item is passed by reference
+    /// (<see cref="PartIsShared"/>) the cell never gets smaller, so a formal laid over the part keeps its storage when the item gets shorter.</summary>
+    private sealed class DynamicContent(string content)
+    {
+        public int Length { get; private set; } = content.Length;
 
         public StorageCell Cell { get; } = new(content);
 
+        public bool PartIsShared { get; set; }
+
         public string Content
         {
-            get => _length == 0 ? "" : Cell.Window(1, _length);
+            get => Length == 0 ? "" : Cell.Window(1, Length);
             set
             {
-                if (value.Length > Cell.Length) Cell.Ref = value;
+                if (!PartIsShared || value.Length > Cell.Length) Cell.Ref = value;
                 else if (value.Length > 0) Cell.StoreWindow(1, value.Length, value);
-                _length = value.Length;
+                Length = value.Length;
             }
         }
+
+        /// <summary>Make the content <paramref name="size"/> characters long, spaces where it grows.</summary>
+        public void Resize(int size, bool national)
+        {
+            int before = Length, end = checked(size * Unit(national));
+            ref var area = ref Cell._area;
+            if (end > before)
+            {
+                area.Extend(end, ' ');
+                var added = area.Writable()[before..end];   // a longer content may have stood there
+                if (national) NationalImage.StoreSpaces(added);
+                else added.Fill(' ');
+            }
+            else if (!PartIsShared) area.Truncate(end);
+            Length = end;
+        }
+
+        /// <summary>Store <paramref name="characters"/> from the zero-based position <paramref name="at"/> on. The positions between the content's end and it are spaces.</summary>
+        public void Store(int at, ReadOnlySpan<char> characters, bool national)
+        {
+            int start = checked(at * Unit(national));
+            if (start + characters.Length * (long)Unit(national) > Length) Resize(checked(at + characters.Length), national);
+            var area = Cell._area.Writable();
+            if (national) NationalImage.StoreCharacters(area, start, characters);
+            else characters.CopyTo(area[start..]);
+        }
+
+        private static int Unit(bool national) => national ? NationalImage.BytesPerNational : 1;
     }
 
     /// <summary>Store the <paramref name="ordinal"/>-th dynamic-length item's new content. The caller has already
@@ -649,7 +768,7 @@ public sealed class StorageCell
     public void SetDynAt(int ordinal, string content)
     {
         if (ordinal < 0) return;   // a store into no storage is lost
-        if (SlotAt(DynKey(ordinal)) is SharedContent shared) shared.Content = content;
+        if (SlotAt(DynKey(ordinal)) is DynamicContent held) held.Content = content;
         else SetSlotAt(DynKey(ordinal), content);
     }
 

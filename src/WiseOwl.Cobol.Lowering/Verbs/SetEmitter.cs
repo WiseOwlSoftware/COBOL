@@ -108,7 +108,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     public ImmutableArray<EmitStmt> EmitSetCapacity(BoundSetCapacity s) => SetNodes.Capacity(ctx, num, s);
 
     /// <summary>SET [SIZE OF] data-name TO n (ISO §2023:14.9.39 Format 16, COBOL-2023): evaluate the amount once, then
-    /// resize the dynamic-length item's native string in place, <c>CobolDynString.SetSize</c> space-fills grown
+    /// resize the dynamic-length item, in its cell (<c>CobolDynString.NewSize</c>) or as a string (<c>CobolDynString.SetSize</c>): space-fills grown
     /// positions (GR39), drops trailing ones on shrink, clamps above the LIMIT and floors a negative to 0
     /// (GR37/GR38); the item takes the result, and then the nonfatal EC-STORAGE-NOT-AVAIL of those legs is raised through
     /// the engine's one raise (<c>RaiseIfEnabled</c>), under the condition this statement's EC wrapper set,

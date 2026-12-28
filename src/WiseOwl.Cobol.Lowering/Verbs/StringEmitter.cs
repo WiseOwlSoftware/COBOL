@@ -91,18 +91,17 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // A dynamic-length identifier-3 (determination D-DL2, docs/conformance/3): GR6 and
         // GR8 are written over"the number of character positions in the data item referenced by identifier-3",
         // which for a dynamic-length receiver is its maximum size (ReceivingStore.DynamicReceivingSize); the
-        // current length would make an empty item unwritable (every character an overflow). The working image is the
-        // current content widened to that size with spaces (the characters §2023:14.9.39.4 GR39 gives any position a
-        // dynamic-length item grows by) so GR7's "all other portions ... will contain data that was present
-        // before" holds for every position the content already had. The new length is §2023:8.5.1.10.4's "length of
-        // new content": the old content's, extended through the last position this execution wrote.
+        // current length would make an empty item unwritable (every character an overflow). The content grows to the
+        // last position a character is moved to, with spaces before it (the characters §2023:14.9.39.4 GR39 gives any
+        // position a dynamic-length item grows by), and keeps every other character it had (GR7).
         // Place.DescribedItem is the one "whole item's description" question (§2023:8.4.3.3.4 GR5): a reference-modified
         // identifier-3 denotes no item, and §2023:8.5.1.10.4 makes it a fixed-length item of the current length.
         bool dynInto = s.Into.DescribedItem is { IsDynamicLength: true };
-        var old = b.NewLocal(NameStems.StringOld.At(id), Text);
+        var content = b.NewLocal(NameStems.StringOld.At(id), Text);
+        int dynMax = dynInto ? ReceivingStore.DynamicReceivingSize(s.Into.Item) : 0;
         // A receiver whose characters are in an area, or are a formal's, is stored in place: each transfer costs its own characters (PlaceTree.StringReceiver). Any other
         // receiver is read into the working image and stored back once.
-        var inPlace = dynInto ? null : Places.StringReceiver(s.Into, NameStems.StringInto.At(id));
+        var inPlace = Places.StringReceiver(s.Into, NameStems.StringInto.At(id));
         // identifier-3 is "the receiving operand" (§2023:14.9.43.3 SR10) although its untouched positions are read below (GR7)
         body.AddRange(Places.ReferenceElements([s.Into], AccessDir.Receiving));
         // D-STR3: the pointer is stored last, so a sending operand or delimiter in its storage holds the characters the earlier transfers wrote. The store ahead of a checked read,
@@ -114,13 +113,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         body.AddRange(brackets.Receive(s.Into, null, () =>
         {
             var into = ImmutableArray.CreateBuilder<EmitStmt>();
-            if (dynInto)
-            {
-                into.Add(b.LocalDecl(old, ReadReceiverImage(b, s.Into)));
-                into.Add(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, b.Call(RuntimeRefs.String.PadRight, Load(old),
-                    b.Constant(Int, ReceivingStore.DynamicReceivingSize(s.Into.Item))))));
-            }
-            else if (inPlace is not null) into.AddRange(inPlace.Declared);
+            if (inPlace is not null) into.AddRange(inPlace.Declared);
+            else if (dynInto) into.Add(b.LocalDecl(content, ReadReceiverImage(b, s.Into)));
             else
                 into.Add(b.LocalDecl(acc, b.Call(RuntimeRefs.String.ToCharArray, ReadReceiverImage(b, s.Into))));
             // The POINTER item is identifier-4, written after identifier-3, so its value is taken after identifier-3 is
@@ -133,16 +127,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
             into.Add(b.LocalDecl(ovf, b.Constant(Bool, false)));
             EmitStmt StoreImage()
             {
-                if (dynInto)
-                {
-                    // GR6 advances the pointer once per character moved, so a moved character's position is below the
-                    // final pointer: the content reaches position ptr-1 exactly when anything moved (ptr != its start).
-                    var length = b.Conditional(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)),
-                        b.Call(RuntimeRefs.Math.Max_Int32_Int32, null, b.Call(RuntimeRefs.String.get_Length, Load(old)),
-                            b.Convert(b.Binary(BinaryOp.Subtract, Load(ptr), b.Constant(Long, 1L)), Int, ConversionKind.NumericNarrowUnchecked)),
-                        b.Call(RuntimeRefs.String.get_Length, Load(old)));
-                    return WriteCharacters(b, s.Into, b.New(RuntimeRefs.String.New_CharArray_Int32_Int32, Load(acc), b.Constant(Int, 0), length));
-                }
+                if (dynInto) return WriteCharacters(b, s.Into, Load(content));
                 return WriteImage(b, s.Into, b.New(RuntimeRefs.String.New_CharArray, Load(acc)));
             }
             for (int k = 0; k < sendings.Count; k++)
@@ -171,10 +156,12 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
                                 b.Block(numericStore.StoreArith(moved, new NumX(Load(ptr), 0), CobolRounding.Truncation))));
                     }
                     foreach (var (local, read) in sendings[k].Checks) turn.Add(b.Do(b.Store(b.LocalAt(local), read)));
-                    into.Add(b.If(b.Call(RuntimeRefs.CobolStringOps.StringAccepts, null, inPlace?.Size ?? b.ArrayLength(Load(acc)), Load(ptr), Load(ovf)), b.Block(turn.ToImmutable())));
+                    into.Add(b.If(b.Call(RuntimeRefs.CobolStringOps.StringAccepts, null, inPlace?.Size ?? (dynInto ? b.Constant(Int, dynMax) : b.ArrayLength(Load(acc))), Load(ptr), Load(ovf)), b.Block(turn.ToImmutable())));
                 }
                 ImmutableArray<EmitExpr> sending = [sendings[k].Source, sendings[k].Delimiter, b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(ovf))];
-                into.Add(inPlace?.Transfer(sending) ?? b.Do(b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, [Load(acc), .. sending])));
+                into.Add(inPlace?.Transfer(sending) ?? b.Do(dynInto
+                    ? b.Call(RuntimeRefs.CobolStringOps.DynStringTransfer, null, [b.AddressOf(b.LocalAt(content)), b.Constant(Int, dynMax), .. sending])
+                    : b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, [Load(acc), .. sending])));
             }
             if (inPlace is null) into.Add(StoreImage());
             return into.ToImmutable();

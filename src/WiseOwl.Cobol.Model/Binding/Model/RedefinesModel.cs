@@ -85,6 +85,21 @@ public sealed class RenamesInfo
     /// <summary>True for a single no-THRU alias (Tier A forward, GR1); false for a THRU span (a Tier-B composition, GR2).</summary>
     public bool IsAlias => ThruOperand is null;
 
+    /// <summary>The smallest group that holds both data-name-2 and data-name-3 of a THROUGH alias, whose storage the alias is a window of (GR2); null for the no-THROUGH form and
+    /// for an alias whose operands did not resolve.</summary>
+    public DataItem? Holder
+    {
+        get
+        {
+            if (Thru is null) return null;
+            var above = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
+            for (var up = Thru.Parent; up is not null; up = up.Parent) above.Add(up);
+            var holder = From?.Parent;
+            while (holder is not null && !above.Contains(holder)) holder = holder.Parent;
+            return holder;
+        }
+    }
+
     /// <summary>The data items a through alias <i>includes</i>, in declaration order, §2023:13.18.45.4 GR2 verbatim:
     /// <i>"When the THROUGH phrase is specified, data-name-1 defines an alphanumeric group item that includes all
     /// elementary items starting with data-name-2 (if data-name-2 is an elementary item) or the first elementary

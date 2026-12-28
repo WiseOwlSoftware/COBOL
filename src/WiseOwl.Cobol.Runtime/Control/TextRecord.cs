@@ -16,6 +16,9 @@ internal sealed class TextRecord(string content)
     /// <summary>The area the characters stand in, or null while they are <see cref="_content"/>.</summary>
     private CellPointer? _area;
 
+    /// <summary>The cell whose first component is the characters, once a part of them was treated by itself; null before, and when they stand in <see cref="_area"/>.</summary>
+    private StorageCell? _parts;
+
     /// <summary>The number of bits a position takes in <see cref="_area"/>.</summary>
     private int _bits;
 
@@ -25,7 +28,7 @@ internal sealed class TextRecord(string content)
     /// <summary>The characters of the record.</summary>
     public string Content
     {
-        get => _area is not { } area ? _content
+        get => _area is not { } area ? _parts?.DynAt(0) ?? _content
             : _positions < 0 ? _bits == NationalBits ? NationalImage.FromStorage(area.Cell.DynAt(0)) : area.Cell.DynAt(0)
             : _positions == 0 ? ""
             : _bits switch
@@ -36,14 +39,31 @@ internal sealed class TextRecord(string content)
             };
         set
         {
-            if (_area is not { } area) _content = value;
+            if (_area is not { } area)
+            {
+                if (_parts is { } parts) parts.SetDynAt(0, value);
+                else _content = value;
+            }
             else if (_positions < 0) area.Cell.SetDynAt(0, _bits == NationalBits ? NationalImage.Bytes(value) : value);
-            else if (value.Length != _positions) (_area, _content) = (null, value);   // an ANY LENGTH item has one length in one activation (§2023:13.18.2.4 GR1): this is the next one's record
+            else if (value.Length != _positions) (_area, _parts, _content) = (null, null, value);   // an ANY LENGTH item has one length in one activation (§2023:13.18.2.4 GR1): this is the next one's record
             else if (_positions == 0) return;
             else if (_bits == 1) area.Cell.StoreBitWindow(0, value);
             else if (_bits == NationalBits) area.Cell.StoreNationalWindow(0, _positions, value);
             else area.Cell.StoreWindow(1, _positions, value);
         }
+    }
+
+    /// <summary>The characters where they stand, whose parts are read and stored there.</summary>
+    /// <param name="maxSize">The maximum size the description of a dynamic-length formal over the record gives, or null for a formal of fixed length.</param>
+    /// <param name="limit">The maximum a store through that formal keeps to.</param>
+    public HeldCharacters Characters(int? maxSize, int limit)
+    {
+        var position = _area is null ? CellPosition.Character : _bits switch { 1 => CellPosition.Bit, NationalBits => CellPosition.National, _ => CellPosition.Character };
+        if (_area is { } area && _positions >= 0) return new CellCharacters(area.Cell, position is CellPosition.Character ? 1 : 0, _positions, position);
+        var cell = _area?.Cell ?? (_parts ??= new StorageCell("").SeedDyn(0, _content));
+        // a dynamic-length item of usage bit holds its boolean characters
+        var content = new DynamicCharacters(cell, 0, position is CellPosition.National, maxSize ?? int.MaxValue, limit);
+        return maxSize is null ? new CellCharacters(content.Held, content.From, content.Positions, content.Position) : content;
     }
 
     /// <summary>The area the record occupies.</summary>
@@ -52,6 +72,7 @@ internal sealed class TextRecord(string content)
     public CellPointer Area(int bits, bool component)
     {
         if (_area is { } standing) return standing;
+        (_content, _parts) = (Content, null);
         (_bits, _positions) = (bits, component ? -1 : _content.Length);
         // a dynamic-length item of usage bit holds its boolean characters
         string image = bits == NationalBits ? NationalImage.Bytes(_content) : bits == 1 && !component ? CobolBits.Pack(_content) : _content;
