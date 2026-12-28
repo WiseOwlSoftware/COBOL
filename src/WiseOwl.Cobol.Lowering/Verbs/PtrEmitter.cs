@@ -58,7 +58,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         {
             Place addressed = a.RefMod is { Spec: var spec } ? new RefModPlace(held, spec.Start, spec.Length) { AllowZeroLength = spec.AllowZeroLength } : held;
             if (arguments.ArgumentAreaNode(addressed) is { } area)
-                return b.Call(RuntimeRefs.CobolPtr.Within_ManagedPointer_Int64, null, area, b.Constant(Long, 0L));
+                return b.Call(RuntimeRefs.CobolPtr.Within_ManagedPointer_Int64, null, b.Convert(area, Pointer, ConversionKind.Reference), b.Constant(Long, 0L));
         }
         if (root.Class is not { } cls) return LoudPointer($"ADDRESS OF '{item.CobolName}' without cell storage");
         EmitExpr Offset()

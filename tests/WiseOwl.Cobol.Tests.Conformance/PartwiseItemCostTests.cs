@@ -10,7 +10,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// A STATEMENT THAT TREATS A PART OF A LONG ITEM COSTS THE PART. A loop that builds or reads a text part by part is an ordinary program, and it is quadratic when each execution copies
 /// the item. A slice is "a subset of the data item" (ISO §2023:8.4.3.3.4 GR5), a STRING changes only the positions it writes (§2023:14.9.43.4 GR7) and a formal parameter occupies
-/// "the same storage area as the argument" (§2023:14.2.3 GR8), so no rule makes such a statement touch the rest.
+/// "the same storage area as the argument" (§2023:14.2.3 GR8), so no rule makes such a statement touch the rest, nor an activation read an argument it
+/// passes by reference.
 /// <para>What is counted is the bytes one more execution of the statement allocates, at an item of <see cref="Short"/> positions and at one of eight times as many: the two are the same,
 /// whatever the form of the item. Bytes are counted, not time, so the guard answers the same on a busy machine. Every cell is a program of its own, whose storage no other cell's
 /// statements decide.</para>
@@ -47,6 +48,54 @@ public sealed class PartwiseItemCostTests
         ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
     ];
 
+    /// <summary>The arguments an activation passes by reference, each with its formal parameter and the store the activated element makes into a part of it: the activation costs the
+    /// same whatever the length of the argument, and so does the element (§2023:14.2.3 GR8).</summary>
+    private static readonly (string Form, string Data, string Argument, string Formal, string Store)[] Arguments =
+    [
+        ("alphanumeric", "01 X PIC X(@).", "X", "01 L PIC X(@).", "MOVE \"q\" TO L(3:1)"),
+        ("national", "01 X PIC N(@).", "X", "01 L PIC N(@).", "MOVE N\"q\" TO L(3:1)"),
+        ("bit", "01 X PIC 1(@) USAGE BIT.", "X", "01 L PIC 1(@) USAGE BIT.", "MOVE B\"0\" TO L(3:1)"),
+        ("dynamic length", "01 X PIC X DYNAMIC LENGTH LIMIT @.", "X", "01 L PIC X DYNAMIC LENGTH LIMIT @.", "MOVE \"q\" TO L(3:1)"),
+        ("group with a number", "01 X. 05 A PIC S9(7) COMP-3 VALUE 2. 05 T PIC X(@).", "X", "01 L. 05 A PIC S9(7) COMP-3. 05 T PIC X(@).", "MOVE \"q\" TO T OF L(3:1)"),
+        ("leading positions of a group", "01 X. 05 A PIC S9(7) COMP-3 VALUE 2. 05 T PIC X(@). 05 V PIC X(9).", "X", "01 L. 05 A PIC S9(7) COMP-3. 05 T PIC X(@).", "MOVE \"q\" TO T OF L(3:1)"),
+        ("part of a group", "01 X. 05 T PIC X(@). 05 V PIC X(9).", "X(FUNCTION MOD(I 5) + 3:@)", "01 L PIC X(@).", "MOVE \"q\" TO L(3:1)"),
+    ];
+
+    /// <summary>The ways of activating element <paramref name="n"/> with <paramref name="argument"/>, the element known when the program is compiled or found when it runs.</summary>
+    private static string[] Activations(int n, string argument) =>
+    [
+        $"INVOKE LATE \"NEW\" RETURNING O INVOKE O \"M{n}\" USING {argument}",
+        $"INVOKE LATE \"NEW\" RETURNING O SET U TO O INVOKE U \"M{n}\" USING {argument}",
+        $"INVOKE LATE \"NEW\" RETURNING O SET U TO O MOVE \"M{n}\" TO NAME-OF INVOKE U NAME-OF USING {argument}",
+        $"CALL \"SUB{n}\" USING {argument}",
+        $"MOVE \"SUB{n}\" TO NAME-OF CALL NAME-OF USING {argument}",
+        $"SET PP TO ADDRESS OF PROGRAM \"SUB{n}\" CALL PP USING {argument}",
+        $"MOVE FUNCTION FUN{n}({argument}) TO C3",
+        $"SET FP{n} TO ADDRESS OF FUNCTION FUN{n} MOVE FUNCTION FP{n}({argument}) TO C3",
+    ];
+
+    /// <summary>The cells of <see cref="Arguments"/>, one for each of <see cref="Activations"/>.</summary>
+    private static readonly (string Form, string Data, string Linkage, string[] Statements)[] ActivationCells =
+        [.. Arguments.Select(static (a, i) => (a.Form, a.Data + $" 01 FP{i} USAGE FUNCTION-POINTER TO FUN{i}.", "", Activations(i, a.Argument)))];
+
+    private const string ActivationWork = "01 O USAGE OBJECT REFERENCE LATE. 01 U USAGE OBJECT REFERENCE. 01 NAME-OF PIC X(8). 01 PP USAGE PROGRAM-POINTER.";
+
+    private static readonly string ActivationRepository = "CONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE CLASS LATE"
+        + string.Concat(Arguments.Select(static (_, i) => $"\n    FUNCTION FUN{i}")) + ".";
+
+    /// <summary>The class and the functions the cells activate, which stand before the program.</summary>
+    private static readonly string ActivatedClassAndFunctions =
+        "IDENTIFICATION DIVISION.\nCLASS-ID. LATE INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nIDENTIFICATION DIVISION.\nOBJECT.\nPROCEDURE DIVISION.\n"
+        + string.Concat(Arguments.Select(static (a, i) =>
+            $"IDENTIFICATION DIVISION.\nMETHOD-ID. M{i}.\nDATA DIVISION.\nLINKAGE SECTION.\n{a.Formal}\nPROCEDURE DIVISION USING L.\nM-P.\n    {a.Store}.\nEND METHOD M{i}.\n"))
+        + "END OBJECT.\nEND CLASS LATE.\n"
+        + string.Concat(Arguments.Select(static (a, i) =>
+            $"IDENTIFICATION DIVISION.\nFUNCTION-ID. FUN{i}.\nDATA DIVISION.\nLINKAGE SECTION.\n{a.Formal}\n01 R PIC X(3).\nPROCEDURE DIVISION USING L RETURNING R.\nF-P.\n    MOVE \"xyz\" TO R.\nEND FUNCTION FUN{i}.\n"));
+
+    /// <summary>The programs the cells call, which stand after the program.</summary>
+    private static readonly string ActivatedPrograms = string.Concat(Arguments.Select(static (a, i) =>
+        $"IDENTIFICATION DIVISION.\nPROGRAM-ID. SUB{i}.\nDATA DIVISION.\nLINKAGE SECTION.\n{a.Formal}\nPROCEDURE DIVISION USING L.\nS-P.\n    {a.Store}.\n    GOBACK.\nEND PROGRAM SUB{i}.\n"));
+
     /// <summary>The statement that fills <paramref name="item"/>, whose record is described by <paramref name="data"/>, to its whole length.</summary>
     private static string Fill(string item, string data)
     {
@@ -59,32 +108,35 @@ public sealed class PartwiseItemCostTests
             : $"MOVE ALL \"ab,\" TO {item}";
     }
 
-    /// <summary>The program of every cell at one length: the cell to run and the number of executions are read from a file, and the item is filled once.</summary>
-    private static string Source(string name, int length, bool byContent)
+    /// <summary>The program of the <paramref name="cells"/> at one length: the cell to run and the number of executions are read from a file, and the item is filled once.</summary>
+    private static string Source(string name, int length, (string Form, string Data, string Linkage, string[] Statements)[] cells, bool byContent = false, string work = "", string repository = "",
+        string before = "", string after = "")
     {
         var calls = new StringBuilder();
         var programs = new StringBuilder();
         int cell = 0;
-        foreach (var (_, data, linkage, statements) in Cells)
+        foreach (var (_, data, linkage, statements) in cells)
             foreach (string statement in statements)
             {
                 calls.Append(CultureInfo.InvariantCulture, $"    WHEN {++cell} CALL \"CELL{cell}\"\n");
-                const string Work = "01 I PIC 9(9) COMP-5. 01 P PIC 9(9) COMP-5. 01 Q PIC 9(9) COMP-5. 01 C3 PIC X(3). 01 N3 PIC N(3). 01 B3 PIC 1(3).";
+                string all = "01 I PIC 9(9) COMP-5. 01 P PIC 9(9) COMP-5. 01 Q PIC 9(9) COMP-5. 01 C3 PIC X(3). 01 N3 PIC N(3). 01 B3 PIC 1(3). " + work;
                 string loop = $"PERFORM VARYING I FROM 1 BY 1 UNTIL I > K\n      COMPUTE P = 100 + I * 9\n      {statement}\n    END-PERFORM.\n    GOBACK.";
                 programs.Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nPROGRAM-ID. CELL{cell}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n");
                 programs.Append(CultureInfo.InvariantCulture, $"01 FX PIC X(@). 01 FN PIC N(@).\n{data}\n");
-                if (linkage.Length == 0) programs.Append(CultureInfo.InvariantCulture, $"{Work}\nPROCEDURE DIVISION.\nCELL-P.\n    {Fill("X", data)}\n    {loop}\n");
+                if (linkage.Length == 0) programs.Append(CultureInfo.InvariantCulture, $"{all}\nPROCEDURE DIVISION.\nCELL-P.\n    {Fill("X", data)}\n    {loop}\n");
                 else
                     programs.Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION.\nCELL-P.\n    {Fill("W", data)}\n    CALL \"BODY{cell}\" USING {(byContent ? "BY CONTENT " : "")}W.\n    GOBACK.\n")
-                        .Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nPROGRAM-ID. BODY{cell}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{Work}\nLINKAGE SECTION.\n{linkage}\n")
+                        .Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nPROGRAM-ID. BODY{cell}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{all}\nLINKAGE SECTION.\n{linkage}\n")
                         .Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION USING X.\nBODY-P.\n    {loop}\nEND PROGRAM BODY{cell}.\n");
                 programs.Append(CultureInfo.InvariantCulture, $"END PROGRAM CELL{cell}.\n");
             }
         return $"""
                    >>SOURCE FORMAT IS FREE
+            {before}
             IDENTIFICATION DIVISION.
             PROGRAM-ID. {name}.
             ENVIRONMENT DIVISION.
+            {repository}
             INPUT-OUTPUT SECTION.
             FILE-CONTROL.
                 SELECT F ASSIGN TO "cell.dat" ORGANIZATION LINE SEQUENTIAL.
@@ -114,6 +166,7 @@ public sealed class PartwiseItemCostTests
                 GOBACK.
             END PROGRAM SUBC.
             END PROGRAM {name}.
+            {after}
             """.Replace("@", length.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
@@ -155,16 +208,23 @@ public sealed class PartwiseItemCostTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void AStatementOnAPart_AllocatesTheSame_WhateverTheLengthOfTheItem(bool byContent)
+    public void AStatementOnAPart_AllocatesTheSame_WhateverTheLengthOfTheItem(bool byContent) =>
+        AllocatesTheSame(byContent ? "C" : "R", Cells, (name, length) => Source(name, length, Cells, byContent));
+
+    [Fact]
+    public void AnActivation_AllocatesTheSame_WhateverTheLengthOfAnArgumentByReference() =>
+        AllocatesTheSame("A", ActivationCells, static (name, length) =>
+            Source(name, length, ActivationCells, work: ActivationWork, repository: ActivationRepository, before: ActivatedClassAndFunctions, after: ActivatedPrograms));
+
+    private static void AllocatesTheSame(string suffix, (string Form, string Data, string Linkage, string[] Statements)[] cells, Func<string, int, string> source)
     {
-        string suffix = byContent ? "C" : "R";
         string[] programs = [$"PARTS{suffix}", $"PARTL{suffix}"];
-        string[] names = [.. Cells.SelectMany(static c => c.Statements.Select(s => $"{c.Form}: {s}"))];
+        string[] names = [.. cells.SelectMany(static c => c.Statements.Select(s => $"{c.Form}: {s}"))];
         string dir = ScratchDirectory.Create("partcost");
         try
         {
-            NonCobolElement.CompileCobol(dir, programs[0], Source(programs[0], Short, byContent));
-            NonCobolElement.CompileCobol(dir, programs[1], Source(programs[1], Long, byContent));
+            NonCobolElement.CompileCobol(dir, programs[0], source(programs[0], Short));
+            NonCobolElement.CompileCobol(dir, programs[1], source(programs[1], Long));
             NonCobolElement.CompileCSharp(dir, "PARTHOST", Host(programs, names.Length), runtimeConfigOf: programs[0]);
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "PARTHOST.dll"), dir);
             Assert.Equal((0, ""), (exit, stderr));

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// SPECIAL-NAMES render config and the run-unit-scoped tables. It holds no receiver state: the receiver a numeric
 /// render is computed for travels by parameter (<see cref="ReceiverContext"/>), so it cannot go stale here.
 /// </summary>
-internal sealed class EmitContext(DataBindResult data, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks,
+internal sealed class EmitContext(DataBindResult data, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks, MethodResolutionTable resolution,
     Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope unitElement, TreeEmission? tree = null, string? unitType = null)
 {
     /// <summary>The name of the type the unit's static members (its numeric profiles) belong to: the program class a <see cref="Tree"/> stands in, the class or interface an OO unit emits into,
@@ -115,6 +115,9 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// context of one generated module, and states each distinct array once as a static field instead of allocating it at
     /// every execution of the statement that names it.</summary>
     public GroupAtomTable Atoms { get; } = atoms;
+
+    /// <summary>The RUN-UNIT-scoped table of what activations compare at run time, one instance as <see cref="Atoms"/> is.</summary>
+    public MethodResolutionTable Resolution { get; } = resolution;
 
     /// <summary>The RUN-UNIT-scoped table of the edited items' masks, one instance as <see cref="Atoms"/> is.</summary>
     public EditMaskTable Masks { get; } = masks;

@@ -163,8 +163,8 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
                 continue;
             }
             // A forwarded formal (§2023:8.8.4.8.4 GR1c): an argument that is itself a whole formal parameter of this source element carries its presence on, and (because
-            // §2023:14.9.23.4 GR10 / §2023:14.9.4.4 GR12 exempt a reference "as an argument") it is read only when it is present (a view reads lazily; a detached cell's value is
-            // taken under the presence test). The recognition is the one ElementEmissionScope.WholeFormalProbe the CALL arm uses.
+            // §2023:14.9.23.4 GR10 / §2023:14.9.4.4 GR12 exempt a reference "as an argument") it is reached only when it is present (its view is built and a detached
+            // cell's value is taken under the presence test). The recognition is the one ElementEmissionScope.WholeFormalProbe the CALL arm uses.
             var forwarded = a.Source is { } fsrc ? ctx.Element.WholeFormalProbe(fsrc) : null;
             EmitExpr Presence() => forwarded is { } probe ? facts.Omitted(probe) : b.Constant(Bool, false);
             var profile = arguments.OwnerProfile(b, inv, a.Formal);
@@ -173,7 +173,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             else using (num.OutsideUnit()) value = arguments.ArgumentValue(b, tree, a, crossing, profile);
             if (a.WriteBack && a.Source is { } src)
             {
-                argList.Add(arguments.ArgumentView(b, tree, a, src, crossing, value));
+                var view = arguments.ArgumentView(b, tree, a, src, crossing, value);
+                argList.Add(forwarded is null ? view
+                    : b.Conditional(Presence(), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)), view));
                 argList.Add(facts.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b));
                 argList.Add(Presence());
                 continue;

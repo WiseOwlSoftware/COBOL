@@ -8,9 +8,10 @@ using WiseOwl.Cobol.Runtime.Control;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// What the module's method resolution reads at run time (§2023:9.3.6), as static fields of one class: the <see cref="MethodInvocation"/> each typed invocation passes to
-/// the class of its object, and the descriptions of the returning items a class's CLR member selects among. Both are facts of the source, so the
-/// module states each distinct one once and no invocation builds one.
+/// What the module's activations compare at run time (method resolution, §2023:9.3.6, and the conformance of a CALL located by name), as static fields of one class: the
+/// <see cref="MethodInvocation"/> each typed invocation passes to the class of its object, the descriptions of the returning items a class's CLR member selects among, and the
+/// description of an operand (<see cref="Description"/>). All are facts of the source, so the module states each distinct one once and no activation builds one: the text of a
+/// description is as long as the item's PICTURE character-string.
 /// <para>One instance per module, like <see cref="GroupAtomTable"/>, and emitted once, after every unit. Values are identified by their node
 /// (<see cref="EmitTreeDump"/>), so two invocations that meet every method alike share a field.</para>
 /// </summary>
@@ -28,6 +29,10 @@ internal sealed class MethodResolutionTable
         Read(b, "I", RuntimeRefs.Types.MethodInvocation, v => v.New(RuntimeRefs.MethodInvocation.New, v.Constant(Str, invocation.Elementary), v.Constant(Str, invocation.Group),
             invocation.Returning is { } returning ? ActivationDescriptionTree.Of(returning) : v.Constant(new NullableType(RuntimeRefs.Types.ActivationDescription), null),
             v.Constant(invocation.NoMatch is null ? new NullableType(Str) : Str, invocation.NoMatch)));
+
+    /// <summary>A read of the field that holds <paramref name="description"/>, an argument's or a receiving item's.</summary>
+    public EmitExpr Description(EmitBuilder b, ActivationDescription description) => description.Shape is ActivationShape.Omitted ? ActivationDescriptionTree.Of(description)
+        : Read(b, "D", RuntimeRefs.Types.ActivationDescription, _ => ActivationDescriptionTree.Of(description));
 
     /// <summary>A read of the field that holds the descriptions of the returning items of the methods a class selects among, in the order it inspects them.</summary>
     public EmitExpr Returning(EmitBuilder b, IEnumerable<ActivationDescription> descriptions) =>

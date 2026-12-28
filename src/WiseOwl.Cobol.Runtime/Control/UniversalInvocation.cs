@@ -58,7 +58,7 @@ public static class UniversalInvocation
         {
             if (!count || !returns) return false;
             for (int i = 0; i < args.Length; i++)
-                if (!ActivationMatch.Matches(args[i].Description, args[i].Value, formals[i], receiver)) return false;
+                if (!ActivationMatch.ArgumentMatches(args[i], formals[i], receiver)) return false;
             if (returned is not null && !ActivationMatch.ReturningMatches(returning!.Description, returned)) return false;
         }
         string? violation =
@@ -111,7 +111,7 @@ public static class UniversalInvocation
         if (args.Length < required || args.Length > formals.Length || returning is null != returned is null) return false;
         for (int i = 0; i < args.Length; i++)
             if (!(args[i].IsSent ? ActivationMatch.Meets(args[i], formals[i], capacities[i], receiver)
-                : ActivationMatch.Matches(args[i].Description, args[i].Value, formals[i], receiver))) return false;
+                : ActivationMatch.ArgumentMatches(args[i], formals[i], receiver))) return false;
         if (returned is not null && !ActivationMatch.ReturningMatches(returning!.Description, returned)) return false;
         for (int i = 0; i < args.Length; i++)
             if (!args[i].IsSent && !args[i].Omitted && ArgumentConformance.ParameterViolation(args[i].Description, formals[i], ConformanceClauses.InForce) is { } violation)
