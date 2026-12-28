@@ -19,34 +19,36 @@ internal sealed record CapacityRegisterCandidates(IReadOnlyList<DataItem> Tables
 /// through the element's <see cref="ElementEntries"/>; the binder's active scope, its watermark gate and its bound methods' scopes
 /// are the facts it reads, so it holds no binder.</summary>
 internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, Func<Scope> activeScope,
-    Action<Passes.PassPhase, string> require, Func<IEnumerable<OoMethodDataScope>> methodScopes)
+    Action<Passes.PassPhase, string> require, Func<IEnumerable<OoMethodDataScope>> methodScopes,
+    Func<CobolName, IEnumerable<DataItem>> inherited)
 {
     /// <summary>The named OCCURS DYNAMIC <c>CAPACITY IN data-name-3</c> registers this element sees, by name: a list of the owning
     /// dynamic tables per name, nearest declaring source element first. The register is implicitly defined at the
     /// OCCURS entry (§2023:13.18.38.3 SR30) and is no data item of the forest; it is reached only through this table. The register of
     /// a dynamic table in a GLOBAL record is subordinate to a global name, so it is a global name too (§2023:8.4.6.2.2), and a
-    /// contained program inherits it with the rest of the record (<see cref="SymbolTable.InheritGlobalItem"/>). This element's own registers are
+    /// contained program inherits it with the rest of the record (<see cref="ContainerGlobals.Named"/>). This element's own registers are
     /// the tables at depth 0. A METHOD's own registers are its <see cref="MethodTier.CapacityRegisters"/>.</summary>
-    private readonly Dictionary<CobolName, List<DataItem>> _capacityRegisters = [];
+    private readonly ElementNames<DataItem> _capacityRegisters = new(inherited, (list, table) => DataNames.InsertNearestFirst(forest, list, table, static t => t));
 
-    /// <summary>The one insert of a CAPACITY register name: this element's own register (from <c>DynamicResolvePass</c>) and each
-    /// container's GLOBAL one (from <see cref="SymbolTable.InheritGlobalItem"/>, nearest container first), into <paramref name="method"/>'s own
+    /// <summary>The one insert of a CAPACITY register name of this element (from <c>DynamicResolvePass</c>), into <paramref name="method"/>'s own
     /// table when the dynamic table is a method's. The list is kept in nearest-declaring-element order by the insert, not by the
-    /// order of the calls: the containers' names are inherited before this element's registers
-    /// are minted, so a register goes after the last one at its own depth or nearer, the order <see cref="CapacityRegisterNamed(CobolName, Scope)"/>'s
+    /// order of the calls: a container's register of the name joins when the name is looked up, which may be before this element's registers
+    /// are minted, and this element's goes before it, the order <see cref="CapacityRegisterNamed(CobolName, Scope)"/>'s
     /// funnel reads (its first table is the nearest).</summary>
     internal void DeclareCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
     {
-        var registers = method is null ? _capacityRegisters : tiers.Of(method).CapacityRegisters;
-        if (!registers.TryGetValue(NameKeys.Key(name), out var tables)) registers[NameKeys.Key(name)] = tables = [];
         // The register's entry, made by the element that defines it, on its table's line (SR30: "as though implicitly defined at the
-        // same level as the entry containing the OCCURS clause"); a container's GLOBAL register, inherited here, is the container's.
+        // same level as the entry containing the OCCURS clause").
         if (table.OccursSpec?.CapacityRegister is { } register && !entries.EntryOf(register).IsSet)
             entries.Enter(NameClass.CapacityRegister, name, NameKeys.PositionOf(table.ReferenceSite.DeclaredAt), register, register.WrittenName);
-        int depth = forest.DeclaringDepth(table);
-        int at = tables.Count;
-        while (at > 0 && forest.DeclaringDepth(tables[at - 1]) > depth) at--;
-        tables.Insert(at, table);
+        if (method is null)
+        {
+            _capacityRegisters.Add(NameKeys.Key(name), table);
+            return;
+        }
+        var registers = tiers.Of(method).CapacityRegisters;
+        if (!registers.TryGetValue(NameKeys.Key(name), out var tables)) registers[NameKeys.Key(name)] = tables = [];
+        tables.Add(table);
     }
 
     /// <summary>The register half of §2023:13.18.38.3 SR30's duplicate (<see cref="SymbolTable.DuplicatesCapacityRegister"/>, which
@@ -56,24 +58,26 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     /// Asked while the registers are still being minted, so it reads them with no watermark gate.</summary>
     internal bool DuplicatesRegister(OoMethodDataScope? method, string name, DataItem table)
     {
-        var registers = method is null ? _capacityRegisters : tiers.Find(method)?.CapacityRegisters;
-        return registers is not null && registers.TryGetValue(NameKeys.Key(name), out var sameName)
+        return RegistersNamed(method, name) is { } sameName
             && !sameName.TrueForAll(t => forest.DeclaringDepth(t) != 0
                                          || ReferenceEquals(t.WrittenDefinition, table.WrittenDefinition));
     }
+
+    /// <summary>The tables whose registers <paramref name="name"/> spells in the table of <paramref name="method"/>, or of this element when it is null.</summary>
+    private List<DataItem>? RegistersNamed(OoMethodDataScope? method, string name) =>
+        method is null ? _capacityRegisters.Of(NameKeys.Key(name)) : tiers.Find(method)?.CapacityRegisters.GetValueOrDefault(NameKeys.Key(name));
 
     /// <summary>The register half of "defined elsewhere in the source element" for a VARYING clause's data-name-1 (§2023:13.18.64.3 SR2;
     /// <see cref="SymbolTable.DefinedElsewhere"/> is the other half): what defines <paramref name="name"/>, as the message says it, when a
     /// dynamic table of this element (of <paramref name="method"/> when it is not null) has a register of that name, else null.</summary>
     internal string? Defines(OoMethodDataScope? method, string name) =>
-        (method is null ? _capacityRegisters : tiers.Find(method)?.CapacityRegisters) is { } registers
-        && registers.TryGetValue(NameKeys.Key(name), out var tables) && tables.Exists(t => forest.DeclaringDepth(t) == 0)
+        RegistersNamed(method, name) is { } tables && tables.Exists(t => forest.DeclaringDepth(t) == 0)
             ? "the CAPACITY register of a dynamic-capacity table" : null;
 
     /// <summary>The dynamic tables this element and its methods declare a named CAPACITY register for (this element's own, then each
     /// method's): the registers the record emitter declares.</summary>
     internal IEnumerable<DataItem> DeclaredCapacityRegisterTables =>
-        _capacityRegisters.Values.SelectMany(static t => t).Where(t => forest.DeclaringDepth(t) == 0)
+        _capacityRegisters.Declared().SelectMany(static t => t.Value).Where(t => forest.DeclaringDepth(t) == 0)
             .Concat(methodScopes().SelectMany(m => tiers.Find(m)?.CapacityRegisters.Values
                 ?? Enumerable.Empty<List<DataItem>>()).SelectMany(static t => t));
 
@@ -98,15 +102,13 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
             case (NameTier.Hidden, _): return null;   // any other method-local name of the spelling wins (GR5 covers every name class)
         }
         require(Passes.PassPhase.CapacityRegistersMinted, "CapacityRegisters");
-        return _capacityRegisters.TryGetValue(key, out var registers) ? RegistersOf(registers) : null;
+        return _capacityRegisters.Of(key) is { } registers ? RegistersOf(registers) : null;
     }
 
-    /// <summary>The registers this element can name and a place can be built for: its own, its methods' and its containers' GLOBAL ones,
-    /// each on a table with no table ancestor (§2023:13.18.38.3 SR31 leaves the others no writable reference). The items a data
+    /// <summary>The registers of this element and its methods that a place can be built for, each on a table with no table ancestor (§2023:13.18.38.3 SR31 leaves the others no writable reference). The items a data
     /// division clause may name off the forest, which the place table must hold.</summary>
     internal IEnumerable<DataItem> ReferenceableRegisters =>
-        _capacityRegisters.Values.Concat(methodScopes().SelectMany(m => tiers.Find(m)?.CapacityRegisters.Values ?? Enumerable.Empty<List<DataItem>>()))
-            .SelectMany(static t => t).Select(static t => t.OccursSpec!.CapacityRegister!).Where(static r => r.SubscriptArity == 0);
+        DeclaredCapacityRegisterTables.Select(static t => t.OccursSpec!.CapacityRegister!).Where(static r => r.SubscriptArity == 0);
 
     /// <summary>The declaring depth and line of the table whose named CAPACITY register of <paramref name="name"/>, minted so far, is
     /// declared in the nearest source element, or null when none is: the register arm of §1985:X.1.3.8.2's one resolver
@@ -114,7 +116,7 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     /// A METHOD's own register is never in this table: it lives in the method's <c>MethodTier</c>.</summary>
     internal (int Depth, int Line)? NearestCapacityRegisterTable(string name)
     {
-        if (!_capacityRegisters.TryGetValue(NameKeys.Key(name), out var tables)) return null;
+        if (_capacityRegisters.Of(NameKeys.Key(name)) is not { } tables) return null;
         DataItem? nearest = null;
         foreach (var table in tables)
             if (nearest is null || forest.DeclaringDepth(table) < forest.DeclaringDepth(nearest)) nearest = table;

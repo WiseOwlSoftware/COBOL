@@ -64,7 +64,7 @@ public sealed class ProgramNameScopeDriftTests
     [InlineData("C", "C", null)]                           // the COMMON exception: C is not recursive
     [InlineData("CC", "C", null)]
     [InlineData("QQ", "Q", ProgramNameArm.Common)]         // Q possesses the recursive attribute
-    [InlineData("Q", "Q", ProgramNameArm.RecursiveSelf)]
+    [InlineData("Q", "Q", ProgramNameArm.Common)]          // both attributes: rule 2, so AS NESTED reaches it too
     [InlineData("R", "R", ProgramNameArm.RecursiveSelf)]
     [InlineData("D", "D", null)]                           // D is not recursive and not COMMON
     [InlineData("P", "R", null)]                           // recursive only: its container's name alone

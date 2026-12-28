@@ -13,16 +13,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// chain of a declaration (<paramref name="chains"/>) and the cross-class hide, whether a nearer declaration of another class
 /// takes the reference (<paramref name="nearerHides"/>, <see cref="SymbolTable.NearerNameHides"/>).</summary>
 internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types,
-    QualifierChains chains, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
+    QualifierChains chains, Func<string, IReadOnlyList<string>, int, bool> nearerHides,
+    Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>> inherited)
 {
     /// <summary>This element's index-names: its own INDEXED BY declarations and the GLOBAL tables' declarations of every containing
-    /// program (§2023:8.4.6.2.3), inherited beside their tables' data-names (<see cref="Inherit"/>). A METHOD's own are its
+    /// program (§2023:8.4.6.2.3), which join when the name is looked up (<see cref="ElementNames{T}"/>). A METHOD's own are its
     /// <see cref="MethodTier.IndexNames"/> (§2023:11.7.4 GR5 privacy: a method index has its own cell).</summary>
-    private readonly IndexNameTable _indexNames = new();
-
-    /// <summary>A container's GLOBAL index-name, <paramref name="depth"/> containment levels out, joins the table
-    /// (<see cref="SymbolTable.InheritGlobalItem"/>; §2023:8.4.6.2.3).</summary>
-    internal void Inherit(IndexDeclaration index, int depth) => _indexNames.Add(NameKeys.Key(index.Name), index, depth);
+    private readonly IndexNameTable _indexNames = new(inherited);
 
     /// <summary>Whether a declaration of this element's table, or a container's GLOBAL one, carries <paramref name="key"/>'s spelling
     /// (the name set's declared view).</summary>

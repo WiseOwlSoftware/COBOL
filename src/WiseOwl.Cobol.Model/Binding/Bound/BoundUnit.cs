@@ -67,7 +67,19 @@ internal sealed class BoundUnit
     /// generator reads in place of asking the resolver.</summary>
     public PlaceTable Places = null!;
     public BoundProgram Bound = null!;
-    public List<CallBridge> Bridges = [];
+    /// <summary>The members of this unit's class that hold the storage the units it contains reach, made when the first of them binds; null when it contains none.</summary>
+    public GlobalMembers? GlobalMembers;
+
+    /// <summary>The bridge by which this unit's class reaches the member <paramref name="member"/> of a containing program's global storage, or null when no container has one: the nearest container's
+    /// (a name is one member along the chain of containers, <c>CsNameScope.HeldOutside</c>).</summary>
+    public CallBridge? BridgeTo(string member)
+    {
+        int depth = 1;
+        for (var container = Parent; container is not null; container = container.Parent, depth++)
+            if (container.GlobalMembers?.BridgeFrom(member, depth) is { } bridge) return bridge;
+        return null;
+    }
+
     /// <summary>The unit's external-repository record (ISO §2023:8.13), written by the binder at
     /// the end of the bind for every unit the compilation publishes (<see cref="BoundCompilation.EntryUnits"/>) when the
     /// compilation updates the repository (<see cref="BoundCompilation.PublishesSignatures"/>); null otherwise. A backend
@@ -143,13 +155,20 @@ internal sealed class BoundUnit
     /// read off the bridges that reach them. Their member names are Uid-keyed and bridged under the same
     /// names, so a contained program renders them as the container does: a forward of one BY REFERENCE passes on the
     /// incoming carrier, its presence (§2023:8.8.4.8.4 GR1c) and the argument area it occupies (§2023:14.2.3 GR8).</summary>
-    public IEnumerable<LinkageFormal> InheritedFormals => Bridges.Select(b => b.Formal).OfType<LinkageFormal>().Distinct();
+    public IEnumerable<LinkageFormal> InheritedFormals
+    {
+        get
+        {
+            for (var container = Parent; container is not null; container = container.Parent)
+                foreach (var formal in container.GlobalMembers?.Formals ?? []) yield return formal;
+        }
+    }
 }
 
 /// <summary>One inherited-GLOBAL bridge a nested class emits: a property aliasing the containing instance's
 /// member (ISO §2023:13.18.27.4 GR2, the name is visible in every contained program; the storage stays the
-/// container's). Built ONLY by <c>LinkageBinder.GlobalBridgesOf</c>, the one list of the members a reference to a
-/// global root can render. <paramref name="Formal"/> is set when the bridged member belongs to a
+/// container's). Built ONLY by <see cref="GlobalMembers"/> from <c>LinkageBinder.GlobalMembersOf</c>, the one list of the
+/// members a reference to a global root can render. <paramref name="Formal"/> is set when the bridged member belongs to a
 /// formal parameter of the container, its carrier (<see cref="CallBridgeKind.Carrier"/>, whose cell type the emitter
 /// derives from it), its argument area (<see cref="CallBridgeKind.ArgumentArea"/>) or an area formal's data-address
 /// pointer (<see cref="CallBridgeKind.Address"/>), so the contained program knows the GLOBAL formals in its scope
@@ -159,7 +178,38 @@ internal sealed class BoundUnit
 /// field holds, and the Tier-B root whose class (<c>DataItem.Class</c>) says how the container declares a
 /// <see cref="CallBridgeKind.Backing"/> or <see cref="CallBridgeKind.Cell"/>; null for the other kinds.</summary>
 internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, CallBridgeKind Kind, DataItem? Item,
-    LinkageFormal? Formal = null);
+    LinkageFormal? Formal = null)
+{
+    /// <summary>The order of the bridges of a class: the nearest container's members first, each container's in the order its global storage declares them.</summary>
+    public (int Depth, int Member) Place { get; init; }
+}
+
+/// <summary>One member of a program's class that a contained program's class may bridge, before it is anchored in one (<see cref="CallBridge"/>).</summary>
+internal readonly record struct GlobalMember(string MemberClrName, CallBridgeKind Kind, DataItem? Item, LinkageFormal? Formal = null);
+
+/// <summary>The members of one program's class that hold the storage the programs it contains reach, by name: one table for all of them, whatever their number, since a bridge differs from one contained
+/// program to the next only in how far out its container is. <paramref name="storage"/> is the program's, which says how a member is reached.</summary>
+internal sealed class GlobalMembers(StorageTierSlice storage)
+{
+    private readonly Dictionary<string, (int Place, GlobalMember Member)> _members = new(StringComparer.Ordinal);
+    private readonly List<LinkageFormal> _formals = [];
+
+    /// <summary>The program's formal parameters among the members' owners, each once.</summary>
+    public IReadOnlyList<LinkageFormal> Formals => _formals;
+
+    /// <summary>Adds <paramref name="members"/>. Two global roots can name one member (the records of a GLOBAL file share a class's backing, a GLOBAL redefiner and its anchor share one field), which is
+    /// one bridge: a member declared twice is CS0102.</summary>
+    public void Add(IEnumerable<GlobalMember> members)
+    {
+        foreach (var member in members)
+            if (_members.TryAdd(member.MemberClrName, (_members.Count, member)) && member.Formal is { } formal && !_formals.Contains(formal))
+                _formals.Add(formal);
+    }
+
+    /// <summary>The bridge to the member <paramref name="name"/> of a program <paramref name="depth"/> containment levels further in, or null when no member has the name.</summary>
+    public CallBridge? BridgeFrom(string name, int depth) =>
+        _members.TryGetValue(name, out var found) ? new(name, storage.AnchorOf(name, depth), found.Member.Kind, found.Member.Item, found.Member.Formal) { Place = (depth, found.Place) } : null;
+}
 
 /// <summary>The member shape a <see cref="CallBridge"/> aliases.</summary>
 internal enum CallBridgeKind

@@ -1466,7 +1466,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     `DeclareScreenNames`), `DeclaresOwnDataName` (which was `ForestSlice`'s), the screen questions, the enumeration the §2023:8.4.2.1
     screens read (`DataNameDeclarations`), and `SelectWhenConditionsOf(DataItem)`; a method's own are `MethodNames.DataNames` and
     `ConditionNames`. `ForestSlice` and `OoMethodDataScope` hold no name table: the forest keeps the roots, the declarations in order and
-    the declaring depth of each inherited item (`ForestSlice.Inherit`), and `SymbolTable.InheritGlobalItem` keys the item's names. The
+    the declaring depth of each record a container offers (`ForestSlice.OfferGlobalRecords`), and `ContainerGlobals.Named` keys the names in it. The
     corrections the code proved:
     - *A register of written file-names keys the FILE (correction).* USE's §2023:14.9.49.3 SR8 ("The same file-name shall not appear in
       more than one USE AFTER EXCEPTION statement within the same procedure division") and SR14 (the exception-name and file pair) and
@@ -1760,7 +1760,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       parameter-name screen) is a group of its own.
     - *The id stands beside the symbol in ONE place for every class (correction: "the class's table keeps the id beside the symbol").*
       A table per class carrying its ids would copy them down every inheritance path, and three paths hand a contained element its
-      container's BARE symbol (`InheritGlobalItem`'s index-names and CAPACITY registers, `InheritFiles`, `InheritReport`), which the
+      container's BARE symbol (`ContainerGlobals.Named`'s index-names and CAPACITY registers, `InheritFiles`, `InheritReport`), which the
       container's id would have to follow. So the store keys each entry by its declaration's symbol (reference identity), and an
       identification answers `EntryOf(symbol)`: a name an element inherits holds the container's symbol and answers the container's
       entry with nothing copied, and the next class to move (the data-names and condition-names) needs no new shape: its declaration

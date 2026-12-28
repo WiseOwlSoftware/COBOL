@@ -57,7 +57,7 @@ internal sealed class ProgramNameVisibility(IReadOnlyList<BoundUnit> group)
     /// RETURNING half unchecked: the same shape as <c>UserFunctionSignature</c>, which has carried both since
     /// it was written.</para></summary>
     internal BoundUnit? NestedCallable(BoundUnit caller, ExternalizedProgramName name) =>
-        // Arms 1 and 3 of the one scope rule: AS NESTED does not reach the caller itself (arm 2).
+        // Arms 1 and 3 of the one scope rule: AS NESTED does not reach the caller itself by arm 2; a COMMON and RECURSIVE one reaches itself by arm 3 (§2023:8.4.6.3 SR2).
         InScope(caller, Contained(_named, caller, static units => units.ToLookup(static u => new ExternalizedProgramName(u.Name)))[name], nestedOnly: true);
 
     /// <summary>The programs that the outermost program of <paramref name="unit"/> contains, directly or indirectly, by <paramref name="byName"/>.</summary>

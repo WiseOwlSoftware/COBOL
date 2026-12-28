@@ -57,11 +57,13 @@ public sealed class SymbolTable
             d => data.Constants.BindDeclaredConstant(d, demanded: true), NearerNameHides);
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameHides);
         QualifierChains = new QualifierChains(Communication, Files);
-        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types);
-        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains);
-        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains, NearerNameHides);
+        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types, name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.Items));
+        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.State.Forest,
+            name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.Conditions));
+        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains, NearerNameHides,
+            name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.Indexes.Select(index => (index, n.Depth))));
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
-            () => data.Oo.BoundMethods.Select(static m => m.DataScope));
+            () => data.Oo.BoundMethods.Select(static m => m.DataScope), name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.CapacityTables));
         NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Screens, data.State.Inherited);
         Declared = new Declarations(this, data);
     }
@@ -236,19 +238,6 @@ public sealed class SymbolTable
     /// is not written as a screen-name here (<see cref="WritesScreenName"/>).</summary>
     internal IReadOnlyList<Bound.Screens.ScreenItemModel> ScreenItemsNamed(string name, IReadOnlyList<string> qualifiers) =>
         WritesScreenName(name, qualifiers) ? ScreenSection.ScreenNames.Resolve(_data.State.Screens, name, qualifiers) : [];
-
-    /// <summary>Makes one container GLOBAL item (no recursion: <c>DataBinder.InheritGlobalSubtree</c> walks the subtree) visible here,
-    /// <paramref name="depth"/> containment levels out (ISO §2023:13.18.27.4 GR2, "may reference that name without describing it
-    /// again"): its declaring depth (<see cref="ForestSlice.Inherit"/>), its data-name and the condition-names associated with it, its index-names and
-    /// its CAPACITY register. A register the container refused (SR30's COBOL1523) failed that compile and has none to inherit.</summary>
-    internal void InheritGlobalItem(DataItem item, int depth)
-    {
-        _data.State.Forest.Inherit(item, depth);
-        if (item.CobolName is { } name) DataNames.DeclareDataName(item, name, null);
-        foreach (var cond in item.Own88s) ConditionNames.DeclareConditionName(cond, null);
-        foreach (var index in item.Indexes) Indexes.Inherit(index, depth);
-        if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) CapacityRegisters.DeclareCapacityRegister(null, cap, item);
-    }
 
     /// <summary>The names the reports of this element declare: the data-name of every report group description entry
     /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each spelling once, the first written, and whether an entry

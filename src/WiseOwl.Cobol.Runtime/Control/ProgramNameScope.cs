@@ -7,17 +7,17 @@ public enum ProgramNameArm
 {
     /// <summary>(1) A program directly contained in the referencing program.</summary>
     Contained,
-    /// <summary>(2) The referencing program itself, when it has the recursive attribute.</summary>
+    /// <summary>(2) The referencing program itself, when it has the recursive attribute and not the common one (rule 1; rule 2 states what a program with both may refer to, which is arm 3).</summary>
     RecursiveSelf,
     /// <summary>(3) A COMMON program directly contained in a container of the referencing program,
-    /// under the exception <see cref="ProgramNameScope.CommonProgramReferable"/> states.</summary>
+    /// under the exception <see cref="ProgramNameScope.CommonProgramReferable"/> states; a program with the common and the recursive attribute reaches itself so.</summary>
     Common,
 }
 
 /// <summary>
 /// The one spelling of the scope of a program-name (ISO/IEC 1989:2023 §2023:8.4.6.3): which program a
 /// CALL or CANCEL of a program-name reaches from the referencing program. (1) A program directly
-/// contained in the caller; (2) the caller itself when it is RECURSIVE; (3) a COMMON program directly contained in a container of
+/// contained in the caller; (2) the caller itself when it is RECURSIVE and not COMMON; (3) a COMMON program directly contained in a container of
 /// the caller, "except that the program possessing the common attribute and any programs contained
 /// within it may reference the program-name only if the program possesses the recursive attribute"; (4) an outermost program of
 /// the run unit, which each side looks up in its own population (the compilation group at bind time, the registered and probed
@@ -47,7 +47,7 @@ public static class ProgramNameScope
     {
         var container = containerOf(program);
         if (ReferenceEquals(container, caller)) return ProgramNameArm.Contained;
-        if (ReferenceEquals(program, caller)) return isRecursive(program) ? ProgramNameArm.RecursiveSelf : null;
+        if (ReferenceEquals(program, caller) && !isCommon(program)) return isRecursive(program) ? ProgramNameArm.RecursiveSelf : null;
         return container is not null && isCommon(program) && contains(container, caller) && CommonProgramReferable(program, isRecursive(program), caller, contains)
             ? ProgramNameArm.Common : null;
     }

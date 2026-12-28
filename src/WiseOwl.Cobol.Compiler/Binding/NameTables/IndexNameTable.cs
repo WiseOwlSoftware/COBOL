@@ -9,20 +9,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// containing program, whose GLOBAL tables §2023:8.4.6.2.3 makes visible: "the scope of an index-name is identical to that of
 /// the data-name that names the table"). Keyed by the declaration (the pair name and table, <see cref="IndexDeclaration"/>),
 /// never by spelling alone: two tables that each declare <c>INDEXED BY IX</c> are two declarations.</summary>
-internal sealed class IndexNameTable
+internal sealed class IndexNameTable(Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>>? inherited = null)
 {
-    private readonly Dictionary<CobolName, List<(IndexDeclaration Decl, int Depth)>> _byName = [];
+    private readonly ElementNames<(IndexDeclaration Decl, int Depth)> _byName = new(inherited ?? (static _ => []), static (list, declaration) => list.Add(declaration));
 
     /// <summary>Records a declaration <paramref name="depth"/> containment levels out (0 for this scope's own).</summary>
-    public void Add(CobolName name, IndexDeclaration decl, int depth)
-    {
-        if (!_byName.TryGetValue(name, out var list)) _byName[name] = list = [];
-        list.Add((decl, depth));
-    }
+    public void Add(CobolName name, IndexDeclaration decl, int depth) => _byName.Add(name, (decl, depth));
 
     /// <summary>True when some visible declaration carries the spelling: the reference is an index-name reference (qualified
     /// correctly or not), never a data-name one.</summary>
-    public bool Declares(CobolName name) => _byName.ContainsKey(name);
+    public bool Declares(CobolName name) => _byName.Of(name) is not null;
 
     /// <summary>The §2023:8.4.2.2 candidate set of a written index-name reference: the visible declarations of
     /// <paramref name="name"/> that the <paramref name="written"/> qualifiers reach (<paramref name="chains"/>), then ISO §2023:8.4.6.2.1's rule for a name duplicated
@@ -34,7 +30,7 @@ internal sealed class IndexNameTable
     public NameCandidates<IndexDeclaration> Candidates(CobolName name, QualifierChains chains, IReadOnlyList<string> written, out int nearestDepth)
     {
         nearestDepth = int.MaxValue;
-        if (!_byName.TryGetValue(name, out var list)) return new([]);
+        if (_byName.Of(name) is not { } list) return new([]);
         List<IndexDeclaration> hits = [];
         foreach (var (d, depth) in chains.Under(list, written, static x => x.Decl.Table))
         {

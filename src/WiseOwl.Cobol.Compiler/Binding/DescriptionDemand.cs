@@ -505,9 +505,9 @@ internal sealed class DescriptionDemand(DataBinder owner)
             if (owner.Symbols.QualifierChains.QualifierChainMatches(register, written.QualifierWords)) reached.Add((register, table, entry, distance));
         }
         var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        foreach (var table in _entryItems.Values.Concat(owner.State.Inherited.DataRoots.Select(static r => r.Root)).SelectMany(RecordTree.SelfAndDescendantsOf))
-            if (table.OccursSpec is { IsDynamic: true, CapacityName: { } name } spec && CobolNames.Same(name, written.Name) && seen.Add(table)
-                && (spec.CapacityRegister is not null || !owner.IsDescribedInContainer(table)))   // a refused register is not inherited
+        foreach (var table in _entryItems.Values.SelectMany(RecordTree.SelfAndDescendantsOf)
+                     .Concat(owner.State.Inherited.Named(NameTables.NameKeys.Key(written.Name)).SelectMany(static n => n.Declared.CapacityTables)))   // a refused register is not inherited
+            if (table.OccursSpec is { IsDynamic: true, CapacityName: { } name } spec && CobolNames.Same(name, written.Name) && seen.Add(table))
                 Reach(table.Parent, table, null, spec.CapacityNameWritten);
         foreach (var open in _openDescriptions)
             if (DataBinder.CapacityRegisterWord(open.Entry) is { } word && CobolNames.Same(word.GetText(), written.Name) && open.Item?.OccursSpec is null)
@@ -534,8 +534,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// division binds, <see cref="OwnElement"/> for this unit, one more for each container; null for another method's item.</summary>
     private int? Distance(DataItem item)
     {
-        foreach (var (root, depth) in owner.State.Inherited.DataRoots)
-            if (ReferenceEquals(root, item.Root)) return OwnElement + depth;
+        if (!item.Root.IsTypedef && owner.State.Forest.DeclaringDepth(item) is > 0 and var depth) return OwnElement + depth;
         var scope = owner.ScopeOf(item.Root);
         return scope.Method is null ? OwnElement : scope == owner.ActiveScope ? 0 : null;
     }

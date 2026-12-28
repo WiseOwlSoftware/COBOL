@@ -62,8 +62,8 @@ internal sealed partial class PlaceTree
     private readonly NameAllocator _names;     // the unit's numbering (NameLifetime.Unit): a data-name-1 search's label
     private readonly ModuleType _self;
     private readonly Func<string, bool> _isStaticMember;
-    private readonly IReadOnlyDictionary<string, string> _profileOwners;
-    private readonly IReadOnlySet<string> _referenceBridges;
+    private readonly Func<string, string?> _profileOwner;
+    private readonly Func<string, CallBridge?> _bridgeTo;
     private readonly IReadOnlySet<string> _cellProperties;
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlySet<string> _pointerFields;
@@ -75,17 +75,16 @@ internal sealed partial class PlaceTree
     private readonly Dictionary<MethodLocal, EmitPlace> _boundPlaces = [];   // a position local that is no local of the body: a lambda's parameter, or a variable its environment captured
 
     /// <summary>A builder of the program class <paramref name="selfType"/>'s code. <paramref name="isStaticMember"/> answers whether a data member
-    /// is in the unit's static storage: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, an ADDRESS-OF cell, a BASED bridge's address, an index cell; <see cref="StaticStorage"/>). <paramref name="profileOwners"/> maps each <c>NumProfile</c> field the unit's code may
+    /// is in the unit's static storage: <c>StorageTierSlice.IsStaticMember</c>, the one rule the declarations follow too (a root field, an ADDRESS-OF cell, a BASED bridge's address, an index cell; <see cref="StaticStorage"/>). <paramref name="profileOwner"/> maps each <c>NumProfile</c> field the unit's code may
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
-    /// <paramref name="referenceBridges"/> are the members of the class that alias a containing program's storage by reference (its GLOBAL bridges): a root or an index cell
-    /// of that name is the variable the bridge's getter returns, never a field of the class. <paramref name="cellProperties"/>
-    /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>): a
-    /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
+    /// <paramref name="bridgeTo"/> answers the class's bridge over a member of a containing program's global storage (<see cref="BoundUnit.BridgeTo"/>): a root or an index cell the bridge aliases by reference
+    /// is the variable its getter returns, never a field of the class, and a storage cell the value its getter returns, which is no place. So is a root that <paramref name="cellProperties"/> names:
+    /// the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>). <paramref name="containerClasses"/> are the qualified names of the
     /// unit's containing programs' classes, nearest first: the classes a walk out (<see cref="ContainerWalk"/>) passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields;
     /// <c>ObjectCellEmitter.PointerFields</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
-        IReadOnlyDictionary<string, string> profileOwners, IReadOnlySet<string> referenceBridges,
+        Func<string, string?> profileOwner, Func<string, CallBridge?> bridgeTo,
         IReadOnlySet<string> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlySet<string> pointerFields)
     {
         _pointerFields = pointerFields;
@@ -93,8 +92,8 @@ internal sealed partial class PlaceTree
         _names = names;
         _self = new ModuleType(selfType);
         _isStaticMember = isStaticMember;
-        _profileOwners = profileOwners;
-        _referenceBridges = referenceBridges;
+        _profileOwner = profileOwner;
+        _bridgeTo = bridgeTo;
         _cellProperties = cellProperties;
         _containers = [.. containerClasses.Select(name => new ModuleType(name))];
     }
@@ -997,7 +996,7 @@ internal sealed partial class PlaceTree
     }
 
     private Access RootField(RootFieldSegment root) =>
-        _cellProperties.Contains(root.MemberClrName)
+        _cellProperties.Contains(root.MemberClrName) || _bridgeTo(root.MemberClrName) is { Kind: CallBridgeKind.Cell }
             ? new Access(null, _b.Call(new MethodRef(_self, "get_" + root.MemberClrName, [], StorageTypes.Of(root.Type), false, 0, MethodRole.Getter, [], false),
                 _b.Load(_b.ThisAt(_self))), null, root.Type)
             : Placed(Member(root.MemberClrName, StorageTypes.Of(root.Type)), root);
@@ -1010,9 +1009,11 @@ internal sealed partial class PlaceTree
     /// variable the bridge's getter returns (the containing program's storage, ISO §2023:13.18.27.4 GR2).</summary>
     private EmitPlace Member(string name, EmitType type)
     {
-        if (_referenceBridges.Contains(name)) return Bridge(name, type);
+        if (IsReferenceBridge(name)) return Bridge(name, type);
         return _isStaticMember(name) ? StaticStorage.Member(_b, _self, name, type) : _b.FieldAt(_b.Load(_b.ThisAt(_self)), new FieldRef(_self, name, type, false));
     }
+
+    private bool IsReferenceBridge(string name) => _bridgeTo(name) is { } bridge && ProgramClassEmitter.IsByReference(bridge.Kind);
 
     /// <summary>The variable the by-reference property <paramref name="name"/> of the program class returns, read through its getter.</summary>
     private EmitPlace Bridge(string name, EmitType type) =>
@@ -1549,7 +1550,7 @@ internal sealed partial class PlaceTree
     /// (<c>CobolSort.Key</c>, whose numeric key decodes through it) and the activation boundary's adoption and RETURNING delivery (<c>CobolArgAdapt</c>).</summary>
     public EmitExpr ProfileValue(DataItem item) => _b.Load(ProfileField(item));
 
-    private EmitPlace ProfileField(DataItem item) => _profileOwners.TryGetValue(item.ProfileName, out var owner)
+    private EmitPlace ProfileField(DataItem item) => _profileOwner(item.ProfileName) is { } owner
         ? _b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true))
         : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
 

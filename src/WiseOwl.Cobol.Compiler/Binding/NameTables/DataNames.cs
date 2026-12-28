@@ -22,18 +22,18 @@ internal readonly record struct DataEntryPlace(IReadOnlyList<Core.DataDescriptio
 /// members added) and the §2023:8.4.6.2.1 GR3 nearest-declaring narrowing (<see cref="NearestDeclaring{T}"/>). The element's table
 /// composes it (<see cref="SymbolTable.DataNames"/>); its typed funnels (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>
 /// and its siblings) ask it, and it enters each entry through the element's <see cref="ElementEntries"/>.</summary>
-internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types)
+internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types, Func<CobolName, IEnumerable<DataItem>> inherited)
 {
     /// <summary>
     /// Every named data item of this source element and every GLOBAL one a container offered, keyed by data-name → the items
     /// of that name. COBOL
     /// permits duplicate data-names told apart only by qualification (§2023:8.4.2.2.1), so this is a multimap: a single-valued
     /// table would silently drop all but the last. The element's own entries first, in declaration order, then the
-    /// containers' items, nearest container first: the insert keeps that order (<see cref="InsertNearestFirst{T}"/>), although
-    /// the containers' items are inherited (<see cref="SymbolTable.InheritGlobalItem"/>) before the element's own entries bind.
+    /// containers' items, nearest container first: the insert keeps that order (<see cref="InsertNearestFirst{T}"/>), whether
+    /// the containers' items join (<see cref="ElementNames{T}.Of"/>) before or after the element's own entries bind.
     /// A method's own data-names are in its <see cref="MethodTier"/>.
     /// </summary>
-    private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
+    private readonly ElementNames<DataItem> _dataNames = new(inherited, (list, item) => InsertNearestFirst(forest, list, item, static i => i));
 
     /// <summary>The screen-names the SCREEN SECTION declares, also at an edition whose gate refuses the section
     /// (screen-section-2002). Two questions need them: a reference to such a name is no §2023:8.4.2.1 undefined name,
@@ -41,24 +41,25 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// formats only by the operand's declaration (<see cref="DeclaresScreenName"/>).</summary>
     private readonly HashSet<CobolName> _screenNames = [];
 
-    /// <summary>The data-name table of the source element <paramref name="method"/> names: the method's own, else this element's.</summary>
-    private Dictionary<CobolName, List<DataItem>> DataNamesOf(OoMethodDataScope? method) =>
-        method is null ? _dataNames : tiers.Of(method).DataNames;
-
     /// <summary>Index a named data item in the data-name table of the source element that owns its record:
     /// <paramref name="method"/>'s own when its record is a method's (§2023:11.7.4 GR5), else this element's.
     /// The one insert of a bound entry and of a TYPE copy alike.</summary>
     internal void DeclareDataName(DataItem item, string name, OoMethodDataScope? method)
     {
-        var table = DataNamesOf(method);
         var key = NameKeys.Key(name);
+        if (method is null)
+        {
+            _dataNames.Add(key, item);
+            return;
+        }
+        var table = tiers.Of(method).DataNames;
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
-        InsertNearestFirst(list, item, static i => i);
+        InsertNearestFirst(forest, list, item, static i => i);
     }
 
     /// <summary>Adds <paramref name="added"/> after the last of <paramref name="list"/> that its own source element or a nearer one
     /// declares, whatever the order of the calls (<paramref name="declarationOf"/> gives the item that places a candidate).</summary>
-    internal void InsertNearestFirst<T>(List<T> list, T added, Func<T, DataItem> declarationOf)
+    internal static void InsertNearestFirst<T>(ForestSlice forest, List<T> list, T added, Func<T, DataItem> declarationOf)
     {
         int at = list.Count;
         if (forest.InheritsGlobalData)
@@ -126,11 +127,11 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// that reads "shall not be defined elsewhere in the source element" (§2023:13.18.38.3 SR30 for a CAPACITY register,
     /// §2023:13.18.64.3 SR2 for a report VARYING counter) and behind the report section's "also declared in ordinary storage"
     /// screens (§2023:8.4.2.1). A container's GLOBAL data-name is inherited into the table before the resolve passes run
-    /// (<see cref="SymbolTable.InheritGlobalItem"/>), but it is defined in another source element: this element's own declaration of the
+    /// (<see cref="ElementNames{T}"/>), but it is defined in another source element: this element's own declaration of the
     /// spelling hides it (§2023:8.4.6.2.1 GR3), so it can neither duplicate nor be duplicated by it. Asking whether the table holds
     /// the spelling at all refuses a legal program.</summary>
     internal bool DeclaresOwnDataName(string name) =>
-        _dataNames.TryGetValue(NameKeys.Key(name), out var items) && items.Any(i => forest.DeclaringDepth(i) == 0);
+        _dataNames.Of(NameKeys.Key(name)) is { } items && items.Any(i => forest.DeclaringDepth(i) == 0);
 
     /// <summary>The data-name half of §2023:13.18.38.3 SR30's duplicate (<see cref="SymbolTable.DuplicatesCapacityRegister"/>): whether the
     /// source element of <paramref name="method"/> (this element when null) itself defines the data-name <paramref name="name"/>: a question of the data-name class alone, never the §2023:11.7.4 GR5 hide
@@ -140,18 +141,18 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>The element's own and inherited items of <paramref name="key"/>'s spelling, the method tiers not read, or null (the
     /// name set's data-item row).</summary>
-    internal List<DataItem>? ElementItems(CobolName key) => _dataNames.GetValueOrDefault(key);
+    internal List<DataItem>? ElementItems(CobolName key) => _dataNames.Of(key);
 
     /// <summary>Whether a data item of <paramref name="word"/> has been bound so far in this element (own or inherited): a
     /// diagnostic's positive hint only, never a verdict (a later sibling is not registered yet).</summary>
-    internal bool HasBoundDataName(string word) => _dataNames.ContainsKey(NameKeys.Key(word));
+    internal bool HasBoundDataName(string word) => _dataNames.Of(NameKeys.Key(word)) is not null;
 
-    /// <summary>Every data-name of this element (own and inherited, the TYPE copies included) with the items it names, in the
+    /// <summary>Every data-name this element declares (the TYPE copies included) with the items it names, the inherited ones it has looked up among them, in the
     /// order each name was first declared: an enumeration of declarations, no lookup by name, for the screens that judge every
     /// declaration of a spelling together (§2023:8.4.2.1).</summary>
     internal IEnumerable<(string Name, IReadOnlyList<DataItem> Items)> DataNameDeclarations()
     {
-        foreach (var (name, items) in _dataNames) yield return (name.Word, items);
+        foreach (var (name, items) in _dataNames.Declared()) yield return (name.Word, items);
     }
 
     /// <summary>Resolve a DATA-name in <paramref name="scope"/>: the method overlay first (§2023:8.4.6.2.1 rule 3a),
@@ -172,7 +173,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <paramref name="elementTable"/> entry. <paramref name="tier"/> is the method whose table answered, or null for the
     /// element's, so the caller adds that tier's lapsed type members. False, with an empty <paramref name="found"/>, when neither
     /// tier holds the name.</summary>
-    internal static bool Nearest<T>(CobolName key, Scope scope, TieredNames<List<T>> names, Dictionary<CobolName, List<T>> elementTable,
+    internal static bool Nearest<T>(CobolName key, Scope scope, TieredNames<List<T>> names, ElementNames<T> elementTable,
         out List<T> found, out OoMethodDataScope? tier)
     {
         switch (names.Find(scope.Method, key))
@@ -185,7 +186,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
                 return false;
         }
         tier = null;
-        if (elementTable.TryGetValue(key, out var list) && list.Count > 0)
+        if (elementTable.Of(key) is { Count: > 0 } list)
         {
             found = list;
             return true;

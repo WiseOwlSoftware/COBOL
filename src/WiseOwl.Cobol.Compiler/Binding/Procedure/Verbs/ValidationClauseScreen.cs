@@ -34,7 +34,7 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
         scope.DeclareCounters();
         if (scope.ClausesAreSyntax) ScreenEntries();
         // The temporaries the screen made, which the operands, conditions and VARYING expressions of a GLOBAL entry read and write wherever a
-        // contained program evaluates them (InheritStep.BridgeScreenTemps).
+        // contained program evaluates them (InheritStep.OfferScreenTemps).
         if (ctx.Data.State.Clauses.ValidationClauseEntries.Any(c => c.Item.IsGlobalName))
             ctx.Data.State.ValidationBindings.RecordScreenTemps(ctx.Data.Temps.Clones.Skip(temps).Select(c => c.Temp));
     }

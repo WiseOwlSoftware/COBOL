@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -17,13 +16,13 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <list type="bullet">
 /// <item><see cref="Seed"/>, before the unit's first data phase, because the unit's own data division reads it: the
 /// containers' GLOBAL constant-names (compile-time substitutions), type declarations (<c>ExpandTypes</c>), file-names,
-/// record areas, screens, reports and data names, and the C# member names their GLOBAL roots occupy.</item>
+/// record areas, screens and reports, and its way to their GLOBAL data by name (<see cref="ContainerGlobals"/>).</item>
 /// <item><see cref="Merge"/>, after the unit's data phases and before its procedure division binds: the formals'
-/// omitted-argument guards and the GLOBAL bridges (the C# half of every inherited root).</item>
+/// omitted-argument guards and the containing program's table of bridged members (the C# half of every inherited root).</item>
 /// </list>
-/// The procedure bind pass then runs <see cref="BridgeScreenTemps"/> for the temporaries that exist only once a container's procedure
+/// The procedure bind pass then runs <see cref="OfferScreenTemps"/> for the temporaries that exist only once a container's procedure
 /// phase has run.
-/// Every inherited name joins the unit's tables with its container's distance, and which one a reference names is decided at the
+/// Every inherited name joins the unit's tables with its container's distance, a data-name when it is first looked up, and which one a reference names is decided at the
 /// reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>, §2023:8.4.6.2.1 GR3), so this step drops nothing. Its slice is
 /// <see cref="InheritedGlobals"/>; a lookup reads the unit's own declarations first and that slice after.
 /// </summary>
@@ -35,8 +34,9 @@ internal static class InheritStep
     {
         var inherited = data.State.Inherited;
         // The containers' GLOBAL reports (§2023:13.18.27.3 SR1e / §2023:13.18.27.4 GR1–GR2) and GLOBAL data roots.
-        inherited.OfferContainerGlobals(ContainerGlobalReportsOf(unit, binders), [.. ContainerGlobalRootsOf(unit, binders).Select(r => (r.Root, r.Depth))],
-            ContainerClausesOf(unit, binders));
+        inherited.OfferContainerGlobals(unit.Parent is { } parent ? binders.Of(parent).Data.Globals : null, ContainerGlobalReportsOf(unit, binders), ContainerClausesOf(unit, binders));
+        // The containers' GLOBAL data by name: a word is looked up in them when the unit's own division names it (§2023:13.18.27.4 GR1, GR2).
+        if (unit.Parent is not null) data.InheritContainerGlobalData(binders.Of(unit.Parent).Data);
         int depth = 0;   // the containment distance, 1 for the parent
         for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
         {
@@ -46,7 +46,7 @@ internal static class InheritStep
             data.Symbols.Constants.InheritConstants(binders.Of(anc).Data.Symbols.Constants, ++depth);
             // …its GLOBAL type declarations (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2): ExpandTypes runs inside the
             // unit's first data phase, so a TYPE clause there already sees the container's type-name.
-            data.Symbols.Types.InheritTypeDeclarations(binders.Of(anc).Data.Symbols.Types, depth);
+            data.Symbols.Types.InheritTypeDeclarations(binders.Of(anc).Data.Symbols.Types);
             // …and its files' names (§2023:13.18.27.4 GR1): the data division's own resolutions ask whether a name that is no
             // data item is a visible file-name.
             data.Symbols.Files.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
@@ -61,15 +61,8 @@ internal static class InheritStep
                     data.Symbols.DataNames.DeclareScreenNames(null, record.Items.Select(item => item.Name).OfType<string>());
                 }
         }
-        // …and the names of its GLOBAL reports and data (§2023:13.18.27.4 GR1), so the unit's own clauses that name one see it.
+        // …and the names of its GLOBAL reports (§2023:13.18.27.4 GR1), so the unit's own clauses that name one see it.
         data.ReportSection.InheritContainerReports();
-        data.InheritContainerGlobalData();
-        // The member names every container's GLOBAL root will occupy in this unit's class: the bridges are
-        // emitted for every global root (Merge), so a local root spelled like one (the §2023:8.4.6.2.1 GR3a shadowing case)
-        // must take another C# name, its stem too, or a member derived from the stem (a REDEFINES backing) would re-spell
-        // the bridge (LinkageBinder.InheritedMemberNamesOf).
-        foreach (var (anc, g, _) in ContainerBridgedRootsOf(unit, binders))
-            data.ReserveInheritedMemberNames(binders.Of(anc).Data.Linkage.InheritedMemberNamesOf(g));
     }
 
     /// <summary>Write the merge half of <paramref name="unit"/>'s inheritance, after its data phases: its binder is
@@ -82,84 +75,26 @@ internal static class InheritStep
         // its children), so the GLOBAL bridge below can carry a guarded root's presence member.
         OmittedArgumentBinder.MarkFormals(data.Linkage.Formals, kind, checking, editionYear);
 
-        var bridgedMembers = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (anc, g, depth) in ContainerBridgedRootsOf(unit, binders))
+        // The members a reference to a GLOBAL root of the containing program can render, from the one list its binder owns: one table for every program it contains, and a class declares the
+        // bridges its code names. A local root never collides with a bridge's member name (CsNameScope.HeldOutside).
+        if (unit.Parent is { GlobalMembers: null } container)
         {
-            // The root's names are inherited already, at the end of the unit's declaration half
-            // (DataBinder.InheritContainerGlobalData, offered by Seed); what is left here is the C# half. Every container
-            // member a reference to the root can render, from the one list the container's binder owns (spelling the per-residence arms here
-            // would miss the carrier-resident formal and the BASED item's address pointer). A local root never collides with a bridge's member name:
-            // ReserveInheritedMemberNames ran in Seed. A set keyed on the emitted member: two global roots
-            // can name one member (the records of a GLOBAL FD share a Tier-B class's backing, a GLOBAL redefiner and its
-            // anchor share one field) and a member declared twice is CS0102. The member names are unique along the
-            // container chain (ReserveInheritedMemberNames), so equal names are the same member.
-            var container = binders.Of(anc).Data;
-            foreach (var bridge in container.Linkage.GlobalBridgesOf(g, member => container.State.StorageTier.AnchorOf(member, depth)))   // consumed here, within this iteration
-                if (bridgedMembers.Add(bridge.MemberClrName)) unit.Bridges.Add(bridge);
+            var from = binders.Of(container).Data;
+            container.GlobalMembers = new GlobalMembers(from.State.StorageTier);
+            container.GlobalMembers.Add(from.Globals.BridgedRoots().SelectMany(from.Linkage.GlobalMembersOf));
         }
     }
 
-    /// <summary>The third half of <paramref name="unit"/>'s inheritance, before its procedure division binds and after every container's: the
-    /// bridges of the temporaries each container's screen of its GLOBAL entries' validation clauses made
-    /// (<see cref="ValidationClauseBindings.ScreenTemps"/>). The operands and conditions that screen binds are the ones a VALIDATE statement of this
-    /// unit moves through and evaluates (§2002:14.8.46.3 GR6), function activations and the §2023:15.4 temporaries of their identification
+    /// <summary>The third half of the inheritance, when the procedure division of <paramref name="unit"/> is bound and before that of any program it contains: the members of the temporaries the
+    /// unit's screen of its GLOBAL entries' validation clauses made (<see cref="ValidationClauseBindings.ScreenTemps"/>). The operands and conditions that screen binds are the ones a VALIDATE
+    /// statement of a contained program moves through and evaluates (§2002:14.8.46.3 GR6), function activations and the §2023:15.4 temporaries of their identification
     /// included, so the temporaries they read and write are the container's, reached as its GLOBAL roots are. They exist only once the
-    /// container's procedure phase has run, which is why <see cref="Merge"/> cannot bridge them; their names are the container's own uid band's, so
-    /// no name of this unit spells one.</summary>
-    public static void BridgeScreenTemps(BoundUnit unit, ElementBinders binders)
+    /// container's procedure phase has run, which is why <see cref="Merge"/> cannot list them; their names are the container's own uid band's, so
+    /// no name of a contained program spells one.</summary>
+    public static void OfferScreenTemps(BoundUnit unit, ElementBinders binders)
     {
-        var bridgedMembers = unit.Bridges.Select(b => b.MemberClrName).ToHashSet(StringComparer.Ordinal);
-        int depth = 0;
-        for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
-        {
-            depth++;
-            var container = binders.Of(anc).Data;
-            int d = depth;
-            foreach (var temp in container.State.ValidationBindings.ScreenTemps)
-                foreach (var bridge in container.Linkage.GlobalBridgesOf(temp, member => container.State.StorageTier.AnchorOf(member, d)))
-                    if (bridgedMembers.Add(bridge.MemberClrName)) unit.Bridges.Add(bridge);
-        }
-    }
-
-    /// <summary>The one list of a unit's inherited GLOBAL data roots: every named GLOBAL root of every container of
-    /// <paramref name="unit"/>, nearest container first, each with its container and how many containment levels out it
-    /// lives (the nesting distance that ISO §2023:8.4.6.2.1 GR3 selects on). Every global root joins, shadowed spelling or not: §2023:8.4.6.2.1 GR1 puts "all global names that are defined in source element A and in any source
-    /// elements that directly or indirectly contain source element A" in the set, and §2023:8.4.6.2.2 makes every data-name
-    /// subordinate to a global name a global name in its own right, so a local 01 G hides the container's G, never its
-    /// subordinate Y. Which candidate a reference names is §2023:8.4.6.2.1 GR3's nearest-declaring-element rule, applied after
-    /// qualification (DataNames.NearestDeclaring); the depth is what it reads. The names are inherited from it by
-    /// <c>DataBinder.InheritContainerGlobalData</c>, the C# bridges are built from it by <see cref="Merge"/>.</summary>
-    private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerGlobalRootsOf(BoundUnit unit, ElementBinders binders)
-    {
-        var roots = new List<(BoundUnit Container, DataItem Root, int Depth)>();
-        int depth = 0;
-        for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
-        {
-            depth++;
-            foreach (var g in binders.Of(anc).Data.Linkage.GlobalRoots)
-                if (g.CobolName is not null)
-                    roots.Add((anc, g, depth));
-        }
-        return roots;
-    }
-
-    /// <summary>The one list of the container roots a unit's class bridges (the C# half, <see cref="Merge"/>) and whose
-    /// member names it reserves (<see cref="Seed"/>): the inherited GLOBAL roots (<see cref="ContainerGlobalRootsOf"/>) and,
-    /// after them, the roots a container's GLOBAL files' own clauses and its GLOBAL entries' DEFAULT and DESTINATION clauses name
-    /// (<see cref="DataForests.GlobalOperandRoots"/>). The second kind is reached by the unit's I-O
-    /// statements on the file and by the stage two of its VALIDATE statements on a GLOBAL record, never by a name it writes (ISO
-    /// §2023:13.18.27.4 GR2), so it is bridged and placed and is not offered as a name.</summary>
-    private static List<(BoundUnit Container, DataItem Root, int Depth)> ContainerBridgedRootsOf(BoundUnit unit, ElementBinders binders)
-    {
-        var roots = ContainerGlobalRootsOf(unit, binders);
-        int depth = 0;
-        for (var anc = unit.Parent; anc is not null; anc = anc.Parent)
-        {
-            depth++;
-            // GlobalOperandRoots excludes every global record, so no root is listed twice.
-            roots.AddRange(binders.Of(anc).Data.Forests.GlobalOperandRoots().Select(root => (anc, root, depth)));
-        }
-        return roots;
+        var data = binders.Of(unit).Data;
+        unit.GlobalMembers?.Add(data.State.ValidationBindings.ScreenTemps.SelectMany(data.Linkage.GlobalMembersOf));
     }
 
     /// <summary>The DEFAULT and DESTINATION clauses of every container of <paramref name="unit"/>, nearest container first
