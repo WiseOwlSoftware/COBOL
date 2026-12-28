@@ -59,8 +59,10 @@ internal closed class KeyedStore
         File?.ReserveCache(areaPages);
     }
 
-    /// <summary>The OPEN's adoption rule, run by the caller under the store mutex. A live store is the truth
-    /// for every connector of the run unit and is not re-read, unless this connector's handle is writable
+    /// <summary>The OPEN's adoption rule, run by the caller under the store mutex. A live store is shared by every connector of the
+    /// run unit, and says nothing of what another run unit did since its last statement: the OPEN enters it as a statement does
+    /// (<see cref="PagedFile.Enter"/>: page 2 read, and adopted when another run unit moved it), so what the OPEN does next, the rollback of
+    /// dead owners above all, is done to the file as it is. It is opened again when this connector's handle is writable
     /// and the store was opened through no writable handle, or its writable handles all detached and the reader's
     /// re-adoption was refused (<see cref="_fenceOwed"/>): then the store is opened again through it, which fences as
     /// every writable OPEN does. A file of no bytes holds no store yet: a writable connector creates the empty one (three
@@ -69,7 +71,7 @@ internal closed class KeyedStore
     {
         _coherent = coherent;
         OpenedAnOlderState = false;
-        if (File is { } live && (!writable || (live.Writable && !_fenceOwed))) return StoreStatus.Ok;
+        if (File is { } live && (!writable || (live.Writable && !_fenceOwed))) return live.Enter(exclusive: writable);
         if (File is null && _medium.Length == 0) return writable ? Create(attributes, coherent, holdingsOrder) : StoreStatus.Ok;
         return Adopt(writable, holdingsOrder);
     }
@@ -263,10 +265,12 @@ internal closed class KeyedStore
     /// handle, <see cref="LivenessGoneWith"/>) is taken again. The caller holds the store mutex, so no other run unit's
     /// dead-owner probe, lock test or draw can find the byte free in between. A handle the host lets hold no exclusive lock
     /// (a read-only one where the lock needs a writable handle) holds it shared, which refuses every other run unit's
-    /// exclusive probe and draw alike (<see cref="OwnerOf"/>, <see cref="Draw"/>).</summary>
-    internal void HoldLivenessThrough(RegionLocks to)
+    /// exclusive probe and draw alike (<see cref="OwnerOf"/>, <see cref="Draw"/>).
+    /// <para>Nothing happens while the byte is held through an endpoint other than <paramref name="from"/>, the one <paramref name="to"/> takes the place of: the
+    /// byte stays with the connector that has it, whose handle lasts to the COMMIT or ROLLBACK, and does not follow every connector the run unit opens on the file.</para></summary>
+    internal void HoldLivenessThrough(RegionLocks to, RegionLocks? from)
     {
-        if (Transaction == 0 || ReferenceEquals(_liveness, to)) return;
+        if (Transaction == 0 || ReferenceEquals(_liveness, to) || _liveness is not null && !ReferenceEquals(_liveness, from)) return;
         long liveness = HostRegionLocks.OwnerLivenessByte(Transaction);
         _liveness?.Release(liveness);
         _liveness = to.Hold(liveness, exclusive: to.CanHoldExclusive, wait: false) == RegionLockResult.Ok ? to : null;

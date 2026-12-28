@@ -72,7 +72,7 @@ internal static class HostRegionLocks
 
     /// <summary>A sequential file's entry mutex: held
     /// exclusively for a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a
-    /// transaction's first change, a capture and a rollback (never for an ordinary WRITE, READ or REWRITE) so that no other
+    /// transaction's first change, a capture and a rollback, and shared by a READ under SHARING WITH ALL OTHER for its one record, so that no other
     /// transaction begins on the file between a lock test and the header it decides, and a dead transaction is settled by one
     /// run unit at a time. It is held through <see cref="SidecarRegionLocks"/> on every host (<see cref="EntryMutex"/>):
     /// the file it guards may not exist (a creation's first change precedes the file, a DELETE FILE removes it), which is the

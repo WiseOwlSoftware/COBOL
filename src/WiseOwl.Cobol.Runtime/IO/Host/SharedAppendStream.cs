@@ -20,15 +20,15 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
 
     /// <summary>The whole point. Reposition at the current end, then write: another connector's record may
     /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it.</summary>
-    public override void Write(ReadOnlySpan<byte> buffer)
+    public override void Write(byte[] buffer, int offset, int count)
     {
         _inner.Seek(0, SeekOrigin.End);
         if (ReleaseStart < 0) ReleaseStart = _inner.Position;
-        _inner.Write(buffer);
+        _inner.Write(buffer, offset, count);
     }
 
     /// <summary>The host stream this one writes through (<see cref="HostFile.FileOf"/>): its handle and the access the
-    /// host granted it. Read those; never write through it, because a write that skips <see cref="Write(ReadOnlySpan{byte})"/>
+    /// host granted it. Read those; never write through it, because a write that skips <see cref="Write(byte[], int, int)"/>
     /// skips the repositioning that is this type's reason to exist.</summary>
     internal FileStream Host => _inner;
 
@@ -42,11 +42,10 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     internal void NextRelease() => ReleaseStart = -1;
 
     /// <inheritdoc/>
-    public override void Write(byte[] buffer, int offset, int count) =>
-        Write(new ReadOnlySpan<byte>(buffer, offset, count));
+    public override void Write(ReadOnlySpan<byte> buffer) => Write(buffer.ToArray(), 0, buffer.Length);
 
     /// <inheritdoc/>
-    public override void WriteByte(byte value) => Write(new ReadOnlySpan<byte>(in value));
+    public override void WriteByte(byte value) => Write([value], 0, 1);
 
     /// <inheritdoc/>
     public override void Flush() => _inner.Flush();

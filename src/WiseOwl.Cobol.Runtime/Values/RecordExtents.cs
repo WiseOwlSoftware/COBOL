@@ -77,6 +77,14 @@ public sealed class RecordExtents
     /// component, and each description that receives the record finds its own at their largest sizes.</summary>
     internal static RecordExtents InFixedForm { get; } = new([], []) { Padded = true };
 
+    /// <summary>Where a record that came without a table ends, when a transfer filled it to the width of the file it moves to; null for a table that places its components. The fill
+    /// begins "with the first character position after the last character in the record" (§2023:14.9.40.4 GR7, §2023:14.9.24.4 GR2), so it belongs to no component, and
+    /// each description that receives the record divides the characters before it.</summary>
+    internal int? End { get; init; }
+
+    /// <summary>The table of a record of <paramref name="size"/> characters that came without one and is filled past them (<see cref="End"/>).</summary>
+    internal static RecordExtents EndingAt(int size) => new([], []) { End = size };
+
     /// <summary>Component k's offset in the record's fixed run.</summary>
     public IReadOnlyList<int> FixedAt { get; }
 
@@ -109,7 +117,7 @@ public sealed class RecordExtents
             same &= lengths[k] == Lengths[k];
             at += lengths[k];
         }
-        return same ? this : new RecordExtents([.. FixedAt], lengths, Layout) { Padded = Padded };
+        return same ? this : new RecordExtents([.. FixedAt], lengths, Layout) { Padded = Padded, End = End };
     }
 
     /// <summary>Does this table describe a record of <paramref name="recordLength"/> characters whose components sit at <paramref name="fixedAt"/> of its fixed

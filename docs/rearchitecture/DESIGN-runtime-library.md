@@ -3023,7 +3023,8 @@ holdings must be readable while their owner lives. **The ENTRY MUTEX** — one p
 hold needs no handle on F (`ExclusiveNeedsWritableHandle` is false there: its holder is a file in the lock directory), because
 the file it guards may not exist, which is the one case `HandleRegionLocks`' byte on F cannot serve — is taken for: every
 writable OPEN (the entry step through the host open or creation), every DELETE FILE, every first change, every capture and
-every rollback; never for an ordinary WRITE, READ or REWRITE. **The format of the record** (little-endian, like 2.2.1.4's): a
+every rollback. An ordinary WRITE or REWRITE of a covered connector takes it for its first change only; a READ under `SHARING WITH ALL
+OTHER` holds it shared for its one record (2.2.2.15, rule 5). **The format of the record** (little-endian, like 2.2.1.4's): a
 HEADER of 24 bytes — magic `WOLJ`, format 1, the transaction id (8), the START (`P`, the file was present, or `A`, absent), a
 CRC-32 of the header — written and synced once, with the lock directory synced after it, before the first byte of F changes;
 then RECORDS, each with a CRC-32 and each appended and synced before the change it precedes: `L` (the length 8), at most one,
@@ -3033,9 +3034,8 @@ FILE, and the before file's length 8), at most one, the capture; and `D` (the de
 reversal, `R` rolled back), the LAST whole one of which is the transaction's decision, and none is `O`. A torn tail (a short
 record, a failed CRC, an `R` length word the rest of the record file cannot hold — judged in 64-bit arithmetic and against the largest array before anything is allocated) ENDS the records, exactly as a torn frame ends a stream file's data: the record's step had not changed F
 when the death fell (2.2.2.5), so F is as the records before it say. **The transaction id** is DRAWN under the entry mutex:
-the lowest non-negative integer with neither a holder nor a record file in the directory — a dead transaction's files were
-settled by the entry step just before, under the same hold, so the smallest id is free once the directory is clean, and no
-mint is needed because the files ARE the transaction's entry: their names carry the id. **The handle that holds the §2023:9.1.15
+a random non-negative 63-bit integer with neither a holder nor a record file in the directory. No mint is needed because the
+files ARE the transaction's entry, their names carry the id, and no name is used for a second transaction (2.2.2.15, rule 2). **The handle that holds the §2023:9.1.15
 file lock across the CLOSE.** A covered sequential connector takes its host handle at its first OPEN after the last COMMIT or
 ROLLBACK and KEEPS it — across its CLOSE (§2023:14.9.6.4 GR9) and across a re-OPEN in the same transaction, whose reader or writer
 is rebuilt over the kept handle (an OUTPUT re-open truncates it after the capture, an EXTEND re-open seeks to its end, an INPUT
@@ -3224,9 +3224,10 @@ opens after the death never meets them): the rollback writes through the enterin
 (2.2.2.7), never the reader's read-only one, and a live transaction's holdings refuse nothing at an OPEN INPUT. A lock directory
 the process cannot list is '37' there too. Its READ of a held ordinal not IGNORING LOCK answers '51' as today, and every READ of a
 reader whose share mode admits another run unit's writer (`SHARING WITH ALL OTHER`) settles the dead transactions before it
-reads, IGNORING LOCK and ADVANCING ON LOCK included (`SequentialConnector.ReadHoldingsGate(previous, testsLocks)`, whose
-`testsLocks` false is the entry step alone): the lock-ignoring phrases ignore a live owner's holdings (§2023:14.9.30.4 GR12, GR22), not
-a rollback that is owed. A settle the host refuses is an I-O status, never an escaping exception: '37' at the OPEN when the
+reads, IGNORING LOCK and ADVANCING ON LOCK included (`SequentialConnector.ReadHoldingsGate(previous)` before the retrieval, and
+`NextFrameNotHeld` settles again with the record's bytes in hand): the lock-ignoring phrases ignore a live owner's holdings
+(§2023:14.9.30.4 GR12, GR22), not a rollback that is owed. ADVANCING ON LOCK passes over a record another transaction holds, as it passes
+over a locked one. A settle the host refuses is an I-O status, never an escaping exception: '37' at the OPEN when the
 refusal is the authority the process lacks (§2023:14.9.27.4 GR3; the keyed reader's answer too), '30' otherwise and at a READ's entry
 (§2023:9.1.13.6 GR1; a permanent error, as `KeyedConnector.Enter` gives); a file-system root named by a dynamic target (a directory
 with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`FileJournal.Enter`).
@@ -3459,6 +3460,41 @@ macOS `fsync` does not reach the medium and `F_FULLFSYNC` goes through the varia
 Apple's arm64 ABI, and on Windows a directory's entries are journaled by NTFS and a directory handle opened with
 `FILE_FLAG_BACKUP_SEMANTICS` can be flushed. The `IHostMedium` seam owns it, as one role with its determination per host
 recorded in docs/CONFORMANCE.md beside DOC-A.1-75.
+
+**2.2.2.15 The protocol between run units, one for every organization.** The two engines keep a transaction in different places, a
+sequential file and a captured keyed one in the journal beside the file, a keyed file in its own pages. What one run unit may conclude about
+another is the same in both. ENTRY MUTEX below is `EntryMutexByte` for a journal and the store mutex for a keyed file; LIVENESS is the
+holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
+
+1. **Who may recover, and when.** A transaction is rolled back or completed for its owner only by a run unit that (a) holds the entry
+   mutex exclusively, (b) has read the state of the file AFTER it got the mutex, the directory listing and the record for a journal, page 2 for a
+   store, and (c) finds in that state an entry whose liveness is free at that moment. A liveness that cannot be asked is held. State read
+   before the hold proves nothing: the owner may have committed since and others may have built on its pages. So every entry of a store, an OPEN that finds
+   the store live in its run unit included, reads page 2 again (`KeyedStore.Open` enters as a statement does) before the dead-owner step.
+2. **A name belongs to one transaction for ever.** COMMIT removes the files of its own journal without the entry mutex, and a prober
+   removes the files of a dead one, so a removal can come late. It must then find no other transaction: a journal's id is a random 63-bit number,
+   never a number that became free, and a keyed id comes from the mint of page 2, which only rises. A lock holder removes its name once
+   (`SidecarLockFiles.LockFileHolder`), and again only when the first removal did not take the name.
+3. **How an owner proves it lives.** Its liveness is taken before the first page or record of the transaction is written and given back
+   after the last one is retired. In between it is held through a handle that stays: the holder file for a journal, and for a store the handle of the
+   covered connector that made the first change, which a CLOSE keeps until COMMIT or ROLLBACK. It moves only to the handle that takes the place of
+   that one (a re-OPEN of the same connector) and never to the handle of another connector of the run unit that opens the file, whose CLOSE would end it.
+4. **What a record keeps from its first change to COMMIT or ROLLBACK.** The transaction holds it, by what identifies the record and not by where its bytes
+   are: the ordinal for a sequential file, whatever its framing, the prime key or the relative record number for a keyed one. It holds with it every record it appended
+   (all from L on), every unique alternate value it freed, and the whole file once replaced. The holding is written before the change is. A COMMIT ends it and with
+   it the locks of the READs, so a record that is rewritten after a COMMIT is held by the REWRITE alone, and every later test must find it there.
+5. **A test and the act it permits are one step.** A change tests the holdings and begins its transaction, or makes its record, under one hold of the entry
+   mutex. A covered REWRITE whose transaction stands takes the record's lock and asks the holdings again with the lock held, before it takes the image. A READ of a
+   sequential file under `SHARING WITH ALL OTHER` holds the entry mutex SHARED from the listing to the last byte of its record, so no transaction begins, rolls back or
+   is settled in between and readers do not wait for each other; a transaction that was there before can still write, so its holdings are read again after
+   the bytes, and what it announced in between is not delivered. A keyed READ holds the store mutex shared for the same span. A run unit that waits for the entry
+   mutex exclusively is let in before new readers.
+6. **What a connector may assume of the other connectors of its run unit.** They share the run unit's transaction on the file and, for a keyed file, the store
+   object. That object is never known to be current, because another run unit can have written since its last statement. Their handles are their
+   own: closing one ends nothing of the transaction. A connector that no APPLY COMMIT clause names meets the run unit's own transaction as any other.
+
+`unit:SequentialJournalTests`, `unit:SequentialCommitControlTests` and `unit:CommitRollbackRuntimeTests` hold the rules one by one with two owners in one process; the race of
+rule 2 and the readers of rule 5 need two processes that run freely.
 
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing
 

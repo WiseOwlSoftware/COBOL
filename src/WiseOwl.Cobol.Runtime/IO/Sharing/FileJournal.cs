@@ -128,7 +128,7 @@ internal sealed class FileJournal
     private FileStream? _record;
     private readonly HashSet<long> _imaged = [];
 
-    private FileJournal(IHostMedium medium, string hostPath, string directory, int id, StartState start,
+    private FileJournal(IHostMedium medium, string hostPath, string directory, long id, StartState start,
         SidecarLockFiles.LockFileHolder holder, FileStream record, bool ofKeyedFile)
     {
         (_medium, HostPath, _directory, Id, Start, _holder, _record) = (medium, hostPath, directory, id, start, holder, record);
@@ -148,7 +148,7 @@ internal sealed class FileJournal
     internal string HostPath { get; }
 
     /// <summary>The transaction's id: its files' names carry it.</summary>
-    internal int Id { get; }
+    internal long Id { get; }
 
     /// <summary>What F was at the first change.</summary>
     internal StartState Start { get; }
@@ -167,22 +167,22 @@ internal sealed class FileJournal
     /// <summary>The lock directory of the physical file at <paramref name="hostPath"/>.</summary>
     internal static string DirectoryOf(string hostPath) => SidecarLockFiles.LockDirectoryOf(hostPath);
 
-    private static string HolderName(int id) => NamePrefix + id.ToString(CultureInfo.InvariantCulture) + HolderSuffix;
-    private static string RecordName(int id) => NamePrefix + id.ToString(CultureInfo.InvariantCulture) + RecordSuffix;
-    private static string BeforeName(int id) => NamePrefix + id.ToString(CultureInfo.InvariantCulture) + BeforeSuffix;
+    private static string HolderName(long id) => NamePrefix + id.ToString(CultureInfo.InvariantCulture) + HolderSuffix;
+    private static string RecordName(long id) => NamePrefix + id.ToString(CultureInfo.InvariantCulture) + RecordSuffix;
+    private static string BeforeName(long id) => NamePrefix + id.ToString(CultureInfo.InvariantCulture) + BeforeSuffix;
 
     /// <summary>The directory F's own name lives in, synced when F is created or removed.</summary>
     private static string FileDirectoryOf(string hostPath) => Path.GetDirectoryName(Path.GetFullPath(hostPath))!;
 
-    /// <summary>Begin a transaction on <paramref name="hostPath"/> (R1): the lowest id with neither a holder nor
-    /// a record (<see cref="DrawId"/>; the entry step just settled every dead one under the same hold), the holder published and
+    /// <summary>Begin a transaction on <paramref name="hostPath"/> (R1): an id no other transaction has or will have
+    /// (<see cref="DrawId"/>), the holder published and
     /// held, the record created, the header written and synced, the lock directory synced, before the first byte of F changes or
     /// F is created. The caller holds the entry mutex and has run <see cref="Enter"/>. A refusal leaves no file behind and
     /// throws: the statement answers '30'.</summary>
     internal static FileJournal Begin(IHostMedium medium, string hostPath, StartState start, bool ofKeyedFile = false)
     {
         string directory = DirectoryOf(hostPath);
-        int id = DrawId(medium, directory);
+        long id = DrawId(medium, directory);
         // The publication's result says why no holder came back: a host that takes no lock here, or twelve tries
         // all lost to another run unit. SidecarLockFiles.Publish counts three ways to lose a try: the unit removed the lock directory,
         // reaped the pending holder file, or held it as it was locked or renamed. Either way the transaction cannot begin and the
@@ -216,27 +216,26 @@ internal sealed class FileJournal
         return new FileJournal(medium, Path.GetFullPath(hostPath), directory, id, start, holder, record, ofKeyedFile);
     }
 
-    /// <summary>The lowest non-negative id with neither a holder nor a record in <paramref name="directory"/>: a dead
-    /// transaction's files were settled by the entry step just before, under the same hold of the entry mutex, so the smallest
-    /// id is free once the directory is clean, and no mint is needed because the files are the transaction's entry.</summary>
-    private static int DrawId(IHostMedium medium, string directory)
+    /// <summary>The id of a new transaction, drawn at random from the non-negative 64-bit values and never one that a name in
+    /// <paramref name="directory"/> carries. The files of a transaction are named by its id, so an id is never used twice: a name an owner
+    /// retires, a settler removes or a prober asks about after the transaction ended is still that transaction's name, never
+    /// the name of one that lives. An id that was free again as soon as its files were gone would give a new transaction the name
+    /// the last one's COMMIT is still removing, outside the entry mutex, and the holder of a living transaction would be deleted.</summary>
+    private static long DrawId(IHostMedium medium, string directory)
     {
-        var taken = new HashSet<int>();
-        foreach (string name in medium.ListNames(directory, NamePrefix))
-            if (IdOf(name) is int id && (name.EndsWith(HolderSuffix, StringComparison.Ordinal) || name.EndsWith(RecordSuffix, StringComparison.Ordinal)))
-                taken.Add(id);
-        int next = 0;
-        while (taken.Contains(next)) next++;
-        return next;
+        var taken = medium.ListNames(directory, NamePrefix).Select(IdOf).ToHashSet();
+        long id;
+        do id = Random.Shared.NextInt64(); while (taken.Contains(id));
+        return id;
     }
 
     /// <summary>The id a transaction file's name carries, or null for a name that is not one.</summary>
-    private static int? IdOf(string name)
+    private static long? IdOf(string name)
     {
         if (!name.StartsWith(NamePrefix, StringComparison.Ordinal)) return null;
         int dot = name.IndexOf('.', NamePrefix.Length);
         return dot > NamePrefix.Length
-            && int.TryParse(name.AsSpan(NamePrefix.Length, dot - NamePrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int id)
+            && long.TryParse(name.AsSpan(NamePrefix.Length, dot - NamePrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out long id)
             ? id : null;
     }
 
@@ -469,7 +468,7 @@ internal sealed class FileJournal
     /// past L, survived, so there is nothing to truncate, and a truncation to L would EXTEND F with zero bytes. Refusing
     /// instead would leave the dead transaction unsettled for good: every later writable OPEN, DELETE FILE and covered first
     /// change of the file would answer '30' until an administrator removed the lock directory.</para></summary>
-    private static void RollBack(IHostMedium medium, string hostPath, string directory, int id, Contents contents, IJournalData data,
+    private static void RollBack(IHostMedium medium, string hostPath, string directory, long id, Contents contents, IJournalData data,
         FileStream record, Func<FileStream, bool>? restored = null)
     {
         string before = Path.Combine(directory, BeforeName(id));
@@ -589,25 +588,21 @@ internal sealed class FileJournal
 
     /// <summary>A live transaction's holdings as its record says them: the whole file once replaced (or while its
     /// header is not yet readable, a transaction being born, or a record this process may not read), the end of the file always,
-    /// every rewritten record's offset, and every offset at or past L once it has appended. <see cref="Id"/> is the transaction's
+    /// every record it rewrote, by its ordinal, and every record at or past L once it has appended. <see cref="Id"/> is the transaction's
     /// id in the lock directory (<see cref="NoId"/> when the directory itself cannot be listed): the lock test tells by it a
     /// holding of the tester's own run unit, which no wait can release (<see cref="Holdings.Conflict"/>).</summary>
-    internal readonly record struct Holding(int Id, bool Whole, long? CommittedLength, IReadOnlySet<long> RewrittenOffsets,
-        IReadOnlySet<long> RewrittenOrdinals)
+    internal readonly record struct Holding(long Id, bool Whole, long? CommittedLength, IReadOnlySet<long> RewrittenOrdinals)
     {
-        /// <summary>Whether a READ not IGNORING LOCK or a REWRITE of the record at <paramref name="offset"/> meets this holding.</summary>
-        internal bool HoldsRecordAt(long offset) =>
-            Whole || RewrittenOffsets.Contains(offset) || (CommittedLength is long committed && offset >= committed);
-
-        /// <summary>Whether a backward READ of the record numbered <paramref name="ordinal"/>, which lies before
-        /// <paramref name="before"/>, meets this holding: a rewritten record is told by its ordinal, and the appended records past
-        /// L can lie before <paramref name="before"/> only when L does.</summary>
-        internal bool HoldsRecordBefore(long ordinal, long before) =>
-            Whole || RewrittenOrdinals.Contains(ordinal) || (CommittedLength is long committed && committed < before);
+        /// <summary>Whether a READ not IGNORING LOCK or a REWRITE of the record numbered <paramref name="ordinal"/>, which
+        /// starts at <paramref name="start"/>, meets this holding. A record is told by its ordinal, the identity its record lock has too
+        /// (§2023:9.1.16), and never by the place its image was taken from: that place depends on the record's form
+        /// (a frame's length word and extent table, the byte-order mark ahead of a first line).</summary>
+        internal bool HoldsRecord(long ordinal, long start) =>
+            Whole || RewrittenOrdinals.Contains(ordinal) || (CommittedLength is long committed && start >= committed);
     }
 
     /// <summary>The id of a holding whose transaction is not known (a lock directory this process may not list).</summary>
-    internal const int NoId = -1;
+    internal const long NoId = -1;
 
     /// <summary>What the entry step found: the holdings of every live transaction on the file other than the caller's own.</summary>
     internal sealed class Holdings(IReadOnlyList<Holding> live, bool unlistable = false)
@@ -633,15 +628,12 @@ internal sealed class FileJournal
         internal string? RefusesOpen(bool exclusive) =>
             Live.Any(h => exclusive || h.Whole) ? FileStatusCode.FileSharingConflict : null;
 
-        /// <summary>Whether a READ not IGNORING LOCK or a REWRITE of the record at <paramref name="offset"/> meets a holding.</summary>
-        internal bool HoldsRecordAt(long offset) => Live.Any(h => h.HoldsRecordAt(offset));
-
         /// <summary>The lock test's answer (a held record is '51', and RETRY applies): null when no holding <paramref name="held"/>
         /// picks lives; otherwise the record operation conflict '51' (§2023:9.1.13.8 GR1), its holder outside the run unit, a holder a
         /// RETRY phrase waits for (§2023:14.7.9.3 GR1 to GR3), unless every such holding is the run unit's own transaction
         /// <paramref name="runUnitsOwn"/>, met through a connector no APPLY COMMIT clause names, which cannot end while the
         /// statement runs: a RETRY makes no wait for it, and FOREVER ends with the deadlock '52' (A.1 item 109).</summary>
-        internal RetryAttempt? Conflict(Func<Holding, bool> held, int? runUnitsOwn)
+        internal RetryAttempt? Conflict(Func<Holding, bool> held, long? runUnitsOwn)
         {
             bool any = false, outside = false;
             foreach (var holding in Live)
@@ -662,8 +654,19 @@ internal sealed class FileJournal
     /// caller holds it already, otherwise taken for that alone. A holder this process cannot observe, or a live record it cannot
     /// read, holds the whole file: a refusal, never a silent proceed ('51' or '61' until the owner or an administrator
     /// removes the directory). A file NOT under APPLY COMMIT pays one listing of a directory that usually does not exist.</summary>
-    internal static Holdings Enter(IHostMedium medium, string hostPath, int? ownId, RegionLocks? mutex)
+    internal static Holdings Enter(IHostMedium medium, string hostPath, long? ownId, RegionLocks? mutex)
     {
+        var live = Look(medium, hostPath, ownId, out var dead);
+        if (dead is not null) SettleUnderMutex(medium, hostPath, DirectoryOf(hostPath), dead, mutex);
+        return live;
+    }
+
+    /// <summary>The first half of the entry step (<see cref="Enter"/>): the holdings of the live transactions on the file other than
+    /// <paramref name="ownId"/>, and in <paramref name="dead"/> the ids of those whose owner is dead (null: none), nothing settled. A READ
+    /// asks it while it holds the entry mutex shared, because a settle takes the mutex for itself.</summary>
+    internal static Holdings Look(IHostMedium medium, string hostPath, long? ownId, out List<long>? dead)
+    {
+        dead = null;
         string directory;
         IReadOnlyList<string> names;
         try
@@ -677,12 +680,11 @@ internal sealed class FileJournal
         // The three exception types are SidecarRegionLocks's own set for the same call.
         catch (Exception e) when (e is PathTooLongException or ArgumentException or NotSupportedException) { return Holdings.None; }
         if (names.Count == 0) return Holdings.None;
-        var ids = new SortedSet<int>();
+        var ids = new SortedSet<long>();
         foreach (string name in names)
-            if (IdOf(name) is int id && id != ownId) ids.Add(id);
+            if (IdOf(name) is long id && id != ownId) ids.Add(id);
         var live = new List<Holding>();
-        List<int>? dead = null;
-        foreach (int id in ids)
+        foreach (long id in ids)
         {
             switch (medium.ProbeHolder(Path.Combine(directory, HolderName(id))))
             {
@@ -697,32 +699,30 @@ internal sealed class FileJournal
                     break;
             }
         }
-        if (dead is not null) SettleUnderMutex(medium, hostPath, directory, dead, mutex);
         return live.Count == 0 ? Holdings.None : new Holdings(live);
     }
 
-    private static readonly IReadOnlySet<long> EmptyOffsets = new HashSet<long>();
+    private static readonly IReadOnlySet<long> NoOrdinals = new HashSet<long>();
 
     /// <summary>The holding of the transaction <paramref name="id"/> whose record cannot be read: the whole file.</summary>
-    private static Holding WholeFileOf(int id) => new(id, true, null, EmptyOffsets, EmptyOffsets);
+    private static Holding WholeFileOf(long id) => new(id, true, null, NoOrdinals);
 
     /// <summary>A live transaction's holding, read from its record; a record not yet readable (the transaction is being born, or
     /// this process may not read it) holds the whole file.</summary>
-    private static Holding HoldingOf(IHostMedium medium, int id, string recordPath)
+    private static Holding HoldingOf(IHostMedium medium, long id, string recordPath)
     {
         try
         {
             using var record = medium.OpenTransient(recordPath, FileMode.Open, FileAccess.Read);
             if (ReadRecord(record) is not { } contents) return WholeFileOf(id);
-            return new Holding(id, contents.Replaced, contents.CommittedLength, contents.Images.Select(i => i.Offset).ToHashSet(),
-                contents.Images.Select(i => i.Ordinal).ToHashSet());
+            return new Holding(id, contents.Replaced, contents.CommittedLength, contents.Images.Select(i => i.Ordinal).ToHashSet());
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return WholeFileOf(id); }
     }
 
     /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex: <paramref name="held"/> when the caller
     /// holds it, otherwise taken (waiting) for that alone and given back.</summary>
-    private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<int> ids, RegionLocks? held)
+    private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<long> ids, RegionLocks? held)
     {
         RegionLocks? taken = null;
         try
@@ -733,7 +733,7 @@ internal sealed class FileJournal
                 if (taken.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) != RegionLockResult.Ok)
                     throw new IOException($"the entry mutex of '{hostPath}' cannot be held here (DOC-A.1-75)");
             }
-            foreach (int id in ids)
+            foreach (long id in ids)
             {
                 // Probed again under the mutex: an owner retiring its own transaction, or another settler, may have finished it.
                 var state = medium.ProbeHolder(Path.Combine(directory, HolderName(id)));
@@ -748,7 +748,7 @@ internal sealed class FileJournal
     /// file, the record: deleted); the decision <c>C</c> or <c>R</c> → the retirement completed; open → the rollback of
     /// <see cref="RollBack"/> through this run unit's own short-lived writable handle on F, then the retirement. The caller holds
     /// the entry mutex. Throws when the medium refuses a step: the journal stays and the next entry runs the same sequence.</summary>
-    private static void Settle(IHostMedium medium, string hostPath, string directory, int id)
+    private static void Settle(IHostMedium medium, string hostPath, string directory, long id)
     {
         string recordPath = Path.Combine(directory, RecordName(id));
         Contents? contents = null;

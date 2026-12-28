@@ -518,16 +518,18 @@ public sealed class SequentialJournalTests
             var medium = new FaultHostMedium();
             var a = new Owner(medium, f);
             a.Begin(FileJournal.StartState.Present);
-            a.Rewrite(1, 2, "Y2");
+            a.Rewrite(2, 2, "Y2");
             a.Append("X4");
             a.Release();   // the handle goes; the transaction and its holder stand
             var seen = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.True(seen.Any);                                   // the end: a WRITE answers '51'
             Assert.Null(seen.RefusesOpen(exclusive: false));         // a base transaction admits another writable OPEN
             Assert.Equal("61", seen.RefusesOpen(exclusive: true));   // an OPEN OUTPUT or a DELETE FILE needs no transaction at all
-            Assert.False(seen.HoldsRecordAt(0));                     // a record it neither rewrote nor appended
-            Assert.True(seen.HoldsRecordAt(2));                      // its rewritten record
-            Assert.True(seen.HoldsRecordAt(6));                      // its own append, at L
+            var holding = Assert.Single(seen.Live);
+            Assert.False(holding.HoldsRecord(1, 0));                 // a record it neither rewrote nor appended
+            Assert.True(holding.HoldsRecord(2, 2));                  // its rewritten record
+            Assert.False(holding.HoldsRecord(3, 4));
+            Assert.True(holding.HoldsRecord(4, 6));                  // its own append, at L
             medium.Kill();                                           // the owner dies
             var after = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.False(after.Any);
@@ -538,20 +540,44 @@ public sealed class SequentialJournalTests
     }
 
     [Fact]
-    public void Ids_are_drawn_lowest_first_and_a_replaced_transaction_refuses_every_writable_open()
+    public void The_name_of_a_transaction_that_ended_is_never_the_name_of_one_that_lives()
+    {
+        // An owner's COMMIT removes its files outside the entry mutex, so another run unit's transaction can begin before the last removal:
+        // the removal must concern the transaction that ended and no other (the protocol, DESIGN-runtime-library 2.2.2.15, rule 2).
+        var (dir, f) = NewFile(C1C2);
+        try
+        {
+            var a = new Owner(HostMedium.Production, f);
+            a.Begin(FileJournal.StartState.Present);
+            string ended = Path.Combine(FileJournal.DirectoryOf(f), $"txn-{a.Journal!.Id}");
+            Assert.True(a.Rollback());
+            a.Release();
+            var b = new Owner(HostMedium.Production, f);
+            b.Begin(FileJournal.StartState.Present);
+            HostMedium.Production.RetireName(ended + ".live");      // the removals of the first, late
+            HostMedium.Production.RetireName(ended + ".journal");
+            Assert.True(FileJournal.Enter(HostMedium.Production, f, null, null).Any);   // the second transaction lives
+            Assert.True(b.Rollback());
+            b.Release();
+            AssertNoLitter(f);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    [Fact]
+    public void A_replaced_transaction_refuses_every_writable_open()
     {
         var (dir, f) = NewFile(C1C2);
         try
         {
             var a = new Owner(HostMedium.Production, f);
             a.Begin(FileJournal.StartState.Present);
-            Assert.Equal(0, a.Journal!.Id);
             a.Capture(FileJournal.CaptureVerb.OpenOutput);
             var seen = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.Equal("61", seen.RefusesOpen(exclusive: false));
-            Assert.True(seen.HoldsRecordAt(0));
+            Assert.True(Assert.Single(seen.Live).HoldsRecord(1, 0));
             // The owner's own entry step sees nothing of its own transaction.
-            Assert.False(FileJournal.Enter(HostMedium.Production, f, a.Journal.Id, null).Any);
+            Assert.False(FileJournal.Enter(HostMedium.Production, f, a.Journal!.Id, null).Any);
             Assert.True(a.Rollback());
             a.Release();
             Assert.Equal(C1C2, State(f));
@@ -574,7 +600,8 @@ public sealed class SequentialJournalTests
             _ = o.Writable(create: false);
             int before = medium.Log.Count;
             o.Append("X1");
-            Assert.Equal(["write txn-0.journal", "sync txn-0.journal", "write f.dat"], medium.Log.Skip(before));
+            string name = $"txn-{o.Journal!.Id}.journal";
+            Assert.Equal([$"write {name}", $"sync {name}", "write f.dat"], medium.Log.Skip(before));
             before = medium.Log.Count;
             o.Append("X2");
             Assert.Equal(["write f.dat"], medium.Log.Skip(before));

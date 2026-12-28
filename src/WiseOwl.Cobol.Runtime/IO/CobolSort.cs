@@ -394,42 +394,62 @@ public static class CobolSort
     /// filled on the right to that fixed length"</i>, <paramref name="national"/> says which space
     /// (<c>FileModel.ShortRecordFillNational</c>, decided once at compile time from the file's own record
     /// descriptions). The fill begins "with the first character position after the last character in the record", so the
-    /// record's extent table still divides it: the fill is past its last item.</summary>
+    /// record's extent table still divides it: the fill is past its last item. A record without a table takes one that says where the fill begins
+    /// (<see cref="RecordExtents.End"/>), for the descriptions that divide it later.</summary>
     /// <param name="record">The record.</param>
     /// <param name="width">The fixed length of the receiving file's records, in bytes.</param>
     /// <param name="national">Whether the fill is the national space.</param>
     [GeneratedCodeCallable]
     public static TransferRecord FillTo(TransferRecord record, int width, bool national) =>
-        new(RecordFill.Fit(record.Image, width, national), record.Extents?.Of(record.Image.Length > width ? width : int.MaxValue));
+        new(RecordFill.Fit(record.Image, width, national),
+            record.Extents is { } extents ? extents.Of(record.Image.Length > width ? width : int.MaxValue) : record.Image.Length < width ? RecordExtents.EndingAt(record.Image.Length) : null);
 
-    /// <summary>The record the as-if READ of a USING phrase made available from a file of fixed-length records whose descriptions
-    /// hold items of varying length. The file holds it in the fixed form (determination D-FRA (vi)), which the record keeps on its way
-    /// (§2023:14.9.40.4 GR12 b: "the size of any record released to file-name-1 is the size of that record when it was read"), so it is
-    /// given the table that says where the items stand and that the spaces at their ends are padding.</summary>
+    /// <summary>The record the as-if READ of a USING phrase made available (§2023:14.9.40.4 GR12 b, §2023:14.9.24.4 GR7 b), from a file whose descriptions hold items of varying
+    /// length, with the table that says where the READ found those items. A record that came with its table keeps it. A file of fixed-length records holds a record in the fixed
+    /// form (determination D-FRA (vi)), which it keeps on its way ("the size of any record released to file-name-1 is the size of that record when it was read"), so its
+    /// table also says that the spaces at the ends of the items are padding. Any other record without a table (a line of a LINE SEQUENTIAL file, a record written through a
+    /// character record) is divided by the take step of the READ (D-FRA (ii)).</summary>
     /// <param name="file">The key of the USING file.</param>
     /// <param name="layouts">The layouts of the file's record descriptions that hold such items.</param>
+    /// <param name="fixedForm">Whether the file has fixed-length records.</param>
     [GeneratedCodeCallable]
-    public static TransferRecord FixedFormRecord(string file, CobolContiguousLayout[] layouts)
+    public static TransferRecord UsingRecord(string file, CobolContiguousLayout[] layouts, bool fixedForm)
     {
         var record = CobolFile.CurrentRecord(file);
-        if (record.Extents is not null) return record;
-        return record with
-        {
-            Extents = Array.TrueForAll(layouts, l => l.DividesAs(layouts[0])) ? layouts[0].FixedFormExtents(record.Image) : RecordExtents.InFixedForm,
-        };
+        if (record.Extents is not null || !fixedForm) return Divided(record, layouts);
+        return record with { Extents = OneDivision(layouts) is { } layout ? layout.FixedFormExtents(record.Image) : RecordExtents.InFixedForm };
     }
 
-    /// <summary>A returned record in the form the GIVING file holds it (§2023:14.9.40.4 GR15 b, GR16; §2023:14.9.24.4 GR12 b, GR13), for a file that keeps no extent table:
-    /// a file of fixed-length records takes it in the fixed form (determination D-FRA (vi)), each item at the place the file's own record description gives it, and filled to the
-    /// width of its records; a line of a LINE SEQUENTIAL file takes it as its contiguous image, without the padding a file of fixed-length records gave the items.</summary>
+    /// <summary>The layout that divides a record as each of <paramref name="layouts"/> does, or null when they differ (the record's description is then not known) or are none.</summary>
+    private static CobolContiguousLayout? OneDivision(CobolContiguousLayout[] layouts) =>
+        layouts.Length > 0 && Array.TrueForAll(layouts, l => l.DividesAs(layouts[0])) ? layouts[0] : null;
+
+    /// <summary><paramref name="record"/> with the table the take step of <paramref name="layouts"/> gives it, when it has none and they divide it one way.</summary>
+    private static TransferRecord Divided(TransferRecord record, CobolContiguousLayout[] layouts) =>
+        record.Extents is null or { End: not null } && OneDivision(layouts)?.TakenExtents(Unfilled(record)) is { } taken ? record with { Extents = taken } : record;
+
+    /// <summary>The characters of <paramref name="record"/> before the fill of a transfer (<see cref="RecordExtents.End"/>).</summary>
+    private static string Unfilled(TransferRecord record) =>
+        record.Extents is { End: { } end } && end < record.Image.Length ? record.Image[..end] : record.Image;
+
+    /// <summary>A returned record in the form the GIVING file holds it (§2023:14.9.40.4 GR15 b, GR16; §2023:14.9.24.4 GR12 b, GR13). A record without an extent table is first divided as
+    /// a RETURN divides it, by the descriptions of the sort-merge file (D-FRA (ii)), or by those of the GIVING file when the sort-merge file has none. A file of variable-length
+    /// records then takes it as it was returned, with its table. A file of fixed-length records takes it in the fixed form (determination D-FRA (vi)), each item at the place the
+    /// file's own record description gives it, and filled to the width of its records. A line of a LINE SEQUENTIAL file takes it as its contiguous image, without the padding a file of
+    /// fixed-length records gave the items.</summary>
     /// <param name="record">The record returned.</param>
-    /// <param name="layouts">The layouts that can divide it, those of the GIVING file's record descriptions first, then those of the sort-merge file's.</param>
-    /// <param name="width">The fixed length of the receiving file's records, in bytes, or -1 for a line sequential file.</param>
+    /// <param name="givingLayouts">The layouts of the GIVING file's record descriptions that hold items of varying length.</param>
+    /// <param name="sortLayouts">Those of the sort-merge file's record descriptions.</param>
+    /// <param name="width">The fixed length of the receiving file's records, in bytes; -1 for a line sequential file, 0 for a file of variable-length records.</param>
     /// <param name="national">Whether the fill is the national space.</param>
     [GeneratedCodeCallable]
-    public static TransferRecord GivingForm(TransferRecord record, CobolContiguousLayout[] layouts, int width, bool national)
+    public static TransferRecord GivingForm(TransferRecord record, CobolContiguousLayout[] givingLayouts, CobolContiguousLayout[] sortLayouts, int width, bool national)
     {
-        var layout = Array.Find(layouts, l => l.Divides(record.Image, record.Extents)) ?? record.Extents?.Layout;
+        if (width < 0 && record.Extents is { End: not null }) record = TransferRecord.Undivided(Unfilled(record));   // a line takes no fill
+        record = Divided(Divided(record, sortLayouts), givingLayouts);
+        if (width == 0) return record.Extents is { End: not null } ? TransferRecord.Undivided(record.Image) : record;
+        var layout = Array.Find(givingLayouts, l => l.Divides(record.Image, record.Extents))
+            ?? Array.Find(sortLayouts, l => l.Divides(record.Image, record.Extents)) ?? record.Extents?.Layout;
         if (width < 0) return TransferRecord.Undivided(layout?.ToContiguous(record.Image, record.Extents) ?? record.Image);
         return TransferRecord.Undivided(RecordFill.Fit(layout?.ToFixedForm(record.Image, record.Extents) ?? record.Image, width, national));
     }
