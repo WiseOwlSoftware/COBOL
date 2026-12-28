@@ -580,6 +580,7 @@ internal static class ParseErrorDiagnoses
         if (fault.At.CarriedForward || ParserGrammarFacts.StatementOpeners.Contains(fault.Token.Type)) return;
         var recognizer = fault.Recognizer;
         ParserRuleContext? opened = null;
+        ResimulationWalk? after = null;   // the innermost open statement
         ScopeTerminatorInfo? required = null;
         for (var open = recognizer.Context; open is not null; open = open.Parent as ParserRuleContext)
         {
@@ -602,7 +603,7 @@ internal static class ParseErrorDiagnoses
                     return;
                 (opened, required) = (open, terminator);
             }
-            if (fault.Token.Type == TokenConstants.EOF || ResimulationWalk.After(recognizer, open).Takes(fault.Token.Type))
+            if (fault.Token.Type == TokenConstants.EOF || (after ??= ResimulationWalk.After(recognizer, opened)).TakesAfter(open, fault.Token.Type))
             {
                 // The word is of a statement written before it, which the parse ended early: the fault is that statement's (READ F AT, then
                 // END-PERFORM), and the terminator is still to come. A whole conditional phrase that statement cannot have twice is not its.

@@ -2,27 +2,37 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
+using WiseOwl.Cobol.Frontend.Cst;
+using Stacks = WiseOwl.Cobol.Frontend.Parsing.StackGraph.Stacks;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// Whether some reading of the text takes a token: every reading is followed at once from one place on, each with its whole stack. A predicate is taken for true where nobody is asked about it.
-/// <para>It answers what ANTLR's full-context simulation answers (<see cref="ResimulationWalk"/>), for texts of thousands of tokens, at a cost per token that hardly grows
-/// with the nest. What a state reaches without leaving its rule does not depend on the stack, so it is found once for each state (<see cref="Reached"/>). The stacks are one
-/// graph: a rule called at a token is one <see cref="Frame"/>, whichever readings make the call there, over the frames of all of them. A call at a later token that goes on
-/// the same way over the same frames is the same frame, so a list of any length stands on the frames of one item, and a step made before is not made again.</para>
+/// <para>It answers what ANTLR's full-context simulation answers, for texts of thousands of tokens, at a cost per token that hardly grows
+/// with the nest. The runtime's own closure follows each path through the stacks, and its merge of two stacks goes down both to their ends. The questions about a fault are asked of
+/// it by <see cref="ResimulationWalk"/>. What a state reaches without leaving its rule does not depend on the stack, so it is found once for each state (<see cref="Reached"/>). The stacks are one
+/// graph (<see cref="StackGraph"/>): a rule called at a token is one <see cref="Call"/>, whichever readings make the call there, over the stacks of all of them. A call at a later token that goes on
+/// the same way over the same stacks is the same frame, so a list of any length stands on the frames of one item, and a step made before is not made again. What is reached where the rules of a set of
+/// stacks end is found once for each set (<see cref="Left"/>), so a statement after n open ones costs what is new at its own level.</para>
 /// </summary>
 internal sealed class ReadingWalk
 {
-    /// <summary>A rule entered: the state gone on with when it ends, and the frames that may be the next below; null stands for the end of the outermost rule.</summary>
-    private sealed record Frame(ATNState Return, HashSet<Frame?> Below)
+    /// <summary>A rule entered at the place the readings stand, with the stacks below it. It becomes a frame of the graph when a reading takes a token in it (<see cref="Known(Call)"/>): most calls end at
+    /// the next token.</summary>
+    private sealed class Call(ATNState returnTo)
     {
-        /// <summary>Whether it is the one frame for what follows it, and stays as it is.</summary>
-        public bool IsKnown { get; init; }
+        public ATNState Return { get; } = returnTo;
+        public Below Below { get; } = new();
+        public Stacks? Frame { get; set; }
+    }
 
-        public bool Equals(Frame? other) => ReferenceEquals(this, other);
-
-        public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+    /// <summary>The stacks below a place: those of the graph, and the rules entered since the last token.</summary>
+    private sealed class Below
+    {
+        public Stacks? Graph { get; set; }
+        public HashSet<Call> Calls { get; } = [];
+        public Stacks? Known { get; set; }
     }
 
     /// <summary>What is reached with one more rule entered: the states with a token to match, and the rules entered from here.</summary>
@@ -45,9 +55,12 @@ internal sealed class ReadingWalk
     private readonly Func<int, int, bool>? _holds;
 
     /// <summary>Where the readings stand: the states with a token to match, each with its stacks.</summary>
-    private sealed class Standing
+    private sealed class Standing(List<(ATNState State, Stacks Stacks)> after)
     {
-        public Dictionary<ATNState, HashSet<Frame?>> At { get; } = [];
+        /// <summary>The states just after the last token, before any rule ends or begins.</summary>
+        public List<(ATNState State, Stacks Stacks)> After { get; } = after;
+
+        public Dictionary<ATNState, Below> At { get; } = [];
 
         /// <summary>The predicates asked on the way here, with their answers.</summary>
         public Dictionary<(int Rule, int Predicate), bool> Asked { get; } = [];
@@ -65,96 +78,164 @@ internal sealed class ReadingWalk
     /// hundreds of states, and a sentence of thousands of nested statements has tens of thousands of places.</summary>
     private const int MaxPlaces = 200;
 
-    /// <summary>A number for each set of stacks.</summary>
-    private readonly Dictionary<HashSet<Frame?>, int> _stacks = new(HashSet<Frame?>.CreateSetComparer());
+    private readonly WalkWork _work;
 
-    /// <summary>Every rule entered so far, by what follows it.</summary>
-    private readonly Dictionary<(ATNState Return, HashSet<Frame?> Below), Frame> _frames = new(new SameStack());
+    private readonly StackGraph _graph;
 
-    private sealed class SameStack : IEqualityComparer<(ATNState Return, HashSet<Frame?> Below)>
-    {
-        private static readonly IEqualityComparer<HashSet<Frame?>> s_frames = HashSet<Frame?>.CreateSetComparer();
+    /// <summary>Where the readings go on when the rule on top of each stack of a set ends, and each rule around it that may end there too, with the answers of the predicates asked on the way.</summary>
+    private sealed record Left(Dictionary<ATNState, Stacks> At, Dictionary<(int Rule, int Predicate), bool>? Asked);
 
-        public bool Equals((ATNState Return, HashSet<Frame?> Below) one, (ATNState Return, HashSet<Frame?> Below) other)
-            => one.Return == other.Return && s_frames.Equals(one.Below, other.Below);
+    /// <summary>What is left for each set of stacks: one for each set of answers of the predicates.</summary>
+    private readonly Dictionary<Stacks, List<Left>> _left = [];
 
-        public int GetHashCode((ATNState Return, HashSet<Frame?> Below) stack) => HashCode.Combine(stack.Return.stateNumber, s_frames.GetHashCode(stack.Below));
-    }
+    private readonly bool _skipsErrorProductions;
+
+    /// <summary>The stack of each rule context the walk began in: a reading whose stack is one of these stands in the parser's own context, not in a rule the walk entered.</summary>
+    public Dictionary<Stacks, RuleContext> Own { get; } = [];
 
     /// <summary>A walk from <paramref name="start"/> in <paramref name="context"/>. <paramref name="holds"/> is asked about each predicate that a reading meets before a token, by its rule and its number:
-    /// does it admit that token? Without it every predicate is taken for true.</summary>
-    public ReadingWalk(ATNState start, RuleContext context, Func<int, int, bool>? holds = null)
+    /// does it admit that token? Without it every predicate is taken for true. With <paramref name="skipsErrorProductions"/> no reading stands in an error production
+    /// (<see cref="ClosedFormats.IsErrorProduction"/>), so a token is taken only where a general format prints it: a residue run takes any word, the head of every entry among them.</summary>
+    public ReadingWalk(Parser parser, ATNState start, RuleContext context, Func<int, int, bool>? holds = null, bool skipsErrorProductions = false)
     {
-        _holds = holds;
+        (_work, _holds, _skipsErrorProductions) = (WorkOf(parser), holds, skipsErrorProductions);
+        _graph = new StackGraph(_work);
         _standing = Close([(start, Around(context))]);
     }
 
-    /// <summary>The stack of the rules open around <paramref name="context"/>, its own first.</summary>
-    private static HashSet<Frame?> Around(RuleContext context)
+    /// <summary>A walk from <paramref name="places"/>, each a state and the states its calls return to, the outermost first.</summary>
+    public ReadingWalk(Parser parser, IEnumerable<(ATNState State, IEnumerable<ATNState> Returns)> places, bool skipsErrorProductions = false)
     {
-        var calls = new List<ATNState>();
-        for (var c = context; c is { invokingState: >= 0 }; c = c.Parent) calls.Add(((RuleTransition)CobolParserCore._ATN.states[c.invokingState].Transition(0)).followState);
-        HashSet<Frame?> around = [null];
-        for (int i = calls.Count - 1; i >= 0; i--) around = [new Frame(calls[i], around) { IsKnown = true }];
+        (_work, _skipsErrorProductions) = (WorkOf(parser), skipsErrorProductions);
+        _graph = new StackGraph(_work);
+        _standing = Close([.. places.Select(p => (p.State, p.Returns.Aggregate(_graph.Outermost, (below, returnTo) => _graph.Call(returnTo, below))))]);
+    }
+
+    private static WalkWork WorkOf(Parser parser) => (parser as CobolParserCoreBase)?.WalkWork ?? new WalkWork();
+
+    /// <summary>The stack of the rules open around <paramref name="context"/>, its own first.</summary>
+    private Stacks Around(RuleContext context)
+    {
+        var calls = new Stack<RuleContext>();
+        for (RuleContext? c = context; c is not null; c = c.Parent) calls.Push(c);
+        var around = _graph.Outermost;
+        foreach (var c in calls)
+        {
+            if (c.invokingState >= 0) around = _graph.Call(((RuleTransition)CobolParserCore._ATN.states[c.invokingState].Transition(0)).followState, around);
+            Own[around] = c;
+        }
         return around;
     }
 
     /// <summary>Does some reading from <paramref name="start"/> in <paramref name="context"/>, at the token of index <paramref name="first"/>, take <paramref name="token"/>?</summary>
-    public static bool Takes(ITokenStream text, ATNState start, RuleContext context, int first, IToken token)
+    public static bool Takes(Parser parser, ITokenStream text, ATNState start, RuleContext context, int first, IToken token)
     {
-        var walk = new ReadingWalk(start, context);
+        var walk = new ReadingWalk(parser, start, context);
         for (var at = text.Get(first); at is not null && at.TokenIndex < token.TokenIndex; at = TokenSpan.NextDefault(text, at.TokenIndex))
             if (!walk.Over(at.Type)) return false;
-        return walk._standing.At.Keys.Any(state => Targets(state, token.Type).Any());
+        return walk.Takes(token.Type);
     }
 
-    /// <summary>The states <paramref name="state"/> leads to over <paramref name="token"/>.</summary>
-    private static IEnumerable<ATNState> Targets(ATNState state, int token)
+    /// <summary>Does some reading take <paramref name="token"/> next?</summary>
+    public bool Takes(int token) => States.Any(state => Targets(state, token).Any());
+
+    /// <summary>The states with a token to match where the readings stand.</summary>
+    public IEnumerable<ATNState> States => _standing.At.Keys;
+
+    /// <summary>Where the readings stand: each state with a token to match, with its stacks.</summary>
+    public IEnumerable<(ATNState State, Stacks Stacks)> Places => _standing.At.Select(p => (p.Key, Known(p.Value)));
+
+    /// <summary>Where the readings stood just after the last token, or at the start: in the rules entered before this place, and in none entered here.</summary>
+    public IReadOnlyList<(ATNState State, Stacks Stacks)> After => _standing.After;
+
+    /// <summary>The predicates met on the way to this place that refuse the next token.</summary>
+    public IEnumerable<(int Rule, int Predicate)> Refused => _standing.Asked.Where(a => !a.Value).Select(a => a.Key);
+
+    /// <summary>What <paramref name="question"/> answers about the readings from here on; they stand here again after it.</summary>
+    public T Ahead<T>(Func<T> question)
+    {
+        var here = _standing;
+        try { return question(); }
+        finally { _standing = here; }
+    }
+
+    /// <summary>Does the reading of <paramref name="state"/> under <paramref name="returns"/>, called one after the other on top of <paramref name="stack"/>, take all of <paramref name="tokens"/>?</summary>
+    public bool TakesFrom(ATNState state, Stacks stack, IEnumerable<ATNState> returns, params ReadOnlySpan<int> tokens)
+    {
+        var here = _standing;
+        _standing = Close([(state, returns.Aggregate(stack, (below, returnTo) => _graph.Call(returnTo, below)))]);
+        bool takes = TakesAll(tokens);
+        _standing = here;
+        return takes;
+    }
+
+    /// <summary>Does some reading take the <paramref name="tokens"/> one after the other? The readings stay here.</summary>
+    public bool TakesAll(ReadOnlySpan<int> tokens)
+    {
+        var here = _standing;
+        bool takes = true;
+        for (int i = 0; takes && i < tokens.Length; i++) takes = Over(tokens[i]);
+        _standing = here;
+        return takes;
+    }
+
+    /// <summary>The stacks of <paramref name="stacks"/> that return into no error production, or null where every one does. The production is written through rules of its own and of the literals
+    /// (<c>residueOpening</c>, <c>quotedLiteral</c>), so the rule of a state does not tell.</summary>
+    public Stacks? OutsideErrorProductions(Stacks stacks)
+    {
+        if (_outside.TryGetValue(stacks, out var known)) return known;
+        Stacks? outside;
+        if (stacks.Only is not { } frame)
+        {
+            var (one, other) = (OutsideErrorProductions(stacks.Clear!), OutsideErrorProductions(stacks.Set!));
+            outside = one is null ? other : other is null ? one : _graph.Union(one, other);
+        }
+        else outside = frame.Return is null ? stacks
+            : ClosedFormats.IsErrorProduction(frame.Return.ruleIndex) || OutsideErrorProductions(frame.Below!) is not { } below ? null
+            : _graph.Call(frame.Return, below);
+        return _outside[stacks] = outside;
+    }
+
+    private readonly Dictionary<Stacks, Stacks?> _outside = [];
+
+    /// <summary>The states <paramref name="state"/> leads to over <paramref name="token"/>, by the edges that <paramref name="only"/> accepts.</summary>
+    public static IEnumerable<ATNState> Targets(ATNState state, int token, Func<ATNState, Transition, bool>? only = null)
     {
         for (int i = 0; i < state.NumberOfTransitions; i++)
-            if (state.Transition(i) is var edge && edge.Matches(token, 0, CobolParserCore._ATN.maxTokenType)) yield return edge.target;
+            if (state.Transition(i) is var edge && edge.Matches(token, 0, CobolParserCore._ATN.maxTokenType) && only?.Invoke(state, edge) != false) yield return edge.target;
     }
 
-    /// <summary>Every reading goes on over one token; false where none does.</summary>
-    public bool Over(int token)
+    /// <summary>Every reading goes on over one token, by the edges that <paramref name="only"/> accepts; false where none does, and they stay.</summary>
+    public bool Over(int token, Func<ATNState, Transition, bool>? only = null)
     {
-        if (_standing.Next.TryGetValue(token, out var seen))
+        if (only is null && _standing.Next.TryGetValue(token, out var seen))
         {
             _standing = seen ?? _standing;
             return seen is not null;
         }
-        var after = new List<(ATNState State, HashSet<Frame?> Frames)>();
-        var known = new Dictionary<Frame, Frame>();
-        foreach (var (state, frames) in _standing.At)
-        {
-            HashSet<Frame?>? stacks = null;
-            foreach (var target in Targets(state, token)) after.Add((target, stacks ??= [.. frames.Select(Known)]));
-        }
+        var after = new List<(ATNState State, Stacks Stacks)>();
+        foreach (var (state, below) in _standing.At)
+            foreach (var target in Targets(state, token, only)) after.Add((target, Known(below)));
         if (after.Count == 0)
         {
-            _standing.Next[token] = null;
+            if (only is null) _standing.Next[token] = null;
             return false;
         }
         var next = Place(after);
-        if (next.Asked.Count == 0) _standing.Next[token] = next;
+        if (only is null && next.Asked.Count == 0) _standing.Next[token] = next;
         _standing = next;
         return true;
-
-        // the one frame for every rule entered that goes on this way: only those whose reading took the token are looked up
-        Frame? Known(Frame? frame)
-        {
-            if (frame is null || frame.IsKnown) return frame;
-            if (known.TryGetValue(frame, out var found)) return found;
-            HashSet<Frame?> below = [.. frame.Below.Select(Known)];
-            if (!_frames.TryGetValue((frame.Return, below), out found)) _frames[(frame.Return, below)] = found = new Frame(frame.Return, below) { IsKnown = true };
-            return known[frame] = found;
-        }
     }
 
+    /// <summary>The stacks as the graph has them.</summary>
+    private Stacks Known(Below below) => below.Known ??= below.Calls.Select(Known).Aggregate(below.Graph, (all, one) => all is null ? one : _graph.Union(all, one))!;
+
+    private Stacks Known(Call call) => call.Frame ??= _graph.Call(call.Return, Known(call.Below));
+
     /// <summary>The place the readings come to from <paramref name="after"/>, made once for the same answers of the predicates.</summary>
-    private Standing Place(List<(ATNState State, HashSet<Frame?> Frames)> after)
+    private Standing Place(List<(ATNState State, Stacks Stacks)> after)
     {
-        string key = string.Join(' ', after.Select(a => $"{a.State.stateNumber}.{Number(a.Frames)}").Distinct().Order(StringComparer.Ordinal));
+        string key = string.Join(' ', after.Select(a => $"{a.State.stateNumber}.{a.Stacks.Number}").Distinct().Order(StringComparer.Ordinal));
         if (!_places.TryGetValue(key, out var places))
         {
             if (_places.Count == MaxPlaces) _places.Clear();
@@ -163,83 +244,108 @@ internal sealed class ReadingWalk
         var place = places.Find(p => p.Asked.All(a => _holds!(a.Key.Rule, a.Key.Predicate) == a.Value));
         if (place is null) places.Add(place = Close(after));
         return place;
-
-        int Number(HashSet<Frame?> frames)
-        {
-            if (!_stacks.TryGetValue(frames, out int number)) _stacks[frames] = number = _stacks.Count;
-            return number;
-        }
-    }
-
-    /// <summary>Where the readings stand, as ANTLR's simulation writes it: each state with a token to match, with its stacks.</summary>
-    public ATNConfigSet Configurations()
-    {
-        var merged = new MergeCache();
-        var written = new Dictionary<Frame, PredictionContext>();
-        var configurations = new ATNConfigSet(fullCtx: true);
-        foreach (var (state, frames) in _standing.At) configurations.Add(new ATNConfig(state, 1, Stacks(frames)), merged);
-        return configurations;
-
-        PredictionContext Stacks(HashSet<Frame?> frames) => frames.Select(Stack).Aggregate((one, other) => one.Equals(other) ? one
-            : one is SingletonPredictionContext a && other is SingletonPredictionContext b ? PredictionContext.MergeSingletons(a, b, rootIsWildcard: false, merged)
-            : PredictionContext.MergeArrays(AsArray(one), AsArray(other), rootIsWildcard: false, merged));
-
-        PredictionContext Stack(Frame? frame) => frame is null ? EmptyPredictionContext.Instance
-            : written.TryGetValue(frame, out var known) ? known
-            : written[frame] = SingletonPredictionContext.Create(Stacks(frame.Below), frame.Return.stateNumber);
-
-        static ArrayPredictionContext AsArray(PredictionContext context) => context as ArrayPredictionContext ?? new ArrayPredictionContext((SingletonPredictionContext)context);
     }
 
     /// <summary>From the states after a token to those with a token to match: first each rule that may end does, with those around it, then each rule that may begin at the next token is entered.</summary>
-    private Standing Close(List<(ATNState State, HashSet<Frame?> Frames)> after)
+    private Standing Close(List<(ATNState State, Stacks Stacks)> after)
     {
-        var open = new Stack<(ATNState State, HashSet<Frame?> Frames)>(after);
-        var standing = new Standing();
-        var next = new Dictionary<ATNState, HashSet<Frame?>>();
-        while (open.TryPop(out var at))
+        var standing = new Standing(after);
+        var next = new Dictionary<ATNState, Stacks>();
+        foreach (var (state, stacks) in after)
         {
-            HashSet<Frame?> added = at.Frames;
-            if (next.TryGetValue(at.State, out var before))
-            {
-                added = [.. at.Frames.Where(before.Add)];
-                if (added.Count == 0) continue;
-            }
-            else next[at.State] = [.. at.Frames];
-            if (!From(at.State).Ends) continue;
-            foreach (var frame in added)
-                if (frame is not null) open.Push((frame.Return, frame.Below));
+            Add(next, state, stacks);
+            if (!From(state, standing.Asked).Ends) continue;
+            var left = LeftBy(stacks);
+            foreach (var (goesOnAt, below) in left.At) Add(next, goesOnAt, below);
+            Record(standing.Asked, left.Asked);
         }
-        var entered = new Dictionary<RuleTransition, Frame>();
-        foreach (var (state, frames) in next) Enter(From(state).Within, frames);
+        var entered = new Dictionary<RuleTransition, Call>();
+        foreach (var (state, stacks) in next)
+            if (!_skipsErrorProductions) Enter(From(state, standing.Asked).Within, stacks, null);
+            else if (!ClosedFormats.IsErrorProduction(state.ruleIndex) && OutsideErrorProductions(stacks) is { } outside) Enter(From(state, standing.Asked).Within, outside, null);
         return standing;
 
-        Reached From(ATNState state)
+        void Add(Dictionary<ATNState, Stacks> all, ATNState state, Stacks stacks) => all[state] = all.TryGetValue(state, out var before) ? _graph.Union(before, stacks) : stacks;
+
+        Left LeftBy(Stacks stacks)
+        {
+            if (!_left.TryGetValue(stacks, out var known)) _left[stacks] = known = [];
+            if (known.Find(l => l.Asked is null || l.Asked.All(a => Holds(a.Key, standing.Asked) == a.Value)) is { } found) return found;
+            Dictionary<ATNState, Stacks> at;
+            Dictionary<(int Rule, int Predicate), bool> asked = [];
+            if (stacks.Only is { } frame)
+            {
+                at = [];
+                if (frame.Return is { } goesOnAt)
+                {
+                    if (From(goesOnAt, asked).Ends)
+                    {
+                        var around = LeftBy(frame.Below!);
+                        at = new(around.At);
+                        Record(asked, around.Asked);
+                    }
+                    Add(at, goesOnAt, frame.Below!);
+                }
+            }
+            else
+            {
+                var (one, other) = (LeftBy(stacks.Clear!), LeftBy(stacks.Set!));
+                at = new(one.At);
+                foreach (var (state, below) in other.At) Add(at, state, below);
+                Record(asked, one.Asked);
+                Record(asked, other.Asked);
+            }
+            _work.Steps += at.Count;
+            var left = new Left(at, asked.Count > 0 ? asked : null);
+            known.Add(left);
+            return left;
+        }
+
+        static void Record(Dictionary<(int Rule, int Predicate), bool> all, Dictionary<(int Rule, int Predicate), bool>? more)
+        {
+            if (more is null) return;
+            foreach (var (predicate, answer) in more) all[predicate] = answer;
+        }
+
+        // the answers it rests on are written into `asked`
+        Reached From(ATNState state, Dictionary<(int Rule, int Predicate), bool> asked)
         {
             var reached = s_reached[state.stateNumber];
             if (_holds is null || reached.Met.Count == 0) return reached;
-            HashSet<PredicateTransition> refused = [.. reached.Met.Where(p => !Holds(p))];
+            HashSet<PredicateTransition> refused = [.. reached.Met.Where(p => !Holds((p.ruleIndex, p.predIndex), asked))];
             if (refused.Count == 0) return reached;
             var key = (state.stateNumber, string.Join(' ', refused.Select(p => $"{p.ruleIndex}.{p.predIndex}").Distinct().Order(StringComparer.Ordinal)));
             return _refused.TryGetValue(key, out var known) ? known : _refused[key] = Reach(state, refused);
         }
 
-        bool Holds(PredicateTransition predicate)
-            => standing.Asked.TryGetValue((predicate.ruleIndex, predicate.predIndex), out bool answer) ? answer
-                : standing.Asked[(predicate.ruleIndex, predicate.predIndex)] = _holds!(predicate.ruleIndex, predicate.predIndex);
+        bool Holds((int Rule, int Predicate) predicate, Dictionary<(int Rule, int Predicate), bool> asked)
+        {
+            if (!standing.Asked.TryGetValue(predicate, out bool answer)) standing.Asked[predicate] = answer = _holds!(predicate.Rule, predicate.Predicate);
+            return asked[predicate] = answer;
+        }
 
-        void Enter(Entered within, HashSet<Frame?> frames)
+        // the rules a state enters, over the stacks `graph` or the call `call`
+        void Enter(Entered within, Stacks? graph, Call? call)
         {
             foreach (var state in within.Matching)
-                if (standing.At.TryGetValue(state, out var before)) before.UnionWith(frames);
-                else standing.At[state] = [.. frames];
+            {
+                if (!standing.At.TryGetValue(state, out var below)) standing.At[state] = below = new Below();
+                Put(below);
+            }
             foreach (var rule in within.Rules)
-                if (!entered.TryGetValue(rule.Call!, out var frame))
+                if (entered.TryGetValue(rule.Call!, out var known)) Put(known.Below);
+                else if (!_skipsErrorProductions || !ClosedFormats.IsErrorProduction(rule.Call!.target.ruleIndex))
                 {
-                    entered[rule.Call!] = frame = new Frame(rule.Call!.followState, [.. frames]);
-                    Enter(rule, [frame]);
+                    entered[rule.Call!] = known = new Call(rule.Call!.followState);
+                    Put(known.Below);
+                    Enter(rule, null, known);
                 }
-                else frame.Below.UnionWith(frames);
+
+            void Put(Below below)
+            {
+                if (call is not null) below.Calls.Add(call);
+                else below.Graph = below.Graph is null ? graph! : _graph.Union(below.Graph, graph!);
+            }
         }
     }
 

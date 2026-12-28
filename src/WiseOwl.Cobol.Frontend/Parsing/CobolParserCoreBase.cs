@@ -55,6 +55,9 @@ public closed class CobolParserCoreBase : Parser
     /// <summary>The reserved words that stand for procedure-names.</summary>
     internal ProcedureNameReadings ProcedureNames { get; }
 
+    /// <summary>What the walks after a fault have cost.</summary>
+    internal WalkWork WalkWork { get; } = new();
+
     /// <summary>
     /// The targeted edition: the single source of the dialect year the parser's edition reads consult.
     /// Defaults to COBOL-85 (strict): the level the NIST CCVS corpus targets; the front end sets it explicitly,

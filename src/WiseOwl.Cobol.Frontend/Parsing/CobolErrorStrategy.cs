@@ -802,6 +802,19 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
     private bool _discardedUnitTail;
 
+    /// <summary>ANTLR's recovery set, found once for each rule open in a nest (<see cref="FollowSets"/>).</summary>
+    protected override IntervalSet GetErrorRecoverySet(Parser recognizer) => (_follows ??= new FollowSets(recognizer.Atn)).Of(recognizer.Context);
+
+    private FollowSets? _follows;
+
+    private FollowSets FollowsWithin(Parser recognizer, ParserRuleContext unit)
+    {
+        if (_followsWithinUnit.Unit != unit) _followsWithinUnit = (unit, new FollowSets(recognizer.Atn, unit));
+        return _followsWithinUnit.Follows!;
+    }
+
+    private (ParserRuleContext? Unit, FollowSets? Follows) _followsWithinUnit;
+
     private static readonly IntervalSet UnitEnd = IntervalSet.Of(CobolLexer.DOT);
 
     protected override void ReportInputMismatch(Parser recognizer, InputMismatchException e)
@@ -864,7 +877,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (_fault.LiteralThrough >= 0 && input.LT(1).TokenIndex >= _fault.Covered.From)
             while (input.LT(1).TokenIndex <= _fault.LiteralThrough) recognizer.Consume();
         var around = discard is null ? UnitTailDiscard.Of(recognizer) : null;
-        var within = around?.HeldWithin(set.Subtract(GetErrorRecoverySet(recognizer)));
+        var within = around?.HeldWithin(set.Subtract(GetErrorRecoverySet(recognizer)), FollowsWithin(recognizer, around.Unit));
         // A reserved word the report named as an operand is consumed before the resynchronization asks the set.
         // A unit-tail discard's set is the period alone, which is never such a word: the discard consumes the word
         // with the rest of the tail (or stops at it where the structure around the unit resumes there), so the two
@@ -1162,7 +1175,25 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (!InErrorRecoveryMode(recognizer) && IsStrayTokenBeforeOptionalPeriod(recognizer)
             && SingleTokenDeletion(recognizer) is not null)
             return;
+        if (SkipsWhatNoOpenStatementTakes(recognizer)) return;
         base.Sync(recognizer);
+    }
+
+    /// <summary>A word after a whole statement of a block that neither the block nor any statement around it takes (<c>PERFORM 2 TIMES EVALUATE A WHEN 1 CONTINUE 5 WHEN OTHER …</c>) is one fault, and the
+    /// nest goes on after it. Each rule that may end would end before the word, and the phrases and scope terminators after it would meet no open statement. So the word is reported in the innermost
+    /// block, and the text is skipped to where a statement around it goes on.</summary>
+    private bool SkipsWhatNoOpenStatementTakes(Parser recognizer)
+    {
+        if (InErrorRecoveryMode(recognizer) || recognizer is not CobolParserCoreBase parser || recognizer.Context.RuleIndex != CobolParserCore.RULE_statementBlock
+            || recognizer.Atn.states[recognizer.State] is not PlusLoopbackState) return false;
+        var word = ((ITokenStream)recognizer.InputStream).LT(1);
+        if (word.Type is TokenConstants.EOF or CobolLexer.DOT || ParserGrammarFacts.StatementOpeners.Contains(word.Type)
+            || (_follows ??= new FollowSets(recognizer.Atn)).Next(recognizer.Context).Contains(word.Type)
+            || FaultedStatement.WhereTheNestGoesOn(parser, word) is not { } end) return false;
+        ReportUnwantedToken(recognizer);
+        while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < end) recognizer.Consume();
+        ReportMatch(recognizer);
+        return true;
     }
 
     /// <summary>Has the recovery of a statement ended at a phrase of a statement around it (<see cref="BeginsAPhraseAround"/>)? The

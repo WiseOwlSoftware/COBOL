@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
-using Antlr4.Runtime.Atn;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -35,6 +34,9 @@ internal sealed class UnitTailDiscard
 {
     private readonly Parser _recognizer;
     private readonly ParserRuleContext _unit;
+
+    public ParserRuleContext Unit => _unit;
+
     private readonly int _unitRule;
     private readonly int _opener;
     private readonly List<(ParserRuleContext Container, IntervalSet Follow)> _containers = [];
@@ -66,17 +68,13 @@ internal sealed class UnitTailDiscard
     /// what may follow each rule invocation from the parser's up to the unit itself (the frames of ANTLR's own
     /// recovery set, <see cref="DefaultErrorStrategy.GetErrorRecoverySet"/>, the unit's own list's next element
     /// among them), with <paramref name="added"/>, what the caller put in the set beside the recovery set (a loop's
-    /// continuation). Every other token of the set is held only by the rules around the unit.</summary>
-    public IntervalSet HeldWithin(IntervalSet added)
+    /// continuation). Every other token of the set is held only by the rules around the unit.
+    /// <paramref name="followsWithinTheUnit"/> has the unit as its outermost rule.</summary>
+    public IntervalSet HeldWithin(IntervalSet added, FollowSets followsWithinTheUnit)
     {
-        var atn = _recognizer.Atn;
         var held = new IntervalSet();
         held.AddAll(added);
-        for (RuleContext? c = _recognizer.Context; c is not null && c.invokingState >= 0; c = c.Parent)
-        {
-            held.AddAll(atn.NextTokens(((RuleTransition)atn.states[c.invokingState].Transition(0)).followState));
-            if (c == _unit) break;
-        }
+        held.AddAll(followsWithinTheUnit.Of(_recognizer.Context));
         return held;
     }
 

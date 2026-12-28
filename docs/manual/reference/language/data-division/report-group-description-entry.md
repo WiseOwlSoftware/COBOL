@@ -233,6 +233,7 @@ TOTAL  400
 - [COBOL2247](../../../../reference/diagnostics/cobol2247/) (error): A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified only in a…
 - [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry (§2023:13.15.3 SR6)…
 - [COBOL2772](../../../../reference/diagnostics/cobol2772/) (error): A report group entry appears before any 01-level entry.
+- [COBOL2998](../../../../reference/diagnostics/cobol2998/) (error): An entry of the data division has no level-number.
 - [COBOL5092](../../../../reference/diagnostics/cobol5092/) (error): A reference names a report group description entry where the standard admits none.
 - [COBOL9700](../../../../reference/diagnostics/cobol9700/) (error): The VALUE clause of a report group description entry is written in a format of another entry.
 <!-- /generated:diagnostics -->

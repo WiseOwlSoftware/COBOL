@@ -1,0 +1,17 @@
+{
+  "name": "MissingLevelNumber",
+  "code": "COBOL2998",
+  "id": "missing-level-number",
+  "severity": "error",
+  "title": [
+    "An entry of the data division has no level-number. A level-number is the first element of each data description, report group description and screen ",
+    "description entry: write it before the name or the first clause."
+  ],
+  "citation": "ISO §2023:13.18.33.3 SR1 / §2023:13.15.2",
+  "rule1985": "§1985:VI.5.7.3 SR1 / §1985:XIII.3.14.3 SR1",
+  "doc": [
+    "COBOL2998: an entry of the data division without its level-number (<c>01 A PIC 9.</c> then <c>B PIC 9.</c>). Found where the parse stops at the",
+    "entry's first word (<c>MissingLevelNumberReading</c>), read with the level-number its place asks for, and reported once, so the entry",
+    "and the text around it are judged as written."
+  ]
+}

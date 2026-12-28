@@ -18,6 +18,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the word after it. When a pass has found one, the periods whose next word follows no period in any format are taken in the same round, so a text with many costs no
 /// round for each.</para>
 /// <para>Where the words after the period write a clause again that the entry already has, they are an entry of their own that lacks its level-number, and the period is right.</para>
+/// <para>In a list of clauses that no format closes one by one, the words after a period may be the rest of the clause before it (<c>SAME RECORD AREA FOR F. G.</c>): that clause takes them, and no other
+/// does.</para>
 /// <para>In a sentence each statement has its end at the period, and what follows is a sentence of its own. There a period is early only where the text on both sides of it is one
 /// whole sentence, and the word after it begins neither a statement nor a phrase, each of which has its own report (COBOL9642).</para>
 /// </summary>
@@ -47,6 +49,9 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
                 Take(period);
             first = false;
         }
+        foreach (var run in RunsNoFormatPrints(tree))
+            if (TokenSpan.PreviousDefault(tokenStream, run.Start.TokenIndex) is { Type: CobolLexer.DOT } period && IsNoPartOfTheTextAsWritten(period) && IsTheRestOfTheClauseBefore(parser, run))
+                Take(period);
         if (_taken.Count == before) return false;
         for (int i = 0; i < tokenStream.Size; i++)
             if (tokenStream.Get(i) is { Type: CobolLexer.DOT, Channel: Lexer.DefaultTokenChannel } period
@@ -64,6 +69,39 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
             ((IWritableToken)period).Channel = Lexer.Hidden;
             _taken.Add(period);
         }
+    }
+
+    /// <summary>The words that the clause lists of the divisions before the PROCEDURE DIVISION hold and none of their formats prints.</summary>
+    private static IEnumerable<CobolParserCore.UnrecognizedClauseContext> RunsNoFormatPrints(IParseTree tree)
+    {
+        var open = new Stack<IParseTree>([tree]);
+        while (open.TryPop(out var node))
+        {
+            if (node is CobolParserCore.UnrecognizedClauseContext run) yield return run;
+            else if (node is not CobolParserCore.ProcedureDivisionContext)
+                for (int i = 0; i < node.ChildCount; i++) open.Push(node.GetChild(i));
+        }
+    }
+
+    /// <summary>Does the clause that ends at the period before <paramref name="run"/> take the words of the run (<c>SAME RECORD AREA FOR F. G.</c>)? A name that nothing before the clause writes is no operand of it but
+    /// the first word of a clause the format does not have.</summary>
+    private bool IsTheRestOfTheClauseBefore(Parser parser, ParserRuleContext run)
+    {
+        ParserRuleContext item = run;
+        while (item.Parent is ParserRuleContext { Start: var start } outer && start == run.Start) item = outer;
+        if (item.Parent is not ParserRuleContext list) return false;
+        int at = list.children.IndexOf(item) - 1;
+        while (at >= 0 && list.GetChild(at) is ITerminalNode) at--;
+        if (at < 0 || list.GetChild(at) is not ParserRuleContext { Start: { } from } before) return false;
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var word = run.Start; word is not null && word.TokenIndex <= run.Stop.TokenIndex; word = TokenSpan.NextDefault(tokenStream, word.TokenIndex))
+            if (word.Type == CobolLexer.IDENTIFIER) names.Add(word.Text);
+        for (int i = 0; i < from.TokenIndex && names.Count > 0; i++) names.Remove(tokenStream.Get(i).Text);
+        if (names.Count > 0) return false;
+        var words = new List<int>();
+        for (var word = from; word is not null && word.TokenIndex <= run.Stop.TokenIndex; word = TokenSpan.NextDefault(tokenStream, word.TokenIndex))
+            if (word.Type != CobolLexer.DOT) words.Add(word.Type);
+        return ResimulationWalk.AtTheStartOf(parser, before.RuleIndex, skipsErrorProductions: true).TakesAll([.. words]);
     }
 
     /// <summary>The symbols a character-string of the PICTURE clause is written with (ISO §2023:13.18.40.3), the digits and parentheses of a repetition among them.</summary>

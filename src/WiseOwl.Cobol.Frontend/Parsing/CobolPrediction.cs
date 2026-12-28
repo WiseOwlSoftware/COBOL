@@ -34,6 +34,15 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
         return false;
     }
 
+    /// <summary>Do the words ahead, up to the first statement they hold, read as a WHEN phrase of the SEARCH statement?</summary>
+    private bool IsAWhenPhraseOfSearch(ITokenStream input)
+    {
+        var walk = new ReadingWalk(cobol, atn.ruleToStartState[CobolParserCore.RULE_searchWhenClause], ParserRuleContext.EmptyContext, skipsErrorProductions: true);
+        for (var at = input.LT(1); at is not null && walk.Over(at.Type); at = TokenSpan.NextDefault(input, at.TokenIndex))
+            if (ParserGrammarFacts.StatementOpeners.Contains(at.Type)) return true;
+        return false;
+    }
+
     /// <summary>The decisions whether another loop phrase follows the one of a PERFORM.</summary>
     private readonly int[] _loopPhraseLoops = [.. generated.atn.decisionToState.Where(state => state is StarLoopEntryState
         && state.ruleIndex is CobolParserCore.RULE_performInlineHead or CobolParserCore.RULE_performStatement
@@ -54,6 +63,8 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
         // phrase would be read with every statement around it for its owner, and a nest of n statements 2ⁿ times.
         if (decision == PhraseLoop && cobol.Context is CobolParserCore.ConditionalPhrasesContext phrases && ConditionalPhrases.KindAhead(input) is not null)
             return cobol.EditionWords.conditionalPhraseAssociates(phrases) ? GoRound : Leave;
+        // The same rule for a WHEN: read as a WHEN phrase of the SEARCH before it, it is that statement's, whatever WHEN phrases the statements around it lack.
+        if (decision == SearchWhenLoop && input.LA(1) == CobolLexer.WHEN && IsAWhenPhraseOfSearch(input)) return GoRound;
         // A paragraph or a section named as the word after PERFORM settles the format (InlinePerformReading). The two formats differ only at the END-PERFORM.
         if (decision == _performFormats && input.LA(1) == CobolLexer.PERFORM && input.LT(2) is { } name && CobolLexerWordSet.IsReservationGated(name.Type)
             && cobol.Declared.NamesAProcedure(name.Text)) return OutOfLine;
