@@ -115,8 +115,11 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         foreach (var ce in conjuncts)
             CheckConjunct(ce, table, keys, keyItems, firstIndex, referenced, refused);
         CheckPrecedingKeys(table, keys, keyItems, referenced);
+        var conjunctOf = new Dictionary<Core.ComparisonOperandContext, int>();
+        for (int i = 0; i < conjuncts.Count; i++)
+            foreach (var operand in conjuncts[i].comparisonOperand()) conjunctOf.TryAdd(operand, i);
         keyTests = [.. referenced.TakeWhile(static operand => operand is not null)
-            .Select((operand, key) => new SearchKeyTest(conjuncts.FindIndex(ce => ce.comparisonOperand().Contains(operand)), keys[key].Descending))];
+            .Select((operand, key) => new SearchKeyTest(conjunctOf[operand!], keys[key].Descending))];
         return refused;
     }
 

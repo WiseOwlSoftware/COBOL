@@ -1027,7 +1027,7 @@ which every list whose items a space separates asks (§2023:8.3.5 SR1): the subs
 (- B))` with A no table is two arguments, the §1985:VI.6.2.3 SR4 reading), the USING list of CALL and INVOKE, and an inline
 invocation's argument list. The expression the paren begins may go on past its `)` (`FUNCTION SUM (A (B - 1) * 2)` has the arguments A and
 `(B - 1) * 2`, and `T (A + X (- Y) + 1)` the subscripts `A + X` and `(- Y) + 1`), so the reader does not edit the reference:
-it parses the LIST again with that paren typed as a plain one (`ListReading.TryReadAsNextItem`, over the list's own tokens), and the new list takes the old one's
+it parses the outermost LIST again, once, with every such paren in it, at every depth, typed as a plain one (`ListReading.ReadAsNextItems`, over the list's own tokens), and the new list takes the old one's
 place in the tree. It asks again until no name of the list holds a paren it cannot own, so every later reader, the
 position walk, the expression binder behind a materialized position (`T (X / 1 (B - 1))` binds), an argument's bind and the edition gates of
 `VersionConformancePass`, reads one tree and needs no mark on it. A paren that begins no expression (`A (B C)`, `A ("X")`) has no such reading:

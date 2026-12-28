@@ -35,6 +35,9 @@ internal sealed class BoundUnit
     /// §2023:12.3.8.4 GR10a's program-definition search.</summary>
     public required string ExternalizedName;
     public required string ClassName;
+
+    /// <summary>The class's name after its containers' classes, outermost first, each separated from the next by a period.</summary>
+    public string QualifiedClassName => field ??= Parent is { } container ? $"{container.QualifiedClassName}.{ClassName}" : ClassName;
     /// <summary>Where this unit's source text starts in the compilation group, the character offset of its first
     /// token, a total order over every source element of the group (§2023:12.3.8.4 GR10a / GR11 a): "a program
     /// definition specified PREVIOUSLY in the same compilation group" means a definition whose position is less

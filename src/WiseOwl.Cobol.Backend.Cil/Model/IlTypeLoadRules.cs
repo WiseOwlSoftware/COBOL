@@ -35,6 +35,7 @@ internal sealed partial class IlTypeLoadRules
     private readonly IlModule _module;
     private readonly Dictionary<string, IlTypeDef> _defined = new(StringComparer.Ordinal);
     private readonly Dictionary<string, View> _views = new(StringComparer.Ordinal);
+    private readonly Dictionary<IlTypeDef, string> _definedKeys = new(ReferenceEqualityComparer.Instance);
 
     private IlTypeLoadRules(IlModule module) => _module = module;
 
@@ -310,7 +311,7 @@ internal sealed partial class IlTypeLoadRules
             IlPrimitive.UIntPtr => "u",
             _ => throw new IlModelException($"no canonical text for the built-in type {p}"),
         },
-        IlTypeDef def => "[" + _module.AssemblyName + "]" + def.FullName,
+        IlTypeDef def => _definedKeys.TryGetValue(def, out string? key) ? key : _definedKeys[def] = "[" + _module.AssemblyName + "]" + def.FullName,
         IlTypeRef reference => "[" + reference.Assembly.Name + "]" + reference.FullName,
         IlGenericInstanceType instance => Key(instance.Definition) + "<" + string.Join(",", instance.Arguments.Select(Key)) + ">",
         IlArrayType array => Key(array.Element) + "[]",

@@ -199,6 +199,13 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
         return false;
     }
 
+    /// <summary>Whether <paramref name="word"/> is a file-name <see cref="FileQualifies"/> asks a record of.</summary>
+    internal bool IsQualifyingFileName(string word)
+    {
+        var key = NameKeys.Key(word);
+        return _ownFiles.ContainsKey(key) || _inheritedFiles.ContainsKey(key);
+    }
+
     /// <summary>The containers' GLOBAL file-names join the table (§2023:13.18.27.4 GR1), the nearest first; their depths, record
     /// areas and non-GLOBAL files are the inheritance slice's (<see cref="InheritedGlobals.AddContainerFiles"/>).</summary>
     internal void InheritFiles(IReadOnlyList<FileModel> files, IReadOnlyCollection<DataItem> globalRoots, int depth)

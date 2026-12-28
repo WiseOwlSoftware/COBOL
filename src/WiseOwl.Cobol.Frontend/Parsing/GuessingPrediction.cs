@@ -23,13 +23,45 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         if (_misleading.Contains(decision)) return Predict(input, decision, outerContext, PredictionMode.LL);
         int index = input.Index;
         _reached = null;
-        int alternative = Known(input, decision) ?? Predict(input, decision, outerContext, PredictionMode.SLL);
+        int alternative = Known(input, decision) ?? Outlined(input, decision, outerContext) ?? Predict(input, decision, outerContext, PredictionMode.SLL);
         if (_reached is { requiresFullContext: false }) return alternative;      // the text told the alternatives apart
         // A fault puts the guesses of its own sentence in question.
         if (_guesses is [.., var last] && last.Index < index && input.LA(-1) == CobolLexer.DOT) _guesses.Clear();
         _guesses.Add(new(decision, index, outerContext, alternative));
         return alternative;
     }
+
+    /// <summary>The alternative the outline of the text ahead tells (<see cref="OutlinedTokens"/>), or null where the text ahead has nothing that is outlined, or where no reading of the outline goes on.
+    /// It is a guess however far the outline told the alternatives apart.</summary>
+    private int? Outlined(ITokenStream input, int decision, ParserRuleContext outerContext)
+    {
+        var outline = new OutlinedTokens(input, open => GroupAt(input, open) is { Nests: true } group ? (group.Close, group.HoldsColon) : null);
+        int index = input.Index;
+        _outline = outline;
+        try
+        {
+            int alternative = Ask(outline, decision, outerContext, PredictionMode.SLL);
+            if (outline.Outlined)
+            {
+                _reached = null;
+                NotePassed(index, outline.Through);
+            }
+            return alternative;
+        }
+        catch (NoViableAltException)
+        {
+            input.Seek(index);
+            _reached = null;
+            return null;
+        }
+        finally { _outline = null; }
+    }
+
+    /// <summary>The outline the prediction under way reads. The prediction ends where no alternative goes on, even where one has ended the decision's rule before.</summary>
+    private OutlinedTokens? _outline;
+
+    private DFAState Alive(DFAState target, DFAState previous) =>
+        _outline is { } outline && ReferenceEquals(target, ERROR) ? throw new NoViableAltException(parser, outline, outline.LT(1), outline.LT(1), previous.configSet, parser.Context) : target;
 
     /// <summary>The prediction of one decision in the mode given.</summary>
     protected virtual int Predict(ITokenStream input, int decision, ParserRuleContext outerContext, PredictionMode mode) => Ask(input, decision, outerContext, mode);
@@ -59,7 +91,23 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     private DFAState? _reached;
 
     /// <summary>A parse begins, or a fault is behind it: no guess made so far is asked about again.</summary>
-    public void ForgetGuesses() => _guesses.Clear();
+    public void ForgetGuesses()
+    {
+        _guesses.Clear();
+        _outlines.Clear();
+    }
+
+    /// <summary>The text each decision was answered over without a look at what stands in its parentheses: from the decision through the last closing parenthesis passed.</summary>
+    private readonly List<(int From, int Through)> _outlines = [];
+
+    private void NotePassed(int from, int through)
+    {
+        if (_outlines is [.., var last] && last.Through < from) _outlines.Clear();
+        _outlines.Add((from, through));
+    }
+
+    /// <summary>Whether <paramref name="fault"/> stands in parentheses that a decision passed over, so the prediction that reads the text itself would have failed at it.</summary>
+    public bool WouldHaveFailedAt(IToken fault) => _outlines.Exists(read => read.From < fault.TokenIndex && fault.TokenIndex < read.Through);
 
     /// <summary>Did a guess lead the parse to stop at <paramref name="fault"/>, where another reading of the sentence goes on? The decision is then predicted in full
     /// context from now on, and the parse is to be made again. No guess did where the sentence, read in every way from the first guess in it on, takes no such token: the
@@ -98,9 +146,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         bool PassesFrom(Guess guess, ATNState start) => ReadingWalk.Takes(input, start, guess.Context, guess.Index, fault);
     }
 
-    protected override DFAState GetExistingTargetState(DFAState previousD, int t) => _reached = base.GetExistingTargetState(previousD, t);
+    protected override DFAState GetExistingTargetState(DFAState previousD, int t) => _reached = Alive(base.GetExistingTargetState(previousD, t), previousD);
 
-    protected override DFAState ComputeTargetState(DFA dfa, DFAState previousD, int t) => _reached = base.ComputeTargetState(dfa, previousD, t);
+    protected override DFAState ComputeTargetState(DFA dfa, DFAState previousD, int t) => _reached = Alive(base.ComputeTargetState(dfa, previousD, t), previousD);
 
     // ── the decisions that need no reading ahead ─────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -117,7 +165,11 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     private readonly Dictionary<int, (int List, int Modifier)> _parentheses = Parentheses(atn);
     private readonly Choice _argument = new(atn, CobolParserCore.RULE_functionArgument);
     private readonly Choice _condition = new(atn, CobolParserCore.RULE_primaryCondition);
-    private readonly Choice _primary = new(atn, CobolParserCore.RULE_primaryExpression);
+    private readonly Choice[] _operands =
+    [
+        new(atn, CobolParserCore.RULE_primaryExpression), new(atn, CobolParserCore.RULE_sendingIdentifier),
+        new(atn, CobolParserCore.RULE_receivingIdentifier), new(atn, CobolParserCore.RULE_setReceivingIdentifier),
+    ];
 
     /// <summary>The alternative the next tokens settle, or null where ANTLR decides.
     /// <list type="bullet">
@@ -145,14 +197,16 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
             return input.LA(1) is CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN && GroupAt(input, input.Index) is { } pair ? pair.HoldsColon ? kinds.Modifier : kinds.List : null;
         if (decision == _condition.Decision)
             return input.LA(1) == CobolLexer.LPAREN && GroupAt(input, input.Index) is { HoldsCondition: true } ? _condition.OfToken(CobolLexer.LPAREN) : null;
-        if (decision != _argument.Decision && decision != _primary.Decision) return null;
+        Choice? operand = Array.Find(_operands, choice => choice.Decision == decision);
+        if (decision != _argument.Decision && operand is null) return null;
         bool function = input.LA(1) == CobolLexer.FUNCTION;
         if (!function && input.LA(1) != CobolLexer.IDENTIFIER || input.LT(function ? 3 : 2) is not { } paren || GroupAt(input, paren.TokenIndex) is not { } group) return null;
         if (decision == _argument.Decision) return BooleanExpressionLookahead.AtExpression(input) ? null : _argument.Of(CobolParserCore.RULE_arithmeticExpression);
         IToken? after;
         while ((after = TokenSpan.NextDefault(input, group.Close)) is not null && GroupAt(input, after.TokenIndex) is { } next) group = next;
-        return after?.Type is CobolLexer.COLONCOLON or CobolLexer.AS or CobolLexer.OF or CobolLexer.IN ? null
-            : _primary.Of(function ? CobolParserCore.RULE_functionCall : CobolParserCore.RULE_dataReference);
+        if (after?.Type is CobolLexer.COLONCOLON or CobolLexer.AS or CobolLexer.OF or CobolLexer.IN) return null;
+        if (!ReferenceEquals(operand, _operands[0])) NotePassed(input.Index, group.Close);   // a term of an expression is a reference or a call as soon as its parenthesis opens
+        return operand!.Find(function ? CobolParserCore.RULE_functionCall : CobolParserCore.RULE_dataReference);
     }
 
     /// <summary>The parentheses that open at the stream index, or null where no closed pair does.</summary>
@@ -165,22 +219,25 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     private Dictionary<int, Group>? _groups;
     private ITokenStream? _grouped;
 
-    /// <summary>A pair of parentheses: the stream index of the closing one, and whether a colon stands between the two outside any inner pair, and whether a relational or logical operator does,
+    /// <summary>A pair of parentheses: the stream index of the closing one, and whether a colon stands between the two outside any inner pair, whether another pair stands between the two, and whether a relational or logical operator does,
     /// in this pair or in a pair of plain parentheses inside it. An operand in parentheses holds no such operator but in an argument or a subscript.</summary>
-    private readonly record struct Group(int Close, bool HoldsColon, bool HoldsCondition);
+    private readonly record struct Group(int Close, bool HoldsColon, bool HoldsCondition, bool Nests);
 
     /// <summary>The pairs of parentheses of the stream by the index of the opening one, each read once. A period ends every pair still open.</summary>
     private static Dictionary<int, Group> Groups(ITokenStream tokens)
     {
         var groups = new Dictionary<int, Group>();
-        var open = new Stack<(int At, bool Colon, bool Condition)>();
+        var open = new Stack<(int At, bool Colon, bool Condition, bool Nests)>();
         for (int i = 0; i < tokens.Size; i++)
             switch (tokens.Get(i).Type)
             {
-                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN: open.Push((i, false, false)); break;
+                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN: 
+                    if (open.TryPop(out var outer)) open.Push(outer with { Nests = true });
+                    open.Push((i, false, false, false));
+                    break;
                 case CobolLexer.COLON when open.TryPop(out var holder): open.Push(holder with { Colon = true }); break;
                 case CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN when open.TryPop(out var pair):
-                    groups[pair.At] = new Group(i, pair.Colon, pair.Condition);
+                    groups[pair.At] = new Group(i, pair.Colon, pair.Condition, pair.Nests);
                     if (pair.Condition && tokens.Get(pair.At).Type == CobolLexer.LPAREN && open.TryPop(out var around)) open.Push(around with { Condition = true });
                     break;
                 case int type when IsAConditionsOperator(type) && open.TryPop(out var holder): open.Push(holder with { Condition = true }); break;
@@ -215,6 +272,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         public int Decision { get; }
 
         public int Of(int rule) => _byRule[rule];
+
+        /// <summary>The alternative that begins with the call of <paramref name="rule"/>, or null where the rule has none.</summary>
+        public int? Find(int rule) => _byRule.TryGetValue(rule, out int alternative) ? alternative : null;
 
         public int OfToken(int type) => _byToken[type];
     }

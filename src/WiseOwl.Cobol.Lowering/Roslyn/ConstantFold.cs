@@ -64,19 +64,22 @@ internal static class ConstantFold
     {
         if (!Enabled) return call;
         FoldedValue? folded = null;
+        bool evaluates = true;
         if (ConstantHoles.TextOf(call) is { } callText)   // null: an argument is not a constant
         {
             try
             {
                 var node = ConstantExpressionParser.Parse(callText);
-                // A body that touched the run unit or raised is no constant, whatever it computed first.
-                if (!RunUnit.TryRunAmbientFree(() => folded = EvaluateAcrossCultures(node))) folded = null;
+                // A body that touched the run unit or raised is no constant, whatever it computed first. A value that has only no literal is an argument of the call around it all the same.
+                if (!RunUnit.TryRunAmbientFree(() => folded = EvaluateAcrossCultures(node, out evaluates))) (folded, evaluates) = (null, evaluates && folded is null);
             }
             catch (FoldDeclined)
             {
                 folded = null;
             }
+            if (!evaluates) ConstantHoles.NoteNoConstant(call);
         }
+        else ConstantHoles.NoteNoConstant(call);
         if (folded is { } value && Constant(b, value.Value, value.Type) is { } literal)
         {
             Interlocked.Increment(ref s_folded);
@@ -114,8 +117,9 @@ internal static class ConstantFold
         return b.New(RuntimeRefs.Int128.New, b.Constant(NumNodes.ULong, (ulong)(bits >> 64)), b.Constant(NumNodes.ULong, (ulong)bits));
     }
 
-    private static FoldedValue EvaluateAcrossCultures(ConstantNode node)
+    private static FoldedValue EvaluateAcrossCultures(ConstantNode node, out bool evaluates)
     {
+        evaluates = false;
         var thread = Thread.CurrentThread;
         var culture = thread.CurrentCulture;
         var uiCulture = thread.CurrentUICulture;
@@ -129,7 +133,9 @@ internal static class ConstantFold
                 catch (CultureNotFoundException) { continue; }
                 thread.CurrentCulture = c;
                 thread.CurrentUICulture = c;
+                evaluates = false;
                 var (value, type) = ConstantEvaluator.Evaluate(node);
+                evaluates = true;
                 string text = Render(value, type) ?? throw new FoldDeclined($"result type {type?.Name} has no literal");
                 if (first is null) first = new FoldedValue(value!, type!, text);
                 else if (first.Value.Text != text) throw new FoldDeclined("the value depends on the culture");
@@ -210,10 +216,18 @@ internal static class ConstantHoles
     /// <summary>The C# a constant call node is written as (the grammar <see cref="ConstantExpressionParser"/> reads), or null when any part of it is no constant.</summary>
     public static string? TextOf(EmitExpr call) => Constant(call);
 
+    /// <summary>The calls that are no constant: one with an argument that is none, and one of constants whose evaluation is refused, whatever is made of the value. A call that has one of them among its
+    /// arguments is no constant either, and its text is not written to be refused again at every call around it.</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<EmitExpr, object> s_refused = [];
+
+    /// <summary>Records that no evaluation of <paramref name="call"/> yields a value here.</summary>
+    public static void NoteNoConstant(EmitExpr call) => s_refused.AddOrUpdate(call, call);
+
     private static string? Constant(EmitNode node)
     {
         switch (node)
         {
+            case Call refused when s_refused.TryGetValue(refused, out _): return null;
             case Constant { ConstantType: RuntimeType enumType, Value: { } enumValue } when Enumerator(enumType, enumValue) is { } members:
                 return string.Join(" | ", members.Select(member => enumType.Type.Name.Replace('+', '.') + "." + member));
             case Constant { Value: null, ConstantType: PrimitiveType { Kind: Primitive.String } }: return "null";

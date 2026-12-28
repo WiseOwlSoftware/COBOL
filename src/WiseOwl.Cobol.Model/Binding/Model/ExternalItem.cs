@@ -35,7 +35,7 @@ public static class ExternalItem
         /// <summary>The "corresponding external data item" identity of this item (ISO §2023:14.8.4.2: the file status, linage and
         /// relative key data items "shall refer to the same corresponding storage in each runtime element"; §1985:VIII.2.4.4 GR8's
         /// "that same external data item"): the external storage it lies in (<see cref="extension(DataItem).ExternalStorageName"/>), and
-        /// the storage it occupies in that record, its character offset (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>,
+        /// the storage it occupies in that record, its character offset (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int}, RecordOffsets)"/>,
         /// the offset the RECORD KEY identity <c>FileEntryIdentity.KeyEntry</c> carries) and its width; null when the item is not an
         /// external data item (<see cref="extension(DataItem).HasExternalAttribute"/>: an item of an <c>FD … IS EXTERNAL</c> file's record is one,
         /// §2023:13.18.22.4 GR4b). Two file-referencing items are the same corresponding external item iff their identities are equal,

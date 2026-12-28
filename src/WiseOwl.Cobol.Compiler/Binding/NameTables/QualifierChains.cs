@@ -12,6 +12,33 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// tables it was made over. The element's table composes it (<see cref="SymbolTable.QualifierChains"/>).</summary>
 internal sealed class QualifierChains(CommunicationNames communication, FileNames files)
 {
+    /// <summary>So many items of one name are each asked for the written qualifiers; more are first found by the innermost one.</summary>
+    private const int FewItems = 16;
+
+    /// <summary>The items of one name by the names of the groups above each, per list of items, with the length it was read at.</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<List<DataItem>, Tuple<int, Dictionary<CobolName, List<DataItem>>>> _above = [];
+
+    /// <summary>The items of <paramref name="items"/> that <paramref name="innermost"/>, the first written qualifier, can qualify, in their order: those with a group of that name above them, or all of
+    /// them when the word is the name of a file or a communication description, which qualify the record itself. Whether the whole chain qualifies an item is <see cref="QualifierChainMatches"/>'s question;
+    /// this keeps a reference to one of thousands of items of a name from asking it of each.</summary>
+    internal IReadOnlyList<DataItem> Under(List<DataItem> items, string innermost)
+    {
+        if (items.Count <= FewItems || communication.IsCdName(innermost) || files.IsQualifyingFileName(innermost)) return items;
+        if (!_above.TryGetValue(items, out var read) || read.Item1 != items.Count)
+        {
+            var above = new Dictionary<CobolName, List<DataItem>>();
+            foreach (var item in items)
+                for (var group = item.Parent; group is not null; group = group.Parent)
+                {
+                    if (group.CobolName is not { } word) continue;
+                    if (!above.TryGetValue(NameKeys.Key(word), out var under)) above[NameKeys.Key(word)] = under = [];
+                    if (under.Count == 0 || !ReferenceEquals(under[^1], item)) under.Add(item);
+                }
+            _above.AddOrUpdate(items, read = new(items.Count, above));
+        }
+        return read.Item2.TryGetValue(NameKeys.Key(innermost), out var found) ? found : [];
+    }
+
     /// <summary>True when every qualifier names strictly-superordinate context of <paramref name="cand"/>, consumed inner -> outer with
     /// gaps allowed (ISO §2023:8.4.2.2.3 SR4: "Qualifiers shall be specified in the order of successively more inclusive levels in the
     /// hierarchy"); when the data ancestors are exhausted, the outermost remaining qualifier may instead name the file whose FD/SD owns

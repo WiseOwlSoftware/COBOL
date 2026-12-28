@@ -26,7 +26,8 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         // per selection pair, and therefore per WHEN, so the subject expression would be emitted once per relational
         // use, twice for a THRU arm. A slot binds it once and every pair reads the same node.
         var slots = new SubjectSlot[subjects.Length];
-        for (int i = 0; i < subjects.Length; i++) slots[i] = new SubjectSlot(this, subjects[i], SubjectUsageOf(ev, i));
+        var usages = SubjectUsages(ev, subjects);
+        for (int i = 0; i < subjects.Length; i++) slots[i] = new SubjectSlot(this, subjects[i], usages[i]);
         // GR3 is an obligation of the statement, not of whichever arm happens to READ the subject.
         // "At the beginning of the execution of the EVALUATE statement, each selection subject is
         // evaluated and assigned a value, a range of values, or a truth value" (ISO §2023:14.9.13.4 GR3). Slots
@@ -329,7 +330,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         if (slot.PlacesGetsFrom is { } before) host.Window.PlacePropertyGetsAtArgument(before);
     }
 
-    /// <summary>How the statement's WHEN phrases USE selection subject <c>index</c>: the two facts that
+    /// <summary>How the statement's WHEN phrases USE each selection subject, read in one walk of their selection objects: the two facts that
     /// together decide whether §2023:14.9.13.4 GR3's evaluation needs the implementor's intermediate result item.
     /// <para><c>Uses</c> counts the relational uses: GR4 a) 5.'s range form pairs the subject against both
     /// bounds, so it counts twice, and <c>WHEN OTHER</c> pairs with nothing at all. <c>ANY</c> counts ZERO:
@@ -346,27 +347,45 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// beginning, where the compilation group checks a condition of an operand (<see cref="OperatorsAfterOperands"/>).</para>
     /// <para><c>AssignedItsValue</c>: some object is compared with the subject as the subject is written, or none reads it at all, so GR3a's assignment refers to its value at
     /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para></summary>
-    private SubjectUsage SubjectUsageOf(Core.EvaluateStatementContext ev, int index)
+    private SubjectUsage[] SubjectUsages(Core.EvaluateStatementContext ev, Core.EvaluateSubjectContext[] subjects)
     {
-        int uses = 0;
-        bool readByFirst = false, seenFirst = false, partial = false, otherwiseRead = false;
-        var later = ev.evaluateSubject().Skip(index + 1);
-        bool overtaken = later.Any(host.Window.MayActivate) || (ctx.Data.OperandChecking && later.Any());
+        int n = subjects.Length;
+        var uses = new int[n];
+        bool[] readByFirst = new bool[n], overtaken = new bool[n], partial = new bool[n], otherwiseRead = new bool[n];
+        // Overtaken by a later subject: one that activates, or any at all where the group checks a condition of an operand.
+        bool later = false;
+        for (int i = n - 1; i >= 0; i--)
+        {
+            overtaken[i] = later || (ctx.Data.OperandChecking && i < n - 1);
+            later = later || host.Window.MayActivate(subjects[i]);
+        }
+        bool first = true;
         foreach (var clause in ev.evaluateWhenClause())
             foreach (var phrase in clause.evaluateWhenPhrase())
             {
                 var objects = phrase.evaluateWhenItem();
-                var item = index < objects.Length ? objects[index] : null;
-                bool reads = item is not null && item.ANY() is null;
-                // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c), so the render of subject
-                // `index` runs unconditionally only when every pair before it is ANY, which is true without a render.
-                if (!seenFirst) { readByFirst = reads && AllAnyBefore(objects, index); overtaken |= reads && host.Window.MayActivate(item!); seenFirst = true; }
-                if (!reads) continue;
-                uses += item!.valueRange() is not null ? 2 : 1;
-                if (WhenPhraseBinder.IsPartialExpression(host, item)) partial = true;
-                else otherwiseRead = true;
+                // The pairs of a phrase are AND-ed and stop at the first false one (GR4 c), so the render of a subject
+                // runs unconditionally only when every pair before it is ANY, which is true without a render.
+                bool allAnyBefore = true;
+                for (int i = 0; i < n && i < objects.Length; i++)
+                {
+                    var item = objects[i];
+                    if (item.ANY() is not null) continue;
+                    if (first)
+                    {
+                        readByFirst[i] = allAnyBefore;
+                        overtaken[i] |= host.Window.MayActivate(item);
+                    }
+                    allAnyBefore = false;
+                    uses[i] += item.valueRange() is not null ? 2 : 1;
+                    if (WhenPhraseBinder.IsPartialExpression(host, item)) partial[i] = true;
+                    else otherwiseRead[i] = true;
+                }
+                first = false;
             }
-        return new SubjectUsage(uses, readByFirst, overtaken, AssignedItsValue: otherwiseRead || !partial);
+        var usages = new SubjectUsage[n];
+        for (int i = 0; i < n; i++) usages[i] = new SubjectUsage(uses[i], readByFirst[i], overtaken[i], AssignedItsValue: otherwiseRead[i] || !partial[i]);
+        return usages;
     }
 
     /// <summary>Whether checking is enabled, at the statement <paramref name="subject"/> belongs to, for a condition a reference to an item's content sets (§2023:14.6.13.2 GR1 to GR3).</summary>
@@ -376,13 +395,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         return ctx.EcState.Turn.Enabled("EC-DATA-INCOMPATIBLE", null, line) || ctx.EcState.Turn.Enabled("EC-DATA-NOT-FINITE", null, line);
     }
 
-    private static bool AllAnyBefore(Core.EvaluateWhenItemContext[] objects, int index)
-    {
-        for (int j = 0; j < index && j < objects.Length; j++) if (objects[j].ANY() is null) return false;
-        return true;
-    }
-
-    /// <summary>The §2023:14.9.13.4 GR3 usage profile of one selection subject, see <see cref="SubjectUsageOf"/>.</summary>
+    /// <summary>The §2023:14.9.13.4 GR3 usage profile of one selection subject, see <see cref="SubjectUsages"/>.</summary>
     internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool Overtaken, bool AssignedItsValue)
     {
         /// <summary>True unless the subject's one relational use is the first arm's, every earlier pair of that arm is ANY, and nothing activates before it, which is the only

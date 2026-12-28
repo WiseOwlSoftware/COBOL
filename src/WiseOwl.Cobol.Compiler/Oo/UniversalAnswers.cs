@@ -11,6 +11,7 @@ internal sealed class UniversalAnswers(EditionInfo edition)
 {
     private readonly Dictionary<(OoClassSymbol, ExternalizedMethodName, bool), IReadOnlyList<OoMethodSymbol>?> _answers = [];
     private readonly Dictionary<(OoClassSymbol, ExternalizedMethodName, bool), OoMethodSymbol?> _sections = [];
+    private readonly Dictionary<(OoClassSymbol, bool), HashSet<ExternalizedMethodName>> _namesHere = [];
 
     /// <summary>What a class's own universal dispatch asks for a name it can answer (<see cref="OoClassSymbol.NamesAnsweredHere"/>), or null when
     /// the dispatch it inherits answers it. Several methods of the name an invocation can bind are asked here, in resolution order
@@ -27,7 +28,8 @@ internal sealed class UniversalAnswers(EditionInfo edition)
 
     private IReadOnlyList<OoMethodSymbol>? Find(OoClassSymbol cls, ExternalizedMethodName key, bool factory)
     {
-        if (!cls.NamesAnsweredHere(factory).Contains(key)) return null;
+        if (!_namesHere.TryGetValue((cls, factory), out var here)) _namesHere.Add((cls, factory), here = [.. cls.NamesAnsweredHere(factory)]);
+        if (!here.Contains(key)) return null;
         var candidates = MethodRoster.Of(cls, factory).Candidates(key);
         if (candidates.Count > 1) return candidates;
         if (candidates is not [{ Standard: StandardMethod.None } only] || cls.SelfCallReach(0, only.Slot) is not { } bound) return null;

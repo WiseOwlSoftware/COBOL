@@ -34,6 +34,7 @@ internal sealed partial class IlReferences
     private readonly IlModule _module;
     private readonly ReferenceImporter _imports;
     private readonly string _namespace;
+    private readonly ModuleTypeKeys _typeKeys = new();
     private readonly Dictionary<string, IlTypeDef> _types = new(StringComparer.Ordinal);
     private readonly Dictionary<string, TypeDecl> _declarations = new(StringComparer.Ordinal);
     private readonly Dictionary<IlTypeDef, string> _keyOf = new(ReferenceEqualityComparer.Instance);
@@ -83,12 +84,15 @@ internal sealed partial class IlReferences
 
     // ── the module's own definitions ─────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Record that <paramref name="qualifiedName"/> (<c>Outer.Inner</c>) is <paramref name="definition"/>, declared by <paramref name="declaration"/>.</summary>
-    public void Declare(string qualifiedName, TypeDecl declaration, IlTypeDef definition)
+    /// <summary>Record that <paramref name="declaration"/> inside the type whose key is <paramref name="outerKey"/> (null at the module's top level) is <paramref name="definition"/>, and
+    /// return its key (<see cref="ModuleTypeKeys"/>).</summary>
+    public string Declare(string? outerKey, TypeDecl declaration, IlTypeDef definition)
     {
+        string qualifiedName = _typeKeys.Declare(declaration, outerKey);
         _types.Add(qualifiedName, definition);
         _keyOf.Add(definition, qualifiedName);
         _declarations.Add(qualifiedName, declaration);
+        return qualifiedName;
     }
 
     /// <summary>Record the method <paramref name="definition"/> of <paramref name="type"/> under the identity a <see cref="MethodRef"/> names it by.</summary>
@@ -102,7 +106,7 @@ internal sealed partial class IlReferences
     /// names every type as the one it is nested in does.</summary>
     public void Enter(TypeDecl declaration, IlTypeDef definition)
     {
-        string? scope = declaration.Nested.IsEmpty ? ModuleTypeKeys.Enclosing(_keyOf[definition]) : _keyOf[definition];
+        string? scope = declaration.Nested.IsEmpty ? _typeKeys.Enclosing(_keyOf[definition]) : _keyOf[definition];
         if (scope == _scope) return;
         _scope = scope;
         _keys.Clear();
@@ -115,7 +119,7 @@ internal sealed partial class IlReferences
     /// <summary>The key of the module type <paramref name="name"/> names in the scope in force.</summary>
     private string KeyOf(string name)
     {
-        if (!_keys.TryGetValue(name, out string? key)) _keys.Add(name, key = ModuleTypeKeys.Resolve(name, _scope, _types.ContainsKey));
+        if (!_keys.TryGetValue(name, out string? key)) _keys.Add(name, key = _typeKeys.Resolve(name, _scope));
         return key;
     }
 
@@ -324,21 +328,47 @@ internal sealed partial class IlReferences
     /// Each interface is asked once, however many of the others extend it.</summary>
     public bool InterfaceDeclares(ImmutableArray<EmitType> faces, string name, ImmutableArray<EmitType> parameters, EmitType returns)
     {
+        if (faces != _askedFaces) (_askedFaces, _askedClosure) = (faces, FacesOf(faces));
         var asked = new HashSet<string>(StringComparer.Ordinal);
-        return faces.Any(face => InterfaceDeclares(face, name, parameters, returns, asked));
+        foreach (EmitType face in _askedClosure)
+            if (InterfaceDeclares(face, name, parameters, returns, asked)) return true;
+        return false;
     }
 
-    private bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns, HashSet<string> asked) => asked.Add(IdentityOf(face)) && face switch
+    private bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns, HashSet<string> asked)
     {
-        RuntimeType r => RuntimeInterfaceDeclares(TypeKey(r), name, parameters, returns),
-        ModuleType m when DeclarationOf(m) is { } decl =>
-            decl.Methods.Any(x => !x.IsStatic && x.Name == name && EmitTypeText.Same(x.Return, returns) && x.Parameters.Length == parameters.Length
-                    && x.Parameters.Select(p => p.SignatureType).Zip(parameters).All(pair => EmitTypeText.Same(pair.First, pair.Second)))
-                || (parameters.IsEmpty && decl.Properties.Any(x => !x.IsStatic && x.GetterName == name && EmitTypeText.Same(x.Type, returns)))
-                || decl.Interfaces.Any(inherited => InterfaceDeclares(inherited, name, parameters, returns, asked)),
-        ModuleType m when _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) => ForeignInterfaceDeclares(home, name, parameters, returns, asked),
-        _ => false,
-    };
+        if (face is RuntimeType r) return RuntimeInterfaceDeclares(TypeKey(r), name, parameters, returns);
+        if (face is not ModuleType m) return false;
+        if (DeclarationOf(m) is not { } decl) return _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) && asked.Add(IdentityOf(m)) && ForeignInterfaceDeclares(home, name, parameters, returns, asked);
+        if (!_membersOf.TryGetValue(decl, out var members))
+            _membersOf.Add(decl, members = (decl.Methods.Where(static x => !x.IsStatic).ToLookup(static x => x.Name, StringComparer.Ordinal),
+                decl.Properties.Where(static x => !x.IsStatic).ToLookup(static x => x.GetterName, StringComparer.Ordinal)));
+        return members.Methods[name].Any(x => EmitTypeText.Same(x.Return, returns) && x.Parameters.Length == parameters.Length
+                && x.Parameters.Select(p => p.SignatureType).Zip(parameters).All(pair => EmitTypeText.Same(pair.First, pair.Second)))
+            || (parameters.IsEmpty && members.Getters[name].Any(x => EmitTypeText.Same(x.Type, returns)));
+    }
+
+    /// <summary>The instance methods and getters each interface of this module declares, by name, and the interfaces of the type asked about last with all that they inherit: every method of a
+    /// type is asked of them.</summary>
+    private readonly Dictionary<TypeDecl, (ILookup<string, MethodDecl> Methods, ILookup<string, PropertyDecl> Getters)> _membersOf = new(ReferenceEqualityComparer.Instance);
+    private ImmutableArray<EmitType> _askedFaces;
+    private IReadOnlyList<EmitType> _askedClosure = [];
+
+    /// <summary><paramref name="faces"/> and the interfaces they inherit through the interfaces of this module, each once. What an interface of the runtime or of another assembly inherits is
+    /// not among them.</summary>
+    private List<EmitType> FacesOf(ImmutableArray<EmitType> faces)
+    {
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        var closure = new List<EmitType>();
+        foreach (EmitType face in faces)
+        {
+            if (!known.Add(IdentityOf(face))) continue;
+            closure.Add(face);
+            foreach (Inherited inherited in InheritedBy(face))
+                if (inherited.Face is { } next && known.Add(inherited.Identity)) closure.Add(next);
+        }
+        return closure;
+    }
 
     /// <summary>Whether the runtime interface keyed <paramref name="face"/>, or one it inherits, holds the instance method in the catalogue.</summary>
     private bool RuntimeInterfaceDeclares(string face, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
@@ -375,36 +405,56 @@ internal sealed partial class IlReferences
     public IReadOnlyList<IlType> InheritedInterfaces(ImmutableArray<EmitType> declared)
     {
         var known = new HashSet<string>(declared.Select(IdentityOf), StringComparer.Ordinal);
-        var followed = new HashSet<string>(StringComparer.Ordinal);
         var inherited = new List<IlType>();
+        foreach (EmitType face in declared)
+            foreach (Inherited next in InheritedBy(face))
+                if (known.Add(next.Identity)) inherited.Add(next.Type());
+        return inherited;
+    }
+
+    /// <summary>An inherited interface: what tells it from every other (<see cref="IdentityOf"/>), its type in the seam, and the tree's type of it where an interface of this module names it.</summary>
+    private readonly record struct Inherited(string Identity, Func<IlType> Type, EmitType? Face);
+
+    private readonly Dictionary<string, List<Inherited>> _inheritedBy = new(StringComparer.Ordinal);
+
+    /// <summary>The interfaces <paramref name="face"/> inherits, at any distance, each once, one it names before those that one inherits; a runtime interface is the first of its own.
+    /// Found once for each interface: an interface names all that it inherits, and every class of a hierarchy has those of the classes above it.</summary>
+    private List<Inherited> InheritedBy(EmitType face)
+    {
+        string identity = IdentityOf(face);
+        if (_inheritedBy.TryGetValue(identity, out var found)) return found;
+        var known = new HashSet<string>(StringComparer.Ordinal);
+        var inherited = new List<Inherited>();
+        void Add(Inherited next)
+        {
+            if (known.Add(next.Identity)) inherited.Add(next);
+        }
         void Foreigns(TypeRef home)
         {
             foreach (TypeRef next in Foreign(home).Type.Interfaces.Select(HomeOf))
                 if (!_catalogs.ContainsKey(next.Assembly)) Runtime(Key(next.Assembly, Qualified(next)));
-                else if (known.Add(Foreign(next).Type.Text))
+                else if (!known.Contains(Foreign(next).Type.Text))
                 {
-                    inherited.Add(SignatureReader.Type(_imports, _module, Foreign(next).Type.Text));
+                    Add(new(Foreign(next).Type.Text, () => SignatureReader.Type(_imports, _module, Foreign(next).Type.Text), null));
                     Foreigns(next);
                 }
         }
         void Runtime(string key)
         {
-            foreach (string next in InterfaceClosure(key))
-                if (known.Add(next)) inherited.Add(SignatureReader.Type(_imports, _module, CatalogTypes.Value[next]));
+            foreach (string next in InterfaceClosure(key)) Add(new(next, Catalogued(next), null));
         }
-        void Bases(EmitType face)
-        {
-            if (!followed.Add(IdentityOf(face))) return;
-            if (DeclarationOf(face) is { } declaration)
-                foreach (EmitType next in declaration.Interfaces)
-                {
-                    if (next is not RuntimeType && known.Add(IdentityOf(next))) inherited.Add(Type(next));
-                    Bases(next);
-                }
-            else if (face is ModuleType m && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) Foreigns(home);
-            else Runtime(TypeKey(face));
-        }
-        foreach (EmitType face in declared) Bases(face);
+        Func<IlType> Catalogued(string key) => () => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]);
+        if (DeclarationOf(face) is { } declaration)
+            foreach (EmitType next in declaration.Interfaces)
+            {
+                string named = IdentityOf(next);
+                if (known.Contains(named)) continue;   // inherited by one before it, and so is all that it inherits
+                Add(new(named, next is RuntimeType ? Catalogued(named) : () => Type(next), next));
+                foreach (Inherited further in InheritedBy(next)) Add(further);
+            }
+        else if (face is ModuleType m && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) Foreigns(home);
+        else Runtime(TypeKey(face));
+        _inheritedBy.Add(identity, inherited);
         return inherited;
     }
 

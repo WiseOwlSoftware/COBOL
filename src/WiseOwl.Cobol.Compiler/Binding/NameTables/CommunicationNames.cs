@@ -40,6 +40,9 @@ internal sealed class CommunicationNames(ElementEntries entries, CommunicationSl
         return fieldNames.Any(n => n.Key != field && NameKeys.Key(n.Value) == key);
     }
 
+    /// <summary>Whether <paramref name="word"/> is a cd-name of this element.</summary>
+    internal bool IsCdName(string word) => _cds.ContainsKey(NameKeys.Key(word));
+
     /// <summary>Whether <paramref name="qualifier"/>, written as the outermost qualifier of a data reference, is a cd-name
     /// (ISO/IEC 1989:2002 8.4.1.1.1's file-cd-report-qualifier), and if so whether its communication description describes
     /// the record <paramref name="root"/>; null when the word is no cd-name.</summary>

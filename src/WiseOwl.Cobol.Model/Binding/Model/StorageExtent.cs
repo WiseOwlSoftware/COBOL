@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// reference modification with a run-time bound answers <see langword="null"/>, and a null is "not provably overlapping",
 /// never "disjoint". An operand under OCCURS has no one extent (<see cref="OfItem"/> answers null); the storage of all its
 /// occurrences is <see cref="OfEveryOccurrence"/>.</para>
-/// <para>The geometry is <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem)"/>'s (the one offset walk the SORT/MERGE key
+/// <para>The geometry is <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem, RecordOffsets)"/>'s (the one offset walk the SORT/MERGE key
 /// windows already ride) so the answer cannot disagree with the emitted record layout.</para></summary>
 /// <param name="Area">The storage area's identity: the REDEFINES class's canonical item when the record belongs to
 /// one (a secondary 01 that redefines the first shares its area), otherwise the 01 record itself.</param>
@@ -29,15 +29,15 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// literals (<see cref="StorageExtent.OfStore"/>), so a store into a part of a record or REDEFINES that touches no byte of
     /// the control data item alters nothing. Where the store's extent is a run-time quantity the whole item stands: the Parent
     /// chain and every occurrence, since the store may reach any of it. An unprovable control extent (a variable-length item)
-    /// is asked by the Parent chain alone.</summary>
-    public static bool SameStorageLine(Place stored, DataItem b)
+    /// is asked by the Parent chain alone. <paramref name="offsets"/> keeps the layout of each record between the questions of one asker.</summary>
+    internal static bool SameStorageLine(Place stored, DataItem b, RecordOffsets? offsets = null)
     {
-        var bExtent = StorageExtent.OfItem(b);
-        if (bExtent is { } control && StorageExtent.OfStore(stored) is { } exact) return exact.Overlaps(control);
+        var bExtent = StorageExtent.OfItem(b, offsets);
+        if (bExtent is { } control && StorageExtent.OfStore(stored, offsets) is { } exact) return exact.Overlaps(control);
         var a = stored.Item;
         for (var x = b; x is not null; x = x.Parent) if (ReferenceEquals(x, a)) return true;
         for (var x = a.Parent; x is not null; x = x.Parent) if (ReferenceEquals(x, b)) return true;
-        return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a) is { } every && every.Overlaps(whole);
+        return bExtent is { } whole && StorageExtent.OfEveryOccurrence(a, offsets) is { } every && every.Overlaps(whole);
     }
 
     /// <summary>The exact answer for a rule that refuses: do the storage areas two references name certainly share a byte, whatever
@@ -144,7 +144,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// <summary>The static extent of <paramref name="place"/>, or null when it is not provable (see the type's
     /// summary). A reference modification narrows its inner extent by its literal bounds (§2023:8.4.3.3.4 GR5);
     /// the image decorators keep their inner item's extent.</summary>
-    public static StorageExtent? Of(Place place) => Of(place, OfItem);
+    public static StorageExtent? Of(Place place) => Of(place, static item => OfItem(item));
 
     /// <summary>The storage a reference names, for a rule that forbids two references to "the same storage area" whatever
     /// form either is written in (§1985:VII.4.7.3 SR1: "Record-name-1 and identifier-1 must not reference the
@@ -153,15 +153,15 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// names that occurrence, <see cref="OfOnlyOccurrence"/>) and a level-66 THROUGH alias (the span it renames,
     /// §2023:13.18.45.4 GR2). Null when not provable: a reference whose extent is a run-time quantity (a variable reference
     /// modifier, a subscript into a table of several occurrences) is outside a syntax rule.</summary>
-    public static StorageExtent? OfReference(Place place) =>
-        place is RenamesPlace alias ? OfItem(alias.AliasItem) : Of(place, OfOnlyOccurrence);
+    internal static StorageExtent? OfReference(Place place, RecordOffsets? offsets = null) =>
+        place is RenamesPlace alias ? OfItem(alias.AliasItem, offsets) : Of(place, item => OfOnlyOccurrence(item, offsets));
 
     /// <summary>The storage of <paramref name="item"/> when it has exactly one occurrence: <see cref="OfItem"/> for an item no
     /// OCCURS clause governs, and the one occurrence of a table element whose every OCCURS level (its own and its ancestors')
     /// has a maximum of one; null otherwise.</summary>
-    public static StorageExtent? OfOnlyOccurrence(DataItem item) =>
-        !item.IsTableElement ? OfItem(item)
-        : OfEveryOccurrence(item) is { } every && every.Levels.All(level => level.Count == 1) ? every.First : null;
+    internal static StorageExtent? OfOnlyOccurrence(DataItem item, RecordOffsets? offsets = null) =>
+        !item.IsTableElement ? OfItem(item, offsets)
+        : OfEveryOccurrence(item, offsets) is { } every && every.Levels.All(level => level.Count == 1) ? every.First : null;
 
     private static StorageExtent? Of(Place place, Func<DataItem, StorageExtent?> ofItem) => place switch
     {
@@ -191,29 +191,29 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// every subscript is a literal inside its OCCURS bound, and a reference modification narrows that by its literal bounds.
     /// Null when the extent is a run-time quantity (a variable subscript or bound) or not provable: the caller then asks
     /// the whole item, every occurrence, since the store may reach any of it.</summary>
-    public static StorageExtent? OfStore(Place place) => place switch
+    internal static StorageExtent? OfStore(Place place, RecordOffsets? offsets = null) => place switch
     {
-        MemberPlace { MemberItem.IsTableElement: true } m => OfLiteralOccurrence(m),
+        MemberPlace { MemberItem.IsTableElement: true } m => OfLiteralOccurrence(m, offsets),
         // A Tier-B view is a (class offset, width) window, and the offset counts from the CLASS's first byte, not the 01 record's:
         // place it by the view item's record position plus how far the window lies past the item's first occurrence in its class.
-        RedefViewPlace { Coding: null, Offset.ConstantValue: { } offset } v => OfViewWindow(v, offset),
-        NumericImagePlace n => OfStore(n.Inner),
-        GroupImagePlace g => OfStore(g.Inner),
-        RefModPlace r => OfStore(r.Inner) is { } inner ? Narrow(inner, r) : null,
-        _ => OfReference(place),
+        RedefViewPlace { Coding: null, Offset.ConstantValue: { } offset } v => OfViewWindow(v, offset, offsets),
+        NumericImagePlace n => OfStore(n.Inner, offsets),
+        GroupImagePlace g => OfStore(g.Inner, offsets),
+        RefModPlace r => OfStore(r.Inner, offsets) is { } inner ? Narrow(inner, r) : null,
+        _ => OfReference(place, offsets),
     };
 
-    private static StorageExtent? OfViewWindow(RedefViewPlace v, long offset)
+    private static StorageExtent? OfViewWindow(RedefViewPlace v, long offset, RecordOffsets? offsets)
     {
-        if (v.ViewItem.Class is null || v.Width <= 0 || OfEveryOccurrence(v.ViewItem) is not { } every) return null;
+        if (v.ViewItem.Class is null || v.Width <= 0 || OfEveryOccurrence(v.ViewItem, offsets) is not { } every) return null;
         long shift = offset - v.ViewItem.ClassOffset;   // the occurrence displacement: 0 for the item's first occurrence
         long start = every.First.Start + shift;
         return shift >= 0 && start <= int.MaxValue ? new StorageExtent(every.First.Area, (int)start, v.Width) : null;
     }
 
-    private static StorageExtent? OfLiteralOccurrence(MemberPlace m)
+    private static StorageExtent? OfLiteralOccurrence(MemberPlace m, RecordOffsets? offsets)
     {
-        if (OfEveryOccurrence(m.MemberItem) is not { } every) return null;
+        if (OfEveryOccurrence(m.MemberItem, offsets) is not { } every) return null;
         // Each subscript the path evaluates, outermost first, is one OCCURS level of the item; a dynamic or cell table is not.
         var segments = m.Path.Segments;
         if (segments.Any(s => s is DynTableSegment or CellTableSegment)) return null;
@@ -230,13 +230,13 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
 
     /// <summary>The static extent of one data item (its whole occurrence), or null when not provable (see the type's
     /// summary). A level-66 alias is the storage of its data-name-2 (§2023:13.18.45.4 GR1) or, with THROUGH, the span its
-    /// synthesized alphanumeric picture covers from data-name-2's first byte (GR2): <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem)"/>
+    /// synthesized alphanumeric picture covers from data-name-2's first byte (GR2): <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem, RecordOffsets)"/>
     /// places it at data-name-2 and its width is the span's.</summary>
-    public static StorageExtent? OfItem(DataItem item)
+    internal static StorageExtent? OfItem(DataItem item, RecordOffsets? offsets = null)
     {
         if (!IsProvable(item)) return null;
         DataItem area = AreaOf(item);
-        return RecordLayout.OffsetInRecord(area, item) is { } off
+        return RecordLayout.OffsetInRecord(area, item, offsets) is { } off
             ? new StorageExtent(area, off, RecordLayout.PhysicalOccurrenceWidth(item))
             : null;
     }
@@ -246,9 +246,9 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// the stride and count of each OCCURS level, so a rule that asks whether any occurrence shares storage with another
     /// extent (a redefinition "of any part" of an item, §1985:XIII.3.20.3 SR5c) has an exact answer. Null when not
     /// provable (see the type's summary).</summary>
-    public static OccurrenceExtents? OfEveryOccurrence(DataItem item)
+    internal static OccurrenceExtents? OfEveryOccurrence(DataItem item, RecordOffsets? offsets = null)
     {
-        if (!item.IsTableElement) return OfItem(item) is { } single ? new OccurrenceExtents(single, []) : null;
+        if (!item.IsTableElement) return OfItem(item, offsets) is { } single ? new OccurrenceExtents(single, []) : null;
         if (!IsProvable(item)) return null;
         // The occurrence strides, outermost first, and the outermost table's parent, which has one position.
         var levels = new List<OccurrenceLevel>();
@@ -261,9 +261,9 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         }
         if (outerParent is null) return null;
         DataItem area = AreaOf(item);
-        if (RecordLayout.OffsetInRecord(area, outerParent) is not { } parentOff
-            || RecordLayout.OffsetInRootWithEveryIndexOne(outerParent) is not { } parentInRoot
-            || RecordLayout.OffsetInRootWithEveryIndexOne(item) is not { } itemInRoot) return null;
+        if (RecordLayout.OffsetInRecord(area, outerParent, offsets) is not { } parentOff
+            || RecordLayout.OffsetInRootWithEveryIndexOne(outerParent, offsets) is not { } parentInRoot
+            || RecordLayout.OffsetInRootWithEveryIndexOne(item, offsets) is not { } itemInRoot) return null;
         return new OccurrenceExtents(
             new StorageExtent(area, parentOff + itemInRoot - parentInRoot, RecordLayout.PhysicalOccurrenceWidth(item)), levels);
     }
