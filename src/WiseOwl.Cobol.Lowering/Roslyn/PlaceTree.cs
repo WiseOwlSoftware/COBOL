@@ -543,8 +543,9 @@ internal sealed partial class PlaceTree
 
     /// <summary><paramref name="p"/> as a view of characters, of national positions or of an elementary item's bits, whose parts are read and stored where they stand, or null when it is none. The same test
     /// serves a slice (§2023:8.4.3.3.4 GR5) and, of a view of characters (<see cref="CharactersInPlace"/>), the receiver of a STRING and the sender of an UNSTRING; the other form of storage reached
-    /// in place is the carrier of a formal (<see cref="FormalInPlace"/>). A numeric item is not one, nor a boolean item whose subscript may select no occurrence: its read is then its zeros (<see cref="Read"/>), which no area holds.</summary>
-    private PartwiseView? ViewInPlace(Place p, AccessDir dir) => p switch
+    /// in place is the carrier of a formal (<see cref="FormalInPlace"/>). A numeric item is not one, nor a boolean item whose subscript may select no occurrence: its read is then its zeros (<see cref="Read"/>), which no area holds.
+    /// <paramref name="atMaximum"/> gives an occurs-depending group its maximum length, as an argument passed BY REFERENCE has (§2023:14.8.2.2).</summary>
+    private PartwiseView? ViewInPlace(Place p, AccessDir dir, bool atMaximum = false) => p switch
     {
         RedefViewPlace { Coding: null } v when HoldsCharacters(v.Item, CanSelectNone(v)) => new(v, CharacterKernels, WindowStart(v), _b.Constant(Int, v.Width)),
         RedefViewPlace { Coding: NationalWindow national } v when HoldsCharacters(v.Item, CanSelectNone(v)) => new(v, NationalKernels, Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
@@ -552,8 +553,8 @@ internal sealed partial class PlaceTree
         // a dynamic-length item's content stands in a cell of its own and is as long as it is now (§2023:8.5.1.10.4)
         RedefViewPlace { Coding: DynSlotWindow slot } v => DynamicInPlace(v, slot, dir),
         // an occurs-depending group is as long as its current extent, or its maximum where it receives data-name-1 with the rest (§2023:13.18.38.4 GR8)
-        OdoGroupPlace o => ViewInPlace(o.Inner, dir) is not { } whole ? null : PlaceFacts.UsesCurrentExtent(o, dir) ? whole with { Size = CurrentPositions(o) } : whole,
-        GroupImagePlace or BitImagePlace or NatImagePlace => ViewInPlace(((PlaceDecorator)p).Inner, dir),
+        OdoGroupPlace o => ViewInPlace(o.Inner, dir, atMaximum) is not { } whole ? null : !atMaximum && PlaceFacts.UsesCurrentExtent(o, dir) ? whole with { Size = CurrentPositions(o) } : whole,
+        GroupImagePlace or BitImagePlace or NatImagePlace => ViewInPlace(((PlaceDecorator)p).Inner, dir, atMaximum),
         // a level-66 THROUGH alias of items in one area is a window of it (§2023:13.18.45.4 GR2)
         RenamesPlace when PlaceFacts.Window(p) is { } span => ViewInPlace(span, dir),
         _ => null,
@@ -696,16 +697,18 @@ internal sealed partial class PlaceTree
 
     /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is, or a
     /// reference-modified part of such a view or of a formal (<c>TextViews.SliceCarrier</c>); null when
-    /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).</summary>
-    public EmitExpr? CharactersCarrier(Place p) => p switch
+    /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).
+    /// "For an argument ... described as an occurs-depending group item passed by reference, the maximum length is used" (§2023:14.8.2.2); a slice of it is of the group's
+    /// current extent (<paramref name="atMaximum"/> false).</summary>
+    public EmitExpr? CharactersCarrier(Place p, bool atMaximum = true) => p switch
     {
         // a formal passed on is the carrier it came in, so the depth is one however many activations pass it on
         MemberPlace formal when FormalInPlace(formal) => FormalCarrier(formal),
-        RefModPlace slice => CharactersCarrier(slice.Inner) is { } whole ? SliceCarrier(whole, slice) : null,
+        RefModPlace slice => CharactersCarrier(slice.Inner, atMaximum: false) is { } whole ? SliceCarrier(whole, slice) : null,
         RedefViewPlace { Coding: DynSlotWindow slot } v => PlaceFacts.RecordsReceipt(v) ? null
             : _b.Call(RuntimeRefs.StorageCell.DynCarrier, Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(slot.Ordinal), _b.Constant(Int, v.ViewItem.DynMaxSize),
                 _b.Constant(Bool, v.ViewItem.ImageUnit > 1)),
-        _ => ViewInPlace(p, AccessDir.Receiving) is { View: { Cell: { } cell } view } v && !PlaceFacts.RecordsReceipt(view)
+        _ => ViewInPlace(p, AccessDir.Receiving, atMaximum) is { View: { Cell: { } cell } view } v && !PlaceFacts.RecordsReceipt(view)
             ? _b.Call(v.Kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null,
     };
 
