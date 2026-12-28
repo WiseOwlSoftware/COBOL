@@ -96,6 +96,7 @@ internal static class SourceUnitShape
 
         // The unit as a container: only a program-definition prints the slot, and the slot is inside the
         // procedure-division bracket (`[ procedure-division [ program-definition ] … ]`) from 2002 on.
+        // Where a unit lacks the end marker it must have, the units after it read as contained in it: the missing marker is the one error.
         var nested = unit.nestedProgram();
         foreach (var contained in nested)
             if (!format.MayContain && unit.endProgramHeader() is not null)

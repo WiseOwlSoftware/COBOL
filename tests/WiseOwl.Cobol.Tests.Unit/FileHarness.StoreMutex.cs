@@ -18,8 +18,8 @@ public static partial class FileHarness
     /// whether ANOTHER handle holds it. The answer is the host's, so a failing host fails the test here.</summary>
     public static bool MutexHeld(string host, bool writable = false)
     {
-        using var probe = new FileStream(host, FileMode.Open, writable ? FileAccess.ReadWrite : FileAccess.Read,
-            FileShare.ReadWrite);
+        using var probe = HostStream.Open(host, FileMode.Open, writable ? FileAccess.ReadWrite : FileAccess.Read,
+            FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
         using var regions = HostRegionLocks.Open(probe.SafeFileHandle, host, writable);
         var answer = regions.HeldByAnother(HostRegionLocks.StoreMutexByte);
         Assert.True(answer is RegionLockResult.Held or RegionLockResult.Ok, $"the region host answered {answer}");

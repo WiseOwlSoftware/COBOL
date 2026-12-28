@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// Makes one compilation group of several sources (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md §6.2). Each source has been read
 /// and parsed alone, so no directive, reference format or REPLACE of one reaches another. The resultant texts are then written one after
 /// the other and parsed once more: the group's tree has one token stream, as the binder and the listing read it, and one line map.
-/// <para>A source's last program or function may have no end marker, which §2023:10.7.3 SR1 asks only of a unit that another follows.
+/// <para>A source's last program may have no end marker, which §2023:10.7.3 SR1 asks only of a program that another unit follows.
 /// The marker the join makes necessary is written into the joined text, at the last line of the source.</para>
 /// </summary>
 internal sealed class SourceJoin(FrontendOptions options)
@@ -94,13 +94,13 @@ internal sealed class SourceJoin(FrontendOptions options)
 
     private static int LastWrittenLine(SourceLineMap map) => map.Origins is [.., var last] ? last.Origin.Line : 1;
 
-    /// <summary>The end markers the source's last program or function lacks, innermost first. A contained program always has its own.</summary>
+    /// <summary>The end marker the source's last unit lacks, where the unit is a program definition: the other formats of §2023:10.6.1 (a function, a
+    /// prototype) print theirs without brackets, so a source without it is in error and stays so. A contained program always has its own.</summary>
     private static IEnumerable<string> MissingEndMarkers(Core.CompilationGroupContext? tree)
     {
         if (tree?.children?.OfType<ParserRuleContext>().LastOrDefault() is not Core.ProgramUnitContext unit || unit.endProgramHeader() is not null) yield break;
-        var body = unit.identificationDivision()?.identificationBody();
-        if (body?.programIdParagraph()?.programName() is { } program) yield return $"END PROGRAM {Written(program)}.";
-        else if (body?.functionIdParagraph()?.programName() is { } function) yield return $"END FUNCTION {Written(function)}.";
+        if (unit.identificationDivision()?.identificationBody()?.programIdParagraph() is { } id && id.prototypePhrase() is null && id.programName() is { } program)
+            yield return $"END PROGRAM {Written(program)}.";
     }
 
     private static string Written(ParserRuleContext name) => CobolWordRule.WrittenSpelling(name, name.GetText());
