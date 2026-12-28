@@ -57,9 +57,9 @@ internal static class ProcedureBindPass
         // §2023:8.4.6.8's containing-program spelling), recorded in the symbol table.
         RepositoryPrototypeBinder.ResolvePrograms(data, unit, session.Repository, unit.SourcePosition, session.Binders);
         binder.Ec.ConfigureEc(session.Checking, session.DirectiveSites, unit.Name);   // the EC bind context (TURN fold + directive sites + §2023:15.30 location element)
-        // The temporaries each container's screen of its GLOBAL validation clauses made: its procedure phase has run (containers bind first).
-        InheritStep.BridgeScreenTemps(unit, session.Binders);
         unit.Bound = binder.ProcedureDivision.Bind(session.Sources.Of(unit));
+        // The temporaries the screen of the unit's GLOBAL validation clauses made are bridged like its GLOBAL roots (containers bind first).
+        InheritStep.OfferScreenTemps(unit, session.Binders);
         // The unit as a source element, keyed by its IDENTIFICATION DIVISION: the one node a contained program
         // shares with the synthetic unit context its binder is built over (SourceUnitForest.Reparent adopts the children).
         if (session.Sources.Of(unit).identificationDivision() is { } identification)

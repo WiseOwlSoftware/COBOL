@@ -62,7 +62,7 @@ public sealed class StorageTierSlice
     /// through the chain of containing instances, and from the last of them its static storage for a static item
     /// (<see cref="IsStaticMember"/>).
     /// Every place a contained program reaches into a container's data asks here: the GLOBAL bridges
-    /// (<c>LinkageBinder.GlobalBridgesOf</c>, through <c>InheritStep.Merge</c> and <c>InheritStep.BridgeScreenTemps</c>).
+    /// (<see cref="Bound.GlobalMembers.BridgeFrom"/>).
     /// The answer is structure, which each backend states.</summary>
     public ContainerAnchor AnchorOf(string csMember, int depth) =>
         IsStaticMember(csMember) ? new ContainerAnchor.Static(depth) : new ContainerAnchor.Instance(depth);

@@ -282,7 +282,7 @@ public static class CobolDynString
 
     /// <summary><paramref name="current"/> at the length <paramref name="size"/> (GR39): shrinking drops the trailing positions, growing adds spaces unless the host cannot hand
     /// over the storage (GR38 third sentence).</summary>
-    private static string Resized(string? current, int size, ref bool notAvailable)
+    internal static string Resized(string? current, int size, ref bool notAvailable)
     {
         current ??= "";
         if (size <= current.Length) return current[..size];

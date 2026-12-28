@@ -40,6 +40,9 @@ instance ~[System.Runtime]System.Int32::ToString()string
 static [System.Runtime]System.String::op_Equality(string,string)bool
 static [System.Runtime]System.String::op_Inequality(string,string)bool
 #
+# A string switch of the IL printers finds its case by halving the ordered constants (IlBodyEmitter.Visit(StringSwitch)): string.CompareOrdinal is the order.
+static [System.Runtime]System.String::CompareOrdinal(string,string)i4
+#
 # The host entry and its published records (HostEntryEmitter, PublishedRecordEmitter): a record's image is composed in a char buffer
 # (new string(' ', n), ToCharArray, a member's characters copied into a span of it, new string(buffer)) and read back by Substring; a table's text
 # occurrences are filled with "" (Array.Fill); a dynamic-capacity table's occurrences are concatenated in a StringBuilder; a description's fresh cell is its factory's Invoke, a cell table's occurrences a Span read by index; an

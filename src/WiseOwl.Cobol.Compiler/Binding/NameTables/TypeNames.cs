@@ -70,18 +70,21 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>The container's own GLOBAL type declarations join this element's inherited ones (§2023:13.18.58.4 GR3), called for
-    /// each container nearest first, <paramref name="depth"/> containment levels out, so the nearest container's declaration of a name
-    /// is kept.</summary>
-    internal void InheritTypeDeclarations(TypeNames container, int depth)
+    /// each container nearest first, so the nearest container's declaration of a name is kept.</summary>
+    internal void InheritTypeDeclarations(TypeNames container)
     {
         foreach (var (name, declaration) in container._ownTypeNames)
         {
-            if (!declaration.Writes(DataClauseKind.Global)) continue;
+            if (!IsOffered(declaration)) continue;
             _inheritedTypeNames.TryAdd(name, declaration);
             _inheritedDeclarations.Add(declaration);
-            foreach (var item in RecordTree.SelfAndDescendantsOf(declaration)) forest.Inherit(item, depth);
         }
     }
+
+    /// <summary>The type declarations of this element that a program it contains can name.</summary>
+    internal IEnumerable<DataItem> GlobalDeclarations => _ownTypeNames.Values.Where(IsOffered);
+
+    private static bool IsOffered(DataItem declaration) => declaration.Writes(DataClauseKind.Global);
 
     /// <summary>The type declaration the type-name <paramref name="carrier"/> holds as text names (<paramref name="which"/>), in the
     /// scope of the element whose entry writes it, or null when it names none (the caller states the

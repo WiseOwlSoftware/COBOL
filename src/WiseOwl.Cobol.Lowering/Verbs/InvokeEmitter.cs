@@ -257,7 +257,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             case InvokeForm.SuperOf:
                 return calls.SuperCall(b, tree.Self, m, calls.InvokedMethod(inv, m, null), entry: inv.Form is InvokeForm.Super, args);
             case InvokeForm.Self:
-                return b.Call(calls.InvokedMethod(inv, m, null), b.Load(b.ThisAt(tree.Self)), args);
+                return calls.SelfCall(b, tree.Self, inv, m, args);
             case InvokeForm.Factory:
             {
                 var factory = b.Call(ObjectNodes.FactoryInstanceGetter(ObjectNodes.FactoryClassOf(inv.ClassClrName)), null);

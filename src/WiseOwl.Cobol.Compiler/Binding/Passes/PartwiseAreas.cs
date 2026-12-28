@@ -79,10 +79,11 @@ internal static class PartwiseAreas
             : RecordLayout.ExactByteWidth(item) >= LeastPositions
                 && (item.IsDynamicTable || item.IsElementary && StrongTypeModel.StrongRoot(item) is { } strong && ActivationCrossing.LeafCarried(strong)));
 
-    /// <summary>Whether <paramref name="item"/>'s storage is its source element's own, in no storage of another kind.</summary>
+    /// <summary>Whether <paramref name="item"/>'s storage is its source element's own, in no storage of another kind. A linkage item is, unless it is a formal parameter, which
+    /// stands in its argument's storage (ISO §2023:14.2.3 GR8): the RETURNING item is the activation's own, which it delivers at return.</summary>
     private static bool HasOwnStorage(DataItem item) =>
-        item is { IsCompilerTemp: false, IsBased: false } && !item.Root.IsBased
-        && item.Root.RootSection is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.File;
+        item is { IsCompilerTemp: false, IsBased: false } && item.Root is { IsBased: false, ResidentCarrier: null, Class: not { BasedPointerField: not null } }
+        && item.Root.RootSection is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.File or EntrySection.Linkage;
 
     /// <summary>Whether <paramref name="item"/> is long enough (<paramref name="leastPositions"/>) and can be the one member of a class: storage of its element's own, in no class, every
     /// elementary item of which is laid out in bytes (<see cref="IsLaidOut"/>). A table has one area for its occurrences, whatever stands beside it: the items beside it stay as they

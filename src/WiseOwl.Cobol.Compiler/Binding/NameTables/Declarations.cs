@@ -159,7 +159,7 @@ internal sealed class Declarations
         {
             if (record.CobolName is not { } recordName || NameKeys.Key(recordName) != NameKeys.Key(name)) continue;
             // The record's own containment distance (a GLOBAL record under a non-GLOBAL FD has no file depth, §2023:13.18.27.3 SR1b).
-            int depth = _data.State.Inherited.DataRoots.First(r => ReferenceEquals(r.Root, record)).Depth;
+            int depth = _data.State.Forest.DeclaringDepth(record);
             return _table.NameSet.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is { } hider && hider.Depth < depth ? hider : null;
         }
         return null;
