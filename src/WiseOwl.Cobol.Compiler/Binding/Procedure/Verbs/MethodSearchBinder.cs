@@ -52,6 +52,10 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     /// each level.</summary>
     private readonly Dictionary<CobolParserCore.InlineMethodInvocationContext, BoundExpr> _onTrial = new(ReferenceEqualityComparer.Instance);
 
+    /// <summary>Told of each binding of an invocation against a method, on trial or not: the work a test counts. <see cref="AsyncLocal{T}"/>, so only the observing test's own
+    /// compilation reports here.</summary>
+    internal static readonly AsyncLocal<Action?> BindObserver = new();
+
     /// <summary>How many searches are open, one inside an argument of another.</summary>
     private int _searches;
 
@@ -124,9 +128,13 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
         }
 
         // A method of the standard class BASE has a call of its own (§2023:16.2).
-        BoundStatement Bind(OoMethodSymbol m) => m.Standard is not StandardMethod.None && search.Class is not null
-            ? host.MethodActivation.OoBindStandardInvoke(site, m, form, receiver, search.Containing is null ? search.Class : null, invokedWith)
-            : host.MethodActivation.OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
+        BoundStatement Bind(OoMethodSymbol m)
+        {
+            BindObserver.Value?.Invoke();
+            return m.Standard is not StandardMethod.None && search.Class is not null
+                ? host.MethodActivation.OoBindStandardInvoke(site, m, form, receiver, search.Containing is null ? search.Class : null, invokedWith)
+                : host.MethodActivation.OoBindResolvedInvoke(site, m, form, receiver, invokedWith);
+        }
 
         // Bound without a word, and without the steps its operands put ahead of the statement.
         BoundStatement Silently(OoMethodSymbol m)
