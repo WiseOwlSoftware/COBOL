@@ -60,6 +60,9 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Run whenever the run unit asks for the entry mutex of a physical file, before it holds it.</summary>
     internal Action? OnEntryMutex { get; init; }
 
+    /// <summary>Makes the endpoint a case watches the entry mutex through, from the endpoint the medium would answer.</summary>
+    internal Func<RegionLocks, RegionLocks>? EntryMutexThrough { get; init; }
+
     /// <summary>The handles opened for a purpose (<see cref="OpenAuxiliary"/>) that are still open: a statement that opened one
     /// closes it, whatever became of the statement.</summary>
     internal int LiveAuxiliaryHandles => _auxiliary.Count(s => !s.Closed);
@@ -273,6 +276,7 @@ internal sealed class FaultHostMedium : IHostMedium
         if (_dead) throw new Death();
         OnEntryMutex?.Invoke();
         var mutex = HostMedium.Production.EntryMutex(hostPath);
+        mutex = EntryMutexThrough?.Invoke(mutex) ?? mutex;
         _mutexes.Add(mutex);
         return mutex;
     }
@@ -282,6 +286,7 @@ internal sealed class FaultHostMedium : IHostMedium
         if (_dead) throw new Death();
         OnEntryMutex?.Invoke();
         var mutex = HostMedium.Production.KeptEntryMutex(hostPath);
+        mutex = EntryMutexThrough?.Invoke(mutex) ?? mutex;
         _mutexes.Add(mutex);
         return mutex;
     }
