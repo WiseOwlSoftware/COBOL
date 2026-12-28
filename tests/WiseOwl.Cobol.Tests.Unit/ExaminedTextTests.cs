@@ -66,6 +66,86 @@ public sealed class ExaminedTextTests
         Assert.Equal(cycles, CobolInspect.CyclesRun - ran);
     }
 
+    /// <summary>A statement that changes the text ends as soon, and gives back the positions it changed and no others, so what it copies and what is stored is what it examined.</summary>
+    [Fact]
+    public void AnInspectThatReplaces_CopiesThePartItChanges()
+    {
+        string pattern = "ab,", whole = string.Concat(Enumerable.Repeat(pattern, Length / 3));
+        foreach (var text in Forms(whole))
+        {
+            Assert.Equal(("z", 1, 1), Replaced(text, CobolInspect.ReplaceFirst, "a", "z"));
+            Assert.Equal(("z", 3, 3), Replaced(text, CobolInspect.ReplaceFirst, ",", "z"));
+            Assert.Equal(("z", whole.Length - 2, 3), Replaced(text, CobolInspect.ReplaceFirst, "a", "z", backward: true));
+            Assert.Equal(("zz", 1, 2), Replaced(text, CobolInspect.ReplaceLeading, "ab", "zz"));
+            Assert.Equal(("", 0, 1), Replaced(text, CobolInspect.ReplaceLeading, "b", "z"));
+            Assert.Equal(("**", 1, 2), Replaced(text, CobolInspect.ReplaceCharacters, null, "*", before: ","));
+            Assert.InRange(Copied(() =>
+            {
+                Assert.Equal("y", CobolInspect.ConvertedPart(text, "bc", "yz", ",", null, false, false, false, out int leftmost));
+                Assert.Equal(2, leftmost);
+            }), 0, 200);
+        }
+
+        // a text no position of which changes is examined to its end, and is the same text afterwards
+        Assert.Equal(0, Copied(() => Assert.Equal("", CobolInspect.ReplacedPart(Forms(whole)[1], [CobolInspect.ReplaceAll], ["q"], ["r"], [null], [null], false, null, false, out _))));
+        Assert.Same(whole, CobolInspect.Replace(whole, [CobolInspect.ReplaceAll], ["q"], ["r"], [null], [null]));
+        Assert.Same(whole, CobolInspect.Convert(whole, "q", "r", null, null));
+
+        static (string Part, int Leftmost, long Cycles) Replaced(ExaminedText text, int kind, string? pattern, string replacement, string? before = null, bool backward = false)
+        {
+            long ran = CobolInspect.CyclesRun;
+            string part = "";
+            int leftmost = 0;
+            Assert.InRange(Copied(() => part = CobolInspect.ReplacedPart(text, [kind], [pattern], [replacement], [before], [null], backward, null, false, out leftmost)), 0, 200);
+            return (part, leftmost, CobolInspect.CyclesRun - ran);
+        }
+    }
+
+    /// <summary>What the changed part leaves of the text is what the rules say of every position: the occurrences are taken from the first position of the scan on, each after the one before it
+    /// (§2023:14.9.22.4 GR8c; with BACKWARD from the position left of its leftmost character, NOTE 2), and CONVERTING is the REPLACING of each of its characters (GR20).</summary>
+    [Fact]
+    public void TheChangedPart_IsWhatReplacingEachOccurrenceLeaves()
+    {
+        var random = new Random(20231);
+        string Characters(int least, int most) => string.Concat(Enumerable.Range(0, random.Next(least, most + 1)).Select(_ => "abcd"[random.Next(random.Next(1, 5))]));
+        for (int n = 0; n < 4_000; n++)
+        {
+            string text = Characters(0, 300), pattern = Characters(1, 3), replacement = new string("xyz".AsSpan(0, pattern.Length)), from = Characters(1, 3), to = new string("xyz".AsSpan(0, from.Length));
+            bool backward = random.Next(2) == 0, all = random.Next(2) == 0;
+            string expected = OccurrenceAfterOccurrence(text, pattern, replacement, backward, all);
+            int kind = all ? CobolInspect.ReplaceAll : CobolInspect.ReplaceFirst;
+            Assert.Equal(expected, CobolInspect.Replace(text, [kind], [pattern], [replacement], [null], [null], backward));
+            string converted = CobolInspect.Replace(text, [.. from.Select(static _ => CobolInspect.ReplaceAll)], [.. from.Select(static c => c.ToString())], [.. to.Select(static c => c.ToString())],
+                new string?[from.Length], new string?[from.Length], backward);
+            foreach (var form in Forms(text))
+            {
+                string part = CobolInspect.ReplacedPart(form, [kind], [pattern], [replacement], [null], [null], backward, null, false, out int leftmost);
+                Assert.Equal(expected, With(text, part, leftmost));
+                part = CobolInspect.ConvertedPart(form, from, to, null, null, backward, false, false, out leftmost);
+                Assert.Equal(converted, With(text, part, leftmost));
+            }
+        }
+
+        static string With(string text, string part, int leftmost)
+        {
+            Assert.Equal(part.Length == 0, leftmost == 0);
+            return part.Length == 0 ? text : text.Remove(leftmost - 1, part.Length).Insert(leftmost - 1, part);
+        }
+
+        static string OccurrenceAfterOccurrence(string text, string pattern, string replacement, bool backward, bool all)
+        {
+            var after = text.ToCharArray();
+            for (int at = backward ? text.Length - 1 : 0; at >= 0 && at < text.Length;)
+            {
+                bool found = string.CompareOrdinal(text, at, pattern, 0, pattern.Length) == 0;
+                if (found) replacement.CopyTo(0, after, at, replacement.Length);
+                if (found && !all) break;
+                at += backward ? -1 : found ? pattern.Length : 1;
+            }
+            return new string(after);
+        }
+    }
+
     [Fact]
     public void AComparison_AnswersAsOnePositionAfterAnother()
     {

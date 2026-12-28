@@ -93,6 +93,7 @@ internal static class InPlaceText
         RuntimeRefs.CobolStringOps.StringTransfer, RuntimeRefs.CobolStringOps.DynStringTransfer, RuntimeRefs.CobolStringOps.UnstringExtract, RuntimeRefs.CobolStringOps.UnstringSkipRun,
         RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.StorageCell.DynStringTransfer,
         RuntimeRefs.CharacterArea.StringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer, RuntimeRefs.TextViews.StringTransfer, RuntimeRefs.CobolInspect.Tally,
+        RuntimeRefs.CobolInspect.ReplacedPart, RuntimeRefs.CobolInspect.ConvertedPart,
     ], ReferenceEqualityComparer.Instance);
 
     /// <summary>The call of <paramref name="target"/>, with every operand it only examines examined in place.</summary>

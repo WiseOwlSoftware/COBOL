@@ -100,6 +100,18 @@ public readonly struct ExaminedText
         else CobolBits.ReadWindow(_storage.Span, _firstBit + from, characters.Length).CopyTo(characters);
     }
 
+    /// <summary>Copy the characters from the zero-based <paramref name="from"/> on into <paramref name="characters"/>, which has room for no more than there are.</summary>
+    internal void CopyTo(int from, Span<char> characters)
+    {
+        if (!IsCharacters)
+        {
+            Decode(from, characters, referenced: true);
+            return;
+        }
+        CharactersCopied += characters.Length;
+        Characters.Slice(from, characters.Length).CopyTo(characters);
+    }
+
     /// <summary>The characters, as a string.</summary>
     [GeneratedCodeCallable]
     public string AsString() => Text(0, Length);

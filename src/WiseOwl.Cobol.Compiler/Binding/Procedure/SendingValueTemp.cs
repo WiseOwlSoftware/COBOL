@@ -117,7 +117,11 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
                 when !AlgebraicRanges.IsCounterRegister(computed.Expr):
                 return computed with { Expr = HoldValue(computed.Expr, at, forFloatReceiver) };
             default:
-                if (extent.InPlace && op is BoundFieldOperand { Place: var standing } && IsItsOwnValue(standing)) return null;
+                if (extent.InPlace && op is BoundFieldOperand { Place: var standing })
+                {
+                    if (IsItsOwnValue(standing)) return null;
+                    if (IsReadWhole(standing)) return window.RegisterAt(at, () => Identified(standing)) is { } identified ? new BoundFieldOperand(identified) : null;
+                }
                 return window.RegisterAt(at, () => Model(op) is { } model ? FreezeAs(op, Extent(op, model, extent), tag) : null) is { } place ? new BoundFieldOperand(place) : null;
         }
     }
@@ -133,6 +137,21 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     private static bool IsItsOwnValue(Place item) =>
         item.Item is { IsGroup: true } or { Pic.Category: PicCategory.Alphanumeric or PicCategory.National }
         && !ItemIdentification.IdentifiesAtRunTime(item is OdoGroupPlace extent ? extent.Inner : item);
+
+    /// <summary>Whether <paramref name="item"/> is one whose hold as an item of its own description is a copy of the whole: a group, and a character-edited item. (A slice, and a long item of
+    /// unedited characters, is held as the place of its characters, <see cref="Extent"/>.)</summary>
+    private static bool IsReadWhole(Place item) => item is not RefModPlace && item.Item is { IsGroup: true } or { Pic.IsCharacterEdited: true };
+
+    /// <summary><paramref name="standing"/>, whose storage stays as it is, with its subscripts evaluated once, by a step of the statement (§2023:14.9.25.4 GR1: a subscript "is evaluated only
+    /// once, immediately before data is moved"); null when it has none to evaluate.</summary>
+    private Place? Identified(Place standing)
+    {
+        var identification = new OperandIdentification(ctx.Data);
+        var place = identification.Identify(standing);
+        if (ReferenceEquals(place, standing)) return null;
+        identification.Queue();
+        return place;
+    }
 
     /// <summary>The description <paramref name="model"/> of the intermediate of <paramref name="op"/>, narrowed to what the statement needs. Only characters are held so: a slice, an item whose
     /// length is a run-time value, and an unedited item of at least <see cref="Passes.PartwiseAreas.LeastPositions"/> positions, for which a copy costs more than the place. A boolean or

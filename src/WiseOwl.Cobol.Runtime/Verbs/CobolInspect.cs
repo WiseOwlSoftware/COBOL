@@ -295,9 +295,9 @@ public static class CobolInspect
     }
 
     /// <summary>
-    /// The REPLACING comparison cycle (§2023:14.9.22.4 GR8/GR17) over the statement's ordered operands; returns the
-    /// replaced image (equal length, replacements are pattern-sized, so positions never shift). Matching reads
-    /// the original content while writes go to a separate buffer (see <see cref="RunCycle"/>). A CHARACTERS operand (null pattern) replaces each matched
+    /// The REPLACING comparison cycle (§2023:14.9.22.4 GR8/GR17) over the statement's ordered operands; returns the part of the
+    /// text it changed (<see cref="ChangedPart"/>; replacements are pattern-sized, so positions never shift), which the caller stores
+    /// where it stands. Matching reads the original content while writes go to a separate buffer (see <see cref="RunCycle"/>). A CHARACTERS operand (null pattern) replaces each matched
     /// character with its replacement's first character (GR17a); FIRST replaces only its first occurrence
     /// encountered (the leftmost, or with BACKWARD the rightmost) and each successive FIRST phrase independently
     /// replaces one occurrence regardless of its pattern value (GR17d); LEADING uses the same
@@ -313,6 +313,47 @@ public static class CobolInspect
     /// deterministic outcome is: the mis-sized operand never matches, and a CHARACTERS replacement contributes its
     /// first character.</para>
     /// </summary>
+    /// <param name="text">The characters of identifier-1.</param>
+    /// <param name="kinds">What each operand replaces, as one of the constants of this class.</param>
+    /// <param name="patterns">The characters each operand compares, or null for a CHARACTERS operand.</param>
+    /// <param name="replacements">The characters each operand puts in the place of its match.</param>
+    /// <param name="befores">The delimiter of each operand's BEFORE phrase, or null without the phrase.</param>
+    /// <param name="afters">The delimiter of each operand's AFTER phrase, or null without the phrase.</param>
+    /// <param name="backward">Whether the BACKWARD phrase is written.</param>
+    /// <param name="figurative">Whether each operand's replacement is a figurative constant; null when none is.</param>
+    /// <param name="beforeFromLeftmost">Whether a BEFORE phrase looks for its delimiter from the leftmost character on, as
+    /// the edition states it, and not from the first position the operand may match.</param>
+    /// <param name="leftmost">The 1-based position the changed part starts at; zero when nothing changed.</param>
+    [GeneratedCodeCallable]
+    public static string ReplacedPart(
+        ExaminedText text, int[] kinds, string?[] patterns, string?[] replacements,
+        string?[] befores, string?[] afters, bool backward, bool[]? figurative,
+        bool beforeFromLeftmost, out int leftmost)
+    {
+        CheckReplacingSizes(kinds, patterns, replacements, figurative);
+        var changed = new ChangedPart(text);
+
+        var never = new bool[kinds.Length];
+        for (int k = 0; k < kinds.Length; k++)
+        {
+            string pat = patterns[k] ?? "";
+            bool fill = figurative is not null && figurative[k];
+            never[k] = pat.Length == 0 || !fill && pat.Length != (replacements[k] ?? "").Length;   // GR14 unchecked: never matches
+        }
+        RunCycle(text, backward, beforeFromLeftmost, ReplaceAdjectives(kinds), patterns, befores, afters, never, (k, pos, size) =>
+        {
+            string repl = replacements[k] ?? "";
+            var positions = changed.Change(pos, size);
+            if (kinds[k] == ReplaceCharacters)
+                positions[0] = repl.Length > 0 ? repl[0] : ' ';   // GR17a (GR15 unchecked: first character)
+            else
+                Put(positions, repl, figurative is not null && figurative[k]);
+        });
+        leftmost = changed.Leftmost;
+        return changed.ToString();
+    }
+
+    /// <summary><see cref="ReplacedPart"/> of a text held as a string: the whole of it after the replacement, or the same string when nothing changed.</summary>
     /// <param name="text">The characters of identifier-1; null counts as empty.</param>
     /// <param name="kinds">What each operand replaces, as one of the constants of this class.</param>
     /// <param name="patterns">The characters each operand compares, or null for a CHARACTERS operand.</param>
@@ -327,40 +368,22 @@ public static class CobolInspect
     public static string Replace(
         string? text, int[] kinds, string?[] patterns, string?[] replacements,
         string?[] befores, string?[] afters, bool backward = false, bool[]? figurative = null,
-        bool beforeFromLeftmost = false)
-    {
-        string t = text ?? "";
-        CheckReplacingSizes(kinds, patterns, replacements, figurative);
-        var edit = new ImageEdit(t);   // the one copy-on-write edit: the cycle reads t, the writes go here
-        var chars = edit.Buffer;
+        bool beforeFromLeftmost = false) =>
+        With(text ?? "", ReplacedPart(text, kinds, patterns, replacements, befores, afters, backward, figurative, beforeFromLeftmost, out int leftmost), leftmost);
 
-        var never = new bool[kinds.Length];
-        for (int k = 0; k < kinds.Length; k++)
-        {
-            string pat = patterns[k] ?? "";
-            bool fill = figurative is not null && figurative[k];
-            never[k] = pat.Length == 0 || !fill && pat.Length != (replacements[k] ?? "").Length;   // GR14 unchecked: never matches
-        }
-        RunCycle(t, backward, beforeFromLeftmost, ReplaceAdjectives(kinds), patterns, befores, afters, never, (k, pos, size) =>
-        {
-            string repl = replacements[k] ?? "";
-            if (kinds[k] == ReplaceCharacters)
-                chars[pos] = repl.Length > 0 ? repl[0] : ' ';   // GR17a (GR15 unchecked: first character)
-            else
-                Put(chars, pos, size, repl, figurative is not null && figurative[k]);
-        });
-        return edit.ToImage();
-    }
+    /// <summary><paramref name="text"/> with <paramref name="part"/> in the place of its positions from the 1-based <paramref name="leftmost"/> on.</summary>
+    private static string With(string text, string part, int leftmost) => part.Length == 0 ? text : part.Length == text.Length ? part
+        : string.Concat(text.AsSpan(0, leftmost - 1), part, text.AsSpan(leftmost - 1 + part.Length));
 
-    /// <summary>Write one replacement over <paramref name="size"/> matched positions: the replacement itself, or,
+    /// <summary>Write one replacement over the matched <paramref name="positions"/>: the replacement itself, or,
     /// for a figurative (<paramref name="fill"/>), its value repeated to the matched size (GR14's "equal to the size
     /// of literal-1"). No allocation: the fill is written in place.</summary>
-    private static void Put(char[] chars, int pos, int size, string repl, bool fill)
+    private static void Put(Span<char> positions, string repl, bool fill)
     {
-        if (!fill) { repl.CopyTo(0, chars, pos, size); return; }
+        if (!fill) { repl.CopyTo(positions); return; }
         // A figurative is never zero-length: §2023:8.3.3.6.3 SR2's zero-length ALL literal-1 is a compile-time error
         // (COBOL1648) and every other figurative is one character, so there is no empty case to invent a value for.
-        for (int i = 0; i < size; i++) chars[pos + i] = repl[i % repl.Length];
+        for (int i = 0; i < positions.Length; i++) positions[i] = repl[i % repl.Length];
     }
 
     /// <summary>§2023:14.9.22.4 GR14 / GR15, asked of the whole statement before the first comparison cycle: every
@@ -391,7 +414,8 @@ public static class CobolInspect
     /// <summary>
     /// CONVERTING (§2023:14.9.22.4 GR20): equivalent to a REPLACING with one <c>ALL c BY d</c> per character of
     /// <paramref name="fromSet"/> (positional correspondence with <paramref name="toSet"/>), since every operand
-    /// is one character, this degenerates to a per-character map over the one region. A character duplicated in
+    /// is one character, this degenerates to a per-character map over the one region; the changed part is returned as
+    /// <see cref="ReplacedPart"/> returns it. A character duplicated in
     /// <paramref name="fromSet"/> maps by its first occurrence (GR23, <c>IndexOf</c>). The from/to maps are
     /// positional and direction-independent, so BACKWARD changes only where the BEFORE/AFTER delimiters are first
     /// encountered (<see cref="Participant.Region"/>).
@@ -401,6 +425,46 @@ public static class CobolInspect
     /// sets EC-RANGE-INSPECT-SIZE (Table 13 fatal) before any character is converted; with checking off the results
     /// are undefined and the deterministic outcome maps only the common prefix.</para>
     /// </summary>
+    /// <param name="text">The characters of identifier-1.</param>
+    /// <param name="fromSet">The characters to convert.</param>
+    /// <param name="toSet">The characters they become, in the same order.</param>
+    /// <param name="before">The delimiter of the BEFORE phrase, or null without the phrase.</param>
+    /// <param name="after">The delimiter of the AFTER phrase, or null without the phrase.</param>
+    /// <param name="backward">Whether the BACKWARD phrase is written.</param>
+    /// <param name="toFigurative">Whether <paramref name="toSet"/> is a figurative constant, which is repeated to the size
+    /// of <paramref name="fromSet"/>.</param>
+    /// <param name="beforeFromLeftmost">Whether a BEFORE phrase looks for its delimiter from the leftmost character on, as
+    /// the edition states it, and not from the first position the operand may match.</param>
+    /// <param name="leftmost">The 1-based position the changed part starts at; zero when nothing changed.</param>
+    [GeneratedCodeCallable]
+    public static string ConvertedPart(
+        ExaminedText text, string fromSet, string toSet, string? before, string? after, bool backward,
+        bool toFigurative, bool beforeFromLeftmost, out int leftmost)
+    {
+        if (!toFigurative && fromSet.Length != toSet.Length)
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeInspectSize,
+                $"INSPECT CONVERTING a {fromSet.Length}-character set to a {toSet.Length}-character set; ISO "
+                + "§2023:14.9.22.4 GR22 requires equal sizes");
+        var characters = new TextCursor(text);
+        var (start, end) = new Participant(ref characters, Adjective.Characters, null, never: false, before, after, backward, beforeFromLeftmost).Region(ref characters, backward);
+        var mapped = fromSet.AsSpan(0, toFigurative ? fromSet.Length : Math.Min(fromSet.Length, toSet.Length));
+        var changed = new ChangedPart(text);
+        while (start < end)
+        {
+            var together = characters.Rest(start);
+            if (together.Length > end - start) together = together[..(end - start)];
+            for (int i = 0; i < together.Length; i++)
+            {
+                int mapIdx = mapped.IndexOf(together[i]);   // first occurrence wins (GR23)
+                if (mapIdx >= 0) changed.Change(start + i, 1)[0] = toFigurative ? toSet[mapIdx % toSet.Length] : toSet[mapIdx];   // a figurative is never empty (Put)
+            }
+            start += together.Length;
+        }
+        leftmost = changed.Leftmost;
+        return changed.ToString();
+    }
+
+    /// <summary><see cref="ConvertedPart"/> of a text held as a string: the whole of it after the conversion, or the same string when nothing changed.</summary>
     /// <param name="text">The characters of identifier-1; null counts as empty.</param>
     /// <param name="fromSet">The characters to convert.</param>
     /// <param name="toSet">The characters they become, in the same order.</param>
@@ -414,24 +478,6 @@ public static class CobolInspect
     [GeneratedCodeCallable]
     public static string Convert(
         string? text, string fromSet, string toSet, string? before, string? after, bool backward = false,
-        bool toFigurative = false, bool beforeFromLeftmost = false)
-    {
-        string t = text ?? "";
-        if (!toFigurative && fromSet.Length != toSet.Length)
-            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeInspectSize,
-                $"INSPECT CONVERTING a {fromSet.Length}-character set to a {toSet.Length}-character set; ISO "
-                + "§2023:14.9.22.4 GR22 requires equal sizes");
-        var characters = new TextCursor(t);
-        var (start, end) = new Participant(ref characters, Adjective.Characters, null, never: false, before, after, backward, beforeFromLeftmost).Region(ref characters, backward);
-        int mapLen = toFigurative ? fromSet.Length : Math.Min(fromSet.Length, toSet.Length);
-        var edit = new ImageEdit(t);   // the one copy-on-write edit
-        var chars = edit.Buffer;
-        for (int i = start; i < end; i++)
-        {
-            int mapIdx = fromSet.IndexOf(chars[i]);   // first occurrence wins (GR23)
-            if (mapIdx >= 0 && mapIdx < mapLen)
-                chars[i] = toFigurative ? toSet[mapIdx % toSet.Length] : toSet[mapIdx];   // a figurative is never empty (Put)
-        }
-        return edit.ToImage();
-    }
+        bool toFigurative = false, bool beforeFromLeftmost = false) =>
+        With(text ?? "", ConvertedPart(text, fromSet, toSet, before, after, backward, toFigurative, beforeFromLeftmost, out int leftmost), leftmost);
 }

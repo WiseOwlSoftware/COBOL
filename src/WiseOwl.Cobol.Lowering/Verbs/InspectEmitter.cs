@@ -33,7 +33,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     /// operand data items again after the counters stored so far; a function-identifier, a temporary item no counter
     /// occupies, is evaluated once, so the one snapshot is exact whenever no counter can
     /// overlap what the statement reads, and the statement is then the single shared cycle). Tally counts ADD into their counters (GR11); a
-    /// REPLACING/CONVERTING result stores back through the target's <see cref="Place"/>, re-signing a signed
+    /// REPLACING/CONVERTING result stores back through the target's <see cref="Place"/>: the part that changed, where the positions
+    /// of the target can be stored apart (<see cref="PlaceTree.StoresParts"/>), else the image, re-signing a signed
     /// numeric target with its retained original sign (GR4d).
     /// <para>An object-property identifier-1 or tally counter needs no placement here: GR6 identifies every
     /// identifier once, as the first operation, and INSPECT has no phrase body, so the statement-level accessors
@@ -52,8 +53,8 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // identifier-1 is read as its character image whatever its shape: a field, or (Format 1 only) a
         // function-identifier. The store below is what the shape constrains.
         var readImage = Characters(b, ins.Target, ins.Tallying.Count > 0 ? SendingRef.Normal : SendingRef.NotReferenced, category: null);
-        // A format 1 only examines it, so it does so where it stands; the other formats change the image they read.
-        if (ins.Replacing.Count == 0 && ins.Converting is null) readImage = b.ExaminedInPlace(readImage);
+        // It is examined where it stands, and a format that changes it stores the part it changed there. An item no part of which can be stored is changed as an image.
+        if (ins.Replacing.Count == 0 && ins.Converting is null || StoresParts(ins)) readImage = b.ExaminedInPlace(readImage);
         var img = b.NewLocal(NameStems.InspectImage.At(id), readImage.Type);
         var declared = b.LocalDecl(img, readImage);
         // GR2, a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
@@ -178,6 +179,21 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
                 body.Add(b.Do(b.Store(b.LocalAt(img), readImage)));
         }
 
+        // The changing pass, a call of the member that gives the part it changed or of the one that gives the whole image, and what stores its result.
+        bool byParts = StoresParts(ins);
+        void Change(MethodRef part, MethodRef whole, params ReadOnlySpan<EmitExpr> operands)
+        {
+            if (!byParts)
+            {
+                body.Add(b.Do(b.Store(b.LocalAt(img), b.Call(whole, null, [Image(), .. operands]))));
+                return;
+            }
+            var (changed, at) = (b.NewLocal(NameStems.InspectChanged.At(id), Text), b.NewLocal(NameStems.InspectChangedAt.At(id), Int));
+            body.Add(b.LocalDecl(at));
+            body.Add(b.LocalDecl(changed, b.Call(part, null, [Image(), .. operands, b.AddressOf(b.LocalAt(at), EmitRefKind.Out)])));
+            body.Add(Places.WriteChanged(((BoundFieldOperand)ins.Target).Place, b.Load(b.LocalAt(at)), b.Load(b.LocalAt(changed))));
+        }
+
         // REPLACING / CONVERTING over an operand that shares identifier-1's storage (§2023:14.9.22.4 GR18 / GR21, Annex A.2
         // item 21 e) / f), undefined): docs/conformance D-INS3 / D-INS4, every operand value is read as the call's
         // arguments (the start of this pass), the cycle matches the pass's image, and the one write-back is the only
@@ -189,17 +205,15 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
             // GR14: a figurative literal-3 takes the size of its pattern, which the runtime knows and the binder may
             // not, so the flags travel, and the runtime fills.
             EmitExpr figs = r.Any(x => x.ReplacementIsFigurative) ? Flags(r.Select(x => x.ReplacementIsFigurative)) : b.Constant(new ArrayType(Bool), null);
-            var replaced = b.Call(RuntimeRefs.CobolInspect.Replace, null, Image(), Ints(r.Select(x => ReplaceKind(x.Kind))),
+            Change(RuntimeRefs.CobolInspect.ReplacedPart, RuntimeRefs.CobolInspect.Replace, Ints(r.Select(x => ReplaceKind(x.Kind))),
                 Strings(replaceOps.Select(o => o.Pattern)), Strings(replaceOps.Select(o => o.Replacement)), Strings(replaceOps.Select(o => o.Before)), Strings(replaceOps.Select(o => o.After)),
                 back, figs, BeforeFromLeftmost());
-            body.Add(b.Do(b.Store(b.LocalAt(img), replaced)));
             mutated = true;
         }
 
         if (convertOps is var (from, to, before, after) && ins.Converting is { } cv)
         {
-            body.Add(b.Do(b.Store(b.LocalAt(img), b.Call(RuntimeRefs.CobolInspect.Convert, null, Image(), from, to, before, after, back,
-                b.Constant(Bool, cv.ToIsFigurative), BeforeFromLeftmost()))));
+            Change(RuntimeRefs.CobolInspect.ConvertedPart, RuntimeRefs.CobolInspect.Convert, from, to, before, after, back, b.Constant(Bool, cv.ToIsFigurative), BeforeFromLeftmost());
             mutated = true;
         }
 
@@ -208,7 +222,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // bars a function-identifier from precisely those. So a non-field target reaching here means the
         // binder's COBOL1632 screen was bypassed, not that this statement needs a fallback: fail loud rather
         // than silently dropping the write-back, which would compute the replacement and discard it.
-        if (mutated)
+        if (mutated && !byParts)
         {
             if (ins.Target is not BoundFieldOperand fieldTarget)
             {
@@ -220,6 +234,9 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         }
         return body.ToImmutable();
     }
+
+    /// <summary>Whether the statement changes an identifier-1 whose changed positions can be stored where they stand.</summary>
+    private bool StoresParts(BoundInspect ins) => (ins.Replacing.Count > 0 || ins.Converting is not null) && ins.Target is BoundFieldOperand target && Places.StoresParts(target.Place);
 
     private static int TallyKind(InspectTallyKind k) => k switch
     {
@@ -269,7 +286,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     {
         // A reference-modified identifier-1 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6: the
         // replaced image splices into it (a GROUP inner does not fall into the group arm).
-        if (p is RefModPlace) return Write(p, image);
+        if (p is RefModPlace slice) return Places.WriteExamined(slice, image);
         // A group identifier-1 (§2023:14.9.22.3 SR1, "an alphanumeric or national group item"): the one group value
         // writer, in the alphabet the read used (a national group's national positions, never its byte image),
         // over the sending extent, §2023:14.9.22.4 GR1 sizes identifier-1 "as a sending data item", so

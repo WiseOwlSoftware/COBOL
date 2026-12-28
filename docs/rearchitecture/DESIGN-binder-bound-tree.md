@@ -635,7 +635,8 @@ dynamic-length item and a function-identifier of a character category take a run
 subject or object of which runs program code, and the sender of a MOVE to several receivers none of which can share its storage, keep their
 characters for the whole statement. One that takes no evaluation to find (a whole item, an occurs-depending group included, whose count stays as well, or a part at literal positions) is read again where it
 is used; one that does (a subscript or a reference modifier that is no literal) is held in a temporary of the PLACE of its characters
-(`DataItem.HeldInPlace`), so it is evaluated once, as §2023:14.9.25.4 GR1 has it, and none of its characters is copied. Where a receiver can share the
+(`DataItem.HeldInPlace`), so it is evaluated once, as §2023:14.9.25.4 GR1 has it, and none of its characters is copied. A group element, which stays a group to
+the rules that ask what it holds, is identified instead (`OperandIdentification`): its subscripts are evaluated once, and it is read where it stands. Where a receiver can share the
 sender's storage the characters are copied, no more of them than the longest receiver takes.
 
 **A NUMERIC value has no description, so it is held in no item.** The value of an arithmetic expression or of a numeric or integer function has as

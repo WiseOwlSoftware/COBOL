@@ -7,19 +7,18 @@ namespace WiseOwl.Cobol.Runtime.Values.Text;
 /// <summary>
 /// <b>The one copy-on-write edit of a character image</b>. The string carrier is immutable, so a write
 /// that changes some positions of an n-character image yields a new image; every splice kernel of the carrier (a
-/// reference-modified store, an image window, a national or bit window, a boolean shift, INSPECT REPLACING and CONVERTING)
+/// reference-modified store, an image window, a national or bit window, a boolean shift)
 /// edits through this one working copy. The copy is a POOLED buffer, so the edit allocates exactly the one n-character
 /// result <see cref="ToImage"/> returns; a <c>char[n]</c> copy (<c>ToCharArray</c>) followed by a
 /// second n-character string would cost two allocations on every call.
-/// <para><see cref="Buffer"/> is the working copy: positions <c>[0, Length)</c> hold the image and the kernel writes them in
-/// place (a kernel whose engine reports through a callback, INSPECT's match cycle, captures the array). <see cref="ToImage"/>
+/// <para><see cref="Chars"/> is the working copy: the kernel writes the positions in place. <see cref="ToImage"/>
 /// ends the edit and returns the buffer to the pool, so it is called once; an edit abandoned by an exception leaves its buffer
 /// to the collector, which is harmless.</para>
 /// </summary>
 internal readonly struct ImageEdit
 {
     /// <summary>The working copy; positions <c>[0, <see cref="Length"/>)</c> are the image being edited.</summary>
-    public char[] Buffer { get; }
+    private char[] Buffer { get; }
 
     /// <summary>The image's length, which the edit never changes.</summary>
     public int Length { get; }

@@ -604,7 +604,10 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   into the storage, so a statement that stores into an item it reads takes the operand again after the store, as it does with a
   string, or holds a copy: `SendingValueTemp` holds the place of a selection subject or of the sender of several receivers
   (`DataItem.HeldInPlace`) only where no store and no program code can run before the last use, and otherwise copies no more
-  than the receivers take. INSPECT REPLACING and CONVERTING change the image of identifier-1 and read and store it whole.
+  than the receivers take. INSPECT REPLACING and CONVERTING examine identifier-1 in the same way and give back the part from the
+  first position they changed to the last (`ChangedPart`), which `PlaceTree.WriteChanged` stores where it stands; when nothing
+  changed nothing is stored. Only an item that has no storage by parts, a whole item held as a string or as its leaves and a signed
+  number, is changed as an image and stored whole.
   <br>**A content of varying length stands in a cell.** Three items are held in place by a `StorageCell` alone, and
   `PartwiseAreas` gives their record one under the same condition: a dynamic-length item, whose content is a component of the cell
   that doubles its room when it grows (a STRING into it, SET SIZE, a slice and FUNCTION LENGTH cost their positions, and a LIMIT

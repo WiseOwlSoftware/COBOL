@@ -524,14 +524,15 @@ internal sealed partial class PlaceTree
 
     /// <summary>The store of <paramref name="characters"/> into the slice <paramref name="r"/>: <c>CobolString.SpliceInto</c> of its inner item's characters at the slice's
     /// leftmost position and length, written back into the inner item (§2023:8.4.3.3.4 GR5: the slice is a subset of identifier-1's storage). The splice is the §2023:14.6.8 alignment of the slice's own run-time length, so a storing family passes its characters unfitted. A
-    /// boolean slice takes them as boolean positions (determination D-B5) and is padded with boolean zero (§2023:14.6.8.6); a <paramref name="repeat"/> store is the fill.</summary>
-    private EmitStmt SliceWrite(RefModPlace r, EmitExpr characters, bool repeat)
+    /// boolean slice takes them as boolean positions (determination D-B5) and is padded with boolean zero (§2023:14.6.8.6); a <paramref name="repeat"/> store is the fill. <paramref name="positions"/> is the slice's length where the statement
+    /// fixed it already.</summary>
+    private EmitStmt SliceWrite(RefModPlace r, EmitExpr characters, bool repeat, EmitExpr? positions = null)
     {
         bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
         var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
         EmitStmt Splice(EmitExpr taken)
         {
-            ImmutableArray<EmitExpr> slice = [SliceStart(r), SliceLength(r), taken, _b.Constant(Char, boolean ? '0' : ' '), _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)];
+            ImmutableArray<EmitExpr> slice = [SliceStart(r), positions is null ? SliceLength(r) : ToOccurrence(positions), taken, _b.Constant(Char, boolean ? '0' : ' '), _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)];
             // a slice of a view of characters is stored where it stands, whatever the length of the item
             return ViewInPlace(r.Inner, AccessDir.Receiving) is { } v
                 ? PartWrite(v, v.Kernels.StoreSlice, [v.At, v.Size, .. slice])
@@ -643,6 +644,40 @@ internal sealed partial class PlaceTree
 
     /// <summary>The carrier of the formal <paramref name="m"/> (<see cref="FormalInPlace"/>).</summary>
     private EmitExpr FormalCarrier(MemberPlace m) => Walk(m.Path, AccessDir.Sending).Carrier ?? throw Unbuilt("the carrier of a formal reached through no carrier");
+
+    /// <summary>The store of <paramref name="image"/>, all the characters of <paramref name="slice"/> a statement examined and changed (INSPECT), a local. The item was examined as a sending operand
+    /// (§2023:14.9.22.4 GR1), so a slice to the end of an occurs-depending group ends here where it ended then, and not at the group's maximum length.</summary>
+    public EmitStmt WriteExamined(RefModPlace slice, EmitExpr image) => SliceWrite(slice, image, repeat: false, positions: _b.Call(StringLength, image));
+
+    /// <summary>Whether the positions of <paramref name="into"/> can be stored a part at a time, where they stand (<see cref="WriteChanged"/>).</summary>
+    public bool StoresParts(Place into)
+    {
+        var whole = into is RefModPlace r ? r.Inner : into;
+        return ViewInPlace(whole, AccessDir.Sending) is not null || whole is MemberPlace m && FormalInPlace(m);
+    }
+
+    /// <summary>The store of the part of <paramref name="into"/> (<see cref="StoresParts"/>) a statement that examined it changed: <paramref name="characters"/> from the 1-based position
+    /// <paramref name="leftmost"/> on, an <c>int</c> that is zero when nothing changed. The statement examined the item as a sending operand (INSPECT, §2023:14.9.22.4 GR1), so an
+    /// occurs-depending group is as long here as it was then. The item is the receiving operand whether or not a position changed.</summary>
+    public EmitStmt WriteChanged(Place into, EmitExpr leftmost, EmitExpr characters)
+    {
+        var whole = into;
+        EmitExpr position = leftmost;
+        if (into is RefModPlace slice)
+        {
+            whole = slice.Inner;
+            // the slice was examined, so its leftmost position is within the item
+            position = _b.Binary(BinaryOp.Subtract, _b.Binary(BinaryOp.Add, ToLong(PositionOf(slice.Start)), ToLong(leftmost)), LongConstant(1));
+            if (whole.Item.OperandPic is { Category: PicCategory.Boolean }) characters = _b.Call(BoolFromCharacters, null, characters);
+        }
+        ImmutableArray<EmitExpr> part = [ToOccurrence(position), ToOccurrence(_b.Call(StringLength, characters)), characters, _b.Constant(Char, ' '), _b.Constant(Bool, false), _b.Constant(Bool, false)];
+        var view = ViewInPlace(whole, AccessDir.Sending);
+        var store = _b.If(_b.Binary(BinaryOp.NotEqual, leftmost, _b.Constant(Int, 0)), _b.Block(_b.Do(
+            view is not null ? PartCall(view, AccessDir.Receiving, view.Kernels.StoreSlice, [view.At, view.Size, .. part])
+            : _b.Call(RuntimeRefs.TextViews.StoreSlice, null, [FormalCarrier((MemberPlace)whole), .. part]))));
+        // the element the receiving operand names is created here when it does not exist (§2023:8.5.1.9.3)
+        return _b.Block([.. ReferenceElements([into], AccessDir.Receiving), view is null ? store : Received(view.View, recordReceipt: true, store)]);
+    }
 
     /// <summary>The receiver of a STRING whose characters are stored where they stand, or null when <paramref name="into"/> has no such storage (<see cref="ViewInPlace"/>,
     /// <see cref="FormalInPlace"/>): each transfer then costs the characters it moves and never the receiver (§2023:14.9.43.4 GR7), and it has stored them when it ends, which is the

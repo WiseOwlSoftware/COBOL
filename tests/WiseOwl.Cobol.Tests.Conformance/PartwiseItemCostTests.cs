@@ -50,17 +50,21 @@ public sealed class PartwiseItemCostTests
         ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
     ];
 
-    /// <summary>The statements that need the first characters of the rest of an item, X(P:), or of the item, or only its length: they examine the characters where they stand.</summary>
+    /// <summary>The statements that need the first characters of the rest of an item, X(P:), or of the item, or only its length: they examine the characters where they stand, and an
+    /// INSPECT that changes some of them stores those.</summary>
     private static readonly string[] Examinations =
     [
         "MOVE X(P:) TO C3", "MOVE X(P:) TO C3 C4", "MOVE X(P:) TO X(1:3) C4", "MOVE X(P:) TO E4", "MOVE X(P:) TO D4", "IF X(P:) = \"qq\" ADD 1 TO Q END-IF", "IF X(P:) = SPACES ADD 1 TO Q END-IF",
         "EVALUATE X(P:) WHEN \"q\" CONTINUE WHEN \"r\" THRU \"s\" ADD 1 TO Q END-EVALUATE", "IF X(P:) IS NUMERIC ADD 1 TO Q END-IF", "STRING X(P:) DELIMITED BY \",\" INTO C3",
         "UNSTRING X(P:) DELIMITED BY \",\" INTO C3 C4", "INSPECT X(P:) TALLYING Q FOR CHARACTERS BEFORE \",\"", "MOVE FUNCTION LENGTH(X(P:)) TO Q",
+        "INSPECT X(P:) REPLACING FIRST \"b\" BY \"z\"", "INSPECT X(P:) REPLACING CHARACTERS BY \"*\" BEFORE \",\"", "INSPECT X(P:) CONVERTING \"ab\" TO \"xy\" BEFORE \",\"",
+        "INSPECT X(P:) TALLYING Q FOR CHARACTERS BEFORE \",\" REPLACING LEADING \"a\" BY \"z\"", "INSPECT X(P:) REPLACING ALL \"q\" BY \"r\"",
         "MOVE X TO C3", "MOVE X TO C3 C4", "IF X = \"qq\" ADD 1 TO Q END-IF", "EVALUATE X WHEN \"q\" CONTINUE WHEN \"r\" THRU \"s\" ADD 1 TO Q END-EVALUATE",
         "STRING X DELIMITED BY \",\" INTO C3", "UNSTRING X DELIMITED BY \",\" INTO C3 C4", "INSPECT X TALLYING Q FOR CHARACTERS BEFORE \",\"",
     ];
 
-    private static readonly string[] NationalExaminations = [.. Examinations.Where(static s => !s.Contains("NUMERIC", StringComparison.Ordinal) && !s.Contains("E4", StringComparison.Ordinal))
+    private static readonly string[] NationalExaminations = [.. Examinations.Where(static s => !s.Contains("NUMERIC", StringComparison.Ordinal) && !s.Contains("E4", StringComparison.Ordinal)
+            && !s.Contains("ALL \"q\"", StringComparison.Ordinal))
         .Select(static s => System.Text.RegularExpressions.Regex.Replace(s, "\"[^\"]*\"", "N$0").Replace("C3", "N3", StringComparison.Ordinal).Replace("C4", "N4", StringComparison.Ordinal))];
 
     /// <summary>The forms of an item that <see cref="Examinations"/> examine: a string, a view of an area (a part of the item is stored too), a group, a formal parameter.</summary>
@@ -73,6 +77,9 @@ public sealed class PartwiseItemCostTests
         ("external", "01 X PIC X(@) EXTERNAL.", "", Examinations),
         ("occurs-depending group", "01 N PIC 9(5) VALUE @. 01 X. 05 A PIC 9(5) VALUE 1. 05 T PIC X OCCURS 1 TO @ DEPENDING ON N.", "", Examinations),
         ("occurs-depending group with numbers", "01 N PIC 9(5) VALUE @. 01 X. 05 A PIC 9(5) VALUE 1. 05 E OCCURS 1 TO @ DEPENDING ON N. 10 F PIC S9(3) COMP-3. 10 T PIC X(8).", "", Examinations),
+        // an occurrence of a group is identified once and stands where it is (§2023:14.9.25.4 GR1, §2023:14.9.13.4 GR3)
+        ("group in a table", "01 X. 05 E OCCURS 3. 10 F PIC S9(3) COMP-3. 10 T PIC X(@).", "",
+            [.. new[] { "MOVE E(Q) TO C3 C4", "EVALUATE E(Q) WHEN \"q\" CONTINUE WHEN \"r\" THRU \"s\" ADD 1 TO D4 END-EVALUATE" }.Select(static s => "MOVE 2 TO Q MOVE E(Q)(1:2) TO C3 " + s)]),
         ("dynamic length", "01 X PIC X DYNAMIC LENGTH LIMIT @.", "", Examinations),
         ("national", "01 X PIC N(@).", "", NationalExaminations),
         ("national in an area", "01 X PIC N(@).", "", [.. NationalExaminations.Select(static s => "MOVE N\"b\" TO X(P + 1:1) " + s)]),
