@@ -23,7 +23,7 @@ internal static class ObjectReferenceFacts
         var result = new List<OoInterfaceSymbol>();
         var seen = new HashSet<OoInterfaceSymbol>();
         foreach (var c in cls.Lineage())
-            foreach (var direct in factory ? c.FactoryImplements : c.Implements)
+            foreach (var direct in (factory ? c.FactoryImplements : c.Implements).Where(d => !seen.Contains(d)))   // with an interface met, all it inherits is met
                 foreach (var i in direct.InheritedClosure(includeSelf: true))
                     if (seen.Add(i)) result.Add(i);
         return result;

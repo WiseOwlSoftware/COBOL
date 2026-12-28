@@ -290,6 +290,7 @@ A condition that is not fatal writes no message.
   - INVOKE: class '*class*' implements no method named '*method*' that matches the invocation
   - INVOKE: the factory object of class '*class*' implements no method named '*method*'
   - INVOKE: class '*class*' implements no method named '*method*'
+  - the class of the object does not inherit from or implement '*owner*', as it did when this program was compiled, and has no method '*method*' of its own
   - the deployed module of '*owner*' has no method '*method*' of the description this program was compiled with (*fault*; ISO §2023:14.9.23.4 GR7b)
   - the class of the object has no method '*method*' of the description that '*owner*' states
   - *module*, so no method and no object of its classes is available

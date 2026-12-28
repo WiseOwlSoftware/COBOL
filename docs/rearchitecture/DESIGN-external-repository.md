@@ -1292,6 +1292,9 @@ identity an importer compares reads the representation, so a COMP formal still m
 module is any other version, as above.
 **Version 6 → 7 (the module's sign encoding).** `[CobolRepository]` states `SignEncoding` in a module that stores a sign by it (§15.4). A module of version 6 cannot say
 whether it stores one, so it is any other version, and the call ABI rises with it (10) for the modules that are reached without their record.
+**Version 7 → 8 (class interfaces).** A class interface declares the methods its own class defines, extends no other and states what it conforms to (`[ConformsTo<T>]`), and
+`__Create` returns `BASE` in every class (`OO_DESIGN.md`, "A class interface extends nothing"). An INTERFACE-ID's interface extends those its INHERITS clause names. An importer lists in its class every interface of the closure, calls an inherited method through the interface
+that declares it, and overrides `__Create` by that one signature. A module of version 7 has neither shape, so it is any other version.
 
 ---
 
@@ -2378,15 +2381,15 @@ guarded on both sides of the boundary, each by a recorded version.**
     elsewhere and names something more is refused, with the reason (`ModuleStandIns.Refusal`), and a CALL of a program of a module that is deployed after
     its stand-in was made is EC-PROGRAM-NOT-FOUND with the reason (`ModuleStandIns.LateReason`).
   - *Class or interface.* A reference does not say which. A type that a module derives from or constructs is a class, of `BASE`'s
-    half its name tells; any other is an interface. A deployed class that implements an absent interface loads and answers with its own methods. The stand-in cannot say what the absent interface inherits, and it need not: each back end
-    lists in a type every interface it has, the inherited ones too (ECMA-335 II.12.2; `IlReferences.InheritedInterfaces` for the IL back ends, as Roslyn does), so an object
+    half its name tells; any other is an interface. A deployed class that implements an absent interface loads and answers with its own methods. The stand-in cannot say what the absent interface inherits, and it need not: a class
+    lists every interface it has, the inherited ones too (`OO_DESIGN.md`, "A class interface extends nothing"), so an object
     keeps the interfaces above the absent one (§2023:9.3.10).
   - *A statement with no such condition.* SET of the class's factory object has no exception condition for it (§2023:14.9.39.4). It ends the run unit whatever checking is on, and the
     message says that SET has none.
   - *A deployed class whose superclass is absent.* The CLR loads it, because each method of an interface has a body (the next item). Its factory object cannot be created, because the
     inherited constructor is the absent module's, so each INVOKE of it, `New` included, is EC-OO-METHOD.
-- **Every method of a generated interface has a body, which raises EC-OO-METHOD.** An interface is a class's (`__CLASSIF_`, `__FACTORYIF_`) or an INTERFACE-ID's, and it states every method an object can be asked for, the inherited ones too, so a call through it costs the same wherever
-  the method is defined, and still finds a method that has moved to another class of the chain. The CLR loads a class only when each method of its interfaces has an implementation. The body is that implementation for a class whose superclass, in another module, is absent or was compiled again without the method, and for a class that
+- **Every method of a generated interface has a body, which raises EC-OO-METHOD.** An interface is a class's (`__CLASSIF_`, `__FACTORYIF_`) or an INTERFACE-ID's, and it states the methods that its class or interface defines; a call names the interface that
+  declares the method, and a method that has moved to another class of the chain is searched for (the next item). The CLR loads a class only when each method of its interfaces has an implementation. The body is that implementation for a class whose superclass, in another module, is absent or was compiled again without the method, and for a class that
   implements an interface that was compiled again with a method more. The class is loaded, everything it has can be used, and only the invocation of what it lacks is EC-OO-METHOD (`MethodLinks.NotInClass`, whose text names the superclass's module when that is absent). A class of a complete deployment implements every method, so the body is never executed there.
 - **A member that is gone is found at the statement that names it.** The deployed module may have been compiled again without the method, or with another description of it. The CLR resolves
   every member a .NET method names when it compiles that method. So the call of a member another module declares is in a .NET method of its own, its LINK
@@ -2395,7 +2398,8 @@ guarded on both sides of the boundary, each by a recorded version.**
   - *What is asked.* `Lacks` resolves the methods that the IL of the link names (`Module.ResolveMethod`). A link that resolves is not what the report is of: the report came from inside the method that was executed, and it passes. A link that does not resolve was not executed, so nothing of the
     invocation has been done and the arguments keep their values. The answer is the same in a process whose code was compiled ahead of time (ReadyToRun), where the CLR reports a missing member when the call is executed.
   - *A method that moved.* The search for a method begins in the class of the object (§2023:9.3.6), whichever class declared it when the program was compiled. So `MethodLinks.Invoke` looks for a method that a link does not find, by name and signature, in the class of the
-    receiver, a factory object's included, and for a SUPER in the class's superclasses (§2023:8.4.3.8.4 GR3). When there is none the invocation is EC-OO-METHOD.
+    receiver, a factory object's included, and for a SUPER in the class's superclasses (§2023:8.4.3.8.4 GR3). When there is none the invocation is EC-OO-METHOD. The link also asks the object whether it is of the class or interface that declares the
+    method (`MethodLinks.Receiver<T>`), when the receiver is described with another: a class compiled again without that superclass is searched in the same way, and a call is never made of an object that is not of the method's type.
   - *One link per member and factory object.* Statements that name one member share its link; a factory method that two classes inherit has a link for each class named, because the link reads the class's factory object.
   - *A base call* is allowed only in the class itself, so its link and guarded call are private methods there, and `__MethodLinks` has a call of the same method that only `Lacks` reads. A call within the module is as it was. The links are ordinary declarations; the emit tree has no node for them.
 - **The .NET name of a method states its description.** The CLR finds a method by its name and its .NET parameter types, and `PIC 9(4)` and `PIC 9(2)V99` are one .NET type. An invocation binds only a method whose parameters and returning item match it (§2023:9.3.6), so the name of a method that has any ends with a digest of
@@ -2415,7 +2419,7 @@ guarded on both sides of the boundary, each by a recorded version.**
   - *Programs and functions* are not reached by links. A CALL and a function reference find the unit by name and compare the two descriptions when it is activated (§11): EC-PROGRAM-ARG-MISMATCH, where checking is on in both units (§2023:14.9.4.4 GR3 d).
 - **A class that is something else now ends the run unit with the reason.** Outside the links the code names types: an item's class, the target of a conversion, the superclass of a class of the module. No rule gives a statement a condition for a class
   that is there and differs in this way; the resources that make a method unavailable are the implementor's to define (§2023:14.9.23.4 GR7b, DOC-A.1-102), and this implementation defines them as the module and the method.
-  - *A class that no longer inherits from, or implements, what an object of it is converted to.* The compiler proved the conversion, and a back end does not test what was proved. So each conversion of a reference of another module's type is `CobolObject.Conforming<T>` (`ForeignConversions`, one pass over a module that names
+  - *A class that no longer inherits from, or implements, what an object of it is converted to.* The compiler proved the conversion, and a back end does not test what was proved. So each conversion of a reference between two types of which one is another module's is `CobolObject.Conforming<T>` (`ForeignConversions`, one pass over a module that names
     another's types), which returns a true conversion as it is and otherwise ends the run unit at that statement, with the names of the class and both modules. A conversion is asked of the object itself, so there is no list of conversions that could hold a false one.
   - *A type that is gone or that the CLR cannot load* (a module compiled again without one of its classes, a superclass or an overridden method that is FINAL now). The CLR reports it when it compiles the paragraph range that names the type, before any statement of the range is executed. A program
     that a CALL activates is then not located, EC-PROGRAM-NOT-FOUND, when none of its statements has been executed (`CodeLoadFaults.HasStatements`), as when its class cannot be loaded at all; otherwise the run unit ends with the CLR's text, which names the type and the module (`ProgramTable.EndingText`).

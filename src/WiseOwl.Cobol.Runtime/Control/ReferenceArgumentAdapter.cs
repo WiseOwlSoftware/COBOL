@@ -66,10 +66,12 @@ internal static class ReferenceArgumentAdapter
     /// argument as the sending operand", so a reference to a subclass, or to a class or interface that implements the formal's
     /// interface, is the sender of the formal's (§2023:14.9.39.3 SR12), and any object reference is that of a universal formal
     /// (<see cref="CobolObject"/>, which C# does not derive an interface from). The answer is the descriptions', never the object's: a
-    /// superclass reference is no sender for a subclass formal whatever it refers to, and a null one crosses as the null reference. The
-    /// twin of the returning item's <see cref="ReturningDelivery.StoreReturn{T}(CobolArg?, T)"/>.</summary>
+    /// superclass reference is no sender for a subclass formal whatever it refers to, and a null one crosses as the null reference. A formal
+    /// typed by a class itself admits a sender of that class only (it is described ONLY, SR12 a) 1., or its class is FINAL), which is the same
+    /// carrier, except that every class is a subclass of the standard class BASE. The twin of the returning item's <see cref="ReturningDelivery.StoreReturn{T}(CobolArg?, T)"/>.</summary>
     private static ManagedPointer<T>? SetReference<T>(ManagedPointer sender) =>
-        sender.ObjectReferenceType is { } described && (typeof(T) == typeof(CobolObject) || typeof(T).IsAssignableFrom(described))
+        sender.ObjectReferenceType is { } described
+            && (typeof(T) == typeof(CobolObject) || (typeof(T).IsInterface || typeof(T) == typeof(BASE) || typeof(T) == typeof(__FACTORY_BASE)) && ConformsToAttribute.Conforms(described, typeof(T)))
             ? ManagedPointer<T>.Cell((T)sender.ObjectReferenceValue!)
             : null;
 

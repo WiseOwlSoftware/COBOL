@@ -80,8 +80,8 @@ public sealed class OoInterfaceSymbol
     /// changes and <c>Format4UseObjectSelectorDriftTests</c> is what fails first.
     /// <para>The three legs of §2023:11.8.4 GR2 / §2023:11.4.4 GR2 ("a) defined with an IMPLEMENTS clause specifying
     /// intf-1, b) implements an interface that inherits intf-1, c) the class … inherits a class whose instance
-    /// object implements intf-1") ride C#'s <c>is</c> rather than this census: the emitted interface carries its
-    /// own INHERITS as C# bases and the emitted class carries its base's implementations.</para></summary>
+    /// object implements intf-1") ride C#'s <c>is</c> rather than this census: the emitted class lists each
+    /// interface of its IMPLEMENTS clause with all that it inherits, and carries its base's implementations.</para></summary>
     public IReadOnlyList<ClrTypeName> ImplementedClrNames => [ClrName];
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _protos = [];
@@ -121,7 +121,11 @@ public sealed class OoInterfaceSymbol
         }
         if (at.Inherits.Count == 0)
         {
-            for (at = this; at.Inherits is [var one]; at = one) yield return one;
+            for (at = this; at.Inherits is [var one]; at = one)
+            {
+                ClosureRead++;
+                yield return one;
+            }
             yield break;
         }
         var visited = new HashSet<OoInterfaceSymbol> { this };
@@ -134,6 +138,9 @@ public sealed class OoInterfaceSymbol
             foreach (var b in i.Inherits) queue.Enqueue(b);
         }
     }
+
+    /// <summary>How many interfaces the readers of this interface's <see cref="InheritedClosure"/> have read where it is a line, the figure a test pins.</summary>
+    internal int ClosureRead { get; private set; }
 
     /// <summary>The prototypes this interface presents for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
     /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which

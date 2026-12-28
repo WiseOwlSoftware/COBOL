@@ -18,7 +18,8 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
 {
     private EmitContext Ctx => program.Current.Ctx;
 
-    /// <summary>Emit one INTERFACE-ID as an interface declaration (§2023:11.6): members are the prototypes' signatures
+    /// <summary>Emit one INTERFACE-ID as an interface declaration (§2023:11.6), which extends exactly the interfaces its INHERITS clause names (§2023:9.3.10): the .NET interface that a host written in
+    /// another language uses as such. Members are the prototypes' signatures
     /// (the same builder class methods use, <see cref="OoSignatureNodes"/>); the prototypes' numeric profiles and group struct types are interface statics (C# 8+) so
     /// cross-unit CONTENT conversions can qualify them. Its repository record (ISO §2023:8.13) is its attributes: its <c>[CobolUnit]</c> always,
     /// and with <c>--repository-update on</c> its facts, tables and properties here and each prototype's on its method.</summary>
@@ -57,50 +58,23 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
 
     /// <summary>The class interfaces of a carried class: the type of every reference to the class that admits a
     /// subclass (<see cref="ObjectRefDescriptor.Class"/>), implemented by the class and by every copy of it, so an object of
-    /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface has every method of the
-    /// class's instance interface (§2023:9.3.8.2.1, the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
-    /// order), the factory interface every method of its factory interface. A class with one superclass declares those its superclass's
-    /// class interface does not give it (<see cref="OoClassSymbol.InterfaceDeclares"/>), so a hierarchy declares each method once; any other class declares them all. Each has the signature the method's own type
+    /// a class that carries it as a copy is an object of it (§2023:9.3.9). Each declares the methods the class itself defines and no other (<see cref="OoClassSymbol.InterfaceMethods"/>; the class below the
+    /// standard class BASE also those of BASE, New and FactoryObject, §2023:16.2), with the signature the method's own type
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OoMethodSymbol.OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
-    /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
-    /// too. Each extends the interfaces of the carried classes it inherits from and the interfaces the class's half implements
-    /// (its IMPLEMENTS, and those of every class of its lineage that is not carried: §2023:11.8.4 GR2, the conformance closure), so a
-    /// reference to the class converts to each as the class itself does, hiding a method they declare.
-    /// The methods of the standard class BASE are among them (New and FactoryObject, §2023:16.2), typed as the runtime declares
-    /// them (<see cref="OoSignatureNodes.ReturnProjection"/>). Returns the two interfaces' type declarations.</summary>
+    /// copy whose slot is another superclass's override of the same root implements it too.
+    /// <para>It extends nothing. A subclass would list an interface that extends its superclass's with every one above it, and the CLR and the C# compiler search
+    /// the whole hierarchy for the implementation of each interface a class lists, so the cost of a line of n classes would grow faster than n³. A reference to the class is therefore converted where
+    /// it is used as a reference to a superclass or to an interface the class implements (<see cref="ObjectNodes.ReferenceAs"/>), and an inherited method is called through the interface of the class
+    /// that defines it (<see cref="MethodCallNodes.ClassInterfaceOf"/>): every object of the class implements each of them. What a reference typed by it conforms to it states with <c>[ConformsTo&lt;T&gt;]</c>, which the runtime reads. Returns the two interfaces' type declarations.</para></summary>
     public static ImmutableArray<TypeDecl> EmitClassInterfaces(OoClassSymbol sym)
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
-        var types = ImmutableArray.CreateBuilder<TypeDecl>();
-        IReadOnlyList<OoClassSymbol> written = sym.InterfaceBase is null ? [.. sym.Lineage()] : [sym];
-        var carriedAncestors = written.Skip(1).Where(c => c.IsCarried).ToList();
-        foreach (bool factory in new[] { false, true })
-        {
-            ClrTypeName name = factory ? NamingConvention.FactoryInterfaceName(sym.ClrName) : NamingConvention.ClassInterfaceName(sym.ClrName);
-            var implemented = written.Where(c => ReferenceEquals(c, sym) || !c.IsCarried)
-                .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
-            var baseNames = (sym.InterfaceBase is { } above ? [above] : carriedAncestors).Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
-                .Concat(implemented.Select(i => i.ClrName)).ToList();
-            var hidden = new HashSet<MethodSlotKey>(OoClassSymbol.LineageOf(carriedAncestors)
-                .SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.Slot)
-                .Concat(implemented.SelectMany(i => i.InheritedClosure(includeSelf: true)).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory })));
-            var seen = new HashSet<MethodSlotKey>();
-            var members = ImmutableArray.CreateBuilder<EmitMember>();
-            // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-            void Declare(OoMethodSymbol m)
-            {
-                if (seen.Add(m.Slot))
-                    members.Add(OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null,
-                        hides: hidden.Contains(m.Slot) || sym.InterfaceBase?.InheritedMethod(m.Slot) is not null));
-            }
-            foreach (var m in written.SelectMany(c => factory ? c.FactoryMethods : c.Methods)) Declare(m);
-            if (sym.InterfaceBase is not null)
-                foreach (var slot in implemented.SelectMany(i => i.InheritedClosure(includeSelf: true)).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory }))
-                    if (sym.InheritedMethod(slot) is { } inherited) Declare(inherited);
-            types.Add(b.Stamp(new TypeDecl(name.Name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfClass)], members.ToImmutable(), [])));
-        }
-        return types.ToImmutable();
+        return [Interface(NamingConvention.ClassInterfaceName(sym.ClrName), sym.ClrName, factory: false), Interface(NamingConvention.FactoryInterfaceName(sym.ClrName), sym.FactoryClrName, factory: true)];
+
+        TypeDecl Interface(ClrTypeName name, ClrTypeName of, bool factory) => b.Stamp(new TypeDecl(name.Name, TypeDeclKind.Interface, Visibility.Public, [],
+            [.. sym.InterfaceMethods(factory).Select(m => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: false))],
+            [b.Stamp(new AttributeUse(RuntimeRefs.ConformsToAttribute_1.New.On(CarrierTypes.OfClass(of)), [], []))]));
     }
 }
