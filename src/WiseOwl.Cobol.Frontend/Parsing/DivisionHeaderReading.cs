@@ -35,10 +35,11 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
         foreach (var offender in offenders)
         {
             var word = offender.Type == CobolLexer.DIVISION ? TokenSpan.PreviousDefault(tokenStream, offender.TokenIndex) : offender;
-            // An END begins an end marker with a wrong word in it (END DIVISION METHOD M1.), and is no division's name misspelled.
-            if (word is not IWritableToken writable || word.Type == CobolLexer.END || Divisions.Contains(word.Type) || word.Text is not [var first, ..] || !char.IsLetter(first)
+            if (word is not IWritableToken writable || Divisions.Contains(word.Type) || word.Text is not [var first, ..] || !char.IsLetter(first)
                 || TokenSpan.NextDefault(tokenStream, word.TokenIndex) is not { Type: CobolLexer.DIVISION } keyword)
                 continue;
+            // An END that no text of a division follows begins an end marker with a wrong word in it (END DIVISION METHOD M1.).
+            if (word.Type == CobolLexer.END && DivisionOf(keyword) is null) continue;
             string written = CobolNames.UpperFold(word.Text);
             int nearest = Divisions.MinBy(d => Distance(written, NameOf(d)));
             // Where the period before the header is missing too, only a word that is nearly a division's name begins a header.

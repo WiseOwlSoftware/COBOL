@@ -49,6 +49,7 @@ public sealed class DefinitionEndRecoveryTests
         { Containing("END\n"), ["4 COBOL9640"] },
         { Containing("END DECLARATIVE.\n"), ["4 COBOL9640"] },
         { Containing("END PROGRAM\n"), ["4 COBOL9640"] },
+        { Containing("END PROGRAM DECLARATIVES.\n"), ["4 COBOL9640"] },
         // A statement without its operand before the end marker does not take the marker's word for it.
         { Class(Method("P1.\n    DISPLAY \"A\"\n    RESUME\n")), ["13 COBOL5506"] },
         // The header paragraph or the end marker of a method without its period (§2023:11.7.2, §2023:10.7.2).
@@ -62,6 +63,9 @@ public sealed class DefinitionEndRecoveryTests
         { Contained("M. DISPLAY \"X\".\n").Replace("END PROGRAM DERI", "END PROGRM DERI"), ["9 COBOL5506"] },
         { Contained("M. DISPLAY \"X\".\n").Replace("END PROGRAM DERI", "( END PROGRAM DERI"), ["9 COBOL0001"] },
         { Class(Method("P1.\n    DISPLAY \"A\".\n")).Replace("END METHOD MA", "END METHD MA"), ["12 COBOL5506"] },
+        { Class(Method("P1.\n    DISPLAY \"A\".\n")).Replace("END METHOD MA", "END DIVISION METHOD MA"), ["12 COBOL5506"] },
+        { Class(Method("P1.\n    DISPLAY \"A\".\n").Replace("PROCEDURE DIVISION", "END DIVISION")), ["9 COBOL5506"] },
+        { Contained("M. DISPLAY \"X\".\n").Replace("END PROGRAM DERI", "END DECLARATIVES PROGRAM DERI"), ["9 COBOL9640"] },
         { Contained("DECLARATIVES.\nD1 SECTION.\n    USE AFTER ERROR PROCEDURE ON INPUT.\nP1. DISPLAY \"X\".\nEND-PERFORM DECLARATIVES.\nM1 SECTION.\nM. DISPLAY \"Y\".\n"), ["12 COBOL0306"] },
         // The one fault of an inline PERFORM closed by a period is the period: its exception phrases and its END-PERFORM follow it (§2023:14.9.28.2 Format 3).
         { Program("    PERFORM\n      DISPLAY \"A\" .\n      DISPLAY \"B\"\n    WHEN EC-SIZE DISPLAY \"C\"\n    WHEN OTHER DISPLAY \"D\"\n    WHEN COMMON DISPLAY \"E\"\n    FINALLY DISPLAY \"F\"\n    END-PERFORM\n"), ["5 COBOL2996"] },

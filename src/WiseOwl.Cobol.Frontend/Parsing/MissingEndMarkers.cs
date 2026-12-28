@@ -126,7 +126,7 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
         {
             if (previous is { Type: CobolLexer.END } && token.Type is CobolLexer.PROGRAM or CobolLexer.FUNCTION)
             {
-                if (TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name && !DefinitionExtents.NamesASection(stream, token)) steps.Add((previous, name, true));
+                if (TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name && !DefinitionExtents.NamesNoDefinition(stream, token)) steps.Add((previous, name, true));
             }
             else if (previous is null or { Type: CobolLexer.DOT } && token.Type is CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID
                      && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT } period && TokenSpan.NextDefault(stream, period.TokenIndex) is { } name)
