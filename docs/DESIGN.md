@@ -1669,7 +1669,7 @@ round trip (the locked NC107A shape: `MOVE U5 TO U9`, `IF U22 > U12`). Non-align
   SQ212A, whose declarative copies the whole CCVS termination boilerplate inside the section — measured as the
   only NIST program affected (348 of 349 unchanged); its golden had been self-baselined FROM the accommodation
   and is re-baselined to the conforming run, with `tests/nist/corpus.tsv` carrying the citation. **Cross-program GLOBAL dispatch (GR4b) is
-  IMPLEMENTED (IC233A/IC234A)** as a compile-time `__outer` instance-chain walk — no runtime registry
+  IMPLEMENTED (IC233A/IC234A)** as a compile-time walk of the `__outer` instance chain, one step at a program, because each container on the way may hold the declarative — no runtime registry
   (local dispatch uses no runtime registry; ONE pattern): `__IoCheck`'s fallthrough (no
   local match, GR4a) calls `__outer.__RunGlobalUse(fileKey)`, which examines that container's `USE … GLOBAL`
   declaratives (file scope before mode scope, GR5), on a match runs the handler via its own `__RunUse` — in the

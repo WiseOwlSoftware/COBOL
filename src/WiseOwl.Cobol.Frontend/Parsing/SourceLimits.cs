@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using Antlr4.Runtime.Tree;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -22,9 +23,9 @@ internal sealed class SourceLimits
     /// <summary>The formal parameters of one method, each of which is three parameters of its .NET method.</summary>
     public const int MethodParameters = 2_500;
 
-    /// <summary>The identifiers among the operands of one STRING, UNSTRING or INSPECT statement: each is identified before the statement begins and its position kept for the transfer, in up to three
-    /// local variables of the .NET method, which holds 65,534.</summary>
-    public const int IdentifiedOperands = 8_000;
+    /// <summary>The names and numbers in the identifiers that are the operands of one STRING, UNSTRING or INSPECT statement, their subscripts and reference modifiers among them. Each operand is
+    /// identified before the statement begins and is kept for the transfer, in at most one local variable for each of them, and a .NET method holds 65,534.</summary>
+    public const int IdentifiedOperands = 30_000;
 
     private int _nested;
     private int _identified;
@@ -76,8 +77,8 @@ internal sealed class SourceLimits
             _nested--;
             if (IsExpression(rule)) _expressions--;
         }
-        if (rule is CobolParserCore.SendingOperandContext { ChildCount: > 0 } or CobolParserCore.ReceivingIdentifierContext && IsIdentifiedOnce(rule) && ++_identified > IdentifiedOperands)
-            throw new SourceLimitException(rule.Start, $"this statement has more than {IdentifiedOperands} identifiers as operands; divide it into several");
+        if (rule is CobolParserCore.SendingOperandContext { ChildCount: > 0 } or CobolParserCore.ReceivingIdentifierContext && IsIdentifiedOnce(rule) && (_identified += NamesAndNumbers(rule)) > IdentifiedOperands)
+            throw new SourceLimitException(rule.Start, $"the operands of this statement have more than {IdentifiedOperands} names and numbers, those in subscripts and reference modifiers included; divide it into several");
         if (rule.exception is null && rule is CobolParserCore.AddStatementContext or CobolParserCore.SubtractStatementContext && rule.ChildCount > Operators)
             throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} operands; divide it into several");
         if (rule.exception is null && rule is CobolParserCore.CallUsingPhraseContext or CobolParserCore.InvokeUsingContext && rule.ChildCount - 1 > Operators)
@@ -99,6 +100,18 @@ internal sealed class SourceLimits
             or CobolParserCore.UnstringIntoTargetContext or CobolParserCore.InspectTallyingItemContext or CobolParserCore.InspectCountOperandContext
             or CobolParserCore.InspectReplacingItemContext or CobolParserCore.InspectReplacingPairContext or CobolParserCore.InspectDelimitersContext
         && operand.GetChild(0) is not CobolParserCore.LiteralContext;
+
+    private static int NamesAndNumbers(ParserRuleContext operand)
+    {
+        int count = 0;
+        var pending = new Stack<IParseTree>([operand]);
+        while (pending.TryPop(out var node))
+        {
+            if (node is ITerminalNode { Symbol.Text: [var first, ..] } && char.IsLetterOrDigit(first)) count++;
+            for (int i = 0; i < node.ChildCount; i++) pending.Push(node.GetChild(i));
+        }
+        return count;
+    }
 
     /// <summary>The rules that can hold themselves: each level of the source is one of them.</summary>
     private static bool Nests(ParserRuleContext rule) =>
