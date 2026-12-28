@@ -57,13 +57,15 @@ public static class CobolArgAdapt
     public static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null) =>
         ArgumentSending.WithValueSending(arg, storageImage);
 
-    /// <summary>A standard-decimal value crossing at its own exponent (<see cref="ArgumentSending.SdidiValue"/>).</summary>
+    /// <summary>The computed value of an argument, crossing with every digit (<see cref="ArgumentSending.ComputedValue"/>).</summary>
     /// <param name="mode">How the argument is passed: by content or by value.</param>
     /// <param name="value">The value of the argument.</param>
     /// <param name="signEncoding">How the sign of a DISPLAY item is represented in this program.</param>
+    /// <param name="intermediateRounding">How a value that is a standard intermediate data item is rounded where the COMPUTE of the crossing moves it to a
+    /// numeric formal (§2002:8.8.1.3.1.3 situation 3); null for any other value.</param>
     [GeneratedCodeCallable]
-    public static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding) =>
-        ArgumentSending.SdidiValue(mode, value, signEncoding);
+    public static CobolArg ComputedValue(CobolPassMode mode, CobolExact value, SignEncoding signEncoding, CobolRounding? intermediateRounding = null) =>
+        ArgumentSending.ComputedValue(mode, value, signEncoding, intermediateRounding);
 
     /// <summary>The BY CONTENT record of a group whose values ride managed slots
     /// (<see cref="AreaArgumentAdapter.ContentRecord"/>).</summary>

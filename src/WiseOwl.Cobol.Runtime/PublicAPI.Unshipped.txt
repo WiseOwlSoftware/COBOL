@@ -1334,6 +1334,8 @@ WiseOwl.Cobol.Runtime.Control.CharacterArea.UnstringFrom(int view, int length) -
 WiseOwl.Cobol.Runtime.Control.CharacterArea.Window(int leftmost, int length) -> string!
 WiseOwl.Cobol.Runtime.Control.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.Control.ResultLength?
 WiseOwl.Cobol.Runtime.Control.CobolArg.Asked.init -> void
+WiseOwl.Cobol.Runtime.Control.CobolArg.ComputeSent.get -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact>?
+WiseOwl.Cobol.Runtime.Control.CobolArg.ComputeSent.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.get -> WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.get -> bool?
@@ -3173,7 +3175,7 @@ static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NonMatchingParameterVio
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.Control.CobolArg? ret) -> WiseOwl.Cobol.Runtime.Control.ResultLength?
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.Control.CobolArg arg, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.Control.CobolArg
-static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.SdidiValue(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding) -> WiseOwl.Cobol.Runtime.Control.CobolArg
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.ComputedValue(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact value, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding? intermediateRounding = null) -> WiseOwl.Cobol.Runtime.Control.CobolArg
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.StoreReturn(WiseOwl.Cobol.Runtime.Control.CobolArg? ret, WiseOwl.Cobol.Runtime.Messaging.MessageTag value) -> void

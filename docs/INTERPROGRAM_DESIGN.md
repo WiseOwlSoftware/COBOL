@@ -451,7 +451,7 @@ product past the `Int128` carrier is rounded once at the formal's scale, and an 
 floating-point formal evaluates in binary64 as any COMPUTE into one does (D16). Where `BoundCallArg.Formal` is null
 (GR9's first branch) there is no resultant description and the receiver-less render stands - **but an SDIDI value (a
 STANDARD-DECIMAL expression, or a numeric function that returned an SDIDI) is not cut at a scale the activating element
-chose:** it crosses at its OWN exponent through `CobolArgAdapt.SdidiValue` (`NumericRenderer.SdidiOfNode` names
+chose:** it crosses at its OWN exponent through `CobolArgAdapt.ComputedValue` (`NumericRenderer.SdidiOfNode` names
 the value; the `Int128` cell holds the value at `-Exp` fraction digits, capped at the carrier's 38, and its `Sending`
 states the value's own characters and digits), so only the formal cuts it: a `CALL W USING BY CONTENT FUNCTION
 MIN(F 3)` of a prototype whose program is compiled apart sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
@@ -464,7 +464,7 @@ implementor's under native arithmetic (§2023:15.4.1), so GR9's first branch has
 adapter. The cell it crosses in (`Int128` at the value's scale, profile 38 digits) is a NUMBER, and a DISPLAY formal that read
 its image saw the container's leading positions: `CALL "Q" AS NESTED USING BY CONTENT FUNCTION MAX(W 0)`, W 1.25, showed `+0.00` in a
 PIC S9V99 formal (`0.00` in a PIC 9V99, garbage in a COMP one, `00000` in a PIC X(5)). The activating element marks such an
-argument's `Sending` as `MoveSending.Computed` (`CobolArgAdapt.WithValueSending` for an evaluated cell, `SdidiValue` for an
+argument's `Sending` as `MoveSending.Computed` (`CobolArgAdapt.WithValueSending` for an evaluated cell, `ComputedValue` for an
 SDIDI value) and `ActivationConformance.LandArguments` lands a BY CONTENT argument so marked through the formal's registered carrier in
 BOTH branches, as it lands every BY VALUE one: the formal holds what a COMPUTE (a numeric formal) or `MOVE FUNCTION f TO formal`
 (a non-numeric elementary one) would give it. A plain-group formal registers no landing and keeps reading the value's digits
@@ -610,7 +610,7 @@ landing is the store of the COMPUTE itself (`FixedPointStore`), so an argument k
 keeps (docs/NUMERIC_DESIGN.md; docs/conformance DOC-A.1-70, DOC-A.1-208). A magnitude the formal cannot hold is §2023:14.7.5 case 3
 ("after radix point alignment … is further from zero than permitted for the associated resultant data item"): EC-SIZE-TRUNCATION
 where the activating element checks it, and otherwise the low-order digits of a decimal formal and the low-order bits of a native
-binary one. A standard-decimal value crosses at its own exponent (`ArgumentSending.SdidiValue`), so the landing at the formal alone
+binary one. A standard-decimal value crosses at its own exponent (`ArgumentSending.ComputedValue`), so the landing at the formal alone
 decides what is kept of it. The case
 `conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing` prints the argument beside the equivalent inline MOVE and
 COMPUTE. The write-back half of the GR8 view lands in the caller's item by the same store (`NumericLanding.LandBack`); where the argument

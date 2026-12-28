@@ -213,6 +213,17 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
         return num.AsNum(new BoundFieldOperand(argument), ComputeResultant(formalPic), outermost: true);
     }
 
+    /// <summary>The value of the data item <paramref name="argument"/> as the same COMPUTE sends it to a formal the activating element does not know, or null where the conversion
+    /// changes nothing. The formal's usage then has no part in the choice of the arithmetic: under ARITHMETIC IS STANDARD it could only withhold a conversion no item needs, because a
+    /// fixed-point item has at most the 31 digits the intermediate data item is moved with.</summary>
+    public NumX? ComputeSending(Place argument)
+    {
+        using var arithmetic = InComputeArithmetic(argument, null);
+        return num.ComputeConverts(num.ReadCarrier(argument))
+            ? num.ComputeSent(num.AsNum(new BoundFieldOperand(argument), ReceiverContext.None, SendingRef.MoveToNumeric), rounded: false)
+            : null;
+    }
+
     /// <summary>Whether that conversion may change the value of <paramref name="argument"/> (<see cref="NumericRenderer.ComputeConverts"/>), answered from its description. Where it
     /// cannot, the item's own carrier may cross and the formal lands the same value.</summary>
     public bool ComputeConverts(Place argument, PicInfo formalPic)
@@ -227,7 +238,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
 
     /// <summary>The arithmetic of the COMPUTE as an operation of its own: under ARITHMETIC IS STANDARD it is native when its operand, the argument, or its resultant, the
     /// formal's record, is of a usage native arithmetic applies to (§2002:8.8.1.3, §2014:8.8.1.3).</summary>
-    private Scoped<bool>.RestoreScope InComputeArithmetic(Place argument, PicInfo formalPic) =>
+    private Scoped<bool>.RestoreScope InComputeArithmetic(Place argument, PicInfo? formalPic) =>
         ctx.NativeArithmeticOperation.Push(NativeOperands.IsNativeOperand(formalPic) || NativeOperands.IsNativeOperand(argument.Item.OperandPic));
 
     // ── The SET ────────────────────────────────────────────────────────────────────────────────

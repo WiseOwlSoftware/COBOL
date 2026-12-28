@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ AN SDIDI VALUE CROSSES A CALL AT ITS OWN EXPONENT (<c>CobolArgAdapt.SdidiValue</c>). ISO §2023:14.2.3 GR9 moves
+/// ⛔ AN SDIDI VALUE CROSSES A CALL AT ITS OWN EXPONENT (<c>CobolArgAdapt.ComputedValue</c>). ISO §2023:14.2.3 GR9 moves
 /// the argument "without conversion" and fills a numeric formal by "a COMPUTE statement without the ROUNDED phrase", so no
 /// scale the activating element chose may cut the value before the formal does. The expected values are the VALUE's: its
 /// text is the text a MOVE of the function's value sends (<c>CobolDec.ToFunctionText</c>, the sign not moved, GR6 a)), and
@@ -21,7 +21,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void AFractionKeepsEveryFractionDigitOfItsValue()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, CobolDec.From(1234567890123, 16), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(CobolDec.From(1234567890123, 16)), SignEncoding.Ibm);
         Assert.Equal((Int128)1234567890123, Cell(arg).Value);
         Assert.Equal(16, arg.Scale);
         Assert.Equal("0.0001234567890123", arg.Sending!.Value.Characters);
@@ -34,7 +34,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void AnIntegerValueCarriesNoInventedFractionDigits()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, CobolDec.From(2, 0), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(CobolDec.From(2, 0)), SignEncoding.Ibm);
         Assert.Equal((Int128)2, Cell(arg).Value);
         Assert.Equal(0, arg.Scale);
         Assert.Equal("2", arg.Sending!.Value.Characters);
@@ -45,7 +45,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void ANegativeValueKeepsItsSignInTheCellAndNotInItsSendingCharacters()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, CobolDec.From(-15, 1), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(CobolDec.From(-15, 1)), SignEncoding.Ibm);
         Assert.Equal((Int128)(-15), Cell(arg).Value);
         Assert.Equal("1.5", arg.Sending!.Value.Characters);
         Assert.Equal("15", arg.Sending.Value.StorageImage);
@@ -55,7 +55,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void APositiveExponentCrossesAtItsOwnScale()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, new CobolDec(1, 3), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(new CobolDec(1, 3)), SignEncoding.Ibm);
         Assert.Equal((Int128)1, Cell(arg).Value);
         Assert.Equal(-3, arg.Scale);
         Assert.Equal("1000", arg.Sending!.Value.Characters);
@@ -66,7 +66,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void AValueBeyondTheCellsFractionCapKeepsItsCharactersExact()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, CobolDec.From(12345678901234567, 45), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(CobolDec.From(12345678901234567, 45)), SignEncoding.Ibm);
         Assert.Equal(38, arg.Scale);
         Assert.Equal((Int128)1234567890, Cell(arg).Value);
         Assert.Equal("0." + new string('0', 28) + "12345678901234567", arg.Sending!.Value.Characters);
@@ -77,7 +77,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void AMagnitudePastTheCarrierCrossesWhole()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, new CobolDec(1, 40), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(new CobolDec(1, 40)), SignEncoding.Ibm);
         Assert.Equal((Int128)1, Cell(arg).Value);
         Assert.Equal(-40, arg.Scale);
         Assert.Equal("1" + new string('0', 40), arg.Sending!.Value.Characters);
@@ -90,7 +90,7 @@ public sealed class SdidiValueArgumentTests
     [InlineData(CobolPassMode.Value)]
     public void TheModeAndTheDescriptionRideTheArgument(CobolPassMode mode)
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(mode, CobolDec.From(325, 2), SignEncoding.Ascii);
+        CobolArg arg = CobolArgAdapt.ComputedValue(mode, CobolExact.FromDec(CobolDec.From(325, 2)), SignEncoding.Ascii);
         Assert.Equal(mode, arg.Mode);
         NumProfile profile = arg.Num!.Value;
         Assert.Equal(38, profile.Digits);
@@ -103,7 +103,7 @@ public sealed class SdidiValueArgumentTests
     [Fact]
     public void TheReadBackKeepsTheSendingOperandTheValueStated()
     {
-        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, CobolDec.From(12345678901234567, 45), SignEncoding.Ibm);
+        CobolArg arg = CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(CobolDec.From(12345678901234567, 45)), SignEncoding.Ibm);
         Assert.Equal(arg.Sending, CobolArgAdapt.WithValueSending(arg).Sending);
     }
 }

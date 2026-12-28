@@ -31,6 +31,8 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     private static readonly EmitType AtomArray = new ArrayType(RuntimeRefs.Types.GroupAtom);
     private static readonly EmitType VarGroup = RuntimeRefs.Types.CobolVarGroup;
     private static readonly EmitType NullableProfile = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]);
+    private static readonly EmitType NullableExactCell = new NullableType(new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [RuntimeRefs.Types.CobolExact]));
+    private static readonly EmitType NullableRounding = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolRounding]);
 
     private TreeEmission Tree => ctx.RequiredTree("an activation");
 
@@ -38,12 +40,26 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
 
     /// <summary>The <c>CobolArg</c> of one bound argument (caller side): the carrier (<see cref="ArgCarrier"/>), landed for a known numeric formal
     /// (<see cref="LandedForFormal"/>, §2023:14.2.3 GR9/GR10), described for §2023:14.9.4.4 GR3d (<see cref="Described(BoundCallArg, EmitExpr, bool)"/>), and, at a site that leaves the
-    /// crossing to the activation boundary, with GR9's sending operand stated (<see cref="MoveSendingNodes.WithMoveSending"/>). BY CONTENT and BY VALUE snapshot the value at CALL initiation,
+    /// crossing to the activation boundary, with GR9's sending operands stated, the MOVE's (<see cref="MoveSendingNodes.WithMoveSending"/>) and the COMPUTE's
+    /// (<see cref="WithComputeSending"/>). BY CONTENT and BY VALUE snapshot the value at CALL initiation,
     /// which also realizes GR3a's once-only evaluation for those modes.</summary>
     public EmitExpr Arg(BoundCallArg a, bool describe, bool landsAtRunTime)
     {
         var built = Described(a, LandedForFormal(a, ArgCarrier(a)), describe);
-        return landsAtRunTime ? sending.WithMoveSending(a, built) : built;
+        return landsAtRunTime ? WithComputeSending(a, sending.WithMoveSending(a, built)) : built;
+    }
+
+    /// <summary>The activating element's half of the COMPUTE of §2023:14.2.3 GR9 and GR10 at a site that cannot see the formal: the argument <paramref name="built"/> with the value
+    /// that statement transfers stated (<c>CobolArg.ComputeSent</c>) where its operand conversion may give another than the item's own, for the activation boundary to land. A
+    /// computed value states it with its cell (<see cref="ExactArg"/>).</summary>
+    private EmitExpr WithComputeSending(BoundCallArg a, EmitExpr built)
+    {
+        if (a.Omitted || a.Mode is CobolPassMode.Reference || a.Formal is not null || a.Place is not { DescribedItem.Pic.IsClassNumeric: true } p
+            || record.ComputeSending(p) is not { } value) return built;
+        var b = B;
+        EmitExpr sent = Cell(RuntimeRefs.Types.CobolExact, NumericRenderer.ExactOperandNode(value));
+        return b.CloneWith(built, b.PropertyInit(RuntimeRefs.CobolArg.ComputeSent,
+            ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(facts.Omitted(probe), b.Constant(NullableExactCell, null), sent) : sent));
     }
 
     /// <summary><c>new CobolArg(mode, carrier, num, atoms, Length, Description, Area, Sending)</c>, every argument stated (the C# printer leaves out the trailing ones at their defaults).</summary>
@@ -190,7 +206,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     /// converted. Null for every other argument: its value is the same either way, and its own carrier crosses.</summary>
     private EmitExpr? ComputeConverted(BoundCallArg a, Place p) =>
         p.DescribedItem is { Pic.IsClassNumeric: true } && a.Formal?.Pic is { } formal && SentByCompute(a) && record.ComputeConverts(p, formal)
-            ? DecimalArg(a.Mode, record.ComputeResultant(formal), record.ComputeSending(p, formal).Node)
+            ? DecimalArg(a.Mode, record.ComputeResultant(formal), record.ComputeSending(p, formal))
             : null;
 
     /// <summary>The formal parameter whose allocated record this argument's value fills (§2023:14.2.3 GR9's second regime), when the activating element knows it: a BY CONTENT
@@ -235,34 +251,28 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     /// <list type="bullet">
     ///   <item>It is evaluated for the formal's description when the activating element knows it: GR9's second branch and GR10 make the crossing "a COMPUTE statement without
     ///     the ROUNDED phrase" into a record of the formal's description, so a quotient lands at the formal's fraction digits (`AS NESTED USING BY VALUE 1 / 3` into
-    ///     PIC S9(5)V9(20) is not cut to 6 places). GR9's FIRST branch (no formal known) moves it "without conversion" and keeps the receiver-less render.</item>
-    ///   <item>An SDIDI value crosses at its own exponent (<c>CobolArgAdapt.SdidiValue</c>), so its formal's description alone cuts it, and into a floating-point formal as
-    ///     the binary64 the COMPUTE stores there, which has the range an <c>Int128</c> at a decimal scale lacks (1.0E+300, 1.0E-50, an infinity). An engine's approximation
-    ///     that no formal can cut crosses by its shortest round-trip decimal (§2023:15.4: one value in every channel).</item>
+    ///     PIC S9(5)V9(20) is not cut to 6 places). Where the formal is not seen it is evaluated for any numeric formal (<see cref="ReceiverContext.Unseen"/>), and the
+    ///     activation boundary makes that statement's transfer.</item>
+    ///   <item>An SDIDI value, an engine's approximation and an exact value past the <c>Int128</c> cell cross with every digit (<c>CobolArgAdapt.ComputedValue</c>), so the
+    ///     formal's description alone cuts them; into a floating-point formal this site sees an SDIDI value crosses as the binary64 the COMPUTE stores there.</item>
     ///   <item>The float lane crosses as a float (`01 F FLOAT-LONG VALUE 1.5` to a PIC S9(3)V99 formal is 001.50, GR10), and the fixed-point lane as an Int128 cell, the
     ///     conversion widening: a narrowing would cross an argument beyond 18 digits as its modular low-order bits.</item>
     /// </list></summary>
     private EmitExpr ComputedArg(BoundCallArg a, BoundComputedOperand expr)
     {
         var b = B;
-        ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } formal && ParameterRecord.FillOf(formal) is RecordFill.Compute
-            ? record.ComputeResultant(formal.Pic!)
-            : ReceiverContext.None;
-        NumX rendered = rcv.Receiverless ? num.Render(expr.Expr, rcv, keepWide: true) : record.ComputeSending(expr.Expr, a.Formal!.Pic!);
+        PicInfo? seen = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } formal && ParameterRecord.FillOf(formal) is RecordFill.Compute ? formal.Pic : null;
+        bool unseen = seen is null;
+        ReceiverContext rcv = seen is null ? ReceiverContext.Unseen(ecState.EnabledChecks) : record.ComputeResultant(seen);
+        NumX rendered = seen is null ? num.Render(expr.Expr, rcv, outermost: true) : record.ComputeSending(expr.Expr, seen);
         // A value landed for an unsigned 16-byte formal reaches 2^128 − 1, past the Int128 cell: it crosses in the formal's own carrier, of the formal's description.
         if (rendered.Carrier is UnsignedWideCarrier && rcv.UnsignedWide && rendered.Scale == rcv.Scale)
-            return NewArg(a.Mode, Cell(rendered.Node.Type, rendered.Node), NumProfileTree.Of(a.Formal!.Pic!, ctx.SignEncoding));
+            return NewArg(a.Mode, Cell(rendered.Node.Type, rendered.Node), NumProfileTree.Of(seen!, ctx.SignEncoding));
         rendered = NumericRenderer.DeU(rendered);
-        // An exact value whose own scale the Int128 cell holds crosses with every digit; any other as the 34-digit SDIDI value.
-        if (rcv.Receiverless)
-            rendered = rendered.Carrier is WideCarrier && (rendered.Scale == 0 || NumericLanes.DigitBound(rendered.Carrier.Facts) <= PicInfo.CarrierDigitBound)
-                ? NumericRenderer.TransferWide(rendered, rendered.Scale, CobolRounding.Truncation, checkedTransfer: true, unsignedWide: false, lowOrderBits: 0)
-                : NumericRenderer.LowerWide(rendered);
         // The COMPUTE into a known formal has made its operand conversion (ParameterRecord.ComputeSending), in the arithmetic that is its own.
-        if ((rcv.Receiverless ? num.SdidiOfNode(rendered) : rendered.Carrier is SdidiCarrier ? rendered.Node : null) is { } dec)
-            return DecimalArg(a.Mode, rcv, dec);
-        if (rcv.Receiverless && rendered is { Carrier: Binary64Carrier { Approximate: true } })
-            return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, rendered.Node));   // a standard mode's value is an SDIDI already
+        if (!unseen && rendered.Carrier is SdidiCarrier) return DecimalArg(a.Mode, rcv, rendered);
+        // A value no formal is seen for crosses with every digit, unless its cell holds them as they are: a scaled value, or the content of a floating-point item.
+        if (unseen && (num.SdidiOfNode(rendered) is not null || rendered.Carrier is not (ScaledCarrier or Binary64Carrier { Approximate: false }))) return ExactArg(a.Mode, rendered);
         NumX x = rendered;
         // A binary64 crosses as itself, of its kind, which the landing at the formal asks (an engine's approximation lands by its shortest decimal).
         if (x.Carrier is Binary64Carrier real)
@@ -274,16 +284,24 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     }
 
     /// <summary>The argument of an SDIDI value sent to <paramref name="resultant"/>: the binary64 the COMPUTE stores in a floating-point one, else the value itself
-    /// (<see cref="SdidiArg"/>).</summary>
-    private EmitExpr DecimalArg(CobolPassMode mode, in ReceiverContext resultant, EmitExpr dec) =>
+    /// (<see cref="ExactArg"/>).</summary>
+    private EmitExpr DecimalArg(CobolPassMode mode, in ReceiverContext resultant, NumX dec) =>
         resultant.Real
-            ? NewArg(mode, Cell(Real, sending.ToReal(new NumNodes(B).FloatResultantStore(new NumX(dec, new SdidiCarrier()), resultant.Rounding, resultant.Single,
+            ? NewArg(mode, Cell(Real, sending.ToReal(new NumNodes(B).FloatResultantStore(dec, resultant.Rounding, resultant.Single,
                 raise: ecState.SizeTruncationChecking, resultant.UnderflowIsSizeError ?? false))))
-            : SdidiArg(mode, dec);
+            : ExactArg(mode, dec);
 
-    /// <summary><c>CobolArgAdapt.SdidiValue(mode, dec, signEncoding)</c>: an SDIDI value crossing at its own exponent.</summary>
-    private EmitExpr SdidiArg(CobolPassMode mode, EmitExpr dec) =>
-        B.Call(RuntimeRefs.CobolArgAdapt.SdidiValue, null, Mode(mode), dec, B.Constant(RuntimeRefs.Types.SignEncoding, (int)ctx.SignEncoding));
+    /// <summary><c>CobolArgAdapt.ComputedValue(mode, value, signEncoding, intermediateRounding)</c>: a computed value crossing with every digit. A standard intermediate data item is
+    /// rounded where the COMPUTE of the crossing moves it (§2002:8.8.1.3.1.3 situation 3), and nowhere else.</summary>
+    private EmitExpr ExactArg(CobolPassMode mode, NumX value)
+    {
+        var b = B;
+        EmitExpr rounding = num.StandardIntermediate && value.Carrier is SdidiCarrier
+            ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.CobolRounding), new NumNodes(b).Mode(ArithmeticModes.IntermediateRoundingOf(ctx.CurrentOptions)))
+            : b.Constant(NullableRounding, null);
+        return b.Call(RuntimeRefs.CobolArgAdapt.ComputedValue, null, Mode(mode), NumericRenderer.ExactOperandNode(value),
+            b.Constant(RuntimeRefs.Types.SignEncoding, (int)ctx.SignEncoding), rounding);
+    }
 
     /// <summary>A native or managed place's value as its item's carrier type (<c>ElementTreeType</c>), the type the argument's cell is of.</summary>
     private EmitExpr CarrierRead(Place p) => CarrierValue(p.Item.ElementTreeType(), Tree.Places.Read(p));
