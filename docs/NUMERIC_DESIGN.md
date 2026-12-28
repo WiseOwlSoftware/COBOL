@@ -998,7 +998,11 @@ shape while its value fits the wide form, and past 77 digits it is the exact pow
 where it is lowered** — never a binary64 approximation, never a chain of rounded products, and never a size error merely for
 outgrowing a carrier (only the SDIDI's range, |value| < 10^6145, which is §2023:14.7.5 5)'s checked intermediate range: the bound is on the
 value, never on the length of its digits or on the exponent). A power whose integer would pass 2^17 bits is kept to its first 6 200 digits by
-round-to-odd (`CobolBig.Pow`), so its one rounding is still the exact power's and its time is bounded; one below 10^-40000 is held there with its sign,
+round-to-odd (`CobolBig.Pow`), so its one rounding is still the exact power's and its time is bounded. A long power (past 512 bits), and
+a sum or product over one, is not written out when it is formed: `CobolBig` holds its order, its scale and an enclosure of its leading digits, and a
+reader (a receiver, a comparison, a quotient, an integer part) asks for the digits down to the place it reads, more of them while the enclosure does not
+decide its result, and the integer itself where none does (an exact tie, equal values). So the value is the exact one, and the time follows the digits
+read, not the square of the exponent; one below 10^-40000 is held there with its sign,
 nonzero and no size error; and a negative exponent is the reciprocal of a power that has no range of its own (`CobolBig.ReciprocalPower`). The old
 fallback landed `2 ** 130` at 16 digits where `B65 * B65` kept all 40 for the same value, so `FUNCTION ABS (2 ** 130)`,
 `MOD`, `REM`, `INTEGER`, `SUM`, a relation and a subtraction that cancels the power inherited the wrong operand silently

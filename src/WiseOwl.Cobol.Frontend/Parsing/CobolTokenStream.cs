@@ -112,10 +112,8 @@ public static class CobolTokenStream
     }
 
     /// <summary>The parser of <paramref name="tokens"/>: handed the edition (both axes) and the words map its text
-    /// predicates resolve §2023:8.9/§2023:8.10 words through, reporting to <paramref name="errors"/>
-    /// alone, none until the reading attaches its own, never ANTLR's console listener.</summary>
-    public static CobolParserCore Parser(ITokenStream tokens, EditionInfo edition, CobolWordsMap words,
-        IAntlrErrorListener<IToken>? errors = null)
+    /// predicates resolve §2023:8.9/§2023:8.10 words through, reporting to nobody until the reading attaches its own listener, never to ANTLR's console listener.</summary>
+    public static CobolParserCore Parser(ITokenStream tokens, EditionInfo edition, CobolWordsMap words)
     {
         // The text predicates read ahead by stream index (TokenSpan), which finds only the tokens the stream has buffered: a stream still
         // reading its source on demand would show them an end where the text goes on.
@@ -123,7 +121,6 @@ public static class CobolTokenStream
         var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
         parser.PredictAsCobol();
         parser.RemoveErrorListeners();
-        if (errors is not null) parser.AddErrorListener(errors);
         if (IReadingObserver.Current.Value is { } observer) parser.AddParseListener(observer.ParseListener(parser));
         return parser;
     }
@@ -133,7 +130,7 @@ public static class CobolTokenStream
     /// group's own parse, its copies (an EXEC's classification, a debugging-line direction) and a recorded skeleton's re-parse
     /// (<see cref="FragmentParse.ParseUnit"/>) recover from an error the same way and feed the gate the same offenders: a
     /// copy of the pass with a different error strategy could free a different word than the defining group's parse.
-    /// First under a <see cref="BailErrorStrategy"/>, which stops at a fault and reports nothing; where it stopped, from token 0 again
+    /// First as every text is read (<see cref="ReadSound"/>); where that stopped at a fault, from token 0 again
     /// under <see cref="CobolErrorStrategy"/>, the authoritative pass, which alone reports to <paramref name="listener"/> and
     /// <paramref name="witness"/>. Either is made again where a guess of the prediction misled it (<see cref="GuessingPrediction"/>).</summary>
     /// <param name="parser">The group's parser, reset here; its listeners are this pass's alone while the pass runs and
@@ -144,25 +141,12 @@ public static class CobolTokenStream
     private static CobolParserCore.CompilationGroupContext ParsePass(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
-        var prediction = parser.Prediction!;
-        parser.RemoveErrorListeners();
-        while (true)
-        {
-            Begin(new BailErrorStrategy());
-            try { return parser.compilationGroup(); }
-            catch (Exception e) when (e is ParseCanceledException or RecognitionException)
-            {
-                // Any other exception (a predicate's or lexer action's bug) propagates: retried, it would surface as a misleading syntax error.
-                var died = e as RecognitionException ?? e.InnerException as RecognitionException;
-                if (died?.OffendingToken is { } fault && prediction.WasMisled(tokens, fault)) continue;
-                break;
-            }
-        }
+        if (ReadSound(parser, tokens, static p => p.compilationGroup(), out _) is { } sound) return sound;
         if (listener is not null) parser.AddErrorListener(listener);
         parser.AddErrorListener(witness);
         while (true)
         {
-            Begin(new CobolErrorStrategy());
+            Begin(parser, tokens, new CobolErrorStrategy());
             parser.HoldReports();
             try
             {
@@ -172,14 +156,37 @@ public static class CobolTokenStream
             }
             catch (MisledParseException) { }
         }
+    }
 
-        void Begin(IAntlrErrorStrategy strategy)
+    /// <summary>What <paramref name="rule"/> reads from the start of <paramref name="tokens"/>, or null where the text has a fault, at <paramref name="fault"/>: the reading of every text, whole or
+    /// a fragment, that reports nothing. It stops at the first token no reading takes. One that only the reading of a guess refuses is no fault (<see cref="GuessingPrediction"/>), and the text is
+    /// read again. The parser has no error listener after it.</summary>
+    internal static T? ReadSound<T>(CobolParserCore parser, ITokenStream tokens, Func<CobolParserCore, T> rule, out IToken? fault) where T : class
+    {
+        parser.RemoveErrorListeners();
+        while (true)
         {
-            tokens.Seek(0);
-            parser.Reset();
-            prediction.ForgetGuesses();
-            parser.ErrorHandler = strategy;
+            Begin(parser, tokens, new BailErrorStrategy());
+            try
+            {
+                fault = null;
+                return rule(parser);
+            }
+            catch (Exception e) when (e is ParseCanceledException or RecognitionException)
+            {
+                // Any other exception (a predicate's or lexer action's bug) propagates: retried, it would surface as a misleading syntax error.
+                fault = (e as RecognitionException ?? e.InnerException as RecognitionException)?.OffendingToken;
+                if (fault is null || !parser.Prediction!.WasMisled(tokens, fault)) return null;
+            }
         }
+    }
+
+    private static void Begin(CobolParserCore parser, ITokenStream tokens, IAntlrErrorStrategy strategy)
+    {
+        tokens.Seek(0);
+        parser.Reset();
+        parser.Prediction!.ForgetGuesses();
+        parser.ErrorHandler = strategy;
     }
 
     /// <summary><see cref="ParsePass"/> of a text that passes no limit of the compiler (<see cref="SourceLimits"/>). One that does is refused with COBOL9743 and has no tree: what

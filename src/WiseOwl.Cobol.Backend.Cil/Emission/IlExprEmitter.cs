@@ -766,6 +766,11 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         _il.Emit(IlOp.Call, _refs.Method(new MethodRef(new PrimitiveType(Primitive.String), "op_Equality",
             [new PrimitiveType(Primitive.String), new PrimitiveType(Primitive.String)], new PrimitiveType(Primitive.Boolean), true, 0)));
 
+    /// <summary>Order the two strings on the stack by <c>string.CompareOrdinal</c>: an <c>int</c> below zero, zero or above it. A null string is below every other.</summary>
+    public void StringOrder() =>
+        _il.Emit(IlOp.Call, _refs.Method(new MethodRef(new PrimitiveType(Primitive.String), "CompareOrdinal",
+            [new PrimitiveType(Primitive.String), new PrimitiveType(Primitive.String)], new PrimitiveType(Primitive.Int32), true, 0)));
+
     /// <summary>A lambda: a method the printer adds to the type that holds the body (<see cref="IlLambdaHost"/>), made a delegate by <c>ldftn</c> and the delegate's constructor
     /// (ECMA-335 II.14.6). A static lambda's delegate is made once and cached in a static field, as C# caches it.</summary>
     public Unit Visit(Lambda n)

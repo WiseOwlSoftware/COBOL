@@ -72,6 +72,26 @@ public sealed class WrittenKindRefusalTests
     [InlineData("set-up-by-alphanumeric", 2023, Table + "       PROCEDURE DIVISION.\n           SET IX UP BY \"A\".\n           STOP RUN.\n",
         "COBOL5506: unexpected '\"A\"'. The alphanumeric literal \"A\" is not expected here: of the literals, only a numeric "
         + "literal or the figurative constant ZERO is expected at this position")]
+    // A nonnumeric literal before an arithmetic operator, or alone beside a numeric receiver, is the fault, at its own place, and not the operator or the receiver.
+    [InlineData("compute-literal-then-operator", 2023, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = \"12\" + 1.\n           STOP RUN.\n",
+        "(10,26): error COBOL0844: an alphanumeric literal is not a numeric operand (ISO §2023:8.8.1.1")]
+    [InlineData("compute-literal-then-operator-85", 85, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = \"12\" + 1.\n           STOP RUN.\n",
+        "(10,26): error COBOL0844: an alphanumeric literal is not a numeric operand (§1985:VI.6.2.1")]
+    [InlineData("compute-parenthesis-literal-then-operator", 2002, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = (N\"1\" - 1) * 2.\n           STOP RUN.\n",
+        "(10,27): error COBOL0844: a national literal is not a numeric operand (ISO §2002:8.8.1")]
+    [InlineData("compute-figurative-then-operator", 2014, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = ALL \"1\" ** 2.\n           STOP RUN.\n",
+        "(10,26): error COBOL0844: figurative constant 'ALL \"1\"' is not a numeric operand (ISO §2014:8.8.1")]
+    [InlineData("relation-literal-then-operator", 2023, Table + "       PROCEDURE DIVISION.\n           IF \"12\" + 1 > 3 CONTINUE.\n           STOP RUN.\n",
+        "(10,15): error COBOL0844: an alphanumeric literal is not a numeric operand")]
+    [InlineData("compute-sole-literal", 2023, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = \"12\".\n           STOP RUN.\n",
+        "(10,26): error COBOL0844: an alphanumeric literal is not a numeric operand (ISO §2023:8.8.1.1")]
+    [InlineData("compute-sole-literal-size-error", 2023, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = SPACE ON SIZE ERROR CONTINUE.\n           STOP RUN.\n",
+        "(10,26): error COBOL0844: figurative constant 'SPACE' is not a numeric operand")]
+    // A character that no terminal shows is named by its code.
+    [InlineData("control-character", 2023, Table + "       PROCEDURE DIVISION.\n           MOVE 7\u0001 TO W-N.\n           STOP RUN.\n",
+        "COBOL5506: unexpected 'U+0001'. 'U+0001' is not expected here: expected TO")]
+    [InlineData("escape-character", 85, Table + "       PROCEDURE DIVISION.\n           MOVE 7 \u001b TO W-N.\n           STOP RUN.\n",
+        "COBOL5506: unexpected 'U+001B'. 'U+001B' is not expected here: expected TO")]
     [InlineData("compute-operand-alphanumeric", 2023, Table + "       PROCEDURE DIVISION.\n           COMPUTE W-N = 1 + \"A\".\n           STOP RUN.\n",
         "COBOL5506: cannot parse construct near '\"A\"'. The alphanumeric literal \"A\" is not expected here: of the literals, "
         + "only a numeric literal or the figurative constant ZERO is expected at this position")]
@@ -360,6 +380,17 @@ public sealed class WrittenKindRefusalTests
         Assert.DoesNotContain(errors, e => e.Code == "COBOL5506");
         Assert.True(errors.Count >= 1, name);
     }
+
+    /// <summary>A message is text a reader sees all of: each control character, format character and separator other than the space is its code, whatever composed the
+    /// message, and every other character, the line breaks of a layout among them, is itself.</summary>
+    [Theory]
+    [InlineData("the word 'A\u0000B'", "the word 'AU+0000B'")]
+    [InlineData("\u001b[31m \u007f \u0085", "U+001B[31m U+007F U+0085")]
+    [InlineData("\u00a0 \u200b \u00ad \u2028 \ufeff", "U+00A0 U+200B U+00AD U+2028 U+FEFF")]
+    [InlineData("\U000E0001", "U+E0001")]
+    [InlineData("GRÖSSE § … 数 \U0001F600\n\tand more", "GRÖSSE § … 数 \U0001F600\n\tand more")]
+    public void AMessage_NamesACharacterNoTerminalShows_ByItsCode(string composed, string shown) =>
+        Assert.Equal(shown, new Diagnostic("COBOL0001", WiseOwl.Cobol.Editions.Diagnostics.DiagnosticSeverity.Error, composed, null, default).Message);
 
     /// <summary>The words the predicate accepts still parse: MEMORY SIZE's three units at COBOL-85.</summary>
     [Theory]

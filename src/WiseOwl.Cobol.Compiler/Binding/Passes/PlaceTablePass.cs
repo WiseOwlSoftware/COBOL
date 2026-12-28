@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -24,32 +23,27 @@ internal static class PlaceTablePass
         foreach (var unit in ctx.Units)
         {
             var (data, refs) = binders.Of(unit);
-            unit.Places = TableOf(data, refs, ContainersOf(unit).SelectMany(c => binders.Of(c).Data.Forests.GlobalPlaceableItems()));
+            unit.Places = TableOf(data, refs);
         }
         foreach (var cls in ctx.Classes)
         {
             var (data, refs) = binders.ObjectOf(cls);
-            cls.Places = TableOf(data, refs, []);
+            cls.Places = TableOf(data, refs);
             var (factoryData, factoryRefs) = binders.FactoryOf(cls);
-            cls.FactoryPlaces = TableOf(factoryData, factoryRefs, []);
+            cls.FactoryPlaces = TableOf(factoryData, factoryRefs);
         }
     }
 
-    /// <summary>The units that contain <paramref name="unit"/>, nearest first. A contained program names its containers'
+    /// <summary>The places of an element. A contained program names its containers'
     /// GLOBAL data (ISO §2023:13.18.27.4 GR1) - a file's record area - and its I-O statements on a GLOBAL file read the file's own
     /// clause operands - the FILE STATUS, RELATIVE KEY, ASSIGN USING, DEPENDING ON and LINAGE items (§2023:8.4.5).
     /// The place of such an item is built over this program's facts, so the containers' GLOBAL items (§2023:8.4.6.2.2) and those
-    /// operands (<see cref="DataForests.GlobalPlaceableItems"/>), and only those, join its table.</summary>
-    private static IEnumerable<BoundUnit> ContainersOf(BoundUnit unit)
-    {
-        for (var anc = unit.Parent; anc is not null; anc = anc.Parent) yield return anc;
-    }
-
-    private static PlaceTable TableOf(DataBinder data, ReferenceResolver refs, IEnumerable<DataItem> inherited)
+    /// operands (<see cref="ContainerGlobals.Reaches"/>), and only those, are its table's too.</summary>
+    private static PlaceTable TableOf(DataBinder data, ReferenceResolver refs)
     {
         var builder = new PlaceBuilder(data);
-        var table = PlaceTable.Build(builder, data.Forests.PlaceableItems().Concat(inherited).Concat(data.Forests.SumCounterRegisters())
-            .Concat(data.Symbols.CapacityRegisters.ReferenceableRegisters));
+        var table = PlaceTable.Build(builder, data.Forests.PlaceableItems().Concat(data.Forests.SumCounterRegisters())
+            .Concat(data.Symbols.CapacityRegisters.ReferenceableRegisters), item => data.State.Inherited.Containers.Any(c => c.Reaches(item)));
         // A report's CONTROL operand is saved and compared as it is written (§2023:13.18.16.4 GR3): a reference-modified
         // operand as its slice (§2023:8.4.3.3.4 GR5), the others as the item. The positions are integer literals (SR4), so the
         // view is the one reference-modification view builder reached by item.

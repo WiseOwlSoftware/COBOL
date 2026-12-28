@@ -280,7 +280,7 @@ internal sealed class GroupParse(FrontendOptions options)
         var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));
         // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each.
-        (parser.AreaAOpenings, parser.MissingPeriods) = MissingPeriodStream.InsertInto(tokens, openings);
+        (parser.AreaAOpenings, parser.MissingPeriods) = MissingPeriodStream.InsertInto(tokens, openings, cobolWordsMap);
         return parser;
     }
 

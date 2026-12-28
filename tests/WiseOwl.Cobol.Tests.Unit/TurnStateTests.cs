@@ -255,7 +255,7 @@ public sealed class TurnStateTests
     {
         FileModel f = File("F"), g = File("G");
         int input = 1 << (int)FileOpenMode.Input, output = 1 << (int)FileOpenMode.Output;
-        static int Events(TurnState state) => state.DirectiveLinesNaming(AllNames).Count();
+        static int Events(TurnState state) => state.DirectivesAssumed;
         var outer = Build().WithImplicitEnable([("EC-USER", null), ("EC-I-O", f)], input | output, withLocation: true, imp1Line: 10);
         Assert.Equal(3, Events(outer));
         Assert.Equal(3, Events(outer.WithImplicitEnable([("EC-USER-C", null), ("EC-USER", null), ("EC-I-O-AT-END", f)], input, withLocation: false, imp1Line: 11)));
@@ -263,7 +263,29 @@ public sealed class TurnStateTests
         Assert.Equal(5, Events(outer.WithAllDisabledFrom(12).WithImplicitEnable([("EC-USER", null)], 0, withLocation: false, imp1Line: 13)));
     }
 
-    private static readonly HashSet<string> AllNames = ["EC-ALL", "EC-USER", "EC-USER-C", "EC-I-O", "EC-I-O-AT-END", "EC-I-O-WARNING"];
+    /// <summary>The directives of a group are read once for each question asked of them, whatever the number of PERFORMs that ask it.</summary>
+    [Fact]
+    public void ManyPerforms_ReadTheDirectivesNoMoreThanOneDoes()
+    {
+        static int Read(int performs)
+        {
+            var directives = Build([.. Enumerable.Range(0, 200).Select(i => new TurnEvent(10 * i + 1, [("EC-SIZE", null)], On: i % 3 != 0, WithLocation: false))]);
+            for (int i = 0; i < performs; i++)
+            {
+                int line = 10 * i + 3;
+                var enabled = directives.WithImplicitEnable([("EC-SIZE", null)], modes: 0, withLocation: false, line);
+                Assert.True(enabled.Enabled("EC-SIZE-OVERFLOW", null, line));
+                Assert.True(enabled.ProfileAt(line).Enabled("EC-SIZE-OVERFLOW"));
+                enabled.ReachAt(line);
+                var handler = directives.WithAllDisabledFrom(line + 1);
+                Assert.False(handler.Enabled("EC-SIZE-OVERFLOW", null, line + 2));
+                Assert.False(handler.ProfileAt(line + 2).Enabled("EC-SIZE-OVERFLOW"));
+                handler.ReachAt(line + 2);
+            }
+            return directives.DirectivesRead;
+        }
+        Assert.Equal(Read(2), Read(200));
+    }
 
     /// <summary>A directive for one file decides for that file (§2023:7.3.25.4 GR6, GR8), so a phrase that names EC-I-O, or an open mode, enables a file's conditions where a
     /// directive disabled them, though EC-I-O is enabled for the others.</summary>

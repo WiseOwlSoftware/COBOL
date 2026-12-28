@@ -7,11 +7,11 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <summary>Tokens the source does not write and the parse reads: what a program forgot where its absence is certain from the tokens alone (a separator period,
 /// <see cref="MissingPeriodStream"/>; an end marker, <see cref="MissingEndMarkers"/> and <see cref="MissingProgramMarkers"/>; the header of a division, <see cref="MissingDivisionHeaders"/>). The stream then holds a program with the fault repaired, the fault is reported once, and
 /// the parse needs no recovery from it.</summary>
-internal static class VirtualTokens
+public static class VirtualTokens
 {
     /// <summary>Is <paramref name="token"/> one the source does not write? Its span is empty: it stands at the start of the token it precedes and covers no
     /// character. The end-of-file token covers none either and is no such token.</summary>
-    internal static bool IsVirtual(IToken token) => token.StopIndex < token.StartIndex && token.Type != TokenConstants.EOF;
+    public static bool IsVirtual(IToken token) => token.StopIndex < token.StartIndex && token.Type != TokenConstants.EOF;
 
     /// <summary>A token of several that stand together, an end marker or a division header, told by its type from a virtual separator period that stands alone.</summary>
     internal sealed class PhraseToken(IToken before) : CommonToken(before);

@@ -66,7 +66,14 @@ public sealed class CobolDynTable<T>
     /// <summary>The current capacity: the number of occurrences allocated now (§2023:8.5.1.9.1). The source-level
     /// CAPACITY register reads this; SEARCH/PERFORM VARYING bound to it.</summary>
     [GeneratedCodeCallable]
-    public long Capacity => _count;
+    public long Capacity
+    {
+        get
+        {
+            Follow();
+            return _count;
+        }
+    }
 
     /// <summary>The occurrences that exist now (1..current capacity) as one span over the store, for an operation
     /// that ranges over the whole current table in place: the Format-2 table SORT (ISO §2023:14.9.40.4 GR20, whose
@@ -74,7 +81,72 @@ public sealed class CobolDynTable<T>
     /// dynamic-capacity table, §2023:8.5.1.9.1). Never past the capacity: the store's spare slots are
     /// not occurrences.</summary>
     [GeneratedCodeCallable]
-    public Span<T> CurrentOccurrences => _store.AsSpan(0, _count);
+    public Span<T> CurrentOccurrences
+    {
+        get
+        {
+            Follow();
+            return _store.AsSpan(0, _count);
+        }
+    }
+
+    // ── A table of a formal parameter over storage of its argument ─────
+
+    private TableStorage<T>? _storage;
+
+    /// <summary>The table lies over storage of an argument (<see cref="LayOver"/>).</summary>
+    internal bool HasStorage => _storage is not null;
+
+    /// <summary>Make the occurrences of this table, as the formal's description creates it, those of <paramref name="storage"/>.</summary>
+    internal void LayOver(TableStorage<T> storage)
+    {
+        _storage = storage;
+        _count = 0;
+        if (storage.Occurs is not { } occurs) return;
+        int open = Math.Max(occurs, _min);
+        if (open > _store.Length) _store = Enlarged(_store, open);
+        for (int i = 0; i < open; i++) _store[i] = storage.Over(i + 1, _seedAt(i + 1), created: i >= occurs);
+        _count = open;
+    }
+
+    /// <summary>The argument's dynamic-capacity table whose occurrences these are, or null: this table has a capacity of its own.</summary>
+    private CobolDynTable<T>? Shared(bool receiving) => _storage is { Occurs: null } storage ? storage.Table(receiving) : null;
+
+    /// <summary>Before a reference: have the occurrences the argument's table has now, which another name of it may have changed.</summary>
+    private void Follow()
+    {
+        if (_storage is null || Shared(receiving: false) is not { } shared) return;
+        int count = (int)shared.Capacity;
+        if (count > _store.Length) _store = Enlarged(_store, count);
+        for (int i = _count; i < count; i++) _store[i] = _storage.Over(i + 1, _seedAt(i + 1), created: false);
+        if (count < _count) Array.Clear(_store, count, _count - count);
+        _count = count;
+    }
+
+    /// <summary>The element occurrence <paramref name="occurrence"/> would be created as; the default value when the table is not INITIALIZED, whose
+    /// created contents are undefined (§2023:8.5.1.9.5). For a table over an argument's it is what that one would create, which this one shows.</summary>
+    internal T? CreatedOccurrence(int occurrence) =>
+        _storage is { Occurs: null } storage ? storage.Over(occurrence, _seedAt(occurrence), created: false)
+        : _initialized ? _seedAt(occurrence) : default;
+
+    /// <summary>Have <paramref name="count"/> occurrences, each created anew. False when there are not the resources for them.</summary>
+    private bool Reopen(int count)
+    {
+        if (Shared(receiving: true) is { } shared)
+        {
+            if (!shared.Reopen(count)) return false;
+            _count = 0;
+            Follow();
+            return true;
+        }
+        int before = _count;
+        _storage?.Deleted(_store.AsSpan(Math.Min(count, before), Math.Max(0, before - count)), count + 1);
+        _count = 0;
+        GrowTo(count);
+        if (_count == count) return true;
+        _count = before;
+        return false;
+    }
 
     /// <summary>A sending element reference (§2023:8.5.1.9.2): a 1-based occurrence in 1..current-capacity, "the result
     /// of the operation is the same as for a fixed-capacity table whose number of occurrences is the current
@@ -87,6 +159,7 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public ref T RefSending(Occurrence occurrence)
     {
+        Follow();
         long occ = occurrence.Value;
         if (CobolTable.Permissible(occ, _count)) return ref _store[(int)(occ - 1)];
         CobolTable.SubscriptOutOfRange(occurrence, _count, range: "the current capacity", clause: "§2023:8.5.1.9.2");
@@ -119,6 +192,18 @@ public sealed class CobolDynTable<T>
         {
             CobolTable.SubscriptOutOfRange(occurrence, highest: null);
             return ref OutOfRange(occ);
+        }
+        if (_storage is not null)
+        {
+            // an occurrence that is the formal's own lies in one of the argument's all the same, which the reference creates
+            if (occ > _storage.Occurs) _storage.Create();
+            Follow();
+            if (occ > _count && Shared(receiving: true) is { } shared)
+            {
+                shared.RefReceiving(occurrence);
+                Follow();
+                if (occ > _count) return ref OutOfRange(occ);
+            }
         }
         if (occ > _count)
         {
@@ -181,7 +266,8 @@ public sealed class CobolDynTable<T>
         try
         {
             if (target > _store.Length) _store = Enlarged(_store, target);
-            for (int i = _count; i < target; i++) _store[i] = _seedAt(i + 1);
+            for (int i = _count; i < target; i++)
+                _store[i] = _storage is null ? _seedAt(i + 1) : _storage.Over(i + 1, _seedAt(i + 1), created: true);
         }
         catch (OutOfMemoryException)
         {
@@ -229,6 +315,11 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public void SetCapacity(Int128 n)
     {
+        if (Shared(receiving: true) is { } shared)
+        {
+            shared.SetCapacity(n);
+            return;
+        }
         if (_searching > 0)
         {
             // §2023:14.9.39.4 GR31 states the outcome outright ("the EC-FLOW-SEARCH exception condition is set to
@@ -272,19 +363,19 @@ public sealed class CobolDynTable<T>
             // using are freed": the slots are cleared so the deleted occurrences hold no references; the array
             // itself is kept, as that clause's NOTE permits.
             int kept = n < _min ? _min : (int)n;
-            if (kept < _count) { Array.Clear(_store, kept, _count - kept); _count = kept; }
+            if (kept < _count) { _storage?.Deleted(_store.AsSpan(kept, _count - kept), kept + 1); Array.Clear(_store, kept, _count - kept); _count = kept; }
         }
     }
 
     /// <summary>SET Format 14 <c>… UP BY n</c> (§2023:14.9.39.4 GR30b): raise the current capacity by n.</summary>
     /// <param name="n">The number of occurrences to add or to take away.</param>
     [GeneratedCodeCallable]
-    public void CapacityUpBy(long n) => SetCapacity((Int128)_count + n);
+    public void CapacityUpBy(long n) => SetCapacity((Int128)Capacity + n);
 
     /// <summary>SET Format 14 <c>… DOWN BY n</c> (§2023:14.9.39.4 GR30c): lower the current capacity by n.</summary>
     /// <param name="n">The number of occurrences to add or to take away.</param>
     [GeneratedCodeCallable]
-    public void CapacityDownBy(long n) => SetCapacity((Int128)_count - n);
+    public void CapacityDownBy(long n) => SetCapacity((Int128)Capacity - n);
 
     /// <summary>This table with no occurrence, the form it has in an empty record (<see cref="IOccurrenceRecord.FormEmpty"/>):
     /// a read selects the value a new occurrence has, and the group that holds it has no character of it.</summary>
@@ -304,7 +395,9 @@ public sealed class CobolDynTable<T>
     /// <param name="copyElement">Gives a copy of an element that shares no storage with it.</param>
     public CobolDynTable<T> CopyOf(Func<T, T> copyElement)
     {
+        Follow();
         var copy = (CobolDynTable<T>)MemberwiseClone();
+        copy._storage = null;
         copy._store = new T[_store.Length];
         for (int i = 0; i < _count; i++) copy._store[i] = copyElement(_store[i]);
         copy._searching = 0;
@@ -335,6 +428,7 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public string CurrentImage(Func<T, string> imageOf)
     {
+        Follow();
         var sb = new System.Text.StringBuilder();
         for (int i = 0; i < _count; i++) sb.Append(imageOf(_store[i]));
         return sb.ToString();
@@ -348,6 +442,7 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public TOut[] CurrentOccurrencesAs<TOut>(Func<T, TOut> map)
     {
+        Follow();
         var outp = new TOut[_count];
         for (int i = 0; i < _count; i++) outp[i] = map(_store[i]);
         return outp;
@@ -360,6 +455,7 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public TOut[] CurrentOccurrencesAs<TState, TOut>(TState state, Func<T, TState, TOut> map)
     {
+        Follow();
         var outp = new TOut[_count];
         for (int i = 0; i < _count; i++) outp[i] = map(_store[i], state);
         return outp;
@@ -432,9 +528,22 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public void Recreate<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
+        RaiseImplicitOverflow(Math.Max(parts.Count, _min), "recreation by a variable-length group transfer");
+        Reform(parts, blank, store);
+    }
+
+    /// <summary><see cref="Recreate{TPart}"/> for a store that is no change of the capacity by a statement, such as the occurrences a copy brings
+    /// back: §2023:8.5.1.9.6 GR1's EC-BOUND-OVERFLOW does not apply.</summary>
+    internal void Reform<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
+    {
         int target = Math.Max(parts.Count, _min);   // §2023:14.6.9.2: the minimum-capacity fill
-        RaiseImplicitOverflow(target, "recreation by a variable-length group transfer");
         if (target > MaxOccurrences) { TableLimit(target.ToString(), $"the implementor maximum ({MaxOccurrences})"); return; }
+        if (_storage is not null)
+        {
+            if (!Reopen(target)) return;
+            for (int i = 0; i < target; i++) _store[i] = store(_store[i], i < parts.Count ? parts[i] : blank);
+            return;
+        }
         T[] fresh;
         try
         {
@@ -475,9 +584,17 @@ public sealed class CobolDynTable<T>
     /// <summary>Mark the start of a SEARCH of this table (a SET Format 14 on it while active raises EC-FLOW-SEARCH,
     /// §2023:14.9.39.4 GR31). Nestable (re-entrant SEARCH).</summary>
     [GeneratedCodeCallable]
-    public void EnterSearch() => _searching++;
+    public void EnterSearch()
+    {
+        if (Shared(receiving: false) is { } shared) shared.EnterSearch();
+        else _searching++;
+    }
 
     /// <inheritdoc cref="EnterSearch"/>
     [GeneratedCodeCallable]
-    public void ExitSearch() { if (_searching > 0) _searching--; }
+    public void ExitSearch()
+    {
+        if (Shared(receiving: false) is { } shared) shared.ExitSearch();
+        else if (_searching > 0) _searching--;
+    }
 }

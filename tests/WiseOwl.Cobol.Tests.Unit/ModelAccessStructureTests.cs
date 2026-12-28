@@ -92,12 +92,14 @@ public sealed class ModelAccessStructureTests
         Assert.Equal(formal.CarrierField, ((RootFieldSegment)place.Path.Segments[0]).MemberClrName);
 
         // The contained program's bridge to it: the carrier's name, anchored one containing instance out.
-        var carrierBridge = Unit("PB4320B").Bridges.Single(b => b.Kind == CallBridgeKind.Carrier);
+        var carrierBridge = Assert.IsType<CallBridge>(Unit("PB4320B").BridgeTo(formal.CarrierField));
+        Assert.Equal(CallBridgeKind.Carrier, carrierBridge.Kind);
         Assert.Equal(formal.CarrierField, carrierBridge.MemberClrName);
         Assert.Equal(new ContainerAnchor.Instance(1), carrierBridge.Anchor);
 
         // A RECURSIVE container's static GLOBAL item: anchored at the CLASS of the directly containing program.
-        var staticBridge = Unit("PB4320D").Bridges.Single(b => b.Kind == CallBridgeKind.Field);
+        var staticBridge = Assert.IsType<CallBridge>(Unit("PB4320D").BridgeTo(Unit("PB4320C").Data.Forest.Roots.Single(static r => r.CobolName == "S").ClrName));
+        Assert.Equal(CallBridgeKind.Field, staticBridge.Kind);
         Assert.Equal(new ContainerAnchor.Static(1), staticBridge.Anchor);
         Assert.Matches(Identifier, staticBridge.MemberClrName);
 

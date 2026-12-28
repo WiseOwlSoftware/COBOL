@@ -42,18 +42,32 @@ public static class ComputeFormats
     public static bool PrintsBooleanFormat(EditionInfo edition) => ConstructRegistry.IsAvailable(edition, Constructs.BooleanData2002);
 
     /// <summary>The nonnumeric literal a parsed boolean right side consists of alone AND that is a Format 1 operand at
-    /// <paramref name="edition"/>: a sole figurative ZERO at every edition, any sole nonnumeric literal below the editions
-    /// that print Format 2 (refused later as a non-numeric arithmetic operand, §1985:VI.6.2.1 p2). The one reading both
-    /// the conditional-phrase selector (through <see cref="IsFormat1"/>) and the binder's re-route ask.
-    /// </summary>
+    /// <paramref name="edition"/>: a sole figurative ZERO, and any sole nonnumeric literal that is no operand of a boolean expression
+    /// (<c>"12"</c>, SPACE). No format prints one of those, and the numeric receiver beside it says which was meant: it is refused as the
+    /// non-numeric arithmetic operand it is (§2023:8.8.1.1, §1985:VI.6.2.1 p2). Below the editions that print Format 2 every sole
+    /// nonnumeric literal is one. The one reading both the conditional-phrase selector (through <see cref="IsFormat1"/>) and the
+    /// binder's re-route ask.</summary>
     public static CobolParserCore.NonNumericLiteralContext? SoleFormat1Literal(CobolParserCore.BooleanExpressionContext? b,
         EditionInfo edition) =>
-        PrintsBooleanFormat(edition) ? SoleFigurativeZero(b) : SoleNonNumericLiteral(b);
+        SoleNonNumericLiteral(b) is { } literal && (!PrintsBooleanFormat(edition) || !MayBeBoolean(literal)) ? literal : null;
+
+    /// <summary>May the literal be an operand of a boolean expression and of no arithmetic one (§2023:8.8.2): a boolean literal, the ALL literal of
+    /// one, a concatenation of them; or a word after ALL, whose declaration alone tells?</summary>
+    private static bool MayBeBoolean(CobolParserCore.NonNumericLiteralContext literal) =>
+        literal.figurativeConstant()?.cobolWord() is not null || Holds(literal, CobolLexer.BOOLLIT);
+
+    private static bool Holds(Antlr4.Runtime.Tree.IParseTree node, int type)
+    {
+        if (node is Antlr4.Runtime.Tree.ITerminalNode word) return word.Symbol.Type == type;
+        for (int i = 0; i < node.ChildCount; i++)
+            if (Holds(node.GetChild(i), type)) return true;
+        return false;
+    }
 
     /// <summary>Whether a parsed boolean right side is written in Format 1 at <paramref name="edition"/>, so it selects no
     /// COMPUTE format and the SIZE ERROR pair may associate with the statement (§2023:14.5.3.3): below the editions that
     /// print Format 2 every such right side is (there is no boolean COMPUTE to select, and a boolean operator in it is
-    /// refused as 1985 lacking it); from COBOL-2002 only a <see cref="SoleFormat1Literal"/> is.</summary>
+    /// refused as 1985 lacking it); from COBOL-2002 a <see cref="SoleFormat1Literal"/> is.</summary>
     public static bool IsFormat1(CobolParserCore.BooleanExpressionContext? b, EditionInfo edition) =>
         !PrintsBooleanFormat(edition) || SoleFormat1Literal(b, edition) is not null;
 

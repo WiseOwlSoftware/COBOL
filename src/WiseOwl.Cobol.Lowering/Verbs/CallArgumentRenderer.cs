@@ -137,14 +137,14 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             // A carrier-resident formal's carrier is the caller's storage (GR8), so passing it through is both the presence fact and the aliasing, and its argument's AREA
             // rides along, so an area formal of the next activation is laid over the same positions.
             if (forward is { CarrierResident: true } resident)
-                return NewArg(CobolPassMode.Reference, ActivatedFormalEmitter.CarrierPointer(b, Tree, resident, ctx.Element.FormalCrossings[resident]), profile, atoms, facts.ArgumentAreaNode(p));
+                return NewArg(CobolPassMode.Reference, ActivatedFormalEmitter.CarrierPointer(b, Tree, resident, ctx.Element.FormalCrossings[resident]), profile, atoms, facts.PassedArea(p));
             // ...and a carrier-resident METHOD formal's carrier is its method local, which stands for the argument's storage in the same way. It holds a cell of the formal's
             // initial state when the formal was omitted, so the presence is carried on from the formal's flag (GR1c).
             if (facts.ResidentMethodFormal(p) is { } local)
-                return NewArg(CobolPassMode.Reference, Forwarded(probe, b.Load(b.LocalAt(local))), profile, atoms, facts.ArgumentAreaNode(p));
+                return NewArg(CobolPassMode.Reference, Forwarded(probe, b.Load(b.LocalAt(local))), profile, atoms, facts.PassedArea(p));
             // A formal that is not carrier-resident (an area formal, a variable-length group's image) is passed on as a fresh view over its storage, and only the presence is
             // taken from the incoming carrier: rebuilding it unconditionally would make an omitted group formal arrive at the next activation as present.
-            return NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, facts.ArgumentAreaNode(p));
+            return NewArg(CobolPassMode.Reference, Forwarded(probe, RefCarrier(p)), profile, atoms, facts.PassedArea(p));
         }
         // The record of a known formal that a MOVE fills (ParameterRecord), read through the same omitted-formal guard as the snapshot below (§2023:8.8.4.8.4 GR1c,
         // §2023:14.9.4.4 GR12): an elementary formal's whole record has no numeric description of the argument's, a group formal's sending image keeps it.

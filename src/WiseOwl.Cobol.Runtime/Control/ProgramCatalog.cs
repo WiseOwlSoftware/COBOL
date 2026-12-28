@@ -63,18 +63,6 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// <summary>The unit registered under <paramref name="path"/>, which must be registered.</summary>
     public ProgramNode At(string path) => _byPath[path];
 
-    /// <summary>The unit that directly contains <paramref name="n"/>, or null for an outermost unit.</summary>
-    public ProgramNode? ParentOf(ProgramNode n) => Find(n.ParentPath);
-
-    /// <summary>The outermost (top-level) program-id name of a node's compilation-unit containment chain
-    /// (ISO §2023:15.65.4 RV7, MODULE-NAME CURRENT). Equals the node's own name for a top-level program.</summary>
-    public string OutermostName(ProgramNode n)
-    {
-        var top = n;
-        for (var p = ParentOf(top); p is not null; p = ParentOf(top)) top = p;
-        return top.Name;
-    }
-
     /// <inheritdoc cref="ProgramTable.Register"/>
     public void Register(
         string path, string name, string? parentPath,
@@ -90,9 +78,16 @@ internal sealed class ProgramCatalog(RunUnit owner)
             ?? throw new InvalidOperationException(
                 $"program {name} registered outside ProgramTable.RegisterModule: a module registers only through its "
                 + "__CobolModule.EnsureRegistered()");
+        // A containee whose container is unregistered would silently drop out of the GR4 cancel cascade
+        // and the ParentInstance chain: the registrar emits containers first, so this is a compiler
+        // defect and loud. A container is in its containee's own module (one source element).
+        ProgramNode? container = null;
+        if (parentPath is not null && !stagedByPath.TryGetValue(parentPath, out container))
+            throw new InvalidOperationException(
+                $"program {name} registered before its container {parentPath} — the registrar emits containers first");
         var node = new ProgramNode
         {
-            Path = path, Name = name, CallName = ExternalizedNames.Form(externalizedName ?? name), ParentPath = parentPath,
+            Path = path, Name = name, CallName = ExternalizedNames.Form(externalizedName ?? name), Container = container, OutermostContainer = container?.Outermost,
             Module = module,
             Initial = initial, Common = common, Recursive = recursive, Factory = factory,
             FormalCount = formalCount, RequiredCount = requiredCount, ArgMismatchChecking = argMismatchChecking,
@@ -104,15 +99,10 @@ internal sealed class ProgramCatalog(RunUnit owner)
         if (stagedByPath.ContainsKey(path))
             throw new InvalidOperationException(
                 $"program {name} registered under the path '{path}', which module {module} already registered");
-        if (parentPath is not null)
+        if (container is not null)
         {
-            // A containee whose container is unregistered would silently drop out of the GR4 cancel cascade
-            // and the ParentInstance chain: the registrar emits containers first, so this is a compiler
-            // defect and loud. A container is in its containee's own module (one source element).
-            if (!stagedByPath.TryGetValue(parentPath, out var parent))
-                throw new InvalidOperationException(
-                    $"program {name} registered before its container {parentPath} — the registrar emits containers first");
-            parent.Children.Add(node);
+            container.Children.Add(node);
+            (container.Outermost.ContainedByName ??= new(ExternalizedNames.Comparer)).Add(node.CallName, node);
         }
         stagedByPath.Add(path, node);
         staged.Add(node);
@@ -243,7 +233,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         var names = new HashSet<string>(ExternalizedNames.Comparer);
         foreach (var n in staged)
         {
-            if (n.ParentPath is not null) continue;
+            if (n.Container is not null) continue;
             if ((Outermost(n.CallName, function: false) ?? Outermost(n.CallName, function: true)) is { } existing)
                 throw new CobolCallException(
                     $"module {registrar} cannot run in this run unit: its {(n.IsFunction ? "function" : "program")} "
@@ -267,7 +257,29 @@ internal sealed class ProgramCatalog(RunUnit owner)
         foreach (var n in staged)
         {
             _byPath.Add(n.Path, n);
-            if (n.ParentPath is null) (n.IsFunction ? _functions : _programs).Add(n.CallName, n);
+            if (n.Container is not null) continue;
+            (n.IsFunction ? _functions : _programs).Add(n.CallName, n);
+            Number(n);
+        }
+    }
+
+    /// <summary>Give <paramref name="outermost"/> and every unit it contains its <see cref="ProgramNode.Position"/> and <see cref="ProgramNode.LastContained"/>.</summary>
+    private static void Number(ProgramNode outermost)
+    {
+        if (outermost.Children.Count == 0) return;
+        var pending = new Stack<ProgramNode>([outermost]);
+        var numbered = new List<ProgramNode>();
+        while (pending.TryPop(out var n))
+        {
+            n.Position = n.LastContained = numbered.Count;
+            numbered.Add(n);
+            foreach (var child in n.Children) pending.Push(child);
+        }
+        // a container after the last unit it contains
+        for (int i = numbered.Count - 1; i > 0; i--)
+        {
+            var container = numbered[i].Container!;
+            container.LastContained = Math.Max(container.LastContained, numbered[i].LastContained);
         }
     }
 }

@@ -18,7 +18,7 @@ internal sealed partial class PlaceTree
     /// bridge aliases is refused (<see cref="UnbuiltPlaceException"/>).</summary>
     public EmitPlace PointerFieldPlace(string field)
     {
-        if (!_referenceBridges.Contains(field) && !_pointerFields.Contains(field))
+        if (!IsReferenceBridge(field) && !_pointerFields.Contains(field))
             throw Unbuilt($"the data-address pointer {field}, which no BASED item of the unit's class declares");
         return Member(field, RuntimeRefs.Types.ManagedPointer);
     }

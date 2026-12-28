@@ -506,6 +506,7 @@ internal static class OoClassTableBuilder
                     module, unbound);
                 return;
             }
+            LinkImplements(copy!);
             imported.CopySource = copy;
             table.AddCopySource(copy!, region);
         }
@@ -570,13 +571,16 @@ internal static class OoClassTableBuilder
         // because the accessors a PROPERTY clause defines (§2023:13.18.42.4 GR1/GR2) are a fact of the bound data, see
         // ResolveOverrides, which CompilationGroupBinder runs after every class's data binds.
 
-        // IMPLEMENTS capture (§2023:11.8.2, the OBJECT/FACTORY paragraph headers). §2023:11.8.3 SR1 (OBJECT) and
+        foreach (var sym in table.ClassDefinitions) LinkImplements(sym);
+        return table;
+
+        // The IMPLEMENTS phrases of a class definition (§2023:11.8.2, the OBJECT/FACTORY paragraph headers). §2023:11.8.3 SR1 (OBJECT) and
         // §2023:11.4.3 SR1 (FACTORY) are the same sentence, "Interface-name-1 shall be the name of an interface
         // specified in the REPOSITORY paragraph of the containing class definition", and both resolve
         // through the §2023:8.4.6.4 funnel: the REPOSITORY requirement is enforced. A
         // parameterized class's IMPLEMENTS clauses are asked too; a parameter-name there resolves as a
-        // formal, and conformance to whatever it names is each expansion's (§2023:9.3.8.2.4).
-        foreach (var sym in table.ClassDefinitions)
+        // formal, and conformance to whatever it names is each expansion's (§2023:9.3.8.2.4). The copy source of an imported class is asked as a written class is.
+        void LinkImplements(OoClassSymbol sym)
         {
             CaptureImplements(sources.Of(sym).objectParagraph()?.implementsClause(), sym.Implements, factory: false,
                 "OBJECT", edition.Edition.CiteRuleFrom2002("§2002:11.7.2 SR1", "§2023:11.8.3 SR1", y2014: "§2014:11.8.2 SR1"));
@@ -611,7 +615,6 @@ internal static class OoClassTableBuilder
                 }
             }
         }
-        return table;
     }
 
     /// <summary>The rules on the written object-class-name-2 list of a CLASS-ID's INHERITS clause, asked of every class

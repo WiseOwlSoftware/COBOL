@@ -11,6 +11,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the phrase or the statement it spells. The grammar holds another, a procedure-name (<c>reservedGatedWord</c>). The two differ only at the
 /// END-PERFORM, so a prediction would read each statement of the body to choose, and each PERFORM in it again; and an outer PERFORM that lacks its
 /// END-PERFORM would take the inner one's, the word drawing the report (COBOL0901, COBOL1639) that the outer PERFORM deserves (COBOL2996).
+/// <para>The verb of a statement is reserved in every edition, and the grammar holds no procedure-name of it: there the report alone would read it as one (<c>PERFORM PERFORM 2 TIMES DISPLAY "A".</c>
+/// with the END-PERFORM after the period, whose fault is the period).</para>
 /// <para>So before the source is parsed <see cref="Mark"/> makes the verb of such a PERFORM a <c>PERFORM_INLINE</c>, the token only the
 /// inline format takes.</para>
 /// <para>In an edition that leaves the word free the same is done where an END-PERFORM follows in the sentence: the program was written for a later edition, and its gate names the phrase or the
@@ -36,7 +38,7 @@ internal sealed class InlinePerformReading(CommonTokenStream tokenStream)
             if (tokenStream.Get(i) is not CommonToken { Channel: TokenConstants.DefaultChannel } token) continue;
             if (token.Type is CobolLexer.DOT or CobolLexer.END_PERFORM) closes = token.Type == CobolLexer.END_PERFORM;
             if (token.Type == CobolLexer.PERFORM && word is not null && next is not null
-                && (parser.EditionWords.ReservedGatedWord(word) is not null || closes && CobolLexerWordSet.IsReservationGated(word.Type))
+                && (parser.EditionWords.ReservedGatedWord(word) is not null || IsAVerbOfEveryEdition(word.Type) || closes && CobolLexerWordSet.IsReservationGated(word.Type))
                 && Takes(word.Type, next.Type) && !parser.Declared.NamesAProcedure(word.Text))
             {
                 token.Type = CobolParserCore.PERFORM_INLINE;
@@ -44,6 +46,8 @@ internal sealed class InlinePerformReading(CommonTokenStream tokenStream)
             }
             (word, next) = (token, word);
         }
+
+        static bool IsAVerbOfEveryEdition(int type) => ParserGrammarFacts.StatementOpeners.Contains(type) && type != CobolLexer.IDENTIFIER && !CobolLexerWordSet.IsReservationGated(type);
 
         bool Takes(int first, int next)
         {

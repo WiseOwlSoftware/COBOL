@@ -74,9 +74,9 @@ internal sealed class DataEmitter
     public EmitExpr NewCellNode(DataItem root, int width) => _images.NewCell(root, width);
 
     /// <summary>The one statement of what an AREA formal brings to its AREA decision, for the
-    /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a VARIABLE-LENGTH group
-    /// (<c>CobolArgAdapt.Area</c> lays it over its argument's area only when the two have the same storage; "null" for
-    /// every other area formal), and the factory of the fresh cell it takes whenever it is not laid over an argument's
+    /// program ABI and the method ABI alike: its §2023:8.5.1.12 atoms when it is a group with a table or a variable-length member
+    /// (<c>CobolArgAdapt.Area</c> lays it over its argument's area when the two have the same storage, and as a view of it when they are otherwise
+    /// compatible; "null" for every other area formal), and the factory of the fresh cell it takes whenever it is not laid over an argument's
     /// area, an omitted argument, an argument whose storage is not a cell, BY CONTENT / BY VALUE, and (through
     /// <c>CobolArgAdapt.Unbound</c>) the main-program entry that binds no argument. That cell is
     /// the description's category-default RECORD image (<see cref="ImageInitializer.AreaImage"/>) (a fresh area holds every
@@ -86,7 +86,7 @@ internal sealed class DataEmitter
     /// reads. The program class's main-program entry states the adaptation as these nodes, the formal's atoms or a null <c>GroupAtom[]</c> and the factory
     /// of its fresh cell.</summary>
     public (EmitExpr Shape, EmitExpr Fresh) AreaFormalShape(EmitBuilder b, DataItem formal) =>
-        (VarGroupWindow.Applies(formal) && VariableLengthCompatibility.GroupAtoms(formal) is { } atoms
+        (formal is { IsAsIfElementary: false } && VariableLengthCompatibility.GroupAtoms(formal) is { } atoms && VariableLengthCompatibility.HasTableOrVariable(atoms)
                 ? _ctx.Atoms.RefNode(b, atoms) : b.Constant(new ArrayType(RuntimeRefs.Types.GroupAtom), null),
             FreshArea(formal, formal.Class!.Width));
 

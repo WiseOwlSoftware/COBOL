@@ -1725,6 +1725,15 @@ target:
   items of a lower level after it. A level-number is put into the stream (`VirtualTokens`), chosen so that the entry draws no report of its own, and the fault is reported once at the word (COBOL2998).
   When a pass has stopped at one such entry, every other one of the text is repaired in the same round, as with the early periods, so the number of parses does not grow with the faults.
   Words that go on with the entry before are that entry's, and the period between is the fault (COBOL2997, asked first).
+- ⛔ **A fault inside a definition does not make its end marker wrong** (`DefinitionExtents`; ISO §2023:10.7.4 GR1, §2023:10.7.3 SR1). Where a definition ends is read from the headers and the end markers alone, and
+  the recovery asks it before anything else: a rule that failed ends where the definition around it ends, no END that ends something else is taken for its marker, and no resynchronization passes it. So a
+  word that begins no sentence is reported and its sentence skipped, the paragraph and the method going on; an END DECLARATIVES that nothing opened, or a declarative portion that has no end, is reported
+  where it stands. A marker or a header paragraph without its period is given one before the next header or marker (`MissingPeriodStream`, COBOL0307), at every edition and in both forms. A contained program whose container's
+  marker shows that it lacks its own is given one (`MissingEndMarkers`, a virtual token, which `EndMarkerPass` counts as none and reports as COBOL2793), so the parse tree has the nest that the text shows.
+  A marker with a wrong word in it (`END PROGRM P2.`) is told by its last word, the name of an open definition: it is reported once, and is not a missing one. The header of a definition is never skipped as a stray word.
+- **A scope terminator after a wrong word belongs to the statement before the word** (§2023:14.5.3.2 GR1; `CobolErrorStrategy.UnterminatedBefore`), so the statement around it keeps its own terminator and its phrases.
+- ⛔ **What follows the period of an unclosed statement is no second fault** (`RecoveryLedger.ContinuesAStatementReportedUnclosed`). The phrases and the terminators of the statement reported by COBOL2996, and of each
+  statement with a terminator around it, are taken where they stand after the period, in the same paragraph.
 - ⛔ **A word that no open statement takes is reported in the innermost block** (`CobolErrorStrategy.SkipsWhatNoOpenStatementTakes`). After a whole statement every rule around may end, so the word
   would end each open statement in turn, and their phrases and scope terminators after it would be reported as stray. The text is skipped to where a statement around the word goes on.
 - **A name after a file-name of a SAME or MULTIPLE FILE clause is another file-name** (`CobolPrediction`), unless it is the word that begins the next clause. The other reading takes the rest of the list for a

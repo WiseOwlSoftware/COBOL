@@ -86,6 +86,12 @@ internal sealed class Declarations
         return _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.All, referencedIn: null);
     }
 
+    /// <summary>Do the written <paramref name="qualifiers"/> reach a data item or condition-name <paramref name="name"/> of the factory or object definition that the method of <paramref name="scope"/>
+    /// cannot refer to, because it declares the word itself (§2023:11.7.4 GR5)? A refusal of the reference then names that and not the qualifiers.</summary>
+    public bool IsInaccessibleToTheMethod(string name, IReadOnlyList<string> qualifiers, Scope scope) =>
+        scope.Method is { } method && qualifiers.Count > 0 && _table.MethodTiers.Declares(method, NameKeys.Key(name))
+        && _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.DataItem | NameSetClass.ConditionName, referencedIn: null) is not null;
+
     /// <summary>Does the data description entry <paramref name="entry"/> declare <paramref name="word"/> (its own data-name, never a
     /// subordinate's)? Asked of the entry whose description is being bound (<c>DescriptionDemand.IsBeingDescribed</c>, §2023:13.10.3 SR4).</summary>
     public bool EntryDeclares(Core.DataDescriptionEntryContext entry, string word) =>
@@ -159,7 +165,7 @@ internal sealed class Declarations
         {
             if (record.CobolName is not { } recordName || NameKeys.Key(recordName) != NameKeys.Key(name)) continue;
             // The record's own containment distance (a GLOBAL record under a non-GLOBAL FD has no file depth, §2023:13.18.27.3 SR1b).
-            int depth = _data.State.Inherited.DataRoots.First(r => ReferenceEquals(r.Root, record)).Depth;
+            int depth = _data.State.Forest.DeclaringDepth(record);
             return _table.NameSet.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is { } hider && hider.Depth < depth ? hider : null;
         }
         return null;

@@ -2049,7 +2049,8 @@ composing a run unit (§11.4) and the probe all reach a module through that memb
    writer of the registration set.
    Every unit's run-unit key, its PATH, is formed by `ProgramTable.OutermostPath` (an outermost unit: its EXTERNALIZED
    name, escaped so an AS literal holding `/` never meets a containee's path) and `ProgramTable.ContainedPath` (a
-   containee: its container's path and its program-name), so once no outermost name repeats no path does: two modules
+   containee: its outermost program's path and its program-name, which is unique within that outermost program,
+   §2023:8.4.6.3), so once no outermost name repeats no path does: two modules
    that each DECLARE `PROGRAM-ID. WORKER`, one `AS "X"`, keep two nodes. A repeated path, in the
    module or across modules, is a registrar defect and is refused loudly (`InvalidOperationException`), never a
    replaced node. A CLASS's run-unit keys have the same root: `ProgramTable.ClassPath` (its EXTERNALIZED name, escaped

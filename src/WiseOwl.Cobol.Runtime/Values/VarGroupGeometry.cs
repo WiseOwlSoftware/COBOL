@@ -78,6 +78,18 @@ internal sealed class VarGroupGeometry
         return sb.ToString();
     }
 
+    /// <summary><see cref="SpaceImage"/> over the group's storage: with each dynamic-capacity table's one-element reservation, spaces, in place
+    /// (<see cref="StorageAt"/>).</summary>
+    public string StorageSpaces()
+    {
+        var sb = new System.Text.StringBuilder();
+        foreach (var a in _atoms)
+            if (a.HoldsVariableElements)
+                for (int n = 0; n < a.Occurs; n++) sb.Append(Of(ElementShape(a)).StorageSpaces());
+            else sb.Append(a.IsComponent ? new string(' ', a.Chars) : RunSpaces(a, 0, a.Chars));
+        return sb.ToString();
+    }
+
     /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled content (<see cref="Content"/>) of atom
     /// <paramref name="a"/>, a table's occurrences end to end. An occurrence of fewer bits than its bytes hold has the space's leading bits.</summary>
     public static string SpaceFill(GroupAtom a, int from, int to) =>

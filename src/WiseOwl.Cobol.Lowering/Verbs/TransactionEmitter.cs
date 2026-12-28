@@ -69,7 +69,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
             ?? throw new InvalidOperationException($"internal: the APPLY COMMIT item '{item.DisplayName}' has no place");
         if (ctx.Element.Formals.FirstOrDefault(f => f.CarrierResident && ReferenceEquals(f.Item, item)) is { } formal)
         {
-            var at = (formal.KeepsArgumentArea ? facts.ArgumentAreaNode(place) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null);
+            var at = (formal.KeepsArgumentArea ? facts.PassedArea(place) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null);
             var carrier = ActivatedFormalEmitter.CarrierPointer(b, tree, formal, ctx.Element.FormalCrossings[formal]);
             bool bits = item.Pic is { Usage: Usage.Bit };
             return item.IsAnyLength && !bits

@@ -50,7 +50,7 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
                 Close(open.Count, token, "the end of the source text", endsText: true);
                 break;
             }
-            if (previous is { Type: CobolLexer.END } end && EndedBy(token, words) is { } kindEnded)
+            if (previous is { Type: CobolLexer.END } end && DefinitionExtents.KindEndedBy(token, words) is { } kindEnded and not CobolLexer.PROGRAM)
             {
                 int ended = open.FindLastIndex(d => d.Kind == kindEnded);
                 if (ended >= 0)
@@ -59,13 +59,22 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
                     open.RemoveAt(ended);
                 }
             }
-            else if (previous is null or { Type: CobolLexer.DOT } && KindOf(token.Type) is { } kind
+            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken)
+            {
+                int ended = open.FindLastIndex(d => string.Equals(d.Name?.Text, broken.Text, StringComparison.OrdinalIgnoreCase));
+                if (ended >= 0)
+                {
+                    Close(open.Count - ended - 1, previous, open[ended].Marker, endsText: false);
+                    open.RemoveAt(ended);
+                }
+            }
+            else if (previous is null or { Type: CobolLexer.DOT } && DefinitionExtents.KindOpenedBy(token.Type) is { } kind
                      && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT } period && IsHeader(stream, period, kind, out var name))
             {
                 // The definition that can hold the one this header opens. A unit of the compilation group stands in none, and a header with no place in what is open is
                 // another fault.
-                bool isUnit = kind is CobolLexer.CLASS or CobolLexer.INTERFACE or CobolLexer.PROGRAM;
-                int holder = isUnit ? -1 : open.FindLastIndex(d => Holds(d.Kind, kind));
+                bool isUnit = DefinitionExtents.IsAUnit(kind);
+                int holder = isUnit ? -1 : open.FindLastIndex(d => DefinitionExtents.Holds(d.Kind, kind));
                 if (isUnit || holder >= 0)
                 {
                     Close(open.Count - holder - 1, division ?? token, WrittenSource.Of(token) + (name is null ? "" : $" {WrittenSource.Of(name)}"), endsText: false);
@@ -87,16 +96,19 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
             missing.Reverse();
             open.RemoveRange(open.Count - count, count);
             found.Add(new(at, [.. missing.Select(static d => d.Marker)], before, Alone: endsText && missing is [{ Holds: false }]));
-            foreach (var definition in missing)
-            {
-                Put(at, CobolLexer.END, "END");
-                Put(at, definition.Kind, WordOf(definition.Kind)!);
-                if (definition.Name is { } name) Put(at, name.Type, WrittenSource.Of(name));
-                Put(at, CobolLexer.DOT, ".");
-            }
+            foreach (var definition in missing) inserted.AddRange(Marker(at, definition.Kind, WordOf(definition.Kind)!, definition.Name));
         }
+    }
 
-        void Put(IToken before, int type, string text) => inserted.Add((before.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(before), type, text)));
+    /// <summary>The tokens of the end marker of a definition, each before the token <paramref name="at"/>.</summary>
+    private static IEnumerable<(int Before, IToken Token)> Marker(IToken at, int kind, string word, IToken? name)
+    {
+        yield return Put(CobolLexer.END, "END");
+        yield return Put(kind, word);
+        if (name is not null) yield return Put(name.Type, WrittenSource.Of(name));
+        yield return Put(CobolLexer.DOT, ".");
+
+        (int, IToken) Put(int type, string text) => (at.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(at), type, text));
     }
 
     /// <summary>Whether the header word before <paramref name="period"/> opens a definition of <paramref name="kind"/>: a FACTORY or OBJECT paragraph as it stands, every other when
@@ -113,11 +125,6 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
         return true;
     }
 
-    /// <summary>Whether a definition of <paramref name="kind"/> can hold one of <paramref name="contained"/>, neither a unit of the compilation group.</summary>
-    private static bool Holds(int kind, int contained) => contained == CobolLexer.METHOD
-        ? kind is CobolLexer.FACTORY or CobolLexer.OBJECT or CobolLexer.INTERFACE
-        : kind == CobolLexer.CLASS;
-
     /// <summary>The word that ends a definition of <paramref name="kind"/>, or null for a word that ends none of these.</summary>
     private static string? WordOf(int kind) => kind switch
     {
@@ -126,22 +133,6 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
         CobolLexer.OBJECT => "OBJECT",
         CobolLexer.INTERFACE => "INTERFACE",
         CobolLexer.METHOD => "METHOD",
-        _ => null,
-    };
-
-    /// <summary>The kind of the definition the end marker <c>END</c> <paramref name="token"/> ends, or null when it is the end marker of a program or function or none. METHOD can
-    /// be a user-defined word (it is not in the reserved words of §2023:8.9), and where it is declared as one the marker spells the same word (<c>methodKeyword</c>).</summary>
-    private static int? EndedBy(IToken token, CobolWordsMap words) =>
-        WordOf(token.Type) is not null ? token.Type : CobolWordsRewriter.TokenIs(token, "METHOD", words) ? CobolLexer.METHOD : null;
-
-    /// <summary>The kind of the definition the header word <paramref name="type"/> opens, a program standing for a function too, or null for any other word.</summary>
-    private static int? KindOf(int type) => type switch
-    {
-        CobolLexer.CLASS_ID => CobolLexer.CLASS,
-        CobolLexer.INTERFACE_ID => CobolLexer.INTERFACE,
-        CobolLexer.METHOD_ID => CobolLexer.METHOD,
-        CobolLexer.FACTORY or CobolLexer.OBJECT => type,
-        CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID => CobolLexer.PROGRAM,
         _ => null,
     };
 

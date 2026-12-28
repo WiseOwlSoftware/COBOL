@@ -170,8 +170,11 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                         StoreCarrier(formal, boundary.NumericAs(root, CarrierView.Parameters(b, rType).Written, crossing)));
                 // An OMITTED formal (§2023:14.9.23.4 GR9) has no argument: its storage starts at its initial state,
                 // which an unchecked reference reads (GR10 leaves it undefined, the documented leniency).
-                activation.Add(RootLocal(b, LocalRootSegment.CarrierPointerTo(formal.Carrier, root, null),
-                    b.Conditional(Omitted(formal), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(rType), null, rInit), adopt),
+                EmitExpr carrier = b.Conditional(Omitted(formal), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(rType), null, rInit), adopt);
+                // A dynamic-length formal is its carrier's dynamic-length view, whatever the argument crossed as, as in a program (CobolArgAdapt.DynText): a store through it gives
+                // the content its new length (§2023:8.5.1.10.4).
+                if (root is { IsElementary: true, IsDynamicLength: true }) carrier = b.Call(RuntimeRefs.TextViews.Dynamic, null, carrier, b.Constant(Int, root.DynMaxSize));
+                activation.Add(RootLocal(b, LocalRootSegment.CarrierPointerTo(formal.Carrier, root, null), carrier,
                     $"LINKAGE formal {root.CobolName} — the argument's carrier, per-access (§2023:14.2.3 GR8)"));
                 continue;
             }

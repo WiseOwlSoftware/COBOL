@@ -68,8 +68,6 @@ public sealed class TurnState
         public bool AssumedWhereNotEnabled => Inclusive && On;
     }
 
-    private readonly List<Ev> _events = [];
-
     /// <summary>Some of the events, in line order, and which of them are in effect at a line.</summary>
     private sealed class Selection(Ev[] events)
     {
@@ -82,6 +80,9 @@ public sealed class TurnState
                 if (!events[k].RevokedFor(statementLine)) yield return events[k];
         }
 
+        /// <summary>The events, in line order.</summary>
+        public IReadOnlyList<Ev> Events => events;
+
         /// <summary>The place among these events of the last written one in effect at the statement starting on <paramref name="statementLine"/>, or -1.</summary>
         public int NewestAt(int statementLine)
         {
@@ -91,16 +92,87 @@ public sealed class TurnState
         }
     }
 
-    /// <summary>The edition the group is compiled for (its <c>--std</c> year): a hierarchy name in a directive expands to that
-    /// edition's own exception-names (<see cref="ExceptionCatalog.DirectiveCovers"/>; §2002:7.2.19.3 GR2/GR3).</summary>
-    private readonly int _dialectLevel;
+    /// <summary>
+    /// The TURN directives of the group, and what is selected from them. The states of the PERFORMs share it: a group of n directives and n exception-checking PERFORMs reads the
+    /// directives once, whichever state asks.
+    /// </summary>
+    /// <param name="dialectLevel">The edition the group is compiled for (its <c>--std</c> year): a hierarchy name in a directive expands to that
+    /// edition's own exception-names (<see cref="ExceptionCatalog.DirectiveCovers"/>; §2002:7.2.19.3 GR2/GR3).</param>
+    /// <param name="events">The toggles, in line order.</param>
+    private sealed class Directives(int dialectLevel, IReadOnlyList<Ev> events)
+    {
+        private readonly Dictionary<string, Selection> _naming = new(StringComparer.Ordinal);
 
-    private TurnState(int dialectLevel) => _dialectLevel = dialectLevel;
+        public int DialectLevel => dialectLevel;
+        public IReadOnlyList<Ev> Events => events;
+
+        /// <summary>How many events the selections were made from: the work the states of a group cause here.</summary>
+        public int EventsRead { get; private set; }
+
+        /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/> in the group's edition?
+        /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/>: the
+        /// runtime fold (<see cref="EcCheckingProfile"/>, which answers the same question about a name chosen at
+        /// run time) walks the identical rule, and a second copy here is how the two would drift.
+        /// </summary>
+        public bool NameMatches(string evName, string level3) => ExceptionCatalog.DirectiveCovers(evName, level3, dialectLevel);
+
+        /// <summary>The events whose name covers <paramref name="level3"/>. What covers a name is asked once for each name the events write.</summary>
+        public Selection Naming(string level3)
+        {
+            if (_naming.TryGetValue(level3, out var selected)) return selected;
+            var covering = EventNames.Where(name => NameMatches(name, level3)).ToHashSet(StringComparer.Ordinal);
+            return _naming[level3] = Select(e => covering.Contains(e.Ec));
+        }
+
+        /// <summary>The events that disable something.</summary>
+        public Selection Disabling => field ??= Select(static e => !e.On);
+
+        /// <summary>The enabling events no level-3 row of the catalog answers for (<see cref="IsUnlisted"/>).</summary>
+        public Selection Unlisted => field ??= Select(static e => e.On && IsUnlisted(e));
+
+        /// <summary>The events that name no file, by the name each writes.</summary>
+        public (string Ec, Selection Events)[] OfEachName => field ??= [.. Read().Where(static e => e.File is null).GroupBy(static e => e.Ec, CobolNames.Comparer)
+            .Select(static named => (named.Key, new Selection([.. named])))];
+
+        /// <summary>The lines at which the checking state changes, ascending.</summary>
+        public int[] ChangeLines => field ??= [.. Read().Select(static e => e.From).Concat(events.Where(static e => e.RevokedAt != int.MaxValue).Select(static e => e.RevokedAt)).Distinct().Order()];
+
+        public bool EnablesNothing { get; } = !events.Any(static e => e.On);
+
+        /// <summary>The names the events write, each once.</summary>
+        private string[] EventNames => field ??= [.. Read().Select(static e => e.Ec).Distinct(StringComparer.Ordinal)];
+
+        private Selection Select(Func<Ev, bool> which) => new([.. Read().Where(which)]);
+
+        private IReadOnlyList<Ev> Read()
+        {
+            EventsRead += events.Count;
+            return events;
+        }
+    }
+
+    /// <summary>A directive an exception-checking PERFORM assumes (§2023:14.9.28.4 GR14), over those that the PERFORMs around it assume: they are written at lines that do not descend, so the
+    /// newest is the first.</summary>
+    private sealed class Assumed(Ev directive, Assumed? below)
+    {
+        public Ev Directive => directive;
+        public Assumed? Below => below;
+
+        public static IEnumerable<Assumed> From(Assumed? newest)
+        {
+            for (var at = newest; at is not null; at = at.Below) yield return at;
+        }
+    }
+
+    private readonly Directives _directives;
+    private readonly Assumed? _assumed;
+
+    private TurnState(Directives directives, Assumed? assumed = null) => (_directives, _assumed) = (directives, assumed);
 
     /// <summary>The state of a group with no TURN directive in the edition <paramref name="dialectLevel"/>: every query is disabled
     /// (GR1 default). It carries the edition because an exception-checking PERFORM's implicit enable
     /// (<see cref="WithImplicitEnable"/>) adds events to it, and a level-2 name there expands to that edition's names.</summary>
-    public static TurnState None(int dialectLevel) => new(dialectLevel);
+    public static TurnState None(int dialectLevel) => new(new Directives(dialectLevel, []));
 
     /// <summary>Build the state from the frontend's directive events. The names in an event are already resolved:
     /// §2023:7.3.25.3 SR2 (a name shall be one of the §2023:14.6.13.1 names, here or in an edition that has it) is a syntax
@@ -113,7 +185,7 @@ public sealed class TurnState
     {
         if (events is null || events.Count == 0) return None(edition.DialectLevel);
         var timeline = DirectiveTimeline<TurnEvent>.Of(events);   // the PUSH/POP history
-        var s = new TurnState(edition.DialectLevel);
+        var toggles = new List<Ev>();
         for (int k = 0; k < timeline.Count; k++)
         {
             var ev = timeline[k];
@@ -125,11 +197,17 @@ public sealed class TurnState
             {
                 // The 1636 width advisory and the declined-module postures live in the one funnel.
                 if (!EcNameResolution.AdviseResolved(edition, ec, ">>TURN", out var info)) continue;
-                s._events.Add(new Ev(ev.Line, info.Name, file, ev.On, ev.WithLocation, RevokedAt: timeline.RevokedAt(k)));
+                toggles.Add(new Ev(ev.Line, info.Name, file, ev.On, ev.WithLocation, RevokedAt: timeline.RevokedAt(k)));
             }
         }
-        return s;
+        return new(new Directives(edition.DialectLevel, toggles));
     }
+
+    /// <summary>How many directives the states of this group have read (<see cref="Directives.EventsRead"/>).</summary>
+    internal int DirectivesRead => _directives.EventsRead;
+
+    /// <summary>How many directives the exception-checking PERFORMs around the statements of this state assume.</summary>
+    internal int DirectivesAssumed => Assumed.From(_assumed).Count();
 
     /// <summary>Return a new state = the base events with a synthetic enabling event at <paramref name="imp1Line"/>
     /// spliced in for each name of a WHEN phrase, the GR14 implicit TURN of an
@@ -138,9 +216,8 @@ public sealed class TurnState
     /// statement in imperative-statement-1" (WITH LOCATION iff the PERFORM specified LOCATION). Whether checking is enabled already is a question
     /// about one condition, for a level-1 or level-2 name stands for every name under it (§2023:7.3.25.4 GR2, GR3), the EC-USER names too, which no list
     /// holds. So the event carries the name as written, and the fold asks what governs the condition before the event (<see cref="Fold"/>): an
-    /// enabling directive keeps its own settings (GR22, no implicit is assumed), and a disabled condition is enabled. Correctness of the
-    /// fold demands the event list stay line-sorted (Fold keeps the last match among the events that govern the statement),
-    /// so the synthetic is placed at imp-1's line: after everything that already governs that line (a pre-PERFORM
+    /// enabling directive keeps its own settings (GR22, no implicit is assumed), and a disabled condition is enabled. The fold
+    /// reads the events in line order (<see cref="Merged"/>), and the synthetic stands at imp-1's line: after everything that already governs that line (a pre-PERFORM
     /// <c>&gt;&gt;TURN OFF</c> therefore loses to it, per GR14's "not enabled ⇒ assume on", and it follows the synthetic of an enclosing
     /// PERFORM written on the same line) and before any real
     /// <c>&gt;&gt;TURN OFF</c> inside imp-1 (which overrides it). This overlay is discarded
@@ -156,29 +233,43 @@ public sealed class TurnState
     /// <param name="imp1Line">The line imperative-statement-1 is governed from.</param>
     public TurnState WithImplicitEnable(IEnumerable<(string Ec, FileModel? File)> names, int modes, bool withLocation, int imp1Line)
     {
-        var s = new TurnState(_dialectLevel);
-        foreach (var e in _events) if (!e.After(imp1Line)) s._events.Add(e);   // what governs imp-1's first line already (line-sorted)
+        var assumed = _assumed;
         foreach (var (ec, file) in names)
-            if (!s.EnablesAll(ec, file, 0, imp1Line)) s._events.Add(new Ev(imp1Line, ec, null, On: true, WithLocation: withLocation, Inclusive: true, Identified: file));
-        if (modes != 0 && !s.EnablesAll("EC-I-O", null, modes, imp1Line))
-            s._events.Add(new Ev(imp1Line, "EC-I-O", null, On: true, WithLocation: withLocation, Inclusive: true, Modes: modes));
-        foreach (var e in _events) if (e.After(imp1Line)) s._events.Add(e);   // imp-1+ directives (line-sorted)
-        return s;
+            if (!EnablesAll(assumed, ec, file, 0, imp1Line))
+                assumed = new(new Ev(imp1Line, ec, null, On: true, WithLocation: withLocation, Inclusive: true, Identified: file), assumed);
+        if (modes != 0 && !EnablesAll(assumed, "EC-I-O", null, modes, imp1Line))
+            assumed = new(new Ev(imp1Line, "EC-I-O", null, On: true, WithLocation: withLocation, Inclusive: true, Modes: modes), assumed);
+        return ReferenceEquals(assumed, _assumed) ? this : new(_directives, assumed);
     }
 
     /// <summary>Does one event of this state enable everything <paramref name="ec"/> covers (for <paramref name="file"/>, or for the files in <paramref name="modes"/>), with none after it
     /// that disables anything? An implicit TURN of that name would then govern nothing, so none is written: PERFORMs nested inside each other keep one event for all of
     /// them and not one each, which every statement in them would read. False says nothing: the event is written and the fold decides.</summary>
-    private bool EnablesAll(string ec, FileModel? file, int modes, int line)
+    private bool EnablesAll(Assumed? assumed, string ec, FileModel? file, int modes, int line)
     {
-        for (int k = _events.Count - 1; k >= 0; k--)
+        foreach (var e in Merged(_directives.Naming(ec).InEffectAt(line), Assumed.From(assumed).Select(static a => a.Directive).Where(e => _directives.NameMatches(e.Ec, ec)), line))
         {
-            var e = _events[k];
-            if (e.RevokedFor(line)) continue;
             if (!e.On) return false;
-            if (e.AppliesTo(file) && NameMatches(e.Ec, ec) && (e.Modes == 0 || modes != 0 && (modes & ~e.Modes) == 0)) return true;
+            if (!e.AppliesTo(file) || e.Modes != 0 && (modes == 0 || (modes & ~e.Modes) != 0)) continue;
+            // Nothing written after it disables a name under this one.
+            return !_directives.Disabling.InEffectAt(line).Take(1).Any(off => off.Line > e.Line)
+                && !Assumed.From(assumed).Select(static a => a.Directive).TakeWhile(a => !a.Equals(e) && !e.After(a.Line)).Any(static a => !a.On);
         }
         return false;
+    }
+
+    /// <summary>The events of <paramref name="written"/> and <paramref name="assumed"/>, both newest first, as one list for the statement starting on <paramref name="statementLine"/>. An assumed
+    /// directive follows what governs its own line and precedes what is written after it.</summary>
+    private static IEnumerable<Ev> Merged(IEnumerable<Ev> written, IEnumerable<Ev> assumed, int statementLine)
+    {
+        using var next = assumed.Where(e => !e.After(statementLine)).GetEnumerator();
+        bool more = next.MoveNext();
+        foreach (var e in written)
+        {
+            for (; more && !e.After(next.Current.Line); more = next.MoveNext()) yield return next.Current;
+            yield return e;
+        }
+        for (; more; more = next.MoveNext()) yield return next.Current;
     }
 
     /// <summary>Return a new state = the base events with a synthetic <c>EC-ALL OFF</c> floor spliced in at
@@ -192,17 +283,12 @@ public sealed class TurnState
     /// exception raised in imp-2..5 "will not cause transfer of control to any of these imperative-statements",
     /// re-entry, not the checking state. GR22 governs what survives AFTER the PERFORM. GR14 controls during.</para>
     /// <para><c>EcAll</c> matches every name in <c>NameMatches</c>/<c>Fold</c>, so the floor shadows every prior
-    /// enable; real handler-local <c>&gt;&gt;TURN</c> directives are appended AFTER it and therefore still win,
-    /// which is what keeps the fold's line-sorted invariant meaningful rather than flattening the state.</para></summary>
+    /// enable; real handler-local <c>&gt;&gt;TURN</c> directives are written AFTER it and therefore still win.</para></summary>
     public TurnState WithAllDisabledFrom(int handlerLine)
     {
-        var s = new TurnState(_dialectLevel);
-        foreach (var e in _events) if (!e.After(handlerLine)) s._events.Add(e);   // the enable of an enclosing PERFORM on this line too
         // Inclusive: a handler statement can start on the first WHEN's own line and must bind under the floor
         // (the same same-line rule as the GR14 enable, in the disabling direction).
-        s._events.Add(new Ev(handlerLine, ExceptionCatalog.EcAll, null, On: false, WithLocation: false, Inclusive: true));
-        foreach (var e in _events) if (e.After(handlerLine)) s._events.Add(e);
-        return s;
+        return new(_directives, new(new Ev(handlerLine, ExceptionCatalog.EcAll, null, On: false, WithLocation: false, Inclusive: true), _assumed));
     }
 
     /// <summary>The 1-based lines of every <c>&gt;&gt;TURN</c> directive that names one of <paramref name="ecNames"/>
@@ -210,7 +296,7 @@ public sealed class TurnState
     /// flags such a directive when its source element calls a function or invokes a method (§2023:7.3.14.4 GR4b). A
     /// directive naming several of the set contributes its line once per name; the caller de-duplicates.</summary>
     public IEnumerable<int> DirectiveLinesNaming(IReadOnlySet<string> ecNames)
-        => _events.Where(e => ecNames.Contains(e.Ec)).Select(e => e.Line);
+        => _directives.Events.Where(e => ecNames.Contains(e.Ec)).Select(e => e.Line);
 
     /// <summary>The <c>&gt;&gt;TURN</c> directives in force for a source element whose first line is <paramref name="elementLine"/>, as
     /// the (exception-name, file, ON, WITH LOCATION) toggles written before it and not undone by a <c>&gt;&gt;POP</c>, in the order
@@ -218,37 +304,38 @@ public sealed class TurnState
     /// the hierarchy expansion makes of each name. A skeleton publishes this replay (<c>CompileState.DirectiveFolds</c>),
     /// so an expansion made elsewhere is bound under the checking it was written under.</summary>
     public IEnumerable<(string Ec, string? File, bool On, bool WithLocation)> DirectivesInForceAt(int elementLine) =>
-        _events.Where(e => !e.Inclusive && e.Line < elementLine && !e.RevokedFor(elementLine)).Select(e => (e.Ec, e.File, e.On, e.WithLocation));
+        _directives.Events.Where(e => e.Line < elementLine && !e.RevokedFor(elementLine)).Select(e => (e.Ec, e.File, e.On, e.WithLocation));
 
     /// <summary>True when no event of this state enables anything: every query answers "disabled". It is no answer about the compilation
     /// group: an exception-checking PERFORM adds events to the state its imperative-statement-1 is bound under, and the group's state does not hold them.
     /// What the group can enable is asked of <c>GroupChecking</c>.</summary>
-    public bool EnablesNothing => !_events.Exists(e => e.On);
+    public bool EnablesNothing => _directives.EnablesNothing && !Assumed.From(_assumed).Any(static a => a.Directive.On);
 
     /// <summary>The exception-names an enabling event of this state names, each once.</summary>
-    internal IEnumerable<string> EnablingNames => _events.Where(e => e.On).Select(e => e.Ec).Distinct(StringComparer.Ordinal);
+    internal IEnumerable<string> EnablingNames => _directives.Events.Concat(Assumed.From(_assumed).Select(static a => a.Directive)).Where(e => e.On).Select(e => e.Ec).Distinct(StringComparer.Ordinal);
 
     /// <summary>What checking can be enabled for at the statement starting on <paramref name="statementLine"/> (§2023:7.3.25.4 GR6, GR8). The state changes only at an
     /// event's line, so the answer is kept for each run of lines between two changes.</summary>
     public CheckingReach ReachAt(int statementLine)
     {
         if (EnablesNothing) return default;
-        _changeLines ??= [.. _events.Select(e => e.From).Concat(_events.Where(e => e.RevokedAt != int.MaxValue).Select(e => e.RevokedAt)).Distinct().Order()];
-        int at = Array.BinarySearch(_changeLines, statementLine);
+        int at = Array.BinarySearch(_directives.ChangeLines, statementLine);
         int run = at >= 0 ? at + 1 : ~at;   // the changes made at or before the line
-        _reaches ??= new CheckingReach?[_changeLines.Length + 1];
-        return _reaches[run] ??= GroupChecking.ReachOf(name => Enabled(name, null, statementLine),
+        var newest = Assumed.From(_assumed).FirstOrDefault(a => !a.Directive.After(statementLine));
+        if (_reaches.TryGetValue((run, newest), out var known)) return known;
+        return _reaches[(run, newest)] = GroupChecking.ReachOf(name => Enabled(name, null, statementLine),
             // What no level-3 row answers for: an event of a file or of an open mode, which governs the statements on such a file, and the EC-USER names, those
             // an event names and, by the name of their family, all the others.
             Enabled("EC-USER", null, statementLine)
-            || (_unlisted ??= new([.. _events.Where(e => e.On && (e.File is not null || e.Identified is not null || e.Modes != 0 || ExceptionCatalog.UnderLevel2(e.Ec, "EC-USER")))]))
-                .InEffectAt(statementLine).Any(e => e.File is not null || e.Identified is not null || e.Modes != 0 || Enabled(e.Ec, null, statementLine)));
+            || Merged(_directives.Unlisted.InEffectAt(statementLine), Assumed.From(_assumed).Select(static a => a.Directive).Where(static e => e.On && IsUnlisted(e)), statementLine)
+                .Any(e => IsOfAFile(e) || Enabled(e.Ec, null, statementLine)));
     }
 
-    private Selection? _unlisted;
+    private static bool IsOfAFile(Ev e) => e.File is not null || e.Identified is not null || e.Modes != 0;
 
-    private int[]? _changeLines;
-    private CheckingReach?[]? _reaches;
+    private static bool IsUnlisted(Ev e) => IsOfAFile(e) || ExceptionCatalog.UnderLevel2(e.Ec, "EC-USER");
+
+    private readonly Dictionary<(int Run, Assumed? Newest), CheckingReach> _reaches = [];
 
     /// <summary>Is checking for level-3 name <paramref name="level3"/> (for <paramref name="file"/>, when the
     /// name is EC-I-O-scoped) enabled at the statement starting on <paramref name="statementLine"/>? A name need not be listed anywhere: what governs it is found by
@@ -263,7 +350,7 @@ public sealed class TurnState
     public EnabledModes EnabledInModes(string level3, FileModel? file, int statementLine)
     {
         var result = default(EnabledModes);
-        foreach (var e in EventsNaming(level3).InEffectAt(statementLine))
+        foreach (var e in EventsNaming(level3, statementLine))
         {
             if (e.Modes != 0) result = new(result.Modes | e.Modes, e.WithLocation ? result.WithLocation | e.Modes : result.WithLocation & ~e.Modes);
             else if (e.AppliesTo(file)) return e.On ? default : result;
@@ -295,12 +382,12 @@ public sealed class TurnState
     /// <para>The implicit TURN of a WHEN phrase is assumed only where checking is not enabled before it (§2023:14.9.28.4 GR14), so an event before it that
     /// enables the condition governs in its place.</para>
     /// <para>Every exception-name every statement can raise is asked here, so the events that name it are selected once
-    /// (<see cref="EventsNaming"/>) and read from the statement's line back to the first that governs. An event of open modes is
+    /// (<see cref="Directives.Naming"/>) and read from the statement's line back to the first that governs. An event of open modes is
     /// <see cref="EnabledInModes"/>'s.</para></summary>
     private Ev? Fold(string level3, FileModel? file, int statementLine)
     {
         Ev? assumed = null;
-        foreach (var e in EventsNaming(level3).InEffectAt(statementLine))
+        foreach (var e in EventsNaming(level3, statementLine))
         {
             if (e.Modes != 0 || !e.AppliesTo(file)) continue;
             if (e.AssumedWhereNotEnabled) assumed = e;      // of nested PERFORMs, the outermost: the inner ones find checking enabled
@@ -309,27 +396,18 @@ public sealed class TurnState
         return assumed;
     }
 
-    /// <summary>The events whose name covers <paramref name="level3"/>, in line order. The events of a state do not change once it is
-    /// built, so the selection is kept, and what covers a name is asked once for each name the events write.</summary>
-    private Selection EventsNaming(string level3)
+    /// <summary>The events in effect at the statement starting on <paramref name="statementLine"/> whose name covers <paramref name="level3"/>, the last written first. The assumed directives of a
+    /// state do not change, so those that cover a name are kept.</summary>
+    private IEnumerable<Ev> EventsNaming(string level3, int statementLine)
     {
-        if (_eventsNaming.TryGetValue(level3, out var events)) return events;
-        var covering = EventNames.Where(name => NameMatches(name, level3)).ToHashSet(StringComparer.Ordinal);
-        return _eventsNaming[level3] = new([.. _events.Where(e => covering.Contains(e.Ec))]);
+        var written = _directives.Naming(level3).InEffectAt(statementLine);
+        if (_assumed is null) return written;
+        if (!_assumedNaming.TryGetValue(level3, out var assumed))
+            _assumedNaming[level3] = assumed = [.. Assumed.From(_assumed).Select(static a => a.Directive).Where(e => _directives.NameMatches(e.Ec, level3))];
+        return assumed.Length == 0 ? written : Merged(written, assumed, statementLine);
     }
 
-    private readonly Dictionary<string, Selection> _eventsNaming = new(StringComparer.Ordinal);
-
-    /// <summary>The names the events write, each once.</summary>
-    private string[] EventNames => field ??= [.. _events.Select(e => e.Ec).Distinct(StringComparer.Ordinal)];
-
-    /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/> in the group's edition?
-    /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/>: the
-    /// runtime fold (<see cref="EcCheckingProfile"/>, which answers the same question about a name chosen at
-    /// run time) walks the identical rule, and a second copy here is how the two would drift.
-    /// </summary>
-    private bool NameMatches(string evName, string level3) =>
-        ExceptionCatalog.DirectiveCovers(evName, level3, _dialectLevel);
+    private readonly Dictionary<string, Ev[]> _assumedNaming = new(StringComparer.Ordinal);
 
     /// <summary>The §2023:7.3.25 checking state that governs the statement starting on <paramref name="statementLine"/>,
     /// as a run-time-queryable profile: the carrier for §2023:14.9.18.4 GR1b, whose enablement question is asked in
@@ -346,12 +424,11 @@ public sealed class TurnState
         // one with the same name is dead weight in the emitted literal. Dropping it preserves the fold
         // exactly (the relative order of the surviving, differently-named events is untouched) and bounds
         // the literal by the count of distinct names the element mentions rather than by directive count.
-        _ofEachName ??= [.. _events.Index().Where(e => e.Item is { File: null, Identified: null, Modes: 0 }).GroupBy(e => e.Item.Ec, CobolNames.Comparer)
-            .Select(named => (Places: named.Select(e => e.Index).ToArray(), Events: new Selection([.. named.Select(e => e.Item)])))];
-        var last = _ofEachName.Select(named => (named.Places, At: named.Events.NewestAt(statementLine))).Where(named => named.At >= 0)
-            .Select(named => named.Places[named.At]).Order().Select(place => (_events[place].Ec, _events[place].On)).ToList();
-        return last.Count == 0 ? EcCheckingProfile.None : EcCheckingProfile.FromEvents(last, _dialectLevel);
+        var newest = _directives.OfEachName.Select(named => (named.Events, At: named.Events.NewestAt(statementLine))).Where(static named => named.At >= 0)
+            .Select(static named => named.Events.Events[named.At]);
+        var assumed = Assumed.From(_assumed).Select(static a => a.Directive).Where(static e => e.Identified is null && e.Modes == 0);
+        var last = Merged(newest.OrderByDescending(static e => e.Line), assumed, statementLine).DistinctBy(static e => e.Ec, CobolNames.Comparer)
+            .Reverse().Select(static e => (e.Ec, e.On)).ToList();
+        return last.Count == 0 ? EcCheckingProfile.None : EcCheckingProfile.FromEvents(last, _directives.DialectLevel);
     }
-
-    private (int[] Places, Selection Events)[]? _ofEachName;
 }

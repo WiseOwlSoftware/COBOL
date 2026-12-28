@@ -261,7 +261,7 @@ public sealed partial class DataBinder
     /// same data division")? A contained program's binder inherits its containers' GLOBAL names before the OCCURS DEPENDING
     /// resolve (<see cref="InheritContainerGlobalData"/>), so data-name-1 can resolve to one.</summary>
     internal bool IsDescribedInContainer(DataItem item) =>
-        State.Inherited.DataRoots.Any(r => ReferenceEquals(r.Root, item.Root));
+        State.Forest.DeclaringDepth(item) > 0;
 
 }
 

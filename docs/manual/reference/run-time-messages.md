@@ -401,6 +401,7 @@ A condition that is not fatal writes no message.
   - TERMINATE *name*: the report is not in the active state
 - `EC-REPORT-SUM-SIZE`
   - report *name*: an addition into sum counter *number* is a size error
+  - report *name*: the results of the addends of sum counter *number*, added together, are a size error
   - report *name*: sum counter *number* is presented with its size error indicator set
 <!-- /generated:ec-report-messages -->
 

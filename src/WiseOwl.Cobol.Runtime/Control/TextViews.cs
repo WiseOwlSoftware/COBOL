@@ -139,6 +139,9 @@ internal sealed record DynamicCharacters(StorageCell Cell, int Ordinal, bool Nat
         bool past = false;
         if (!moved.IsEmpty && start <= Limit) Cell.DynStringTransfer(Ordinal, Limit, National, moved.ToString(), null, ref start, ref past);
     }
+
+    /// <summary>Give the item the length <paramref name="size"/>, at most <see cref="Limit"/> (<see cref="StorageCell.DynResize"/>).</summary>
+    public void Resize(int size, ref bool notAvailable) => Cell.DynResize(Ordinal, Math.Min(size, Limit), National, ref notAvailable);
 }
 
 /// <summary>
@@ -200,8 +203,12 @@ public static class TextViews
                 new AnyLengthView(argument), argument.Characters);
 
     /// <summary>The dynamic-length view (§2023:13.18.19; §2023:8.5.1.10.4): the full string, stores truncated at
-    /// <paramref name="limit"/>; over another dynamic view the limits compose by their minimum.</summary>
-    internal static ManagedPointer<string> Dynamic(ManagedPointer<string> argument, int limit)
+    /// <paramref name="limit"/>; over another dynamic view the limits compose by their minimum. Every formal parameter of dynamic length is held as one, whatever its argument
+    /// crossed as, so each statement acts on it as on an item of its own that has <paramref name="limit"/> as its maximum size.</summary>
+    /// <param name="argument">The carrier of the argument.</param>
+    /// <param name="limit">The maximum size of the formal, in characters.</param>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> Dynamic(ManagedPointer<string> argument, int limit)
     {
         var (b, l) = argument.ViewTag is DynamicView d ? (d.Base, Math.Min(d.Limit, limit)) : (argument, limit);
         return ManagedPointer<string>.OverView(
@@ -249,6 +256,17 @@ public static class TextViews
     {
         if (Parts(formal) is { } c) c.StoreSlice(leftmost, length, slice, pad, allowZeroLength, repeat);
         else formal.Value = CobolString.SpliceInto(formal.Value, leftmost, length, slice, pad, allowZeroLength, repeat);
+    }
+
+    /// <summary>Give the dynamic-length formal the length <paramref name="size"/> where its characters stand (ISO §2023:14.9.39.4 GR39; <see cref="StorageCell.DynResize"/>).</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="size">The new length, in characters, at most the formal's maximum size.</param>
+    /// <param name="notAvailable">Set when the storage to grow by cannot be had, and the length stays as it is (GR38); never cleared.</param>
+    [GeneratedCodeCallable]
+    public static void Resize(ManagedPointer<string> formal, int size, ref bool notAvailable)
+    {
+        if (Parts(formal) is DynamicCharacters content) content.Resize(size, ref notAvailable);
+        else formal.Value = CobolDynString.Resized(formal.Value, size, ref notAvailable);
     }
 
     /// <summary>Where a reference-modified part of the formal, the receiver of a STRING, stands in it: its 1-based first position, and its <paramref name="size"/>.</summary>

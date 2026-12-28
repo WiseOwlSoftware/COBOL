@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Microsoft.CodeAnalysis;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -111,7 +112,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         var scope = b.Family(EmitFamily.Move);
-        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners, new HashSet<string>(), new HashSet<string>(), [], new HashSet<string>()), b, new CSharpExprPrinter("P"), scope);
+        return (new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", new HashSet<string>(staticRoots).Contains, profileOwners.GetValueOrDefault, _ => null, new HashSet<string>(), [], new HashSet<string>()), b, new CSharpExprPrinter("P"), scope);
     }
 
     private static IndexDeclaration IndexNamed(string cell) => new("IX", new DataItem { Level = 5, CobolName = "E", ClrName = "E" }, cell);
@@ -123,7 +124,8 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Set);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles, new HashSet<string> { "_IX_2" }, new HashSet<string>(), [], new HashSet<string>());
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", None.Contains, NoProfiles.GetValueOrDefault,
+            static name => name == "_IX_2" ? new CallBridge(name, new ContainerAnchor.Instance(1), CallBridgeKind.Index, null) : null, new HashSet<string>(), [], new HashSet<string>());
         var bridged = Assert.IsType<DerefPlace>(tree.IndexCellPlace(IndexNamed("_IX_2")));
         var getter = Assert.IsType<MethodRef>(Assert.IsType<Call>(bridged.ByRef).Target);
         Assert.Equal(("get__IX_2", MethodRole.Getter, false), (getter.Name, getter.Role, getter.IsStatic));
@@ -293,7 +295,7 @@ public sealed class PlaceTreeTests
     {
         var b = new EmitBuilder();
         using var scope = b.Family(EmitFamily.Move);
-        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", static name => name == "_sptr", NoProfiles, new HashSet<string>(), new HashSet<string>(), [],
+        var tree = new PlaceTree(b, new NameAllocator(NameLifetime.Unit), "P", static name => name == "_sptr", NoProfiles.GetValueOrDefault, _ => null, new HashSet<string>(), [],
             new HashSet<string> { "_ptr", "_sptr" });
         var printer = new CSharpExprPrinter("P");
         Assert.Equal("CobolPtr.OffsetOf(_ptr)", printer.Print(tree.PositionOf(new PositionPointerOffset("_ptr"))));

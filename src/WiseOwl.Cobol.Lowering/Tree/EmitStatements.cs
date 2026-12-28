@@ -88,7 +88,7 @@ public sealed record GuardCase(EmitExpr Guard) : SwitchCase;
 /// <summary>One arm of a <see cref="StringSwitch"/>: its case labels, in order, and the body they reach. When its body completes control leaves the switch.</summary>
 public sealed record StringSwitchSection(ImmutableArray<SwitchCase> Cases, Block Body) : EmitNode;
 
-/// <summary>A jump on a string by ordinal equality and guards, tried in the order the cases are written, which the IL emitter emits as an equality chain.</summary>
+/// <summary>A jump on a string by ordinal equality and guards, tried in the order the cases are written.</summary>
 public sealed record StringSwitch(EmitExpr Value, ImmutableArray<StringSwitchSection> Sections, Block? Default) : EmitStmt;
 
 /// <summary>A label.</summary>

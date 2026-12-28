@@ -176,7 +176,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
                 var view = arguments.ArgumentView(b, tree, a, src, crossing, value);
                 argList.Add(forwarded is null ? view
                     : b.Conditional(Presence(), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)), view));
-                argList.Add(facts.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b));
+                argList.Add(facts.PassedArea(src) ?? OoSignatureNodes.NoArea(b));
                 argList.Add(Presence());
                 continue;
             }
@@ -257,7 +257,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             case InvokeForm.SuperOf:
                 return calls.SuperCall(b, tree.Self, m, calls.InvokedMethod(inv, m, null), entry: inv.Form is InvokeForm.Super, args);
             case InvokeForm.Self:
-                return b.Call(calls.InvokedMethod(inv, m, null), b.Load(b.ThisAt(tree.Self)), args);
+                return calls.SelfCall(b, tree.Self, inv, m, args);
             case InvokeForm.Factory:
             {
                 var factory = b.Call(ObjectNodes.FactoryInstanceGetter(ObjectNodes.FactoryClassOf(inv.ClassClrName)), null);
