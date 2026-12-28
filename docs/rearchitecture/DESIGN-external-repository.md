@@ -1292,8 +1292,8 @@ identity an importer compares reads the representation, so a COMP formal still m
 module is any other version, as above.
 **Version 6 → 7 (the module's sign encoding).** `[CobolRepository]` states `SignEncoding` in a module that stores a sign by it (§15.4). A module of version 6 cannot say
 whether it stores one, so it is any other version, and the call ABI rises with it (10) for the modules that are reached without their record.
-**Version 7 → 8 (generated interfaces).** A class interface, and an INTERFACE-ID's, declares the methods its own class or interface defines, extends no other and states what it conforms to (`[ConformsTo<T>]`), and
-`__Create` returns `BASE` in every class (`OO_DESIGN.md`, "No generated interface extends another"). An importer lists in its class every interface of the closure, calls an inherited method through the interface
+**Version 7 → 8 (class interfaces).** A class interface declares the methods its own class defines, extends no other and states what it conforms to (`[ConformsTo<T>]`), and
+`__Create` returns `BASE` in every class (`OO_DESIGN.md`, "A class interface extends nothing"). An INTERFACE-ID's interface extends those its INHERITS clause names. An importer lists in its class every interface of the closure, calls an inherited method through the interface
 that declares it, and overrides `__Create` by that one signature. A module of version 7 has neither shape, so it is any other version.
 
 ---
@@ -2382,7 +2382,7 @@ guarded on both sides of the boundary, each by a recorded version.**
     its stand-in was made is EC-PROGRAM-NOT-FOUND with the reason (`ModuleStandIns.LateReason`).
   - *Class or interface.* A reference does not say which. A type that a module derives from or constructs is a class, of `BASE`'s
     half its name tells; any other is an interface. A deployed class that implements an absent interface loads and answers with its own methods. The stand-in cannot say what the absent interface inherits, and it need not: a class
-    lists every interface it has, the inherited ones too (`OO_DESIGN.md`, "No generated interface extends another"), so an object
+    lists every interface it has, the inherited ones too (`OO_DESIGN.md`, "A class interface extends nothing"), so an object
     keeps the interfaces above the absent one (§2023:9.3.10).
   - *A statement with no such condition.* SET of the class's factory object has no exception condition for it (§2023:14.9.39.4). It ends the run unit whatever checking is on, and the
     message says that SET has none.

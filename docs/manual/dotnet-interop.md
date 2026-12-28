@@ -92,7 +92,7 @@ item is the return value.
 | an alphanumeric, national, boolean or edited item | `string` |
 | an index | `long` |
 | a pointer | `ManagedPointer`, `ProgramPointer` or `FunctionPointer` |
-| an object reference | the class's CLR type |
+| an object reference | the class's or the interface's .NET type ([Classes and interfaces](#classes-and-interfaces)) |
 | a group | a nested record struct named `<group>_Record`, with `AsImage()` and `FromImage()` for its character image |
 
 `RunUnit` and the pointer types are in the namespace `WiseOwl.Cobol.Runtime.Control`, and `CobolDec` is in
@@ -136,6 +136,25 @@ while it registers, is an EC-PROGRAM-NOT-FOUND condition that names the reason.
 A program compiled against a different signature than the one it is called with is detected at run time only when it
 enables EC-PROGRAM-ARG-MISMATCH checking (`>>TURN EC-PROGRAM-ARG-MISMATCH CHECKING ON`); otherwise it reads the
 arguments through its own description.
+
+## Classes and interfaces
+
+A COBOL class is a public .NET class, and an INTERFACE-ID is a public .NET interface. Both are in the namespace `Cobol.<assembly>` under the name in
+the CLASS-ID or INTERFACE-ID paragraph, spelled as a program's name is.
+
+- **An interface extends the interfaces its INHERITS clause names.** With `INTERFACE-ID. SAVINGS INHERITS FROM ACCOUNT.`, a C# program calls the
+  methods of `ACCOUNT` through a `SAVINGS`, and passes a `SAVINGS` where an `ACCOUNT` is asked for.
+- **A class derives from its superclass and implements each interface its IMPLEMENTS clause names**, with every interface those inherit. The
+  methods that run are those of the object's own class.
+- **An object that a program returns** is typed by the description of the RETURNING item. For an item described with an interface, that is the
+  interface. For an item described with a class that is FINAL, or with the ONLY phrase, it is the class. For one described with any other class, it is a helper
+  interface the compiler makes for the class (`__CLASSIF_` and the class's name), which has only the methods that the class itself defines. Cast it
+  to the class to use the inherited ones:
+  `var account = (Cobol.bank.CHECKING)Cobol.bank.OPEN_ACCOUNT.Call();`.
+
+Describe what a host receives with an interface where you can: the host then depends on the methods the interface lists and on no class.
+
+Call the methods of an object inside `RunUnit.Run`, as you call a program.
 
 ## Trimmed and AOT applications
 

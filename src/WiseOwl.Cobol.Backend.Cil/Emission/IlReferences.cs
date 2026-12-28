@@ -417,8 +417,8 @@ internal sealed partial class IlReferences
     }
 
     /// <summary>The seam's types of the interfaces that <paramref name="declared"/> inherit, at any distance, and do not themselves include, each once: a type lists every interface it
-    /// has, not only those its declaration names (ECMA-335 II.12.2, as C# lists them). Only an interface of the runtime inherits one: a generated interface extends no other (rule D21), and the
-    /// class that has it lists all it has.</summary>
+    /// has, not only those its declaration names (ECMA-335 II.12.2). What is added is the runtime's: a class's declaration, with those of its superclasses, names every other interface it has
+    /// (<c>OoClassSymbol.ListedInterfaces</c>), and an INTERFACE-ID's names those it inherits directly, from which the loader finds the rest, so a line of interfaces lists each once.</summary>
     public IReadOnlyList<IlType> InheritedInterfaces(ImmutableArray<EmitType> declared)
     {
         var known = new HashSet<string>(declared.Select(IdentityOf), StringComparer.Ordinal);

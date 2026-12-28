@@ -121,7 +121,11 @@ public sealed class OoInterfaceSymbol
         }
         if (at.Inherits.Count == 0)
         {
-            for (at = this; at.Inherits is [var one]; at = one) yield return one;
+            for (at = this; at.Inherits is [var one]; at = one)
+            {
+                ClosureRead++;
+                yield return one;
+            }
             yield break;
         }
         var visited = new HashSet<OoInterfaceSymbol> { this };
@@ -135,10 +139,14 @@ public sealed class OoInterfaceSymbol
         }
     }
 
+    /// <summary>How many interfaces the readers of this interface's <see cref="InheritedClosure"/> have read where it is a line, the figure a test pins.</summary>
+    internal int ClosureRead { get; private set; }
+
     /// <summary>The prototypes this interface presents for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
     /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
-    /// keys the choice by method-name and sets this): each is a C# member of its own on the emitted interface, because
-    /// §2023:11.6.3 SR5 says the inheriting interface has one method of that name
+    /// keys the choice by method-name and sets this): each needs a C# member of its own on the emitted interface, because C#
+    /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
+    /// reference to this interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
     /// (<c>InterfaceUnitEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
     /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];

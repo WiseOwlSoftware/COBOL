@@ -124,14 +124,14 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
         string result = TypeText(m.Return, m.ReturnNullability);
         if (m.Slot == MethodSlot.Abstract)
         {
-            // an interface's contract: a signature with no access, and the body that answers where a class has no such method, if it states one
-            writer.Line(Trailing(m, $"{result} {m.Name}({parameters}){(m.HasBody ? "" : ";")}"));
+            // an interface's contract: a signature with no access (a hiding one states `new`), and the body that answers where a class has no such method, if it states one
+            writer.Line(Trailing(m, $"{(m.HidesInherited ? "new " : "")}{result} {m.Name}({parameters}){(m.HasBody ? "" : ";")}"));
             if (m.HasBody) CSharpStmtPrinter.Print(m.Body, writer, expressions);
             return;
         }
         writer.Line(m.ExplicitInterface is { } via
             ? $"{result} {expressions.InterfaceSpecifier(via)}.{m.Name}({parameters})"
-            : $"{Access(m.Visibility)} {(m.IsStatic ? "static " : "")}{SlotModifier(m.Slot)}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");
+            : $"{Access(m.Visibility)} {(m.HidesInherited ? "new " : "")}{(m.IsStatic ? "static " : "")}{SlotModifier(m.Slot)}{(m.IsReadOnly ? "readonly " : "")}{result} {m.Name}({parameters})");
         CSharpStmtPrinter.Print(m.Body, writer, expressions);
     }
 

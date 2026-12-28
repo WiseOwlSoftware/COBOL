@@ -484,7 +484,7 @@ public sealed class OoClassSymbol
     public List<OoInterfaceSymbol> FactoryImplements { get; } = [];
 
     /// <summary>The interfaces that the emitted instance or factory half of this class lists for its IMPLEMENTS clause: each one named and each that one inherits (§2023:11.8.4 GR2,
-    /// §2023:11.4.4 GR2), because no generated interface extends another. One that its superclass answers for is left to it: the interface's members there are the slots that the methods of
+    /// §2023:11.4.4 GR2), so that an object is of an inherited interface also where the module of the one that inherits it is absent. One that its superclass answers for is left to it: the interface's members there are the slots that the methods of
     /// this class override. The class states it again where that does not hold: it has several superclasses, whose methods of one name can have several slots, or the superclass is of another module, which
     /// can be compiled again without the interface.</summary>
     internal IReadOnlyList<OoInterfaceSymbol> ListedInterfaces(bool factory)
@@ -651,10 +651,15 @@ public sealed class OoClassSymbol
         return at._superclasses.Count == 0;
     }
 
+    /// <summary>How many classes the readers of this class's <see cref="Lineage"/> have read where it is a line, the figure a test pins: a reader that has many names to look up
+    /// reads it once (<see cref="MethodsByName"/>).</summary>
+    internal int LineageRead { get; private set; }
+
     private IEnumerable<OoClassSymbol> Line()
     {
         for (var at = this; ; at = at._superclasses[0])
         {
+            LineageRead++;
             yield return at;
             if (at._superclasses.Count == 0) yield break;
         }

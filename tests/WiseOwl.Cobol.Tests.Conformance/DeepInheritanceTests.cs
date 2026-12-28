@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
@@ -146,8 +148,8 @@ public sealed class DeepInheritanceTests
     }
 
     /// <summary>What a line of classes or interfaces costs the loader and the compiler is counted, not timed: the search for the implementation of each interface that a type lists, and the check of each
-    /// member that is mapped apart (ECMA-335 II.12.2, II.22.23, II.22.27). Four times as many classes or interfaces list four times as many interfaces, and no member is mapped apart, on every back end.
-    /// A class lists its class interface, its factory object's, and the one interface that its superclass does not list.</summary>
+    /// member that is mapped apart (ECMA-335 II.12.2, II.22.23, II.22.27). Four times as many classes or interfaces name four times as many interfaces, and no member is mapped apart, on every back end.
+    /// A class names its class interface, its factory object's, and the one interface that its superclass does not name; an INTERFACE-ID names the interface it inherits.</summary>
     [Theory]
     [InlineData(BackendId.CSharp, true, false)]
     [InlineData(BackendId.CSharp, false, true)]
@@ -163,12 +165,13 @@ public sealed class DeepInheritanceTests
         const int levels = 8;
         var shorter = Listed(levels, backend, classes, interfaces);
         var longer = Listed(4 * levels, backend, classes, interfaces);
-        int each = (classes ? 2 : 0) + (interfaces ? 1 : 0), methods = (longer.Methods - shorter.Methods) / (3 * levels);
+        int each = (classes ? 2 : 0) + (interfaces ? 2 : 0), methods = (longer.Methods - shorter.Methods) / (3 * levels);
         Assert.Equal((shorter.Interfaces + 3 * levels * each, shorter.Methods + 3 * levels * methods, shorter.Apart), longer);
     }
 
-    /// <summary>The rows of the interfaces listed, the methods and the members mapped apart in the module of a line of <paramref name="levels"/> classes, of interfaces, or of
-    /// both, where each class implements the interface of its level.</summary>
+    /// <summary>The interfaces of the module that its types name, the methods and the members mapped apart in the module of a line of <paramref name="levels"/> classes, of interfaces, or of
+    /// both, where each class implements the interface of its level. What a type names is read from the C# where a back end writes C#, because the C# compiler adds to the module's rows every interface
+    /// that a named one extends, and from the rows of the module otherwise.</summary>
     private static (int Interfaces, int Methods, int Apart) Listed(int levels, BackendId backend, bool classes, bool interfaces)
     {
         string dir = ScratchDirectory.Create("deep-inheritance");
@@ -178,9 +181,20 @@ public sealed class DeepInheritanceTests
             using var file = File.OpenRead(Path.Combine(dir, "DEEPLINE.dll"));
             using var pe = new PEReader(file);
             var metadata = pe.GetMetadataReader();
-            return (metadata.GetTableRowCount(TableIndex.InterfaceImpl), metadata.GetTableRowCount(TableIndex.MethodDef), metadata.GetTableRowCount(TableIndex.MethodImpl));
+            int named = backend is BackendId.CSharp
+                ? NamedInCSharp(File.ReadAllText(Path.Combine(dir, "DEEPLINE.g.cs")))
+                : metadata.TypeDefinitions.SelectMany(t => metadata.GetTypeDefinition(t).GetInterfaceImplementations())
+                    .Count(i => metadata.GetInterfaceImplementation(i).Interface.Kind is HandleKind.TypeDefinition);
+            return (named, metadata.GetTableRowCount(TableIndex.MethodDef), metadata.GetTableRowCount(TableIndex.MethodImpl));
         }
         finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private static int NamedInCSharp(string source)
+    {
+        var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+        var interfaces = root.DescendantNodes().OfType<InterfaceDeclarationSyntax>().Select(i => i.Identifier.ValueText).ToHashSet();
+        return root.DescendantNodes().OfType<BaseListSyntax>().SelectMany(b => b.Types).Count(t => interfaces.Contains(t.Type.ToString()));
     }
 
     private static string ClassLine(int levels, bool implementing)

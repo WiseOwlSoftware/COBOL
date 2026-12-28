@@ -34,11 +34,11 @@ public sealed class InterfaceDeclarationTests
     [
         TypeOf(b, "IBase", TypeDeclKind.Interface, methods: [MethodOf(b, "Area", Int, parameters: [ParamOf(b, "width", Int)], body: b.Block()) with { Slot = MethodSlot.Abstract }],
             fields: [FieldOf(b, "Scale", Int, isStatic: true, isReadOnly: true) with { Initializer = K(b, 3) }]),
-        TypeOf(b, "IOther", TypeDeclKind.Interface,
+        TypeOf(b, "IDerived", TypeDeclKind.Interface, interfaces: [M("IBase")],
             methods:
             [
                 MethodOf(b, "Perimeter", Int, body: b.Block()) with { Slot = MethodSlot.Abstract },
-                MethodOf(b, "Area", Int, parameters: [ParamOf(b, "width", Int)], body: b.Block()) with { Slot = MethodSlot.Abstract },
+                MethodOf(b, "Area", Int, parameters: [ParamOf(b, "width", Int)], body: b.Block()) with { Slot = MethodSlot.Abstract, HidesInherited = true },
             ]),
     ], name);
 
@@ -68,8 +68,8 @@ public sealed class InterfaceDeclarationTests
     {
         string text = PrintDeclared(Contract());
         Assert.Contains("public interface IBase", text, StringComparison.Ordinal);
-        Assert.Contains("public interface IOther", text, StringComparison.Ordinal);
-        Assert.Contains("int Area(int width);", text, StringComparison.Ordinal);
+        Assert.Contains("public interface IDerived : IBase", text, StringComparison.Ordinal);
+        Assert.Contains("new int Area(int width);", text, StringComparison.Ordinal);   // the hiding slot states new, which only the C# text spells
         Assert.Empty(CSharpErrors(text));
     }
 
@@ -82,14 +82,14 @@ public sealed class InterfaceDeclarationTests
         Assert.Empty(IlVerifier.Unexpected(IlVerifier.Verify(emitted.Pe)));
         emitted.Run(a =>
         {
-            Type baseType = a.GetTypes().Single(t => t.Name == "IBase"), other = a.GetTypes().Single(t => t.Name == "IOther");
-            Assert.True(baseType.IsInterface && other.IsInterface);
-            Assert.Empty(other.GetInterfaces());
+            Type baseType = a.GetTypes().Single(t => t.Name == "IBase"), derived = a.GetTypes().Single(t => t.Name == "IDerived");
+            Assert.True(baseType.IsInterface && derived.IsInterface);
+            Assert.Contains(baseType, derived.GetInterfaces());
             MethodInfo area = baseType.GetMethod("Area")!;
             Assert.True(area.IsAbstract && area.IsVirtual);
             Assert.Equal(typeof(int), area.ReturnType);
             Assert.Equal(3, (int)baseType.GetField("Scale")!.GetValue(null)!);   // the type initializer ran the static's initializer
-            Assert.True(other.GetMethod("Perimeter")!.IsAbstract);
+            Assert.True(derived.GetMethod("Perimeter")!.IsAbstract);
         });
     }
 }

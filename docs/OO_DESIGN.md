@@ -551,7 +551,7 @@ member has the return type of the root of its override chain (`OoSignatureNodes.
 result that crosses as an INTERFACE (CS0508), and a later class may add a method of the name that returns another subclass ("Method resolution"). The
 method converts at the `return`, and the adapter pair is asked of the root's type (every
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance` and `pb7811_interface_return_covariance`). EMISSION: `public interface
-IFOO` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
+IFOO : <the interfaces its INHERITS names>` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
 `OoSignatureNodes` builder (shared with class methods and adapters — the no-drift rule); the instance base
 list joins Implements with all that each inherits (`OoClassSymbol.ListedInterfaces`); the factory half takes
@@ -1342,18 +1342,36 @@ definitions"):
   override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
   (`OoSignatureNodes.ReturnProjection`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
   common superclass's method (`pb6804_second_arm_overrides_new`).
-- **No generated interface extends another.** A class interface declares the methods its class defines (`OoClassSymbol.InterfaceMethods`, `InterfaceDeclares`; that of the class below the standard
-  class BASE also New and FactoryObject, for BASE has no class interface), and an INTERFACE-ID's C# interface declares its own prototypes and, where it inherits a name from several interfaces, the one prototype
-  §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`). What an object is, its class states: a class lists its own class interface, and for its IMPLEMENTS clause each interface named and each that one
-  inherits (`OoClassSymbol.ListedInterfaces`, §2023:11.8.4 GR2), except what its superclass in the same module lists already: its subclasses inherit the list. Rule D21 of the emit tree refuses an interface that extends one.
+- **A class interface extends nothing; an INTERFACE-ID's extends what its INHERITS clause names.** An INTERFACE-ID is a name the user declares, and a program in another .NET language gets the .NET interface it
+  stands for: `INTERFACE-ID. D INHERITS B` is `public interface D : B`, so a host calls B's methods through a D and gives a D where a B is asked for (§2023:9.3.10; `InterfaceFromAHostTests`). It declares its own
+  prototypes and, where it inherits a name from several interfaces, the one prototype §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`), which hides the others (C# `new`): without it a call of that
+  name through D is ambiguous (CS0121). A class interface is the compiler's own: it declares the methods its class defines (`OoClassSymbol.InterfaceMethods`, `InterfaceDeclares`; that of the class below the standard
+  class BASE also New and FactoryObject, for BASE has no class interface) and extends nothing. What an object is, its class states: a class lists its own class interface, and for its IMPLEMENTS clause each interface
+  named and each that one inherits (`OoClassSymbol.ListedInterfaces`, §2023:11.8.4 GR2), except what its superclass in the same module lists already: its subclasses inherit the list. The list names the inherited
+  interfaces too, so that an object is of each also where the module of the interface between is absent. Rule D21 of the emit tree refuses a class interface that extends another.
   *A reference* is converted where the source uses it as a reference to a superclass or to an interface that its class implements or its interface inherits (`ObjectNodes.ReferenceAs`,
   `AsObjectOf`), and an INVOKE of an inherited method converts the receiver to the interface that declares it (`MethodCallNodes.InvokedMethod`, `ReceiverOf`; `OoClassSymbol.InterfacePresenting`,
   `OoInterfaceSymbol.Presenting`). The binder has proved each of these conversions (§2023:9.3.8, §2023:14.9.39.3), and what is executed is one cast. Between two modules the object is asked (`ForeignConversions`).
   *The relation of two descriptions* is asked at run time only for an argument passed by content or by value to a formal of another description (§2023:14.2.3 GR9, GR10), where the answer is the descriptions' and not
-  the object's. The interface states it: `[ConformsTo<T>]` names the object or factory type of a class interface's class, and each interface that an INTERFACE-ID's INHERITS clause names (`ConformsToAttribute.Conforms`).
+  the object's. The .NET types answer it, and for a class interface, which extends nothing, the mark it carries: `[ConformsTo<T>]` names the object or factory type of its class (`ConformsToAttribute.Conforms`).
   *Why.* The CLR and the C# compiler search the hierarchy of a class for the implementation of each interface the class lists, and expand, for each interface listed, all that it lists itself. If class k's
-  interface extended the k-1 above it, class k would list k interfaces: a line of 480 classes, each with one method, took 35 seconds to load and more than a minute to compile as C#, and a line of 960
-  interfaces 118 seconds to load. With one interface listed by each class, 480 classes load in 0.6 seconds and compile in 5, and the 960 interfaces load in half a second.
+  interface extended the k-1 above it, class k would list k interfaces, and that for a line of classes that names no interface at all: 480 classes, each with one method, took 35 seconds to load and more than a
+  minute to compile as C#. With a class interface that extends nothing they load in 0.7 seconds and compile in 5.
+  *What a line of INTERFACE-IDs costs* is .NET's cost of that shape, and the compiler adds to it only what grows with the source: each interface names those it inherits and each class those its superclass does
+  not name (`ALineFourTimesAsLong_ListsFourTimesAsManyInterfaces`), and the binder reads each pair of the line a fixed number of times (`OoLineWorkTests`). The start of a line of n interfaces where one class
+  implements the last, beside C# written by hand (`interface I1 : I0`, …), and of n classes that each implement the interface of their level, in seconds:
+
+  | n | interfaces: C# by hand | `csharp` | `srm`, `cecil` | with classes: C# by hand | `csharp` | `srm`, `cecil` |
+  |---|---|---|---|---|---|---|
+  | 120 | 0.1 | 0.1 | 0.1 | 0.1 | 0.4 | 0.1–0.2 |
+  | 240 | 0.4 | 0.4 | 0.1–0.2 | 1.0 | 1.7–2.0 | 0.4–0.5 |
+  | 480 | 5.2 | 5.8 | 0.2 | 10–12 (with an interface for each class 15–17) | 18 | 1.0–1.2 |
+  | 960 | 95–110 | 87–136 | 0.7–0.8 | | | |
+
+  The C# compiler writes, for each type, a row for every interface that a listed one extends, and the CLR expands each row again; the CIL back ends write the interfaces that a declaration names, from which the CLR
+  finds the rest, so their modules start fast. The C# compiler itself takes 60 seconds for the 480 classes and interfaces written by hand and 68 for the C# generated for them; inside `cobol` it takes 100, because
+  the tool runs without profile-guided recompilation (`TieredPGO`), which makes the usual short compilation faster. The hand-written C# line of 480 interfaces overflows the 1 MB stack of a Windows main thread in the
+  CLR's loader; a COBOL program runs on a stack of its own size and does not.
   *What still grows faster than the source.* The CLR gives each class the interface map and the method table of its superclass with its own added. That is inheritance itself: 960 C# classes in one line, with no interface
   at all, take the CLR 2 seconds, and 960 COBOL classes 6. And a class of several superclasses carries the definitions of all but one line
   of them ("the subclasses are treated as if their source code had a copy of the superclass definitions", §2002:9.3.9 NOTE), so n classes that each have two superclasses
