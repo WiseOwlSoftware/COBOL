@@ -174,7 +174,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
     /// CLOSE (§2023:14.9.6.4 GR5), and the local; null when the file has no report.</summary>
     private (EmitStmt Declaration, Local Active)? ActiveReportOf(EmitBuilder b, ModuleType? self, FileModel file)
     {
-        if (ctx.Data.Reports.Visible.Where(r => ReferenceEquals(r.File, file)).ToList() is not { Count: > 0 } reports) return null;
+        if (ctx.Data.Reports.WrittenOn(file) is not { Count: > 0 } reports) return null;
         var local = b.NewLocal(ctx.Names.Next(NameStems.ReportActive), new PrimitiveType(Primitive.Boolean));
         var anyActive = b.Chain(LogicalOp.OrElse, [.. reports.Select(r => IsActive(b, self, r))]);
         return (b.LocalDecl(local, anyActive), local);

@@ -258,8 +258,8 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     private bool PresentsResumableDeclarative(BoundStatement inner) =>
         ctx.Element.UnitHasResume && inner switch
         {
-            BoundGenerate g => dispatch.BeforeReportingSelectors.Contains(g.Report),
-            BoundTerminate t => t.Reports.Any(dispatch.BeforeReportingSelectors.Contains),
+            BoundGenerate g => dispatch.BeforeReportingSelectors.Has(g.Report),
+            BoundTerminate t => t.Reports.Any(dispatch.BeforeReportingSelectors.Has),
             _ => false,
         };
 

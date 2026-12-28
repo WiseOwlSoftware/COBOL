@@ -27,7 +27,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
         var data = ifaceData[iface];
         // Interface units emit no statements, so the per-unit resolver is never consulted, and none can
         // exist: interfaces emit first, before any program/class unit begins.
-        program.BeginUnit(data, null!, container: null, ElementEmissionScope.None, selfType: iface.ClrName.Name);
+        program.BeginUnit(data, null!, containers: null, ElementEmissionScope.None, selfType: iface.ClrName.Name);
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var record = ifaceRecords.GetValueOrDefault(iface);

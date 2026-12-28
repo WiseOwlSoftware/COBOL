@@ -299,7 +299,7 @@ public sealed partial class SpecialNamesBinder
             return;
         }
         Cfg.DeclaredCurrencySigns[key] = defined;
-        Cfg.ExplicitCurrencyStrings.Add(defined.Text);
+        Cfg.ExplicitCurrencyStrings = Cfg.ExplicitCurrencyStrings.Add(defined.Text);
         if (defined.Text == "$") Cfg.DollarSpecified = true;   // r25: a clause named '$' as literal-7
     }
 

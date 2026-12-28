@@ -506,7 +506,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         }
         var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
         foreach (var table in _entryItems.Values.SelectMany(RecordTree.SelfAndDescendantsOf)
-                     .Concat(owner.State.Inherited.Named(NameTables.NameKeys.Key(written.Name))?.SelectMany(static n => n.Declared.CapacityTables) ?? []))   // a refused register is not inherited
+                     .Concat(owner.State.Inherited.RecordNamed(NameTables.NameKeys.Key(written.Name))?.SelectMany(static n => n.Declared.CapacityTables) ?? []))   // a refused register is not inherited
             if (table.OccursSpec is { IsDynamic: true, CapacityName: { } name } spec && CobolNames.Same(name, written.Name) && seen.Add(table))
                 Reach(table.Parent, table, null, spec.CapacityNameWritten);
         foreach (var open in _openDescriptions)

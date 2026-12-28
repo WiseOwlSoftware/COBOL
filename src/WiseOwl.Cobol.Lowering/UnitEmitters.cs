@@ -126,16 +126,15 @@ internal sealed class UnitEmitters
 
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks,
         DispatchState dispatchState, EcState ecState, OtherModules modules, MethodResolutionTable resolution,
-        Dictionary<PositionEvaluated, MethodRef> clauseSubscriptMembers, Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
-        IEnumerable<(DataBindResult Data, string Class)> containers, Dictionary<DataBindResult, IReadOnlySet<string>> offeredProfiles, string? selfType = null, string? unitType = null, Func<string, CallBridge?>? bridgeTo = null,
+        Dictionary<PositionEvaluated, (MethodRef Member, int Level)> clauseSubscriptMembers, Lazy<string> whenCompiledStamp, ElementEmissionScope element,
+        ContainerOffers? containers, string? selfType = null, string? unitType = null, Func<string, CallBridge?>? bridgeTo = null,
         IReadOnlyList<DataItem>? classRegisters = null)
     {
         Places = places;
         EcState = ecState;
-        var containerUnits = containers.ToArray();
-        Ctx = new EmitContext(data, names, atoms, masks, resolution, whenCompiledStamp, rangeCollations, element,
+        Ctx = new EmitContext(data, names, atoms, masks, resolution, whenCompiledStamp, new RangeCollationFields(data, containers), element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits, offeredProfiles, places, classRegisters ?? []), bridgeTo ?? (static _ => null), ObjectCellEmitter.CellProperties(data).ToHashSet(StringComparer.Ordinal), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFields(data)), unitType);
+                TreeEmission.ProfileOwners(data, selfType, containers, classRegisters ?? []), bridgeTo ?? (static _ => null), ObjectCellEmitter.CellProperties(data).ToHashSet(StringComparer.Ordinal), containers?.Unit, ObjectCellEmitter.PointerFields(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Raises = new ConditionRaiseEmitter(Ctx, ecState, dispatchState);

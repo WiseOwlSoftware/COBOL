@@ -95,9 +95,10 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // `Linkage.GlobalRoots.Contains(root)`), so a unit that declares none can claim nothing from any program it contains, and
         // the question is not asked of them, instead of resolving every contained operand to throw it away.
         Core.NestedProgramContext[] containedPrograms = binder.Linkage.GlobalRoots.Count == 0 ? [] : program.nestedProgram();
+        HashSet<CobolName> globalNames = containedPrograms.Length == 0 ? [] : [.. binder.Linkage.GlobalRoots.SelectMany(DataNamesOf)];
         var targets = PtrScanAddressOfTargets(binder, program).Select(t => (t.Written, t.Method, Contained: false))
-            .Concat(containedPrograms.SelectMany(binder.ClaimScans.AddressTargets)
-                .Select(t => (t.Written, Method: (OoMethodSymbol?)null, Contained: true)));
+            .Concat(binder.ClaimScans.ContainedAddressTargets(containedPrograms, globalNames)
+                .Select(written => (Written: written, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, method, contained) in targets)
         {
             // A head several items answer takes the first candidate (a duplicate-name mis-force is
@@ -143,11 +144,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
                 .Select(t => (t.Written, t.Invoke, t.SlotsOnly, r.Method, Contained: false)))
             // A contained program's data division is not bound yet, so a name that may be its own function-pointer is taken for one
             // (StorageClaimScan.DescribesFunctionPointer): a claim the reference turns out not to need costs a cell.
-            .Concat(containedPrograms.SelectMany(n =>
-            {
-                bool mayBePointer = binder.ClaimScans.DescribesFunctionPointer(n);
-                return binder.ClaimScans.ByReferenceOperands(n, name => mayBePointer || ActivatesFunction(name, null), IsProgramPrototype);
-            }).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null, Contained: true)));
+            .Concat(binder.ClaimScans.ContainedByReferenceOperands(containedPrograms, globalNames,
+                name => binder.ClaimScans.DescribesFunctionPointer(containedPrograms[0]) || ActivatesFunction(name, null), IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, invoke, slotsOnly, method, contained) in operands)
         {
             if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is not { } hit) continue;
@@ -172,7 +170,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // element's own items, each clause's operands and SR9's file status, LINAGE and RECORD items, and for the GLOBAL ones a contained program's
         // clause makes subject. A formal parameter is its argument's storage already.
         var commitItems = (binder.ApplyCommit.Clause?.Items ?? []).Select(i => i.Item)
-            .Concat(containedPrograms.SelectMany(binder.ClaimScans.CommitOperands)
+            .Concat(binder.ClaimScans.ContainedCommitOperands(containedPrograms, globalNames)
                 .Select(written => ResolveStorageClaimHead(binder, written, null, contained: true, firstOfSeveral: false)).OfType<DataItem>());
         foreach (var root in commitItems.Select(i => i.Root).Distinct())
         {
@@ -190,7 +188,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
 
         // An item treated part by part that no cell holds has an area of its own (PartwiseAreas): last, because a cell is an area already.
         var parts = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.PartReferences(r.Region).Select(part => (part, r.Method, Contained: false)))
-            .Concat(containedPrograms.SelectMany(binder.ClaimScans.PartReferences).Select(part => (part, Method: (OoMethodSymbol?)null, Contained: true)));
+            .Concat(binder.ClaimScans.ContainedPartReferences(containedPrograms, globalNames).Select(part => (part, Method: (OoMethodSymbol?)null, Contained: true)));
         var partwise = new List<(DataItem Item, PartUse Use)>();
         foreach (var (part, method, contained) in parts)
             if (ResolveStorageClaimHead(binder, part.Written, method, contained, firstOfSeveral: false) is { } item
@@ -213,7 +211,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// false reason. The qualifiers of a qualified head narrow the candidates to the record they name (§2023:8.4.2.2).</para>
     /// <para>The question records no reference: the statement's own bind identifies the operand, and its occurrence is that statement's.</para>
     /// <para>A head that names a container's GLOBAL item is not this unit's to claim. The containers' GLOBAL names are
-    /// visible here before this pass runs (<see cref="DataBinder.InheritContainerGlobalData"/>, at the end of the declaration half),
+    /// visible here before this pass runs (<see cref="DataBinder.InheritContainerGlobals"/>, at the end of the declaration half),
     /// but the storage they name is the container's (§2023:13.18.27.4 GR2), and the container claims it from
     /// its own scan of its contained programs (the <c>contained</c> arm above). Claiming it here as well would declare the
     /// record's cell and backing a second time in this unit's C# type beside the GLOBAL bridge to the container's
@@ -227,6 +225,11 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         var hit = candidates.ItemCount == 1 || (firstOfSeveral && candidates.ItemCount > 0) ? candidates.FirstWhere(static _ => true) : null;
         return hit is not null && binder.State.Forest.DeclaringDepth(hit) == 0 ? hit : null;
     }
+
+    /// <summary>The data-names <paramref name="record"/> declares: its own, its subordinates', its level-66 entries' and those of its CAPACITY phrases.</summary>
+    private static IEnumerable<CobolName> DataNamesOf(DataItem record) => RecordTree.SelfAndDescendantsOf(record)
+        .SelectMany(static item => item.Renames66.Select(static renames => renames.CobolName).Append(item.CobolName).Append(item.OccursSpec?.CapacityName))
+        .OfType<string>().Select(NameKeys.Key);
 
     /// <summary>The scope a name written in <paramref name="method"/>'s own divisions is read in, the unit's when it is null.</summary>
     private static Model.Scope ScopeOf(OoMethodSymbol? method) => method is null ? Model.Scope.Program : new Model.Scope(method.DataScope);

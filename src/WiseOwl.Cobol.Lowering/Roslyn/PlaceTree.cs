@@ -65,7 +65,8 @@ internal sealed partial class PlaceTree
     private readonly Func<string, string?> _profileOwner;
     private readonly Func<string, CallBridge?> _bridgeTo;
     private readonly IReadOnlySet<string> _cellProperties;
-    private readonly ImmutableArray<ModuleType> _containers;
+    private readonly BoundUnit? _container;
+    private readonly int _level;   // how many programs contain the unit
     private readonly IReadOnlySet<string> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
     private readonly Dictionary<MethodLocal, int> _identified = [];
@@ -79,13 +80,13 @@ internal sealed partial class PlaceTree
     /// name to the qualified name of the program class that declares it (<c>TreeEmission.ProfileOwners</c>): the unit's own class, or a containing program's for a GLOBAL item.
     /// <paramref name="bridgeTo"/> answers the class's bridge over a member of a containing program's global storage (<see cref="BoundUnit.BridgeTo"/>): a root or an index cell the bridge aliases by reference
     /// is the variable its getter returns, never a field of the class, and a storage cell the value its getter returns, which is no place. So is a root that <paramref name="cellProperties"/> names:
-    /// the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>). <paramref name="containerClasses"/> are the qualified names of the
-    /// unit's containing programs' classes, nearest first: the classes a walk out (<see cref="ContainerWalk"/>) passes (<see cref="ReportEngine"/>).
+    /// the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>). <paramref name="container"/> is the program that
+    /// directly contains the unit, or null: a walk out (<see cref="ContainerWalk"/>) passes its class and those of the programs round it (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields;
     /// <c>ObjectCellEmitter.PointerFields</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
         Func<string, string?> profileOwner, Func<string, CallBridge?> bridgeTo,
-        IReadOnlySet<string> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlySet<string> pointerFields)
+        IReadOnlySet<string> cellProperties, BoundUnit? container, IReadOnlySet<string> pointerFields)
     {
         _pointerFields = pointerFields;
         _b = builder;
@@ -95,7 +96,8 @@ internal sealed partial class PlaceTree
         _profileOwner = profileOwner;
         _bridgeTo = bridgeTo;
         _cellProperties = cellProperties;
-        _containers = [.. containerClasses.Select(name => new ModuleType(name))];
+        _container = container;
+        _level = container is null ? 0 : container.Level + 1;
     }
 
     /// <summary>Declare that the statement local <paramref name="identity"/> is <paramref name="local"/> of the method being built: every place and position that names the
@@ -1019,16 +1021,18 @@ internal sealed partial class PlaceTree
     /// fields that hold a containing program's instance (<see cref="ContainerWalk"/>). A depth past the unit's containers is a binder defect, refused as one.</summary>
     private (ModuleType Declaring, EmitExpr Instance) Outer(int depth)
     {
-        if (depth < 0 || depth > _containers.Length)
-            throw new InvalidOperationException($"a member declared {depth} program(s) out of a unit with {_containers.Length} container(s)");
-        return ContainerWalk.Out(_b, _self, _b.Load(_b.ThisAt(_self)), _containers.Length, depth, levels => _containers[levels - 1]);
+        if (depth < 0 || depth > _level)
+            throw new InvalidOperationException($"a member declared {depth} program(s) out of a unit with {_level} container(s)");
+        return ContainerWalk.Out(_b, _self, _b.Load(_b.ThisAt(_self)), _level, depth, levels => new ModuleType(_container!.Out(levels - 1).ClassName));
     }
 
-    /// <summary>The call of <paramref name="member"/>, an instance method with no parameters that a containing program's class declares, on that program's instance.</summary>
-    public EmitExpr CallOnContainer(MethodRef member)
+    /// <summary>How many programs contain the unit (<see cref="BoundUnit.Level"/>).</summary>
+    public int Level => _level;
+
+    /// <summary>The call of <paramref name="member"/>, an instance method that the class of the containing program <paramref name="level"/> levels inside the outermost one declares, on that program's instance.</summary>
+    public EmitExpr CallOnContainer(MethodRef member, int level, params EmitExpr[] arguments)
     {
-        for (int depth = 1; depth <= _containers.Length; depth++)
-            if (_containers[depth - 1].Equals(member.DeclaringType)) return _b.Call(member, Outer(depth).Instance);
+        if (level < _level && Outer(_level - level) is var (declaring, instance) && declaring.Equals(member.DeclaringType)) return _b.Call(member, instance, [.. arguments]);
         throw new InvalidOperationException($"{member.Name} is a member of a class that contains no program of the unit being emitted");
     }
 

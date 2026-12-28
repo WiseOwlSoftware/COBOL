@@ -37,7 +37,10 @@ public sealed class DataBindState
 
     /// <summary>What the unit inherits from the programs that contain it (<see cref="InheritedGlobals"/>), written by
     /// <see cref="InheritStep"/> before the unit's first data phase; empty for an outermost program and an OO element.</summary>
-    public InheritedGlobals Inherited { get; } = new();
+    public InheritedGlobals Inherited { get; }
+
+    /// <summary>How far out a GLOBAL declaration this element can name stands (<see cref="Model.Containment"/>), the one answer of the slices that hold declarations.</summary>
+    internal Containment Containment { get; } = new();
 
     /// <summary>The type forest and its name tables (<see cref="ForestSlice"/>): roots, data-names, condition-names,
     /// index-names, CAPACITY registers, type declarations, screen-names and the inheritance tier of a container's GLOBAL names.</summary>
@@ -65,11 +68,11 @@ public sealed class DataBindState
     /// <summary>The report description entries this unit declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>):
     /// written by <see cref="ReportSectionBinder"/> alone, read by every later phase. Their names (the report-names,
     /// the sum counters, the report entries) are the symbol table's (<see cref="NameTables.SymbolTable"/>).</summary>
-    public ReportScope Reports { get; } = new();
+    public ReportScope Reports { get; }
 
     /// <summary>The screen records this unit declares (<see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope"/>): written by
     /// <see cref="ScreenSection.ScreenSectionBinder"/> alone.</summary>
-    public WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope Screens { get; } = new();
+    public WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenScope Screens { get; }
 
     /// <summary>What the entry walk kept of each screen description entry for the procedure phase.</summary>
     internal ScreenSection.ScreenEntries ScreenEntries { get; } = new();
@@ -175,7 +178,10 @@ public sealed class DataBindState
     public DataBindState()
     {
         Configuration = new();
-        Forest = new();
+        Forest = new(Containment);
+        Reports = new(Containment);
+        Screens = new(Containment);
+        Inherited = new(Containment);
         WholeGroupReferenced = new(FactSetKind.WholeGroupReferenced, Gate);
         ImageForcedItems = new(FactSetKind.ImageForcedItems, Gate);
         CharacterChannelItems = new(FactSetKind.CharacterChannelItems, Gate);

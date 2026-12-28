@@ -588,8 +588,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// next implicit TERMINATE statement, if any" (§2002:14.8.42.3 GR4).</summary>
     private BoundStatement Presenting(BoundStatement statement, ReportModel report)
     {
-        bool evaluates = ctx.Data.State.Reports.Visible.Any(r => r.EvaluatesOperandSteps);
-        return evaluates || ctx.Table.Declaratives.Any(d => d.ReportGroup is { } g && report.Groups.Contains(g))
+        bool evaluates = ctx.Data.State.Reports.AnyEvaluatesOperandSteps;
+        return evaluates || ctx.Table.Declaratives.Any(d => ReferenceEquals(d.ReportGroup?.Report, report))
             ? new BoundActivationSite(statement) { EvaluatesClauses = evaluates }
             : statement;
     }
@@ -612,8 +612,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.ReportSuppressContext.SuppressPrintingMayAppearOnlyUse);
         }
-        var report = ctx.Data.State.Reports.Visible.First(r => r.Groups.Contains(group));
-        return new BoundSuppress(report, group);
+        return new BoundSuppress(group.Report, group);
     }
 
     /// <summary>The one check of the rule the three report-driving verbs each restate: "If
@@ -682,7 +681,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// <returns>True having reported a violation.</returns>
     public bool CheckControlDataStores(BoundStatement core)
     {
-        if (ControlDataStoredBy(core, ControlDataItems()) is not { } hit) return false;
+        if (ControlDataStoredBy(core) is not { } hit) return false;
         using var _ = ctx.Edition.On(hit.Through);
         ctx.Edition.Error(DiagnosticArms.UseBeforeReportingRestriction.StatementAltersControlDataItemUse, hit.Item.DisplayName,
             ctx.Enclosing.Declarative!.SectionName);
@@ -696,12 +695,11 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     public void WarnOfPerformedControlDataStores(IReadOnlyList<BoundParagraph> paragraphs)
     {
         if (ctx.Table.Declaratives.Count == 0) return;
-        var controls = ControlDataItems();
-        if (controls.Count == 0) return;
+        if (ctx.Data.State.Reports.ControlsByArea().IsEmpty) return;
         foreach (var (section, perform, reached) in ProcedureReach.PerformedBeforeReporting(paragraphs, ctx.Table.Declaratives))
             foreach (var paragraph in reached)
             {
-                if (paragraph.Statements.Select(s => ControlDataStoredBy(s, controls)).FirstOrDefault(i => i is not null) is not { } hit) continue;
+                if (paragraph.Statements.Select(s => ControlDataStoredBy(s)).FirstOrDefault(i => i is not null) is not { } hit) continue;
                 using var _ = ctx.Edition.At(perform.At);
                 ctx.Edition.Warning(DiagnosticArms.BeforeReportingPerformAltersControl.NextGenerateStatementTestsChangedValue,
                     hit.Item.DisplayName, paragraph.CobolName, section.SectionName);
@@ -709,19 +707,16 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
             }
     }
 
-    /// <summary>The control data items of every report of the source element.</summary>
-    private List<DataItem> ControlDataItems() =>
-        [.. ctx.Data.State.Reports.Visible.SelectMany(r => r.Controls).Select(c => c.Item).OfType<DataItem>()];
-
-    /// <summary>The first of <paramref name="controls"/> whose storage <paramref name="statement"/>, or a statement nested in it, stores into, and
+    /// <summary>The first control data item of the reports of the source element whose storage <paramref name="statement"/>, or a statement nested in it, stores into, and
     /// the place it stores through; or null.</summary>
-    private (DataItem Item, Place Through)? ControlDataStoredBy(BoundStatement statement, List<DataItem> controls)
+    private (DataItem Item, Place Through)? ControlDataStoredBy(BoundStatement statement)
     {
-        if (controls.Count == 0) return null;
+        var controls = ctx.Data.State.Reports.ControlsByArea();
+        if (controls.IsEmpty) return null;
         (DataItem, Place)? hit = null;
         BoundStores.StoresInto(statement, stored =>
         {
-            foreach (var c in controls)
+            foreach (var c in controls.GetValueOrDefault(StorageExtent.AreaOf(stored.Item), []))
                 if (StorageExtent.SameStorageLine(stored, c, _offsets)) { hit = (c, stored); return true; }
             return false;
         }, ctx.Refs.Places.ConnectorStores);
@@ -742,8 +737,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     public bool CheckControlDataReferences(BoundStatement core)
     {
         if (DialectBehaviors.IsActive(DialectBehavior.ReportControlDataReferences, ctx.Edition.DialectLevel) || ctx.Enclosing.Declarative is not { ReportGroup: { } group } use) return false;
-        var report = ctx.Data.State.Reports.Visible.FirstOrDefault(r => r.Groups.Contains(group));
-        if (report is null) return false;
+        var report = group.Report;
         // The rule is about the data-name the statement REFERENCES, under any decoration, so it asks Place.NamedItem: Place.Item
         // would read a reference to the alias RX, itself the control data item, as one to the item RX renames, and Place.DenotedItem
         // (null for a reference-modified slice) would let DISPLAY WS-KEY (1:1) escape the rule.

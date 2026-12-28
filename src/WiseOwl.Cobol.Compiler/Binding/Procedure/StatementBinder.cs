@@ -443,6 +443,6 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // The files of a container's clause this element names (ApplyCommitBinder.ForeignCommitFiles): a refusal of one is told by
         // its describing element, and a TURN directive here that names it still decides the checking of that refusal
         // (BoundCommitRollback.ForeignFiles).
-        return new BoundCommitRollback(isCommit, [.. ctx.Data.ApplyCommit.Clause?.Files ?? []], ctx.Data.ApplyCommit.ForeignCommitFiles());
+        return new BoundCommitRollback(isCommit, [.. ctx.Data.ApplyCommit.Clause?.Files ?? []], ctx.Data.ApplyCommit.ForeignCommitFiles);
     }
 }

@@ -137,7 +137,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             // A carrier-resident formal's carrier is the caller's storage (GR8), so passing it through is both the presence fact and the aliasing, and its argument's AREA
             // rides along, so an area formal of the next activation is laid over the same positions.
             if (forward is { CarrierResident: true } resident)
-                return NewArg(CobolPassMode.Reference, ActivatedFormalEmitter.CarrierPointer(b, Tree, resident, ctx.Element.FormalCrossings[resident]), profile, atoms, facts.PassedArea(p));
+                return NewArg(CobolPassMode.Reference, ActivatedFormalEmitter.CarrierPointer(b, Tree, resident, ctx.Element.Formals.CrossingOf(resident)), profile, atoms, facts.PassedArea(p));
             // ...and a carrier-resident METHOD formal's carrier is its method local, which stands for the argument's storage in the same way. It holds a cell of the formal's
             // initial state when the formal was omitted, so the presence is carried on from the formal's flag (GR1c).
             if (facts.ResidentMethodFormal(p) is { } local)
@@ -387,7 +387,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     /// explicitly: §2023:8.8.4.8.4 GR1c speaks of an argument that "is itself a formal parameter", and a window
     /// into one is not; referencing inside an omitted formal is exactly the error GR12 states.</para></summary>
     private LinkageFormal? WholeFormal(Place p) =>
-        p is RefModPlace ? null : ctx.Element.Formals.FirstOrDefault(f => ReferenceEquals(f.Item, p.Item));
+        p is RefModPlace ? null : ctx.Element.Formals.Of(p.Item);
 
     /// <summary>Guard a freshly built argument carrier with the forwarded formal's presence (§2023:8.8.4.8.4 GR1c, omission is transitive; §2023:14.9.4.4 GR12, a reference
     /// "as an argument" is exempt, so the built carrier's read must not happen at all when the formal is omitted); <paramref name="built"/> itself when the argument is not a

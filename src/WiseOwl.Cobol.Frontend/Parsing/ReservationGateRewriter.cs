@@ -89,7 +89,8 @@ public static class ReservationGateRewriter
     /// again. A right parenthesis that closes nothing is taken out of the text and reported once
     /// (<see cref="UnbalancedParenthesisReading"/>), and the source is parsed again; so is a separator period inside an entry or a header
     /// (<see cref="EarlyPeriodReading"/>), and a word that names no division, written before DIVISION, which is read as the division meant
-    /// (<see cref="DivisionHeaderReading"/>). Before the first pass, a PERFORM whose reserved word
+    /// (<see cref="DivisionHeaderReading"/>); so is a word whose one fault the pass reported more than once, which is put right
+    /// (<see cref="WrongWordReading"/>). Before the first pass, a PERFORM whose reserved word
     /// names no procedure of the program is made an inline PERFORM where that format takes the word
     /// (<see cref="InlinePerformReading"/>). Every whole-group parse therefore gets all
     /// these decisions from the one entry.</para>
@@ -121,6 +122,7 @@ public static class ReservationGateRewriter
         var parentheses = new UnbalancedParenthesisReading(tokens);
         var periods = new EarlyPeriodReading(tokens);
         var levelNumbers = new MissingLevelNumberReading(tokens, periods);
+        var wrongWords = new WrongWordReading(tokens);
         var inlinePerforms = new InlinePerformReading(tokens);
         var divisionHeaders = new DivisionHeaderReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
@@ -137,6 +139,8 @@ public static class ReservationGateRewriter
             // The words the recovery of this pass read as names are the pass's own repair: put back before
             // the gate looks for the keyword tokens it retypes, and before another pass reads the stream.
             parser.RestoreWordsReread();
+            // What a word put right has made of the text is judged before anything is read out of the pass.
+            if (wrongWords.Settle(parser, witness.Offenders)) continue;
             // A misspelt division header is settled before all else: what the pass found after it is its consequence.
             if (divisionHeaders.Revise(witness.Offenders)) continue;
             // A refused user-word reading is settled first: what the pass found after it may be its consequence. `OPTIONS.`
@@ -189,10 +193,12 @@ public static class ReservationGateRewriter
             if (periods.Revise(parser, tree, witness.Offenders)) continue;
             // And an entry of the data division without its level-number.
             if (levelNumbers.Revise(parser, witness.Offenders)) continue;
+            // And a word whose one fault the pass reported more than once.
+            if (wrongWords.Revise(parser, witness.Offenders, passDiagnostics.Diagnostics)) continue;
             inlinePerforms.Restore();
             int parseStart = diagnostics.Diagnostics.Count;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
-            if (parentheses.Any || periods.Any || levelNumbers.Any || divisionHeaders.Any)
+            if (parentheses.Any || periods.Any || levelNumbers.Any || divisionHeaders.Any || wrongWords.Any)
             {
                 parser.CountUnreportedParseError();   // the source did not parse as written
                 var repaired = new DiagnosticBag();
@@ -200,7 +206,7 @@ public static class ReservationGateRewriter
                     foreach (var violation in divisionHeaders.Violations(parser.Edition).Concat(parentheses.Violations(parser.Edition))
                         .Concat(periods.Violations(parser.Edition)).Concat(levelNumbers.Violations(parser.Edition)).OrderBy(static v => v.Token.TokenIndex))
                         reports.Report(violation);
-                diagnostics.AddBeforeEffects(repaired.Diagnostics, parseStart);
+                diagnostics.AddBeforeEffects(repaired.Diagnostics.Concat(wrongWords.Reports), parseStart);
             }
             tree.TokenRetypes = retypes;
             return new GatedParse(tree, witness.Offenders);

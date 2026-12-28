@@ -87,23 +87,15 @@ internal static class ProgramIdParagraphBinder
 
         // §2023:11.10.3 SR5 / SR6: the container chain ("directly or indirectly contains this program"). SR5 reads the
         // container's effective recursive attribute (the one §2023:11.10.4 GR4 hands down is still "a recursive program");
-        // SR6 reads a container's INITIAL clause, which is never inherited. The nearest offending container is named.
-        if (initialAttr is not null)
-            for (var anc = parent; anc is not null; anc = anc.Parent)
-                if (anc.Recursive)
-                {
-                    using var _ = edition.At(initialAttr);
-                    edition.Error(DiagnosticArms.ProgramAttributeContainment.InitialClauseNotSpecifiedIfAny, written, anc.WrittenName);
-                    break;
-                }
-        if (recursiveAttr is not null)
-            for (var anc = parent; anc is not null; anc = anc.Parent)
-                if (anc.Initial)
-                {
-                    using var _ = edition.At(recursiveAttr);
-                    edition.Error(DiagnosticArms.ProgramAttributeContainment.RecursiveClauseNotSpecifiedIfAny, written, anc.WrittenName);
-                    break;
-                }
+        // SR6 reads a container's INITIAL clause, which is never inherited. The nearest offending container is named: a program
+        // contained in a recursive one is recursive, so SR5's is the direct container or none.
+        if (initialAttr is not null && parent is { Recursive: true })
+            using (edition.At(initialAttr))
+                edition.Error(DiagnosticArms.ProgramAttributeContainment.InitialClauseNotSpecifiedIfAny, written, parent.WrittenName);
+        var initialContainer = parent is { Initial: true } ? parent : parent?.InitialContainer;
+        if (recursiveAttr is not null && initialContainer is not null)
+            using (edition.At(recursiveAttr))
+                edition.Error(DiagnosticArms.ProgramAttributeContainment.RecursiveClauseNotSpecifiedIfAny, written, initialContainer.WrittenName);
 
         // §2023:11.10.2 / §2023:11.5.2's `[ AS literal-1 ]`: the externalized name. Absent, §2023:8.3.2.2 2)
         // externalizes the user-defined word itself, so the two names coincide.
@@ -158,7 +150,7 @@ internal static class ProgramIdParagraphBinder
             Name = name, WrittenName = written, ExternalizedName = externalized, ClassName = className,
             SourcePosition = SourceUnitExtent.FirstToken(ctx)?.StartIndex ?? 0,
             DeclaredAt = SourceUnitExtent.FirstToken(ctx) is { } first ? new(first.Line, first.Column) : default,
-            Parent = parent, Initial = initial, Common = common, Recursive = recursive,
+            Parent = parent, InitialContainer = initialContainer, Initial = initial, Common = common, Recursive = recursive,
             IsFunction = isFunction, IsPrototype = isPrototype,
         };
     }

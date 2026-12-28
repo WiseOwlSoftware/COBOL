@@ -111,24 +111,13 @@ internal sealed class StorageClaimScan
             if (entry.Function is { } function)
             {
                 if (!activatesFunction(function.Name)) continue;
-                foreach (var argument in function.Arguments)
-                    if (Head(ActivationArguments.Reduce(null, null, argument.booleanExpression(), argument.arithmeticExpression()).Reference) is { } head)
-                        yield return new ByReferenceOperand(head, Invoke: false, SlotsOnly: false);
+                foreach (var head in function.Heads) yield return new ByReferenceOperand(head, Invoke: false, SlotsOnly: false);
                 continue;
             }
             var claim = entry.Asked is not { } asked || asked.NamesContainingProgram || isProgramPrototype(asked.Word)
                 ? entry.Claim : entry.Otherwise;
             if (claim is { } operand) yield return operand;
         }
-    }
-
-    /// <summary>The data-names the APPLY COMMIT clauses under <paramref name="region"/>, a <c>nestedProgram</c>, make subject to commit and rollback (ISO
-    /// §2023:12.4.6.3.3): every operand of a clause, and SR9's FILE STATUS, LINAGE and RECORD DEPENDING operands of the program that writes one. A file-name
-    /// among them identifies no data item, and an operand of a file the clause does not name costs a cell and no more.</summary>
-    public IEnumerable<WrittenQualifiedName> CommitOperands(IParseTree region)
-    {
-        var scan = ScanOf(region, out var span);
-        for (int i = span.CommitStart; i < span.CommitEnd; i++) yield return scan.Commits[i];
     }
 
     /// <summary>The data-name heads under <paramref name="region"/> (as <see cref="AddressTargets"/>) whose characters a statement treats part by part, in document order: each
@@ -139,6 +128,90 @@ internal sealed class StorageClaimScan
     {
         var scan = ScanOf(region, out var span);
         for (int i = span.PartStart; i < span.PartEnd; i++) yield return scan.Parts[i];
+    }
+
+    // ── The question of a containing program ──
+    // A contained program's reference reaches an item of a container only by a global name (§2023:8.4.6.2.1, §2023:13.18.27.4 GR2), so a container asks for its own global names, and each answer is found by the name:
+    // it costs what the container declares and what names it, not what the programs it contains write. A reference written alike in several places answers once, at the first of them.
+
+    /// <summary>The distinct data-address-identifier heads under <paramref name="contained"/>, the programs one program directly contains, whose data-name is among <paramref name="names"/>, in document order.</summary>
+    public IEnumerable<WrittenQualifiedName> ContainedAddressTargets(Core.NestedProgramContext[] contained, IEnumerable<CobolName> names) =>
+        ScanOf(contained, out var span) is { } scan ? scan.AddressesByName.Under(span.AddressStart, span.AddressEnd, names) : [];
+
+    /// <summary>The distinct operands under <paramref name="contained"/> (as <see cref="ContainedAddressTargets"/>) an activation may pass BY REFERENCE (<see cref="ByReferenceOperands"/>).</summary>
+    public IEnumerable<ByReferenceOperand> ContainedByReferenceOperands(Core.NestedProgramContext[] contained, IEnumerable<CobolName> names, Func<IToken, bool> activatesFunction,
+        Func<string, bool> isProgramPrototype)
+    {
+        if (ScanOf(contained, out var span) is not { } scan) yield break;
+        foreach (var operand in scan.OperandsByName.Under(span.OperandStart, span.OperandEnd, names))
+        {
+            if (operand.Function is { } function && !activatesFunction(function)) continue;
+            if ((operand.AskedWord is not { } word || isProgramPrototype(word) ? operand.Claim : operand.Otherwise) is { } claim) yield return claim;
+        }
+    }
+
+    /// <summary>The distinct data-names the APPLY COMMIT clauses under <paramref name="contained"/> (as <see cref="ContainedAddressTargets"/>) make subject to commit and rollback (ISO
+    /// §2023:12.4.6.3.3): every operand of a clause, and SR9's FILE STATUS, LINAGE and RECORD DEPENDING operands of the program that writes one. A file-name
+    /// among them identifies no data item, and an operand of a file the clause does not name costs a cell and no more.</summary>
+    public IEnumerable<WrittenQualifiedName> ContainedCommitOperands(Core.NestedProgramContext[] contained, IEnumerable<CobolName> names) =>
+        ScanOf(contained, out var span) is { } scan ? scan.CommitsByName.Under(span.CommitStart, span.CommitEnd, names) : [];
+
+    /// <summary>The distinct references of <see cref="PartReferences"/> under <paramref name="contained"/> (as <see cref="ContainedAddressTargets"/>).</summary>
+    public IEnumerable<PartReference> ContainedPartReferences(Core.NestedProgramContext[] contained, IEnumerable<CobolName> names) =>
+        ScanOf(contained, out var span) is { } scan ? scan.PartsByName.Under(span.PartStart, span.PartEnd, names) : [];
+
+    /// <summary>The walk that holds <paramref name="contained"/>, and the span from the first of the programs to the last, which stand one after the other; null when there is none.</summary>
+    private TreeScan? ScanOf(Core.NestedProgramContext[] contained, out Span span)
+    {
+        span = default;
+        if (contained.Length == 0) return null;
+        var scan = ScanOf(contained[0], out var first);
+        ScanOf(contained[^1], out var last);
+        span = new(first.AddressStart, last.AddressEnd, first.OperandStart, last.OperandEnd, first.CommitStart, last.CommitEnd, first.PartStart, last.PartEnd);
+        return scan;
+    }
+
+    /// <summary>One operand by the name it writes, with what the asking element decides: <paramref name="Claim"/> when <paramref name="AskedWord"/> is null or a program prototype there, else
+    /// <paramref name="Otherwise"/>; nothing when <paramref name="Function"/> activates no function there.</summary>
+    private readonly record struct NamedOperand(ByReferenceOperand? Claim, ByReferenceOperand? Otherwise = null, string? AskedWord = null, IToken? Function = null);
+
+    /// <summary>The recorded references of one list by the data-name they write: each distinct written form once, with the places in the list it is written at.</summary>
+    private sealed class ByName<T>
+    {
+        private readonly Dictionary<CobolName, List<(T Reference, List<int> At)>> _forms = [];
+        private readonly Dictionary<string, List<int>> _places = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Records <paramref name="reference"/>, which writes <paramref name="head"/> at <paramref name="at"/> in the list. <paramref name="facts"/> spells what tells it from another reference of the
+        /// same written name.</summary>
+        public void Add(WrittenQualifiedName head, int at, T reference, string facts = "")
+        {
+            string form = $"{head.Name} {string.Join(' ', head.QualifierWords)}|{facts}";
+            if (!_places.TryGetValue(form, out var places))
+            {
+                _places[form] = places = [];
+                if (!_forms.TryGetValue(NameKeys.Key(head.Name), out var forms)) _forms[NameKeys.Key(head.Name)] = forms = [];
+                forms.Add((reference, places));
+            }
+            if (places.Count == 0 || places[^1] != at) places.Add(at);
+        }
+
+        /// <summary>The forms of <paramref name="names"/> written in the half-open range, by where each is first written there.</summary>
+        public IEnumerable<T> Under(int start, int end, IEnumerable<CobolName> names)
+        {
+            if (start == end || _forms.Count == 0) return [];
+            List<(int At, T Reference)> found = [];
+            foreach (var name in names)
+            {
+                if (!_forms.TryGetValue(name, out var forms)) continue;
+                foreach (var (reference, at) in forms)
+                {
+                    int first = at.BinarySearch(start);
+                    if (first < 0) first = ~first;
+                    if (first < at.Count && at[first] < end) found.Add((at[first], reference));
+                }
+            }
+            return found.OrderBy(static f => f.At).Select(static f => f.Reference);
+        }
     }
 
     /// <summary>Whether the compilation <paramref name="region"/> is in describes a FUNCTION-POINTER data item at all. A container claims
@@ -173,7 +246,12 @@ internal sealed class StorageClaimScan
     /// <summary>A reference that is a function-identifier with arguments when the asking element says <paramref name="Name"/> activates a
     /// function: a written FUNCTION, or a data reference followed by a parenthesized list, which is a subscript list when the name is
     /// a table's. Its arguments are read only once the name is judged, so a subscripted reference costs one entry.</summary>
-    private readonly record struct WrittenFunction(IToken Name, IEnumerable<Core.FunctionArgumentContext> Arguments);
+    private readonly record struct WrittenFunction(IToken Name, IEnumerable<Core.FunctionArgumentContext> Arguments)
+    {
+        /// <summary>The heads of the arguments that are one identifier.</summary>
+        public IEnumerable<WrittenQualifiedName> Heads => Arguments
+            .Select(static argument => Head(ActivationArguments.Reduce(null, null, argument.booleanExpression(), argument.arithmeticExpression()).Reference)).OfType<WrittenQualifiedName>();
+    }
 
     /// <summary>A CALL's bare target word, which only the asking element can judge.
     /// <para><paramref name="NamesContainingProgram"/>: the CALL's target word is the program-name of a program contained in the
@@ -196,6 +274,63 @@ internal sealed class StorageClaimScan
         public bool DescribesFunctionPointer { get; private set; }
         private bool _describesOccursDepending;
 
+        private ByName<WrittenQualifiedName>? _addressesByName, _commitsByName;
+        private ByName<PartReference>? _partsByName;
+        private ByName<NamedOperand>? _operandsByName;
+
+        public ByName<WrittenQualifiedName> AddressesByName => _addressesByName ??= Named(Addresses.Select(static a => a.Written));
+        public ByName<WrittenQualifiedName> CommitsByName => _commitsByName ??= Named(Commits);
+
+        private static ByName<WrittenQualifiedName> Named(IEnumerable<WrittenQualifiedName> written)
+        {
+            var named = new ByName<WrittenQualifiedName>();
+            foreach (var (at, head) in written.Index()) named.Add(head, at, head);
+            return named;
+        }
+
+        public ByName<PartReference> PartsByName
+        {
+            get
+            {
+                if (_partsByName is not null) return _partsByName;
+                _partsByName = new();
+                foreach (var (at, part) in Parts.Index()) _partsByName.Add(part.Written, at, part, part.Use.ToString());
+                return _partsByName;
+            }
+        }
+
+        public ByName<NamedOperand> OperandsByName
+        {
+            get
+            {
+                if (_operandsByName is not null) return _operandsByName;
+                _operandsByName = new();
+                foreach (var (at, entry) in Operands.Index())
+                {
+                    if (entry.Function is { } function)
+                    {
+                        foreach (var head in function.Heads)
+                            _operandsByName.Add(head, at, new(new ByReferenceOperand(head, Invoke: false, SlotsOnly: false), Function: function.Name), $"in {function.Name.Text}");
+                        continue;
+                    }
+                    var named = entry.Asked is { NamesContainingProgram: false } asked ? new NamedOperand(entry.Claim, entry.Otherwise, asked.Word) : new NamedOperand(entry.Claim);
+                    if ((named.Claim ?? named.Otherwise) is { } operand) _operandsByName.Add(operand.Written, at, named, $"{Facts(named.Claim)} {Facts(named.Otherwise)} {named.AskedWord}");
+                }
+                return _operandsByName;
+
+                static string Facts(ByReferenceOperand? claim) => claim is not { } made ? "-" : $"{made.Invoke}{made.SlotsOnly}";
+            }
+        }
+
+        /// <summary>How many programs round the node the walk stands at have each program-name, the outermost one aside.</summary>
+        private readonly Dictionary<CobolName, int> _containing = [];
+
+        private void Enter(Core.NestedProgramContext program, int by)
+        {
+            if (program.identificationDivision()?.identificationBody()?.programIdParagraph()?.programName()?.GetText() is { } name)
+                _containing[NameKeys.Key(name)] = _containing.GetValueOrDefault(NameKeys.Key(name)) + by;
+        }
+
         /// <summary>A region's closing: popped after every node under it, it fixes the region's span.</summary>
         private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart = 0, int OperandStart = 0, int CommitStart = 0, int PartStart = 0);
 
@@ -210,12 +345,14 @@ internal sealed class StorageClaimScan
                 var node = frame.Node;
                 if (frame.Closing)
                 {
+                    if (node is Core.NestedProgramContext left) scan.Enter(left, -1);
                     scan.Spans[node] = new Span(frame.AddressStart, scan.Addresses.Count, frame.OperandStart, scan.Operands.Count,
                         frame.CommitStart, scan.Commits.Count, frame.PartStart, scan.Parts.Count);
                     continue;
                 }
                 if (node is Core.EnvironmentDivisionContext or Core.DataDivisionContext or Core.ProcedureDivisionContext or Core.NestedProgramContext)
                     pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count, scan.Parts.Count));
+                if (node is Core.NestedProgramContext entered) scan.Enter(entered, 1);
                 scan.Record(node);
                 for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false));
             }
@@ -326,7 +463,7 @@ internal sealed class StorageClaimScan
             bool asPhrase = call.callAsPhrase() is not null;
             AskedWord? prototypeWord = !asPhrase && call.callTarget()?.sendingOperand()?.sendingIdentifier()?.dataReference() is { } target
                 && CallTargetResolver.BarePrototypeWord(target) is { } word
-                    ? new AskedWord(word.GetText(), NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
+                    ? new AskedWord(word.GetText(), NamesContainingProgram: _containing.GetValueOrDefault(NameKeys.Key(word.GetText())) > 0)
                     : null;
             var carried = CobolPassMode.Reference;   // GR5: "the BY REFERENCE phrase is assumed" before the first phrase
             foreach (var arg in phrase.callArgument())

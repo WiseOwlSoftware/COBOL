@@ -62,14 +62,8 @@ internal sealed class Declarations
         if (dataName) return null;
         // §2023:13.18.58.4 GR1: "Subordinate data description entries, condition-name entries, and RENAMES clauses are part of
         // the type declaration of that type": a data-name or a condition-name such an entry declares.
-        foreach (var declaration in _table.Types.VisibleTypeDeclarations(scope))
-        {
-            if (RecordTree.DescendantsOf(declaration).Any(i => CobolNames.Same(i.CobolName, name)))
-                return new(DeclarationKind.TypeDeclarationMember, declaration.CobolName);
-            if (RecordTree.DescendantsOf(declaration).Prepend(declaration)
-                    .Any(i => i.Own88s.Exists(c => CobolNames.Same(c.Name, name))))
-                return new(DeclarationKind.TypeDeclarationCondition, declaration.CobolName);
-        }
+        if (_table.Types.DeclarationWithMember(NameKeys.Key(name), scope) is { } member)
+            return new(member.IsCondition ? DeclarationKind.TypeDeclarationCondition : DeclarationKind.TypeDeclarationMember, member.Declaration.CobolName);
         return _table.Configuration.DeclaredKind(name) is { } specialNames ? new(specialNames) : null;
     }
 
@@ -156,19 +150,15 @@ internal sealed class Declarations
             : null;
 
     /// <summary>§1985:X.1.3.8.2 GR3a for a record-name, the record twin of <see cref="FileNameHiddenBy"/>: the declaration
-    /// that hides the GLOBAL record-name <paramref name="name"/> of a containing program's file (<see cref="InheritedGlobals.RecordAreas"/>)
+    /// that hides the GLOBAL record-name <paramref name="name"/> of a containing program's file (<see cref="InheritedGlobals.FileOfRecordArea"/>)
     /// here, or null when the spelling is no inherited record area or nothing nearer declares it. The WRITE and REWRITE of a name this
     /// way hidden name the nearer data item, and their refusal says so.</summary>
     public DeclarationFact? RecordNameHiddenBy(string name)
     {
-        foreach (var record in _data.State.Inherited.RecordAreas.Keys)
-        {
-            if (record.CobolName is not { } recordName || NameKeys.Key(recordName) != NameKeys.Key(name)) continue;
-            // The record's own containment distance (a GLOBAL record under a non-GLOBAL FD has no file depth, §2023:13.18.27.3 SR1b).
-            int depth = _data.State.Forest.DeclaringDepth(record);
-            return _table.NameSet.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is { } hider && hider.Depth < depth ? hider : null;
-        }
-        return null;
+        if (_data.State.Inherited.Nearest(NameKeys.Key(name), static d => d.Items.Find(static i => i.RecordOfFile is not null)) is not { } record) return null;
+        // The record's own containment distance (a GLOBAL record under a non-GLOBAL FD has no file depth, §2023:13.18.27.3 SR1b).
+        int depth = _data.State.Forest.DeclaringDepth(record);
+        return _table.NameSet.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is { } hider && hider.Depth < depth ? hider : null;
     }
 
     // ── The REPORT SECTION's declarations ──────────

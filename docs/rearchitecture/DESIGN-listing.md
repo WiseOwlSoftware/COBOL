@@ -1173,7 +1173,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     and its owning section is read where the pc space is (`ProcedureTableBuilder.ParaSections`), never stored a second time.
   - *(Step 6b, slice 3, branch `listing-step-6b-3`.)* The constant-names moved. `ConstantNames.cs` owns what `ConstantEntryBinder.ConstantScope` and `InheritedGlobals` held: each source
     element's declared and bound constant entries (the binder's own element and each METHOD's, §2023:11.7.4 GR5) and the containers'
-    GLOBAL constants with their depths (`InheritConstants`), all keyed by `CobolName`; the other words an element's or a method's divisions
+    GLOBAL constants (`ContainerGlobals.Named`, with the depth of each), all keyed by `CobolName`; the other words an element's or a method's divisions
     declare before its entries bind are `DeclaredWords`'. Every constant-name reference is
     `Identify(written, NameClass.Constant, report)`, whose arm binds a declared entry on demand (§2023:13.10.3 SR4 and SR5 forbid
     only a circular dependence); `ConstantEntryBinder` declares the entries (`ConstantNames.Declare`), binds them
@@ -1217,7 +1217,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       `Identify`. Step 7b records the occurrence under the same flag.
     - *A container's names reach the contained table (correction, slice 4).* A contained program, and a class's OBJECT and FACTORY
       halves, inherit the names (§2023:12.3.4 GR1), so `ConfigurationStep.Produce` takes the unit's binder and calls
-      `SymbolTable.InheritConfigurationNames(container)`: each class copies the container's entries one level farther out, and the
+      `SymbolTable.InheritConfigurationNames(container)`: each class shares the container's entries, which stand one level farther out, and the
       mnemonic-names are read from the container's table after the element's own. `ClassConfiguration` carries the class's table.
     - *The written word travels, never its text (correction, slice 4).* `ChoiceIndicators.AlphabetPair` answers the alphabet-name
       WORDS; the class condition's word, a bare EVALUATE class-name, the IN phrase of a THROUGH range and a STANDARD-COMPARE or locale
@@ -1494,7 +1494,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       rule (`FileOperandResolution.ResolveRecordName`) and the flag pass's probe of the same WRITE each walked the files themselves, the
       pass over program units only, so in a FACTORY or OBJECT method `WRITE FILE FF` found the LINAGE file and `WRITE FREC` did not.
       `FileNames.FileWhoseRecordIs` is the one question (own files, then visible GLOBAL ones) and both ask it;
-      `FilesOfContainingChain` (every file of the element and its containers, GLOBAL or not) answers the FILE STATUS role, so
+      the files of the element and of its containers, GLOBAL or not, answer the FILE STATUS role, so
       `FlagConformancePass` keeps no unit walk of its own, and a method's own USE declaratives govern its FLAG-14 d test.
     - *A pass before the bind keys its facts by the table's key.* `VersionConformancePass` remembers each level-01 record's EXTERNAL
       clause by its name for a later REDEFINES; it keys the written word's `CobolName` (`NameKeys.WordOf`), so its
@@ -1760,7 +1760,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
       parameter-name screen) is a group of its own.
     - *The id stands beside the symbol in ONE place for every class (correction: "the class's table keeps the id beside the symbol").*
       A table per class carrying its ids would copy them down every inheritance path, and three paths hand a contained element its
-      container's BARE symbol (`ContainerGlobals.Named`'s index-names and CAPACITY registers, `InheritFiles`, `InheritReport`), which the
+      container's BARE symbol (`ContainerGlobals.Named`'s index-names, CAPACITY registers, files and reports), which the
       container's id would have to follow. So the store keys each entry by its declaration's symbol (reference identity), and an
       identification answers `EntryOf(symbol)`: a name an element inherits holds the container's symbol and answers the container's
       entry with nothing copied, and the next class to move (the data-names and condition-names) needs no new shape: its declaration

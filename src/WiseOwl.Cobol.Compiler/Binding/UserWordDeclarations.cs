@@ -67,7 +67,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     {
         if (re.ALL() is not null) data.State.Configuration.RepositoryAllIntrinsic = true;
         else foreach (var inf in re.functionName())
-            data.State.Configuration.RepositoryIntrinsics.Add(new StandardWord(FunctionWord.OfToken(inf.Start, data.CobolWords).Name));
+            data.State.Configuration.RepositoryIntrinsics = data.State.Configuration.RepositoryIntrinsics.Add(new StandardWord(FunctionWord.OfToken(inf.Start, data.CobolWords).Name));
     }
 
     /// <summary>Declare a parameterized class or interface definition's parameter-names (§2023:11.3.2 / §2023:11.6.2
