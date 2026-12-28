@@ -1227,7 +1227,7 @@ conformance-suite/
   profiles/<compiler>.json      per edition: claims with evidence, A.1 values, DISPLAY conversion, extra reserved words
   adapters/<compiler>.json      compile, run, flag and conformance commands, edition map (§5)
   baselines/<compiler>/<edition>/<test id>.json     the compiler's recorded verdict of one test at one edition (§5)
-  measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test an edition's catalog rows name, and a
+  measurements/<compiler>/<edition>/<test id>.json  the compiler's verdict of one test judged at the edition, and a
                                 failure's bucket, cause and GnuCOBOL records, for every version measured (§5)
   readings/<rule-digest>.json   what readers found the cleared tests to show of one rule text (§6.1.1)
   measurements/<compiler>/record.json  the version line of the compiler measured, the editions whose record is complete, and
