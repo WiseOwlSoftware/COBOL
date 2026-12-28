@@ -24,18 +24,19 @@ public sealed class LargestFileOfTheProcessTests
         INPUT-OUTPUT SECTION.
         FILE-CONTROL.
             SELECT F ASSIGN TO "f.dat" ORGANIZATION IS @ORGANIZATION@
-                SHARING WITH ALL OTHER FILE STATUS IS FS.
+                SHARING WITH ALL OTHER LOCK MODE IS AUTOMATIC FILE STATUS IS FS.
         DATA DIVISION.
         FILE SECTION.
         FD F.
         01 R.
-           05 K PIC 9(6).
+           05 K PIC X(6).
            05 T PIC X(94).
         WORKING-STORAGE SECTION.
         01 FS PIC XX.
         01 S1 PIC XX VALUE "00".
         01 G PIC 9(6) VALUE 0.
         01 P PIC 9(6) VALUE 0.
+        01 N PIC 9(6).
         PROCEDURE DIVISION.
         MAIN-P.
             OPEN OUTPUT F
@@ -53,7 +54,8 @@ public sealed class LargestFileOfTheProcessTests
               READ F NEXT RECORD
               MOVE FS TO S1
               IF S1 = "00"
-                IF K NOT = P + 1 OR T NOT = ALL "x" DISPLAY "WRONG " R END-IF
+                COMPUTE N = P + 1
+                IF K NOT = N OR T NOT = ALL "x" DISPLAY "WRONG " R END-IF
                 ADD 1 TO P
               END-IF
             END-PERFORM
