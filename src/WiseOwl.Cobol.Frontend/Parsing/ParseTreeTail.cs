@@ -27,6 +27,16 @@ internal static class ParseTreeTail
         return null;
     }
 
+    /// <summary>What <paramref name="context"/> and each rule around it ended with, down to the last (<see cref="LastWrittenRuleChild"/>), innermost first and each once: the descent from a rule
+    /// around another meets that one's own.</summary>
+    public static IEnumerable<ParserRuleContext> LastWrittenRulesAround(ParserRuleContext? context)
+    {
+        var met = new HashSet<ParserRuleContext>(ReferenceEqualityComparer.Instance);
+        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
+            for (var d = LastWrittenRuleChild(c); d is not null && met.Add(d); d = LastWrittenRuleChild(d))
+                yield return d;
+    }
+
     /// <summary>The last child of <paramref name="c"/> that wrote something before <paramref name="token"/>, when it is a rule context,
     /// past a separator period: what a separator period before the token ended, wherever the parse went from there (a
     /// construct the parse opened at the token is passed over).</summary>

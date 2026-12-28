@@ -1729,7 +1729,8 @@ target:
 - ⛔ **A statement whose required scope terminator is missing is reported at its verb**. The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
   rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
   requirement from the ATN at the fault: the statement is open there at a place where its rule cannot end (`OffendingPosition.IsUnfinished`), so a statement whose terminator stands in brackets, or one that
-  the words between the parser's position and the fault have closed, is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
+  the words between the parser's position and the fault have closed, is never named. A statement that has written no statement of its block yet lacks its
+  terminator too (`OffendingPosition.IsAnEmptyBlockBefore`). It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
   after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
 - ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word**. `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
   not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` would parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. Before the first pass

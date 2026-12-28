@@ -262,6 +262,22 @@ public sealed class StatementReadingCostTests
         Assert.True(many.Walked < 12 * few.Walked, $"a nest of 40 took {few.Walked} steps, one of 320 {many.Walked}");
     }
 
+    /// <summary>What the rules open around a position ended with is asked of each once, however many of them the same descent meets.</summary>
+    [Fact]
+    public void WhatTheRulesAroundAPositionEndedWith_IsMetOnce()
+    {
+        var context = new ParserRuleContext(null, 0);
+        var rules = new List<ParserRuleContext>();
+        for (int i = 0; i < 100; i++)
+        {
+            var inner = new ParserRuleContext(context, 0);
+            context.AddChild(inner);
+            rules.Add(context = inner);
+        }
+        context.AddChild(new ParserRuleContext(context, 0));   // a rule that wrote nothing is none of them
+        Assert.Equal(rules.AsEnumerable().Reverse(), ParseTreeTail.LastWrittenRulesAround(context));
+    }
+
     /// <summary>A program that is right but for one word in or after a long list, a long run of statements or a nest. No decision tells its alternatives apart before the fault, so one that read on to be
     /// certain would read all that stands between, once for each item.</summary>
     [Theory]

@@ -15,6 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 internal sealed class FollowSets(ATN atn, RuleContext? outermost = null)
 {
     private static readonly IntervalSet s_none = ReadOnly(new IntervalSet());
+    private static readonly IntervalSet s_theEnd = ReadOnly(IntervalSet.Of(TokenConstants.EOF));
 
     private readonly ConditionalWeakTable<RuleContext, IntervalSet> _around = [];
 
@@ -46,12 +47,16 @@ internal sealed class FollowSets(ATN atn, RuleContext? outermost = null)
 
     private readonly ConditionalWeakTable<RuleContext, IntervalSet> _next = [];
 
+    /// <summary>May <paramref name="type"/> come next where the parser is in <paramref name="state"/> of the rule of <paramref name="context"/>?</summary>
+    public bool MayFollow(ATNState state, RuleContext? context, int type)
+        => atn.NextTokens(state) is var next && (next.Contains(type) || next.Contains(TokenConstants.EPSILON) && Next(context).Contains(type));
+
     /// <summary>What may follow the rule of <paramref name="context"/> where it ends: the tokens after its call, and, where the rule around it may end there too, what may follow that one. The set is
     /// ANTLR's full-context LL(1) set, which nobody changes.</summary>
     public IntervalSet Next(RuleContext? context)
     {
         var open = new Stack<RuleContext>();
-        var next = s_none;
+        var next = s_theEnd;
         for (var c = context; c is { invokingState: >= 0 }; c = c.Parent)
         {
             if (_next.TryGetValue(c, out var known))

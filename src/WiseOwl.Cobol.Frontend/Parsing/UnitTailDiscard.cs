@@ -43,24 +43,23 @@ internal sealed class UnitTailDiscard
     private readonly Dictionary<ParserRuleContext, ResimulationWalk> _walks = [];
     private ResimulationWalk? _nextUnit;
 
-    private UnitTailDiscard(Parser recognizer, ParserRuleContext unit)
+    private UnitTailDiscard(Parser recognizer, ParserRuleContext unit, FollowSets follows)
     {
         (_recognizer, _unit, _unitRule) = (recognizer, unit, unit.RuleIndex);
         _opener = ParserGrammarFacts.SoleOpener(unit.RuleIndex);
-        var atn = recognizer.Atn;
         for (var c = unit.Parent as ParserRuleContext; c is not null; c = c.Parent as ParserRuleContext)
         {
-            var follow = atn.NextTokens(atn.ruleToStopState[c.RuleIndex], c);
+            var follow = follows.Next(c);
             if (follow.Count > 0) _containers.Add((c, follow));
         }
     }
 
     /// <summary>The discard of the innermost unit that ends at a period around the parser's position, or null
     /// outside every such unit.</summary>
-    public static UnitTailDiscard? Of(Parser recognizer)
+    public static UnitTailDiscard? Of(Parser recognizer, FollowSets follows)
     {
         for (var c = recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
-            if (ParserGrammarFacts.EndsWithPeriod(c.RuleIndex)) return new(recognizer, c);
+            if (ParserGrammarFacts.EndsWithPeriod(c.RuleIndex)) return new(recognizer, c, follows);
         return null;
     }
 

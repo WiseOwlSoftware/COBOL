@@ -571,7 +571,8 @@ internal static class ParseErrorDiagnoses
     // the statement around it (END-IF, ELSE, WHEN), that ends it for the reader, and refuses that token, which is
     // legal where it stands. What is wrong is the statement that opened the scope, so the report names it and stands at it.
     // Read from the grammar: the innermost open statement whose terminator the parse still wants here, where the token would
-    // be taken once that statement was closed. A token that would not (a word no format prints) is 0h's own fault.
+    // be taken once that statement was closed. Where it has written no statement at all yet (PERFORM 3 TIMES, then ELSE), the terminator is wanted
+    // after one. A token that would not (a word no format prints) is 0h's own fault.
     // The PERFORM's own format prints WHEN phrases (§2023:14.9.28.2 Format 3), so the next WHEN of an EVALUATE or a SEARCH around an
     // unclosed one is read as its exception phrase, and the parse dies at the selection object no exception phrase takes.
     private static void RequiredTerminatorMissing(Fault fault, List<DiagnosticHint> hints)
@@ -598,7 +599,7 @@ internal static class ParseErrorDiagnoses
             if (opened is null)
             {
                 if (fault.Expected is not { } expected
-                    || ParserGrammarFacts.ScopeTerminators.Where(t => t.Value.Statements.Contains(rule) && expected.Contains(t.Key))
+                    || ParserGrammarFacts.ScopeTerminators.Where(t => t.Value.Statements.Contains(rule) && (expected.Contains(t.Key) || fault.At.IsAnEmptyBlockBefore(t.Key)))
                         .Select(t => t.Value).FirstOrDefault() is not { } terminator)
                     return;
                 (opened, required) = (open, terminator);
@@ -960,27 +961,26 @@ internal static class ParseErrorDiagnoses
     private static string? CorrespondingReceiverMessage(Parser recognizer, IToken token, ITokenStream stream)
     {
         if (!(IsIdentifier(token) || token.Type == CobolLexer.COMMA)) return null;
-        for (var c = recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
-            for (var d = ParseTreeTail.LastWrittenRuleChild(c); d is not null; d = ParseTreeTail.LastWrittenRuleChild(d))
+        foreach (var d in ParseTreeTail.LastWrittenRulesAround(recognizer.Context))
+        {
+            var (verb, joiner, y1985, later, y2002, y2014) = d switch
             {
-                var (verb, joiner, y1985, later, y2002, y2014) = d switch
-                {
-                    CobolParserCore.MoveStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
-                        => ("MOVE", "TO", "§1985:VI.6.19.2", "§2023:14.9.25.2", "§2002:14.8.24.1", "§2014:14.9.24.1"),
-                    CobolParserCore.AddStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
-                        => ("ADD", "TO", "§1985:VI.6.6.2", "§2023:14.9.2.2", "§2002:14.8.2.1", "§2014:14.9.2.1"),
-                    CobolParserCore.SubtractStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
-                        => ("SUBTRACT", "FROM", "§1985:VI.6.26.2", "§2023:14.9.44.2", "§2002:14.8.40.1", "§2014:14.9.40.1"),
-                    _ => (null, null, null, null, null, null),
-                };
-                if (verb is not null && d.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
-                    return $"{verb} CORRESPONDING names exactly one receiving item: Format "
-                        + (verb == "MOVE" ? "2" : "3") + $" is '{verb} {{ CORRESPONDING | CORR }} identifier {joiner} identifier' and no "
-                        + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!, y2002!, y2014!) + "), so "
-                        + (token.Type == CobolLexer.COMMA ? "a comma and a further receiver are" : $"'{FaultTokenFacts.Truncate(token.Text ?? "", 40)}' is not")
-                        + $" a second receiver; write one {verb} CORRESPONDING statement per receiving group. "
-                        + "Where the word begins the next sentence, the period before it is missing.";
-            }
+                CobolParserCore.MoveStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
+                    => ("MOVE", "TO", "§1985:VI.6.19.2", "§2023:14.9.25.2", "§2002:14.8.24.1", "§2014:14.9.24.1"),
+                CobolParserCore.AddStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
+                    => ("ADD", "TO", "§1985:VI.6.6.2", "§2023:14.9.2.2", "§2002:14.8.2.1", "§2014:14.9.2.1"),
+                CobolParserCore.SubtractStatementContext m when m.CORRESPONDING() is not null || m.CORR() is not null
+                    => ("SUBTRACT", "FROM", "§1985:VI.6.26.2", "§2023:14.9.44.2", "§2002:14.8.40.1", "§2014:14.9.40.1"),
+                _ => (null, null, null, null, null, null),
+            };
+            if (verb is not null && d.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
+                return $"{verb} CORRESPONDING names exactly one receiving item: Format "
+                    + (verb == "MOVE" ? "2" : "3") + $" is '{verb} {{ CORRESPONDING | CORR }} identifier {joiner} identifier' and no "
+                    + "ellipsis follows the receiving identifier (" + CiteRuleAt(recognizer, y1985!, later!, y2002!, y2014!) + "), so "
+                    + (token.Type == CobolLexer.COMMA ? "a comma and a further receiver are" : $"'{FaultTokenFacts.Truncate(token.Text ?? "", 40)}' is not")
+                    + $" a second receiver; write one {verb} CORRESPONDING statement per receiving group. "
+                    + "Where the word begins the next sentence, the period before it is missing.";
+        }
         return null;
     }
 
@@ -1042,15 +1042,14 @@ internal static class ParseErrorDiagnoses
                 + "Add WHEN condition-1 followed by its imperative-statement or NEXT SENTENCE.";
 
         if (token.Type == CobolLexer.WHEN)
-            for (var c = ctx; c is not null; c = c.Parent as ParserRuleContext)
-                for (var d = ParseTreeTail.LastWrittenRuleChild(c); d is not null; d = ParseTreeTail.LastWrittenRuleChild(d))
-                    if (d is CobolParserCore.SearchAllStatementContext sa && sa.Stop is { } stop
-                        && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
-                        return "SEARCH ALL with a second WHEN phrase: Format 2 prints exactly ONE WHEN phrase — its "
-                            + "ellipsis sits on the [ AND … ] bracket, not on the WHEN brace ("
-                            + CiteRuleAt(recognizer, "§1985:VI.6.22.2, with §1985:IV.2.1.5", "§2023:14.9.37.2, with §2023:5.2.7",
-                                y2002: "§2002:14.8.34.1, with §2002:5.1.6", y2014: "§2014:14.9.34.1, with §2014:5.2.6")
-                            + "), so a further key condition is written as an AND phrase of the one WHEN.";
+            foreach (var d in ParseTreeTail.LastWrittenRulesAround(ctx))
+                if (d is CobolParserCore.SearchAllStatementContext sa && sa.Stop is { } stop
+                    && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
+                    return "SEARCH ALL with a second WHEN phrase: Format 2 prints exactly ONE WHEN phrase — its "
+                        + "ellipsis sits on the [ AND … ] bracket, not on the WHEN brace ("
+                        + CiteRuleAt(recognizer, "§1985:VI.6.22.2, with §1985:IV.2.1.5", "§2023:14.9.37.2, with §2023:5.2.7",
+                            y2002: "§2002:14.8.34.1, with §2002:5.1.6", y2014: "§2014:14.9.34.1, with §2014:5.2.6")
+                        + "), so a further key condition is written as an AND phrase of the one WHEN.";
         return null;
     }
 
@@ -1085,19 +1084,18 @@ internal static class ParseErrorDiagnoses
     private static string? MnemonicSuffixMessage(Parser recognizer, IToken token, ITokenStream stream)
     {
         if (IsMnemonicSuffixStart(token.Type))
-            for (var c = recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
-                for (var d = ParseTreeTail.LastWrittenRuleChild(c); d is not null; d = ParseTreeTail.LastWrittenRuleChild(d))
+            foreach (var d in ParseTreeTail.LastWrittenRulesAround(recognizer.Context))
+            {
+                var (slot, format, word) = d switch
                 {
-                    var (slot, format, word) = d switch
-                    {
-                        CobolParserCore.AcceptSourceContext a => ("ACCEPT … FROM", MnemonicNameSlot.SlotFormat.Accept, a.cobolWord()),
-                        CobolParserCore.DisplayUponContext u => ("DISPLAY … UPON", MnemonicNameSlot.SlotFormat.Display, u.cobolWord()),
-                        _ => (null, default, null),
-                    };
-                    if (word?.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
-                        return MnemonicNameSlot.SuffixMessage(slot!, WrittenSource.Of(word), format,
-                            (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014));
-                }
+                    CobolParserCore.AcceptSourceContext a => ("ACCEPT … FROM", MnemonicNameSlot.SlotFormat.Accept, a.cobolWord()),
+                    CobolParserCore.DisplayUponContext u => ("DISPLAY … UPON", MnemonicNameSlot.SlotFormat.Display, u.cobolWord()),
+                    _ => (null, default, null),
+                };
+                if (word?.Stop is { } stop && TokenSpan.NextDefault(stream, stop.TokenIndex)?.TokenIndex == token.TokenIndex)
+                    return MnemonicNameSlot.SuffixMessage(slot!, WrittenSource.Of(word), format,
+                        (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014));
+            }
 
         for (RuleContext? c = recognizer.Context; c is not null; c = c.Parent)
             if (c is CobolParserCore.SetStatementContext set)
