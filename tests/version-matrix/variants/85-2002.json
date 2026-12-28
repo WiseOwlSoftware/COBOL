@@ -3502,7 +3502,7 @@
    ],
    "verdict": "variant",
    "change": "alters",
-   "title": "Report Writer: a report footing whose first LINE clause has NEXT PAGE, on a page that holds no report group: presented on that page at 1985, after a page advance from 2002",
+   "title": "Report Writer: a report footing whose first LINE clause has NEXT PAGE, on a page that holds no report group: presented on that page or the next at 1985 (WiseOwl COBOL: on that page), after a page advance from 2002",
    "rows-older": [
     "1985-GR-XIII.3.10.10-3",
     "1985-GR-XIII.3.10.8-3"

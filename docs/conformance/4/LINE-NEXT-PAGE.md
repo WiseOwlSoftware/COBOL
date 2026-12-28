@@ -21,11 +21,13 @@ order: 22
 > `conformance:cases/13.18.35-LINE/pb1002-unpaged-next-page` for (2). The mechanism is in
 > `docs/REPORT_WRITER_DESIGN.md` (the LINE NEXT PAGE row). -->
 >
-> **An edition difference, not a determination (no latitude used).** A report footing whose first LINE
-> clause has NEXT PAGE takes a page advance before it whatever the current page holds only from COBOL-2002
-> (§2023:13.18.35.4 GR5a, "printed beginning on a new page"; §2002:13.16.33.3 GR5a the same). COBOL-85 presents it on
-> the page the report is positioned to when no other report group has been presented on that page
-> (§1985:XIII.3.10.10 GR3c), so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1; a
+> **DETERMINATION — at COBOL-85, a report footing with NEXT PAGE when the current page holds no report group.** From
+> COBOL-2002 a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current
+> page holds (§2023:13.18.35.4 GR5a, "printed beginning on a new page"; §2002:13.16.33.3 GR5a the same). The COBOL-85
+> text allows two pages when no report group has been presented on the current one: §1985:XIII.3.10.10 GR3c asks for "a
+> page on which no other report group has been presented", which the current page and the next one both are, and
+> §1985:XIII.3.15.4 GR5 says "on a new page" and refers to those rules. WiseOwl COBOL's choice at COBOL-85 is the current
+> page, as §1985:XIII.3.10.8 GR3c presents a NEXT PAGE body group on the current page when no body group is on it. So a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1; a
 > report heading, page heading, body group or the closing page footing on the page still sends it to a new page. The
 > placement on that page is the one above at every edition: the sentence "A report footing is on a page by itself, so
-> it begins at that footing's upper limit" holds at 1985 too. <!-- maintainers: `DialectBehavior.ReportFootingNextPageAlwaysAdvances`; pinned by `13.18.35-LINE/pb6778_report_footing_next_page_empty_page` (`.85.out` and `.out`). -->
+> it begins at that footing's upper limit" holds at 1985 too. <!-- maintainers: `DialectBehavior.ReportFootingNextPageAlwaysAdvances`; the choice is pinned by `wiseowl/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb6778_report_footing_stays_on_the_empty_page_85`; `cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb6778_report_footing_next_page_either_page_85` accepts both pages; the rule from 2002 is `cases/13.18.35-LINE/pb6778_report_footing_next_page_empty_page`. -->

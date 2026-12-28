@@ -711,8 +711,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
     /// <para>The advance is the 2002 and later rule (<see cref="DialectBehavior.ReportFootingNextPageAlwaysAdvances"/>).
     /// §1985:XIII.3.10.10 GR3c presents the footing "on a page on which no other report group has been presented": at
     /// <c>--std 85</c> the page feed is taken only when some report group (a report heading, page heading, body group or the
-    /// page footing TERMINATE has just presented) is on the current page; a page that holds none is such a page, and the
-    /// footing is presented on it with PAGE-COUNTER unchanged. Its placement is the same either way.</para></summary>
+    /// page footing TERMINATE has just presented) is on the current page. A page that holds none is such a page, and so is
+    /// the next one: the choice is the current page (docs/conformance/4/LINE-NEXT-PAGE.md), with PAGE-COUNTER unchanged.
+    /// The footing's placement is the same either way.</para></summary>
     private void PresentHeadingFooting(ReportGroup group)
     {
         if (!BeginGroup(group, out int first)) return;
