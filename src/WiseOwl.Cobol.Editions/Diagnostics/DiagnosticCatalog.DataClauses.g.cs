@@ -2122,6 +2122,16 @@ public static partial class DiagnosticCatalog
         "ISO §2023:13.18.63.3 SR26, SR38",
         Rule1985: "§1985:VI.5.15.5 GR2");
 
+    /// <summary>COBOL2998: an entry of the data division without its level-number (<c>01 A PIC 9.</c> then <c>B PIC 9.</c>). Found where the parse stops at the
+    /// entry's first word (<c>MissingLevelNumberReading</c>), read with the level-number its place asks for, and reported once, so the entry
+    /// and the text around it are judged as written.</summary>
+    public static readonly DiagnosticDescriptor MissingLevelNumber = new(
+        "COBOL2998", "missing-level-number", DiagnosticSeverity.Error,
+        "An entry of the data division has no level-number. A level-number is the first element of each data description, report group description and screen "
+        + "description entry: write it before the name or the first clause.",
+        "ISO §2023:13.18.33.3 SR1 / §2023:13.15.2",
+        Rule1985: "§1985:VI.5.7.3 SR1 / §1985:XIII.3.14.3 SR1");
+
     // These screens narrow the USAGE clause's optional phrases to the usages that §2023:13.18.60.2 prints them on. The
     // grammar parses `binarySign? noSignPhrase? floatFormatPhrase*` after any usageKeyword, a superset that the binder
     // narrows: SIGNED and UNSIGNED only on BINARY-CHAR, -SHORT, -LONG and -DOUBLE; WITH NO SIGN only on PACKED-DECIMAL;

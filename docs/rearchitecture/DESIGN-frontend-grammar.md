@@ -1605,8 +1605,9 @@ target:
   asks one walk over the sentence (`ReadingWalk.Takes`, which follows every reading at once on one shared graph of stacks) whether any reading takes that token. Where none does, the fault is the text's. Where
   one does, the last guess that leaves a reading past the token is found by halving, its decision is predicted in full context from then on, and the parse is made
   again. Each round adds one decision of the grammar. The reports of the second stage are held until the parse that stands (`CobolParserCoreBase.HoldReports`).
-  Whether a guess was wrong is asked by walking from the alternative it took, never by predicting again. The walk (`ResimulationWalk.Reach`) leaves each rule with each stack once: the
-  paths of a nest meet where a rule ends, and following each of them would double the work at every level.
+  Whether a guess was wrong is asked by walking from the alternative it took, never by predicting again. The walk (`ReadingWalk`) keeps the stacks of all
+  readings as sets in one graph (`StackGraph`: equal sets are one node, and the union of two sets costs what they differ in), and what is reached where the rules of a set of stacks end is found
+  once for the set. So a token after n open statements costs what is new at its own level, and a fault in a nest costs time in proportion to its depth. `WalkWork` counts the steps, and the tests of the cost of a fault hold the count.
   The speculative readings of a sentence (`SpeculativeReadings.Reading`) predict the same way.
 - **Which program contains which is decided from the end markers, once per stream** (`CobolPrediction`, §2023:10.7.3 SR1): the
   two readings of `nestedProgram*` differ only at the marker, so a prediction would read the text to its end for every
@@ -1711,12 +1712,25 @@ target:
 - ⛔ **A separator period inside a sentence, an entry or a header is taken out and the source is parsed again** (ISO §2023:8.3.5 SR3). `EarlyPeriodReading` asks, where a pass stopped at a period or
   at the word after one, whether the words before the period and the word after it are one entry, header or sentence of the grammar without it. Such a period leaves the channel of the parse, is reported once
   (COBOL2997), and the text around it is judged as written. Recovery at the period would end the entry, and with it the division, and END PROGRAM would draw a second report.
+  In a list of clauses that no format closes one by one, the period is early where the clause before it takes the words after it (`SAME RECORD AREA FOR F. G.`).
   Between two statements, or before a phrase of a statement, a period keeps its own reports; so does one that ends a whole entry before a name or a verb, where the
   level-number or the PROCEDURE DIVISION header is what is missing.
+- ⛔ **An entry of the data division without its level-number is given one and the source is parsed again** (ISO §2023:13.18.33.3 SR1). `MissingLevelNumberReading` asks, where a pass stopped at the
+  first word after a period in a section of the data division, whether an entry of that section goes on so after its level-number: from the word or the one after it a clause begins, or a lone name has
+  items of a lower level after it. A level-number is put into the stream (`VirtualTokens`), chosen so that the entry draws no report of its own, and the fault is reported once at the word (COBOL2998).
+  When a pass has stopped at one such entry, every other one of the text is repaired in the same round, as with the early periods, so the number of parses does not grow with the faults.
+  Words that go on with the entry before are that entry's, and the period between is the fault (COBOL2997, asked first).
+- ⛔ **A word that no open statement takes is reported in the innermost block** (`CobolErrorStrategy.SkipsWhatNoOpenStatementTakes`). After a whole statement every rule around may end, so the word
+  would end each open statement in turn, and their phrases and scope terminators after it would be reported as stray. The text is skipped to where a statement around the word goes on.
+- **A name after a file-name of a SAME or MULTIPLE FILE clause is another file-name** (`CobolPrediction`), unless it is the word that begins the next clause. The other reading takes the rest of the list for a
+  clause no format prints, so each file-name would be read with all that follow it.
+- **A WHEN that reads as a WHEN phrase of the SEARCH before it is that statement's** (§2023:14.5.3.3, `CobolPrediction`), as a conditional phrase is that of the innermost statement that may take it.
+  Predicted, it would be read with every SEARCH around it for its owner, to the end of the sentence.
 - ⛔ **A statement whose required scope terminator is missing is reported at its verb**. The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
   rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
   requirement from the ATN at the fault: the statement is open there at a place where its rule cannot end (`OffendingPosition.IsUnfinished`), so a statement whose terminator stands in brackets, or one that
-  the words between the parser's position and the fault have closed, is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
+  the words between the parser's position and the fault have closed, is never named. A statement that has written no statement of its block yet lacks its
+  terminator too (`OffendingPosition.IsAnEmptyBlockBefore`). It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
   after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
 - ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word**. `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
   not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` would parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. Before the first pass
@@ -2058,10 +2072,9 @@ join the table the same way, which is the table doing its job: a tenth format is
   LL(1) set — so the parse fails at that token whatever follows, and no legal program is affected — instead of
   letting the base strategy exit a list that may end; its 0g hint, read at every report, re-runs the parser from
   its state and real invocation stack to the offending token (re-taking the tokens a failed adaptive prediction
-  looked past) on ANTLR's OWN full-context simulator (`ResimulationWalk`, a `ParserATNSimulator` subclass: the runtime's
-  `Closure`, its graph-structured `PredictionContext` stacks and its merge— a closure of the
-  compiler's own with one call stack per path multiplied with each nested argument list and hung on a syntax error
-  three FUNCTION calls deep) and, if a configuration there holds the production's call on its stack, names the list
+  looked past) with `ResimulationWalk`, which asks a `ReadingWalk`
+  (one graph of stacks for all readings; the runtime's own closure follows each path through the stacks and merges two stacks to their ends,
+  so its cost grows with the square of the depth of a nest) and, if a reading there holds the production's call on its stack, names the list
   rule's format through `ClosedFormats.ByRuleIndex`. The failed prediction's `DeadEndConfigs` cannot serve: SLL
   prediction follows a rule's end to every caller (a wildcard outer context).
   The INNERMOST open list wins (`SPECIAL-NAMES. GLOBAL.` is the paragraph's, not the configuration section's).

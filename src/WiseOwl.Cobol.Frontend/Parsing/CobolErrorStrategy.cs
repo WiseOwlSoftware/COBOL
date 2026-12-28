@@ -783,7 +783,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         int la = ((ITokenStream)recognizer.InputStream).LT(1).TokenIndex;
         bool discard = _fault.OrphansItsTail && la >= _fault.Covered.From && la <= _fault.Covered.Through;
         _fault.OrphansItsTail = false;   // this fault's recovery: a later fault decides afresh
-        var tail = discard ? UnitTailDiscard.Of(recognizer) : null;
+        var tail = discard ? UnitTailDiscard.Of(recognizer, Follows(recognizer)) : null;
         _discardedUnitTail |= tail is not null;
         return tail;
     }
@@ -801,6 +801,21 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     }
 
     private bool _discardedUnitTail;
+
+    /// <summary>ANTLR's recovery set, found once for each rule open in a nest (<see cref="FollowSets"/>).</summary>
+    protected override IntervalSet GetErrorRecoverySet(Parser recognizer) => Follows(recognizer).Of(recognizer.Context);
+
+    private FollowSets Follows(Parser recognizer) => _follows ??= new FollowSets(recognizer.Atn);
+
+    private FollowSets? _follows;
+
+    private FollowSets FollowsWithin(Parser recognizer, ParserRuleContext unit)
+    {
+        if (_followsWithinUnit.Unit != unit) _followsWithinUnit = (unit, new FollowSets(recognizer.Atn, unit));
+        return _followsWithinUnit.Follows!;
+    }
+
+    private (ParserRuleContext? Unit, FollowSets? Follows) _followsWithinUnit;
 
     private static readonly IntervalSet UnitEnd = IntervalSet.Of(CobolLexer.DOT);
 
@@ -863,8 +878,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // A comma decimal the report named is consumed whole: its last digits are no element of their own.
         if (_fault.LiteralThrough >= 0 && input.LT(1).TokenIndex >= _fault.Covered.From)
             while (input.LT(1).TokenIndex <= _fault.LiteralThrough) recognizer.Consume();
-        var around = discard is null ? UnitTailDiscard.Of(recognizer) : null;
-        var within = around?.HeldWithin(set.Subtract(GetErrorRecoverySet(recognizer)));
+        var around = discard is null ? UnitTailDiscard.Of(recognizer, Follows(recognizer)) : null;
+        var within = around?.HeldWithin(set.Subtract(GetErrorRecoverySet(recognizer)), FollowsWithin(recognizer, around.Unit));
         // A reserved word the report named as an operand is consumed before the resynchronization asks the set.
         // A unit-tail discard's set is the period alone, which is never such a word: the discard consumes the word
         // with the rest of the tail (or stops at it where the structure around the unit resumes there), so the two
@@ -1045,6 +1060,14 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                || ParserGrammarFacts.ScopeTerminator(word.Type) is { } terminator && at.OpenRules() is { } open && open.Any(terminator.Statements.Contains);
     }
 
+    /// <summary>ANTLR's single-token insertion, where the token in hand may follow the one that is due, asked of <see cref="FollowSets"/>.</summary>
+    protected override bool SingleTokenInsertion(Parser recognizer)
+    {
+        if (!Follows(recognizer).MayFollow(recognizer.Atn.states[recognizer.State].Transition(0).target, recognizer.Context, ((ITokenStream)recognizer.InputStream).LA(1))) return false;
+        ReportMissingToken(recognizer);
+        return true;
+    }
+
     /// <summary>ANTLR's missing third repair, next to single-token deletion and insertion: the token in hand is the
     /// element, written under the wrong type. Applies to a reserved word the report names as a refused user-defined word
     /// (<see cref="SingleTokenDeletion"/>), where the parse expects an <c>IDENTIFIER</c> and the token after the word is
@@ -1082,7 +1105,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             statement = statement.Parent as ParserRuleContext;
         if (statement is null) return false;
         var atn = recognizer.Atn;
-        return atn.NextTokens(atn.ruleToStopState[statement.RuleIndex], statement).Contains(stream.LA(1))
+        return Follows(recognizer).MayFollow(atn.ruleToStopState[statement.RuleIndex], statement, stream.LA(1))
                && recognizer is CobolParserCoreBase parser
                && parser.Readings.ReadStatementAt(stream.LT(1), out _) == SpeculativeReadings.StatementReading.Complete;
     }
@@ -1092,7 +1115,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// follow the state after it are ANTLR's own single-token insertion test, so a token insertion would take is never
     /// deleted instead), and the whole rule when it has consumed nothing yet (the follow of the rule: the condition of
     /// <c>IF DISPLAY "X"</c> is missing though the parser stands at the first, optional, sign of an operand).</summary>
-    private static bool TheMissingElementLetsItFollow(Parser recognizer)
+    private bool TheMissingElementLetsItFollow(Parser recognizer)
     {
         var atn = recognizer.Atn;
         var state = atn.states[recognizer.State];
@@ -1103,9 +1126,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             { NumberOfTransitions: > 0 } when !state.Transition(0).IsEpsilon => state.Transition(0).target,
             _ => null,
         };
-        if (after is not null && atn.NextTokens(after, recognizer.Context).Contains(current.Type)) return true;
+        if (after is not null && Follows(recognizer).MayFollow(after, recognizer.Context, current.Type)) return true;
         return recognizer.Context.Start?.TokenIndex == current.TokenIndex
-               && atn.NextTokens(atn.ruleToStopState[recognizer.Context.RuleIndex], recognizer.Context).Contains(current.Type);
+               && Follows(recognizer).MayFollow(atn.ruleToStopState[recognizer.Context.RuleIndex], recognizer.Context, current.Type);
     }
 
     /// <summary>A reserved word is refused where the closed format's list stands, not where the parse gives up.
@@ -1162,7 +1185,27 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (!InErrorRecoveryMode(recognizer) && IsStrayTokenBeforeOptionalPeriod(recognizer)
             && SingleTokenDeletion(recognizer) is not null)
             return;
+        if (SkipsWhatNoOpenStatementTakes(recognizer)) return;
         base.Sync(recognizer);
+    }
+
+    /// <summary>A word after a whole statement of a block that neither the block nor any statement around it takes (<c>PERFORM 2 TIMES EVALUATE A WHEN 1 CONTINUE 5 WHEN OTHER …</c>) is one fault, and the
+    /// nest goes on after it. Each rule that may end would end before the word, and the phrases and scope terminators after it would meet no open statement. So the word is reported in the innermost
+    /// block, and the text is skipped to where a statement around it goes on. A word that the statement before it takes (the AT of <c>READ F AT END-READ</c>) is of that statement, and the fault is in it
+    /// (<see cref="OffendingPosition.Carried"/>).</summary>
+    private bool SkipsWhatNoOpenStatementTakes(Parser recognizer)
+    {
+        if (InErrorRecoveryMode(recognizer) || recognizer is not CobolParserCoreBase parser || recognizer.Context.RuleIndex != CobolParserCore.RULE_statementBlock
+            || recognizer.Atn.states[recognizer.State] is not PlusLoopbackState) return false;
+        var word = ((ITokenStream)recognizer.InputStream).LT(1);
+        if (word.Type is TokenConstants.EOF or CobolLexer.DOT || ParserGrammarFacts.StatementOpeners.Contains(word.Type)
+            || Follows(recognizer).Next(recognizer.Context).Contains(word.Type)
+            || FaultedStatement.WhereTheNestGoesOn(parser, word) is not { } end
+            || new OffendingPosition(recognizer, word).Carried is not null) return false;
+        ReportUnwantedToken(recognizer);
+        while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < end) recognizer.Consume();
+        ReportMatch(recognizer);
+        return true;
     }
 
     /// <summary>Has the recovery of a statement ended at a phrase of a statement around it (<see cref="BeginsAPhraseAround"/>)? The
@@ -1220,7 +1263,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// it would pour that paragraph's entries into this closed format as false "not a clause" refusals.
     /// <para>Cost: the rule-local next set the ATN caches, then two token types; the full-context set only for a stray
     /// token right before a period.</para></summary>
-    private static bool IsStrayTokenBeforeOptionalPeriod(Parser recognizer)
+    private bool IsStrayTokenBeforeOptionalPeriod(Parser recognizer)
     {
         var atn = recognizer.Atn;
         var state = atn.states[recognizer.State];
@@ -1229,7 +1272,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var stream = (ITokenStream)recognizer.InputStream;
         int la1 = stream.LA(1);
         return la1 != TokenConstants.EOF && !local.Contains(la1) && stream.LA(2) == CobolLexer.DOT
-               && !ParserGrammarFacts.HeaderWords.Contains(la1) && !atn.NextTokens(state, recognizer.Context).Contains(la1);
+               && !ParserGrammarFacts.HeaderWords.Contains(la1) && !Follows(recognizer).MayFollow(state, recognizer.Context, la1);
     }
 
     /// <summary>Does the state stand where a closed format's list may go on, or inside the error production itself (its word run, in
@@ -1276,7 +1319,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                && ResimulationWalk.TakesTheHeadAt(recognizer, from, recognizer.Context, word);
     }
 
-    private static bool IsClosedFormatResidueAhead(Parser recognizer)
+    private bool IsClosedFormatResidueAhead(Parser recognizer)
     {
         var atn = recognizer.Atn;
         var state = atn.states[recognizer.State];
@@ -1291,7 +1334,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // (the run is refused beside it).
         var at = new OffendingPosition(recognizer, token);
         return (FaultTokenFacts.IsLiteral(token) || token.Text is [var first, ..] && char.IsAsciiLetter(first))
-               && !atn.NextTokens(state, recognizer.Context).Contains(token.Type)
+               && !Follows(recognizer).MayFollow(state, recognizer.Context, token.Type)
                && ClosedFormatResidues.ClosedFormatResidue(recognizer, at, predictionFailedAt: false) is not null
                && !at.EndsARunBeforeTheNextSentence;
     }

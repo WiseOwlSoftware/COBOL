@@ -18,6 +18,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the word after it. When a pass has found one, the periods whose next word follows no period in any format are taken in the same round, so a text with many costs no
 /// round for each.</para>
 /// <para>Where the words after the period write a clause again that the entry already has, they are an entry of their own that lacks its level-number, and the period is right.</para>
+/// <para>In a list of clauses that no format closes one by one, the words after a period may be the rest of the clause before it (<c>SAME RECORD AREA FOR F. G.</c>): that clause takes them, and no other
+/// does.</para>
 /// <para>In a sentence each statement has its end at the period, and what follows is a sentence of its own. There a period is early only where the text on both sides of it is one
 /// whole sentence, and the word after it begins neither a statement nor a phrase, each of which has its own report (COBOL9642).</para>
 /// </summary>
@@ -47,6 +49,8 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
                 Take(period);
             first = false;
         }
+        foreach (var period in PeriodsInsideAClause(parser, tree))
+            if (IsNoPartOfTheTextAsWritten(period)) Take(period);
         if (_taken.Count == before) return false;
         for (int i = 0; i < tokenStream.Size; i++)
             if (tokenStream.Get(i) is { Type: CobolLexer.DOT, Channel: Lexer.DefaultTokenChannel } period
@@ -64,6 +68,72 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
             ((IWritableToken)period).Channel = Lexer.Hidden;
             _taken.Add(period);
         }
+    }
+
+    /// <summary>The words that the clause lists of the divisions before the PROCEDURE DIVISION hold and none of their formats prints, in source order.</summary>
+    private static IEnumerable<CobolParserCore.UnrecognizedClauseContext> RunsNoFormatPrints(IParseTree tree)
+    {
+        var open = new Stack<IParseTree>([tree]);
+        while (open.TryPop(out var node))
+        {
+            if (node is CobolParserCore.UnrecognizedClauseContext run) yield return run;
+            else if (node is not CobolParserCore.ProcedureDivisionContext)
+                for (int i = node.ChildCount - 1; i >= 0; i--) open.Push(node.GetChild(i));
+        }
+    }
+
+    /// <summary>The periods that part a clause from words that it takes (<c>SAME RECORD AREA FOR F. G.</c>). A name that nothing before the words writes is no operand of the clause but the first word of
+    /// one the format does not have.</summary>
+    private List<IToken> PeriodsInsideAClause(Parser parser, IParseTree tree)
+    {
+        var periods = new List<IToken>();
+        Dictionary<string, int>? firstWritten = null;
+        ParserRuleContext? taken = null;     // the last run found to be the rest of the clause, which the walk has read with it
+        ResimulationWalk? walk = null;
+        foreach (var run in RunsNoFormatPrints(tree))
+        {
+            if (TokenSpan.PreviousDefault(tokenStream, run.Start.TokenIndex) is not { Type: CobolLexer.DOT } period || ClauseBefore(run) is not { } clause) continue;
+            firstWritten ??= FirstWritten();
+            var words = Words(run);
+            if (words.Exists(word => word.Type == CobolLexer.IDENTIFIER && firstWritten[word.Text] >= run.Start.TokenIndex)) continue;
+            if (walk is null || clause != taken)
+            {
+                walk = ResimulationWalk.AtTheStartOf(parser, clause.RuleIndex, skipsErrorProductions: true);
+                if (!Words(clause).TrueForAll(word => walk.Consume(word.Type))) continue;
+            }
+            if (!words.TrueForAll(word => walk.Consume(word.Type))) continue;
+            taken = run;
+            periods.Add(period);
+        }
+        return periods;
+
+        Dictionary<string, int> FirstWritten()
+        {
+            var found = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < tokenStream.Size; i++) found.TryAdd(tokenStream.Get(i).Text, i);
+            return found;
+        }
+
+        List<IToken> Words(ParserRuleContext node)
+        {
+            var found = new List<IToken>();
+            for (var word = node.Start; word is not null && word.TokenIndex <= node.Stop.TokenIndex; word = TokenSpan.NextDefault(tokenStream, word.TokenIndex))
+                if (word.Type != CobolLexer.DOT) found.Add(word);
+            return found;
+        }
+    }
+
+    /// <summary>The clause, or the run of words, before <paramref name="run"/> in its list, or null where the run is the first.</summary>
+    private static ParserRuleContext? ClauseBefore(ParserRuleContext run)
+    {
+        ParserRuleContext item = run;
+        while (item.Parent is ParserRuleContext { Start: var start } outer && start == run.Start) item = outer;
+        if (item.Parent is not ParserRuleContext list) return null;
+        int at = list.children.IndexOf(item) - 1;
+        while (at >= 0 && list.GetChild(at) is ITerminalNode) at--;
+        if (at < 0 || list.GetChild(at) is not ParserRuleContext { Start: not null, Stop: not null } before) return null;
+        while (before is not CobolParserCore.UnrecognizedClauseContext && before.ChildCount == 1 && before.GetChild(0) is ParserRuleContext only) before = only;
+        return before;
     }
 
     /// <summary>The symbols a character-string of the PICTURE clause is written with (ISO §2023:13.18.40.3), the digits and parentheses of a repetition among them.</summary>
@@ -100,7 +170,7 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
     private const int PeriodsWithinAHeader = 2;
 
     /// <summary>Is there an entry or a header whose format takes the words up to <paramref name="period"/> and then, without the period, <paramref name="next"/>?</summary>
-    private bool GoesOnAfter(Parser parser, IToken period, IToken next)
+    public bool GoesOnAfter(Parser parser, IToken period, IToken next)
     {
         // An integer may be the level-number of the next entry, which the word after it then belongs to.
         var after = TokenSpan.NextDefault(tokenStream, next.TokenIndex);

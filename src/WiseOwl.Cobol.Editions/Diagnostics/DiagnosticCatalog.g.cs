@@ -853,6 +853,7 @@ public static partial class DiagnosticCatalog
         UnbalancedRightParenthesis,
         RequiredScopeTerminatorMissing,
         EarlySeparatorPeriod,
+        MissingLevelNumber,
         RelationOperandsAllLiteral,
         ConditionNameReferenceModified,
         ClassConditionSubjectNotIdentifier,

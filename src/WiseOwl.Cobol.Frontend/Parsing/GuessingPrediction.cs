@@ -143,7 +143,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         return true;
 
         bool Passes(Guess guess) => PassesFrom(guess, atn.GetDecisionState(guess.Decision));
-        bool PassesFrom(Guess guess, ATNState start) => ReadingWalk.Takes(input, start, guess.Context, guess.Index, fault);
+        bool PassesFrom(Guess guess, ATNState start) => ReadingWalk.Takes(parser, input, start, guess.Context, guess.Index, fault);
     }
 
     protected override DFAState GetExistingTargetState(DFAState previousD, int t) => _reached = Alive(base.GetExistingTargetState(previousD, t), previousD);
@@ -158,6 +158,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
 
     private readonly int _sumLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_additiveExpression);
     private readonly int _statementLoop = Loop<PlusLoopbackState>(atn, CobolParserCore.RULE_statementBlock);
+    protected readonly int SearchWhenLoop = Loop<PlusLoopbackState>(atn, CobolParserCore.RULE_searchStatement);
     protected readonly int PhraseLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_conditionalPhrases);
     private readonly Dictionary<int, int> _optionalWords = OptionalWords(atn);
     private readonly int _classLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_classValueSet);

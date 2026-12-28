@@ -54,6 +54,15 @@ internal readonly record struct FaultedStatement(IToken Verb, int End)
         return new(verb, end);
     }
 
+    /// <summary>The index of the first token from <paramref name="stray"/> on with which the statements open around the parser go on, or null where a period, a header or the end of the text comes first,
+    /// or where the token begins a phrase of a statement or is a scope terminator, which has its own report.
+    /// The token stands after a whole statement, and none of them takes it.</summary>
+    public static int? WhereTheNestGoesOn(CobolParserCoreBase parser, IToken stray)
+    {
+        var stream = (ITokenStream)parser.InputStream;
+        return !BeginsAPhraseOf(ParserGrammarFacts.StatementsWithATerminator, stream, stray) && OpenStatements(parser) is { Count: > 0 } open && EndOf(parser, stream, stray, open) is { } end && end > stray.TokenIndex && stream.Get(end).Type != CobolLexer.DOT ? end : null;
+    }
+
     /// <summary>May a statement begin at <paramref name="verb"/>, ahead of the parser or at the start of the statement's own rule?</summary>
     private static bool StandsWhereAStatementMay(CobolParserCoreBase parser, IToken verb)
         => IsTheParsersOwn(parser, verb) || ResimulationWalk.To(parser, verb) is { } before && before.Takes(CobolLexer.CONTINUE);

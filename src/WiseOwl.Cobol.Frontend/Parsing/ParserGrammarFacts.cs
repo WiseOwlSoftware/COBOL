@@ -384,6 +384,9 @@ internal static class ParserGrammarFacts
     /// <summary>Is <paramref name="rule"/> the rule of a statement an explicit scope terminator closes?</summary>
     internal static bool ClosedByATerminator(int rule) => TerminatedStatementRules.Value.Contains(rule);
 
+    /// <summary>The rules of the statements an explicit scope terminator closes.</summary>
+    internal static IReadOnlyCollection<int> StatementsWithATerminator => TerminatedStatementRules.Value;
+
     private static readonly Lazy<HashSet<int>> TerminatedStatementRules = new(static () =>
         [.. ScopeTerminators.Values.SelectMany(t => t.Statements).Select(name => Array.IndexOf(CobolParserCore.ruleNames, name))]);
 

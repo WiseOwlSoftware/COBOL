@@ -63,12 +63,25 @@ public sealed class EarlyPeriodReadingTests
     public void APeriodBeforeATextThatLacksItsFirstWords_IsNotNamed(int line, string text)
         => Assert.DoesNotContain("COBOL2997", Places(Program((line, text))), StringComparison.Ordinal);
 
+    /// <summary>The clause before the period takes the words after it, which are no clause of their own: the period is the one fault (§2023:12.4.6.2 prints one after the clauses).</summary>
+    [Fact]
+    public void APeriodInsideAClauseOfAParagraph_IsReportedAtThePeriod()
+        => Assert.Equal("COBOL2997@7", Places(WithIoControl("SAME RECORD AREA FOR F. G.")));
+
+    /// <summary>A name written for the first time is no operand of the clause before it: the clause it begins is one no format prints.</summary>
+    [Fact]
+    public void AnUnknownClauseAfterAPeriod_KeepsItsOwnReport()
+        => Assert.Contains("COBOL1970@7", Places(WithIoControl("SAME AREA F G. WIBBLE X.")), StringComparison.Ordinal);
+
+    private static string WithIoControl(string clauses)
+        => Program((7, "SELECT G ASSIGN TO \"epr2.dat\". I-O-CONTROL. " + clauses + " DATA DIVISION."), (10, "01 R PIC X(4). FD G. 01 R2 PIC X."));
+
     /// <summary>A clause stands once in an entry, so words that write one again are an entry of their own, which lacks its level-number: that is the one fault.</summary>
     [Theory]
     [InlineData("PIC X(3) VALUE \"abc\".")]
     [InlineData("USAGE DISPLAY PIC X(3).")]
     public void WordsThatRepeatAClauseOfTheEntryBefore_AreAnEntryWithoutItsLevelNumber(string entry)
-        => Assert.StartsWith("COBOL0001@13", Places(Program((13, entry))), StringComparison.Ordinal);
+        => Assert.Equal("COBOL2998@13", Places(Program((13, entry))));
 
     /// <summary>Each of the two sentences is a statement's, so the IF lacks its imperative-statement (COBOL2072).</summary>
     [Fact]

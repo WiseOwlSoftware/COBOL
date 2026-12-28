@@ -120,6 +120,7 @@ public static class ReservationGateRewriter
         var reportSums = new ReportSumReading(tokens);
         var parentheses = new UnbalancedParenthesisReading(tokens);
         var periods = new EarlyPeriodReading(tokens);
+        var levelNumbers = new MissingLevelNumberReading(tokens, periods);
         var inlinePerforms = new InlinePerformReading(tokens);
         var divisionHeaders = new DivisionHeaderReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
@@ -186,16 +187,18 @@ public static class ReservationGateRewriter
             if (parentheses.Revise(tree, witness.Offenders)) continue;
             // So is a separator period inside an entry or a header.
             if (periods.Revise(parser, tree, witness.Offenders)) continue;
+            // And an entry of the data division without its level-number.
+            if (levelNumbers.Revise(parser, witness.Offenders)) continue;
             inlinePerforms.Restore();
             int parseStart = diagnostics.Diagnostics.Count;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
-            if (parentheses.Any || periods.Any || divisionHeaders.Any)
+            if (parentheses.Any || periods.Any || levelNumbers.Any || divisionHeaders.Any)
             {
                 parser.CountUnreportedParseError();   // the source did not parse as written
                 var repaired = new DiagnosticBag();
                 if (listener(repaired) is CobolErrorListener reports)
                     foreach (var violation in divisionHeaders.Violations(parser.Edition).Concat(parentheses.Violations(parser.Edition))
-                        .Concat(periods.Violations(parser.Edition)).OrderBy(static v => v.Token.TokenIndex))
+                        .Concat(periods.Violations(parser.Edition)).Concat(levelNumbers.Violations(parser.Edition)).OrderBy(static v => v.Token.TokenIndex))
                         reports.Report(violation);
                 diagnostics.AddBeforeEffects(repaired.Diagnostics, parseStart);
             }
