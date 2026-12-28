@@ -1460,10 +1460,11 @@
   },
   "VCR-7.164": {
    "tokens": [
-    "SUM"
+    "(?<!FUNCTION )SUM (?:OF )?[^ .(]+(?: (?:IN|OF) [^ .]+)* (?!(?:UPON|RESET|ROUNDED|COLUMN|COL|PIC|PICTURE|LINE|SIGN|USAGE|GROUP|BLANK|JUST|JUSTIFIED)(?: |$)|\\.)[^ .]+",
+    "(?<!FUNCTION )SUM (?:[^ .]+ )+SUM"
    ],
    "judged": "Does a SUM clause name several addends of which one has more decimal places than the sum counter, or a total that does not fit it?",
-   "why": "sum counters are written with the SUM clause"
+   "why": "sum counters are written with the SUM clause; the function SUM is no such clause, and an entry with one addend gives one result"
   }
  }
 }
