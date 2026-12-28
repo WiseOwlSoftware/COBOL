@@ -18,7 +18,7 @@ def case_01_the_pages(expect):
     for edition in ("1985", "2002", "2014", "2023"):
         expect(f"the {edition} standard is an appendix", f"standard/{edition}/index.md" in pages)
     expect.equal("no page holds an address or a machine's path that is not the standard's own",
-                 b.release_files.private(pages, b.OF_THE_STANDARD), [])
+                 b.release_files.private(pages, b.PUBLIC), [])
 
 
 if __name__ == "__main__":
