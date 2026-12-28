@@ -73,6 +73,21 @@ public sealed class OptionsSectionDriftTests
         Assert.Equal("2023 (ISO/IEC 1989:2023)", rows.Single(r => r.Name == "--std").Value);
     }
 
+    /// <summary>The listing is on by default at the edition that requires one (§1985:IV.7.1) and off at the others, so its row is a default there
+    /// and a choice where the other value was asked for.</summary>
+    [Theory]
+    [InlineData(85, true, ListingOptionOrigin.Default)]
+    [InlineData(85, false, ListingOptionOrigin.Specified)]
+    [InlineData(2002, true, ListingOptionOrigin.Specified)]
+    [InlineData(2023, true, ListingOptionOrigin.Specified)]
+    [InlineData(2023, false, ListingOptionOrigin.Default)]
+    public void TheListingRow_IsTheEditionsDefaultOrAChoice(int year, bool on, ListingOptionOrigin origin)
+    {
+        var edition = EditionInfo.Of(year);
+        var row = Assert.Single(Build(new CompilerDriver.Options(Source, edition) { Listing = on ? new ListingRequest() : null }), r => r.Name == "--listing");
+        Assert.Equal((on ? "on" : "off", origin), (row.Value, row.Origin));
+    }
+
     /// <summary>The <c>--backend</c> row says the back end the host composed, <c>default</c> when it is the one a compilation uses when none is named.</summary>
     [Theory]
     [InlineData(BackendId.CSharp, "csharp", ListingOptionOrigin.Default)]
@@ -98,7 +113,7 @@ public sealed class OptionsSectionDriftTests
         var defaults = new CompilerDriver.Options(Source, EditionInfo.Latest);
         var changed = property switch
         {
-            OptionsSectionBuilder.EditionYear => defaults with { Edition = EditionInfo.Of(85, defaults.Edition.Permissive) },
+            OptionsSectionBuilder.EditionYear => defaults with { Edition = EditionInfo.Of(2002, defaults.Edition.Permissive) },   // 85 has another default for the listing
             OptionsSectionBuilder.EditionPermissive => defaults with { Edition = defaults.Edition with { Permissive = !defaults.Edition.Permissive } },
             _ => With(defaults, property),
         };

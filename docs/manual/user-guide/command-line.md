@@ -95,8 +95,8 @@ write it in a file between quotation marks, or together with its option: `--copy
 them, a `REPOSITORY` paragraph can name their functions and classes, and one module is deployed.
 
 Each source is read as though it were compiled alone. It starts in the reference format `--source-format` names, and no
-directive, `REPLACE` statement or compilation variable of one source reaches another. The last program or function of a source may
-omit its end marker. The order of the sources on the command line decides one thing, the main program: it is the first program of the first
+directive, `REPLACE` statement or compilation variable of one source reaches another. The last program of a source may
+omit its end marker; a function always has one. The order of the sources on the command line decides one thing, the main program: it is the first program of the first
 source that has one. `--main NAME` names another, and `--library` makes an assembly that starts none.
 
 A `>>COBOL-WORDS` directive changes the words of the whole compilation group, so the sources of one compilation must have the

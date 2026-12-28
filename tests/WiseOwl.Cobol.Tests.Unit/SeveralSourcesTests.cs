@@ -58,7 +58,7 @@ public sealed class SeveralSourcesTests : IDisposable
             "procedure division using n.", "add 1 to n", "display \"HELPER \" n.");
         File("twice.cob",
             "       IDENTIFICATION DIVISION.", "       FUNCTION-ID. TWICE.", "       DATA DIVISION.", "       LINKAGE SECTION.", "       01 X PIC 9(4).",
-            "       01 R PIC 9(4).", "       PROCEDURE DIVISION USING X RETURNING R.", "           COMPUTE R = X * 2.");
+            "       01 R PIC 9(4).", "       PROCEDURE DIVISION USING X RETURNING R.", "           COMPUTE R = X * 2.", "       END FUNCTION TWICE.");
 
         var run = Cobol("main.cob", "sub/helper.cob", "twice.cob", "--copy", "books", "-o", "out/app.dll", "--run");
 
@@ -85,6 +85,27 @@ public sealed class SeveralSourcesTests : IDisposable
 
         Assert.Equal((0, ""), (run.ExitCode, run.Stderr));
         Assert.Equal(["OWN"], Lines(run.Stdout));
+    }
+
+    /// <summary>Only the format of a program definition brackets its end marker (§2023:10.6.1; §2023:10.7.3 SR1), so a function or a program
+    /// prototype that ends its source without one is refused, with the one error it has alone, wherever its source stands.</summary>
+    [Theory]
+    [InlineData("function-id. f1.", "procedure division returning r.", "END FUNCTION")]
+    [InlineData("program-id. f1 is prototype.", "procedure division using r.", "END PROGRAM")]
+    public void AFunctionOrPrototypeWithoutItsEndMarker_IsRefusedInEveryPlace(string id, string header, string marker)
+    {
+        File("f.cob", ">>SOURCE FORMAT FREE", "identification division.", id, "data division.", "linkage section.", "01 r pic 9.", header);
+        Shows("m.cob", "m1", "M");
+
+        foreach (string[] sources in (string[][])[["f.cob"], ["f.cob", "m.cob"], ["m.cob", "f.cob"]])
+        {
+            var run = Cobol([.. sources, "-o", "app.dll"]);
+            string said = run.Stdout + run.Stderr;
+            Assert.True(run.ExitCode == 65, $"{string.Join(' ', sources)}: {run.ExitCode} {said}");
+            string error = Assert.Single(Lines(said), l => l.Contains("error COBOL", StringComparison.Ordinal));
+            Assert.Contains(marker, error, StringComparison.Ordinal);
+            Assert.Contains("f.cob", error, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>The main program is the first program of the first source given that has one, even where that source holds a function too;
@@ -115,7 +136,7 @@ public sealed class SeveralSourcesTests : IDisposable
     {
         string[] Function(string name, string other, int atZero) => [">>SOURCE FORMAT FREE", "identification division.", $"function-id. {name}.",
             "environment division.", "configuration section.", "repository.", $"function {other}.", "data division.", "linkage section.", "01 n pic 9(4).", "01 r pic 9.",
-            "procedure division using n returning r.", $"if n = 0 move {atZero} to r else move {other}(n - 1) to r end-if."];
+            "procedure division using n returning r.", $"if n = 0 move {atZero} to r else move {other}(n - 1) to r end-if.", $"end function {name}."];
         string[] Called(string name, string other, string step) => [">>SOURCE FORMAT FREE", "identification division.", $"program-id. {name} recursive.",
             "environment division.", "configuration section.", "repository.", $"program {other}.", "data division.", "linkage section.", "01 n pic 9(4).",
             "procedure division using n.", $"display \"{name} \" n.", $"{step} if n > 0 call {other} using n end-if."];
