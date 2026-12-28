@@ -130,7 +130,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
 
     /// <summary>The storage image <paramref name="sender"/> gives a plain GROUP formal (§2023:14.9.25.4 GR4: "no conversion of data from one form of internal representation to
     /// another"), at the sender's own size, or null when the formal is no plain group or the argument's own carrier already is its image. The one codec of a MOVE to the group
-    /// (<see cref="StorageImage.GroupMoveSender"/>) gives the image of an item of USAGE BIT or NATIONAL, of a literal (docs/conformance D-B3, D-B4) and of the value of a
+    /// (<see cref="StorageImage.GroupMoveSender"/>) gives the image of a numeric item (its storage, whatever its USAGE), of an item of USAGE BIT or NATIONAL, of a literal (docs/conformance D-B3, D-B4) and of the value of a
     /// function or of a counter register: its digits.</summary>
     /// <param name="sender">The argument.</param>
     /// <param name="formal">The formal parameter.</param>
@@ -138,7 +138,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     public EmitExpr? GroupMoveSender(ArgumentSender sender, DataItem formal, string context)
     {
         if (FillOf(formal) is not RecordFill.GroupMove) return null;
-        bool ofItsImage = sender.Place is { } place ? StorageImage.CarrierDiffersFromStorage(place)
+        bool ofItsImage = sender.Place is { } place ? place.DescribedItem is { Pic.IsClassNumeric: true } || StorageImage.CarrierDiffersFromStorage(place)
             : sender.Value is BoundStringLiteral or BoundNumericLiteral or BoundComputedOperand { IsNumericFunctionValue: true } or BoundComputedOperand { CounterRegisterValue: true }
                 or BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } };
         return ofItsImage ? StorageImage.GroupMoveSender(Tree, new OperandCharacters(num), sender.Operand!, context) : null;

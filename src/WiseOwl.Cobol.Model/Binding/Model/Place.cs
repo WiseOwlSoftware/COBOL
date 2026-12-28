@@ -634,8 +634,14 @@ public static class CellComponents
     /// elements hold theirs in the element cells); a group, the sum over its storage children, each times its
     /// occurrence count.</summary>
     public static int PerOccurrence(DataItem item) =>
-        IsComponent(item) ? 1
-        : RecordLayout.ItemSize(RecordLayout.OverStorageChildren(item, c => PerOccurrence(c)));
+        IsComponent(item) ? 1 : HeldBy(item);
+
+    /// <summary>How many components an area of <paramref name="group"/> holds: one group item, for a table one occurrence of it. It is
+    /// <see cref="PerOccurrence"/> except for a dynamic-capacity table, which is one component of the scope it lies in and whose
+    /// occurrence, an element cell, holds the element's components: what a copy of an area takes with it
+    /// (<c>StorageCell.CopyArea</c>).</summary>
+    public static int HeldBy(DataItem group) =>
+        RecordLayout.ItemSize(RecordLayout.OverStorageChildren(group, c => PerOccurrence(c)));
 
     /// <summary>The components of one occurrence of <paramref name="group"/>, in ordinal (storage) order with every
     /// fixed table's occurrences expanded, each with its position in the group's window and the occurrence numbers of

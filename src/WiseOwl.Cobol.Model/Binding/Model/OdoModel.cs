@@ -175,8 +175,8 @@ public static class OdoModel
     {
         for (var last = group.StorageChildren.LastOrDefault(); last is not null; last = last.StorageChildren.LastOrDefault())
         {
-            if (last.OccursSpec is { IsDynamic: true }) return last;
-            if (last.OccursSpec is not null) return null;   // an occurrence of another table: it has no one capacity
+            if (last.IsDynamicTable) return last;
+            if (last.IsTable) return null;   // an occurrence of another table: it has no one capacity
         }
         return null;
     }

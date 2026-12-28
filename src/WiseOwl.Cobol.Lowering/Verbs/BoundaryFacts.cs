@@ -20,7 +20,7 @@ internal static class BoundaryFacts
     /// the current-extent gate, <see cref="Place.BoundaryImageCapable"/>, asked of the operand): the carrier
     /// arm stages it loud and the MOVE's sending half states nothing for it. A redefinition view is the group's storage
     /// and always has one.</summary>
-    public static bool HasNoBoundaryImage(Place p) => p.Item.IsGroup && !p.BoundaryImageCapable && p is not RedefViewPlace;
+    public static bool HasNoBoundaryImage(Place p) => p.Item.IsGroup && !p.BoundaryImageCapable && p.Undecorated is not RedefViewPlace;
 
     /// <summary>The node of <see cref="BoundaryProfileNode"/>: the one rule of which storage states a profile.</summary>
     public static EmitExpr? BoundaryProfileNode(DataItem? item, SignEncoding signEncoding) =>

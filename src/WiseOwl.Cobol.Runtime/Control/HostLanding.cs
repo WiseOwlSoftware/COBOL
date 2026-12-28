@@ -152,12 +152,12 @@ public static class HostLanding
             throw new ArgumentOutOfRangeException(parameter, Quote(text),
                 $"{Subject(parameter, member)} holds {positions} character position(s), and the {text.Length}-character "
                 + "string would be truncated by the MOVE (ISO §2023:14.2.3 GR9); a .NET host's argument is landed only when the "
-                + "landing loses nothing).");
+                + "landing loses nothing.");
         return CobolString.Store(text, positions, justified, boolean ? '0' : ' ');
     }
 
     /// <summary>Land a host string into a formal whose length is the argument's, a DYNAMIC LENGTH item, bounded by
-    /// <paramref name="maximum"/> (ISO §2023:13.18.19.4 GR2)), or an ANY LENGTH item (<paramref name="maximum"/>
+    /// <paramref name="maximum"/> (ISO §2023:13.18.19.4 GR2), or an ANY LENGTH item (<paramref name="maximum"/>
     /// <see cref="CobolArg.Unstated"/>; §2023:13.18.2.4 GR1: its length is the argument's). Nothing is filled.</summary>
     /// <param name="value">The string the host passes.</param>
     /// <param name="maximum">The most positions the item can have.</param>

@@ -147,7 +147,7 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 {
     /// <inheritdoc/>
     protected override PlaceCursor? Step(DataItem child) => ViewCursor.Entering(Path, child)
-        ?? (child.Class is null ? new DynElementCursor(Path.Add(new MemberSegment(child)), child) : (PlaceCursor?)null);
+        ?? (child.IsPlainMember ? new DynElementCursor(Path.Add(new MemberSegment(child)), child) : (PlaceCursor?)null);
 
     /// <inheritdoc/>
     public override PlaceCursor Indexed(Position oneBasedIndex) =>
