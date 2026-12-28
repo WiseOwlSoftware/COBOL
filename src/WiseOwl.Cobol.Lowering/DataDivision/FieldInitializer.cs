@@ -70,7 +70,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
         if (slicer.AreaInit(group, subs, recipe) is { } area) return area;
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);
-        return SeedNodes.RecordOf(b, group.StructName, phys.PhysicalChildrenOf(group).Select(f => (f.Name, InitOf(f, subs, recipe))));
+        return SeedNodes.RecordOf(b, group.StructTypeName, phys.PhysicalChildrenOf(group).Select(f => (f.Name, InitOf(f, subs, recipe))));
     }
 
     /// <summary>The initializer of one physical field at the occurrence context <paramref name="subs"/> (the owner's; see

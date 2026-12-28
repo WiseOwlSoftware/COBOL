@@ -5,10 +5,10 @@ namespace WiseOwl.Cobol.Lowering.Tree;
 /// <summary>
 /// The one key a declared type is found by, and the one rule a name of the tree finds it by. A declared type's key is its
 /// qualified name, <c>Outer.Inner</c>. A <see cref="ModuleType"/> is read as C# reads a type name (ECMA-334 clause 7.8): from the innermost enclosing type outward, then at the module's top
-/// level. So the record struct a data description declares for a group (<c>_T_&lt;uid&gt;</c>, <c>RecordStructEmitter</c>) is named by its simple name wherever it is in scope, a contained
-/// program's class included, and each copy of a superclass's definitions (<c>ClassUnitEmitter.EmitCopy</c>) declares the structs of that class again and finds its own.
+/// level. So the record struct a data description declares for a group (<c>_T_&lt;uid&gt;</c>, <c>RecordStructEmitter</c>) is named by its simple name in the class that declares it, and with that class's name when the classes of
+/// contained programs refer to it too (<c>DataItem.StructTypeName</c>), and each copy of a superclass's definitions (<c>ClassUnitEmitter.EmitCopy</c>) declares the structs of that class again and finds its own.
 /// The checker (<c>DeclaredTypes</c>) and the IL emitter (<c>IlReferences.Enter</c>) read both from here.
-/// <para>A name is looked for once in each type: programs contained in one another nest their classes as deep as themselves, and every one names types of the ones round it.</para>
+/// <para>A name is looked for once in each type.</para>
 /// </summary>
 public sealed class ModuleTypeKeys
 {

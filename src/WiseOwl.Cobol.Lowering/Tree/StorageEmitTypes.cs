@@ -65,7 +65,7 @@ internal static class StorageTypes
     /// <summary>The tree type of one element of <paramref name="item"/> (a table's element, or the item itself): a group is the record struct it declares, an elementary item its
     /// carrier's type (an object reference's as nullable).</summary>
     public static EmitType ElementTreeType(this DataItem item) =>
-        item.IsGroup ? new ModuleType(item.StructName)
+        item.IsGroup ? new ModuleType(item.StructTypeName)
         : item.Carrier.Kind is CarrierKind.ObjectReference ? new NullableType(CarrierTypes.Of(item.Carrier))   // an object reference is held as possibly null (§2023:13.18.63: its initial state is NULL), as a type argument too
         : CarrierTypes.Of(item.Carrier);
 

@@ -92,7 +92,7 @@ internal sealed class ProgramEmitter
     private static IEnumerable<(DataBindResult Data, string Class)> Containers(BoundUnit? container)
     {
         for (var c = container; c is not null; c = c.Parent)
-            yield return (c.Data, ProgramClassEmitter.QualifiedClassName(c));
+            yield return (c.Data, c.ClassName);
     }
 
     /// <summary>The emit half: lower the run unit to its <see cref="EmitModule"/> from an
@@ -224,7 +224,7 @@ internal sealed class ProgramEmitter
         {
             foreach (var unit in units)
                 if (unit.Parent is null && !unit.IsPrototype)   // a prototype has no body (§2023:10.6.2 SR4f), no class
-                    Unit($"program {unit.ClassName}", unit.ClassName, _programClasses.EmitProgramClass(unit));
+                    foreach (var program in _programClasses.EmitProgramClasses(unit)) Unit($"program {program.Name}", program.Name, program);
             // The .NET host surface: one public class per outermost unit, named
             // in the module namespace's type scope beside every type the module already declares there. The over-punch convention
             // is the compilation's one: a group of prototypes alone (the library that publishes them to the

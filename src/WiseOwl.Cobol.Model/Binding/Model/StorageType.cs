@@ -17,7 +17,7 @@ public closed record StorageType
     /// <summary>A value of one elementary item, held in <paramref name="Carrier"/>.</summary>
     public sealed record Scalar(Carrier Carrier) : StorageType;
 
-    /// <summary>A group item: its record struct, named <paramref name="StructName"/> (<see cref="DataItem.StructName"/>).</summary>
+    /// <summary>A group item: its record struct, named <paramref name="StructName"/> (<see cref="DataItem.StructTypeName"/>).</summary>
     public sealed record Record(string StructName) : StorageType;
 
     /// <summary>A fixed OCCURS table's field: an array of <paramref name="Element"/> (<see cref="DataItem.Occurs"/>).</summary>
@@ -39,7 +39,7 @@ public closed record StorageType
     public static readonly StorageType Characters = new Scalar(Carrier.String);
 
     /// <summary>The type of one occurrence of <paramref name="item"/>: its record struct for a group, else its carrier.</summary>
-    public static StorageType OfElement(DataItem item) => item.IsGroup ? new Record(item.StructName) : new Scalar(item.Carrier);
+    public static StorageType OfElement(DataItem item) => item.IsGroup ? new Record(item.StructTypeName) : new Scalar(item.Carrier);
 
     /// <summary>The type of <paramref name="item"/>'s field: a dynamic table, an array for a fixed OCCURS table, else its one occurrence.</summary>
     public static StorageType OfField(DataItem item) =>

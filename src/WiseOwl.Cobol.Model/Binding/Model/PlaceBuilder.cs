@@ -551,7 +551,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     {
         var levels = item.SubscriptLevels();
         if (outer.Count >= levels.Count) return null;
-        var indices = new LocalVector(new StatementLocal(StatementLocalRole.WholeTableIndices, item.Uid));
+        var indices = new LocalVector(new StatementLocal(StatementLocalRole.WholeTableIndices, item.Uid.Number));
         var positions = new List<Position>(outer);
         var counts = new List<AllCount>();
         for (int i = outer.Count; i < levels.Count; i++)

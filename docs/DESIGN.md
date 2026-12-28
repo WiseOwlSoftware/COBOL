@@ -1191,11 +1191,11 @@ length)` — the abandoned byte substrate.)* **`ManagedRef<T>.OverField(place.Re
 
 ### 9.3 Program model + state matrix
 
-Each program → its own **instantiable** (non-static) C# class; nested/contained → nested classes; run unit → one
+Each program → its own **instantiable** (non-static) C# class; a contained program's class stands beside its container's; run unit → one
 assembly, first program = entry. State→storage: plain → instance fields on a cached singleton (last-used); INITIAL →
 re-init WS to VALUE each activation; RECURSIVE/function/method → fresh instance per activation; LOCAL-STORAGE → re-init
 per activation; EXTERNAL → one static run-unit holder per name (not reset by CANCEL); GLOBAL → field on the outer
-class visible to nested classes; LINKAGE → carrier-bound (never initialized); CANCEL → re-init on next CALL. *(The
+class, which the contained programs' classes reach through the container's instance; LINKAGE → carrier-bound (never initialized); CANCEL → re-init on next CALL. *(The
 current single `static class Program` cannot host multiple/nested programs or recurse — this replaces it.)*
 
 ### 9.4 Hard problems / edge cases
@@ -1770,7 +1770,7 @@ everywhere (§11.1); conditional phrases are always active. The differential har
    dialect outside the ISO catalog and is not built.
 
 6. **Program/assembly model.** Compile the whole run unit to ONE assembly (typed fast path available everywhere,
-   nested = nested classes — **recommended**) vs support separately-compiled `<name>.dll` programs (the uniform opaque
+   a class for each, contained or not — **recommended**) vs support separately-compiled `<name>.dll` programs (the uniform opaque
    ABI becomes mandatory across assemblies, the typed fast path unavailable). This decides how much of the calling
    convention can be fully typed. (Raised by both pipeline and interprogram.)
 

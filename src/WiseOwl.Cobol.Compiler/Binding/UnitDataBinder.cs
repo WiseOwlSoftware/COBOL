@@ -42,7 +42,7 @@ internal static class UnitDataBinder
         // declared before the unit's data binds so its USAGE TO screen reads it.
         data.Symbols.Prototypes.DeclareProgram(unit, definition.endProgramHeader()?.programName());   // the unit's own name is an entry of the symbol table
         data.Symbols.Prototypes.DeclareContainingDefinitions(unit);
-        data.CallSeedUids(session.TakeUidBand());
+        data.CallSeedUids(session.TakeUidBand(), sharedBy: unit.Children.Count > 0 ? unit.ClassName : null);
 
         // The configuration slice (ISO §2023:12.3.4 GR1 / §2023:11.9.4 GR1; §2023:12.3.3 SR1, a contained program cannot have its own
         // configuration section): ConfigurationStep, the slice's one producer, takes the whole

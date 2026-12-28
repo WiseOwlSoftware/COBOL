@@ -409,6 +409,16 @@ public sealed class LongListTests : WiseOwlCobolTestBase
         }
     }
 
+    /// <summary>The C# compiler looks a type name up through every class round it, so the class of a contained program stands beside its container's and a nest is no deeper in C# than one program is.</summary>
+    [Fact]
+    public void TheClassOfAContainedProgram_StandsBesideItsContainers()
+    {
+        const int n = 30;
+        EmitModule? module = null;
+        Compile(Group("GLOBAL names of nested programs", n), new SrmBackend { Lowered = lowered => module = lowered });
+        Assert.Equal(Enumerable.Range(0, n).Select(i => $"_PRG_N{i}"), module!.Declaration.Types.Select(t => t.Name).Where(name => name.StartsWith("_PRG_N", StringComparison.Ordinal)));
+    }
+
     /// <summary>The operands of a STRING, UNSTRING or INSPECT statement are identified before it begins (§2023:14.9.22.4 GR6 says so of INSPECT), so each takes local variables of one method. A
     /// statement within the limit compiles, whatever its operands are; one past it is refused where the limit is passed, and is no failure of the back end.</summary>
     [Theory]

@@ -52,7 +52,7 @@ public sealed class LinkageCarrierDriftTests : WiseOwlCobolTestBase
         Level = 1,
         ClrName = "L_X",
         CobolName = "L-X",
-        Uid = 7,
+        Uid = new(7),
         Pic = category is PicCategory.Group ? null : new PicInfo(category, Usage.Display, 4, 4, 0, false),
     };
 
