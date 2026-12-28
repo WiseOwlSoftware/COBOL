@@ -1200,8 +1200,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var word = ((ITokenStream)recognizer.InputStream).LT(1);
         if (word.Type is TokenConstants.EOF or CobolLexer.DOT || ParserGrammarFacts.StatementOpeners.Contains(word.Type)
             || Follows(recognizer).Next(recognizer.Context).Contains(word.Type)
-            || new OffendingPosition(recognizer, word).Carried is not null
-            || FaultedStatement.WhereTheNestGoesOn(parser, word) is not { } end) return false;
+            || FaultedStatement.WhereTheNestGoesOn(parser, word) is not { } end
+            || new OffendingPosition(recognizer, word).Carried is not null) return false;
         ReportUnwantedToken(recognizer);
         while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < end) recognizer.Consume();
         ReportMatch(recognizer);

@@ -95,7 +95,7 @@ internal sealed class StackGraph
         => _sets.TryGetValue((clear.Number, set.Number), out var known) ? known : _sets[(clear.Number, set.Number)] = new Stacks(Next(), key, bit, clear, set);
 }
 
-/// <summary>What the walks of one parser cost: a step is a node of a graph of stacks, or a state found to go on where the rules of a set of stacks end. The tests of the cost of a fault count it.</summary>
+/// <summary>What the walks of one parser cost: a step is a token gone over, a node of a graph of stacks, or a state found to go on where the rules of a set of stacks end. The tests of the cost of a fault count it.</summary>
 internal sealed class WalkWork
 {
     public long Steps { get; set; }

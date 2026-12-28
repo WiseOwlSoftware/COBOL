@@ -248,6 +248,8 @@ public sealed class StatementReadingCostTests
     [InlineData("IF A = 1", "MOV A TO B", "END-IF")]
     [InlineData("IF A = 1", "COMPUTE A = A +", "ELSE CONTINUE END-IF")]
     [InlineData("IF A = 1", "MOVE A TO . CONTINUE", "")]
+    [InlineData("IF A = 1 DISPLAY A", "MOV 1 TO B", "")]
+    [InlineData("IF A = 1 DISPLAY A", "MOV 1 TO B", "END-IF")]
     [InlineData("PERFORM UNTIL A = 1", "MOV A TO B", "END-PERFORM")]
     [InlineData("PERFORM UNTIL A = 1", "COMPUTE A = A +", "")]
     [InlineData("SEARCH E AT END", "MOV A TO B", "WHEN E(1) = 1 CONTINUE END-SEARCH")]

@@ -208,6 +208,7 @@ internal sealed class ReadingWalk
     /// <summary>Every reading goes on over one token, by the edges that <paramref name="only"/> accepts; false where none does, and they stay.</summary>
     public bool Over(int token, Func<ATNState, Transition, bool>? only = null)
     {
+        _work.Steps++;
         if (only is null && _standing.Next.TryGetValue(token, out var seen))
         {
             _standing = seen ?? _standing;
