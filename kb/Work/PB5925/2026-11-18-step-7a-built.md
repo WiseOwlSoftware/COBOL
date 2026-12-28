@@ -8,7 +8,7 @@ the statement-line margin, `xref`) waits for 6b. The design's corrections are ma
 
 - `GrammarNameSlotDriftTests` and its counter `GrammarNameSlots` (Unit, `Listing/`): the slots, the 21 name rules and the 36
   reference rules computed from `CobolParserCore._ATN`, each rule's slot transitions counted against its classified label
-  fields. Written first and red on the unlabelled grammar (commit 224a9f2e27: 269 rules, 452 slots); the fixture
+  fields. Written first and red on the unlabelled grammar (commit 29868386a4: 269 rules, 452 slots); the fixture
   `Listing/Fixtures/NameSlotFixture.g4`, generated at test time with the vendored ANTLR jar and compiled in memory, shows
   each of five planted failures reported at its slot and a clean rule passing.
 - The labels: 452 slots in the 11 parser grammar files, 281 `ref`, 73 `nn`, 64 `def`, 25 `name`, 9 `qual`; removing them

@@ -1,6 +1,6 @@
 # PB6135 - the 1,036 residual rows are reviewed against the printed page: 3 Markdown errors, repaired (2026-12-04)
 
-**What was read.** The rows `text_layer_diff.py --arbitrate` leaves for a reader at origin/main 8b8025eb9b: LIKELY-ERROR
+**What was read.** The rows `text_layer_diff.py --arbitrate` leaves for a reader at origin/main 37a9122e74: LIKELY-ERROR
 198, UNEXPLAINED 554 and UNCOVERED 284, 1,036 rows on 336 pages. Workflow wf_6f4fa5b9-da5 ran 8 Opus readers, one per
 page slice of about 130 rows. Each judged every row from the page rendered by `render-spec-page.py --edition 1985`. One
 Opus refuter then tried to overturn every MD-ERROR. The harness and the raw outputs are in
@@ -26,7 +26,7 @@ operator decided them (SOURCE, STRUCTURE) because both are conventions the trans
 2. p837 (A-7) and p853 (A-23): each table carried an invented header `| Entry | ...`. The print has no column header
    there, so the header row is empty now. A sweep for `^| Entry |` finds no other.
 
-**Measured after the repairs** (`text_layer_diff.py --edition 1985 --arbitrate`, merged with main after #2403): against
+**Measured after the repairs** (`text_layer_diff.py --edition 1985 --arbitrate`, merged with main after merge 2454706ff4): against
 main, LIKELY-ERROR 195 -> 194 (p407), UNCOVERED 285 -> 283 (p837, p853), OCR-ARBITRATED 1758 -> 1759; nothing else moved.
 
 **Findings for the tool, not the text:**

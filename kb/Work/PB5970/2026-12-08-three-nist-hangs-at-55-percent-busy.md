@@ -1,6 +1,6 @@
 # PB5970 addendum (2026-12-08, account 1): SQ217A, IC114A and SQ204A hung with the host only 53-56 % busy
 
-The PB6912 step-3 gate (`wf_d5f6ae0f-e57-1`, run `000001-20261208T122218Z`, head 1abbe846ff) went RED on three
+The PB6912 step-3 gate (`wf_d5f6ae0f-e57-1`, run `000001-20261208T122218Z`, head 73abef3090) went RED on three
 HarnessNonObservations of the NIST differential, each TimedOut twice at 120000 ms:
 
 | case | attempt 1 | attempt 2 |

@@ -7,7 +7,7 @@ PB6672 (2), PB6673 (3), PB6695 (4), PB6696 (5), PB6697 (6), PB6698 (7), PB6674 (
 PB6702 (12), PB6703 (13).
 
 - **Wave kind:** extract (step 1 of 13). **Blocked by:** nothing (the first step).
-- **Sites** (read at main 53149179a4, 2026-12-02; the fix-lane branches live that day that touch the file land first):
+- **Sites** (read at main 232d52a654, 2026-12-02; the fix-lane branches live that day that touch the file land first):
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:35-55` (`ReportSectionBinder`, `ReportSectionBinder._d`, `ReportSectionBinder._scope`, `ReportSectionBinder.Edition`, `ReportSectionBinder.Since2002`)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:328-339` (`ReportSectionBinder.ExceedsThreeSignificantDigits85`, `ReportSectionBinder.MaxThreeSignificantDigits85`)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:4083-4084` (`ReportSectionBinder.NotInCobol85`)
@@ -34,7 +34,7 @@ PB6702 (12), PB6703 (13).
   step that lowers it records the new count. Each rule is seen red on a plant before it is trusted. `ArchitectureEdgesDriftTests`
   for the namespace's layer.
 - **Code reads:** every member this step moves keeps its text, so the 10 stored 1985 reads that name a
-  moved member in their `code-location` (re-sites applied, as `code_reads.moved_by` reads it) at main 53149179a4
+  moved member in their `code-location` (re-sites applied, as `code_reads.moved_by` reads it) at main 232d52a654
   (1985-GR-XIII.3.10.10-2, 1985-GR-XIII.3.10.6-1, 1985-GR-XIII.3.10.6-4, 1985-GR-XIII.3.10.7-1, 1985-GR-XIII.3.10.7-2, 1985-GR-XIII.3.10.9-1, 1985-GR-XIII.3.10.9-2, 1985-GR-XIII.3.10.9-4, 1985-GR-XIII.3.8.4-2, 1985-GR-XIII.3.8.4-4; re-list them with `code_read_landing.py` at the wave's base) are kept with
   `code_reads.py resite`; the inventory rows that cite a moved member re-site with `record_verdicts`.
 - **Oracle requirement:** `python scripts/arch/compare_oracle.py` prints `ARCH-ORACLE: IDENTICAL` against the wave's base: the

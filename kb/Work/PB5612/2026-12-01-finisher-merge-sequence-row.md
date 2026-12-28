@@ -1,4 +1,4 @@
-**2026-12-01, the review finisher (merge of origin/main ad86cf43a7): row `2002-GR-14.8.23.3-6` closes with the rest.**
+**2026-12-01, the review finisher (merge of origin/main 60031ab0e2): row `2002-GR-14.8.23.3-6` closes with the rest.**
 
 Main added the row on 2026-11-15 (the golden-2002-9 integrator's addendum beside this one): a MERGE whose USING records are
 out of KEY order raises EC-SORT-MERGE-SEQUENCE, and at 2002 a USE procedure that completes normally must end the run unit

@@ -3,4 +3,4 @@
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
 `worktree-wf_bd30c11f-c3a-1` ABANDONED: superseded. PB2737 and the carried PB5674 read `status: landed` on origin/main
-7793dff9e6. The branch's only files absent from main are two DEVLOG pending entries; no symbol is lost.
+0d18a9e493. The branch's only files absent from main are two DEVLOG pending entries; no symbol is lost.

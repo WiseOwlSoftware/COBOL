@@ -1,6 +1,6 @@
 ## Landed 2026-11-11 (wave 20261998 A) - DISCHARGED: report-names and screen-names are refused by the user-word census; a constant-name is not a data item
 
-**Re-probe (Debug build of the group A branch, base cba742bfb5).** The note supposed the PB5073 GLOBAL-name screen
+**Re-probe (Debug build of the group A branch, base b37c277375).** The note supposed the PB5073 GLOBAL-name screen
 (`DataBinder.ScreenGlobalNameUniqueness`) was the only guard of a name shared by a data item and a report-name,
 screen-name or constant-name. Probes (scratch `E:/COBOL-coord/scratch/w-mythos/w20261998a/p/`):
 

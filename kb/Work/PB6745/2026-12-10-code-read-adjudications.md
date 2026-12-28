@@ -1,7 +1,7 @@
 # PB6745: four of the six undecided 1985 code reads, decided from the text (2026-12-10)
 
 Each record below was `undecided` (its reader said CONFORMS, its refuter said DOUBTFUL or OVERTURNED). Each was decided
-from the 1985 text, with the deciding probe re-run at `--std 85` on this tree (67c74d628c), by an adjudicator who did not
+from the 1985 text, with the deciding probe re-run at `--std 85` on this tree (8b3dc375b2), by an adjudicator who did not
 read the other adjudicators' work, and `cite.py --check` printed OK for every citation. Probe sources and runs:
 `E:/COBOL-coord/scratch/finish-1985-reads/probe-A1..A3*`.
 

@@ -5,7 +5,7 @@
   "markdown_sha256": "747644d95502c26ed657fed01e448e8852477027c6f11a2d8f31317c079921d7",
   "ledger_sha256": "7dddebbbe1fb87c2a8802fc686ffa6c161127a8664e7bcd61587b0cf09b2914b",
   "script_sha256": "67b79a70d2c407781002088d9847ea216ed8de08164525911fa4bd3409e9796f",
-  "verdicts_sha256": "bd83a1d157b7fabea2bd0266311cbf2a0fffdcdd1e2632986a89dd15fd36321f",
+  "verdicts_sha256": "184735f68c3e1c89a1e62f6cd40b6fd5427a6660277de4648114a6ad4bf9f28b",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [

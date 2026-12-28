@@ -14,7 +14,7 @@ under RE-READ and none under PB6614's re-site, because no moved member carries t
 account is `kb/Work/PB6502/2026-12-01-w20262256-resite-does-not-apply.md` (on branch `worktree-wf_57dff069-506-3`, not on
 main when this was filed) and `E:/COBOL-coord/scratch/reports/w20262256c-PB6502-report.md`.
 
-**Verified on main (this note's branch, cut from origin/main d06a1df8a3).** `python scripts/spec/code_reads.py plan --edition 1985`
+**Verified on main (this note's branch, cut from origin/main d26fc7d8a0).** `python scripts/spec/code_reads.py plan --edition 1985`
 printed 80 lines. `grep -c FileControlKeyRules` over that output printed `0`; the only `Screen` matches are the unrelated
 `SortBinder.cs#Screen...` rows (1985-SR-XI.2.5.3-3 and seven more). So on main the planner does not list the 11 reads as owed:
 they are owed in fact and invisible until a move reaches them. `plan` lists a read whose member MOVED since the pin

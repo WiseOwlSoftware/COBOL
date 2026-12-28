@@ -6,8 +6,8 @@ Two reports saw `scripts/hooks/test_forbidden_commands.py` fail 2 of 400 (398/40
 `[unit] git push https://github.com/WiseOwlSoftware/COBOL x` and `git push --repo=https://github.com/WiseOwlSoftware/COBOL`,
 GREEN on Windows, on branches that touch no hook:
 
-- PB6229 (`w20262228a`, HEAD 7d73773cd): `bash scripts/linux-gate.sh --legs unit,conformance --nice`.
-- PB6542 (`w20262228c`, HEAD 1f9d97df4): `=== LINUX GATE: RED (failed or not run: selftests; HEAD 1f9d97df4; ...) ===`; unit 43629/0 and
+- PB6229 (`w20262228a`, HEAD 26c6062b7): `bash scripts/linux-gate.sh --legs unit,conformance --nice`.
+- PB6542 (`w20262228c`, HEAD 67db303d8): `=== LINUX GATE: RED (failed or not run: selftests; HEAD 67db303d8; ...) ===`; unit 43629/0 and
   conformance 29889/0 GREEN. The selftests leg ran because the diff touches a script. The report reads
   `forbidden_commands.py#_push_destinations` comparing the push URL with `git remote get-url origin`, a local path in the clone
   `scripts/linux-gate.sh` makes.

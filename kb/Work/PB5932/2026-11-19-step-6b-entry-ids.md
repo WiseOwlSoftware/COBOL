@@ -33,8 +33,8 @@ rather than enter a second time (`Enter` refuses a symbol twice); the finish sti
 the frozen forest and adopts their entries the day their declarations make them (`SymbolTableFinish.DeclareEntered`), checking the
 bind's position against the record's.
 
-**Behaviour-neutral:** `python scripts/arch/compare_oracle.py --no-build` against the branch's base 8dd07d2eabd1 after the source
-changes: `=== ARCH-ORACLE: IDENTICAL — 22647 cases (baseline 8dd07d2eabd1, new 8dd07d2eabd1-dirty) ===` (commit a4799a5605; every
+**Behaviour-neutral:** `python scripts/arch/compare_oracle.py --no-build` against the branch's base c01e60782475 after the source
+changes: `=== ARCH-ORACLE: IDENTICAL — 22647 cases (baseline c01e60782475, new 8dd07d2eabd1-dirty) ===` (commit 9a9d0b1f8b; every
 compile of the oracle ran with the guard on, so no identification of the population lacked an entry). Unit 42190 and Conformance 28191
 passed, RepoDrift 187 passed, on that tree.
 
@@ -50,7 +50,7 @@ loses `SymbolTableFinish`; `DataBinder::OoClasses` gains `SymbolTable`; `DataBin
 `ListingOffDoesNoWorkDriftTests` (the finished table of its program holds the paragraph's entry), `SymbolTableConfigurationNamesTests`
 (a declaration takes its word).
 
-**Section 9** (the `None` row of the front end and bind, branch a4799a5605 against its parent 8dd07d2eab, Release, branch, branch,
+**Section 9** (the `None` row of the front end and bind, branch 9a9d0b1f8b against its parent c01e607824, Release, branch, branch,
 parent, parent; a first parent run failed to build BenchmarkDotNet's boilerplate in its two-minute timeout and measured nothing):
 IX113A 68.45 and 68.74 MB against 68.29 and 68.43; NC105A 34.81 and 34.82 against 34.67 and 34.66; NC218A 30.75 and 30.78 against
 30.64 and 30.72; SM201A 15.12 and 15.12 against 15.23 and 15.28. The entries are a fixed cost per declared name (about 0.15 MB on
@@ -59,7 +59,7 @@ SM201A allocates less (a paragraph's identification no longer makes a `Paragraph
 step-6b table, the entry-id lane.
 
 **The owed list, settled:** `2026-11-19-entry-ids-owed-to-step-7b`'s three items are built for every class the table declared on
-8dd07d2eab (declaration makes the entry, `Identify`, `ClassNames.Lookup` and `IndexEntryOf` answer the id, the finish reads the
+c01e607824 (declaration makes the entry, `Identify`, `ClassNames.Lookup` and `IndexEntryOf` answer the id, the finish reads the
 bind's entries); the data-names and condition-names owe theirs with their declarations (the data-name lane), in the shape
 `SymbolTableFinish.DeclareEntered` already adopts.
 
@@ -71,11 +71,11 @@ never meets one. The data-names and condition-names enter with their declaration
 
 Every LEAD of `python scripts/orchestrator/review_findings.py show` over the 21 `review-listing-step-*.jsonl` files (steps 1, 5, 6, 6b,
 6b-5, 6b-close, 6b-data, 8 and 9 hold none), and the two of `2026-11-19-review-leads-slices-2-and-3`, checked on this branch
-(origin/main 8dd07d2eab plus this lane):
+(origin/main c01e607824 plus this lane):
 
 | Lead | State | Evidence |
 |---|---|---|
-| step 7b R1-1 (the 14.7.8 "rule 1"/"rule 2" sweep incomplete) | fixed here (81e1335eb9) | DataBinder.cs, DATA_MODEL_DESIGN.md:382, SpecialNamesBinder.Alphabets.cs, ConditionRenderer.cs:182, ec_range_invalid.cob and GR-8.8.4.5.3-1.json's "§§" were already fixed on main; the rest were still true and are fixed: ConditionRenderer.cs (2 comments), CollatingModel.cs, CONDITIONS_EXCEPTIONS_DESIGN.md (4 sentences), l1_value_thru_through_equivalent(_85).cob, pb401_range_invalid_by_class.cob, inventory DOC-A.1-203 and SR-14.9.13.3-1; `cite.py --check "§2023:14.7.8 GR1" "the range of values includes literal-1, literal-2"` and `"§2023:14.7.8 GR2" "the collating sequence used for range evaluation"` -> OK |
+| step 7b R1-1 (the 14.7.8 "rule 1"/"rule 2" sweep incomplete) | fixed here (ddc0e1ba1f) | DataBinder.cs, DATA_MODEL_DESIGN.md:382, SpecialNamesBinder.Alphabets.cs, ConditionRenderer.cs:182, ec_range_invalid.cob and GR-8.8.4.5.3-1.json's "§§" were already fixed on main; the rest were still true and are fixed: ConditionRenderer.cs (2 comments), CollatingModel.cs, CONDITIONS_EXCEPTIONS_DESIGN.md (4 sentences), l1_value_thru_through_equivalent(_85).cob, pb401_range_invalid_by_class.cob, inventory DOC-A.1-203 and SR-14.9.13.3-1; `cite.py --check "§2023:14.7.8 GR1" "the range of values includes literal-1, literal-2"` and `"§2023:14.7.8 GR2" "the collating sequence used for range evaluation"` -> OK |
 | step 2 R2-1 (ListingRequest init accessors) | already fixed | `ListingRequest.WithDestination` (6 mentions in ListingRequest.cs) |
 | step 3 R1-1 (Column a UTF-16 index) | already fixed | `ListingDiagnostic`'s doc: "The 1-based character position in that line's text" |
 | step 3 R1-2 (SeverityWord restated) | already fixed | the close session's table; `TextListingRenderer.SeverityWord` reads the diagnostic's one word |

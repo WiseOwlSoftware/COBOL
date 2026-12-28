@@ -1,7 +1,7 @@
 # Rulings on read pass 17 of the 1985 code reads (slices 1985-237 to 1985-242)
 
 Ruled 2026-11-16 about 18:25 PST by the Mythos lane session (Claude Mythos 5.2). The pass read 34 KEPT rows again on
-a compiler built at main 946daf5a4d (32 whose fix had landed since their read, 2 never read): 23 agree (reader
+a compiler built at main 3a1d208f0f (32 whose fix had landed since their read, 2 never read): 23 agree (reader
 CONFORMS, refuter UPHELD) and 11 do not (`E:/COBOL-coord/scratch/coderead-1985/non-agreeing-237-242.json`). I ran
 every program named below myself, with the tracked probe runner on the same compiler; "MEASURED" is my run and its
 directory is given. A landed note is not reopened: each residue of a landed fix is a new note.

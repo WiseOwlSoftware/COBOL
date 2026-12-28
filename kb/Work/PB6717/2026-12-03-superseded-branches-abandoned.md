@@ -4,7 +4,7 @@ This file stands beside the note (CLAUDE.md rule 8); the note's body is unchange
 
 `worktree-wf_23fac263-084-2` ABANDONED: its three commits (a7a7a43708, 456c6f2a90, 9eb5794d43) are already on main.
 `git cherry origin/main worktree-wf_23fac263-084-2` marks all three `-` (patch-equivalent), and they landed through
-train-20261203T113137Z (PR #2337, for example 321b0f3d1a). The only file it adds that main lacks is
+train-20261203T113137Z (merge 7e6818e807, for example 05563f5400). The only file it adds that main lacks is
 `DEVLOG/pending-pb6717-conformance-cites-its-edition.md`, which the landing numbered.
 
 `train-20261203T101247Z` ABANDONED for the same reason. `git cherry origin/main train-20261203T101247Z` marks all six

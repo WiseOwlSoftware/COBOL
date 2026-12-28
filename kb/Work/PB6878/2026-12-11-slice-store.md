@@ -11,8 +11,8 @@ The retry `2026-12-11-examined-2.md` asked for: the slice's store, with the stor
   MOVE) takes the sending image as it is, where it had fitted it to identifier-1's byte width (the 8 cases of the first attempt). `AlphanumericMove` gains the
   elementary MOVE into a slice (`MoveEmitter.SliceStore`'s twin: a fill, a literal or an alphanumeric or national item). The overlap prefill of a JUSTIFIED slice
   receiver (`MoveEmitter.TryOverlapPrefill`) now builds too.
-- **Proof.** `python scripts/arch/compare_oracle.py --conversion --families Move,FileInputOutput,Set,Debugging --base 5c76f1789298` printed `=== ARCH-ORACLE: CONVERSION —
-  399 of 24698 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 5c76f1789298, new 5c76f1789298-dirty) ===`,
+- **Proof.** `python scripts/arch/compare_oracle.py --conversion --families Move,FileInputOutput,Set,Debugging --base d868b8a1d0e2` printed `=== ARCH-ORACLE: CONVERSION —
+  399 of 24698 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline d868b8a1d0e2, new 5c76f1789298-dirty) ===`,
   exit 0 (pb5211-read-into-edited-refmod among them). `PlaceTreeTests.ASliceReadsAsRefModOfItsItem_AndAStoreIntoOneIsTheTextsSplice` and
   `AlphanumericMoveTests.AStoreIntoASlice_IsTheSlicesSplice_AsAMoveStatementNode` hold the shapes.
 

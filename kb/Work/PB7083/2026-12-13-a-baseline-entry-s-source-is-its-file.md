@@ -1,6 +1,6 @@
 ## A citation baseline entry's source is the file that holds it: a hand-made `settle:` commit moves no toleration
 
-Built on branch `pb7079-job-lease` (fast-forwarded to the integration's head `fde9719655`), from a read-only review of
+Built on branch `pb7079-job-lease` (fast-forwarded to the integration's head `3515f0f0c3`), from a read-only review of
 that head, per DESIGN-landing-pipeline.md section 5.3.
 
 **Finding 3 (high).** `settle.citation_entries` keyed an entry by `(citation, kind)` only, and

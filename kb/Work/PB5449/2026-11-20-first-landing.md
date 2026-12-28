@@ -1,6 +1,6 @@
 ## 2026-11-20 — the first landing: the units, their dispositions and the audit; the margin levels, the move batch and `split` remain
 
-Wave 20262119 group A (branch `worktree-wf_3e505a1b-614-1`, cut from main 8244f1aa4b; the predecessor branch
+Wave 20262119 group A (branch `worktree-wf_3e505a1b-614-1`, cut from main 9501583f5c; the predecessor branch
 `pb5449-mechanism` carried only the planning commit 82597ea757, cherry-picked). The note's design is "Phase A, continued"
 of section 3 of docs/rearchitecture/DESIGN-spec-conformance-review.md; its paragraph "Step 1 as built" states what this
 landing built. Measured on this tree:

@@ -1,6 +1,6 @@
 ## Finisher: spec-2002-reconcile-tools merged in (2026-11-11)
 
-The merge of spec-2002-reconcile-tools (PB5255, fb2ecd1949) conflicted on `scripts/spec/merge_reconciliation.py`:
+The merge of spec-2002-reconcile-tools (PB5255, f4eca31585) conflicted on `scripts/spec/merge_reconciliation.py`:
 this branch had pointed its module-level `LEDGER` at `verify_publishable.RECONCILIATION[2023]` (review R1-4, so
 `reconciled` and the merge share one ledger path); PB5255 replaced those module constants with its per-edition `EDITIONS`
 table, which named its own ledger files (2023, 2002, 2014). Taking either side alone leaves two tables of ledger paths, and

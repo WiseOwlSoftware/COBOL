@@ -4,7 +4,7 @@
 with empty required fields, one a refuter's case with no corrected verdict, one a citation that does not parse, one
 a row the store already held): `my-20261115/registrar-code-reads-2/refused-slices-b10.md`. A read is never edited,
 so their rows were read again by other agents as slices 1985-220 to 1985-224 of
-`E:/COBOL-coord/scratch/coderead-1985/` at main d92742fe62 (the Mythos lane's runs wf_ae3049de-719 and
+`E:/COBOL-coord/scratch/coderead-1985/` at main 281d369ef0 (the Mythos lane's runs wf_ae3049de-719 and
 wf_70197d54-d76; `my-20261115/store-import/reread-refused-b10.json` maps each new slice to the one it replaces; the
 row `1985-SR-VI.5.8.3-1` was left out, because the store's record of it is undecided under the open adjudication
 kb/Work PB5737 and a second read in which nobody raised that question does not settle it).
@@ -14,7 +14,7 @@ the nine are rows batch 10's rulings already decide, and those rulings stand wha
 PB5849). Three are NEW: the first readers of the same rows did not find them.
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) ran its own
-programs at `--std 85` and `--std 2023` on a compiler built at main d92742fe62:
+programs at `--std 85` and `--std 2023` on a compiler built at main 281d369ef0:
 `my-20261115/contradictions-b10r/rulings.json`, programs beside it. I ran three myself at `--std 85` with the tracked
 probe runner and re-ran every one of the checker's citations through `cite.py --check` (all OK). `adv39.cob` printed
 `OPEN-IN 39 39 00` and `R1 47 00 [          ] 47 00 [          ] 00 04 [AB        ]`. `nn.cob` ended

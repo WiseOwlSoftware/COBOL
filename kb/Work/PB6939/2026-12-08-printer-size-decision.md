@@ -3,7 +3,7 @@
 The rule: report back when the IL printer for the pilot nodes is more than 1.5 × the 1,212 lines of the lowering it
 replaces, which is 1,818 lines.
 
-The measurement: `src/WiseOwl.Cobol.Backend.Cil/Printing/*.cs` holds 1,985 lines at the P3 checkpoint (#2570), comments
+The measurement: `src/WiseOwl.Cobol.Backend.Cil/Printing/*.cs` holds 1,985 lines at the P3 checkpoint (merge 13b947a007), comments
 included. That is 167 lines, about 9 %, over the limit.
 
 **The decision: proceed.**

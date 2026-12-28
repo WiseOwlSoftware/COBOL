@@ -2,11 +2,11 @@
 
 **The batch.** The operator's run wf_053488df-a31: slices 1985-105 to 1985-124 of
 `E:/COBOL-coord/scratch/coderead-1985/`, 120 KEPT rows of 1985 of the second population, read on the code at
-`--std 85` (main 1df234fa72). 108 agree with the inherited verdict. Twelve do not
+`--std 85` (main b80cd04596). 108 agree with the inherited verdict. Twelve do not
 (`coderead-1985/non-agreeing-105-124.json`).
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) derived each from the
-1985 text and ran its own fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main d7d3f99539:
+1985 text and ran its own fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main f6e0e1b3d4:
 `my-20261115/contradictions-b6/rulings.json`, programs under `contradictions-b6/src/`. I ran two myself at `--std 85`
 with the tracked probe runner: `unz.cob` printed `X=[QQQ] P=01` and then `OVERFLOW-B` (neither phrase of the first
 UNSTRING ran), and `addc.cob` printed `AA=100 JJ=2 BB=400`.

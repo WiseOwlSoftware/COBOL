@@ -2,6 +2,6 @@
 
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
-The branch (head 08562f14da, report w20262249b-PB6598-report.md, SPLIT) carries 7 commits main does not have and no other branch replays it as a
+The branch (head ad8ba1746f, report w20262249b-PB6598-report.md, SPLIT) carries 7 commits main does not have and no other branch replays it as a
 finisher. **Decision: finish.** The work is unlanded and not superseded; abandoning it would discard it. plan_wave.py
 plans its finisher.

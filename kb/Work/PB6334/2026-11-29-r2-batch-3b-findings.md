@@ -1,4 +1,4 @@
-## R2 batch 3b (pin 9e65164eb3a9): 4 findings on this note
+## R2 batch 3b (pin 8b1cc81d2a61): 4 findings on this note
 
 ### `parser-tree-1--architecture--f2#3` (finding, unify, votes upheld/upheld/upheld)
 

@@ -1,7 +1,7 @@
 # Rulings on the re-reads of slices 1985-245 and 1985-246 (batch 19)
 
 Written 2026-11-16 by the Mythos lane session (Claude Opus 5.5, main thread). Read pass 18: run wf_0c984f78-af3 of
-`coderead-1985/coderead-sample.js` on a compiler built at main 6450516b5e (`E:/COBOL-wt/coderead85-tree-d`). Rows:
+`coderead-1985/coderead-sample.js` on a compiler built at main 9bcea12633 (`E:/COBOL-wt/coderead85-tree-d`). Rows:
 the KEPT row `1985-GR-XIII.4.5.4-18` and six rows whose fixes landed (PB5881, PB5883, PB5884 x2, PB5885, PB5888).
 `python -I tally.py 245 246`: 7 rows; 5 CONFORMS with the refuter UPHELD; 1 DOUBTFUL (`1985-SR-IX.4.5.3-2`); 1
 OVERTURNED (`1985-SR-XIII.4.9.3-4`). The five agreeing rows import as the tally gives them. Every citation below

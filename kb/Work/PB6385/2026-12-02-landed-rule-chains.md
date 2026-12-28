@@ -13,7 +13,7 @@ file equal to the lineage, refuses a chain call it cannot resolve, and refuses a
 arm of that class can be written again.
 
 **Decision: the target's "every hand arm deleted" is corrected, not deferred** (DESIGN-spec-conformance-review.md §10.2,
-"The citation chain, as built"). Measured on the tree at be8b678b3a: 892 `Cite*` calls, of which 353 have a literal 1985
+"The citation chain, as built"). Measured on the tree at aa5961d007: 892 `Cite*` calls, of which 353 have a literal 1985
 arm and a literal 2023 arm. The chain decides only where ONE 1985 rule carries into the 2023 rule. Where several do (641
 2023 rules), the right 1985 rule is the diagnostic's own fact. The lineage joined them, but the site knows which one it
 violates: the CONTROL clause's GR4 against GR1 and GR3, a PICTURE SR against GR5 and GR6. So those sites cite by hand,

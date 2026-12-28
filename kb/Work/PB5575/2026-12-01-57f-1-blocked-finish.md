@@ -1,6 +1,6 @@
 # PB5575: `worktree-wf_dd592772-57f-1` is to finish, with its 1985 code re-read (resume unit, 2026-12-01)
 
-`prune_worktrees.py` lists `worktree-wf_dd592772-57f-1` (488cede6b0, report w20262221a-PB5575-report.md, BLOCKED) as a
+`prune_worktrees.py` lists `worktree-wf_dd592772-57f-1` (b76baf20dc, report w20262221a-PB5575-report.md, BLOCKED) as a
 DECISION row. `git cherry origin/main` marks 25 of its commits as absent from main. It carries the superseded
 predecessors of PB5575, PB2410, PB6219 and PB6285. Its only red is the gate's CODE READ LANDING audit: 61 stored 1985
 code reads name members the work moved.

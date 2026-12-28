@@ -1,6 +1,6 @@
 **2026-12-03, wave 20262286 group A: re-probed, still reproduces with checking off; not fixed in this wave.**
 
-Re-probe on the replayed branch (base 3c0ce93063), `run_probe.py --std 2023`, run `E:/COBOL-coord/scratch/w20262286a/runs/nanoff-001`
+Re-probe on the replayed branch (base 0240e1db36), `run_probe.py --std 2023`, run `E:/COBOL-coord/scratch/w20262286a/runs/nanoff-001`
 (source copied from `E:/COBOL-coord/scratch/w20262278b/p6042/nanoff.cob`): with EC-DATA-NOT-FINITE checking off, `MAX 0`, `MIN 1`,
 `ABS 0`, `ADD NaN`. With checking on (`nanon`) each of MAX, MIN, ABS and ADD selects EC-DATA-NOT-FINITE at the reference, so the
 checked half of this note holds today.

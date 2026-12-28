@@ -11,7 +11,7 @@ asks `ItemCategory.IsAlphanumeric(item)` at every edition).
 - `§2002:12.3.4.2 SR7`: "Data-name-1 shall reference an alphanumeric data item"
 - `§2002:8.5.2.1`: "An alphabetic data item may be specified wherever an elementary alphanumeric data item is permitted as an operand"
 
-**Repro, re-run on the golden-2002-7 build (main 5e49d46678).** `E:/COBOL-coord/scratch/gl2002/integrate-7/repro/asg/g2asg06.cob`
+**Repro, re-run on the golden-2002-7 build (main 253ba16302).** `E:/COBOL-coord/scratch/gl2002/integrate-7/repro/asg/g2asg06.cob`
 (from `lane1/run/g2002u-12-3-4-1-file-control/asg/`), command `cobol.exe g2asg06.cob --std 2002 --run`:
 
 ```cobol

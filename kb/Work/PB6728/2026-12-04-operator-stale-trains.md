@@ -5,7 +5,7 @@ This file stands beside the note (CLAUDE.md rule 8). Account 1 asked (mail
 finishers, and PB6498 and PB6752, behind three of account 2's train branches that the survey lists IN FLIGHT. Each train
 had one member and went RED on it. Each holds no commit that its member branch and origin/main do not also hold:
 `git log --no-merges <train> ^<member> ^origin/main` lists nothing for any of the three (run 2026-12-04 at origin/main
-dd8237b507).
+00aee099a2).
 
 | Branch | Its one member | Evidence | Decision |
 |---|---|---|---|

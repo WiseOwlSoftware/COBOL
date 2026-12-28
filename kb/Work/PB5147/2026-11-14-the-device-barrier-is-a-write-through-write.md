@@ -1,7 +1,7 @@
 ## Landed 2026-11-14 (wave 20262039 group G) - a SEND's device barrier is one write-through write, not a flush per statement
 
 **The volume's flush time, mined beside the duration.** The `durable flush on the run volume` line every CM102M run has written
-to its `<StdOut>` since PR #1614 (2026-11-14 04:38 UTC), read from the `Conformance.trx` of the merge-group runs from 2026-11-14
+to its `<StdOut>` since merge 3d86ea8f00 (2026-11-14 04:38 UTC), read from the `Conformance.trx` of the merge-group runs from 2026-11-14
 17:06 to 2026-11-15 04:20 UTC (40 runs, 30 with a CM102M result; miner `E:\COBOL-coord\scratch\w20262039g\mine.py`, log `mine.log`):
 - Linux: 90.5 s to 92.4 s, flush median 0.0 ms to 2.2 ms in every run.
 - Windows shard 3: 93.2 s to 106.3 s, flush median 3.8 ms to 828.5 ms. The two highest medians (727.2 ms, 828.5 ms) came with two of

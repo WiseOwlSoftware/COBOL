@@ -1,4 +1,4 @@
-# PB7032 measured share at main 4af1ed9ec2 (2026-12-12)
+# PB7032 measured share at main dcfc046a8a (2026-12-12)
 
 `partition.py` output for this slice:
 

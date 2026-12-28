@@ -1,6 +1,6 @@
 ## The gate after the bounce fix (run 000004-20261111T121248Z): two git forms main's hook brought
 
-The gate at f8318e3c70 (bca30fcb55 plus a merge of origin/main) went RED before any test ran. One self-test,
+The gate at d889f96fb0 (90886d4221 plus a merge of origin/main) went RED before any test ran. One self-test,
 `scripts/hooks/test_forbidden_commands.py`, was 267/267 GREEN but had an UNKEYED READ on two git commands, both new
 with main's latest changes to `hooks/forbidden_commands.py` (PB5234/PB5269, `_push_urls`). Both ran in the real
 checkout:
@@ -28,7 +28,7 @@ declared and holds no key:
 
 The test also reads the real checkout's origin URL to set up its scratch repositories, through the same form.
 
-**Sweep.** main changed four files under `scripts/` since bca30fcb55: `hooks/forbidden_commands.py`,
+**Sweep.** main changed four files under `scripts/` since 90886d4221: `hooks/forbidden_commands.py`,
 `hooks/shell_location.py`, `hooks/test_forbidden_commands.py` and `hooks/test_shell_location.py`. Only
 `forbidden_commands.py` runs git. Each hook test was traced on this host and under WSL: 0 UNKEYED. The other hooks that
 run git (`readonly_repo.py`, `session_start.py`, `tooling_check.py`, `unpushed.py`) were already clean in both traced

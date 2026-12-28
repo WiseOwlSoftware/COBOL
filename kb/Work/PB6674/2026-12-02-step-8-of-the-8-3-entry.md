@@ -10,7 +10,7 @@ keeps the emitter untouched: the four model types already carry the three facts 
 writes them through one interface instead of returning a value each caller copies.
 
 - **Wave kind:** unify (with the move of the walk's two nested types to the folder).
-- **Sites** (read at main 53149179a4, 2026-12-02):
+- **Sites** (read at main 232d52a654, 2026-12-02):
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:1898-1996` (`ReportSectionBinder.ReportGroupBuild`, `ReportSectionBinder.ReportRepetitionFrame`)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:2380-2874` (`ReportSectionBinder.BindReportEntry`: the line at 2607-2613, the SUM counter at 2636-2642, the printable field at 2835-2844, edited where it stands)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:3457-3518` (`ReportSectionBinder.RecordSourceOccurrences`, edited where it stands; `ReportSectionBinder.PresentCountersOf`, `ReportSectionBinder.VaryingUsesOf`, which move)

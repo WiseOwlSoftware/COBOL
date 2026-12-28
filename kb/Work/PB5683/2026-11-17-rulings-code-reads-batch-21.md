@@ -1,7 +1,7 @@
 # Rulings on the re-reads of slices 1985-248 and 1985-249 (batch 21)
 
 Written 2026-11-17 by the Mythos lane session (Claude Opus 5.5, main thread). Read pass 20: run wf_00d2a9a2-682 of
-`coderead-1985/coderead-sample.js` on a compiler built at main d77571151b (`E:/COBOL-wt/coderead85-tree-d`). Rows: the
+`coderead-1985/coderead-sample.js` on a compiler built at main 9190d50600 (`E:/COBOL-wt/coderead85-tree-d`). Rows: the
 four rows kb/Work PB5891 fixed (CHAR, FACTORIAL, MOD, RANDOM) and the four MEAN and MEDIAN rows whose code moved to
 `Binding/Bound/FunctionValueLane.cs`. Reader: 8 CONFORMS. Refuter: 6 UPHELD, 2 DOUBTFUL (`1989-RV-A.2.24.4-1`,
 `1989-RV-A.2.24.4-2`, MEAN). Every citation below answered `python scripts/spec/cite.py --check` OK in this session.

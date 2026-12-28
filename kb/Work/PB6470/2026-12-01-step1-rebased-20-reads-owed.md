@@ -1,7 +1,7 @@
 # PB6470 step 1 on current main: 7 of its 27 stored 1985 reads re-site, 20 still owe a re-read (wave 20262256 group A)
 
 **Where it is.** The local branch `pb6470-step1-on-5c6064908b-w20262256a` (d9b2764f21) carries step 1 re-applied onto main
-5c6064908b. It sits on top of this wave's PB6520 commits; its own commits start after b7abf0ed08. Three conflicts were resolved:
+d7fa513dc5. It sits on top of this wave's PB6520 commits; its own commits start after 748de3052a. Three conflicts were resolved:
 - DESIGN-architecture-review §8.3's binder list now names seven binders and keeps the later services line.
 - PB6473's Sites now name `IoControlBinder.cs`.
 - PB6497's `ResolveRerunConditions()` call moved out of `FileControlBinder.ResolveFiles` with `ResolveApplyCommit()`.
@@ -15,8 +15,8 @@ The build was clean (`0 Error(s)`, `0 Warning(s)`).
   carries those 7.
 - 1985-SR-XI.4.1.3-8 would not re-site. Its other entry, `SortBinder.cs#ScreenSameClauses`, already differs from its pin.
 - 19 are RE-READ rows: their entries `ScreenSameOperands`, `ScreenSameClauses` and `SameOccurrenceRule` have changed since
-  the reads' pin 1df234fa72. For example, `resite --from …IoControl.cs#ScreenSameClauses --to IoControlBinder.cs#ScreenSameClauses`
-  answers `the member's text there (6ac5107d9a29) is not the text the read saw at the pin 1df234fa72 (b20bc4251bab)`.
+  the reads' pin b80cd04596. For example, `resite --from …IoControl.cs#ScreenSameClauses --to IoControlBinder.cs#ScreenSameClauses`
+  answers `the member's text there (6ac5107d9a29) is not the text the read saw at the pin b80cd04596 (b20bc4251bab)`.
 
 On main those reads are already stale, but they still resolve, so nothing counts them. The move is what makes them owed.
 

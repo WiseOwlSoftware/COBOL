@@ -1,13 +1,13 @@
 # Two adjudications by the Mythos lane, Sunday 2026-11-15 about 18:45 PST
 
-Both were derived from the 1985 text first and then run on a build of main 5e49d46678
+Both were derived from the 1985 text first and then run on a build of main 253ba16302
 (`E:/COBOL-wt/gl1985-tree-a/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe`). Every citation below was run through
 `python scripts/spec/cite.py --check` this evening with verdict OK.
 
 ## 1. UPHELD, a wrong answer at `--std 85`: a relation whose operand is a BLANK WHEN ZERO item holding spaces is evaluated as if the item were zero
 
 **How it surfaced.** An adjudicator checking which cases really witness `1985-GR-VI.5.4.4-2` noticed that
-`conformance-suite/cases/.../pb509_blank_when_zero_relation` (accepted at 85 since 369468ccc6, 2026-10-16) expects
+`conformance-suite/cases/.../pb509_blank_when_zero_relation` (accepted at 85 since 6f692531ff, 2026-10-16) expects
 TRUE for three relations; a refuter confirmed it with a minimal program
 (`E:/COBOL-coord/scratch/my-20261115/about-row-refute/runs/bwzmin/bwzmin.cob`,
 `E:/COBOL-coord/scratch/my-20261115/about-row-refute/refute.json`). I re-derived it and ran it.

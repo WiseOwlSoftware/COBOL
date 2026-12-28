@@ -1,7 +1,7 @@
 ## Step 7b dispatched (w20262104l, branch `listing-step-7b`) before what it stands on: what the code proved, and the order it needs
 
 Step 7b of `docs/rearchitecture/DESIGN-listing.md` (the occurrences and the cross-reference) was dispatched from origin/main
-4b4ea135e4, after step 6b's closing slice's FIRST session landed. The design orders step 7b after step 6b's LAST slice
+9ea6b1eead, after step 6b's closing slice's FIRST session landed. The design orders step 7b after step 6b's LAST slice
 (section 11: "Step 7b branches after the last slice"; kb/Work PB5932's dated file `2026-11-18-step-7-split`). Read on that
 tree, two facts stop step 7b from being built as the design writes it, and a third is a design gap the code proves.
 
@@ -55,7 +55,7 @@ next 6b slice must, in parallel.
 Section 11's step 7b paragraph and section 6.7.1 record the gap ("Step 7b, dispatched early").
 
 **What this branch carries instead:** the review leads (every `review-listing-step-*.jsonl` LEAD and the two of
-`kb/Work/PB5932/2026-11-19-review-leads-slices-2-and-3`, checked on 4b4ea135e4): one still true, step 6b-4 R2-1 (the THROUGH phrase's
+`kb/Work/PB5932/2026-11-19-review-leads-slices-2-and-3`, checked on 9ea6b1eead): one still true, step 6b-4 R2-1 (the THROUGH phrase's
 rules cited as "§2023:14.7.8 rule 1"/"rule 2", a designator `cite.py` refuses), fixed at its seven `src` sites, two inventory notes,
 four conformance cases' comments and DATA_MODEL_DESIGN.md (`python scripts/spec/cite.py --check "§2023:14.7.8 GR1" "the range of
 values includes literal-1, literal-2"` -> OK, the text is in GR1); the rest were already fixed (the 6b-close session's table,

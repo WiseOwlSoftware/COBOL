@@ -1,6 +1,6 @@
-## 2026-11-18: PR #1864 (pb4950-sweep) bounced on a backslash ProjectReference path, class (b), first run of Linux
+## 2026-11-18: merge d96e7b0c71 (pb4950-sweep) bounced on a backslash ProjectReference path, class (b), first run of Linux
 
-Pull request #1864 (branch pb4950-sweep at aef7dad2a2) failed merge-group run 44268547019, job "Linux shard 1/5", and was dequeued
+merge d96e7b0c71 (branch pb4950-sweep at 5b4d78746d) failed merge-group run 44268547019, job "Linux shard 1/5", and was dequeued
 with the reason failed_checks. Both tests of `tests/WiseOwl.Cobol.Tests.Unit/EditionCiteOneDeciderDriftTests.cs` failed with
 `KeyNotFoundException: The given key '..\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime' was not present in the dictionary`
 (`BuildSourceCompilations`, line 97). Reviewers had read the branch clean twice, and the Windows gate was GREEN.

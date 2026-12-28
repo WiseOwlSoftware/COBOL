@@ -1,6 +1,6 @@
 ## Not started in wave 20262249 group E: every partial the target moves is named by stored 1985 code reads
 
-Measured on main 56172dc27b. The four extractions move the declarations of `FileControlBinder.IoControl.cs`,
+Measured on main b1d70414ae. The four extractions move the declarations of `FileControlBinder.IoControl.cs`,
 `FileControlBinder.FileSection.cs`, `FileControlBinder.Resolve.cs` and the collating half of `FileControlBinder.cs` to new files
 named for their types. `scripts/spec/code_read_landing.py` (run by `enqueue.py checks` and by `gate.py --audits-only`'s CODE READ
 LANDING) refuses a change that moves a member a stored older-edition read names until the branch carries the re-read

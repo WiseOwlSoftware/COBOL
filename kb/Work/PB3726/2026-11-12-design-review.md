@@ -1,5 +1,5 @@
 **The adversarial review of the re-design, answered (2026-11-12; branch `design-pb3726`).** A read-only reviewer
-attacked `docs/rearchitecture/DESIGN-orchestrator-loop.md` section 16 at `9c7c07652c` and returned SOUND WITH FIXES:
+attacked `docs/rearchitecture/DESIGN-orchestrator-loop.md` section 16 at `9237949666` and returned SOUND WITH FIXES:
 thirteen findings, six blocking (F1, F2, F3, F6, F8, F9). Each finding's command was re-run on the worktree before it
 was acted on; every one reproduced. The design section was rewritten in place (it describes the design as it now
 stands, CLAUDE.md rule 6); the notes changed as listed. Section numbers below are the design document's own.

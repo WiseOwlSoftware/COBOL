@@ -1,6 +1,6 @@
 # PB5984, 2026-11-20: ruled a defect
 
-**Mythos session (2026-11-20): reproduced on the pinned compiler (8244f1aa4b, `--std 85`, s1/pb5984a.cob): three WRITE ... AFTER ADVANCING read back as five records (two of length 0, status 04). DEFECT, wrong_answer.**
+**Mythos session (2026-11-20): reproduced on the pinned compiler (9501583f5c, `--std 85`, s1/pb5984a.cob): three WRITE ... AFTER ADVANCING read back as five records (two of length 0, status 04). DEFECT, wrong_answer.**
 
 The ruling as written (E:\COBOL-coord\scratch\rulings-1985-open3\out\PB5984.md):
 
@@ -15,7 +15,7 @@ Rule:
 - `OK  §1985:VII.2.8.4 GR1  (║2.8.4 General Rules║)  the text is in GR1` — "Any method used will not be reflected in the record area or the record size used within the program"
 - Context (not a rule designator; `cite.py --find`, edition 1985): `§1985:C.3 (19)` "The BEFORE/AFTER ADVANCING phrase of the WRITE statement is dependent upon a device capable of vertical positioning or of an action based on mnemonic-name."
 
-Evidence (tree `E:/COBOL/.claude/worktrees/rule85b`, main 8244f1aa4b, Debug cobol.exe; every program: `ORGANIZATION IS SEQUENTIAL`, `RECORD DELIMITER IS LINE-SEQUENTIAL`, `RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS DEPENDING ON RL`, three WRITEs ALPHA(5) / BRAVO(5) / CHARLIE(7), CLOSE, OPEN INPUT, READ to AT END):
+Evidence (tree `E:/COBOL/.claude/worktrees/rule85b`, main 9501583f5c, Debug cobol.exe; every program: `ORGANIZATION IS SEQUENTIAL`, `RECORD DELIMITER IS LINE-SEQUENTIAL`, `RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS DEPENDING ON RL`, three WRITEs ALPHA(5) / BRAVO(5) / CHARLIE(7), CLOSE, OPEN INPUT, READ to AT END):
 - `E:/COBOL-coord/scratch/rulings-1985-open3/s1/pb5984a.cob` (AFTER 1 / AFTER 2 / AFTER 1), run `s1/runs/pb5984a-001`, exit 0. Every WRITE status 00. Read back: FIVE records — `R01 FS=04 RL=00 [ ]`, `R02 FS=00 RL=05 [ALPHA]`, `R03 FS=04 RL=00 [ ]`, `R04 FS=00 RL=05 [BRAVO]`, `R05 FS=00 RL=07 [CHARLIE]`, `END FS=10 COUNT=05`. Medium: `\r\n ALPHA \r\n \r\n BRAVO \r\n CHARLIE \r\n`.
 - `s1/pb5984b.cob` (BEFORE 1 / BEFORE 2 / BEFORE 1), run `s1/runs/pb5984b-001`, exit 0: FOUR records, the third `FS=04 RL=00`, `COUNT=04`.
 - `s1/pb5984d.cob` (AFTER 0 / AFTER PAGE / AFTER 0), run `s1/runs/pb5984d-001`, exit 0: ONE record, `R01 FS=00 RL=19 [ALPHA<FF>BRAVO<CR>CHARLIE ]`, `COUNT=01`. Medium: `ALPHA \f BRAVO \r CHARLIE \r\n`. Three records merged into one, with the device control characters inside the record area.
@@ -30,4 +30,4 @@ Fix shape: the edition decides the medium form of a delimiter-framed file, behin
 
 Reasoning: The 1985 edition has no line sequential organization. A file with RECORD DELIMITER IS LINE-SEQUENTIAL (implementor-name-1, VII.2.8.4 GR3) is ORGANIZATION SEQUENTIAL, whose records are exactly those the WRITE statements released, in WRITE order (VII.2.6.3 GR2, VII.4.7.4 GR7 and GR12). Nothing in VII.4.7.4 GR16 a-h lets the ADVANCING phrase add, split or merge records; it positions the presented line on a page representation. GR16's own equivalence (no phrase acts as AFTER ADVANCING 1 LINE) is a second, internal witness: the compiler writes different files for the two spellings. The probes show three wrong answers a user program sees: phantom records (a and b, with status 04), and three records merged into one with control characters in the record area (d). The harm is wrong_answer only: nothing crashes and no legal source is refused.
 
-Note on scope: the lead (reviewer of PB5914) read line 1739 on the PB5914 branch; this ruling reproduced it on main 8244f1aa4b, where `WriteAdvancingRecord`'s print arm is unchanged in this respect. The note should move to `kind: defect`, `wrong_answer: true`, `process_only: false`, and its Sites line to the members named above.
+Note on scope: the lead (reviewer of PB5914) read line 1739 on the PB5914 branch; this ruling reproduced it on main 9501583f5c, where `WriteAdvancingRecord`'s print arm is unchanged in this respect. The note should move to `kind: defect`, `wrong_answer: true`, `process_only: false`, and its Sites line to the members named above.

@@ -1,7 +1,7 @@
 # PB6523 — the one-dispatch change deletes members that stored 1985 code reads name; it lands only with their re-read (wave 20262246 group D)
 
 **What was made.** Wave 20262246 group D made the target and then took it back out of the branch, because the landing would be
-refused. The patch is kept at `E:\COBOL-coord\scratch\w20262246\w20262246d\pb6523-virtual-verbs.patch`, against main 7307b87f7a
+refused. The patch is kept at `E:\COBOL-coord\scratch\w20262246\w20262246d\pb6523-virtual-verbs.patch`, against main fc934c7b18
 plus the group's PB6518 commit. It does this:
 
 - `FileConnector` declares `WriteOperation`, `RewriteOperation`, `ReadStep`, `DeleteOperation` and an abstract public `StartFirstLast`.

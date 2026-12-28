@@ -1,7 +1,7 @@
 **Landed (wave 20262135 group F, 2026-11-22).**
 
 **Re-probe.** The first consumer the note names is gone: `tools/impact/` (ImpactTestFramework.cs, ImpactRecording.targets,
-ImpactInstrumenter.csproj) was deleted by a8c569fc19 (kb/Work PB4328, the impact map deleted). On 608ccf507c the only
+ImpactInstrumenter.csproj) was deleted by 400976e6be (kb/Work PB4328, the impact map deleted). On 354f509a37 the only
 tracked C# project outside WiseOwl.Cobol.sln is the host `tools/ArchCensus/ArchCensus.csproj` (no ProjectReference) and
 the two frozen evidence probes under `docs/rearchitecture/evidence/impact-map-pb1708/`. Nothing refused a NEW one: the
 member index's `tree_key` hashed no MSBuild file outside src/ and tests/, and neither caller of the scope checked the

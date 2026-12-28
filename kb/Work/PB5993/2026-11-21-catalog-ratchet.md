@@ -5,7 +5,7 @@ suite exercises. The question is now asked of the CATALOG: `DiagnosticDescriptor
 at 85, in the edition form) beside `No1985Rule` (why the 1985 text has none), and
 `tests/WiseOwl.Cobol.Tests.Unit/EditionCitationCatalogDriftTests.cs` requires every descriptor whose `IsoSection` cites only a later
 edition to carry one of them, or to be on `Unmoved`, a list of descriptor ids that ratchets DOWN only (a new descriptor that carries
-neither fails; a listed one that gains one fails until it leaves the list). Measured on 3a30f8b2f7: 669 descriptors (655 codes).
+neither fails; a listed one that gains one fails until it leaves the list). Measured on b21d0cae77: 669 descriptors (655 codes).
 
 **Rule1985 is held to the message.** `EditionCitationNet.MisRecorded` (Conformance) asks every refusal the suite compiles at 85: a
 code whose descriptors all record `Rule1985` and whose message cites a 1985 rule must cite one of the recorded clauses. Its first run

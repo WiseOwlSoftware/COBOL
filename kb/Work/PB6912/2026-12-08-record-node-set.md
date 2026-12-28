@@ -18,7 +18,7 @@ its sibling `ExternalCellSeed`'s factory arm (the variant sweep: the one other `
 The text callers (`AreaFormalShape`, `OoEmitter`, `HostEntryEmitter`) take the hole. A hole prints as an operand, so the
 host entry's `__hs0` initializer is now `(static () => …)`; `HostEntryShapeDriftTests` reads through the parentheses until
 step 4 makes the field a node. The ABI boundary hash reads those tokens: re-pinned, the call ABI stays 6. Conversion oracle
-against cc1d3484ed: CONVERSION, 203 of 24444 cases moved, the Roslyn IL and diagnostics identical.
+against b7e4f33e20: CONVERSION, 203 of 24444 cases moved, the Roslyn IL and diagnostics identical.
 
 **Step 3a's node set, done** (each with its rule and a planted defect held to the Roslyn error; the shapes compiled clean in
 `PublishedRecordNodeSetTests`): `AutoPropertyDecl` (`{ get; set; }`, through `get_`/`set_` accessors: D5, D6, D8, D9, B1);
@@ -45,4 +45,4 @@ body, is a new hatch shape that would exist only for this one consumer; not take
 **NEXT.** Steps 3a's producer and 4 as one branch: `PublishedRecordEmitter` builds its record structs with `EmitBuilder`
 (the shapes above), `HostEntryEmitter` builds the class as a `TypeDecl`, and the conversion oracle proves the IL identical.
 
-**Stop rule.** This branch's `git diff -w` of `src` against cc1d3484ed: 389 added, 44 deleted, 433 lines.
+**Stop rule.** This branch's `git diff -w` of `src` against b7e4f33e20: 389 added, 44 deleted, 433 lines.

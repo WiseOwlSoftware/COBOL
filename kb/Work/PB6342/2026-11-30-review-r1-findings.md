@@ -1,7 +1,7 @@
 # PB6342 addendum 2026-11-30: the branch review's two findings, answered (wave 20262216 group B)
 
 The review of `worktree-agent-aa5a72e71536bbbed` at bcc5a025a2 found R1-1 (blocking) and R1-2 (lead). The branch was replayed onto
-main fffe4ea635 in this wave and both are fixed at their root.
+main 35259e6bad in this wave and both are fixed at their root.
 
 **R1-1, the INVOKE half had no witness.** `OoBinder.OoBindInvocationArg` derives the passing mode and hands it to
 `PtrBinder.AddressConformanceReason`, but every golden was a CALL. Two INVOKE goldens now pin it, through §2023:14.9.23.3 SR5c

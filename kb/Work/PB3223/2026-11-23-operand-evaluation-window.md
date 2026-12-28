@@ -1,6 +1,6 @@
 # PB3223, 2026-11-23: the operand-evaluation window has its own owner (wave 20262147 group B)
 
-**Re-probe (base a23ed881c2 plus the w20262139d replay).** Structural: `UdfBinder` still held `Pending`, `PendingMark`,
+**Re-probe (base ffb303bf32 plus the w20262139d replay).** Structural: `UdfBinder` still held `Pending`, `PendingMark`,
 `Mark`, `DrainPending`, `OperandSteps`, `DrainPerEvaluation`, `UdfWrapCalls` and both `UdfAttachPerEvaluation` overloads,
 reached as `host.Udf.*` from `StatementBinder`, `ExpressionBinder`, `ConditionBinder`, `ControlFlowBinder`
 (+`.PerformVarying`), `CorrespondingBinder`, `EvaluateBinder`, `ReportWriterBinder` and `SearchBinder` (the `git grep` of

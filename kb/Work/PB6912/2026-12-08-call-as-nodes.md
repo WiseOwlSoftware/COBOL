@@ -18,7 +18,7 @@ and `Unsigned16`, and `GroupCrossing`/`GroupImage`. `GroupAtomTable` now declare
   object-reference formal names them as a `ModuleType`. The checker resolves those names, and B9 treats them as references.
   13 suite cases failed the check without it (for example 2002/g2exi04).
 
-**The oracle:** run against base 4b2b290138, `--conversion --families ProgramShell,Repository,GroupRecords,ParametersAndLinkage`.
+**The oracle:** run against base 9cf988fa06, `--conversion --families ProgramShell,Repository,GroupRecords,ParametersAndLinkage`.
 - 24444 cases: 9532 moved their tree or their C# text, and 8 changed their IL.
 - The 8 are exactly the OPTIONAL formals of a value type: 2002/pb971, pb2671, pb5623, pb6107, pb615, pb2087,
   g2002-call-restricted-pointer, and 2014/pb971_function.

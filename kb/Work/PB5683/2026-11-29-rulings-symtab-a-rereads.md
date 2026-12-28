@@ -1,11 +1,11 @@
 # Rulings on the three disagreeing re-reads after SymbolTable train A (2026-11-29)
 
 SymbolTable decomposition train A (kb/Work PB6258) moved `Binding/SymbolTable/` to `Binding/NameTables/`, which
-orphaned 25 stored 1985 code reads. A reader and a refuter re-read all 25 at commit `c3afd99305`. 22 are
+orphaned 25 stored 1985 code reads. A reader and a refuter re-read all 25 at commit `4e1da0acd1`. 22 are
 confirmed. The refuter disagreed with the reader's CONFORMS on three rows. This file rules each one in CLAUDE.md
 rule 1's order: the 1985 text first, then what GnuCOBOL does.
 
-Every citation below was run through `python scripts/spec/cite.py --check` in the tree at `c3afd99305` and
+Every citation below was run through `python scripts/spec/cite.py --check` in the tree at `4e1da0acd1` and
 answered OK. The probes were run with `scripts/orchestrator/run_probe.py --std 85` on that tree's compiler
 (`src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol.exe`). Sources:
 `E:/COBOL-coord/scratch/reread-1985-symtabA/adjudicate/src/`. Runs: `.../adjudicate/probes/`. GnuCOBOL 3.2.0

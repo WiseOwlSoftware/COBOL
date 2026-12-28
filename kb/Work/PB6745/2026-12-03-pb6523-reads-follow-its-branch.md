@@ -4,4 +4,4 @@ A re-read means something only at a tree where the members are gone. So the seve
 
 PB6523's `blocked_by` is back to `[]`. Its implementer chooses. If it deletes the members, it ends with the branch and head mailed to the operator for these reads, and the branch lands after they import.
 
-The three PB6672 reads (1985-GR-XIII.3.12.4-1, XIII.3.19.4-5, SR-VII.2.5.3-2) are being read at main ecf7017326 (workflow wf_b57c85e4-e06). Once imported, the reporter move re-sites with `code_reads.py resite`.
+The three PB6672 reads (1985-GR-XIII.3.12.4-1, XIII.3.19.4-5, SR-VII.2.5.3-2) are being read at main 9160baced0 (workflow wf_b57c85e4-e06). Once imported, the reporter move re-sites with `code_reads.py resite`.

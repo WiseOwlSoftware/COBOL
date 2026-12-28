@@ -1,5 +1,5 @@
 **2026-12-01, the measurement after the audits matrix, and the next critical path (wave 20262241 group B).** The first
-landing (PR #2235, DEVLOG 4212) took `audits` off the critical path: in the four merge groups after it the five legs ran
+landing (merge b33d98d0c1, DEVLOG 4212) took `audits` off the critical path: in the four merge groups after it the five legs ran
 1.5-6.1 min (run 46597412824, docs only: wall 7.1 min, `audits (views)` 6.1 the longest). A merge group that runs the test
 matrix is still 22-27 min (runs 46596279186 at 27.0 and 46596561547 at 23.2; before the first landing 46590722509 at 26.8
 and 46573833195 at 26.3), and the note's first measurement had missed it: its four runs were the matrix-light ones.
@@ -28,6 +28,6 @@ a shard's floor.
 shard is about 4 min of fixed cost (checkout, toolchain, restore, build 85-150 s, upload) before its tests, and a Windows
 shard runs at all only where the store ref holds no pass at the merged tree's key; in both train merge groups after the
 first landing (PRs 2235, 2236) every Windows shard ran (18-24 min each). Train 20261201T064147Z was merged with main
-after its gate (f186e96afd, `enqueue.py`), which would leave the merged tree's key with no pass; that cause is not
+after its gate (cc0f357602, `enqueue.py`), which would leave the merged tree's key with no pass; that cause is not
 verified here. It is the landing path's (kb/Work PB6580's driver gates the tree it lands), and this note's next
 measurement reads it.

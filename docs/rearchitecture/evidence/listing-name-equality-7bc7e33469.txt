@@ -1,4 +1,4 @@
-# COBOL name-equality sites in WiseOwl.Cobol.Compiler at 7bc7e33469, by symbol (Roslyn SemanticModel), classified.
+# COBOL name-equality sites in WiseOwl.Cobol.Compiler at 2490ae59f3, by symbol (Roslyn SemanticModel), classified.
 # Evidence for docs/rearchitecture/DESIGN-listing.md section 6.7.2. Columns: kind, class, location, enclosing member.
 # SAME = CobolNames.Same; CMP = CobolNames.Comparer; NAMEEQ = ==, != or string.Equals on a binder symbol's *Name.
 # RESOLVE: a written name is matched to find the symbol it denotes: moves into SymbolTable.Identify and records

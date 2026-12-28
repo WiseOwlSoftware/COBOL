@@ -1,6 +1,6 @@
 # 2026-11-11 - review lead R1-1: `rejoin_lines` states a condition it does not test
 
-Branch review w20262003a-review-r1 (fix-pb5332-2002-repairs at d55ee199ba, landed as #1543; findings
+Branch review w20262003a-review-r1 (fix-pb5332-2002-repairs at 43acd3f065, landed as merge 8d52a2aac6; findings
 E:\COBOL-coord\scratch\review-w20262003-a.jsonl) recorded a low lead in the same generator this note fixes:
 `scripts/spec/render_figure.py` `rejoin_lines` (line 329 at the landing) says a word moves only to a neighbouring row
 "that holds only words no enclosure holds", and the code never tests that condition. No figure in any edition is

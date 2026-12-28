@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8). It was found by account 1's hand Linux gate on PB6796's branch, which is
 main plus a change to `scripts/linux-gate.sh`'s clone. That change cannot reach this.
 
-`bash scripts/linux-gate.sh --legs guard` at 56e3ceb76 failed two programs:
+`bash scripts/linux-gate.sh --legs guard` at 1cee17048 failed two programs:
 - NC401M: `DIFF — REGRESSION! (exited 1, but not on the declared EC-I-O-PERMANENT-ERROR: abnormal run-unit termination: I-O status 35 on TFIL (OPEN); the file has no FILE STATUS clause and no USE pro…`
 - ST146A: the same for `EC-I-O-LOGIC-ERROR`, on `I-O status 47 on SQ-FS1 (READ)`.
 

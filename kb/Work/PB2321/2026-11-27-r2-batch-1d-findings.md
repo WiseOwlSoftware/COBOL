@@ -1,10 +1,10 @@
-## R2 batch 1d (pin 9e65164eb3a9): 1 finding on this note
+## R2 batch 1d (pin 8b1cc81d2a61): 1 finding on this note
 
 ### `codegen-3--architecture--f1#1` (finding, extract, votes upheld/upheld/upheld)
 
 **Finding:** DESIGN-architecture-review §8.3's NumericRenderer entry (R0-0026, PB2321: extract NumericCarrierRules, 'the visitor stays') is stale: the lane choice already lives in Binding.Bound.NumericLanes, and the 1944-line type's real second responsibility, the static numeric landing/store/image codec ~20 emitters call, has no target
 
-**Rule:** single responsibility per type and one mechanism per job (DESIGN-architecture-review §5.1, DESIGN-architecture-review §8.3 method: each candidate's responsibilities read from its members and given a target and seam); a DESIGN-architecture-review §8.3 row must decompose the type as the census measures it (R0-0022 at 9e65164eb: 1944 lines, 125 members, fanIn 29)
+**Rule:** single responsibility per type and one mechanism per job (DESIGN-architecture-review §5.1, DESIGN-architecture-review §8.3 method: each candidate's responsibilities read from its members and given a target and seam); a DESIGN-architecture-review §8.3 row must decompose the type as the census measures it (R0-0022 at 8b1cc81d2: 1944 lines, 125 members, fanIn 29)
 
 **Scenario:** PB2321 executed as written creates NumericCarrierRules.Choose, a second statement of the lane rule that NumericLanes.Combine/LaneOf/Power already are (CombineCore: 'THE LANE IS NumericLanes.Combine's ANSWER'; AssertLane fails the compile when the two disagree), so the wave either adds a duplicate rule or is a no-op, and leaves NumericRenderer at ~1900 lines. Meanwhile the context-free statics Align, AlignRoundedUp, StoreArgs, StoreExpr, EditedLanding, TransferWide, LowerWide, DeU, IntakeCarrier, CarrierOfImage, ImageOfCarrier, FloatCarrierRead, WindowedNum and FieldNumCore are called from IntrinsicRenderer, ArithmeticEmitter, MoveEmitter, OoEmitter, ReportWriterEmitter, PlaceRenderer, ReceivingStore, SetEmitter, PtrEmitter, KeyedIoEmitter, SequentialIoEmitter, ConditionRenderer, SortEmitter, StringEmitter and others (Align alone from 12 files): a change to the expression visitor's ambient state (_rcv, _sending, _outermost, _divisorTerminates) and a change to how a carrier lands in a receiver edit and re-review the same type, and PB3236's store unification has no named home to converge on
 

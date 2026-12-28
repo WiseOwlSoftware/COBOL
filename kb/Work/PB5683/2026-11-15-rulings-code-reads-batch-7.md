@@ -2,11 +2,11 @@
 
 **The batch.** The operator's run wf_7bd10c9e-26e: slices 1985-125 to 1985-144 of
 `E:/COBOL-coord/scratch/coderead-1985/`, 120 KEPT rows of 1985 of the second population, read on the code at
-`--std 85` (main 1df234fa72). 112 agree with the inherited verdict. Eight do not
+`--std 85` (main b80cd04596). 112 agree with the inherited verdict. Eight do not
 (`coderead-1985/non-agreeing-125-144.json`).
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) ran its own
-fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main d7d3f99539:
+fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main f6e0e1b3d4:
 `my-20261115/contradictions-b7/rulings.json`, programs under `contradictions-b7/src/`. I ran two myself at `--std 85`
 with the tracked probe runner: `p2nest.cob` printed `OUTER-NAMED-LOCAL 35`, `OUTER OPEN 35`, `OUTER-GLOBAL-INPUT 35`,
 `INNER OPEN 35`, and `p6dead.cob` read three records back from a file two WRITE statements made.

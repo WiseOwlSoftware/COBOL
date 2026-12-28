@@ -1,4 +1,4 @@
-# PB5230 review round 1 (eb6a33ce66; E:/COBOL-coord/scratch/review-w20261997-a.jsonl): four findings and one lead, fixed
+# PB5230 review round 1 (c0584d0c66; E:/COBOL-coord/scratch/review-w20261997-a.jsonl): four findings and one lead, fixed
 
 With Unit's inputs narrow, the reviewer made a Unit test read a file outside Unit's key while the BUILD TARGETS audit stayed
 GREEN, five ways. Each is fixed in `scripts/buildgraph.py` (the audit's reader and verdict) and `scripts/build_targets.json`.
@@ -48,7 +48,7 @@ root, judged by the same rules. Planted `Path.Combine(GateLegAudit.HostRoot, "te
 **Proof.** The reviewer's planted reads in one Unit source, `python scripts/buildgraph.py check`: `=== BUILD TARGETS: RED — 7
 finding(s) ... ===`, each naming `tests/WiseOwl.Cobol.Tests.Unit/PlantedReviewReads.cs` and its line (lines 13, 14, 15
 tests/differential reads; 17 the alias read; 18 `TestRepo.At(name)`; 19 `$"{TestRepo.Root}"`; 8 the `"tests"` scope). Removed:
-GREEN, 4 targets. The round-0 reader (eb6a33ce66) read the same planted source as one bare root and nothing else.
+GREEN, 4 targets. The round-0 reader (c0584d0c66) read the same planted source as one bare root and nothing else.
 `buildgraph.py --self-test`: PASS, 13 arms (four new: the interpolation and literal-head reads, the scope prefixes, the
 alias, the narrow-target verdict with a statement judgment and a stale one). check_practices over an implementer spec
 rendered by make_dispatch_specs.py: GREEN; the same spec with the old phrase: `FAIL ... missing ['the WHOLE population of

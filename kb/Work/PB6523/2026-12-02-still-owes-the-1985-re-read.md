@@ -1,6 +1,6 @@
 # PB6523 — still waits on the 1985 re-read of five rows (wave 20262265 group A)
 
-**Re-probed on main be8b678b3a.** The five stored 1985 reads that name members this change deletes are still in the store,
+**Re-probed on main aa5961d007.** The five stored 1985 reads that name members this change deletes are still in the store,
 unchanged: `tests/version-matrix/code-reads-1985/1985-GR-IX.4.9.4-5.json`, `1985-GR-VIII.4.3.4-5.json`,
 `1985-GR-VIII.4.6.4-7.json`, `1985-GR-VIII.4.9.4-13.json`, `1985-GR-VIII.4.9.4-6.json`. So do the 2023 and 2002 inventory rows
 the 2026-12-01 addendum lists (`GR-14.9.51.4-14`, `2002-GR-14.8.33.3-2`, …).

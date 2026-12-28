@@ -2,7 +2,7 @@
 
 **The batch.** Slice 1985-228 of `E:/COBOL-coord/scratch/coderead-1985/`: five KEPT rows of 1985 whose first read
 was contradicted under kb/Work PB5801 (the places of level-66 items), read again after that note's fix landed (pull
-request 1769), on a compiler built at main 3fd4a31c0d (the Mythos lane's run wf_204d09be-ed1 of the operator's
+request 1769), on a compiler built at main 3052e80d87 (the Mythos lane's run wf_204d09be-ed1 of the operator's
 workflow; kb/Work PB5854). Two agree with the inherited verdict (`1985-SR-VII.3.7.3-1`, `1985-SR-VIII.2.4.3-2`):
 the fix answered them. Three do not (`coderead-1985/non-agreeing-228-228.json`): one reader's PARTIAL and two
 refuters' DOUBTFUL, each a question the first reads did not raise.

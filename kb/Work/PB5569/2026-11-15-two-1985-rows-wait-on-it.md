@@ -1,6 +1,6 @@
 **2026-11-15: two 1985 rows wait on this fix (registrar re-read of the open PARTIAL 1985 rows).**
 
-Re-run on the build of branch `records-1985-reread` (cut from main 2722570af0), `--std 85`, through
+Re-run on the build of branch `records-1985-reread` (cut from main 38c36f338a), `--std 85`, through
 `E:/COBOL-coord/scratch/gl1985/run_case.py` (run directories under
 `E:/COBOL-coord/scratch/op-20261115/registrar-1985-reread/runs/misc/`). Both rows' stored records now name this note as
 their owner; the fix's landing re-records them (a witness of its own at 85 for each, from the repros below once they

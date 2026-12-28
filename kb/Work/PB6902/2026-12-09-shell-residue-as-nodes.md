@@ -1,7 +1,7 @@
 # PB6902 addendum (wave 20262408 group A, 2026-12-09): the shell's residue as nodes
 
 PB6939's prerequisite package (2) (`kb/Work/PB6939/2026-12-08-prerequisites-filed.md`): convert the shell's residue, or move
-it by shape to the families that own it. Measured on base e6e62ffe48.
+it by shape to the families that own it. Measured on base 3811d22cf0.
 
 **Now nodes:**
 - The OBJECT-COMPUTER carriers: `ObjectComputerEmit.Members(EmitBuilder, ...)` returns `__COLLATE`, `__CLASSIFY`,
@@ -23,7 +23,7 @@ it by shape to the families that own it. Measured on base e6e62ffe48.
   namespace (`CSharpExprPrinter.InterfaceSpecifier`). C# names the implementing method by the specifier as written, so
   `global::` changed the IL of 503 cases in the first `--conversion` run. It also spells a `ushort` constant.
 
-**Proof:** `compare_oracle.py --conversion --families ProgramShell --base e6e62ffe48`: `=== ARCH-ORACLE: CONVERSION — 1629 of
+**Proof:** `compare_oracle.py --conversion --families ProgramShell --base 3811d22cf0`: `=== ARCH-ORACLE: CONVERSION — 1629 of
 24451 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical ===`. The
 emitted-C# snapshots did not change (`EmittedCSharpSnapshotTests` 14/14 with no re-record).
 
@@ -33,11 +33,11 @@ emitted-C# snapshots did not change (`EmittedCSharpSnapshotTests` 14/14 with no 
   `DataEmitter`/`OoEmitter` text (this row, after those producers).
 - The registrar's `AsText` (`MovedRecordBuilder.MovedRecord`): PB6882 decision 8, PB6886/PB6894.
 
-**Measure** (plan r2 section 4.2), `git diff -w` of `src` against e6e62ffe48: converted 260 (`ProgramClassEmitter` 101,
+**Measure** (plan r2 section 4.2), `git diff -w` of `src` against 3811d22cf0: converted 260 (`ProgramClassEmitter` 101,
 `CollationEmit` 55, `ObjectComputerEmit` 33, `DataEmitter` 24, `EcEmitter` 18, `ActivatedFormalEmitter` 10, `OoEmitter` 2,
 `CsNames` 4, `RuntimeApi` 8 deleted); printer 22 (`CSharpExprPrinter` 12, `CSharpPrinter` 6, `CSharpDeclPrinter` 4); fix-lane: none.
 
-**Blocked (wave 20262408, 2026-12-09, at 83fa220917):** the branch is not READY. `gate.py --audits-only` is RED on
+**Blocked (wave 20262408, 2026-12-09, at 6cae04a91f):** the branch is not READY. `gate.py --audits-only` is RED on
 CODE READ LANDING alone: the 1985 code reads 1985-GR-VI.4.4.4-4 to -7 name `ObjectComputerEmit.cs#EmitMembers`, which
 this branch rewrote as `#Members`. An implementer cannot dispatch the reader and refuter that a changed member needs. The
 re-read input is built at `E:\COBOL-coord\scratch\w20262408a\reread\in\1985-pb6902.json`. To unblock it, a finisher runs

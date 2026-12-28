@@ -156,7 +156,7 @@ claim id and key, as for 2002.
 
 ## 2002 STATUS: every page reconciled, every claim decided
 
-All 882 pages are compared (the fourteen runs, #1522 to #1525): 123 claims, 83 confirmed (17 normative, 62
+All 882 pages are compared (the fourteen runs, merge d5627b99fd to merge 9458324963): 123 claims, 83 confirmed (17 normative, 62
 structural, 4 cosmetic), 40 refuted, each with its own adversarial verdict. Every confirmed claim is APPLIED with its
 edits, made from the rendered page, and each repair's siblings are recorded as the ledger's
 `sweeps`. `LEDGER-2002.json` is in `verify_publishable.LEDGER`, so `verify_publishable.py --edition 2002` holds the

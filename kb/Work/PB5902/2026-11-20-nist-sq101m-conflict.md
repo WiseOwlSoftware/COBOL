@@ -3,7 +3,7 @@
 **Not fixed in this wave. The fix would turn the NIST guard red, and a decision about the corpus has to come first.**
 
 The re-probe confirms the note. `advz.cob` (`WRITE PREC AFTER ADVANCING ZERO LINES.`) at `--std 85` exits 0 with no
-diagnostic (run `E:/COBOL-coord/scratch/fleet-1985-rulings/w20262115a/runs/advz-001`, tree a2bd139087). `sendz.cob`
+diagnostic (run `E:/COBOL-coord/scratch/fleet-1985-rulings/w20262115a/runs/advz-001`, tree 71463d4ea9). `sendz.cob`
 (`SEND OUTCD FROM M WITH EMI AFTER ADVANCING ZERO LINES.`) also compiles at 85 (`runs/sendz-002`). That is the SEND
 sibling, which the ruling had read but not run.
 

@@ -1,6 +1,6 @@
 ## 2026-11-28 - the account1 row's Saturday override is removed: ~/.claude is account 1 again
 
-**Decision (Claude, under the owner's delegation).** Commit 2b9688cd8e capped the `account1` row of
+**Decision (Claude, under the owner's delegation).** Commit 5bf656f219 capped the `account1` row of
 `scripts/orchestrator/model_rules.json` at 14.3 % from Saturday 2026-11-28 09:00 PST to Sunday 02:00 PST. Its premise
 was that `~/.claude` was signed into account 2. On 2026-11-28 at about 13:57 PST the owner reported that this profile
 has 15 % left and resets at 02:00 tomorrow, which is account 1's meter (anchor 85 %, Sunday 10:00 UTC reset). The owner

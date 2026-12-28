@@ -1,6 +1,6 @@
 ## 2026-11-15 — the 1985 rows the conversion reopened, for the 1985 witness lane
 
-The free-form cases 1985 rows named (measured on main 30b21e7d87: 134 refusal tests of `cases/` over 182 references, 4
+The free-form cases 1985 rows named (measured on main eab5ea76bb: 134 refusal tests of `cases/` over 182 references, 4
 accepted tests of `wiseowl/` over 15) went through `conformance-suite/harness/reformat.py`. It converted 137 and refused
 one, so one reference left its row (batch `pb5754-retire-unconvertible-1985`):
 

@@ -1,6 +1,6 @@
 # PB6883 addendum 2026-12-07 (finisher): the trace's sink, and the 1985 row that named the deleted RAISING visitor
 
-The gate at `2d944bf603` was red on two tests; both are fixed at the cause.
+The gate at `8321c84e92` was red on two tests; both are fixed at the cause.
 
 ## 1. The I-O status trace opened a host path outside HostFile
 

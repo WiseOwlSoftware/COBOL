@@ -5,7 +5,7 @@
 That hold (this note, 2026-10-10) kept two pieces of the architecture review (PB1754) waiting until the compiler had no known
 defects:
 
-1. **R2's remaining review batches.** The plan still called them "batch 3". In fact the run pinned at cd85e49017 went on to
+1. **R2's remaining review batches.** The plan still called them "batch 3". In fact the run pinned at 8f5d574faa went on to
    batches 3, 4a, 4b and 5b, and each one reads COMPLETE under `r2_collect.py`. The batches covered 38 of its 75 shards. The
    other 37 shards, about 216,000 of 383,000 lines at that pin, are still unreviewed: data binding 1, 3, 5 and 6, procedure
    binding 1 to 4, the bound tree, code generation 1 to 4, `oo`, and tests-scripts-ci 8 to 30.
@@ -28,7 +28,7 @@ Lifting the hold also frees the other things that waited on it:
   dispatch.
 
 **How the rest of R2 runs (Claude's decision, CLAUDE.md Ownership):** the next batches are taken on a NEW pin at the main of
-the day they launch, not at cd85e49017. Seven weeks of landings since that pin renamed the projects (to
+the day they launch, not at 8f5d574faa. Seven weeks of landings since that pin renamed the projects (to
 `WiseOwl.Cobol.*`) and moved many files, and `r2_collect.py --r2` refuses any path the committed tree no longer has. So a
 finding against the old pin would be stale before anyone filed it.
 

@@ -1,6 +1,6 @@
 # Rulings on read pass 16 of the 1985 code reads (slices 1985-231 to 1985-236; the Mythos lane, 2026-11-16)
 
-Read pass 16 read 35 rows again on main `7a32e1dfd2227042dea69db82f70d1e0085a50cc`: 31 whose contradiction's fix
+Read pass 16 read 35 rows again on main `b06b172b58729c133b8e496a1024e5e1af88d601`: 31 whose contradiction's fix
 had landed since their read and 4 that held no read. The readers found all 35 to conform. The refuters upheld 31,
 overturned 2 and doubted 2 (`E:/COBOL-coord/scratch/coderead-1985/non-agreeing-231-236.json`). This file rules
 the four. I ran the three programs behind rows 1 to 3 again myself on that build at `--std 85`

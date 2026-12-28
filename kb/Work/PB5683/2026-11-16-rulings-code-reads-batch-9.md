@@ -1,13 +1,13 @@
 # Rulings on the non-agreeing rows of the 1985 code reads, batch 9, the last (the Mythos lane, Monday 2026-11-16 01:50 PST)
 
 **The batch.** Slices 1985-165 to 1985-185 of `E:/COBOL-coord/scratch/coderead-1985/`, the last 122 KEPT rows of
-the second population, read on the code at `--std 85` (main 1df234fa72) by the Mythos lane's five runs of the
+the second population, read on the code at `--std 85` (main b80cd04596) by the Mythos lane's five runs of the
 operator's workflow (wf_9e4a47c2-904, wf_a0667955-e08, wf_fe81610f-ba8, wf_1ae9910c-f18, wf_25136791-3e6). 107 agree
 with the inherited verdict. Fifteen do not (`coderead-1985/non-agreeing-165-185.json`). With this batch every one
 of the population's 1,106 rows has been read and refuted.
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) ran its own
-fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main d7d3f99539:
+fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main f6e0e1b3d4:
 `my-20261115/contradictions-b9/rulings.json`, programs under `contradictions-b9/src/`. I ran two myself at `--std 85`
 with the tracked probe runner. `intarg.cob` printed `FACT(WN*0.5) 00000001` and `MOD(A/B,3) 00000000` with no
 diagnostic (WN is 3, A is 7, B is 2). `relbin.cob` printed `S2 SQRT(4) EQ 2.00000000000000001`.

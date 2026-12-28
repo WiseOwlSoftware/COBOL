@@ -1,6 +1,6 @@
 # PB7132 — built: a lone READY branch waits only while a branch of its account could join its train
 
-**What landed** (branch `pb7132-lone-wait`, built on `w20262486c-jobs` at f98ea1e0b0): the rule of
+**What landed** (branch `pb7132-lone-wait`, built on `w20262486c-jobs` at 3b796d02db): the rule of
 DESIGN-landing-pipeline.md section 6.1, with section 6, the PLANNED row of 7.2 and DESIGN-orchestrator-loop.md 17.6.
 
 **The sites.**

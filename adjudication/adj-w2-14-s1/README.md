@@ -1,6 +1,6 @@
 # adj-w2-14-s1 — RECEIVE (§14.9.31) + SEND (§14.9.38), 22 rows
 
-- Pinned sha: 0c24de7d9f8579093e6016c0fe4973b8ec115b3e
+- Pinned sha: b26ffa935aa7ae6594801bd3941762bae0791bf7
 - Phase adjudicate: start 2026-09-24 22:18:01 UTC (setup/read) — rows written Thu Sep 24 22:20:07 UTC 2026 — end Thu Sep 24 22:20:28 UTC 2026
 - Phase refute: pending (orchestrator dispatches an independent refuter)
 - Verdict counts (pre-refute): NEEDS-OWNER-DECISION 22 (CONFORMS 0, PARTIAL 0, DIVERGES 0, NOT-IMPLEMENTED 0)

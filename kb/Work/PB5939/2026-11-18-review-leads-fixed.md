@@ -1,6 +1,6 @@
 # PB5939: the two low review leads, fixed at the root (2026-11-18)
 
-Review leads R1-1 and R1-2 of the fast session start (PR #1876) each made the probe print a wrong line.
+Review leads R1-1 and R1-2 of the fast session start (merge a04857cf2d) each made the probe print a wrong line.
 
 **R1-1, `scripts/session_probe.py` `merge_queue`.** GitHub omits `required_status_checks` from the classic branch
 protection when no check is enabled. The probe read it by key, so the absent key became the UNREAD "did not parse" line,

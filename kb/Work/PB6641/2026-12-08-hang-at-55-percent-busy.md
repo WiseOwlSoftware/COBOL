@@ -1,6 +1,6 @@
 # PB6641 addendum (2026-12-08, account 1): the same hang with the host only 54-59 % busy
 
-The PB6913 gate (`acct1-PB6913`, run `000001-20261208T111037Z`, head b08d76c715) went RED on
+The PB6913 gate (`acct1-PB6913`, run `000001-20261208T111037Z`, head 6fc6c2ea31) went RED on
 `AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll` alone, a HarnessNonObservation:
 
 - attempt 1: TimedOut at 360000 ms, 11.4 s of processor time, host 59 % busy

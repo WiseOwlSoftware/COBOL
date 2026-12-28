@@ -6,7 +6,7 @@ registered a finisher job that nothing started; R1-3, the design's W9 row said m
 
 Two answers to the three findings were written:
 - The review lane's findings finisher, run 000849, on the train's branch from 19:04:09Z to 19:26:44Z. It returned DONE
-  at `fafc3593a6` with a GREEN gate, in commits `50b94621a0`, `650f861991` and `fafc3593a6`.
+  at `a302541de8` with a GREEN gate, in commits `d06f7fe860`, `dd0feafbb9` and `a302541de8`.
 - The branch `pb7080-jobs-findings`, which the first integration carried and pull request 2770 landed
   (`kb/Work/PB7080/2026-12-13-jobs-findings.md`).
 
@@ -22,7 +22,7 @@ once the integration is on main, the train's tip is on main and the lanes prune 
 | R1-2 | a `gate` job role that `RealClose.finisher` starts itself (`gate_brief`, `job_argv`), and a HELD close; `test_jobs.py` case_120 | a `red-gate` job the review lane starts (`red_gate_prompt`, `agent_argv`), bounded by `red_since_close` and PARKED; `test_jobs.py` cases 110, 112 and 114, `test_turn_back.py` case_060 |
 | R1-3 | the W9 row reads PARTLY BUILT; sections 7.5, 8.2 and 8.3 name the gate job | the W9 row and sections 7.5, 8.1, 8.2 and 8.3 |
 
-The audit read all 28 hunks of `git diff 32350b3d73 fafc3593a6`. Every hunk has a counterpart in the standing answer
+The audit read all 28 hunks of `git diff a3cf5d136f a302541de8`. Every hunk has a counterpart in the standing answer
 but one part of two `jobs.py` hunks: the train's `run_job` marks its agent a loop session (`coord.LOOP_UNIT_ENV`), so a
 job's agent answers no inbox. That part is not kept: `pb7080-review-jobs` marks every agent `jobs.run_job` starts
 (`jobs.LANE_UNIT`, which the session-start hook reads), and it reaches the integration through `pb7079-job-lease`. No

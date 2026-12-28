@@ -17,14 +17,14 @@ commit, and records the settle commit as `head` with the head it began at as `se
 runs only when `filter_population.check` finds a test its filter names (section 5.3); the settle step comes before the
 tracked-file list (section 3.3) and the exclusive stage (section 3.2), so every stage reads the head the gate measures
 and the settle commit is measured once. The gate's audits found the
-missing scrub and guard (`test_population.py` arm 6 and the filtered-run arm, RED at 9caebdadbd); both are fixed in
+missing scrub and guard (`test_population.py` arm 6 and the filtered-run arm, RED at 5147c904bf); both are fixed in
 `settle.run`, the one place a settler's command starts.
 
 **Section 5.4, the growth audit.** `tests/WiseOwl.Cobol.Tests.RepoDrift/pins.json` (the one declaration),
 `RegistryShapeDriftTests` (`PinFiles`, `EveryPinAndBaseline_HoldsEntriesOnly`,
 `ThePinDeclaration_NamesFilesAndDirectories_AndReportsAPathThatNamesNothing`), `scripts/pin_growth.py` (whole: new),
 `scripts/gate_audits.py` (`AUDITS`, `AUDIT_GROUPS`, `BASE_SCOPED`). At this branch: `=== PIN GROWTH: GREEN — 1705
-entr(ies) added in 669 pin file(s) the change touches since eb77445112d6, each with its decision ===`.
+entr(ies) added in 669 pin file(s) the change touches since 80312e0db28b, each with its decision ===`.
 
 **The 72-hour conflicts.** 22 CONFLICT verdicts of 129 landing attempts in [2026-12-10T08:30Z, 2026-12-13T08:30Z)
 (`E:/COBOL-coord/land-lane/attempts/`), against the brief's 23: the per-file figures agree (`points-inputs.json` 4,

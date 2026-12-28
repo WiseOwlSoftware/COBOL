@@ -1,6 +1,6 @@
 ## The controller's decisions on the stage 4 design (2026-11-10, Mythos session, under the owner's delegation)
 
-The design (`2026-11-10-design.md` beside this file) was written read-only by an Opus planner against main at e322280e15
+The design (`2026-11-10-design.md` beside this file) was written read-only by an Opus planner against main at 099d6a2bcd
 and the stated outcomes of PB5230, PB5231, PB5232 and PB5235. It asked for three decisions. All three are CONFIRMED.
 
 1. **`land` checks the merged tree** with that tree's own `build.py`, replacing "the landing gates nothing and reads the

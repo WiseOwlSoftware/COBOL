@@ -1,4 +1,4 @@
-## R2 batch 1a (pin 9e65164eb): the filer matched three upheld findings to landed notes of other mechanisms
+## R2 batch 1a (pin 8b1cc81d2): the filer matched three upheld findings to landed notes of other mechanisms
 
 `file_census_notes.py --r2` over batch 1a's collected.json skipped three upheld findings as "already-filed (its note is landed)". Each match was `same_mechanism` on overlapping members or sites between findings of one wave kind, and in each the landed note names a different mechanism:
 

@@ -15,7 +15,7 @@ lambda's by-ref parameter, D12), its `SignatureType` the `ByRefType` a call name
 initializer and `AddressOf(local, Out)`, which B-flow already marks assigned. The C# printer writes a block-bodied lambda and a
 `DisplayClassDecl` (captured locals declared with no initializer, then the scope); the checker now holds a captured variable to
 definite assignment where it is read and where a lambda reading it is made (CS0165), a rule the old printer never needed because
-it refused both shapes. The conversion oracle at 0fddbbb206 against 7ed0c98fa4: IL and diagnostics identical over 24438 cases.
+it refused both shapes. The conversion oracle at 3ae17d457c against 7f9ab3493e: IL and diagnostics identical over 24438 cases.
 
 **Step 2, done.** `RepositoryAttributeNodes.Node` lowers an `AttributeApplication` to an `AttributeUse` (the constructor from
 `RuntimeRefs.All`, an enum as its typed underlying integer, an array as an `ArrayInit`). It has no consumer until step 4;
@@ -36,4 +36,4 @@ two branches (the node set, then the producer) or narrow the record's text first
 **NEXT.** Step 3b, `DataEmitter.FreshArea` as a node: `OccurrenceRunEmit.Lambda(b, Func<StorageCell>, [], _images.NewCell(...))`
 with the text form a hole of it; then step 3a as above, then step 4.
 
-**Stop rule.** This branch's `git diff -w` of `src` against 7ed0c98fa4: 235 added, 46 deleted, 281 lines.
+**Stop rule.** This branch's `git diff -w` of `src` against 7f9ab3493e: 235 added, 46 deleted, 281 lines.

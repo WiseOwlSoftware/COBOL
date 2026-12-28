@@ -3,8 +3,8 @@
 `scripts/arch/edges_landing.py` refuses a change whose tolerated rows in
 `docs/rearchitecture/architecture-edges.json` gain walked pairs, or which adds a row, while the file's `census` key is
 unchanged (DESIGN-architecture-review §8.1 "The landing of a pair"). It runs as the eighth `enqueue.py checks` landing
-check (the merged head's own copy, exit 6) and as the BASE_SCOPED gate audit EDGES LANDING. Replayed on PR #2617
-(fadb3f69bc^1..fadb3f69bc) it refuses the three rows that landing grew (Bound->Procedure.Verbs 28->31, Lowering.Verbs->
+check (the merged head's own copy, exit 6) and as the BASE_SCOPED gate audit EDGES LANDING. Replayed on merge 82c0d0d31c
+(82c0d0d31c^1..82c0d0d31c) it refuses the three rows that landing grew (Bound->Procedure.Verbs 28->31, Lowering.Verbs->
 Binding 40->42, Lowering.Emit->Binding 20->21); the census that PB2406/PB2407's landing recorded passes. The four rows
 this note found were set to their census counts in that landing.
 
@@ -12,9 +12,9 @@ this note found were set to their census counts in that landing.
 the walked `pairs` do not: a use only the census sees (an inferred `var`, a const or enum constant, a `typeof`), or a
 pair the walk already lists that the source starts to use where the census counts it. The note's fourth row is that
 case: `Lowering.Roslyn -> Compiler.Binding` rose 9 -> 10 with PB6902's `ObjectComputerEmit -> AlphabetDef`, while its
-walked pairs stayed 10 at 82e9f7a6aa, 5d1f6a47be^1, fadb3f69bc, bdfec52830 and be04adfc40. Replayed on PB6902's
-landing, `edges_landing.py --base f9ece4b18d^1 --rev f9ece4b18d` prints `EDGES LANDING: GREEN`, and over
-`5d1f6a47be^1..be04adfc40^1` it names only PR #2617's three rows (branch review R1-1, measured 2026-12-10). Such a
+walked pairs stayed 10 at 62489cd40c, a44cc83f99^1, 82c0d0d31c, 258747dfb8 and b2224257c0. Replayed on PB6902's
+landing, `edges_landing.py --base 52d2e6ba79^1 --rev 52d2e6ba79` prints `EDGES LANDING: GREEN`, and over
+`a44cc83f99^1..b2224257c0^1` it names only merge 82c0d0d31c's three rows (branch review R1-1, measured 2026-12-10). Such a
 landing touches no edges file, and only a census measures it: a census is a solution build plus a Roslyn workspace
 pass (the walk alone is 82 s of it, `census-growth/run-new.log`), too heavy for every gate or landing as they stand
 (the gate's test phase is already over its growth limit).

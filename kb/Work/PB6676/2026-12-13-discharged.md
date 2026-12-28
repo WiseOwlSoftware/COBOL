@@ -2,7 +2,7 @@
 
 Source: the decision note PB7106 and the entry it records.
 
-This note's target is designed as entry (24), read from every member at origin/main 622b2a89e5, in two steps:
+This note's target is designed as entry (24), read from every member at origin/main 092d84b104, in two steps:
 
 - PB7110: `MetadataRepositoryProvider`, `RepositorySearchSpace`, `RepositoryFamily` and `RepositoryEntryOrigin` join
   `Binding/Repository`, one type per file; `StateOfExpansionFile` and its enum leave for `ExpansionTargetFile`;

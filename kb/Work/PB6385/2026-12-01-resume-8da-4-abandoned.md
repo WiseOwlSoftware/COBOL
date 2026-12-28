@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
 Wave 20262252 group A (report w20262252a-PB6385-report.md, "finish of w20262246d") replayed every commit of
-`worktree-wf_31376f43-8da-4` (head 394ca445d0) onto a99ded3b95. `git cherry worktree-wf_af12e80d-f4b-1
+`worktree-wf_31376f43-8da-4` (head 394ca445d0) onto 00e21446e7. `git cherry worktree-wf_af12e80d-f4b-1
 worktree-wf_31376f43-8da-4` shows five `-` and two `+`; the two `+` (8e6e9b949a PB6543 page size / WeightedKeyOrder,
 944870c978 DEVLOG pending entry) are on the finisher as bd85609dd5 and 756d809669, conflict-resolved, and the finisher's
 tree carries `IO/WeightedKeyOrder.cs` and `StorePageSizeDriftTests.cs`.

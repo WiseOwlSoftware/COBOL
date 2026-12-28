@@ -1,6 +1,6 @@
 **2026-11-23, wave 20262154 group B: "nothing selected" has one encoding (the merged finding `runtime-control-2--architecture--f1#2`). The note stays open for the three other remainders.**
 
-**Re-probe (tree 8e304114aa, main ccb23d13e4 plus the cc1-19 commits).** The exception-checking PERFORM said "no WHEN
+**Re-probe (tree d3c8d810fc, main 9d6cc592a2 plus the cc1-19 commits).** The exception-checking PERFORM said "no WHEN
 selected" in two ways beside the protocol's own `DispatchResult.NoHandler`: the frame matcher returned
 `PerformFrame.NoMatch` (`int.MinValue`, declared outside the protocol type), and `ExceptionEngine.RunTopFrame` returned
 that sentinel together with an `out bool handled`. The emitted code translated by hand in two places:
@@ -19,7 +19,7 @@ that `DispatchResult.RanAHandler` already states.
 - `DispatchResultProtocolDriftTests.TheProtocolHasOneDefinition` now refuses `PerformFrame.NoMatch` and a `RunTopFrame(... out ...)`
   in the compiler and runtime sources. `PerformFrameStackTests` asserts the protocol names.
 
-**Neutrality.** `=== ARCH-ORACLE: DIFFERENT — 35 of 23499 cases differ (baseline 8e304114aa11, new 8e304114aa11-dirty) ===`.
+**Neutrality.** `=== ARCH-ORACLE: DIFFERENT — 35 of 23499 cases differ (baseline d3c8d810fc04, new 8e304114aa11-dirty) ===`.
 All 35 differences are CSHARP text in units that contain a Format-3 PERFORM, and they are exactly the three emitted
 shapes above. No run output and no diagnostic differs.
 

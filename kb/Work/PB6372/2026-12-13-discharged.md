@@ -3,7 +3,7 @@
 Source: the decision note PB7106 and the entry it records.
 
 This note asked for a DESIGN-architecture-review §8.3 entry for `ArithmeticEmitter` and its Extract note. The entry is (22), read from every member at
-origin/main 622b2a89e5, and its three steps are notes of their own, in order:
+origin/main 092d84b104, and its three steps are notes of their own, in order:
 
 - PB7107: the numeric store (`StoreArith`, `Narrow`, `NarrowingOf`, `LongDigits`, `BwzFlag`, `ScaleOf`) leaves for
   `NumericStoreEmitter`; the nine emitters that took the arithmetic emitter only to store take the store.

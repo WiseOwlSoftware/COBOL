@@ -8,7 +8,7 @@ Source: review-LS4a round 2, `E:/COBOL-coord/scratch/reports/w20262104d-PB5925-r
 
 Round 1 (R1-1) renamed the keying from "directive encounter" to "state encounter" (the implicit ops are keyed to the next place the conditional-
 compilation state is encountered, which a directive is one of). `git grep -n -i "directive encounter\|first directive written" -- src` on origin/main
-0d4042678a still finds seven sites that describe the keying as to directives: `KeyImplicitOps` says each op is keyed "to the first directive written on
+abda335fb0 still finds seven sites that describe the keying as to directives: `KeyImplicitOps` says each op is keyed "to the first directive written on
 a LATER line (a directive occupies its own line, so no directive shares an op's line)"; the processor, `Frontend.cs` and `ImplicitFormatOps.cs` say
 "directive encounter(s)". (The seventh, `ExceptionPerformDirectiveScope.cs:22`, is a sibling the lead did not list: "keyed to its directive encounters".)
 

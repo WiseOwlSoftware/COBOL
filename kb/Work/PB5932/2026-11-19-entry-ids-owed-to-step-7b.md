@@ -4,7 +4,7 @@ Step 7b was dispatched before step 6b's last slice and not built (kb/Work PB5925
 `2026-11-19-step-7b-not-buildable-yet`). Besides the remainder `2026-11-19-step-6b-close` lists, the code proved one more piece of
 the one store that section 6.7.1 of `docs/rearchitecture/DESIGN-listing.md` designs and no slice built: `SymbolTable.Declare`
 "records the `Defined` occurrence and returns a `SymbolId`". Every class's declaration keys its symbol and returns nothing
-(`git grep -n "SymbolId\b" -- src` finds nothing on 4b4ea135e4), and the entries are made after the bind by `SymbolTableFinish.Of`.
+(`git grep -n "SymbolId\b" -- src` finds nothing on 9ea6b1eead), and the entries are made after the bind by `SymbolTableFinish.Of`.
 
 Step 7b joins an occurrence to its entry, and the identified answer is not the entry for most classes (a constant's `ConstantDef`
 against the finish's `ConstantSymbol`, an ordering-name's string in `ConfigurationNames<string>`, a paragraph's per-lookup

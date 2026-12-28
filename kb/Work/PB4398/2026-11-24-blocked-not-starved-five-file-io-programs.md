@@ -1,5 +1,5 @@
 **2026-11-24, sighting by the CONFLICT finisher of worktree-wf_c37a519f-ba4-15 (PB5707).** Gate run
-`000005-20261124T132925Z` of that branch (merged head 7afbaa2164, a binder-only change: CURRENCY SIGN literal-8 rules, no
+`000005-20261124T132925Z` of that branch (merged head b8a862ec5d, a binder-only change: CURRENCY SIGN literal-8 rules, no
 runtime or file I/O code) went RED on five HARNESS NON-OBSERVATIONs, each TimedOut twice at 120 s: NIST IC114A, SQ204A,
 SQ214A, OBSQ5A and suite case `pb3350_open_reversed_varying_span_85`, every one a sequential/indexed file program.
 
