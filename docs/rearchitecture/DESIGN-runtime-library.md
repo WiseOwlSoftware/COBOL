@@ -741,13 +741,14 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   No whole-file read or write exists in `Runtime/IO`.
 - **Published RECORD LOCKS (`RecordLockTable.Acquire` / `HolderOf`, `HostRegionLocks.RecordLockByte`).** Every
   lock the run unit grants through a connector that has `RecordLocks` (the keyed organizations) is also held
-  as a region lock on that endpoint, on one byte of the record region (SHA-256 of the record identity, 60 bits,
-  far beyond any record), and every release gives it back. `HolderOf` answers the conflict question once:
+  as a region lock on that endpoint, on one byte of the record region (far beyond any record: the digits the record identity ends with, six at
+  most, are the place in a block that a SHA-256 of the rest chooses, so consecutive records have consecutive bytes, which Linux keeps as ONE entry
+  of the list it walks at every request; an identity with no such digits is hashed whole), and every release gives it back. `HolderOf` answers the conflict question once:
   this run unit's table for its own connectors, the host for every other run unit — and says WHICH, because only a
   holder outside the run unit can release while a statement waits (`RetryAttempt.HolderOutsideRunUnit`). A `RETRY` against such a holder waits OUTSIDE the mutex (`FileConnector.WaitOutsideStatement`),
   since the holder can only release by executing a statement of its own, and re-enters before its next attempt;
   `RETRY FOREVER` against it is therefore not DOC-A.1-109's deadlock. Two distinct records share a byte with
-  probability 2^-60, and the only consequence would be an over-cautious `51` across run units, never a missed one.
+  probability 2^-59 (2^-39 when both end with the same digits), and the only consequence would be an over-cautious `51` across run units, never a missed one.
   **A READ that sets a lock takes it BEFORE its retrieval** (`GovernedStatement.GrantReadLockBeforeRetrieval`):
   the grant is a test-and-set the host arbitrates, so it is the READ's last conflict test, and a refusal is the record
   operation conflict of §2023:14.9.30.4 GR9 — the RETRY phrase applies and GR10a's unchanged file position indicator holds,
