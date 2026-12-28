@@ -46,8 +46,18 @@ public sealed class PartwiseItemCostTests
         ("bit", "01 X PIC 1(@) USAGE BIT.", "", ["MOVE B\"10\" TO X(P:2)", "MOVE X(P:3) TO B3"]),
         ("formal of fixed length", "01 W PIC X(@).", "01 X PIC X(@). 01 AT-X PIC X(2) BASED.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, Addressed]),
         ("formal of any length", "01 W PIC X(@).", "01 X PIC X ANY LENGTH. 01 AT-X PIC X(2) BASED.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, Addressed]),
-        ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
+        ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.",
+            [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, "SET SIZE OF X TO @ - 1 SET SIZE OF X TO @"]),
+        (ReturningItem + "alphanumeric", "01 W PIC X(@).", "01 X PIC X(@).", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
+        (ReturningItem + "national", "01 W PIC N(@).", "01 X PIC N(@).", ["MOVE N\"ab\" TO X(P:2)", "MOVE X(P:3) TO N3"]),
+        (ReturningItem + "bit", "01 W PIC 1(@) USAGE BIT.", "01 X PIC 1(@) USAGE BIT.", ["MOVE B\"10\" TO X(P:2)", "MOVE X(P:3) TO B3"]),
+        (ReturningItem + "group with a number", "01 W. 05 A PIC S9(7) COMP-3. 05 T PIC X(@).", "01 X. 05 A PIC S9(7) COMP-3 VALUE 2. 05 T PIC X(@).", [SliceStore, SliceRead]),
+        (ReturningItem + "dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.",
+            [SliceStore, StringAtPointer, SliceRead, Unstring, "SET SIZE OF X TO @ - 1 SET SIZE OF X TO @"]),
     ];
+
+    /// <summary>The first words of a form whose X is the RETURNING item of the element that treats its parts, storage of that element's own until it returns.</summary>
+    private const string ReturningItem = "RETURNING item, ";
 
     /// <summary>The arguments an activation passes by reference, each with its formal parameter and the store the activated element makes into a part of it: the activation costs the
     /// same whatever the length of the argument, and so does the element (§2023:14.2.3 GR8).</summary>
@@ -113,12 +123,13 @@ public sealed class PartwiseItemCostTests
 
     /// <summary>The program of the <paramref name="cells"/> at one length: the cell to run and the number of executions are read from a file, and the item is filled once.</summary>
     private static string Source(string name, int length, (string Form, string Data, string Linkage, string[] Statements)[] cells, bool byContent = false, string work = "", string repository = "",
-        string before = "", string after = "")
+        string before = "", string after = "", bool methods = false)
     {
+        var bodies = new StringBuilder();
         var calls = new StringBuilder();
         var programs = new StringBuilder();
         int cell = 0;
-        foreach (var (_, data, linkage, statements) in cells)
+        foreach (var (form, data, linkage, statements) in cells)
             foreach (string statement in statements)
             {
                 calls.Append(CultureInfo.InvariantCulture, $"    WHEN {++cell} CALL \"CELL{cell}\"\n");
@@ -128,11 +139,31 @@ public sealed class PartwiseItemCostTests
                 programs.Append(CultureInfo.InvariantCulture, $"01 FX PIC X(@). 01 FN PIC N(@).\n{data}\n");
                 if (linkage.Length == 0) programs.Append(CultureInfo.InvariantCulture, $"{all}\nPROCEDURE DIVISION.\nCELL-P.\n    {Fill("X", data)}\n    {loop}\n");
                 else
-                    programs.Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION.\nCELL-P.\n    {Fill("W", data)}\n    CALL \"BODY{cell}\" USING {(byContent ? "BY CONTENT " : "")}W.\n    GOBACK.\n")
-                        .Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nPROGRAM-ID. BODY{cell}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{all}\nLINKAGE SECTION.\n{linkage}\n")
-                        .Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION USING X.\nBODY-P.\n    {loop}\nEND PROGRAM BODY{cell}.\n");
+                {
+                    bool returning = form.StartsWith(ReturningItem, StringComparison.Ordinal);
+                    string passed = returning ? "RETURNING W" : byContent ? "USING BY CONTENT W" : "USING W", taken = returning ? "RETURNING X" : "USING X";
+                    string fill = returning ? $"01 FX PIC X(@). 01 FN PIC N(@).\nLINKAGE SECTION.\n{linkage}" : $"LINKAGE SECTION.\n{linkage}", first = returning ? Fill("X", linkage) : "CONTINUE";
+                    if (methods)
+                    {
+                        programs.Append(CultureInfo.InvariantCulture, $"01 O USAGE OBJECT REFERENCE BODIES.\nPROCEDURE DIVISION.\nCELL-P.\n    {(returning ? "CONTINUE" : Fill("W", data))}\n")
+                            .Append(CultureInfo.InvariantCulture, $"    INVOKE BODIES \"NEW\" RETURNING O\n    INVOKE O \"SET-K\" USING K\n    INVOKE O \"BODY{cell}\" {passed}.\n    GOBACK.\n");
+                        bodies.Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nMETHOD-ID. BODY{cell}.\nDATA DIVISION.\nLOCAL-STORAGE SECTION.\n{all}\n{fill}\n")
+                            .Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION {taken}.\nBODY-P.\n    {first}\n    {loop}\nEND METHOD BODY{cell}.\n");
+                    }
+                    else
+                        programs.Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION.\nCELL-P.\n    {(returning ? "CONTINUE" : Fill("W", data))}\n    CALL \"BODY{cell}\" {passed}.\n    GOBACK.\n")
+                            .Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nPROGRAM-ID. BODY{cell}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{all}\n{fill}\n")
+                            .Append(CultureInfo.InvariantCulture, $"PROCEDURE DIVISION {taken}.\nBODY-P.\n    {first}\n    {loop}\nEND PROGRAM BODY{cell}.\n");
+                }
                 programs.Append(CultureInfo.InvariantCulture, $"END PROGRAM CELL{cell}.\n");
             }
+        if (methods)
+        {
+            repository = "CONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BODIES.";
+            before = "IDENTIFICATION DIVISION.\nCLASS-ID. BODIES INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nIDENTIFICATION DIVISION.\nOBJECT.\n"
+                + "DATA DIVISION.\nWORKING-STORAGE SECTION.\n01 K PIC 9(9) COMP-5.\nPROCEDURE DIVISION.\nIDENTIFICATION DIVISION.\nMETHOD-ID. SET-K.\nDATA DIVISION.\nLINKAGE SECTION.\n"
+                + "01 N PIC 9(9) COMP-5.\nPROCEDURE DIVISION USING N.\nSET-P.\n    MOVE N TO K.\nEND METHOD SET-K.\n" + bodies + "END OBJECT.\nEND CLASS BODIES.\n";
+        }
         return $"""
                    >>SOURCE FORMAT IS FREE
             {before}
@@ -213,6 +244,17 @@ public sealed class PartwiseItemCostTests
     [InlineData(true)]
     public void AStatementOnAPart_AllocatesTheSame_WhateverTheLengthOfTheItem(bool byContent) =>
         AllocatesTheSame(byContent ? "C" : "R", Cells, (name, length) => Source(name, length, Cells, byContent));
+
+    /// <summary>The same of the formal and of the RETURNING item of a method (§2023:14.2.3 GR8 to GR10). A method calls no program of the program that invokes it, so the cells that call one
+    /// are left out.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AStatementOnAPart_InAMethod_AllocatesTheSame_WhateverTheLengthOfTheItem(bool byContent) =>
+        AllocatesTheSame(byContent ? "N" : "M", MethodCells, (name, length) => Source(name, length, MethodCells, byContent, methods: true));
+
+    private static readonly (string Form, string Data, string Linkage, string[] Statements)[] MethodCells =
+        [.. Cells.Where(static c => c.Linkage.Length > 0).Select(static c => c with { Statements = [.. c.Statements.Where(static s => s != SliceArgument)] })];
 
     [Fact]
     public void AnActivation_AllocatesTheSame_WhateverTheLengthOfAnArgumentByReference() =>
