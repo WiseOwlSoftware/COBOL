@@ -133,11 +133,11 @@ public sealed class CopyProcessor(
     /// in free form the other.</summary>
     public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats => _inclusionFormats;
 
-    private readonly Dictionary<int, IReadOnlyList<Replacement>> _inclusionReplacements = [];
+    private readonly Dictionary<int, ReplacementSet> _inclusionReplacements = [];
 
     /// <summary>The operands of the REPLACING phrase each inclusion of a library text was brought in with, by inclusion; one brought
     /// in without the phrase has none.</summary>
-    internal IReadOnlyDictionary<int, IReadOnlyList<Replacement>> InclusionReplacements => _inclusionReplacements;
+    internal IReadOnlyDictionary<int, ReplacementSet> InclusionReplacements => _inclusionReplacements;
 
     private readonly List<CopyNameUse> _copyNames = [];
 
@@ -175,11 +175,11 @@ public sealed class CopyProcessor(
     /// <param name="Replacements">The operands of the REPLACING phrase; empty when the statement has none.</param>
     /// <param name="Inclusion">The number of the library text among the run's (<see cref="CommentEntryPin.Inclusion"/>).</param>
     internal readonly record struct OneCopyResult(CopyOutcome Outcome, string Note, string? CopybookPath, MappedText? LibraryText = null,
-        string? TextName = null, string? LibraryName = null, bool Suppress = false, IReadOnlyList<Replacement>? Replacements = null,
+        string? TextName = null, string? LibraryName = null, bool Suppress = false, ReplacementSet? Replacements = null,
         int Inclusion = CommentEntryPins.SourceText)
     {
         /// <summary>Whether the statement's replacing action can change the library text.</summary>
-        public bool Replaces => Replacements is { Count: > 0 };
+        public bool Replaces => Replacements is { IsEmpty: false };
     }
 
     /// <summary>Parse and resolve one COPY statement whose keyword is at <paramref name="copyIdx"/>, parse it
@@ -269,14 +269,15 @@ public sealed class CopyProcessor(
         if (libraryText is null) return NothingIncluded("library text malformed for its byte-order mark");
 
         var edition = Edition;
+        var replacements = ReplacementSet.Of(statement.Replacements);
         var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision,
-            ParagraphWordAsReplaced(statement.Replacements, edition));
+            ParagraphWordAsReplaced(replacements, edition));
         // What the text saved and restored, for the text after the COPY statement: the stack is the compilation group's.
         var copyEnd = mapped.PointAt(Math.Max(afterCopy - 1, copyIdx)).Origin;
         _savedFormats.Add(_inclusionOf.GetValueOrDefault(copyLine.File, CommentEntryPins.SourceText), copyFormats?.Saved, copyLine.Line,
             copyEnd.File == copyLine.File ? copyEnd.Line : copyLine.Line, _referenceFormats[copybookPath].Saved!);
         _inclusionOf[copybookPath] = _inclusions;
-        if (statement.Replacements.Count > 0) _inclusionReplacements[_inclusions] = statement.Replacements;
+        if (statement.Replacements.Count > 0) _inclusionReplacements[_inclusions] = replacements;
         string normalized = normalizedMapped.Text;
         // §2023:7.2.3.3 SR9: "The length of a text-word within pseudo-text and within library text shall be from 1 through
         // 65,535 character positions" (§2002:7.1.2.2 SR11: 322), the library-text half (the pseudo-text half is
@@ -303,7 +304,7 @@ public sealed class CopyProcessor(
         // comment-entries of the replaced text (ParagraphWordAsReplaced), whose COPY is part of the comment-entry
         // (§1985:XII.2.3 SR10).
         var resolved = new OneCopyResult(CopyOutcome.Found, "", copybookPath, normalizedMapped, libraryName, qualifier,
-            statement.Suppress, statement.Replacements, _inclusions);
+            statement.Suppress, replacements, _inclusions);
         if (libraryHoldsCopy && !ConstructRegistry.IsAvailable(edition, Constructs.CopyNestedLibraryText2002))
         {
             if (FindStatementKeyword(Replace(resolved, normalizedMapped, report: false).Text, 0, "COPY", edition) >= 0)
@@ -328,15 +329,15 @@ public sealed class CopyProcessor(
     /// <paramref name="onMatch"/> is told the offset in <paramref name="libraryText"/> of each match (the listing's record).
     /// With <paramref name="report"/> false the action only answers what it does (<see cref="LineMap"/>).</summary>
     internal MappedText Replace(in OneCopyResult copy, MappedText libraryText, bool report, Action<int>? onMatch = null)
-        => ApplyReplacements(libraryText, copy.Replacements ?? [], CopyResultRule, Edition,
+        => ApplyReplacements(libraryText, copy.Replacements ?? ReplacementSet.Empty, CopyResultRule, Edition,
             TextCarrier.DebugLine.IsLine(libraryText.Text), report ? _diagnostics : null, _referenceFormats, onMatch);
 
     /// <summary>The spelling the REPLACING phrase of a COPY statement gives a word of its library text, for the reader of that text to
     /// ask whether the word, once replaced, heads a comment-entry paragraph
     /// (<see cref="LogicalLineConverter.NormalizeToFreeFormMapped"/>); the one replacing action of <see cref="ReplacingMatcher.ApplyReplacements"/> run on that word alone, reporting nothing:
     /// the statement's own replacing action reports. Null for a COPY statement with no REPLACING phrase.</summary>
-    private static Func<string, string>? ParagraphWordAsReplaced(IReadOnlyList<Replacement> replacements, EditionInfo edition)
-        => replacements.Count == 0 ? null
+    private static Func<string, string>? ParagraphWordAsReplaced(ReplacementSet replacements, EditionInfo edition)
+        => replacements.IsEmpty ? null
             : word => ApplyReplacements(MappedText.Identity(word, ""), replacements, CopyResultRule, edition, false, null, null).Text;
 
     /// <summary>The first library other than the default one that a COPY statement of this compilation group named and a

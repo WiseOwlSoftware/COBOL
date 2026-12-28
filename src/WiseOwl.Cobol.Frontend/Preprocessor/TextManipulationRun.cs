@@ -175,6 +175,7 @@ internal sealed class TextManipulationRun
         var block = new List<string>();
         var blockOrigins = new List<LineOrigin>();
         string openStatementText = "";   // the text of a COPY / REPLACE statement still open at a directive line (§2023:7.3.3 SR8b)
+        int asked = 0;                   // the lines of the block that text or the answer before it covers
         // The run of ordinary lines omitted since the last directive line, as written: the false path's text, which shall
         // still be syntactically correct (FalsePathSyntax; §2023:7.2.1).
         var omitted = new List<string>();
@@ -188,10 +189,17 @@ internal sealed class TextManipulationRun
             omittedOrigins.Clear();
         }
 
-        // The text of the COPY / REPLACE statement a directive line would interrupt: what was carried from the last
-        // directive line plus the block accumulated since.
-        string PendingStatementText()
-            => string.Concat(openStatementText, openStatementText.Length > 0 ? "\n" : "", string.Join('\n', block));
+        // The COPY / REPLACE statement a directive line would interrupt, asked of the text since the statement began: what the last
+        // question left open, and the lines of the block accumulated since.
+        (string Keyword, int Start, bool InPseudoText)? OpenStatement()
+        {
+            string text = string.Concat(openStatementText, openStatementText.Length > 0 && block.Count > asked ? "\n" : "",
+                string.Join('\n', block.Skip(asked)));
+            var open = StatementCursor.OpenStatementAt(text, _edition);
+            openStatementText = open is { } within ? text[within.Start..] : "";
+            asked = block.Count;
+            return open;
+        }
 
         void Flush()
         {
@@ -199,6 +207,7 @@ internal sealed class TextManipulationRun
             var blockText = new MappedText(string.Join('\n', block), blockOrigins.ToArray());
             block.Clear();
             blockOrigins.Clear();
+            asked = 0;
             _flushBase = _renderBase + output.Count;
             MappedText expanded = _copy.ExpandCopiesOneLevel(blockText, _alreadyIncluded, _depth, division, RenderCopybook);
             output.AddRange(expanded.Text.Split('\n'));
@@ -216,10 +225,10 @@ internal sealed class TextManipulationRun
 
             // §2023:7.3.3 SR8b for the one directive this stage never sees: logical conversion discarded a
             // >>SOURCE FORMAT line (§2023:6.5 GR1) and left this blank one, so the line is asked of the map of the text it
-            // was read from. The block is not flushed (the discarded line takes nothing from the text)
-            // so the question is asked of the statement text without consuming it; the next directive line asks it again.
+            // was read from. The block is not flushed (the discarded line takes nothing from the text), and the next directive line
+            // asks again of a statement that is still open.
             if (trimmed.Length == 0 && _copy.IsDiscardedFormatDirective(origin.Origin)
-                && StatementCursor.OpenStatementAt(PendingStatementText(), _edition) is { } within)
+                && OpenStatement() is { } within)
                 _diag.WithinStatement(within.Keyword, within.InPseudoText);
 
             // COBOL-85 has no compiler directive lines (§1985:III.2 GRL4.3): a line there that begins `>>`
@@ -228,7 +237,7 @@ internal sealed class TextManipulationRun
             // (§1985:XII.3.3 SR3, SR4), not a directive for §2023:7.3.3 SR8b / §2023:7.2.4.3 SR10 to refuse. Outside
             // pseudo-text the line stays the one this loop gates: COBOL0900 names the directive.
             if (!_edition.HasCompilerDirectives && trimmed.StartsWith(">>", StringComparison.Ordinal)
-                && StatementCursor.OpenStatementAt(PendingStatementText(), _edition) is { InPseudoText: true })
+                && OpenStatement() is { InPseudoText: true })
             {
                 if (_selection.Emitting) { block.Add(line); blockOrigins.Add(origin); }
                 else { Flush(); output.Add(""); outputOrigins.Add(origin.AsOmitted()); }
@@ -258,13 +267,7 @@ internal sealed class TextManipulationRun
             // end of it (no separator period yet) has this directive inside it. The question is asked of the text
             // since the statement began (carried across directive lines, so a statement split by several is
             // reported at each) and the directive then takes effect like any other (superset-continue).
-            openStatementText = PendingStatementText();
-            if (StatementCursor.OpenStatementAt(openStatementText, _edition) is { } open)
-            {
-                _diag.WithinStatement(open.Keyword, open.InPseudoText);
-                openStatementText = openStatementText[open.Start..];
-            }
-            else openStatementText = "";
+            if (OpenStatement() is { } open) _diag.WithinStatement(open.Keyword, open.InPseudoText);
 
             // A directive ends the current emitting block (a COPY can never span a directive line). Flush first,
             // so the block's copybooks' own directives (a copybook >>DEFINE / >>IF) have already run: the

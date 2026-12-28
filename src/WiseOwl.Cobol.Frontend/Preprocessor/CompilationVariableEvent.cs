@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -47,9 +48,16 @@ public static class CompilationVariableTimeline
     /// in a case-insensitive manner" (§2023:8.1.3.2 GR3a).</summary>
     public static CompilationVariableEvent? DefinitionAt(
         this DirectiveTimeline<CompilationVariableEvent> timeline, string name, int siteLine) =>
-        timeline.TryLastInEffectBefore(siteLine, ev => ev.Line, out var last,
-            ev => !ev.Refused && CobolNames.Same(ev.Name, name))
+        timeline.Of(name).TryLastInEffectBefore(siteLine, ev => ev.Line, out var last, ev => !ev.Refused)
         && last.Value is not null ? last : null;
+
+    /// <summary>The events of one name, a timeline of its own: a program can define any number of names.</summary>
+    private static DirectiveTimeline<CompilationVariableEvent> Of(this DirectiveTimeline<CompilationVariableEvent> timeline, string name) =>
+        s_byName.GetValue(timeline, all => all.By(ev => (string[])[ev.Name], CobolNames.Comparer))
+            .GetValueOrDefault(name, DirectiveTimeline<CompilationVariableEvent>.Empty);
+
+    private static readonly ConditionalWeakTable<DirectiveTimeline<CompilationVariableEvent>,
+        Dictionary<string, DirectiveTimeline<CompilationVariableEvent>>> s_byName = [];
 
     /// <summary>What a use of <paramref name="name"/> at <paramref name="siteLine"/> stands on: its
     /// <see cref="DefinitionAt">definition</see> when it has one; else the refusal when the last directive in effect
@@ -58,7 +66,7 @@ public static class CompilationVariableTimeline
     public static CompilationVariableEvent? StandingAt(
         this DirectiveTimeline<CompilationVariableEvent> timeline, string name, int siteLine) =>
         timeline.DefinitionAt(name, siteLine)
-        ?? (timeline.TryLastInEffectBefore(siteLine, ev => ev.Line, out var last, ev => CobolNames.Same(ev.Name, name))
+        ?? (timeline.Of(name).TryLastInEffectBefore(siteLine, ev => ev.Line, out var last)
             && last.Refused ? last : null);
 
     /// <summary>The table the <c>&gt;&gt;DEFINE</c> directive lines <paramref name="directiveLines"/> state, read at the edition
