@@ -3340,7 +3340,6 @@ static WiseOwl.Cobol.Runtime.IO.CobolReport.NumericControlEqual(string! a, strin
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterActivationReturn() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterUseProcedure(object! useScope, int action) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolSort.FillTo(WiseOwl.Cobol.Runtime.IO.TransferRecord record, int width, bool national) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
-static WiseOwl.Cobol.Runtime.IO.CobolSort.UsingRecord(string! file, WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout![]! layouts, bool fixedForm) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingForm(WiseOwl.Cobol.Runtime.IO.TransferRecord record, WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout![]! givingLayouts, WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout![]! sortLayouts, int width, bool national) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingRefused(string! name, string! file, string! status, bool hasStatusItem) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturned(string! name) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
@@ -3354,6 +3353,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.TerminateAfterActivation(string? termi
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TransferOpened(string! name, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.UseProcedureExited(object! useScope) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.UsingEnded(string! name, string! file) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolSort.UsingRecord(string! file, WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout![]! layouts, bool fixedForm) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CommitItem.AnyLengthFormal(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, WiseOwl.Cobol.Runtime.Control.CellPointer? at, int bytesPerPosition) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Area(WiseOwl.Cobol.Runtime.Control.CellPointer? at, int offset, int width, int component, int components, bool ofContainer, bool ofArgument) -> WiseOwl.Cobol.Runtime.IO.CommitItem
 static WiseOwl.Cobol.Runtime.IO.CommitItem.Formal(WiseOwl.Cobol.Runtime.Control.ManagedPointer! carrier, WiseOwl.Cobol.Runtime.Control.CellPointer? at, int width, int components) -> WiseOwl.Cobol.Runtime.IO.CommitItem

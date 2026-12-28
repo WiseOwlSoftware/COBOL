@@ -2679,19 +2679,6 @@
       ]
     },
     {
-      "name": "FixedFormRecord",
-      "parameters": [
-        {
-          "name": "file",
-          "optional": false
-        },
-        {
-          "name": "layouts",
-          "optional": false
-        }
-      ]
-    },
-    {
       "name": "GivingForm",
       "parameters": [
         {
@@ -2699,7 +2686,11 @@
           "optional": false
         },
         {
-          "name": "layouts",
+          "name": "givingLayouts",
+          "optional": false
+        },
+        {
+          "name": "sortLayouts",
           "optional": false
         },
         {
@@ -2966,6 +2957,23 @@
         },
         {
           "name": "file",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "UsingRecord",
+      "parameters": [
+        {
+          "name": "file",
+          "optional": false
+        },
+        {
+          "name": "layouts",
+          "optional": false
+        },
+        {
+          "name": "fixedForm",
           "optional": false
         }
       ]

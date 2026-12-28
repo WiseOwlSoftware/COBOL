@@ -174,6 +174,7 @@ public sealed class RunUnitProtocolSequentialTests : SequentialCommitControlHarn
             for (int i = 1; i < target; i++) Assert.Equal("00", Read(c, out _));
             Assert.Equal("00", Read(c, out var passed, advancing: true));
             Assert.Equal($"r{target + 1}xx", passed);
+            Assert.Null(c.Transactions.Commit());                           // gives back the locks of its READs
 
             Assert.Null(a.Transactions.Rollback());
             var d = backward ? b : Open(f, form, FileOpenMode.IO);

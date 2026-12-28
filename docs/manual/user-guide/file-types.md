@@ -55,6 +55,11 @@ not written. It can be read and written by any text editor. Reading a line longe
 a record that holds a character the file cannot take is status `71` on a WRITE or REWRITE. A line sequential file is a
 COBOL 2023 element, so compile it at `--std 2023` (the default).
 
+Describe every item of the record as text. An ordinary group is an alphanumeric record, and its bytes are its
+characters: a binary or packed item in it, or a national item (`PIC N`, two bytes for each character), puts bytes in the
+line that are not text, and the WRITE is status `71`. For national text, describe the record as a national item or as a
+group with `GROUP-USAGE IS NATIONAL`; a mixed record can MOVE its national item to an alphanumeric one before the WRITE.
+
 ## Relative files
 
 A relative file is a set of numbered record slots. The RELATIVE KEY data item holds the slot number: it selects the
