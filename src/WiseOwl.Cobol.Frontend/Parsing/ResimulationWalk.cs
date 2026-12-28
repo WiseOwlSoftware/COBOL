@@ -324,11 +324,14 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     private bool WordChangesNothing(ATNConfigSet configs, IntervalSet tokens, int type)
     {
         if (!tokens.Contains(type)) return false;
-        var after = TokensOf(Step(configs, type));
         var without = new IntervalSet();
         without.AddAll(tokens);
         without.Remove(type);
-        return after.Count > 0 && after.Equals(without);
+        // A word that can end the statement would have each closure leave every statement around it, so the closure stops at the first token the parse did not admit before.
+        (_onlyWithin, _leftIt) = (without, false);
+        var after = TokensOf(Step(configs, type));
+        _onlyWithin = null;
+        return !_leftIt && after.Count > 0 && after.Equals(without);
     }
 
     /// <summary>A walk over <paramref name="closed"/>, a construct the parser has completed, re-run from its rule's
@@ -741,6 +744,11 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return true;
     }
 
+    /// <summary>The tokens a closure may come to, null for any; it stops, and <see cref="_leftIt"/> says so, at a state that takes another.</summary>
+    private IntervalSet? _onlyWithin;
+
+    private bool _leftIt;
+
     private ATNConfigSet Close(IEnumerable<ATNConfig> seeds)
     {
         var closed = new ATNConfigSet(fullCtx: true);
@@ -764,6 +772,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// closure began in (<paramref name="depth"/> 0) and, for one that reads no context, everywhere.</summary>
     private void Reach(ATNConfig config, ATNConfigSet closed, HashSet<Place> reached, bool predicates, int depth)
     {
+        if (_onlyWithin is not null && _leftIt) return;
         if (config.state is RuleStopState)
         {
             if (!reached.Add(new Place(config.state.stateNumber, config.context, config.alt, depth, predicates))) return;
@@ -774,7 +783,11 @@ internal sealed class ResimulationWalk : ParserATNSimulator
                     Reach(new ATNConfig(atn.states[config.context.GetReturnState(i)], config.alt, config.context.GetParent(i), config.semanticContext), closed, reached, predicates, Math.Max(depth, 0) - 1);
             return;
         }
-        if (!config.state.OnlyHasEpsilonTransitions) closed.Add(config, mergeCache);
+        if (!config.state.OnlyHasEpsilonTransitions)
+        {
+            closed.Add(config, mergeCache);
+            if (_onlyWithin is not null && !IsWithin(_onlyWithin, config.state)) _leftIt = true;
+        }
         for (int i = 0; i < config.state.NumberOfTransitions; i++)
         {
             var step = config.state.Transition(i);
@@ -782,6 +795,13 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             if (GetEpsilonTarget(config, step, asks, inContext: depth == 0, fullCtx: true, treatEofAsEpsilon: false) is { } target)
                 Reach(target, closed, reached, asks, step is Antlr4.Runtime.Atn.RuleTransition && depth >= 0 ? depth + 1 : depth);
         }
+    }
+
+    private static bool IsWithin(IntervalSet tokens, ATNState state)
+    {
+        for (int i = 0; i < state.NumberOfTransitions; i++)
+            if (state.Transition(i) is { IsEpsilon: false } t && t is not NotSetTransition && t.Label is { } label && label.Subtract(tokens).Count > 0) return false;
+        return true;
     }
 
     /// <summary>What the closed configurations show at the refused token: every call of the error production on a
