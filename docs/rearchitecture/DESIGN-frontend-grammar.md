@@ -1363,6 +1363,11 @@ reference formats, and the only place source comments are recognized. Its model:
   (`MOVE "B" TO` then `A.`): the reference format's reading wins, the word is a header and the report is the missing period
   at it (COBOL3735 "begins in area A" stays the report for every area-A operand that writes no header). From COBOL-2002 on the
   set is empty and the parse and its diagnostics are unchanged.
+  **What else a source forgot and its tokens prove** the stream carries the same way (`VirtualTokens`), put there by `NewParser`
+  before the periods: the end marker of a class, interface, factory, object or method definition (`MissingEndMarkers`), the end
+  marker of a program or function another unit follows (`MissingProgramMarkers`; reported by the passes that judge the units, to
+  which `EndMarkerCst.WrittenEnd` shows a virtual marker as none), and the ENVIRONMENT or DATA DIVISION header before a section of
+  that division (`MissingDivisionHeaders`). The parse meets no fault there and needs no recovery.
   **The one half the pass cannot ask is the CONTINUATION line**: X3.23-1985 also requires "Area A of a
   continuation line must be blank" (§1985:IV.7.2.2; VCR row 7.35), the same
   `fixed-form-text-in-area-a-2002` row. A continued literal's tail is no token's start, and a resultant position has no

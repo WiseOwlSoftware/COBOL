@@ -8,10 +8,11 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// An ENVIRONMENT or DATA DIVISION header that a source element forgot, as a fact of the token stream. The general formats print each section of those divisions after the header of
-/// its division (ISO §2023:12.2, §2023:13.2.1), so where a section header stands and its division's is not written, that header is missing there. The stream then carries it
+/// its division (ISO §2023:12.2.1, §2023:13.2.1), so where a section header stands and its division's is not written, that header is missing there. The stream then carries it
 /// (<see cref="VirtualTokens"/>), so the parse reads the sections as the author meant them, and the fault is reported once, at the section (<see cref="Report"/>).
 /// <para>A section after a later division is one out of place, and a section after a header whose word names no division is under that header (<see cref="DivisionHeaderReading"/>):
-/// neither lacks a header. In the PROCEDURE DIVISION the word before SECTION is a procedure-name.</para>
+/// neither lacks a header. In the PROCEDURE DIVISION the word before SECTION is a procedure-name. A section named inside an entry (INITIALIZE WORKING-STORAGE SECTION of the
+/// OPTIONS paragraph, §2023:11.9.10.2) is no header: that one begins after a separator period.</para>
 /// </summary>
 /// <param name="At">The first word of the section header.</param>
 /// <param name="Division">The name of the division.</param>
@@ -24,14 +25,14 @@ internal sealed record MissingDivisionHeaders(IToken At, string Division)
         var found = new List<MissingDivisionHeaders>();
         var inserted = new List<(int Before, IToken Token)>();
         int reached = CobolLexer.IDENTIFICATION;   // the last division of the source element whose header is written or inserted
-        IToken? previous = null;
+        IToken? before = null, previous = null;
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF }; token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
             if (BeginsElement(token)) reached = CobolLexer.IDENTIFICATION;
             else if (token.Type == CobolLexer.DIVISION && previous is not null)
                 reached = previous.Type is CobolLexer.IDENTIFICATION or CobolLexer.ENVIRONMENT or CobolLexer.DATA ? previous.Type : CobolLexer.PROCEDURE;
             else if (token.Type == CobolLexer.SECTION && previous is { } section && DivisionHeaderReading.DivisionOfSection(section.Type) is { } division
-                     && (reached == CobolLexer.IDENTIFICATION || reached == CobolLexer.ENVIRONMENT && division == CobolLexer.DATA))
+                     && before is { Type: CobolLexer.DOT } && (reached == CobolLexer.IDENTIFICATION || reached == CobolLexer.ENVIRONMENT && division == CobolLexer.DATA))
             {
                 string name = DivisionHeaderReading.NameOf(division);
                 found.Add(new(section, name));
@@ -40,12 +41,12 @@ internal sealed record MissingDivisionHeaders(IToken At, string Division)
                 Put(section, CobolLexer.DOT, ".");
                 reached = division;
             }
-            previous = token;
+            (before, previous) = (previous, token);
         }
         VirtualTokens.Insert(stream, inserted);
         return found;
 
-        void Put(IToken before, int type, string text) => inserted.Add((before.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(before), type, text)));
+        void Put(IToken next, int type, string text) => inserted.Add((next.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(next), type, text)));
 
         // The header of the paragraph that begins a source element, which stands between two periods.
         bool BeginsElement(IToken token) => token.Type == CobolLexer.PROGRAM_ID

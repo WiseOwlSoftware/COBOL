@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// A division whose header is not written before its first section is one fault, reported where the section begins. ISO §2023:5.2.1: "The words, phrases, clauses, punctuation, and operands
-/// in each general format shall be written in the compilation group in the sequence given in the general format", and the format of a division begins with its header (§2023:12.2,
+/// in each general format shall be written in the compilation group in the sequence given in the general format", and the format of a division begins with its header (§2023:12.2.1,
 /// §2023:13.2.1). Every section, and every entry in it, is read as it would be with the header.
 /// </summary>
 public sealed class MissingDivisionHeaderTests : WiseOwlCobolTestBase
@@ -46,6 +46,15 @@ public sealed class MissingDivisionHeaderTests : WiseOwlCobolTestBase
     [InlineData(new[] { 3 })]
     public void NothingElseOfTheProgramIsReported(int[] absent)
         => Assert.All(new[] { 85, 2002, 2014, 2023 }, edition => Assert.Single(Judge(edition, absent).Errors));
+
+    /// <summary>The INITIALIZE clause of the OPTIONS paragraph names a section (§2023:11.9.10.2) and heads none.</summary>
+    [Theory]
+    [InlineData("WORKING-STORAGE")]
+    [InlineData("LOCAL-STORAGE")]
+    [InlineData("SCREEN")]
+    public void ASectionNamedInTheOptionsParagraph_LacksNoHeader(string section)
+        => Assert.Empty(RecoverySources.Errors(
+            $"IDENTIFICATION DIVISION.\nPROGRAM-ID. MDO.\nOPTIONS. INITIALIZE {section} SECTION TO BINARY ZEROES.\nPROCEDURE DIVISION.\nP1.\nSTOP RUN.\n", 2023));
 
     [Theory]
     [InlineData(85)]
