@@ -1729,7 +1729,9 @@ target:
   the recovery asks it before anything else: a rule that failed ends where the definition around it ends, no END that ends something else is taken for its marker, and no resynchronization passes it. So a
   word that begins no sentence is reported and its sentence skipped, the paragraph and the method going on; an END DECLARATIVES that nothing opened, or a declarative portion that has no end, is reported
   where it stands. A marker or a header paragraph without its period is given one before the next header or marker (`MissingPeriodStream`, COBOL0307), at every edition and in both forms. A contained program whose container's
-  marker shows that it lacks its own is given one (`MissingEndMarkers`, a virtual token, which `EndMarkerPass` counts as none and reports as COBOL2793), so the parse tree has the nest that the text shows.
+  marker shows that it lacks its own is given one (`MissingProgramMarkers`, a virtual token, which `EndMarkerPass` counts as none and reports as COBOL2793), so the parse tree has the nest that the text shows.
+  Two rules of `CobolErrorStrategy` carry this for every construct: `SkipsWhatBeginsNoSentence` for a sentence nothing begins, in a declarative section as in a paragraph, and `EndsWhereItsTextDoes` for a rule that
+  failed, a definition or a declarative portion or section (ISO §2023:14.3).
   A marker with a wrong word in it (`END PROGRM P2.`) is told by its last word, the name of an open definition: it is reported once, and is not a missing one. The header of a definition is never skipped as a stray word.
 - **A scope terminator after a wrong word belongs to the statement before the word** (§2023:14.5.3.2 GR1; `CobolErrorStrategy.UnterminatedBefore`), so the statement around it keeps its own terminator and its phrases.
 - ⛔ **What follows the period of an unclosed statement is no second fault** (`RecoveryLedger.ContinuesAStatementReportedUnclosed`). The phrases and the terminators of the statement reported by COBOL2996, and of each

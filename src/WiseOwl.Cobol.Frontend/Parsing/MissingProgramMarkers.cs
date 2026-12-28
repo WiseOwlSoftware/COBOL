@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -46,27 +47,19 @@ internal static class MissingProgramMarkers
     private readonly record struct Step(IToken At, IToken? Name, int Kind, bool Opens, bool IsContained = false, bool IsGlobal = false, bool CallsNested = false);
 
     /// <summary>Inserts the markers into <paramref name="stream"/>, a filled stream that no parse has consumed. A text that has its markers gets none.</summary>
-    internal static void InsertInto(CommonTokenStream stream)
+    internal static void InsertInto(CommonTokenStream stream, CobolWordsMap words)
     {
         var inserted = new List<(int Before, IToken Token)>();
-        foreach (var run in Runs(stream))
+        foreach (var run in Runs(stream, words))
             foreach (var unit in Units(run))
                 if (!unit.IsEnded && unit.EndsBefore is { } next)
-                {
-                    Put(next, CobolLexer.END, "END");
-                    Put(next, unit.Kind, unit.Kind == CobolLexer.PROGRAM ? "PROGRAM" : "FUNCTION");
-                    Put(next, unit.Name.Type, WrittenSource.Of(unit.Name));
-                    Put(next, CobolLexer.DOT, ".");
-                }
+                    inserted.AddRange(MissingEndMarkers.Marker(next, unit.Kind, unit.Name));
         // Units that end at one place: the innermost, which is the last written, ends first.
         VirtualTokens.Insert(stream, [.. inserted.OrderBy(static i => i.Before)]);
-
-        void Put(IToken before, int type, string text) =>
-            inserted.Add((before.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(before), type, text)));
     }
 
     /// <summary>The headers and end markers of each run of programs and functions, which a class or an interface ends: it stands in no program.</summary>
-    private static List<List<Step>> Runs(CommonTokenStream stream)
+    private static List<List<Step>> Runs(CommonTokenStream stream, CobolWordsMap words)
     {
         var runs = new List<List<Step>> { new() };
         IToken? before = null, previous = null;
@@ -85,7 +78,14 @@ internal static class MissingProgramMarkers
                 run.Add(new(division ?? token, name, token.Type == CobolLexer.PROGRAM_ID ? CobolLexer.PROGRAM : CobolLexer.FUNCTION, Opens: true));
             }
             else if (previous is { Type: CobolLexer.END } && token.Type is (CobolLexer.PROGRAM or CobolLexer.FUNCTION))
-                run.Add(new(previous, TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name ? name : null, token.Type, Opens: false));
+            {
+                if (!DefinitionExtents.NamesNoDefinition(stream, token))
+                    run.Add(new(previous, TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name ? name : null, token.Type, Opens: false));
+            }
+            // A marker with a wrong word in it ends the definition whose name it writes: it is another fault, and the marker is not missing.
+            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken
+                     && run.Exists(s => s.Opens && string.Equals(s.Name?.Text, broken.Text, StringComparison.OrdinalIgnoreCase)))
+                run.Add(new(previous, broken, CobolLexer.PROGRAM, Opens: false));
             else if (token.Type is (CobolLexer.COMMON or CobolLexer.GLOBAL) && run is [.., { Opens: true } unit])
                 run[^1] = token.Type == CobolLexer.COMMON ? unit with { IsContained = true } : unit with { IsGlobal = true };
             else if (token.Type == CobolLexer.LENGTH && previous is { Type: CobolLexer.ANY } && run is [.., { Opens: true, Kind: CobolLexer.PROGRAM } receiver])
