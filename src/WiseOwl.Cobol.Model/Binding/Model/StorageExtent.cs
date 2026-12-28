@@ -272,7 +272,8 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         !(item.IsDynamicLength || item.IsAnyLength || VariableLengthCompatibility.IsVariableLength(item))
         && item.Pic is not { Usage: Usage.National or Usage.Bit } && !item.HasBitDescendant;
 
-    private static DataItem AreaOf(DataItem item)
+    /// <summary>The storage area <paramref name="item"/> lies in (<see cref="Area"/>), whether or not its place in it is provable.</summary>
+    internal static DataItem AreaOf(DataItem item)
     {
         DataItem root = item.Root;
         return root.Class?.Canonical ?? root;

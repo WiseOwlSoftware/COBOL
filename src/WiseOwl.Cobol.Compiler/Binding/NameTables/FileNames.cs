@@ -23,7 +23,7 @@ internal enum NameReach
 }
 
 /// <summary>The file-names of one source element: its
-/// own, the containers' GLOBAL ones with the nearer declarations that hide them, every container's file, the SELECTed files
+/// own, the containers' GLOBAL ones with the nearer declarations that hide them (<see cref="InheritedGlobals.Declarations"/>), the SELECTed files
 /// §2023:12.4.5.2 SR2 and SR3 screen, the first description of each file-name, and the record-key-names its file control entries
 /// declare. The element's table composes it (<see cref="SymbolTable.Files"/>); it enters each declaration through the
 /// element's <see cref="ElementEntries"/> and writes the file and inheritance slices it was made over, never the
@@ -35,18 +35,6 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// declaration of a spelling is the one a reference finds).</summary>
     private readonly Dictionary<CobolName, FileModel> _ownFiles = [];
 
-    /// <summary>The containers' GLOBAL file-names, nearest container first (the first of a spelling stands), known before
-    /// the element binds (<see cref="InheritFiles"/>).</summary>
-    private readonly Dictionary<CobolName, FileModel> _inheritedFiles = [];
-
-    /// <summary>Every file of every containing program, GLOBAL or not, nearest container first (<see cref="InheritFiles"/>):
-    /// the chain <see cref="FilesOfContainingChain"/> reads.</summary>
-    private readonly List<FileModel> _containerFiles = [];
-
-    /// <summary>Every container's GLOBAL file, nearest container first, a farther one of a nearer one's spelling included: the files
-    /// a file-name qualifier is applied over (<see cref="FileQualifies"/>, §1985:X.1.3.8.2 GR1).</summary>
-    private readonly List<FileModel> _inheritedGlobalFiles = [];
-
     /// <summary>The files this element's OWN file control entries select, by file-name: the subjects of §2023:12.4.5.2 SR2 (one
     /// SELECT per file-name) and SR3 (each needs an FD or SD). Not <see cref="_ownFiles"/>, which also holds the models an FD
     /// or SD synthesizes; a class-level FILE-CONTROL, which §2023:12.4.3 SR1 forbids, is not screened.</summary>
@@ -57,7 +45,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
 
     /// <summary>The containers' GLOBAL file of <paramref name="key"/>'s spelling, hidden or not, or null
     /// (<see cref="Declarations.InheritedFile"/>).</summary>
-    internal FileModel? InheritedFileNamed(CobolName key) => _inheritedFiles.GetValueOrDefault(key);
+    internal FileModel? InheritedFileNamed(CobolName key) => inherited.Nearest(key, static d => d.Files.FirstOrDefault());
 
     /// <summary>Declares a file-name of this element: the file joins the slice in the order written and the table under
     /// <paramref name="name"/>; <paramref name="selected"/> marks a SELECT that §2023:12.4.5.2 SR2 and SR3 screen.</summary>
@@ -70,6 +58,8 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
         foreach (var clause in file.AlternateKeyNames)
             if (clause.Source is { } alternate) entries.Enter(NameClass.RecordKeyName, alternate.Name, NameKeys.PositionOf(clause.At), alternate);
         files.Declare(file);
+        foreach (var key in RecordKeyNamesDeclared(file))
+            (_ownKeyedFiles.TryGetValue(key, out var keyed) ? keyed : _ownKeyedFiles[key] = []).Add(file);
         _ownFiles[NameKeys.Key(name)] = file;
         if (selected) _selectedFiles[NameKeys.Key(name)] = file;
     }
@@ -80,21 +70,9 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// qualifier of its records, <see cref="FileQualifies"/>).</summary>
     internal FileModel? FileNamed(CobolName name, NameReach reach) =>
         _ownFiles.TryGetValue(name, out var own) ? own
-        : reach != NameReach.Own && _inheritedFiles.TryGetValue(name, out var container)
+        : reach != NameReach.Own && InheritedFileNamed(name) is { } container
             && (reach == NameReach.Qualifier || !nearerHides(name.Word, [], inherited.FileDepth(container))) ? container
         : null;
-
-    /// <summary>Every file visible in this element: its own, then each inherited one whose spelling it does not declare itself.</summary>
-    internal IEnumerable<FileModel> VisibleFiles
-    {
-        get
-        {
-            foreach (var file in _ownFiles.Values) yield return file;
-            foreach (var (name, file) in _inheritedFiles)
-                if (!_ownFiles.ContainsKey(name))
-                    yield return file;
-        }
-    }
 
     /// <summary>The file that holds <paramref name="record"/> (<see cref="FileModel.HoldsRecord"/>: reference identity, never its
     /// spelling): this element's own files in the order declared, then every container's GLOBAL one, so a contained program's
@@ -106,35 +84,55 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// pass's probe of the same WRITE both ask it here, in the element's scope, a method's included.</summary>
     internal FileModel? FileWhoseRecordIs(DataItem record)
     {
-        foreach (var file in files.Declared)
-            if (file.HoldsRecord(record)) return file;
-        foreach (var file in _inheritedGlobalFiles)
-            if (file.HoldsRecord(record)) return file;
-        return null;
+        return record.RecordOfFile is { } file && (files.Declares(file) || inherited.FileDepth(file) > 0) ? file : null;
     }
 
-    /// <summary>The files whose LINAGE-COUNTER a reference here can name: of each file-name's files in the set of names
-    /// (<see cref="FilesInNameSet"/>), the nearest that has the register. A declaration of the file-name with no LINAGE
+    /// <summary>The files whose LINAGE-COUNTER an unqualified reference here can name, up to two of them (the register is named only when one is there): of each file-name's files in the set of names,
+    /// the nearest that has the register. A declaration of the file-name with no LINAGE
     /// clause declares no LINAGE-COUNTER, so it hides none of a container's GLOBAL one (§2023:8.4.6.2.1 GR1-GR3, §2023:8.4.6.2.6;
-    /// §1985:X.1.3.8.2).</summary>
-    internal IEnumerable<FileModel> LinageCounterFiles =>
-        FilesInNameSet.Where(f => f.Linage is not null)
-            .GroupBy(f => NameKeys.Key(f.CobolName))
-            .Select(g => g.MinBy(inherited.FileDepth)!);
+    /// §1985:X.1.3.8.2). With <paramref name="everyVisible"/> false the nearest source element that has such a file is asked alone.</summary>
+    internal IReadOnlyList<FileModel> LinageCounterFiles(bool everyVisible)
+    {
+        List<FileModel> counted = [.. _ownFiles.Values.Where(static f => f.Linage is not null)];
+        if (!everyVisible) return counted.Count > 0 ? counted : inherited.Container?.LinageFiles?.Members ?? [];
+        foreach (var file in GlobalTier<FileModel>.All(inherited.Container?.LinageFiles))
+        {
+            if (counted.Count > 1) break;
+            if (!counted.Exists(f => NameKeys.Key(f.CobolName) == NameKeys.Key(file.CobolName))) counted.Add(file);
+        }
+        return counted;
+    }
 
-    /// <summary>The file of <see cref="LinageCounterFiles"/> that the file-name <paramref name="qualifier"/> qualifies, or null.</summary>
+    /// <summary>The file with a LINAGE-COUNTER that the file-name <paramref name="qualifier"/> qualifies, the nearest of the spelling that has the register, or null.</summary>
     internal FileModel? LinageCounterFileNamed(string qualifier)
     {
         var key = NameKeys.Key(qualifier);
-        return LinageCounterFiles.FirstOrDefault(f => NameKeys.Key(f.CobolName) == key);
+        return _ownFiles.TryGetValue(key, out var own) && own.Linage is not null ? own
+            : inherited.Nearest(key, static d => d.Files.Find(static f => f.Linage is not null));
     }
 
-    /// <summary>Every file of this element and of each containing program, GLOBAL or not, shadowed or not: this element's own
-    /// files, then each container's, nearest first. A container's file need not be GLOBAL for an item it names
-    /// (its FILE STATUS item, made visible by the item's own GLOBAL clause) to be referenced here, so a question about such
-    /// an item's role reads this chain, not <see cref="VisibleFiles"/>.</summary>
-    internal IEnumerable<FileModel> FilesOfContainingChain =>
-        files.Declared.Concat(_containerFiles);
+    /// <summary>Whether the LINAGE clause <paramref name="file"/>'s entry writes was refused there.</summary>
+    internal static bool IsLinageRefused(FileModel file) => file is { LinageWritten: true, Linage: null };
+
+    /// <summary>The files of this element and of each containing program, GLOBAL or not, whose LINAGE clause was refused where it is written.</summary>
+    internal IEnumerable<FileModel> RefusedLinageFiles =>
+        files.Declared.Where(IsLinageRefused).Concat(GlobalTier<FileModel>.All(inherited.Container?.RefusedLinageFiles));
+
+    /// <summary>Whether the FILE STATUS clause of a file of this element or of a containing program, GLOBAL or not, names an item.</summary>
+    internal bool HasFileStatusItems => OwnFileStatusItems.Count != 0 || inherited.Container is { FileStatusItems.IsEmpty: false };
+
+    /// <summary>Whether the FILE STATUS clause of a file of this element or of a containing program names <paramref name="item"/>. A container's file need not be GLOBAL for its status
+    /// item, made visible by the item's own GLOBAL clause, to be referenced here.</summary>
+    internal bool IsFileStatusItem(DataItem item) => OwnFileStatusItems.Contains(item) || inherited.Container?.FileStatusItems.Contains(item) == true;
+
+    /// <summary>The items this element's FILE STATUS clauses name, asked of the procedure division's statements, when every clause is resolved.</summary>
+    private HashSet<DataItem> OwnFileStatusItems =>
+        field ??= files.Declared.Select(static f => f.FileStatusItem).OfType<DataItem>().ToHashSet<DataItem>(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The containers' GLOBAL files under commit control that a file-name of this element's can name: no nearer file of the spelling hides them.</summary>
+    internal IEnumerable<FileModel> InheritedCommitFiles =>
+        GlobalTier<FileModel>.All(inherited.Container?.CommitFiles)
+            .Where(f => NameKeys.Key(f.CobolName) is var key && !_ownFiles.ContainsKey(key) && ReferenceEquals(InheritedFileNamed(key), f));
 
     /// <summary>The element's own files, one per file-name (the last declared of a spelling).</summary>
     internal IEnumerable<FileModel> OwnFiles => _ownFiles.Values;
@@ -178,10 +176,7 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     internal FileModel? ContainerLocalFileSpelled(WrittenDataName operand)
     {
         if (operand.Qualifiers.Count != 0) return null;
-        var key = NameKeys.Key(operand.Name);
-        foreach (var f in inherited.ContainerLocalFiles)
-            if (NameKeys.Key(f.CobolName) == key) return f;
-        return null;
+        return inherited.Nearest(NameKeys.Key(operand.Name), static d => d.LocalFiles.FirstOrDefault());
     }
 
     /// <summary>Whether <paramref name="qualifier"/>, the outermost qualifier of a data reference, is the file-name of the file that
@@ -194,29 +189,14 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     {
         var key = NameKeys.Key(qualifier);
         if (_ownFiles.TryGetValue(key, out var own) && own.HoldsRecord(root)) return true;
-        foreach (var file in _inheritedGlobalFiles)
-            if (NameKeys.Key(file.CobolName) == key && file.HoldsRecord(root)) return true;
-        return false;
+        return root.RecordOfFile is { } file && inherited.FileDepth(file) > 0 && NameKeys.Key(file.CobolName) == key;
     }
 
     /// <summary>Whether <paramref name="word"/> is a file-name <see cref="FileQualifies"/> asks a record of.</summary>
     internal bool IsQualifyingFileName(string word)
     {
         var key = NameKeys.Key(word);
-        return _ownFiles.ContainsKey(key) || _inheritedFiles.ContainsKey(key);
-    }
-
-    /// <summary>The containers' GLOBAL file-names join the table (§2023:13.18.27.4 GR1), the nearest first; their depths, record
-    /// areas and non-GLOBAL files are the inheritance slice's (<see cref="InheritedGlobals.AddContainerFiles"/>).</summary>
-    internal void InheritFiles(IReadOnlyList<FileModel> files, IReadOnlyCollection<DataItem> globalRoots, int depth)
-    {
-        _containerFiles.AddRange(files);
-        foreach (var file in inherited.AddContainerFiles(files, globalRoots, depth))
-        {
-            _inheritedGlobalFiles.Add(file);
-            _inheritedFiles.TryAdd(NameKeys.Key(file.CobolName), file);
-            inherited.SetFileDepth(file, depth);   // a farther file of a nearer one's spelling too: its records' and record keys' names are in the set at its depth
-        }
+        return _ownFiles.ContainsKey(key) || InheritedFileNamed(key) is not null;
     }
 
     /// <summary>Does the file-name a <c>&gt;&gt;TURN</c> directive's FILE phrase writes name <paramref name="file"/>, the file a
@@ -226,23 +206,25 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// .</summary>
     internal static bool DirectiveNamesFile(string directiveWord, FileModel file) => NameKeys.Key(directiveWord) == NameKeys.Key(file.CobolName);
 
-    /// <summary>The files whose names, records and record-key-names are in the set of names §2023:8.4.6.2.1 GR1 draws on: this
-    /// element's own, then every container's GLOBAL ones, nearest first, one whose file-name a nearer declaration hides included
+    /// <summary>The files whose entries declare the record-key-name <paramref name="name"/>: this
+    /// element's own, then every container's GLOBAL ones, nearest first, one whose file-name a nearer declaration hides included, since its keys' names are in the set §2023:8.4.6.2.1 GR1 draws on
     /// (each name of the set is ranked at its own depth, <see cref="InheritedGlobals.FileDepth"/>).</summary>
-    internal IEnumerable<FileModel> FilesInNameSet => _ownFiles.Values.Concat(_inheritedGlobalFiles);
-
-    /// <summary>The files of <see cref="FilesInNameSet"/> with a key of the record-key-name <paramref name="name"/>, in that order: asked of the procedure
-    /// division's statements, when every key is bound.</summary>
-    internal IEnumerable<FileModel> FilesWithRecordKeyName(CobolName name)
+    internal IEnumerable<FileModel> FilesDeclaringRecordKey(CobolName name)
     {
-        _byRecordKeyName ??= FilesInNameSet
-            .SelectMany(file => file.AlternateKeys.Select(alternate => alternate.Key).Prepend(file.PrimeKey)
-                .Where(key => key is { IsSourceForm: true }).Select(key => (Name: NameKeys.Key(key!.RecordKeyName!), File: file)).Distinct())
-            .ToLookup(key => key.Name, key => key.File);
-        return _byRecordKeyName[name];
+        if (_ownKeyedFiles.TryGetValue(name, out var own))
+            foreach (var file in own)
+                if (ReferenceEquals(_ownFiles.GetValueOrDefault(NameKeys.Key(file.CobolName)), file)) yield return file;
+        for (var declared = inherited.Declarations(name); declared is not null; declared = declared.Outer)
+            foreach (var file in declared.KeyedFiles) yield return file;
     }
 
-    private ILookup<CobolName, FileModel>? _byRecordKeyName;
+    /// <summary>This element's files by each record-key-name their entries declare.</summary>
+    private readonly Dictionary<CobolName, List<FileModel>> _ownKeyedFiles = [];
+
+    /// <summary>The record-key-names <paramref name="file"/>'s entry declares, each once: a key clause with the SOURCE phrase defines one (§2023:8.3.2.2.24).</summary>
+    internal static IEnumerable<CobolName> RecordKeyNamesDeclared(FileModel file) =>
+        file.AlternateKeyNames.Where(static a => a.Source is not null).Select(static a => a.Operand.Name)
+            .Concat(file is { RecordKeySource: not null, RecordKeyOperand: { } prime } ? [prime.Name] : []).Select(static n => NameKeys.Key(n)).Distinct();
 
     /// <summary>Whether a key clause of <paramref name="file"/>'s entry declares the record-key-name <paramref name="key"/>, reached by
     /// the written <paramref name="qualifiers"/> (§2023:8.4.2.2.2 Format 6). A declaration question, answered from the clauses as

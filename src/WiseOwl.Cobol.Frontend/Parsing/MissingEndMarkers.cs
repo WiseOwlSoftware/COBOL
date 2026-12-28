@@ -50,7 +50,8 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
                 Close(open.Count, token, "the end of the source text", endsText: true);
                 break;
             }
-            if (previous is { Type: CobolLexer.END } end && DefinitionExtents.KindEndedBy(token, words) is { } kindEnded and not CobolLexer.PROGRAM)
+            var broken = previous is { Type: CobolLexer.END } ? DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) : null;
+            if (previous is { Type: CobolLexer.END } end && broken is null && DefinitionExtents.KindEndedBy(token, words) is { } kindEnded and not CobolLexer.PROGRAM)
             {
                 int ended = open.FindLastIndex(d => d.Kind == kindEnded);
                 if (ended >= 0)
@@ -59,23 +60,23 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
                     open.RemoveAt(ended);
                 }
             }
-            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken)
+            else if (broken is not null)
             {
                 int ended = open.FindLastIndex(d => string.Equals(d.Name?.Text, broken.Text, StringComparison.OrdinalIgnoreCase));
                 if (ended >= 0)
                 {
-                    Close(open.Count - ended - 1, previous, open[ended].Marker, endsText: false);
+                    Close(open.Count - ended - 1, previous!, open[ended].Marker, endsText: false);
                     open.RemoveAt(ended);
                 }
             }
-            else if (previous is null or { Type: CobolLexer.DOT } && DefinitionExtents.KindOpenedBy(token.Type) is { } kind
+            else if (previous is null or { Type: CobolLexer.DOT } && DefinitionExtents.KindOpenedBy(token.Type) is { } kind && !DefinitionExtents.IsTheNameOfAHeader(stream, token)
                      && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT } period && IsHeader(stream, period, kind, out var name))
             {
                 // The definition that can hold the one this header opens. A unit of the compilation group stands in none, and a header with no place in what is open is
-                // another fault.
+                // another fault, as one that cannot follow what is open there: a second OBJECT paragraph is a wrong word, and no END OBJECT is missing before it.
                 bool isUnit = DefinitionExtents.IsAUnit(kind);
                 int holder = isUnit ? -1 : open.FindLastIndex(d => DefinitionExtents.Holds(d.Kind, kind));
-                if (isUnit || holder >= 0)
+                if (isUnit || holder >= 0 && (holder + 1 == open.Count || DefinitionExtents.Follows(open[holder + 1].Kind, kind)))
                 {
                     Close(open.Count - holder - 1, division ?? token, WrittenSource.Of(token) + (name is null ? "" : $" {WrittenSource.Of(name)}"), endsText: false);
                     if (holder >= 0) open[holder].Holds = true;

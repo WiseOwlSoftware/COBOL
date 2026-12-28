@@ -119,7 +119,7 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
                 if (host.Receiving.ResolveReceiving(dref) is not { } receiver) continue;   // reported by the resolver
                 if (item.IsGlobalName && (receiver.Item is { IsGlobalName: false } ? receiver.Item.DisplayName : LocalNameInPositions(dref)) is { } local)
                     ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.GlobalNameDestinationClauseNamesNot, name, local);
-                if (StatusEntries().FirstOrDefault(e => ValidateChecks.IsWithin(e.Clauses.Item, receiver.Item)).Clauses is { } status)
+                if (StatusesWritten.WithinRecordOf(receiver.Item).FirstOrDefault(e => !_refusedClauses.Contains(e.Clauses.Item) && ValidateChecks.IsWithin(e.Clauses.Item, receiver.Item)).Clauses is { } status)
                     ctx.Edition.Error(DiagnosticArms.ValidationClauseRule.DestinationClauseNamingEntryContainsValidate, name,
                         WrittenSource.Of(dref), status.Item.DisplayName,
                         ReferenceEquals(status.Item, receiver.Item) ? "" : "subordinate to it ");
@@ -334,18 +334,20 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
         return sender is BoundOperandError ? null : sender;
     }
 
-    /// <summary>The entries that contain VALIDATE-STATUS clauses a VALIDATE statement of this element can reach, in data-division order: this element's
-    /// own (but one whose clauses <see cref="ScreenClauses"/> refused), then each containing program's GLOBAL ones, nearest first, each with the bindings
-    /// of the element that declares it (null for this element's own) and the clauses as its screen read them.</summary>
-    public IEnumerable<(ValidationClauses Clauses, ValidationClauseBindings? Container, IReadOnlyList<ValidateStatusFacts> Facts)> StatusEntries()
-    {
-        var own = ctx.Data.State.ValidationBindings;
-        foreach (var clauses in ctx.Data.State.Clauses.ValidationClauseEntries)
-            if (clauses.Status.Count > 0 && !_refusedClauses.Contains(clauses.Item)) yield return (clauses, null, own.StatusOf(clauses.Item));
-        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
-            foreach (var clauses in container.Entries)
-                if (clauses.Status.Count > 0 && clauses.Item.IsGlobalName) yield return (clauses, container, container.StatusOf(clauses.Item));
-    }
+    /// <summary>The entries that contain VALIDATE-STATUS clauses a VALIDATE statement of this element can reach: this element's own (but one whose clauses <see cref="ScreenClauses"/> refused), then each containing
+    /// program's GLOBAL ones. Made at the first statement that asks, when every entry of this element is screened.</summary>
+    public StatusEntries Statuses => _statuses ??= ContainerStatuses.With(OwnStatuses.Where(e => !_refusedClauses.Contains(e.Clauses.Item)));
+
+    private StatusEntries? _statuses;
+
+    /// <summary>The same entries while this element's own are being screened, a refused one among them: the records they are in are read, never what their FOR phrases name.</summary>
+    private StatusEntries StatusesWritten => _statusesWritten ??= ContainerStatuses.With(OwnStatuses);
+
+    private StatusEntries? _statusesWritten;
+
+    private StatusEntries ContainerStatuses => ctx.Data.State.Inherited.Container?.Statuses ?? StatusEntries.None;
+
+    private IEnumerable<StatusEntry> OwnStatuses => StatusEntries.Of(ctx.Data.State.ValidationBindings, container: false);
 
     /// <summary>The syntax rule the DEFAULT (§2002:13.16.16.2 SR1) and INVALID (§2002:13.16.29.2 SR1) clauses share: "The subject of the entry shall
     /// not be of class index, object, or pointer"; §2023:13.18.17.3 SR1 and §2023:13.18.31.3 SR1 name message-tag too, a class only the 2023 edition

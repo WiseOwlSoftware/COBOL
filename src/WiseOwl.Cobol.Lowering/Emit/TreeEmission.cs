@@ -47,15 +47,15 @@ internal sealed class TreeEmission
     /// <param name="bridgeTo">The bridge of a contained program's class to a member of a containing program's global storage (<see cref="BoundUnit.BridgeTo"/>): a property, by reference or, for a
     /// storage cell, by value, never a field.</param>
     /// <param name="cellProperties">The cells of the unit's cell-backed classes that are properties (<c>ObjectCellEmitter.CellProperties</c>).</param>
-    /// <param name="containerClasses">The qualified names of the unit's containing programs' classes, nearest first (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
+    /// <param name="container">The program that directly contains the unit, or null (<see cref="PlaceTree"/>'s walk out of a contained program).</param>
     /// <param name="pointerFields">The implicit data-address pointer of each BASED item of the unit (<c>ObjectCellEmitter.PointerFields</c>).</param>
     public TreeEmission(string selfType, Func<string, bool> isStaticMember, Func<string, string?> profileOwner,
-        Func<string, CallBridge?> bridgeTo, IReadOnlySet<string> cellProperties, IReadOnlyList<string> containerClasses, IReadOnlySet<string> pointerFields)
+        Func<string, CallBridge?> bridgeTo, IReadOnlySet<string> cellProperties, BoundUnit? container, IReadOnlySet<string> pointerFields)
     {
         SelfType = selfType;
         Builder = new EmitBuilder();
         Self = new ModuleType(selfType);
-        Places = new PlaceTree(Builder, Names, selfType, isStaticMember, profileOwner, bridgeTo, cellProperties, containerClasses, pointerFields);
+        Places = new PlaceTree(Builder, Names, selfType, isStaticMember, profileOwner, bridgeTo, cellProperties, container, pointerFields);
     }
 
     /// <summary>The tree of a host-entry class (<c>HostEntryEmitter</c>), whose code is the fresh cells of the records the host builds an area of: the class holds no data
@@ -65,7 +65,7 @@ internal sealed class TreeEmission
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in declaredProfiles) owners[item.ProfileName] = entryClass;
-        return new TreeEmission(entryClass, static _ => false, owners.GetValueOrDefault, static _ => null, new HashSet<string>(), [], new HashSet<string>());
+        return new TreeEmission(entryClass, static _ => false, owners.GetValueOrDefault, static _ => null, new HashSet<string>(), null, new HashSet<string>());
     }
 
     /// <summary>The class that declares each <c>NumProfile</c> a unit's code may name: every profile of the unit's own data (<c>RecordStructEmitter.ProfiledItems</c>, the one
@@ -77,31 +77,20 @@ internal sealed class TreeEmission
     /// declares the report (<c>ReportSectionEmitter.EmitReportMembers</c>), a GLOBAL report's those of its container's.</summary>
     /// <param name="data">The unit's own data.</param>
     /// <param name="selfType">The qualified name of the unit's class.</param>
-    /// <param name="containers">The unit's containing programs' data, nearest first, each with its class's qualified name.</param>
-    /// <param name="places">The unit's place table: the container items its statements can reach.</param>
+    /// <param name="containers">What the programs that contain the unit offer it, or null when none contains it.</param>
     /// <param name="classRegisters">The registers the unit's class declares outside its data: the 1985 DEBUG-SUB-1, DEBUG-SUB-2 and DEBUG-SUB-3 of a debug-active program
     /// (§1985:XV.3.2.4 GR10; <c>DebugRunnerEmitter.Fields</c>), whose profiles are fields of the class.</param>
-    /// <param name="offered">What each containing program offers, held for the next program it contains: the profiles are the container's, whichever program names them.</param>
-    public static Func<string, string?> ProfileOwners(DataBindResult data, string selfType, IReadOnlyList<(DataBindResult Data, string Class)> containers,
-        Dictionary<DataBindResult, IReadOnlySet<string>> offered, PlaceTable? places, IEnumerable<DataItem> classRegisters)
+    public static Func<string, string?> ProfileOwners(DataBindResult data, string selfType, ContainerOffers? containers, IEnumerable<DataItem> classRegisters)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var item in RecordStructEmitter.ProfiledItems(data)) owners[item.ProfileName] = selfType;
         foreach (var register in classRegisters) owners[register.ProfileName] = selfType;
         foreach (var register in ReportRegisters(data, globalOnly: false)) owners[register.ProfileName] = selfType;
-        foreach (var (container, _) in containers)
-            if (!offered.ContainsKey(container)) offered[container] = OfferedProfiles(container, places ?? throw new InvalidOperationException("a contained program has no place table"));
-        return profile =>
-        {
-            if (owners.TryGetValue(profile, out var own)) return own;
-            foreach (var (container, containerClass) in containers)
-                if (offered[container].Contains(profile)) return containerClass;
-            return null;
-        };
+        return profile => owners.TryGetValue(profile, out var own) ? own : containers?.Profiles.GetValueOrDefault(profile);
     }
 
     /// <summary>The profiles of the items of <paramref name="container"/> that a program it contains can reach (<see cref="PlaceTable.Holds"/> of any of them).</summary>
-    private static HashSet<string> OfferedProfiles(DataBindResult container, PlaceTable places) =>
+    internal static HashSet<string> OfferedProfiles(DataBindResult container, PlaceTable places) =>
         RecordStructEmitter.ProfiledItems(container).Where(item => item.IsGlobalName || places.Holds(item)).Concat(ReportRegisters(container, globalOnly: true))
             .Select(static item => item.ProfileName).ToHashSet(StringComparer.Ordinal);
 

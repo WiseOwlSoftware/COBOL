@@ -23,7 +23,7 @@ using ReportEntryLocation = DataBinder.ReportEntryLocation;
 /// writes the report scope it was made over (<see cref="ReportScope"/>), never the <c>DataBinder</c>. <paramref name="require"/>
 /// is the binder's watermark gate and <paramref name="dialectLevel"/> the edition's dialect level, the two facts its
 /// questions read; <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
-internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, ReportScope reports, Action<PassPhase, string> require, int dialectLevel,
+internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, ReportScope reports, InheritedGlobals inherited, Action<PassPhase, string> require, int dialectLevel,
     Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     // ── The report-names, the sum counters and the report group description entries:
@@ -34,16 +34,27 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// refused at its declaration (§2023:8.3.2.2, <see cref="UserWordKinds.DeclaredUnqualifiable"/>).</summary>
     private readonly Dictionary<CobolName, ReportModel> _ownReports = [];
 
-    /// <summary>The reports a procedure division reference can name, by report-name: this element's own, then the GLOBAL ones of
-    /// its containers, nearest container first (ISO §2023:13.18.27.4 GR1/GR2), a name already here hiding a farther
-    /// one (§2023:8.4.6.2). <see cref="ReportScope.Visible"/> keeps the same reports in order.</summary>
-    private readonly Dictionary<CobolName, ReportModel> _visibleReports = [];
+    /// <summary>The report the report-name <paramref name="key"/> has among those a procedure division reference can name, hidden or not: this element's own, else the GLOBAL one of the nearest container that has
+    /// one (ISO §2023:13.18.27.4 GR1/GR2), which hides a farther one (§2023:8.4.6.2).</summary>
+    private ReportModel? DeclaredOrInherited(CobolName key) => _ownReports.GetValueOrDefault(key) ?? inherited.Nearest(key, static d => d.Reports.FirstOrDefault());
+
+    /// <summary>The report group description entries of this element's reports, by name.</summary>
+    private readonly Dictionary<CobolName, List<(ReportModel Report, ReportEntry Entry)>> _ownEntries = [];
+
+    /// <summary>The report group description entries named <paramref name="key"/> in each source element, the nearest first: this element's, then each container's GLOBAL reports' (§2023:13.18.27.4 GR1: "All data-names subordinate to a
+    /// global name are global names"), whatever hides the report-name.</summary>
+    private IEnumerable<List<(ReportModel Report, ReportEntry Entry)>> EntriesByElement(CobolName key)
+    {
+        if (_ownEntries.TryGetValue(key, out var own)) yield return own;
+        for (var declared = inherited.Declarations(key); declared is not null; declared = declared.Outer)
+            if (declared.ReportEntries.Count != 0) yield return declared.ReportEntries;
+    }
 
     /// <summary>Whether a declaration of the spelling in a nearer source element hides the inherited report-name
     /// <paramref name="report"/> has, whatever its class (§1985:X.1.3.8: a reference is "to the object which that program describes"
     /// "even when it is a different type of user-defined word"; §1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a): a contained program's own
-    /// `01 R1` is what `INITIATE R1` names there, never its container's GLOBAL report R1. The report stays in
-    /// <see cref="_visibleReports"/>: its report-name still qualifies (GR1 applies qualification
+    /// `01 R1` is what `INITIATE R1` names there, never its container's GLOBAL report R1. The report stays
+    /// in the set: its report-name still qualifies (GR1 applies qualification
     /// over the whole set before GR3 ranks it), and its groups and sum counters are global names of their own.</summary>
     private bool IsHidden(CobolName name, ReportModel report) =>
         reports.Depth(report) is > 0 and var depth && nearerHides(name.Word, [], depth);
@@ -73,41 +84,32 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
         foreach (var entry in model.WrittenEntries) entries.Answer(entry, entries.EntryOf(syntax.ReportEntries[entry]));
         reports.Declare(model);
         if (!_ownReports.TryAdd(NameKeys.Key(model.Name), model)) _ownReports[NameKeys.Key(model.Name)].DescribedTwice = true;
-        // This element's own report replaces a container's report of the name, if one is here already.
-        if (!_visibleReports.TryGetValue(NameKeys.Key(model.Name), out var named) || reports.Depth(named) > 0)
-            _visibleReports[NameKeys.Key(model.Name)] = model;
-    }
-
-    /// <summary>Make a container's GLOBAL report visible here (ISO §2023:13.18.27.4 GR1/GR2): its report-name, its report groups
-    /// (reached through the report) and its sum counters (GR1, "All data-names subordinate to a global name are global names").
-    /// Called nearest container first, so a report this element declares (or a nearer container already supplied) hides the
-    /// farther one's report-name (§2023:8.4.6.2: <see cref="_visibleReports"/> keeps the nearer, which a reference to the report-name
-    /// itself names, GR3a), and the report joins the scope all the same: its groups and sum counters are global names of their own
-    /// that GR1 puts in the set. A nearer declaration of
-    /// another class hides the report-name (<see cref="IsHidden"/>).
-    /// <para>Every SUM counter joins, whatever this element declares. The set a reference is resolved over is
-    /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
-    /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) before the nearer one is chosen (GR3a). A
-    /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the
-    /// container's counter answers (GR2), would be refused; the nearer data-name wins at the reference, where the qualifiers are
-    /// known (<c>CounterResolver.SumCounterFamilyFor</c>).</para></summary>
-    internal void InheritReport(ReportModel report, int depth)
-    {
-        _visibleReports.TryAdd(NameKeys.Key(report.Name), report);
-        reports.Inherit(report, depth);
-        foreach (var family in report.SumFamilies)
-            if (family.Name is { } sn) DeclareSumCounter(sn, report, family);
+        foreach (var entry in model.NamedEntries)
+            (_ownEntries.TryGetValue(NameKeys.Key(entry.Name!), out var same) ? same : _ownEntries[NameKeys.Key(entry.Name!)] = []).Add((model, entry));
     }
 
     /// <summary>The depth of the containing program's GLOBAL report <paramref name="name"/> names when a nearer declaration of the spelling
     /// hides its report-name here (<see cref="IsHidden"/>), or null when no such report is hidden: the question
     /// <see cref="Declarations.ReportNameHiddenBy"/> asks before it names the hiding declaration.</summary>
     internal int? HiddenReportDepth(string name) =>
-        NameKeys.Key(name) is var key && _visibleReports.TryGetValue(key, out var report) && IsHidden(key, report) ? reports.Depth(report) : null;
+        NameKeys.Key(name) is var key && DeclaredOrInherited(key) is { } report && IsHidden(key, report) ? reports.Depth(report) : null;
 
-    /// <summary>The sum counters declared under <paramref name="key"/>, each with its report, or null (the name set's sum-counter
-    /// row).</summary>
-    internal IReadOnlyList<(ReportModel Report, ReportSumFamily Family)>? SumCountersOf(CobolName key) => _sumCounters.GetValueOrDefault(key);
+    /// <summary>The sum counters declared under <paramref name="key"/>, each with its report, this element's own first and then each container's GLOBAL reports', the nearest first; null when there is none.
+    /// <para>A container's counter is there whatever this element declares. The set a reference is resolved over is
+    /// "all names which are defined in program B and all global names" of its containers, and "the normal rules for qualification
+    /// ... are applied until one or more objects is identified" (§1985:X.1.3.8.2 GR1) before the nearer one is chosen (GR3a). A
+    /// counter is not left out when this element declares a data-name of its spelling, or `TOT OF CFG`, which only the
+    /// container's counter answers (GR2), would be refused; the nearer data-name wins at the reference, where the qualifiers are
+    /// known (<c>CounterResolver.SumCounterFamilyFor</c>).</para></summary>
+    internal IReadOnlyList<(ReportModel Report, ReportSumFamily Family)>? SumCountersOf(CobolName key)
+    {
+        var own = _sumCounters.GetValueOrDefault(key);
+        List<(ReportModel Report, ReportSumFamily Family)>? all = null;
+        for (var declared = inherited.Declarations(key)?.WithReportEntries; declared is not null; declared = declared.Outer?.WithReportEntries)
+            foreach (var report in declared.ReportEntries.Select(static e => e.Report).Distinct())
+                foreach (var family in report.SumFamiliesByName[key.Word]) (all ??= own is null ? [] : [.. own]).Add((report, family));
+        return all ?? own;
+    }
 
     /// <summary>Record <paramref name="family"/>'s sum counter under <paramref name="name"/>: a list per name, a duplicated name
     /// being legal to declare.</summary>
@@ -166,7 +168,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     internal ReportModel? ReportNamed(CobolName key, NameReach reach) => reach switch
     {
         NameReach.Own => _ownReports.GetValueOrDefault(key),
-        _ => _visibleReports.TryGetValue(key, out var report) && (reach == NameReach.Qualifier || !IsHidden(key, report)) ? report : null,
+        _ => DeclaredOrInherited(key) is { } report && (reach == NameReach.Qualifier || !IsHidden(key, report)) ? report : null,
     };
 
     /// <summary>The candidates <paramref name="hits"/>, each with the entry of the written entry it is a view of: the parse tree before the
@@ -181,7 +183,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// <summary>The one lookup of a written report-group reference: every report group the written head names
     /// (a qualified reference restricts the candidate reports to the one its report-name qualifier names, §2023:8.4.2.2.2 Format 1's
     /// file-report-qualifier). <see cref="NameReach.Visible"/> (a procedure division reference) reads every report this element can
-    /// name and keeps the nearest declaring source element's candidates (§2023:8.4.6.2.1 GR3, <see cref="ReportScope.NearestInScope{T}"/>);
+    /// name and keeps the nearest declaring source element's candidates (§2023:8.4.6.2.1 GR3);
     /// <see cref="NameReach.Own"/> (the SUM clause's UPON operand, a data division site) reads this element's own reports. The
     /// head and the qualifier are read by the one decomposition of a written report-group reference,
     /// <see cref="ReportGroupResolution.Words"/>, which the funnel's diagnostic reads too: a <c>reportGroupReference</c> (GENERATE,
@@ -189,16 +191,15 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     internal ReportCandidates<(ReportModel Report, ReportGroupModel Group)>? ReportGroupsNamed(ParserRuleContext written, NameReach reach)
     {
         if (ReportGroupResolution.Words(written) is not (var head, var qualifier)) return null;
-        var named = reach == NameReach.Own ? reports.Declared : reports.Visible;
+        var key = NameKeys.Key(head);
         var found = new List<(ReportModel Report, ReportGroupModel Group)>();
-        foreach (var r in named)
+        foreach (var tier in reach == NameReach.Own ? _ownEntries.TryGetValue(key, out var own) ? [own] : [] : EntriesByElement(key))
         {
-            if (qualifier is not null && !CobolNames.Same(r.Name, qualifier)) continue;
-            foreach (var g in r.Groups)
-                if (g.Name is not null && CobolNames.Same(head, g.Name))
-                    found.Add((r, g));
+            foreach (var report in tier.Select(static e => e.Report).Distinct())
+                if (qualifier is null || CobolNames.Same(report.Name, qualifier))
+                    foreach (var group in report.GroupsByName[head]) found.Add((report, group));
+            if (found.Count != 0) break;   // the nearest declaring source element's
         }
-        if (reach == NameReach.Visible) found = reports.NearestInScope(found, f => f.Report);
         return CandidatesOf(found, static f => f.Group.Entry);
     }
 
@@ -216,7 +217,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     internal ReportCandidates<(ReportModel Report, ReportSumFamily Family)>? SumCountersReached(WrittenReference written, ReportModel? within)
     {
         require(PassPhase.FilesResolved, "SumCounters");
-        if (_sumCounters.Count == 0 || written.Head?.GetText() is not { } name || !_sumCounters.ContainsKey(NameKeys.Key(name))) return null;
+        if (written.Head?.GetText() is not { } name) return null;
         return SumCountersNamed(name, written.Qualifiers, within) is { } hits
             ? CandidatesOf(hits, static h => h.Family.Entry) ?? new([], [])
             : null;
@@ -234,7 +235,7 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// <summary>The walk of <see cref="SumCountersReached"/> over a name and its qualifiers as read.</summary>
     private List<(ReportModel Report, ReportSumFamily Family)>? SumCountersNamed(string name, IReadOnlyList<string> qualifiers, ReportModel? within)
     {
-        if (!_sumCounters.TryGetValue(NameKeys.Key(name), out var homonyms)) return null;
+        if (SumCountersOf(NameKeys.Key(name)) is not { } homonyms) return null;
         IEnumerable<(ReportModel Report, ReportSumFamily Family)> eligible =
             within is null ? homonyms : homonyms.Where(h => ReferenceEquals(h.Report, within));
         if (!eligible.Any()) return null;
@@ -325,12 +326,13 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     /// (<see cref="EntryDeclarations"/>, <see cref="NearestEntryDeclaration"/>), never as entries.</summary>
     private List<(ReportModel Report, ReportEntry Entry)> EntriesNamed(string name, IReadOnlyList<string> qualifiers)
     {
-        var hits = new List<(ReportModel Report, ReportEntry Entry)>();
-        foreach (var report in reports.Visible)
-            foreach (var entry in report.EntriesByName[name])
-                if (QualifierChains.QualifierWalk(entry.Qualification, qualifiers, q => CobolNames.Same(q, report.Name)))
-                    hits.Add((report, entry));
-        return reports.NearestInScope(hits, h => h.Report);
+        foreach (var tier in EntriesByElement(NameKeys.Key(name)))
+        {
+            List<(ReportModel Report, ReportEntry Entry)> hits =
+                [.. tier.Where(e => QualifierChains.QualifierWalk(e.Entry.Qualification, qualifiers, q => CobolNames.Same(q, e.Report.Name)))];
+            if (hits.Count != 0) return hits;
+        }
+        return [];
     }
 
     /// <summary>The VARYING counters one report's entries declare, walked in entry order (ISO §2023:13.18.64.3 SR2): each counter's

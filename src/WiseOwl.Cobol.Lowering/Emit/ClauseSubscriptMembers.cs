@@ -27,9 +27,9 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 /// <param name="ctx">The unit's emission context.</param>
 /// <param name="statements">The one statement emitter, which renders the steps.</param>
-/// <param name="declared">The members of the program classes emitted so far, shared by the run unit's units: a containing program's class is
+/// <param name="declared">The members of the program classes emitted so far, each with how many programs contain its program, shared by the run unit's units: a containing program's class is
 /// emitted before its contained programs', so a position it declares is found here and called on its instance.</param>
-internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter statements, Dictionary<PositionEvaluated, MethodRef> declared)
+internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter statements, Dictionary<PositionEvaluated, (MethodRef Member, int Level)> declared)
 {
     private readonly Dictionary<PositionEvaluated, MethodRef> _members = new(ReferenceEqualityComparer.Instance);
     private readonly Queue<PositionEvaluated> _unemitted = new();
@@ -52,7 +52,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
             return b.CallLocal(function);
         }
         // a containing program's clause: its class's member, through its instance (GlobalClauseOccurrences)
-        if (declared.TryGetValue(position, out var container)) return tree.Places.CallOnContainer(container);
+        if (declared.TryGetValue(position, out var container)) return tree.Places.CallOnContainer(container.Member, container.Level);
         if (!_members.TryGetValue(position, out var member))
         {
             _members[position] = member = new MethodRef(tree.Self, $"__ClauseSubscript_{_members.Count}", [], TypeOf(tree, position), false, 0);
@@ -118,7 +118,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
                 Comments = [b.Stamp(new Comment("a clause operand's subscript, evaluated where its clause reads it (ISO §2002:14.5.4)", CommentPlacement.OwnLine))],
             });
         }
-        foreach (var (position, member) in _members) declared.Add(position, member);
+        foreach (var (position, member) in _members) declared.Add(position, (member, tree.Places.Level));
         _members.Clear();
         return members.ToImmutable();
     }

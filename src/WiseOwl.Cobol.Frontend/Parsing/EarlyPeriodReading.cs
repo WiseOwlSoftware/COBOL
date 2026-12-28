@@ -61,7 +61,7 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
         return true;
 
         bool IsNoPartOfTheTextAsWritten(IToken period) =>
-            !MissingPeriodStream.IsVirtual(period) && !(commentEntries ??= CommentEntryTokens.Of(tree)).Contains(period.TokenIndex);
+            !MissingPeriodStream.IsVirtual(period) && TokenSpan.NextDefault(tokenStream, period.TokenIndex) is not VirtualTokens.Guessed && !(commentEntries ??= CommentEntryTokens.Of(tree)).Contains(period.TokenIndex);
 
         void Take(IToken period)
         {

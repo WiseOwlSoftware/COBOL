@@ -214,7 +214,7 @@ internal sealed class FileOperandResolution(DataBinder data)
     /// file-section level-1 entry carry its own GLOBAL clause, which makes the record-name a global name
     /// (§2023:13.18.27.4 GR1) under an FD that has none, so a contained program resolves the record, but the file stays
     /// the container's alone, and SR21 / SR3 are exactly the rule for that case ("the file description entry … shall
-    /// contain a GLOBAL clause"). The record is found in <see cref="InheritedGlobals.ContainerLocalFiles"/> and refused by
+    /// contain a GLOBAL clause"). The record names its file (<see cref="InheritedGlobals.FileOfRecordArea"/>), which is refused by
     /// that rule, not by the "not a logical record of any file description entry" arm below, whose reason would be false
     /// and would become a silent acceptance if that arm handled global records.</remarks>
     public bool ResolveRecordName(Core.DataReferenceContext recordReference, Place record, string verb, string rule, string? containedRule,
@@ -234,7 +234,7 @@ internal sealed class FileOperandResolution(DataBinder data)
             file = Recorded(owner);
             return !data.Edition.NoteCauseReportedAtEntry(owner);  // (reported where the file is described)
         }
-        if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
+        if (data.State.Inherited.FileOfRecordArea(record.Item) is { } hiddenFile)
         {
             // The containing-program rule begins at 2002 (§2002:13.16.25.2 SR3). COBOL-85 has none: a global name "may be
             // referenced" by every contained program "without describing it again" (§1985:X.4.6.4 GR2), the record-name

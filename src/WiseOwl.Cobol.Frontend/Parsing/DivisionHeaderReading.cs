@@ -23,17 +23,28 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
 
     private readonly List<(IToken Word, int Division)> _read = [];
 
+    /// <summary>The offsets of the headers that name another division than the one whose text follows them.</summary>
+    private readonly HashSet<int> _misnamed = [];
+
     /// <summary>Was any word read as the name of a division?</summary>
     public bool Any => _read.Count > 0;
 
     /// <summary>Reads each such word as the division meant, where a syntax error of the pass that just ran stands at the word or at
     /// its DIVISION. Returns whether there was one, in which case the caller parses again; each round reads at least one more word,
-    /// so the loop ends.</summary>
+    /// so the loop ends. A header that names a division whose format does not begin with the word the pass stopped at, just after it, is read as that of the division whose format does.</summary>
     public bool Revise(IReadOnlyList<IToken> offenders)
     {
         bool changed = false;
         foreach (var offender in offenders)
         {
+            if (HeaderBefore(offender) is { } header && TokenSpan.PreviousDefault(tokenStream, header.TokenIndex) is { } name && Divisions.Contains(name.Type)
+                && DivisionOf(header) is { } meant && meant != name.Type && _misnamed.Add(name.StartIndex))
+            {
+                _read.Add((new CommonToken(name), meant));
+                ((IWritableToken)name).Type = meant;
+                changed = true;
+                continue;
+            }
             var word = offender.Type == CobolLexer.DIVISION ? TokenSpan.PreviousDefault(tokenStream, offender.TokenIndex) : offender;
             if (word is not IWritableToken writable || Divisions.Contains(word.Type) || word.Text is not [var first, ..] || !char.IsLetter(first)
                 || TokenSpan.NextDefault(tokenStream, word.TokenIndex) is not { Type: CobolLexer.DIVISION } keyword)
@@ -53,6 +64,13 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
         if (changed) tokenStream.Seek(0);
         return changed;
     }
+
+    /// <summary>The DIVISION of the header that ends just before <paramref name="word"/>, the first of the header of a section that one division has, or null. Any other word may be a wrong one
+    /// written there, so it says nothing of the header.</summary>
+    private IToken? HeaderBefore(IToken word)
+        => DivisionOfSection(word.Type) is not null && TokenSpan.NextDefault(tokenStream, word.TokenIndex) is { Type: CobolLexer.SECTION }
+           && TokenSpan.PreviousDefault(tokenStream, word.TokenIndex) is { Type: CobolLexer.DOT } period
+           && TokenSpan.PreviousDefault(tokenStream, period.TokenIndex) is { Type: CobolLexer.DIVISION } keyword ? keyword : null;
 
     /// <summary>The division whose format begins with what the source writes after the header (<paramref name="keyword"/> is its
     /// DIVISION), or null.</summary>
@@ -104,6 +122,6 @@ internal sealed class DivisionHeaderReading(CommonTokenStream tokenStream)
     /// <summary>The report of each word read as a division's name.</summary>
     public IEnumerable<ScreenViolation> Violations(EditionInfo edition)
         => _read.Select(r => new ScreenViolation(r.Word, DiagnosticCatalog.WrittenKindNotAdmitted,
-            $"unexpected '{WrittenSource.Of(r.Word)}'. The word '{WrittenSource.Of(r.Word)}' names no division: expected {NameOf(r.Division)} "
+            $"unexpected '{WrittenSource.Of(r.Word)}'. " + (Divisions.Contains(r.Word.Type) ? $"What follows this header stands in the {NameOf(r.Division)} DIVISION" : $"The word '{WrittenSource.Of(r.Word)}' names no division") + $": expected {NameOf(r.Division)} "
             + $"before DIVISION ({EditionInfo.Designated(edition.FormatSequenceRule)})."));
 }

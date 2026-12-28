@@ -1738,6 +1738,14 @@ target:
   statement with a terminator around it, are taken where they stand after the period, in the same paragraph.
 - ⛔ **A word that no open statement takes is reported in the innermost block** (`CobolErrorStrategy.SkipsWhatNoOpenStatementTakes`). After a whole statement every rule around may end, so the word
   would end each open statement in turn, and their phrases and scope terminators after it would be reported as stray. The text is skipped to where a statement around the word goes on.
+- ⛔ **One wrong word is one report** (`WrongWordReading`, the last question of a round of `ParseToFixpoint`). What a pass made of a wrong word decides how the statements after it nest, so a terminator or a
+  phrase that is right may meet no statement of its own (`"C1" ON EXCEPTION DISPLAY A END-CALL`, §2023:14.5.3.2 GR1), and a wrong word in a header has its effect past the period. Where a text between two
+  periods has more than one report, or a header or an end marker has one of several, the grammar walk (`ReadingWalk`) is asked whether it takes the text with fewer words put right than there are reports,
+  each taken out, put in, or read as another word. If it does, each such word keeps its report, the text is read with it put right, and the source is parsed again. No word is put right that no report names, a
+  second fault is a second word the grammar refuses or a report of the next pass, and what does not lower the number of reports is undone. There is no rule for one word or one statement.
+- **What a header or a marker can stand after is a fact of the definitions, not of the lines.** No virtual period is put before a FACTORY, OBJECT or METHOD-ID that cannot begin a definition there
+  (`END FACTORY FACTORY.`; §2023:10.6.1), an end marker without its name ends the innermost program (§2023:10.7.2), and a division header before the section header of another division is read as the header
+  of that division and reported once (`DivisionHeaderReading`).
 - **A name after a file-name of a SAME or MULTIPLE FILE clause is another file-name** (`CobolPrediction`), unless it is the word that begins the next clause. The other reading takes the rest of the list for a
   clause no format prints, so each file-name would be read with all that follow it.
 - **A WHEN that reads as a WHEN phrase of the SEARCH before it is that statement's** (§2023:14.5.3.3, `CobolPrediction`), as a conditional phrase is that of the innermost statement that may take it.

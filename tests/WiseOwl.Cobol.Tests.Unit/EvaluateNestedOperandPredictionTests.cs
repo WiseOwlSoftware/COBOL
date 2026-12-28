@@ -20,22 +20,24 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>⛔ The witness is ALLOCATION, never the clock: the bytes the compiling thread allocates while
 /// it checks the program, at depths 1, 2 and 3, after one discarded warm-up compile. Lookahead depth, ATN transitions and
 /// the configuration count stay linear even under the defect (ANTLR merges configurations per state); what multiplied
-/// was the prediction contexts the merges built, and every one is an allocation. Measured (identical to a few hundred
-/// bytes run to run): the fixed runtime 169 KB · 48.2 MB · 30.6 MB, the defective 4.13.2 169 KB · 192 MB · 2,335 MB.
-/// The bound — the third level costs at most three times the second — holds at 0.6 fixed and fails at 11 defective, at
-/// depths that finish in seconds either way. The parser's DFA cache is shared by every parse in the process, so the
-/// numbers assume no other Unit test predicts an EVALUATE operand holding two or three nested calls first; one that did
-/// would shrink the second level's cost and could only make this test stricter, never mask the defect.</para>
+/// was the prediction contexts the merges built, and every one is an allocation, on the thread a compile runs on
+/// (<see cref="DeepStack"/>). The parser's DFA cache is shared by every parse in the process, so what a level costs depends
+/// on what other tests parsed before: the first level costs 52 MB in a fresh process, and each level after it between 14 KB and
+/// 1 MB. The bound is therefore three times the level before, and never less than 10 MB: the defective 4.13.2 took
+/// 2,335 MB for the third level.</para>
 /// </summary>
 public sealed class EvaluateNestedOperandPredictionTests
 {
+    /// <summary>More than any level costs where the parser has parsed a level before it.</summary>
+    private const long WarmParserBytes = 10_000_000;
+
     [Fact]
     public void NestedFunctionCallsInAnEvaluateSubject_PredictionWorkIsLinearInDepth()
     {
         CheckAllocation(1);   // warm-up, discarded: the first compile in a process allocates its one-time state
         long one = CheckAllocation(1), two = CheckAllocation(2), three = CheckAllocation(3);
         long first = two - one, second = three - two;
-        Assert.True(second <= 3 * Math.Max(first, 1),
+        Assert.True(second <= Math.Max(3 * first, WarmParserBytes),
             $"checking the EVALUATE with 1, 2 and 3 nested calls allocated {one:N0}, {two:N0} and {three:N0} bytes: the "
             + $"third level cost {second:N0} against {first:N0} for the second — prediction multiplies per level, the "
             + "ANTLR merge-cache defect of kb/Work PB3504 is back (is the Antlr4.Runtime.Standard pin the fork's build?)");
@@ -49,14 +51,14 @@ public sealed class EvaluateNestedOperandPredictionTests
     public void SixNestedFunctionCallsInAnEvaluateOperand_Compile(string statement)
         => Assert.True(Check(statement, 6).Success, "a legal EVALUATE with six nested FUNCTION calls must compile");
 
-    private static long CheckAllocation(int depth)
+    private static long CheckAllocation(int depth) => DeepStack.Run(() =>   // the thread a compile runs on
     {
         long before = GC.GetAllocatedBytesForCurrentThread();
         var result = Check("EVALUATE {0} WHEN 1 CONTINUE END-EVALUATE", depth);
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.True(result.Success, $"depth {depth}: {string.Join("; ", result.Diagnostics.Errors())}");
         return allocated;
-    }
+    });
 
     private static CompilerDriver.Result Check(string statement, int depth)
     {

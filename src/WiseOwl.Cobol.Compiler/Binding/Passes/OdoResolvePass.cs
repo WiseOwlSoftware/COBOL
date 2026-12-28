@@ -206,7 +206,7 @@ internal sealed class OdoResolvePass : IBindPass
             // (GLOBAL) or that is not shared with it (EXTERNAL, two run-unit programs would disagree about the
             // record's length), and be described in the same data division. That second half does not hold by
             // construction: a contained program's binder inherits its containers' GLOBAL names before this pass runs
-            // (DataBinder.InheritContainerGlobalData), so data-name-1 may resolve to a container's item,
+            // (DataBinder.InheritContainerGlobals), so data-name-1 may resolve to a container's item,
             // DependingAttributeFault asks whether it did.
             if (!declaration && DependingAttributeFault(binder, item, dep) is { } attributeFault)
                 binder.Edition.Error(DiagnosticArms.OccursDependingAttributeMismatch.OccursDepending, writtenDep, subject, attributeFault,
@@ -301,7 +301,7 @@ internal sealed class OdoResolvePass : IBindPass
         bool tableGlobal = table.IsGlobalName, tableExternal = table.Root.IsDescribedExternal;
         var ed = binder.Edition.Edition;
         // "Described in the same data division" (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21): a counter this unit inherited
-        // from a containing program (DataBinder.InheritContainerGlobalData) is described in that program's data division.
+        // from a containing program (DataBinder.InheritContainerGlobals) is described in that program's data division.
         if ((tableGlobal || tableExternal) && binder.IsDescribedInContainer(dep))
             return $"the table's record '{table.Root.DisplayName}' is {(tableGlobal ? "global" : "EXTERNAL")} and data-name-1 "
                 + $"'{dep.DisplayName}' is described in the data division of a containing program — \""

@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -110,13 +112,13 @@ public sealed class ConfigurationSlice
     /// </summary>
     public IReadOnlyDictionary<char, CurrencyDefinition> CurrencySigns => DeclaredCurrencySigns;
 
-    internal Dictionary<char, CurrencyDefinition> DeclaredCurrencySigns { get; } = new();
+    internal InheritedTable<char, CurrencyDefinition> DeclaredCurrencySigns { get; } = new();
 
     /// <summary>The distinct currency strings the unit's explicit currency sign clauses specify (r3 of §2023:15.68.3
     /// counts these: "there shall be only one currency string for the compilation unit, either the default
     /// currency sign or a currency string specified in the SPECIAL-NAMES paragraph", the implied '$' clause of
     /// r25 is the picture-symbol default, not a competing string).</summary>
-    internal HashSet<string> ExplicitCurrencyStrings { get; } = new(StringComparer.Ordinal);
+    internal ImmutableHashSet<string> ExplicitCurrencyStrings { get; set; } = ImmutableHashSet.Create<string>(StringComparer.Ordinal);
 
     /// <summary>The PICTURE SYMBOL literals (literal-8) this unit's own CURRENCY SIGN clauses wrote, for §2002:12.2.6.2 SR22's "No two
     /// occurrences of literal-8 may be the same value". Not inherited: SR22 counts occurrences in one source unit's
@@ -174,7 +176,7 @@ public sealed class ConfigurationSlice
     /// intrinsic-function-name is a word of the standard (§2023:8.11), never a user-defined word, so it is no name of the
     /// symbol table's. The user-defined-function
     /// specifiers beside it are the symbol table's (<see cref="NameTables.PrototypeNames.DeclareFunctionSpecifier"/>).</summary>
-    internal HashSet<StandardWord> RepositoryIntrinsics { get; } = [];
+    internal ImmutableHashSet<StandardWord> RepositoryIntrinsics { get; set; } = [];
 
     /// <summary>True when the unit's REPOSITORY specifies <c>FUNCTION ALL INTRINSIC</c> (§2023:12.3.8.4 GR14): the word
     /// FUNCTION may be omitted for every §2023:8.11 intrinsic-function-name in this scope (SR2/GR13). Read only through

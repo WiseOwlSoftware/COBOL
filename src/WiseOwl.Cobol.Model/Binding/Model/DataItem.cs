@@ -446,6 +446,9 @@ public sealed class DataItem
     /// (<see cref="ExternalItem.extension(DataItem).HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it.</summary>
     public FileModel? RecordOfFile { get; internal set; }
 
+    /// <summary>The SUM entry this item is the counter of (<see cref="Bound.Reports.ReportSumFamily.Register"/>), or null for every other item.</summary>
+    public Bound.Reports.ReportSumFamily? SumCounterOf { get; internal set; }
+
     /// <summary>Whether this item belongs to a FILE SECTION record (its root is an FD's or an SD's record description entry):
     /// the placement test of §2023:13.18.49.3 SR6, §2023:13.18.57.3 SR8 and §2023:13.18.60.3 SR15, and the section fact
     /// §2023:13.4.4 GR1 keys the initial state on. It is the one section fact, <see cref="Section"/> (the

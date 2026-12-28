@@ -22,7 +22,7 @@ internal readonly record struct DataEntryPlace(IReadOnlyList<Core.DataDescriptio
 /// members added) and the §2023:8.4.6.2.1 GR3 nearest-declaring narrowing (<see cref="NearestDeclaring{T}"/>). The element's table
 /// composes it (<see cref="SymbolTable.DataNames"/>); its typed funnels (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>
 /// and its siblings) ask it, and it enters each entry through the element's <see cref="ElementEntries"/>.</summary>
-internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types, Func<CobolName, IEnumerable<DataItem>?> inherited)
+internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types, InheritedGlobals globals)
 {
     /// <summary>
     /// Every named data item of this source element and every GLOBAL one a container offered, keyed by data-name → the items
@@ -33,7 +33,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// the containers' items join (<see cref="ElementNames{T}.Of"/>) before or after the element's own entries bind.
     /// A method's own data-names are in its <see cref="MethodTier"/>.
     /// </summary>
-    private readonly ElementNames<DataItem> _dataNames = new(inherited, (list, item) => InsertNearestFirst(forest, list, item, static i => i));
+    private readonly ElementNames<DataItem> _dataNames = new(name => globals.RecordNamed(name)?.SelectMany(static n => n.Declared.Items), (list, item) => InsertNearestFirst(forest, list, item, static i => i));
 
     /// <summary>The screen-names the SCREEN SECTION declares, also at an edition whose gate refuses the section
     /// (screen-section-2002). Two questions need them: a reference to such a name is no §2023:8.4.2.1 undefined name,
@@ -117,11 +117,12 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         return declared;
     }
 
-    /// <summary>Whether the SCREEN SECTION declares <paramref name="word"/> (a declaration question: no symbol answers).</summary>
-    internal bool DeclaresScreenName(string word) => _screenNames.Count != 0 && _screenNames.Contains(NameKeys.Key(word));
+    /// <summary>Whether the SCREEN SECTION, or a GLOBAL screen record of a containing program, declares <paramref name="word"/> (a declaration question: no symbol answers).</summary>
+    internal bool DeclaresScreenName(string word) =>
+        NameKeys.Key(word) is var key && (_screenNames.Contains(key) || globals.Container?.HasScreens == true && globals.Nearest(key, static d => d.ScreenItems.Count == 0 ? null : d) is not null);
 
-    /// <summary>Whether the SCREEN SECTION declared any name (so a caller asks nothing of an element that has none).</summary>
-    internal bool HasScreenNames => _screenNames.Count != 0;
+    /// <summary>Whether a SCREEN SECTION this element can name declared any name (so a caller asks nothing of an element that has none).</summary>
+    internal bool HasScreenNames => _screenNames.Count != 0 || globals.Container?.HasScreens == true;
 
     /// <summary>The one question "is this word a data-name this source element itself defines?": the test behind every rule
     /// that reads "shall not be defined elsewhere in the source element" (§2023:13.18.38.3 SR30 for a CAPACITY register,

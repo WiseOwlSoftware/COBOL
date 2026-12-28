@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Repository;
 
@@ -49,6 +50,8 @@ internal sealed class BoundUnit
     public BoundUnit? Parent;
     public List<BoundUnit> Children = [];
     public bool Initial, Common, Recursive;
+    /// <summary>The nearest of the programs that contain this one that has the INITIAL attribute, or null.</summary>
+    public BoundUnit? InitialContainer;
     /// <summary>True for a FUNCTION-ID unit (ISO §2023:9.4, a user-defined function; program-shaped except it
     /// RETURNs a value and always possesses the recursive attribute).</summary>
     public bool IsFunction;
@@ -72,13 +75,7 @@ internal sealed class BoundUnit
 
     /// <summary>The bridge by which this unit's class reaches the member <paramref name="member"/> of a containing program's global storage, or null when no container has one: the nearest container's
     /// (a name is one member along the chain of containers, <c>CsNameScope.HeldOutside</c>).</summary>
-    public CallBridge? BridgeTo(string member)
-    {
-        int depth = 1;
-        for (var container = Parent; container is not null; container = container.Parent, depth++)
-            if (container.GlobalMembers?.BridgeFrom(member, depth) is { } bridge) return bridge;
-        return null;
-    }
+    public CallBridge? BridgeTo(string member) => Parent?.GlobalMembers?.BridgeTo(member);
 
     /// <summary>The unit's external-repository record (ISO §2023:8.13), written by the binder at
     /// the end of the bind for every unit the compilation publishes (<see cref="BoundCompilation.EntryUnits"/>) when the
@@ -126,15 +123,38 @@ internal sealed class BoundUnit
         : WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(Outermost.RegistryKey, Name);
 
     /// <summary>The outermost unit that contains this one, or this one.</summary>
-    public BoundUnit Outermost
+    public BoundUnit Outermost => field ??= Parent?.Outermost ?? this;
+
+    /// <summary>How many programs contain this one: 0 for an outermost program.</summary>
+    public int Level => _level ??= Parent is { } container ? container.Level + 1 : 0;
+    private int? _level;
+
+    /// <summary>The program <paramref name="levels"/> levels out of this one: 0, this one; 1, the program that directly contains it. A unit knows one container farther out than the direct one
+    /// (<see cref="Farther"/>), so the way out is some 2 log d steps of d.</summary>
+    public BoundUnit Out(int levels)
+    {
+        if (levels < 0 || levels > Level) throw new ArgumentOutOfRangeException(nameof(levels), levels, $"'{Name}' is contained in {Level} program(s)");
+        var unit = this;
+        for (int target = Level - levels; unit.Level > target;) unit = unit.Farther.Level >= target ? unit.Farther : unit.Parent!;
+        return unit;
+    }
+
+    /// <summary>A container of this unit, or the unit itself when none contains it: where the spans of the two steps from the direct container are equal, the container both steps out of it, else the direct
+    /// container (the skew binary number system's jump).</summary>
+    private BoundUnit Farther
     {
         get
         {
-            var unit = this;
-            while (unit.Parent is { } container) unit = container;
-            return unit;
+            if (field is not null) return field;
+            if (Parent is not { } direct) return field = this;
+            var once = direct.Farther;
+            var twice = once.Farther;
+            return field = direct.Level - once.Level == once.Level - twice.Level ? twice : direct;
         }
     }
+
+    /// <summary>Whether <paramref name="unit"/> is contained in this one, directly or indirectly.</summary>
+    public bool Contains(BoundUnit unit) => unit.Level > Level && ReferenceEquals(unit.Out(unit.Level - Level), this);
 
     /// <summary>The one "CONTAINING DEFINITION" SET of the two prototype-name scope rules: this unit, then each program that contains
     /// it, nearest first. ISO §2023:8.4.6.6 admits "the user-function-name of the containing function definition" and §2023:8.4.6.8 "the
@@ -150,19 +170,6 @@ internal sealed class BoundUnit
     {
         for (var u = this; u is not null; u = u.Parent) yield return u;
     }
-
-    /// <summary>The formal parameters of containing programs that this unit sees as GLOBAL names (ISO §2023:13.18.27.4 GR2),
-    /// read off the bridges that reach them. Their member names are Uid-keyed and bridged under the same
-    /// names, so a contained program renders them as the container does: a forward of one BY REFERENCE passes on the
-    /// incoming carrier, its presence (§2023:8.8.4.8.4 GR1c) and the argument area it occupies (§2023:14.2.3 GR8).</summary>
-    public IEnumerable<LinkageFormal> InheritedFormals
-    {
-        get
-        {
-            for (var container = Parent; container is not null; container = container.Parent)
-                foreach (var formal in container.GlobalMembers?.Formals ?? []) yield return formal;
-        }
-    }
 }
 
 /// <summary>One inherited-GLOBAL bridge a nested class emits: a property aliasing the containing instance's
@@ -172,7 +179,7 @@ internal sealed class BoundUnit
 /// formal parameter of the container, its carrier (<see cref="CallBridgeKind.Carrier"/>, whose cell type the emitter
 /// derives from it), its argument area (<see cref="CallBridgeKind.ArgumentArea"/>) or an area formal's data-address
 /// pointer (<see cref="CallBridgeKind.Address"/>), so the contained program knows the GLOBAL formals in its scope
-/// (<see cref="BoundUnit.InheritedFormals"/>). <paramref name="MemberClrName"/> is the member's CLR name, which
+/// (<see cref="GlobalMembers.FormalOf"/>). <paramref name="MemberClrName"/> is the member's CLR name, which
 /// the bridge declares under the same name, and <paramref name="Anchor"/> is how the contained program reaches the
 /// container's member of that name (<c>StorageTierSlice.AnchorOf</c>): two facts the backend joins. <paramref name="Item"/> is the root the member belongs to: the item a <see cref="CallBridgeKind.Field"/> bridge's
 /// field holds, and the Tier-B root whose class (<c>DataItem.Class</c>) says how the container declares a
@@ -187,28 +194,50 @@ internal sealed record CallBridge(string MemberClrName, ContainerAnchor Anchor, 
 /// <summary>One member of a program's class that a contained program's class may bridge, before it is anchored in one (<see cref="CallBridge"/>).</summary>
 internal readonly record struct GlobalMember(string MemberClrName, CallBridgeKind Kind, DataItem? Item, LinkageFormal? Formal = null);
 
-/// <summary>The members of one program's class that hold the storage the programs it contains reach, by name: one table for all of them, whatever their number, since a bridge differs from one contained
-/// program to the next only in how far out its container is. <paramref name="storage"/> is the program's, which says how a member is reached.</summary>
-internal sealed class GlobalMembers(StorageTierSlice storage)
+/// <summary>The members of one program's class that hold the storage the programs it contains reach, by name, and through <paramref name="outer"/> those of the programs round it: one table for every
+/// contained program, whatever their number and however deep they stand, since a bridge differs from one contained program to the next only in how far out its container is. <paramref name="storage"/> is
+/// the program's, which says how a member is reached.</summary>
+internal sealed class GlobalMembers(StorageTierSlice storage, GlobalMembers? outer)
 {
     private readonly Dictionary<string, (int Place, GlobalMember Member)> _members = new(StringComparer.Ordinal);
+    private ImmutableDictionary<string, GlobalMembers>? _holders;
+    private ImmutableDictionary<DataItem, (GlobalMembers Holder, LinkageFormal Formal)>? _formalHolders;
     private readonly List<LinkageFormal> _formals = [];
 
-    /// <summary>The program's formal parameters among the members' owners, each once.</summary>
-    public IReadOnlyList<LinkageFormal> Formals => _formals;
+    /// <summary>The containment level of the program (0 for an outermost one).</summary>
+    private readonly int _level = outer is null ? 0 : outer._level + 1;
 
-    /// <summary>Adds <paramref name="members"/>. Two global roots can name one member (the records of a GLOBAL file share a class's backing, a GLOBAL redefiner and its anchor share one field), which is
-    /// one bridge: a member declared twice is CS0102.</summary>
+    /// <summary>Adds <paramref name="members"/>, before any bridge is asked. Two global roots can name one member (the records of a GLOBAL file share a class's backing, a GLOBAL redefiner and its anchor
+    /// share one field), which is one bridge: a member declared twice is CS0102.</summary>
     public void Add(IEnumerable<GlobalMember> members)
     {
+        if (_holders is not null) throw new InvalidOperationException("a member of a program's global storage is added after a bridge to it was asked");
         foreach (var member in members)
             if (_members.TryAdd(member.MemberClrName, (_members.Count, member)) && member.Formal is { } formal && !_formals.Contains(formal))
                 _formals.Add(formal);
     }
 
-    /// <summary>The bridge to the member <paramref name="name"/> of a program <paramref name="depth"/> containment levels further in, or null when no member has the name.</summary>
-    public CallBridge? BridgeFrom(string name, int depth) =>
+    /// <summary>The bridge of a program directly contained in this one to the member <paramref name="name"/> of the nearest program round it that has it (a name is one member along the chain of
+    /// containers, <c>CsNameScope.HeldOutside</c>), or null when none has.</summary>
+    public CallBridge? BridgeTo(string name) => Holders.TryGetValue(name, out var holder) ? holder.BridgeFrom(name, _level - holder._level + 1) : null;
+
+    /// <summary>The formal parameter of this program or of one round it whose item is <paramref name="item"/>, seen in a program directly contained in this one as a GLOBAL name (ISO §2023:13.18.27.4 GR2), and how many containment
+    /// levels out of that program it is declared; null when the item is none. Its member names are the
+    /// container's own and bridged under the same names, so a contained program renders them as the container does: a forward of one BY REFERENCE passes on the incoming carrier, its presence
+    /// (§2023:8.8.4.8.4 GR1c) and the argument area it occupies (§2023:14.2.3 GR8).</summary>
+    public (LinkageFormal Formal, int Depth)? FormalOf(DataItem item) => FormalHolders.TryGetValue(item, out var held) ? (held.Formal, _level - held.Holder._level + 1) : null;
+
+    private CallBridge? BridgeFrom(string name, int depth) =>
         _members.TryGetValue(name, out var found) ? new(name, storage.AnchorOf(name, depth), found.Member.Kind, found.Member.Item, found.Member.Formal) { Place = (depth, found.Place) } : null;
+
+    /// <summary>The program that holds each member, the nearest one: the outer program's answer with this one's members over it, so it costs what this program holds.</summary>
+    private ImmutableDictionary<string, GlobalMembers> Holders =>
+        _holders ??= (outer?.Holders ?? ImmutableDictionary.Create<string, GlobalMembers>(StringComparer.Ordinal))
+            .SetItems(_members.Keys.Select(name => KeyValuePair.Create(name, this)));
+
+    private ImmutableDictionary<DataItem, (GlobalMembers Holder, LinkageFormal Formal)> FormalHolders =>
+        _formalHolders ??= (outer?.FormalHolders ?? ImmutableDictionary.Create<DataItem, (GlobalMembers, LinkageFormal)>(ReferenceEqualityComparer.Instance))
+            .SetItems(_formals.Select(formal => KeyValuePair.Create(formal.Item, (this, formal))));
 }
 
 /// <summary>The member shape a <see cref="CallBridge"/> aliases.</summary>

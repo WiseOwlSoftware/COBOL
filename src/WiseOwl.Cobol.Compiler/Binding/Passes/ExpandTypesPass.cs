@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -95,45 +94,14 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         binder.State.Clauses.SettleValidationClauses(binder.Forests.CompositionForest(), binder.ClauseSyntax);
     }
 
-    /// <summary>Record the TYPE clauses of the contained programs that reference a GLOBAL type declaration of this one: §2023:8.4.2.2.1
-    /// SR4 asks for "any TYPE clause in the source unit", and a source unit is taken with "any contained source units".
-    /// The contained programs bind after this one, so their clauses are read from the parse tree, as the ADDRESS OF
-    /// operands of the contained programs are (<see cref="PtrBindBasedAndAddressablesPass"/>). Free for a unit whose GLOBAL type
-    /// declarations, if any, are all referenced already.</summary>
+    /// <summary>Record the TYPE clauses of the contained programs that reference a GLOBAL type declaration of this one (<see cref="ContainedTypeClauses"/>). Free for a unit whose GLOBAL type declarations, if any,
+    /// are all referenced already.</summary>
     private void RecordContainedReferences(DataBinder binder)
     {
-        var unreferenced = binder.State.Forest.TypeDeclarations.Where(d => d.Writes(DataClauseKind.Global) && !d.ReferencedByTypeClause && d.CobolName is not null)
-            .ToDictionary(d => NameKeys.Key(d.CobolName!));
-        if (unreferenced.Count == 0) return;
-        foreach (var contained in program.nestedProgram()) Record(contained, unreferenced);
-
-        static void Record(Core.NestedProgramContext contained, Dictionary<CobolName, DataItem> visible)
-        {
-            // A type-name the contained program declares names its own declaration there (§2023:8.4.6.2.1 GR3a), and in the
-            // programs it contains only when it is GLOBAL.
-            var here = visible;
-            var below = visible;
-            var entries = contained.dataDivision() is { } data
-                ? ParseTreeWalk.Descendants(data).OfType<Core.DataDescriptionEntryContext>().ToList() : [];
-            foreach (var entry in entries)
-                if (ClausesOf(entry) is { Length: > 0 } clauses && clauses.Any(static c => c.typedefClause() is not null)
-                    && entry.dataName()?.GetText() is { } own && visible.ContainsKey(NameKeys.Key(own)))
-                {
-                    here = Without(here, NameKeys.Key(own));
-                    if (clauses.Any(static c => c.globalClause() is not null)) below = Without(below, NameKeys.Key(own));
-                }
-            foreach (var entry in entries)
-                foreach (var clause in ClausesOf(entry))
-                    if (clause.TypeRefName() is { } type && here.TryGetValue(NameKeys.Key(type), out var declaration))
-                        declaration.ReferencedByTypeClause = true;
-            foreach (var deeper in contained.nestedProgram()) Record(deeper, below);
-        }
-
-        static Core.DataDescriptionClauseContext[] ClausesOf(Core.DataDescriptionEntryContext entry) =>
-            entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause() ?? [];
-
-        static Dictionary<CobolName, DataItem> Without(Dictionary<CobolName, DataItem> names, CobolName name) =>
-            names.Where(n => n.Key != name).ToDictionary();
+        if (program.dataDivision() is not { } data || program.nestedProgram().Length == 0) return;
+        foreach (var declaration in binder.State.Forest.TypeDeclarations)
+            if (declaration is { ReferencedByTypeClause: false, CobolName: { } name } && declaration.Writes(DataClauseKind.Global) && binder.ContainedTypeClauses.Reference(data, NameKeys.Key(name)))
+                declaration.ReferencedByTypeClause = true;
     }
 
     /// <summary>Attach the TYPE declaration a restricted data-pointer's <c>USAGE POINTER TO type-name-1</c> names

@@ -90,7 +90,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
         }),
         new(NameSetClass.ReportEntry, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
         {
-            if (s.Reports.Visible.Count != 0 && s.Table.Reports.NearestEntryDeclaration(name, qualifiers) is var (sumCounter, entryDepth))
+            if (s.Reports.Any && s.Table.Reports.NearestEntryDeclaration(name, qualifiers) is var (sumCounter, entryDepth))
                 Offer(ref nearest, new(sumCounter ? DeclarationKind.ReportSumCounter : DeclarationKind.ReportEntry, Depth: entryDepth));
         }),
         new(NameSetClass.ReportSumCounter, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
@@ -174,7 +174,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
         // both views, each at its file's depth (SymbolTable.IdentifyRecordKeyName is its lookup).
         new(NameSetClass.RecordKeyName, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
         {
-            foreach (var file in s.Table.Files.FilesInNameSet)
+            foreach (var file in s.Table.Files.FilesDeclaringRecordKey(key))
                 if (FileNames.DeclaresRecordKeyName(file, key, qualifiers))
                     Offer(ref nearest, new(DeclarationKind.RecordKeyName, Depth: s.Inherited.FileDepth(file), Line: file.EntryAt.Line));
         }),

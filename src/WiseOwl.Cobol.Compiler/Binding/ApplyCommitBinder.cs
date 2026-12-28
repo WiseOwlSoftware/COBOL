@@ -30,9 +30,10 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     private Core.NestedProgramContext[] _containedPrograms = [];
 
     /// <summary>The files a container's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
-    /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
-    internal List<FileModel> ForeignCommitFiles() =>
-        [.. _host.Symbols.Files.VisibleFiles.Where(f => f.SubjectToApplyCommit && !_host.State.Files.Declared.Contains(f)).Distinct()];
+    /// file-names, visible here (<see cref="FileNames.InheritedCommitFiles"/>) and never in its own files.</summary>
+    internal IReadOnlyList<FileModel> ForeignCommitFiles => _foreignCommitFiles ??= [.. _host.Symbols.Files.InheritedCommitFiles];
+
+    private List<FileModel>? _foreignCommitFiles;
 
     /// <summary>Bind one APPLY COMMIT clause (ISO §2023:12.4.6.3.2: <c>APPLY COMMIT ON [ [ file-name-1 ] [ identifier-1 ] ] …</c>)
     /// and the syntax rules that need no data division: SR1/SR2 (the files), SR4 (an operand at all), SR5 (a recursive
@@ -194,7 +195,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
         if (item.HasExternalAttribute || item.Section is EntrySection.Linkage) return true;
         for (DataItem? i = item; i is not null; i = i.Parent)
             if (i.SubjectToApplyCommit) return true;
-        return item.Root.IsGlobalName && _containedPrograms.SelectMany(_host.ClaimScans.CommitOperands)
+        return item.Root.IsGlobalName && _host.ClaimScans.ContainedCommitOperands(_containedPrograms, new[] { item, item.Root }.Select(static i => i.CobolName).OfType<string>().Select(NameTables.NameKeys.Key))
             .Any(written => _host.Symbols.IdentifyDataName(written, Model.Scope.Program, report: false).Any(i => ReferenceEquals(i, item) || ReferenceEquals(i, item.Root)));
     }
 
@@ -209,7 +210,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// name", false: it is visible here (§2023:13.18.27.4 GR1), and the clause's own rule is reported.
     /// <para>The operand is decided by the element that declares what it names, never by whether a name table holds it:
     /// a container's GLOBAL record is inherited into this unit's data-name index with its depth
-    /// (<see cref="DataBinder.InheritContainerGlobalData"/>), so "the lookup found it" does not mean "declared here". The one
+    /// (<see cref="DataBinder.InheritContainerGlobals"/>), so "the lookup found it" does not mean "declared here". The one
     /// data-name lookup (<c>SymbolTable.IdentifyDataName</c>, qualification first, then the nearest declaring element) and the
     /// depths of the other declarations the word can name are set side by side, and the nearest is the referenced item
     /// (§2023:8.4.6.2.1 GR3a): "If the name is declared in source element B, the item in source element B is the referenced
@@ -225,7 +226,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// source element"</i>; the file is outside this element's FILE-CONTROL paragraph too, so SR1 is broken with it, in
     /// the one report.</item>
     /// <item>The one data item the lookup identifies is a container's GLOBAL record area
-    /// (<see cref="InheritedGlobals.RecordAreas"/>), bare or with its file-report-qualifier (§2023:8.4.2.2.2 Format 1): SR11's
+    /// (<see cref="InheritedGlobals.FileOfRecordArea"/>), bare or with its file-report-qualifier (§2023:8.4.2.2.2 Format 1): SR11's
     /// other noun. Two GLOBAL files' records of one name are told apart by that qualifier, as any data-name is.</item>
     /// <item>No visible declaration, and a container's file with no GLOBAL clause of the spelling: SR1, <i>"File-name-1
     /// shall be specified in the FILE-CONTROL paragraph of the source element that contains this clause"</i>.</item>
@@ -258,7 +259,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
                 + "and it is not specified in the FILE-CONTROL paragraph of this source element either (SR1)", "SR11", Sr11Text);
             return true;
         }
-        if (dataItems.Single is { } item && _host.State.Inherited.RecordAreas.TryGetValue(item, out var owner))
+        if (dataItems.Single is { } item && _host.State.Inherited.FileOfRecordArea(item) is { } owner)
         {
             ApplyCommitRule($"'{written}' is a record area of file '{owner.DisplayName}' declared with the GLOBAL clause in a "
                 + "containing source element", "SR11", Sr11Text);

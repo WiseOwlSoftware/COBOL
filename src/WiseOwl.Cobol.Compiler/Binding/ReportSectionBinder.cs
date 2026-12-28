@@ -13,8 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The REPORT SECTION's bind phase (ISO/IEC 1989:2023 §2023:13.8 report section / §2023:13.14 report description / §2023:13.15
 /// report group description): binds each RD entry into a <see cref="ReportModel"/>
-/// (<see cref="BindReportSection"/>) through the parts it composes, and makes a container's GLOBAL reports visible
-/// (<see cref="InheritContainerReports"/>). It writes <paramref name="scope"/>, the facts later phases read, and reaches the data
+/// (<see cref="BindReportSection"/>) through the parts it composes. It writes <paramref name="scope"/>, the facts later phases read, and reaches the data
 /// binder's shared helpers (clause-operand resolution, picture screens, unique ids) through <paramref name="host"/>, the
 /// <see cref="DataBinder"/> that owns it. The resolve phase is <see cref="ReportResolver"/>; the report-item refusal other sections
 /// ask is <see cref="ReportItemReferences"/>.
@@ -38,19 +37,6 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
 
     /// <summary>The RD entry's own clauses (<see cref="ReportDescriptionBinder"/>), which share <see cref="_controls"/>.</summary>
     private ReportDescriptionBinder Description => field ??= new(_d, _scope, _controls);
-
-    /// <summary>The one point a container's GLOBAL reports become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2):
-    /// <see cref="InheritStep.Seed"/>, before this unit's first entry binds (a name the unit declares still hides the container's at the
-    /// reference, §2023:8.4.6.2), so every clause of
-    /// this unit's own data division that names a report item (FILE STATUS, RELATIVE KEY, OCCURS … DEPENDING ON,
-    /// ASSIGN … USING) finds the inherited report when it asks <see cref="ReportItemReferences.ReportEntryReferenceRefused"/> (§2023:13.8.6.2.3).
-    /// Inheriting after the whole <c>Bind</c> would leave those clauses saying that a name the container's
-    /// report declares is "not defined".</summary>
-    internal void InheritContainerReports()
-    {
-        foreach (var (report, depth) in _d.State.Inherited.Reports)
-            _d.Symbols.Reports.InheritReport(report, depth);
-    }
 
     /// <summary>Bind the REPORT SECTION's RD entries into <see cref="ReportScope.Declared"/> (ISO §2023:13.14/§2023:13.15). Runs after
     /// <c>BindFileControl</c>/<c>BindFileSection</c> (the FD REPORT clauses are captured there); SOURCE/CONTROL

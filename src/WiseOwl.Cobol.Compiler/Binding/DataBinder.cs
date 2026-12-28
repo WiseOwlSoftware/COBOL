@@ -198,8 +198,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
     }
 
-    /// <summary>The GLOBAL data of <paramref name="container"/>, the program that directly contains this unit, and of its containers become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2),
-    /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: <see cref="InheritStep.Seed"/> calls it before this unit's first
+    /// <summary>The GLOBAL names of <paramref name="container"/>, the program that directly contains this unit, and of its containers become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2):
+    /// <see cref="InheritStep.Seed"/> calls it before this unit's first
     /// entry binds, so every reference its own divisions make (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON,
     /// ASSIGN … USING, and a SAME AS clause or a constant's LENGTH OF read while the entries bind) finds the container's GLOBAL item.
     /// The name tables ask for a word when it is looked up (<see cref="InheritedGlobals.Named"/>). A name this unit declares hides the container's (§2023:8.4.6.2.1 GR3) at reference time, by the
@@ -207,12 +207,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// declared in. The cells stay the container's: this unit reaches them through the GLOBAL bridges (<see cref="LinkageBinder.GlobalMembersOf"/>) and never emits them, and a local root spelled
     /// like a container's global root takes a distinct member name (<c>G_2</c>), and every member derived from it a distinct name, also when the local declaration hides the global root
     /// (§2023:8.4.6.2.1 GR3a), because the root's subordinate names remain visible.</summary>
-    internal void InheritContainerGlobalData(DataBinder container)
+    internal void InheritContainerGlobals(DataBinder container)
     {
-        container.State.Forest.OfferGlobalRecords(container.Linkage.GlobalRoots.Where(static g => g.CobolName is not null).Concat(container.Symbols.Types.GlobalDeclarations));
-        State.Forest.ContainedIn(container.State.Forest);
+        container.Globals.Offer();
+        State.Containment.ContainedIn(container.State.Containment);
+        State.Inherited.ContainedIn(container.Globals);
+        State.Reports.ContainedIn(container.State.Reports);
+        State.Screens.ContainedIn(name => State.Inherited.Named(NameKeys.Key(name))?.Select(static n => ((IReadOnlyList<Bound.Screens.ScreenItemModel>)n.Declared.ScreenItems, n.Depth)) ?? []);
         _rootNames.Outer = container._rootNames;
-        _rootNames.HeldOutside = member => State.Inherited.Containers.Any(c => c.HoldsMember(member));
+        _rootNames.HeldOutside = container.Globals.HoldsMember;
     }
 
     /// <summary>What this element offers to the programs it contains.</summary>
@@ -325,12 +328,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal (ReportModel Report, ReportSumFamily Family)? SumCounterReportOf(DataItem item)
     {
         if (item is not { Level: 49, Parent: null }) return null;
-        // Every report this unit can name (ReportScope.Visible): a nested program's COBOL-85 clause may name its container's
-        // GLOBAL counter, whose place renders through the __outer chain Depth measures.
-        foreach (var report in State.Reports.Visible)
-            foreach (var family in report.SumFamilies)
-                if (ReferenceEquals(family.Register, item)) return (report, family);
-        return null;
+        return item.SumCounterOf is { } family ? (family.Report, family) : null;
     }
 
     /// <summary>The compilation group's pass-1 class symbol table: seeded by <c>BindSession.NewDataBinder</c>

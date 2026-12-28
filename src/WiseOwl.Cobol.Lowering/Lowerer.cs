@@ -25,9 +25,16 @@ public static class Lowerer
     internal static EmitModule Lower(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null, int? bodyBound = null,
         IReadOnlyList<WiseOwl.Cobol.Compiler.Backend.AssemblyAttributeValue>? attributes = null)
     {
-        var module = Tree.Closures.Convert(new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, attributes ?? []));
-        module = Tree.LongSwitch.Divide(Tree.BodyDivision.Divide(Tree.LongText.Compact(module), bodyBound ?? Tree.BodyDivision.Bound));
+        var module = Unchecked(comp, assemblySimpleName, inputs, bodyBound, attributes);
         if (Tree.EmitTreeChecker.CheckedOnEveryLowering) Tree.EmitTreeChecker.CheckOrThrow(module);
         return module;
+    }
+
+    /// <summary>The lowering itself, which is all that a compiler outside a test host does: what a guard of its cost measures.</summary>
+    internal static EmitModule Unchecked(BoundCompilation comp, string assemblySimpleName, WiseOwl.Cobol.Frontend.Common.CompilationInputs? inputs = null, int? bodyBound = null,
+        IReadOnlyList<WiseOwl.Cobol.Compiler.Backend.AssemblyAttributeValue>? attributes = null)
+    {
+        var module = Tree.Closures.Convert(new ProgramEmitter(inputs).Emit(comp, assemblySimpleName, attributes ?? []));
+        return Tree.LongSwitch.Divide(Tree.BodyDivision.Divide(Tree.LongText.Compact(module), bodyBound ?? Tree.BodyDivision.Bound));
     }
 }

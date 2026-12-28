@@ -17,12 +17,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// </summary>
 internal sealed class ConfigurationClassNames<T> where T : notnull
 {
-    private readonly Dictionary<CobolName, NameDeclaration<T>> _entries = [];
-
-    /// <summary>The containment distance of each name <see cref="InheritFrom"/> took from a containing element, still
-    /// unredeclared here: 1 for the direct container's own declaration, one more per level it came down. A name absent here
-    /// but in <see cref="_entries"/> is this source element's own declaration (§2023:8.4.6.1).</summary>
-    private readonly Dictionary<CobolName, int> _inherited = [];
+    private readonly InheritedTable<CobolName, NameDeclaration<T>> _entries = new();
 
     public int Count => _entries.Count;
 
@@ -32,12 +27,8 @@ internal sealed class ConfigurationClassNames<T> where T : notnull
     /// <summary>Declare a name; false (the first declaration kept) when it is already declared.</summary>
     public bool TryAdd(CobolName name, NameDeclaration<T> value) => _entries.TryAdd(name, value);
 
-    /// <summary>Declare a name, replacing an inherited entry of the same name.</summary>
-    public void Set(CobolName name, NameDeclaration<T> value)
-    {
-        _entries[name] = value;
-        _inherited.Remove(name);
-    }
+    /// <summary>Declare a name, hiding an inherited entry of the same name.</summary>
+    public void Set(CobolName name, NameDeclaration<T> value) => _entries[name] = value;
 
     public bool Declares(CobolName name) => _entries.ContainsKey(name);
 
@@ -48,14 +39,8 @@ internal sealed class ConfigurationClassNames<T> where T : notnull
 
     /// <summary>-1 when the name is not declared, 0 when this source element declares it, n when only the n-th containing
     /// element did (§2023:8.4.6.2.1 GR3).</summary>
-    public int ContainmentDepth(CobolName name) => !_entries.ContainsKey(name) ? -1 : _inherited.GetValueOrDefault(name);
+    public int ContainmentDepth(CobolName name) => _entries.DepthOf(name);
 
-    /// <summary>Take every entry of a containing element's table this one does not declare (§2023:12.3.4 GR1), each one level
-    /// farther out than the container had it.</summary>
-    public void InheritFrom(ConfigurationClassNames<T> container)
-    {
-        foreach (var (k, v) in container._entries)
-            if (_entries.TryAdd(k, v))
-                _inherited[k] = container._inherited.GetValueOrDefault(k) + 1;
-    }
+    /// <summary>The names of a containing element's table are names here (§2023:12.3.4 GR1).</summary>
+    public void InheritFrom(ConfigurationClassNames<T> container) => _entries.InheritFrom(container._entries);
 }

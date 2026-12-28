@@ -67,10 +67,10 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         EmitExpr I(int value) => b.Constant(Int, value);
         var place = places.OccurrenceOf(item, subject.Occurrence)
             ?? throw new InvalidOperationException($"internal: the APPLY COMMIT item '{item.DisplayName}' has no place");
-        if (ctx.Element.Formals.FirstOrDefault(f => f.CarrierResident && ReferenceEquals(f.Item, item)) is { } formal)
+        if (ctx.Element.Formals.Of(item) is { CarrierResident: true } formal)
         {
             var at = (formal.KeepsArgumentArea ? facts.PassedArea(place) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null);
-            var carrier = ActivatedFormalEmitter.CarrierPointer(b, tree, formal, ctx.Element.FormalCrossings[formal]);
+            var carrier = ActivatedFormalEmitter.CarrierPointer(b, tree, formal, ctx.Element.Formals.CrossingOf(formal));
             bool bits = item.Pic is { Usage: Usage.Bit };
             return item.IsAnyLength && !bits
                 ? b.Call(RuntimeRefs.CommitItem.AnyLengthFormal, null, b.Convert(carrier, RuntimeRefs.CommitItem.AnyLengthFormal.ParameterTypes[0], ConversionKind.Reference), at,
@@ -78,7 +78,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
                 : b.Call(RuntimeRefs.CommitItem.Formal, null, carrier, at, I(bits ? 0 : width), I(components));
         }
         bool inFormal = subject.Occurrence.Arity == 0 && !ReferenceEquals(item, item.Root)
-            && ctx.Element.Formals.Any(f => f.IsArea && ReferenceEquals(f.Item, item.Root));
+            && ctx.Element.Formals.Of(item.Root) is { IsArea: true };
         var area = facts.ArgumentAreaNode(inFormal ? places.Of(item.Root)! : place)
             ?? throw new InvalidOperationException($"internal: the APPLY COMMIT item '{item.DisplayName}' is in no storage cell");
         return b.Call(RuntimeRefs.CommitItem.Area, null, area, I(inFormal ? item.ClassOffset : 0), I(width), I(inFormal ? item.ClassDynOrdinal : 0), I(components),

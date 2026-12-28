@@ -16,14 +16,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <para>A model-layer value: it names no binder type, so <see cref="DataBindResult"/> hands it to a backend as it is. It has no gated read: the CAPACITY registers' <c>PassPhase.CapacityRegistersMinted</c> watermark gate is the symbol
 /// table's (<c>CapacityRegisterNames.CapacityRegisterNamed</c>).</para>
 /// </summary>
-public sealed class ForestSlice
+public sealed class ForestSlice(Containment? containment = null)
 {
+    private readonly Containment _containment = containment ?? new();
     private readonly List<DataItem> _roots = [];
     private readonly List<DataItem> _workingStorageRoots = [];
     private readonly List<DataItem> _localStorageRoots = [];
-    private Dictionary<DataItem, int> _globalRecordLevels = new(ReferenceEqualityComparer.Instance);
-    private int _level;
-    private bool _offered;
     private readonly List<DataItem> _typeDeclarations = [];
 
     /// <summary>The top-level (01/77) items, in source order: WORKING-STORAGE, the FILE records and the compiler
@@ -67,17 +65,13 @@ public sealed class ForestSlice
     /// <summary>How many containment levels out <paramref name="item"/> is declared: 0 for an item this source element
     /// declares (or any item of a unit that inherits nothing), n for a GLOBAL item of its n-th container. The nesting
     /// distance of every inherited GLOBAL declaration: the tier ISO §2023:8.4.6.2.1 GR3 selects on. It is read from the
-    /// record the item belongs to: a program notes the containment level of each GLOBAL record and type declaration it
-    /// offers (<see cref="OfferGlobalRecords"/>), once, in the one table of its run of nested programs, and the distance is
-    /// what this element's level is above it.</summary>
+    /// record the item belongs to (<see cref="Containment"/>).</summary>
     public int DeclaringDepth(DataItem item) =>
-        InheritsGlobalData && _globalRecordLevels.TryGetValue(item.Root, out int level) ? _level - level : 0;
+        _containment.InheritsAny ? _containment.DepthOf(item.Root) : 0;
 
     /// <summary>True when this unit inherits any container's global data: the only case in which a candidate set can span
     /// tiers, so the nearest-tier filter is free for every other unit.</summary>
-    public bool InheritsGlobalData { get; private set; }
-
-
+    public bool InheritsGlobalData => _containment.InheritsAny;
 
     // ── The writers (internal: the data binder's declaration walk, its passes and its inheritance of a container's GLOBALs) ──
 
@@ -104,22 +98,4 @@ public sealed class ForestSlice
     /// <summary>Append a TYPEDEF template of this element, in source order: <c>TypeNames.DeclareType</c>'s, once it has keyed the
     /// type-name.</summary>
     internal void AddTypeDeclaration(DataItem template) => _typeDeclarations.Add(template);
-
-    /// <summary>Note the records and type declarations whose names this element offers to the programs it contains, at this element's containment level. The first contained program asks it;
-    /// a later one adds nothing.</summary>
-    internal void OfferGlobalRecords(IEnumerable<DataItem> records)
-    {
-        if (_offered) return;
-        _offered = true;
-        foreach (var record in records) _globalRecordLevels.TryAdd(record, _level);
-    }
-
-    /// <summary>This element is directly contained in the program of <paramref name="container"/>, whose GLOBAL records, and those of its containers, it can name (ISO §2023:13.18.27.4
-    /// GR2: "may reference that name without describing it again").</summary>
-    internal void ContainedIn(ForestSlice container)
-    {
-        _globalRecordLevels = container._globalRecordLevels;
-        _level = container._level + 1;
-        InheritsGlobalData = _globalRecordLevels.Count != 0;
-    }
 }

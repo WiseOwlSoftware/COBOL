@@ -111,8 +111,8 @@ internal static class ConfigurationStep
     {
         // SPECIAL-NAMES (§2023:12.3.7)
         into.DecimalPointIsComma = from.DecimalPointIsComma;
-        foreach (var (k, v) in from.DeclaredCurrencySigns) into.DeclaredCurrencySigns.TryAdd(k, v);
-        into.ExplicitCurrencyStrings.UnionWith(from.ExplicitCurrencyStrings);
+        into.DeclaredCurrencySigns.InheritFrom(from.DeclaredCurrencySigns);
+        into.ExplicitCurrencyStrings = from.ExplicitCurrencyStrings;
         into.DollarSpecified = from.DollarSpecified;
         // OBJECT-COMPUTER … PROGRAM COLLATING SEQUENCE (§2023:12.3.6.4 GR9-GR11) and CHARACTER CLASSIFICATION (GR1, every
         // OBJECT-COMPUTER clause applies to the contained units)
@@ -121,12 +121,12 @@ internal static class ConfigurationStep
         into.Classification = from.Classification;
         into.NationalCollating = from.NationalCollating;
         into.NationalCollatingRefused = from.NationalCollatingRefused;
-        // REPOSITORY (§2023:12.3.8). The containee's own specifier wins on a name clash, TryAdd, the sibling posture, and the one
+        // REPOSITORY (§2023:12.3.8). The containee's own specifier wins on a name clash, the sibling posture, and the one
         // §2023:12.3.8.3 SR15 shape that matters here (the containee may re-specify a name the container also declares).
         // §2023:12.3.8.2's program-specifiers reach contained units on the same rule: §2023:12.3.8.4 GR10 scopes
         // program-prototype-name-1 "throughout the scope of the containing environment division". They, and the user-defined-function
         // specifiers, are the symbol table's, inherited beside this call (SymbolTable.InheritConfigurationNames).
-        into.RepositoryIntrinsics.UnionWith(from.RepositoryIntrinsics);
+        into.RepositoryIntrinsics = from.RepositoryIntrinsics;
         if (from.RepositoryAllIntrinsic) into.RepositoryAllIntrinsic = true;
         // CURSOR and CRT STATUS (§2023:12.3.7.3 SR4 makes the two items GLOBAL so that a contained program's ACCEPT stores into them):
         // the one instance, which the container's resolve pass completes.

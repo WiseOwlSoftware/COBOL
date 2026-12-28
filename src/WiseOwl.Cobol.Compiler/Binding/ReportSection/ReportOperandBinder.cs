@@ -118,6 +118,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             SkeletonGate = pic?.ConstructId(),
             SkeletonWhere = sumWhere,
         };
+        family.Register.SumCounterOf = family;
         st.SumFamilies[ge] = family;
         family.Entry.Describe(family.Register);   // §2023:13.18.54.4 GR5: the entry's data-name names the counter
         model.SumFamilies.Add(family);

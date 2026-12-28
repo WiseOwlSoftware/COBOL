@@ -225,11 +225,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         return new BoundFunctionAddress(null, namePlace, null, RenamedFunctionPrototypes());
     }
 
+    private string[]? _renamedFunctionPrototypes;
+
     /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
     /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1a. The PROGRAM-address-identifier has no
     /// counterpart: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
     /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
-    private string[] RenamedFunctionPrototypes() =>
+    private string[] RenamedFunctionPrototypes() => _renamedFunctionPrototypes ??=
         [.. ctx.Symbols.Prototypes.RenamedFunctionPrototypes().SelectMany(static p => new[] { p.Word, p.Externalized })];
 
     /// <summary>The one binder for a §2023:8.4.3.13 program-address-identifier operand: the SET

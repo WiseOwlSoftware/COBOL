@@ -42,8 +42,8 @@ internal static class PlaceTablePass
     private static PlaceTable TableOf(DataBinder data, ReferenceResolver refs)
     {
         var builder = new PlaceBuilder(data);
-        var table = PlaceTable.Build(builder, data.Forests.PlaceableItems().Concat(data.Forests.SumCounterRegisters())
-            .Concat(data.Symbols.CapacityRegisters.ReferenceableRegisters), item => data.State.Inherited.Containers.Any(c => c.Reaches(item)));
+        var table = PlaceTable.Build(builder, data.Forests.PlaceableItems().Concat(DataForests.SumCounterRegistersOf(data.State.Reports.Declared))
+            .Concat(data.Symbols.CapacityRegisters.ReferenceableRegisters), item => data.State.Inherited.Container?.Reaches(item) == true);
         // A report's CONTROL operand is saved and compared as it is written (§2023:13.18.16.4 GR3): a reference-modified
         // operand as its slice (§2023:8.4.3.3.4 GR5), the others as the item. The positions are integer literals (SR4), so the
         // view is the one reference-modification view builder reached by item.

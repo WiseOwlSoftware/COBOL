@@ -259,7 +259,7 @@ public sealed partial class DataBinder
     /// <summary>Is <paramref name="item"/> described in the data division of a containing program rather than this unit's own
     /// (§1985:VI.5.8.3 SR8/SR9; §2023:13.18.38.3 SR18/SR21: data-name-1 "shall reference a data item that is described in the
     /// same data division")? A contained program's binder inherits its containers' GLOBAL names before the OCCURS DEPENDING
-    /// resolve (<see cref="InheritContainerGlobalData"/>), so data-name-1 can resolve to one.</summary>
+    /// resolve (<see cref="InheritContainerGlobals"/>), so data-name-1 can resolve to one.</summary>
     internal bool IsDescribedInContainer(DataItem item) =>
         State.Forest.DeclaringDepth(item) > 0;
 

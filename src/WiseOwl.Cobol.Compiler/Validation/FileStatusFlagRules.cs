@@ -47,15 +47,15 @@ internal sealed class FileStatusFlagRules(FlagContext flags)
     /// <summary>Whether any file of the current element or its containers names a FILE STATUS item (the cheap guard before a
     /// condition is scanned; a level-88 can only hang on such an item).</summary>
     private bool FileStatusReferencesPossible =>
-        flags.Procedure?.Files.FilesOfContainingChain.Any(f => f.FileStatusItem is not null) == true;
+        flags.Procedure?.Files.HasFileStatusItems == true;
 
     /// <summary>Whether <paramref name="item"/> is the data item some file of the current element or a containing program
     /// specified in its FILE STATUS clause (the data item itself: reference identity, never its name). A container's
     /// FD need not be GLOBAL for its status item to be referenced from a contained program (the item's own GLOBAL
-    /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.FilesOfContainingChain"/>);
+    /// clause makes it visible), so every file of the chain counts (<see cref="FileNames.IsFileStatusItem"/>);
     /// a method's are its FACTORY or OBJECT half's.</summary>
     private bool IsFileStatusItem(DataItem item) =>
-        flags.Procedure?.Files.FilesOfContainingChain.Any(f => ReferenceEquals(f.FileStatusItem, item)) == true;
+        flags.Procedure?.Files.IsFileStatusItem(item) == true;
 
     /// <summary>A condition (an IF / PERFORM UNTIL / SEARCH / EVALUATE WHEN condition and each parenthesised
     /// sub-condition) is the one host of relations and condition-names; scan its tiers in source order.</summary>

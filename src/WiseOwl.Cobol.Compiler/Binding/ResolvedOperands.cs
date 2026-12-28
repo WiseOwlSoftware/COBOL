@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
@@ -249,10 +250,10 @@ internal readonly record struct IntrinsicReference(IntrinsicSig Function, BoundO
 internal readonly record struct OperandPair(BoundOperand Sending, Place Receiving);
 
 /// <summary>A source element's effective procedure state, as its procedure binder bound it: the files its
-/// statements reach (its own and its containers', <see cref="FileNames.FilesOfContainingChain"/>; a method's are its FACTORY
+/// statements reach (its own and its containers'; a method's are its FACTORY
 /// or OBJECT half's), its configuration (CURRENCY SIGN, DECIMAL-POINT IS COMMA), the OPTIONS paragraph in effect for its
-/// body (a method's own, §2023:11.9.4 GR1, else its definition's), and the USE declaratives a statement of it can select: its own
+/// body (a method's own, §2023:11.9.4 GR1, else its definition's), and what the USE declaratives a statement of it can select apply to: its own
 /// and, for a contained program, those its containers write with the GLOBAL phrase (§2023:14.9.49.4 GR4; a method selects only
 /// its own).</summary>
 internal sealed record ProcedureElement(FileNames Files, ConfigurationSlice Configuration, OptionsModel Options,
-    IReadOnlyList<BoundDeclarative> Declaratives);
+    UseCoverage Uses);

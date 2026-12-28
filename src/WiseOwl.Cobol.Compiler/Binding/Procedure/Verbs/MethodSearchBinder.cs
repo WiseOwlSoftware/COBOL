@@ -176,7 +176,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     /// <summary>COBOL9508 for an invocation through a reference described with <paramref name="presenting"/> that matches the prototype and no method of a class known here that
     /// implements the interface: the class of the object binds the method (§2023:9.3.6), and a prototype and the method that implements it can be a group and
     /// an elementary item at one parameter (<see cref="ItemDescriptions.KindOf"/>), which an argument passed by reference does not match alike. An invocation that
-    /// does not match the prototype has its own warning. The returning item needs no question: that of the method conforms to the prototype's.</summary>
+    /// does not match the prototype has its own warning, and a method whose number of parameters is not the prototype's does not implement it, which is reported at the class. The returning item needs no question: that of the method conforms to the prototype's.</summary>
     private void WarnOfImplementers(string subject, BoundInvoke invoke, OoInterfaceSymbol presenting)
     {
         if (invoke.Invocation is not { NoMatch: null } stated || invoke.Method is not { } prototype) return;
@@ -185,7 +185,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
             foreach (bool factory in (ReadOnlySpan<bool>)[false, true])
                 if (ObjectReferenceFacts.ImplementsClosure(cls, factory).Contains(presenting)
                     && MethodRoster.Of(cls, factory).Candidates(prototype.RosterKey) is { Count: > 0 } methods
-                    && methods.All(m => m.Binding is not null && !stated.MatchesParameters(m.ParameterKinds)))
+                    && methods.All(m => m.Binding is not null && m.ParameterKinds.Length == prototype.ParameterKinds.Length && !stated.MatchesParameters(m.ParameterKinds)))
                     missed.Add($"'{cls.DisplayName}'");
         if (missed.Count == 0) return;
         ctx.Edition.Warning(DiagnosticArms.InvokeArgumentNeverMatches.InvocationMatchesPrototypeInterfaceNoMethod, subject,
