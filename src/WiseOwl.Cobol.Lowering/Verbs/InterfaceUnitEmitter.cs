@@ -62,10 +62,10 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OoMethodSymbol.OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
     /// copy whose slot is another superclass's override of the same root implements it too.
-    /// <para>It extends nothing. A subclass would list an interface that extends its superclass's with every one above it, and the CLR and the C# compiler search the whole hierarchy for the
-    /// implementation of each interface a class lists, so the cost of a line of n classes would grow faster than n³. A reference to the class is therefore converted where it is used as a
-    /// reference to a superclass or to an interface the class implements (<see cref="ObjectNodes.ReferenceAs"/>), and an inherited method is called through the interface of the class that defines
-    /// it (<see cref="MethodCallNodes.ClassInterfaceOf"/>): every object of the class implements each of them. Returns the two interfaces' type declarations.</para></summary>
+    /// <para>It extends nothing, like every generated interface. A subclass would list an interface that extends its superclass's with every one above it, and the CLR and the C# compiler search
+    /// the whole hierarchy for the implementation of each interface a class lists, so the cost of a line of n classes would grow faster than n³. A reference to the class is therefore converted where
+    /// it is used as a reference to a superclass or to an interface the class implements (<see cref="ObjectNodes.ReferenceAs"/>), and an inherited method is called through the interface of the class
+    /// that defines it (<see cref="MethodCallNodes.ClassInterfaceOf"/>): every object of the class implements each of them. Returns the two interfaces' type declarations.</para></summary>
     public static ImmutableArray<TypeDecl> EmitClassInterfaces(OoClassSymbol sym)
     {
         var b = new EmitBuilder();

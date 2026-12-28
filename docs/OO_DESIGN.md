@@ -20,7 +20,7 @@
 > §2023:9.3.8.2 signature checks via the shared pair-mode relation, `OoConformance.SignatureDifference`) and SELF/SUPER (D5: `this.M(…)`
 > virtual GR2 / `base.M(…)` non-virtual GR3).
 > FACTORY (§2023:11.4) is realized as per-class factory SINGLETON classes (`__FACTORY_FOO : __FACTORY_BASE |
-> CobolObject` with `__Instance` + a covariant `__Create` when the class inherits BASE — §2023:8.6.4 per-class copies of inherited factory
+> CobolObject` with `__Instance` + a `__Create` override when the class inherits BASE — §2023:8.6.4 per-class copies of inherited factory
 > data, SELF-in-factory polymorphism SR4f/GR2, §2023:9.3.6 chain resolution; `INVOKE Class "M"` →
 > `__FACTORY_CLS.__Instance.M(…)`). OVERRIDE / [IS] FINAL enforce strict §2023:11.7.3 SR4a/SR3 + the FINAL
 > family and drive the total D7 modifier table. INTERFACE-ID + IMPLEMENTS + PROPERTY declarations and
@@ -37,7 +37,7 @@
 
 OO COBOL → idiomatic .NET classes, designed fresh for the C#-native (Roslyn) target. The byte-model legacy kept its whole data engine and only swapped `ldsfld State`→`ldfld State`; the C#-native target instead emits ONE real C# class per CLASS-ID (the driver PROGRAM stays the static `Program` class), instance fields per OBJECT data item, real C# methods per METHOD-ID, and INVOKE → real C# `new`/`obj.M(...)`/`base.M(...)`. This is a major simplification: the one thing the byte model needed Mono.Cecil two-pass resolution for (cross-type method/type binding, virtual dispatch, parameter-conformance checks) Roslyn now gives for free — the residual "two-pass" belongs to the BINDER: pass-1 builds the class/method symbol table (class → method-name → {param modes, return}), pass-2 binds bodies, so each BoundInvoke carries its resolved call form (new/virtual/base/static/dynamic) and per-arg marshal mode (ref/value/copy) as bound-tree facts; every back end (Roslyn primary, Cecil and SRM CIL — G4 `CodeGenBackend`) only prints the emit tree lowered from those facts, and the C# compiler merely re-resolves what the binder already validated.
 
-TYPE-EMISSION MODEL: every CLASS-ID Foo → `public class Foo : CobolObject` (or `: Base`; the standard class BASE is the runtime `BASE`, D4); a `CobolObject` runtime base hosts universal/dynamic dispatch + NULL/IS semantics reflection-free (rejected: derive from System.Object → universal dispatch then needs reflection). The "emit fields+paragraphs+statements into a type" routine is parameterized by (type, instance-vs-static, storage-source), so a driver program and a class emit their members on the SAME statement/PC-dispatch machinery. STORAGE SCOPES (two counterintuitive): OBJECT-para WORKING-STORAGE → INSTANCE fields; METHOD WORKING-STORAGE → none: it is illegal at every edition (decision R62; §2023:13.5.3 SR1, see Spec corrections #1); METHOD LOCAL-STORAGE → C# locals (re-init each call); LINKAGE → method parameters; method-local names SHADOW object data (§2023:11.7.4 GR5). New (the standard class BASE's factory method, D4) creates through the ctor: chain base ctor first (C# default, matches COBOL base-then-derived init), then VALUE-init this class's instance fields. FACTORY → a REAL sibling singleton class per CLASS-ID (`__FACTORY_FOO : __FACTORY_BASE | CobolObject` with `__Instance` + a covariant `__Create` when FOO inherits BASE — NOT C# statics: §2023:8.6.4 gives every class its OWN copy of inherited factory data, SELF-in-factory is polymorphic per §2023:14.9.23.3 SR4f + §2023:8.4.3.8.4 GR2, and §2023:9.3.6 factory resolution walks INHERITS — three facts statics cannot satisfy).
+TYPE-EMISSION MODEL: every CLASS-ID Foo → `public class Foo : CobolObject` (or `: Base`; the standard class BASE is the runtime `BASE`, D4); a `CobolObject` runtime base hosts universal/dynamic dispatch + NULL/IS semantics reflection-free (rejected: derive from System.Object → universal dispatch then needs reflection). The "emit fields+paragraphs+statements into a type" routine is parameterized by (type, instance-vs-static, storage-source), so a driver program and a class emit their members on the SAME statement/PC-dispatch machinery. STORAGE SCOPES (two counterintuitive): OBJECT-para WORKING-STORAGE → INSTANCE fields; METHOD WORKING-STORAGE → none: it is illegal at every edition (decision R62; §2023:13.5.3 SR1, see Spec corrections #1); METHOD LOCAL-STORAGE → C# locals (re-init each call); LINKAGE → method parameters; method-local names SHADOW object data (§2023:11.7.4 GR5). New (the standard class BASE's factory method, D4) creates through the ctor: chain base ctor first (C# default, matches COBOL base-then-derived init), then VALUE-init this class's instance fields. FACTORY → a REAL sibling singleton class per CLASS-ID (`__FACTORY_FOO : __FACTORY_BASE | CobolObject` with `__Instance` + a `__Create` override when FOO inherits BASE — NOT C# statics: §2023:8.6.4 gives every class its OWN copy of inherited factory data, SELF-in-factory is polymorphic per §2023:14.9.23.3 SR4f + §2023:8.4.3.8.4 GR2, and §2023:9.3.6 factory resolution walks INHERITS — three facts statics cannot satisfy).
 
 INVOKE RESOLUTION (each grounded in a conformance .cob): `Class "New" RETURNING o`→`o=(C?)__FACTORY_C.__Instance.__New()` (only when C inherits the standard class BASE — D4); `obj "M" USING.. RETURNING..`→`obj.M(args)` virtual; `SELF "M"`→`this.M()` (virtual, §2023:8.4.3.8.4 GR2 — runtime-class dispatch); `SUPER "M"`→`base.M()`; `Class "M"`(non-NEW)→static call. Dynamic/universal (method-name is a data item, or receiver is a universal `CobolObject?`) cannot be a static C# call → a virtual `__CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)` on CobolObject whose body is a switch over the class's methods (reflection-free, AOT/WASM-safe); typed-literal INVOKE stays the fast path. INVOKE on a real .NET object (interop) is deferred — §2023:14.9.23.4 GR2b makes non-COBOL INVOKE implementor-defined.
 
@@ -160,7 +160,7 @@ interface symbols its two halves implement (`OoStandardClasses.BuildInterface`),
 `IBaseFactoryInterface`; a REPOSITORY interface-specifier finds them unless the group defines an interface of the name. Its implementation is the runtime pair `WiseOwl.Cobol.Runtime.Control.BASE` (object half —
 BaseInterface's `FactoryObject`, §2023:16.2.2.2 GR1, a virtual `__FactoryObject()` returning the virtual
 `__FactoryOfClass` every BASE-derived class overrides with its own singleton) and `__FACTORY_BASE` (factory half —
-BaseFactoryInterface's `New`: the VIRTUAL body `CobolObject? __New()` wrapping the covariant virtual `__Create()` every
+BaseFactoryInterface's `New`: the VIRTUAL body `CobolObject? __New()` wrapping the virtual `__Create()` every
 BASE-derived factory overrides with `new C()`. ⛔ BOTH ARE CONCRETE, and `__FACTORY_BASE` declares the same
 `__Instance` run-unit singleton every generated factory has: §2023:16.2.1.2 GR1 makes New on BASE's own
 factory create an object, so `INVOKE BASE "NEW"` and `SET f TO BASE` are legal source and render as
@@ -551,10 +551,10 @@ member has the return type of the root of its override chain (`OoSignatureNodes.
 result that crosses as an INTERFACE (CS0508), and a later class may add a method of the name that returns another subclass ("Method resolution"). The
 method converts at the `return`, and the adapter pair is asked of the root's type (every
 `ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance` and `pb7811_interface_return_covariance`). EMISSION: `public interface
-IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
+IFOO` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
 `OoSignatureNodes` builder (shared with class methods and adapters — the no-drift rule); the instance base
-list joins direct Implements (the closure arrives transitively at the C# level); the factory half takes
+list joins Implements with all that each inherits (`OoClassSymbol.ListedInterfaces`); the factory half takes
 FactoryImplements (the factory SINGLETON classes make factory IMPLEMENTS emittable, not validate-only).
 A REPEATED interface-name in either IMPLEMENTS clause is legal and absorbed into the set:
 §2023:11.8.3 / §2023:11.4.3 carry no repetition rule, unlike §2023:11.3.3 SR7 and §2023:11.6.3 SR6 for the two INHERITS clauses.
@@ -1142,7 +1142,7 @@ TYPE + NEW + DISPLAY (from oo_hello.cob):
         protected override __FACTORY_BASE __FactoryOfClass => __FACTORY_GREETER.__Instance;   // FactoryObject
         public virtual void SAYHELLO() { System.Console.WriteLine(_MSG); }
     }
-    public class __FACTORY_GREETER : __FACTORY_BASE { … protected override GREETER __Create() => new GREETER(); }
+    public class __FACTORY_GREETER : __FACTORY_BASE { … protected override BASE __Create() => new GREETER(); }
   Driver: INVOKE GREETER "NEW" RETURNING G  →  G = null; G = (GREETER?)__FACTORY_GREETER.__Instance.__New();
           INVOKE G "SAYHELLO"               →  G.SAYHELLO();
 
@@ -1336,32 +1336,32 @@ definitions"):
   entry, so a subclass compiled in a later module overrides the imported class's entries by the same name.
 - **Carried classes.** A carried class also emits its class and factory INTERFACES (`__CLASSIF_<CLASS>`, `__FACTORYIF_<CLASS>`; `EmitClassInterfaces`), which every class that
   carries it implements; an object reference of a carried class (all but ONLY) is typed by that interface
-  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it. The interfaces declare the standard
-  class BASE's New and FactoryObject too, so they are invoked through such a reference, and each member's return type is
+  (`ObjectRefDescriptor.Carried`), so an object of the subclass is assignable to it. Each member's return type is
   the C# return type of the root of its override chain: C# implements an interface member through an override's
-  overridden member, so a copy whose slot is the OTHER arm's covariant override still implements it. A carried class's
+  overridden member, so a copy whose slot is the OTHER arm's override still implements it. A carried class's
   override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
   (`OoSignatureNodes.ReturnProjection`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
   common superclass's method (`pb6804_second_arm_overrides_new`).
-- **A class interface stands alone.** It declares the methods its class defines and extends no interface (`OoClassSymbol.InterfaceMethods`, `InterfaceDeclares`), neither the
-  superclass's class interface nor one the class implements; the class below the standard class BASE also declares New and FactoryObject, for BASE has no class interface. The object's type is
-  what makes an object one of each class above it: every class implements its own interface, and its subclasses inherit that. So a reference is converted where the source uses it as a
-  reference to a superclass or to an interface the class implements (`ObjectNodes.ReferenceAs`, `AsObjectOf`), and an INVOKE of an inherited method converts the receiver to the interface of the class that
-  defines the method (`MethodCallNodes.ClassInterfaceOf`, `ReceiverOf`; `OoClassSymbol.InterfacePresenting`). The binder has proved each of these conversions (§2023:9.3.8, §2023:14.9.39.3), and what is
-  executed is one cast.
-  *Why.* A class lists, in its metadata, every interface of its own declaration with all that those extend, and for each interface a class lists the CLR and the C# compiler search the whole hierarchy for the
-  implementation of its methods. If class k's interface extended the k-1 above it, class k would list k interfaces, each searched for in k classes: a line of 480 classes, each with one method, took 35 seconds
-  to load and more than a minute to compile as C#. With one interface listed by each class it loads in 0.6 seconds and compiles in 5.
-  *What still grows faster than the source.* The CLR gives each class the interface map and the method table of its superclass with its own added, and walks up the hierarchy for them; that is inheritance itself, and
-  about 2 seconds at 960 classes with no interface at all. And a class of several superclasses carries the definitions of all but one line
+- **No generated interface extends another.** A class interface declares the methods its class defines (`OoClassSymbol.InterfaceMethods`, `InterfaceDeclares`; that of the class below the standard
+  class BASE also New and FactoryObject, for BASE has no class interface), and an INTERFACE-ID's C# interface declares its own prototypes and, where it inherits a name from several interfaces, the one prototype
+  §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`). What an object is, its class states: a class lists its own class interface, and for its IMPLEMENTS clause each interface named and each that one
+  inherits (`OoClassSymbol.ListedInterfaces`, §2023:11.8.4 GR2), except what its superclass in the same module lists already: its subclasses inherit the list. Rule D21 of the emit tree refuses an interface that extends one.
+  *A reference* is converted where the source uses it as a reference to a superclass or to an interface that its class implements or its interface inherits (`ObjectNodes.ReferenceAs`,
+  `AsObjectOf`), and an INVOKE of an inherited method converts the receiver to the interface that declares it (`MethodCallNodes.InvokedMethod`, `ReceiverOf`; `OoClassSymbol.InterfacePresenting`,
+  `OoInterfaceSymbol.Presenting`). The binder has proved each of these conversions (§2023:9.3.8, §2023:14.9.39.3), and what is executed is one cast. Between two modules the object is asked (`ForeignConversions`).
+  *The relation of two descriptions* is asked at run time only for an argument passed by content or by value to a formal of another description (§2023:14.2.3 GR9, GR10), where the answer is the descriptions' and not
+  the object's. The interface states it: `[ConformsTo<T>]` names the object or factory type of a class interface's class, and each interface that an INTERFACE-ID's INHERITS clause names (`ConformsToAttribute.Conforms`).
+  *Why.* The CLR and the C# compiler search the hierarchy of a class for the implementation of each interface the class lists, and expand, for each interface listed, all that it lists itself. If class k's
+  interface extended the k-1 above it, class k would list k interfaces: a line of 480 classes, each with one method, took 35 seconds to load and more than a minute to compile as C#, and a line of 960
+  interfaces 118 seconds to load. With one interface listed by each class, 480 classes load in 0.6 seconds and compile in 5, and the 960 interfaces load in half a second.
+  *What still grows faster than the source.* The CLR gives each class the interface map and the method table of its superclass with its own added. That is inheritance itself: 960 C# classes in one line, with no interface
+  at all, take the CLR 2 seconds, and 960 COBOL classes 6. And a class of several superclasses carries the definitions of all but one line
   of them ("the subclasses are treated as if their source code had a copy of the superclass definitions", §2002:9.3.9 NOTE), so n classes that each have two superclasses
   below the same ones hold n²/2 copies.
 - **No override has a return type of its own.** An override returns the type of the method at the root of its chain (`OoSignatureNodes.ReturnProjection`), New's creation step `__Create` included, which returns `BASE` in
   every class (`ClassHalfMembers.CreateOverride`), and the activating element converts what it receives. A covariant override in .NET is a slot of its own that the CLR checks, at each class, against every one
   below it: with `__Create` returning each class's own type a line of 960 classes took 17 seconds to load.
-- **An INTERFACE-ID that inherits one interface** declares its own prototypes alone: only where it inherits a name from several
-  does it present the one prototype §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`), and `OoConformance.ValidateImplements` asks each interface of the closure for the
-  prototypes it presents itself (`PresentedHere`). It extends the interfaces it inherits, for only the classes whose IMPLEMENTS clause names it list it.
+- **A prototype is asked of the interface that presents it.** `OoConformance.ValidateImplements` asks each interface of the closure for the prototypes it presents itself (`PresentedHere`).
 - **The derivation is arranged once.** A class's links are final when the class table is built (`OoClassSymbol.SettleLineage`); from then on the lineage of a class with several
   ways up, the order and positions of its copies and the copies implemented at each position are found once and kept, and so is, when every method is bound, the first definition of each CLR member in
   the derivation with those below it (`OoClassSymbol.Rendered`). `CopyRenders`, `BaseCallReach`, `SelfCallReach` and the root of a C# slot are all read from that one answer.

@@ -146,10 +146,8 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         return factory ? NamingConvention.FactoryClassName(type) : type;
     }
 
-    /// <summary>The interfaces that a half of <paramref name="cls"/> lists for its IMPLEMENTS clause: each one named and each that one inherits (§2023:11.8.4 GR2, §2023:11.4.4 GR2). No generated interface
-    /// extends another, so the class states them all.</summary>
-    private static IEnumerable<ClrTypeName> ListedOf(OoClassSymbol cls, bool factory) =>
-        (factory ? cls.FactoryImplements : cls.Implements).SelectMany(static i => i.InheritedClosure(includeSelf: true)).Select(static i => i.ClrName);
+    /// <summary>The C# interfaces of <see cref="OoClassSymbol.ListedInterfaces"/>.</summary>
+    private static IEnumerable<ClrTypeName> ListedOf(OoClassSymbol cls, bool factory) => cls.ListedInterfaces(factory).Select(static i => i.ClrName);
 
     /// <summary>One copy of a superclass's definitions (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
     /// copy of the superclass definitions"). The <paramref name="k"/>-th class of

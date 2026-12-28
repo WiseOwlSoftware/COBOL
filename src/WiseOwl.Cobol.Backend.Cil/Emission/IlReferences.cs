@@ -335,7 +335,7 @@ internal sealed partial class IlReferences
         return _imports.Method(entry, arguments.IsDefaultOrEmpty ? default : [.. arguments.Select(Type)]);
     }
 
-    /// <summary>Whether one of the interfaces <paramref name="faces"/>, or an interface one extends, declares the instance method <paramref name="name"/> with these parameter and return
+    /// <summary>Whether one of the interfaces <paramref name="faces"/>, or a runtime interface one extends, declares the instance method <paramref name="name"/> with these parameter and return
     /// types, abstract or default-implemented: the interface mapping of an implicit implementation (ECMA-334 clause 18.6.5). A runtime interface is read from the catalogue's
     /// slots, an interface of this module from its declaration's methods and getters, and one another assembly declares from that assembly's metadata.
     /// The members of an interface are read once, and a method is asked of the interfaces that declare one of its name and types (<see cref="_declaring"/>), not of every interface.</summary>
@@ -370,12 +370,8 @@ internal sealed partial class IlReferences
             if (!known.Add(identity)) continue;
             if (face is RuntimeType) runtime.Add(identity);
             else Read(identity, DeclarationOf(face), face is ModuleType m ? _ooHomes.GetValueOrDefault(m.QualifiedName) : null);
-            foreach (Inherited inherited in InheritedBy(face))
-            {
-                if (!known.Add(inherited.Identity)) continue;
-                if (inherited is { Face: null, Home: null } or { Face: RuntimeType }) runtime.Add(inherited.Identity);
-                else Read(inherited.Identity, inherited.Face is { } declared ? DeclarationOf(declared) : null, inherited.Home);
-            }
+            foreach (string inherited in InterfaceClosure(identity))
+                if (known.Add(inherited)) runtime.Add(inherited);
         }
         return (known, runtime);
     }
@@ -421,63 +417,13 @@ internal sealed partial class IlReferences
     }
 
     /// <summary>The seam's types of the interfaces that <paramref name="declared"/> inherit, at any distance, and do not themselves include, each once: a type lists every interface it
-    /// has, not only those its declaration names (ECMA-335 II.12.2, as C# lists them). An object is then of an inherited interface whatever becomes of the
-    /// interface that inherits it, which another module may declare (§2023:9.3.10).</summary>
+    /// has, not only those its declaration names (ECMA-335 II.12.2, as C# lists them). Only an interface of the runtime inherits one: a generated interface extends no other (rule D21), and the
+    /// class that has it lists all it has.</summary>
     public IReadOnlyList<IlType> InheritedInterfaces(ImmutableArray<EmitType> declared)
     {
         var known = new HashSet<string>(declared.Select(IdentityOf), StringComparer.Ordinal);
-        var inherited = new List<IlType>();
-        foreach (EmitType face in declared)
-            foreach (Inherited next in InheritedBy(face))
-                if (known.Add(next.Identity)) inherited.Add(next.Type());
-        return inherited;
-    }
-
-    /// <summary>An inherited interface: what tells it from every other (<see cref="IdentityOf"/>), its type in the seam, the tree's type of it where an interface of this module names it, and its home
-    /// where an interface of another assembly inherits it from the external repository.</summary>
-    private readonly record struct Inherited(string Identity, Func<IlType> Type, EmitType? Face, TypeRef? Home);
-
-    private readonly Dictionary<string, List<Inherited>> _inheritedBy = new(StringComparer.Ordinal);
-
-    /// <summary>The interfaces <paramref name="face"/> inherits, at any distance, each once, one it names before those that one inherits; a runtime interface is the first of its own.
-    /// Found once for each interface: an interface names all that it inherits, and every class of a hierarchy has those of the classes above it.</summary>
-    private List<Inherited> InheritedBy(EmitType face)
-    {
-        string identity = IdentityOf(face);
-        if (_inheritedBy.TryGetValue(identity, out var found)) return found;
-        var known = new HashSet<string>(StringComparer.Ordinal);
-        var inherited = new List<Inherited>();
-        void Add(Inherited next)
-        {
-            if (known.Add(next.Identity)) inherited.Add(next);
-        }
-        void Foreigns(TypeRef home)
-        {
-            foreach (TypeRef next in Foreign(home).Type.Interfaces.Select(HomeOf))
-                if (!_catalogs.ContainsKey(next.Assembly)) Runtime(Key(next.Assembly, Qualified(next)));
-                else if (!known.Contains(Foreign(next).Type.Text))
-                {
-                    Add(new(Foreign(next).Type.Text, () => SignatureReader.Type(_imports, _module, Foreign(next).Type.Text), null, next));
-                    Foreigns(next);
-                }
-        }
-        void Runtime(string key)
-        {
-            foreach (string next in InterfaceClosure(key)) Add(new(next, Catalogued(next), null, null));
-        }
-        Func<IlType> Catalogued(string key) => () => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]);
-        if (DeclarationOf(face) is { } declaration)
-            foreach (EmitType next in declaration.Interfaces)
-            {
-                string named = IdentityOf(next);
-                if (known.Contains(named)) continue;   // inherited by one before it, and so is all that it inherits
-                Add(new(named, next is RuntimeType ? Catalogued(named) : () => Type(next), next, next is ModuleType another ? _ooHomes.GetValueOrDefault(another.QualifiedName) : null));
-                foreach (Inherited further in InheritedBy(next)) Add(further);
-            }
-        else if (face is ModuleType m && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) Foreigns(home);
-        else Runtime(TypeKey(face));
-        _inheritedBy.Add(identity, inherited);
-        return inherited;
+        return [.. declared.OfType<RuntimeType>().SelectMany(face => InterfaceClosure(TypeKey(face))).Where(known.Add)
+            .Select(key => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]))];
     }
 
     /// <summary>The key of <paramref name="face"/> followed by the keys of every interface it inherits, from the catalogue's <c>InterfaceBases</c>.</summary>

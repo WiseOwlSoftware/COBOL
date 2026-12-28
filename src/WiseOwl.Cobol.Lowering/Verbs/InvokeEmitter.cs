@@ -36,7 +36,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
     /// <summary>Every invocation of the standard class BASE's New (ISO §2023:16.2.1), through a class-name (§2023:14.9.23.3
     /// SR3), a FACTORY OF reference (§2023:14.9.23.3 SR4 a/c) or SELF/SUPER in a factory method (§2023:14.9.23.3 SR4 f/h),
     /// reaches the one body <c>__FACTORY_BASE.__New</c> on the factory object the form names, so
-    /// §2023:16.2.1.2 GR1 (creation of the factory's runtime class through its covariant <c>__Create</c>) and GR2 (NULL +
+    /// §2023:16.2.1.2 GR1 (creation of the factory's runtime class through its <c>__Create</c>) and GR2 (NULL +
     /// EC-OO-RESOURCE when the object cannot be created) hold identically for all of them. The receiving item is
     /// set to NULL before the call because GR2 says "the returned object reference is set to NULL" and
     /// EC-OO-RESOURCE, when checking for it is enabled, is raised from inside New, before any value could be

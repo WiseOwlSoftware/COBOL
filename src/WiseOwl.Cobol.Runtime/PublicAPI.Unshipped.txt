@@ -1395,6 +1395,9 @@ WiseOwl.Cobol.Runtime.Control.ConformanceClauses.VariableLengthGeneral.get -> st
 WiseOwl.Cobol.Runtime.Control.ConformanceClauses.VariableLengthGroups.get -> string!
 WiseOwl.Cobol.Runtime.Control.ConformanceClauses.VariableLengthMatching.get -> string!
 WiseOwl.Cobol.Runtime.Control.ConformanceClauses.VariableLengthSignature.get -> string!
+WiseOwl.Cobol.Runtime.Control.ConformsToAttribute
+WiseOwl.Cobol.Runtime.Control.ConformsToAttribute<T>
+WiseOwl.Cobol.Runtime.Control.ConformsToAttribute<T>.ConformsToAttribute() -> void
 WiseOwl.Cobol.Runtime.Control.DebugCause.MergeOutput = 6 -> WiseOwl.Cobol.Runtime.Control.DebugCause
 WiseOwl.Cobol.Runtime.Control.DebugCause.SortInput = 4 -> WiseOwl.Cobol.Runtime.Control.DebugCause
 WiseOwl.Cobol.Runtime.Control.DebugCause.SortOutput = 5 -> WiseOwl.Cobol.Runtime.Control.DebugCause
@@ -3272,8 +3275,8 @@ static WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>.OverStorage(System.Func<T
 static WiseOwl.Cobol.Runtime.Control.MethodInvocation.Select(WiseOwl.Cobol.Runtime.Control.MethodInvocation? invocation, string! method, string! kinds, int candidates, WiseOwl.Cobol.Runtime.Control.ActivationDescription![]? returning) -> int
 static WiseOwl.Cobol.Runtime.Control.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
 static WiseOwl.Cobol.Runtime.Control.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
-static WiseOwl.Cobol.Runtime.Control.MethodLinks.Receiver<T>(object? reference) -> T!
 static WiseOwl.Cobol.Runtime.Control.MethodLinks.NotInClass(object! receiver, string! owner, string! method) -> System.Exception!
+static WiseOwl.Cobol.Runtime.Control.MethodLinks.Receiver<T>(object? reference) -> T!
 static WiseOwl.Cobol.Runtime.Control.ModuleRepresentation.Conflict(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding encoding, string! other, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding otherEncoding) -> string?
 static WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand.operator !=(WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand.operator ==(WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand right) -> bool
@@ -4066,6 +4069,3 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.Values.Numeric.CobolDecWithPrecision.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.ToString() -> string
-WiseOwl.Cobol.Runtime.Control.ConformsToAttribute
-WiseOwl.Cobol.Runtime.Control.ConformsToAttribute<T>
-WiseOwl.Cobol.Runtime.Control.ConformsToAttribute<T>.ConformsToAttribute() -> void

@@ -57,7 +57,7 @@ public enum TypeDeclKind
     RecordStruct,
     /// <summary>A C# <c>interface</c> (ECMA-335 II.10.1.4 <c>interface abstract</c>; the OO emitter's INTERFACE-ID and class interfaces): the abstract instance methods
     /// of its contract (<see cref="MethodSlot.Abstract"/>), the static fields and nested record structs a unit's numeric profiles and group layouts need (C# 8 interface
-    /// statics), and the interfaces it extends (<see cref="TypeDecl.Interfaces"/>, each a runtime interface or a module interface). It holds no instance state and no
+    /// statics). It extends no other interface, and holds no instance state and no
     /// constructor.</summary>
     Interface,
     /// <summary>An open C# <c>class</c> (the OO emitter's class halves): not sealed, so a subclass may derive from it, and with the base type
@@ -187,11 +187,6 @@ public sealed record MethodDecl(
     /// for a method whose <see cref="Slot"/> is <see cref="MethodSlot.Override"/> or <see cref="MethodSlot.SealedOverride"/>, and null for every other. An IL emitter reads
     /// it to state a covariant return's <c>.override</c> (ECMA-335 II.10.3.4); the C# printer prints <c>override</c> and C# finds the base member itself.</summary>
     public MethodRef? Overridden { get; init; }
-
-    /// <summary>The method hides an inherited one of the same signature (C# <c>new</c>, which only the C# text spells; an interface that presents a prototype its
-    /// several base interfaces both declare, §2023:11.6.3 SR5). In metadata a hiding slot is one more slot, so no IL emitter states it. A method that hides is an interface's or a
-    /// class's direct member, never a virtual slot (rules D21, D23).</summary>
-    public bool HidesInherited { get; init; }
 
     /// <summary>The custom attributes of the method's return value (C# <c>[return: …]</c>; ECMA-335 II.22.33 the Param row of sequence 0, which carries them; the host entry's <c>Call</c> carries its RETURNING item's repository record there).
     /// </summary>

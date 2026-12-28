@@ -80,8 +80,8 @@ public sealed class OoInterfaceSymbol
     /// changes and <c>Format4UseObjectSelectorDriftTests</c> is what fails first.
     /// <para>The three legs of §2023:11.8.4 GR2 / §2023:11.4.4 GR2 ("a) defined with an IMPLEMENTS clause specifying
     /// intf-1, b) implements an interface that inherits intf-1, c) the class … inherits a class whose instance
-    /// object implements intf-1") ride C#'s <c>is</c> rather than this census: the emitted interface carries its
-    /// own INHERITS as C# bases and the emitted class carries its base's implementations.</para></summary>
+    /// object implements intf-1") ride C#'s <c>is</c> rather than this census: the emitted class lists each
+    /// interface of its IMPLEMENTS clause with all that it inherits, and carries its base's implementations.</para></summary>
     public IReadOnlyList<ClrTypeName> ImplementedClrNames => [ClrName];
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _protos = [];
@@ -137,9 +137,8 @@ public sealed class OoInterfaceSymbol
 
     /// <summary>The prototypes this interface presents for a name it inherits from several interfaces (§2023:11.6.3 SR5; chosen
     /// by <c>OoClassTable.ResolveInheritedPrototypes</c> through <c>ObjectClassNames.ChooseInheritedPrototype</c>, which
-    /// keys the choice by method-name and sets this): each needs a C# member of its own on the emitted interface, because C#
-    /// member lookup over two base interfaces that both declare <c>SPEAK()</c> is ambiguous (CS0121) at every call through a
-    /// reference to this interface, where §2023:11.6.3 SR5 says the inheriting interface has one method of that name
+    /// keys the choice by method-name and sets this): each is a C# member of its own on the emitted interface, because
+    /// §2023:11.6.3 SR5 says the inheriting interface has one method of that name
     /// (<c>InterfaceUnitEmitter.EmitInterfaceUnit</c>). The interface's full method surface, one prototype per method-name, is
     /// <c>ObjectClassNames.AllPrototypes</c>.</summary>
     internal IReadOnlyCollection<OoMethodSymbol> PresentedInherited { get; private set; } = [];

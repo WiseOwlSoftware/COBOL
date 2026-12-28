@@ -64,7 +64,7 @@ public static class OoStandardClasses
     public const string FactoryObjectMethodName = "FactoryObject";
 
     /// <summary>The runtime member that implements New: the virtual <c>__New()</c> of <c>__FACTORY_BASE</c>, which
-    /// creates through the covariant <c>__Create</c> every BASE-derived factory class overrides. It is
+    /// creates through the <c>__Create</c> every BASE-derived factory class overrides. It is
     /// not the uppercase method-name: a COBOL <c>METHOD-ID. NEW OVERRIDE.</c> in a BASE subclass adopts it as a C#
     /// <c>override</c>, and a factory method NEW of a class outside BASE's hierarchy takes the name too (<see cref="RuntimeMemberName"/>).</summary>
     public const string NewClrName = "__New";

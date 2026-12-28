@@ -475,14 +475,39 @@ public sealed class OoClassSymbol
     public bool IsFinal { get; init; }
 
     /// <summary>The OBJECT paragraph's IMPLEMENTS interfaces (§2023:11.8.2), resolved at pass-1; the conformance
-    /// closure (§2023:11.8.4 GR2: direct + interface-INHERITed + class-INHERITed) is computed by
-    /// <c>ValidateImplements</c>, the C# base-list emission carries only the direct list (the closure
-    /// arrives transitively at the C# level).</summary>
+    /// closure (§2023:11.8.4 GR2: direct + interface-INHERITed + class-INHERITed) is
+    /// <c>ObjectReferenceFacts.ImplementsClosure</c>, and what the emitted class lists is <see cref="ListedInterfaces"/>.</summary>
     public List<OoInterfaceSymbol> Implements { get; } = [];
 
     /// <summary>The FACTORY paragraph's IMPLEMENTS interfaces (§2023:11.8.2). The factory singleton class
     /// (which has real virtual members) emits and satisfies them exactly like the instance side.</summary>
     public List<OoInterfaceSymbol> FactoryImplements { get; } = [];
+
+    /// <summary>The interfaces that the emitted instance or factory half of this class lists for its IMPLEMENTS clause: each one named and each that one inherits (§2023:11.8.4 GR2,
+    /// §2023:11.4.4 GR2), because no generated interface extends another. One that its superclass answers for is left to it: the interface's members there are the slots that the methods of
+    /// this class override. The class states it again where that does not hold: it has several superclasses, whose methods of one name can have several slots, or the superclass is of another module, which
+    /// can be compiled again without the interface.</summary>
+    internal IReadOnlyList<OoInterfaceSymbol> ListedInterfaces(bool factory)
+    {
+        ref var known = ref factory ? ref _listedByFactory : ref _listedByObject;
+        if (known is not null) return known;
+        var below = new HashSet<OoInterfaceSymbol>();
+        if (_superclasses.Count < 2 && (factory ? FactoryImplements : Implements).Count > 0)
+            for (var c = EmittedBase; c is { Origin: OoSymbolOrigin.Source }; c = c._superclasses.Count < 2 ? c.EmittedBase : null) AddNamed(c, below);
+        return known = AddNamed(this, below);
+
+        // An interface met has had all it inherits met.
+        List<OoInterfaceSymbol> AddNamed(OoClassSymbol c, HashSet<OoInterfaceSymbol> met)
+        {
+            var added = new List<OoInterfaceSymbol>();
+            foreach (var named in factory ? c.FactoryImplements : c.Implements)
+                if (!met.Contains(named))
+                    foreach (var i in named.InheritedClosure(includeSelf: true))
+                        if (met.Add(i)) added.Add(i);
+            return added;
+        }
+    }
+    private IReadOnlyList<OoInterfaceSymbol>? _listedByObject, _listedByFactory;   // found once the hierarchy is resolved
 
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _methods = [];

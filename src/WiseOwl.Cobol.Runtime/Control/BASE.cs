@@ -128,7 +128,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
 
     /// <summary>Allocate and initialize one instance of this factory's class: §2023:16.2.1.2 GR1's "allocates storage
     /// for an object, initializes its instance data in accordance with 14.6.2.4". Every emitted BASE-derived factory
-    /// overrides it covariantly with <c>new C()</c> (the generated constructor is the initialization),
+    /// overrides it with <c>new C()</c> (the generated constructor is the initialization),
     /// so New invoked on a subclass's factory (or through SELF in an inherited factory method) creates the
     /// runtime factory's class. BASE's own factory creates a plain BASE.</summary>
     [GeneratedCodeCallable]

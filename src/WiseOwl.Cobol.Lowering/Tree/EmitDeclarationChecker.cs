@@ -43,7 +43,7 @@ internal static class EmitDeclarationChecker
         new("D18", "a field's initializer is not of the field's type, or names this, a parameter or a local (an initializer runs before any instance member exists), or is an instance field's in a record struct (the node set declares no constructor to run it)", "CS0029, CS0236, CS0103, CS8983", "II.10.5.3 (a type initializer or an instance constructor runs the initializers)"),
         new("D19", "a constructor stands in a static class, or in a record struct other than as its one public constructor of no parameters, or two constructors of a type take the same parameter types", "CS0710, CS8958, CS0111", "II.10.5.1 (an instance constructor), II.22.26 (no duplicate MethodDef by owner, name and signature)"),
         new("D20", "a readonly method is static or a member of a type that is no record struct, or its body stores to an instance field of its type through this, calls the setter of one of its type's auto-implemented properties through this, or calls an instance method of its type through this that is not readonly", "CS8657, CS0106, CS1604, CS1605, CS8656", "II.13.1 (a value type's instance method receives this as a managed pointer: a readonly one writes nothing through it)"),
-        new("D21", "a method is abstract in a type that is no interface, or an interface's method is not abstract, is static, is not public, has a statement in its body, has an explicit interface, or is readonly, or an interface declares an instance field, property, auto-implemented property or constructor, or lists a type that is no interface (a module type of another kind; a name the module declares no type of is the shape walker's); a method that hides an inherited one is no interface's", "CS0500, CS0501, CS0531, CS0525, CS0526, CS0535, CS0246 (an interface is its own contract)", "II.10.1.4 (an interface type has no instance fields), II.15.4.2.2 (an abstract method is virtual, of an abstract type, and has no body)"),
+        new("D21", "a method is abstract in a type that is no interface, or an interface's method is not abstract, is static, is not public, has a statement in its body, has an explicit interface, or is readonly, or an interface declares an instance field, property, auto-implemented property or constructor, or extends another interface; a class lists a type that is no interface (a module type of another kind; a name the module declares no type of is the shape walker's)", "CS0500, CS0501, CS0531, CS0525, CS0526, CS0535, CS0246 (an interface is its own contract)", "II.10.1.4 (an interface type has no instance fields), II.15.4.2.2 (an abstract method is virtual, of an abstract type, and has no body)"),
         new("D22", "a type states a base type that is no class (a value type, an interface, a sealed or static class, or an array), or that is the type itself or derives from it, or a type that is no class states one; a class that lists a module interface leaves an abstract member of it, or of an interface it inherits, unimplemented by a public instance method of its name and signature", "CS0509, CS0527, CS0146, CS0535", "II.10.1.1 (a type extends one class and no cycle of extension is admitted), II.12.2 (a class implements every virtual member of its interfaces)"),
         new("D23", "a virtual slot (virtual, override, sealed override) is no instance method or getter of a class, or is private, explicit, readonly or hiding; a virtual slot stands in a sealed class; an override names no virtual, non-final method of a proper base class of its name, parameters and access, or returns a type that is neither the overridden one nor a class derived from it; a member that is no override names an overridden one; a member of a type that is no class is protected; a constructor of a class with a base states no base call, a constructor of one without states one, or a base call names a constructor of another type; a class with a base and no constructor derives from one with no accessible parameterless constructor", "CS0506, CS0507, CS0508, CS0115, CS0549, CS0621, CS0666, CS0239, CS1729", "II.10.3 (overriding: a virtual method of a base class, the same signature, an access no narrower than family, a final method not overridden), II.10.3.4 (a covariant return through a MethodImpl), II.10.5.1 (an instance constructor calls a base constructor)"),
         new("D24", "a type declares two type initializers, or an interface declares one", "CS0111", "II.10.5.3 (a type has at most one type initializer, .cctor)"),
@@ -142,7 +142,6 @@ internal static class EmitDeclarationChecker
         ["ConstructorDecl.Base"] = "D23 B1",
         ["BaseConstructorCall.Ctor"] = "D23 B1",
         ["BaseConstructorCall.Args"] = "D23 B1 B2",
-        ["MethodDecl.HidesInherited"] = "D21 D23",
         ["ParameterDecl.Name"] = "D3 D12 B22",
         ["ParameterDecl.Type"] = "D10 D12 D14 B4",
         ["ParameterDecl.Nullability"] = "D11",
@@ -563,7 +562,7 @@ internal static class EmitDeclarationChecker
                 if (Access(member) == Visibility.Protected && !isClass) Report(member, qualified, $"D23: a member of the {type.Kind} {type.Name} is protected (CS0666)");
             foreach (var m in type.Methods.Where(m => m.Slot != MethodSlot.Abstract))
                 Slot(m, At(m.Name), m.Slot, m.Overridden, m.Name, [.. m.Parameters.Select(p => p.SignatureType)], m.Return, m.IsStatic, m.Visibility,
-                    explicitly: m.ExplicitInterface is not null, m.IsReadOnly, m.HidesInherited);
+                    explicitly: m.ExplicitInterface is not null, m.IsReadOnly, hides: false);
             foreach (var p in type.Properties)
                 Slot(p, At(p.Name), p.Slot, p.Overridden, p.GetterName, [], p.Type, p.IsStatic, p.Visibility, explicitly: p.ExplicitInterface is not null, readOnly: false, p.HidesInherited);
             if (!isClass) return;
@@ -597,7 +596,7 @@ internal static class EmitDeclarationChecker
             if (slot == MethodSlot.Direct)
             {
                 if (overridden is not null) Report(member, where, $"D23: '{name}' is no override and names an overridden method");
-                if (hides && type.Kind is not (TypeDeclKind.Class or TypeDeclKind.SealedClass or TypeDeclKind.Interface)) Report(member, where, $"D23: '{name}' hides an inherited member in a {type.Kind}");
+                if (hides && type.Kind is not (TypeDeclKind.Class or TypeDeclKind.SealedClass)) Report(member, where, $"D23: '{name}' hides an inherited member in a {type.Kind}");
                 return;
             }
             if (type.Kind is not (TypeDeclKind.Class or TypeDeclKind.SealedClass)) { Report(member, where, $"D23: the virtual slot '{name}' stands in a {type.Kind}"); return; }
@@ -666,9 +665,9 @@ internal static class EmitDeclarationChecker
         }
 
         /// <summary>D21: an interface states a contract and a class does not. The slot of every method agrees with its type: an abstract one is an
-        /// interface's (public, instance, no explicit interface, and no body but one that throws, which answers where the class of the object has no such method), an interface's method is abstract, and only an interface's hides an inherited one; an interface holds no
-        /// instance state (no instance field, property, auto-implemented property or constructor) and lists only interfaces the module declares or the runtime does; a class may list a module interface, and
-        /// <see cref="Hierarchy"/> holds it to implement the members.</summary>
+        /// interface's (public, instance, no explicit interface, and no body but one that throws, which answers where the class of the object has no such method), and an interface's method is abstract; an interface holds no
+        /// instance state (no instance field, property, auto-implemented property or constructor) and extends no other, because the loader and the C# compiler expand what each interface of a line lists for every one
+        /// above it; a class may list a module interface, and <see cref="Hierarchy"/> holds it to implement the members.</summary>
         private void Contract()
         {
             bool isInterface = type.Kind == TypeDeclKind.Interface;
@@ -676,7 +675,6 @@ internal static class EmitDeclarationChecker
             {
                 bool abstractSlot = m.Slot == MethodSlot.Abstract;
                 if (abstractSlot && !isInterface) Report(m, At(m.Name), $"D21: the abstract method '{m.Name}' stands in a type that is no interface");
-                if (m.HidesInherited && !isInterface) Report(m, At(m.Name), $"D21: the method '{m.Name}' hides an inherited one in a type that is no interface");
                 if (!isInterface) continue;
                 if (!abstractSlot) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is not abstract");
                 if (m.IsStatic) Report(m, At(m.Name), $"D21: the interface's method '{m.Name}' is static");
@@ -691,12 +689,13 @@ internal static class EmitDeclarationChecker
                 foreach (var p in type.Properties) Report(p, At(p.Name), $"D21: the interface declares the property '{p.Name}'");
                 foreach (var p in type.AutoProperties) Report(p, At(p.Name), $"D21: the interface declares the property '{p.Name}'");
                 foreach (var c in type.Constructors) Report(c, At(ConstructorDecl.MetadataName), "D21: the interface declares a constructor");
+                foreach (var extended in type.Interfaces) Report(type, qualified, $"D21: the interface extends {EmitTypeText.Format(extended)}, and the class that has both lists them");
             }
-            foreach (var listed in type.Interfaces)
+            else foreach (var listed in type.Interfaces)
                 switch (listed)
                 {
                     case ModuleType m when types.TryGetValue(m.QualifiedName, out var decl) && decl.Kind != TypeDeclKind.Interface:
-                        Report(type, qualified, $"D21: the interface lists {m.QualifiedName}, which is no interface");
+                        Report(type, qualified, $"D21: the type lists {m.QualifiedName}, which is no interface");
                         break;
                     case not (RuntimeType or ModuleType):
                         Report(type, qualified, $"D21: the type lists {EmitTypeText.Format(listed)}, which is no interface type");

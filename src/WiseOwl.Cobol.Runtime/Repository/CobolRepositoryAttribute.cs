@@ -28,8 +28,8 @@ public sealed class CobolRepositoryAttribute(int schemaVersion, string runtimeVe
     /// <summary>The schema version the compiler writes. A reader implements exactly this version, and no compatibility layer reads
     /// another: the cure for a module of another version is recompiling. Part of this schema, beyond the attributes' own members, is the SUPER
     /// contract: a published class's types render every method under its non-virtual SUPER target name and declare a virtual SUPER
-    /// entry per unqualified SUPER search, which an importing module calls and overrides, and the class interfaces: each declares the methods its
-    /// own class defines, and an importing module calls an inherited method through the interface of the class that defines it.</summary>
+    /// entry per unqualified SUPER search, which an importing module calls and overrides, and the generated interfaces: each declares the methods its
+    /// own class or interface defines and extends no other, and an importing module calls an inherited method through the interface that declares it.</summary>
     public const int CurrentSchemaVersion = 8;
 
     /// <summary>The repository schema this record follows.</summary>
