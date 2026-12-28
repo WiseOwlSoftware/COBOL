@@ -56,6 +56,8 @@ internal sealed class SidecarRegionLocks : RegionLocks
     private sealed class SidecarHost : IRegionLockHost
     {
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new SidecarRegionLocks(hostPath, writable, HostRegionLocks.StoreMutexByte);
+
+        public HoldCost HoldCost => HoldCost.PerByte;
     }
 
     /// <summary>An endpoint on the physical file at <paramref name="hostPath"/> that is held through no handle on it: the

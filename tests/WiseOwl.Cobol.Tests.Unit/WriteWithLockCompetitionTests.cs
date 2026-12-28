@@ -24,10 +24,25 @@ public sealed class WriteWithLockCompetitionTests
     /// answered, the instant a test for a conflicting lock has passed.</summary>
     private sealed class CompetingHost : IRegionLockHost
     {
+        public HoldCost HoldCost => HostRegionLocks.HostOfThisProcess.HoldCost;
+
         internal Action? BeforeNextRecordLock;
         internal bool RefuseRecordLocks;
         internal Action? AfterNextQuestion;
         internal bool QuestionIsAboutARecord;
+
+        /// <summary>A record lock was taken through some endpoint.</summary>
+        internal readonly ManualResetEventSlim RecordLockTaken = new();
+
+        /// <summary>The READ of another run unit that competes with the statement in execution: it runs in a thread of its own, because its retrieval waits for the
+        /// change in progress. Returns when the READ has its record's lock.</summary>
+        internal Task<string> Compete(Func<string> read)
+        {
+            RecordLockTaken.Reset();
+            var competing = Task.Run(read);
+            Assert.True(RecordLockTaken.Wait(TimeSpan.FromMinutes(1)), "the competing READ asked for no record lock");
+            return competing;
+        }
 
         private static bool IsRecordByte(long offset) => offset >= HostRegionLocks.RegionBase + (1L << 60);   // HostRegionLocks.RecordLockByte
 
@@ -45,7 +60,9 @@ public sealed class WriteWithLockCompetitionTests
                     if (host.RefuseRecordLocks) return RegionLockResult.Held;
                     if (Interlocked.Exchange(ref host.BeforeNextRecordLock, null) is { } compete) compete();
                 }
-                return inner.Hold(offset, exclusive, wait);
+                var answer = inner.Hold(offset, exclusive, wait);
+                if (IsRecordByte(offset) && answer == RegionLockResult.Ok) host.RecordLockTaken.Set();
+                return answer;
             }
 
             internal override RegionLockResult HeldByAnother(long offset)
@@ -92,7 +109,7 @@ public sealed class WriteWithLockCompetitionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Write_OtherRunUnitReadsTheRecordAsTheLockIsTaken_NeverLocksItToo(bool lines)
+    public async Task Write_OtherRunUnitReadsTheRecordAsTheLockIsTaken_NeverLocksItToo(bool lines)
     {
         string host = FileHarness.Tmp("wlock");
         var medium = new CompetingHost();
@@ -102,10 +119,11 @@ public sealed class WriteWithLockCompetitionTests
             Seed(host, lines);
             FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend), reader = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("00", Read(reader, FileRecordLock.None, out _));
-            string competing = "";
-            medium.BeforeNextRecordLock = () => competing = Read(reader, FileRecordLock.WithLock, out _);
+            Task<string>? competing = null;
+            medium.BeforeNextRecordLock = () => competing = medium.Compete(() => Read(reader, FileRecordLock.WithLock, out _));
             Assert.Equal("00", writer.WriteShared("F", TransferRecord.Undivided("RECORD-2"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
-            Assert.Equal("10", competing);   // the record was not in the file when the lock was taken
+            Assert.NotNull(competing);
+            Assert.Equal("10", await competing);   // the record was not in the file when its lock was asked for, so the WRITE waited for the READ to end
 
             var third = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("00", Read(third, FileRecordLock.None, out _));
@@ -122,7 +140,7 @@ public sealed class WriteWithLockCompetitionTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void Rewrite_OtherRunUnitLocksTheRecordFirst_Is51_AndTheRecordIsAsItWas(bool lines)
+    public async Task Rewrite_OtherRunUnitLocksTheRecordFirst_Is51_AndTheRecordIsAsItWas(bool lines)
     {
         string host = FileHarness.Tmp("rlock");
         var medium = new CompetingHost();
@@ -132,11 +150,12 @@ public sealed class WriteWithLockCompetitionTests
             Seed(host, lines);
             FileRegistry writer = Sequential(host, lines, FileOpenMode.IO), reader = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
-            string competing = "";
-            medium.BeforeNextRecordLock = () => competing = Read(reader, FileRecordLock.WithLock, out _);
+            Task<string>? competing = null;
+            medium.BeforeNextRecordLock = () => competing = medium.Compete(() => Read(reader, FileRecordLock.WithLock, out _));
             Assert.Equal("51", writer.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             Assert.Equal("51", writer.Status("F"));
-            Assert.Equal("00", competing);
+            Assert.NotNull(competing);
+            Assert.Equal("00", await competing);
 
             var third = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("51", Read(third, FileRecordLock.None, out _));   // the reader's lock stands
@@ -237,9 +256,15 @@ public sealed class WriteWithLockCompetitionTests
             Seed(host, lines: false);
             FileRegistry writer = Sequential(host, false, FileOpenMode.IO), reader = Sequential(host, false, FileOpenMode.Input);
             Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
-            medium.BeforeNextRecordLock = () => Assert.Equal("00", Read(reader, FileRecordLock.WithLock, out _));
+            Task<string>? competing = null;
+            medium.BeforeNextRecordLock = () => competing = medium.Compete(() => Read(reader, FileRecordLock.WithLock, out _));
             int waits = 0;
-            RetryDiscipline.PauseObserver.Value = _ => { waits++; reader.Close("F"); };
+            RetryDiscipline.PauseObserver.Value = _ =>
+            {
+                waits++;
+                Assert.Equal("00", competing!.GetAwaiter().GetResult());
+                reader.Close("F");
+            };
             try
             {
                 Assert.Equal("00", writer.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.WithLock, FileRetryKind.Forever, 0));

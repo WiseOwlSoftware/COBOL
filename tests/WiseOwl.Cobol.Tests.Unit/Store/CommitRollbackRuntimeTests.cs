@@ -3619,6 +3619,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// that has not reached its <c>exec</c>. The copies live until the host is disposed.</summary>
     private sealed class DescriptionCopyingHost(IRegionLockHost inner) : IRegionLockHost, IDisposable
     {
+        public HoldCost HoldCost => inner.HoldCost;
+
         private readonly List<Microsoft.Win32.SafeHandles.SafeFileHandle> _copies = [];
 
         /// <summary>How many copies were made.</summary>
@@ -3966,6 +3968,8 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
     /// presence byte are carried as ever.</summary>
     private sealed class RecordBytesUnavailableHost(IRegionLockHost inner) : IRegionLockHost
     {
+        public HoldCost HoldCost => inner.HoldCost;
+
         /// <summary>How many record bytes were refused: the witness that the host was asked one.</summary>
         public int RecordBytesRefused => _refused;
 
