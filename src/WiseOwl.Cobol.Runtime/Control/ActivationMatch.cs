@@ -42,9 +42,17 @@ public static class ActivationMatch
     public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
         CobolObject receiver) =>
         MatchViolation(argument, formal, ConformanceClauses.InForce) is null
-        && (argument.Shape is ActivationShape.Omitted
-            || formal is not { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }
-            || ActiveClassValueMatches(value, formal.Factory, receiver));
+        && (!AsksForValue(argument, formal) || ActiveClassValueMatches(value, formal.Factory, receiver));
+
+    /// <summary><see cref="Matches"/> of <paramref name="argument"/>, whose content is read only where the
+    /// rule asks for it: a long argument is not composed to be described.</summary>
+    internal static bool ArgumentMatches(CobolInvokeArg argument, ActivationDescription formal, CobolObject receiver) =>
+        MatchViolation(argument.Description, formal, ConformanceClauses.InForce) is null
+        && (!AsksForValue(argument.Description, formal) || ActiveClassValueMatches(argument.Value, formal.Factory, receiver));
+
+    /// <summary>Whether match rule 3 d) 4./5. governs the pair, the rules of an ACTIVE-CLASS formal, which are a condition on the argument's value.</summary>
+    private static bool AsksForValue(ActivationDescription argument, ActivationDescription formal) =>
+        argument.Shape is not ActivationShape.Omitted && formal is { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass };
 
     /// <summary>The description half of ISO §2023:9.3.6 match rule 3, the one copy both INVOKE lanes ask:
     /// the universal switch at run time (<see cref="Matches"/>) and the

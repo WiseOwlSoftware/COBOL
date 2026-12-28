@@ -30,6 +30,9 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext host, ValidationClauseScope scope, ValidationClauseScreen screen)
 {
+    /// <summary>The place of each item in its record, found once for each record that the statements ask about.</summary>
+    private readonly Model.RecordOffsets _offsets = new();
+
     /// <summary>The counters <paramref name="child"/>'s VARYING clause declares, bound for one statement's loop over its occurrences
     /// (§2023:13.18.64.4 GR3): each expression with the established counters of the entries above it and the clause's own in scope. Null when one
     /// is refused (reported): its binding failed, or it reads a default value this stage cannot read.</summary>
@@ -784,7 +787,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     private ReferenceRead ReadOf(Place reference, Operand operand)
     {
         var operandItem = operand.Place.Item;
-        if (!StorageExtent.SameStorageLine(reference, operandItem)) return ReferenceRead.Content;
+        if (!StorageExtent.SameStorageLine(reference, operandItem, _offsets)) return ReferenceRead.Content;
         // A table(ALL) function argument (§2023:15.3 AR14) is "as if each table element associated with that subscript position were specified":
         // each element is a reference to its occurrence, read through the element place the enumeration addresses it by (reference-modified
         // when the argument is, IntrinsicBinder).

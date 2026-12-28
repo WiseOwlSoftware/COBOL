@@ -314,12 +314,13 @@ public sealed class OoClassTable
             // the entries of the class itself select among the methods its superclass has, each in its CLR member, unless a member does not return the results of them all
             foreach (var (key, factory) in cls.SuperEntries)
                 if (cls.SuperSearchMethods(cls, key, factory) is var inherited && !OoConformance.MembersHoldResults(this, edition, inherited)) SearchApart(cls, cls, inherited, factory);
-            foreach (var containing in cls.Lineage().Skip(1))
+            // Under one superclass GR3's search in an object of this class inspects the classes it inspects in an object of the superclass, so nothing is answered otherwise here.
+            foreach (var containing in cls.Superclasses.Count > 1 ? cls.Lineage().Skip(1) : [])
                 foreach (var (key, factory) in containing.SuperEntries)
                 {
                     // an entry per CLR member the containing class's superclass has of the name, each with the methods of its member
                     var searched = cls.SuperSearchMethods(containing, key, factory);
-                    if (cls.Superclasses.Count > 1) SearchApart(cls, containing, searched, factory);
+                    SearchApart(cls, containing, searched, factory);
                     var below = cls.SuperEntryBelow(containing, key, factory);
                     foreach (var declared in containing.SuperEntryDefaults(key, factory).DistinctBy(m => m.Slot))
                     {

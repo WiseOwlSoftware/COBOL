@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Lowering;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -139,6 +140,110 @@ public sealed class LongListTests : WiseOwlCobolTestBase
         Allocated(Source(list, 10));   // what a first compilation sets up once is no cost of a list
         long none = Allocated(Source(list, 10)), few = Allocated(Source(list, 750)) - none, many = Allocated(Source(list, 6_000)) - none;
         Assert.True(many < 12 * few, $"{list}: 750 members cost {few:N0} bytes and 6,000 cost {many:N0}");
+    }
+
+    private static string Nest(string open, string inner, string close, int n) => List(open, n) + inner + "\n" + List(close, n);
+
+    /// <summary>A compilation group in which <paramref name="n"/> definitions, entries or clauses belong together, or in which <paramref name="n"/> constructs are nested.</summary>
+    private static string Group(string shape, int n) => shape switch
+    {
+        "alternate record keys" => WithFile($"ORGANIZATION INDEXED ACCESS DYNAMIC RECORD KEY K0 {Each(n, i => $"ALTERNATE RECORD KEY K{i + 1} DUPLICATES")}",
+            $"FD F.\n01 REC.\n{Each(n + 1, i => $"   05 K{i} PIC X(4).")}", "", "OPEN OUTPUT F. CLOSE F."),
+        "RENAMES of many parts" => Program($"01 RG.\n{Each(n + 1, i => $"   05 P{i} PIC X.")}{Each(n, i => $"   66 N{i} RENAMES P{i} THRU P{i + 1}.")}", "MOVE \"A\" TO P0."),
+        "report entries" => WithFile("", "FD F REPORT IS RR.", $"REPORT SECTION.\nRD RR.\n01 DTL TYPE DETAIL.\n{Each(n, i => $"   02 LINE PLUS 1.\n      03 S{i} COLUMN 1 PIC 9(3) SOURCE I.")}",
+            "OPEN OUTPUT F. INITIATE RR. GENERATE DTL. TERMINATE RR. CLOSE F."),
+        "report items of one line" => WithFile("", "FD F REPORT IS RR.", $"REPORT SECTION.\nRD RR.\n01 DTL TYPE DETAIL LINE PLUS 1.\n{Each(n, i => $"   03 COLUMN {2 * i + 1} PIC 9 SOURCE I.")}",
+            "OPEN OUTPUT F. INITIATE RR. GENERATE DTL. TERMINATE RR. CLOSE F."),
+        "a parenthesis after a name" => Program("01 TB.\n   05 T PIC 9 OCCURS 9 VALUE 1.", $"COMPUTE R = FUNCTION MAX ({List("T (1) T (I + 1)", n)})."),
+        "WHEN of two subjects" => Program("", $"EVALUATE I ALSO TRUE {Each(n, i => $"WHEN {i + 2} ALSO R = {i} DISPLAY \"X\"")} END-EVALUATE."),
+        "conditions" => Program("", $"IF I = 1 {Each(n, i => $"AND R < {i + 1}")} DISPLAY \"X\"."),
+        "one name in many groups" => Program(Each(n, i => $"01 G{i}.\n   05 V PIC 9."), Each(n, i => $"MOVE 1 TO V OF G{i}.")),
+        "members of a bit group" => Program($"01 BG GROUP-USAGE BIT.\n{Each(n, i => $"   05 B{i} PIC 1(3).")}", "MOVE B\"1\" TO B0."),
+        "keys of a table" => Program($"01 TK.\n   05 E OCCURS 5 ASCENDING KEY {Each(n, i => $"K{i}")} INDEXED BY IX.\n{Each(n, i => $"      10 K{i} PIC 9.")}",
+            $"SEARCH ALL E WHEN K0 (IX) = 1 {Each(n - 1, i => $"AND K{i + 1} (IX) = 1")} CONTINUE END-SEARCH."),
+        "programs in one program" => Contained(n, nested: false),
+        "programs in programs" => Contained(n, nested: true),
+        "a line of classes" => string.Concat(Enumerable.Range(0, n).Select(i => $"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. K{i} INHERITS {(i == 0 ? "BASE" : $"K{i - 1}")}.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY. CLASS {(i == 0 ? "BASE" : $"K{i - 1}")}.
+            END CLASS K{i}.
+
+            """)),
+        "nested subscripts" => Program("01 TB.\n   05 T PIC 9 OCCURS 9 VALUE 1.", $"MOVE {Nest("T (", "1", ")", n)} TO R."),
+        "nested subscripts with checking" => Checked("nested subscripts", n),
+        "nested functions with checking" => Checked("nested functions", n),
+        "nested reference modifiers" => Program("", $"MOVE {Nest("W (FUNCTION LENGTH (", "S", ") : 1)", n)} TO S."),
+        "nested functions" => Program("", $"COMPUTE R = {Nest("FUNCTION MAX (1", "I", ")", n)}."),
+        "nested functions of constants" => Program("", $"COMPUTE R = {Nest("FUNCTION MOD (7 +", "2", "5)", n)}."),
+        "nested parentheses" => Program("", $"COMPUTE R = {Nest("(1 +", "I", ")", n)}."),
+        "nested conditions" => Program("", $"IF {Nest("(I = 1 AND", "R = 0", ")", n)} DISPLAY \"X\"."),
+        _ => throw new ArgumentOutOfRangeException(nameof(shape), shape, "no such shape"),
+    };
+
+    private static string Checked(string shape, int n) => ">>TURN EC-ALL CHECKING ON\n" + Group(shape, n);
+
+    private static string WithFile(string clauses, string file, string report, string procedure) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. LONGLIST.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "longlist.dat" {clauses}.
+        DATA DIVISION.
+        FILE SECTION.
+        {file}
+        WORKING-STORAGE SECTION.
+        01 I PIC S9(4) VALUE 1.
+        {report}
+        PROCEDURE DIVISION.
+        MAIN-P.
+            {procedure}
+            STOP RUN.
+
+        """;
+
+    private static string Contained(int n, bool nested)
+    {
+        string Opening(int i) => $"IDENTIFICATION DIVISION.\nPROGRAM-ID. N{i}.\nPROCEDURE DIVISION.\nP-1.\n    DISPLAY \"N\".\n{(nested && i + 1 < n ? $"    CALL \"N{i + 1}\".\n" : "")}    GOBACK.\n";
+        string Closing(int i) => $"END PROGRAM N{i}.\n";
+        return Program("", "CALL \"N0\".")
+            + (nested ? Each(n, Opening) + Each(n, i => Closing(n - 1 - i)) : Each(n, i => Opening(i) + Closing(i)))
+            + "END PROGRAM LONGLIST.\n";
+    }
+
+    /// <summary>What belongs together in a description or a compilation group, and what is nested, has no limit of number either below the limits of <see cref="SourceLimits"/>: a table built again for
+    /// each question, a walk back over the entries before one, or an operand read again at each level round it is a square. Eight times the size allocates at most sixteen times the bytes (the text of a
+    /// nest is indented); the square makes it 40 and more.</summary>
+    [Theory]
+    [InlineData("alternate record keys", 100)]
+    [InlineData("RENAMES of many parts", 200)]
+    [InlineData("report entries", 200)]
+    [InlineData("report items of one line", 50)]
+    [InlineData("a parenthesis after a name", 400)]
+    [InlineData("WHEN of two subjects", 200)]
+    [InlineData("conditions", 400)]
+    [InlineData("one name in many groups", 200)]
+    [InlineData("members of a bit group", 200)]
+    [InlineData("keys of a table", 100)]
+    [InlineData("programs in one program", 50)]
+    [InlineData("programs in programs", 8)]
+    [InlineData("a line of classes", 20)]
+    [InlineData("nested subscripts", 50)]
+    [InlineData("nested subscripts with checking", 50)]
+    [InlineData("nested functions with checking", 50)]
+    [InlineData("nested reference modifiers", 25)]
+    [InlineData("nested functions", 50)]
+    [InlineData("nested functions of constants", 50)]
+    [InlineData("nested parentheses", 100)]
+    [InlineData("nested conditions", 50)]
+    public void TheCostOfAGroupOrANest_GrowsWithItsSize(string shape, int size)
+    {
+        Allocated(Group(shape, 2));
+        long none = Allocated(Group(shape, 2)), few = Allocated(Group(shape, size)) - none, many = Allocated(Group(shape, 8 * size)) - none;
+        Assert.True(many < 16 * few, $"{shape}: {size} cost {few:N0} bytes and {8 * size} cost {many:N0}");
     }
 
     /// <summary>The C# compiler takes time that grows with the square of the cases of one switch, so every switch of the tree is within its bound and none loses a case.</summary>

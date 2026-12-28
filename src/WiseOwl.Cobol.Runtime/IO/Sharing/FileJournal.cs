@@ -717,11 +717,12 @@ internal sealed class FileJournal
     /// <summary>The holding of the transaction <paramref name="id"/> whose record cannot be read: the whole file.</summary>
     private static Holding WholeFileOf(long id) => new(id, true, null, NoOrdinals);
 
-    /// <summary>The last wait, in milliseconds, for a live transaction whose record is not there or not whole (each wait is twice the one before): a transaction
-    /// is in that state between the publication of its holder and its first sync, and between the removal of its record and that of its holder, and a
+    /// <summary>The last wait, in milliseconds, for another run unit that is in a state it leaves by itself (each wait is twice the one before): a reader at the end of
+    /// the file that has asked for the lock of a record that is not there (<see cref="SequentialConnector"/>'s WRITE), or a live transaction whose record is not
+    /// there or not whole. A transaction is in that state between the publication of its holder and its first sync, and between the removal of its record and that of its holder, and a
     /// statement that took either for a hold of the whole file would be refused by a transaction that holds none of it. One that stays there
     /// (its process is stopped) does hold the whole file.</summary>
-    private const int LongestPassingWait = 256;
+    internal const int LongestPassingWait = 256;
 
     /// <summary>A live transaction's holding, read from its record; a record that cannot be read holds the whole file, and
     /// <paramref name="passing"/> says it is one that is being written or removed (<see cref="LongestPassingWait"/>).</summary>

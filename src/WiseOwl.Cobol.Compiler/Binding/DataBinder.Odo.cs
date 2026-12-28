@@ -302,7 +302,7 @@ internal readonly record struct DependingAdmission(bool NotInteger, bool Unselec
     /// Across the records of one area the counter's byte window is compared with the table's:
     /// its offset in its own record against the table's offset and its record's extent (the table at its maximum,
     /// §2023:8.5.1.8, the allocation every record of the area is described against). A subscripted counter's window is the
-    /// occurrence its subscripts select (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>); within one record
+    /// occurrence its subscripts select (<see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int}, RecordOffsets)"/>); within one record
     /// every occurrence of a counter table lies at or after its first leaf and at or before its last, so the leaf test holds
     /// for each.</para></summary>
     private static bool DependingInsideTableRange(DataItem table, DataItem dep, ClauseOccurrence occurrence)

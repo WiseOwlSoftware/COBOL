@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// <c>host.Statements.BindBlocks</c>); a binder that needs none receives the <see cref="BinderContext"/> alone.
 /// <para>Two contexts, two questions. <see cref="BinderContext"/> answers "what is in scope, and where is binding now?" (the data model,
 /// the resolver, the diagnostic sink, the bind position); this type answers "who binds this?" and carries the unit facts the CALL,
-/// INVOKE, COMMIT and MODULE-NAME binders read (<see cref="OoClasses"/>, <see cref="NestedCallables"/>, <see cref="UnitRecursive"/>).</para>
+/// INVOKE, COMMIT and MODULE-NAME binders read (<see cref="OoClasses"/>, <see cref="NestedCallable"/>, <see cref="UnitRecursive"/>).</para>
 /// <para>One instance each, because a binder's counters and memos have the unit's lifetime. Built on first use, because the binders name
 /// each other in cycles (a condition holds an expression, an expression a function call, a function call a condition).</para>
 /// </summary>
@@ -188,12 +188,11 @@ internal sealed class StatementBindContext(DataBinder data)
 
     internal InitializeBinder Init => field ??= new InitializeBinder(Ctx, this);
 
-    /// <summary>The programs an AS NESTED call in this unit may name (§2023:14.9.4.3 SR15: directly contained in
-    /// the caller, or a visible COMMON program), each with its bound PD-header formals, built per unit in
-    /// ProcedureBindPass.BindUnitProcedure, after every unit's DATA has bound (as the symbol table's prototypes are), so
-    /// GR9's the-formal-decides mode derivation is a bind-time lookup. The key is the callee's externalized
+    /// <summary>The bound PD-header signature of the program an AS NESTED call in this unit names (§2023:14.9.4.3 SR15: directly contained in
+    /// the caller, or a visible COMMON program), or null when none may be named so (<c>ProgramNameVisibility.NestedCallable</c>), asked after every
+    /// unit's DATA has bound (as the symbol table's prototypes are), so GR9's the-formal-decides mode derivation is a bind-time lookup. The name is the callee's externalized
     /// program-name (<see cref="ExternalizedProgramName"/>), which a CALL's literal-1 names.</summary>
-    internal IReadOnlyDictionary<ExternalizedProgramName, CalleeSignature>? NestedCallables { get; init; }
+    internal Func<ExternalizedProgramName, CalleeSignature?>? NestedCallable { get; init; }
 
     /// <summary>The program of the compilation group a CALL or CANCEL literal-1 of this source element reaches by an externalized name, or
     /// null when the name is of a program compiled elsewhere: the run-time resolver's four scope arms asked at bind time

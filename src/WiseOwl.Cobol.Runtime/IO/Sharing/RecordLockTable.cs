@@ -25,6 +25,10 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// <summary>record-id → the holder of its lock.</summary>
     private readonly Dictionary<string, LockOwner> _owners = new(StringComparer.Ordinal);
 
+    /// <summary>File connector → the records it has locked: <see cref="_owners"/> from the other side, so what one connector asks of its own locks (their count at a
+    /// grant, their release at the beginning of a statement) does not walk those of every other.</summary>
+    private readonly Dictionary<string, HashSet<string>> _heldBy = new(CobolNames.Comparer);
+
     /// <summary>record-id → the handle through which that lock is published to other run units
     /// (<see cref="HostRegionLocks.RecordLockByte"/>), a subset of <see cref="_owners"/>:
     /// a lock taken through a connector with no <c>RecordLocks</c>, or on a host that cannot carry the
@@ -52,13 +56,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
 
     /// <summary>How many record locks the file connector <paramref name="name"/> holds on the file: what its maximum counts
     /// (<see cref="Preflight"/>).</summary>
-    public int HeldCount(string name)
-    {
-        int held = 0;
-        foreach (var recId in _owners.Keys)
-            if (HeldBy(name, recId)) held++;
-        return held;
-    }
+    public int HeldCount(string name) => _heldBy.TryGetValue(name, out var held) ? held.Count : 0;
 
     /// <summary>Acquire a lock on <paramref name="recId"/> for connector <paramref name="name"/>; re-locking a
     /// record the connector already holds is idempotent (§2023:9.1.16: <i>"A locked record may be re-accessed by the same
@@ -86,6 +84,8 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         }
         bool counted = !ExemptFromMaxima(holder);
         _owners[recId] = new LockOwner(name, counted);
+        if (!_heldBy.TryGetValue(name, out var held)) _heldBy.Add(name, held = new HashSet<string>(StringComparer.Ordinal));
+        held.Add(recId);
         if (counted) CountedLocks++;
         return FileStatusCode.Success;
     }
@@ -175,11 +175,9 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// rules.</summary>
     public void ReleaseAll(string name, string? keepId = null)
     {
-        List<string>? released = null;   // no list, and no closure, for a connector that holds none: every CLOSE of every file asks
-        foreach (var recId in _owners.Keys)
-            if (recId != keepId && HeldBy(name, recId)) (released ??= []).Add(recId);
-        if (released is null) return;
-        foreach (var recId in released) Unlock(recId);
+        if (!_heldBy.TryGetValue(name, out var held)) return;   // no list for a connector that holds none: every CLOSE of every file asks
+        foreach (var recId in held.ToList())
+            if (recId != keepId) Unlock(recId);
     }
 
     /// <summary>The RELEASE of every record lock published through <paramref name="endpoint"/> (out of this run unit's
@@ -264,7 +262,13 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// every other run unit.</summary>
     private void Unlock(string recId)
     {
-        if (_owners.Remove(recId, out var owner) && owner.Counted) CountedLocks--;
+        if (_owners.Remove(recId, out var owner))
+        {
+            if (owner.Counted) CountedLocks--;
+            var held = _heldBy[owner.Connector];
+            held.Remove(recId);
+            if (held.Count == 0) _heldBy.Remove(owner.Connector);
+        }
         if (!_published.Remove(recId, out var regions)) return;
         regions.Release(HostRegionLocks.RecordLockByte(recId));
         int left = _publishedPerEndpoint[regions] - 1;

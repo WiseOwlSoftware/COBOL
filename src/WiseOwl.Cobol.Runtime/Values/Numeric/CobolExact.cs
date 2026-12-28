@@ -499,7 +499,7 @@ public readonly struct CobolExact
 
     /// <summary>A float item's content as the plain exact value a fixed-point receiver takes from it
     /// (<see cref="CobolFloat.ConvertsExactly"/>); any other value is itself.</summary>
-    private CobolExact DecimalValue =>
+    internal CobolExact DecimalValue =>
         !_isFloatContent || IsNonFinite(out _) ? this
         : CobolFloat.ConvertsExactly(_binary64, _kind) ? Expansion(_binary64) : FromDec(CobolFloat.ShortestDecimal(_binary64, _kind));
 

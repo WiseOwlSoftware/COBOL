@@ -39,7 +39,7 @@ internal static class MissingPeriodStream
 {
     /// <summary>Is <paramref name="token"/> a virtual separator period this pass inserted? Its span is empty: it stands at the
     /// start of the opening it precedes and covers no character.</summary>
-    internal static bool IsVirtual(IToken token) => token.Type == CobolLexer.DOT && token.StopIndex < token.StartIndex;
+    internal static bool IsVirtual(IToken token) => token.Type == CobolLexer.DOT && token is not MissingEndMarkers.MarkerToken && VirtualTokens.IsVirtual(token);
 
     private enum Division { Elsewhere, ProcedureHeader, ProcedureBody, Data }
 
@@ -49,7 +49,7 @@ internal static class MissingPeriodStream
     internal static (IReadOnlySet<int> Openings, int Periods) InsertInto(CommonTokenStream stream, IReadOnlySet<int> openings)
     {
         var tokens = stream.GetTokens();
-        var before = new List<int>();   // the index of each token a virtual period precedes
+        var before = new List<(int Before, IToken Token)>();
         var division = Division.Elsewhere;
         IToken? previous = null;
         var valueOperands = new ValueOperandRun(stream);
@@ -61,7 +61,7 @@ internal static class MissingPeriodStream
                 && ((openings.Contains(token.TokenIndex) && IsMissingBefore(stream, token, division))
                     || (division == Division.Data && valueOperands.EndsBefore(p, token))))
             {
-                before.Add(token.TokenIndex);
+                before.Add((token.TokenIndex, VirtualTokens.At(new CommonToken(token), CobolLexer.DOT, ".")));
                 valueOperands.Leave();
             }
             division = Next(division, previous, token);
@@ -70,25 +70,9 @@ internal static class MissingPeriodStream
         }
         if (before.Count == 0) return (openings, CountVirtual(tokens));
 
-        var merged = new List<IToken>(tokens.Count + before.Count);
-        var remapped = new HashSet<int>(openings.Count);
-        int next = 0;
-        for (int i = 0; i < tokens.Count; i++)
-        {
-            if (next < before.Count && before[next] == i)
-            {
-                merged.Add(Period(tokens[i]));
-                next++;
-            }
-            if (openings.Contains(tokens[i].TokenIndex)) remapped.Add(merged.Count);
-            merged.Add(tokens[i]);
-        }
-        tokens.Clear();
-        foreach (var token in merged) tokens.Add(token);
-        for (int i = 0; i < tokens.Count; i++)
-            if (tokens[i] is IWritableToken writable) writable.TokenIndex = i;
-        stream.Seek(0);
-        return (remapped, CountVirtual(tokens));
+        var opening = openings.Select(i => tokens[i]).ToList();
+        VirtualTokens.Insert(stream, before);
+        return (opening.Select(static t => t.TokenIndex).ToHashSet(), CountVirtual(tokens));
     }
 
     private static int CountVirtual(IList<IToken> tokens)
@@ -127,10 +111,6 @@ internal static class MissingPeriodStream
                 return division;
         }
     }
-
-    /// <summary>The virtual period before <paramref name="opening"/>: at its line and column, with no characters.</summary>
-    private static IToken Period(IToken opening)
-        => new CommonToken(opening) { Type = CobolLexer.DOT, Text = ".", StartIndex = opening.StartIndex, StopIndex = opening.StartIndex - 1 };
 
     /// <summary>The one report of each missing period: at the opening that follows each virtual period
     /// of <paramref name="stream"/>, COBOL0307 "missing token before" the opening (the period is the missing token, so the

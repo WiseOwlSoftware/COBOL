@@ -119,13 +119,14 @@ internal sealed class CompilationGroupBinder
         PointerRestrictionResolver.Resolve(units, [.. classes, .. oo.SkeletonClasses],
             [.. session.Binders.Interfaces, .. oo.SkeletonInterfaceData], session);
         var ooAdapters = CheckClassSignatures(table, forest.Sources, edition);
-        foreach (var cls in classes) oo.BindClassBody(cls, units);
+        var programs = new ProgramNameVisibility(units);
+        foreach (var cls in classes) oo.BindClassBody(cls, programs);
         if (table.Classes.Any()) table.ResolveSuperCalls(edition.Edition);   // every SUPER reaches its method, an unqualified one the runtime class's
         // The method bodies of a parameterized definition nothing expands bind as themselves too, after every emitted
         // class's: every rule of their text is asked, and a statement
         // that selects a method through a parameter-name is each expansion's (BoundDeferredToExpansion). Nothing emits
         // them; the edition pass walks them (VersionConformancePass.Run).
-        foreach (var skeleton in oo.SkeletonClasses) oo.BindClassBody(skeleton, units);
+        foreach (var skeleton in oo.SkeletonClasses) oo.BindClassBody(skeleton, programs);
 
         // The whole-group middle-end: the declared manifest, ProcedureBinding → UsageCollectionPass → StorageFormPass →
         // PlaceTablePass, then VersionConformancePass (the named terminal pass, the sole

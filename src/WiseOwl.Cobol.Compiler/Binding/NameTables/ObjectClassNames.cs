@@ -178,8 +178,7 @@ internal sealed class ObjectClassNames
         var entries = _elements.Entries;
         var @class = ClassOfSpecifier(specifier);
         var key = NameKeys.Key(word.GetText());
-        var first = (specifier.Parent as Core.RepositoryParagraphContext)?.repositoryEntry().FirstOrDefault(r =>
-            SpecifierWord(r) is { } declared && ClassOfSpecifier(r) == @class && NameKeys.Key(declared.GetText()) == key);
+        var first = (specifier.Parent as Core.RepositoryParagraphContext) is { } paragraph ? FirstOf(paragraph, @class, key) : null;
         SymbolId id;
         if (first is not null && !ReferenceEquals(first, specifier)) id = DeclareSpecifier(first);
         else if (specifier.expandsPhrase() is not null && ResolveSpecifier(specifier) is { } answer && (answer.Class ?? (object?)answer.Interface) is { } expansion
@@ -189,6 +188,21 @@ internal sealed class ObjectClassNames
         _specifierWords.Add(at, id);
         _specifiers.Add(specifier);
         return id;
+    }
+
+    /// <summary>The first specifier of each word in the REPOSITORY paragraph read last.</summary>
+    private (Core.RepositoryParagraphContext Paragraph, Dictionary<(NameClass, CobolName), Core.RepositoryEntryContext> Firsts)? _firstSpecifiers;
+
+    private Core.RepositoryEntryContext? FirstOf(Core.RepositoryParagraphContext paragraph, NameClass @class, CobolName word)
+    {
+        if (_firstSpecifiers is not { } read || !ReferenceEquals(read.Paragraph, paragraph))
+        {
+            var firsts = new Dictionary<(NameClass, CobolName), Core.RepositoryEntryContext>();
+            foreach (var r in paragraph.repositoryEntry())
+                if (SpecifierWord(r) is { } declared) firsts.TryAdd((ClassOfSpecifier(r), NameKeys.Key(declared.GetText())), r);
+            _firstSpecifiers = read = (paragraph, firsts);
+        }
+        return read.Firsts.GetValueOrDefault((@class, word));
     }
 
     /// <summary>The word a class-specifier, an interface-specifier or a property-specifier declares; null for every other specifier.</summary>

@@ -553,6 +553,15 @@ internal static class BitLayout
         return -1;
     }
 
+    /// <summary><see cref="StartBitWithin"/> of every direct child of <paramref name="group"/>, for a caller that asks it of each: the group is walked once.</summary>
+    public static IReadOnlyDictionary<DataItem, int> StartBitsWithin(DataItem group)
+    {
+        var starts = ChildStarts(group);
+        var at = new Dictionary<DataItem, int>(starts.Length, ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < starts.Length; i++) at.TryAdd(group.Children[i], starts[i]);
+        return at;
+    }
+
     /// <summary>The start bit of <paramref name="item"/> within its level-01 record: the §2023:8.5.1.6.3 placement
     /// (<see cref="StartBitWithin"/>) summed over its parent chain, with every OCCURS level at its FIRST occurrence; null when a
     /// link of the chain is unmodelled. A redefining item starts where its target does (§2023:13.18.44.4 GR1).</summary>

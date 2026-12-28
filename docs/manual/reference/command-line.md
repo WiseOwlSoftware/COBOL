@@ -296,7 +296,7 @@ Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, 
 <!-- /generated:timings -->
 
 <!-- hand:timings -->
-The table gives wall time, JIT time and the number of JIT-compiled methods for each phase (preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, print IL, write IL, write and listing), then the time of each bind pass, then a `back end:` line that names the back end that produced the assembly.
+The table gives wall time, processor time, megabytes allocated, JIT time and the number of JIT-compiled methods for each phase (preprocess, lex/parse, bind, validate, lower, print C#, Roslyn compile, Roslyn emit, print IL, write IL, write and listing), then the time and the megabytes of each bind pass, then a `back end:` line that names the back end that produced the assembly.
 <!-- /hand:timings -->
 
 ### --build-report

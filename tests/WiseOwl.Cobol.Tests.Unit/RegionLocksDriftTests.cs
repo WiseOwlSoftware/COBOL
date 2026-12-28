@@ -834,10 +834,11 @@ public sealed class RegionLocksDriftTests
         using (HostRegionLocks.Forcing(SidecarRegionLocks.Host))
         {
             using var forced = HostRegionLocks.Open(stream.SafeFileHandle, site.File, writable: true);
-            Assert.IsType<SidecarRegionLocks>(forced);
+            Assert.True(Assert.IsType<BoundedRecordLocks>(forced).HostIs<SidecarRegionLocks>());
         }
         using var back = HostRegionLocks.Open(stream.SafeFileHandle, site.File, writable: true);
-        Assert.Equal(ReferenceEquals(HostRegionLocks.HostOfThisProcess, HandleRegionLocks.Host), back is HandleRegionLocks);
+        Assert.Equal(ReferenceEquals(HostRegionLocks.HostOfThisProcess, HandleRegionLocks.Host),
+            back is HandleRegionLocks || back is BoundedRecordLocks bounded && bounded.HostIs<HandleRegionLocks>());
     }
 
     /// <summary>The bytes of records whose identities are consecutive numbers are consecutive, so a run unit that holds the lock of every record it read holds one range, which Linux

@@ -205,7 +205,8 @@ exactly `new C()`.
 ISO §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal parameter
 occupies the same storage area as the argument." The carrier of a BY REFERENCE identifier argument is a view over the
 argument (the typed INVOKE's arm chain states the read, `InvokeArgumentStore` the write; the universal switch views the
-caller's LIVE `CobolInvokeArg` box), and the area is the cell the argument lives in (every BY REFERENCE operand is claimed onto
+caller's LIVE `CobolInvokeArg` box; an argument whose characters stand in a cell or in a formal gives both lanes the
+carrier a CALL gives it, `PlaceTree.CharactersCarrier`, so a part of the formal costs the part: `CobolInvokeArg.Characters`), and the area is the cell the argument lives in (every BY REFERENCE operand is claimed onto
 a cell — `PtrBindBasedAndAddressablesPass`). In the body a RESIDENT formal (`LinkageBinder.FormalIsCarrierResident`, the
 program arm's test) reads and writes through its carrier on every access — its access path is the carrier and its value step (`DataItem.ResidentCarrier`, `CarrierValueSegment`; rendered `__lnk{Uid}.Value`) — and an AREA
 formal (group / REDEFINED / addressed / passed on BY REFERENCE) is described as a BASED item whose per-activation pointer `CobolArgAdapt.Area` sets to
@@ -807,7 +808,7 @@ write-back channel and its `Description` is the caller's `ActivationDescription`
 ANY LENGTH, positions, the §2023:8.5.3.1 strong-type identity, the §2023:8.5.1.12 layout and signature, the object-reference
 phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every description in ONE place
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
-`static readonly` fields of the class half) and renders it through ONE node form (`ActivationDescriptionTree.Of`).
+`static readonly` fields of the class half, caller arguments and RETURNING as static fields of the module's `MethodResolutionTable`) and renders it through ONE node form (`ActivationDescriptionTree.Of`).
 The same description crosses a CALL whose activated program the activating element holds no signature for
 (`BoundaryItem.Description`, `ArgumentConformance.CallArgumentViolation` / `ReturningConformance.CallReturningViolation`;
 INTERPROGRAM_DESIGN), which shares the §2023:14.8.2.2 group core and the §2023:14.8.3 returning core with this lane.
@@ -842,7 +843,7 @@ prescribes:
   conformance of §2002:14.7.1.1 and §2002:14.7.1.2.1 with the OPTIONAL and BY VALUE rules of §2002:14.8.22.2 SR17 and SR5a),
   and the typed lane asks the same relation at compile time (`InvocationArgumentVerdicts.ByReferenceArgumentVerdict`, §2002:14.8.22.2 SR5c). An
   alphanumeric ELEMENTARY formal opposite a larger alphanumeric group (§2002:14.7.1.1) is carried by
-  `UniversalGroupCarrier.FixedImage` like a smaller group formal. The standard class BASE's New and FactoryObject, which the
+  `UniversalGroupCarrier.FixedView` like a smaller group formal. The standard class BASE's New and FactoryObject, which the
   runtime implements, are bound by the same rule. **The edition is the one of the unit that contains the INVOKE**, never the class's (docs/manual/separately-compiled-units.md):
   every arm of every `__CobolInvoke`, emitted or the runtime's, asks `UniversalInvocation.Binds`, which reads the edition of the running element (`ExceptionEngine.Edition`) before the
   method is entered. Below 2014 it binds by name and stops a
@@ -1265,7 +1266,7 @@ conformance:cases/8.4.3.1-Identifier/pb1425_predefined_object_operands):
 
 DYNAMIC/UNIVERSAL dispatch (live; goldens oo_universal / _name / _inherit / _relation):
   INVOKE U MNAME USING X RETURNING R →
-      var __ua = new CobolInvokeArg[]{ new(<X's description>, () => <X in its crossing form>, v => <store v into X>, <X's area>) };   // live over X (§2023:14.2.3 GR8)
+      var __ua = new CobolInvokeArg[]{ new(<X's description>, () => <X in its crossing form>, v => <store v into X>, <X's area>) { Characters = <X's carrier> } };   // live over X (§2023:14.2.3 GR8)
       var __ur = new CobolInvokeArg(<R's description>);
       CobolObject.RequireNonNull(U).__CobolInvoke(CobolObject.NormalizeMethodName(_MNAME), _MNAME, __ua, __ur);
       <R store>;   // §2023:14.9.23.4 GR8's delivery, in the crossing form (D6 item 4)

@@ -4927,6 +4927,10 @@
    "VCR-7.96": {
     "reached": false,
     "why": "S11 has RESET ON FINAL in a footing for WS-KEY; FINAL is a higher level than WS-KEY, not the footing level or lower."
+   },
+   "VCR-7.164": {
+    "reached": false,
+    "why": "S3 and S10 name two addends; WS-A and WS-B are integers, as the PIC 999 counters are, and the totals of an addend stay at 20 or below, so each addend's total and the counter lose nothing."
    }
   },
   "g85_bf10_02": {
@@ -11803,6 +11807,10 @@
    "VCR-7.92": {
     "reached": false,
     "why": "No name is written twice in a CONTROL clause: CONTROLS ARE WS-KEY names one item once."
+   },
+   "VCR-7.164": {
+    "reached": false,
+    "why": "S-ALL names WS-AMT twice; WS-AMT has one decimal place, as the counter has, and the total of each addend is 1.5 and then 1.0, so nothing is truncated and nothing overflows."
    }
   },
   "pb524_linage_operand_shapes": {

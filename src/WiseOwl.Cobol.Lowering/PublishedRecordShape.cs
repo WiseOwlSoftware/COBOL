@@ -48,12 +48,20 @@ internal static class PublishedRecordShape
     internal static List<(DataItem Item, int At)> ComponentsOf(DataItem group) =>
         CellComponents.InLayout(group).Select(p => (p.Item, p.At)).ToList();
 
-    /// <summary>The ordinal of <paramref name="member"/>'s first component within its group <paramref name="group"/>'s
+    /// <summary>The ordinal of each storage child's first component within its group <paramref name="group"/>'s
     /// components: those of the storage children before it, each times its occurrences, the order
     /// <see cref="CellComponents.Of"/> numbers them in.</summary>
-    internal static int OrdinalWithin(DataItem group, DataItem member) =>
-        RecordLayout.ItemSize(group.StorageChildren.TakeWhile(c => !ReferenceEquals(c, member))
-            .Aggregate(0L, (sum, c) => RecordLayout.Plus(sum, RecordLayout.Times(CellComponents.PerOccurrence(c), c))));
+    internal static IReadOnlyDictionary<DataItem, int> OrdinalsWithin(DataItem group)
+    {
+        var ordinals = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
+        long sum = 0;
+        foreach (var c in group.StorageChildren)
+        {
+            ordinals.TryAdd(c, RecordLayout.ItemSize(sum));
+            sum = RecordLayout.Plus(sum, RecordLayout.Times(CellComponents.PerOccurrence(c), c));
+        }
+        return ordinals;
+    }
 
     /// <summary>The minimum capacity of a dynamic-capacity table, integer-4 of its FROM phrase ("If integer-4 is absent,
     /// a value of zero is assumed for it", ISO §2023:13.18.38.4 GR16).</summary>

@@ -94,10 +94,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             full.CountUnreportedParseError();
             return;
         }
+        bool predictionFails = false;
         if (recognizer is CobolParserCoreBase { Prediction: { } prediction })
         {
             // Only a fault of the text is reported. What the parse guessed before it is settled with it.
             if (prediction.WasMisled((ITokenStream)recognizer.InputStream, token)) throw new MisledParseException();
+            predictionFails = prediction.WouldHaveFailedAt(token);
             prediction.ForgetGuesses();
         }
         var diedAt = token;
@@ -111,20 +113,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             literalThrough = comma.Last;
             if (comma.Literal.TokenIndex < token.TokenIndex) cut = OffendingPosition.OfACutLiteral(recognizer, comma.Literal);
         }
-        var at = cut ?? new OffendingPosition(recognizer, token, IsPredictionFailedAt(e, token));
+        // A fault draws one message whether or not the parentheses round it were outlined for the prediction.
+        if (predictionFails) kind = ErrorKind.NoViableAlternative;
+        var at = cut ?? new OffendingPosition(recognizer, token, !predictionFails && IsPredictionFailedAt(e, token));
         if (cut is not null) kind = ErrorKind.InputMismatch;
         at.LeftStatementPrintingTheToken = () => _ledger.NameOfALeftStatementPrinting(recognizer, token);
         if (Reported(at))
         {
             // The fault re-met from outside the statement that holds it: the prediction closed that statement before the fault.
             if (RecoveryLedger.StandsInAStatementList(recognizer)) _ledger.NoteLeftAtTheEndOf(recognizer, recognizer.Context);
-            return;
-        }
-        // The end marker of a definition around this one: the marker of this one is missing, and the word is no misused one.
-        if (MissingEndMarker.At(recognizer) is { } unended)
-        {
-            _fault.Covered = (unended.Written.TokenIndex, unended.Around.TokenIndex);
-            Notify(recognizer, unended.Written, unended.Report(recognizer), e);
             return;
         }
         // An embedded precompiler block the parse cannot take here is the block's own fault, which its reading reports
@@ -628,11 +625,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         _discardedUnitTail = false;   // a loop recovery (Sync) discards without a Recover to finish it: never carry its mark over
         var input = (ITokenStream)recognizer.InputStream;
-        if (MissingEndMarker.At(recognizer) is { } unended)
-        {
-            input.Seek(unended.Written.TokenIndex);   // the marker is its own definition's
-            return;
-        }
         if (!_fault.ReparsedFromItsStart && recognizer is CobolParserCoreBase parser && e is NoViableAltException died
             && FaultedStatementOf(parser, died) is { } statement && FaultedStatement.IsTheParsersOwn(parser, statement.Verb) && !CoversMoreThan(statement))
         {
@@ -982,16 +974,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     public override IToken RecoverInline(Parser recognizer)
         => recognizer.Context.RuleIndex == CobolParserCore.RULE_cobolWord
             ? throw new InputMismatchException(recognizer)
-            : MissingEndMarker.At(recognizer) is { } unended ? Conjured(recognizer, unended)
             : base.RecoverInline(recognizer);
-
-    /// <summary>The word of the end marker that is missing (<paramref name="unended"/>), reported; the marker that is written is left for the definition it ends.</summary>
-    private IToken Conjured(Parser recognizer, MissingEndMarker unended)
-    {
-        ReportMissingToken(recognizer);
-        ((ITokenStream)recognizer.InputStream).Seek(unended.Written.TokenIndex);
-        return GetMissingSymbol(recognizer);
-    }
 
     /// <summary><para>The other half of the same rule: single-token deletion never deletes a '('. Deleting
     /// one paren of a balanced pair (§2023:8.3.5 SR4) orphans the other, so <c>DISPLAY (W-S).</c> would recover by dropping
@@ -1042,7 +1025,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         if (SkipsToTheKeyword(recognizer) is { } keyword) return keyword;
         var stream = (ITokenStream)recognizer.InputStream;
-        if (IsOpenParen(stream.LA(1)) || MissingEndMarker.At(recognizer) is not null) return null;
+        if (IsOpenParen(stream.LA(1))) return null;
         // The word FUNCTION brings a function-name and its argument list with it: deleted alone, it leaves them to be refused again.
         if (stream.LA(1) == CobolLexer.FUNCTION) return null;
         bool operand = IsReservedOperand(recognizer, stream.LT(1));

@@ -154,8 +154,19 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
 
             // a) and e): the order of the lines, over the occurrences that decide it.
             var lines = placed.FindAll(p => InDecidingOccurrence(p.Line.Repetitions));
+            bool relativeBefore = false;
+            long highestLine = long.MinValue;
             for (int j = 0; j < lines.Count; j++)
-                for (int i = 0; i < j; i++)
+            {
+                // Only an absolute line can be out of order: with a relative line before it, or with an absolute one of a higher number.
+                bool inOrder = true;
+                if (lines[j].Line.Kind != ReportLineKindModel.Absolute) relativeBefore = true;
+                else
+                {
+                    inOrder = !relativeBefore && lines[j].Line.Value >= highestLine;
+                    highestLine = Math.Max(highestLine, lines[j].Line.Value);
+                }
+                for (int i = 0; !inOrder && i < j; i++)
                 {
                     var li = lines[i].Line;
                     var lj = lines[j].Line;
@@ -174,6 +185,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                             + "of one report group, and they are not each subject to a different PRESENT WHEN clause "
                             + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR3", "§2023:13.18.35.3 SR6e", y2002: "§2002:13.16.33.2 SR6e", y2014: "§2014:13.18.35.2 SR6e")})");
                 }
+            }
 
             if (!model.Paged || model.PageRefused) continue;
             var (upper, lower) = GroupLimits(g, model, Edition.DialectLevel);
@@ -351,9 +363,16 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             return true;
         }
 
+        var clauses = all.ConvertAll(p => PresentWhenClausesOf(p.Field, Edition.DialectLevel));
+        long rightmost = long.MinValue, highestColumn = long.MinValue;
         for (int j = 0; j < all.Count; j++)
         {
             var pj = all[j];
+            // An item that begins right of every item before it shares a column with none of them, and its COLUMN number is in order when none before it is as high.
+            bool absolute = pj.Spec.Kind == ReportColumnKindModel.Absolute;
+            bool apartFromAll = pj.Left > rightmost && (!absolute || pj.Spec.Value > highestColumn);
+            rightmost = Math.Max(rightmost, pj.Right);
+            if (absolute) highestColumn = Math.Max(highestColumn, pj.Spec.Value);
             // SR8 b)
             if (pj.Spec.Kind == ReportColumnKindModel.Absolute && model.PageWidth is { } width && pj.Right > width)
                 Report(pj, null, Sr8b, $"the absolute item '{EntryName(pj.Field)}' at COLUMN {pj.Spec.Value} ends in column "
@@ -361,7 +380,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                     + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
                     + "; the rightmost column positions of all absolute items shall not exceed the page width "
                     + "(ISO §2023:13.18.14.3 SR8 b)" + NotInCobol85("a page width") + ")");
-            for (int i = 0; i < j; i++)
+            for (int i = 0; !apartFromAll && i < j; i++)
             {
                 var pi = all[i];
                 bool sameClause = ReferenceEquals(pi.Field, pj.Field);
@@ -369,9 +388,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 // by ScreenReportColumnClauses; only increasing operands that overlap are left for SR8 a).
                 if (sameClause && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
                     && pj.Spec.Value <= pi.Spec.Value) continue;
-                var clausesI = PresentWhenClausesOf(pi.Field, Edition.DialectLevel);
-                var clausesJ = PresentWhenClausesOf(pj.Field, Edition.DialectLevel);
-                if (DifferentPresentWhen(clausesI, clausesJ)) continue;
+                if (DifferentPresentWhen(clauses[i], clauses[j])) continue;
                 bool share = Share(pi, pj)
                     && ReportPresence.InEvery(links, [i, j], hold => Share(In(hold, pi), In(hold, pj)));
                 // SR26: said instead of SR7 and SR8 a), whose violation it is the cause of.

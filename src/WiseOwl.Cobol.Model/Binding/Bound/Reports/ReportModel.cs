@@ -127,6 +127,9 @@ public sealed class ReportModel
     public IReadOnlyList<ReportEntry> NamedEntries => _namedEntries ??= [.. WrittenEntries.Where(static e => e.Name is not null)];
     private IReadOnlyList<ReportEntry>? _namedEntries;
 
+    /// <summary>The <see cref="NamedEntries"/> by data-name.</summary>
+    public NameIndex<ReportEntry> EntriesByName => field ??= new(NamedEntries, static e => e.Name);
+
     /// <summary>The report groups in declaration order.</summary>
     public List<ReportGroupModel> Groups { get; } = [];
 
@@ -146,10 +149,16 @@ public sealed class ReportModel
     /// (ISO §2023:13.18.54.4 GR1), in the order their counter-id blocks were reserved.</summary>
     public List<ReportSumFamily> SumFamilies { get; } = [];
 
+    /// <summary>The <see cref="SumFamilies"/> by data-name.</summary>
+    public NameIndex<ReportSumFamily> SumFamiliesByName => field ??= new(SumFamilies, static f => f.Name);
+
     /// <summary>Every entry of this report that carries a value a rolled total can add (ISO §2023:13.18.54.4 GR6): the
     /// SUM entries (<see cref="SumFamilies"/>' families, the same objects) and the entries with a SOURCE or VALUE
     /// clause, printable or not. The one list SUM data-name-1 (§2023:13.18.54.3 SR4) is resolved against.</summary>
     public List<ReportEntryFamily> EntryFamilies { get; } = [];
+
+    /// <summary>The <see cref="EntryFamilies"/> by data-name.</summary>
+    public NameIndex<ReportEntryFamily> EntryFamiliesByName => field ??= new(EntryFamilies, static f => f.Name);
 
     /// <summary>The occurrences of those entries, report-wide in binding order: the rows the procedure-phase binder
     /// gives a value and the emitter a presence slot (<see cref="ReportItemOccurrence"/>).</summary>

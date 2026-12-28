@@ -167,32 +167,25 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     /// (<see cref="ListReading"/>). A parenthesis that no list can take stays where the parse put it, and the function's binding refuses it.</summary>
     internal void ReadListsByDefinition(ParserRuleContext root)
     {
-        HashSet<IToken>? refused = null;
-        while (FirstNotOfItsFunction(root, refused) is (var reference, var open, var close))
-            if (!ListReading.TryReadAsNextItem(reference, open, close, ctx.Edition.Edition, ctx.CobolWords)) (refused ??= []).Add(open);
+        var refused = new HashSet<IToken>(ReferenceEqualityComparer.Instance);
+        while (ListReading.UnownedIn(root, NotOfItsFunction, []).FindAll(u => !refused.Contains(u.Open)) is { Count: > 0 } unowned)
+        {
+            foreach (var none in unowned.Where(static u => u.List is null || !u.AtItems)) refused.Add(none.Open);
+            if (ListReading.ReadAsNextItems(unowned.FindAll(u => !refused.Contains(u.Open)), ctx.Edition.Edition, ctx.CobolWords) is { } first) refused.Add(first.Open);
+        }
     }
 
-    /// <summary>The first function-identifier under <paramref name="node"/> whose parenthesis its function does not permit, with that
-    /// parenthesis, except those in <paramref name="refused"/>.</summary>
-    private (ParserRuleContext Reference, IToken Open, IToken Close)? FirstNotOfItsFunction(ParserRuleContext node, HashSet<IToken>? refused)
+    /// <summary>The parenthesis of the function-identifier <paramref name="node"/> when its function permits no arguments, or null.</summary>
+    private (IToken Open, IToken Close, ParserRuleContext Paren)? NotOfItsFunction(ParserRuleContext node) => node switch
     {
-        switch (node)
-        {
-            case Core.FunctionCallContext call when call.FNARG_LPAREN() is { } open && call.functionArgList() is not null
-                    && refused?.Contains(open.Symbol) is not true
-                    && DefinitionPermitsNoArguments(FunctionWord.OfToken(call.functionName().Start, ctx.CobolWords), call.functionName().Start):
-                return (call, open.Symbol, call.FNARG_RPAREN().Symbol);
-            case Core.DataReferenceContext dref when ((WrittenReference)dref).FromLastWord() is { Head: { } word, Parts: [{ Node: Core.SubscriptPartContext part }, ..] } function
-                    && part.subscriptList() is not null
-                    && refused?.Contains(part.Start) is not true
-                    && DefinitionPermitsNoArguments(FunctionWord.OfToken(word.Start, ctx.CobolWords), word.Start)
-                    && KeywordOmittedFunctionName(function) is not null:
-                return (dref, part.Start, part.Stop);
-        }
-        for (int i = 0; i < node.ChildCount; i++)
-            if (node.GetChild(i) is ParserRuleContext child && FirstNotOfItsFunction(child, refused) is { } found) return found;
-        return null;
-    }
+        Core.FunctionCallContext call when call.FNARG_LPAREN() is { } open && call.functionArgList() is not null
+            && DefinitionPermitsNoArguments(FunctionWord.OfToken(call.functionName().Start, ctx.CobolWords), call.functionName().Start) => (open.Symbol, call.FNARG_RPAREN().Symbol, call),
+        Core.DataReferenceContext dref when ((WrittenReference)dref).FromLastWord() is { Head: { } word, Parts: [{ Node: Core.SubscriptPartContext part }, ..] } function
+            && part.subscriptList() is not null
+            && DefinitionPermitsNoArguments(FunctionWord.OfToken(word.Start, ctx.CobolWords), word.Start)
+            && KeywordOmittedFunctionName(function) is not null => (part.Start, part.Stop, part),
+        _ => null,
+    };
 
     /// <summary>The refusal of a catalogued intrinsic written without the word FUNCTION that REPOSITORY does not declare
     /// (§2023:8.4.3.2.3 SR2), for the reserved names and every other one. Where the REPOSITORY FUNCTION entry does not exist yet (the

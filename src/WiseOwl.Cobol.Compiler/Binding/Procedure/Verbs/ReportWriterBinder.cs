@@ -29,6 +29,9 @@ using WiseOwl.Cobol.Frontend.Cst;
 /// </summary>
 internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext host)
 {
+    /// <summary>The place of each item in its record, found once for each record that the statements ask about.</summary>
+    private readonly Model.RecordOffsets _offsets = new();
+
     /// <summary>What the report section's clauses wrote, read as each operand binds.</summary>
     private readonly ClauseSyntax _syntax = ctx.Data.ClauseSyntax;
 
@@ -719,7 +722,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
         BoundStores.StoresInto(statement, stored =>
         {
             foreach (var c in controls)
-                if (StorageExtent.SameStorageLine(stored, c)) { hit = (c, stored); return true; }
+                if (StorageExtent.SameStorageLine(stored, c, _offsets)) { hit = (c, stored); return true; }
             return false;
         }, ctx.Refs.Places.ConnectorStores);
         return hit;

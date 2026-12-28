@@ -167,7 +167,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
             // so the bind-time scope table and the run-time resolver match the same string.
             if (ProgramName(asLit, "CALL AS NESTED", CallProgramNameRule, "§1985:X.5.2.3 SR1") is not { } nestedName)
                 return Refused(BoundRejected.Reported(ctx.Edition), out refusal);
-            if (host.NestedCallables is { } nc && nc.TryGetValue(new(nestedName), out var sig))
+            if (host.NestedCallable?.Invoke(new(nestedName)) is { } sig)
                 (callee, calleeCompiledHere) = (sig, true);
             else
             {
@@ -482,7 +482,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
                 : target?.sendingIdentifier()?.dataReference() is { } reference && host.Literal.LiteralAliasOf(reference) is { } alias ? host.Literal.AliasOperand(alias)
                 : null;
             return ProgramNameLiteral.Form(literal1, ctx.Edition.Edition.Year).Name is { } nested
-                && host.NestedCallables is { } nestedCallables && nestedCallables.TryGetValue(new(nested), out var sig) ? sig : null;
+                ? host.NestedCallable?.Invoke(new(nested)) : null;
         }
         // Spelling (b): a bare word that is no constant-name and names no data item.
         return ProgramPrototypeNamesExist && target?.sendingIdentifier()?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word

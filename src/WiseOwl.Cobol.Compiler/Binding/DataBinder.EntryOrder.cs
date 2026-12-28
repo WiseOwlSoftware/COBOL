@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -97,14 +98,8 @@ public sealed partial class DataBinder
         {
             get
             {
-                int level = ReportEntryLevel(Entry);
-                for (int j = Index - 1; j >= 0 && level > 1; j--)
-                {
-                    int l = ReportEntryLevel(Entries[j]);
-                    if (l >= level) continue;
-                    level = l;
+                foreach (int j in ReportEntryHierarchy.AllEnclosing(Entries, Index))
                     if (Entries[j].dataName().NameOrNull() is { } name) yield return name;
-                }
                 yield return ReportName;
             }
         }

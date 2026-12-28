@@ -298,6 +298,8 @@ public sealed class PermanentErrorOutranksRecordLockTests
     /// <summary>A region-lock host that delegates to <paramref name="inner"/> and counts the questions put to it.</summary>
     private sealed class CountingHost(IRegionLockHost inner) : IRegionLockHost
     {
+        public HoldCost HoldCost => inner.HoldCost;
+
         private int _heldByAnotherCalls;
 
         public int HeldByAnotherCalls => Volatile.Read(ref _heldByAnotherCalls);

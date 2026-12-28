@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
@@ -53,6 +54,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
             string subject = table.DisplayName;
             spec.ResolvedKeys.Clear();
             spec.NamedKeys.Clear();
+            var names = new RegionNames(table);
             for (int i = 0; i < spec.Keys.Count; i++)
             {
                 var key = spec.Keys[i];
@@ -60,7 +62,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
                 // The phrase as the program wrote it: ASCENDING or DESCENDING names the KEY phrase of ISO
                 // §2023:13.18.38.2, so a diagnostic about the key never opens with an elided OCCURS.
                 string keyPhrase = $"OCCURS {(key.Descending ? "DESCENDING" : "ASCENDING")} KEY IS";
-                var within = binder.Symbols.IdentifyRegionOperand(table, key.Operand);
+                var within = binder.Symbols.IdentifyRegionOperand(names, key.Operand);
                 DataItem? item = binder.Uniqueness.UniqueOrReportAmbiguous(within, $"{keyPhrase} data-name-2 of '{subject}'", written,
                     out bool ambiguous);
                 // Below 2002 the candidates are the whole scope's, and the one that survives may lie outside the table.

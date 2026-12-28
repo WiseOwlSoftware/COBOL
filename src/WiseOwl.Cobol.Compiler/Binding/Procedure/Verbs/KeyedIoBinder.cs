@@ -32,6 +32,8 @@ using Core = CobolParserCore;
 /// statement.</para></summary>
 internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host, FileLockBinder fileLock)
 {
+    private readonly Model.RecordOffsets _offsets = new();
+
     /// <summary>The READ phrases every organization shares, bound once for this arm and the sequential one.</summary>
     internal ReadPhraseBinder ReadPhrases { get; } = new(ctx, host, fileLock);
 
@@ -141,7 +143,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
                 // `READ IXF KEY IS IX-KEY(1:3)` would compile clean and read on the whole key.
                 else if (keyPlace.DenotedItem is not { } keyItem
                     || keyPlace.ConstantOccurrence() is not { } keyOccurrence
-                    || Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence) is not { } ki)
+                    || Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence, _offsets) is not { } ki)
                 {
                     // A key clause of the file was refused where it is written, so the set SR11 names is not the program's: an
                     // operand that could be the very key refused is not asked SR11, and one that cannot (outside
@@ -474,8 +476,8 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
             // base item's answer and `START IXF KEY IS = K(1:2)` would compile clean.
             if (operand.DenotedItem is not { } keyItem
                 || operand.ConstantOccurrence() is not { } keyOccurrence
-                || (Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence)
-                    ?? Model.FileKeyMatching.GenericKeyIndex(file, keyItem, keyOccurrence)) is not { } ki)
+                || (Model.FileKeyMatching.KeyIndexOfKeyItem(file, keyItem, keyOccurrence, _offsets)
+                    ?? Model.FileKeyMatching.GenericKeyIndex(file, keyItem, keyOccurrence, _offsets)) is not { } ki)
             {
                 // The file's keys are not the program's when one of its key clauses was refused: an operand that
                 // could be the refused key (or a generic key of it) is not asked SR6; one outside the file's records cannot, and is

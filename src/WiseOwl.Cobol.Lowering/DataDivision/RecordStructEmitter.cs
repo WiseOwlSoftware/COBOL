@@ -300,12 +300,15 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     }
 
     /// <summary>True when <paramref name="item"/> or a group it is subordinate to crosses as a leaf vector.</summary>
-    private static bool WithinLeafCarried(DataItem item)
+    private bool WithinLeafCarried(DataItem item)
     {
-        for (DataItem? a = item; a is not null; a = a.Parent)
-            if (ActivationCrossing.LeafCarried(a)) return true;
-        return false;
+        if (!_withinLeafCarried.TryGetValue(item, out bool within))
+            _withinLeafCarried.Add(item, within = (item.Parent is { } group && WithinLeafCarried(group)) || ActivationCrossing.LeafCarried(item));
+        return within;
     }
+
+    // Kept for each group: every group struct nested in a record asks it of each group it is in, and the answer for one reads its whole subtree.
+    private readonly Dictionary<DataItem, bool> _withinLeafCarried = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The items whose <c>NumProfile</c> a unit's class declares, in declaration order: every elementary numeric item of the unit's own data division, and the
     /// register of each OCCURS DYNAMIC CAPACITY table, an implicit view over the table's Capacity with no storage field whose DISPLAY and MOVE to alphanumeric

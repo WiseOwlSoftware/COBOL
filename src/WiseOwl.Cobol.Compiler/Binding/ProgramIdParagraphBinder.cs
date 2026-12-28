@@ -25,8 +25,15 @@ internal static class ProgramIdParagraphBinder
     /// operating environment") so this keeps them in separate fields: one field would
     /// break §2023:10.7.3 SR2's END PROGRAM match, §2023:14.9.4.3 SR15's AS NESTED lookup and the §2023:15.65.4 RV4 MODULE-NAME
     /// determination.</para></summary>
+    /// <param name="ctx">The unit, a contained one in the shape of a unit of the group.</param>
+    /// <param name="parent">The unit that contains it, or null.</param>
+    /// <param name="parentIsEnded">Whether <paramref name="parent"/> has an end marker.</param>
+    /// <param name="index">The number of units before it.</param>
+    /// <param name="usedClassNames">The names of the generated classes.</param>
+    /// <param name="edition">The edition and where the messages go.</param>
+    /// <param name="variables">The compilation variables of the text.</param>
     internal static BoundUnit Bind(
-        Core.ProgramUnitContext ctx, BoundUnit? parent, int index, CsNameScope usedClassNames, EditionContext edition,
+        Core.ProgramUnitContext ctx, BoundUnit? parent, bool parentIsEnded, int index, CsNameScope usedClassNames, EditionContext edition,
         DirectiveTimeline<CompilationVariableEvent> variables)
     {
         var idBody = ctx.identificationDivision()?.identificationBody();
@@ -57,7 +64,7 @@ internal static class ProgramIdParagraphBinder
             // §2023:10.6.1: the shape of every unit kind (containment, end marker, the procedure-division bracket), one
             // table.
             SourceUnitShape.Screen(what, unitKind,
-                parent is null ? null : SourceUnitShape.KindOf(parent.IsFunction, parent.IsPrototype), ctx, edition);
+                parent is null || !parentIsEnded ? null : SourceUnitShape.KindOf(parent.IsFunction, parent.IsPrototype), ctx, edition);
         }
         // §2023:11.10.2 Format 1's attribute group is a §2023:5.2.6.4 choice-indicator group (any order, each alternative at
         // most once) and the grammar's `programIdAttribute+` is the superset the only-once half is read from.

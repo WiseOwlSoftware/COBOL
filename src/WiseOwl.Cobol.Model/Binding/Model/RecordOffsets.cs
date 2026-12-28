@@ -5,13 +5,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary><see cref="RecordLayout.OffsetInRootWithEveryIndexOne"/> for a caller that asks it of many items: each
 /// record's offsets come from one walk (<see cref="RecordLayout.OffsetsInRootWithEveryIndexOne"/>), kept per record, so the items of a
-/// record of n items cost one walk of n items, not n walks. The one-item answer walks its whole record each time it is asked, and the
-/// symbol table's data attributes (<c>SymbolTableFinish</c>) and a FORMAT record's plan (<c>RecordPlans</c>) ask it once per item,
-/// which with the one-item answer would be quadratic in the size of a record. The answer is the one-item answer's, item for item: the same subject
-/// (<see cref="RecordLayout.PlacedSubject"/>), the same record (<see cref="DataItem.Root"/>), the same walk.</summary>
+/// record of n items cost one walk of n items, not n walks. A caller that asks of one item alone makes one of its own, which walks that item's record. The symbol table's data attributes
+/// (<c>SymbolTableFinish</c>), a FORMAT record's plan (<c>RecordPlans</c>) and the keys of a file and of a sort (<see cref="FileKeyMatching"/>) ask it once per item. An instance is kept no longer
+/// than the layout of its records stands: a bind pass that asks makes its own.</summary>
 internal sealed class RecordOffsets
 {
     private readonly Dictionary<DataItem, IReadOnlyDictionary<DataItem, int>> _byRecord = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<DataItem, IReadOnlyDictionary<DataItem, FileKeyMatching.ContiguousPlace>?> _contiguous = new(ReferenceEqualityComparer.Instance);
     private readonly DataItem? _entry;
 
     /// <summary>Offsets measured from the record's own first byte.</summary>
@@ -29,6 +29,14 @@ internal sealed class RecordOffsets
         if (!_byRecord.TryGetValue(record, out var offsets))
             _byRecord.Add(record, offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record));
         return offsets.TryGetValue(placed, out int at) ? at : null;
+    }
+
+    /// <summary>Where each item of a variable-length record begins (<see cref="FileKeyMatching.ContiguousPlacesOf"/>), from the record's one walk; null for a record of one length.</summary>
+    public IReadOnlyDictionary<DataItem, FileKeyMatching.ContiguousPlace>? ContiguousPlacesOf(DataItem record)
+    {
+        if (!_contiguous.TryGetValue(record, out var places))
+            _contiguous.Add(record, places = RecordLayout.IsVariableLengthRecord(record) ? FileKeyMatching.ContiguousPlacesOf(record, this) : null);
+        return places;
     }
 
     /// <summary>The offset of <paramref name="item"/>, a descendant of the entry this instance was made for (or of any record, for the parameterless one), from

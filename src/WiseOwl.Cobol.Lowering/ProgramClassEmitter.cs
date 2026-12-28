@@ -146,6 +146,11 @@ internal sealed class ProgramClassEmitter
                     CallCrossing.VarGroup => b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
                     _ => dataEmitter.UnboundFormalCarrierNode(f.Item, Math.Max(1, f.Item.ImageWidth)),
                 };
+                if (EmitTypeText.Is(value, Primitive.String) && seed is not Constant)
+                {
+                    members.Add(b.Stamp(new FieldDecl(f.UnboundField, value, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], seed)));
+                    seed = b.Load(b.FieldAt(null, new FieldRef(self, f.UnboundField, value, true)));
+                }
                 members.Add(b.Stamp(new FieldDecl(f.CarrierField, cell, Nullability.Oblivious, false, false, Visibility.Private, [],
                     b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(value), null, seed))) with { Comments = [Note(b, carrierNote)] });
                 // the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8)
@@ -265,7 +270,7 @@ internal sealed class ProgramClassEmitter
     private static MethodRef ActivateBody(BoundUnit unit) => new(new ModuleType(QualifiedClassName(unit)), "__Activate", [], VoidType, false, 0);
 
     /// <summary>The qualified name of <paramref name="u"/>'s program class in the module (<c>Outer.Inner</c>: a contained program's class is nested in its container's).</summary>
-    internal static string QualifiedClassName(BoundUnit u) => u.Parent is { } p ? $"{QualifiedClassName(p)}.{u.ClassName}" : u.ClassName;
+    internal static string QualifiedClassName(BoundUnit u) => u.QualifiedClassName;
 
     /// <summary>The omitted-argument condition of a formal (ISO §2023:8.8.4.8.4 GR1; §2023:14.9.4.4 GR11): <c>private bool P =&gt; carrier.IsNull;</c>, the presence member
     /// every guarded reference to it reads, Uid-keyed so a contained program's GLOBAL bridge of it cannot collide with its own formals. <paramref name="carrier"/> is the formal's

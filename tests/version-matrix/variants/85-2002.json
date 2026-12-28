@@ -42674,6 +42674,33 @@
      "its first line will be printed on the next line following the line number in the save location, unless this will result in some line of this body group being printed beyond its lower permitted limit"
     ]
    ]
+  },
+  {
+   "id": "VCR-7.164",
+   "sources": [
+    "VCR-7.164"
+   ],
+   "verdict": "variant",
+   "change": "alters",
+   "title": "Report Writer: a SUM clause with several addends: each added into the one sum counter in 1985, each summed separately and the results added together from 2002",
+   "rows-older": [
+    "1985-GR-XIII.3.19.4-9"
+   ],
+   "rows-newer": [
+    "2002-GR-13.16.52.3-9"
+   ],
+   "quotes-older": [
+    [
+     "§1985:XIII.3.19.4 GR9",
+     "The report writer control system adds each individual addend into the sum counter at a time that depends upon the characteristics of the addend"
+    ]
+   ],
+   "quotes-newer": [
+    [
+     "§2002:13.16.52.3 GR9",
+     "If the SUM clause specifies more than one addend, the result is the same as when all the addends were summed separately according to the above rules and the results added together"
+    ]
+   ]
   }
  ],
  "flag-85": {

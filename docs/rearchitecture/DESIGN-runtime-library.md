@@ -757,12 +757,21 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   since the holder can only release by executing a statement of its own, and re-enters before its next attempt;
   `RETRY FOREVER` against it is therefore not DOC-A.1-109's deadlock. Two distinct records share a byte with
   probability 2^-59 (2^-39 when both end with the same digits), and the only consequence would be an over-cautious `51` across run units, never a missed one.
+  **The host holds a bounded number of them (`BoundedRecordLocks`).** A transaction holds the lock of every record it reads (§2023:9.1.16), and Linux walks
+  the locks of the file, the lock-file host a directory, at every request, so n scattered records would cost n² steps. `HostRegionLocks.Open` puts this endpoint in
+  front of a host whose `HoldCost` says that it walks (not Windows, which keeps the ranges in trees): the host holds at most 256 entries for the records of one
+  endpoint, and the locks beyond them are 8-byte entries (the record's byte, or its negative at the release) in the endpoint's LOCK LOG, `locks-<id>.log` in the
+  lock directory. The log is in force while its holder `locks-<id>.live` is, so the locks of a killed run unit end with it, and it is announced by
+  `LockLogByte` (2^62 + 0x105), so a file on which nobody has a log costs one more host question. An asker reads on in each log from where it stopped. Taking a lock is
+  publish, then test, in the host and in the logs alike. The directory is derived from the path the host gives for the open handle, so a symbolic link reaches the
+  same one; a file with a second name (a hard link) keeps every lock with the host; an announced log that cannot be found or read refuses the record.
   **A READ that sets a lock takes it BEFORE its retrieval** (`GovernedStatement.GrantReadLockBeforeRetrieval`):
   the grant is a test-and-set the host arbitrates, so it is the READ's last conflict test, and a refusal is the record
   operation conflict of §2023:14.9.30.4 GR9 — the RETRY phrase applies and GR10a's unchanged file position indicator holds,
   because nothing has moved. `HolderOf` before it is a test only: on a connector with no store statement (the sequential
   organization) another run unit can lock the record between the two. A retrieval that then makes no record available
-  gives the grant back (`ReleaseUnusedReadLockGrant`). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
+  gives the grant back (`ReleaseUnusedReadLockGrant`); a sequential WRITE that meets such a grant on the record it appends, which nobody can have locked because
+  it is not there, waits for it (`EnterChange`). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
   by its own model, and a refusal there is a locked record it skips.
 
 **The host primitive is the `RegionLocks` endpoint (`IO/Host/`), and the byte map in `HostRegionLocks` is its one
@@ -3504,9 +3513,21 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
 6. **What a connector may assume of the other connectors of its run unit.** They share the run unit's transaction on the file and, for a keyed file, the store
    object. That object is never known to be current, because another run unit can have written since its last statement. Their handles are their
    own: closing one ends nothing of the transaction. A connector that no APPLY COMMIT clause names meets the run unit's own transaction as any other.
+7. **The order of the locks, and who waits for what.** ENTRY MUTEX (the journal's), then STORE MUTEX, then RECORD LOCK, then the journal's own files. A run unit waits
+   without a time limit for the two mutexes alone; it asks for a record lock without waiting whenever it holds a mutex. So a record lock may be held while a mutex is
+   waited for (a sequential READ has its record's lock before its retrieval takes the entry mutex shared, and a transaction holds the locks of all its READs), and
+   this closes no circle: whoever holds a mutex waits for no record lock and gives the mutex back at the end of the attempt. A record operation or
+   file sharing conflict ends the attempt, and every mutex goes back BEFORE the statement's RETRY phrase waits: `RetryLoop` waits outside
+   `EnterChange`'s and `JournalLockTest`'s step, `DeleteCovered`'s attempt and the keyed statement (`WaitOutsideStatement`). A REWRITE ... RETRY FOREVER whose record another
+   run unit has locked therefore leaves the entry mutex free, and the holder's READ, REWRITE, UNLOCK, COMMIT, ROLLBACK and CLOSE proceed. A wait for a mutex ends with the
+   attempt of the run unit that has it (at the longest the copy of a file that is replaced, or a dead transaction's rollback) or with that run unit, so a READ without a RETRY
+   phrase ends with its status. While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
+   byte. A sequential WRITE that meets a READ's request for the lock of the record it appends gives the mutex back and tries again, for half a second at most: the READ may be waiting
+   for that mutex to find that there is no such record.
 
 `unit:SequentialJournalTests`, `unit:SequentialCommitControlTests` and `unit:CommitRollbackRuntimeTests` hold the rules one by one with two owners in one process; the race of
-rule 2 and the readers of rule 5 need two processes that run freely.
+rule 2 and the readers of rule 5 need two processes that run freely. `unit:WriteWithLockCompetitionTests` holds rule 7: the competing READ runs in a thread of its own, as in another
+run unit, because on the statement's own thread it would wait for the mutex its caller holds, which no other process can bring about.
 
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing
 

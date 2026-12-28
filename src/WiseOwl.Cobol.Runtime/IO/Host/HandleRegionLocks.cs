@@ -38,6 +38,8 @@ internal sealed class HandleRegionLocks(SafeFileHandle handle, bool writable) : 
     private sealed class HandleHost : IRegionLockHost
     {
         public RegionLocks Open(SafeFileHandle handle, string hostPath, bool writable) => new HandleRegionLocks(handle, writable);
+
+        public HoldCost HoldCost => OperatingSystem.IsWindows() ? HoldCost.Independent : HoldCost.PerRun;
     }
 
     /// <summary>Every byte this endpoint holds, and whether exclusively: what <see cref="Dispose"/> unlocks. A hold does

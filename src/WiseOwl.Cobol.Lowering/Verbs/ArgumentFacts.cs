@@ -129,7 +129,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     /// <param name="description">The item's description as the binder built it.</param>
     public EmitExpr DescribedItem(Place? operand, ActivationDescription description)
     {
-        var built = ActivationDescriptionTree.Of(description);
+        var built = ctx.Resolution.Description(B, description);
         return operand is RefModPlace slice
             ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)),
                 B.PropertyInit(RuntimeRefs.ActivationDescription.Slice, B.Constant(RuntimeRefs.Types.SliceMeasure, (int)SliceMeasure.Evaluated)))

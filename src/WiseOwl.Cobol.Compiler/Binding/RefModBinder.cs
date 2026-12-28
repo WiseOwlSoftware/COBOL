@@ -337,11 +337,11 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             return null;
         }
         // The length is bound whatever became of the leftmost position: each reports its own fault.
-        var start = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(spec.leftmost), spec.leftmost), SegmentPosition.RefMod, out deferred);
+        var start = refs.Positions.BindPosition(new PositionSegment(spec.leftmost, spec.leftmost), SegmentPosition.RefMod, out deferred);
         Position? rmLen = null;
         if (spec.length is { } lengthExpr)
         {
-            rmLen = refs.Positions.BindPosition(new PositionSegment(WrittenListReader.LeafTokens(lengthExpr), lengthExpr), SegmentPosition.RefMod,
+            rmLen = refs.Positions.BindPosition(new PositionSegment(lengthExpr, lengthExpr), SegmentPosition.RefMod,
                 out bool lengthDeferred);
             deferred |= lengthDeferred;
             if (rmLen is null) return null;

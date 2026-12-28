@@ -298,9 +298,8 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     {
         if (dref.cobolWord()?.GetText() is not { } name) return null;
         var qualifiers = ReferenceResolver.ReadWritten(dref).Qualifiers;
-        List<ReportEntryFamily> hits = [.. reports.Declared.SelectMany(r => r.EntryFamilies)
-            .Where(f => CobolNames.Same(f.Name, name)
-                && QualifierChains.QualifierWalk(f.Qualification, qualifiers, q => CobolNames.Same(q, f.Report.Name)))];
+        List<ReportEntryFamily> hits = [.. reports.Declared.SelectMany(r => r.EntryFamiliesByName[name])
+            .Where(f => QualifierChains.QualifierWalk(f.Qualification, qualifiers, q => CobolNames.Same(q, f.Report.Name)))];
         return CandidatesOf(hits, static f => f.Entry);
     }
 
@@ -328,9 +327,8 @@ internal sealed class ReportNames(ElementEntries entries, ClauseSyntax syntax, R
     {
         var hits = new List<(ReportModel Report, ReportEntry Entry)>();
         foreach (var report in reports.Visible)
-            foreach (var entry in report.NamedEntries)
-                if (CobolNames.Same(entry.Name, name)
-                    && QualifierChains.QualifierWalk(entry.Qualification, qualifiers, q => CobolNames.Same(q, report.Name)))
+            foreach (var entry in report.EntriesByName[name])
+                if (QualifierChains.QualifierWalk(entry.Qualification, qualifiers, q => CobolNames.Same(q, report.Name)))
                     hits.Add((report, entry));
         return reports.NearestInScope(hits, h => h.Report);
     }

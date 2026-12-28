@@ -103,10 +103,16 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [GeneratedCodeCallable]
     public ManagedPointer<CobolExact>? ComputeSent { get; init; }
 
-    /// <summary>Whether a formal of a native usage takes the data item on <see cref="Carrier"/> and not <see cref="ComputeSent"/>: the conversion is one of ARITHMETIC IS STANDARD, and a
-    /// COMPUTE whose resultant is of a native usage is native (§2002:8.8.1.3, §2014:8.8.1.3), which only the activation boundary knows. A native integer formal takes the same value either way.</summary>
+    /// <summary>The argument as a formal of a native usage takes it (<see cref="NumProfile.IsNativeUsage"/>), stated under ARITHMETIC IS STANDARD: a COMPUTE whose resultant is of such a
+    /// usage is native (§2002:8.8.1.3, §2014:8.8.1.3) and any other formal's is standard, and only the activation boundary knows the formal. A data item is itself there, and an
+    /// expression or function has the value native arithmetic gives it. Null where the COMPUTE is one for every formal.</summary>
     [GeneratedCodeCallable]
-    public bool NativeFormalTakesCarrier { get; init; }
+    public ManagedPointer<CobolArg>? NativeSent { get; init; }
+
+    /// <summary>The argument as a floating-point formal takes it: a COMPUTE forms an arithmetic expression for its resultant (docs/conformance DOC-A.1-123), in binary64 for a
+    /// floating-point one, and only the activation boundary knows the formal. Null for an argument with one value for every formal.</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<CobolArg>? FloatSent { get; init; }
 
     /// <summary>What the binary floating-point value on <see cref="Carrier"/> is where it converts to decimal.</summary>
     internal FloatKind RealKind => Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } item ? item.FloatKind

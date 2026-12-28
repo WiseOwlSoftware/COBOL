@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -382,7 +381,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             BoundBinary b => b with { Left = Expr(b.Left), Right = Expr(b.Right) },
             BoundNegate n => n with { Operand = Expr(n.Operand) },
             BoundPower p => p with { Base = Expr(p.Base), Exp = Expr(p.Exp) },
-            BoundIntrinsicCall { Args.Count: > 0, Sig.Id: not IntrinsicFunction.Random, CurrentLocaleCategory: null } call when !owner._data.FunctionChecking => Arguments(call),
+            BoundIntrinsicCall { Args.Count: > 0, HasEffect: false, CurrentLocaleCategory: null } call when !owner._data.FunctionChecking => Arguments(call),
             // The length of an occurs-depending group (FUNCTION LENGTH, BYTE-LENGTH) reads data-name-1, so the count is what is held; the count of a based
             // group is read only when the group has an address, so its length is held as the value it is.
             BoundOdoExtent { BasedAddress: null } extent => extent with { Depending = Item(extent.Depending) },

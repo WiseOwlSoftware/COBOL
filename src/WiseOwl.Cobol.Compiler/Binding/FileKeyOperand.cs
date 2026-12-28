@@ -31,12 +31,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// through <see cref="ItemCategory.IsAlphanumeric(DataItem, EditionInfo)"/>, which admits an alphabetic item at COBOL-2002 alone
 /// (§2002:8.5.2.1).</para>
 /// <para><paramref name="Refused"/>: this operand was refused and reported while it was resolved, so no row speaks about it
-/// again (<see cref="FileControlKeyScreen.Screen"/>).</para></summary>
+/// again (<see cref="FileControlKeyScreen.Screen"/>).</para>
+/// <para><paramref name="Placed"/> is where the keys of the entry begin, asked of every one of its operands.</para></summary>
 internal readonly record struct FileKeyOperand(
     FileKeyRole Role, string ClauseFace, string? Name, DataItem? Item, DiagnosticCursor At, EditionInfo Edition,
     SuppressWhenOperand? SuppressWhen = null, int Ordinal = 0, RecordKeySource? Source = null, int SourceIndex = -1,
-    IReadOnlyList<int>? Subscripts = null, bool Refused = false)
+    IReadOnlyList<int>? Subscripts = null, bool Refused = false, FileKeyPositions? Placed = null)
 {
+    /// <summary>Where the keys of <paramref name="file"/>, whose entry the operand is of, begin.</summary>
+    public FileKeyPositions PositionsIn(FileModel file) => Placed ?? new FileKeyPositions(file);
+
     /// <summary>The occurrence of <see cref="Item"/> the operand's integer-literal subscripts select (COBOL-2002, §2002:5.1.3): empty when none was written.</summary>
     public IReadOnlyList<int> Occurrence => Subscripts ?? [];
 
@@ -62,4 +66,14 @@ internal readonly record struct FileKeyOperand(
         Source is not null && SourceIndex > 0 && Item is { } mine && Source.Operands[0].Item is { } first
         && ItemCategory.IsAlphanumericOrNational(mine, Edition) && ItemCategory.IsAlphanumericOrNational(first, Edition)
         && ItemCategory.IsAlphanumeric(mine, Edition) != ItemCategory.IsAlphanumeric(first, Edition);
+}
+
+/// <summary>Where the keys of a file control entry's file begin, each record walked once and the keys sorted once for all of the entry's operands: an entry of n keys costs one walk and not n.</summary>
+internal sealed class FileKeyPositions(FileModel file)
+{
+    /// <summary>The offsets of the file's records.</summary>
+    public RecordOffsets Offsets { get; } = new();
+
+    /// <summary>The keys by the position they begin at (<see cref="FileKeyMatching.KeysByPosition"/>).</summary>
+    public ILookup<(int Offset, bool FollowsVariable), int> Keys => field ??= FileKeyMatching.KeysByPosition(file, Offsets);
 }
