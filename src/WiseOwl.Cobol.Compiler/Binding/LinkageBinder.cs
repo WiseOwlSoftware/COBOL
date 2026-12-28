@@ -33,7 +33,7 @@ internal readonly record struct ExternalizedSubject(
 /// registered function name, its PROCEDURE DIVISION RETURNING item (whose description the caller-side result
 /// temporary clones, §2023:8.4.3.2.4 GR1), and its positional USING formals (§2023:14.8.2). Built from the unit's bound
 /// linkage, or from an external repository entry, so that a <c>FUNCTION user-name(args)</c> reference binds against it.
-/// <paramref name="Returning"/> is null only for the ill-formed no-RETURNING function (COBOL1507, already
+/// <see cref="Returning"/> is null only for the ill-formed no-RETURNING function (COBOL1507, already
 /// diagnosed; call sites fail loud without re-reporting).</summary>
 /// <param name="Name">user-function-name-1 as written, the key every <c>FUNCTION word(…)</c> reference
 /// resolves against (ISO §2023:8.4.6.6 / §2023:8.4.6.7 scope the word, never the AS literal).</param>
@@ -41,24 +41,29 @@ internal readonly record struct ExternalizedSubject(
 /// specified, is the name of the function that is externalized to the operating environment"; else the word).
 /// The activation the emitter writes names the callee this way, because that is the key the run-unit registry
 /// holds it under: the two must not drift.</param>
-/// <param name="Returning">The item the function returns.</param>
-/// <param name="Formals">The formal parameters, in USING order.</param>
+/// <param name="Callee">The formal parameters and the item the function returns.</param>
 /// <param name="DefinitionCompiledHere">True when the signature is a definition this compilation group compiles
 /// (§2023:12.3.8.4 GR11a, or §2023:8.4.6.6's containing definition), so a reference to it activates the function whose formals
 /// were checked at bind time (<c>RepositoryOrigin.IsDefinitionCompiledHere</c>).</param>
 public sealed record UserFunctionSignature(
-    string Name, string Externalized, DataItem? Returning, IReadOnlyList<LinkageFormal> Formals, bool DefinitionCompiledHere)
+    string Name, string Externalized, CalleeSignature Callee, bool DefinitionCompiledHere)
 {
+    /// <summary>The item the function returns.</summary>
+    public DataItem? Returning => Callee.Returning;
+
+    /// <summary>The formal parameters, in USING order.</summary>
+    public IReadOnlyList<LinkageFormal> Formals => Callee.Formals;
+
     /// <summary>What a function-pointer restricted to this function's prototype holds of it.</summary>
-    internal RestrictedPrototype Restriction => new(Function: true, Externalized, new CalleeSignature(Formals, Returning));
+    internal RestrictedPrototype Restriction => new(Function: true, Externalized, Callee);
 
     /// <summary>The items the signature describes: each formal parameter's, then the RETURNING item's when there is one.</summary>
-    public IEnumerable<DataItem> SignatureItems =>
-        Returning is { } returning ? Formals.Select(formal => formal.Item).Append(returning) : Formals.Select(formal => formal.Item);
+    public IEnumerable<DataItem> SignatureItems => Callee.SignatureItems;
 
     /// <summary>The function unit of this compilation group the signature is read from, or null for a signature the external
     /// repository supplies: the declaration an activation answers through on the refusal ledger when the definition was refused
-    /// where it is written (<c>EditionContext.NoteCauseReportedAtEntry</c>; a definition without RETURNING, §2023:14.2.2 SR3).</summary>
+    /// where it is written (<c>EditionContext.NoteCauseReportedAtEntry</c>; a definition without RETURNING, §2023:14.2.2 SR3, or one
+    /// whose header names an operand that was refused).</summary>
     internal BoundUnit? Definition { get; init; }
 }
 
@@ -162,6 +167,10 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <summary>The PROCEDURE DIVISION RETURNING item (a LINKAGE 01/77; ISO §2023:14.2.3 GR6, its storage is
     /// allocated in the activated element), or null. COBOL-2002+ (the grammar gates the clause).</summary>
     public DataItem? Returning { get; private set; }
+
+    /// <summary>The unit's signature, as every element that activates it or compares it reads it.</summary>
+    public CalleeSignature Signature => new(_formals, Returning) { FormalsRefused = _formalsRefused, ReturningRefused = _returningRefused };
+    private bool _formalsRefused, _returningRefused;
 
     /// <summary>The C# names of class-level fields the emitter must not declare because another
     /// mechanism provides the member: a carrier-resident LINKAGE formal has no field, because its storage is reached
@@ -331,6 +340,7 @@ internal sealed class LinkageBinder(DataBinder data)
             _formals.Add(new LinkageFormal(f.Item, f.Position, carrier, f.CarrierResident, f.ByValue, f.Optional));
         }
         Returning = header.Returning;
+        (_formalsRefused, _returningRefused) = (header.FormalsRefused, header.ReturningRefused);
 
         SealLinkageRules(_roots, _formals.ConvertAll(f => f.Item), Returning, data.UnitIsFunction, header.OperandRefused);
         // The ANY LENGTH placement sweep of this unit's forest, once its sections AND its header are bound but no method data

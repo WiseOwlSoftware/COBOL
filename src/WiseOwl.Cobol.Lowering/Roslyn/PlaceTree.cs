@@ -753,9 +753,11 @@ internal sealed partial class PlaceTree
     };
 
     /// <summary>The characters of a reference-modified slice's inner item: its read, which must be a string.</summary>
-    private EmitExpr SliceBase(RefModPlace r)
+    private EmitExpr SliceBase(RefModPlace r) => Characters(r.Inner);
+
+    private EmitExpr Characters(Place item)
     {
-        var characters = Read(r.Inner);
+        var characters = Read(item);
         return EmitTypeText.Is(characters.Type, Primitive.String) ? characters : throw Unbuilt($"the characters of a {EmitTypeText.Format(characters.Type)} reference-modified as a string");
     }
 
@@ -831,7 +833,11 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
-    private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : LengthInPlace(r.Inner) ?? _b.Call(StringLength, SliceBase(r));
+    private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : VaryingPositions(r.Inner);
+
+    /// <summary>The number of positions an item whose length is a run-time value has now, an <c>int</c>: where it stands when that tells it (<see cref="LengthInPlace"/>), else the
+    /// length of its read.</summary>
+    public EmitExpr VaryingPositions(Place item) => LengthInPlace(item) ?? _b.Call(StringLength, Characters(item));
 
     /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>.
     /// An offset of <c>int</c> terms alone (a leaf walk's own loop counter, <see cref="CSharpLocal"/>) adds as an <c>int</c> (<see cref="Arithmetic"/>) and needs no narrowing.</summary>

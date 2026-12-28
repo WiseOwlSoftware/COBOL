@@ -525,19 +525,12 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
     /// the receiver reaches a method through a parameter-name of the parameterized definition being bound as itself
     /// (a formal-typed reference, a formal class-name, SELF or SUPER over a formal superclass) so which method, and so
     /// every rule that reads its formals and returning item (§2023:14.9.23.3 SR4, §2023:14.8.2, §2023:14.8.3), is the actual's
-    /// (§2023:9.3.8.2.4). The rules that do not read the method are asked here: each identifier argument and the RETURNING
-    /// identifier resolve (an undefined name is §2023:8.4.2.1's refusal in every expansion), and an address-identifier takes
-    /// its one screen. The statement is then the expansion's (<see cref="EditionContext.NoteExpansionDeferred"/>), and
+    /// (§2023:9.3.8.2.4). The rules that do not read the method are asked here
+    /// (<see cref="MethodActivationBinder.BindOperandsAlone"/>), in every expansion alike. The statement is then the expansion's (<see cref="EditionContext.NoteExpansionDeferred"/>), and
     /// an inline invocation through it has no returning place to read.</summary>
     private BoundStatement OoBindDeferredInvoke(InvocationSite site, string construct)
     {
-        foreach (var a in site.Args)
-        {
-            if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
-            else if (a.Ref is { } dref && host.Literal.LiteralAliasOf(dref) is null && !host.SendingId.NamesTemporary(dref))
-                _ = host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition);
-        }
-        if (site.ReturningRef is { } retRef) _ = host.Receiving.ResolveReceiving(retRef);
+        host.MethodActivation.BindOperandsAlone(site);
         ctx.Edition.NoteExpansionDeferred(construct);
         return new BoundDeferredToExpansion(construct);
     }

@@ -31,7 +31,9 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     {
         var stated = StatedArea(p);
         // a formal of varying length that came without an area, and an ANY LENGTH RETURNING item, occupy the area of their own record (§2023:14.2.3 GR9)
-        return Tree.Places.VaryingArea(p, stated) ?? stated;
+        if (Tree.Places.VaryingArea(p, stated) is not { } own) return stated;
+        // one whose own argument was omitted has no record, and it is referenced here only "as an argument", which raises nothing (§2023:14.9.4.4 GR12)
+        return ctx.Element.WholeFormalProbe(p) is { } probe ? B.Conditional(Omitted(probe), B.Constant(RuntimeRefs.Types.CellPointer, null), own) : own;
     }
 
     private EmitExpr? StatedArea(Place p) => ctx.Element.WholeFormalArea(p) switch
@@ -123,17 +125,28 @@ internal sealed class ArgumentFacts(EmitContext ctx)
             : null;
 
     /// <summary>The description of an argument or a RETURNING item compared at run time (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the
-    /// binder built it, and for a reference-modified one at its evaluated length (§2023:8.4.3.3.4 GR5c), which §2023:14.8.2.2 rule 1 and §2023:14.8.3.2 compare with the activated
-    /// element's item. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
+    /// binder built it, and for one whose length is a run-time value at the length it has now (<see cref="RunTimeLength"/>), which §2023:14.8.2.2 rule 1 and §2023:14.8.3.2 compare
+    /// with the activated element's item. The binder's own measure of such an item is the most it can have (<see cref="ActivationDescription.PositionsAreMaximum"/>).</summary>
     /// <param name="operand">The item, or null for an argument that is a value.</param>
     /// <param name="description">The item's description as the binder built it.</param>
     public EmitExpr DescribedItem(Place? operand, ActivationDescription description)
     {
         var built = ctx.Resolution.Description(B, description);
-        return operand is RefModPlace slice
-            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)),
-                B.PropertyInit(RuntimeRefs.ActivationDescription.Slice, B.Constant(RuntimeRefs.Types.SliceMeasure, (int)SliceMeasure.Evaluated)))
+        return operand is not null && RunTimeLength(operand) is { } length
+            ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, length),
+                B.PropertyInit(RuntimeRefs.ActivationDescription.PositionsAreMaximum, B.Constant(new PrimitiveType(Primitive.Boolean), false)))
             : built;
+    }
+
+    /// <summary>The number of positions of an operand whose length is a run-time value, as it is now: the evaluated length of a reference-modified one (§2023:8.4.3.3.4 GR5c), the
+    /// current length of a DYNAMIC LENGTH item (§2023:8.5.1.10.1) and the length of the argument an ANY LENGTH item stands for (§2023:13.18.2.4 GR1). Null for an operand whose
+    /// description states its length. A formal whose own argument was omitted has none to state, and the comparison does not reach it.</summary>
+    public EmitExpr? RunTimeLength(Place operand)
+    {
+        if (operand is RefModPlace slice) return Tree.Places.SlicePositions(slice);
+        if (operand.DescribedItem is not { } item || RefModPlace.MaximumPositions(item) is null) return null;
+        var length = Tree.Places.VaryingPositions(operand);
+        return ctx.Element.WholeFormalProbe(operand) is { } probe ? B.Conditional(Omitted(probe), B.Constant(new PrimitiveType(Primitive.Int32), 0), length) : length;
     }
 
     /// <summary><paramref name="built"/> cloned with its storage <paramref name="length"/>

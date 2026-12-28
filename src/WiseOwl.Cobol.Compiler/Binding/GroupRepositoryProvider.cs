@@ -119,8 +119,7 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
     private FunctionAnswer FunctionAnswerOf(BoundUnit u)
     {
         var origin = new GroupUnitOrigin(u);
-        var signature = _binders.SignatureOf(u);
-        return new(new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
+        return new(new UserFunctionSignature(u.Name, u.ExternalizedName, _binders.SignatureOf(u),
             origin.IsDefinitionCompiledHere) { Definition = u }, origin);
     }
 }

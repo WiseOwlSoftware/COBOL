@@ -1,4 +1,4 @@
-- **D-RM1 — the description of a reference-modified item opposite a formal parameter or a returning item**.
+- **D-RM1 — the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item**.
   §2023:8.4.3.3.4 GR5 and GR6 (§2014:8.4.2.3.3, §2002:8.4.2.3.3) say what the unique data item is: "The unique data item is considered to be
   an elementary data item without the JUSTIFIED clause", of the class, category and usage of identifier-1 (an edited or numeric item reads as alphanumeric or national) and of
   the evaluated length. They do not say what its PICTURE clause is, and §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3 and §2023:9.3.6 match rule 3 e) ask for "the same … PICTURE …
@@ -23,7 +23,15 @@
   formal parameter as an elementary or ANY LENGTH item or to pass the argument BY CONTENT, and raises EC-OO-METHOD when it runs. A CALL, a function and every COBOL-2002 activation ask for conformance alone and run;
   **(e)** a reference-modified RETURNING item is the receiving item of its own length: an elementary result of its category, usage and length and an ANY LENGTH result are returned into it, a group result as
   §2023:14.8.3.2 and §2023:14.8.3.3 "Additionally" 2) and 3) say, and any other pair is refused (COBOL1736, COBOL0828) or, compared when the statement runs, raises EC-OO-UNIVERSAL or EC-PROGRAM-ARG-MISMATCH.
-  A slice of a numeric item is alphanumeric, so it conforms to no numeric formal parameter; one opposite a JUSTIFIED formal parameter lacks its clause and is refused.
+  A slice of a numeric item is alphanumeric, so it conforms to no numeric formal parameter; one opposite a JUSTIFIED formal parameter lacks its clause and is refused;
+  **(f)** a whole DYNAMIC LENGTH or ANY LENGTH item has a length that is known only when the program runs, and it is measured as such a slice of it is, wherever a rule asks for its size. As the argument passed BY
+  REFERENCE to an alphanumeric group formal parameter it conforms at compile time when the most it can have is at least the size of the group: the LIMIT, or without one the largest size of a dynamic-length item, and no
+  bound for an ANY LENGTH item. When the statement runs the length it then has decides: a CALL, and the activation of a function, raises EC-PROGRAM-ARG-MISMATCH for one shorter than the group where the checking of that
+  exception is enabled, and otherwise the formal parameter holds the item padded as in (d). The standard states the conformance of a function's arguments as a syntax rule alone (§2023:8.4.3.2.3 SR13)
+  and names no exception for it; a function is activated as a program is, so the exception is the CALL statement's. A method is selected as (d) says. As the formal parameter opposite a group argument, an ANY
+  LENGTH item is as long as its argument (§2023:13.18.2.4 GR1) and takes every group, and a DYNAMIC LENGTH item is measured by the most it can have, so a smaller group, whose storage could not hold that, is
+  refused. A returning item has to be "of the same length" as the group opposite it (§2023:14.8.3.2), which an item of a length that is a run-time value is not known to be when the program is compiled: the pair is refused, and compared by the
+  length the item has where the activated element is known only when the statement runs. An ANY LENGTH result is as long as the item that receives it.
   **The rejected readings.** That the item has no PICTURE clause: then a slice conforms to no elementary formal parameter, ANY LENGTH included, although
   (d) of "Additionally" lifts the length alone, and §2023:14.9.23.3 SR12, which states how a reference-modified bit item is aligned as an argument BY REFERENCE of a method, and §2023:8.4.3.2.3 SR14
   for a function would have next to nothing to govern; it would match an alphanumeric group formal parameter of a method, which has no PICTURE clause either. That a slice is both, without a PICTURE clause opposite a group and with one
@@ -48,4 +56,10 @@
   `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`,
   `conformance:cases/_unassigned/pb480_universal_any_length_omitted`; for (e) `conformance:wiseowl/cases/14.8.3.3-Elementary-items/pb9146_returning_into_slice`,
   `conformance:cases/14.8.3-Returning-items/pb8110_returning_into_slice`, `conformance:cases/14.9.23-INVOKE/pb8110_returning_slice_run_time_check` and the refusals
-  `pb8110-invoke-returning-shorter-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb9146-invoke-returning-into-longer-slice`, `pb9146-nested-returning-slice-of-run-time-length`. -->
+  `pb8110-invoke-returning-shorter-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb9146-invoke-returning-into-longer-slice`, `pb9146-nested-returning-slice-of-run-time-length`; for (f)
+  `conformance:cases/14.8.2.2-Group-items/any_length_item_into_group_formal`, `conformance:cases/14.8.2.2-Group-items/dynamic_length_item_into_group_formal`,
+  `conformance:cases/14.7.1@2002-Parameters/any_length_item_into_group_formal_of_a_method`,
+  `conformance:wiseowl/cases/14.8.2.2-Group-items/item_shorter_than_group_formal_checked`,
+  `conformance:wiseowl/cases/14.9.4-CALL/item_shorter_than_group_formal_unchecked`,
+  `conformance:wiseowl/cases/14.8.3.2-Group-items/group_result_into_dynamic_length_item_by_name` and the refusals
+  `dynamic-length-item-limit-below-group-formal`, `group-argument-below-dynamic-length-formal`, `group-result-into-dynamic-length-item`. -->

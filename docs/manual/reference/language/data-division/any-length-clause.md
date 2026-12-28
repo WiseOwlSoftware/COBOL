@@ -53,7 +53,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-ALR1** (determination): the length of an ANY LENGTH RETURNING item when the activation has no receiving item
 - **D-ALR2** (determination): the length of an ANY LENGTH RETURNING item whose receiving item is a group with a variable number of occurrences
 - **D-GROUP-ELEMENTARY-MATCH** (determination): an alphanumeric group and an elementary alphanumeric item of the same length, argument and parameter of a method, BY REFERENCE
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **DOC-A.1-5** (Annex A.1, implementor-defined): ACCEPT statement — size of data transfer
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->

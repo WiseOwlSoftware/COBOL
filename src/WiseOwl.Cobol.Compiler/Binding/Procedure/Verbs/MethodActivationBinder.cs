@@ -86,6 +86,20 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         };
     }
 
+    /// <summary>Bind the operands of an invocation whose method's formals and returning item cannot be read, for the rules that do not
+    /// read them: each identifier argument and the RETURNING identifier resolve (an undefined name is §2023:8.4.2.1's refusal), and an
+    /// address-identifier takes its one screen.</summary>
+    internal void BindOperandsAlone(InvocationSite site)
+    {
+        foreach (var a in site.Args)
+        {
+            if (a.Address is { } addrCtx) _ = host.AddressId.BindAddressIdentifier(addrCtx, $"{site.Verb} USING");
+            else if (a.Ref is { } dref && host.Literal.LiteralAliasOf(dref) is null && !host.SendingId.NamesTemporary(dref))
+                _ = host.Operand.ResolveSending(dref).PlaceOrReported(ctx.Edition);
+        }
+        if (site.ReturningRef is { } retRef) _ = host.Receiving.ResolveReceiving(retRef);
+    }
+
     /// <summary>The shared USING + RETURNING binding tail for a resolved method: the Instance / SELF / SUPER
     /// forms differ only in receiver resolution and dispatch rendering (§2023:8.4.3.8), never in marshaling.
     /// <paramref name="invokedWith"/> is how the object the method runs on is described (§2023:14.8.3.3 rule 2 b)'s four
@@ -93,6 +107,12 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
     internal BoundStatement OoBindResolvedInvoke(
         InvocationSite site, OoMethodSymbol m, InvokeForm form, Place? receiver, ObjectRefDescriptor invokedWith)
     {
+        // A method whose header names an operand refused where it is written has no formals or no returning item to conform to.
+        if (ctx.Edition.NoteCauseReportedAtEntry(m))
+        {
+            BindOperandsAlone(site);
+            return BoundRejected.Reported(ctx.Edition);
+        }
         // ── USING marshaling (§2023:14.9.23.4 GR3: positional correspondence) ──
         var argCtxs = site.Args;
         var formals = m.Binding!.Formals;

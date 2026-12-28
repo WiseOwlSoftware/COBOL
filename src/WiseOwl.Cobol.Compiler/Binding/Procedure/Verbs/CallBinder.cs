@@ -140,15 +140,18 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
     /// operands take; an address-identifier described by its prototype's restriction, through the
     /// element's prototype table, <paramref name="symbols"/>). The CALL statement and the user-defined function reference
     /// (<c>UdfBinder</c>) both describe their arguments through it: every one when the element they activate is not a definition
-    /// this compilation group compiles (<paramref name="calleeCompiledHere"/> false), and otherwise the address of a function
-    /// located at run time, the one argument whose conformance the compiler cannot decide.</summary>
+    /// this compilation group compiles (<paramref name="calleeCompiledHere"/> false), and otherwise the arguments whose conformance the
+    /// compiler cannot decide: the address of a function located at run time, and one passed by reference whose length is a run-time value,
+    /// which conformed by the most it can have (<see cref="WiseOwl.Cobol.Runtime.Control.ActivationDescription.PositionsAreMaximum"/>;
+    /// §2023:14.8.2.2 rule 1).</summary>
     internal static void DescribeForActivation(StatementBindContext host, SymbolTable symbols, IList<BoundCallArg> args, bool calleeCompiledHere, EditionInfo edition)
     {
         for (int i = 0; i < args.Count; i++)
-            if (!calleeCompiledHere || args[i].Address is { LocatesFunctionAtRunTime: true })
-                args[i] = args[i] with
-                {
-                    Description = ActivationDescriptions.OfCallArgument(args[i], symbols.Prototypes.RestrictionOf(args[i].Address), host.OoClasses, edition),
-                };
+        {
+            var described = ActivationDescriptions.OfCallArgument(args[i], symbols.Prototypes.RestrictionOf(args[i].Address), host.OoClasses, edition);
+            if (!calleeCompiledHere || args[i].Address is { LocatesFunctionAtRunTime: true }
+                || args[i].Mode is WiseOwl.Cobol.Runtime.Control.CobolPassMode.Reference && described is { PositionsAreMaximum: true })
+                args[i] = args[i] with { Description = described };
+        }
     }
 }

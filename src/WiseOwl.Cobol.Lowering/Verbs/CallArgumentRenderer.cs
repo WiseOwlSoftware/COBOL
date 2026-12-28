@@ -405,18 +405,13 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
 
     /// <summary>The activating element's statement of one argument for §2023:14.9.4.4 GR3d's run-time comparison, wrapped around every argument shape, so no arm can be left
     /// undescribed: the argument's storage length and its description (<see cref="BoundCallArg.Description"/>). A whole item's length is its description's
-    /// (<see cref="BoundaryFacts.ArgumentLength(Place)"/>). A reference-modified argument is an item of its own (§2023:8.4.3.3.4 GR5) whose length is the evaluated one (GR5c), which both facts
-    /// state (<see cref="PlaceTree.SlicePositions"/>): rule 1 of §2023:14.8.2.3.2 and §2023:14.8.2.3.3 compares it with an elementary formal's length and §2023:14.8.2.2 rule 1 with
+    /// (<see cref="BoundaryFacts.ArgumentLength(Place)"/>). An argument whose length is a run-time value, a reference-modified one, which is an item of its own (§2023:8.4.3.3.4 GR5), or one described with the
+    /// DYNAMIC LENGTH or the ANY LENGTH clause, has the length it has now, which both facts state (<see cref="ArgumentFacts.RunTimeLength"/>): rule 1 of §2023:14.8.2.3.2 and §2023:14.8.2.3.3 compares it with an elementary formal's length and §2023:14.8.2.2 rule 1 with
     /// a group formal's. Emitted only at a site that describes its arguments (<paramref name="describe"/>).</summary>
     private EmitExpr Described(BoundCallArg a, EmitExpr built, bool describe)
     {
         if (!describe) return built;
-        EmitExpr? length = a.Place switch
-        {
-            null => null,
-            RefModPlace slice => Tree.Places.SlicePositions(slice),
-            var item => ArgumentFacts.StatedLength(B, BoundaryFacts.ArgumentLength(item)),
-        };
+        EmitExpr? length = a.Place is not { } p ? null : facts.RunTimeLength(p) ?? ArgumentFacts.StatedLength(B, BoundaryFacts.ArgumentLength(p));
         return ArgumentFacts.Described(B, built, length, a.Description is { } d ? facts.DescribedItem(a.Place, d) : null);
     }
 

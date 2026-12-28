@@ -145,7 +145,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         // name, so its definition permits nothing: the '(' that follows is a ref-mod, not an argument list.
         if (word.Canonical is not { } name) return false;
         if (FunctionPrototypeWritten(written, report: false) is { } function)
-            return function.Signature is { } fn && fn.Formals.Count > 0;
+            return function.Signature is { } fn && (fn.Formals.Count > 0 || fn.Callee.FormalsRefused);
         return IntrinsicCatalog.TryGet(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
     }
 
@@ -156,7 +156,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     {
         if (word.Canonical is not { } name) return false;
         if (FunctionPrototypeWritten(written, report: false) is { } function)
-            return function.Signature is { Formals.Count: 0 };
+            return function.Signature is { Formals.Count: 0, Callee.FormalsRefused: false };
         return ctx.Refs.Names.FunctionPointerNamed(written, report: false) is null && IntrinsicCatalog.TryGet(name, out var sig)
             && !sig.PermitsArgumentsAt(ctx.Edition.Edition);
     }
