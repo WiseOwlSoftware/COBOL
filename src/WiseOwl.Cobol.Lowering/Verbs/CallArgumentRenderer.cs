@@ -345,7 +345,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     /// (of the same type, §2023:14.8.2.2) is laid over. Null for every other argument, which crosses as its value.</summary>
     private EmitExpr? ContentRecordArea(BoundCallArg a, Place p) =>
         a.Mode is CobolPassMode.Content && ActivationCrossing.LeafCarried(p.Item) && facts.ArgumentAreaNode(p) is { } area
-            ? B.Call(RuntimeRefs.CobolArgAdapt.ContentRecord, null, area, B.Constant(Int, p.Item.ByteWidth), B.Constant(Int, CellComponents.PerOccurrence(p.Item)))
+            ? B.Call(RuntimeRefs.CobolArgAdapt.ContentRecord, null, area, B.Constant(Int, p.Item.ByteWidth), B.Constant(Int, CellComponents.HeldBy(p.Item)))
             : null;
 
     /// <summary>The activating element's statement of one argument for §2023:14.9.4.4 GR3d's run-time comparison, wrapped around every argument shape, so no arm can be left

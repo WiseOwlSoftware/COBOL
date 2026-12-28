@@ -365,7 +365,7 @@ internal sealed class ActivatedFormalEmitter
     private static EmitExpr ReturningDelivery(EmitBuilder b, TreeEmission tree, BoundaryImages images, ArgumentFacts facts, Place ret)
     {
         if (ret.DescribedItem is { } leafGroup && ActivationCrossing.LeafCarried(leafGroup) && facts.AreaNode(ret) is { } area)
-            return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturnArea, null, Ret(b), area, b.Constant(Int, leafGroup.ByteWidth), b.Constant(Int, CellComponents.PerOccurrence(leafGroup)));
+            return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturnArea, null, Ret(b), area, b.Constant(Int, leafGroup.ByteWidth), b.Constant(Int, CellComponents.HeldBy(leafGroup)));
         var atoms = facts.BoundaryAtomsNode(ret);
         if (ActivationCrossing.Of(ret) is CallCrossing.VarGroup)
             return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_CobolVarGroup_GroupAtomArray, null, Ret(b),

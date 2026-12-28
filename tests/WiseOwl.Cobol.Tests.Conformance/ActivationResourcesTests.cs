@@ -75,6 +75,21 @@ public sealed class ActivationResourcesTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>A main program runs with the collector that is not concurrent. Each collection scans the whole stack, and the concurrent collector makes as many as a
+    /// recursion is deep, so the time of a deep recursion grew with the square of its depth.</summary>
+    [Fact]
+    public void AMainProgram_IsConfiguredForARecursionWhoseTimeFollowsItsDepth()
+    {
+        string dir = ScratchDirectory.Create("gcconfig");
+        try
+        {
+            CompileTo("IDENTIFICATION DIVISION.\nPROGRAM-ID. GCCONFIG.\nPROCEDURE DIVISION.\n    STOP RUN.\n", dir, "GCCONFIG");
+            using var config = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "GCCONFIG.runtimeconfig.json")));
+            Assert.False(config.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties").GetProperty("System.GC.Concurrent").GetBoolean());
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     /// <summary>The function arm (§2023:8.4.3.2.4 GR6c): a user-defined function that references itself with no end.</summary>
     [Fact]
     public void RecursiveFunction_PastTheStack_IsEcProgramResources()
