@@ -60,7 +60,7 @@ internal sealed class ProgramClassEmitter
         // through the containing program's class.
         var element = ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
             outerClass: unit.Parent is { } parent ? parent.ClassName : null);
-        _owner.BeginUnit(data, unit.Places, unit.Parent, element, unit.ClassName, referenceBridges: ReferenceBridges(unit), cellBridges: CellBridges(unit),
+        _owner.BeginUnit(data, unit.Places, unit.Parent, element, unit.ClassName, bridgeTo: unit.BridgeTo,
             classRegisters: element.DebugActive ? unit.Bound.DebugSubRegisters : null);
         var places = _owner.Current.Places;
 
@@ -286,7 +286,7 @@ internal sealed class ProgramClassEmitter
 
             // Every global name of every container is a name of this program (§2023:8.4.6.2.1 GR1), and a class has a bridge for those its code names: all of them would make a run unit of
             // many contained programs and many global items as large as their product.
-            if (unit.Bridges.Count > 0)
+            if (unit.Parent is not null)
             {
                 var named = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var member in members)
@@ -295,7 +295,7 @@ internal sealed class ProgramClassEmitter
                         if (node is Call { Target: MethodRef { Role: MethodRole.Getter, DeclaringType: ModuleType declaring } getter } && declaring.Equals(self)) named.Add(getter.Name);
                         return true;
                     });
-                members.InsertRange(bridges, unit.Bridges.Where(bridge => named.Contains("get_" + bridge.MemberClrName))
+                members.InsertRange(bridges, named.Select(getter => unit.BridgeTo(getter["get_".Length..])).OfType<CallBridge>().OrderBy(static bridge => bridge.Place)
                     .Select(bridge => bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b)));
             }
         }
@@ -336,19 +336,9 @@ internal sealed class ProgramClassEmitter
         return b.Stamp(new PropertyDecl(bridge.MemberClrName, Flag, Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(b.Call(getter, receiver)))));
     }
 
-    /// <summary>The members of <paramref name="unit"/>'s class that alias a containing program's storage by reference (<see cref="GlobalBridge"/>'s <c>ref</c> form): every
-    /// GLOBAL bridge but a formal's presence and a cell, each read and written by the unit's code as the variable its getter returns.</summary>
-    internal static IReadOnlySet<string> ReferenceBridges(BoundUnit unit) =>
-        unit.Bridges.Where(bridge => IsByReference(bridge.Kind)).Select(bridge => bridge.MemberClrName).ToHashSet(StringComparer.Ordinal);
-
-    /// <summary>The members of <paramref name="unit"/>'s class that alias a containing program's storage cell by value (<see cref="GlobalBridge"/>'s cell form): an instance property
-    /// over the container's cell, which the unit's code reads through its getter, never as a field.</summary>
-    internal static IReadOnlySet<string> CellBridges(BoundUnit unit) =>
-        unit.Bridges.Where(bridge => bridge.Kind == CallBridgeKind.Cell).Select(bridge => bridge.MemberClrName).ToHashSet(StringComparer.Ordinal);
-
     /// <summary>Whether a bridge of <paramref name="kind"/> aliases its member by reference: every member that holds storage; a presence is a <c>bool</c> computed per read
     /// and a cell a <c>StorageCell</c> object, both aliased by value.</summary>
-    private static bool IsByReference(CallBridgeKind kind) => kind is not (CallBridgeKind.Presence or CallBridgeKind.Cell);
+    internal static bool IsByReference(CallBridgeKind kind) => kind is not (CallBridgeKind.Presence or CallBridgeKind.Cell);
 
     /// <summary>A GLOBAL item's bridge in a contained program (ISO §2023:13.18.27.4 GR2: the storage stays the containing program's, the name is visible in the contained one):
     /// a property of the contained program's class over the declaring program's member of the same name, reached through the bridge's anchor.

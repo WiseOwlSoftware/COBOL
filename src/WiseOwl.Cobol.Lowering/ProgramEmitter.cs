@@ -82,10 +82,13 @@ internal sealed class ProgramEmitter
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
     internal void BeginUnit(DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
-        string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
+        string? selfType = null, string? unitType = null, Func<string, CallBridge?>? bridgeTo = null,
         IReadOnlyList<DataItem>? classRegisters = null)
         => Current = new UnitEmitters(data, places, _names, _atoms, _masks, _dispatchState, _ecState, _modules, _resolution,
-            _clauseSubscriptMembers, _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), selfType, unitType, referenceBridges, cellBridges, classRegisters);
+            _clauseSubscriptMembers, _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), _offeredProfiles, selfType, unitType, bridgeTo, classRegisters);
+
+    /// <summary>The numeric profiles each containing program offers, made for its first contained program (<see cref="TreeEmission.ProfileOwners"/>).</summary>
+    private readonly Dictionary<DataBindResult, IReadOnlySet<string>> _offeredProfiles = [];
 
     /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
     /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>

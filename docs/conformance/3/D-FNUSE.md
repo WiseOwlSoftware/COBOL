@@ -16,9 +16,8 @@
   forms are refused (COBOL1626, COBOL0847). The same refusal reaches `FUNCTION LENGTH(item)`, whose value the compiler
   computes at compile time: it stays a function, never "a numeric literal", and the diagnostic says so (a real numeric
   literal keeps the literal wording, §2023:14.9.43.3 SR1). UNSTRING refuses the numeric and boolean functions by a rule of its own, SR2 (category alphanumeric or
-  national), and its message names a FUNCTION LENGTH written as the delimiter as category numeric. **GnuCOBOL 3.2 is no precedent**: `cb_emit_string` checks usage only for a data item (a literal
-  carries a `TODO`, a function call falls to `default: break;`), and stores the raw four bytes of
-  `cob_intr_integer`'s binary field (`FUNCTION INTEGER(N)` with N = 7 gives `\a\0\0\0`), so the order of precedence stops at the
+  national), and its message names a FUNCTION LENGTH written as the delimiter as category numeric. **GnuCOBOL 3.2 is no precedent**: it checks usage only for a data item, not for a literal or a
+  function call, and stores the raw four bytes of the function's binary result (`FUNCTION INTEGER(N)` with N = 7 gives `\a\0\0\0`), so the order of precedence stops at the
   standard. <!-- maintainers: Implemented once: `IntrinsicSig.ImplicitUsageOf` (the §2023:15.2 usage by type) behind
   `OperandUsage.FunctionIsNotDisplayOrNational`, asked by `StringUnstringBinder.Sr1Offence` and
   `InspectRules.CheckInspectFunctionUsage`; witnessed by

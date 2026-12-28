@@ -208,7 +208,6 @@ internal sealed class ResolveRedefinesPass : IBindPass
             info.Span.Clear();
             return;
         }
-        if (tiler.HoldsBits) info.BitArea = (checked((int)areaStart), checked((int)areaBits));
         // The alias's length is the area's: the bytes its bits fill, which SR10 makes whole (§2023:8.5.1.6.3).
         ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
             Length: RecordLayout.ItemSize(areaBits / BitLayout.BitsPerCharacter), Digits: 0, Scale: 0, Signed: false);

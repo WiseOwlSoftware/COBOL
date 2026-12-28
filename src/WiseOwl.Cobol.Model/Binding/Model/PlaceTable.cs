@@ -22,22 +22,26 @@ internal sealed class PlaceTable
     private readonly Dictionary<DataItem, Place?> _places = new(ReferenceEqualityComparer.Instance);
     private readonly PlaceBuilder _builder;
 
-    private PlaceTable(PlaceBuilder builder) => _builder = builder;
+    private readonly Func<DataItem, bool> _inContainer;
+
+    private PlaceTable(PlaceBuilder builder, Func<DataItem, bool> inContainer) => (_builder, _inContainer) = (builder, inContainer);
 
     /// <summary>The places of <paramref name="items"/>, each built once by <paramref name="builder"/> over the facts
-    /// of the finished binding.</summary>
-    public static PlaceTable Build(PlaceBuilder builder, IEnumerable<DataItem> items)
+    /// of the finished binding, and the place of an item <paramref name="inContainer"/> knows as a containing program's when it is asked for, over the same facts: a contained program names few of the
+    /// items its containers offer.</summary>
+    public static PlaceTable Build(PlaceBuilder builder, IEnumerable<DataItem> items, Func<DataItem, bool> inContainer)
     {
-        var table = new PlaceTable(builder);
+        var table = new PlaceTable(builder, inContainer);
         foreach (var item in items)
-            if (!table._places.ContainsKey(item))
-                table._places.Add(item, item.SubscriptArity == 0 ? builder.ResolveItem(item) : null);
+            if (!table._places.ContainsKey(item)) table.Add(item);
         return table;
     }
 
+    private Place? Add(DataItem item) => _places[item] = item.SubscriptArity == 0 ? _builder.ResolveItem(item) : null;
+
     /// <summary>Whether the table holds <paramref name="item"/>: an item of the unit's own data, or one of a containing program's that the unit's statements can reach
     /// (<c>DataForests.GlobalPlaceableItems</c>: a global name's, or a root a GLOBAL file's or entry's own clauses name).</summary>
-    public bool Holds(DataItem item) => _places.ContainsKey(item);
+    public bool Holds(DataItem item) => _places.ContainsKey(item) || _inContainer(item);
 
     /// <summary>The <see cref="Place"/> of <paramref name="item"/> with no subscripts (view-aware, so a REDEFINES view
     /// resolves to its window or its canonical exactly as a verb operand does) or null for a table element or an
@@ -45,6 +49,7 @@ internal sealed class PlaceTable
     public Place? Of(DataItem item) =>
         _places.TryGetValue(item, out var place)
             ? place
+            : _inContainer(item) ? Add(item)
             : throw new InvalidOperationException(
                 $"no Place was built for data item '{item.DisplayName}' when binding finished — the pass that "
                 + "fills the PlaceTable did not see it");

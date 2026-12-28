@@ -232,9 +232,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
         // null but is an elementary boolean for these rules (§2023:13.18.29.4 GR1b, OperandPic carries the as-if
         // PICTURE 1(m)), and probing only computeStore(0) would let `COMPUTE N B = 1` miss the boolean receiver
         // and be judged a pure Format 1.
-        bool receiverBoolean = compute.computeStore()
-            .Any(s => s.receivingIdentifier().dataReference() is { } r
-                && ctx.Refs.Probe(r) is { Item.OperandPic.Category: PicCategory.Boolean });
+        bool receiverBoolean = HasABooleanReceiver(compute);
         // The sole right-hand operand is classified and bound by the one reader the boolean expression's own leaf
         // uses (BooleanExpressionBinder.IsSoleBooleanOperand / BindSoleBooleanOperand: a category-boolean data reference, a
         // boolean constant-name or a boolean function-identifier, each through enclosing parentheses, §2023:8.8.2).
@@ -255,6 +253,11 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
         var rhs = host.Expr.BindExpr(expr);
         return new BoundCompute(rhs, host.Resultant.Receivers(compute.computeStore()), host.Statements.BindSizeError(compute.conditionalPhrases()));
     }
+
+    /// <summary>Is a receiver of the statement a boolean item, whose class says that format 2 is meant?</summary>
+    private bool HasABooleanReceiver(Core.ComputeStatementContext compute) =>
+        compute.computeStore().Any(s => s.receivingIdentifier().dataReference() is { } r
+            && ctx.Refs.Probe(r) is { Item.OperandPic.Category: PicCategory.Boolean });
 
     /// <summary>The COMPUTE statement's clause, whose format 2 is the boolean one, as the edition in force numbers it.</summary>
     private string BooleanComputeClause =>
@@ -302,15 +305,13 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
             // receiver draws its own 1985 refusal (§1985:VI.6.8.3 SR1). Asking the receiver there would leave `COMPUTE <PIC 1> = "5"`
             // with no format at all.
             && (!ComputeFormats.PrintsBooleanFormat(ctx.Edition.Edition)
-                || (compute.computeStore().Length > 0
-                && (compute.computeStore(0).receivingIdentifier().dataReference() is not { } r0
-                    || ctx.Refs.Probe(r0) is not { Item.OperandPic.Category: PicCategory.Boolean }))))
+                || !HasABooleanReceiver(compute)))
         {
             // §2023:8.3.3.6.4 GR4: "the numeric value '0' … depending on context"; a numeric receiver is that context.
-            // Below COBOL-2002 there is no format 2: SoleFormat1Literal then also returns a sole
-            // nonnumeric literal (`COMPUTE A = "5"`, `= SPACE`, `= ALL "1"`), whose program breaks §1985:VI.6.2.1's operand
-            // rule, not a boolean one; the operand takes the numeric reading every arithmetic operand takes and is refused
-            // as a non-numeric arithmetic operand citing 1985.
+            // SoleFormat1Literal also returns a sole nonnumeric literal that no boolean expression takes (`COMPUTE A = "5"`,
+            // `= SPACE`, `= ALL "1"`), and below COBOL-2002, which has no format 2, every one. The program breaks the operand rule of
+            // the arithmetic expression (§2023:8.8.1.1, §1985:VI.6.2.1), not a boolean one: the operand takes the numeric reading every
+            // arithmetic operand takes and is refused by it.
             return new BoundCompute(host.Expr.ComputeSoleLiteralOperand(sole), host.Resultant.Receivers(compute.computeStore()),
                 host.Statements.BindSizeError(compute.conditionalPhrases()));
         }

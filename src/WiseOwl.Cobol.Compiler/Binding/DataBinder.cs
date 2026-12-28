@@ -198,38 +198,26 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
     }
 
-    /// <summary>The one point a container's GLOBAL data names become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2),
+    /// <summary>The GLOBAL data of <paramref name="container"/>, the program that directly contains this unit, and of its containers become visible to this unit (ISO §2023:13.18.27.4 GR1/GR2),
     /// beside <see cref="ReportSectionBinder.InheritContainerReports"/>: <see cref="InheritStep.Seed"/> calls it before this unit's first
     /// entry binds, so every reference its own divisions make (FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON,
     /// ASSIGN … USING, and a SAME AS clause or a constant's LENGTH OF read while the entries bind) finds the container's GLOBAL item.
-    /// A name this unit declares hides the container's (§2023:8.4.6.2.1 GR3) at reference time, by the depth each item carries and by
-    /// the words this unit's divisions write (<see cref="SymbolTable.NearerNameHides"/>), never by the order the two are declared
-    /// in.</summary>
-    internal void InheritContainerGlobalData()
+    /// The name tables ask for a word when it is looked up (<see cref="InheritedGlobals.Named"/>). A name this unit declares hides the container's (§2023:8.4.6.2.1 GR3) at reference time, by the
+    /// depth each item carries (<see cref="ForestSlice.DeclaringDepth"/>) and by the words this unit's divisions write (<see cref="SymbolTable.NearerNameHides"/>), never by the order the two are
+    /// declared in. The cells stay the container's: this unit reaches them through the GLOBAL bridges (<see cref="LinkageBinder.GlobalMembersOf"/>) and never emits them, and a local root spelled
+    /// like a container's global root takes a distinct member name (<c>G_2</c>), and every member derived from it a distinct name, also when the local declaration hides the global root
+    /// (§2023:8.4.6.2.1 GR3a), because the root's subordinate names remain visible.</summary>
+    internal void InheritContainerGlobalData(DataBinder container)
     {
-        foreach (var (root, depth) in State.Inherited.DataRoots)
-            InheritGlobalSubtree(root, depth);
+        container.State.Forest.OfferGlobalRecords(container.Linkage.GlobalRoots.Where(static g => g.CobolName is not null).Concat(container.Symbols.Types.GlobalDeclarations));
+        State.Forest.ContainedIn(container.State.Forest);
+        _rootNames.Outer = container._rootNames;
+        _rootNames.HeldOutside = member => State.Inherited.Containers.Any(c => c.HoldsMember(member));
     }
 
-    /// <summary>Make one container GLOBAL root's whole subtree visible here, <paramref name="depth"/> containment
-    /// levels out (ISO §2023:13.18.27.4 GR2, "may reference that name without describing it again"): every data-name
-    /// (§2023:8.4.6.2.2: "All data-names and screen-names subordinate to a global name are global names"), every
-    /// condition-name associated with one ("All condition-names associated with a global name are global names"),
-    /// every level-66 RENAMES of the record, and, by §2023:8.4.6.2.3, "the scope of an index-name is identical to that
-    /// of the data-name that names the table", every index-name, and every named OCCURS DYNAMIC
-    /// CAPACITY register, which §2023:13.18.38.3 SR30 treats "as though implicitly defined at the same level as the entry
-    /// containing the OCCURS clause", subordinate to the global record, so a global name. These
-    /// are every NAME CLASS a DATA description entry declares, and the list is
-    /// total: a name index this binder gains is inherited here or excluded there with its reason. Each item carries its depth, so
-    /// a nearer declaration of the same spelling wins by §2023:8.4.6.2.1 GR3 at REFERENCE time
-    /// (<see cref="DataNames.NearestDeclaring{T}"/>), not by being left out here. The cells stay the container's: this unit reaches them through the GLOBAL bridge
-    /// (<see cref="LinkageBinder.GlobalBridgesOf"/>) and never emits them.</summary>
-    private void InheritGlobalSubtree(DataItem item, int depth)
-    {
-        Symbols.InheritGlobalItem(item, depth);
-        foreach (var child in item.Children) InheritGlobalSubtree(child, depth);
-        foreach (var ren in item.Renames66) InheritGlobalSubtree(ren, depth);
-    }
+    /// <summary>What this element offers to the programs it contains.</summary>
+    internal ContainerGlobals Globals => _globals ??= new ContainerGlobals(this);
+    private ContainerGlobals? _globals;
 
     /// <summary>The REPORT SECTION's binder (<see cref="ReportSectionBinder"/>): binds the RD entries into
     /// <see cref="DataBindState.Reports"/>.</summary>
@@ -551,14 +539,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// Seeded with the program class's own members (<c>Call</c>, <c>CloseFiles</c>,
     /// …), so a record spelled like one is allocated a free name.</summary>
     private readonly CsNameScope _rootNames = CsNameScope.ProgramClass();
-
-    /// <summary>Reserve the C# member names a container's GLOBAL roots occupy in this unit's class
-    /// (<see cref="LinkageBinder.InheritedMemberNamesOf"/>), before this unit's data division binds, so a local root spelled like
-    /// a container's global root takes a distinct field name (<c>G_2</c>) (and every member derived from it a
-    /// distinct name) instead of colliding with a bridge (every global root is bridged,
-    /// including one a local declaration hides by §2023:8.4.6.2.1 GR3a, because its subordinate names remain
-    /// visible).</summary>
-    internal void ReserveInheritedMemberNames(IEnumerable<string> names) => _rootNames.Reserve(names);
 
     /// <summary>The resolution half of <see cref="Bind"/>: the post-build passes over the complete forest, driven by
     /// the declared <see cref="BindPipeline"/>.

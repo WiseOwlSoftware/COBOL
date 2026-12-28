@@ -615,4 +615,30 @@ public sealed class CobolBigExactFormTests
         Assert.Equal(0, CobolExact.Compare(NumericFunctions.FractionPartExact(CobolRounding.Truncation, value), CobolExact.From(-5, 1)));
         Assert.Equal(0, CobolExact.Compare(NumericFunctions.FloorExact(CobolExact.Negate(power)), CobolExact.Negate(power)));
     }
+
+    /// <summary>A value of the wide form at a scale whose power of ten is past that form is all fraction: its integer part is 0 and its floor 0 or -1. The scales
+    /// about 77, the last whose power the form holds, against <see cref="BigInteger"/> division.</summary>
+    [Theory]
+    [InlineData(75)]
+    [InlineData(76)]
+    [InlineData(77)]
+    [InlineData(78)]
+    [InlineData(79)]
+    [InlineData(600)]
+    [InlineData(6_000)]
+    public void IntegerAndFractionParts_OnTheWideForm_AreExact_AtEveryScale(int scale)
+    {
+        BigInteger most = (BigInteger.One << 256) - 1;
+        foreach (BigInteger magnitude in new[] { BigInteger.One, Ten(76), Ten(77) - 1, Ten(77), most })
+            foreach (int sign in new[] { 1, -1 })
+            {
+                CobolWide wide = CobolWide.FromParts(sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue));
+                CobolExact value = CobolExact.FromWide(wide, scale);
+                BigInteger whole = BigInteger.DivRem(sign * magnitude, Ten(scale), out BigInteger rest);
+                BigInteger floor = rest.Sign < 0 ? whole - 1 : whole;
+                Assert.Equal(0, CobolExact.Compare(CobolExact.From((Int128)whole, 0), NumericFunctions.TruncateExact(value)));
+                Assert.Equal(0, CobolExact.Compare(CobolExact.From((Int128)floor, 0), NumericFunctions.FloorExact(value)));
+                Assert.Equal(0, CobolExact.Compare(CobolExact.Sub(value, CobolExact.From((Int128)whole, 0)), NumericFunctions.FractionPartExact(CobolRounding.Truncation, value)));
+            }
+    }
 }

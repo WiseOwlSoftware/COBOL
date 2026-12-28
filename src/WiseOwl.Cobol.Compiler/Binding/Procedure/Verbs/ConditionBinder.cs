@@ -638,7 +638,9 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // A report entry of a nearer source element is the referenced item the same way, and the
         // report-item refusal names it.
         else if (!ctx.Data.ReportReferences.ReportEntryReferenceRefused(default, $"'{text}'", name, qualifiers))
-            ctx.Edition.Error(NameResolution.MisqualifiedCondition(text, name, qualifiers, ctx.Edition.Edition));
+            ctx.Edition.Error(ctx.Symbols.Declared.IsInaccessibleToTheMethod(name, qualifiers, ctx.Data.ActiveScope)
+                ? NameResolution.InaccessibleToTheMethod(text, "a condition-name", name, qualifiers)
+                : NameResolution.MisqualifiedCondition(text, name, qualifiers, ctx.Edition.Edition));
         return true;
     }
 

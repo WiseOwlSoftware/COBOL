@@ -88,7 +88,7 @@ internal sealed class ValidationClauseBindings(ClauseFacts written)
 
     /// <summary>The temporaries the declaring element's screen made while it bound its GLOBAL entries' operands, conditions and VARYING
     /// expressions: a function result, an argument or a §2023:15.4 subscript temporary, which the operands and conditions a contained program
-    /// evaluates read and write (<c>InheritStep.BridgeScreenTemps</c>).</summary>
+    /// evaluates read and write (<c>InheritStep.OfferScreenTemps</c>).</summary>
     internal IReadOnlyList<DataItem> ScreenTemps => _screenTemps;
 
     /// <summary>Record the temporaries the screen made (<c>ValidationClauseScreen.ScreenClauses</c> only).</summary>

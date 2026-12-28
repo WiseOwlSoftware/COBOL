@@ -169,22 +169,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             var view = first with { Coding = null, Width = width, ViewItem = ReferenceEquals(ren.Holder?.Class, shared) ? ren.Holder! : ren.From };
             return new RenamesPlace([view], alias, [width]);
         }
-        // A record that holds a bit item is renamed as a window of its storage image. The alias is "an alphanumeric group item" over the record's
-        // storage (§2023:13.18.45.4 GR2), and §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so neither a bit leaf's carrier (its boolean
-        // positions, one character each) nor a byte of its own is any part of that storage: concatenating the leaves sent B"1010" B"0101" as the eight
-        // characters "10100101" where the storage holds the one byte X"A5". The area is whole bytes from a byte boundary (SR10, refused otherwise at the
-        // entry by ResolveRedefinesPass), so it is a window of the record's character image.
-        if (ren.BitArea is { } area)
-        {
-            if (area.StartBit % BitLayout.BitsPerCharacter != 0 || area.Bits % BitLayout.BitsPerCharacter != 0)
-                return null;
-            if (PlaceForItem(ren.From!.Root, [], out refused) is not { } record) return null;
-            int bytes = area.Bits / BitLayout.BitsPerCharacter;
-            // the record's storage image (a group's AsImage, as RefModBinder wraps a group it slices); a REDEFINES window reads its characters already
-            if (record is not RedefViewPlace) record = new GroupImagePlace(record);
-            var window = new RefModPlace(record, new PositionConstant(area.StartBit / BitLayout.BitsPerCharacter + 1), new PositionConstant(bytes));
-            return new RenamesPlace([window], alias, [bytes]);
-        }
+        // A record with a bit item always stands so (PartwiseAreas): §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so no leaf's carrier is a piece of the storage
+        // the alias renames, and a row of them would send B"1010" B"0101" as eight characters where the storage holds the one byte X"A5".
+        if (ren.From.Root.HasBitDescendant) return null;
         var leafPlaces = new List<Place>(ren.Span.Count);
         var widths = new List<int>(ren.Span.Count);
         foreach (var part in ren.Span)

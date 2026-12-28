@@ -139,7 +139,7 @@ public sealed class ListingCallGraphTests : IDisposable
     private static int ExternalId(ListingCrossReference xref, string name) =>
         Assert.Single(xref.Symbols, s => s.Name == name && s.Kind == ListingSymbolKind.ExternalProgram).Id;
 
-    /// <summary>⛔ The CALL graph's edges follow the ONE scope rule (<c>ProgramNameScope.FirstVisible</c>) the run time
+    /// <summary>⛔ The CALL graph's edges follow the ONE scope rule (<c>ProgramNameScope.ArmReaching</c>) the run time
     /// resolves by, arm by arm (§1985:X.1.3.8.1 SR2, §1985:II.6.4.1.2 SR3; §2023:8.4.6.3): a contained program (arm 1), a COMMON program
     /// of a container (arm 3) under its exception (a COMMON program that is not recursive does not reach its own name), an outermost
     /// program of the group (arm 4), and a contained program that is not COMMON, which another outermost program does not reach. A

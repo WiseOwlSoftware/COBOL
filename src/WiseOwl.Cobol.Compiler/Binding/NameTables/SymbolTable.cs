@@ -57,11 +57,13 @@ public sealed class SymbolTable
             d => data.Constants.BindDeclaredConstant(d, demanded: true), NearerNameHides);
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameHides);
         QualifierChains = new QualifierChains(Communication, Files);
-        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types);
-        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains);
-        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameHides);
+        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types, name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Items));
+        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.State.Forest,
+            name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Conditions));
+        Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains, NearerNameHides,
+            name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Indexes.Select(index => (index, n.Depth))));
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
-            () => data.Oo.BoundMethods.Select(static m => m.DataScope));
+            () => data.Oo.BoundMethods.Select(static m => m.DataScope), name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.CapacityTables));
         NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Screens, data.State.Inherited);
         Declared = new Declarations(this, data);
     }
@@ -138,7 +140,7 @@ public sealed class SymbolTable
     internal DeclaredWords Words { get; }
 
     private DeclaredWords NewDeclaredWords() => new(key => Types.DeclaredOrInherited(key),
-        (key, qualifiers) => (DataNames.ElementItems(key) ?? []).Where(item => QualifierChains.QualifierChainMatches(item, qualifiers)));
+        (key, qualifiers) => DataNames.ElementItems(key) is { } items ? QualifierChains.Qualified(items, qualifiers) : []);
 
     /// <summary>The words <paramref name="method"/>'s data division declares (null: this element's own divisions).</summary>
     internal DeclaredWords WordsOf(OoMethodDataScope? method) => method is null ? Words : MethodTiers.Of(method).Words;
@@ -236,19 +238,6 @@ public sealed class SymbolTable
     /// is not written as a screen-name here (<see cref="WritesScreenName"/>).</summary>
     internal IReadOnlyList<Bound.Screens.ScreenItemModel> ScreenItemsNamed(string name, IReadOnlyList<string> qualifiers) =>
         WritesScreenName(name, qualifiers) ? ScreenSection.ScreenNames.Resolve(_data.State.Screens, name, qualifiers) : [];
-
-    /// <summary>Makes one container GLOBAL item (no recursion: <c>DataBinder.InheritGlobalSubtree</c> walks the subtree) visible here,
-    /// <paramref name="depth"/> containment levels out (ISO §2023:13.18.27.4 GR2, "may reference that name without describing it
-    /// again"): its declaring depth (<see cref="ForestSlice.Inherit"/>), its data-name and the condition-names associated with it, its index-names and
-    /// its CAPACITY register. A register the container refused (SR30's COBOL1523) failed that compile and has none to inherit.</summary>
-    internal void InheritGlobalItem(DataItem item, int depth)
-    {
-        _data.State.Forest.Inherit(item, depth);
-        if (item.CobolName is { } name) DataNames.DeclareDataName(item, name, null);
-        foreach (var cond in item.Own88s) ConditionNames.DeclareConditionName(cond, null);
-        foreach (var index in item.Indexes) Indexes.Inherit(index, depth);
-        if (item.OccursSpec is { CapacityName: { } cap, CapacityRegister: not null }) CapacityRegisters.DeclareCapacityRegister(null, cap, item);
-    }
 
     /// <summary>The names the reports of this element declare: the data-name of every report group description entry
     /// (the group's own, an intermediate group entry's, a printable entry's, a sum counter's, an unprintable SOURCE entry's), each spelling once, the first written, and whether an entry
@@ -612,9 +601,7 @@ public sealed class SymbolTable
     {
         if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return (0, 0);
         if (qualifiers.Count == 0) return (candidates.Count, candidates.Count);
-        int reached = 0;
-        foreach (var c in candidates) if (QualifierChains.QualifierChainMatches(c, qualifiers)) reached++;
-        return (candidates.Count, reached);
+        return (candidates.Count, QualifierChains.Qualified(candidates, qualifiers).Count());
     }
 
     /// <summary>The entry the REDEFINES clause of <paramref name="redefiner"/> names, read off the redefiner, which carries its
@@ -659,9 +646,8 @@ public sealed class SymbolTable
         else
         {
             survivors = [];
-            foreach (var cand in QualifierChains.Under(candidates, quals[0]))
-                if (QualifierChains.QualifierChainMatches(cand, quals) && !survivors.Contains(cand))
-                    survivors.Add(cand);
+            foreach (var cand in QualifierChains.Qualified(candidates, quals))
+                if (!survivors.Contains(cand)) survivors.Add(cand);
         }
         // §2023:8.4.6.2.1 GR3 after qualification (§2023:8.4.6.2.1 GR1 applies "the normal rules for qualification" over the whole set first): the
         // survivors of the nearest declaring source element, and none when a report entry of a nearer source

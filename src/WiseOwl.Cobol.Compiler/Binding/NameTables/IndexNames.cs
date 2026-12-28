@@ -10,28 +10,25 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// its <see cref="MethodTier"/>, with the one index-name resolution and its data-name-wins rule. The element's table composes it
 /// (<see cref="SymbolTable.Indexes"/>); it enters each declaration through the element's <see cref="ElementEntries"/> and writes
 /// the forest slice it was made over. Two questions it asks are not its own and are handed in: the §2023:8.4.2.2.3 SR6 qualifier
-/// chain of a declaration (<paramref name="qualifies"/>) and the cross-class hide, whether a nearer declaration of another class
+/// chain of a declaration (<paramref name="chains"/>) and the cross-class hide, whether a nearer declaration of another class
 /// takes the reference (<paramref name="nearerHides"/>, <see cref="SymbolTable.NearerNameHides"/>).</summary>
 internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types,
-    Func<IndexDeclaration, IReadOnlyList<string>, bool> qualifies, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
+    QualifierChains chains, Func<string, IReadOnlyList<string>, int, bool> nearerHides,
+    Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>?> inherited)
 {
     /// <summary>This element's index-names: its own INDEXED BY declarations and the GLOBAL tables' declarations of every containing
-    /// program (§2023:8.4.6.2.3), inherited beside their tables' data-names (<see cref="Inherit"/>). A METHOD's own are its
+    /// program (§2023:8.4.6.2.3), which join when the name is looked up (<see cref="ElementNames{T}"/>). A METHOD's own are its
     /// <see cref="MethodTier.IndexNames"/> (§2023:11.7.4 GR5 privacy: a method index has its own cell).</summary>
-    private readonly IndexNameTable _indexNames = new();
-
-    /// <summary>A container's GLOBAL index-name, <paramref name="depth"/> containment levels out, joins the table
-    /// (<see cref="SymbolTable.InheritGlobalItem"/>; §2023:8.4.6.2.3).</summary>
-    internal void Inherit(IndexDeclaration index, int depth) => _indexNames.Add(NameKeys.Key(index.Name), index, depth);
+    private readonly IndexNameTable _indexNames = new(inherited);
 
     /// <summary>Whether a declaration of this element's table, or a container's GLOBAL one, carries <paramref name="key"/>'s spelling
     /// (the name set's declared view).</summary>
     internal bool Declares(CobolName key) => _indexNames.Declares(key);
 
-    /// <summary>The element's table's candidates of <paramref name="key"/> that <paramref name="admits"/> admits, at the nearest depth
+    /// <summary>The element's table's candidates of <paramref name="key"/> that the written <paramref name="qualifiers"/> reach, at the nearest depth
     /// (<see cref="IndexNameTable.Candidates"/>; the name set's declared view, which reads no method tier).</summary>
-    internal NameCandidates<IndexDeclaration> ElementCandidates(CobolName key, Func<IndexDeclaration, bool> admits, out int depth) =>
-        _indexNames.Candidates(key, admits, out depth);
+    internal NameCandidates<IndexDeclaration> ElementCandidates(CobolName key, IReadOnlyList<string> qualifiers, out int depth) =>
+        _indexNames.Candidates(key, chains, qualifiers, out depth);
 
     /// <summary>The second and later declaration of each index-name spelling among <paramref name="declarations"/> (an element's own
     /// INDEXED BY declarations, in declaration order; one entry writing a spelling twice included): the declarations
@@ -86,14 +83,14 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
                 // A word the method declares names the method's declaration only (§2023:11.7.4 GR5 replaces, it does not rank), so
                 // an empty set here stands for the refusal even when the object declares the spelling in another class.
                 return types.WithLapsedTypeIndexes(key,
-                    own!.Candidates(key, d => qualifies(d, qualifiers), out _),
-                    d => qualifies(d, qualifiers), m);   // the method's own type declarations
+                    own!.Candidates(key, chains, qualifiers, out _),
+                    d => chains.IndexQualifierChainMatches(d, qualifiers), m);   // the method's own type declarations
             // A method condition-name, CAPACITY register or constant-name of the spelling hides the object's
             // index-name too (GR5 covers every name class).
             if (tier == NameTier.Hidden) return null;
         }
         if (!_indexNames.Declares(key)) return null;
-        var indexes = _indexNames.Candidates(key, d => qualifies(d, qualifiers), out int indexDepth);
+        var indexes = _indexNames.Candidates(key, chains, qualifiers, out int indexDepth);
         // §2023:8.4.6.2.1 GR3 across the name classes: a declaration of the spelling in any other class that the
         // written qualifiers reach, declared in a nearer source element than every such index-name, is the referenced
         // item, a contained program's `01 IX` or its `88 IX` hides its container's GLOBAL table's `INDEXED BY IX`,
@@ -104,7 +101,7 @@ internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, Fore
         // before any class claims it, so an own `INDEXED BY X` never refuses `X OF G` that a container's GLOBAL `G` reaches.
         // Only when nothing else is reached does the empty set stand, for the index-name refusal.
         if (nearerHides(key.Word, qualifiers, indexDepth)) return null;
-        return types.WithLapsedTypeIndexes(key, indexes, d => qualifies(d, qualifiers), null);
+        return types.WithLapsedTypeIndexes(key, indexes, d => chains.IndexQualifierChainMatches(d, qualifiers), null);
     }
 
     /// <summary>The entry of the index-name a reference identified, the one candidate of its set: its declaration's

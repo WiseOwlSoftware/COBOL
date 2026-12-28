@@ -155,7 +155,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    `ValidationClauseBindings.TryCondition`; section 6, S2's contained-program paragraph), with the counters and defaults the contained
    program's statement establishes. A condition that activates a function or a method is recorded with its activations (a
    `BoundPerEvaluation`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
-   screen made, bridged into the contained program (`ValidationClauseBindings.ScreenTemps`, `InheritStep.BridgeScreenTemps`;
+   screen made, bridged into the contained program (`ValidationClauseBindings.ScreenTemps`, `InheritStep.OfferScreenTemps`;
    `conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`).
 4a. **The default value a reference reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
    reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
@@ -284,7 +284,7 @@ OCCURS takes one status per occurrence (GR8).
   identification of each operand kept with it, and what else the resolution staged (`ClauseOperands.Staged`)
   carried for the contained program's statement, as are the VARYING expressions the screen bound. A function such an operand activates runs
   in the contained program's statement, through the screen's temporaries, which every contained program bridges and places
-  (`ValidationClauseBindings.ScreenTemps`: they exist only after the container's procedure phase, so `InheritStep.BridgeScreenTemps` adds
+  (`ValidationClauseBindings.ScreenTemps`: they exist only after the container's procedure phase, so `InheritStep.OfferScreenTemps` adds
   them before the contained program's procedure division binds, and `DataForests.GlobalPlaceableItems` lists them):
   `conformance:cases/13.18.18-DESTINATION/pb5577-destination-contained-function`,
   `conformance:cases/14.9.50-VALIDATE/pb7235-validate-contained-activations`. The identifier-1 of a VALIDATE-STATUS clause, which stage five

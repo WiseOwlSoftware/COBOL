@@ -301,7 +301,8 @@ public static class NumericArguments
     }
 
     /// <summary>The value at <paramref name="scale"/> cut to an integer toward zero, with the cut fraction (the dividend's sign).
-    /// A non-positive scale is already an integer: the trailing P positions are multiplied in.</summary>
+    /// A non-positive scale is already an integer: the trailing P positions are multiplied in. A value whose scale has a power of ten past the wide
+    /// form is all fraction: every value of the form is below that power.</summary>
     internal static CobolWide IntegerPart(CobolWide v, int scale, out CobolWide fraction)
     {
         if (scale <= 0)
@@ -309,7 +310,9 @@ public static class NumericArguments
             fraction = default;
             return CobolWide.Up(v, -scale);
         }
-        return CobolWide.DivRem(v, CobolWide.PowerOfTen(scale), out fraction);
+        if (CobolWide.TryUp(OneWide, scale, out CobolWide unit)) return CobolWide.DivRem(v, unit, out fraction);
+        fraction = v;
+        return default;
     }
 
     /// <summary>§2023:15.3 type 6 on an exact value whose scale only the run time knows (<see cref="CobolExact"/>): the

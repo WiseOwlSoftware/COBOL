@@ -14,7 +14,8 @@ namespace WiseOwl.Cobol.Frontend.Diagnostics;
 /// <param name="Code">The diagnostic's code (<c>COBOL0001</c>; a backend's own identifier, such as Roslyn's <c>CS0103</c>), or empty for a
 /// fault of the command line or of the host (<see cref="OfTheHost"/>).</param>
 /// <param name="Severity">Error, warning or information.</param>
-/// <param name="Message">The diagnostic's text.</param>
+/// <param name="Message">The diagnostic's text. A character a reader cannot see is written in it as its code (<see cref="VisibleText"/>), whoever composed the
+/// text and whatever source it quotes.</param>
 /// <param name="Location">Where it lies: the file, physical line and column the user edits, or <see langword="null"/> for a
 /// back end's diagnostic about the output as a whole (a file it could not write). The front end's and the binder's always have one.</param>
 /// <param name="Span">The span of the offending text in the text that was read, where the reporter knows it.</param>
@@ -25,6 +26,9 @@ public sealed record Diagnostic(
     SourceLocation? Location,
     TextSpan Span)
 {
+    /// <summary>The diagnostic's text, every character of it visible (<see cref="VisibleText"/>).</summary>
+    public string Message { get; init => field = VisibleText.Of(value); } = VisibleText.Of(Message);
+
     /// <summary>The edition flag this diagnostic is (an obsolete or removed construct, a nonstandard extension in use), stamped
     /// where the flag is raised (<see cref="EditionFlag"/>), or null for any other diagnostic. It
     /// is part of the record, never of its line: <see cref="Render"/> prints the code and the message alone.</summary>

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <summary>
 /// The operand pairs a replacing action compares, in the order they are compared, found by the text-words they begin with. The first
 /// one written that matches is taken (§2023:7.2.3.4 GR9d, §2023:7.2.4.4 GR8d): of the pairs that match at a text-word it is the one of the
-/// lowest rank, and <see cref="At"/> finds it by the words of the text, so neither the number of pairs nor what the others have in common
+/// lowest rank, and a <see cref="ReplacementScan"/> finds it by the words of the text, so neither the number of pairs nor what the others have in common
 /// counts at a word. A set is a value: the pairs of a REPLACE ALSO statement go before those of the active statement
 /// (<see cref="Before"/>), which stays as it is for REPLACE LAST OFF (§2023:7.2.4.4 GR7).
 /// </summary>
@@ -18,13 +18,13 @@ internal sealed class ReplacementSet
     public readonly record struct Ranked(int Rank, Replacement Pair);
 
     /// <summary>The pairs whose first text-words are the way to this node: the one that ends here, and those that go on.</summary>
-    private sealed record Node(Ranked? Ends, ImmutableDictionary<TextWord, Node> Next)
+    internal sealed record Node(Ranked? Ends, ImmutableDictionary<TextWord, Node> Next)
     {
         public static readonly Node Empty = new(null, ImmutableDictionary.Create<TextWord, Node>(TextWordMatching.Instance));
     }
 
     /// <summary>The partial-words of one kind: each with its pair, and the lengths they have.</summary>
-    private sealed record Parts(ImmutableDictionary<string, Ranked> Of, ImmutableSortedSet<int> Lengths)
+    internal sealed record Parts(ImmutableDictionary<string, Ranked> Of, ImmutableSortedSet<int> Lengths)
     {
         public static readonly Parts Empty = new(ImmutableDictionary.Create<string, Ranked>(CobolNames.Comparer), []);
 
@@ -32,14 +32,24 @@ internal sealed class ReplacementSet
     }
 
     /// <summary>No pair.</summary>
-    public static readonly ReplacementSet Empty = new(Node.Empty, Parts.Empty, Parts.Empty, 0, 0);
+    public static readonly ReplacementSet Empty = new(Node.Empty, Parts.Empty, Parts.Empty, 0, 0, 0);
 
-    private readonly Node _whole;
-    private readonly Parts _leading, _trailing;
     private readonly int _first;   // the lowest rank given
+    private readonly long _size;   // the text-words of all the pairs
+    private long _repeated;
+    private ReplacementDescents? _descents;
 
-    private ReplacementSet(Node whole, Parts leading, Parts trailing, int first, int longest) =>
-        (_whole, _leading, _trailing, _first, Longest) = (whole, leading, trailing, first, longest);
+    private ReplacementSet(Node whole, Parts leading, Parts trailing, int first, int longest, long size) =>
+        (Whole, Leading, Trailing, _first, Longest, _size) = (whole, leading, trailing, first, longest, size);
+
+    /// <summary>The pairs that compare whole text-words.</summary>
+    internal Node Whole { get; }
+
+    /// <summary>The pairs that compare the leftmost characters of a text-word.</summary>
+    internal Parts Leading { get; }
+
+    /// <summary>The pairs that compare the rightmost characters of a text-word.</summary>
+    internal Parts Trailing { get; }
 
     /// <summary>The set of <paramref name="pairs"/>, compared in the order written.</summary>
     public static ReplacementSet Of(IReadOnlyList<Replacement> pairs) => Empty.Before(pairs);
@@ -53,12 +63,13 @@ internal sealed class ReplacementSet
     /// <summary>This set with <paramref name="pairs"/> compared before its own.</summary>
     public ReplacementSet Before(IReadOnlyList<Replacement> pairs)
     {
-        var (whole, leading, trailing, first, longest) = (_whole, _leading, _trailing, _first, Longest);
+        var (whole, leading, trailing, first, longest, size) = (Whole, Leading, Trailing, _first, Longest, _size);
         for (int i = pairs.Count - 1; i >= 0; i--)   // the last first, so that of two equal operands the one compared first stands
         {
             var pair = pairs[i];
             if (pair.From.Count == 0) continue;      // an empty operand cannot match
             longest = Math.Max(longest, pair.From.Count);
+            size += pair.From.Count;
             var ranked = new Ranked(--first, pair);
             switch (pair.Kind)
             {
@@ -67,7 +78,7 @@ internal sealed class ReplacementSet
                 default: trailing = trailing.With(pair.From[0].Value, ranked); break;
             }
         }
-        return new(whole, leading, trailing, first, longest);
+        return new(whole, leading, trailing, first, longest, size);
     }
 
     private static Node With(Node root, Ranked pair)
@@ -81,28 +92,16 @@ internal sealed class ReplacementSet
         return node;
     }
 
-    /// <summary>The pair that replaces the text beginning at word <paramref name="at"/> of <paramref name="words"/>, or null.
-    /// <paramref name="barred"/> names, by its offset, a word that no pair matches, whole or in part.</summary>
-    public Ranked? At(List<TextWord> words, int at, Func<int, bool>? barred)
+    /// <summary>The matches of the pairs in <paramref name="words"/>, asked from the left to the right. <paramref name="barred"/> names, by its offset, a word that no pair matches,
+    /// whole or in part.</summary>
+    public ReplacementScan Over(IReadOnlyList<TextWord> words, Func<int, bool>? barred) => new(this, words, barred);
+
+    /// <summary>How far the operands go from a word inside an operand, or null while it is not worth finding: when a text's words had to be compared again more often than the pairs have words
+    /// (<paramref name="repeated"/> times more since the last question), the text nearly matches them over and over.</summary>
+    internal ReplacementDescents? Descents(int repeated)
     {
-        if (barred?.Invoke(words[at].Start) == true) return null;
-        Ranked? found = null;
-        void Consider(Ranked? pair)
-        {
-            if (pair is { } candidate && (found is not { } best || candidate.Rank < best.Rank)) found = candidate;
-        }
-        var node = _whole;
-        for (int k = at; k < words.Count && (k == at || barred?.Invoke(words[k].Start) != true) && node.Next.TryGetValue(words[k], out node!); k++)
-            Consider(node.Ends);
-        if (_leading.Lengths.Count > 0 || _trailing.Lengths.Count > 0)
-        {
-            string word = words[at].Value;
-            foreach (int length in _leading.Lengths)
-                if (length <= word.Length && _leading.Of.TryGetValue(word[..length], out var pair)) Consider(pair);
-            foreach (int length in _trailing.Lengths)
-                if (length <= word.Length && _trailing.Of.TryGetValue(word[^length..], out var pair)) Consider(pair);
-        }
-        return found;
+        if (_descents is null && (_repeated += repeated) > _size) _descents = new ReplacementDescents(Whole);
+        return _descents;
     }
 }
 

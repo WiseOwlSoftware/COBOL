@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -55,11 +56,35 @@ public sealed class InheritedGlobals
     /// (§2023:8.4.6.2.5: "otherwise, they are local").</summary>
     public ReportModel? ContainerLocalReport { get; private set; }
 
-    /// <summary>The containers' named GLOBAL data roots, nearest container first, each with its containment distance,
-    /// offered the same way and inherited at the same point (<c>DataBinder.InheritContainerGlobalData</c>): FILE STATUS,
-    /// RECORD / RELATIVE KEY, OCCURS … DEPENDING ON and ASSIGN … USING of the unit's own data division resolve inside its
-    /// data phases, so a container's GLOBAL item they name must already be visible.</summary>
-    public IReadOnlyList<(DataItem Root, int Depth)> DataRoots { get; private set; } = [];
+    /// <summary>What the directly containing program offers (<see cref="ContainerGlobals"/>), and through it every container's GLOBAL data by name; null for an outermost program. It is here before the
+    /// unit's own data division binds: FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON and ASSIGN … USING of that division, a SAME AS clause and a constant's LENGTH OF
+    /// may name a container's GLOBAL item.</summary>
+    internal ContainerGlobals? Container { get; private set; }
+
+    /// <summary>What each containing program offers, the nearest first.</summary>
+    internal IEnumerable<ContainerGlobals> Containers
+    {
+        get
+        {
+            for (var container = Container; container is not null; container = container.Outer) yield return container;
+        }
+    }
+
+    /// <summary>The declarations of <paramref name="name"/> in the GLOBAL records of the containing programs, the nearest first, each with its containment distance. A name this unit declares hides a container's
+    /// (§2023:8.4.6.2.1 GR3) at the reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>), never by being left out here. Null while no containing program is known: an outermost program has none, and a contained one's
+    /// is known when <see cref="InheritStep.Seed"/> has run.</summary>
+    internal IEnumerable<(GlobalDeclarations Declared, int Depth)>? Named(CobolName name) => Container is null ? null : NamedInContainers(name);
+
+    private IEnumerable<(GlobalDeclarations Declared, int Depth)> NamedInContainers(CobolName name)
+    {
+        if (!Container!.MayName(name)) yield break;
+        int depth = 1;
+        foreach (var container in Containers)
+        {
+            if (container.Named(name) is { } declared) yield return (declared, depth);
+            depth++;
+        }
+    }
 
     /// <summary>The containers' DEFAULT and DESTINATION clauses as written and as each container bound them in its own scope, nearest container first. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
     /// GR2), and the stage two of its elements is the clauses the container's entries wrote, whose operands name what the container sees
@@ -92,13 +117,14 @@ public sealed class InheritedGlobals
     /// <summary>Record the reports one containing program declares, asked of the nearest container first (<see cref="InheritStep"/> only).</summary>
     internal void NoteContainerReports(IEnumerable<ReportModel> reports) => ContainerLocalReport ??= reports.FirstOrDefault(r => !r.IsGlobal);
 
-    /// <summary>Offer the containers' GLOBAL reports and data roots and their DEFAULT and DESTINATION clauses, nearest container first. <see cref="InheritStep"/>
+    /// <summary>Offer what the directly containing program offers, the containers' GLOBAL reports and their DEFAULT and DESTINATION clauses, nearest container first. <see cref="InheritStep"/>
     /// only.</summary>
-    internal void OfferContainerGlobals(IReadOnlyList<(ReportModel Report, int Depth)> reports, IReadOnlyList<(DataItem Root, int Depth)> roots,
+    internal void OfferContainerGlobals(ContainerGlobals? container, IReadOnlyList<(ReportModel Report, int Depth)> reports,
         IReadOnlyList<ValidationClauseBindings> validationClauses)
     {
         Reports = reports;
-        DataRoots = roots;
+        container?.Offer();
+        Container = container;
         ContainerValidationClauses = validationClauses;
     }
 }

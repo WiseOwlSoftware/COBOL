@@ -71,12 +71,18 @@ internal sealed class RecoveryLedger
     }
 
     /// <summary>The statements reported as not closed before the separator period that ends their sentence (COBOL2996): the terminator
-    /// each lacked, and the paragraph or section it stands in.</summary>
-    private readonly List<(int Terminator, RuleContext? Paragraph)> _unclosed = [];
+    /// each lacked, the paragraph or section it stands in, and the statement with the phrases met after the period.</summary>
+    private readonly List<(int Terminator, RuleContext? Paragraph, LeftStatement Statement)> _unclosed = [];
 
-    /// <summary>Records that <paramref name="statement"/> was reported to lack the terminator <paramref name="word"/>.</summary>
-    public void NoteUnclosed(ParserRuleContext statement, string word)
-        => _unclosed.Add((ParserGrammarFacts.ScopeTerminators.First(t => t.Value.Word == word).Key, ParagraphAround(statement)));
+    /// <summary>Records that <paramref name="statement"/> was reported to lack its terminator before a period, and with it each statement around it: the period ends their scope too
+    /// (§2023:14.5.3.3 GR1), and their phrases and terminators are written after it.</summary>
+    public void NoteUnclosed(ParserRuleContext statement)
+    {
+        int first = _unclosed.Count;
+        for (var open = statement; open is not null; open = open.Parent as ParserRuleContext)
+            if (ParserGrammarFacts.TerminatorOf(open.RuleIndex) is { } terminator && !_unclosed.Exists(u => ReferenceEquals(u.Statement.Statement, open)))
+                _unclosed.Insert(first, (terminator, ParagraphAround(open), new(open.RuleIndex, open.Start.TokenIndex, open, null)));     // the innermost last
+    }
 
     /// <summary>Is a terminator of type <paramref name="terminator"/>, which no open statement owns, the one a statement of the same
     /// paragraph was reported to lack? <c>PERFORM 3 TIMES ADD 1 TO A. DISPLAY A END-PERFORM.</c> has one fault, the period
@@ -87,6 +93,18 @@ internal sealed class RecoveryLedger
         int at = _unclosed.FindLastIndex(u => u.Terminator == terminator && ReferenceEquals(u.Paragraph, ParagraphAround(recognizer.Context)));
         if (at < 0) return false;
         if (consume) _unclosed.RemoveAt(at);
+        return true;
+    }
+
+    /// <summary>Is <paramref name="token"/>, which no open statement takes, the next phrase of a statement of the same paragraph that was reported to be unclosed? The WHEN phrases of
+    /// <c>PERFORM DISPLAY "A". DISPLAY "B" WHEN EC-USER-A DISPLAY "C" END-PERFORM</c> are written after the period, as its END-PERFORM is, and the period is the one fault.</summary>
+    private bool ContinuesAStatementReportedUnclosed(Parser recognizer, IToken token)
+    {
+        int at = _unclosed.FindLastIndex(u => ReferenceEquals(u.Paragraph, ParagraphAround(recognizer.Context))
+            && (u.Statement.Phrases.Contains(token.TokenIndex) || IsTheNextPhraseOf(recognizer, u.Statement, token.TokenIndex)));
+        if (at < 0) return false;
+        var phrases = _unclosed[at].Statement.Phrases;
+        if (!phrases.Contains(token.TokenIndex)) phrases.Add(token.TokenIndex);
         return true;
     }
 
@@ -235,14 +253,15 @@ internal sealed class RecoveryLedger
     /// (<see cref="ResimulationWalk.TakesPhraseAt"/>).</summary>
     public bool ContinuesAStatementTheRecoveryLeft(Parser recognizer, OffendingPosition at)
     {
-        if (_left.Count == 0 || at.Token.Type == CobolLexer.DOT || ParserGrammarFacts.ScopeTerminator(at.Token.Type) is not null
+        if (_left.Count == 0 && _unclosed.Count == 0 || at.Token.Type == CobolLexer.DOT || ParserGrammarFacts.ScopeTerminator(at.Token.Type) is not null
             // Only where the statement before the word is complete: a statement still short of an operand
             // (IF A MOVE B TO ADD 1 TO ELSE …) is refused at the word by its own fault.
-            || !at.AStatementMayEndBefore()
-            || !TakenByALeftStatement(recognizer, at.Token,
+            || !at.AStatementMayEndBefore())
+            return false;
+        if (!TakenByALeftStatement(recognizer, at.Token,
                 left => left.Phrases.Contains(at.Token.TokenIndex) || IsTheNextPhraseOf(recognizer, left, at.Token.TokenIndex),
                 consume: false, out var taker))
-            return false;
+            return ContinuesAStatementReportedUnclosed(recognizer, at.Token);
         if (!taker!.Phrases.Contains(at.Token.TokenIndex)) taker.Phrases.Add(at.Token.TokenIndex);
         return true;
     }

@@ -66,10 +66,10 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     internal CellPointer Positioned => !Component ? this
         : new CellPointer(Cell.DynContentCell(DynBase), 0) { Extent = Cell.DynAt(DynBase).Length };
 
-    /// <summary>The §2023:8.5.1.12 atoms of the variable-length group whose storage this area is, or null for
+    /// <summary>The §2023:8.5.1.12 atoms of the group with a table or a variable-length member whose storage this area is, or null for
     /// any other area. A description of another shape cannot be laid over the area (its components would name other
     /// slots) so <see cref="CobolArgAdapt.Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/> lays a
-    /// formal over it only when the formal describes that storage or a prefix of it (<see cref="GroupCompatibility.LaysOver"/>).</summary>
+    /// formal over it only when the formal describes that storage or a prefix of it (<see cref="GroupCompatibility.LaysOver"/>), and as a view of the area otherwise.</summary>
     [GeneratedCodeCallable]
     public GroupAtom[]? Shape { get; init; }
 
@@ -79,8 +79,8 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     /// here. Such a slice's compile-time conformance was proved on its maximum extent (docs/conformance D-RM1 a)), so
     /// at run time it can be shorter than a group formal. <see cref="CobolArgAdapt.Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>
     /// therefore lays a formal over the area only when the formal's positions fit within this extent: every slice at
-    /// least as long as the formal is shared storage (§2023:14.2.3 GR8), and a shorter one gets a fresh copy instead of a
-    /// formal that reads and writes past the slice. Null for every other area (the extent then runs to the end of the
+    /// least as long as the formal is shared storage (§2023:14.2.3 GR8), and over a shorter one the formal is a view whose
+    /// positions past the slice read as spaces and take no store. Null for every other area (the extent then runs to the end of the
     /// cell) and for every pointer a statement computes.</summary>
     [GeneratedCodeCallable]
     public int? Extent { get; init; }

@@ -50,6 +50,12 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ExtensionReservedWordWritten.Code,
         "{0}");
 
+    // COBOL0844: a nonnumeric literal or a figurative constant written before an arithmetic operator, where the parse ends at the operator:
+    // the parse-layer twin of the operand the compiler's screen reports.
+    public static readonly DiagnosticDescriptor COBOL0844 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ArithmeticOperandNotNumeric.Code,
+        "{0}");
+
     // COBOL1543: a condition written as a function's argument, the parse-layer twin of the argument list's other rules.
     public static readonly DiagnosticDescriptor COBOL1543 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FunctionKeywordOrArgumentListForm.Code,
@@ -190,6 +196,7 @@ public static class DiagnosticDescriptors
         COBOL0310,
         COBOL0312,
         COBOL0313,
+        COBOL0844,
         COBOL1543,
         COBOL1632,
         COBOL1719,

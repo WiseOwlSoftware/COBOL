@@ -88,12 +88,13 @@ public sealed class ProgramTable
         ExternalizedNames.Form(externalizedName).Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("/", "\\/", StringComparison.Ordinal);
 
-    /// <summary>The path of a contained unit: its container's path and its program-name. §2023:8.4.6.3: "The names
+    /// <summary>The path of a contained unit: its outermost program's path and its program-name. §2023:8.4.6.3: "The names
     /// assigned to programs that are contained directly or indirectly within the same outermost program shall be
-    /// unique within that outermost program", so the path is unique under its unique root (<see cref="OutermostPath"/>).</summary>
-    /// <param name="containerPath">The path of the unit that directly contains it.</param>
+    /// unique within that outermost program", so the path is unique under its unique root (<see cref="OutermostPath"/>) without the units between the two, and it is no longer
+    /// than its two names however deep the unit is contained.</summary>
+    /// <param name="outermostPath">The path of the outermost program that contains it, directly or indirectly.</param>
     /// <param name="name">Its program-name.</param>
-    public static string ContainedPath(string containerPath, string name) => containerPath + "/" + name;
+    public static string ContainedPath(string outermostPath, string name) => outermostPath + "/" + name;
 
     /// <summary>The run-unit root of a CLASS's keys (the root of its factory and object file connectors, of its
     /// EXTERNAL describers and of its SORT stores) formed here once, the class sibling of <see cref="OutermostPath"/>.
@@ -606,7 +607,7 @@ public sealed class ProgramTable
         // - the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3/GR4).
         // The exception-checking PERFORM's WHEN frames need nothing here: this push is their boundary
         // (PerformFrameStack.RunTopFrame stops at a frame another activation pushed).
-        _owner.Modules.Push(n.Name, _catalog.OutermostName(n), n.ParentPath is not null, n.Recursive || n.IsFunction,
+        _owner.Modules.Push(n.Name, n.Outermost.Name, n.Container is not null, n.Recursive || n.IsFunction,
             new ActivationContext(inst, inst.Edition, activatingExternalMask, activatingApplyCommit));
         var exc = excState;
         // The ambient checking flags are per SOURCE TEXT, not per run unit: §2023:7.3.25.4 GR6 enables
@@ -943,10 +944,10 @@ public sealed class ProgramTable
     /// chain is completed the same way, so the emitted CloseFiles can store into a container's GLOBAL FILE STATUS item that
     /// lives in a container further out.</summary>
     private ICobolProgram InstanceForClose(ProgramNode n) =>
-        n.Instance ?? n.Factory(_catalog.ParentOf(n) is { } parent ? InstanceForClose(parent) : null);
+        n.Instance ?? n.Factory(n.Container is { } parent ? InstanceForClose(parent) : null);
 
     private ICobolProgram? ParentInstance(ProgramNode n) =>
-        _catalog.ParentOf(n) is { } p
+        n.Container is { } p
             ? p.Instance ?? throw new CobolCallException(
                 $"internal: contained program '{n.Name}' activated while its container is not instantiated")
             : null;
@@ -970,13 +971,11 @@ public sealed class ProgramTable
         if (target.Length == 0) return null;
         var caller = _catalog.Find(callerPath);
 
-        // Rules 1 to 3, in their order and with the COMMON exception, are ProgramNameScope's, shared with the bind-time scope the
-        // listing and AS NESTED read.
-        if (caller is not null
-            && ProgramNameScope.FirstVisible(caller,
-                (n, _) => n.IsFunction == wantFunction && ExternalizedNames.Same(n.CallName, target),
-                n => n.Children, _catalog.ParentOf, n => n.Recursive, n => n.Common) is { } scoped)
-            return scoped;
+        // Rules 1 to 3, with the COMMON exception, are ProgramNameScope's, shared with the bind-time scope the
+        // listing and AS NESTED read. An outermost program that calls itself reaches itself by arm 4 too.
+        if (caller?.Outermost.ContainedByName is { } contained && contained.TryGetValue(target, out var named) && named.IsFunction == wantFunction
+            && ProgramNameScope.ArmReaching(caller, named, static n => n.Container, static (outer, inner) => outer.Contains(inner), static n => n.Recursive, static n => n.Common) is not null)
+            return named;
         if (_catalog.Outermost(target, wantFunction) is { } outermost) return outermost;     // arm 4: outermost programs (§2023:8.4.6.3 SR3)
 
         // Arm-4 fallthrough: the run unit may be composed of separately compiled modules ("a run unit contains

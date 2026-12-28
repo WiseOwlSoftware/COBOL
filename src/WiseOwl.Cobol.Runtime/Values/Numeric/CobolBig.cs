@@ -22,6 +22,8 @@ namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 /// significant digits by round-to-odd (<see cref="Of"/>), whatever operation formed it, which also bounds the time of <c>X ** N</c> for every N.
 /// Toward zero there is no bound: a nonzero value below 10^-<see cref="LeastMagnitudeScale"/> (a <see cref="Working"/> value excepted) is held at
 /// that magnitude with its sign, so it stays nonzero and no receiver, whose finest place is far above it, tells it from the value.</para>
+/// <para>A long power, and a sum or a product one takes part in, is written out only for a reader that needs every digit (<see cref="Unformed"/>):
+/// a transfer, a quotient and a comparison read the leading digits that decide them, which cost the same whatever the exponent.</para>
 /// <para>Nothing changes on the fast path: <see cref="CobolExact"/> reaches this form only where the <see cref="CobolWide"/> operation
 /// it tries first fails, and normalizes a result that fits the 256-bit form back onto it, so a lane within 77 digits keeps its code.
 /// This file is the one file of the runtime's value model that holds an arbitrary-precision integer for the exact path
@@ -55,8 +57,16 @@ internal readonly struct CobolBig
     /// <summary>The most zeros an alignment appends: more than the span of any two values of the program.</summary>
     private const long MaxShift = 1L << 20;
 
-    /// <summary>The exact integer; the value is <c>Value × 10^-Scale</c>.</summary>
-    internal BigInteger Value { get; }
+    private readonly BigInteger _value;
+
+    /// <summary>What stands for the magnitude of a value whose integer is not written out; null for one that is.</summary>
+    private readonly Unformed? _unformed;
+
+    /// <summary>The sign of a value whose integer is not written out.</summary>
+    private readonly int _sign;
+
+    /// <summary>The exact integer; the value is <c>Value × 10^-Scale</c>. Asking an unformed value for it writes the integer out.</summary>
+    internal BigInteger Value => _unformed is null ? _value : _sign * _unformed.Integer;
 
     /// <summary>The decimal scale the integer is written at (negative for an integer with trailing zeros).</summary>
     internal int Scale { get; }
@@ -68,12 +78,14 @@ internal readonly struct CobolBig
     /// the result is range-checked where a consumer lands it (<see cref="CobolDec"/>'s carrier), as every value of the program is.</summary>
     internal bool Working { get; }
 
-    private CobolBig(BigInteger value, int scale, bool working = false) => (Value, Scale, Working) = (value, scale, working);
+    private CobolBig(BigInteger value, int scale, bool working = false) => (_value, Scale, Working) = (value, scale, working);
+
+    private CobolBig(Unformed magnitude, int sign, int scale, bool working = false) => (_unformed, _sign, Scale, Working) = (magnitude, sign, scale, working);
 
     /// <summary>This value as a working value (<see cref="Working"/>).</summary>
-    internal CobolBig AsWorking() => Working ? this : new(Value, Scale, working: true);
+    internal CobolBig AsWorking() => Working ? this : _unformed is null ? new(_value, Scale, working: true) : new(_unformed, _sign, Scale, working: true);
 
-    internal int Sign => Value.Sign;
+    internal int Sign => _unformed is null ? _value.Sign : _sign;
 
     /// <summary>The decimal digits of the unscaled magnitude.</summary>
     internal string MagnitudeDigits() => BigInteger.Abs(Value).ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -108,10 +120,10 @@ internal readonly struct CobolBig
 
     /// <summary>The digits this nonzero value has before its decimal point (zero or fewer for one below 1/10): it lies in
     /// <c>[10^(Order - 1), 10^Order)</c>.</summary>
-    private long Order => Digits(BigInteger.Abs(Value)) - (long)Scale;
+    private long Order => _unformed is null ? Digits(BigInteger.Abs(_value)) - (long)Scale : _unformed.Order;
 
     /// <summary>Is this a nonzero value nearer to zero than every value the SDIDI holds?</summary>
-    internal bool IsBelowSdidi => Scale > -CobolDec.MinExp && !Value.IsZero && Order <= CobolDec.MinExp;
+    internal bool IsBelowSdidi => Scale > -CobolDec.MinExp && Sign != 0 && Order <= CobolDec.MinExp;
 
     /// <summary>A wide value at its scale, exactly.</summary>
     internal static CobolBig From(CobolWide wide, int scale)
@@ -216,12 +228,10 @@ internal readonly struct CobolBig
     /// <summary>The value on the 256-bit form at its own scale when its integer fits, else false (the form this struct exists for).</summary>
     internal bool TryToWide(out CobolWide wide)
     {
-        BigInteger magnitude = BigInteger.Abs(Value);
-        if (magnitude.GetBitLength() > 256)
-        {
-            wide = default;
-            return false;
-        }
+        wide = default;
+        if (_unformed is not null) return false;                 // longer than MostWideDigits
+        BigInteger magnitude = BigInteger.Abs(_value);
+        if (magnitude.GetBitLength() > 256) return false;
         wide = CobolWide.FromParts(Value.Sign < 0, (UInt128)(magnitude >> 128), (UInt128)(magnitude & UInt128.MaxValue));
         return true;
     }
@@ -229,8 +239,8 @@ internal readonly struct CobolBig
     /// <summary>The value as an SDIDI, when it has at most 34 digits and an exponent of the SDIDI's.</summary>
     internal bool TryToDec(out CobolDec dec)
     {
-        bool fits = Scale <= -CobolDec.MinExp && BigInteger.Abs(Value) < Pow10(34);
-        dec = fits ? new CobolDec((Int128)Value, -Scale) : default;
+        bool fits = _unformed is null && Scale <= -CobolDec.MinExp && BigInteger.Abs(_value) < Pow10(34);
+        dec = fits ? new CobolDec((Int128)_value, -Scale) : default;
         return fits;
     }
 
@@ -238,11 +248,15 @@ internal readonly struct CobolBig
 
     internal static BigInteger Pow10(int n) => BigInteger.Pow(10, n);
 
-    /// <summary>The decimal digits of a positive integer: the logarithm's estimate, verified against the powers of ten around it.</summary>
+    /// <summary>The decimal digits of a positive integer, from its logarithm: read from the leading bits, it is within a millionth of the true one for
+    /// every integer of this form, so only an integer that near to a power of ten is compared with the powers around it.</summary>
     internal static int Digits(BigInteger magnitude)
     {
         if (magnitude < 10) return 1;
-        int digits = (int)Math.Floor(BigInteger.Log10(magnitude)) + 1;
+        double logarithm = BigInteger.Log10(magnitude);
+        int digits = (int)Math.Floor(logarithm) + 1;
+        double fraction = logarithm - Math.Floor(logarithm);
+        if (fraction is > 1e-6 and < 1 - 1e-6) return digits;
         if (magnitude < Pow10(digits - 1)) digits--;
         else if (magnitude >= Pow10(digits)) digits++;
         return digits;
@@ -262,7 +276,10 @@ internal readonly struct CobolBig
         if (subtract) b = Negate(b);
         int scale = Math.Max(a.Scale, b.Scale);
         bool working = a.Working || b.Working;
-        if (!a.Value.IsZero && !b.Value.IsZero && Math.Abs((long)a.Scale - b.Scale) > ExactDigits)
+        bool farApart = a.Sign != 0 && b.Sign != 0 && Math.Abs((long)a.Scale - b.Scale) > ExactDigits;
+        if (IsDeferred(a, b) && !farApart && TrySumLead(a, b, LeadDigits, out int sign, out _))
+            return Defer(sign, scale, held: null, Unformed.DepthOver(a, b), Operation.Sum(a, b));
+        if (farApart)
         {
             long orderA = a.Order, orderB = b.Order;
             if (Math.Max(orderA, orderB) + scale > 2 * ExactDigits + 2)   // neither is longer than ExactDigits, so there is a gap between them
@@ -275,17 +292,35 @@ internal readonly struct CobolBig
         return Of(a.At(scale) + b.At(scale), scale, working);
     }
 
-    internal static CobolBig Negate(CobolBig a) => new(-a.Value, a.Scale, a.Working);
+    internal static CobolBig Negate(CobolBig a) => a._unformed is null ? new(-a._value, a.Scale, a.Working) : new(a._unformed, -a._sign, a.Scale, a.Working);
 
     /// <summary>The exact product, at the sum of the scales.</summary>
-    internal static CobolBig Mul(CobolBig a, CobolBig b) => Of(a.Value * b.Value, (long)a.Scale + b.Scale, a.Working || b.Working);
+    internal static CobolBig Mul(CobolBig a, CobolBig b)
+    {
+        long scale = (long)a.Scale + b.Scale;
+        return a.Sign == 0 || b.Sign == 0 ? Of(BigInteger.Zero, scale, a.Working || b.Working)
+            : IsDeferred(a, b) ? Defer(a.Sign * b.Sign, scale, held: null, Unformed.DepthOver(a, b), Operation.Product(a, b))
+            : Of(a.Value * b.Value, scale, a.Working || b.Working);
+    }
 
     /// <summary>The power <c>b ** n</c> of an integer n ≥ 1 (<see cref="TryInteger"/>), held as every value of this form is (<see cref="Of"/>): exact,
     /// GnuCOBOL's <c>cob_decimal_pow</c> (<c>mpz_pow_ui</c> with the scale times n), while its integer fits <see cref="MaxBits"/> bits, else its first
     /// <see cref="HeldDigits"/> digits. Only the value decides whether it is in range, and the time is bounded for every exponent.</summary>
     internal static CobolBig Pow(CobolBig b, CobolBig n)
     {
-        var (value, scale) = Power(b, n.Value);
+        BigInteger exponent = n.Value;
+        if (!b.Working && b.Sign != 0 && IsLongPower(b, exponent, out BigInteger magnitude, out long unit))
+        {
+            bool held = magnitude.GetBitLength() * exponent > MaxBits;
+            return Defer(b.Sign < 0 && !exponent.IsEven ? -1 : 1, held ? 0 : unit * (long)exponent, held, 1, Operation.Power(b, exponent, magnitude, unit));
+        }
+        return WrittenPower(b, exponent);
+    }
+
+    /// <summary>The power <c>b ** n</c> of an integer n ≥ 1, formed digit for digit.</summary>
+    private static CobolBig WrittenPower(CobolBig b, BigInteger exponent)
+    {
+        var (value, scale) = Power(b, exponent);
         return Of(value, scale, b.Working);
     }
 
@@ -294,10 +329,34 @@ internal readonly struct CobolBig
     /// range; the reciprocal has.</summary>
     internal static CobolBig ReciprocalPower(CobolBig b, CobolBig n, int digits)
     {
-        var (value, scale) = Power(b, n.Value);
-        var (magnitude, exponent) = OddQuotient(BigInteger.One, 0, BigInteger.Abs(value), -scale, digits);
-        return Of(value.Sign < 0 ? -(BigInteger)magnitude : magnitude, -(long)exponent);
+        BigInteger power = n.Value;
+        int sign = b.Sign < 0 && !power.IsEven ? -1 : 1;
+        if (!IsLongPower(b, power, out BigInteger factor, out long unit)
+            || !TryReadQuotient(One, new(new Unformed(0, 1, PowerLead(factor, unit, power, LeadDigits), Operation.Power(b, power, factor, unit), isHeld: false), 1, 0), place: null, digits + 4, out CobolBig quotient))
+        {
+            var (value, scale) = Power(b, power);
+            return Reduced(BigInteger.One, 0, BigInteger.Abs(value), -scale);
+        }
+        return Reduced(quotient.Value, -quotient.Scale, BigInteger.One, 0);
+
+        CobolBig Reduced(BigInteger numerator, long numeratorExp, BigInteger denominator, long denominatorExp)
+        {
+            var (magnitude, exponent) = OddQuotient(numerator, numeratorExp, denominator, denominatorExp, digits);
+            return Of(sign * (BigInteger)magnitude, -(long)exponent);
+        }
     }
+
+    private static CobolBig One => new(BigInteger.One, 0);
+
+    /// <summary>Is the power of a nonzero base long enough to be read from its leading digits? With its base as an integer that is no multiple of 10.</summary>
+    private static bool IsLongPower(CobolBig b, BigInteger n, out BigInteger magnitude, out long scale)
+    {
+        (magnitude, scale) = Stripped(b);
+        return !magnitude.IsOne && magnitude.GetBitLength() * n > LongPowerBits;
+    }
+
+    /// <summary>The bits from which a power is read from its leading digits: a shorter one is written out in less time.</summary>
+    private const int LongPowerBits = 512;
 
     /// <summary>The integer and the scale of <c>b ** n</c>, before its range is asked. The base's trailing zero digits move into the scale
     /// first (<c>1000 ** 30</c> stays small), and a base of magnitude one is closed-form.</summary>
@@ -386,41 +445,53 @@ internal readonly struct CobolBig
     {
         for (int precision = HeldDigits + 64; ; precision *= 2)
         {
-            (int Digits, BigInteger Power) divisor = (0, BigInteger.One);
-            BigInteger factor = magnitude, factorLosses = BigInteger.Zero;
-            long factorScale = scale;
-            Shorten(ref factor, ref factorScale, ref factorLosses);
-            BigInteger power = factor, losses = factorLosses;
-            long powerScale = factorScale;
-            for (int bit = (int)n.GetBitLength() - 2; bit >= 0; bit--)
-            {
-                (power, powerScale, losses) = (power * power, powerScale * 2, losses * 2);
-                Shorten(ref power, ref powerScale, ref losses);
-                if (!(n >> bit).IsEven)
-                {
-                    (power, powerScale, losses) = (power * factor, powerScale + factorScale, losses + factorLosses);
-                    Shorten(ref power, ref powerScale, ref losses);
-                }
-                // A power out of every range is farther out with each factor left: only its order counts.
-                long order = LeastDigits(power) - powerScale;
-                if (Math.Abs(order) > FarOrder) return (BigInteger.One, order > 0 ? -FarOrder : FarOrder);
-            }
+            if (!TryTruncatedPower(magnitude, scale, n, precision, out BigInteger power, out long powerScale, out BigInteger losses)) return (BigInteger.One, powerScale);
             int below = Digits(power) - HeldDigits;
             BigInteger unit = Pow10(below), held = power / unit;
-            // power < 10^(precision + 1) and the whole loss is below 2 × losses × 10^(1 - precision) of it, so below 200 × losses.
-            if (held == (power + 200 * losses + 1) / unit) return (held.IsEven ? held + 1 : held, powerScale - below);
-
-            void Shorten(ref BigInteger value, ref long valueScale, ref BigInteger valueLosses)
-            {
-                int drop = LeastDigits(value) - precision;
-                if (drop <= 0) return;
-                if (divisor.Digits != drop) divisor = (drop, Pow10(drop));
-                value /= divisor.Power;
-                valueScale -= drop;
-                valueLosses += 1;
-            }
+            if (held == (power + LossBound(losses)) / unit) return (held.IsEven ? held + 1 : held, powerScale - below);
         }
     }
+
+    /// <summary>The power <c>(magnitude × 10^-scale) ** n</c> by square and multiply on integers truncated to <paramref name="precision"/> digits, and the number of
+    /// truncations that bear on it. False for a power whose order passes <see cref="FarOrder"/>, with that order's scale: a power out of every range is
+    /// farther out with each factor left.</summary>
+    private static bool TryTruncatedPower(BigInteger magnitude, long scale, BigInteger n, int precision, out BigInteger power, out long powerScale, out BigInteger losses)
+    {
+        (int Digits, BigInteger Power) divisor = (0, BigInteger.One);
+        BigInteger factor = magnitude, factorLosses = BigInteger.Zero;
+        long factorScale = scale;
+        Shorten(ref factor, ref factorScale, ref factorLosses);
+        (power, powerScale, losses) = (factor, factorScale, factorLosses);
+        for (int bit = (int)n.GetBitLength() - 2; bit >= 0; bit--)
+        {
+            (power, powerScale, losses) = (power * power, powerScale * 2, losses * 2);
+            Shorten(ref power, ref powerScale, ref losses);
+            if (!(n >> bit).IsEven)
+            {
+                (power, powerScale, losses) = (power * factor, powerScale + factorScale, losses + factorLosses);
+                Shorten(ref power, ref powerScale, ref losses);
+            }
+            long order = LeastDigits(power) - powerScale;
+            if (Math.Abs(order) <= FarOrder) continue;
+            powerScale = order > 0 ? -FarOrder : FarOrder;
+            return false;
+        }
+        return true;
+
+        void Shorten(ref BigInteger value, ref long valueScale, ref BigInteger valueLosses)
+        {
+            int drop = LeastDigits(value) - precision;
+            if (drop <= 0) return;
+            if (divisor.Digits != drop) divisor = (drop, Pow10(drop));
+            value /= divisor.Power;
+            valueScale -= drop;
+            valueLosses += 1;
+        }
+    }
+
+    /// <summary>What a truncated power (<see cref="TryTruncatedPower"/>) lies below the power at most: the power formed is below 10^(precision + 1), and the whole
+    /// loss below 2 × losses × 10^(1 - precision) of it, so below 200 × losses.</summary>
+    private static BigInteger LossBound(BigInteger losses) => 200 * losses + 1;
 
     /// <summary>The digits of a positive integer, or one fewer, from its bit length alone.</summary>
     private static int LeastDigits(BigInteger magnitude) => (int)((magnitude.GetBitLength() - 1) * 0.30102999566398119) + 1;
@@ -429,7 +500,8 @@ internal readonly struct CobolBig
     /// A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).</summary>
     internal static CobolBig DivTruncated(CobolBig a, CobolBig b, int scale)
     {
-        if (b.Value.IsZero) throw CobolSizeError.ZeroDivide();
+        if (b.Sign == 0) throw CobolSizeError.ZeroDivide();
+        if (TryReadQuotient(a, b, -(long)scale, 0, out CobolBig read)) return Of(read.Value / 10, scale);
         long exp = (long)b.Scale + scale - a.Scale;
         BigInteger numerator = a.Value, denominator = b.Value;
         if (exp >= 0) numerator *= Pow10(Guard(exp)); else denominator *= Pow10(Guard(-exp));
@@ -443,9 +515,10 @@ internal readonly struct CobolBig
     /// the divisor's (ISO/IEC 60559 5.4.1). A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/>.</summary>
     internal static CobolDec QuotientDec(CobolBig a, CobolBig b, CobolRounding mode, bool jam)
     {
-        if (b.Value.IsZero) throw CobolSizeError.ZeroDivide();
+        if (b.Sign == 0) throw CobolSizeError.ZeroDivide();
+        if (a.Sign == 0) return CobolDec.Zero((long)b.Scale - a.Scale);
+        if (TryReadQuotient(a, b, place: null, 40, out CobolBig read)) (a, b) = (read, One);
         long preferred = (long)b.Scale - a.Scale;
-        if (a.Value.IsZero) return CobolDec.Zero(preferred);
         var (quotient, steps, inexact) = TruncatedQuotient(BigInteger.Abs(a.Value), BigInteger.Abs(b.Value), headroom: 36, cap: 37);
         int exp = (int)Math.Clamp(preferred - steps, int.MinValue, int.MaxValue);
         UInt128 low = (UInt128)quotient;
@@ -470,7 +543,14 @@ internal readonly struct CobolBig
         return new CobolDec((numerator.Sign < 0) != (denominator.Sign < 0) ? -(Int128)magnitude : (Int128)magnitude, exponent);
     }
 
-    /// <summary>The magnitude and the exponent of <see cref="QuotientToOdd"/>, of positive operands.</summary>
+    /// <inheritdoc cref="QuotientToOdd(BigInteger, long, BigInteger, long, int)"/>
+    internal static CobolDec QuotientToOdd(CobolBig a, CobolBig b, int digits)
+    {
+        if (TryReadQuotient(a, b, place: null, digits + 4, out CobolBig read)) (a, b) = (read, One);
+        return QuotientToOdd(a.Value, -(long)a.Scale, b.Value, -(long)b.Scale, digits);
+    }
+
+    /// <summary>The magnitude and the exponent of <see cref="QuotientToOdd(BigInteger, long, BigInteger, long, int)"/>, of positive operands.</summary>
     private static (UInt128 Magnitude, int Exponent) OddQuotient(BigInteger numerator, long numeratorExp, BigInteger denominator, long denominatorExp, int digits)
     {
         long preferred = numeratorExp - denominatorExp;
@@ -487,7 +567,7 @@ internal readonly struct CobolBig
     /// that its truncated quotient by <paramref name="divisor"/> carries <paramref name="headroom"/> or one more significant digits,
     /// then trimmed to at most <paramref name="cap"/>, every digit the division or the trim leaves behind folded into
     /// <c>Inexact</c>; <c>Steps</c> is the net power of ten applied, which the caller subtracts from the preferred exponent.
-    /// <see cref="QuotientDec"/> (36 / 37, for the 34-digit rounding) and <see cref="QuotientToOdd"/> (digits + 1 / digits, for a
+    /// <see cref="QuotientDec"/> (36 / 37, for the 34-digit rounding) and <see cref="QuotientToOdd(BigInteger, long, BigInteger, long, int)"/> (digits + 1 / digits, for a
     /// floating-point edited receiver's round-to-odd) differ only in these two numbers and in the rounding that follows.</summary>
     private static (BigInteger Quotient, long Steps, bool Inexact) TruncatedQuotient(BigInteger magnitude, BigInteger divisor, int headroom, int cap)
     {
@@ -519,7 +599,8 @@ internal readonly struct CobolBig
     /// <summary>The quotient at <paramref name="toScale"/>, rounded once in <paramref name="mode"/> from the true remainder.</summary>
     private static BigInteger RoundedQuotient(CobolBig a, CobolBig b, int toScale, CobolRounding mode)
     {
-        if (b.Value.IsZero) throw CobolSizeError.ZeroDivide();
+        if (b.Sign == 0) throw CobolSizeError.ZeroDivide();
+        if (TryReadQuotient(a, b, -(long)toScale - 1, 0, out CobolBig read)) return read.RoundedAt(toScale, mode);
         long exp = (long)b.Scale + toScale - a.Scale;
         BigInteger numerator = a.Value, denominator = b.Value;
         if (exp >= 0) numerator *= Pow10(Guard(exp)); else denominator *= Pow10(Guard(-exp));
@@ -546,6 +627,7 @@ internal readonly struct CobolBig
             hadFraction = false;
             return new(Value * Pow10(Guard(-(long)Scale)), 0);
         }
+        if (_unformed is not null) return Read(0).IntegerPart(floor, out hadFraction);
         BigInteger integer = BigInteger.DivRem(Value, Pow10(Guard(Scale)), out BigInteger remainder);
         hadFraction = !remainder.IsZero;
         if (floor && hadFraction && Value.Sign < 0) integer -= 1;
@@ -584,9 +666,261 @@ internal readonly struct CobolBig
         int sa = a.Sign, sb = b.Sign;
         if (sa != sb) return sa < sb ? -1 : 1;
         if (sa == 0) return 0;
+        if ((a._unformed ?? b._unformed) is not null && TrySumLead(a, Negate(b), LeadDigits, out int difference, out _)) return difference;
         int scale = Math.Max(a.Scale, b.Scale);
         return BigInteger.Compare(a.At(scale), b.At(scale));
     }
+
+    // ── a value that is not written out ──────────────────────────────────────────────────────────────────
+
+    /// <summary>The digits the leading digits of an unformed value are first asked for: more than any receiver holds and its rounding reads.</summary>
+    private const int LeadDigits = 64;
+
+    /// <summary>The most leading digits an unformed value is asked for before it is written out: fewer than <see cref="HeldDigits"/>, so that a unit of the last
+    /// is far above what round-to-odd changes in a value held to those.</summary>
+    private const int MostLeadDigits = 4_096;
+
+    /// <summary>The digits of the longest integer the 256-bit form can hold: a value of no more is written out.</summary>
+    private const int MostWideDigits = 78;
+
+    /// <summary>A positive number known to lie from <c>Low × 10^Exponent</c> to <c>High × 10^Exponent</c>.</summary>
+    private readonly record struct Enclosure(BigInteger Low, BigInteger High, long Exponent)
+    {
+        /// <summary>The digits before the decimal point (<see cref="CobolBig.Order"/>), when both ends have as many.</summary>
+        internal bool TryOrder(out long order)
+        {
+            order = 0;
+            if (Low.Sign <= 0) return false;
+            int digits = Digits(Low);
+            order = digits + Exponent;
+            return Low == High || digits == Digits(High);
+        }
+
+        /// <summary>The same number between ends of about <paramref name="digits"/> digits.</summary>
+        internal Enclosure Shortened(int digits) => To(Exponent + Math.Max(0, LeastDigits(High) - digits));
+
+        /// <summary>The same number between multiples of <c>10^exponent</c>.</summary>
+        internal Enclosure To(long exponent)
+        {
+            if (exponent == Exponent) return this;
+            if (exponent < Exponent)
+            {
+                BigInteger zeros = Pow10(Guard(Exponent - exponent));
+                return new(Low * zeros, High * zeros, exponent);
+            }
+            long drop = exponent - Exponent;
+            if (drop > LeastDigits(High) + 1) return new(BigInteger.Zero, BigInteger.One, exponent);
+            BigInteger unit = Pow10((int)drop), high = BigInteger.DivRem(High, unit, out BigInteger rest);
+            return new(Low / unit, rest.IsZero ? high : high + 1, exponent);
+        }
+    }
+
+    /// <summary>
+    /// The magnitude of a value whose exact integer is not written out: a long power, or a sum or a product one takes part in. A power of n factors has
+    /// n times the digits of its base, and writing them out to round them to the few a receiver holds costs time that grows faster than n. What is
+    /// known instead is an <see cref="Enclosure"/> of the value to any number of leading digits, formed by interval arithmetic on truncated
+    /// integers, at a cost that does not grow with the digits the value has.
+    /// <para>Nothing about the value is approximate. A reader (<see cref="Read"/>, <see cref="TryReadQuotient"/>, <see cref="Compare"/>) takes what both ends
+    /// of the enclosure agree on, asks for more digits where they do not, and past <see cref="MostLeadDigits"/>, or for the rest of the operations,
+    /// takes the integer itself (<see cref="Integer"/>): the value the operations of this form give when every step is written out.</para>
+    /// </summary>
+    private sealed class Unformed(long order, int depth, Enclosure? lead, Operation operation, bool isHeld)
+    {
+        private BigInteger? _integer;
+        private Enclosure? _lead = lead;
+        private int _digits = LeadDigits;
+
+        /// <summary>The digits before the decimal point (<see cref="CobolBig.Order"/>).</summary>
+        internal long Order => order;
+
+        /// <summary>Is the integer written out?</summary>
+        internal bool IsWritten => _integer is not null;
+
+        /// <summary>The magnitude's integer, written out when it is first asked for.</summary>
+        internal BigInteger Integer => _integer ??= BigInteger.Abs(operation.Form().Value);
+
+        /// <summary>The value to at least <paramref name="digits"/> digits, or null where it cannot be told from zero, or its order is not known, in as many.</summary>
+        internal Enclosure? Lead(int digits)
+        {
+            if (digits > _digits) (_lead, _digits) = (Settled(operation.Enclose(digits), isHeld), digits);
+            return _lead;
+        }
+
+        /// <summary>The enclosure of the value kept of an exact one enclosed by <paramref name="exact"/>: where it is held to its first <see cref="HeldDigits"/>
+        /// digits, the ones past them are gone from it, which is so off the exact one by less than a unit of these.</summary>
+        internal static Enclosure? Settled(Enclosure? exact, bool isHeld) => isHeld && exact is { } e ? new(e.Low - 1, e.High + 1, e.Exponent) : exact;
+
+        /// <summary>The operations a value over <paramref name="a"/> and <paramref name="b"/> is unformed by.</summary>
+        internal static int DepthOver(CobolBig a, CobolBig b) => 1 + Math.Max(a._unformed?.Depth ?? 0, b._unformed?.Depth ?? 0);
+
+        private int Depth => depth;
+    }
+
+    /// <summary>
+    /// The operation an unformed value is the result of, held as its operands: the leading digits and the written value are both formed from these. The
+    /// kinds are told apart here and not by a delegate or an override, so that a reader's IL names the code that runs
+    /// (<see cref="CorrectlyRoundedAttribute"/>).
+    /// </summary>
+    private sealed class Operation
+    {
+        private enum Kind { Sum, Product, Power }
+
+        private readonly Kind _kind;
+        private readonly CobolBig _a, _b;
+        private readonly BigInteger _exponent, _factor;
+        private readonly long _unit;
+
+        private Operation(Kind kind, CobolBig a, CobolBig b, BigInteger exponent = default, BigInteger factor = default, long unit = 0) =>
+            (_kind, _a, _b, _exponent, _factor, _unit) = (kind, a, b, exponent, factor, unit);
+
+        internal static Operation Sum(CobolBig a, CobolBig b) => new(Kind.Sum, a, b);
+
+        internal static Operation Product(CobolBig a, CobolBig b) => new(Kind.Product, a, b);
+
+        /// <summary>The power <paramref name="b"/> ** <paramref name="exponent"/>, whose magnitude is that of <paramref name="factor"/> × 10^-<paramref name="unit"/> to
+        /// the same exponent (<see cref="IsLongPower"/>).</summary>
+        internal static Operation Power(CobolBig b, BigInteger exponent, BigInteger factor, long unit) => new(Kind.Power, b, default, exponent, factor, unit);
+
+        /// <summary>The magnitude of the exact result to about <paramref name="digits"/> leading digits; null where so many do not tell it from zero.</summary>
+        internal Enclosure? Enclose(int digits) => _kind switch
+        {
+            Kind.Sum => TrySumLead(_a, _b, digits, out _, out Enclosure lead) ? lead : null,
+            Kind.Product => ProductLead(_a, _b, digits),
+            _ => PowerLead(_factor, _unit, _exponent, digits),
+        };
+
+        /// <summary>The result written out.</summary>
+        internal CobolBig Form() => _kind switch
+        {
+            Kind.Sum => Add(_a.Written(), _b.Written(), subtract: false),
+            Kind.Product => Mul(_a.Written(), _b.Written()),
+            _ => WrittenPower(_a, _exponent),
+        };
+    }
+
+    /// <summary>The operations an unformed value may be stacked on: one over more is written out, so that a long run of them takes no stack.</summary>
+    private const int MostDepth = 32;
+
+    /// <summary>Is the integer of this value still to be written out? (The digits a consumer reads must not write it: <see cref="Unformed"/>.)</summary>
+    internal bool IsUnwritten => _unformed is { IsWritten: false };
+
+    /// <summary>This value with its integer written out.</summary>
+    internal CobolBig Written() => _unformed is null ? this : new(Value, Scale, Working);
+
+    /// <summary>Does an operation of these operands leave its result unformed? A working value has no range to settle and is written out.</summary>
+    private static bool IsDeferred(CobolBig a, CobolBig b) => (a._unformed ?? b._unformed) is not null && !a.Working && !b.Working && a.Sign != 0 && b.Sign != 0;
+
+    /// <summary>The result of an operation, unformed, where its leading digits settle all that <see cref="Of"/> settles of it: that it is in range, and the scale it
+    /// is held at, <paramref name="scale"/> when its integer is exact and the one of its <see cref="HeldDigits"/> digits otherwise. It is written out by
+    /// <paramref name="operation"/> where they do not, and where the 256-bit form may hold it.</summary>
+    /// <param name="sign">The sign of the value.</param>
+    /// <param name="scale">The scale of the exact integer.</param>
+    /// <param name="held">Whether the value is held to its first digits; null where the length of the integer decides (<see cref="MaxBits"/>).</param>
+    /// <param name="depth">The operations the value is unformed by.</param>
+    /// <param name="operation">The operation the value is the result of.</param>
+    private static CobolBig Defer(int sign, long scale, bool? held, int depth, Operation operation)
+    {
+        const double bitsPerDigit = 3.3219280948873623;
+        if (depth > MostDepth || operation.Enclose(LeadDigits) is not { } lead || !lead.TryOrder(out long order)
+            || order > MaxIntegerDigits || order <= -LeastMagnitudeScale) return operation.Form();
+        long digits = order + scale;
+        if (held is null)
+        {
+            // An integer of so many digits has more bits than digits - 1 digits need and no more than digits need.
+            if (digits * bitsPerDigit + 1 <= MaxBits) held = false;
+            else if ((digits - 1) * bitsPerDigit - 1 > MaxBits) held = true;
+            else return operation.Form();
+        }
+        if (held.Value) return new(new Unformed(order, depth, Unformed.Settled(lead, isHeld: true), operation, isHeld: true), sign, (int)(HeldDigits - order));
+        return digits <= MostWideDigits ? operation.Form() : new(new Unformed(order, depth, lead, operation, isHeld: false), sign, (int)scale);
+    }
+
+    /// <summary>The magnitude of this nonzero value to at least <paramref name="digits"/> leading digits (<see cref="Unformed.Lead"/>).</summary>
+    private Enclosure? Lead(int digits)
+    {
+        if (IsUnwritten) return _unformed!.Lead(digits);
+        BigInteger magnitude = BigInteger.Abs(Value);
+        return new Enclosure(magnitude, magnitude, -(long)Scale).Shortened(digits);
+    }
+
+    /// <summary>A power (<see cref="TryTruncatedPower"/>) to about <paramref name="digits"/> digits.</summary>
+    private static Enclosure? PowerLead(BigInteger magnitude, long scale, BigInteger n, int digits)
+    {
+        if (!TryTruncatedPower(magnitude, scale, n, digits, out BigInteger power, out long powerScale, out BigInteger losses)) return null;
+        if (losses.IsZero) return new Enclosure(power, power, -powerScale);
+        // The bound of the losses holds while they are few beside the digits; more of them leave nothing known.
+        return Digits(losses) + 4 > digits ? null : new Enclosure(power - 1, power + LossBound(losses), -powerScale);
+    }
+
+    /// <summary>The product of two nonzero values to about <paramref name="digits"/> digits.</summary>
+    private static Enclosure? ProductLead(CobolBig a, CobolBig b, int digits) =>
+        a.Lead(digits) is { } x && b.Lead(digits) is { } y ? new Enclosure(x.Low * y.Low, x.High * y.High, x.Exponent + y.Exponent).Shortened(digits) : null;
+
+    /// <summary>The sign and the magnitude of the sum of two nonzero values, from about <paramref name="digits"/> digits of each; false where these do not tell the
+    /// sum from zero.</summary>
+    private static bool TrySumLead(CobolBig a, CobolBig b, int digits, out int sign, out Enclosure lead)
+    {
+        (sign, lead) = (a.Sign, default);
+        if (a.Lead(digits) is not { } x || b.Lead(digits) is not { } y) return false;
+        // Below the digits asked of the larger one nothing is kept, so an operand far below it adds no zeros to write.
+        long top = Math.Max(x.Exponent + LeastDigits(x.High), y.Exponent + LeastDigits(y.High));
+        long exponent = Math.Max(Math.Min(x.Exponent, y.Exponent), top - digits - 2);
+        (x, y) = (x.To(exponent), y.To(exponent));
+        if (a.Sign == b.Sign) lead = new(x.Low + y.Low, x.High + y.High, exponent);
+        else if (x.Low > y.High) lead = new(x.Low - y.High, x.High - y.Low, exponent);
+        else if (y.Low > x.High) (sign, lead) = (b.Sign, new(y.Low - x.High, y.High - x.Low, exponent));
+        else return false;
+        return true;
+    }
+
+    /// <summary>This value for a reader of its digits down to 10^<paramref name="place"/> and of whether a digit below them is nonzero: the value itself, or, of one
+    /// that is not written out, those digits and a nonzero digit below them.</summary>
+    private CobolBig Read(long place)
+    {
+        if (!IsUnwritten || place <= -(long)Scale) return Written();
+        for (long digits = Math.Max(LeadDigits, Order - place + 8); digits <= MostLeadDigits; digits *= 4)
+            if (Lead((int)digits) is { } lead && TryCut(lead, place, Sign, out CobolBig read)) return read;
+        return Written();
+    }
+
+    /// <summary>The digits of a value down to 10^<paramref name="place"/>, and a digit 1 below them, where both ends of its enclosure have those digits and the
+    /// value is no multiple of 10^<paramref name="place"/>.</summary>
+    private static bool TryCut(Enclosure lead, long place, int sign, out CobolBig read)
+    {
+        read = default;
+        long drop = place - lead.Exponent;
+        if (drop <= 0 || lead.Low.Sign <= 0 || Math.Abs(place) > FarOrder * 2) return false;
+        BigInteger kept = BigInteger.Zero;
+        if (drop <= LeastDigits(lead.High) + 1)
+        {
+            BigInteger unit = Pow10((int)drop);
+            kept = BigInteger.DivRem(lead.Low, unit, out BigInteger rest);
+            if (rest.IsZero || lead.High >= (kept + 1) * unit) return false;
+        }
+        read = new(sign * (10 * kept + 1), (int)(1 - place));
+        return true;
+    }
+
+    /// <summary><see cref="Read"/> of the quotient of two nonzero values of which one is not written out: its digits down to 10^<paramref name="place"/>, or its first
+    /// <paramref name="count"/> digits. False where their leading digits do not settle those: the quotient is then formed of the operands written out, as
+    /// one that ends within those digits always is.</summary>
+    private static bool TryReadQuotient(CobolBig a, CobolBig b, long? place, int count, out CobolBig read)
+    {
+        read = default;
+        if (a.Sign == 0 || !(a.IsUnwritten || b.IsUnwritten)) return false;
+        for (long digits = Math.Max(LeadDigits, place is { } lowest ? a.Order - b.Order - lowest + 8 : 0); digits <= MostLeadDigits; digits *= 4)
+        {
+            if (a.Lead((int)digits) is not { Low.Sign: > 0 } x || b.Lead((int)digits) is not { Low.Sign: > 0 } y) return false;
+            int up = Math.Max(0, (int)digits + 2 + LeastDigits(y.High) - LeastDigits(x.Low));
+            BigInteger zeros = Pow10(up);
+            var lead = new Enclosure(x.Low * zeros / y.High, x.High * zeros / y.Low + 1, x.Exponent - y.Exponent - up);
+            if (lead.TryOrder(out long order) && TryCut(lead, place ?? order - count, a.Sign * b.Sign, out read)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>This value for a consumer that rounds it itself, to at most <paramref name="digits"/> significant digits.</summary>
+    internal CobolBig ToSignificand(int digits) => IsUnwritten ? Read(Order - digits - 1) : this;
 
     // ── landing in a binary64 ───────────────────────────────────────────────────────────────────────────────
 
@@ -658,17 +992,18 @@ internal readonly struct CobolBig
     /// consumer with no exact form takes, <see cref="CobolWide.ToDec"/>'s rule), else in <paramref name="mode"/>.</summary>
     internal CobolDec ToDec(CobolRounding mode, bool jam)
     {
-        if (Value.IsZero) return CobolDec.Zero(-(long)Scale);
+        if (Sign == 0) return CobolDec.Zero(-(long)Scale);
         // 35 digits are kept (the 34 of the image and the round digit) because CobolDec.Round34Wide reads the round digit from the one
         // digit it drops itself: cut to exactly 34 here, the digit is gone and a nearest mode never rounds up.
         var (significand, exponent, sticky) = LeadingDigits(35);
-        return CobolDec.Round34Wide(0, DecUnscaled.UAbs(significand), Value.Sign < 0, exponent, mode, sticky, jam);
+        return CobolDec.Round34Wide(0, DecUnscaled.UAbs(significand), Sign < 0, exponent, mode, sticky, jam);
     }
 
     /// <summary>The leading <paramref name="kept"/> digits (at most 38) of the value: the signed significand (the whole of a shorter value), the power
     /// of ten of its last digit, and whether any digit below it is nonzero.</summary>
     internal (Int128 Significand, int Exponent, bool Sticky) LeadingDigits(int kept)
     {
+        if (_unformed is not null) return Read(Order - kept).LeadingDigits(kept);
         BigInteger magnitude = BigInteger.Abs(Value);
         int excess = Digits(magnitude) - kept;
         bool sticky = false;
@@ -714,7 +1049,8 @@ internal readonly struct CobolBig
     /// <summary>This value at <paramref name="toScale"/>, rounded once in <paramref name="mode"/>.</summary>
     private BigInteger RoundedAt(int toScale, CobolRounding mode)
     {
-        if (Value.IsZero) return BigInteger.Zero;
+        if (Sign == 0) return BigInteger.Zero;
+        if (_unformed is not null) return Read(-(long)toScale - 1).RoundedAt(toScale, mode);
         long shift = (long)Scale - toScale;
         BigInteger landed = Value;
         if (shift > 0)

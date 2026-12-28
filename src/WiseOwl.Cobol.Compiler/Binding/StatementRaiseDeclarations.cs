@@ -38,7 +38,7 @@ internal static class StatementRaiseDeclarations
     /// the module declares a CHARACTER CLASSIFICATION, and the ISO edition the
     /// compilation targets (<see cref="EditionYear"/>) for a raise that only some editions state
     /// (<see cref="NodeKindRaise.NeverFrom"/>).</summary>
-    internal readonly record struct EcRaiseScope(ActivatedElementKind Element, bool LocaleClassification, int EditionYear);
+    internal readonly record struct EcRaiseScope(ActivatedElementKind Element, bool LocaleClassification, bool NamesReports, int EditionYear);
 
     /// <summary>A statement shape that raises <see cref="Names"/> through its own node kind (no file connector).
     /// <see cref="NeverFrom"/> names the <see cref="DialectBehavior"/> whose active edition does not state the raise
@@ -53,9 +53,10 @@ internal static class StatementRaiseDeclarations
 
     /// <summary>An exception-name that rides every statement of a checking-on region, or, when
     /// <see cref="Element"/> is set, every statement of an element of that kind; when
-    /// <see cref="NeedsLocaleClassification"/> is set, every statement of a module with a CHARACTER CLASSIFICATION.</summary>
+    /// <see cref="NeedsLocaleClassification"/> is set, every statement of a module with a CHARACTER CLASSIFICATION; when
+    /// <see cref="NeedsReports"/> is set, every statement of an element that can name a report.</summary>
     internal sealed record AmbientRaise(string Name, ActivatedElementKind? Element = null,
-        bool NeedsLocaleClassification = false);
+        bool NeedsLocaleClassification = false, bool NeedsReports = false);
 
     // ── The family arrays (precise per-node declarations) ────────────────────────────────────────────────────
 
@@ -377,6 +378,9 @@ internal static class StatementRaiseDeclarations
         // (§2023:12.3.6.4 GR7b) is not an intrinsic-bearing statement and can raise it at use (LocaleFacts.Require), as can a
         // case function without a phrase (GR7a). The intrinsic-bearing arm is an OperandRaises row.
         new("EC-LOCALE-INVALID", NeedsLocaleClassification: true),
+        // EC-REPORT-SUM-SIZE rides any statement that can name a sum counter: the results of the clause's addends are added together for
+        // the reference (§2023:13.18.54.4 GR9), which renders inline, and that addition can be a size error (GR3; SumCounters.Read).
+        new("EC-REPORT-SUM-SIZE", NeedsReports: true),
         // EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b; the one raise site is CobolLocaleEdit.Format's move of the
         // hypothetical item into the SIZE-declared item): any statement that stores into a format-2 item can raise it.
         new("EC-LOCALE-SIZE"),
@@ -488,7 +492,8 @@ internal static class StatementRaiseDeclarations
         foreach (string n in SizeNames)
             yield return (n, null);
         foreach (var a in AmbientRaises)
-            if ((a.Element is null || a.Element == scope.Element) && (!a.NeedsLocaleClassification || scope.LocaleClassification))
+            if ((a.Element is null || a.Element == scope.Element) && (!a.NeedsLocaleClassification || scope.LocaleClassification)
+                && (!a.NeedsReports || scope.NamesReports))
                 yield return (a.Name, null);
     }
 

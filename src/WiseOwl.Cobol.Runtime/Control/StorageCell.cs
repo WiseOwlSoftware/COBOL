@@ -32,8 +32,16 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public string Ref
     {
-        get => _area.Image;
-        set => _area.Image = value;
+        get
+        {
+            Take(0, _area.Length);
+            return _area.Image;
+        }
+        set
+        {
+            _area.Image = value;
+            Give(0, _area.Length);
+        }
     }
 
     /// <summary>The number of character positions of the area.</summary>
@@ -65,6 +73,7 @@ public sealed class StorageCell
     {
         Reach(leftmost, length);
         _area.StoreWindow(leftmost, length, slice);
+        Give(leftmost - 1, length);
     }
 
     /// <summary>A reference ends where the storage ends. Every member that reads or stores character positions of this cell asks this of the positions it takes, the first
@@ -74,6 +83,7 @@ public sealed class StorageCell
     private void Reach(int leftmost, int length)
     {
         if (leftmost >= 1 && length > _area.Length - (leftmost - 1)) throw CobolPtr.OutsideStorage(leftmost - 1L, length, _area.Length);
+        Take(leftmost - 1, length);
     }
 
     /// <summary><see cref="Reach"/> of <paramref name="positions"/> national positions from the zero-based <paramref name="startByte"/> on.</summary>
@@ -81,6 +91,7 @@ public sealed class StorageCell
     {
         long bytes = (long)NationalImage.BytesPerNational * positions;
         if (startByte >= 0 && bytes > _area.Length - (long)startByte) throw CobolPtr.OutsideStorage(startByte, bytes, _area.Length);
+        Take(startByte, (int)bytes);
     }
 
     /// <summary><see cref="Reach"/> of <paramref name="count"/> boolean positions from the zero-based bit <paramref name="startBit"/> on.</summary>
@@ -89,6 +100,7 @@ public sealed class StorageCell
         if (startBit < 0) return;
         long first = startBit / CobolBits.BitsPerByte, end = ((long)startBit + count + CobolBits.BitsPerByte - 1) / CobolBits.BitsPerByte;
         if (end > _area.Length) throw CobolPtr.OutsideStorage(first, end - first, _area.Length);
+        TakeBits(startBit, count);
     }
 
     /// <summary>The positions a reference modification of a view takes, the first at the 1-based position returned and <paramref name="count"/> of them, each in storage.</summary>
@@ -143,7 +155,9 @@ public sealed class StorageCell
     public void StoreSlice(int view, int viewLength, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
         int first = SliceReached(view, viewLength, leftmost, length, allowZeroLength, "receiver", out int count);
-        if (count != 0) CobolString.StoreSlice(_area.Writable().Slice(first - 1, count), slice, pad, repeat);
+        if (count == 0) return;
+        CobolString.StoreSlice(_area.Writable().Slice(first - 1, count), slice, pad, repeat);
+        GivePart(first - 1, count);
     }
 
     /// <summary>Where the reference-modified part of a view stands (<see cref="CharacterArea.SliceAt"/>).</summary>
@@ -173,6 +187,7 @@ public sealed class StorageCell
         if (moved.IsEmpty) return;
         Reach(leftmost + at, moved.Length);
         moved.CopyTo(_area.Writable()[(leftmost - 1 + at)..]);
+        GivePart(leftmost - 1 + at, moved.Length);
     }
 
     /// <summary>A view as identifier-1 of an UNSTRING (<see cref="CharacterArea.UnstringFrom"/>).</summary>
@@ -268,8 +283,11 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public void StoreBitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
-        BitSliceReached(startBit, positions, leftmost, length, allowZeroLength, "receiver", out int count);
-        if (count != 0) _area.StoreBitSlice(startBit, positions, leftmost, length, slice, pad, allowZeroLength, repeat);
+        int first = BitSliceReached(startBit, positions, leftmost, length, allowZeroLength, "receiver", out int count);
+        if (count == 0) return;
+        _area.StoreBitSlice(startBit, positions, leftmost, length, slice, pad, allowZeroLength, repeat);
+        GiveBits(first, count);
+        ReceivedBits(first, count);
     }
 
     /// <summary>Store <paramref name="bits"/> through a bit view (<see cref="CharacterArea.StoreBitWindow"/>).</summary>
@@ -280,6 +298,7 @@ public sealed class StorageCell
     {
         ReachBits(startBit, bits.Length);
         _area.StoreBitWindow(startBit, bits);
+        GiveBits(startBit, bits.Length);
     }
 
     /// <summary>The national characters of a national view (<see cref="CharacterArea.NationalWindow"/>).</summary>
@@ -301,6 +320,7 @@ public sealed class StorageCell
     {
         ReachNational(startByte, positions);
         _area.StoreNationalWindow(startByte, positions, value);
+        Give(startByte, NationalImage.BytesPerNational * positions);
     }
 
     /// <summary>The reference-modified part of a national view (<see cref="CharacterArea.NationalSlice"/>).</summary>
@@ -329,8 +349,9 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public void StoreNationalSlice(int startByte, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
     {
-        NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "receiver", out _);
+        int first = NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "receiver", out int count);
         _area.StoreNationalSlice(startByte, positions, leftmost, length, slice, pad, allowZeroLength, repeat);
+        GivePart(first, NationalImage.BytesPerNational * count);
     }
 
     /// <summary>Where the reference-modified part of a national view stands (<see cref="CharacterArea.NationalSliceAt"/>).</summary>
@@ -361,6 +382,74 @@ public sealed class StorageCell
         int first = startByte + NationalImage.BytesPerNational * at;
         ReachNational(first, moved.Length);
         NationalImage.StoreCharacters(_area.Writable(), first, moved);
+        GivePart(first, NationalImage.BytesPerNational * moved.Length);
+    }
+
+    // ── A formal parameter whose argument holds the same content in another arrangement ─────
+
+    /// <summary>What this cell is a view of, when it is the storage of such a formal (<see cref="StorageView"/>); null for every cell that holds its own
+    /// content.</summary>
+    private StorageView? _view;
+
+    /// <summary>Make this cell, the formal's as its description creates it, the storage <paramref name="view"/> names.</summary>
+    internal StorageCell LieOver(StorageView view)
+    {
+        _view = view;
+        return this;
+    }
+
+    /// <summary>The argument's area this cell is a view of, else null.</summary>
+    internal CellPointer? ViewedArgument => _view?.Argument;
+
+    /// <summary>How many components the description of a view has.</summary>
+    internal int ViewedComponents => _view?.ComponentCount ?? 0;
+
+    /// <summary>Before characters [<paramref name="at"/>, <paramref name="at"/> + <paramref name="length"/>) are read: a view takes them from its argument.</summary>
+    private void Take(int at, int length)
+    {
+        if (_view is not null && at >= 0 && length > 0) TakeBits(at * (long)CobolBits.BitsPerByte, length * (long)CobolBits.BitsPerByte);
+    }
+
+    private void TakeBits(long at, long count)
+    {
+        if (_view is { } view && count > 0) view.Pull(_area.Writable(), at, at + count);
+    }
+
+    /// <summary>After characters [<paramref name="at"/>, <paramref name="at"/> + <paramref name="length"/>) are stored: a view gives them to its argument.</summary>
+    private void Give(int at, int length)
+    {
+        if (_view is not null && at >= 0 && length > 0) GiveBits(at * (long)CobolBits.BitsPerByte, length * (long)CobolBits.BitsPerByte);
+    }
+
+    /// <summary><see cref="Give"/> after a store of a part of an item, which is a receiving reference to those characters whatever carrier it was made
+    /// through (<see cref="Received(long, int)"/>).</summary>
+    private void GivePart(int at, int length)
+    {
+        Give(at, length);
+        if (length > 0) Received(at, length);
+    }
+
+    private void GiveBits(long at, long count)
+    {
+        if (_view is { } view && at >= 0 && count > 0) view.Push(_area.Characters, at, at + count);
+    }
+
+    /// <summary>Create the occurrences of an argument's dynamic-capacity tables that the table of <paramref name="length"/> bits from
+    /// <paramref name="at"/> on lies in, when this cell is a view (<see cref="StorageView.Create"/>); any other cell has its positions.</summary>
+    internal void CreateOccurrences(long at, long length) => _view?.Create(at, length);
+
+    /// <summary>Copy <paramref name="count"/> bits of this cell from <paramref name="at"/> on into <paramref name="to"/>.</summary>
+    internal void ReadBits(long at, Span<char> to, long toBit, long count)
+    {
+        TakeBits(at, count);
+        StorageView.Copy(_area.Characters, at, to, toBit, count);
+    }
+
+    /// <summary>Store <paramref name="count"/> bits of <paramref name="from"/> into this cell from <paramref name="at"/> on.</summary>
+    internal void WriteBits(ReadOnlySpan<char> from, long fromBit, long at, long count)
+    {
+        StorageView.Copy(from, fromBit, _area.Writable(), at, count);
+        GiveBits(at, count);
     }
 
     /// <summary>True for a cell obtained by ALLOCATE (ISO §2023:14.9.3): the only cells FREE releases (§2023:14.9.15.4 GR1a).</summary>
@@ -472,6 +561,10 @@ public sealed class StorageCell
     /// has been stored there (ISO §2023:14.9.3.4 GR9's null initial state, see <see cref="_slots"/>).</summary>
     /// <param name="byteOffset">The 0-based position of the item in the cell.</param>
     public object? SlotAt(int byteOffset) =>
+        byteOffset < 0 && _view is { } view ? view.SlotAt(this, byteOffset) : OwnSlotAt(byteOffset);
+
+    /// <summary>What this cell itself holds in the slot, for a view whose component is not its argument's.</summary>
+    internal object? OwnSlotAt(int byteOffset) =>
         _slots is { } m && m.TryGetValue(byteOffset, out var slot) ? slot.Value : null;
 
     /// <summary>Store a managed value that has no storage image at <paramref name="byteOffset"/>: the receiving twin of
@@ -481,7 +574,14 @@ public sealed class StorageCell
     public void SetSlotAt(int byteOffset, object? value) => SetSlotAt(byteOffset, value, null);
 
     /// <summary>Store a managed value whose positions the caller gives <paramref name="image"/>, null when the value has none.</summary>
-    internal void SetSlotAt(int byteOffset, object? value, string? image) => (_slots ??= [])[byteOffset] = new Slot(value, image);
+    internal void SetSlotAt(int byteOffset, object? value, string? image)
+    {
+        if (byteOffset < 0 && _view is { } view) view.SetSlotAt(this, byteOffset, value, image);
+        else SetOwnSlotAt(byteOffset, value, image);
+    }
+
+    /// <summary><see cref="OwnSlotAt"/>'s store.</summary>
+    internal void SetOwnSlotAt(int byteOffset, object? value, string? image) => (_slots ??= [])[byteOffset] = new Slot(value, image);
 
     /// <summary>The managed value whose storage image the positions at <paramref name="byteOffset"/> still hold. False when nothing was stored there, or
     /// when a store through another description of the area changed the positions since: the positions are the storage, the slot only remembers
@@ -539,6 +639,7 @@ public sealed class StorageCell
     /// table is a scope of its own (its components numbered from zero), so its copy is this one.</summary>
     internal StorageCell CopyWhole()
     {
+        if (_view is { } view) return CopyArea(0, Length, 0, view.ComponentCount);
         var copy = new StorageCell(Ref);
         if (_slots is { } m)
             foreach (var (key, slot) in m)
@@ -557,14 +658,58 @@ public sealed class StorageCell
         SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table ? table.CopyOf(static e => e.CopyWhole())
         : ContentAt(ordinal);
 
-    /// <summary>Make component <paramref name="ordinal"/> <paramref name="value"/> (a <see cref="CopiedComponent"/>
-    /// result) replacing whatever the component held; null leaves the component in its empty state.</summary>
-    private void SetComponent(int ordinal, object? value)
+    /// <summary>Make component <paramref name="ordinal"/> hold <paramref name="value"/> (a <see cref="CopiedComponent"/>
+    /// result); null leaves the component in its empty state. A dynamic-capacity table the cell has stays the table its own description
+    /// made, with that minimum capacity and those initial values, and is recreated with the occurrences of <paramref name="value"/>
+    /// (§2023:14.6.9.2).</summary>
+    internal void SetComponent(int ordinal, object? value)
+    {
+        if (value is CobolDynTable<StorageCell> from && SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> held)
+            held.Reform<StorageCell?>(from.CurrentOccurrences.ToArray(), null, static (to, element) => to.StoreElement(element));
+        else if (_view is { } view) view.SetComponent(this, ordinal, value);
+        else SetOwnComponent(ordinal, value);
+    }
+
+    /// <summary>Make this cell, an element of a dynamic-capacity table, hold <paramref name="element"/>, one of the same storage; space filled for
+    /// null (§2023:14.6.9.2). Gives this cell.</summary>
+    private StorageCell StoreElement(StorageCell? element)
+    {
+        if (element is not null) StoreArea(0, element, 0, Math.Max(ComponentCount, element.ComponentCount));
+        else SpaceFill(new string(' ', Length));
+        return this;
+    }
+
+    /// <summary>Space fill the whole cell with <paramref name="blank"/>: a dynamic-length item is empty and a dynamic-capacity table has its minimum
+    /// capacity, its elements space filled.</summary>
+    internal void SpaceFill(string blank)
+    {
+        StoreWindow(1, Length, blank);
+        for (int k = 0, n = ComponentCount; k < n; k++)
+            if (SlotAt(TableKey(k)) is CobolDynTable<StorageCell> table) table.Reform<StorageCell?>([], null, static (to, _) => to.StoreElement(null));
+            else SetDynAt(k, "");
+    }
+
+    /// <summary>How many components the cell has: those a view's description has, else up to the last one the cell holds.</summary>
+    private int ComponentCount
+    {
+        get
+        {
+            if (_view is { } view) return view.ComponentCount;
+            int count = 0;
+            if (_slots is { } slots)
+                foreach (int key in slots.Keys)
+                    if (key < 0) count = Math.Max(count, OrdinalOf(key) + 1);
+            return count;
+        }
+    }
+
+    /// <summary><see cref="SetComponent"/> for a component this cell holds itself.</summary>
+    internal void SetOwnComponent(int ordinal, object? value)
     {
         _slots?.Remove(TableKey(ordinal));
         if (value is string content) SetDynAt(ordinal, content);
         else _slots?.Remove(DynKey(ordinal));
-        if (value is CobolDynTable<StorageCell>) SetSlotAt(TableKey(ordinal), value);
+        if (value is CobolDynTable<StorageCell>) SetOwnSlotAt(TableKey(ordinal), value, null);
     }
 
     /// <summary>The receiving twin of <see cref="CopyArea"/>: make the positions of this cell from
@@ -580,7 +725,8 @@ public sealed class StorageCell
     {
         int at = checked((int)offset), width = source.Length;
         Reach(at + 1, width);
-        source._area.Characters.CopyTo(_area.Writable().Slice(at, width));
+        source.PositionsAt(0, width).CopyTo(_area.Writable().Slice(at, width));
+        Give(at, width);
         if (_slots is { } m)
             foreach (int key in m.Keys.Where(k => k >= at && k < at + width).ToList()) m.Remove(key);
         if (source._slots is { } s)
@@ -615,7 +761,16 @@ public sealed class StorageCell
 
     private static int DynKey(int ordinal) => -1 - ordinal;
 
-    private static int TableKey(int ordinal) => int.MinValue + ordinal;
+    internal static int TableKey(int ordinal) => int.MinValue + ordinal;
+
+    /// <summary>Whether <paramref name="key"/>, the slot of a component, is that of a dynamic-capacity table.</summary>
+    internal static bool IsTableKey(int key) => key < int.MinValue / 2;
+
+    /// <summary>The ordinal of the component whose slot is <paramref name="key"/>.</summary>
+    internal static int OrdinalOf(int key) => IsTableKey(key) ? key - int.MinValue : -1 - key;
+
+    /// <summary>The slot of component <paramref name="ordinal"/>, of the kind <paramref name="key"/> is of.</summary>
+    internal static int KeyLike(int key, int ordinal) => IsTableKey(key) ? TableKey(ordinal) : DynKey(ordinal);
 
     /// <summary>The current content of the area's <paramref name="ordinal"/>-th component, a dynamic-length item
     /// (empty until one is stored) ISO §2023:8.6.4: "If no VALUE clause is specified, the length of that item in its initial state is zero".
@@ -821,7 +976,7 @@ public sealed class StorageCell
                 + "description that does not agree with this one (ISO §2023:14.6.13.2 GR6)");
         var formed = new CobolDynTable<StorageCell>(() => new StorageCell(new string(' ', elementWidth)), min, null, initialized: false);
         SetSlotAt(TableKey(ordinal), formed);
-        return formed;
+        return SlotAt(TableKey(ordinal)) as CobolDynTable<StorageCell> ?? formed;   // a view lays it over its argument's
     }
 
     /// <summary>Why <paramref name="table"/> does not agree with an OCCURS clause of minimum <paramref name="min"/> and

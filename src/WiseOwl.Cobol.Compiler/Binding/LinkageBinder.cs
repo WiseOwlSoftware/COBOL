@@ -185,9 +185,8 @@ internal sealed class LinkageBinder(DataBinder data)
     private readonly List<DataItem> _globalRoots = [];
 
     /// <summary>The one list of this unit's members that a REFERENCE to GLOBAL root <paramref name="g"/> can
-    /// render, each becomes a bridge in a contained program, re-anchored by
-    /// <paramref name="anchorOf"/> (<c>StorageTierSlice.AnchorOf</c>: the <c>__outer</c> chain for an instance member, the
-    /// container's class name for a static one) (ISO §2023:13.18.27.4 GR2: "A statement in a program
+    /// render, each a bridge in a contained program that names it, anchored by <c>StorageTierSlice.AnchorOf</c> (the <c>__outer</c>
+    /// chain for an instance member, the container's class name for a static one) (ISO §2023:13.18.27.4 GR2: "A statement in a program
     /// contained directly or indirectly within a program that describes a global name may reference that name
     /// without describing it again", the storage stays the container's). A reference renders the root's storage member and, for the residences that
     /// have them, the members around it, so every residence §2023:13.18.27.3 SR1b) admits (file, working-storage,
@@ -204,21 +203,10 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <item>a guarded formal → its omitted-presence member; a table → its index fields.</item>
     /// </list>
     /// A new residence adds its member here, and <c>GlobalBridgeResidenceDriftTests</c> is red until it does.
-    /// <para>Each bridge carries its member's NAME and its <see cref="ContainerAnchor"/> as two facts, and the backend
-    /// spells the access (a bridge never holds the joined text <c>anchor + member</c>).</para></summary>
-    internal IEnumerable<CallBridge> GlobalBridgesOf(DataItem g, Func<string, ContainerAnchor> anchorOf)
-    {
-        foreach (var m in GlobalBridgeMembersOf(g))
-            yield return new CallBridge(m.MemberClrName, anchorOf(m.MemberClrName), m.Kind, m.Item, m.Formal);
-    }
-
-    /// <summary>One member <see cref="GlobalBridgesOf"/> bridges, before it is anchored in a contained program.</summary>
-    private readonly record struct GlobalBridgeMember(string MemberClrName, CallBridgeKind Kind, DataItem? Item,
-        LinkageFormal? Formal = null);
-
-    /// <summary>The members of <see cref="GlobalBridgesOf"/>, unanchored, also the names
-    /// <see cref="InheritedMemberNamesOf"/> reserves, so the two cannot list different members.</summary>
-    private IEnumerable<GlobalBridgeMember> GlobalBridgeMembersOf(DataItem g)
+    /// <para>A member is unanchored: how a contained program reaches it depends on how far in the program is
+    /// (<see cref="Bound.GlobalMembers.BridgeFrom"/>). The same list gives the names
+    /// <see cref="InheritedMemberNamesOf"/> reserves, so the two cannot list different members.</para></summary>
+    internal IEnumerable<GlobalMember> GlobalMembersOf(DataItem g)
     {
         if (g.Class is { Tier: RedefinesTier.StringCanonical } cls)
         {
@@ -269,7 +257,7 @@ internal sealed class LinkageBinder(DataBinder data)
 
 
     /// <summary>Every C# member name this unit's GLOBAL root <paramref name="g"/> occupies in a contained unit's
-    /// class: the bridge members <see cref="GlobalBridgesOf"/> emits and the root's own C# name (with its REDEFINES
+    /// class: the bridge members (<see cref="GlobalMembersOf"/>) and the root's own C# name (with its REDEFINES
     /// canonical's), because that name is the stem every derived member is spelled from: a REDEFINES class's
     /// <c>_redef_</c> backing, its <c>_scell_</c> cell, a BASED class's <c>__addr_</c> pointer
     /// (<see cref="Model.RedefinesClass.BackingClrName"/>). A contained unit uniques its local roots against these, so
@@ -279,7 +267,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <c>_redef_G</c> bridge (CS0102).</summary>
     internal IEnumerable<string> InheritedMemberNamesOf(DataItem g)
     {
-        foreach (var member in GlobalBridgeMembersOf(g)) yield return member.MemberClrName;
+        foreach (var member in GlobalMembersOf(g)) yield return member.MemberClrName;
         // A carrier-resident formal declares no member of its own name and derives none from it: its one member is
         // the carrier, a bridge member above.
         if (g.ResidentCarrier is null) yield return g.ClrName;

@@ -13,16 +13,25 @@ namespace WiseOwl.Cobol.Runtime.Control.Signals;
 /// The unwind crosses any nested PERFORM <c>__Dispatch</c> frames inside the declarative; the
 /// §2023:14.9.33.4 GR3 NOTE 2 caveat (abandoned PERFORM flow is undefined) is inherited deliberately.
 /// </summary>
-/// <param name="targetPc">The pc of the procedure-name of RESUME AT, or <see cref="Exceptions.DispatchResult.ResumeNext"/>
-/// for RESUME AT NEXT STATEMENT.</param>
-[method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed class ResumeSignal(int targetPc) : Exception
+public sealed class ResumeSignal : Exception
 {
+    /// <summary>The signal of a RESUME statement that is executed.</summary>
+    /// <param name="targetPc">The pc of the procedure-name of RESUME AT, or <see cref="Exceptions.DispatchResult.ResumeNext"/>
+    /// for RESUME AT NEXT STATEMENT.</param>
+    [GeneratedCodeCallable]
+    public ResumeSignal(int targetPc) => TargetPc = IO.IoStatusTrace.Resume(targetPc);   // the I-O status trace sees where a RESUME begins
+
+    private ResumeSignal(int targetPc, bool _) => TargetPc = targetPc;
+
+    /// <summary>The signal of a RESUME that ended one procedure and goes on to end the one that it interrupted (<see cref="DispatchResult.EndInterruptedProcedures"/>).</summary>
+    /// <param name="targetPc">The pc of the procedure-name of RESUME AT.</param>
+    internal static ResumeSignal HandedOn(int targetPc) => new(targetPc, false);
+
     /// <summary>The resume target: a nondeclarative pc (<c>RESUME AT procedure-name</c> ≡ GO TO, GR3), or
     /// <see cref="DispatchResult.ResumeNext"/> (the dispatch-result protocol lives in <see cref="DispatchResult"/>).</summary>
     [GeneratedCodeCallable]
-    public int TargetPc { get; } = IO.IoStatusTrace.Resume(targetPc);   // the I-O status trace sees where a RESUME begins
+    public int TargetPc { get; }
 }
 
 /// <summary>

@@ -11,6 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// long item would be quadratic in its length. The area is the one form of storage several descriptions share (<see cref="RedefinesTier.StringCanonical"/>); here the item, with
 /// everything subordinate to it, has it to itself. Content whose length varies stands in a cell instead (<see cref="NeedsCell"/>).
 /// <para>The form changes no result of the program, so an item it does not reach (<see cref="CanHold"/>) is treated through a copy and differs in time alone.</para>
+/// <para>What a level-66 THROUGH alias renames in a record with a bit item is held in an area whatever its length: §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so
+/// no row of leaves is the storage the alias stands for, and only an area holds its bytes (§2023:13.18.45.4 GR2).</para>
 /// </summary>
 internal static class PartwiseAreas
 {
@@ -22,18 +24,22 @@ internal static class PartwiseAreas
     /// <summary>Give each item of <paramref name="references"/>, which <paramref name="data"/>'s source element declares, an area of its own when it can have one, or, where only a
     /// cell holds the content (<see cref="NeedsCell"/>), its record a cell. An elementary item that is only read by parts stays a string, whose slice costs the slice. A level-66
     /// THROUGH alias is a window of the smallest group that holds what it renames (§2023:13.18.45.4 GR2), so that group has the area. An outer item is claimed before one inside
-    /// it, which is then a view of the outer's area.</summary>
+    /// it, which is then a view of the outer's area. The groups the bit-holding aliases rename (<see cref="RenamedWithBits"/>) are claimed with them.</summary>
     public static void Claim(DataBinder data, IEnumerable<(DataItem Item, bool Stored)> references)
     {
-        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup || r.Item.Renames is not null).Select(static r => Storage(r.Item)).OfType<DataItem>().Distinct().OrderBy(Depth))
+        var renamed = RenamedWithBits(data);
+        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup || r.Item.Renames is not null).Select(static r => Storage(r.Item)).OfType<DataItem>()
+            .Concat(renamed).Distinct().OrderBy(Depth))
         {
-            if (NeedsCell(item))
+            bool always = renamed.Contains(item);
+            if (always && item.Class is { Tier: RedefinesTier.StringCanonical }) continue;   // in an area already, whose window the alias is
+            if (NeedsCell(item) || always && !CanHold(item, leastPositions: 0))
             {
                 if (!data.AlreadyInACell(item.Root) && item.Root.ResidentCarrier is null && DataBinder.CellCanCarry(item.Root) && data.ForceStringCanonical(item.Root, "item treated part by part") is { } cell)
                     data.State.StorageTier.ClaimAddressableCell(cell);
                 continue;
             }
-            if (!CanHold(item)) continue;
+            if (!CanHold(item, always ? 0 : LeastPositions)) continue;
             var cls = new RedefinesClass { Canonical = item };
             cls.Members.Add(item);
             cls.Classify(RedefinesTier.StringCanonical, RecordLayout.OccupiedBytes(item), rejectReason: null);
@@ -42,6 +48,11 @@ internal static class PartwiseAreas
             if (item.ActivationLocal is not null) data.Linkage.SuppressRootField(cls.BackingClrName);   // emitted as a local of the method
         }
     }
+
+    /// <summary>The smallest group that holds what each level-66 THROUGH alias of the source element renames, for the records that hold a bit item.</summary>
+    private static HashSet<DataItem> RenamedWithBits(DataBinder data) =>
+        [.. data.Forests.AllItems().Where(owner => owner.Renames66.Count > 0 && data.State.Forest.DeclaringDepth(owner) == 0 && owner.Root.HasBitDescendant)
+            .SelectMany(static owner => owner.Renames66).Select(static alias => alias.Renames?.Holder).OfType<DataItem>()];
 
     /// <summary>The item whose storage a reference to <paramref name="item"/> reaches: the item itself, what a level-66 entry renames, or, for a table of bit items, the group in
     /// whose bytes its occurrences are packed (§2023:8.5.1.6.3). Null for an entry whose operands were refused.</summary>
@@ -68,19 +79,20 @@ internal static class PartwiseAreas
             : RecordLayout.ExactByteWidth(item) >= LeastPositions
                 && (item.IsDynamicTable || item.IsElementary && StrongTypeModel.StrongRoot(item) is { } strong && ActivationCrossing.LeafCarried(strong)));
 
-    /// <summary>Whether <paramref name="item"/>'s storage is its source element's own, in no storage of another kind.</summary>
+    /// <summary>Whether <paramref name="item"/>'s storage is its source element's own, in no storage of another kind. A linkage item is, unless it is a formal parameter, which
+    /// stands in its argument's storage (ISO §2023:14.2.3 GR8): the RETURNING item is the activation's own, which it delivers at return.</summary>
     private static bool HasOwnStorage(DataItem item) =>
-        item is { IsCompilerTemp: false, IsBased: false } && !item.Root.IsBased
-        && item.Root.RootSection is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.File;
+        item is { IsCompilerTemp: false, IsBased: false } && item.Root is { IsBased: false, ResidentCarrier: null, Class: not { BasedPointerField: not null } }
+        && item.Root.RootSection is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.File or EntrySection.Linkage;
 
-    /// <summary>Whether <paramref name="item"/> is long enough (<see cref="LeastPositions"/>) and can be the one member of a class: storage of its element's own, in no class, every
+    /// <summary>Whether <paramref name="item"/> is long enough (<paramref name="leastPositions"/>) and can be the one member of a class: storage of its element's own, in no class, every
     /// elementary item of which is laid out in bytes (<see cref="IsLaidOut"/>). A table has one area for its occurrences, whatever stands beside it: the items beside it stay as they
     /// are.
     /// <para>A number in such a group is its bytes, which each reference to it converts, as in a REDEFINES class. The alternative is worse by an order: a group held as its leaves is
     /// composed, every number converted and every position copied, at each reference to a part of it.</para></summary>
-    private static bool CanHold(DataItem item) =>
+    private static bool CanHold(DataItem item, int leastPositions) =>
         item.Class is null && HasOwnStorage(item)
-        && RecordLayout.ExactByteWidth(item) >= LeastPositions
+        && RecordLayout.ExactByteWidth(item) >= leastPositions
         && !(StrongTypeModel.StrongRoot(item) is { } strong && ActivationCrossing.LeafCarried(strong))
         && !(item.IsTable && IsPackedInBits(item))
         && (item.IsElementary ? item.Pic is { Category: not PicCategory.Numeric } && IsLaidOut(item)

@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
@@ -77,6 +78,7 @@ internal static class ParseErrorDiagnoses
         new("0g'", false, MoveCorrespondingAfterSender),
         new("0c'", false, CorrespondingSecondReceiver),
         new("0h'", true, RequiredTerminatorMissing),
+        new("0h-", true, NonnumericOperandBeforeAnOperator),
         new("0h", true, StatementEndedBefore),
         new("0i", true, KindNotAdmitted),
         new("7", true, SpecialNamesKeyword),
@@ -199,11 +201,12 @@ internal static class ParseErrorDiagnoses
 
     // 0l. A conditional phrase after the period that ended its statement. A separator period ends every statement of the sentence
     // (§2023:14.5.3.3), so the phrase belongs to none, and it begins none. `END` alone begins AT END too, where the parse read it as the
-    // first word of an end marker and failed at the statement after it.
+    // first word of an end marker and failed at the statement after it. An END that ends the definition is the marker's, whatever follows it.
     private static void PhraseAfterTheSentence(Fault fault, List<DiagnosticHint> hints)
     {
         var phrase = fault.Token;
         if (ParserGrammarFacts.StatementOpeners.Contains(phrase.Type) && PreviousDefault(fault) is { Type: CobolLexer.END } end) phrase = end;
+        if ((fault.Recognizer.ErrorHandler as CobolErrorStrategy)?.Extents(fault.Recognizer).Around(fault.Recognizer.Context)?.Marker == phrase.TokenIndex) return;
         if (!FollowsAPeriodInTheProcedureDivision(fault, phrase)
             || ConditionalPhraseAssociation.PhraseAt(fault.Stream, phrase.TokenIndex) is not { } words) return;
         string ended = ConditionalPhraseAssociation.EndedStatementPrinting(fault.Recognizer.Context, phrase, words) is { } statement
@@ -650,6 +653,29 @@ internal static class ParseErrorDiagnoses
             : null;
     }
 
+    // 0h-. An arithmetic operator after a nonnumeric operand (`COMPUTE A = "12" + 1`, `IF SPACE * 2 > 3`). No arithmetic expression takes the
+    // literal, so the parse read it as the operand of another format or of a relation and ended there: the operator is what
+    // the programmer meant, and the literal is the fault, wherever a numeric literal in its place would have let the operator follow.
+    // A boolean literal is not asked: the expression it stands in may be a boolean one, whose fault is the operator.
+    private static void NonnumericOperandBeforeAnOperator(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.Token.Type is not (CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR or CobolLexer.SLASH or CobolLexer.POWER)
+            || TokenSpan.PreviousDefault(fault.Stream, fault.Token.TokenIndex) is not { } last) return;
+        var first = TokenSpan.PreviousDefault(fault.Stream, last.TokenIndex) is { Type: CobolLexer.ALL } all ? all : last;
+        var refusal = first.Type == CobolLexer.ALL || last.Type is CobolLexer.SPACE or CobolLexer.SPACES or CobolLexer.HIGH_VALUE or CobolLexer.HIGH_VALUES
+                or CobolLexer.LOW_VALUE or CobolLexer.LOW_VALUES or CobolLexer.QUOTE_ or CobolLexer.QUOTES
+            ? DiagnosticArms.ArithmeticOperandNotNumeric.FigurativeConstantNotNumericOperandOnly.With(WrittenSource.Of(first, last), "")
+            : last.Type switch
+            {
+                CobolLexer.STRINGLIT or CobolLexer.HEXLIT => DiagnosticArms.ArithmeticOperandNotNumeric.AlphanumericLiteralNotNumericOperandArithmetic.With(""),
+                CobolLexer.NATLIT => DiagnosticArms.ArithmeticOperandNotNumeric.LiteralNotNumericOperandArithmeticOperands.With("national", ""),
+                _ => null,
+            };
+        if (refusal is null || fault.At.WalkTo(first)?.TakesAll([CobolLexer.INTEGERLIT, fault.Token.Type]) != true) return;
+        hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0844, HintRank.Structural, [refusal.In(FaultTokenFacts.EditionOf(fault.Recognizer))],
+            Subject: first, StandsAlone: true));
+    }
+
     // 0h. A word the statement just written does not print here. A statement the parser has ended
     // and a word that no statement, phrase or entry can take after it (not a scope terminator, which hint 13
     // names with the statement it lacks) are a statement written with a phrase its general formats do not print
@@ -698,9 +724,17 @@ internal static class ParseErrorDiagnoses
         Func<string, bool> theEditionPrints = recognizer is CobolParserCoreBase editionParser ? editionParser.EditionWords.PrintsKeyword : _ => true;
         // A user-defined word where a format specifies a literal is a constant-name, which COBOL-85 has none of.
         bool constantNamesPrinted = recognizer is not CobolParserCoreBase constantParser || constantParser.EditionWords.PrintsConstantName;
+        // A literal where the next SENTENCE would begin: the parser's own position may have left the
+        // procedure division, or take the integer that can be a paragraph-name, so the position the refusal names is the sentence
+        // boundary's (OffendingPosition.SentenceMayBeginAt), which admits what a sentence begins with: the statement arm of the refusal. A user-defined
+        // word there may be a paragraph-name whose period is missing, which hint 14 says; it is not asked.
+        if (token.Type != CobolLexer.IDENTIFIER && at.SentenceMayBeginAt()
+                 && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, new(), [], _ => false, ParserGrammarFacts.StatementBlockStart,
+                        () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, FaultTokenFacts.EditionOf(recognizer), null, aReservedWordIsRefused: false, out _) is { } sentenceMsg)
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [sentenceMsg]));
         // A token the reference format puts after a separator period (OffendingPosition.OpensTheNextEntry) is
         // refused by no kind: hint 14 names the missing period.
-        if (!at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
+        else if (!at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
             && at.Admitted() is { } admitted
             && admitted.TakenOnlyAt(EditionPlace.LackedBy(FaultTokenFacts.EditionOf(recognizer)))
                    .Or(ConditionalPhraseAssociation.WordsNotPrinted(recognizer.Context, fault.Stream, fault.Prev, FaultTokenFacts.EditionOf(recognizer))) is var unprinted
@@ -710,14 +744,6 @@ internal static class ParseErrorDiagnoses
                    at.ClosedConstructCouldTake, FaultTokenFacts.EditionOf(recognizer),
                    token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, admitted.RefusesTheReservedWord, out bool anOperandIsDue) is { } kindMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [kindMsg], LeavesNoTail: anOperandIsDue));
-        // A literal where the next SENTENCE would begin: the parser's own position has left the
-        // procedure division (OffendingPosition.SentenceMayBeginAt), so the position the refusal names is the sentence
-        // boundary's, which admits what a sentence begins with: the statement arm of the refusal. A user-defined
-        // word there may be a paragraph-name whose period is missing, which hint 14 says; it is not asked.
-        else if (token.Type != CobolLexer.IDENTIFIER && at.SentenceMayBeginAt()
-                 && AdmittedKinds.Refusal(token, ParserGrammarFacts.StatementBlockStart, new(), [], _ => false, ParserGrammarFacts.StatementBlockStart,
-                        () => false, theEditionPrints, aUserWordIsPrinted: true, () => null, FaultTokenFacts.EditionOf(recognizer), null, aReservedWordIsRefused: false, out _) is { } sentenceMsg)
-            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [sentenceMsg]));
     }
 
     // Guesses this file deliberately does not make, because another rule names the fault:

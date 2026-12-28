@@ -66,23 +66,22 @@ public static class FragmentParse
             var flag = new SyntaxErrorFlag();
             var (tokens, _) = CobolTokenStream.Prepare(text, edition, retypes, () => flag, CobolTokenStream.HideDebuggingLines,
                 rewriteZero, CobolTokenStream.Retype.Slice, prime);
-            var tree = WithinLimits(rule, CobolTokenStream.Parser(tokens, edition, retypes.CobolWords, flag));
-            if (tree is null) return null;
-            if (trailingSeparatorIsError && EndsWithHiddenSemicolon(tokens)) return null;
-            if (!flag.HasError) return tree;
-            if (wordsFreeAt is not { } free) return null;
+            var tree = Read(rule, CobolTokenStream.Parser(tokens, edition, retypes.CobolWords), tokens, out var fault);
+            if (flag.HasError || trailingSeparatorIsError && EndsWithHiddenSemicolon(tokens)) return null;
+            if (tree is not null) return tree;
+            if (wordsFreeAt is not { } free || fault is not { Text: { Length: > 0 } word } || !CobolLexerWordSet.IsReservationGated(fault.Type)) return null;
             var freed = new HashSet<string>(retypes.FreedReservedWords, System.StringComparer.Ordinal);
-            if (!flag.Offenders.Any(t => CobolLexerWordSet.IsReservationGated(t.Type) && t.Text is { Length: > 0 } w
-                    && ReservedWordSet.Default.AdmitsAsUserWord(CobolKeywords.Spelling(w), free) && freed.Add(CobolNames.UpperFold(w))))
-                return null;
+            if (!ReservedWordSet.Default.AdmitsAsUserWord(CobolKeywords.Spelling(word), free) || !freed.Add(CobolNames.UpperFold(word))) return null;
             retypes = retypes with { FreedReservedWords = freed };
         }
     }
 
-    /// <summary>What <paramref name="rule"/> reads, or null for a fragment past a limit of the compiler (<see cref="SourceLimits"/>).</summary>
-    private static T? WithinLimits<T>(System.Func<CobolParserCore, T> rule, CobolParserCore parser) where T : class
+    /// <summary>What <paramref name="rule"/> reads, by the reading of every text (<see cref="CobolTokenStream.ReadSound"/>), or null for a fragment past a limit of the compiler
+    /// (<see cref="SourceLimits"/>).</summary>
+    private static T? Read<T>(System.Func<CobolParserCore, T> rule, CobolParserCore parser, ITokenStream tokens, out IToken? fault) where T : class
     {
-        try { return rule(parser); }
+        fault = null;
+        try { return CobolTokenStream.ReadSound(parser, tokens, rule, out fault); }
         catch (SourceLimitException) { return null; }
     }
 
@@ -109,9 +108,8 @@ public static class FragmentParse
     public static T? ParseTokens<T>(IList<IToken> tokens, EditionInfo edition, CobolWordsMap words,
         System.Func<CobolParserCore, T> rule) where T : class
     {
-        var flag = new SyntaxErrorFlag();
-        var tree = WithinLimits(rule, CobolTokenStream.Parser(new CommonTokenStream(new ListTokenSource(tokens)), edition, words, flag));
-        return flag.HasError ? null : tree;
+        var stream = new CommonTokenStream(new ListTokenSource(tokens));
+        return Read(rule, CobolTokenStream.Parser(stream, edition, words), stream, out _);
     }
 
     /// <summary>Re-parse source text that already went through text manipulation as a compilation unit, under the words map and

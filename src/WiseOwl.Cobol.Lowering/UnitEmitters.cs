@@ -127,7 +127,7 @@ internal sealed class UnitEmitters
     public UnitEmitters(DataBindResult data, PlaceTable places, NameAllocator names, GroupAtomTable atoms, EditMaskTable masks,
         DispatchState dispatchState, EcState ecState, OtherModules modules, MethodResolutionTable resolution,
         Dictionary<PositionEvaluated, MethodRef> clauseSubscriptMembers, Lazy<string> whenCompiledStamp, RangeCollationFields rangeCollations, ElementEmissionScope element,
-        IEnumerable<(DataBindResult Data, string Class)> containers, string? selfType = null, string? unitType = null, IReadOnlySet<string>? referenceBridges = null, IReadOnlySet<string>? cellBridges = null,
+        IEnumerable<(DataBindResult Data, string Class)> containers, Dictionary<DataBindResult, IReadOnlySet<string>> offeredProfiles, string? selfType = null, string? unitType = null, Func<string, CallBridge?>? bridgeTo = null,
         IReadOnlyList<DataItem>? classRegisters = null)
     {
         Places = places;
@@ -135,7 +135,7 @@ internal sealed class UnitEmitters
         var containerUnits = containers.ToArray();
         Ctx = new EmitContext(data, names, atoms, masks, resolution, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
-                TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFields(data)), unitType);
+                TreeEmission.ProfileOwners(data, selfType, containerUnits, offeredProfiles, places, classRegisters ?? []), bridgeTo ?? (static _ => null), ObjectCellEmitter.CellProperties(data).ToHashSet(StringComparer.Ordinal), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFields(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Raises = new ConditionRaiseEmitter(Ctx, ecState, dispatchState);
@@ -150,6 +150,7 @@ internal sealed class UnitEmitters
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers
         dispatchState.OwedBeforeTransferNodesOf = Debug.OwedStatements;
+        dispatchState.DeclarativeGuardsOf = () => Ctx.Element.DeclCount > 0 && Ctx.Tree is { } tree ? dispatchState.UseGuards(tree.Builder, tree.Self) : null;
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Converter);
@@ -162,7 +163,7 @@ internal sealed class UnitEmitters
         SetSwitches = new SetSwitchesEmitter(Ctx);
         AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
         Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
-        Initialize = new InitializeEmitter(Ctx, Move, Ptr, Debug, dispatchState);
+        Initialize = new InitializeEmitter(Ctx, Move, Ptr, Debug, dispatchState, Statements);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, ecState, Statements);
         Characters = new OperandCharacters(Num);
         Inspect = new InspectEmitter(Ctx, NumericStore, Characters);
@@ -211,9 +212,4 @@ internal sealed class UnitEmitters
         Declaratives = new DeclarativeDispatchEmitter(Ctx, ecState, dispatchState, ClassRefs);
         Dispatch = new DispatchEmitter(Ctx, dispatchState, ClassRefs, DebugRunner, ReportSection, ScreenSection, SeqIo, KeyedIo, Declaratives, Statements, Transactions, Communication);
     }
-
-    /// <summary>The cells of the unit's class that are properties: its own (<see cref="ObjectCellEmitter.CellProperties"/>) and the by-value bridges over a
-    /// containing program's cells (<c>ProgramClassEmitter.CellBridges</c>).</summary>
-    private static IReadOnlySet<string> CellProperties(DataBindResult data, IReadOnlySet<string>? cellBridges) =>
-        ObjectCellEmitter.CellProperties(data).Concat(cellBridges ?? new HashSet<string>()).ToHashSet(StringComparer.Ordinal);
 }

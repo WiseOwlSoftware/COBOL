@@ -21,7 +21,9 @@ public sealed class ForestSlice
     private readonly List<DataItem> _roots = [];
     private readonly List<DataItem> _workingStorageRoots = [];
     private readonly List<DataItem> _localStorageRoots = [];
-    private readonly Dictionary<DataItem, int> _inheritedGlobalDepth = new(ReferenceEqualityComparer.Instance);
+    private Dictionary<DataItem, int> _globalRecordLevels = new(ReferenceEqualityComparer.Instance);
+    private int _level;
+    private bool _offered;
     private readonly List<DataItem> _typeDeclarations = [];
 
     /// <summary>The top-level (01/77) items, in source order: WORKING-STORAGE, the FILE records and the compiler
@@ -64,14 +66,16 @@ public sealed class ForestSlice
 
     /// <summary>How many containment levels out <paramref name="item"/> is declared: 0 for an item this source element
     /// declares (or any item of a unit that inherits nothing), n for a GLOBAL item of its n-th container. The nesting
-    /// distance of every inherited GLOBAL declaration: the tier ISO §2023:8.4.6.2.1 GR3 selects on. Keyed
-    /// by identity, because the same container item is inherited into every contained program at a different distance.</summary>
+    /// distance of every inherited GLOBAL declaration: the tier ISO §2023:8.4.6.2.1 GR3 selects on. It is read from the
+    /// record the item belongs to: a program notes the containment level of each GLOBAL record and type declaration it
+    /// offers (<see cref="OfferGlobalRecords"/>), once, in the one table of its run of nested programs, and the distance is
+    /// what this element's level is above it.</summary>
     public int DeclaringDepth(DataItem item) =>
-        _inheritedGlobalDepth.Count != 0 && _inheritedGlobalDepth.TryGetValue(item, out int depth) ? depth : 0;
+        InheritsGlobalData && _globalRecordLevels.TryGetValue(item.Root, out int level) ? _level - level : 0;
 
     /// <summary>True when this unit inherits any container's global data: the only case in which a candidate set can span
     /// tiers, so the nearest-tier filter is free for every other unit.</summary>
-    public bool InheritsGlobalData => _inheritedGlobalDepth.Count != 0;
+    public bool InheritsGlobalData { get; private set; }
 
 
 
@@ -101,9 +105,21 @@ public sealed class ForestSlice
     /// type-name.</summary>
     internal void AddTypeDeclaration(DataItem template) => _typeDeclarations.Add(template);
 
-    /// <summary>Record that one container GLOBAL item (no recursion: the caller walks the subtree) is inherited here,
-    /// <paramref name="depth"/> containment levels out (ISO §2023:13.18.27.4 GR2: "may reference that name without describing it
-    /// again"): <c>SymbolTable.InheritGlobalItem</c>'s, which keys its names.</summary>
-    internal void Inherit(DataItem item, int depth) => _inheritedGlobalDepth[item] = depth;
+    /// <summary>Note the records and type declarations whose names this element offers to the programs it contains, at this element's containment level. The first contained program asks it;
+    /// a later one adds nothing.</summary>
+    internal void OfferGlobalRecords(IEnumerable<DataItem> records)
+    {
+        if (_offered) return;
+        _offered = true;
+        foreach (var record in records) _globalRecordLevels.TryAdd(record, _level);
+    }
 
+    /// <summary>This element is directly contained in the program of <paramref name="container"/>, whose GLOBAL records, and those of its containers, it can name (ISO §2023:13.18.27.4
+    /// GR2: "may reference that name without describing it again").</summary>
+    internal void ContainedIn(ForestSlice container)
+    {
+        _globalRecordLevels = container._globalRecordLevels;
+        _level = container._level + 1;
+        InheritsGlobalData = _globalRecordLevels.Count != 0;
+    }
 }

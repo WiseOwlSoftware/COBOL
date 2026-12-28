@@ -817,6 +817,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.ReferenceModified(WiseOwl.Cobol.Runtime.Control.ActivationDescription! description, System.Func<object?>! get, System.Action<object?>! set, WiseOwl.Cobol.Runtime.Control.CellPointer? area) -> WiseOwl.Cobol.Runtime.Control.CobolInvokeArg!
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolObject.NarrowUniversal<T>(object? value, string! what) -> T?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolTiming.ContinueAfter(double seconds, bool checkLessThanZero) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.Control.ProgramNameScope.CommonProgramReferable<T>(T! common, bool commonIsRecursive, T! caller, System.Func<T!, T?>! containerOf) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.UniversalGroupCarrier.FixedImage(object? box, WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> string!
@@ -3280,10 +3281,11 @@ static WiseOwl.Cobol.Runtime.Control.ObjectReferenceSet.Refusal(WiseOwl.Cobol.Ru
 static WiseOwl.Cobol.Runtime.Control.PointerImage.DataPointerOf(string! image) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer!
 static WiseOwl.Cobol.Runtime.Control.PointerImage.FunctionPointerOf(string! image) -> WiseOwl.Cobol.Runtime.Control.FunctionPointer
 static WiseOwl.Cobol.Runtime.Control.PointerImage.ProgramPointerOf(string! image) -> WiseOwl.Cobol.Runtime.Control.ProgramPointer
-static WiseOwl.Cobol.Runtime.Control.ProgramNameScope.FirstVisible<T>(T! caller, System.Func<T!, WiseOwl.Cobol.Runtime.Control.ProgramNameArm, bool>! accept, System.Func<T!, System.Collections.Generic.IEnumerable<T!>!>! childrenOf, System.Func<T!, T?>! containerOf, System.Func<T!, bool>! isRecursive, System.Func<T!, bool>! isCommon) -> T?
+static WiseOwl.Cobol.Runtime.Control.ProgramNameScope.ArmReaching<T>(T! caller, T! program, System.Func<T!, T?>! containerOf, System.Func<T!, T!, bool>! contains, System.Func<T!, bool>! isRecursive, System.Func<T!, bool>! isCommon) -> WiseOwl.Cobol.Runtime.Control.ProgramNameArm?
+static WiseOwl.Cobol.Runtime.Control.ProgramNameScope.CommonProgramReferable<T>(T! common, bool commonIsRecursive, T! caller, System.Func<T!, T!, bool>! contains) -> bool
 static WiseOwl.Cobol.Runtime.Control.ProgramTable.ClassHalfPath(string! externalizedName, bool factory) -> string!
 static WiseOwl.Cobol.Runtime.Control.ProgramTable.ClassPath(string! externalizedName) -> string!
-static WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(string! containerPath, string! name) -> string!
+static WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(string! outermostPath, string! name) -> string!
 static WiseOwl.Cobol.Runtime.Control.ProgramTable.OutermostPath(string! externalizedName) -> string!
 static WiseOwl.Cobol.Runtime.Control.ProgramTable.StandInReached(int standIn) -> System.Exception!
 static WiseOwl.Cobol.Runtime.Control.ReturningConformance.ActiveClassReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending) -> string?
@@ -3294,9 +3296,11 @@ static WiseOwl.Cobol.Runtime.Control.RuntimeAbi.CallAbi.get -> int
 static WiseOwl.Cobol.Runtime.Control.StorageCell.LayoutOf(int width, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynMax, System.ReadOnlySpan<int> dynStructure, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.Values.OdoTail tail) -> WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout!
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static WiseOwl.Cobol.Runtime.Control.TextViews.Dynamic(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! argument, int limit) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.TextViews.DynamicSliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bytes, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.Positions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.RecordArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, bool component, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
+static WiseOwl.Cobol.Runtime.Control.TextViews.Resize(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, int size, ref bool notAvailable) -> void
 static WiseOwl.Cobol.Runtime.Control.TextViews.SentPositions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.Slice(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
 static WiseOwl.Cobol.Runtime.Control.TextViews.SliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
@@ -3321,6 +3325,7 @@ static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Co
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.Encode(System.Collections.Generic.IEnumerable<WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition>! conditions) -> (ulong Low, ulong High)
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.EndInterruptedProcedures(bool[]! executing, int targetPc) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatal(string! name) -> bool

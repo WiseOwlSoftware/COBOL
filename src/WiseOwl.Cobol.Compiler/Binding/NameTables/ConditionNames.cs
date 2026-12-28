@@ -12,20 +12,25 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <see cref="SymbolTable.IdentifyConditionName"/> asks it, and the cross-class rules (the nearer declaration of another class, the
 /// COBOL-85 data-name set) stay the element's.</summary>
 internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, TypeNames types, DataNames dataNames,
-    QualifierChains qualifiers)
+    QualifierChains qualifiers, ForestSlice forest, Func<CobolName, IEnumerable<Condition88>?> inherited)
 {
     /// <summary>The level-88 condition-names of this source element and the GLOBAL ones a container offered → the conditions of
     /// that name (a list: one name may be declared under several conditional variables and told apart by qualification).</summary>
-    private readonly Dictionary<CobolName, List<Condition88>> _conditionNames = [];
+    private readonly ElementNames<Condition88> _conditionNames = new(inherited, (list, condition) => DataNames.InsertNearestFirst(forest, list, condition, static c => c.Parent));
 
     /// <summary>Index a level-88 condition-name in the table of the source element that owns its conditional variable's record
     /// (<paramref name="method"/>'s when it is a method's).</summary>
     internal void DeclareConditionName(Condition88 cond, OoMethodDataScope? method)
     {
-        var table = method is null ? _conditionNames : tiers.Of(method).ConditionNames;
         var key = NameKeys.Key(cond.Name);
+        if (method is null)
+        {
+            _conditionNames.Add(key, cond);
+            return;
+        }
+        var table = tiers.Of(method).ConditionNames;
         if (!table.TryGetValue(key, out var list)) table[key] = list = [];
-        dataNames.InsertNearestFirst(list, cond, static c => c.Parent);
+        DataNames.InsertNearestFirst(forest, list, cond, static c => c.Parent);
     }
 
     /// <summary>The entry of a level-88 condition-name, made where the binder declares it (<see cref="DataNames.EnterDataItem"/>): at its own
@@ -47,14 +52,14 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
 
     /// <summary>The element's own and inherited condition-names of <paramref name="key"/>'s spelling, the method tiers not read, or
     /// null (the name set's declared view).</summary>
-    internal List<Condition88>? ElementConditions(CobolName key) => _conditionNames.GetValueOrDefault(key);
+    internal List<Condition88>? ElementConditions(CobolName key) => _conditionNames.Of(key);
 
     /// <summary>The level-88 condition-names of <paramref name="key"/>'s spelling in <paramref name="scope"/> that the written
     /// <paramref name="written"/> qualifiers reach (§2023:8.4.2.2.3 SR5), before any narrowing.</summary>
     internal List<Condition88> ConditionsUnderQualifiers(CobolName key, IReadOnlyList<string> written, Scope scope)
     {
         if (!TryResolveCondition(key, scope, out var list)) return [];
-        return written.Count == 0 ? list : list.Where(c => qualifiers.ConditionQualifierChainMatches(c, written)).ToList();
+        return written.Count == 0 ? list : [.. qualifiers.Qualified(list, written)];
     }
 
     /// <summary>The nearest declaring source element's condition-names of <paramref name="key"/>'s spelling that the written

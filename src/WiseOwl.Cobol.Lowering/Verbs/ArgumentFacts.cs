@@ -34,6 +34,15 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         return Tree.Places.VaryingArea(p, stated) ?? stated;
     }
 
+    /// <summary><see cref="ArgumentAreaNode"/> of an argument. A whole formal of varying length whose own argument was omitted has no area: the area of its record is reached through the
+    /// formal, and a reference "as an argument" raises nothing (ISO §2023:14.9.4.4 GR12, §2023:14.9.23.4 GR10), so whether it was omitted is asked first.</summary>
+    public EmitExpr? PassedArea(Place p)
+    {
+        var stated = StatedArea(p);
+        if (Tree.Places.VaryingArea(p, stated) is not { } varying) return stated;
+        return ctx.Element.WholeFormalProbe(p) is { } probe ? B.Conditional(Omitted(probe), B.Constant(RuntimeRefs.Types.CellPointer, null), varying) : varying;
+    }
+
     private EmitExpr? StatedArea(Place p) => ctx.Element.WholeFormalArea(p) switch
     {
         null => AreaNode(p),
@@ -54,7 +63,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     /// <para>A slice whose length is a run-time value states its evaluated extent (docs/conformance D-RM1 a)). §2023:14.8.2.2 SR1 was proved on its maximum extent, so
     /// the evaluated slice can be shorter than a group formal, and a formal laid over identifier-1 would then read and write the positions past the slice. The area still
     /// states the slice (GR8: a second argument over the same positions sees the formal's stores), and its <c>Extent</c> (<see cref="PlaceTree.SlicePositions"/>) lets the
-    /// boundary (<c>CobolArgAdapt.Area</c>) give a shorter slice a fresh copy: the slice padded to the formal's width, written back through the slice's own receiving store.</para>
+    /// boundary (<c>CobolArgAdapt.Area</c>) make the formal a view of a shorter slice, whose positions past the slice read as spaces and take no store.</para>
     /// <para>A whole based item states its own width as the extent: the storage at its address may be shorter (§2023:13.18.5.4 GR4 asks only for a valid address), and a formal
     /// laid over it then ends the run unit where it leaves the storage, as the item itself does, in place of a detached copy.</para>
     /// <para>A bit item has an area too: its window is stated in BIT positions of the cell (<c>BitWindow.Offset</c>), and §2023:14.9.4.3 SR6 ("identifier-2 shall be
@@ -102,10 +111,19 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         {
             return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)), b.PropertyInit(RuntimeRefs.CellPointer.Component, b.Constant(new PrimitiveType(Primitive.Boolean), true)));
         }
+        bool whole = start is null && extent is null;
         // the description of a based item may be wider than the storage at its address, so the cell's end does not say what the argument occupies: its own width does
         if (extent is null && start is null && view.ViewItem.Root.IsBased) extent = b.Constant(Int, view.Width);
-        return extent is null ? area
-            : b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.Extent, b.New(RuntimeRefs.Nullable_1.New.On(Int), extent)));
+        // a group with a table states its atoms: a formal's table may be of another kind than the one it lies over (§2023:8.5.1.12.3)
+        var shape = whole ? BoundaryAtomsNode(p) : null;
+        var ends = extent is null ? null : b.PropertyInit(RuntimeRefs.CellPointer.Extent, b.New(RuntimeRefs.Nullable_1.New.On(Int), extent));
+        return (ends, shape) switch
+        {
+            (null, null) => area,
+            (null, { } atoms) => b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.Shape, atoms)),
+            ({ } end, null) => b.ObjectInit(area, end),
+            ({ } end, { } atoms) => b.ObjectInit(area, end, b.PropertyInit(RuntimeRefs.CellPointer.Shape, atoms)),
+        };
     }
 
     /// <summary>The description a place's storage carries across the activation boundary, as the <c>CobolArg</c>'s profile and atoms: an elementary NUMERIC item's whole
