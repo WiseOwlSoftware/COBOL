@@ -5,8 +5,9 @@ sidebar:
   order: 11
 ---
 
-This page lists every environment variable that WiseOwl COBOL reads. None is required. The `cobol` command reads the first
-one. The compiled program reads the others when it runs, so you change how it runs without compiling it again.
+This page lists every environment variable that WiseOwl COBOL reads. None is required. The compiler reads the first
+one and the two directories of collation files, and `cobol mcs` reads `WISEOWL_COBOL_MCS`. The compiled program reads all
+but the first when it runs, so you change how it runs without compiling it again.
 
 A program reads a variable when it first needs it, and a later change has no effect on that run unit. Where a variable takes
 a number, a date or one of a few words, any other value stops the run unit with a message that names the variable and the
@@ -73,7 +74,7 @@ it checks the tables that an ORDER TABLE clause names.
 
 | Variable | What it sets | Values |
 |---|---|---|
-| `WISEOWL_COBOL_CLOCK` | the date and time of the run unit, for a test that must give the same output each time: ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, and `FUNCTION CURRENT-DATE` use it | a date and time, such as `2026-06-10T14:30:45.67` or `2026-06-10T14:30:45.67+02:30`; the default is the clock of the host |
+| `WISEOWL_COBOL_CLOCK` | the date and time of the run unit, for a test that must give the same output each time: ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, `FUNCTION CURRENT-DATE` and the other functions that use the current date or time take it from here | a date and time, such as `2026-06-10T14:30:45.67` or `2026-06-10T14:30:45.67+02:30`; the default is the clock of the host |
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
 | `WISEOWL_COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `WISEOWL_COBOL_SWITCH_1`, and `UPSI-0` is `WISEOWL_COBOL_UPSI_0`. The names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 

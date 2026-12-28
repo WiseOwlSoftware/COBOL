@@ -39,7 +39,7 @@ cobol program.cob --std 85 --flag-extensions
 | `GOBACK RETURNING identifier` | accepted extension (GnuCOBOL, Micro Focus); a literal, as in `GOBACK RETURNING 3`, is refused, so write `GOBACK WITH NORMAL STATUS 3` (COBOL 2023) or move the value to an item first. The statement returns the value to a caller through the PROCEDURE DIVISION RETURNING item; in a program with no such item the operand is the exit status of a main program (the GnuCOBOL use) and is ignored in a called program, which has no result to return. A written `WITH ... STATUS` phrase wins over it. |
 | `SET program-pointer TO ENTRY` | accepted extension (IBM, Micro Focus). |
 | Signed DISPLAY numbers | both conventions, chosen with `--sign-encoding`. |
-| Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 38 (Annex A.1 item 205). |
+| Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 31 (Annex A.1 item 205). |
 | COPY libraries | supported; see the search order in [Source format and COPY libraries](../user-guide/source-format/). |
 
 **A value that does not fit a binary item.** A MOVE to a `COMP-5`, `BINARY-CHAR`, `BINARY-SHORT`, `BINARY-LONG` or `BINARY-DOUBLE` item
