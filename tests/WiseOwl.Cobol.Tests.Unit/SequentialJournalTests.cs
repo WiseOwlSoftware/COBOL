@@ -565,6 +565,41 @@ public sealed class SequentialJournalTests
     }
 
     [Fact]
+    public void A_transaction_whose_record_is_being_written_refuses_no_open_that_shares()
+    {
+        // Between the publication of a transaction's holder and the first sync of its record, and again at its end, the holder is there and the record is not.
+        // A transaction that has captured nothing holds no whole file, so an OPEN that shares the file is not refused for it ('61' is for a conflicting open, 9.1.13.9 GR1).
+        var (dir, f) = NewFile(C1C2);
+        try
+        {
+            var a = new Owner(HostMedium.Production, f);
+            a.Begin(FileJournal.StartState.Present);
+            var medium = System.Reflection.DispatchProxy.Create<IHostMedium, LateRecordMedium>();
+            Assert.Null(FileJournal.Enter(medium, f, null, null).RefusesOpen(exclusive: false));
+            Assert.Equal(2, ((LateRecordMedium)(object)medium).Asked);
+            Assert.True(a.Rollback());
+            a.Release();
+            AssertNoLitter(f);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>The production medium, on which the record of a transaction is not there the first time it is asked for.</summary>
+    public class LateRecordMedium : System.Reflection.DispatchProxy
+    {
+        /// <summary>How often the record was asked for.</summary>
+        public int Asked { get; private set; }
+
+        /// <inheritdoc/>
+        protected override object? Invoke(System.Reflection.MethodInfo? method, object?[]? arguments)
+        {
+            if (method!.Name == nameof(IHostMedium.OpenTransient) && ++Asked == 1) throw new FileNotFoundException();
+            try { return method.Invoke(HostMedium.Production, arguments); }
+            catch (System.Reflection.TargetInvocationException e) when (e.InnerException is { } inner) { throw inner; }
+        }
+    }
+
+    [Fact]
     public void A_replaced_transaction_refuses_every_writable_open()
     {
         var (dir, f) = NewFile(C1C2);

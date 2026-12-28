@@ -3484,6 +3484,9 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
    are: the ordinal for a sequential file, whatever its framing, the prime key or the relative record number for a keyed one. It holds with it every record it appended
    (all from L on), every unique alternate value it freed, and the whole file once replaced. The holding is written before the change is. A COMMIT ends it and with
    it the locks of the READs, so a record that is rewritten after a COMMIT is held by the REWRITE alone, and every later test must find it there.
+   A journal whose holder lives and whose record is not there, or not whole, is being written or removed: the asker looks again, for half a second at most
+   (`FileJournal.LongestPassingWait`), before it takes the transaction to hold the whole file. Without the second look an OPEN that shares the file with a run unit whose
+   transaction begins at that moment is refused '61'.
 5. **A test and the act it permits are one step.** A change tests the holdings and begins its transaction, or makes its record, under one hold of the entry
    mutex. A covered REWRITE whose transaction stands takes the record's lock and asks the holdings again with the lock held, before it takes the image. A READ of a
    sequential file under `SHARING WITH ALL OTHER` holds the entry mutex SHARED from the listing to the last byte of its record, so no transaction begins, rolls back or
