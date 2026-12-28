@@ -770,8 +770,8 @@ to carry what the run units tell each other. Three pieces do it, and each lives 
   operation conflict of §2023:14.9.30.4 GR9 — the RETRY phrase applies and GR10a's unchanged file position indicator holds,
   because nothing has moved. `HolderOf` before it is a test only: on a connector with no store statement (the sequential
   organization) another run unit can lock the record between the two. A retrieval that then makes no record available
-  gives the grant back (`ReleaseUnusedReadLockGrant`); a sequential WRITE that meets such a grant on the record it appends, which nobody can have locked because
-  it is not there, waits for it (`EnterChange`). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
+  gives the grant back (`ReleaseUnusedReadLockGrant`). A sequential READ asks for no lock, and whether none is set, before it knows that the record is there to stay
+  (2.2.2.15, rule 8). Only GR22's ADVANCING ON LOCK skip-scan grants after its retrieval,
   by its own model, and a refusal there is a locked record it skips.
 
 **The host primitive is the `RegionLocks` endpoint (`IO/Host/`), and the byte map in `HostRegionLocks` is its one
@@ -3501,9 +3501,9 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
    are: the ordinal for a sequential file, whatever its framing, the prime key or the relative record number for a keyed one. It holds with it every record it appended
    (all from L on), every unique alternate value it freed, and the whole file once replaced. The holding is written before the change is. A COMMIT ends it and with
    it the locks of the READs, so a record that is rewritten after a COMMIT is held by the REWRITE alone, and every later test must find it there.
-   A journal whose holder lives and whose record is not there, or not whole, is being written or removed: the asker looks again, for half a second at most
-   (`FileJournal.LongestPassingWait`), before it takes the transaction to hold the whole file. Without the second look an OPEN that shares the file with a run unit whose
-   transaction begins at that moment is refused '61'.
+   A journal whose holder lives and whose record is not there, or has no complete header, holds nothing: its transaction has changed nothing yet, because the record is on the
+   medium before the first change, or it has ended, because the record goes before the holder does. That is true however long its run unit takes between the two steps (a
+   directory sync on a loaded disk, a stopped process), so nobody waits for it and an OPEN that shares the file is not refused '61'.
 5. **A test and the act it permits are one step.** A change tests the holdings and begins its transaction, or makes its record, under one hold of the entry
    mutex. A covered REWRITE whose transaction stands takes the record's lock and asks the holdings again with the lock held, before it takes the image. A READ of a
    sequential file under `SHARING WITH ALL OTHER` holds the entry mutex SHARED from the listing to the last byte of its record, so no transaction begins, rolls back or
@@ -3522,8 +3522,13 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
    run unit has locked therefore leaves the entry mutex free, and the holder's READ, REWRITE, UNLOCK, COMMIT, ROLLBACK and CLOSE proceed. A wait for a mutex ends with the
    attempt of the run unit that has it (at the longest the copy of a file that is replaced, or a dead transaction's rollback) or with that run unit, so a READ without a RETRY
    phrase ends with its status. While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
-   byte. A sequential WRITE that meets a READ's request for the lock of the record it appends gives the mutex back and tries again, for half a second at most: the READ may be waiting
-   for that mutex to find that there is no such record.
+   byte.
+8. **A lock is asked for, and asked about, only for a record that is there.** A sequential READ at the end of the file names a record that the next WRITE brings; a lock on it, held for the
+   length of the READ, would refuse that WRITE with a '51' that depends on the moment. So the READ first asks, under one shared hold of the entry mutex, whether the file has data where
+   the record starts and whether a live transaction holds it (`ReadHoldingsGate`). A record that is there and held by none stays: only its own transaction could take it away. When
+   there is none, the READ asks nothing about a lock, and if the retrieval then finds one that has come since, the READ runs again. A keyed READ and a keyed WRITE exclude each other by the
+   store mutex. The question whether a record is locked takes nothing on any host: Linux asks with `F_OFD_GETLK`, the lock files are listed, and Windows reads the byte, which a mandatory
+   lock refuses.
 
 `unit:SequentialJournalTests`, `unit:SequentialCommitControlTests` and `unit:CommitRollbackRuntimeTests` hold the rules one by one with two owners in one process; the race of
 rule 2 and the readers of rule 5 need two processes that run freely. `unit:WriteWithLockCompetitionTests` holds rule 7: the competing READ runs in a thread of its own, as in another

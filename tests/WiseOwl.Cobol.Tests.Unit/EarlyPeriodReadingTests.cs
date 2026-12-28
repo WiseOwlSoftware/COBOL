@@ -63,6 +63,13 @@ public sealed class EarlyPeriodReadingTests
     public void APeriodBeforeATextThatLacksItsFirstWords_IsNotNamed(int line, string text)
         => Assert.DoesNotContain("COBOL2997", Places(Program((line, text))), StringComparison.Ordinal);
 
+    /// <summary>A clause stands once in an entry, so words that write one again are an entry of their own, which lacks its level-number: that is the one fault.</summary>
+    [Theory]
+    [InlineData("PIC X(3) VALUE \"abc\".")]
+    [InlineData("USAGE DISPLAY PIC X(3).")]
+    public void WordsThatRepeatAClauseOfTheEntryBefore_AreAnEntryWithoutItsLevelNumber(string entry)
+        => Assert.StartsWith("COBOL0001@13", Places(Program((13, entry))), StringComparison.Ordinal);
+
     /// <summary>Each of the two sentences is a statement's, so the IF lacks its imperative-statement (COBOL2072).</summary>
     [Fact]
     public void APeriodBetweenTwoStatements_IsNotNamed()
