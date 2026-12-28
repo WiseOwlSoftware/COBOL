@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// a shape it builds nothing for refused by <see cref="PlaceTree.UnbuiltPlaceException"/>), a <see cref="For"/> per OCCURS dimension and an if / else-if chain per per-occurrence select. The implicit MOVE
 /// is the MOVE family's (<see cref="MoveEmitter.Emit"/>).
 /// </summary>
-internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEmitter ptr, DebugTriggerEmitter debug, DispatchState dispatch) : IInitializeActionVisitor<ImmutableArray<EmitStmt>>
+internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEmitter ptr, DebugTriggerEmitter debug, DispatchState dispatch, IStatementSink statements) : IInitializeActionVisitor<ImmutableArray<EmitStmt>>
 {
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -38,10 +38,13 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
     public ImmutableArray<EmitStmt> Emit(BoundInitialize ini)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        using var identification = _identification.Push(ini.StoreIdentification);
         // Each identifier-1 is its own implicit INITIALIZE statement (GR3), identified where that statement begins (after the
         // identifier-1s before it stored) so a debugging section that describes it reads that identification, not the written
         // statement's start (§1985:XV.3.2.4 GR14, GR24c).
-        if (ini.Written is { } written) body.AddRange(debug.IdentifyAgain(written));
+        ImmutableArray<EmitStmt> again = ini.Written is { } written ? [.. debug.IdentifyAgain(written)] : [];
+        if (again.Length > 0 || !ini.StoresUnconditionally) body.AddRange(Identified());   // identified here only where something reads it before the first store
+        body.AddRange(again);
         if (ini.Written is { } receiver)
         {
             if (!ini.StoresUnconditionally) Identify(receiver, body);
@@ -70,7 +73,14 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
             if (test.Subscript is null) body.Add(b.Do(Places.BoundsTest(test)));   // a subscript was tested where the storage was located
     }
 
-    private ImmutableArray<EmitStmt> EmitAction(InitializeAction action) => action.Accept(this);
+    /// <summary>The steps that identify the statement's operands afresh for each implied MOVE (<see cref="BoundInitialize.StoreIdentification"/>).</summary>
+    private readonly Scoped<IReadOnlyList<BoundStatement>> _identification = new();
+
+    private IEnumerable<EmitStmt> Identified() => _identification.Over([]).SelectMany(step => statements.EmitStatement(step).Statements);
+
+    /// <summary>One step of the expansion; a store is one implied MOVE, so its operands are identified immediately before it (§1985:VI.6.17.4 GR2, §1985:VI.6.19.4 GR2).</summary>
+    private ImmutableArray<EmitStmt> EmitAction(InitializeAction action) =>
+        action is InitializeLoop or InitializeOccurrenceSelect ? action.Accept(this) : [.. Identified(), .. action.Accept(this)];
 
     // ── each step of the expansion, through the generated exhaustive action visitor: a new action is a
     //    compile error here, never a step dropped in silence ──

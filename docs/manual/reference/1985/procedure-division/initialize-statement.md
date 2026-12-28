@@ -96,7 +96,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 **D-INIT85.** Each identifier-1 is identified, subscripts and reference modifier included, immediately before its own
 store, as the series of MOVE statements of GR2 requires. So in `INITIALIZE K W(K:1) REPLACING NUMERIC DATA BY 2
-ALPHANUMERIC DATA BY "Z"`, the reference modifier of W uses the value 2 that the statement has just stored in K.
+ALPHANUMERIC DATA BY "Z"`, the reference modifier of W uses the value 2 that the statement has just stored in K. A group is identified again before
+each of its elementary items is stored: where K is an item of the table element E (K), the items after K are those of the
+element that the new value of K names.
 
 **DRV-1985-GR-VI.6.17.4-7.** When identifier-1 and identifier-2 share storage the standard leaves the result
 undefined; WiseOwl COBOL gives no guarantee for such a statement.
