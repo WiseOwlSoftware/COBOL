@@ -72,7 +72,7 @@ internal static class HostRegionLocks
 
     /// <summary>A sequential file's entry mutex: held
     /// exclusively for a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a
-    /// transaction's first change, a capture and a rollback (never for an ordinary WRITE, READ or REWRITE) so that no other
+    /// transaction's first change, a capture and a rollback, and shared by a READ under SHARING WITH ALL OTHER for its one record, so that no other
     /// transaction begins on the file between a lock test and the header it decides, and a dead transaction is settled by one
     /// run unit at a time. It is held through <see cref="SidecarRegionLocks"/> on every host (<see cref="EntryMutex"/>):
     /// the file it guards may not exist (a creation's first change precedes the file, a DELETE FILE removes it), which is the
@@ -110,19 +110,31 @@ internal static class HostRegionLocks
     private const long RecordRegionMask = (1L << 60) - 1;
 
     /// <summary>The byte that stands for a RECORD across run units, §2023:9.1.16's record identity (an RRN, a prime
-    /// key value, a sequential ordinal: <c>FileConnector.LastReadRecordId</c>), hashed into the record region.
-    /// <para>It is a hash because a prime key may be any length and the region is 2^60 bytes; the identity must
-    /// also be the same in every process, which <see cref="string.GetHashCode()"/> is not. SHA-256 of the
-    /// identity's UTF-16 code units, truncated to 60 bits: two distinct records of one file share a byte with
-    /// probability 2^-60 per pair, and the only consequence would be an over-cautious '51' across run units
-    /// (never a missed one). Within a run unit the identity is compared exactly (<see cref="RecordLockTable"/>).
-    /// The determination is docs/conformance <c>DOC-A.1-109</c>.</para></summary>
+    /// key value, a sequential ordinal: <c>FileConnector.LastReadRecordId</c>), placed in the record region.
+    /// <para><b>Consecutive numbers have consecutive bytes.</b> The digits an identity ends with, <see cref="NumberDigits"/> at most, are a number
+    /// that is the byte's place in a block, and the rest of the identity chooses the block. A transaction holds the lock of every record it reads (§2023:9.1.16), and
+    /// Linux walks the list of a file's locks at every request but keeps adjacent locks of one holder as one entry, so the time of a request
+    /// does not grow with the records a sequential READ has passed.</para>
+    /// <para><b>The block is a hash</b> because a prime key may be any length, and it must be the same in every process, which
+    /// <see cref="string.GetHashCode()"/> is not: SHA-256 of the rest's UTF-16 code units and the count of the digits. An identity with no such digits is hashed whole
+    /// into the upper half of the region (59 bits); the blocks are the lower half (39 bits, each of 2^20 bytes). Two distinct records of one file share a byte with
+    /// probability 2^-59 per pair, or 2^-39 when both end with the same digits, and the only consequence would be an over-cautious '51' across run units
+    /// (never a missed one). Within a run unit the identity is compared exactly (<see cref="RecordLockTable"/>).</para></summary>
     internal static long RecordLockByte(string recordId)
     {
+        int digits = 0;
+        long number = 0;
+        for (long unit = 1; digits < Math.Min(NumberDigits, recordId.Length) && char.IsAsciiDigit(recordId[^(digits + 1)]); digits++, unit *= 10)
+            number += (recordId[^(digits + 1)] - '0') * unit;
         Span<byte> digest = stackalloc byte[SHA256.HashSizeInBytes];
-        SHA256.HashData(MemoryMarshal.AsBytes(recordId.AsSpan()), digest);
-        return RecordRegionBase + (BitConverter.ToInt64(digest) & RecordRegionMask);
+        string block = string.Concat(recordId.AsSpan(0, recordId.Length - digits), [(char)digits]);
+        SHA256.HashData(MemoryMarshal.AsBytes(block.AsSpan()), digest);
+        long hashed = BitConverter.ToInt64(digest) & (RecordRegionMask >> 1);
+        return RecordRegionBase + (digits == 0 ? hashed | RecordRegionMask / 2 + 1 : hashed >> NumberBits << NumberBits | number);
     }
+
+    /// <summary>How many digits at the end of a record's identity are the place in its block, and the bits that hold every number of them.</summary>
+    private const int NumberDigits = 6, NumberBits = 20;
 
     /// <summary>Whether <paramref name="offset"/> is a byte of the record-lock region (<see cref="RecordLockByte"/>'s range):
     /// the one statement of the region's bounds outside its own constants, for a host that treats record bytes apart.</summary>

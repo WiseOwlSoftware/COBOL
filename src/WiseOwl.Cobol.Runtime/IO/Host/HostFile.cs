@@ -470,7 +470,7 @@ internal static class HostFile
     /// one place to size (§2023:12.4.5.14.3 GR1); the areas are always the reader's.</para></summary>
     public static FileStream OpenConnectorStream(string hostPath, FileMode mode, FileAccess access,
         FileShare share, FileOptions options = FileOptions.None) =>
-        new(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, options);
+        new HostStream(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, options);
 
     /// <summary>A RELATIVE or INDEXED connector's own long-lived handle: its §2023:9.1.15 file lock, the handle the keyed
     /// store engine's pages travel through (<c>Store.RunUnitPageMedium</c>), and the handle its
@@ -483,7 +483,7 @@ internal static class HostFile
     /// <paramref name="share"/> is <see cref="FileConnector.HostShare"/>, the posture <see cref="FileLockPosture"/>
     /// derived.</summary>
     public static FileStream OpenConnectorStore(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        new(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, FileOptions.None);
+        new HostStream(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, FileOptions.None);
 
     /// <summary>The handle a Table 19 COLUMN is published through where the host's locks belong to a handle and the
     /// file lock is its share mode (<see cref="HandleColumnLockHost"/>): a READ handle that admits every
@@ -511,7 +511,7 @@ internal static class HostFile
     /// <see cref="FileOptions.SequentialScan"/> because every one of these is a single
     /// forward pass over the whole file.</summary>
     public static FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access) =>
-        new(CreatedAt(hostPath, mode), mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
+        new HostStream(CreatedAt(hostPath, mode), mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
 
     /// <summary>The sixth role: a transient file of a sequential file's transaction journal in the file's lock directory,
     /// the record <c>txn-&lt;id&gt;.journal</c> and the
@@ -522,7 +522,7 @@ internal static class HostFile
     /// Unbuffered (<c>bufferSize: 1</c>): every append is handed to the operating environment at once, so the sync that
     /// follows it (<see cref="FileStream.Flush(bool)"/>) is the journal's write-ahead point.</summary>
     internal static FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
-        new(path, mode, access, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
+        new HostStream(path, mode, access, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
 
     /// <summary>The seventh role: the device of an X3.23-1985 RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR1 b, GR2 d),
     /// a host file the program names by an implementor-name and no COBOL statement opens. A rerun point opens it,
@@ -532,14 +532,14 @@ internal static class HostFile
     /// back through a file of its own), and a share mode that refused it would manufacture a failure no statement asked for.
     /// <see cref="FileOptions.None"/> and unbuffered, so the line is handed to the operating environment when it is written.</summary>
     internal static FileStream OpenRerunDevice(string hostPath) =>
-        new(hostPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
+        new HostStream(hostPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.None);
 
     /// <summary>The eighth role: the file of a message device (DESIGN-communication-facility §6 "Devices"), which a statement of the MCS opens, positions, writes and closes. Every run
     /// unit of the MCS may hold it at once, so it is <see cref="FileShare.ReadWrite"/>, and the store mutex orders their writes. It is unbuffered and
     /// <see cref="FileOptions.WriteThrough"/> (<c>FILE_FLAG_WRITE_THROUGH</c> on Windows, <c>O_SYNC</c> elsewhere): a write returns once its bytes and the size change it makes are on
     /// the medium.</summary>
     internal static FileStream OpenMessageDevice(string hostPath, FileMode mode) =>
-        new(hostPath, mode, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.WriteThrough);
+        new HostStream(hostPath, mode, FileAccess.Write, FileShare.ReadWrite, bufferSize: 1, FileOptions.WriteThrough);
 
     /// <summary>The directory sync:
     /// make the creations and removals of names in <paramref name="directory"/> durable,
@@ -582,7 +582,7 @@ internal static class HostFile
     {
         string path = Path.Combine(directory, $"wiseowl-cobol-sort-{Environment.ProcessId}-{Guid.NewGuid():N}.tmp");
         bool windows = OperatingSystem.IsWindows();
-        var fs = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, bufferBytes,
+        var fs = new HostStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, bufferBytes,
             windows ? FileOptions.DeleteOnClose : FileOptions.None);
         if (!windows)
         {
@@ -626,7 +626,7 @@ internal static class HostFile
     /// literal here: a writer whose record locks are published to other run units through this
     /// handle reads as well as writes (<c>SequentialConnector.HostAccess</c>).</para></summary>
     public static Stream OpenConnectorWriteStream(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        WriteStreamOf(mode, share, (hostMode, options) => new FileStream(CreatedAt(hostPath, hostMode), hostMode, access,
+        WriteStreamOf(mode, share, (hostMode, options) => new HostStream(CreatedAt(hostPath, hostMode), hostMode, access,
             share, bufferSize: 1, options));
 
     /// <summary>The one decision of <see cref="OpenConnectorWriteStream"/> (the repositioning <see cref="SharedAppendStream"/>

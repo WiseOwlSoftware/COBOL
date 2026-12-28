@@ -310,6 +310,33 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     public RecordExtents FixedFormExtents(string record) =>
         new RecordExtents([.. FixedAt], [.. Enumerable.Range(0, FixedAt.Length).Select(k => (int)Math.Min(int.MaxValue, MaxExtent(k)))], this) { Padded = true }.Of(record.Length);
 
+    /// <summary>The extent table the take step (<see cref="Decompose"/> of a record without a table) gives <paramref name="record"/>: what a READ makes of a record of a file that
+    /// keeps no table, so that the record is divided the same way wherever it goes next. Null for a table of variable-length elements, whose number of occurrences the
+    /// characters do not say.</summary>
+    /// <param name="record">The characters of the record as the file holds them.</param>
+    internal RecordExtents? TakenExtents(string record)
+    {
+        if (ElementsHoldComponents) return null;
+        var lengths = new int[FixedAt.Length];
+        long excess = Math.Max(0, record.Length - FixedTotal);
+        for (int k = 0, at = 0, fixedDone = 0; k < lengths.Length; k++)
+        {
+            at += FixedAt[k] - fixedDone;
+            fixedDone = FixedAt[k];
+            lengths[k] = Math.Clamp(ComponentTake(k, record, at, ref excess, recorded: null, fixedForm: false, out _), 0, Math.Max(0, record.Length - at));
+            at += lengths[k];
+        }
+        return new RecordExtents([.. FixedAt], lengths, this);
+    }
+
+    /// <summary>A record that came without a table and was filled (<see cref="RecordExtents.End"/>) as it was before the fill, without a table: the form each description divides.</summary>
+    private static void Unfilled(ref string record, ref RecordExtents? extents)
+    {
+        if (extents is not { End: { } end }) return;
+        record = record[..Math.Min(end, record.Length)];
+        extents = null;
+    }
+
     /// <summary>Whether <paramref name="other"/> divides every record as this layout does: the same components, of the same units and largest sizes, at the same places.</summary>
     /// <param name="other">The layout of another record description.</param>
     public bool DividesAs(CobolContiguousLayout other) =>
@@ -344,6 +371,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     public CobolVarGroup Decompose(string record, RecordExtents? extents = null, bool fixedForm = false,
                                    int count = int.MaxValue)
     {
+        Unfilled(ref record, ref extents);
         if (ElementsHoldComponents)
             return (Stated(record, extents) ?? AtCount(fixedForm || InFixedForm(extents) ? Odo.Max : count)).Decompose(record, extents, fixedForm);
         var recorded = Recorded(record, extents);
@@ -386,6 +414,7 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// known.</param>
     public int Position(string record, int fixedOffset, RecordExtents? extents = null)
     {
+        Unfilled(ref record, ref extents);
         if (ElementsHoldComponents)
             return (Stated(record, extents) ?? AtCount(Odo.Max)).Position(record, fixedOffset, extents);
         record ??= "";

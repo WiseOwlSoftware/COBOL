@@ -144,9 +144,27 @@ public sealed class FixedFormRecordTests
     {
         var wider = new CobolContiguousLayout(3, [0, 3], [1, 1], [10L, 8L]);
         var (image, extents) = Sent("AAA", "KEY", "CCCC");
-        Assert.Equal("AAA       KEYCCCC      ", CobolSort.GivingForm(new TransferRecord(image, extents), [wider, Pb1562], 23, national: false).Image);
+        Assert.Equal("AAA       KEYCCCC      ", CobolSort.GivingForm(new TransferRecord(image, extents), [wider], [Pb1562], 23, national: false).Image);
         const string form = "AAA      KEYCCCC    ";
-        Assert.Equal("AAAKEYCCCC", CobolSort.GivingForm(new TransferRecord(form, Pb1562.FixedFormExtents(form)), [Pb1562], -1, national: false).Image);
-        Assert.Equal("plain     ", CobolSort.GivingForm(TransferRecord.Undivided("plain"), [], 10, national: false).Image);
+        Assert.Equal("AAAKEYCCCC", CobolSort.GivingForm(new TransferRecord(form, Pb1562.FixedFormExtents(form)), [], [Pb1562], -1, national: false).Image);
+        Assert.Equal("plain     ", CobolSort.GivingForm(TransferRecord.Undivided("plain"), [], [], 10, national: false).Image);
+    }
+
+    /// <summary>A record that came without a table is divided before the fill, "beginning with the first character position after the last character in the record"
+    /// (§2023:14.9.40.4 GR7): the characters of the fill are no item's, in memory, in a run file and in the GIVING file's form.</summary>
+    [Fact]
+    public void ARecordWithoutATable_IsDividedBeforeTheFill()
+    {
+        var layout = new CobolContiguousLayout(3, [1], [1], [6L]);   // X, X DYNAMIC LIMIT 6, XX
+        var filled = CobolSort.FillTo(TransferRecord.Undivided("cabc33"), 9, national: false);
+        Assert.Equal("cabc33   ", filled.Image);
+        Assert.Equal(4, layout.Position(filled.Image, 1, filled.Extents));
+        var carrier = layout.Decompose(filled.Image, filled.Extents);
+        Assert.Equal(("c33", "abc"), (carrier.Fixed, carrier.Dyn(0)));
+        Assert.Equal("cabc   33", CobolSort.GivingForm(filled, [layout], [], 9, national: false).Image);     // the fixed form
+        Assert.Equal("cabc33", CobolSort.GivingForm(filled, [], [layout], -1, national: false).Image);       // a line
+        var framed = CobolSort.GivingForm(filled, [], [layout], 0, national: false);
+        Assert.Equal(["abc", "33"], [layout.Decompose(framed.Image, framed.Extents).Dyn(0), layout.Decompose(framed.Image, framed.Extents).Fixed[1..]]);
+        Assert.Null(CobolSort.GivingForm(filled, [], [], 0, national: false).Extents);                       // no description to divide it: a frame takes no table
     }
 }

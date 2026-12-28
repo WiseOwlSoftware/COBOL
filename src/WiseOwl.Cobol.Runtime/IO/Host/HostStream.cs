@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+namespace WiseOwl.Cobol.Runtime.IO.Host;
+
+/// <summary>A stream on a host file, the type every role of <see cref="HostFile"/> opens. What the operating environment refuses while
+/// the file is open leaves it as an <see cref="IOException"/> and as nothing else, so one catch at a statement's boundary with the medium gives every refusal its
+/// I-O status (§2023:9.1.13.6). <see cref="FileStream"/> raises some of them as other types: a write past the largest file the
+/// process may make is an <see cref="ArgumentOutOfRangeException"/>, and one the host no longer permits an <see cref="UnauthorizedAccessException"/>
+/// (<see cref="HostFaultClassifier.IsRefusalOfAnotherType"/>).</summary>
+internal sealed class HostStream(string path, FileMode mode, FileAccess access, FileShare share, int bufferSize, FileOptions options)
+    : FileStream(path, mode, access, share, bufferSize, options)
+{
+    /// <inheritdoc/>
+    public override void Write(byte[] buffer, int offset, int count)
+    {
+        try { base.Write(buffer, offset, count); }
+        catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+    }
+
+    /// <inheritdoc/>
+    public override void Write(ReadOnlySpan<byte> buffer)
+    {
+        try { base.Write(buffer); }
+        catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+    }
+
+    /// <inheritdoc/>
+    public override void SetLength(long value)
+    {
+        try { base.SetLength(value); }
+        catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+    }
+
+    /// <inheritdoc/>
+    public override void Flush(bool flushToDisk)
+    {
+        try { base.Flush(flushToDisk); }
+        catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+    }
+
+    /// <inheritdoc/>
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        try { return base.Read(buffer, offset, count); }
+        catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+    }
+}

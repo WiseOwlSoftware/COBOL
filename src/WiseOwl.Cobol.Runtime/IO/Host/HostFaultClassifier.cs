@@ -60,6 +60,19 @@ internal static class HostFaultClassifier
     /// raw errno in <see cref="Exception.HResult"/>.</summary>
     internal const int UnixAlreadyExists = 17;
 
+    /// <summary>Whether <paramref name="failure"/>, raised by an operation on an open host file whose arguments are right, is the operating environment's refusal in a
+    /// type other than <see cref="IOException"/>: .NET raises the host's "file too large" as an <see cref="ArgumentOutOfRangeException"/> and a permission
+    /// the host took back as an <see cref="UnauthorizedAccessException"/>.</summary>
+    internal static bool IsRefusalOfAnotherType(Exception failure) => failure is ArgumentOutOfRangeException or UnauthorizedAccessException;
+
+    /// <summary>The refusal <paramref name="failure"/> (<see cref="IsRefusalOfAnotherType"/>) as the <see cref="IOException"/> every catch at the
+    /// medium's boundary reads, with the host's code: "file too large" (<see cref="IsFileSizeLimit"/>), or the code the refusal carries.</summary>
+    internal static IOException AsIOException(Exception failure) => new(failure.Message, failure)
+    {
+        HResult = failure is not ArgumentOutOfRangeException ? failure.HResult
+            : OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : UnixFileTooLarge,
+    };
+
     /// <summary>The one host classification of a WRITE failure as the medium's boundary: did
     /// the operating environment refuse to store bytes because the medium is full, a quota is exhausted, or the
     /// file has reached the largest size the host allows? That is the manner in which WiseOwl COBOL defines the
