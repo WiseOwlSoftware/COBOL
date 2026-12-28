@@ -475,7 +475,7 @@ internal static class UsageCollectionPass
         /// statement that can place a negative sign over a zero result (§2023:14.9.25.4 GR6d.2.a, §1985:VI.6.19.4 GR4b.1), the input
         /// of <c>StorageFormPass</c>'s computed promotion. Every statement whose text stores by those rules is bound to a
         /// <see cref="BoundMove"/> (the explicit MOVE, MOVE CORRESPONDING's pairs, READ and RETURN INTO, WRITE, REWRITE and
-        /// RELEASE FROM, INITIALIZE's REPLACING moves), so this one visit sees them all.</summary>
+        /// RELEASE FROM, INITIALIZE's REPLACING moves) or names the one it makes (PERFORM VARYING, <see cref="VaryingLevel.InitialMove"/>), so this one method sees them all.</summary>
         private void SignStores(BoundMove move)
         {
             for (int i = 0; i < move.Targets.Count; i++)
@@ -489,7 +489,13 @@ internal static class UsageCollectionPass
             switch (ctl)
             {
                 case PerformTimes x: Op(x.Count); break;
-                case PerformVarying x: foreach (var lvl in x.Levels) SetT(lvl.Var); break;
+                case PerformVarying x:
+                    foreach (var lvl in x.Levels)
+                    {
+                        SetT(lvl.Var);
+                        if (lvl.Var is SetPlaceTarget { Place: var variable }) SignStores(lvl.InitialMove(variable));
+                    }
+                    break;
                 default: break;
             }
         }

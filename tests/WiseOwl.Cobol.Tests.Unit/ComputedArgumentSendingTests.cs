@@ -38,10 +38,10 @@ public sealed class ComputedArgumentSendingTests
         Assert.True(CobolArgAdapt.WithValueSending(evaluated).Sending!.Value.Computed);
     }
 
-    /// <summary>An SDIDI value is computed (the cell of <c>CobolArgAdapt.SdidiValue</c> is a number at a scale).</summary>
+    /// <summary>An SDIDI value is computed (the cell of <c>CobolArgAdapt.ComputedValue</c> is a number at a scale).</summary>
     [Fact]
     public void AnSdidiValueIsComputed() =>
-        Assert.True(CobolArgAdapt.SdidiValue(CobolPassMode.Content, CobolDec.From(125, 2), SignEncoding.Ibm).Sending!.Value.Computed);
+        Assert.True(CobolArgAdapt.ComputedValue(CobolPassMode.Content, CobolExact.FromDec(CobolDec.From(125, 2)), SignEncoding.Ibm).Sending!.Value.Computed);
 
     /// <summary>A character value (a boolean expression's text, an alphanumeric function) is the representation itself.</summary>
     [Fact]

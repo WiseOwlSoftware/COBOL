@@ -86,9 +86,11 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
 
     private bool Comma => num.UnitDecimalPointIsComma;
 
-    private EmitExpr CallText(BoundIntrinsicCall ic) => Describes(ic)
-        ? FieldText(CallField(ic))
-        : ValueText(num.Render(ic, ReceiverContext.None, keepWide: true));
+    private EmitExpr CallText(BoundIntrinsicCall ic)
+    {
+        using var arithmetic = num.Context.InOperationArithmetic(ic);   // the intake of the value reads the mode too
+        return Describes(ic) ? FieldText(CallField(ic)) : ValueText(num.Render(ic, ReceiverContext.None, keepWide: true));
+    }
 
     /// <summary>A held value is shown and described as the expression it was computed from: by its value, or by the fixed digits its function gives it
     /// (<see cref="FunctionDeviceForm.FixedDigits"/>). A function whose temporary is a copy of an argument's item is not held as a value where its text is read
@@ -142,9 +144,12 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
     /// mode's intermediate (§2023:15.4.1), into which the operand lift rounds it.</summary>
     private bool HoldsMoreThanSdidi(NumX x) => !num.StandardDecimal && num.LiftRounds(x.Carrier) && (x.Carrier is UnsignedWideCarrier || x.Digits > 0);
 
-    /// <summary>The <c>FunctionValueField</c> a call evaluates to, as a C# expression.</summary>
+    /// <summary>The <c>FunctionValueField</c> a call evaluates to, as a C# expression, by the arithmetic of the function's own operation: §2002:8.8.1.3 names "certain integer and
+    /// numeric functions" beside the arithmetic expression, so <c>DISPLAY FUNCTION ABS (F + 0.1)</c> over a FLOAT-LONG item is native under ARITHMETIC IS STANDARD wherever the
+    /// function stands.</summary>
     private EmitExpr CallField(BoundIntrinsicCall ic)
     {
+        using var arithmetic = num.Context.InOperationArithmetic(ic);
         if (Describes(ic))
         {
             // A MAX or MIN whose arguments are compared as strings has a string result and no numeric temporary.

@@ -41,7 +41,7 @@
   cut an SDIDI value (a numeric function that returned one, or a STANDARD-DECIMAL expression) to the 6 fraction digits
   it would have without a receiving item, before any formal could (`0.0001` is not sent as `0000100`, nor the value 2 as `2000000`). GR9 moves the argument "without
   conversion" and fills a numeric formal by a COMPUTE "without the ROUNDED phrase", so only the formal cuts the value: it
-  crosses at its own exponent <!-- maintainers: `CobolArgAdapt.SdidiValue`; `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3677_format1_sdidi_function_value` -->.
+  crosses at its own exponent <!-- maintainers: `CobolArgAdapt.ComputedValue`; `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3677_format1_sdidi_function_value` -->.
   **A numeric function's value reaches a numeric or character formal as its VALUE**: §2023:15.4.1
   leaves "the characteristics and representation of the returned value" to the implementor under native arithmetic, so GR9's
   first regime has no image of it to move "without conversion", and the value is the sender exactly as in the second regime and

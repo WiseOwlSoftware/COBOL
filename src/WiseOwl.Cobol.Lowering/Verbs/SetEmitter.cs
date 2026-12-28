@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The SET-family emitter (a real collaborator over the per-unit
 /// <see cref="EmitContext"/>): SET … TO / UP-DOWN BY / pointer F4 senders / OCCURS-DYNAMIC capacity /
-/// condition-names TO TRUE, plus the one SET-target store/augment pair PERFORM VARYING and SEARCH ride.</summary>
+/// condition-names TO TRUE, plus the initialization and the augment of what PERFORM VARYING and SEARCH vary.</summary>
 internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, PtrEmitter ptr, MoveEmitter move,
     ReceiverBracketEmitter brackets, DebugTriggerEmitter debug)
 {
@@ -139,18 +139,15 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
         return body.ToImmutable();
     }
 
-    /// <summary>The one store into a SET-style target (SET Formats 1 and 2's receivers through <see cref="SetNodes.Indexes"/>, and PERFORM VARYING's
-    /// initialization): an index-name field or index data item takes the integer value unchanged (§2023:14.9.39.4 GR2a/2b, an index is its occurrence number,
-    /// <see cref="SetNodes.Occurrence"/>); a numeric data item "is set to the occurrence number" (GR2c), which asks for no store but its PICTURE's, so it is the
-    /// arithmetic store with truncation (<see cref="NumericStoreEmitter.StoreArith"/>), the one store that also takes the decimal or binary64 value a PERFORM VARYING FROM
-    /// delivers.
+    /// <summary>The one store of an occurrence number into a SET receiver (Formats 1 and 2, through <see cref="SetNodes.Indexes"/>): an index-name field or index data
+    /// item takes the integer value unchanged (§2023:14.9.39.4 GR2a/2b, an index is its occurrence number, <see cref="SetNodes.Occurrence"/>); a numeric data item "is
+    /// set to the occurrence number" (GR2c), which asks for no store but its PICTURE's, so it is the arithmetic store with truncation
+    /// (<see cref="NumericStoreEmitter.StoreArith"/>). A PERFORM VARYING FROM operand is no occurrence number: <see cref="Initialize"/>.
     /// <para>Precondition, <paramref name="value"/> shall already have come through the landing (<see cref="SetNodes"/>)
     /// when the target is an index: the integrality (§2023:14.9.39.4 GR2a.1.a) and implementor-range
     /// (GR2 a) 1. b / §2023:13.18.38.4 GR2) guards are stated over the value before it reaches the <c>long</c> carrier,
     /// so they cannot be applied here, by the time this renders, a fraction and a 64-bit overflow are already
-    /// gone. Both of this method's callers land first (<see cref="EmitSetTo"/>, and
-    /// <c>ControlFlowEmitter.InitVaryingTarget</c> for PERFORM VARYING's FROM, which §2023:13.18.38.4 GR2 names
-    /// alongside SET); a new caller has to do the same. The landing hands back a range-checked <c>long</c>, so an index target stores it AS IS, no
+    /// gone. <see cref="EmitSetTo"/> and <see cref="EmitSetUpDown"/> land first; a new caller has to do the same. The landing hands back a range-checked <c>long</c>, so an index target stores it AS IS, no
     /// narrowing, and never a C# cast (a cast here would wrap anything that bypassed the
     /// landing; without one, a caller that did bypass it fails to compile instead).</para></summary>
     public ImmutableArray<EmitStmt> StoreSetTarget(BoundSetTarget t, NumX value)
@@ -162,13 +159,20 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
         return [SetNodes.Occurrence(tree.Builder, tree.Places, t, NumericRenderer.AlignNode(value, 0))];
     }
 
-    /// <summary>The augment of a SET-style target by ±amount (shared by SET UP/DOWN BY, PERFORM VARYING and
-    /// SEARCH's varied item, §2023:14.9.37.4 GR3 b)/c)): index-name / index data item → the guarded occurrence-number augment; a
-    /// numeric data item → an in-place add through its PICTURE store (legal as a VARYING induction variable,
-    /// §2023:14.9.28.4 GR13). A plain <c>SET</c> UP/DOWN on a numeric item is invalid COBOL and is refused at
-    /// bind (§2023:14.9.39.2 Format 2's receiving operand is index-name-3; COBOL2112), not left to a later validator:
-    /// the statement would otherwise compile and
-    /// run. The numeric arm survives because PERFORM VARYING and SEARCH reach this same augment.
+    /// <summary>A numeric induction variable of PERFORM VARYING set to its FROM operand. §2023:14.9.28.4 GR12 makes the initialization value of an identifier "the content of the
+    /// data item referenced by that identifier" and GR13 a sets the variable to it (§1985:VI.6.21.4 GR10d: "is set to literal-1 or the current value of the data item"): one item takes the content of
+    /// another and nothing is computed, so it is the elementary MOVE (<see cref="VaryingLevel.InitialMove"/>) at every edition and in every arithmetic mode. A FLOAT-LONG variable takes the binary64
+    /// nearest to 0.1, as <c>MOVE 0.1 TO F</c> stores it, not the truncation of an arithmetic statement's transfer. The caller places the receiver's accessors.</summary>
+    /// <param name="variable">The induction variable.</param>
+    /// <param name="level">The level whose FROM operand it takes.</param>
+    public ImmutableArray<EmitStmt> Initialize(Place variable, VaryingLevel level)
+    {
+        using var arithmetic = ctx.NativeArithmeticOperation.Push(false);   // no operation of the PERFORM's
+        return move.EmitReceiver(level.InitialMove(variable), 0);
+    }
+
+    /// <summary>The augment of the item PERFORM VARYING or SEARCH VARYING varies (§2023:14.9.28.4 GR13, §2023:14.9.37.4 GR3 b and c): index-name / index data item → the
+    /// guarded occurrence-number augment; a numeric data item → the addition of <paramref name="amount"/> to it (<see cref="NumericStoreEmitter.StoreSum(Place, BoundExpr)"/>).
     /// <para>The index arms are guarded. §2023:14.9.39.4 GR4a and §2023:13.18.38.4 GR2 (which names
     /// PERFORM VARYING and SEARCH beside SET as the three statements that may modify an index) make a result
     /// "outside the range of the values allowed by the implementor" the EC-RANGE-INDEX case with the receiving
@@ -182,15 +186,14 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// <para>The numeric-data-item arm is deliberately not guarded: §2023:14.9.28.4 GR13's induction variable is a
     /// PICTURE store with its own §2023:14.7 size rules, and no index exists to be out of range.</para></summary>
     /// <param name="t">The index-name or data item to augment.</param>
-    /// <param name="down">True for DOWN BY, which subtracts the amount.</param>
-    /// <param name="amount">The value written after BY.</param>
+    /// <param name="amount">The value written after BY, or SEARCH's 1.</param>
     /// <param name="detail">The statement this augment belongs to, for the EC-RANGE-INDEX detail, every caller
     /// names its own verb so the diagnostic reads as the user's statement, not as "SET".</param>
-    public ImmutableArray<EmitStmt> AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)
+    public ImmutableArray<EmitStmt> AugmentSetTarget(BoundSetTarget t, BoundExpr amount, string detail)
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
-            return numericStore.StoreSum(p, down ? "-" : "+", amount);
-        return [SetNodes.Augment(ctx, t, down, amount, detail)];
+            return numericStore.StoreSum(p, amount);
+        return [SetNodes.Augment(ctx, t, down: false, num.RenderOperandLike(amount), detail)];
     }
 
     /// <summary>The only difference between the two arms, asked by <see cref="SetNodes.Conditions"/>. §2023:14.9.39.4 GR6 stores

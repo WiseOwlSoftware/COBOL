@@ -122,13 +122,14 @@ public sealed class StatementGuardTests : WiseOwlCobolTestBase
         Assert.False(raised.IsProcessedBy("EC-BOUND-PTR EC-LOCALE-INVALID"));
     }
 
-    /// <summary>§2023:14.7.4.3 GR7 keeps the resultant whether or not checking is enabled, so its condition is taken by a statement that does not enable its name.</summary>
+    /// <summary>§2023:14.7.4.3 GR7's condition is EC-SIZE-TRUNCATION, and a condition is raised only where checking for it is enabled (§2023:14.6.13.1.1).</summary>
     [Fact]
-    public void ASizeError_IsTakenByItsName_AndTheProhibitedInexactOneAlways()
+    public void ASizeError_IsTakenByItsName_TheProhibitedInexactOneToo()
     {
         Assert.True(CobolSizeError.ZeroDivide().IsTakenBy("EC-SIZE-OVERFLOW EC-SIZE-ZERO-DIVIDE"));
         Assert.False(CobolSizeError.ZeroDivide().IsTakenBy("EC-SIZE-OVERFLOW"));
-        Assert.True(CobolSizeError.ProhibitedInexact().IsTakenBy("EC-SIZE-OVERFLOW"));
+        Assert.False(CobolSizeError.ProhibitedInexact().IsTakenBy("EC-SIZE-OVERFLOW"));
+        Assert.True(CobolSizeError.ProhibitedInexact().IsTakenBy("EC-SIZE-OVERFLOW EC-SIZE-TRUNCATION"));
     }
 
     /// <summary>The termination names the statement the status names (§2023:15.32.3 RV2, entered only with WITH LOCATION) and is marked processed.</summary>
