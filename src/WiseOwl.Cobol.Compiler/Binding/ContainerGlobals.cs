@@ -92,6 +92,6 @@ internal sealed class ContainerGlobals(DataBinder container)
     /// <summary>Whether a contained program's statement can ask a place of <paramref name="item"/>: an item of <see cref="DataForests.GlobalPlaceableItems"/>, or the register of a CAPACITY phrase this program
     /// can name. Asked when every element of the group is bound.</summary>
     internal bool Reaches(DataItem item) =>
-        (_reachable ??= container.Forests.GlobalPlaceableItems().Concat(container.Symbols.CapacityRegisters.ReferenceableRegisters).ToHashSet(ReferenceEqualityComparer.Instance as IEqualityComparer<DataItem>))
+        (_reachable ??= container.Forests.GlobalPlaceableItems().Concat(container.Symbols.CapacityRegisters.ReferenceableRegisters).ToHashSet<DataItem>(ReferenceEqualityComparer.Instance))
             .Contains(item);
 }

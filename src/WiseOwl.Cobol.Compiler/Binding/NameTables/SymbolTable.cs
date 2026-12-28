@@ -57,13 +57,13 @@ public sealed class SymbolTable
             d => data.Constants.BindDeclaredConstant(d, demanded: true), NearerNameHides);
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameHides);
         QualifierChains = new QualifierChains(Communication, Files);
-        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types, name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.Items));
+        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types, name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Items));
         ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.State.Forest,
-            name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.Conditions));
+            name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Conditions));
         Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains, NearerNameHides,
-            name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.Indexes.Select(index => (index, n.Depth))));
+            name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Indexes.Select(index => (index, n.Depth))));
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
-            () => data.Oo.BoundMethods.Select(static m => m.DataScope), name => data.State.Inherited.Named(name).SelectMany(static n => n.Declared.CapacityTables));
+            () => data.Oo.BoundMethods.Select(static m => m.DataScope), name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.CapacityTables));
         NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Screens, data.State.Inherited);
         Declared = new Declarations(this, data);
     }

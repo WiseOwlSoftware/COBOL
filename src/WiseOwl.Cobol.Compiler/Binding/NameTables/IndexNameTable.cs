@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// containing program, whose GLOBAL tables §2023:8.4.6.2.3 makes visible: "the scope of an index-name is identical to that of
 /// the data-name that names the table"). Keyed by the declaration (the pair name and table, <see cref="IndexDeclaration"/>),
 /// never by spelling alone: two tables that each declare <c>INDEXED BY IX</c> are two declarations.</summary>
-internal sealed class IndexNameTable(Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>>? inherited = null)
+internal sealed class IndexNameTable(Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>?>? inherited = null)
 {
-    private readonly ElementNames<(IndexDeclaration Decl, int Depth)> _byName = new(inherited ?? (static _ => []), static (list, declaration) => list.Add(declaration));
+    private readonly ElementNames<(IndexDeclaration Decl, int Depth)> _byName = new(inherited ?? (static _ => null), static (list, declaration) => list.Add(declaration));
 
     /// <summary>Records a declaration <paramref name="depth"/> containment levels out (0 for this scope's own).</summary>
     public void Add(CobolName name, IndexDeclaration decl, int depth) => _byName.Add(name, (decl, depth));

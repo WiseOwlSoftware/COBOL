@@ -71,10 +71,13 @@ public sealed class InheritedGlobals
     }
 
     /// <summary>The declarations of <paramref name="name"/> in the GLOBAL records of the containing programs, the nearest first, each with its containment distance. A name this unit declares hides a container's
-    /// (§2023:8.4.6.2.1 GR3) at the reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>), never by being left out here.</summary>
-    internal IEnumerable<(GlobalDeclarations Declared, int Depth)> Named(CobolName name)
+    /// (§2023:8.4.6.2.1 GR3) at the reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>), never by being left out here. Null while no containing program is known: an outermost program has none, and a contained one's
+    /// is known when <see cref="InheritStep.Seed"/> has run.</summary>
+    internal IEnumerable<(GlobalDeclarations Declared, int Depth)>? Named(CobolName name) => Container is null ? null : NamedInContainers(name);
+
+    private IEnumerable<(GlobalDeclarations Declared, int Depth)> NamedInContainers(CobolName name)
     {
-        if (Container?.MayName(name) != true) yield break;
+        if (!Container!.MayName(name)) yield break;
         int depth = 1;
         foreach (var container in Containers)
         {

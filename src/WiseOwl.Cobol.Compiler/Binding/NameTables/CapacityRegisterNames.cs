@@ -20,7 +20,7 @@ internal sealed record CapacityRegisterCandidates(IReadOnlyList<DataItem> Tables
 /// are the facts it reads, so it holds no binder.</summary>
 internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, Func<Scope> activeScope,
     Action<Passes.PassPhase, string> require, Func<IEnumerable<OoMethodDataScope>> methodScopes,
-    Func<CobolName, IEnumerable<DataItem>> inherited)
+    Func<CobolName, IEnumerable<DataItem>?> inherited)
 {
     /// <summary>The named OCCURS DYNAMIC <c>CAPACITY IN data-name-3</c> registers this element sees, by name: a list of the owning
     /// dynamic tables per name, nearest declaring source element first. The register is implicitly defined at the

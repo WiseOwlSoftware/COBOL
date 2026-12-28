@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <see cref="SymbolTable.IdentifyConditionName"/> asks it, and the cross-class rules (the nearer declaration of another class, the
 /// COBOL-85 data-name set) stay the element's.</summary>
 internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, TypeNames types, DataNames dataNames,
-    QualifierChains qualifiers, ForestSlice forest, Func<CobolName, IEnumerable<Condition88>> inherited)
+    QualifierChains qualifiers, ForestSlice forest, Func<CobolName, IEnumerable<Condition88>?> inherited)
 {
     /// <summary>The level-88 condition-names of this source element and the GLOBAL ones a container offered → the conditions of
     /// that name (a list: one name may be declared under several conditional variables and told apart by qualification).</summary>

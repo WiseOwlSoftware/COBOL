@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// takes the reference (<paramref name="nearerHides"/>, <see cref="SymbolTable.NearerNameHides"/>).</summary>
 internal sealed class IndexNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types,
     QualifierChains chains, Func<string, IReadOnlyList<string>, int, bool> nearerHides,
-    Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>> inherited)
+    Func<CobolName, IEnumerable<(IndexDeclaration Decl, int Depth)>?> inherited)
 {
     /// <summary>This element's index-names: its own INDEXED BY declarations and the GLOBAL tables' declarations of every containing
     /// program (§2023:8.4.6.2.3), which join when the name is looked up (<see cref="ElementNames{T}"/>). A METHOD's own are its

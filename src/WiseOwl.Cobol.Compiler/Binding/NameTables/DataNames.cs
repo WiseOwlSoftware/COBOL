@@ -22,7 +22,7 @@ internal readonly record struct DataEntryPlace(IReadOnlyList<Core.DataDescriptio
 /// members added) and the §2023:8.4.6.2.1 GR3 nearest-declaring narrowing (<see cref="NearestDeclaring{T}"/>). The element's table
 /// composes it (<see cref="SymbolTable.DataNames"/>); its typed funnels (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>
 /// and its siblings) ask it, and it enters each entry through the element's <see cref="ElementEntries"/>.</summary>
-internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types, Func<CobolName, IEnumerable<DataItem>> inherited)
+internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, TypeNames types, Func<CobolName, IEnumerable<DataItem>?> inherited)
 {
     /// <summary>
     /// Every named data item of this source element and every GLOBAL one a container offered, keyed by data-name → the items
