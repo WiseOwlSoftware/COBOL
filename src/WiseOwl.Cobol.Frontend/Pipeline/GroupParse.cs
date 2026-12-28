@@ -274,9 +274,9 @@ internal sealed class GroupParse(FrontendOptions options)
     {
         var parser = CobolTokenStream.Parser(tokens, edition, cobolWordsMap);
         // An end marker or a division header the source forgot is carried by the stream, before anything asks where a line or an entry begins.
-        MissingProgramMarkers.InsertInto(tokens);
+        MissingProgramMarkers.InsertInto(tokens, cobolWordsMap);
         parser.MissingEndMarkers = MissingEndMarkers.InsertInto(tokens, edition, cobolWordsMap);
-        parser.MissingDivisionHeaders = MissingDivisionHeaders.InsertInto(tokens, edition);
+        parser.MissingDivisionHeaders = MissingDivisionHeaders.InsertInto(tokens, edition, cobolWordsMap);
         var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));
         // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each.

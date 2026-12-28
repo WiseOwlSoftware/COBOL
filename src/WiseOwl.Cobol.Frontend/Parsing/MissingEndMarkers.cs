@@ -96,15 +96,15 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
             missing.Reverse();
             open.RemoveRange(open.Count - count, count);
             found.Add(new(at, [.. missing.Select(static d => d.Marker)], before, Alone: endsText && missing is [{ Holds: false }]));
-            foreach (var definition in missing) inserted.AddRange(Marker(at, definition.Kind, WordOf(definition.Kind)!, definition.Name));
+            foreach (var definition in missing) inserted.AddRange(Marker(at, definition.Kind, definition.Name));
         }
     }
 
     /// <summary>The tokens of the end marker of a definition, each before the token <paramref name="at"/>.</summary>
-    private static IEnumerable<(int Before, IToken Token)> Marker(IToken at, int kind, string word, IToken? name)
+    internal static IEnumerable<(int Before, IToken Token)> Marker(IToken at, int kind, IToken? name)
     {
         yield return Put(CobolLexer.END, "END");
-        yield return Put(kind, word);
+        yield return Put(kind, WordOf(kind));
         if (name is not null) yield return Put(name.Type, WrittenSource.Of(name));
         yield return Put(CobolLexer.DOT, ".");
 
@@ -125,15 +125,17 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
         return true;
     }
 
-    /// <summary>The word that ends a definition of <paramref name="kind"/>, or null for a word that ends none of these.</summary>
-    private static string? WordOf(int kind) => kind switch
+    /// <summary>The word that ends a definition of <paramref name="kind"/>.</summary>
+    private static string WordOf(int kind) => kind switch
     {
         CobolLexer.CLASS => "CLASS",
         CobolLexer.FACTORY => "FACTORY",
         CobolLexer.OBJECT => "OBJECT",
         CobolLexer.INTERFACE => "INTERFACE",
         CobolLexer.METHOD => "METHOD",
-        _ => null,
+        CobolLexer.PROGRAM => "PROGRAM",
+        CobolLexer.FUNCTION => "FUNCTION",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
     /// <summary>The one report of the fault, at <see cref="At"/>.</summary>

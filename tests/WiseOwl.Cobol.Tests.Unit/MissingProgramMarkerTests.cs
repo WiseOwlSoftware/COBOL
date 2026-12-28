@@ -44,6 +44,10 @@ public sealed class MissingProgramMarkerTests : WiseOwlCobolTestBase
                 ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
         ["a program before one that asks for MODULE-NAME NESTED"] =
             (2023, Program("A") + Program("B", body: "DISPLAY FUNCTION MODULE-NAME (NESTED).") + "END PROGRAM B.|", ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
+        ["a program whose marker has a wrong word, before another"] =
+            (85, Program("A") + "END PROGRM A.|" + Program("B") + "END PROGRAM B.|", ["COBOL5506 END PROGRM A."], "PROGRM"),
+        ["a contained program whose marker has a wrong word"] =
+            (85, Program("A") + Program("B") + "END CALL B.|END PROGRAM A.|", ["COBOL5506 END CALL B."], "CALL"),
         ["a contained program"] =
             (85, Program("A", data: Global) + Program("B", body: "MOVE 1 TO G.") + "END PROGRAM A.|", ["COBOL2793 PROGRAM-ID. B."], "is contained in another source unit"),
         ["a contained program before its sibling"] =

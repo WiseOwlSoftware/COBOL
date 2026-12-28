@@ -132,7 +132,7 @@ internal static class EndMarkerPass
         var unit = new Unit(declared, (ParserRuleContext?)pid ?? fid!, pid is not null,
             (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null,
             [.. inside.Where(static s => s.Opens is not null).Select(static s => s.Opens!.Declared)]);
-        return shape.End?.programName() is { } marker && !VirtualTokens.IsVirtual(marker.Start)
+        return shape.End?.programName() is { } marker
             ? [new(unit, null), .. inside, new(null, marker)]
             : [new(unit, null), .. inside];
     }
