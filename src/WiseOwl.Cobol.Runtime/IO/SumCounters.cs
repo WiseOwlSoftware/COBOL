@@ -157,18 +157,14 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
     /// they fail identically.</summary>
     private void Accumulate(int sumId, SumAddition[] additions)
     {
-        for (int sizeErrors = _sums[sumId].Counter.Add(additions); sizeErrors > 0; sizeErrors--)
-            RaiseSizeError(sumId, "an addition into it is a size error (ISO §2023:13.18.54.4 GR3)");
+        int sizeErrors = _sums[sumId].Counter.Add(additions);
+        for (int k = 0; k < sizeErrors && SizeErrorRaisedAtAddition; k++)
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: an addition into sum counter {sumId + 1} is a size error (ISO §2023:13.18.54.4 GR3)");
     }
 
-    /// <summary>Raises the exception condition of a size error of counter <paramref name="sumId"/> outside a presentation. That is the 2014 and
-    /// later rule; §2002:13.16.52.3 GR3 stops at the size error indicator and GR4 raises when the item is presented (<see cref="Presentable"/>;
-    /// DialectBehavior.SumSizeErrorRaisedAtAddition).</summary>
-    private void RaiseSizeError(int sumId, string what)
-    {
-        if (DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition))
-            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: sum counter {sumId + 1}: {what}");
-    }
+    /// <summary>Whether a size error of a counter raises the exception condition outside a presentation: the 2014 and later rule. §2002:13.16.52.3 GR3
+    /// stops at the size error indicator, and GR4 raises when the item is presented (<see cref="Presentable"/>).</summary>
+    private bool SizeErrorRaisedAtAddition => DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition);
 
     /// <summary>Perform the additions <paramref name="group"/> owes when it is processed (its rolled totals) in the
     /// order they were registered, which is the edition's (the emitter's <c>ReportSumEmitter.CrossEngineAdditions</c>): from 2002 a
@@ -228,8 +224,8 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
     /// (§2023:13.18.54.4 GR9), so an amount past the counter's digits is the size error of that addition (GR3), at every reference while it is past them.</summary>
     private SumCounter Read(int id)
     {
-        if (_sums[id].Counter.ResultTooLarge)
-            RaiseSizeError(id, "the results of its addends added together are a size error (ISO §2023:13.18.54.4 GR3, GR9)");
+        if (_sums[id].Counter.ResultTooLarge && SizeErrorRaisedAtAddition)
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: the results of the addends of sum counter {id + 1}, added together, are a size error (ISO §2023:13.18.54.4 GR3, GR9)");
         return _sums[id].Counter;
     }
 
