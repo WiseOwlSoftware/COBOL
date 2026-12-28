@@ -211,8 +211,9 @@ public static class OoConformance
             var written = factory ? sources.Of(cls).factoryParagraph()?.implementsClause() : sources.Of(cls).objectParagraph()?.implementsClause();
             ParserRuleContext SiteOf(OoInterfaceSymbol iface) =>
                 written is not null && listed.Contains(iface) ? written : sources.Of(cls).classIdParagraph().className(0);
+            // Each interface answers for the prototypes it presents itself: those it inherits are the inherited interfaces', which the closure holds too.
             foreach (var iface in closure)
-                foreach (var proto in table.Names.AllPrototypes(iface))
+                foreach (var proto in iface.PresentedHere)
                 {
                     var first = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
                     // Every method of the class's interface is in it (§2023:9.3.8.2.1), so the prototype has its method when one of them conforms to it: the first
@@ -243,9 +244,8 @@ public static class OoConformance
                             conforms = false;
                             edition.Error(DiagnosticArms.InterfaceNotImplemented.ClassMethod, cls.DisplayName, impl.SourceName, err);
                         }
-                    // An inherited prototype is adapted where the closure reaches the interface that declares its member.
                     if (!conforms || table.IsSkeleton(cls)   // nothing emits a skeleton, so it has no adapter to emit
-                        || !listed.Contains(iface) || !ReferenceEquals(iface.Presenting(proto), iface)) continue;
+                        || !listed.Contains(iface)) continue;
                     // Conformant-but-covariant RETURNING: C# needs the explicit-implementation adapter, a question about
                     // the two C# types the returns project to, not about their COBOL descriptions: two ACTIVE-CLASS
                     // returns have the same description whatever classes they were written in (the pair rule is

@@ -611,6 +611,7 @@ public sealed class SymbolTable
     internal (int Declared, int Reached) DataNameDeclarationCounts(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return (0, 0);
+        if (qualifiers.Count == 0) return (candidates.Count, candidates.Count);
         int reached = 0;
         foreach (var c in candidates) if (QualifierChains.QualifierChainMatches(c, qualifiers)) reached++;
         return (candidates.Count, reached);

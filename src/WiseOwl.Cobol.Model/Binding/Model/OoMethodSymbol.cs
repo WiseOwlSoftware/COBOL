@@ -231,7 +231,15 @@ public sealed record OoMethodSymbol
 
     /// <summary>The method at the root of this one's override chain: the one reached through every <see cref="OverrideOf"/> that overrides
     /// nothing (this method itself when it overrides nothing). It declares the CLR member all of them share.</summary>
-    public OoMethodSymbol OverriddenRoot => OverrideOf is { } overridden ? overridden.OverriddenRoot : this;
+    public OoMethodSymbol OverriddenRoot
+    {
+        get
+        {
+            var root = this;
+            while (root.OverrideOf is { } overridden) root = overridden;
+            return root;
+        }
+    }
 
     /// <summary>Whether the method's CLR member is the runtime's of the standard class BASE: a method of BASE or of its interfaces, one that overrides it, and a method
     /// of its name and description in a class that does not inherit BASE (<see cref="OoStandardClasses.HasRuntimeMemberShape"/>). The member takes no parameter and

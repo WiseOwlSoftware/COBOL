@@ -135,12 +135,36 @@ public sealed class OoClassSymbol
     private readonly List<OoClassSymbol> _superclasses = [];
 
     /// <summary>Add a resolved superclass in INHERITS order (see <see cref="Superclasses"/>).</summary>
-    internal void AddSuperclass(OoClassSymbol superclass) => _superclasses.Add(superclass);
+    internal void AddSuperclass(OoClassSymbol superclass)
+    {
+        if (_settled) throw new InvalidOperationException($"class '{Name}' has its superclasses settled");
+        _superclasses.Add(superclass);
+    }
+
+    /// <summary>The superclass links of this class and of every class above it are final (written by the table that builds them, once it has linked and cut them). From here on the
+    /// <see cref="Lineage"/> of a class that has several ways up, and the arrangement of its copies (<see cref="CopiedSuperclasses"/>), are found once and kept.</summary>
+    internal void SettleLineage()
+    {
+        var pending = new Stack<OoClassSymbol>([this]);
+        while (pending.TryPop(out var c))
+        {
+            if (c._settled) continue;
+            c._lineage = c.IsLine() ? null : [.. LineageOf([c])];
+            c._settled = true;
+            foreach (var superclass in c._superclasses) pending.Push(superclass);
+        }
+    }
+
+    /// <summary>Whether the links of this class and of every class above it are final (<see cref="SettleLineage"/>).</summary>
+    internal bool LineageIsSettled => _settled;
+    private bool _settled;
+    private OoClassSymbol[]? _lineage;   // null for a line of single superclasses, which is read by walking it
 
     /// <summary>Drop every superclass link: a class on an INHERITS cycle (§2023:11.3.3 SR4), whose links the table cuts so
     /// every walk stays finite.</summary>
     internal void CutSuperclasses()
     {
+        if (_settled) throw new InvalidOperationException($"class '{Name}' has its superclasses settled");
         _superclasses.Clear();
         NoteInheritanceRefused();
     }
@@ -173,9 +197,12 @@ public sealed class OoClassSymbol
 
     /// <summary>Derive the emitted halves from <paramref name="ancestor"/>, a class of <see cref="Lineage"/> other than this one
     /// (see <see cref="EmittedBase"/>).</summary>
-    internal void DeriveFrom(OoClassSymbol ancestor) =>
+    internal void DeriveFrom(OoClassSymbol ancestor)
+    {
+        _arrangement = null;
         _emittedBase = !ReferenceEquals(ancestor, this) && Lineage().Contains(ancestor, ReferenceEqualityComparer.Instance) ? ancestor
             : throw new InvalidOperationException($"class '{Name}' cannot derive from '{ancestor.Name}', which it does not inherit");
+    }
 
     /// <summary>The classes whose definitions this class carries as a COPY (§2002:9.3.9 NOTE: "the subclasses are treated as if
     /// their source code had a copy of the superclass definitions"): every class of <see cref="Lineage"/>, in
@@ -183,11 +210,42 @@ public sealed class OoClassSymbol
     /// reaches by derivation. A diamond's shared class is on that lineage once, so its data is added once
     /// (§2002:11.2.3 GR4). Empty for a class with at most one superclass. The emitted derivation stacks the class's own type
     /// (position 0), then each copy in this order (position k is the k-th copy), then the emitted base.</summary>
-    public IReadOnlyList<OoClassSymbol> CopiedSuperclasses()
+    public IReadOnlyList<OoClassSymbol> CopiedSuperclasses() => _superclasses.Count < 2 ? [] : Arranged().Copies;
+
+    private CopyArrangement Arranged() => _settled ? _arrangement ??= Arrange() : Arrange();
+    private CopyArrangement? _arrangement;
+
+    /// <summary>The copies of a class of several superclasses in the order they are stacked, the position of each, and for each position the copies whose interfaces the type there implements.
+    /// <see cref="Rendered"/> is written once every method is bound (<see cref="RenderedBySlot"/>).</summary>
+    private sealed record CopyArrangement(IReadOnlyList<OoClassSymbol> Copies, IReadOnlyDictionary<OoClassSymbol, int> PositionOf, ILookup<int, OoClassSymbol> ImplementedAt)
     {
-        if (_superclasses.Count < 2) return [];
+        public IReadOnlyDictionary<MethodSlotKey, RenderedMethod>? Rendered { get; set; }
+    }
+
+    private CopyArrangement Arrange()
+    {
         var derived = new HashSet<OoClassSymbol>(EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
-        return [.. Lineage().Skip(1).Where(c => !derived.Contains(c))];
+        OoClassSymbol[] copies = [.. Lineage().Skip(1).Where(c => !derived.Contains(c))];
+        var positions = new Dictionary<OoClassSymbol, int>(ReferenceEqualityComparer.Instance);
+        for (int k = 0; k < copies.Length; k++) positions.Add(copies[k], k + 1);
+        // The highest copy in the lineage of each: its own position or the highest of its superclasses', which are asked before it.
+        var highest = new Dictionary<OoClassSymbol, int>(ReferenceEqualityComparer.Instance);
+        var pending = new Stack<(OoClassSymbol Class, bool Asked)>();
+        foreach (var copy in copies)
+        {
+            pending.Push((copy, false));
+            while (pending.TryPop(out var c))
+            {
+                if (highest.ContainsKey(c.Class)) continue;
+                if (c.Asked) highest.Add(c.Class, c.Class._superclasses.Select(s => highest[s]).Append(positions.GetValueOrDefault(c.Class, int.MaxValue)).Min());
+                else
+                {
+                    pending.Push((c.Class, true));
+                    foreach (var superclass in c.Class._superclasses) pending.Push((superclass, false));
+                }
+            }
+        }
+        return new(copies, positions, copies.ToLookup(c => highest[c]));
     }
 
     /// <summary>The copies whose interfaces the type at <paramref name="position"/> of this class's emitted derivation implements
@@ -197,83 +255,78 @@ public sealed class OoClassSymbol
     /// a class of its lineage is a copy stacked above it, which happens when this class derives from an ancestor that is not its
     /// first superclass; then on the highest such copy. Copies stack in lineage order, so in every other
     /// derivation each copy's ancestors stand below it and each copy implements its own.</summary>
-    public IEnumerable<OoClassSymbol> CopiesImplementedAt(int position)
-    {
-        var copies = CopiedSuperclasses();
-        for (int k = 1; k <= copies.Count; k++)
-        {
-            var ancestors = new HashSet<OoClassSymbol>(copies[k - 1].Lineage(), ReferenceEqualityComparer.Instance);
-            int at = k;
-            for (int above = 0; above < k - 1; above++)
-                if (ancestors.Contains(copies[above])) { at = above + 1; break; }
-            if (at == position) yield return copies[k - 1];
-        }
-    }
+    public IEnumerable<OoClassSymbol> CopiesImplementedAt(int position) => _superclasses.Count < 2 ? [] : Arranged().ImplementedAt[position];
 
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
     /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
     /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
     /// inspects before the copied class defines a method of the same CLR member (<see cref="MethodSlotKey"/>; §2002:9.3.5 GRL2.2 binds that one first). With the first
     /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
-    public bool CopyRenders(int position, OoMethodSymbol m)
-    {
-        var copied = CopiedSuperclasses()[position - 1];
-        var derived = new HashSet<OoClassSymbol>(EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
-        foreach (var c in Lineage())
-        {
-            if (ReferenceEquals(c, copied)) return true;
-            if (derived.Contains(c) && c.OwnMethod(m.Slot) is not null) return false;
-        }
-        throw new InvalidOperationException($"class '{Name}' carries '{copied.Name}', which is not on its lineage");
-    }
+    public bool CopyRenders(int position, OoMethodSymbol m) =>
+        Rendered(position, m.Slot) is { } first && ReferenceEquals(first.Host, this) && first.Position == position;
 
     /// <summary>The method a C# base call made in the definition at <paramref name="position"/> of this class's emitted derivation
     /// (0: the class's own type; k: its k-th copy) runs for the CLR member <paramref name="slot"/>: the nearest copy below
     /// that renders it, else the emitted base's (C# dispatch below the copies follows <see cref="Lineage"/>), or null.</summary>
-    public OoMethodSymbol? BaseCallReach(int position, MethodSlotKey slot)
-    {
-        var copies = CopiedSuperclasses();
-        for (int k = position + 1; k <= copies.Count; k++)
-            if (copies[k - 1].OwnMethod(slot) is { } m && CopyRenders(k, m)) return m;
-        return EmittedBase?.Lineage().Select(c => c.OwnMethod(slot)).FirstOrDefault(static m => m is not null);
-    }
+    public OoMethodSymbol? BaseCallReach(int position, MethodSlotKey slot) => Rendered(position + 1, slot)?.Method;
 
     /// <summary>The method a C# call on <c>this</c> made in the definition at <paramref name="position"/> of this class's emitted derivation (0: the class's own type; k: its k-th
     /// copy) names for the CLR member <paramref name="slot"/>: the definition's own when it renders one (a copy renders what <see cref="CopyRenders"/> says), else what a
     /// base call made there reaches (<see cref="BaseCallReach"/>), or null. C# dispatch then runs the object's override (§2023:8.4.3.8.4 GR1: SELF is the object).</summary>
-    public OoMethodSymbol? SelfCallReach(int position, MethodSlotKey slot)
-    {
-        if (position == 0)
-        {
-            if (OwnMethod(slot) is { } own) return own;
-        }
-        else if (CopiedSuperclasses()[position - 1].OwnMethod(slot) is { } copied && CopyRenders(position, copied)) return copied;
-        return BaseCallReach(position, slot);
-    }
+    public OoMethodSymbol? SelfCallReach(int position, MethodSlotKey slot) => Rendered(position, slot)?.Method;
 
-    /// <summary>The methods the types of this class's emitted derivation render, from the type at <paramref name="position"/> (0: the class's own type; k: its k-th copy) down
-    /// through the emitted bases, each with the position of its type in the derivation of the class that is there. The first of a CLR member is what
-    /// <see cref="SelfCallReach"/> answers for it, and the next one below a method what <see cref="BaseCallReach"/> answers there, for every member of the derivation in one walk.</summary>
-    public IEnumerable<(int Position, OoMethodSymbol Method)> RenderedMethods(int position)
+    /// <summary>The definition of the CLR member <paramref name="slot"/> that the types of this class's emitted derivation render first, from the type at <paramref name="position"/>
+    /// (0: the class's own type; k: its k-th copy) down through the emitted bases, or null: what C# dispatch from there runs. A copy stands above the emitted base, so it renders a
+    /// method of its class only where no class of the emitted base's lineage that <see cref="Lineage"/> inspects before the copied class defines one of the same CLR member.</summary>
+    public RenderedMethod? Rendered(int position, MethodSlotKey slot)
     {
         for (OoClassSymbol? host = this; host is not null; host = host.EmittedBase, position = 0)
         {
-            if (position == 0)
-                foreach (var own in host.Methods.Concat(host.FactoryMethods)) yield return (0, own);
-            if (host._superclasses.Count < 2) continue;
-            // A copy renders what no class of the emitted base's lineage inspected before the copied class defines (CopyRenders).
-            var derived = new HashSet<OoClassSymbol>(host.EmittedBase!.Lineage(), ReferenceEqualityComparer.Instance);
-            var defined = new HashSet<MethodSlotKey>();
-            int copy = 0;
-            foreach (var c in host.Lineage().Skip(1))
+            if (host._superclasses.Count > 1)
             {
-                var methods = c.Methods.Concat(c.FactoryMethods);
-                if (derived.Contains(c)) defined.UnionWith(methods.Select(static m => m.Slot));
-                else if (++copy >= position)
-                    foreach (var m in methods)
-                        if (!defined.Contains(m.Slot)) yield return (copy, m);
+                var first = host.RenderedBySlot().GetValueOrDefault(slot);
+                while (first is not null && ReferenceEquals(first.Host, host) && first.Position < position) first = first.Below;
+                return first;
             }
+            if (position == 0 && host.OwnMethod(slot) is { } own) return new(host, 0, own, null);
         }
+        return null;
+    }
+
+    /// <summary>Each CLR member of this class's emitted derivation with its definitions, the first one rendered leading to those below it: those of the emitted base's derivation, then what
+    /// this class's copies and its own type render over them. Kept for the classes of several superclasses alone; between them the derivation is a line, which is walked.</summary>
+    private IReadOnlyDictionary<MethodSlotKey, RenderedMethod> RenderedBySlot()
+    {
+        if (Arranged().Rendered is { } known) return known;
+        var hosts = new Stack<OoClassSymbol>();
+        OoClassSymbol? host = this;
+        for (; host is not null && (host._superclasses.Count < 2 || host.Arranged().Rendered is null); host = host.EmittedBase) hosts.Push(host);
+        Dictionary<MethodSlotKey, RenderedMethod> rendered = host is null ? [] : new(host.Arranged().Rendered!);
+        while (hosts.TryPop(out var at))
+        {
+            if (at._superclasses.Count > 1)
+            {
+                var positions = at.Arranged().PositionOf;
+                var defined = new HashSet<MethodSlotKey>();
+                var byCopies = new List<(int Position, OoMethodSymbol Method)>();
+                foreach (var c in at.Lineage().Skip(1))
+                {
+                    var methods = c.Methods.Concat(c.FactoryMethods);
+                    if (positions.TryGetValue(c, out int copy)) byCopies.AddRange(methods.Where(m => !defined.Contains(m.Slot)).Select(m => (copy, m)));
+                    else defined.UnionWith(methods.Select(static m => m.Slot));
+                }
+                for (int i = byCopies.Count - 1; i >= 0; i--) Render(byCopies[i].Position, byCopies[i].Method);
+            }
+            foreach (var own in at.Methods.Concat(at.FactoryMethods)) Render(0, own);
+            if (at._superclasses.Count > 1)
+            {
+                at.Arranged().Rendered = rendered;
+                if (hosts.Count > 0) rendered = new(rendered);
+            }
+
+            void Render(int position, OoMethodSymbol m) => rendered[m.Slot] = new(at, position, m, rendered.GetValueOrDefault(m.Slot));
+        }
+        return rendered;
     }
 
     /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
@@ -289,9 +342,7 @@ public sealed class OoClassSymbol
     public (OoClassSymbol Stack, int Position) DefinitionSite(OoClassSymbol owner)
     {
         if (ReferenceEquals(owner, this)) return (this, 0);
-        var copies = CopiedSuperclasses();
-        for (int k = 0; k < copies.Count; k++)
-            if (ReferenceEquals(copies[k], owner)) return (this, k + 1);
+        if (_superclasses.Count > 1 && Arranged().PositionOf.TryGetValue(owner, out int position)) return (this, position);
         return EmittedBase is { } b ? b.DefinitionSite(owner)
             : throw new InvalidOperationException($"class '{owner.Name}' is not on the lineage of '{Name}'");
     }
@@ -565,7 +616,7 @@ public sealed class OoClassSymbol
     /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
     /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)
     /// iterates this, never <see cref="Superclasses"/> in a loop of its own.</summary>
-    public IEnumerable<OoClassSymbol> Lineage() => IsLine() ? Line() : LineageOf([this]);
+    public IEnumerable<OoClassSymbol> Lineage() => _lineage ?? (_settled || IsLine() ? Line() : LineageOf([this]));
 
     /// <summary>Whether this class and each above it has at most one superclass, and the last has none: its lineage is then the way up, and needs no record of the classes met. The way up a
     /// cycle has no end, and a mark left behind at each power of two steps is met again.</summary>
@@ -718,3 +769,11 @@ public sealed class OoClassSymbol
     /// class is that class (<see cref="CopyOf"/>), which is what its own name means in its text.</summary>
     public bool ConformsTo(OoClassSymbol other) => Lineage().Any(c => ReferenceEquals(c.CopyOf ?? c, other.CopyOf ?? other));
 }
+
+/// <summary>One definition of a CLR member in a class's emitted derivation (<see cref="OoClassSymbol.Rendered"/>).</summary>
+/// <param name="Host">The class of whose derivation the defining type is a part.</param>
+/// <param name="Position">The type's position in it (0: the class's own type; k: its k-th copy).</param>
+/// <param name="Method">The method the type renders.</param>
+/// <param name="Below">The next definition of the member below this one, where the derivation of a class of several superclasses holds it; <see cref="OoClassSymbol.Rendered"/>
+/// from the next position of <paramref name="Host"/> answers it for every class.</param>
+public sealed record RenderedMethod(OoClassSymbol Host, int Position, OoMethodSymbol Method, RenderedMethod? Below);

@@ -111,6 +111,19 @@ public sealed class OoInterfaceSymbol
     public IEnumerable<OoInterfaceSymbol> InheritedClosure(bool includeSelf)
     {
         if (includeSelf) yield return this;
+        // A line of single inherited interfaces needs no record of those met; one that leads into a cycle, or to several interfaces, does.
+        OoInterfaceSymbol at = this, mark = this;
+        for (int steps = 1, next = 2; at.Inherits is [var one]; steps++)
+        {
+            if (ReferenceEquals(one, mark)) break;
+            at = one;
+            if (steps == next) (mark, next) = (at, next * 2);
+        }
+        if (at.Inherits.Count == 0)
+        {
+            for (at = this; at.Inherits is [var one]; at = one) yield return one;
+            yield break;
+        }
         var visited = new HashSet<OoInterfaceSymbol> { this };
         var queue = new Queue<OoInterfaceSymbol>(Inherits);
         while (queue.Count > 0)
@@ -134,9 +147,22 @@ public sealed class OoInterfaceSymbol
     /// <summary>The interface whose method <paramref name="m"/> (one of <c>ObjectClassNames.AllPrototypes</c> of this interface) is, reached through a reference to this
     /// interface: the nearest of its INHERITS closure (<see cref="InheritedClosure"/>) that declares <paramref name="m"/> as its own prototype or presents it
     /// (<see cref="PresentedInherited"/>, §2023:11.6.3 SR5: the inheriting interface has one method of that name).</summary>
-    public OoInterfaceSymbol Presenting(OoMethodSymbol m) =>
-        InheritedClosure(includeSelf: true).FirstOrDefault(i => i._protoList.Contains(m) || i.PresentedInherited.Contains(m))
-        ?? throw new InvalidOperationException($"the method '{m.Name}' is no method of the interface '{Name}'");
+    public OoInterfaceSymbol Presenting(OoMethodSymbol m)
+    {
+        if (_presenting is null)
+        {
+            var presenting = new Dictionary<OoMethodSymbol, OoInterfaceSymbol>(ReferenceEqualityComparer.Instance);
+            foreach (var i in InheritedClosure(includeSelf: true))
+                foreach (var presented in i.PresentedHere) presenting.TryAdd(presented, i);
+            _presenting = presenting;
+        }
+        return _presenting.GetValueOrDefault(m) ?? throw new InvalidOperationException($"the method '{m.Name}' is no method of the interface '{Name}'");
+    }
+    private Dictionary<OoMethodSymbol, OoInterfaceSymbol>? _presenting;   // found once every interface presents its methods, by the first invocation through this one
+
+    /// <summary>The methods this interface itself presents: its own prototypes and those it chose among the inherited ones (<see cref="PresentedInherited"/>).
+    /// Those of the interfaces of <see cref="InheritedClosure"/> together are every prototype an object that implements this interface answers for.</summary>
+    internal IEnumerable<OoMethodSymbol> PresentedHere => _protoList.Concat(PresentedInherited);
 
     /// <summary>Set <see cref="PresentedInherited"/> (the name tier's chosen set, in the order first chosen).</summary>
     internal void Present(IReadOnlyCollection<OoMethodSymbol> chosen) => PresentedInherited = chosen;

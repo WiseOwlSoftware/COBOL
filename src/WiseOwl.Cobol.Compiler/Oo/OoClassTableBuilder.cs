@@ -409,6 +409,7 @@ internal static class OoClassTableBuilder
                 string.Join(" -> ", chain), edition.Edition.ObjectClassName));
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
+        foreach (var sym in table.Classes) sym.SettleLineage();
 
         // An expansion that inherits from itself because the definition it expands names it in its INHERITS clause (not because an actual
         // parameter does): the fault is the definition's, and the message names the definition. COBOL-2002 has the rule in words, the
@@ -491,6 +492,7 @@ internal static class OoClassTableBuilder
                 copy = NewClassSymbol(ctx!, imported);
                 AddMethods(copy);
                 LinkSuperclasses(copy);
+                copy.SettleLineage();
                 var resolutions = definition.Resolutions;
                 var specifiers = RepositoryScope.SpecifierEntries(ctx!.environmentDivision()).ToList();
                 for (int i = 0; i < specifiers.Count && unbound is null; i++)
