@@ -75,6 +75,9 @@ internal sealed class HandleRegionLocks(SafeFileHandle handle, bool writable) : 
         if (_disposed || handle.IsClosed) return RegionLockResult.Unavailable;
         if (OperatingSystem.IsWindows())
         {
+            // A record's byte is always held exclusively here (ExclusiveNeedsWritableHandle), so the question need not take it.
+            if (HostRegionLocks.IsRecordLockByte(offset)
+                && WindowsByteRangeLocks.HeldExclusivelyByAnother(handle, offset) is var answer and not RegionLockResult.Unavailable) return answer;
             var taken = WindowsByteRangeLocks.Lock(handle, offset, 1, exclusive: true, wait: false);
             if (taken == RegionLockResult.Ok) WindowsByteRangeLocks.Unlock(handle, offset, 1);
             return taken;

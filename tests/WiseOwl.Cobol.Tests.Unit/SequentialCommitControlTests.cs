@@ -1102,6 +1102,53 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>A transaction that has changed nothing yet, or has ended, holds nothing, however long its run unit takes for the step it is in: another run unit
+    /// that shares the file opens it ('00'; '61' is for a sharing conflict, §2023:9.1.13.9 GR1). The run unit is met before each operation of
+    /// the medium that its first change makes before the change itself, and of its COMMIT after its journal is gone.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_transaction_between_its_holder_and_its_journal_holds_nothing(bool ends)
+    {
+        string dir = ScratchDirectory.Create("scc-");
+        string f = Path.Combine(dir, "f.dat");
+        try
+        {
+            File.WriteAllText(f, "C1C2", Encoding.Latin1);
+            bool armed = false, journalGone = false;
+            int met = 0;
+            var medium = new FaultHostMedium
+            {
+                BeforeOperation = op =>
+                {
+                    if (!armed || op == "write f.dat") { armed = false; return; }
+                    bool journal = Directory.EnumerateFiles(dir, "txn-*.*", SearchOption.AllDirectories).Select(n => new FileInfo(n)).Any(n => IsRecord(n.Name) && n.Length > 0);
+                    if (journal) { journalGone = ends; return; }
+                    if (ends && !journalGone) return;
+                    if (!Directory.EnumerateFiles(dir, "txn-*.*", SearchOption.AllDirectories).Any()) return;   // no holder stands
+                    met++;
+                    var other = new Unit(f, covered: false, sharing: FileSharing.AllOther);
+                    Assert.Equal("00", other.Open(FileOpenMode.IO));
+                    Assert.Equal("00", other.Close());
+                },
+            };
+            var a = new Unit(f, covered: true, medium, sharing: FileSharing.AllOther);
+            Ok(a.Open(FileOpenMode.IO));
+            Ok(a.Read(out _));
+            armed = !ends;
+            Ok(a.Rewrite("X1"));
+            armed = ends;
+            Assert.True(a.Commit());
+            armed = false;
+            Assert.True(met > 0, string.Join(", ", medium.Log));
+            a.Reg.CloseAll();
+            Assert.Equal("X1C2", File.ReadAllText(f, Encoding.Latin1));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+
+        static bool IsRecord(string name) => name.EndsWith(".journal", StringComparison.Ordinal);
+    }
+
     /// <summary>A medium that REFUSES every <paramref name="operation"/> (a <c>kind name</c> log entry) while <paramref name="armed"/>
     /// answers true: the refusal of 2.2.2.12, kept up across a statement's retry.</summary>
     private static FaultHostMedium Refusing(string operation, Func<bool> armed, Action? onEntryMutex = null) => new()

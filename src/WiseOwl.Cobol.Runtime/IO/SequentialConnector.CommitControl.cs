@@ -355,29 +355,67 @@ internal sealed partial class SequentialConnector : IJournalData
         journal.NoteImage(_readOrdinal, anchor, image);
     }
 
-    /// <summary>The question a READ asks before it retrieves its record: a READ not IGNORING LOCK through a connector whose file lock admits another
+    /// <summary>The question a READ asks before it retrieves its record: is it there, and does another live transaction hold it?
+    /// <para><paramref name="recordIsThere"/>: a record that is not there has no lock to ask for or about (§2023:9.1.16 locks
+    /// records), and a READ at the end of the file that did either would refuse the WRITE that brings the record. So the statement names the record to the lock
+    /// table only when the file holds it and no live transaction appended it: such a record stays, whatever happens after the question. Both are read under the
+    /// entry mutex, held shared as the retrieval holds it, because a rollback between them could take the record away again.</para>
+    /// <para>A READ not IGNORING LOCK through a connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>, the one posture under which another transaction can live beside it)
     /// meets every other live transaction's holding of the record it would make available (the whole file once replaced, a
-    /// record it rewrote, one it appended) with '51' (§2023:9.1.13.8 GR1), and a dead one's is settled before the READ.
-    /// The lock test is <see cref="JournalLockTest(long?, Func{FileJournal.Holding, bool}, bool, Func{string})"/>'s, the statement's RETRY phrase applying. Null when the READ may proceed;
-    /// a transaction can still change the record after that, so the retrieval asks again with the record's bytes in hand
-    /// (<see cref="NextFrameNotHeld"/>).
+    /// record it rewrote, one it appended) with '51' (§2023:9.1.13.8 GR1), the statement's RETRY phrase applying, and a dead one's is settled before the READ.
+    /// Null when the READ may proceed; a transaction can still change the record after that, so the retrieval asks again with the record's bytes in hand
+    /// (<see cref="NextFrameNotHeld"/>).</para>
     /// <para>A host refusal of the settle (the file is read-only to this process, the medium refused a page) is the entry's host
     /// failure: '30', a permanent error as every statement's entry gives (<c>KeyedConnector.Enter</c>; §2023:9.1.13.6 GR1), never an
     /// exception out of the statement and never the dead change shown to the reader.</para></summary>
-    internal string? ReadHoldingsGate(bool previous)
+    internal string? ReadHoldingsGate(bool previous, bool ignoringLock, out bool recordIsThere)
     {
-        if (!MeetsAnotherRunUnitsTransactions) return null;
+        recordIsThere = false;
         try
         {
             long ordinal = TargetReadOrdinal(previous);
             long start = _codec.ReadPosition;
             if (MovesBackward(previous) && !(ordinal > 0 && _reader is { BaseStream: { CanSeek: true } stream } && _codec.TryStartOf(stream, ordinal, out start)))
                 return null;   // no record there, or none this form can position on: the READ's own answer
-            return JournalLockTest(Journal?.Id, h => h.HoldsRecord(ordinal, start), underMutex: false);
+            if (!MeetsAnotherRunUnitsTransactions)
+            {
+                recordIsThere = HasDataAt(start);
+                return null;
+            }
+            bool there = false;
+            long? runUnitsOwn = Transactions.Of(HostPath)?.Id;
+            string status = RetryDiscipline.RetryLoop(() =>
+            {
+                while (true)
+                {
+                    using (TryHoldReadEntry())
+                    {
+                        var live = FileJournal.Look(Medium, HostPath, Journal?.Id, out var dead);
+                        if (dead is null)
+                        {
+                            if (!ignoringLock && live.Conflict(h => h.HoldsRecord(ordinal, start), runUnitsOwn) is { } conflict) return conflict;
+                            there = HasDataAt(start);
+                            return RetryAttempt.InRunUnit(FileStatusCode.Success);
+                        }
+                    }
+                    FileJournal.Enter(Medium, HostPath, Journal?.Id, mutex: null);   // settles the dead one, which needs the mutex exclusively
+                }
+            }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
+            recordIsThere = there;
+            return status == FileStatusCode.Success ? null : status;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return FileStatusCode.PermanentError; }
     }
+
+    /// <summary>Whether a record starts at byte <paramref name="start"/>, where the last one ends: in every record form any byte there is part of one. The unread
+    /// rest of a line is part of a record that is there, and a device that has no length (a FIFO) is asked by reading it.</summary>
+    private bool HasDataAt(long start) =>
+        _codec is LineRecordCodec { Remainder: not null } || _reader?.BaseStream is not { CanSeek: true } data || start < data.Length;
+
+    /// <summary>The READ in progress found no record (<see cref="ReadHoldingsGate"/>) and asked for no lock. One that has come since is not made available: the
+    /// statement runs again and asks (<see cref="MetAHeldRecord"/>).</summary>
+    internal bool NoRecordWasThere { private get; set; }
 
     /// <summary>What the READ in progress does with a record another live transaction holds, as the statement's lock phrases say.</summary>
     internal HeldRecordRule OnHeldRecord { private get; set; }
@@ -428,6 +466,12 @@ internal sealed partial class SequentialConnector : IJournalData
                     if (dead is null && (live.Any || entry is null)) live = FileJournal.Look(Medium, HostPath, Journal?.Id, out dead);
                     if (dead is null)
                     {
+                        if (frame is not null && NoRecordWasThere)
+                        {
+                            MetAHeldRecord = true;
+                            extents = null;
+                            return null;
+                        }
                         long ordinal = _readOrdinal + 1;
                         if (OnHeldRecord is HeldRecordRule.Deliver
                             || !live.Live.Any(h => frame is null ? h.Whole : h.HoldsRecord(ordinal, start))) return frame;
