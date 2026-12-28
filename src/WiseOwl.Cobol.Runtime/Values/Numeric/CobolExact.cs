@@ -377,9 +377,9 @@ public readonly struct CobolExact
     /// compare it, multiplied by a power of two, with a binary64 multiplied by a power of ten, which the 256-bit form cannot hold.</summary>
     internal CobolBig.Binary64Magnitude BinaryMagnitude() => AsBig().Magnitude();
 
-    /// <summary>The value in the arbitrary-precision form, every digit of it, for a consumer that rounds it itself
+    /// <summary>The value in the arbitrary-precision form for a consumer that rounds it itself, to at most <paramref name="digits"/> significant digits
     /// (<c>FloatEdit.FormatFloatStoreExact</c>).</summary>
-    internal CobolBig EveryDigit => AsBig();
+    internal CobolBig ToSignificand(int digits) => AsBig().ToSignificand(digits);
 
     /// <summary>The algebraic sign: −1, 0 or +1.</summary>
     internal int Sign => IsInfinite ? Math.Sign(_binary64) : _isBig ? _big.Sign : _sdidi ? Int128.Sign(_dec.Sig) : _wide.Sign;
@@ -532,7 +532,7 @@ public readonly struct CobolExact
     /// A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).
     /// <para><paramref name="floatSignificandDigits"/> is a floating-point edited receiver's significand (§2023:13.18.40.3 SR15; 0 for any
     /// other): a significand of 33 to 36 digits is not at least two digits coarser than the 34, so the reduction keeps that many digits
-    /// plus two (<see cref="CobolBig.QuotientToOdd"/>), as <see cref="CobolDec.DivFinal"/> does for SDIDI operands.</para></summary>
+    /// plus two (<see cref="CobolBig.QuotientToOdd(CobolBig, CobolBig, int)"/>), as <see cref="CobolDec.DivFinal"/> does for SDIDI operands.</para></summary>
     /// <param name="a">The dividend.</param>
     /// <param name="b">The divisor.</param>
     /// <param name="intermediate">The INTERMEDIATE ROUNDING in effect.</param>
@@ -544,8 +544,7 @@ public readonly struct CobolExact
         if (IsBinary64Operation(a, b)) return OfBinary64Operation(CobolFloat.Divide(a, b, SizeChecks.None), a.IsInfinite || b.IsInfinite, FloatKinds.OfOperation(a.Kind, b.Kind)).Image;
         if (intermediate == CobolRounding.Prohibited || floatSignificandDigits <= 32)
             return Quotient(a, b, intermediate, jam: intermediate != CobolRounding.Prohibited);
-        CobolBig dividend = a.AsBig(), divisor = b.AsBig();
-        return CobolBig.QuotientToOdd(dividend.Value, -dividend.Scale, divisor.Value, -divisor.Scale, floatSignificandDigits + 2);
+        return CobolBig.QuotientToOdd(a.AsBig(), b.AsBig(), floatSignificandDigits + 2);
     }
 
     /// <summary>The exact quotient of two exact values reduced to the SDIDI's 34 digits once: round-to-odd with <paramref name="jam"/>, else

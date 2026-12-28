@@ -187,7 +187,7 @@ public static class FloatEdit
     {
         if (value.IsNonFinite(out double binary64)) return FormatFloatStore(binary64, mask, mode);
         if (value.IsNaN) return FormatFloatStore(value.Image, mask, mode);
-        var exact = value.EveryDigit;
+        var exact = value.ToSignificand(mask.SigDigits);
         return FormatFloatStoreCore(exact.Value, -exact.Scale, mask, mode);
     }
 
@@ -257,7 +257,7 @@ public static class FloatEdit
     {
         if (value.IsNonFinite(out double binary64)) return TryFormatFloat(binary64, mask, out image, mode, underflowIsSizeError);
         if (value.IsNaN) return TryFormatFloat(value.Image, mask, out image, mode, underflowIsSizeError);
-        var exact = value.EveryDigit;
+        var exact = value.ToSignificand(mask.SigDigits);
         return TryFormatFloatCore(exact.Value, -exact.Scale, mask, out image, mode, underflowIsSizeError);
     }
 
