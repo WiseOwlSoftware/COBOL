@@ -22,13 +22,17 @@ internal static class MissingProgramMarkers
     /// <param name="Header">The first token of its header: of its IDENTIFICATION DIVISION where it writes that.</param>
     /// <param name="Name">The name it declares.</param>
     /// <param name="Kind">The word of its end marker, PROGRAM or FUNCTION.</param>
-    /// <param name="Around">The definitions open where it begins, the innermost last.</param>
-    private sealed record Unit(IToken Header, IToken Name, int Kind, IReadOnlyList<Unit> Around)
+    /// <param name="Container">The definition open where it begins, the innermost; null for none.</param>
+    /// <param name="IsCommon">It has the COMMON phrase.</param>
+    private sealed record Unit(IToken Header, IToken Name, int Kind, Unit? Container, bool IsCommon)
     {
         public string Key { get; } = CobolNames.UpperFold(Name.Text);
 
         /// <summary>A written marker ends it.</summary>
         public bool IsEnded { get; set; }
+
+        /// <summary>No written marker ends a definition it stands in.</summary>
+        public bool IsInUnendedOnly { get; set; }
 
         /// <summary>It is written as the container of the units after it.</summary>
         public bool Contains { get; set; }
@@ -100,15 +104,13 @@ internal static class MissingProgramMarkers
         for (int i = 0; i < run.Count; i++)
             if (run[i] is { Opens: false, Name: { } name }) lastMarker[CobolNames.UpperFold(name.Text)] = i;
         var open = new List<Unit>();   // the innermost last
-        var commons = new List<Unit>();
         for (int i = 0; i < run.Count; i++)
         {
             var step = run[i];
             if (step.Opens)
             {
                 if (units is [.., { EndsBefore: null } last]) last.EndsBefore = step.At;
-                var unit = new Unit(step.At, step.Name!, step.Kind, step.IsCommon ? [.. open] : []) { Contains = step.IsGlobal };
-                if (step.IsCommon) commons.Add(unit);
+                var unit = new Unit(step.At, step.Name!, step.Kind, open.LastOrDefault(), step.IsCommon) { Contains = step.IsGlobal };
                 units.Add(unit);
                 open.Add(unit);
                 continue;
@@ -125,8 +127,11 @@ internal static class MissingProgramMarkers
             open[^1].IsEnded = true;
             open.RemoveAt(open.Count - 1);
         }
-        foreach (var common in commons)
-            if (common.Around is [.., { IsEnded: false } container] && !common.Around.Any(static u => u.IsEnded)) container.Contains = true;
+        foreach (var unit in units)   // a container comes before what it contains
+        {
+            unit.IsInUnendedOnly = unit.Container is null or { IsEnded: false, IsInUnendedOnly: true };
+            if (unit is { IsCommon: true, IsInUnendedOnly: true, Container: { } container }) container.Contains = true;
+        }
         // What contains the units after it, and is not in another program, ends where the text does.
         foreach (var unit in open)
             if (unit.Contains) unit.EndsBefore = null;

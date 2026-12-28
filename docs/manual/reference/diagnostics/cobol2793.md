@@ -28,8 +28,8 @@ An end marker (END PROGRAM, and from COBOL-2002 also END CLASS, END FACTORY, END
 END FUNCTION) is wrong in one of three ways:
 
 - it names a different program, class, interface, method or function from the one it ends, often a misspelling;
-- it is missing where one is required: a program that contains another program, or is contained in one, must end with
-  an end marker;
+- it is missing where one is required: a program that contains another program, is contained in one, or stands before
+  one must end with an end marker;
 - in nested programs, the end markers close the programs in the wrong order.
 
 At COBOL-85, [§1985:X.2.5.3 SR2](../../../standard/1985/section-x/#x-2-5-3-sr2) says: "The program-name must be
@@ -43,6 +43,10 @@ method writes no method-name.
 
 To fix it, spell the name in the end marker exactly as the PROGRAM-ID (or CLASS-ID, METHOD-ID and so on) declares it,
 add the missing end markers, and close each contained program before the program that contains it.
+
+A program without its end marker is reported once. A later program that has its own end marker is then taken as a
+separate program, unless the source says that it is contained: an item with the GLOBAL clause in the first program, or
+the COMMON phrase on the later one.
 <!-- /hand:cause -->
 
 ## Example
