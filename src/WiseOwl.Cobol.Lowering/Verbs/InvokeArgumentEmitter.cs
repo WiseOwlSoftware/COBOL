@@ -217,6 +217,9 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     /// argument's (<see cref="InvokeArgumentStore"/>).</summary>
     public EmitExpr ArgumentView(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, Place src, EmitType crossing, EmitExpr value)
     {
+        // an argument that is characters of a cell crosses as the carrier a CALL gives it, whose parts the method reads and stores where they stand
+        if (!a.Formal.IsGroup && !src.Item.IsGroup && ActivationCrossing.MethodCrossesAsCharacters(a.Formal) && tree.Places.CharactersCarrier(src) is { } characters)
+            return images.Selected(src, crossing, characters);
         var (written, received) = CarrierView.Parameters(b, crossing);
         var store = InvokeArgumentStore(b, tree, a, src, written, received, out bool overStorage);
         // an argument or a formal that is a group crosses at the formal's width (InvokeArgumentStore's prefix splice), every other one at the argument's

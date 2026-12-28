@@ -201,9 +201,10 @@ public static class CobolString
         return edit.ToImage();
     }
 
-    /// <summary><paramref name="image"/> with <paramref name="characters"/> in the positions from zero-based <paramref name="at"/> on, all of which it has.</summary>
+    /// <summary><paramref name="image"/> with <paramref name="characters"/> in the positions from zero-based <paramref name="at"/> on. The content of a dynamic-length item
+    /// grows to the last of them, with spaces between its end and the first (ISO §2023:8.5.1.10.4); any other image has them all.</summary>
     internal static string Spliced(string image, int at, ReadOnlySpan<char> characters) =>
-        string.Concat(image.AsSpan(0, at), characters, image.AsSpan(at + characters.Length));
+        string.Concat(at > image.Length ? image.PadRight(at) : image.AsSpan(0, at), characters, image.AsSpan(Math.Min(image.Length, at + characters.Length)));
 
     /// <summary>The one range rule of a slice, sending and receiving: the 0-based start and the number of the positions that <paramref name="leftmost"/> and
     /// <paramref name="length"/> select in an item of <paramref name="size"/> positions. It raises EC-BOUND-REF-MOD when the slice is outside the item, which

@@ -287,21 +287,33 @@ internal static class SetNodes
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
         var amount = Rendered(b, num.Render(s.Amount, ReceiverContext.None));
-        var current = tree.Places.Read(s.Target);
         var limit = b.Constant(Int, s.MaxSize);
         var notAvailable = b.NewLocal(NameStems.SetSizeNotAvailable.At(ctx.Names.Ordinal(NameSequence.SetAmount)), Bool);
         var answer = b.AddressOf(b.LocalAt(notAvailable), EmitRefKind.Out);
-        var resized = amount.Lane switch
+        bool unsignedWide = NumValue.IsUnsignedWide(amount.Value);
+        // content in a cell takes its new length there, whatever its length; a string is made anew
+        var resize = tree.Places.ResizeInPlace(s.Target, amount.Lane switch
         {
-            AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.SetSize_String_Double_Int32_RefBoolean, null, current, amount.Value, limit, answer),
-            AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.SetSize_String_CobolDec_Int32_RefBoolean, null, current, amount.Value, limit, answer),
-            _ => b.Call(NumValue.IsUnsignedWide(amount.Value) ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32_RefBoolean,
-                null, current, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
-        };
+            AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.NewSize_Double_Int32_RefBoolean, null, amount.Value, limit, answer),
+            AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.NewSize_CobolDec_Int32_RefBoolean, null, amount.Value, limit, answer),
+            _ => b.Call(unsignedWide ? RuntimeRefs.CobolDynString.NewSize_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.NewSize_Int128_Int32_Int32_RefBoolean,
+                null, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
+        }, b.AddressOf(b.LocalAt(notAvailable)));
+        if (resize is null)
+        {
+            var current = tree.Places.Read(s.Target);
+            resize = tree.Places.Write(s.Target, amount.Lane switch
+            {
+                AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.SetSize_String_Double_Int32_RefBoolean, null, current, amount.Value, limit, answer),
+                AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.SetSize_String_CobolDec_Int32_RefBoolean, null, current, amount.Value, limit, answer),
+                _ => b.Call(unsignedWide ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32_RefBoolean,
+                    null, current, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
+            });
+        }
         return
         [
             b.LocalDecl(notAvailable),
-            tree.Places.Write(s.Target, resized),
+            resize,
             b.If(b.Load(b.LocalAt(notAvailable)), b.Block([b.Do(b.Call(RuntimeRefs.CobolDynString.SizeNotAvailable, null))])),
         ];
     }

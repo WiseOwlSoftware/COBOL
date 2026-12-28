@@ -12,6 +12,14 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </summary>
 internal static class PlaceFacts
 {
+    /// <summary>The window of an area that <paramref name="p"/> is: a view, or a level-66 THROUGH alias of items in one area (§2023:13.18.45.4 GR2); null for any other place.</summary>
+    internal static RedefViewPlace? Window(Place p) => p switch
+    {
+        RedefViewPlace view => view,
+        RenamesPlace { Leaves: [RedefViewPlace { Coding: null, ViewItem.IsGroup: true } span] } => span,
+        _ => null,
+    };
+
     /// <summary>Whether a store through the view <paramref name="v"/> is recorded on its cell (<c>PlaceTree.Received</c>): a view of a class located by a data-address
     /// pointer whose description holds a table of a fixed or DEPENDING occurrence count. The one rule; <c>PlaceTree</c>'s window store asks it too.</summary>
     internal static bool RecordsReceipt(RedefViewPlace v) =>

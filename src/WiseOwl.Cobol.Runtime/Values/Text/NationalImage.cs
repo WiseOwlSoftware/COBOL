@@ -177,6 +177,12 @@ public static class NationalImage
         if (held > 0) PutAll(image.Slice(startByte, held * BytesPerNational), characters[..held]);
     }
 
+    /// <summary>Fill <paramref name="image"/>, whole positions, with national spaces.</summary>
+    internal static void StoreSpaces(Span<char> image)
+    {
+        for (int i = 0; i < image.Length; i += BytesPerNational) Put(image, i, ' ');
+    }
+
     /// <summary>The national CONTENT a whole storage image becomes in a receiver whose length is the content's, a
     /// dynamic-length national item (ISO §2023:8.5.1.10.4: "The new length of the dynamic-length elementary item is
     /// determined by the length of new content"). The image's UTF-16BE pairs decode as <see cref="ReadWindow(string?, int, int)"/>

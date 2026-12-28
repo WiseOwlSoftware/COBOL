@@ -4010,3 +4010,17 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.Values.Numeric.CobolDecWithPrecision.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.ToString() -> string
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynCarrier(int ordinal, int maxSize, bool national) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynContent(int ordinal) -> WiseOwl.Cobol.Runtime.Control.StorageCell!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynLength(int ordinal) -> int
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynSending(int ordinal) -> WiseOwl.Cobol.Runtime.Control.StorageCell!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynStringTransfer(int ordinal, int maxSize, bool national, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.AgreedLength(int length, int maxSize) -> int
+static WiseOwl.Cobol.Runtime.Verbs.CobolStringOps.DynStringTransfer(ref string! content, int maxSize, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynResize(int ordinal, int size, bool national, ref bool notAvailable) -> void
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(System.Int128 unscaled, int scale, int maxSize, out bool notAvailable) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(System.UInt128 unscaled, int scale, int maxSize, out bool notAvailable) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec newLen, int maxSize, out bool notAvailable) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(double newLen, int maxSize, out bool notAvailable) -> int
+WiseOwl.Cobol.Runtime.Control.StorageCell.BitCarrier(int startBit, int positions) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
+static WiseOwl.Cobol.Runtime.Control.TextViews.SentPositions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
