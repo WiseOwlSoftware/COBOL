@@ -155,13 +155,15 @@ internal sealed class GroupParse(FrontendOptions options)
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4: each separator period the reference format shows forgotten before an area-A
         // opening, reported once at the opening, after the foreign run it ends refused by name, and placed among
         // the parse's reports by position.
-        if (parser.MissingPeriods > 0)
+        // Each end marker the source forgot is placed the same way.
+        if (parser.MissingPeriods > 0 || parser.MissingEndMarkers.Count > 0)
         {
-            var missingPeriods = new DiagnosticBag();
-            var missingListener = new CobolErrorListener(missingPeriods, sourcePath, areas.LineMap, areas, edition);
+            var missing = new DiagnosticBag();
+            var missingListener = new CobolErrorListener(missing, sourcePath, areas.LineMap, areas, edition);
+            foreach (var marker in parser.MissingEndMarkers) missingListener.ParseError(parser, marker.At, marker.Report(edition));
             foreach (var (at, error) in MissingPeriodStream.Violations(tokens, tree, edition))
                 missingListener.ParseError(parser, at, error);
-            diagnostics.AddBeforeEffects(missingPeriods.Diagnostics, parseStart);
+            diagnostics.AddBeforeEffects(missing.Diagnostics, parseStart);
         }
 
         // ISO §2023:4.2.14: each embedded precompiler block, reported once at its EXEC and placed among the parse's reports by
@@ -270,6 +272,8 @@ internal sealed class GroupParse(FrontendOptions options)
         FixedFormAreas areas)
     {
         var parser = CobolTokenStream.Parser(tokens, edition, cobolWordsMap);
+        // An end marker the source forgot is carried by the stream, before anything asks where a line or an entry begins.
+        parser.MissingEndMarkers = MissingEndMarkers.InsertInto(tokens, edition, cobolWordsMap);
         var openings = areas.LineOpeningsInAreaA(tokens.GetTokens(),
             hasAreas: !ConstructRegistry.IsAvailable(edition, Constructs.FixedFormTextInAreaA2002));
         // A separator period forgotten before an area-A opening is carried by the stream, one virtual period each.

@@ -121,12 +121,16 @@ public closed class CobolParserCoreBase : Parser
     private int _diagnosedErrors;
 
     /// <inheritdoc/>
-    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors + MissingPeriods;
+    public override int NumberOfSyntaxErrors => base.NumberOfSyntaxErrors + _diagnosedErrors + MissingPeriods + MissingEndMarkers.Count;
 
     /// <summary>The virtual separator periods the token stream holds (<see cref="MissingPeriodStream"/>): each is a
     /// separator period the source forgot before an area-A opening, a syntax error the parse never meets as such, so the count
     /// is part of <see cref="NumberOfSyntaxErrors"/> and survives <see cref="Reset"/>, which re-reads the same stream.</summary>
     public int MissingPeriods { get; set; }
+
+    /// <summary>The end markers the source forgot, which the token stream holds as virtual ones: each entry is one syntax error, counted as
+    /// <see cref="MissingPeriods"/> is.</summary>
+    internal IReadOnlyList<MissingEndMarkers> MissingEndMarkers { get; set; } = [];
 
     /// <summary>The one report of a diagnosed syntax error: counted as ANTLR's
     /// <c>NotifyErrorListeners</c> counts one, and handed to each listener: typed to a <see cref="IParseErrorSink"/>, so its

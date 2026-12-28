@@ -105,7 +105,7 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code,
         "{0}");
 
-    // COBOL2793: an END METHOD, END FACTORY or END OBJECT that is missing before the end marker of a definition around it, the parse-layer twin of the other end-marker rules.
+    // COBOL2793: end markers of class, factory, object, interface and method definitions that are missing before what follows them, the parse-layer twin of the other end-marker rules.
     public static readonly DiagnosticDescriptor COBOL2793 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.EndMarkerRule.Code,
         "{0}");

@@ -70,7 +70,9 @@ internal static class SourceUnitShape
 
     /// <summary>Screen one unit against its format. <paramref name="what"/> names the unit in the message
     /// (<c>FUNCTION-ID 'F'</c>); <paramref name="container"/> is the kind of the unit that contains it, or null for
-    /// a unit of the compilation group itself.</summary>
+    /// a unit of the compilation group itself.
+    /// <para>The parse gives a unit without an end marker the units written after it. The missing marker is then the fault, and that a function definition holds them, or is held, is
+    /// no other: <paramref name="container"/> is null for a unit in one without a marker, and what a unit without its marker holds is not asked.</para></summary>
     internal static void Screen(string what, SourceUnitKind kind, SourceUnitKind? container, Core.ProgramUnitContext unit,
         EditionContext edition)
     {
@@ -96,7 +98,7 @@ internal static class SourceUnitShape
         // procedure-division bracket (`[ procedure-division [ program-definition ] … ]`) from 2002 on.
         var nested = unit.nestedProgram();
         foreach (var contained in nested)
-            if (!format.MayContain)
+            if (!format.MayContain && unit.endProgramHeader() is not null)
                 Refuse(contained, DiagnosticArms.SourceUnitFormat.ContainsNoOtherSourceUnitFormat.With(what, format.Noun));
         if (format.MayContain && ContainedFollowProcedureDivision(edition) && nested.Length > 0 && unit.procedureDivision() is null)
             Refuse(nested[0], DiagnosticArms.SourceUnitFormat.ProgramDefinitionContainedProgramsFollowProcedure.With(what));
