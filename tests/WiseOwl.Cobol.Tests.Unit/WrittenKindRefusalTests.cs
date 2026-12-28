@@ -108,11 +108,11 @@ public sealed class WrittenKindRefusalTests
     [InlineData("display-operand-before-when", 2023,
         Table + "       PROCEDURE DIVISION.\n           EVALUATE W-N WHEN 1 DISPLAY WHEN OTHER DISPLAY \"O\" END-EVALUATE.\n           STOP RUN.\n",
         "COBOL5506: unexpected 'WHEN'. The word WHEN is not expected here: expected a user-defined word, ADDRESS, FUNCTION, LENGTH")]
-    // The control: a reserved word after an operand that is WHOLE (the FROM of `NUMVAL(A FROM 1)` may be followed by ')' or a
-    // qualifier) is not "an operand is expected": the set holds punctuation, and nothing false is said.
+    // The control: a reserved word after an operand that is WHOLE (the FROM of `NUMVAL(A FROM 1)`) is not "an operand is expected": the
+    // report names the ')' that ends the argument list.
     [InlineData("reserved-word-after-a-whole-argument", 2023,
         Table + "       PROCEDURE DIVISION.\n           MOVE FUNCTION NUMVAL(W-X FROM 1 FOR 4) TO W-N.\n           STOP RUN.\n",
-        "COBOL0001: cannot parse construct near 'FROM'")]
+        "COBOL5506: cannot parse construct near 'FROM'. The word FROM is not expected here: expected ')' (ISO §2023:5.2.1)")]
     // ⛔ A VERB SHARED WITH ANOTHER CLAUSE IS NO STATEMENT POSITION. DISPLAY is a statement's opening word
     // AND a USAGE keyword, so the one-token overlap made `USAGE 5` an "open" position and left it the bare COBOL0001; the
     // usage keywords the edition has (ISO §2023:13.18.60.2: [USAGE IS] followed by the usage) are named instead, the 2002
