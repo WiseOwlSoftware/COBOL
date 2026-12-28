@@ -4,7 +4,7 @@ A case is named `conformance:cases/<clause folder>/<id>` (`wiseowl/cases/...` fo
 family `<folder or *>/<id glob>`. The short form `<edition>/<name>` (and `negative/<name>`) names the folders of
 `tests/conformance/`, which do not exist, so it is refused whatever it names.
 
-Read as history, and left alone: `docs/history/`, the evidence batches of `docs/rearchitecture/evidence/`, the lineage
+Read as history, and left alone: the evidence batches of `docs/rearchitecture/evidence/`, the lineage
 read records, and a `retired-witness:` mark, which names a witness a row no longer has.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from .common import Check
 
 SUITE = "conformance-suite/"
 ROOTS = ("docs", "src", "tests", "scripts")
-HISTORY = ("docs/history/", "docs/rearchitecture/evidence/", "tests/version-matrix/lineage-reads")
+HISTORY = ("docs/rearchitecture/evidence/", "tests/version-matrix/lineage-reads")
 #: This module plants references that name nothing, for its self-test.
 FIXTURES = "scripts/docchecks/testrefs.py"
 RETIRED = "retired-witness: "
@@ -102,7 +102,7 @@ def self_test() -> list[str]:
         ("a path, a ratio and a folder of another tree are no reference",
          n("runs/2002/pb1_x/log.txt, suite/2023/pb1_x, 85/2002, 2014/ranges.json, 2023/manifest"), 0),
         ("a retired-witness mark is history", n("retired-witness: conformance:85/pb1_old (moved)"), 0),
-        ("a history folder is left alone", n("2002/pb1_x", "docs/history/a.md"), 0),
+        ("a history folder is left alone", n("2002/pb1_x", "docs/rearchitecture/evidence/a.md"), 0),
         ("a script's fixture reference is not resolved", n("conformance:cases/X/a", "scripts/a.py"), 0),
         ("a broken listing is a finding", len(findings({}, cases)), 1),
     ])

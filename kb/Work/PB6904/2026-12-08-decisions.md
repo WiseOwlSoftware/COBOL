@@ -91,9 +91,9 @@ One line per test (decision, reason, citation):
 - `pb803_sign_default_representation_85` — KEPT OUT — an operational sign the implementor represents — §1985:VI.5.12.4 GR4
 - `pb873_signed_argument_image_carried_formal` — KEPT OUT — an operational sign the implementor represents — §1985:VI.5.12.4 GR4
 
-## Review round 1 (acct2-r19, FINDINGS 2 at eb4b6383cb)
+## Review round 1 (acct2-r19, FINDINGS 2 at 05453c62a3)
 
-`suite_status --edition 85`: `rows 781` at eb4b6383cb (measured in a detached checkout of that head), `rows 779` after
+`suite_status --edition 85`: `rows 781` at 05453c62a3 (measured in a detached checkout of that head), `rows 779` after
 (accepted-uncleared 89 to 87); points 1006, NIST 6651, second compiler 0, transcription 0 unchanged.
 
 - **R1-1** `pb1023_write_advancing_count` cleared: COMP-3 became PACKED-DECIMAL, every LINAGE-COUNTER line re-derived from the 1985
@@ -144,9 +144,9 @@ One line per test (decision, reason, citation):
 - **R1-5** `measurements.bucket_of` finds a diagnostic by its structure: the message follows the first `:<line>[:<column>]: error: `
   or `warning: `, whatever precedes is the name; a self-test arm holds a garbled name with a colon (`2H:x_:26: error: ...`).
 
-## Review round 2 (acct2-r19b, at 5753e55f50)
+## Review round 2 (acct2-r19b, at 391f29a1c5)
 
-`suite_status --edition 85`: `rows 779` at 5753e55f50 (accepted-uncleared 87), `rows 777` after (85); points 1006, NIST 6651,
+`suite_status --edition 85`: `rows 779` at 391f29a1c5 (accepted-uncleared 87), `rows 777` after (85); points 1006, NIST 6651,
 second compiler 0, transcription 0 unchanged.
 
 - **R2-1** `g85_f12_02` cleared (the only witness of `1985-GR-VI.6.5.4-6`): R-SN is SIGN LEADING SEPARATE; the reason block now
@@ -158,7 +158,7 @@ second compiler 0, transcription 0 unchanged.
   leg. WE stays declared and is stored but never read; its entry still witnesses SR1. Wise Owl `EXPECT: MATCH`. GnuCOBOL 85 FAIL,
   `compile: 'N' cannot have S in PICTURE string and BLANK WHEN ZERO`, cause `gnucobol-nonconformance` (§1985:VI.5.12.3 SR1), the
   adjudication already recorded.
-- **The sweep, done as the reviewer did.** In a detached scratch checkout of 5753e55f50 `portable: unverified` was dropped from all 62
+- **The sweep, done as the reviewer did.** In a detached scratch checkout of 391f29a1c5 `portable: unverified` was dropped from all 62
   kept-out tests at once and `generate.py --check` run (247 refusals); each test's refusals were read (summary kept at
   `E:\COBOL-coord\scratch\finish-wf_1731910d-60e-1\sweep2-sum.txt`). Besides g85_f12_02 and pb5790, no test's only refusal is a
   leg a rewrite removes: the collating-function tests (CHAR, ORD, MAX, MIN, ORD-MAX, ORD-MIN; 40) are refused on the function the

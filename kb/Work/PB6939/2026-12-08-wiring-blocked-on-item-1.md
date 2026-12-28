@@ -1,5 +1,5 @@
 **Report-back to account 1 (wave 20262404 group A): the wiring package's premise fails at section 4.5 item 1, so it was not
-wired.** Measured at d6ce378ef8 (main 6c995db8be plus the printer-size decision).
+wired.** Measured at 79e220d0d8 (main 3e5c4e6b51 plus the printer-size decision).
 
 **What the package assumed.** The checkpoint-and-wiring decision wires `CilBackend` to `IlPrinter`, promotes the pilot rows
 that meet section 4.5, and deletes the interim lowering, so that explicit `--backend cecil` and `srm` keep compiling what they

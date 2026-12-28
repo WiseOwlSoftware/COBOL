@@ -1,7 +1,7 @@
 # PB6470 step 1 (IoControlBinder) is built, and it is held until 27 1985 code reads are re-read (2026-11-30)
 
 **Where it is.** Wave 20262218 group C built step 1. It is on the local branch `pb6470-step1-iocontrolbinder-w20262218c`, at
-6124f275e9, cut from main c0edc06529. That branch also carries PB6473, because it was built on top of it.
+6124f275e9, cut from main 4c4d249975. That branch also carries PB6473, because it was built on top of it.
 
 **What it does.** `FileControlBinder.IoControl.cs` moves to `IoControlBinder.cs` (git mv), as the class `IoControlBinder`.
 The class is made once, as `DataBinder.IoControl`, and every caller asks `Data.IoControl`. `ResolveFilesPass.Run` calls
@@ -17,7 +17,7 @@ The step also:
 - adds a step addendum.
 
 **Evidence.**
-- Oracle: `=== ARCH-ORACLE: IDENTICAL — 23899 cases (baseline c0edc06529f7, new f0f23ce2ae1d-dirty) ===`
+- Oracle: `=== ARCH-ORACLE: IDENTICAL — 23899 cases (baseline 4c4d24997599, new f0f23ce2ae1d-dirty) ===`
 - Witness loss: GREEN, 135 re-spelled, 1 retired.
 - RepoDrift: 270/270 passed.
 
@@ -38,7 +38,7 @@ re-read, so PB6473 went ahead alone.
 2. A reader and a refuter re-read each slice.
 3. `code_reads.py import --replace` records the result.
 
-This is the same remedy the SymbolTable decomposition trains used (train C, 71c4cbece0). After that, merge main and run the
+This is the same remedy the SymbolTable decomposition trains used (train C, acd97ea4f1). After that, merge main and run the
 gate.
 
 **The rest of the target (steps 2 to 4).** The remaining halves share state, so each one needs a seam first:

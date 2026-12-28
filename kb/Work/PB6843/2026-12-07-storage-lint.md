@@ -1,6 +1,6 @@
 # PB6843 addendum 2026-12-07: the lint judges where a value's bytes came from; the 1989 rows join the 85 population
 
-Finisher round 2 of branch `worktree-wf_730b9d1b-fff-1` (review round 1 FINDINGS, after merging origin/main f5da88ada3).
+Finisher round 2 of branch `worktree-wf_730b9d1b-fff-1` (review round 1 FINDINGS, after merging origin/main 9656c541ec).
 
 ## R1-1: a computational value read from another description's bytes is not portable
 
@@ -63,7 +63,7 @@ accepts `§1989:` (the amendment is the 85 edition's text). Causes recorded (eve
 
 ## suite_status --edition 85
 
-- before (dc56cc9d5d): `=== SUITE 85: INCOMPLETE — rows 735 · points 1006 · NIST 6649 · second compiler 0 · transcription 0 ===` (0 of 1778 unrecorded)
+- before (75a2f9594d): `=== SUITE 85: INCOMPLETE — rows 735 · points 1006 · NIST 6649 · second compiler 0 · transcription 0 ===` (0 of 1778 unrecorded)
 - after: `=== SUITE 85: INCOMPLETE — rows 744 · points 1006 · NIST 6651 · second compiler 0 · transcription 0 ===` (0 of 1961 unrecorded)
 
 The rows and NIST terms rose because 20 tests left the portable suite (18 swept, pb6019 x2).
@@ -192,7 +192,7 @@ unrecorded). The rows term rose by the rows only the withdrawn tests witnessed.
   p143 PASS; g85_bf42_01, g85_bf42_02 and func_expr_arg FAIL, "syntax error, unexpected ALL" at the ALL subscript
   (§1985:IV.4.3.8.2.3 SR7, GnuCOBOL's; the bf42 pair's measurement already carries that cause), the verdicts main's
   baseline held.
-  The lint over all of `cases/` against 460c84f13c (collating_issues per file): no file gained a refusal; 28 files
+  The lint over all of `cases/` against e4f9f0a56b (collating_issues per file): no file gained a refusal; 28 files
   lost every collating refusal and 17 lost some. Of the 28, the four above are the only tests this branch had
   withdrawn; the other 24 carried `portable: unverified` before this branch and stay so (pb60_numvalf_native_channels,
   pb617-integer-expr-literal-sum, pb251_implementor_defined_argument, pb251_numval_native_value_fixed,
@@ -210,6 +210,6 @@ unrecorded). The rows term rose by the rows only the withdrawn tests witnessed.
 - **R3-3:** the comparing-function comment and the design doc cite §1989:A.2.23.4 RV1 (cite.py OK).
 - **R3-4:** pb190's reason above.
 
-suite_status --edition 85: before (460c84f13c) `rows 791 · points 1006 · NIST 6651 · second compiler 0 · transcription
+suite_status --edition 85: before (e4f9f0a56b) `rows 791 · points 1006 · NIST 6651 · second compiler 0 · transcription
 0`; after `=== SUITE 85: INCOMPLETE — rows 788 · points 1006 · NIST 6651 · second compiler 0 · transcription 0 ===`
 (the rows 1989-FMT-A.2.32.2, 1989-FMT-A.2.33.2 and 1985-GR-III.2-p143 have their witness back).

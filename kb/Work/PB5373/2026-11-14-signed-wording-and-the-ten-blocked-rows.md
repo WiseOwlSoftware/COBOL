@@ -1,6 +1,6 @@
 **2026-11-14 (wave 20262032, group A): no further row is recordable by an implementer; the shipped statement no longer calls every derivation owner-signed.**
 
-Re-read on `fe96afd75f`: the 21 rows stand at 11 recorded, 10 open, and each open row is blocked on something outside an
+Re-read on `7165774dca`: the 21 rows stand at 11 recorded, 10 open, and each open row is blocked on something outside an
 implementer's reach.
 
 - **The three ENTER rows** (`1985-GR-VI.6.12.4-1`, `-2`, `-3`) wait for kb/Work PB5308, still `open`.

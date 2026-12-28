@@ -6,10 +6,10 @@ The same mechanism as PB6716 (a tool that reads kb/Work from the main checkout's
 origin/main) has a second site, with the opposite symptom: a decision committed on origin/main is invisible.
 
 `apply()` in `scripts/prune_worktrees.py` takes `work_dir = REPO / 'kb' / 'Work'`, and `abandon_record` searches that
-directory. At 2026-12-03 the main checkout sat on the operator's branch `notes-1985-diag-defects-20261202` at 3908e60afe,
-behind origin/main 771366e281, which carries `kb/Work/PB6388/2026-12-03-e55-1-family-abandoned.md` (PR #2329). Run from
+directory. At 2026-12-03 the main checkout sat on the operator's branch `notes-1985-diag-defects-20261202` at 12578f875f,
+behind origin/main f516f4ffb8, which carries `kb/Work/PB6388/2026-12-03-e55-1-family-abandoned.md` (PR merge f516f4ffb8). Run from
 E:\COBOL, `--apply --abandon worktree-wf_8f89a62f-e55-1` printed "not abandoned: no kb/Work note records the decision to
-abandon worktree-wf_8f89a62f-e55-1" and removed nothing. The same command run from a checkout of the merged #2329 tip
+abandon worktree-wf_8f89a62f-e55-1" and removed nothing. The same command run from a checkout of the merged merge f516f4ffb8 tip
 (E:\COBOL-wt\notes-resume-20261202n, where `REPO` resolves to the script's own tree) printed "abandoning
 worktree-wf_8f89a62f-e55-1: decision recorded in kb/Work/PB6388.md" and removed it, then the four branches it replayed.
 

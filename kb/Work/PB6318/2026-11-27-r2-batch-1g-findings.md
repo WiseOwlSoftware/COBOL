@@ -1,4 +1,4 @@
-## R2 batch 1g (pin 9e65164eb3a9): 2 findings on this note
+## R2 batch 1g (pin 8b1cc81d2a61): 2 findings on this note
 
 ### `procedure-binding-6--modern-csharp--f1#1` (finding, modernize, votes refuted/upheld/upheld)
 

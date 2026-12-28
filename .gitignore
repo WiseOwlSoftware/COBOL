@@ -52,7 +52,7 @@ tests/nist/programs/*.runtimeconfig.json
 
 # Run output at the repository root (kb/Work PB2608): a conformance golden's relative ASSIGN names its file in the
 # working directory, so a by-hand `cobol run` from the root leaves .dat/.rpt/.txt files here, and a `git add -A` once
-# committed thirteen of them (9139170ff). The suites run each program in its own directory; the one root file with such a name is the exception below.
+# committed thirteen of them (9624da660). The suites run each program in its own directory; the one root file with such a name is the exception below.
 /*.dat
 /*.rpt
 /*.txt
@@ -156,7 +156,7 @@ BenchmarkDotNet.Artifacts/
 STATUS.md
 
 
-# The harness's scheduled-tasks lock — a per-session artifact, committed by accident in 853631ca and untracked in train 23's record.
+# The harness's scheduled-tasks lock — a per-session artifact, committed by accident in 2778850a and untracked in train 23's record.
 .claude/scheduled_tasks.lock
 
 # The conformance suites are BUILD OUTPUT (DESIGN-conformance-suite.md §4; kb/Work PB3174): generate.py writes

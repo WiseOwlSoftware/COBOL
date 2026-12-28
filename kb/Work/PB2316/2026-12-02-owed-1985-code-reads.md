@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
-Wave 20262277 A cherry-picked 8441189687 (CobolReport over four owned collaborators) onto main 9da03345c3 with the group's other
+Wave 20262277 A cherry-picked 8441189687 (CobolReport over four owned collaborators) onto main fc636a98d5 with the group's other
 branches. The build was 0/0, Unit `Passed! - Failed: 0, Passed: 44096`, and RepoDrift was green after one 2002 re-site. Then
 `python scripts/gate.py --audits-only` went RED on CODE READ LANDING: "this change moves the code 71 stored code read(s) of
 edition 1985 name". Each of those reads cites `src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#<member>` for a member the extract
@@ -11,7 +11,7 @@ moves. The audit splits them into 9 RE-SITE rows, where one member moved with it
 unique member. Those 62 owe a reader and a refuter (`code_reads.py plan --edition 1985`, then `code_reads.py import --replace`),
 under kb/Work PB6056, PB6090 and PB6614. This audit did not exist when the predecessor gated on 2026-11-24.
 
-**Decision (wave 20262277 A).** The extract was reverted on this branch (462e7cf928, 9d00a4f0bb), so the group's eight
+**Decision (wave 20262277 A).** The extract was reverted on this branch (25e01eac3d, d30d80d4d4), so the group's eight
 behaviour notes land without waiting on a 1985 reading campaign. PB2316 stays open, and `worktree-wf_05bb8d55-c0a-5` (8441189687)
 still carries the work. Its finisher needs a code-read slice first:
 1. re-site the 9 pure moves;

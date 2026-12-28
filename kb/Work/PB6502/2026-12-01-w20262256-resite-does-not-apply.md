@@ -6,12 +6,12 @@ readers, `SharedClauseBeyondFormat4`, the three `Specifies...Format` predicates)
 `ScreenRole`, `KindOf`, `HasApplicableRule`, `Roles`). The bodies are moved by line range and are token-identical (the moved
 members reach `RulesFor` and the markers through `using static`, so neither `Screen` nor the `Rules` rows changed a token);
 the one caller (`FileControlBinder.Resolve.cs`) and every cref and doc name follow. Build 0/0;
-`=== ARCH-ORACLE: IDENTICAL — 24063 cases (baseline 5c6064908bb2, new 5d690b33673e) ===`; the Unit and RepoDrift
+`=== ARCH-ORACLE: IDENTICAL — 24063 cases (baseline d7fa513dc513, new 5d690b33673e) ===`; the Unit and RepoDrift
 `FileControlKeyRuleDriftTests` pass.
 
 **Why it still cannot land.** `code_read_landing.py --rev HEAD --base origin/main` lists 11 rows, every one under RE-READ and
 none under the PB6614 re-site: "no member of the files the change touched has the text the read saw". The reads were pinned
-before PB6474 rewrote `Screen` (946daf5a4d for 1985-SR-VII.2.3.3-3, whose read still describes the deleted `sortMerge1985`
+before PB6474 rewrote `Screen` (3a1d208f0f for 1985-SR-VII.2.3.3-3, whose read still describes the deleted `sortMerge1985`
 switch), so the member's text at the pin differs from main's, and a digest-checked re-site cannot prove a pure move. The
 rows: 1985-SR-VII.2.3.3-3, 1985-GR-VII.2.8.4-2, 1985-SR-VIII.2.3.3-3, 1985-GR-VIII.2.3.4-5, 1985-SR-VIII.2.4.3-2,
 1985-SR-IX.2.3.3-3, 1985-GR-IX.2.3.4-8, 1985-SR-IX.2.5.3-4, 1985-SR-IX.2.7.3-4, 1985-SR-XIII.2.3.3-3, 1985-SR-XIII.2.3.3-4.

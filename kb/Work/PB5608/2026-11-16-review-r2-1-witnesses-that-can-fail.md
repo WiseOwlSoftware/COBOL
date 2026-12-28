@@ -1,4 +1,4 @@
-**Review finding R2-1 (2026-11-16, round 2 at 36876b1000).** The 2002/2014 witness of the R1-1 fix could not fail: its second
+**Review finding R2-1 (2026-11-16, round 2 at d7bf7a3bc5).** The 2002/2014 witness of the R1-1 fix could not fail: its second
 COPY's identifier operand `X€ OF G` matched nothing in its library text, so the unreplaced library word reached the lexer and
 drew the expected COBOL2773 with or without the operand screen.
 

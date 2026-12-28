@@ -1,6 +1,6 @@
 # PB7033 measured share, 2026-12-12
 
-Output of partition.py at this branch's base (4af1ed9ec2):
+Output of partition.py at this branch's base (dcfc046a8a):
 
     PB7033 X, XI and XII: Inter-Program Communication, Sort-Merge and Source Text Manipulation
       rows 74 {'refusal-only': 45, 'wiseowl-tree-only': 3, 'no-test': 15, 'shared-test': 11} (+14 residue rows of PB7024) · points 174 (+19 of PB7026) · NIST 74 units in 19 programs + 1 unenumerated ['OBIC3A:333'] · awaiting 0

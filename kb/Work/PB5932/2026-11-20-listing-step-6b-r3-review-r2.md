@@ -17,6 +17,6 @@
   at its current home; every re-pointed anchor carries a `retired-witness:` mark (audit_witness_loss: 0 unexcused, 40 retired) and
   the rows' notes name the current members. Code reads (`code-reads-1985/`) are evidence at their pin and stay as read.
 - R2-3 (LEAD, stale cref): `DataBinder.RenamesEntry.cs` now names `SymbolTable.IdentifyRegionOperand`. Sweep: a documentation build
-  of the Compiler project (CS1574 set diffed against the parent 0c29eebc42) found one more cref this branch broke,
+  of the Compiler project (CS1574 set diffed against the parent f7d079e54c) found one more cref this branch broke,
   `ReportSumAddend`'s `Name`/`Qualifiers` in `ReportModel.cs`, now `Operand`; every other CS1574 predates the branch (kb/Work PB1322
   holds turning the check on).

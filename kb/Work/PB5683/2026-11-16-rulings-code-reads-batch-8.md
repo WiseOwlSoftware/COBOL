@@ -2,11 +2,11 @@
 
 **The batch.** The operator's run wf_4669deef-ad2: slices 1985-145 to 1985-164 of
 `E:/COBOL-coord/scratch/coderead-1985/`, 120 KEPT rows of 1985 of the second population, read on the code at
-`--std 85` (main 1df234fa72). 110 agree with the inherited verdict. Ten do not
+`--std 85` (main b80cd04596). 110 agree with the inherited verdict. Ten do not
 (`coderead-1985/non-agreeing-145-164.json`).
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) ran its own
-fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main d7d3f99539:
+fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main f6e0e1b3d4:
 `my-20261115/contradictions-b8/rulings.json`, programs under `contradictions-b8/src/`. I ran two myself at `--std 85`
 with the tracked probe runner. `m8sdref.cob` was refused: `error COBOL2973: WRITE 'SW-N'`, citing a rule of the 2023
 text. `m6mode.cob` printed `OPEN INPUT SF WHILE OPEN OUTPUT 41` with no declarative before it, then `USE-OUTPUT SF=41`

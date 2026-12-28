@@ -1,6 +1,6 @@
 # PB3227, 2026-11-23: the CALL pass mode is one rule, and the storage claim asks it (wave 20262154 group F)
 
-**The open halves at the start (base 7844ab147d).** `procedure-binding-5--modern-csharp--f2#1` had already landed as
+**The open halves at the start (base e5205b5a1b).** `procedure-binding-5--modern-csharp--f2#1` had already landed as
 PB3229 (`ItemCategory.CategoryName` and `UsageFamilies.UsageWord` read by every message site; the sweep at this base finds
 no `ToString().ToLowerInvariant()` of a `PicCategory` or `CobolClass` in `src/WiseOwl.Cobol.Compiler/Binding`), so the
 one open half was `data-binding-2--duplication--f1#5`.

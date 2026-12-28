@@ -1,6 +1,6 @@
 **2026-11-18: the one-decider check moves from a test into the build, as a Roslyn analyzer (gate red, run 000005).**
 
-- **The red.** Main b4ed00ffc9 was merged in, and the gate went red (run 000005-20261118T114637Z): "WiseOwl.Cobol.Listing does not
+- **The red.** Main 7d0482c1ad was merged in, and the gate went red (run 000005-20261118T114637Z): "WiseOwl.Cobol.Listing does not
   bind as the build binds it" (CS0534/CS7036/CS0117 in `Json/ListingJsonContext.cs`). Listing uses the System.Text.Json source
   generator, which the SDK supplies, and the test's hand-built compilation lacked its output. This was the third red from one
   cause: the test re-created the build (paths, then projects, now SDK generators), and every change to how main builds broke the copy.
@@ -58,7 +58,7 @@
     there, and no project file defines it.
   - `scripts/test_held_analyzer_output.py` stages src's props and targets beside the copied project and is GREEN: a real process
     held the output while it was rebuilt.
-- **Census growth admitted by hand.** The census was re-recorded at ad187e16d6 for the new project. It measured
+- **Census growth admitted by hand.** The census was re-recorded at e6e45480cc for the new project. It measured
   `Binding.Bound -> Frontend.Generated` at 27 uses against 26. The extra use is this branch's: StatementBinder's USE placement
   refusal reads `USE BEFORE` at 85 to cite the 1985 rule of its module (XIII.4.9.3 SR1 or VII.4.6.3 SR1). It was admitted in
   `architecture-edges.json`, in the change that recorded the census. Its remover is unchanged: PB2347 moves StatementBinder out

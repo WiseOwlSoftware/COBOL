@@ -1,13 +1,13 @@
 ## Plain git met these records in 9 of 414 merges, each a union of disjoint keys made by hand; the shape waits on a decision
 
-**Measured.** `git merge-tree --write-tree` of the two parents of every merge reachable from `origin/main` (a4da84300d)
+**Measured.** `git merge-tree --write-tree` of the two parents of every merge reachable from `origin/main` (65cbd6a377)
 committed since 2026-12-10T08:30Z: of 414 merges, 9 conflict in at least one of the three records, 20 conflicted files
 in all (the baseline 7, the measurement 9, the status reads 4). All 9 merged eight 1985 slice branches and one train into
 `suite85-slices-1` between 21:29 and 23:26 (-08:00) on 2026-12-12, each resolved by hand: seven subjects say "with the
 per-test records unioned", and the other two say the maps were written in `measurements.py`'s sorted order after the
-union. That branch landed as pull request #2757. In each conflicted file the two sides changed disjoint keys (no entry
+union. That branch landed as merge 092d84b104. In each conflicted file the two sides changed disjoint keys (no entry
 changed differently by both) and neither changed a field outside the entries. 19 of the 20 recorded resolutions equal
-the keyed union of the two sides exactly. The twentieth (c168c67cc0, the measurement) differs in one entry, a cause the
+the keyed union of the two sides exactly. The twentieth (bb39303356, the measurement) differs in one entry, a cause the
 same commit re-classified for a review finding (its message, R1-2); that commit's R1-4 put the hand-made union back into
 `measurements.py`'s sorted order. None of the 9 went through the lanes' merges (`git_merge.merge`,
 `train._merge_members`), which stop on a conflict, so the landing lane's attempt records, which the note's figure counts
@@ -32,5 +32,5 @@ same commit re-classified for a review finding (its message, R1-2); that commit'
   rule `compact_notes.py` keeps for a fold, PB5110 item 6); otherwise each such branch's finisher pays it with a
   mechanical carry of that branch's entries into the new files (no GnuCOBOL run).
 
-**The replay for the fix.** a21331714f and 216c1e9977 each conflict in all three files with disjoint keys, and each
+**The replay for the fix.** 4e884534dd and c22dbf4037 each conflict in all three files with disjoint keys, and each
 recorded merge is the keyed union: their parents and merge base are the figures a two-slice replay plants.

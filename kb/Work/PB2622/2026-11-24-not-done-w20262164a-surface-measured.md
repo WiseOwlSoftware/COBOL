@@ -5,7 +5,7 @@ PB2724, PB3227 and PB3231, after wave 20262161 group A had recorded (`2026-11-23
 that PB2622 is a mechanism of its own. This wave carried the finished PB2627 and PB2724 work onto current main,
 gated it and returned it for landing. It did not start PB2622 (one mechanism per implementer).
 
-Measured on the tree of 2026-11-24 (merge of origin/main 32bcb7b79a), not on the note's pin cd85e4901:
+Measured on the tree of 2026-11-24 (merge of origin/main 1aa85f6cff), not on the note's pin 8f5d574fa:
 
 - `grep -rhoE "DiagnosticCatalog\.[A-Z][A-Za-z0-9]*," src --include=*.cs`: 1467 call expressions that pass a
   descriptor and a message, over 678 distinct descriptors, in 149 files. The note measured 862 over 517 at its pin.

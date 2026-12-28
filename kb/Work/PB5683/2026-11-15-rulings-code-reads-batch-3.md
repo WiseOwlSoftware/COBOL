@@ -1,7 +1,7 @@
 # Rulings on the non-agreeing rows of the 1985 code reads, batch 3 (the Mythos lane, Sunday 2026-11-15 20:20 PST)
 
 **The batch.** The operator's run wf_998ea5bc-3ff: slices 1985-041 to 1985-060 of
-`E:/COBOL-coord/scratch/coderead-1985/`, 120 KEPT rows of 1985 read on the code at `--std 85` (main 5e49d46678). 106
+`E:/COBOL-coord/scratch/coderead-1985/`, 120 KEPT rows of 1985 read on the code at `--std 85` (main 253ba16302). 106
 agree with the inherited verdict. Fourteen do not (`coderead-1985/non-agreeing-041-060.json`): the refuter
 overturned six and doubted two, and the reader found six non-conforming.
 

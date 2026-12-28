@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8). Kind: analysis.
 
-- **Why the branch did not return READY.** `gate.py --audits-only` at 88832a9a89 is RED on CODE READ LANDING: the stored 1985 code reads
+- **Why the branch did not return READY.** `gate.py --audits-only` at ae638d4f00 is RED on CODE READ LANDING: the stored 1985 code reads
   of rows 1985-GR-X.1.3.6-1, 1985-GR-X.4.5.4-1 and 1985-GR-X.5.3.4-9 name `OoEmitter.cs#EmitExternalBackings`, whose text this conversion
   changed (now `OoEmitter.cs#ExternalBackings`; the conversion oracle proves the IL identical). A changed member is owed a re-read by an
   independent reader and refuter, not a re-site. The eight audits that run after it did not run.

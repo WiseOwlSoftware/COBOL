@@ -1,6 +1,6 @@
 ## Re-verdict 2026-11-13 (wave 20262022 B): not a defect, retired unlanded
 
-**Re-probe.** On this branch's Debug build of 367e05ab5c, `o2.cob` (`INVOKE O2CLS "SHOWG" USING BY CONTENT GS N`) prints
+**Re-probe.** On this branch's Debug build of fc40d4fa47, `o2.cob` (`INVOKE O2CLS "SHOWG" USING BY CONTENT GS N`) prints
 `N=-038` after the fourth call and `o3.cob` (`BY CONTENT GS BY CONTENT N`) prints `N=-039`: the behaviour the note
 describes reproduces. It is the behaviour the standard requires.
 

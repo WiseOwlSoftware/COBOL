@@ -29,7 +29,7 @@ inside one body or one rule, which no arrangement of tables prevents.
 
 ## 2. What exists, measured
 
-The tree measured is `79ce4ca50c`, before steps 1 to 3. The counting scripts match string literals that equal one of the 94 function
+The tree measured is `b3b1cac5ec`, before steps 1 to 3. The counting scripts match string literals that equal one of the 94 function
 names, so the counts are lower bounds: a test such as `Name.StartsWith("EXCEPTION-")` is not counted.
 
 ### 2.1 Size

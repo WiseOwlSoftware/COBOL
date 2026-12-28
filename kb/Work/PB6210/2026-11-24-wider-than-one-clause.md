@@ -1,6 +1,6 @@
 # PB6210 addendum (2026-11-24): the mismatch is every edition's, and a self-test pins the printed form
 
-Reproduced on main @ 070078bb16 with the 1985 query of cite.py's own self-test (`q85b`, "The file referenced by file-name-1 is
+Reproduced on main @ a8cb7ce5a4 with the 1985 query of cite.py's own self-test (`q85b`, "The file referenced by file-name-1 is
 sequenced"): `cite.py --find --edition 1985` prints `§1985:p.XI-18 (6) b.`, and `cite.py --check "§1985:XI.4.4.4 (6) b." ...`
 answers `FAIL: '(6) b.' is not a rule designator`. The self-test case "--find prints the 1985 path in the 1985 style"
 (`scripts/spec/cite.py`, near line 1575) expects the printed `(6) b.` form, so `--find`'s printed-label output is a choice the

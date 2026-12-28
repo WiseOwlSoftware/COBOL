@@ -1,10 +1,10 @@
-## R2 batch 1b (pin 9e65164eb3a9): 1 finding on this note
+## R2 batch 1b (pin 8b1cc81d2a61): 1 finding on this note
 
 ### `parser-tree-3--architecture--f1#1` (finding, extract, votes upheld/upheld/upheld)
 
 **Finding:** CobolParserCoreBase doubled since its DESIGN-architecture-review §8.3 row was written, and the new half, a diagnosis-time speculative re-parse engine serving CobolErrorStrategy, is in none of PB2333s three target types
 
-**Rule:** single responsibility per type and one mechanism per job (DESIGN-architecture-review §5.1, DESIGN-architecture-review §8.3: a god class is split along its named concerns); DESIGN-architecture-review §8.3 row R0-0038 / PB2333 names only LookaheadPredicates, LocalePredicates and EditionWordPredicates, measured at 79a4b6c58 as 1028 lines and 64 members
+**Rule:** single responsibility per type and one mechanism per job (DESIGN-architecture-review §5.1, DESIGN-architecture-review §8.3: a god class is split along its named concerns); DESIGN-architecture-review §8.3 row R0-0038 / PB2333 names only LookaheadPredicates, LocalePredicates and EditionWordPredicates, measured at 1724239ee as 1028 lines and 64 members
 
 **Scenario:** The pin census R0-0023 measures 1896 lines and 126 members. Roughly 700 of those lines are not grammar predicates at all: ReadStatementAt, ReadingParses, Reading (a ParserInterpreter over the ATN on copied tokens), ReservedProcedureName, ReservedEntryName, ReadsWithTheWordAsAProcedureName, NamedAsAProcedureElsewhere/ProcedureReferencesToTheWord, the bare-verb family (IsBareVerbSentence ... PeriodOfAnIncompleteVerbSentence, VerbAloneIsAStatement), ReservedUserWordViolation/ReservedAsAName/ExtensionReservedWord/UserWordViolationOf, ReadAsUserWord/RestoreWordsReadAsNames, PrintsKeyword/PrintsConstantName, EvaluateTestingWords/EditionInForce, plus the ATN-analysis statics StatementOpeners/OpenersOf/FollowSet/Follow. Their docs say Diagnosis only (CobolErrorStrategy); never called while parsing, and their callers are CobolErrorStrategy (4042 lines), AdmittedKinds and ReservationGateRewriter. The superclass in turn calls CobolErrorStrategy.IsReservedWord (CobolParserCoreBase.cs:1252,1286), so the parser base and its error strategy depend on each other. Executing PB2333 as written leaves this half behind in the superclass: the wave moves the predicates out and the type stays a ~900-line god class whose job is error diagnosis, and the drift tests that pin it (ReadingParsesFollowDriftTests, ReservedEntryNameDriftTests, EditionReadDriftTests) keep naming the superclass.
 

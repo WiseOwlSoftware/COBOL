@@ -1,6 +1,6 @@
 # PB5943 - the failing arm captured on CI, and its root fixed (2026-11-30)
 
-**Captured.** Merge group run 46531364887 (PR #2220, Windows script self-tests, 2026-11-30 22:56 UTC):
+**Captured.** Merge group run 46531364887 (merge d4085b8902, Windows script self-tests, 2026-11-30 22:56 UTC):
 
 ```
 FAIL  a first ticket with a slot free waits for COMMIT while the admission refuses, then takes it (kb/Work PB5697):

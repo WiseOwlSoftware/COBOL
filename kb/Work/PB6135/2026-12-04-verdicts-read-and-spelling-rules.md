@@ -17,14 +17,14 @@ both editions):
   UNEXPLAINED only. That would have passed today with 1,590 unexplained punctuation and case rows, 93 Amendment entries
   never checked, and UNCOVERED rows never counted.
 
-**The verdict file re-keyed.** 1,036 verdicts (rows at 8b8025eb9b) became 872 records:
+**The verdict file re-keyed.** 1,036 verdicts (rows at 37a9122e74) became 872 records:
 - 972 matched a current row by exact content, and 26 by their words, where the row now reads a period on its word
   (`Function.`, `Key.`).
 - 19 on 6 pages were mapped by page, because the rows there were cut into hunks differently: p1 and p821 (`incitsSM`), p185
   (a footnote marker now set on its word, `ADD1`, `4Without`), p361, p673, p820 (its blank-page comment gone).
 - 3 are the repaired MD-ERROR records.
-- 16 verdict rows have no row any more: the 12 comment rows above, and 4 that main's earlier reader fixes (#2403) had
-  removed since 8b8025eb9b (p124 `(&#42;)`, p361 `Valid/3a&#42;`, p861 `upon arguments\` twice).
+- 16 verdict rows have no row any more: the 12 comment rows above, and 4 that main's earlier reader fixes (merge 2454706ff4) had
+  removed since 37a9122e74 (p124 `(&#42;)`, p361 `Valid/3a&#42;`, p861 `upon arguments\` twice).
 
 **Measured** (`python scripts/spec/text_layer_diff.py --edition 1985 --arbitrate`):
 

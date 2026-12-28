@@ -13,7 +13,7 @@ immediately pause the build, fix the build, and restart at the nearest appropria
 error, I restart with the compilation. For a test failure, I recompile only the fixed code and restart at the test".
 
 **What it replaces, measured on the second integration, `acct1-pipeline-all`.** The first integration merged at
-21:17Z (#2770). The second was assembled and pushed by 00:00Z (`9e43ab126d`). One review round then reported eleven defects, three of
+21:17Z (merge 65cbd6a377). The second was assembled and pushed by 00:00Z (`b37a23e107`). One review round then reported eleven defects, three of
 them critical. Each finding was given to a builder agent in a worktree of its own; each builder's self-test runs
 waited in a one-at-a-time queue shared with eight other builders; each fix was to be pushed, merged into the
 integration and tested there again. At 00:26Z, three hours after the first integration merged, no fix had been merged: one
@@ -23,7 +23,7 @@ builder's worktree. The agents were then stopped.
 Finished by hand from 00:30Z: three fix branches merged (two conflicts, each resolved to both sides), the job fix
 applied from the builder's working tree as a patch, the fourteen self-test files those changes touch run once (twelve
 green), the two red files repaired and each run again alone (`=== SELF-TESTS: GREEN — 1 ran in 85s`,
-`=== SELF-TESTS: GREEN — 1 ran in 109s`), committed at 00:51Z as `dffe916809` and pushed, and the gate started at 00:52Z.
+`=== SELF-TESTS: GREEN — 1 ran in 109s`), committed at 00:51Z as `df50eb2669` and pushed, and the gate started at 00:52Z.
 
 **Why the dispatch was slow.** The builders were not slow at writing: every fix existed by 00:10Z. The time went to
 hand-offs. Each fix crossed four of them (the brief, the builder's queue for a test run, the push, the merge into the

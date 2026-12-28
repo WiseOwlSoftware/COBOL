@@ -1,12 +1,12 @@
 ## Step 6b, first session (w20262104k, branch `listing-step-6b`): what is built, what remains, measured
 
 **Built and pushed** (each commit behaviour-neutral by `python scripts/arch/compare_oracle.py` against the branch's base
-4527cb3dcd: `=== ARCH-ORACLE: IDENTICAL — 22641 cases ===` after every source change):
+6c9de5b6c9: `=== ARCH-ORACLE: IDENTICAL — 22641 cases ===` after every source change):
 
 1. `NameTableOwnershipDriftTests` and its analyzer `NameTableOwnership` (tests/WiseOwl.Cobol.Tests.Unit/Listing/), written first
    and red: the five rules of DESIGN-listing.md section 6.7.1 by symbol through Roslyn over the compiler's own sources (its source
    generator run, the compilation asserted error-free), a planted compilation showing each rule able to fail, a measured file
-   (`name-table-ownership.measured.txt`, tab-separated) beside the run's output. Red at 4527cb3dcd: rule (1) 65, rule (3) 188,
+   (`name-table-ownership.measured.txt`, tab-separated) beside the run's output. Red at 6c9de5b6c9: rule (1) 65, rule (3) 188,
    rule (5) 299 (125 SAME, 130 CMP, 44 NAMEEQ), rules (2) and (4) red (no `CobolName`, no `Declarations`).
 2. `SymbolTable` in the binder layer (`Binding/SymbolTable/`, partial, one file per name class), `Declarations`
    (`DeclarationFact`, the old `NonDataDeclaration`), `CobolName`, `Identify` / `IdentifiedName`, `NameReach`.

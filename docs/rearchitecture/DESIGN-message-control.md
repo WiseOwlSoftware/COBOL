@@ -954,7 +954,7 @@ item could be a message tag. The inventory is a query, re-run by each slice:
 git grep -l -E "COBOL1578|COBOL1943|COBOL2205|McsFacilityUnsupported|MessageTagUsageUnsupported|McsMessageTagSetUnsupported|mcs-only|MessageTagRecovery" -- conformance-suite tests src docs
 ```
 
-At origin/main 7ccb2822b it finds 130 files: 35 under `conformance-suite` (26 in `wiseowl/cases`, among them nine `pb4118-*` and six
+At origin/main b607239eb it finds 130 files: 35 under `conformance-suite` (26 in `wiseowl/cases`, among them nine `pb4118-*` and six
 `pb4090-*`), 49 non-C# files under `tests` (45 inventory rows, `inventory-schema.json`, `constructs/`,
 `conformance-register.json`, `tests/doc-facts/compiler-facts.json`), 16 test classes, 22 `src` files and 8 docs. A slice rewrites each hit
 whose answer it changes, with message-tag operands or as a §7.1 test, and leaves no hit that describes a retired

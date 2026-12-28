@@ -5,7 +5,7 @@
 The finisher's fix counted only depth-0 data items against a constant the element declares itself, and still counted every
 data item for a constant INHERITED from a container. A GLOBAL data item of a FARTHER container then made the name
 ambiguous: `E:/COBOL-coord/scratch/review-worktree-wf_ea985d42-ace-7/n3.cob` (OUTERP: `01 KK PIC 9 VALUE 1 GLOBAL`; MIDP:
-`01 KK CONSTANT IS GLOBAL AS 5`; INNERP: `DISPLAY KK`) was refused with COBOL1639 at 7011bacefb.
+`01 KK CONSTANT IS GLOBAL AS 5`; INNERP: `DISPLAY KK`) was refused with COBOL1639 at 094ca0a413.
 
 §2023:8.4.6.2.1 GR3b.1 (cite.py --check OK): "The item in source element A if the name is declared in source element A."
 The nearest declaring element wins, so only a data item declared AT THE CONSTANT'S OWN TIER competes with it: the tier is 0

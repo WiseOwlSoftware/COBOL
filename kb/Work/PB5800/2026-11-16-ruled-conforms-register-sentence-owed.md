@@ -27,7 +27,7 @@ program with a GLOBAL report. It refers to that program's report when there is e
 when there is more than one. The report descriptions of a contained program are not counted against its
 container, and a container's GLOBAL report is not counted against a contained program that describes a report of
 its own. The 1985 text leaves the count open (`§1985:IV.4.3.8.1 SRL2.9`, `§1985:XIII.3.5.6 SR3`); GnuCOBOL counts
-per program." The sentence is what `CounterResolver.ReportOf` does (read on main `c96e8fc9b0`: the enclosing
+per program." The sentence is what `CounterResolver.ReportOf` does (read on main `18a47958bf`: the enclosing
 report description first, then `Reports.NearestInScope` over the visible reports, exactly one or `COBOL2729`).
 The GLOBAL case stands on `§1985:X.4.4.4 GR1` alone: GnuCOBOL gives a contained program no counter of a
 container's report. PB5800 closes when the entry is in the register.

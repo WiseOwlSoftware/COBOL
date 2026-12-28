@@ -1,6 +1,6 @@
 ## Landed (wave 20262131 group p): one predicate for both divisions
 
-Re-probed on the branch's base build (633db13477, group n's head), `run_probe.py --compile-only`, programs in
+Re-probed on the branch's base build (93cbd61361, group n's head), `run_probe.py --compile-only`, programs in
 `E:/COBOL-coord/scratch/w20262131p/src/`, before/after in `E:/COBOL-coord/scratch/w20262131p/before.txt` and `after4.txt`.
 At --std 85 each shape below is now ONE `COBOL0307: cannot parse construct near '<header>'. A period may be missing at the end
 of the previous sentence.` at the header:

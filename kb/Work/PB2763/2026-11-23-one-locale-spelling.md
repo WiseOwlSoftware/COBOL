@@ -1,6 +1,6 @@
 # PB2763, 2026-11-23: one locale spelling, one resolution, one host surface (wave 20262154 group E — the open half)
 
-**Re-probe (base 2d3d3c11e1, Debug build 0/0).** Through the runtime assembly from PowerShell:
+**Re-probe (base e56bb21841, Debug build 0/0).** Through the runtime assembly from PowerShell:
 `LocaleManager.GetLocale("es_es.UTF-8").Name` was `es-es.UTF-8` (the host's own trim-and-replace kept the codeset;
 a COBOL `LOCALE … IS "es_ES.UTF-8"` normalizes to `es-es`), `CollationEngine.ResolveLocale("es_es").Tag` and
 `ResolveLocale("es-ES").Tag` were both `es-es` (the cache, OrdinalIgnoreCase on the trimmed spelling, kept whichever
@@ -45,7 +45,7 @@ inheritance (`CldrLocaleLoader.Chain`: explicit parents `nb`→`no`, `es-MX`→`
 read `LocaleTag`, so the spelling half of that finding is done.
 
 **Neutrality.** `python scripts/arch/compare_oracle.py --no-build`: `=== ARCH-ORACLE: DIFFERENT — 1 of 23506 cases
-differ (baseline 2d3d3c11e1c0, …)`, the one being `ADDED suite/2002/pb2763_locale_modifier_availability` (the new
+differ (baseline e56bb2184119, …)`, the one being `ADDED suite/2002/pb2763_locale_modifier_availability` (the new
 golden); no emitted C# or diagnostic stream changed. Runtime public API: `LocaleInfo`, `LocaleConfig`,
 `LocaleManager.ClearCache` / `CurrentCollator` removed, `GetLocale` / `TryGetLocale` / `CurrentLocale` return
 `ResolvedLocaleCollation`; `abi_pin.py repin`.

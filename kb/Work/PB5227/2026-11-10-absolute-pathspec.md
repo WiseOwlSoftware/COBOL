@@ -1,10 +1,10 @@
 ## Review R1-1: an absolute or escaping git pathspec keyed a digest that never changes
 
-**The false green** (review of 2d7f83b1bd, finding R1-1, medium). `git_reads` joined a pathspec onto the command's
+**The false green** (review of bd30dcbc43, finding R1-1, medium). `git_reads` joined a pathspec onto the command's
 directory with `posixpath`, so an ABSOLUTE pathspec inside the worktree, which git accepts
 (`git ls-files -- E:/<repo>/scripts/*.py`), was keyed `paths:E:/<repo>/scripts`. `Tree.under()` of that string is
 empty, the digest is constant, and the PASS was reused whatever changed under `scripts/`. A literal absolute pathspec
-had the hole before 2d7f83b1bd; the wildcard narrowing extended it to wildcards, which had keyed the whole tree. The same
+had the hole before bd30dcbc43; the wildcard narrowing extended it to wildcards, which had keyed the whole tree. The same
 shape: a pathspec or `show <rev>:<path>` climbing past the top (`../../x`) keyed `../x`, and `show HEAD:` keyed `.`.
 
 **The root pattern.** `Tree.under(d)` and `Tree.digest(kind, d)` of a path that names nothing tracked return the empty

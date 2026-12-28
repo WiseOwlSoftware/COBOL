@@ -1,4 +1,4 @@
-## R2 batch 3b (pin 9e65164eb3a9): 1 finding on this note
+## R2 batch 3b (pin 8b1cc81d2a61): 1 finding on this note
 
 ### `parser-tree-1--duplication--f1#6` (finding, unify, votes upheld/upheld/upheld)
 

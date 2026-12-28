@@ -15,7 +15,7 @@ syntax diagram that cite.py cannot quote, the Format heading was read.
   (§2002:14.8.35.2 SR24-SR27 and Format 10, the 2014 rules one higher), ALPHABET IS LOCALE (§2002:12.2.6.2 SR21) and CHARACTER
   CLASSIFICATION (§2002:12.2.5.2 SR3).
 
-**Measured** with `WISEOWL_COBOL_RECORD_CITATION_SWEEP` over the refusal theory, on the merged base (main c66aa7b23a plus
+**Measured** with `WISEOWL_COBOL_RECORD_CITATION_SWEEP` over the refusal theory, on the merged base (main e98bd3a0ec plus
 worktree-wf_b4c2565d-c5e-1):
 - 2002: 485 codes before, 475 after; 2976 lines recorded (the 2026-11-27 addendum measured 3008).
 - 2014: 498 codes before, 487 after; 2746 lines recorded (2774 on 2026-11-27).

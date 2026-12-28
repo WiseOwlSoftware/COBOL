@@ -2,7 +2,7 @@
 
 **What changed since the 2026-11-30 and 2026-12-01 addenda.** kb/Work PB6614 landed `code_reads.py resite`: a member that moved
 with its text unchanged keeps its stored read, re-pointed. Wave 20262256 group A re-applied the split of wave 20262228 group A
-(738027284f, described in `2026-11-30-split-landed.md`) onto main 5c6064908b. Six conflicts came from main's later work:
+(05062ab6c3, described in `2026-11-30-split-landed.md`) onto main d7fa513dc5. Six conflicts came from main's later work:
 PB6546's `ColumnLockProtocol` in `HandleColumnLockHost.cs`, PB6433's `StoreHandle` in `KeyedConnector.cs` and two drift tests,
 the public API and the ABI pin. Each was resolved to main's code with the moved member renamed, and the pin was measured again
 with `abi_pin.py repin`.

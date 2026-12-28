@@ -1,7 +1,7 @@
 # Rulings on the re-read of slice 1985-247 (batch 20), and the design of kb/Work PB5891
 
 Written 2026-11-16 by the Mythos lane session (Claude Opus 5.5, main thread). Read pass 19: run wf_9ab35a75-f6c of
-`coderead-1985/coderead-sample.js` on a compiler built at main cdc9601608 (`E:/COBOL-wt/coderead85-tree-d`). Rows: the
+`coderead-1985/coderead-sample.js` on a compiler built at main 24bad9888a (`E:/COBOL-wt/coderead85-tree-d`). Rows: the
 four rows kb/Work PB5886 fixed (`1989-AR-A.2.9.3-1` CHAR, `1989-AR-A.2.14.3-1` FACTORIAL, `1989-AR-A.2.28.3-1` MOD,
 `1989-AR-A.2.35.3-1` RANDOM) and `1985-SR-XIII.4.9.3-4` after kb/Work PB5890. Reader: 5 CONFORMS. Refuter: 4
 OVERTURNED, 1 DOUBTFUL. Every citation below answered `python scripts/spec/cite.py --check` OK in this session.

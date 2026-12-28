@@ -7,7 +7,7 @@ refused there FIRST for that (the COBOL0900 introduction gate, or the edition's 
 the older rule. The review of records-2002-reads-2 found one at 2002 (message-tag-refused-strong-group-ordering:
 COBOL1535 with COBOL1567 and COBOL0900 at `--std 2002`, USAGE MESSAGE-TAG being new in 2023).
 
-**The fix (records-2002-reads-2, 9f783f7622).** Every error code a refusal draws at the edition must be one its entry's
+**The fix (records-2002-reads-2, ff97ed79bd).** Every error code a refusal draws at the edition must be one its entry's
 `expect` names or one it also draws at its newest refusing edition, where it witnesses its rule; anything else refuses
 the widening with the codes named. Self-test `case_07b` (a mutation that drops the check turns it RED). Design 10.6
 states it.

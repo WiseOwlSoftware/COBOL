@@ -1,4 +1,4 @@
-## 2026-11-30 - PB4418 recurs for the PB3723 foreseen-conflict removal (PR #2183); the siblings to sweep (id PB6508 folded here)
+## 2026-11-30 - PB4418 recurs for the PB3723 foreseen-conflict removal (merge 4015656306); the siblings to sweep (id PB6508 folded here)
 
 A second pull request now carries PB4418's mechanism, through the PB3723 foreseen-conflict path rather than a queue
 conflict removal. A finisher's fix reaches the branch while the pull request is queued, and GitHub drops the queue entry
@@ -7,7 +7,7 @@ with no failed merge-group run. The finisher names the bounce by hand
 about lines 838-900) then recounts the failed merge-group runs of the pull request as 0, and `record()`'s validation (about
 line 210) refuses "1 bounce cause(s) name more than the 0 bounce(s)". The record never gains its merge time or CI wall by itself.
 
-**Evidence.** PR #2183 (branch `train-20261130T052148Z-b2`): its record in `E:\COBOL-coord\landing-measurements.jsonl`
+**Evidence.** merge 4015656306 (branch `train-20261130T052148Z-b2`): its record in `E:\COBOL-coord\landing-measurements.jsonl`
 carries `bounces` 1 and `bounce_causes` ["conflict"]. GitHub shows 0 failed merge-group runs for it. The 2026-11-30
 enqueue unit recorded `merged` 2026-11-30T07:04:27Z and `ci_wall_s` 926 by hand.
 

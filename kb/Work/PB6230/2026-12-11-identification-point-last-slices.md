@@ -1,6 +1,6 @@
 ## PB6230 landed (2026-12-11): INVOKE, the debug triggers and INITIALIZE identify in the binder; no family identifies at emit time
 
-The retry the first-slices addendum named, in its order, each family one commit proven by `scripts/arch/compare_oracle.py --presentation` against `350130d9b2` (24,698 cases; the only
+The retry the first-slices addendum named, in its order, each family one commit proven by `scripts/arch/compare_oracle.py --presentation` against `de239bac19` (24,698 cases; the only
 differences are the names of the identification locals, `__identN` to `__idnN`, in the C# text, checked file by file with the names normalized: 114 cases for INVOKE, 118 with the debug
 triggers; diagnostics identical):
 

@@ -1,7 +1,7 @@
 # Rulings on the code reads of slice 1985-244 (batch 18)
 
 Written 2026-11-16 by the Mythos lane session (Claude Opus 5.5, main thread). Read pass: run wf_5dc304f1-a2e of
-`coderead-1985/coderead-sample.js` at pin `1554cc5debb003cdbdf62be59cb1efb910488540`. Records:
+`coderead-1985/coderead-sample.js` at pin `76525e5e9efa05634d0549f109200b464b5fd6d8`. Records:
 `E:/COBOL-coord/scratch/coderead-1985/out/1985-244.json` (reader) and `1985-244-refute.json` (refuter).
 `python -I tally.py 244 244`: 5 rows; 4 CONFORMS with the refuter UPHELD; 1 CONFORMS with the refuter DOUBTFUL
 (`1985-SR-XIII.3.7.3-2`). The four agreeing rows import as the tally gives them; this file rules the fifth.

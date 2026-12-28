@@ -26,7 +26,7 @@ MAJOR by this evidence: each slip cost a train its gate start and every member i
    gate's. This also keeps an audit slip's fix on the MEMBER branch rather than the train branch (the audit half of PB6402's
    second effect); a test red found by the gate still is not.
 4. `train.release` writes the gated tip as the report's HEAD and lists the commits made on the train after its build (the
-   operator hand-fixed both trains' reports on 2026-11-29: report HEAD 5c2a5376 vs tip f3feadae65, 497a2929 vs 0882b3a8;
+   operator hand-fixed both trains' reports on 2026-11-29: report HEAD 93792775 vs tip b6b10edfad, 6bc42ef0 vs e09b4d40;
    the survey held each IN FLIGHT or DECISION, never WAITING FOR REVIEW).
 5. Drift test `scripts/selftests/gate/test_audits_only.py`; train cases 100-120 of
    `scripts/selftests/orchestrator/train/test_train.py`.

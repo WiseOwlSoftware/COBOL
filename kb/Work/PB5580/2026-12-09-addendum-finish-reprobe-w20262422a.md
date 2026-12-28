@@ -1,7 +1,7 @@
 # PB5580: the finish re-probe of wave 20262422 group A; the open half is the decided COBOL8989 shape alone (addendum, 2026-12-09)
 
 This file stands beside the note (CLAUDE.md rule 8). Wave 20262422 group A, a FINISH-FIRST dispatch of the `half` note, cut
-from main de8746dff8 (which carries the w20262419a landing).
+from main a2d488f707 (which carries the w20262419a landing).
 
 **Re-probe.** On that tree, built 0/0:
 - `ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable` passes:

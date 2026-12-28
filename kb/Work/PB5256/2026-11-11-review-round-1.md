@@ -1,4 +1,4 @@
-## Branch review round 1 (review w20261997-g at 5892a87be3): eight findings, seven fixed here, R1-1 held
+## Branch review round 1 (review w20261997-g at 4c9c5bb0d9): eight findings, seven fixed here, R1-1 held
 
 **Sites:** `scripts/spec/lineage.py` (`pairing_text`, `candidate_key`, `target_digests`, `stale_targets`, `next_errors`,
 `main`, `self_test`), `scripts/spec/record_verdicts.py` (`main`), `scripts/spec/inventory_schema.py` (`link_errors`,
@@ -50,7 +50,7 @@
   (the 1985 text's own I-O status 07 names only CLOSE and OPEN, §1985:VII.1.3.5). Those two re-reads are open work that
   needs a note of its own (an id from the coordinator).
 
-**R1-1, done after PB5231 landed (merged main at d9dde0e7ba).** The `conformance-suite` target declares
+**R1-1, done after PB5231 landed (merged main at 89fe19d4de).** The `conformance-suite` target declares
 `docs/rearchitecture/spec-rule-catalog-2002.json` (the inventory view of 2002, which generate.py joins with every held
 edition), its `tests/version-matrix/` entry and the `read_store` judgement name `inventory-2002/`, and the probe
 `lineage.py|main|path.exists()` is judged (the CLI's committed pairing, never reached by the generator). A traced

@@ -10,7 +10,7 @@
 
 ## 1. Scope
 
-**In scope: every source artifact of the greenfield compiler.** Measured at `47d200326`:
+**In scope: every source artifact of the greenfield compiler.** Measured at `65ecfb985`:
 
 | Area | Where | Size |
 |---|---|---|
@@ -147,11 +147,11 @@ v1.0's conformance half.
 
 > **Status: approved by the owner** ("Yes, approve and land"). It is the target every restructuring change executes
 > against (§2, §3). Its numbers about the code are dated facts: unless another commit is named, they were measured by
-> R0 at commit `79a4b6c58`, whose findings carry the `R0-nnnn` ids; a count marked *text scan, provisional*
+> R0 at commit `1724239ee`, whose findings carry the `R0-nnnn` ids; a count marked *text scan, provisional*
 > came from a text scan. Every claim about COBOL cites the standard (`cite.py --check`). **This section holds shapes
 > only**: the work (each change's order, blockers and sites) is the `kb/Work` notes that cite it.
 
-What R0 measured at `79a4b6c58`, in one line: 2,087 types (1,413 authored) in 6 product projects; 52 god-class
+What R0 measured at `1724239ee`, in one line: 2,087 types (1,413 authored) in 6 product projects; 52 god-class
 candidates; 206 namespace-to-namespace edges across 34 authored namespaces; 9 clone families; 219 unreachable members
 in 71 families and 1 unreachable type; 266 test-only members in 64 families and 3 test-only types; 15 dead artifacts;
 234 findings. They are filed as notes: the leaf findings as Delete, Move/rename and Unify notes, and the 52 god-class
@@ -345,7 +345,7 @@ The rules, each listed with the measure that shows today's distance from it:
 1. **Folder equals namespace**, the project's root namespace plus its folder path, in every project, the tests' included. The build enforces it:
    IDE0130 is an error (`WiseOwl.Cobol.globalconfig`). A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the
    segment. The runtime follows the rule as every other assembly does (`DESIGN-runtime-library.md` §2.8 has what a host and generated code see).
-2. **One public type per file.** Measured at `ea506a02d2de`: 186 of 1,075 authored files
+2. **One public type per file.** Measured at `d8907418443e`: 186 of 1,075 authored files
    declare a second public top-level type outside their family (the `multi-type-file` finding; the text scan
    it replaced had counted 178 of 553 with more than one top-level type). The exception, stated once: **a closed node
    family is one file** — a `[BoundNode]` root (`closed`, §8.5) and the leaves that name it as a direct base, in the
@@ -356,7 +356,7 @@ The rules, each listed with the measure that shows today's distance from it:
    measurement reported it and the Move change states it. `BoundCall.cs`'s `BoundCallArg` is that case.
 3. **File name equals its type** (for a family file, its root; for a family file of a root declared elsewhere, the
    concern its leaves share, `BoundCall.cs`; for a partial, its type and the concern, rule 4). Measured
-   at `ea506a02d2de`: 32 files are named for no type they declare (`CallAbi.cs` holds `CobolPassMode`,
+   at `d8907418443e`: 32 files are named for no type they declare (`CallAbi.cs` holds `CobolPassMode`,
    `CobolArg`, `BoundaryItem`…; `EmitCore.cs` holds `EmitContext`, `NumX`, `NumXCarrier`; `ReportWriter.cs` holds
    `CobolReport`; the text scan had counted 22).
 4. **A partial type splits only along a named concern, and the partial is named for it.** Measured: 11 of the 52
@@ -438,7 +438,7 @@ member of its closed family (it names the file's type as its base, as the slot l
 Rule 1 applies: a test file lives in the folder of the subsystem it tests, mirroring `src/`
 (`tests/WiseOwl.Cobol.Tests.Unit/Binding/…` → `WiseOwl.Cobol.Tests.Unit.Binding`).
 
-**Scripts: an artifact the tooling reads has ONE Python reader** (findings at cd85e4901).
+**Scripts: an artifact the tooling reads has ONE Python reader** (findings at 8f5d574fa).
 The rules above are written for C#; for `scripts/` the same "one rule in one place" reads: a script that needs a
 fact about a shared artifact imports that artifact's reader and keeps no parser of its own. The ANTLR grammar under
 `src/WiseOwl.Cobol.Frontend/Grammar` is read by `scripts/spec/grammar_source.py` (`read()` → `Rule(name, kind, file,
@@ -1544,7 +1544,7 @@ asks the structural rule itself, and every rank is a `HintRank`. The decompositi
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) carved whole out of
 `DataBinder`'s `Reports` partial; a later review found it.
-*Responsibilities, from the members* (at main 53149179a4: one file of 5,071 lines, one class of about 120 members and two private
+*Responsibilities, from the members* (at main 232d52a654: one file of 5,071 lines, one class of about 120 members and two private
 nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
 - **The bind-phase driver**: `BindReportSection` (one `ReportModel` per RD) and `BindReportGroups`
   (the order of the flat screens, the walk and the NEXT GROUP binding).
@@ -1762,7 +1762,7 @@ A difference in output is a `kind: defect` lead, never part of the change. Each 
 
 **(13) `WiseOwl.Cobol.Compiler.Oo.OoClassTable`** — the pass-1 class symbol table of a compilation group; a later review found it
 (1,149 lines, 59 members, 18 fields). **Every step is built.**
-*Responsibilities, from the members* (at main b841e50e51, one file of 1,153 lines). Five concerns, each with state of its own:
+*Responsibilities, from the members* (at main a223c9c186, one file of 1,153 lines). Five concerns, each with state of its own:
 the pass-1 build and its §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 structural screens (`Build` and its local functions,
 `ScreenInheritsNames`); the override marking, the §2023:13.18.42.3 SR4 property-name screen and the C# member-slot naming
 (`ResolveOverrides`, `MarkRoster`, `ScreenInheritedPropertyNames`, `NameMethodSlots`); the binder's per-source-element working
@@ -1800,7 +1800,7 @@ name tier, the importer, the BASE symbol, `MethodDefinedBy` and the §2023:11.6.
 (`ResolveInheritedPrototypes`, `InheritedPrototypeConflicts`), and the builder appends through `AddClass`, `AddInterface` and
 `AddParameterized`.
 
-**(14)–(21): later candidates.** A later measurement (at `ea506a02d`) listed god-class candidates the R0
+**(14)–(21): later candidates.** A later measurement (at `d89074184`) listed god-class candidates the R0
 record does not hold: types that grew, or were made, after it. Each entry below was read from the members at the tree its
 notes name. A verdict of *not a god class* files no note: the measurement lists candidates by size, and this section is where a candidate is judged. The decision
 record kb/Work PB7051 lists each entry's step notes.

@@ -1,6 +1,6 @@
 # PB6127, 2026-11-28: the §2023:4.2.2 conformance-checking suboption (decision, scope, wave 20262186 group H)
 
-**Re-probe (base 23520041f3).** `cobol nest.cob --std 2023` (a PIC 9(4) argument BY REFERENCE into a PIC X(4) formal of a `CALL ... AS NESTED`)
+**Re-probe (base fdaf5ab16e).** `cobol nest.cob --std 2023` (a PIC 9(4) argument BY REFERENCE into a PIC X(4) formal of a `CALL ... AS NESTED`)
 printed `error COBOL1688 ... (ISO §2023:14.8.2 via §2023:14.9.4.3 SR25)`, exit 65, and no option let the program compile. After the change,
 `--conformance-checking off` compiles and runs it (`0007`, `DONE`), and `--conformance-checking maybe` is an argument error.
 

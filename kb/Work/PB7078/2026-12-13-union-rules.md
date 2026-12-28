@@ -4,7 +4,7 @@ The pins half (the READY stamp, this note), the jobs half (the review lane's fin
 evidence) and the preflight's NOT RUN (kb/Work PB7133) each hold alone; their union, `acct1-pipeline-all` with
 `pb7133-preflight-unobserved` merged, has four defects none of them has. Branch `pb7079-union-rules` fixes each with
 its cases (DESIGN-landing-pipeline.md sections 5.2, 7.4, 7.5 and 10). Each case below was run on the branch's head
-`ddc775b143` with its rule's code change undone (`git apply -R` of the rule's commit, its code files only), and fails
+`efce59ce15` with its rule's code change undone (`git apply -R` of the rule's commit, its code files only), and fails
 as said.
 
 **Rule 13: a check that did not judge the head is UNJUDGED, never RED.** `preflight.py` ends a starved or unobserved

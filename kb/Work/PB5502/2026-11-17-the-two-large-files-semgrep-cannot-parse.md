@@ -8,6 +8,6 @@ Filed by notes batch 22 of the Mythos lane (a clerk). The brief listed this lead
 
 The reviewer's fix: "A kb/Work note: name the two files in WHOLE_FILE_UNREADABLE with their first failing member (prefix bisect), or remove the load-dependence by raising semgrep --timeout for the parse."
 
-**Sizes on main at a05cc533dc** (`wc -c`): `src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs` 307404 bytes; `src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs` 178008 bytes (the reviewer measured about 218 KB; the file was reworked and shrank, kb/Work PB5891). Whether semgrep still gives up on the second was not re-run.
+**Sizes on main at 3c835b6dbd** (`wc -c`): `src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs` 307404 bytes; `src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs` 178008 bytes (the reviewer measured about 218 KB; the file was reworked and shrank, kb/Work PB5891). Whether semgrep still gives up on the second was not re-run.
 
 **Where else it was seen:** `E:/COBOL-coord/scratch/my-20261115/FINDING-semgrep-verify-unreadable.md` (wave 20262062a, kb/Work PB5822: the same two files plus `DiagnosticCatalog.cs`, which is kb/Work PB4617 and PB4970).

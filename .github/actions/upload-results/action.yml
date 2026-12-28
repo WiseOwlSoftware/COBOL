@@ -3,7 +3,7 @@
 # A job's verdict is its tests'. Its artifacts (TRX, population listing, shard log, harness observation log) are what
 # a red is read from afterwards, so every caller runs this step `if: ${{ always() }}`: a red job uploads them too.
 # A bare `actions/upload-artifact` step under `always()` made the ARTIFACT SERVICE part of the verdict: merge-group run
-# 38502926616 (PR #39, 2026-10-14) passed 5338 of 5338 tests in a Windows conformance shard, then its upload failed
+# 38502926616 (merge ca63ace369, 2026-10-14) passed 5338 of 5338 tests in a Windows conformance shard, then its upload failed
 # with `Failed to CreateArtifact: Unable to make request: ETIMEDOUT`; the job went red, `ci-gate` failed and the
 # merge queue removed a pull request whose every test had passed.
 #

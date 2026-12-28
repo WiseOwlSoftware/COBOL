@@ -8,7 +8,7 @@ changed. `RecordLayout.ExactPhysicalAdvance` went from `private` to `internal` f
 unchanged. The type stays in `Binding.Model` because `FileModel.CouldBeRefusedRecordKey` and `ResolveRecordFormatPass` ask
 `IsInRecordOfFile` (DESIGN-architecture-review §8.1). Every caller names `FileKeyMatching`, and no forwarder is left.
 
-**Code reads.** PB6720 re-read the key arm at pin ff0b1f8ae0, so all 13 stored 1985 reads were re-sited with
+**Code reads.** PB6720 re-read the key arm at pin 0af8d9321b, so all 13 stored 1985 reads were re-sited with
 `code_reads.py resite`: 1985-GR-IX.2.5.4-4, -2.7.4-3, -4.7.4-4, -4.7.4-10, 1985-SR-IX.2.5.3-4, -2.5.3-5, -2.7.3-4, -4.5.3-2,
 -4.7.3-4, 1985-SR-VIII.2.4.3-3, 1985-SR-XI.4.1.3-4, -4.1.3-10 and -4.4.3-4. The inventory rows were re-sited with
 `record_verdicts`: 2023: 12, 1985: 2, 2002: 7. GAP is unchanged.

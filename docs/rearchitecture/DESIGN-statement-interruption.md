@@ -121,7 +121,7 @@ where the statement goes on (section 2.2, last row) and for a warning status of 
 
 ## 3. What exists, measured
 
-Tree `f19edbb7ab`. Counts are from `grep` over `src`, `obj` excluded; where a pattern could miss a spelling the number
+Tree `c68cc57e4d`. Counts are from `grep` over `src`, `obj` excluded; where a pattern could miss a spelling the number
 is a lower bound and says so.
 
 ### 3.1 Who decides which question

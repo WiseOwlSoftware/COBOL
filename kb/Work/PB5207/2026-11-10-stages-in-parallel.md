@@ -1,6 +1,6 @@
 ## The remaining stages, split between the two lanes to run in parallel (2026-11-10)
 
-Owner, 2026-11-10 ~22:20 PST, after stage 1 landed (PR #1484): "spread this work to you and operator using non-mythos agents
+Owner, 2026-11-10 ~22:20 PST, after stage 1 landed (merge e051511234): "spread this work to you and operator using non-mythos agents
 to get it done as soon as practical. Do what can be done in parallel." The Mythos session controls; every worker is Opus or
 Sonnet ([[controller-mythos-workers-cheaper]] in the session's memory).
 

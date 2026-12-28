@@ -1,4 +1,4 @@
-**2026-11-11, review round 1 of `spec-2002-reconcile-tools` at 36b5f261bd: five blocking findings and four leads, each
+**2026-11-11, review round 1 of `spec-2002-reconcile-tools` at 53342d1c66: five blocking findings and four leads, each
 fixed at its root (review record `E:\COBOL-coord\scratch\review-w20261997-f.jsonl`).**
 
 **Correction to the note (R1-8).** The note's "seven runs of six batches each" (and the PB4813 addendum

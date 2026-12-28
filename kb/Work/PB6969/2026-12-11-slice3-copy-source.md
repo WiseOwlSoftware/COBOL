@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8). Kind: analysis, with three decisions recorded. The note closes: row 2002-GR-11.2.3-2
 goes from PARTIAL to CONFORMS, and COBOL8989 is retired.
 
-- **Re-probe** on this branch (main 435f1052fe, built 0/0): `ExternalRepositoryClassImportTests` 17/17, so
+- **Re-probe** on this branch (main 0a1bcc9498, built 0/0): `ExternalRepositoryClassImportTests` 17/17, so
   `TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable` still asserted COBOL8989.
 - **Built.** Each imported class that a class of the group copies gets a copy source (`OoClassSymbol.CopySource`, `OoClassTable.CopySources`).
   The carried text is lexed again under its recorded edition and words map. Its tokens are re-lined to the INHERITS clause in a

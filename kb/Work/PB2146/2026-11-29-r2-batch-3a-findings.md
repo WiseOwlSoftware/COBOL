@@ -1,4 +1,4 @@
-## R2 batch 3a (pin 9e65164eb3a9): 4 findings on this note
+## R2 batch 3a (pin 8b1cc81d2a61): 4 findings on this note
 
 ### `lexer-grammar-1--architecture--f2#2` (finding, unify, votes upheld/upheld/upheld)
 

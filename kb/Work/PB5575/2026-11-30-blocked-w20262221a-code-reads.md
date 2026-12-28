@@ -1,6 +1,6 @@
 # PB5575: wave 20262221 group A BLOCKED on 61 stale 1985 code reads
 
-Wave 20262221 group A replayed the four predecessor branches onto `ecfe312f6d`. It is BLOCKED at `5d056db0bb` on branch
+Wave 20262221 group A replayed the four predecessor branches onto `d539651ccd`. It is BLOCKED at `b1994e0518` on branch
 `worktree-wf_dd592772-57f-1` (report `E:/COBOL-coord/scratch/reports/w20262221a-PB5575-report.md`). The one red gate audit
 is CODE READ LANDING (`gate.py --audits-only`, log `E:/COBOL-coord/scratch/w20262221a/audits2.log`). Unit 43648/43648,
 Conformance 29787/29787 and RepoDrift 288/288 pass.

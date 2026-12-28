@@ -9,7 +9,7 @@ two WIP checkpoints, d0c952841d (IoControlBinder extracted, re-applied from 4c5f
 
 Why: the branch lands only after 20 stored 1985 code reads are re-read by a reader and a refuter, and no dispatch carries
 that lane (kb/Work PB6510, open). Meanwhile the partition reads it as a DECISION holder of `FileControlBinder` and
-`DataBinder` members. The dry plans of 2026-12-03 at origin/main c665d941ff
+`DataBinder` members. The dry plans of 2026-12-03 at origin/main 5d9573925b
 (`E:\COBOL-coord\scratch\plan-wave-resume-dry.log`, `plan-wave-resume-dry-pb1754.log`) hold PB5575, PB5577, PB5761,
 PB6598, PB3236, PB6331, PB6301, PB6431, PB6502 and PB6312 on it. PB5575 heads `work.py next`. It also closes a cycle:
 PB6470 and PB6520 wait on `train-20261203T073602Z`, which `worktree-wf_f57ded5e-f53-1` (PB5761) replays, and PB5761 waits

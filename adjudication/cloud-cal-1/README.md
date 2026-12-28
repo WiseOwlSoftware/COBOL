@@ -1,6 +1,6 @@
 # Cloud adjudication calibration #1 — Annex A.1 (10 DOC rows)
 
-- **Pinned sha:** `a8f7c5e9cf3ed59e38fb8b1a91477af24ca9910f` (main)
+- **Pinned sha:** `08f61e320799e9fd2ea377877f6454dd9797d93b` (main)
 - **Inputs:** `python scripts/spec/phase_b_batch.py A.1 --max-rules 10 --out /tmp/adj/in` (the generator wrote 144 files; only the ten named in-<slug>.json files were used).
 - **Files:** `adjudicate.jsonl` (first-pass verdicts) · `findings.json` (defects by mechanism) · `refute.jsonl` (independent refuter over the CONFORMS rows) · `final.jsonl` (after overturns — none, so identical to adjudicate.jsonl).
 

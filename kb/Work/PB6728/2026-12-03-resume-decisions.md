@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8). DEVLOG 4313 names it as the finish list of the morning's resume
 unit, but that unit never committed it; the second resume unit of 2026-12-03 writes it, for the 18 DECISION rows
-`prune_worktrees.py` lists at origin/main c665d941ff.
+`prune_worktrees.py` lists at origin/main 5d9573925b.
 
 **Abandoned (1):** `pb6470-step1-on-5c6064908b-w20262256a`; the reason is in `kb/Work/PB6470/2026-12-03-step1-branch-abandoned.md`.
 It held ten notes and closed a hold cycle with PB5761's branch.

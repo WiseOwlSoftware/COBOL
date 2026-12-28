@@ -1,8 +1,8 @@
 ## Re-probed after landing — 2026-12-08, wave 20262401 group B
 
-**Re-probe** (base bc3d2d25b0): the note's four members are gone. `git log -S VarGroupRunOf` names the landing,
-04b9411063 ("PB6931: delete three caller-less VarGroup string builders from RuntimeApi"), and `Access.HostLandingRequireCapacity`
-went with PB6928 (2f0ce213a7). The note's own follow-up was still open: `VarGroupValueComponents`, which PB6534 added, had no
+**Re-probe** (base 99d017b056): the note's four members are gone. `git log -S VarGroupRunOf` names the landing,
+eb18a42b2a ("PB6931: delete three caller-less VarGroup string builders from RuntimeApi"), and `Access.HostLandingRequireCapacity`
+went with PB6928 (bd7f6d178f). The note's own follow-up was still open: `VarGroupValueComponents`, which PB6534 added, had no
 caller once PB6312/PB6534 landed (`git grep -nw VarGroupValueComponents` found only its definition and two kb notes).
 
 **Sibling sweep.** A script listed every `public`/`internal` member that `RuntimeApi.cs` declares (832) and searched every

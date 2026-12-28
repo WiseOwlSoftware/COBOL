@@ -1,7 +1,7 @@
 ## The two low leads of the PB5947 review, fixed in PB5949 (branch listing-step-pb5949)
 
 Both were recorded by the branch review (`review-listing-step-pb5947.jsonl`, R1-1 and R1-2) and landed unfixed with PB5947. Each was
-re-read on origin/main 7f7ae8c3da and was still true; PB5949 (the controller's rule of 2026-11-19: a CLEAN review's low leads are the
+re-read on origin/main 0690aad7cc and was still true; PB5949 (the controller's rule of 2026-11-19: a CLEAN review's low leads are the
 next step's) fixed both at the root.
 
 - **R1-1 (comment accuracy).** `DiagnosticSectionBuilder.FlagOf` named `DiagnosticRecordsTests.TheFlagKindMap_IsTotal`; the test is

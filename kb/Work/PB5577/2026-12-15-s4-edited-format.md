@@ -49,4 +49,4 @@ binder binds `BoundPictureConformance` and the condition renderer picks the pred
   build a node only through the hatch (`EmitBuilder.Text`), and that counts as raw text too. The members are the emitter's own code split
   by job (`Walk`, `Visit(ValidatePresent)` from #2820; the stage-five, counter and pinned-occurrence members from S4). Folding them back
   into the four listed members would build one long method only to keep a key. The precedent is `ReadEmitter.EmitRecordLanding`
-  (1acf3b6882), an extraction that joined the list. The family's conversion belongs with the renderers' conversion under PB6838.
+  (988d103a2f), an extraction that joined the list. The family's conversion belongs with the renderers' conversion under PB6838.

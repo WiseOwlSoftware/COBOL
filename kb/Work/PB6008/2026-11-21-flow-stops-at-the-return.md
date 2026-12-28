@@ -1,6 +1,6 @@
 ## Fixed on train85b-seg (wave 20262131 group b), with PB6007: the flow stops at the range's return mechanism
 
-Re-probed at --std 85 on the base build (be6c60fd80): s19_p17_return_outside_after compiled (exit 0, the defect) and
+Re-probed at --std 85 on the base build (3b924b89b1): s19_p17_return_outside_after compiled (exit 0, the defect) and
 s19_p17b_return_outside_before was refused COBOL7081. On the fix both are refused COBOL7081.
 
 Root cause: `ProcedureReach.Closure(followGoTo: true)` took every GO TO destination to flow on to the END OF THE PROGRAM,

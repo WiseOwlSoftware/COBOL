@@ -1,6 +1,6 @@
 ## PB6244 step 2 landed (2026-12-11): the options record and the four extractions; the note is landed
 
-Branch of operator group B. One commit each, the §4 oracle (`python scripts/arch/compare_oracle.py`, baseline the merge base 350130d9b2,
+Branch of operator group B. One commit each, the §4 oracle (`python scripts/arch/compare_oracle.py`, baseline the merge base de239bac19,
 24698 cases) `IDENTICAL` after every one:
 
 1. `FrontendOptions`, the one immutable options record (`NistTestName`, `DialectLevel`, `Permissive`, `InitialFormat`, `Inputs`,

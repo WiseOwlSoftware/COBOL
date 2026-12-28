@@ -1,6 +1,6 @@
 **2026-12-12, an occurrence of `NOT RUN [toolchain-unread]`: `gh did not answer within 60 s` (the record this note's open half waits for).**
 
-**Record.** Gate run `000004-20261212T062630Z` of branch `pb6321-resite-anchors`, head `f62688723d` (the finisher's merge of origin/main), started with `pwsh scripts/build-local.ps1 -Priority BelowNormal`: `verdict.json` says `gh did not answer within 60 s (toolchain.env 2.107.0)`, nothing ran. The tool is on PATH at the right version: `gh --version` answered `gh version 2.107.0` in 0.42 s a few minutes later, run at Normal priority from an interactive shell.
+**Record.** Gate run `000004-20261212T062630Z` of branch `pb6321-resite-anchors`, head `808f5455f9` (the finisher's merge of origin/main), started with `pwsh scripts/build-local.ps1 -Priority BelowNormal`: `verdict.json` says `gh did not answer within 60 s (toolchain.env 2.107.0)`, nothing ran. The tool is on PATH at the right version: `gh --version` answered `gh version 2.107.0` in 0.42 s a few minutes later, run at Normal priority from an interactive shell.
 
 **The host at the time.** Read right after the verdict: CPU `LoadPercentage` 100, 40 `dotnet` processes, 5 `testhost` processes and 12 `pwsh` processes (other gates running), 39 GB of 128 GB physical memory free. The gate took six minutes to produce a verdict that ran nothing. Memory was not short, so the bound was CPU.
 

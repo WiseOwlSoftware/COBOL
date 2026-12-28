@@ -1,11 +1,11 @@
 # PB3207 — discharged: PB5255 removed the anchor-keyed slicer before this note was worked
 
-Re-probed 2026-11-22 by the wave 20262139 group G implementer, at main a012d50751.
+Re-probed 2026-11-22 by the wave 20262139 group G implementer, at main 7ede96d804.
 
-**What the note measured (cd85e4901):** `page_workunit.slice_for` sliced `specs/ISO_COBOL_2023.md` at
+**What the note measured (8f5d574fa):** `page_workunit.slice_for` sliced `specs/ISO_COBOL_2023.md` at
 `<a id="page-N">` anchors the de-paging removed, so every unit carried an empty `page-N.md`.
 
-**What the tree does now.** `git log -S'a id="page-' -- scripts/spec/page_workunit.py` names 6a11f91bcc (PB5255,
+**What the tree does now.** `git log -S'a id="page-' -- scripts/spec/page_workunit.py` names 44a4cd3315 (PB5255,
 "the spec-reconcile tooling takes the 2002 edition") as the commit that deleted the anchor regex. `slice_for` no longer
 exists; `page_workunit.units` slices by `spec_pdf.pages_of` (the `## Page N` heading reader, the one page reader of the
 transcriptions that keep pages), exits 2 on a page the transcription lacks, and for a transcription that keeps no pages

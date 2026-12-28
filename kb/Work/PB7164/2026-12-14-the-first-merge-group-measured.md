@@ -1,6 +1,6 @@
 # PB7164 - the first merge group of the sharded self-test legs, measured (2026-12-14)
 
-The layout landed with pull request 2780 (merge commit 7c3cfd78c4): `linux-self-tests` in two shards,
+The layout landed with pull request 2780 (merge commit 9ce6c00c12): `linux-self-tests` in two shards,
 `windows-self-tests` in six, the audits in four legs, after PB7166 cut the two longest self-test files. Its own merge
 group, run 49325844876, was the first run of the layout.
 

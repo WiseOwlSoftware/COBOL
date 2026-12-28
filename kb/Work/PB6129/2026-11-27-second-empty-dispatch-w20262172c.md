@@ -2,7 +2,7 @@
 
 Wave 20262172 group C dispatched PB2119 alone for the second time (after wave 20262147 group D). The implementer ended
 DISCHARGED in 9 of 400 turns with no commit: PB2119 is the Delete program's umbrella and names no file or member; its work is
-its 206 member notes (`cluster: ["PB2119"]`, 113 open, 73 landed, 20 retired, measured on a274b55504). The re-probe
+its 206 member notes (`cluster: ["PB2119"]`, 113 open, 73 landed, 20 retired, measured on ca01d7aa52). The re-probe
 `python scripts/spec/work.py next --cluster PB1754 --json` still reports PB2119 as `'ready': True, 'waiting_on': []`, so the
 planner offers it (`work.py` `waiting_on` ~1109 and `cluster_order` ~1124 read only `blocked_by`).
 

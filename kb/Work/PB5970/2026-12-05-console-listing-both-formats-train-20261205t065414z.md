@@ -1,7 +1,7 @@
 # PB5970 addendum (2026-12-05): both console-listing cases timed out in one gate, their directories still held after the kill
 
 **Source:** gate run `TestResults/build-local/000002-20261205T080403Z` of worktree `train-20261205T065414Z` (CONFLICT finisher),
-head `ea9a994696`; log `E:\COBOL-coord\scratch\conflict-train-20261205T065414Z\gate.log`.
+head `110f4fb5b0`; log `E:\COBOL-coord\scratch\conflict-train-20261205T065414Z\gate.log`.
 
 - Conformance `WindowsConsoleDeviceTests.The_cobol_commands_listing_on_the_console_shows_its_characters_as_themselves`, BOTH
   `format: "text"` (at 27:32 into the run) and `format: "html"` (at 29:34): `TimeoutException: the pseudoconsole child did not

@@ -25,7 +25,7 @@ on it alone; a declared class that ran no case, and an exclusive stage's test re
 `scripts/selftests/preflight/test_verdict.py` case_12 (`preflight.py`: NOT RUN [host-exhausted], NOT RUN [unobserved],
 RED beside them). `scripts/selftests/orchestrator/train_lane/test_train_lane.py` case_108 (the lane reads either
 preflight end through `gate_outcome` as NONE and gates the same worktree again; the lane needed no change). On the code
-at 520392e883 (its gate modules, with these cases and the planted host's `failures`) every new gate case fails: case_11
+at 4ca1a75dea (its gate modules, with these cases and the planted host's `failures`) every new gate case fails: case_11
 raises (no judgement exists there), case_12 fails 2 of its 3 expectations (the next gate's carry holds on either code),
 case_13 5 of 5 and case_14 4 of 4, each line `RED — PREFLIGHT RED` naming all four; `preflight.py`'s case_12 fails 3 of
 3 (`RED - 2 of 2 class(es) red`, exit 1). case_108 passes there too, as it confirms a path the lane already takes.

@@ -1,7 +1,7 @@
 # PB7080 — not started in wave 20262477 group A: two more replay cases it must carry
 
 Wave 20262477 group A stopped at its turn budget before this note. Its coordinator added two replay cases beside the
-a8a2e744f9 abandon of the postmortem's section 7:
+a0a62981db abandon of the postmortem's section 7:
 
 - **A group's agent is bound by registration, never by its prompt's wording.** Wave 20262477's three groups were
   dispatched by hand with prompts that name no `msg-w<wave>-<letter>.txt` spec, so `agent_evidence.group_agents`

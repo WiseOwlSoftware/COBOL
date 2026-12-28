@@ -27,4 +27,4 @@ partial).
 **Stopped: the witness-about-the-row predicate.** `lineage.unrelated_witnesses` (a KEPT row's own test-ref names a case
 citing the row's rule or a target) was built for the audit and the writer, and 25 stored references fail it (10 at
 1985, 15 at 2002): the 2023 rows' own test-refs name cases whose headers do not cite them, and witness-batch inherits
-them. Per the instruction it was committed (f3d4a58c1e) and reverted (f478456ac9) before any record changed.
+them. Per the instruction it was committed (a6adc97186) and reverted (8eb78c2794) before any record changed.

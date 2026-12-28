@@ -376,7 +376,7 @@ that a row allocates nothing). The tables below are the benchmark's own runs at 
 
 `CompileBenchmarks` takes `Listing` = `None` (no listing: the path every caller that asks for none takes) and `Text` (the
 paginated text listing written beside the assembly). Its witness: `Text` wrote a listing of every source line, `None` wrote
-none. Measured, Release, one Windows host, the parent commit (`eb507bc720`, no `Listing` parameter) and the
+none. Measured, Release, one Windows host, the parent commit (`2de9d2b528`, no `Listing` parameter) and the
 step-1 branch (`listing-step-1` after the `Wrap` fix) run back to back. Mean time and allocated bytes per compile:
 
 | Program | Method | parent | None | Text | parent alloc | None alloc | Text alloc |
@@ -425,7 +425,7 @@ written. The quiet-host re-measure of every row is still owed.
 **Step 3 (kb/Work PB5925, diagnostics): the no-listing budget against the parent, and every row with the diagnostics section.**
 Step 3 changes the path of a compilation that asks for no listing (a bind diagnostic is a record, a located `SourceLocation`
 carries two more integers), so it measures `None` against its parent. Measured, Release, one Windows host, the
-parent (`5d26bc2f25`, main with step 2) and the `listing-step-3` branch, each a full run of
+parent (`64de5efbd2`, main with step 2) and the `listing-step-3` branch, each a full run of
 `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter *CompileBenchmarks*` (24 cases, about 300 s).
 Allocated bytes per compile, parent -> step 3:
 
@@ -456,7 +456,7 @@ variation, as at steps 1 and 2). Time rows are not shown: StdDev was again 20-40
 Step 4a touches the path of a compilation that asks for no listing (the conditional-compilation driver carries the LISTING
 state for PUSH / POP; the DISPLAY directive's LISTING destination is a stream of its own; the replacing actions take a null
 match observer), so it measures `None` against its parent. Measured, Release, one Windows host, the parent
-(`14fc6f26ac`, main with step 3) and the `listing-step-4a` branch, back to back, each a full run of
+(`0e256c006b`, main with step 3) and the `listing-step-4a` branch, back to back, each a full run of
 `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter *CompileBenchmarks*` (24 cases). Allocated bytes
 per compile, parent -> step 4a:
 
@@ -483,7 +483,7 @@ is set, and the options rows are built only inside the driver's listing branch; 
 touches no other path), and it makes the default request (`standard`) produce three more sections: the options, the program
 map and the statistics with the verbs. Measured, Release, one Windows host, the `listing-step-5` branch, one full
 run of `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter *CompileBenchmarks*` (24 cases). Allocated
-bytes per compile, step 5, with step 4a's run (the same product code as the parent, `64e0c51de1`, whose step 4b changed no
+bytes per compile, step 5, with step 4a's run (the same product code as the parent, `3a4839aa49`, whose step 4b changed no
 file under `src/`) beside it:
 
 | Program | Method | None | Text | TextAndJson | Text over None |
@@ -511,7 +511,7 @@ StdDev was up to 51 % of the mean.
 **Step 6 (kb/Work PB5925, the data map from the symbol table): the `All` row.** Step 6 adds `ListingMode.All` (every section,
 the data map included, in text and JSON). Measured, Release, one Windows host, one full run of
 `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter *CompileBenchmarks*` on the `listing-step-6`
-branch (32 cases) and one on its parent `0d4042678a` (24 cases, no `All`), the parent's in parentheses. Allocated bytes per
+branch (32 cases) and one on its parent `abda335fb0` (24 cases, no `All`), the parent's in parentheses. Allocated bytes per
 compile:
 
 | Program | Method | None | Text | TextAndJson | All | Text over None | All over None |
@@ -540,7 +540,7 @@ as the budget's margin. Time rows are not shown.
 adds no listing section; it adds 452 element labels to the grammar, and ANTLR makes each a field of its rule's context class, so
 every parse of every compilation, with or without a listing, allocates larger context objects. Measured, Release,
 one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'`
-twice on the `listing-step-7` branch (commit 4340f3a1e4) and twice on its parent `6cb363e123`, alternating. Allocated bytes per
+twice on the `listing-step-7` branch (commit c546942ce0) and twice on its parent `1da3dbed0d`, alternating. Allocated bytes per
 front end and bind, the two runs of each tree:
 
 | Program | Listing | Parent | Step 7a | Step 7a over the parent (both runs) |
@@ -561,7 +561,7 @@ measurement; no listing work runs without a listing. Time rows are not shown.
 **Step 8 (kb/Work PB5925, sequence points, the PDB and the object code): the `None` row against the parent, and the `All` row.**
 Step 8 changes every compilation: the Roslyn backend writes a line directive before each statement's first code and `#line hidden`
 elsewhere, and a portable PDB beside the assembly; and `all` now holds the object-code map and the object code. Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FullCompile*'` on the `listing-step-8` branch after its last change and on its parent `ec1dc45947`, the
+'*CompileBenchmarks.FullCompile*'` on the `listing-step-8` branch after its last change and on its parent `3a4224c37f`, the
 parent's in parentheses. Allocated bytes per full compile:
 
 | Program | None | Text | TextAndJson | All | None over the parent | All over None |
@@ -584,8 +584,8 @@ to +9.7 % over `None`, inside its 10 % budget. Time rows are not shown.
 **Step 9 (kb/Work PB5925, the HTML page): the `All` row with HTML, against the parent.** Step 9 adds the HTML page to `all`
 (`CompileBenchmarks.ListingMode.All` now writes every format, `ListingOutput.All`) and changes no compilation without a listing.
 Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'` on the `listing-step-9` branch (commit 0ed088d9a1)
-and then on its parent `9427f2ede0` (a detached worktree of it), the parent's in parentheses. Allocated bytes per full compile:
+'*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'` on the `listing-step-9` branch (commit 5c2f1a56ea)
+and then on its parent `949d397ccd` (a detached worktree of it), the parent's in parentheses. Allocated bytes per full compile:
 
 | Program | None | All | All over None | All over the parent's All |
 |---|---|---|---|---|
@@ -605,8 +605,8 @@ page shows both under each statement (section 7.2) and in the object-code sectio
 
 **Every format streamed to its file, each instruction once on the page: the `All` row against the parent.**
 Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'` twice on the parent `8dd07d2eab` (a detached
-worktree of it) and twice on the `listing-step-pb5941` branch (commit ff0b71271f), alternating parent, branch, parent, branch.
+'*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'` twice on the parent `c01e607824` (a detached
+worktree of it) and twice on the `listing-step-pb5941` branch (commit 96f704a53c), alternating parent, branch, parent, branch.
 Allocated bytes per full compile, the two runs of each tree:
 
 | Program | Parent None | Parent All | Parent All over None | Branch None | Branch All | Branch All over None |
@@ -631,8 +631,8 @@ object code), 0.9 MB for IX113A where the full compile writes 2.6 MB. Time rows 
 method body's exception-handling clauses beside its IL and prints them among the instructions; it changes no compilation without a
 listing (the reader runs only for `object-map` or `object-code`). Measured, Release, one Windows host, `dotnet run -c
 Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'`
-on the `listing-step-pb5951` branch (run 1 at 4116fdf47c; run 2 after the page stopped writing a padding attribute on every
-instruction row, at b1294bb4ae's source) and on its parent `8dd07d2eab` (a detached worktree of it). Allocated bytes per full compile:
+on the `listing-step-pb5951` branch (run 1 at b8dfe3460d; run 2 after the page stopped writing a padding attribute on every
+instruction row, at 044c0b4980's source) and on its parent `c01e607824` (a detached worktree of it). Allocated bytes per full compile:
 
 | Program | None: parent / run 1 / run 2 | All: parent / run 1 / run 2 | All run 2 over the parent's All | All over None, parent / run 2 |
 |---|---|---|---|---|
@@ -653,8 +653,8 @@ where a region nests the row. The `All` row stays over its 25 % budget. These ro
 logical conversion's per-line record is an object holding the kinds array; the lexer's comment rules call an action that records
 nothing without a listing) and adds the spans to every listing that holds the source section. Measured, Release, one
 Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FullCompile*'
-'*CompileBenchmarks.FrontEndAndBind*None*'` on the `listing-step-pb5949` branch (origin/main 7f7ae8c3da merged) and then on that
-parent `7f7ae8c3da` (a detached worktree of it), the parent's in parentheses. Allocated bytes:
+'*CompileBenchmarks.FrontEndAndBind*None*'` on the `listing-step-pb5949` branch (origin/main 0690aad7cc merged) and then on that
+parent `0690aad7cc` (a detached worktree of it), the parent's in parentheses. Allocated bytes:
 
 | Program | Front end and bind, None | Full, None | Full, Text | Full, TextAndJson | Full, All |
 |---|---|---|---|---|---|
@@ -677,7 +677,7 @@ not shown.
 the parent.** Slice 1 changes how every compilation resolves a cd-name or a file-name, with or without a listing, so it
 measures the no-listing path. Measured, Release, one Windows host,
 `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'` twice on the
-`listing-step-6b` branch (commit 82820eddff, main merged) and twice on its parent `bfb8500569`, alternating. Allocated bytes per
+`listing-step-6b` branch (commit 068b82df22, main merged) and twice on its parent `4b8320fefc`, alternating. Allocated bytes per
 front end and bind, the two runs of each tree:
 
 | Program | Listing | Parent | Slice 1 |
@@ -697,7 +697,7 @@ shown. The later slices of step 6b each measure their own `None` row the same wa
 `SymbolTable.Identify`): the `None` row against the parent.** Slice 2 changes how every compilation keys the intrinsic, implementor
 and clause tables and resolves every procedure-name, so it measures the no-listing path. Measured, Release, one
 Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'`
-twice on the `listing-step-6b-2` branch (commit 0dc23408fa) and twice on its parent `eac451c185`, alternating
+twice on the `listing-step-6b-2` branch (commit 3f05967696) and twice on its parent `3b51a84727`, alternating
 (parent, branch, parent, branch). Allocated bytes per front end and bind, the two runs of each tree:
 
 | Program | Listing | Parent | Slice 2 |
@@ -716,8 +716,8 @@ not shown.
 **Step 6b, slice 3 (kb/Work PB5932, the constant-names resolved by `SymbolTable.Identify`): the `None` row against the parent.**
 Slice 3 changes how every compilation reads a constant-name (every bare data reference asks whether it is one), so it measures the
 no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks --
---filter '*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-3` branch (commit 43b05feca4) and twice on its parent
-`9654bb00ec`, alternating (parent, branch, branch, parent: the parent's second run was refused by a locked build file and run again
+--filter '*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-3` branch (commit c4bbc79526) and twice on its parent
+`0a61ce10f1`, alternating (parent, branch, branch, parent: the parent's second run was refused by a locked build file and run again
 after the branch's second). Allocated bytes per front end and bind, the two runs of each tree:
 
 | Program | Listing | Parent | Slice 3 |
@@ -742,8 +742,8 @@ are not shown.
 parent.** Slice 4 changes how every compilation reads a configuration-section name (every bare word a literal position or a class
 condition admits asks whether it is a symbolic-character, an alphabet-name or a class-name), so it measures the no-listing path.
 Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-4` branch (commit 6397b7eac5) and twice on its parent
-`c7088a17b9`, alternating (parent, branch, branch, parent). Allocated bytes per front end and bind, the two runs of each tree:
+'*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-4` branch (commit 201b1dca5b) and twice on its parent
+`c49a81cb9d`, alternating (parent, branch, branch, parent). Allocated bytes per front end and bind, the two runs of each tree:
 
 | Program | Listing | Parent | Slice 4 |
 |---|---|---|---|
@@ -760,13 +760,13 @@ budget holds. Time rows are not shown.
 **Step 6b, slice 5 (kb/Work PB5932, the REPORT SECTION names resolved by `SymbolTable.Identify`): the `None` row against the
 parent.** Slice 5 changes what every data-name reference asks first (a sum counter resolves before the ordinary lookup), so it measures
 the no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks --
---filter '*CompileBenchmarks.FrontEndAndBind*'` on the `listing-step-6b-5` branch and on its parent `b039f2b67e`. The first build
-(commit 59401eabfd, parent, branch, branch, parent) allocated more on every program, consistently: IX113A `None` 69.98 and 69.95 MB
+--filter '*CompileBenchmarks.FrontEndAndBind*'` on the `listing-step-6b-5` branch and on its parent `64e733f982`. The first build
+(commit e867b9678f, parent, branch, branch, parent) allocated more on every program, consistently: IX113A `None` 69.98 and 69.95 MB
 against 68.92 and 68.95, NC218A 31.46 and 31.51 against 30.88 and 30.90. The moved sum-counter arm read the reference's word and its
-qualifiers before asking whether any counter carries the name, for every data-name reference, probes included; commit 2fad1cf810 asks
+qualifiers before asking whether any counter carries the name, for every data-name reference, probes included; commit 9205438ff2 asks
 the table first and reads them only for a name it holds. Re-measured (branch, parent, branch), allocated bytes per front end and bind:
 
-| Program | Listing | Parent (three runs) | Slice 5 (2fad1cf810) |
+| Program | Listing | Parent (three runs) | Slice 5 (9205438ff2) |
 |---|---|---|---|
 | IX113A | None | 68.92, 68.95, 68.85 MB | 69.08, 68.98 MB |
 | NC105A | None | 34.96, 34.96, 34.98 MB | 35.02, 35.00 MB |
@@ -783,7 +783,7 @@ once the arm is fixed; the `None` budget holds. Time rows are not shown.
 parent.** Slice 6 changes where every unit's program prototypes are made and read (the symbol table, once per element as before), so
 it measures the no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project
 tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-6` branch (commit
-9ae07c433e) and twice on its parent `3dd8fd019b`, alternating (parent, branch, branch, parent). Allocated bytes per front end and bind,
+865f862c36) and twice on its parent `d80e05cc26`, alternating (parent, branch, branch, parent). Allocated bytes per front end and bind,
 the two runs of each tree:
 
 | Program | Listing | Parent | Slice 6 |
@@ -803,7 +803,7 @@ parent.** Slice 7 changes where every element's user-defined functions are made 
 `CompilationGroupBinder.UserFunctionsOf` was, now always as the element's own table where a forest with no specifier shared the group's view), so
 it measures the no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project
 tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'` twice in a detached worktree of the slice's commit
-(4525d45aae) and twice in one of its parent `84097a3e22`, alternating (parent, slice, slice, parent). Allocated bytes per front end and
+(07f1d50a72) and twice in one of its parent `7d5b83bd24`, alternating (parent, slice, slice, parent). Allocated bytes per front end and
 bind, the two runs of each tree:
 
 | Program | Listing | Parent | Slice 7 |
@@ -825,7 +825,7 @@ this measurement can tell from its noise; the `None` budget holds. Time rows are
 tier, the method rosters keyed by the externalized method name, the PROPERTY specifiers): the `None` row against the parent.** The lane
 changes how every class-name, interface-name and method roster is declared and looked up (a lookup keyed by `CobolName` or
 `ExternalizedMethodName` where it was keyed by a string under the name comparer), so it measures the no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-oo` branch (commit f6cd542052) and twice on its parent `84097a3e22`,
+'*CompileBenchmarks.FrontEndAndBind*'` twice on the `listing-step-6b-oo` branch (commit e391b9fc58) and twice on its parent `7d5b83bd24`,
 alternating (parent, branch, branch, parent). Allocated bytes per front end and bind, the two runs of each tree:
 
 | Program | Listing | Parent | OO lane |
@@ -845,12 +845,12 @@ Time rows are not shown.
 **Step 6b, data-name lane, first slice (kb/Work PB5932, the DEBUG-ITEM register names, the type-names, the CAPACITY register names and
 the index-names resolved by `SymbolTable.Identify`): the `None` row against the parent.** The lane changes the lookup every data
 reference makes first (the register arms) and every subscript name's index-name lookup, so it measures the no-listing path. Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FrontEndAndBind*'` on the parent `84097a3e22` and the `listing-step-6b-data` branch, alternating (parent, branch
-3ee68ed1ff, branch, parent), then twice more on the branch after the fix below (09c8c66fb2). Review round 1 measured the last build
-against the branch's merge base with main (`0da7bc9f6e`, slice 7 landed), alternating (branch, main, branch, main). Allocated bytes per
+'*CompileBenchmarks.FrontEndAndBind*'` on the parent `7d5b83bd24` and the `listing-step-6b-data` branch, alternating (parent, branch
+3984f7b9fa, branch, parent), then twice more on the branch after the fix below (6b79027775). Review round 1 measured the last build
+against the branch's merge base with main (`6965dc3588`, slice 7 landed), alternating (branch, main, branch, main). Allocated bytes per
 front end and bind:
 
-| Program | Listing | Parent 84097a3e22 | Branch, first build | Branch, 09c8c66fb2 | Main 0da7bc9f6e | Branch, review round 1 |
+| Program | Listing | Parent 7d5b83bd24 | Branch, first build | Branch, 6b79027775 | Main 6965dc3588 | Branch, review round 1 |
 |---|---|---|---|---|---|---|
 | IX113A | None | 68.98, 68.98 MB | 69.53, 69.65 MB | 69.24, 69.12 MB | 69.09, 69.06 MB | 68.46, 68.40 MB |
 | NC105A | None | 35.00, 35.02 MB | 35.62, 35.31 MB | 35.23, 35.19 MB | 35.01, 34.99 MB | 34.61, 34.62 MB |
@@ -872,10 +872,10 @@ below main's on IX113A (0.6 MB), NC105A (0.4 MB) and SM201A, and NC218A straddle
 `SymbolTable`, the USE and WHEN file registers keyed by the file, one end-marker question): the `None` row against the parent.** The
 slice changes the table every data-name and condition-name lookup reads, so it measures the no-listing path. Measured,
 Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
-'*CompileBenchmarks.FrontEndAndBind*'` on the parent `6fda8efbac` and the `listing-step-6b-close` branch (74b5a8cb08), alternating
+'*CompileBenchmarks.FrontEndAndBind*'` on the parent `7ec9a950f3` and the `listing-step-6b-close` branch (7d2fc80e84), alternating
 (parent, branch, branch, parent). Allocated bytes per front end and bind, the two runs of each tree:
 
-| Program | Listing | Parent 6fda8efbac | Branch 74b5a8cb08 |
+| Program | Listing | Parent 7ec9a950f3 | Branch 7d2fc80e84 |
 |---|---|---|---|
 | IX113A | None | 68.33, 68.33 MB | 68.32, 68.29 MB |
 | NC105A | None | 34.61, 34.71 MB | 34.60, 35.26 MB |
@@ -893,12 +893,12 @@ reference, so the slice moves no measurable allocation; the `None` budget holds.
 **Step 6b, remainder slice 1 (kb/Work PB5932, the procedure division's data-names and condition-names identified by
 `SymbolTable.IdentifyDataName` and `IdentifyConditionName`): the `None` row against the parent.** Every data reference of every
 compilation is identified through the new path, so the slice measures the no-listing path. Measured, Release, one
-Windows host, the built `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*'` on the parent `8dd07d2eab` and
+Windows host, the built `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*'` on the parent `c01e607824` and
 the `listing-step-6b-r1` branch, alternating (parent, branch, branch, parent, then branch, branch, parent). The first build
-(0b3ea76906) read the reference's head word twice and a qualified reference's qualifier words twice; the measured branch (8e36bf0de5)
+(8122f313e6) read the reference's head word twice and a qualified reference's qualifier words twice; the measured branch (220c02ed92)
 reads each once (`WrittenReference.Name`). Allocated bytes per front end and bind:
 
-| Program | Listing | Parent 8dd07d2eab (3 runs) | First build 0b3ea76906 | Branch 8e36bf0de5 |
+| Program | Listing | Parent c01e607824 (3 runs) | First build 8122f313e6 | Branch 220c02ed92 |
 |---|---|---|---|---|
 | IX113A | None | 68.23, 68.32, 68.30 MB | 68.51, 68.37 MB | 67.61, 67.66 MB |
 | NC105A | None | 34.59, 34.66, 34.59 MB | 35.37, 34.75 MB | 34.21, 34.22 MB |
@@ -914,12 +914,12 @@ copy the qualifier words into a fresh list at every condition-name ask, and the 
 **Step 6b, the entry-id lane (kb/Work PB5932, every class the symbol table declares enters its entry where it is declared, and every
 identification carries its id): the `None` row against the parent.** The lane adds work to every compilation (an entry per declared
 name), so it measures the no-listing path. Measured, Release, one Windows host, `WiseOwl.Cobol.Benchmarks.exe --filter
-'*CompileBenchmarks.FrontEndAndBind*'` on the `listing-step-6b-ids` branch (a4799a5605) and its parent `8dd07d2eab`, in the order
+'*CompileBenchmarks.FrontEndAndBind*'` on the `listing-step-6b-ids` branch (9a9d0b1f8b) and its parent `c01e607824`, in the order
 branch, branch, parent, parent (a first parent run before them failed to build BenchmarkDotNet's boilerplate within its two-minute
 timeout and measured nothing; the second parent run passed `--buildTimeout 900`). Allocated bytes per front end and bind, the two
 runs of each tree:
 
-| Program | Listing | Parent 8dd07d2eab | Branch a4799a5605 |
+| Program | Listing | Parent c01e607824 | Branch 9a9d0b1f8b |
 |---|---|---|---|
 | IX113A | None | 68.29, 68.43 MB | 68.45, 68.74 MB |
 | NC105A | None | 34.67, 34.66 MB | 34.81, 34.82 MB |
@@ -941,10 +941,10 @@ touches every compilation's diagnostic records (each `Diagnostic` and `EditionDi
 diagnostic is an edition flag; the construct registry's verdict is one value, `EditionVerdict`) and adds the table to every listing
 with its diagnostics section, so it measures every row of the front end and bind. Measured, Release, one Windows host,
 `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter '*CompileBenchmarks.FrontEndAndBind*'` once on the parent
-`8dd07d2eab` (a detached worktree) and then once on the `listing-step-pb5947` branch (b608bad228's sources). Allocated bytes per front
+`c01e607824` (a detached worktree) and then once on the `listing-step-pb5947` branch (bea646629f's sources). Allocated bytes per front
 end and bind:
 
-| Program | Listing | Parent 8dd07d2eab | Branch b608bad228 |
+| Program | Listing | Parent c01e607824 | Branch bea646629f |
 |---|---|---|---|
 | IX113A | None | 68.30 MB | 68.31 MB |
 | NC105A | None | 34.58 MB | 34.63 MB |
@@ -968,10 +968,10 @@ NC105A and NC218A equal the parent's within 0.14 MB. SM201A's listing rows move 
 record-key-names read off their file): the `None` row against the parent.** Every file description and OCCURS DEPENDING ON operand of
 every compilation is captured and resolved through the new path, so the slice measures the no-listing path. Measured,
 Release, one Windows host, the built `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*' --buildTimeout 900`
-on the parent `9682d2f88d` (a detached worktree) and the `listing-step-6b-r2` branch (c2495104b7), four runs each, alternating
+on the parent `8c89978d2d` (a detached worktree) and the `listing-step-6b-r2` branch (c9f57ff2a8), four runs each, alternating
 (parent, branch, branch, parent, branch, parent, branch, parent). Allocated bytes per front end and bind:
 
-| Program | Listing | Parent 9682d2f88d (4 runs) | Branch c2495104b7 (4 runs) |
+| Program | Listing | Parent 8c89978d2d (4 runs) | Branch c9f57ff2a8 (4 runs) |
 |---|---|---|---|
 | IX113A | None | 67.81, 67.85, 67.75, 67.84 MB | 67.74, 67.81, 67.81, 67.81 MB |
 | NC105A | None | 34.36, 34.41, 34.45, 34.46 MB | 35.00, 34.37, 34.41, 34.48 MB |
@@ -989,11 +989,11 @@ holds. Time rows are not shown.
 **Step 6b, remainder slice 3 (kb/Work PB5932, the data-name candidate sets moved into the symbol table behind the written words):
 the `None` row against the parent.** Every data-name reference of every compilation is identified through the moved candidate set, so
 the slice measures the no-listing path. Measured, Release, one Windows host, the built `WiseOwl.Cobol.Benchmarks.exe
---filter '*CompileBenchmarks.FrontEndAndBind*' --buildTimeout 900`, each run from its own tree's root, on the parent `0c29eebc42` (a
-detached worktree) and the `listing-step-6b-r3` branch (bebbf305cb's source), two runs each, alternating (parent, branch, branch,
+--filter '*CompileBenchmarks.FrontEndAndBind*' --buildTimeout 900`, each run from its own tree's root, on the parent `f7d079e54c` (a
+detached worktree) and the `listing-step-6b-r3` branch (d36332a62c's source), two runs each, alternating (parent, branch, branch,
 parent). Allocated bytes per front end and bind:
 
-| Program | Listing | Parent 0c29eebc42 (2 runs) | Branch (2 runs) |
+| Program | Listing | Parent f7d079e54c (2 runs) | Branch (2 runs) |
 |---|---|---|---|
 | IX113A | None | 67.78, 67.81 MB | 67.66, 67.60 MB |
 | NC105A | None | 34.42, 34.58 MB | 34.42, 34.34 MB |
@@ -1011,11 +1011,11 @@ table's list without a copy, as it did, and the qualified walk is the code it wa
 the parent.** Every data description entry of every compilation is declared into the table's entry order, and every declaration
 passes the census, so the slice measures the no-listing path. Measured, Release, one Windows host, the built
 `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*' --buildTimeout 900`, each run from its own tree's root,
-on the parent `75f9b4fd58` (a detached worktree) and the `listing-step-6b-r4` branch. First the slice's first build (ab52edae86),
-parent, branch, branch, parent; then the build after the fix (75936462ff), branch, parent, parent, branch. Allocated bytes per front
+on the parent `7c98e1fcc0` (a detached worktree) and the `listing-step-6b-r4` branch. First the slice's first build (d5d1ed270b),
+parent, branch, branch, parent; then the build after the fix (aabf29851a), branch, parent, parent, branch. Allocated bytes per front
 end and bind:
 
-| Program | Listing | Parent 75f9b4fd58 (4 runs) | First build ab52edae86 (2 runs) | Branch 75936462ff (2 runs) |
+| Program | Listing | Parent 7c98e1fcc0 (4 runs) | First build d5d1ed270b (2 runs) | Branch aabf29851a (2 runs) |
 |---|---|---|---|---|
 | IX113A | None | 67.82, 67.79, 67.78, 67.82 MB | 67.97, 68.05 MB | 67.70, 67.71 MB |
 | NC105A | None | 34.37, 35.00, 34.40, 34.68 MB | 34.48, 34.53 MB | 34.39, 34.42 MB |
@@ -1031,7 +1031,7 @@ to 0.12 MB below the parent, and every other branch `None` row lies inside the p
 higher run. The `None` budget holds. Time rows are not shown.
 
 **The `All` row at the merged tree of the instruction streaming and the exception-handling regions.** The regions' rows above were measured before
-the streaming, and the streaming's without the region rows, so no row showed the merged page. Measured on `0c29eebc42`
+the streaming, and the streaming's without the region rows, so no row showed the merged page. Measured on `f7d079e54c`
 (main with both landed), Release, `--filter '*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'`, two runs.
 Allocated bytes per full compile:
 
@@ -1050,13 +1050,13 @@ stay inside the 25 % budget. Time rows are not shown.
 **Step 6b, remainder slice 5, the last slice (kb/Work PB5932): the `None` row against this slice's parent and against the parent of
 slice 1.** The slice moves the last comparisons of names into the symbol table and makes every data-name's and condition-name's entry
 where it is declared, for every compilation, so it measures the no-listing path; as the last slice it also measures the whole of step 6b
-against the parent of slice 1, `bfb8500569` (the tree slice 1 measured against). Measured, Release, one Windows host, the
+against the parent of slice 1, `4b8320fefc` (the tree slice 1 measured against). Measured, Release, one Windows host, the
 built `WiseOwl.Cobol.Benchmarks.exe --filter '*CompileBenchmarks.FrontEndAndBind*' --buildTimeout 900`, each run from its own tree's
-root (the two parents in detached worktrees). First the order slice 1's parent, first build (4a23de6aa9), parent, parent, first build
+root (the two parents in detached worktrees). First the order slice 1's parent, first build (d618995994), parent, parent, first build
 (this run built nothing: BenchmarkDotNet's boilerplate build met a file another process held), slice 1's parent, first build again;
 then the build that fixed the `All` row (below), twice. Allocated bytes per front end and bind:
 
-| Program | Listing | Slice 1's parent bfb8500569 (2 runs) | Parent 111f7fd0f5 (2 runs) | First build 4a23de6aa9 (2 runs) | Branch (2 runs) |
+| Program | Listing | Slice 1's parent 4b8320fefc (2 runs) | Parent cae384cdd3 (2 runs) | First build d618995994 (2 runs) | Branch (2 runs) |
 |---|---|---|---|---|---|
 | IX113A | None | 68.91, 68.88 MB | 67.74, 67.63 MB | 68.10, 68.13 MB | 68.10, 68.03 MB |
 | NC105A | None | 35.47, 34.89 MB | 34.35, 34.52 MB | 34.47, 34.53 MB | 35.19, 34.89 MB |
@@ -1121,10 +1121,10 @@ already do).
 
 **Listing step 7b (kb/Work PB5925): the `None` row against the parent, and the `All` row with the cross-reference.** Measured, Release, one Windows host, `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter
 '*CompileBenchmarks.FrontEndAndBind*' --buildTimeout 900` (and `'*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'`
-on the branch), each tree from its own root, the parent `0c54b1d651` in a detached worktree; order branch, parent, branch (full
+on the branch), each tree from its own root, the parent `d0b8cd9bfd` in a detached worktree; order branch, parent, branch (full
 compile), parent, branch. Allocated bytes per front end and bind:
 
-| Program | Listing | Parent 0c54b1d651 (2 runs) | Branch (2 runs) |
+| Program | Listing | Parent d0b8cd9bfd (2 runs) | Branch (2 runs) |
 |---|---|---|---|
 | IX113A | None | 68.10, 68.10 MB | 68.17, 68.20 MB |
 | NC105A | None | 34.88, 35.11 MB | 34.54, 35.12 MB |
@@ -1146,9 +1146,9 @@ front end and bind. Time rows are not shown.
 
 **Step 9b: the `All` row with the cross-reference, after the roots were fixed.** Measured, Release,
 one Windows host, `--filter '*CompileBenchmarks.FullCompile*None*' '*CompileBenchmarks.FullCompile*All*'`, each run built from the
-branch. Allocated bytes per full compile, `None` and `All`, and `All` over `None`. The step-7b-2 head `78b6b87f59` (the row over budget,
+branch. Allocated bytes per full compile, `None` and `All`, and `All` over `None`. The step-7b-2 head `497316c41e` (the row over budget,
 run 1 by 7b-2's own measure, run 2 here), the step-9b head before the 7b-2 review round was merged in and before the three small records became structs (two runs), and the
-merged head (`7ffd4882ba`, two runs):
+merged head (`16abaeb377`, two runs):
 
 | Program | 7b-2 head, 2 runs | 9b head before the merge, 2 runs | merged head, 2 runs |
 |---|---|---|---|

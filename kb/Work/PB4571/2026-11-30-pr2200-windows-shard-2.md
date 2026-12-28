@@ -1,4 +1,4 @@
-# PB4571 — another occurrence: PR #2200, run 46430760608, Windows shard 2/7 (2026-11-30)
+# PB4571 — another occurrence: merge bd37eb1af8, run 46430760608, Windows shard 2/7 (2026-11-30)
 
 **Observed.** Merge-group run 46430760608 (head `gh-readonly-queue/main/pr-2200-c0edc06529…`, branch
 `worktree-wf_34857d32-ea8-16`) passed every job but `Windows shard 2/7`. Its steps (`gh run view 46430760608 --json jobs`):
@@ -10,7 +10,7 @@ Conformance steps took 2 m 46 s to 4 m 49 s. The `Upload test results` step neve
 classified it UNCLASSIFIED: exactly the evidence gap this note names.
 
 **Not the branch (measured on the merged tree).** Finisher of `worktree-wf_34857d32-ea8-16`, at the merge of origin/main
-84d55939cb (ab4de369b5), Debug (the Windows leg's configuration), `WISEOWL_COBOL_SHARD=2/7`, `--blame-hang-timeout 8m`:
+5cea9d4af3 (ea52c76929), Debug (the Windows leg's configuration), `WISEOWL_COBOL_SHARD=2/7`, `--blame-hang-timeout 8m`:
 five runs of the Conformance shard 2/7 population, the last four with `CI=true` and `WISEOWL_COBOL_COMPILE_CACHE=off` (CI's
 cold store): 4212 passed, 0 failed, no hang, durations 1 m 8 s, 1 m 12 s, 2 m, 1 m 22 s, 1 m 55 s
 (`E:\COBOL-coord\scratch\finish-worktree-wf_34857d32-ea8-16\shard2*.log`). Shard 2's ten heaviest classes are

@@ -1,7 +1,7 @@
 # PB5683 - one more KEPT row owes a code read: 1989-RV-A.2.46.3-3 (2026-11-21)
 
 Found by wave 20262132 group b (PB5926, ruling D-B). The row was closed on DRV-1989-RV-A.2.46.3-3, so the CODE READS
-audit owed it no read. The derivation's premise (no listing) is false since the full listing landed (#1906); the
+audit owed it no read. The derivation's premise (no listing) is false since the full listing landed (merge 0cebc585b3); the
 derivation is withdrawn and the row now stands on its own witness,
 `conformance:wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/pb5926_when_compiled_listing_heading_85`, so
 `code_reads.py plan --edition 1985` lists it among the KEPT rows owed a read (5 where it listed 4; `edition_status.py

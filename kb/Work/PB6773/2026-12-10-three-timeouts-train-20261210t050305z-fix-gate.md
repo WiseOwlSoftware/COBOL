@@ -1,7 +1,7 @@
 # PB6773 addendum (2026-12-10): three process timeouts red a finisher's fix gate; all three pass in isolation
 
 **Source:** gate run `TestResults/build-local/000002-20261210T055313Z` of worktree `train-20261210T050305Z` (review-findings
-finisher), head `0ed738ccee`; log `E:\COBOL-coord\scratch\findings-train-20261210T050305Z\gate.log`. The branch's diff since the
+finisher), head `dc05beccae`; log `E:\COBOL-coord\scratch\findings-train-20261210T050305Z\gate.log`. The branch's diff since the
 reviewed head changes the Format-4 exception-object selector's type patterns (BASE), one design-doc sentence and one
 conformance case. None of the three reaches a USE AFTER EXCEPTION OBJECT selector.
 

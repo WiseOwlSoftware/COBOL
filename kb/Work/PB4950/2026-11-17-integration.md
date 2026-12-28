@@ -33,7 +33,7 @@
 - **Audit and differential.** All 477 distinct `§1985:`/`§1989:` citations the branch adds under `src/` resolve (cite.py's
   structure check); a 30-citation sample re-checked against each rule's own words passed 30 of 30 (two Format designators are
   box-drawn figures, checked by structure; one GR3a re-checked on the source's own quotation). The sample found one wrong rule
-  (`§1985:VII.2.4.3 GR2` for the sequential ACCESS MODE refusal; now `§1985:VII.2.4.2`). The arch oracle of origin/main 941231def9
+  (`§1985:VII.2.4.3 GR2` for the sequential ACCESS MODE refusal; now `§1985:VII.2.4.2`). The arch oracle of origin/main aaa76aa1d0
   against this branch, 22641 cases (every suite case and refusal at each edition, the matrix, NIST, optional words): emitted C#
   byte-identical in every case, outcome and every diagnostic's code, severity, line and column identical in every case; 1426 cases
   differ in message text only (1365 refusals and 2 suite cases at 85, 22 matrix cells at 85, 37 refusals at 2002/2014/2023: the

@@ -544,7 +544,7 @@ public sealed class StopGobackExitCodeTests
     /// shall be an integer item or a display/national item — which a BIT group is not, and which §2023:8.5.2.1 gives
     /// an ALPHANUMERIC group, so that shape moved to the positive theory above), and §2023:13.18.38.3 SR7
     /// (the STATUS phrase is not one of the five contexts admitting an index-name). Each compiled CLEAN on
-    /// 02c72682 — the screen that WAS there rejected the legal shapes and admitted the illegal ones, in both
+    /// b13602d6 — the screen that WAS there rejected the legal shapes and admitted the illegal ones, in both
     /// directions at once. (The corpus fixtures pin the same rules at every edition; these assert the MESSAGE
     /// names the rule broken, which a reject-only fixture cannot.)</summary>
     [Theory]

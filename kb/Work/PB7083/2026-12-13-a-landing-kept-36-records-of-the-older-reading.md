@@ -1,10 +1,10 @@
 ## 2026-12-13 - a landing on main kept 36 records measured under the older reading, and the shared file read them current
 
-Found while this branch merged `main` at 667fb5f7a2 (pull request 2775, the 1985 residue), which had itself merged pull
+Found while this branch merged `main` at b9329e89c3 (pull request 2775, the 1985 residue), which had itself merged pull
 request 2774 (the 1985 matcher: every record re-measured, the catalog's points renumbered).
 
-**What main holds.** `conformance-suite/wiseowl/points/` at 667fb5f7a2 has 2875 records. The 36 the residue branch added
-(`w85_pb7024_*`) were written on that branch (673a25d93d) before it merged the matcher, and were not measured again after
+**What main holds.** `conformance-suite/wiseowl/points/` at b9329e89c3 has 2875 records. The 36 the residue branch added
+(`w85_pb7024_*`) were written on that branch (c30aa4d7b4) before it merged the matcher, and were not measured again after
 the merge. `conformance-suite/wiseowl/points-inputs.json` there names one catalog (5bc21a0ff16a) and one reading
 (788ae043255b) for all 2875 tests, so `coverage.py --edition 85 --check` reads CURRENT on main.
 

@@ -1,7 +1,7 @@
-# PB6672: the reads its second half moves are current at ecf7017326 (2026-12-03, account 2's operator; kb/Work PB6745)
+# PB6672: the reads its second half moves are current at 9160baced0 (2026-12-03, account 2's operator; kb/Work PB6745)
 
 `code_reads.py resite` refused to move 1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5 and 1985-SR-VII.2.5.3-2. Their
-pinned member text no longer matched the tree. The three rules were re-read fresh at main ecf7017326, by a reader and a
+pinned member text no longer matched the tree. The three rules were re-read fresh at main 9160baced0, by a reader and a
 refuter (workflow wf_b57c85e4-e06, work dir `E:/COBOL-coord/scratch/reread-1985-pb6745`), and all three CONFORM:
 
 - **XIII.3.12.4-1, XIII.3.19.4-5:** CONFORMS, upheld by the refuter.

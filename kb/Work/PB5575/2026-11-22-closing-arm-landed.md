@@ -1,6 +1,6 @@
 **2026-11-22, the closing arm landed (wave 20262141, group B): the 15 argument-rule rows and the written ROUNDED phrase at the transfer.**
 
-**The written ROUNDED phrase (the open item of the run-time addendum).** Re-probe on 758f03004b, `--std 2014`, ARITHMETIC IS STANDARD,
+**The written ROUNDED phrase (the open item of the run-time addendum).** Re-probe on bd8d768700, `--std 2014`, ARITHMETIC IS STANDARD,
 `COMPUTE R ROUNDED MODE IS TRUNCATION = 1 / K * K` into PIC V9(5) (K = 3): stored `.00000` with the size error condition, because
 `NumericRenderer.SidiAtTransfer` read "no ROUNDED phrase" off the receiver's mode, and ROUNDED MODE IS TRUNCATION has the mode of no
 phrase; the 32 nines were rounded to 31 digits (1.000...) before the truncation. §2014:8.8.1.3.1.3.4 situation 3 rounds only a resultant

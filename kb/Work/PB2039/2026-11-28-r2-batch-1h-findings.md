@@ -1,4 +1,4 @@
-## R2 batch 1h (pin 9e65164eb3a9): 1 finding on this note
+## R2 batch 1h (pin 8b1cc81d2a61): 1 finding on this note
 
 ### `procedure-binding-5--duplication--f1#5` (finding, unify, votes upheld/upheld/upheld)
 

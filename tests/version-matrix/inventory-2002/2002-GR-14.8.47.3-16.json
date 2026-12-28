@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReleaseRecord",
  "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_sequential_successor",
- "notes": "§2002:14.8.47.3 GR16: the successor relationship is the order of execution of the WRITE statements that created the file, unchanged except by appending. Matched at --std 2002 with the pinned build of dc1f2dcce8 (g2_write_sequential_successor)."
+ "notes": "§2002:14.8.47.3 GR16: the successor relationship is the order of execution of the WRITE statements that created the file, unchanged except by appending. Matched at --std 2002 with the pinned build of 808b8b107f (g2_write_sequential_successor)."
 }

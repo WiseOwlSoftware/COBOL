@@ -29,7 +29,7 @@
 - **F11.** `reports.read_text` is the one reader of a report's text. A report that is missing its heading is named,
   never raised into the tick. Case: `test_turn_back.py` `case_100`.
 - **F2, F10.** These are Part B's, and this branch does not change them. The jobs head this branch merges
-  (`f98ea1e0b0`, through `pb7081-observe-train`) answers F10's close: `jobs.RealClose.live` waits for a review-lane
+  (`3b796d02db`, through `pb7081-observe-train`) answers F10's close: `jobs.RealClose.live` waits for a review-lane
   run of the subject that has not ended (`RealClose.review_run`, `test_jobs.py` `case_065`), beside this branch's
   wait for a job with no result.
 - **The left items.**
