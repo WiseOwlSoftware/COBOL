@@ -164,6 +164,8 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             message = DiagnosticArms.UndefinedReference.ConditionNamesDataNamesRecordNamesOneDisjointSet.With(text,
                 dataItems.ItemCount + reportEntries, dataItems.ItemCount + reportEntries == 1 ? "" : "s", dataItems.ConditionNameCount,
                 dataItems.ConditionNameCount == 1 ? "" : "s", spelled, qualifiers.Count == 0 ? "" : " the written qualifiers");
+        else if (data.Symbols.Declared.IsInaccessibleToTheMethod(name, qualifiers, data.ActiveScope))
+            message = InaccessibleToTheMethod(text, "a data item", spelled, spelledQualifiers);
         else if (nonData is { Kind: DeclarationKind.ConditionName })
             message = MisqualifiedCondition(text, spelled, spelledQualifiers, data.Edition.Edition);
         // A declared mnemonic-name is not undefined either: SPECIAL-NAMES declares it, but it names an
@@ -227,6 +229,11 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
             ? DiagnosticArms.UndefinedReference.ConditionNameLevel88EntryIdentifies.With(text, edition.Quoted())
             : DiagnosticArms.UndefinedReference.ConditionNameQualifiedOnlyConditionalVariable.With(text, name,
         qualifiers.Count > 1 ? "s" : "", string.Join(" OF ", qualifiers));
+
+    /// <summary>The one wording of a qualified reference to a declaration of the factory or object definition whose word the method declares itself (<see cref="Declarations.IsInaccessibleToTheMethod"/>);
+    /// <paramref name="due"/> is what the position requires.</summary>
+    internal static DiagnosticMessage InaccessibleToTheMethod(string text, string due, string name, IReadOnlyList<string> qualifiers) =>
+        DiagnosticArms.UndefinedReference.InaccessibleToTheMethod.With(text, due, name, qualifiers.Count > 1 ? "s" : "", string.Join(" OF ", qualifiers));
 
     /// <summary>The one wording of "this name is hidden here": what <paramref name="written"/> names in this
     /// program (<see cref="DeclarationFact.Placed"/>), which GLOBAL name of a containing program it hides (<paramref name="globalKind"/>,

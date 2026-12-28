@@ -714,6 +714,21 @@
       ]
     },
     {
+      "name": "InaccessibleToTheMethod",
+      "template": [
+        "'{0}' does not identify {1} — '{2}' is declared under the given qualifier{3} ({4}) in the factory or object definition, but this ",
+        "method declares '{2}' itself, and the use of the word in the method refers to its own declaration ({rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:11.6.3 GR5",
+          "later": "§2023:11.7.4 GR5",
+          "y2002": "§2002:11.6.3 GR5",
+          "y2014": "§2014:11.7.3 GR5"
+        }
+      ]
+    },
+    {
       "name": "ConditionNameLevel88EntryIdentifies",
       "template": "'{0}' is a condition-name (a level-88 entry), which identifies no data item, and this reference requires one ({1}).",
       "citations": []
