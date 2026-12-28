@@ -289,13 +289,17 @@ public sealed class RecompiledModuleTests
             """).Replace("END DECLARATIVES.", "OBJ SECTION.\n    USE AFTER EXCEPTION OBJECT K.\nOBJ-P.\n    DISPLAY \"RAISED\".\n    RESUME AT NEXT STATEMENT.\nEND DECLARATIVES."),
             "RAISED|END 0001", [("P8495K", Damaged)], "EC-OO-METHOD|END 0001"),
 
-        // T was compiled as a class that inherits from K, and an invocation finds the method in the class of the object or above it (§2023:9.3.6).
-        ["the superclass of a class of the client's module no longer inherits from its superclass"] = new([("P8495K", ClassK), ("P8495S", ClassS)],
-            Client("CLASS K CLASS T", "01 X OBJECT REFERENCE T.\n01 Y OBJECT REFERENCE K.", """
-                INVOKE T "NEW" RETURNING X.
-                SET Y TO X.
-                INVOKE Y "SHOW".
-            """, Class("T", "S", "CLASS S", "", Method("OWN", "DISPLAY \"T\"."))), "K|S|END 0001", [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".")))], "S|END 0001"),
+        // The search for a method begins in the class of the object and goes on above it (§2023:9.3.6), and neither statement needs K, which defined the method when the client was compiled.
+        ["the class no longer inherits from the superclass that defined the method, and defines it"] = new([("P8495K", ClassK), ("P8495S", S("K", "CLASS K", Method("OWN", "DISPLAY \"OWN\".")))],
+            Client("CLASS S CLASS T", "01 X OBJECT REFERENCE S.\n01 Z OBJECT REFERENCE T.", """
+                INVOKE S "NEW" RETURNING X.
+                INVOKE X "SHOW".
+                INVOKE X "OWN".
+                INVOKE T "NEW" RETURNING Z.
+                INVOKE Z "SHOW".
+                INVOKE S "NEXTNO" RETURNING A.
+            """, Class("T", "S", "CLASS S", "", Method("OWN", "DISPLAY \"T\".", " OVERRIDE"))), "K|OWN|K|END 0006",
+            [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".") + Method("OWN", "DISPLAY \"OWN\".")))], "S|OWN|S|EC-OO-METHOD|END 0001"),
 
         // Nothing invokes the prototype that the class does not have.
         ["the interface that a class implements has a method more"] = new([("P8495I", InterfaceI())], Client("CLASS C INTERFACE I", "01 X OBJECT REFERENCE C.\n01 Y OBJECT REFERENCE I.", """
@@ -363,6 +367,15 @@ public sealed class RecompiledModuleTests
                 INVOKE K "NEXTNO" RETURNING A.
             """), "K|S|END 0006", [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".")))], "START"), "the class 'S' of the deployed module 'P8495S' does not inherit from or implement 'K' of the module 'P8495K'"),
 
+        // T inherits from K through S, so it no longer does either.
+        ["the superclass of a class of the client's module no longer inherits from its superclass"] = (new([("P8495K", ClassK), ("P8495S", ClassS)],
+            Client("CLASS K CLASS T", "01 X OBJECT REFERENCE T.\n01 Y OBJECT REFERENCE K.", """
+                INVOKE T "NEW" RETURNING X.
+                SET Y TO X.
+                INVOKE Y "SHOW".
+            """, Class("T", "S", "CLASS S", "", Method("OWN", "DISPLAY \"T\"."))), "K|S|END 0001", [("P8495S", S("BASE", "CLASS BASE", Method("SHOW", "DISPLAY \"S\".")))], "START"),
+            "the class 'T' of the deployed module 'P8495C' does not inherit from or implement 'K' of the module 'P8495K'"),
+
         ["the superclass is FINAL"] = (new([("P8495K", ClassK), ("P8495S", ClassS)], Client("CLASS K CLASS S", "01 X OBJECT REFERENCE S.", """
                 INVOKE K "NEXTNO" RETURNING A.
                 INVOKE S "NEW" RETURNING X.
@@ -378,7 +391,7 @@ public sealed class RecompiledModuleTests
         ["the method that a class of the client's module overrides is FINAL"] = (new([("P8495K", ClassK)], Client("CLASS S", "01 X OBJECT REFERENCE S.", """
                 INVOKE S "NEW" RETURNING X.
                 IF X = NULL DISPLAY "NULL" ELSE INVOKE X "SHOW" END-IF.
-            """, ClassS), "K|S|END 0001", [("P8495K", K(show: Method("SHOW", "DISPLAY \"K\".", " IS FINAL")))], ""), "Cobol.P8495"),
+            """, ClassS), "K|S|END 0001", [("P8495K", K(show: Method("SHOW", "DISPLAY \"K\".", " IS FINAL")))], "START"), "Cobol.P8495"),
     };
 
     private static string MovingTake(string text) => $"""

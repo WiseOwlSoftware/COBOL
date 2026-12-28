@@ -3076,7 +3076,7 @@ const WiseOwl.Cobol.Runtime.Intrinsics.NumericFunctions.ScaledFactorialArgument 
 const WiseOwl.Cobol.Runtime.Intrinsics.TextFunctions.ReturnedValueMaximum = 1073741791 -> int
 const WiseOwl.Cobol.Runtime.Messaging.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
 const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.ReturningItem = -1 -> int
-const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 7 -> int
+const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 8 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiDigits = 32 -> int
@@ -3272,6 +3272,7 @@ static WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>.OverStorage(System.Func<T
 static WiseOwl.Cobol.Runtime.Control.MethodInvocation.Select(WiseOwl.Cobol.Runtime.Control.MethodInvocation? invocation, string! method, string! kinds, int candidates, WiseOwl.Cobol.Runtime.Control.ActivationDescription![]? returning) -> int
 static WiseOwl.Cobol.Runtime.Control.MethodLinks.Invoke(System.Type! links, int link, string! owner, string! method, string! name, System.Type? subclass, object?[]! args) -> object?
 static WiseOwl.Cobol.Runtime.Control.MethodLinks.Lacks(System.Type! owner, int link, System.Exception! report) -> bool
+static WiseOwl.Cobol.Runtime.Control.MethodLinks.Receiver<T>(object? reference) -> T!
 static WiseOwl.Cobol.Runtime.Control.MethodLinks.NotInClass(object! receiver, string! owner, string! method) -> System.Exception!
 static WiseOwl.Cobol.Runtime.Control.ModuleRepresentation.Conflict(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding encoding, string! other, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding otherEncoding) -> string?
 static WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand.operator !=(WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.Control.ObjectReferenceOperand right) -> bool

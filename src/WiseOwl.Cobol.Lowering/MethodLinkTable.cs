@@ -31,9 +31,9 @@ internal sealed class MethodLinkTable
     public Call Through(EmitBuilder b, Call call, string owner, string method)
     {
         var singleton = call.Receiver is Call { Receiver: null, Args.IsEmpty: true } factory ? factory : null;
-        var receiver = singleton is null ? call.Receiver : null;
+        var receiver = singleton is not null ? null : call.IsBaseCall ? call.Receiver : AsWritten(call.Receiver);
         var target = call.Target.Definition;
-        ImmutableArray<EmitType> types = receiver is null || call.IsBaseCall ? target.ParameterTypes : [target.DeclaringType, .. target.ParameterTypes];
+        ImmutableArray<EmitType> types = receiver is null || call.IsBaseCall ? target.ParameterTypes : [ForeignConversions.Named(receiver.Type) ?? target.DeclaringType, .. target.ParameterTypes];
         string key = string.Join('|', [call.IsBaseCall ? EmitTypeText.Format(receiver!.Type) : "", EmitTypeText.Format(target.DeclaringType), target.Name,
             singleton is null ? "" : EmitTypeText.Format(singleton.Target.Definition.DeclaringType), EmitTypeText.Format(call.Type), .. types.Select(t => EmitTypeText.Format(t))]);
         if (!_links.TryGetValue(key, out var invoke))
@@ -42,7 +42,7 @@ internal sealed class MethodLinkTable
             using var family = l.Family(EmitFamily.ObjectOrientedUnits);
             _links[key] = invoke = Declare(l, call, singleton, receiver, types, owner, method);
         }
-        return call.IsBaseCall ? b.Call(invoke, receiver, call.Args) : b.Call(invoke, null, receiver is null ? call.Args : [As(b, receiver, target.DeclaringType), .. call.Args]);
+        return call.IsBaseCall ? b.Call(invoke, receiver, call.Args) : b.Call(invoke, null, receiver is null ? call.Args : [receiver, .. call.Args]);
     }
 
     /// <summary>The members that the links of base calls add to the type just rendered (<see cref="Declare"/>).</summary>
@@ -62,7 +62,7 @@ internal sealed class MethodLinkTable
         if (!call.IsBaseCall)
         {
             var link = Member(l, _members, Links, $"{LinkMethod}{n}", types, call.Type, true, Visibility.Private,
-                p => Result(l, l.Call(call.Target, singleton is not null ? l.Call(singleton.Target, null) : receiver is null ? null : p[0], receiver is null ? p : p[1..])));
+                p => Result(l, l.Call(call.Target, singleton is not null ? As(l, l.Call(singleton.Target, null), target.DeclaringType) : receiver is null ? null : As(l, p[0], target.DeclaringType), receiver is null ? p : p[1..])));
             return Member(l, _members, Links, $"{CallMethod}{n}", types, call.Type, true, Visibility.Internal, p => Guarded(p, null, link, null));
         }
         var self = (ModuleType)receiver!.Type;
@@ -97,9 +97,15 @@ internal sealed class MethodLinkTable
 
     private static ImmutableArray<EmitStmt> Result(EmitBuilder l, Call call) => EmitTypeText.Is(call.Type, Primitive.Void) ? [l.Do(call)] : [l.Return(call)];
 
-    /// <summary>The receiver as the type that declares the member: an upcast is stated, because it stands as an argument, where no typed target would apply the conversion implicitly.</summary>
-    private static EmitExpr As(EmitBuilder b, EmitExpr receiver, EmitType declaring) =>
-        EmitTypeText.Same(receiver.Type, declaring) ? receiver : b.Convert(receiver, declaring, ConversionKind.Reference, isImplicit: false);
+    /// <summary>The receiver as the statement has it: the link converts it to the type that declares the member (<see cref="As"/>).</summary>
+    private static EmitExpr? AsWritten(EmitExpr? receiver) =>
+        receiver is Conversion { Kind: ConversionKind.Reference, Operand: var operand } && ForeignConversions.Named(operand.Type) is not null ? operand : receiver;
+
+    /// <summary>The receiver as the type that declares the member, asked of the object (<c>MethodLinks.Receiver</c>): its class may have been compiled again without the superclass or the interface
+    /// that has the member, and the search for a method begins in the class of the object (§2023:9.3.6), so the object is then searched as when the member is gone.</summary>
+    private static EmitExpr As(EmitBuilder l, EmitExpr receiver, EmitType declaring) =>
+        EmitTypeText.Same(ForeignConversions.Named(receiver.Type) ?? receiver.Type, declaring) ? receiver
+            : l.Call(new MethodInstance(RuntimeRefs.MethodLinks.Receiver, [declaring]), null, l.Convert(receiver, Object, ConversionKind.Reference));
 
     /// <summary>The class of the links, or null when no statement names a member of another module. Called once, after the last unit has been emitted.</summary>
     public TypeDecl? Emit()

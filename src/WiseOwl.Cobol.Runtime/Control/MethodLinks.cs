@@ -28,25 +28,35 @@ public static class MethodLinks
     [GeneratedCodeCallable]
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the code read is the module's own, whose methods the annotation keeps.")]
     public static bool Lacks([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicMethods)] Type owner, int link, Exception report) =>
-        RuntimeFeatures.DynamicProbe && CodeLoadFaults.IsAnotherVersion(report) && Resolve(LinkOf(owner, link)).Fault is not null;
+        RuntimeFeatures.DynamicProbe && (report is AnotherClassException || CodeLoadFaults.IsAnotherVersion(report) && Resolve(LinkOf(owner, link)).Fault is not null);
+
+    /// <summary>The object a link calls its method of, as the class or interface <typeparamref name="T"/> that has the method. The class of the object may have been compiled again without that superclass
+    /// or interface. Then nothing of the invocation has been executed, and the method is searched for as one that the link's module lacks (<see cref="Lacks"/>, <see cref="Invoke"/>).</summary>
+    /// <param name="reference">The object; null stays null.</param>
+    [GeneratedCodeCallable]
+    public static T Receiver<T>(object? reference) where T : class => reference is null ? null! : reference as T ?? throw new AnotherClassException();
+
+    /// <summary>What <see cref="Receiver{T}"/> ends a link with. The filter of the link's own call catches it.</summary>
+    private sealed class AnotherClassException : Exception;
 
     private static MethodInfo LinkOf([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicMethods)] Type owner, int link) =>
         owner.GetMethod(LinkPrefix + link, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)!;
 
-    /// <summary>The CLR's report for the methods that <paramref name="link"/> names, or null when it resolves them, and what the link reads the factory object with, when it is of a factory method.</summary>
+    /// <summary>The CLR's report for the methods that <paramref name="link"/> names, or null when it resolves them, and what the link reads the factory object with, the one static method it
+    /// calls beside this class's own, when it is of a factory method.</summary>
     [RequiresUnreferencedCode("Resolves the methods that generated code names.")]
     private static (string? Fault, MethodBase? Factory) Resolve(MethodInfo link)
     {
         MethodBase? factory = null;
         foreach (int token in Calls(link.GetMethodBody()?.GetILAsByteArray()))
         {
-            try { factory = link.Module.ResolveMethod(token); }
+            try { if (link.Module.ResolveMethod(token) is { IsStatic: true } method && method.DeclaringType != typeof(MethodLinks)) factory = method; }
             catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { return (CodeLoadFaults.FaultText(e), factory); }
         }
-        return default;
+        return (null, factory);
     }
 
-    /// <summary>The tokens of the methods that <paramref name="il"/> calls. The code is a link's: arguments loaded, the factory object read when the method is a factory's, the call, a return, and what a
+    /// <summary>The tokens of the methods that <paramref name="il"/> calls. The code is a link's: arguments loaded, the factory object read when the method is a factory's, the object asked (<see cref="Receiver{T}"/>), the call, a return, and what a
     /// compiler adds to that when it does not optimize. Nothing after any other instruction is read, and a link that is not read is called as it is.</summary>
     private static List<int> Calls(byte[]? il)
     {
@@ -94,8 +104,9 @@ public static class MethodLinks
         }
         catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { fault = CodeLoadFaults.FaultText(e); }
         if (found is null || found.IsStatic || found.ReturnType != caller.ReturnType)
-            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,
-                $"the deployed module of '{owner}' has no method '{method}' of the description this program was compiled with ({fault}; ISO §2023:14.9.23.4 GR7b)");
+            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod, fault is null
+                ? $"the class of the object does not inherit from or implement '{owner}', as it did when this program was compiled, and has no method '{method}' of its own (ISO §2023:14.9.23.4 GR7b)"
+                : $"the deployed module of '{owner}' has no method '{method}' of the description this program was compiled with ({fault}; ISO §2023:14.9.23.4 GR7b)");
         return found.Invoke(target, BindingFlags.DoNotWrapExceptions, null, args, null);
     }
 

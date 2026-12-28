@@ -1292,6 +1292,9 @@ identity an importer compares reads the representation, so a COMP formal still m
 module is any other version, as above.
 **Version 6 → 7 (the module's sign encoding).** `[CobolRepository]` states `SignEncoding` in a module that stores a sign by it (§15.4). A module of version 6 cannot say
 whether it stores one, so it is any other version, and the call ABI rises with it (10) for the modules that are reached without their record.
+**Version 7 → 8 (class interfaces).** A class interface declares the methods its own class defines and extends no interface, and `__Create` returns `BASE` in every class
+(`OO_DESIGN.md`, "A class interface stands alone"). An importer calls an inherited method through the interface of the class that defines it, and overrides `__Create` by that one
+signature. A module of version 7 has neither shape, so it is any other version.
 
 ---
 

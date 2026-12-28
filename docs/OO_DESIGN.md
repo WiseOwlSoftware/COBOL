@@ -1343,14 +1343,25 @@ definitions"):
   override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
   (`OoSignatureNodes.ReturnProjection`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
   common superclass's method (`pb6804_second_arm_overrides_new`).
-- **A hierarchy declares each method once.** The class interface of a class with one superclass that is itself carried extends that superclass's interface and declares the
-  class's own methods and nothing it inherits (`OoClassSymbol.InterfaceBase`, `InterfaceDeclares`), so the interfaces of a line of n classes hold n methods and not n²/2; a call names
-  the interface that declares the member. An interface that inherits one interface declares its own prototypes alone in the same way: only where it inherits a name from several
-  does it present the one prototype §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`), and `OoConformance.ValidateImplements` asks each interface of the closure for the
-  prototypes it presents itself (`PresentedHere`). What still grows with the square of a hierarchy's depth is stated by something other than the lowering: a type's
-  metadata lists every interface it has, inherited ones included, as the C# compiler writes it, and a class of several superclasses carries the definitions of all but one line
+- **A class interface stands alone.** It declares the methods its class defines and extends no interface (`OoClassSymbol.InterfaceMethods`, `InterfaceDeclares`), neither the
+  superclass's class interface nor one the class implements; the class below the standard class BASE also declares New and FactoryObject, for BASE has no class interface. The object's type is
+  what makes an object one of each class above it: every class implements its own interface, and its subclasses inherit that. So a reference is converted where the source uses it as a
+  reference to a superclass or to an interface the class implements (`ObjectNodes.ReferenceAs`, `AsObjectOf`), and an INVOKE of an inherited method converts the receiver to the interface of the class that
+  defines the method (`MethodCallNodes.ClassInterfaceOf`, `ReceiverOf`; `OoClassSymbol.InterfacePresenting`). The binder has proved each of these conversions (§2023:9.3.8, §2023:14.9.39.3), and what is
+  executed is one cast.
+  *Why.* A class lists, in its metadata, every interface of its own declaration with all that those extend, and for each interface a class lists the CLR and the C# compiler search the whole hierarchy for the
+  implementation of its methods. If class k's interface extended the k-1 above it, class k would list k interfaces, each searched for in k classes: a line of 480 classes, each with one method, took 35 seconds
+  to load and more than a minute to compile as C#. With one interface listed by each class it loads in 0.6 seconds and compiles in 5.
+  *What still grows faster than the source.* The CLR gives each class the interface map and the method table of its superclass with its own added, and walks up the hierarchy for them; that is inheritance itself, and
+  about 2 seconds at 960 classes with no interface at all. And a class of several superclasses carries the definitions of all but one line
   of them ("the subclasses are treated as if their source code had a copy of the superclass definitions", §2002:9.3.9 NOTE), so n classes that each have two superclasses
   below the same ones hold n²/2 copies.
+- **No override has a return type of its own.** An override returns the type of the method at the root of its chain (`OoSignatureNodes.ReturnProjection`), New's creation step `__Create` included, which returns `BASE` in
+  every class (`ClassHalfMembers.CreateOverride`), and the activating element converts what it receives. A covariant override in .NET is a slot of its own that the CLR checks, at each class, against every one
+  below it: with `__Create` returning each class's own type a line of 960 classes took 17 seconds to load.
+- **An INTERFACE-ID that inherits one interface** declares its own prototypes alone: only where it inherits a name from several
+  does it present the one prototype §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`), and `OoConformance.ValidateImplements` asks each interface of the closure for the
+  prototypes it presents itself (`PresentedHere`). It extends the interfaces it inherits, for only the classes whose IMPLEMENTS clause names it list it.
 - **The derivation is arranged once.** A class's links are final when the class table is built (`OoClassSymbol.SettleLineage`); from then on the lineage of a class with several
   ways up, the order and positions of its copies and the copies implemented at each position are found once and kept, and so is, when every method is bound, the first definition of each CLR member in
   the derivation with those below it (`OoClassSymbol.Rendered`). `CopyRenders`, `BaseCallReach`, `SelfCallReach` and the root of a C# slot are all read from that one answer.
@@ -1446,9 +1457,7 @@ is `CarriedDefinitions.OfClass` (Binding/Repository), called by `RepositoryPubli
 not FINAL, an expansion included; `CarriedDefinitions.Resolution` is the one resolution of a carried definition's specifier, the skeleton's
 included. `ExpansionKey.Normalized` drops a class's definition: an expansion generated against a class reads its signatures, never its bodies.
 - **Every class that is not FINAL is carried** (R3): `OoClassTableBuilder.Build` sets `IsCarried` on every such class written in the group, so
-  it emits `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and every reference to it that is not ONLY is typed by them. A class's interface extends
-  the interfaces its half implements, its own and those of every class of its lineage that is not carried (§2023:11.8.4 GR2), with their
-  inherited interfaces' methods (`InterfaceUnitEmitter.EmitClassInterfaces`, `InterfaceClosure`). An item typed by a C# interface reaches the universal
+  it emits `__CLASSIF_<CLASS>`/`__FACTORYIF_<CLASS>` and every reference to it that is not ONLY is typed by them. An item typed by a C# interface reaches the universal
   type only by an explicit conversion, so the three places that hand an object reference to a universal crossing (the ACTIVE-CLASS formal
   carrier, an INVOKE argument temporary, a RETURNING delivered through `CobolArgAdapt.StoreReturn`) convert through
   `ObjectNodes.ReferenceAs`; an interface-name reference needed it before and has it now.
