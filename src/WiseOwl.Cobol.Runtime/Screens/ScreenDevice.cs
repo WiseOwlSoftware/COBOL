@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Runtime.Screens;
 
@@ -18,14 +19,21 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <para>A writer that fails or is closed is a device that failed: <see cref="Enter"/>, <see cref="Present"/> and
 /// <see cref="Bell"/> throw <see cref="IOException"/>, which is the statement's CRT status 9002 (row I7 of the design's section
 /// 2.14).</para>
-/// <para>A device that is the process's standard output outlives the process, so it is given back at the process's exit and at an
-/// interrupt from the keyboard too: <paramref name="terminal"/> leaves screen mode then.</para>
+/// <para>A device that is the process's standard output outlives the process, so it is given back at the process's exit
+/// (<see cref="AppDomain.ProcessExit"/>) and where a signal or an exception ends the process with no exit of its own
+/// (<see cref="UnwoundlessEnds"/>) too: <paramref name="terminal"/> leaves screen mode then.</para>
 /// </remarks>
 /// <param name="terminal">The terminal the device belongs to.</param>
 /// <param name="output">The writer.</param>
 /// <param name="color">False leaves the colors out (row I6).</param>
 internal sealed class ScreenDevice(ITerminal terminal, TextWriter output, bool color)
 {
+    /// <summary>The devices of the process that are its standard output and show a screen.</summary>
+    private static readonly HashSet<ScreenDevice> OnStandardOutput = [];
+
+    /// <summary>How long a process that was told to end waits for a terminal to take the last control sequences.</summary>
+    private static readonly TimeSpan LeaveLimit = TimeSpan.FromSeconds(2);
+
     private readonly Lock _gate = new();
 
     private VirtualScreen? _screen;
@@ -141,7 +149,8 @@ internal sealed class ScreenDevice(ITerminal terminal, TextWriter output, bool c
         }
         Console.SetOut(new ScreenWriter(this, output.Encoding));
         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
-        Console.CancelKeyPress += OnCancelKeyPress;
+        lock (OnStandardOutput) OnStandardOutput.Add(this);
+        UnwoundlessEnds.Watch();
     }
 
     private void GiveStandardStreamsBack()
@@ -149,15 +158,29 @@ internal sealed class ScreenDevice(ITerminal terminal, TextWriter output, bool c
         if (!_isStandardOutput) return;
         _isStandardOutput = false;
         AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
-        Console.CancelKeyPress -= OnCancelKeyPress;
+        lock (OnStandardOutput) OnStandardOutput.Remove(this);
         Console.SetOut(output);
         if (_standardError is not null) Console.SetError(_standardError);
         _standardError = null;
     }
 
-    private void OnProcessExit(object? sender, EventArgs e) => terminal.LeaveScreenMode();
+    private void OnProcessExit(object? sender, EventArgs e) => LeaveTerminal();
 
-    private void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs e) => terminal.LeaveScreenMode();
+    /// <summary>Take the terminal of every device that is the process's standard output out of screen mode: the process was told to
+    /// end, and no run unit will. A terminal that takes no output (its operator stopped it with Control and S, or selects
+    /// text in a Windows console) may hold the statement that writes, and the device with it, for ever; the process ends after
+    /// <see cref="LeaveLimit"/> all the same.</summary>
+    internal static void LeaveAll()
+    {
+        ScreenDevice[] devices;
+        lock (OnStandardOutput) devices = [.. OnStandardOutput];
+        if (devices.Length == 0) return;
+        var leaving = new Thread(() => { foreach (var device in devices) device.LeaveTerminal(); }) { IsBackground = true, Name = "leave screen mode" };
+        leaving.Start();
+        leaving.Join(LeaveLimit);
+    }
+
+    private void LeaveTerminal() => terminal.LeaveScreenMode();
 
     private static void OnDevice(VtWriter writer, Action<VtWriter> show)
     {

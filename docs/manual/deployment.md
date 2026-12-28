@@ -198,7 +198,10 @@ the program wrote. A timer unit of the same name starts it by the clock.
 ```
 
 **Stopping a program.** On Linux SIGTERM, which `kill` and `systemctl stop` send, ends the program. A shell shows status 143; systemd shows
-the signal (`Result=signal`, `status=15/TERM`). The records the program has written stay in its files. [Files](../user-guide/files/#when-a-record-is-in-the-file) says when a record is in the file.
+the signal (`Result=signal`, `status=15/TERM`). SIGHUP, which a closed session sends, ends it the same way with status 129.
+The records the program has written stay in its files, and a terminal it was using gets its colors, cursor, echo and line editing back.
+SIGKILL (`kill -9`) ends the program at once: the records in its buffers are lost, and the terminal stays as it is.
+[Files](../user-guide/files/#when-a-record-is-in-the-file) says when a record is in the file.
 
 A compiled program is not a Windows service by itself. A .NET service can call it, with one `RunUnit.Run` for each piece of work.
 

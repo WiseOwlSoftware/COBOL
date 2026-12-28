@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// the line. A redirected standard input is left as it is: a device ACCEPT and a screen ACCEPT read it in order.</para>
 /// <para><b>Leaving.</b> <see cref="LeaveScreenMode"/> gives the console back its writer and reader, resets the rendition, shows
 /// the cursor below the screen and restores the console's output mode. The run unit's end calls it; so do the process's exit
-/// and an interrupt from the keyboard, because a terminal left in another rendition or without a cursor outlives the process.</para>
+/// and a signal that ends the process, because a terminal left in another rendition or without a cursor outlives the process.</para>
 /// <para><b>Size.</b> The window's size is read when asked and between the keys of an ACCEPT: when it changed, the virtual
-/// screen takes the new size and is shown whole. No signal handler is installed, and the device is never asked
+/// screen takes the new size and is shown whole. No signal handler is installed for it, and the device is never asked
 /// for its cursor position.</para>
 /// </remarks>
 internal sealed class ConsoleTerminal : ITerminal
