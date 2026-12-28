@@ -36,7 +36,7 @@ From COBOL-2002 the rules are those of [§2023:13.18.13.3](../../../standard/202
 alphabet-name-1 shall reference an alphabet that defines an alphanumeric coded character set, alphabet-name-2 one that
 defines a national coded character set, and each may be written once. WiseOwl COBOL provides these
 code sets on a medium: NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the code-names ASCII and EBCDIC, and UCS-4 and UTF-8 for a
-sequential file whose records hold national items only (UCS-4 not for a line sequential file). Any other alphabet, such as
+sequential file whose records hold national items only (UTF-16 and UCS-4 not for a line sequential file). Any other alphabet, such as
 one built from literals, draws this code, because the clause depends on a device that supports the code
 (Annex A [§2023:A.3 item 27](../../../standard/2023/annex-a/#a-3)). A LOCALE alphabet is reported as
 [COBOL1669](../cobol1669/).

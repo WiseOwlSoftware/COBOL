@@ -586,13 +586,25 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   <br>**A long item that statements treat part by part has an area of its own.** `PartwiseAreas` makes the one member of a
   class of each item of `LeastPositions` (100) or more bytes that a statement stores a slice of or strings into, and of each group
   that a statement slices, strings into or unstrings: elementary items that are characters or bits, tables, occurs-depending ones
-  included, and groups, whatever numbers they hold. What stands beside the item keeps its own form. A `RENAMES ... THRU` is a
+  included, and groups, whatever numbers they hold. An occurs-depending group that a statement sends whole has one too, since what
+  is sent is its current extent (§2023:13.18.38.4 GR8), part of its storage. What stands beside the item keeps its own form. A `RENAMES ... THRU` is a
   window of the smallest group that holds what it renames, so that group has the area; the occurrences of a bit table are packed
   in the bytes of the group they stand in, so that group has it. A part is then read and stored where it stands
   (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace` picks for
-  the view's coding (characters, national positions, bits), and an UNSTRING examines its sender there (`UnstringSender`). The
+  the view's coding (characters, national positions, bits). The
   statements are read before they bind (`StorageClaimScan`), as for ADDRESS OF, because the storage form is settled before a
   place is built.
+  <br>**A sending operand is examined where its characters stand.** The rest of an item, `A(P:)`, its first part, `A(1:L)`, a view
+  of an area, a formal and the extent of an occurs-depending group are read as an `ExaminedText`: the storage with the start and
+  the length, evaluated once and tested as for any read. A MOVE takes the characters its receiver has room for, a comparison
+  goes to the first difference, STRING and UNSTRING to the delimiter, INSPECT to the last cycle in which an operand can match, and
+  FUNCTION LENGTH reads none. No statement chooses this: `InPlaceText`, which `EmitBuilder.Call` applies, gives the read of an
+  operand to the runtime member that examines it (a member named as the one that takes a string, with `Text` behind), so a new
+  member is entered in its tables once. A member that has no such twin is given the string. The view is valid while nothing stores
+  into the storage, so a statement that stores into an item it reads takes the operand again after the store, as it does with a
+  string, or holds a copy: `SendingValueTemp` holds the place of a selection subject or of the sender of several receivers
+  (`DataItem.HeldInPlace`) only where no store and no program code can run before the last use, and otherwise copies no more
+  than the receivers take. INSPECT REPLACING and CONVERTING change the image of identifier-1 and read and store it whole.
   <br>**A content of varying length stands in a cell.** Three items are held in place by a `StorageCell` alone, and
   `PartwiseAreas` gives their record one under the same condition: a dynamic-length item, whose content is a component of the cell
   that doubles its room when it grows (a STRING into it, SET SIZE, a slice and FUNCTION LENGTH cost their positions, and a LIMIT

@@ -254,6 +254,7 @@ internal sealed partial class PlaceTree
         // sending read (§2023:14.2.3 GR8: the formal occupies the argument's storage, which the caller wrote through its own DYNAMIC LENGTH clause)
         MemberPlace m when PlaceFacts.ReadsForeignDynamicLength(m.Item) =>
             _b.Call(RuntimeRefs.CobolDynString.Agree, null, Value(Walk(m.Path, AccessDir.Sending)), _b.Constant(Int, m.Item.DynMaxSize)),
+        MemberPlace { Item.HeldInPlace: true } held => InPlaceText.AsString(_b, Value(Walk(held.Path, AccessDir.Sending))),
         MemberPlace m => Value(Walk(m.Path, AccessDir.Sending)),
         DynTablePlace d => Value(Walk(d.Path, AccessDir.Sending)),
         RedefViewPlace { Coding: null } v => WindowRead(v, v.Width),
@@ -314,6 +315,7 @@ internal sealed partial class PlaceTree
         if (p.Item.IsAsIfElementary && p is MemberPlace _ or DynTablePlace _ or OdoGroupPlace _) return ElementaryWrite(p, rhs, AccessDir.Receiving);
         return p switch
         {
+            MemberPlace { Item.HeldInPlace: true } held => Store(Walk(held.Path, AccessDir.Sending), InPlaceText.Text(_b, rhs)),
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
             DynTablePlace d => AfterValue(d, rhs, value => Store(Walk(d.Path, AccessDir.Receiving), value)),
             RedefViewPlace v => WriteView(v, rhs),
@@ -560,8 +562,8 @@ internal sealed partial class PlaceTree
         _ => null,
     };
 
-    /// <summary><see cref="ViewInPlace"/> of characters or national positions, and the operations the operands of a STRING (§2023:14.9.43.4 GR7) and an UNSTRING
-    /// (§2023:14.9.48.4 GR11) have on them. Neither statement takes an item of usage bit.</summary>
+    /// <summary><see cref="ViewInPlace"/> of characters or national positions, and the operations the receiver of a STRING (§2023:14.9.43.4 GR7)
+    /// has on them. The statement takes no item of usage bit.</summary>
     private (PartwiseView View, TextKernels Kernels)? CharactersInPlace(Place p, AccessDir dir) => ViewInPlace(p, dir) is { Kernels.Text: { } text } v ? (v, text) : null;
 
     private PartwiseView DynamicInPlace(RedefViewPlace v, DynSlotWindow slot, AccessDir dir)
@@ -617,17 +619,16 @@ internal sealed partial class PlaceTree
     /// <summary>The operations on part of a view for one kind of position, and the carrier of a view of a cell; <paramref name="Text"/> is null for bits.</summary>
     private sealed record PartKernels(AreaKernel Slice, AreaKernel StoreSlice, MethodRef Carrier, TextKernels? Text);
 
-    /// <summary>The further operations on a view of characters or national positions: the operands of STRING and UNSTRING.</summary>
-    private sealed record TextKernels(AreaKernel SliceAt, AreaKernel StringTransfer, AreaKernel UnstringFrom);
+    /// <summary>The further operations on a view of characters or national positions: the receiver of a STRING.</summary>
+    private sealed record TextKernels(AreaKernel SliceAt, AreaKernel StringTransfer);
 
     private static readonly PartKernels CharacterKernels = new(new(RuntimeRefs.StorageCell.Slice, RuntimeRefs.CharacterArea.Slice),
         new(RuntimeRefs.StorageCell.StoreSlice, RuntimeRefs.CharacterArea.StoreSlice), RuntimeRefs.StorageCell.Carrier, new TextKernels(new(RuntimeRefs.StorageCell.SliceAt, RuntimeRefs.CharacterArea.SliceAt),
-        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer), new(RuntimeRefs.StorageCell.UnstringFrom, RuntimeRefs.CharacterArea.UnstringFrom)));
+        new(RuntimeRefs.StorageCell.StringTransfer, RuntimeRefs.CharacterArea.StringTransfer)));
 
     private static readonly PartKernels NationalKernels = new(new(RuntimeRefs.StorageCell.NationalSlice, RuntimeRefs.CharacterArea.NationalSlice),
         new(RuntimeRefs.StorageCell.StoreNationalSlice, RuntimeRefs.CharacterArea.StoreNationalSlice), RuntimeRefs.StorageCell.NationalCarrier, new TextKernels(new(RuntimeRefs.StorageCell.NationalSliceAt, RuntimeRefs.CharacterArea.NationalSliceAt),
-        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer),
-        new(RuntimeRefs.StorageCell.NationalUnstringFrom, RuntimeRefs.CharacterArea.NationalUnstringFrom)));
+        new(RuntimeRefs.StorageCell.NationalStringTransfer, RuntimeRefs.CharacterArea.NationalStringTransfer)));
 
     private static readonly PartKernels BitKernels = new(new(RuntimeRefs.StorageCell.BitSlice, RuntimeRefs.CharacterArea.BitSlice),
         new(RuntimeRefs.StorageCell.StoreBitSlice, RuntimeRefs.CharacterArea.StoreBitSlice), RuntimeRefs.StorageCell.BitCarrier, Text: null);
@@ -688,12 +689,6 @@ internal sealed partial class PlaceTree
     /// <summary>A receiver of a STRING stored in place (<see cref="StringReceiver"/>): the locals that locate it, its size in positions, and the statement that moves one sending
     /// operand, from the operand's characters, its delimiter, and the addresses of the pointer and the overflow flag.</summary>
     internal sealed record StringTarget(ImmutableArray<EmitStmt> Declared, EmitExpr Size, Func<ImmutableArray<EmitExpr>, EmitStmt> Transfer);
-
-    /// <summary>The sender of an UNSTRING examined where it stands (the runtime's <c>UnstringSender</c>), or null when <paramref name="from"/> has no such storage
-    /// (<see cref="ViewInPlace"/>, <see cref="FormalInPlace"/>), whose characters the statement then reads as a string.</summary>
-    public EmitExpr? UnstringSender(Place from) =>
-        CharactersInPlace(from, AccessDir.Sending) is var (v, kernels) ? PartCall(v, AccessDir.Sending, kernels.UnstringFrom, [v.At, v.Size])
-            : from is MemberPlace m && FormalInPlace(m) ? _b.Call(RuntimeRefs.TextViews.UnstringFrom, null, FormalCarrier(m)) : null;
 
     /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is, or a
     /// reference-modified part of such a view or of a formal (<c>TextViews.SliceCarrier</c>); null when

@@ -10,7 +10,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// A STATEMENT THAT TREATS A PART OF A LONG ITEM COSTS THE PART. A loop that builds or reads a text part by part is an ordinary program, and it is quadratic when each execution copies
 /// the item. A slice is "a subset of the data item" (ISO §2023:8.4.3.3.4 GR5), a STRING changes only the positions it writes (§2023:14.9.43.4 GR7) and a formal parameter occupies
-/// "the same storage area as the argument" (§2023:14.2.3 GR8), so no rule makes such a statement touch the rest, nor an activation read an argument it
+/// "the same storage area as the argument" (§2023:14.2.3 GR8), so no rule makes such a statement touch the rest. A statement whose result the first characters decide, a MOVE to a short
+/// receiver or a comparison, needs no more of <c>X(P:)</c> or of the item. Nor does an activation read an argument it
 /// passes by reference.
 /// <para>What is counted is the bytes one more execution of the statement allocates, at an item of <see cref="Short"/> positions and at one of eight times as many: the two are the same,
 /// whatever the form of the item. Bytes are counted, not time, so the guard answers the same on a busy machine. Every cell is a program of its own, whose storage no other cell's
@@ -47,6 +48,37 @@ public sealed class PartwiseItemCostTests
         ("formal of fixed length", "01 W PIC X(@).", "01 X PIC X(@). 01 AT-X PIC X(2) BASED.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, Addressed]),
         ("formal of any length", "01 W PIC X(@).", "01 X PIC X ANY LENGTH. 01 AT-X PIC X(2) BASED.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, Addressed]),
         ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
+    ];
+
+    /// <summary>The statements that need the first characters of the rest of an item, X(P:), or of the item, or only its length: they examine the characters where they stand.</summary>
+    private static readonly string[] Examinations =
+    [
+        "MOVE X(P:) TO C3", "MOVE X(P:) TO C3 C4", "MOVE X(P:) TO X(1:3) C4", "MOVE X(P:) TO E4", "MOVE X(P:) TO D4", "IF X(P:) = \"qq\" ADD 1 TO Q END-IF", "IF X(P:) = SPACES ADD 1 TO Q END-IF",
+        "EVALUATE X(P:) WHEN \"q\" CONTINUE WHEN \"r\" THRU \"s\" ADD 1 TO Q END-EVALUATE", "IF X(P:) IS NUMERIC ADD 1 TO Q END-IF", "STRING X(P:) DELIMITED BY \",\" INTO C3",
+        "UNSTRING X(P:) DELIMITED BY \",\" INTO C3 C4", "INSPECT X(P:) TALLYING Q FOR CHARACTERS BEFORE \",\"", "MOVE FUNCTION LENGTH(X(P:)) TO Q",
+        "MOVE X TO C3", "MOVE X TO C3 C4", "IF X = \"qq\" ADD 1 TO Q END-IF", "EVALUATE X WHEN \"q\" CONTINUE WHEN \"r\" THRU \"s\" ADD 1 TO Q END-EVALUATE",
+        "STRING X DELIMITED BY \",\" INTO C3", "UNSTRING X DELIMITED BY \",\" INTO C3 C4", "INSPECT X TALLYING Q FOR CHARACTERS BEFORE \",\"",
+    ];
+
+    private static readonly string[] NationalExaminations = [.. Examinations.Where(static s => !s.Contains("NUMERIC", StringComparison.Ordinal) && !s.Contains("E4", StringComparison.Ordinal))
+        .Select(static s => System.Text.RegularExpressions.Regex.Replace(s, "\"[^\"]*\"", "N$0").Replace("C3", "N3", StringComparison.Ordinal).Replace("C4", "N4", StringComparison.Ordinal))];
+
+    /// <summary>The forms of an item that <see cref="Examinations"/> examine: a string, a view of an area (a part of the item is stored too), a group, a formal parameter.</summary>
+    private static readonly (string Form, string Data, string Linkage, string[] Statements)[] ExaminedCells =
+    [
+        ("alphanumeric", "01 X PIC X(@).", "", Examinations),
+        ("alphanumeric in an area", "01 X PIC X(@).", "", [.. Examinations.Select(static s => "MOVE \"b\" TO X(P + 1:1) " + s)]),
+        ("redefined", "01 X PIC X(@). 01 RX REDEFINES X. 05 A PIC X(9). 05 B PIC S9(5) COMP-3.", "", Examinations),
+        ("group with numbers", "01 X. 05 A PIC 9(5) VALUE 1. 05 B PIC S9(7) COMP-3 VALUE 2. 05 C PIC S9(9) COMP VALUE 3. 05 T PIC X(@).", "", [.. Examinations.Where(static s => s.Contains("X(P:)", StringComparison.Ordinal) || s.StartsWith("UNSTRING", StringComparison.Ordinal))]),
+        ("external", "01 X PIC X(@) EXTERNAL.", "", Examinations),
+        ("occurs-depending group", "01 N PIC 9(5) VALUE @. 01 X. 05 A PIC 9(5) VALUE 1. 05 T PIC X OCCURS 1 TO @ DEPENDING ON N.", "", Examinations),
+        ("occurs-depending group with numbers", "01 N PIC 9(5) VALUE @. 01 X. 05 A PIC 9(5) VALUE 1. 05 E OCCURS 1 TO @ DEPENDING ON N. 10 F PIC S9(3) COMP-3. 10 T PIC X(8).", "", Examinations),
+        ("dynamic length", "01 X PIC X DYNAMIC LENGTH LIMIT @.", "", Examinations),
+        ("national", "01 X PIC N(@).", "", NationalExaminations),
+        ("national in an area", "01 X PIC N(@).", "", [.. NationalExaminations.Select(static s => "MOVE N\"b\" TO X(P + 1:1) " + s)]),
+        ("formal of fixed length", "01 W PIC X(@).", "01 X PIC X(@).", Examinations),
+        ("formal of any length", "01 W PIC X(@).", "01 X PIC X ANY LENGTH.", Examinations),
+        ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.", Examinations),
     ];
 
     /// <summary>The arguments an activation passes by reference, each with its formal parameter and the store the activated element makes into a part of it: the activation costs the
@@ -122,7 +154,7 @@ public sealed class PartwiseItemCostTests
             foreach (string statement in statements)
             {
                 calls.Append(CultureInfo.InvariantCulture, $"    WHEN {++cell} CALL \"CELL{cell}\"\n");
-                string all = "01 I PIC 9(9) COMP-5. 01 P PIC 9(9) COMP-5. 01 Q PIC 9(9) COMP-5. 01 C3 PIC X(3). 01 N3 PIC N(3). 01 B3 PIC 1(3). " + work;
+                string all = "01 I PIC 9(9) COMP-5. 01 P PIC 9(9) COMP-5. 01 Q PIC 9(9) COMP-5. 01 C3 PIC X(3). 01 N3 PIC N(3). 01 B3 PIC 1(3). 01 C4 PIC X(4).\n01 N4 PIC N(4). 01 E4 PIC XBX(4). 01 D4 PIC 9(4). " + work;
                 string loop = $"PERFORM VARYING I FROM 1 BY 1 UNTIL I > K\n      COMPUTE P = 100 + I * 9\n      {statement}\n    END-PERFORM.\n    GOBACK.";
                 programs.Append(CultureInfo.InvariantCulture, $"IDENTIFICATION DIVISION.\nPROGRAM-ID. CELL{cell}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n");
                 programs.Append(CultureInfo.InvariantCulture, $"01 FX PIC X(@). 01 FN PIC N(@).\n{data}\n");
@@ -215,6 +247,10 @@ public sealed class PartwiseItemCostTests
         AllocatesTheSame(byContent ? "C" : "R", Cells, (name, length) => Source(name, length, Cells, byContent));
 
     [Fact]
+    public void AStatementThatExaminesTheFirstCharacters_AllocatesTheSame_WhateverTheLengthOfTheItem() =>
+        AllocatesTheSame("E", ExaminedCells, static (name, length) => Source(name, length, ExaminedCells));
+
+    [Fact]
     public void AnActivation_AllocatesTheSame_WhateverTheLengthOfAnArgumentByReference() =>
         AllocatesTheSame("A", ActivationCells, static (name, length) =>
             Source(name, length, ActivationCells, work: ActivationWork, repository: ActivationRepository, before: ActivatedClassAndFunctions, after: ActivatedPrograms));
@@ -235,7 +271,7 @@ public sealed class PartwiseItemCostTests
             Assert.Equal(2 * names.Length, bytes.Length);
             string grown = string.Join("\n", names.Select((n, i) => (Name: n, Short: bytes[i], Long: bytes[names.Length + i])).Where(static c => c.Long - c.Short > Tolerance)
                 .Select(static c => $"{c.Name}: {c.Short} bytes at {Short} positions, {c.Long} at {Long}"));
-            Assert.Equal("", grown);
+            Assert.True(grown.Length == 0, grown);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

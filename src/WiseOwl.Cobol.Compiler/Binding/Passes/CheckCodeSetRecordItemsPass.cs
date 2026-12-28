@@ -97,28 +97,30 @@ internal sealed class CheckCodeSetRecordItemsPass : IBindPass
             // file description entry" (§2023:13.18.52.3 SR3), SELECT WHEN clauses or none.
             else foreach (var rec in file.WrittenRecords) CheckSelectedRecordSigns(binder, rec);
             if (binder.Edition.Edition.CodeSetReachesReportItems) CheckCodeSetReportItems(binder, file, wantNational);
-            if (file.CodeSetNationalMedium is { } code) CheckNationalMedium(binder, file, code);
+            if (file.CodeSetNational is { } national) CheckNationalMedium(binder, file, national);
         }
     }
 
-    /// <summary>Where a UCS-4 or UTF-8 medium is provided (docs/conformance/2/DOC-A.3-27.md; §2023:A.3 item 27 leaves it to the implementor).
-    /// A national item has another size on such a medium than in the record area, so the conversion takes a record whose items are all national and
+    /// <summary>Where a UCS-4, UTF-8 or UTF-16 medium is provided (docs/conformance/2/DOC-A.3-27.md; §2023:A.3 item 27 leaves it to the implementor).
+    /// A national item has another size on a UCS-4 or UTF-8 medium than in the record area, so the conversion takes a record whose items are all national and
     /// converts it whole. A record that also holds items of other usages (SELECT WHEN clauses, a file with no record description entry, a report file)
     /// would have its other items at places on the medium that depend on the entry, the one that is to be found by reading one of them, so it is refused. A
-    /// line sequential file's lines are UTF-8 text already, and a UCS-4 character may contain the byte that ends a line.</summary>
-    private static void CheckNationalMedium(DataBinder binder, FileModel file, WiseOwl.Cobol.Runtime.IO.NationalMediumCode code)
+    /// line sequential file's lines are UTF-8 text already, and a UCS-4 or UTF-16 character may contain the byte that ends a line. NATIVE is no such set: it names the character set
+    /// the medium has without the clause (§2023:13.18.13.4 GR7), which for a line sequential file is UTF-8 text (docs/conformance DOC-A.1-115).</summary>
+    private static void CheckNationalMedium(DataBinder binder, FileModel file, CodedCharacterSet national)
     {
-        bool ucs4 = code is WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Ucs4;
+        bool framed = file.Organization is FileOrganization.LineSequential && national.Phrase is "UCS-4" or "UTF-16", converted = national.NationalMedium is not null;
         string? reason =
-            !file.WrittenRecords.Any() ? "the file has no record description entry"
+            !converted ? null
+            : !file.WrittenRecords.Any() ? "the file has no record description entry"
             : file.HasSelectWhen && !file.WrittenRecords.All(HoldsNationalItemsOnly) ? "a record of the file has an item that is not of usage national"
-            : file.Organization is FileOrganization.LineSequential && ucs4 ? "the file is line sequential, and the byte that ends a line can be part of a UCS-4 character"
             : null;
+        if (framed) reason ??= $"the file is line sequential, and the byte that ends a line can be part of a {national.Phrase} character";
         if (reason is not null)
         {
             using var at = binder.Edition.At(file.FdClauses[FdClause.CodeSet].At);
-            binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.WiseOwlCobolProvidesCodedCharacterSet, ucs4 ? "UCS-4" : "UTF-8",
-                ucs4 ? " and that is not line sequential" : "", reason);
+            binder.Edition.Error(DiagnosticArms.CodeSetClauseViolation.WiseOwlCobolProvidesCodedCharacterSet, national.Phrase,
+                (converted ? "whose records hold national items only" : "") + (converted && national.Phrase is "UCS-4" ? " and " : "") + (national.Phrase is "UTF-8" ? "" : "that is not line sequential"), reason);
         }
         if (reason is not null || file.Organization is FileOrganization.LineSequential) file.CodeSetNationalMedium = null;
     }

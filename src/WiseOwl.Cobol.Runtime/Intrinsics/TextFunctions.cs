@@ -224,6 +224,11 @@ public static class TextFunctions
     [GeneratedCodeCallable]
     public static long Length(string s) => s.Length;
 
+    /// <summary><see cref="Length"/> of an argument examined where it stands, which is not read for it.</summary>
+    /// <param name="s">The argument.</param>
+    [GeneratedCodeCallable]
+    public static long LengthText(ExaminedText s) => s.Length;
+
     /// <summary>FUNCTION BYTE-LENGTH's runtime body (§2023:15.14.4): the length of the argument's
     /// storage image, which the emitter renders through the one byte channel (<c>StorageImage.Of</c>,
     /// char==byte; a national view is its UTF-16BE bytes) for the shapes the compile-time fold cannot size: a
@@ -232,6 +237,11 @@ public static class TextFunctions
     /// <param name="storage">The storage of argument-1, one character for each byte.</param>
     [GeneratedCodeCallable]
     public static long ByteLength(string storage) => storage.Length;
+
+    /// <summary><see cref="ByteLength"/> of an argument examined where it stands, which is not read for it.</summary>
+    /// <param name="storage">The storage of the argument, one character for each byte.</param>
+    [GeneratedCodeCallable]
+    public static long ByteLengthText(ExaminedText storage) => storage.Length;
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1) of a NATIONAL function result: the result's string image holds one UTF-16
     /// code unit per national position, and a national position is 2 bytes (D-N1).</summary>
@@ -270,7 +280,7 @@ public static class TextFunctions
     /// argument-2 matches AND is eligible is substituted, then the scan resumes past the matched SOURCE substring
     /// (rules 3/4, a substituted argument-3 is never re-scanned, so two replaced substrings never overlap). A zero-length argument-1 or any zero-length argument-2 sets EC-ARGUMENT-FUNCTION and returns
     /// a zero-length value (rule 1). FIRST and LAST target the leftmost and the rightmost substring of the source that matches, one
-    /// that overlaps another included (<see cref="Occurrences"/>): LAST "aa" of "aaa" is at character 2
+    /// that overlaps another included (<see cref="Occurrence"/>): LAST "aa" of "aaa" is at character 2
     /// (docs/conformance/3/D-SUBSTITUTE-LAST.md).</summary>
     /// <param name="source">Argument-1.</param>
     /// <param name="froms">The argument-2 of each pair: the characters to replace.</param>
@@ -299,14 +309,14 @@ public static class TextFunctions
             && (anycase ? string.CompareOrdinal(sLower, i, fLower, 0, f.Length) == 0
                         : string.CompareOrdinal(s, i, f, 0, f.Length) == 0);
         // The single designated position for a FIRST/LAST pair (rule 3.a/3.b): the leftmost or the rightmost occurrence in the
-        // SOURCE, as FIND-STRING finds it (Occurrences); −1 means "every occurrence" (the default) or "no occurrence".
+        // SOURCE, as FIND-STRING finds it (Occurrence); −1 means "every occurrence" (the default) or "no occurrence".
         var target = new int[k];
         for (int p = 0; p < k; p++)
         {
             bool anycase = (modes[p] & 4) != 0;
             if ((modes[p] & 3) == 0) { target[p] = -1; continue; }               // ALL: no single target
-            var found = anycase ? Occurrences(srcLower, fromsLower[p]) : Occurrences(source, froms[p]);
-            target[p] = found.Count == 0 ? -1 : (modes[p] & 1) != 0 ? found[0] : found[^1];   // FIRST or LAST
+            bool last = (modes[p] & 1) == 0;                                     // FIRST or LAST
+            target[p] = anycase ? Occurrence(srcLower, fromsLower[p], last, skip: 0) : Occurrence(source, froms[p], last, skip: 0);
         }
         var sb = new System.Text.StringBuilder(source.Length);
         for (int i = 0; i < source.Length; )
@@ -411,34 +421,40 @@ public static class TextFunctions
     /// run unit on conforming source.</remarks>
     [GeneratedCodeCallable]
     public static long FindString(string hay, string needle, bool last, Int128 skip, bool anycase,
-                                  LocaleFacts? classification = null)
+                                  LocaleFacts? classification = null) => FindStringText(hay, needle, last, skip, anycase, classification);
+
+    /// <summary><see cref="FindString"/> in an argument examined where it stands: the search ends at the occurrence it returns.</summary>
+    /// <param name="hay">Argument-1, the characters to search.</param>
+    /// <param name="needle">Argument-2, the characters to find.</param>
+    /// <param name="last">Whether the LAST phrase is written.</param>
+    /// <param name="skip">Argument-3: the number of matches to pass over; 0 when it is not written.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
+    [GeneratedCodeCallable]
+    public static long FindStringText(ExaminedText hay, string needle, bool last, Int128 skip, bool anycase,
+                                      LocaleFacts? classification = null)
     {
         if (hay.Length == 0 || needle.Length == 0) return 0;                     // §2023:15.37.4 RV5
         // rule 4 - the LOWER-CASE-without-LOCALE fold, one for every ANYCASE matcher: the module's
         // CHARACTER CLASSIFICATION when it has one (§2023:15.57.4 RV3), else the implementor's correspondence (r4).
-        string h = anycase ? CobolLocale.FoldLower(hay, classification) : hay;
-        string n = anycase ? CobolLocale.FoldLower(needle, classification) : needle;
-        var positions = Occurrences(h, n);
-        if (positions.Count == 0) return 0;                                      // rule 3: no match
-        if (skip < 0) skip = 0;
-        // The comparison stays in the widest domain the argument can arrive on: an
-        // unchecked (int) narrowing would let any argument-3 whose low 32 bits fall in 0..Count-1 return a match
-        // position where rule 2 leaves no matches and rule 3 requires zero (2^32 shows it; 2^31 and 2^32-1
-        // miss it by luck), and the Int128→long narrowing at the intake would do the same thing one level up.
-        if (skip >= positions.Count) return 0;                                   // rule 2 exhausts the matches → 0 (rule 3)
-        int s = (int)skip;                                                       // exact: 0 ≤ skip < positions.Count
-        return positions[last ? positions.Count - 1 - s : s] + 1;                // rule 1 (first/LAST) + rule 2 (ignore skip), 1-based
+        ExaminedText searched = anycase ? CobolLocale.FoldLower(hay.ToString(), classification) : hay;
+        return Occurrence(searched, anycase ? CobolLocale.FoldLower(needle, classification) : needle, last, skip < 0 ? 0 : skip) + 1;   // 1-based, and 0 for no match (rule 3)
     }
 
-    /// <summary>The occurrences of one string in another, for FIND-STRING and for the FIRST and LAST of SUBSTITUTE: every 0-based
-    /// position at which <paramref name="sought"/> matches a substring of <paramref name="text"/>, leftmost first, an occurrence that
-    /// overlaps another included. Under ANYCASE both strings are the folded ones.</summary>
-    private static List<int> Occurrences(string text, string sought)
+    /// <summary>An occurrence of one string in another, for FIND-STRING and for the FIRST and LAST of SUBSTITUTE: the 0-based
+    /// position at which <paramref name="sought"/> matches a substring of <paramref name="text"/>, the leftmost one or with <paramref name="last"/> the rightmost, after
+    /// <paramref name="skip"/> others, an occurrence that overlaps another included; −1 when there is none. Under ANYCASE both strings are the folded ones.</summary>
+    /// <remarks><paramref name="skip"/> is counted down in the widest domain argument-3 can arrive on: narrowed to an <c>int</c>, a value whose low 32 bits are small would return a match where
+    /// rule 2 leaves none.</remarks>
+    private static int Occurrence(ExaminedText text, string sought, bool last, Int128 skip)
     {
-        var positions = new List<int>();
-        for (int i = 0; (i = text.IndexOf(sought, i, StringComparison.Ordinal)) >= 0; i++)
-            positions.Add(i);
-        return positions;
+        var characters = new TextCursor(text);
+        for (int from = 0, end = characters.Length; ; skip--)
+        {
+            int at = last ? characters.LastIndexOf(sought, from, end) : characters.IndexOf(sought, from, end);
+            if (at < 0 || skip == 0) return at;
+            if (last) end = at + sought.Length - 1; else from = at + 1;
+        }
     }
 
     /// <summary>TRIM whose LEADING or TRAILING keyword follows a table(ALL) in argument-1's place (§2023:15.96.2's

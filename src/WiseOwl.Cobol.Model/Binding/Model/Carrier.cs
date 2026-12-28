@@ -26,6 +26,8 @@ public enum CarrierKind
     /// <summary>The fixed-width character string: alphanumeric, numeric-edited, national, boolean, and a numeric leaf stored as its
     /// character image.</summary>
     String,
+    /// <summary>The characters of another item, examined where they stand: a compiler temporary that holds the place of a sending operand (<see cref="DataItem.HeldInPlace"/>).</summary>
+    CharactersInPlace,
     /// <summary>A typed or universal object reference; its <see cref="Carrier.Class"/> names the class.</summary>
     ObjectReference,
     /// <summary>A data pointer (§2023:13.18.60.4 GR23).</summary>
@@ -68,6 +70,7 @@ public readonly record struct Carrier
     public static Carrier Single { get; } = new(CarrierKind.Single);
     public static Carrier Decimal { get; } = new(CarrierKind.Decimal);
     public static Carrier String { get; } = new(CarrierKind.String);
+    public static Carrier CharactersInPlace { get; } = new(CarrierKind.CharactersInPlace);
     public static Carrier Pointer { get; } = new(CarrierKind.Pointer);
     public static Carrier ProgramPointer { get; } = new(CarrierKind.ProgramPointer);
     public static Carrier FunctionPointer { get; } = new(CarrierKind.FunctionPointer);
@@ -95,6 +98,7 @@ public readonly record struct Carrier
         CarrierKind.Single => "float",
         CarrierKind.Decimal => "decimal",
         CarrierKind.String => "string",
+        CarrierKind.CharactersInPlace => "ExaminedText",
         CarrierKind.ObjectReference => "reference",   // which class: ObjectRefDescriptor.KeyText, by its externalized name
         CarrierKind.Pointer => "ManagedPointer",
         CarrierKind.ProgramPointer => "ProgramPointer",

@@ -87,7 +87,7 @@ public sealed class MoveIdentificationNodesTests
         string printed = CSharpPrinter.Print(module);
         int at = printed.IndexOf("JR = CobolString.WindowInto(JR, 1, 2, \"  \");", StringComparison.Ordinal);
         Assert.True(at >= 0, "the prefill prints as its text");
-        Assert.True(printed.IndexOf("JR = CobolString.Store(CobolString.RefMod(JR, (Occurrence)((long)(1)), (Occurrence)((long)(2))), 4, true);", at, StringComparison.Ordinal) > at,
+        Assert.True(printed.IndexOf("JR = CobolString.StoreText(CobolString.RefModText((ExaminedText)(JR), (Occurrence)((long)(1)), (Occurrence)((long)(2))), 4, true);", at, StringComparison.Ordinal) > at,
             "the store follows the prefill");
     }
 

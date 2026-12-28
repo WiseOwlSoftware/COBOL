@@ -939,6 +939,10 @@ public sealed class DataItem
     /// a receiving MOVE stores through <c>CobolDynString.Store</c> (truncate-to-<see cref="DynMaxSize"/>, no pad).</summary>
     public bool IsDynamicLength { get; set; }
 
+    /// <summary>The item is a compiler temporary that holds the characters of a sending operand where they stand (<c>SendingValueTemp</c>): a dynamic-length item of the operand's
+    /// class whose store takes the operand's place in its storage and copies no character. Set only where nothing stores into that storage while the temporary is read.</summary>
+    public bool HeldInPlace { get; set; }
+
     /// <summary>The maximum size of this dynamic-length item in characters (ISO §2023:8.5.1.10.1, it "is smallest of"
     /// the LIMIT phrase value, the largest integer storable in the PREFIXED usage, and the maximum permitted by the
     /// implementor). Always a real bound in <c>[0, CobolDynString.MaxLength]</c>, computed by the one producer
@@ -1112,7 +1116,7 @@ public sealed class DataItem
     /// <summary>The carrier of a single occurrence of this elementary item: <see cref="CarrierKind.String"/> for an
     /// <see cref="IsStringCarrier"/> leaf, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
     /// its record struct, <see cref="StructName"/>) and for a description with no picture.</summary>
-    public Carrier Carrier => IsGroup ? Carrier.Unstored : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
+    public Carrier Carrier => IsGroup ? Carrier.Unstored : HeldInPlace ? Carrier.CharactersInPlace : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
 
     /// <summary>The type the listing's data map names for this item's field: the type of one occurrence (a group's record-struct
     /// name, an object reference's class, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table

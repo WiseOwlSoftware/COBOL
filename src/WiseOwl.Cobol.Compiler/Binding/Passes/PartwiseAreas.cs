@@ -20,12 +20,12 @@ internal static class PartwiseAreas
     internal const int LeastPositions = 100;
 
     /// <summary>Give each item of <paramref name="references"/>, which <paramref name="data"/>'s source element declares, an area of its own when it can have one, or, where only a
-    /// cell holds the content (<see cref="NeedsCell"/>), its record a cell. An elementary item that is only read by parts stays a string, whose slice costs the slice. A level-66
+    /// cell holds the content (<see cref="NeedsCell"/>), its record a cell. A level-66
     /// THROUGH alias is a window of the smallest group that holds what it renames (§2023:13.18.45.4 GR2), so that group has the area. An outer item is claimed before one inside
     /// it, which is then a view of the outer's area.</summary>
-    public static void Claim(DataBinder data, IEnumerable<(DataItem Item, bool Stored)> references)
+    public static void Claim(DataBinder data, IEnumerable<(DataItem Item, PartUse Use)> references)
     {
-        foreach (var item in references.Where(static r => r.Stored || r.Item.IsGroup || r.Item.Renames is not null).Select(static r => Storage(r.Item)).OfType<DataItem>().Distinct().OrderBy(Depth))
+        foreach (var item in references.Where(static r => IsServed(r.Item, r.Use)).Select(static r => Storage(r.Item)).OfType<DataItem>().Distinct().OrderBy(Depth))
         {
             if (NeedsCell(item))
             {
@@ -42,6 +42,15 @@ internal static class PartwiseAreas
             if (item.ActivationLocal is not null) data.Linkage.SuppressRootField(cls.BackingClrName);   // emitted as a local of the method
         }
     }
+
+    /// <summary>Whether an area makes the <paramref name="use"/> of <paramref name="item"/> cheaper. An elementary item that is only read by parts stays a string, whose slice costs the slice.
+    /// A group sent whole is composed of its elementary items as often as it is sent, which an occurs-depending group repeats for every occurrence, so that one is given an area.</summary>
+    private static bool IsServed(DataItem item, PartUse use) => use switch
+    {
+        PartUse.Stored => true,
+        PartUse.Read => item.IsGroup || item.Renames is not null,
+        _ => item.IsGroup && RecordTree.DescendantsOf(item).Any(static d => d.OccursSpec?.DependingOperand is not null),
+    };
 
     /// <summary>The item whose storage a reference to <paramref name="item"/> reaches: the item itself, what a level-66 entry renames, or, for a table of bit items, the group in
     /// whose bytes its occurrences are packed (§2023:8.5.1.6.3). Null for an entry whose operands were refused.</summary>

@@ -49,10 +49,12 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         // addresses the locals; nothing here reads a subscript variable again (GR19: a format 3's second pass shares the first's).
         var ins = statement;
         int id = ctx.Names.Ordinal(NameSequence.Inspect);
-        var img = b.NewLocal(NameStems.InspectImage.At(id), Text);
         // identifier-1 is read as its character image whatever its shape: a field, or (Format 1 only) a
         // function-identifier. The store below is what the shape constrains.
         var readImage = Characters(b, ins.Target, ins.Tallying.Count > 0 ? SendingRef.Normal : SendingRef.NotReferenced, category: null);
+        // A format 1 only examines it, so it does so where it stands; the other formats change the image they read.
+        if (ins.Replacing.Count == 0 && ins.Converting is null) readImage = b.ExaminedInPlace(readImage);
+        var img = b.NewLocal(NameStems.InspectImage.At(id), readImage.Type);
         var declared = b.LocalDecl(img, readImage);
         // GR2, a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
         // 0, a function returning a zero-length value, §2023:8.5.4) leaves identifier-1 AND identifier-2 unchanged and

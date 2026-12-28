@@ -60,7 +60,7 @@ public sealed class NationalPartsTests
             string text = new string('k', at / 2) + expected + new string('k', 19 - at / 2);
             Assert.Equal(text, NationalImage.ReadWindow(image, 0, 20));
             var sought = new char[20];
-            NationalImage.Examine(image, sought);
+            NationalImage.Take(image, sought, referenced: false);
             Assert.Equal(text, new string(sought));
         }
     }
@@ -136,14 +136,14 @@ public sealed class NationalPartsTests
         foreach (string[] delimiters in new string[][] { [";"], ["<>"], ["<>", ";"], [";", "", "<>", "<"], ["<", "<>"], ["absent"], ["absent", "\u20AC"], ["\u20AC\u20AC", "\u20AC"], ["", ""], [] })
             for (int from = 1; from <= text.Length + 1; from++)
             {
-                Examined(new CharacterArea(national).NationalUnstringFrom(1, text.Length));
-                Examined(new CharacterArea(alphanumeric).UnstringFrom(2, text.Length));
-                Examined(new UnstringSender(text.AsMemory(), national: false));
+                Examined(new CharacterArea(national).NationalWindowText(1, text.Length));
+                Examined(new CharacterArea(alphanumeric).WindowText(2, text.Length));
+                Examined(text);
 
-                void Examined(UnstringSender sender)
+                void Examined(ExaminedText sender)
                 {
                     long pointer = from;
-                    int count = sender.Extract(delimiters, 4, ref pointer, out string field, out string delimiter, out int matched, initiating: false);
+                    int count = UnstringExamination.Extract(sender, delimiters, 4, ref pointer, out string field, out string delimiter, out int matched, initiating: false);
                     int at = from - 1, index = -1;
                     if (at == text.Length) { Assert.Equal((-1, (long)from, -1), (count, pointer, matched)); return; }
                     if (delimiters.All(static d => d.Length == 0)) at = Math.Min(text.Length, at + 4);
@@ -158,12 +158,12 @@ public sealed class NationalPartsTests
     [Fact]
     public void AnAllDelimitersRun_IsConsumedInANationalSender()
     {
-        var sender = new CharacterArea("#" + NationalImage.Bytes("a\u20AC;\u20AC;\u20AC;b\u20AC")).NationalUnstringFrom(1, 9);
+        var sender = new CharacterArea("#" + NationalImage.Bytes("a\u20AC;\u20AC;\u20AC;b\u20AC")).NationalWindowText(1, 9);
         long pointer = 4;
-        sender.SkipRun(["x", "\u20AC;"], [true, true], 1, ref pointer);
+        UnstringExamination.SkipRun(sender, ["x", "\u20AC;"], [true, true], 1, ref pointer);
         Assert.Equal(8, pointer);
         pointer = 9;
-        sender.SkipRun(["\u20AC"], [true], 0, ref pointer);
+        UnstringExamination.SkipRun(sender, ["\u20AC"], [true], 0, ref pointer);
         Assert.Equal(10, pointer);   // the run ends with the sender
     }
 
@@ -171,10 +171,10 @@ public sealed class NationalPartsTests
     [Fact]
     public void AnUnstringSender_PastItsArea_IsItsWindow()
     {
-        Assert.Equal((5, 3), (new CharacterArea("abc").UnstringFrom(2, 5).Length, new CharacterArea("\0a\0").NationalUnstringFrom(0, 3).Length));
-        Assert.Equal((0, 0, 0), (default(CharacterArea).UnstringFrom(1, 5).Length, default(CharacterArea).NationalUnstringFrom(0, 5).Length, new CharacterArea("abc").UnstringFrom(-1, 2).Length));
+        Assert.Equal((5, 3), (new CharacterArea("abc").WindowText(2, 5).Length, new CharacterArea("\0a\0").NationalWindowText(0, 3).Length));
+        Assert.Equal((0, 0, 0), (default(CharacterArea).WindowText(1, 5).Length, default(CharacterArea).NationalWindowText(0, 5).Length, new CharacterArea("abc").WindowText(-1, 2).Length));
         long pointer = 1;
-        new CharacterArea("abc").UnstringFrom(2, 5).Extract([";"], 0, ref pointer, out string field, out _, out _, initiating: true);
+        UnstringExamination.Extract(new CharacterArea("abc").WindowText(2, 5), [";"], 0, ref pointer, out string field, out _, out _, initiating: true);
         Assert.Equal("bc   ", field);
     }
 
@@ -207,12 +207,12 @@ public sealed class NationalPartsTests
                     cell.StoreNationalSlice(1, positions, Position(i * 5), Position(4), "abc", ' ', false, false);
                     cell.NationalSlice(1, positions, Position(i * 5), Position(4), false);
                     cell.NationalStringTransfer(1, positions, "de", null, ref pointer, ref overflow);
-                    cell.NationalUnstringFrom(1, positions).Extract(delimiters, 0, ref pointer, out _, out _, out _, initiating: true);
+                    UnstringExamination.Extract(cell.NationalWindowText(1, positions), delimiters, 0, ref pointer, out _, out _, out _, initiating: true);
                     pointer = i * 5;
                     TextViews.StoreSlice(formal, Position(i * 5), Position(4), "abc", ' ', false, false);
                     TextViews.Slice(formal, Position(i * 5), Position(4), false);
                     TextViews.StringTransfer(formal, 1, TextViews.Positions(formal), "de", null, ref pointer, ref overflow);
-                    TextViews.UnstringFrom(formal).Extract(delimiters, 0, ref pointer, out _, out _, out _, initiating: true);
+                    UnstringExamination.Extract(TextViews.ValueText(formal), delimiters, 0, ref pointer, out _, out _, out _, initiating: true);
                 }
             }
         }

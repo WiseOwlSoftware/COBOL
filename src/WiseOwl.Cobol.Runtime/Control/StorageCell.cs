@@ -160,14 +160,14 @@ public sealed class StorageCell
     /// <summary>Move one sending operand of a STRING into a view (<see cref="CharacterArea.StringTransfer"/>).</summary>
     /// <param name="leftmost">The 1-based first character of the receiver; below 1 for no storage.</param>
     /// <param name="size">The receiver's length, in positions.</param>
-    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="source">The characters of the sending operand.</param>
     /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
     /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
     /// characters moved.</param>
     /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
     /// cleared.</param>
     [GeneratedCodeCallable]
-    public void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public void StringTransfer(int leftmost, int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = CobolStringOps.Moved(leftmost < 1 ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
         if (moved.IsEmpty) return;
@@ -175,25 +175,102 @@ public sealed class StorageCell
         moved.CopyTo(_area.Writable()[(leftmost - 1 + at)..]);
     }
 
-    /// <summary>A view as identifier-1 of an UNSTRING (<see cref="CharacterArea.UnstringFrom"/>).</summary>
-    /// <param name="view">The 1-based first character of the view in the cell.</param>
-    /// <param name="length">The length of the view, in characters.</param>
+    /// <summary><see cref="Window"/> examined where it stands.</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="length">The length of the whole view, in positions.</param>
     [GeneratedCodeCallable]
-    public UnstringSender UnstringFrom(int view, int length)
+    public ExaminedText WindowText(int view, int length)
     {
         Reach(view, length);
-        return _area.UnstringFrom(view, length);
+        return _area.WindowText(view, length);
     }
 
-    /// <summary>A national view as identifier-1 of an UNSTRING (<see cref="CharacterArea.NationalUnstringFrom"/>).</summary>
-    /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
-    /// <param name="positions">The length of the view, in positions.</param>
+    /// <summary><see cref="NationalWindow"/> examined where it stands.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
     [GeneratedCodeCallable]
-    public UnstringSender NationalUnstringFrom(int startByte, int positions)
+    public ExaminedText NationalWindowText(int startByte, int positions)
     {
         ReachNational(startByte, positions);
-        return _area.NationalUnstringFrom(startByte, positions);
+        return _area.NationalWindowText(startByte, positions);
     }
+
+    /// <summary><see cref="BitWindow"/> examined where it stands.</summary>
+    /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="count">The length of the whole view, in its own positions (bits or national characters).</param>
+    [GeneratedCodeCallable]
+    public ExaminedText BitWindowText(int startBit, int count)
+    {
+        ReachBits(startBit, count);
+        return _area.BitWindowText(startBit, count);
+    }
+
+    /// <summary><see cref="Slice"/> examined where it stands.</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="viewLength">The length of the whole view, in positions.</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    [GeneratedCodeCallable]
+    public ExaminedText SliceText(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int first = SliceReached(view, viewLength, leftmost, length, allowZeroLength, "item", out int count);
+        return count == 0 ? default : _area.WindowText(first, count);
+    }
+
+    /// <summary><see cref="NationalSlice"/> examined where it stands.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    [GeneratedCodeCallable]
+    public ExaminedText NationalSliceText(int startByte, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int first = NationalSliceReached(startByte, positions, leftmost, length, allowZeroLength, "item", out int count);
+        return count == 0 ? default : _area.NationalWindowText(first, count);
+    }
+
+    /// <summary><see cref="BitSlice"/> examined where it stands.</summary>
+    /// <param name="startBit">The 0-based bit in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    [GeneratedCodeCallable]
+    public ExaminedText BitSliceText(int startBit, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int first = BitSliceReached(startBit, positions, leftmost, length, allowZeroLength, "item", out int count);
+        return count == 0 ? default : _area.BitWindowText(first, count);
+    }
+
+    /// <summary><see cref="StoreSlice"/> of the leading positions of a text examined where it stands.</summary>
+    /// <param name="view">The 1-based position in the area where the view starts; below 1 for a view of no storage.</param>
+    /// <param name="viewLength">The length of the whole view, in positions.</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="slice">The characters to store.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
+    [GeneratedCodeCallable]
+    public void StoreSliceText(int view, int viewLength, Occurrence leftmost, Occurrence length, ExaminedText slice, char pad, bool allowZeroLength, bool repeat) =>
+        StoreSlice(view, viewLength, leftmost, length, CobolString.Leading(slice, leftmost, length, viewLength), pad, allowZeroLength, repeat);
+
+    /// <summary><see cref="StoreNationalSlice"/> of the leading positions of a text examined where it stands.</summary>
+    /// <param name="startByte">The 0-based byte in the area where the view starts; below 0 for a view of no storage.</param>
+    /// <param name="positions">The length of the whole view, in its own positions (bits or national characters).</param>
+    /// <param name="leftmost">The 1-based leftmost position of the reference modifier, within the view.</param>
+    /// <param name="length">The length of the reference modifier, in positions.</param>
+    /// <param name="slice">The characters to store.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
+    [GeneratedCodeCallable]
+    public void StoreNationalSliceText(int startByte, int positions, Occurrence leftmost, Occurrence length, ExaminedText slice, char pad, bool allowZeroLength, bool repeat) =>
+        StoreNationalSlice(startByte, positions, leftmost, length, CobolString.Leading(slice, leftmost, length, positions), pad, allowZeroLength, repeat);
 
     /// <summary>The carrier of a BY REFERENCE argument that is <paramref name="width"/> characters of this cell from 1-based <paramref name="view"/> (ISO §2023:14.2.3 GR8). It
     /// knows the characters it is, so a slice of a formal over it is read and stored in the cell (<see cref="TextViews"/>).</summary>
@@ -347,14 +424,14 @@ public sealed class StorageCell
     /// <summary>Move one sending operand of a STRING into a national view (<see cref="CharacterArea.NationalStringTransfer"/>).</summary>
     /// <param name="startByte">The 0-based byte of the cell where the view starts; below 0 for a view of no storage.</param>
     /// <param name="size">The receiver's length, in national positions.</param>
-    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="source">The characters of the sending operand.</param>
     /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
     /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
     /// characters moved.</param>
     /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
     /// cleared.</param>
     [GeneratedCodeCallable]
-    public void NationalStringTransfer(int startByte, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public void NationalStringTransfer(int startByte, int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = CobolStringOps.Moved(startByte < 0 ? 0 : size, source, delimiter, ref pointer, ref overflow, out int at);
         if (moved.IsEmpty) return;
@@ -676,14 +753,14 @@ public sealed class StorageCell
     /// <param name="ordinal">The 0-based ordinal of the component.</param>
     /// <param name="maxSize">The maximum size of the item in characters.</param>
     /// <param name="national">Whether the item is national, whose content is held as UTF-16BE bytes.</param>
-    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="source">The characters of the sending operand.</param>
     /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
     /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
     /// characters moved.</param>
     /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
     /// cleared.</param>
     [GeneratedCodeCallable]
-    public void DynStringTransfer(int ordinal, int maxSize, bool national, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public void DynStringTransfer(int ordinal, int maxSize, bool national, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = CobolStringOps.Moved(maxSize, source, delimiter, ref pointer, ref overflow, out int at);
         if (!moved.IsEmpty && ordinal >= 0) HeldContent(ordinal).Store(at, moved, national);   // a store into no storage is lost
