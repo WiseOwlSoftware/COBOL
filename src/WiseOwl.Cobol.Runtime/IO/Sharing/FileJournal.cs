@@ -586,8 +586,8 @@ internal sealed class FileJournal
 
     // ── The entry step: live holdings read, dead transactions settled ───────────────────────────────────────────────
 
-    /// <summary>A live transaction's holdings as its record says them: the whole file once replaced (or while its
-    /// header is not yet readable, a transaction being born, or a record this process may not read), the end of the file always,
+    /// <summary>A live transaction's holdings as its record says them: the whole file once replaced (or when its
+    /// record is one this process may not read), the end of the file always,
     /// every record it rewrote, by its ordinal, and every record at or past L once it has appended. <see cref="Id"/> is the transaction's
     /// id in the lock directory (<see cref="NoId"/> when the directory itself cannot be listed): the lock test tells by it a
     /// holding of the tester's own run unit, which no wait can release (<see cref="Holdings.Conflict"/>).</summary>
@@ -688,18 +688,10 @@ internal sealed class FileJournal
         {
             string holder = Path.Combine(directory, HolderName(id));
             var state = medium.ProbeHolder(holder);
-            Holding? holding = null;
-            for (int wait = 1; state is HostFile.LockFileState.Live; wait *= 2)
-            {
-                holding = HoldingOf(medium, id, Path.Combine(directory, RecordName(id)), out bool passing);
-                if (!passing || wait > LongestPassingWait) break;
-                Thread.Sleep(wait);
-                state = medium.ProbeHolder(holder);
-            }
             switch (state)
             {
                 case HostFile.LockFileState.Live:
-                    live.Add(holding ?? WholeFileOf(id));
+                    if (HoldingOf(medium, id, Path.Combine(directory, RecordName(id))) is { } holding) live.Add(holding);
                     break;
                 case HostFile.LockFileState.Unobservable:
                     live.Add(WholeFileOf(id));
@@ -717,33 +709,22 @@ internal sealed class FileJournal
     /// <summary>The holding of the transaction <paramref name="id"/> whose record cannot be read: the whole file.</summary>
     private static Holding WholeFileOf(long id) => new(id, true, null, NoOrdinals);
 
-    /// <summary>The last wait, in milliseconds, for another run unit that is in a state it leaves by itself (each wait is twice the one before): a reader at the end of
-    /// the file that has asked for the lock of a record that is not there (<see cref="SequentialConnector"/>'s WRITE), or a live transaction whose record is not
-    /// there or not whole. A transaction is in that state between the publication of its holder and its first sync, and between the removal of its record and that of its holder, and a
-    /// statement that took either for a hold of the whole file would be refused by a transaction that holds none of it. One that stays there
-    /// (its process is stopped) does hold the whole file.</summary>
-    internal const int LongestPassingWait = 256;
-
-    /// <summary>A live transaction's holding, read from its record; a record that cannot be read holds the whole file, and
-    /// <paramref name="passing"/> says it is one that is being written or removed (<see cref="LongestPassingWait"/>).</summary>
-    private static Holding HoldingOf(IHostMedium medium, long id, string recordPath, out bool passing)
+    /// <summary>A live transaction's holding, read from its record. Null when the record is not there or its header is not complete: the transaction has changed
+    /// nothing yet, because its record is on the medium before its first change (<see cref="Begin"/>), or it has ended and all it changed is committed or restored
+    /// (<see cref="Retire"/>). So it holds nothing, however long its run unit takes to go on, as such a record of a dead transaction leaves nothing to undo
+    /// (<see cref="Settle"/>). A record that is there and cannot be read, or that this version did not write, holds the whole file.</summary>
+    private static Holding? HoldingOf(IHostMedium medium, long id, string recordPath)
     {
-        passing = false;
         try
         {
             using var record = medium.OpenTransient(recordPath, FileMode.Open, FileAccess.Read);
-            if (ReadRecord(record) is not { } contents)
-            {
-                passing = true;
-                return WholeFileOf(id);
-            }
-            return new Holding(id, contents.Replaced, contents.CommittedLength, contents.Images.Select(i => i.Ordinal).ToHashSet());
+            if (record.Length < JournalHeaderBytes) return null;
+            return ReadRecord(record) is { } contents
+                ? new Holding(id, contents.Replaced, contents.CommittedLength, contents.Images.Select(i => i.Ordinal).ToHashSet())
+                : WholeFileOf(id);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            passing = e is IOException;
-            return WholeFileOf(id);
-        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return WholeFileOf(id); }
     }
 
     /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex: <paramref name="held"/> when the caller
