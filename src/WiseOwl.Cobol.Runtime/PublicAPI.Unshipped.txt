@@ -1304,6 +1304,8 @@ WiseOwl.Cobol.Runtime.Control.ActivationMatch
 WiseOwl.Cobol.Runtime.Control.ActivationSignature
 WiseOwl.Cobol.Runtime.Control.ArgumentConformance
 WiseOwl.Cobol.Runtime.Control.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.Control.CobolObject?
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.get -> bool
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.init -> void
 WiseOwl.Cobol.Runtime.Control.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.Control.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.Control.CharacterArea
@@ -3167,6 +3169,7 @@ static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.CallArgumentViolation(W
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NameBoundParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NonMatchingParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, string! noMatch, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Aliased(WiseOwl.Cobol.Runtime.Control.CellPointer? sharedArea, WiseOwl.Cobol.Runtime.Control.ManagedPointer! area) -> bool
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.Control.CobolArg? ret) -> WiseOwl.Cobol.Runtime.Control.ResultLength?
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.Control.CobolArg arg, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.Control.CobolArg
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.SdidiValue(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding) -> WiseOwl.Cobol.Runtime.Control.CobolArg
@@ -4010,6 +4013,3 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.Values.Numeric.CobolDecWithPrecision.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.ToString() -> string
-WiseOwl.Cobol.Runtime.Control.CellPointer.Component.get -> bool
-WiseOwl.Cobol.Runtime.Control.CellPointer.Component.init -> void
-static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Aliased(WiseOwl.Cobol.Runtime.Control.CellPointer? sharedArea, WiseOwl.Cobol.Runtime.Control.ManagedPointer! area) -> bool

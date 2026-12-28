@@ -255,6 +255,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-PERFORM-RESUME-NEXT-WHEN** (determination): Exception-checking PERFORM — RESUME NEXT STATEMENT in a WHEN skips WHEN COMMON ([§2023:14.9.28.4 GR17](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr17)/GR19, spec silent)
 - **D-PERFORM-WHEN-FILE-ENABLES** (determination): what a WHEN phrase that names a file or an open mode enables ([§2023:14.9.28.4 GR14](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14), GR17)
 - **D-PERFORM-WHEN-IO** (determination): WHEN EXCEPTION IO in the format of the exception-checking PERFORM ([§2023:14.9.28.2 Format 3](../../../../standard/2023/clause-14-9-28/#14-9-28-2), a typesetting slip of the standard)
+- **D-PERFORM-WHEN-OTHER-OBJECT** (determination): Exception-checking PERFORM — an exception object raised in imperative-statement-1 ([§2023:14.9.28.4 GR18](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr18), GR14; [§2023:14.6.13.1.5](../../../../standard/2023/clause-14-6/#14-6-13-1-5))
 - **D-PERFORM-WHEN-OTHER** (determination): Exception-checking PERFORM — where control goes after WHEN OTHER's imperative-statement-3 ([§2023:14.9.28.4 GR18](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr18), a GENUINE STANDARD DEFECT: two consecutive sentences, two destinations)
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
 - **D-SR8** (determination): what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase" reaches
@@ -271,6 +272,12 @@ The conformance statement records these entries for this entry's rules:
 can match, and no others.
 
 **D-PERFORM-WHEN-OTHER**: after WHEN OTHER (and WHEN COMMON), control goes where it goes after any WHEN phrase.
+
+**D-PERFORM-WHEN-OTHER-OBJECT**: WHEN OTHER takes an exception object that is raised in imperative-statement-1, by a RAISE
+statement or by an element activated there that returns it. WHEN COMMON follows, no USE declarative runs, and execution
+continues after the statement that raised the object. No WHEN phrase that names an exception-name takes an object, EC-ALL
+included.
+
 **D-PERFORM-RESUME-NEXT-WHEN**: a WHEN phrase that ends with RESUME NEXT STATEMENT does not run WHEN COMMON.
 **D-PERFORM-FINALLY-FATAL**: FINALLY does not run when a fatal condition ends the run unit.
 
