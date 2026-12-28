@@ -56,6 +56,13 @@ public sealed class EarlyPeriodReadingTests
     public void APictureClauseWithoutItsCharacterString_IsNoEarlyPeriod()
         => Assert.DoesNotContain("COBOL2997", Places(Program((12, "01 A PIC."))), StringComparison.Ordinal);
 
+    /// <summary>The second entry lacks its level-number (§2023:13.18.33.3 SR1), and the program its PROCEDURE DIVISION header: the period before each ends a whole entry.</summary>
+    [Theory]
+    [InlineData(13, "B PIC X(3) VALUE \"abc\".")]
+    [InlineData(14, "P-0. DISPLAY \"X\".")]
+    public void APeriodBeforeATextThatLacksItsFirstWords_IsNotNamed(int line, string text)
+        => Assert.DoesNotContain("COBOL2997", Places(Program((line, text))), StringComparison.Ordinal);
+
     /// <summary>Each of the two sentences is a statement's, so the IF lacks its imperative-statement (COBOL2072).</summary>
     [Fact]
     public void APeriodBetweenTwoStatements_IsNotNamed()

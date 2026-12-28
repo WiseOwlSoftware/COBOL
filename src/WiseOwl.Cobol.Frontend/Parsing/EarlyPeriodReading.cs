@@ -42,7 +42,7 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
                 : (TokenSpan.PreviousDefault(tokenStream, offender.TokenIndex), offender);
             // A name follows many periods, so after another fault it may be what that fault left behind. The first word a pass refuses is not.
             if (period is { Type: CobolLexer.DOT } && next is { Type: not TokenConstants.EOF } && IsNoPartOfTheTextAsWritten(period)
-                && (ReadsAsAPicture(period, next) || (first || FollowsNoPeriod(next)) && GoesOnAfter(parser, period, next) || MakesOneSentence(parser, period, next)))
+                && (ReadsAsAPicture(period, next) || (first || FollowsNoPeriod(next)) && (period == offender || !BeginsWhatItsHeadIsMissingFrom(next)) && GoesOnAfter(parser, period, next) || MakesOneSentence(parser, period, next)))
                 Take(period);
             first = false;
         }
@@ -88,6 +88,10 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
         (whole.Type, whole.Text, whole.StopIndex) = (CobolLexer.PIC_STRING, text, parts[^1].StopIndex);
         return true;
     }
+
+    /// <summary>May <paramref name="next"/>, refused after a period that ends a whole entry, begin a text whose first words are missing: a name the entry that lacks its level-number, or the
+    /// paragraph of a program that lacks its PROCEDURE DIVISION header, and a verb the statement of one? That is the fault then, and not the period.</summary>
+    private static bool BeginsWhatItsHeadIsMissingFrom(IToken next) => next.Type == CobolLexer.IDENTIFIER || ParserGrammarFacts.StatementOpeners.Contains(next.Type);
 
     private static bool FollowsNoPeriod(IToken next) => !ParserGrammarFacts.TokensAfterAPeriod.Contains(next.Type);
 

@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// along many call paths, so the stacks would multiply with each nested argument list and <c>FUNCTION A(FUNCTION B(FUNCTION
 /// C(FUNCTION SUBSTRING(X FROM 1 FOR 4))))</c> would never finish. The runtime's own <c>Closure</c> follows every path through the merged
 /// stacks, two for each statement of a nest whose word may be either of two statements', so the walk closes with
-/// <see cref="Reach"/>, which goes over each state with each stack once. The work grows with the nesting, never exponentially in it.
+/// <see cref="Reach"/>, which leaves each rule with each stack once. The work grows with the nesting, never exponentially in it.
 /// <para>Why not the failed prediction's own <c>NoViableAltException.DeadEndConfigs</c>: the parse predicts in SLL
 /// mode first, and an SLL closure that leaves the decision's rule follows the links to every caller of that rule
 /// (the outer context is a wildcard), so those configurations cannot say which list a word stands in. And not the
@@ -751,7 +751,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return _skipsErrorProductions ? WithoutErrorProductions(closed) : closed;
     }
 
-    /// <summary>A state the closure has gone over with one stack, <paramref name="Depth"/> rules in from the configuration it began at, -1 in every rule around that one. The stacks are compared as objects: the ones the closure
+    /// <summary>The end of a rule the closure has gone over with one stack, <paramref name="Depth"/> rules in from the configuration it began at, -1 in every rule around that one. The stacks are compared as objects: the ones the closure
     /// pops to are parts of the merged graph.</summary>
     private readonly record struct Place(int State, PredictionContext Stack, int Alternative, int Depth, bool Predicates)
     {
@@ -760,13 +760,13 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         public override int GetHashCode() => HashCode.Combine(State, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Stack), Alternative, Depth, Predicates);
     }
 
-    /// <summary>Adds to <paramref name="closed"/> what <paramref name="config"/> reaches without a token in full context, each place once. A predicate is asked where the runtime asks it: in the rule the
+    /// <summary>Adds to <paramref name="closed"/> what <paramref name="config"/> reaches without a token in full context. The paths of a nest meet where a rule ends, so each such place is gone over once. A predicate is asked where the runtime asks it: in the rule the
     /// closure began in (<paramref name="depth"/> 0) and, for one that reads no context, everywhere.</summary>
     private void Reach(ATNConfig config, ATNConfigSet closed, HashSet<Place> reached, bool predicates, int depth)
     {
-        if (!reached.Add(new Place(config.state.stateNumber, config.context, config.alt, depth, predicates))) return;
         if (config.state is RuleStopState)
         {
+            if (!reached.Add(new Place(config.state.stateNumber, config.context, config.alt, depth, predicates))) return;
             for (int i = 0; i < config.context.Size; i++)
                 if (config.context.GetReturnState(i) == PredictionContext.EMPTY_RETURN_STATE)
                     closed.Add(new ATNConfig(config, config.state, EmptyPredictionContext.Instance), mergeCache);
