@@ -25,23 +25,24 @@ internal sealed class IndexNameTable
     public bool Declares(CobolName name) => _byName.ContainsKey(name);
 
     /// <summary>The §2023:8.4.2.2 candidate set of a written index-name reference: the visible declarations of
-    /// <paramref name="name"/> that <paramref name="qualifies"/> admits, then ISO §2023:8.4.6.2.1's rule for a name duplicated
+    /// <paramref name="name"/> that the <paramref name="written"/> qualifiers reach (<paramref name="chains"/>), then ISO §2023:8.4.6.2.1's rule for a name duplicated
     /// across nested source elements ("3) If more than one item is identified, no more than one of them may have a name local
     /// to source element B … a) If the name is declared in source element B, the item in source element B is the referenced
     /// item", else the nearest containing element that declares it, 3 b). So the survivors at the nearest depth are the set
     /// (two there are still ambiguous), and <paramref name="nearestDepth"/> is that depth (<see cref="int.MaxValue"/> when none
     /// survive), which <see cref="IndexNames.IndexCandidates"/> weighs against a same-spelled DATA-name's.</summary>
-    public NameCandidates<IndexDeclaration> Candidates(CobolName name, Func<IndexDeclaration, bool> qualifies, out int nearestDepth)
+    public NameCandidates<IndexDeclaration> Candidates(CobolName name, QualifierChains chains, IReadOnlyList<string> written, out int nearestDepth)
     {
         nearestDepth = int.MaxValue;
         if (!_byName.TryGetValue(name, out var list)) return new([]);
-        int nearest = int.MaxValue;
-        foreach (var (d, depth) in list)
-            if (depth < nearest && qualifies(d)) nearest = depth;
         List<IndexDeclaration> hits = [];
-        foreach (var (d, depth) in list)
-            if (depth == nearest && qualifies(d)) hits.Add(d);
-        nearestDepth = nearest;
+        foreach (var (d, depth) in chains.Under(list, written, static x => x.Decl.Table))
+        {
+            if (depth > nearestDepth || !chains.IndexQualifierChainMatches(d, written)) continue;
+            if (depth < nearestDepth) hits.Clear();
+            nearestDepth = depth;
+            hits.Add(d);
+        }
         return new(hits);
     }
 }

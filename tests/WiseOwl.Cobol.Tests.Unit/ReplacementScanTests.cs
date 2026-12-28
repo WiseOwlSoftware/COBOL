@@ -7,15 +7,15 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The match a replacing action takes at each text-word: "the first pseudo-text-1 ... that matches" in the order of the operands (§2023:7.2.3.4 GR9d, §2023:7.2.4.4 GR8d), asked here of
+/// The match a replacing action takes at each text-word: the first operand, in the order they are written, that matches the text there (§2023:7.2.3.4 GR9d, §2023:7.2.4.4 GR8d), asked here of
 /// each operand one after the other, against the scan that compares a word of the text once.
 /// </summary>
 public sealed class ReplacementScanTests
 {
-    private static List<TextWord> Words(IEnumerable<string> words) => [.. TextWordScanner.Scan(string.Join(' ', words), directives: true).Where(w => !w.IsSpaceForMatching)];
+    private static List<TextWord> Words(IEnumerable<string> words) => [.. TextWordScanner.Scan(string.Join(' ', words), directiveLines: true).Where(w => !w.IsSpaceForMatching)];
 
     private static ReplacementSet Set(IEnumerable<List<TextWord>> operands) =>
-        ReplacementSet.Of([.. operands.Select(from => new Replacement(from, MappedText.Empty, true, ReplaceKind.Whole, null))]);
+        ReplacementSet.Of([.. operands.Select(from => new Replacement(from, MappedText.Identity("", ""), true, ReplaceKind.Whole, null))]);
 
     /// <summary>Texts and operands of a few words, so that operands repeat, begin, end and contain each other and nearly match all the time.</summary>
     [Fact]

@@ -54,7 +54,7 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
     internal List<Condition88> ConditionsUnderQualifiers(CobolName key, IReadOnlyList<string> written, Scope scope)
     {
         if (!TryResolveCondition(key, scope, out var list)) return [];
-        return written.Count == 0 ? list : list.Where(c => qualifiers.ConditionQualifierChainMatches(c, written)).ToList();
+        return written.Count == 0 ? list : [.. qualifiers.Qualified(list, written)];
     }
 
     /// <summary>The nearest declaring source element's condition-names of <paramref name="key"/>'s spelling that the written

@@ -12,32 +12,51 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// tables it was made over. The element's table composes it (<see cref="SymbolTable.QualifierChains"/>).</summary>
 internal sealed class QualifierChains(CommunicationNames communication, FileNames files)
 {
-    /// <summary>So many items of one name are each asked for the written qualifiers; more are first found by the innermost one.</summary>
-    private const int FewItems = 16;
+    /// <summary>So many declarations of one name are each asked for the written qualifiers; more are first found by the one that is above the fewest.</summary>
+    private const int FewDeclarations = 16;
 
-    /// <summary>The items of one name by the names of the groups above each, per list of items, with the length it was read at.</summary>
-    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<List<DataItem>, Tuple<int, Dictionary<CobolName, List<DataItem>>>> _above = [];
+    /// <summary>The places of the declarations of one name by the names of the levels above each, per list of declarations, with the length it was read at.</summary>
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Tuple<int, Dictionary<CobolName, List<int>>>> _above = [];
 
-    /// <summary>The items of <paramref name="items"/> that <paramref name="innermost"/>, the first written qualifier, can qualify, in their order: those with a group of that name above them, or all of
-    /// them when the word is the name of a file or a communication description, which qualify the record itself. Whether the whole chain qualifies an item is <see cref="QualifierChainMatches"/>'s question;
-    /// this keeps a reference to one of thousands of items of a name from asking it of each.</summary>
-    internal IReadOnlyList<DataItem> Under(List<DataItem> items, string innermost)
+    /// <summary>The declarations of <paramref name="declarations"/> that the qualifier of <paramref name="written"/> that is above the fewest of them can qualify, in their order. Each written
+    /// qualifier is the name of a level above the declaration, except that the last may be the name of a file or a communication description, which qualify the record itself and leave the
+    /// others to choose from. Whether the whole chain qualifies a declaration is the question of <see cref="QualifierChainMatches"/> and its twins; this keeps a reference to one of thousands
+    /// of declarations of a name from asking it of each.</summary>
+    /// <param name="declarations">Every declaration of one name; a list that only grows.</param>
+    /// <param name="written">The written qualifiers, the innermost first.</param>
+    /// <param name="firstQualifiable">The innermost entry a qualifier of the declaration may name, where the twin's chain starts.</param>
+    internal IEnumerable<T> Under<T>(List<T> declarations, IReadOnlyList<string> written, Func<T, DataItem?> firstQualifiable)
     {
-        if (items.Count <= FewItems || communication.IsCdName(innermost) || files.IsQualifyingFileName(innermost)) return items;
-        if (!_above.TryGetValue(items, out var read) || read.Item1 != items.Count)
+        if (written.Count == 0 || declarations.Count <= FewDeclarations) return declarations;
+        if (!_above.TryGetValue(declarations, out var read) || read.Item1 != declarations.Count)
         {
-            var above = new Dictionary<CobolName, List<DataItem>>();
-            foreach (var item in items)
-                for (var group = item.Parent; group is not null; group = group.Parent)
+            var above = new Dictionary<CobolName, List<int>>();
+            for (int at = 0; at < declarations.Count; at++)
+                for (var level = firstQualifiable(declarations[at]); level is not null; level = level.Parent)
                 {
-                    if (group.CobolName is not { } word) continue;
+                    if (level.CobolName is not { } word) continue;
                     if (!above.TryGetValue(NameKeys.Key(word), out var under)) above[NameKeys.Key(word)] = under = [];
-                    if (under.Count == 0 || !ReferenceEquals(under[^1], item)) under.Add(item);
+                    if (under.Count == 0 || under[^1] != at) under.Add(at);
                 }
-            _above.AddOrUpdate(items, read = new(items.Count, above));
+            _above.AddOrUpdate(declarations, read = new(declarations.Count, above));
         }
-        return read.Item2.TryGetValue(NameKeys.Key(innermost), out var found) ? found : [];
+        List<int>? fewest = null;
+        for (int q = 0; q < written.Count; q++)
+        {
+            if (q == written.Count - 1 && (communication.IsCdName(written[q]) || files.IsQualifyingFileName(written[q]))) break;
+            if (!read.Item2.TryGetValue(NameKeys.Key(written[q]), out var found)) return [];
+            if (fewest is null || found.Count < fewest.Count) fewest = found;
+        }
+        return fewest is null ? declarations : fewest.Select(at => declarations[at]);
     }
+
+    /// <summary>The data items of <paramref name="items"/> that the <paramref name="written"/> qualifiers reach.</summary>
+    internal IEnumerable<DataItem> Qualified(List<DataItem> items, IReadOnlyList<string> written) =>
+        Under(items, written, static i => i.Parent).Where(i => QualifierChainMatches(i, written));
+
+    /// <summary>The condition-names of <paramref name="conditions"/> that the <paramref name="written"/> qualifiers reach.</summary>
+    internal IEnumerable<Condition88> Qualified(List<Condition88> conditions, IReadOnlyList<string> written) =>
+        Under(conditions, written, static c => c.Parent).Where(c => ConditionQualifierChainMatches(c, written));
 
     /// <summary>True when every qualifier names strictly-superordinate context of <paramref name="cand"/>, consumed inner -> outer with
     /// gaps allowed (ISO §2023:8.4.2.2.3 SR4: "Qualifiers shall be specified in the order of successively more inclusive levels in the

@@ -85,9 +85,8 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
         new(NameSetClass.DataItem, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
         {
             if (s.Table.DataNames.ElementItems(key) is { } items)
-                foreach (var item in items)
-                    if (s.Table.QualifierChains.QualifierChainMatches(item, qualifiers))
-                        Offer(ref nearest, new(DeclarationKind.DataItem, Depth: s.Forest.DeclaringDepth(item), Line: item.ReferenceSite.DeclaredAt.Line));
+                foreach (var item in s.Table.QualifierChains.Qualified(items, qualifiers))
+                    Offer(ref nearest, new(DeclarationKind.DataItem, Depth: s.Forest.DeclaringDepth(item), Line: item.ReferenceSite.DeclaredAt.Line));
         }),
         new(NameSetClass.ReportEntry, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
         {
@@ -127,7 +126,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
                         Line: IndexLine(named)));
             }
             else if (s.Table.Indexes.Declares(key)
-                && s.Table.Indexes.ElementCandidates(key, d => s.Table.QualifierChains.IndexQualifierChainMatches(d, qualifiers), out int indexDepth)
+                && s.Table.Indexes.ElementCandidates(key, qualifiers, out int indexDepth)
                     is { Count: > 0 } indexes)
                 Offer(ref nearest, new(DeclarationKind.IndexName, Depth: indexDepth, Line: IndexLine(indexes)));
         }),
@@ -162,8 +161,8 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
                         Offer(ref nearest, new(DeclarationKind.ConditionName, Depth: s.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
             }
             else if (s.Table.ConditionNames.ElementConditions(key) is { } conditions)
-                foreach (var c in conditions)
-                    if (!DataForests.IsTypeDeclarationCondition(c) && s.Table.QualifierChains.ConditionQualifierChainMatches(c, qualifiers))
+                foreach (var c in s.Table.QualifierChains.Qualified(conditions, qualifiers))
+                    if (!DataForests.IsTypeDeclarationCondition(c))
                         Offer(ref nearest, new(DeclarationKind.ConditionName, Depth: s.Forest.DeclaringDepth(c.Parent), Line: c.DeclaredAt.Line));
         }),
         new(NameSetClass.CapacityRegister, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
