@@ -39,7 +39,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
     /// k-th copy), <paramref name="self"/>, in one half. A class that inherits one method-name from two superclasses whose prototypes differ declares its own method of that
     /// name, which conforms to each (§2002:11.2.2 SR7 and its NOTE: B's M returns X, C's returns Y, A's override returns a Z that inherits both; §2002:11.6.2 SR9, which
     /// <c>OoConformance.ValidateMultipleInheritance</c> asks). C# gives the type one slot of that name, rooted in the method the emitted derivation reaches first, so a class
-    /// interface the type lists (<see cref="ClassInterfacesListedAt"/>, with every carried class's interface it extends) whose member returns another root's type
+    /// interface the type lists (<see cref="ClassInterfacesListedAt"/>) whose member returns another root's type
     /// (<see cref="OoMethodSymbol.OverriddenRoot"/>, as <c>InterfaceUnitEmitter.EmitClassInterfaces</c> declares it) has no implicit implementation: the type would not load. Each such member is
     /// implemented explicitly here, with the member's own signature; its body calls the method a call on <c>this</c> names in the type
     /// (<see cref="OoClassSymbol.SelfCallReach"/>), whose dispatch runs the object's override (§2023:8.4.3.8.4 GR1), and casts the result to the member's type, which SR9's
@@ -50,15 +50,12 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
         var apart = MembersApart(stack, position);
         if (apart.Count == 0) return [];
         var adapters = ImmutableArray.CreateBuilder<EmitMember>();
-        var seen = new HashSet<(ClrTypeName, MethodSlotKey)>();
-        foreach (var carried in ClassInterfacesListedAt(stack, position).SelectMany(c => c.Lineage().Where(a => ReferenceEquals(a, c) || a.IsCarried)))
+        foreach (var carried in ClassInterfacesListedAt(stack, position))
         {
             ClrTypeName iface = factory ? NamingConvention.FactoryInterfaceName(carried.ClrName) : NamingConvention.ClassInterfaceName(carried.ClrName);
-            var declared = new HashSet<MethodSlotKey>();
-            foreach (var member in carried.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
+            foreach (var member in carried.InterfaceMethods(factory))
             {
-                // of the methods of one CLR member the first in lineage order is the interface's, as EmitClassInterfaces declares it
-                if (!apart.TryGetValue(member.Slot, out var reached) || !declared.Add(member.Slot) || !carried.InterfaceDeclares(member.Slot) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.Slot))) continue;
+                if (!apart.TryGetValue(member.Slot, out var reached) || member.Standard is not StandardMethod.None) continue;
                 var typed = member.OverriddenRoot;
                 if (EmitTypeText.Same(OoSignatureNodes.ReturnTypeOf(reached.Root), OoSignatureNodes.ReturnTypeOf(typed))) continue;
                 var slot = reached.Called;

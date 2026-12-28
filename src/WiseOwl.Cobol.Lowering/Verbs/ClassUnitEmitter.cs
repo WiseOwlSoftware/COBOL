@@ -109,13 +109,12 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(adapters.Adapters(members, cls.Symbol, facSelf, c, factory: true));
         extras.AddRange(adapters.ClassInterfaceAdapters(members, cls.Symbol, 0, facSelf, factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
-        // (§2023:16.2; §2023:9.3.9): a covariant override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory
+        // (§2023:16.2; §2023:9.3.9): an override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory
         // (or through SELF in an inherited factory method) creates the runtime factory's class. The generated
         // constructor is the initialization; __FACTORY_BASE.__New wraps it with GR2's
         // resource-failure leg. A class that does not inherit BASE has no New at all.
         if (lifeCycle)
-            extras.Add(ClassHalfMembers.CreateOverride(members, cls.Symbol.ClrName, CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true)),
-                CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: false))));   // New (ISO §2023:16.2.1.2 GR1)
+            extras.Add(ClassHalfMembers.CreateOverride(members, cls.Symbol.ClrName, CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, copies.Count, factory: true))));   // New (ISO §2023:16.2.1.2 GR1)
         // A copy of an imported class renders the unit its carried definition bound to (OoClassSymbol.CopySource).
         var copyUnits = CopyUnits(cls, group);
         text.Add(EmitTypeHalf(new(cls.Symbol, 0, Factory: true, publishes), cls.Name, cls.Symbol.FactoryClrName, cls.Symbol.HalfKey(factory: true), facBase, facFaces,

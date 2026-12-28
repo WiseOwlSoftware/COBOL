@@ -58,6 +58,12 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
         return CarrierTypes.OfClass(m.IsFactory ? NamingConvention.FactoryInterfaceName(declaring) : NamingConvention.ClassInterfaceName(declaring));
     }
 
+    /// <summary>The receiver <paramref name="reference"/> of <paramref name="inv"/>, an invocation through identifier-1, as the type that declares <paramref name="method"/>: a reference typed by a
+    /// class interface is converted to that of the class whose interface declares the method, which the object implements too (<c>InterfaceUnitEmitter.EmitClassInterfaces</c>); any other
+    /// reference is of a type that has the method, its own or inherited.</summary>
+    public static EmitExpr ReceiverOf(EmitBuilder b, BoundInvoke inv, EmitExpr reference, MethodRef method) =>
+        inv.ReceiverInterface is null && inv.Receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true } ? ObjectNodes.ReferenceAs(b, reference, method.DeclaringType, cast: false) : reference;
+
     /// <summary>A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in
     /// the type being rendered, <paramref name="self"/>: through the virtual SUPER entry of the class whose definitions the type renders when <paramref name="entry"/> (an
     /// unqualified SUPER) and the class has one; else a non-virtual base call when the emitted derivation reaches the selected method below the type, naming the type that

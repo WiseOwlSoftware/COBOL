@@ -407,23 +407,17 @@ public sealed class OoClassSymbol
     /// it, an imported method's record included, which can be read while the group's classes are still being linked.</summary>
     public bool IsCarried { get; init; }
 
-    /// <summary>The one superclass of this class when it is carried: its class interfaces are what this class's extend, and give every method this class only inherits. Null for a class of no
-    /// or several superclasses, or of the standard class BASE: its class interfaces declare all its methods.</summary>
-    public OoClassSymbol? InterfaceBase => _superclasses is [{ IsCarried: true } one] ? one : null;
+    /// <summary>Whether this class's class interface of one half declares the method whose CLR member is <paramref name="slot"/>: a method of the class's own, or of a superclass that has no
+    /// class interface to declare it (the standard class BASE). Every other inherited method is declared by the class interface of the class that defines it.</summary>
+    public bool InterfaceDeclares(MethodSlotKey slot) => OwnMethod(slot) is not null || _superclasses.Exists(c => !c.IsCarried && c.InheritedMethod(slot) is not null);
 
-    /// <summary>Whether this class's class interface of one half declares the method whose CLR member is <paramref name="slot"/>, one of the class's own or inherited: where the class has an
-    /// <see cref="InterfaceBase"/>, only its own method, or one an interface it lists in its IMPLEMENTS clause has too, which a reference to the class would otherwise find twice.</summary>
-    public bool InterfaceDeclares(MethodSlotKey slot) => InterfaceBase is null || OwnMethod(slot) is not null
-        || (slot.Factory ? FactoryImplements : Implements).Any(i => i.InheritedClosure(includeSelf: true).SelectMany(static c => c.Prototypes).Any(m => m.Slot with { Factory = slot.Factory } == slot));
+    /// <summary>The methods this class's class interface of one half declares (<see cref="InterfaceDeclares"/>), each CLR member once, by its own method where it has one.</summary>
+    public IEnumerable<OoMethodSymbol> InterfaceMethods(bool factory) =>
+        LineageOf(_superclasses.Where(static c => !c.IsCarried)).Prepend(this).SelectMany(c => factory ? c.FactoryMethods : c.Methods).DistinctBy(static m => m.Slot);
 
-    /// <summary>The class whose class interface declares the C# member a call through a reference to this class names for <paramref name="slot"/>: this class, or the nearest up its
-    /// <see cref="InterfaceBase"/>s that <see cref="InterfaceDeclares"/> it.</summary>
-    public OoClassSymbol InterfacePresenting(MethodSlotKey slot)
-    {
-        var at = this;
-        while (!at.InterfaceDeclares(slot)) at = at.InterfaceBase!;
-        return at;
-    }
+    /// <summary>The class whose class interface declares the C# member a call through a reference to this class names for <paramref name="slot"/>: the first of its lineage, this class before
+    /// the inherited, whose interface <see cref="InterfaceDeclares"/> it. An object of this class or of a subclass implements the class interface of every class of the lineage.</summary>
+    public OoClassSymbol InterfacePresenting(MethodSlotKey slot) => Lineage().First(c => c.InterfaceDeclares(slot));
 
     /// <summary>Whether a class of this class's lineage, itself included, has several superclasses, so one CLR member may have two roots.</summary>
     public bool InheritsSeveral
