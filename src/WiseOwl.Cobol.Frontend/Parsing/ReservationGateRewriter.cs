@@ -120,7 +120,7 @@ public static class ReservationGateRewriter
         var reportSums = new ReportSumReading(tokens);
         var parentheses = new UnbalancedParenthesisReading(tokens);
         var periods = new EarlyPeriodReading(tokens);
-        var levelNumbers = new MissingLevelNumberReading(tokens);
+        var levelNumbers = new MissingLevelNumberReading(tokens, periods);
         var inlinePerforms = new InlinePerformReading(tokens);
         var divisionHeaders = new DivisionHeaderReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:

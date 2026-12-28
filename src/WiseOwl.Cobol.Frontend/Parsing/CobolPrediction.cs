@@ -48,6 +48,10 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
         && state.ruleIndex is CobolParserCore.RULE_performInlineHead or CobolParserCore.RULE_performStatement
         && generated.atn.NextTokens(state).Contains(CobolLexer.VARYING)).Select(state => state.decision)];
 
+    /// <summary>The decisions whether another file-name follows in a clause of the I-O-CONTROL paragraph.</summary>
+    private readonly int[] _fileNameLoops = [.. generated.atn.decisionToState.Where(state => state is StarLoopEntryState
+        && state.ruleIndex is CobolParserCore.RULE_sameClause or CobolParserCore.RULE_multipleFileClause).Select(state => state.decision)];
+
     /// <summary>The decision between the inline formats of PERFORM and the one that names a procedure.</summary>
     private readonly int _performFormats = ((DecisionState)generated.atn.ruleToStartState[CobolParserCore.RULE_performStatement].Transition(0).target).decision;
     private const int OutOfLine = 2;
@@ -65,6 +69,9 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
             return cobol.EditionWords.conditionalPhraseAssociates(phrases) ? GoRound : Leave;
         // The same rule for a WHEN: read as a WHEN phrase of the SEARCH before it, it is that statement's, whatever WHEN phrases the statements around it lack.
         if (decision == SearchWhenLoop && input.LA(1) == CobolLexer.WHEN && IsAWhenPhraseOfSearch(input)) return GoRound;
+        // A name after a file-name of a SAME or MULTIPLE FILE clause is another file-name of the list, unless it is the word that begins the next clause. The other reading takes it, and every name after
+        // it, for a clause that no format prints, so each file-name would be read with the rest of the list.
+        if (Array.IndexOf(_fileNameLoops, decision) >= 0 && input.LA(1) == CobolLexer.IDENTIFIER && !cobol.EditionWords.keywordContinuesHere()) return GoRound;
         // A paragraph or a section named as the word after PERFORM settles the format (InlinePerformReading). The two formats differ only at the END-PERFORM.
         if (decision == _performFormats && input.LA(1) == CobolLexer.PERFORM && input.LT(2) is { } name && CobolLexerWordSet.IsReservationGated(name.Type)
             && cobol.Declared.NamesAProcedure(name.Text)) return OutOfLine;

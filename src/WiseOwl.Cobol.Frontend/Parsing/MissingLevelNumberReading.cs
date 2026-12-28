@@ -13,9 +13,10 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para>Where a pass stops at the first word after a period in a section of the data division, and that word begins what an entry of the section would hold after its level-number, the stream is given
 /// a level-number there (<see cref="VirtualTokens"/>) and the source is parsed again (<see cref="ReservationGateRewriter.ParseToFixpoint"/>). The fault is reported once, at the word, and the entry and
 /// the text after it are judged as written.</para>
+/// <para>When a pass has stopped at one, every other such entry of the text is given its level-number in the same round, so a text with many costs no round for each.</para>
 /// <para>Asked after <see cref="EarlyPeriodReading"/>: the words of an entry that go on with the entry before are that entry's, and the period between them is the fault.</para>
 /// </summary>
-internal sealed class MissingLevelNumberReading(CommonTokenStream tokenStream)
+internal sealed class MissingLevelNumberReading(CommonTokenStream tokenStream, EarlyPeriodReading periods)
 {
     /// <summary>What a section holds: the rules of its entries, and what the report calls one.</summary>
     private sealed record Section(int[] Rules, string Entry, string Rule1985, string Rule2002, string Rule2014, string Rule2023);
@@ -30,26 +31,61 @@ internal sealed class MissingLevelNumberReading(CommonTokenStream tokenStream)
     /// <summary>Was any entry given a level-number?</summary>
     public bool Any => _given.Count > 0;
 
-    /// <summary>Gives a level-number to each entry without one that the pass that just ran stopped at. Returns whether there was one, in which case the caller parses again; an entry that has one is
+    /// <summary>Gives each entry without a level-number one, where the pass that just ran stopped at such an entry. Returns whether it did, in which case the caller parses again; an entry that has one is
     /// not asked about again, so the loop ends.</summary>
     public bool Revise(CobolParserCoreBase parser, IReadOnlyList<IToken> offenders)
     {
-        var levels = new List<(int Before, IToken Token)>();
-        List<(int From, Section? Section)>? sections = null;
-        foreach (var word in offenders.Where(IsTheFirstWordOfAnEntry).DistinctBy(static t => t.TokenIndex).OrderBy(static t => t.TokenIndex))
-        {
-            sections ??= Sections();
-            int at = sections.FindLastIndex(s => s.From < word.TokenIndex);
-            if (at < 0 || sections[at].Section is not { } section || !BeginsAnEntryOf(parser, section, word)) continue;
-            levels.Add((word.TokenIndex, VirtualTokens.At(new CommonToken(word), CobolLexer.INTEGERLIT, LevelOf(word, sections[at].From))));
-            _given.Add((word, section));
-        }
-        if (levels.Count == 0) return false;
+        var stopped = offenders.Where(IsTheFirstWordOfAnEntry).ToHashSet();
+        if (stopped.Count == 0) return false;
+        var found = EntriesWithoutALevelNumber(parser, stopped);
+        if (!found.Exists(entry => stopped.Contains(entry.Word))) return false;
+        _given.AddRange(found.Select(static entry => (entry.Word, entry.Section)));
         var openings = parser.AreaAOpenings.Select(i => tokenStream.Get(i)).ToList();
-        VirtualTokens.Insert(tokenStream, levels);
+        VirtualTokens.Insert(tokenStream, [.. found.Select(static entry => (entry.Word.TokenIndex, VirtualTokens.At(new CommonToken(entry.Word), CobolLexer.INTEGERLIT, entry.Level)))]);
         parser.AreaAOpenings = openings.Select(static t => t.TokenIndex).ToHashSet();
         return true;
     }
+
+    /// <summary>The entries of the data divisions without a level-number, in source order, each by its first word, with the level-number it is read with. A word other than a name may also go on with the
+    /// entry before it, and is then none of them unless the pass <paramref name="stopped"/> there.</summary>
+    private List<(IToken Word, Section Section, string Level)> EntriesWithoutALevelNumber(Parser parser, HashSet<IToken> stopped)
+    {
+        var found = new List<(IToken, Section, string)>();
+        Section? section = null;
+        Entry? before = null;
+        IToken? previous = null;
+        for (var token = TokenSpan.NextDefault(tokenStream, -1); token is { Type: not TokenConstants.EOF }; previous = token, token = TokenSpan.NextDefault(tokenStream, token.TokenIndex))
+        {
+            if (previous is null) continue;
+            if (token.Type == CobolLexer.DIVISION) section = null;
+            else if (token.Type == CobolLexer.SECTION && SectionOf(previous.Type) is { } opened) (section, before) = (opened, null);
+            if (section is null || previous.Type != CobolLexer.DOT) continue;
+            if (token.Type is CobolLexer.FD or CobolLexer.SD or CobolLexer.RD or CobolLexer.CD) before = null;
+            else if (token.Type == CobolLexer.INTEGERLIT && int.TryParse(token.Text, out int level))
+                before = new(level, token.Text, EntryFrom(token).ToHashSet(), ItemAt(before));
+            else if (IsTheFirstWordOfAnEntry(token) && (token.Type == CobolLexer.IDENTIFIER || stopped.Contains(token) || !periods.GoesOnAfter(parser, previous, token)) && BeginsAnEntryOf(parser, section, token))
+            {
+                before = EntryAt(token, before);
+                found.Add((token, section, before.Written));
+            }
+        }
+        return found;
+    }
+
+    /// <summary>An entry: its level-number, as a number and as written, the types of its words, and the item before it.</summary>
+    private sealed record Entry(int Level, string Written, HashSet<int> Words, Entry? Before)
+    {
+        public bool IsElementary { get; } =
+            Words.Contains(CobolLexer.PIC) || Words.Contains(CobolLexer.USAGE) || Words.Contains(CobolLexer.CONSTANT) || Words.Contains(CobolLexer.TYPE);
+    }
+
+    /// <summary>The item that <paramref name="entry"/> describes, or, for a condition-name or a renaming entry, the one before it.</summary>
+    private static Entry? ItemAt(Entry? entry) => entry switch
+    {
+        null => null,
+        { Level: 66 or 88 } => entry.Before,
+        _ => entry with { Before = null },
+    };
 
     private bool IsTheFirstWordOfAnEntry(IToken word)
         => word.Channel == Lexer.DefaultTokenChannel && word.Type is not (TokenConstants.EOF or CobolLexer.INTEGERLIT or CobolLexer.DOT) && !VirtualTokens.IsVirtual(word)
@@ -59,20 +95,6 @@ internal sealed class MissingLevelNumberReading(CommonTokenStream tokenStream)
     private bool EndsAHeaderBeforeALevelIndicator(IToken period)
         => TokenSpan.PreviousDefault(tokenStream, period.TokenIndex) is { Type: CobolLexer.SECTION } section
            && TokenSpan.PreviousDefault(tokenStream, section.TokenIndex) is { Type: CobolLexer.FILE or CobolLexer.COMMUNICATION or CobolLexer.REPORT };
-
-    /// <summary>Where each section of a data division begins, by the index of its header's first word, and where a division does, which ends the section before it.</summary>
-    private List<(int From, Section? Section)> Sections()
-    {
-        var found = new List<(int, Section?)>();
-        IToken? previous = null;
-        for (var token = TokenSpan.NextDefault(tokenStream, -1); token is { Type: not TokenConstants.EOF }; token = TokenSpan.NextDefault(tokenStream, token.TokenIndex))
-        {
-            if (previous is not null && token.Type == CobolLexer.DIVISION) found.Add((previous.TokenIndex, null));
-            else if (previous is not null && token.Type == CobolLexer.SECTION && SectionOf(previous.Type) is { } section) found.Add((previous.TokenIndex, section));
-            previous = token;
-        }
-        return found;
-    }
 
     private static Section? SectionOf(int word) => word switch
     {
@@ -113,30 +135,19 @@ internal sealed class MissingLevelNumberReading(CommonTokenStream tokenStream)
         }
     }
 
-    /// <summary>The level-number the entry at <paramref name="word"/> is read with, so that it draws no report of its own: that of its format (66, 88, 1 for a constant), or that of the entry before it in
-    /// the section at <paramref name="section"/>, or, where that one is a group, that of its first item.</summary>
-    private string LevelOf(IToken word, int section)
+    /// <summary>The entry at <paramref name="word"/> with the level-number that draws no report of its own: that of its format (66, 88), or that of the item before it in its record, or, where that one is
+    /// a group, that of its first item.</summary>
+    private Entry EntryAt(IToken word, Entry? before)
     {
-        var entry = EntryFrom(word).ToHashSet();
-        if (entry.Contains(CobolLexer.RENAMES)) return "66";
-        bool isElementary = IsElementary(entry);
-        for (var at = TokenSpan.PreviousDefault(tokenStream, word.TokenIndex); at is not null && at.TokenIndex > section; at = TokenSpan.PreviousDefault(tokenStream, at.TokenIndex))
-        {
-            if (at.Type != CobolLexer.INTEGERLIT || TokenSpan.PreviousDefault(tokenStream, at.TokenIndex) is not { Type: CobolLexer.DOT } || !int.TryParse(at.Text, out int level))
-            {
-                if (at.Type is CobolLexer.FD or CobolLexer.SD or CobolLexer.RD or CobolLexer.CD) break;
-                continue;
-            }
-            if (level == 88 && !isElementary && entry.Contains(CobolLexer.VALUE)) return "88";
-            if (level is 66 or 88) continue;
-            if (level >= 49 || IsElementary(EntryFrom(at).ToHashSet())) return at.Text;
-            return LevelAfter(word) is { } next && next > level && next < 50 ? $"{next:00}" : $"{level + 1:00}";
-        }
-        return "01";
+        var item = ItemAt(before);
+        var entry = new Entry(1, "01", EntryFrom(word).ToHashSet(), item);
+        if (entry.Words.Contains(CobolLexer.RENAMES)) return entry with { Level = 66, Written = "66" };
+        if (before?.Level == 88 && !entry.IsElementary && entry.Words.Contains(CobolLexer.VALUE)) return entry with { Level = 88, Written = "88" };
+        if (item is null) return entry;
+        if (item.Level >= 49 || item.IsElementary) return entry with { Level = item.Level, Written = item.Written };
+        int level = LevelAfter(word) is { } next && next > item.Level && next < 50 ? next : item.Level + 1;
+        return entry with { Level = level, Written = $"{level:00}" };
     }
-
-    private static bool IsElementary(HashSet<int> entry)
-        => entry.Contains(CobolLexer.PIC) || entry.Contains(CobolLexer.USAGE) || entry.Contains(CobolLexer.CONSTANT) || entry.Contains(CobolLexer.TYPE);
 
     /// <summary>The level-number of the entry after that of <paramref name="word"/>, or null.</summary>
     private int? LevelAfter(IToken word)

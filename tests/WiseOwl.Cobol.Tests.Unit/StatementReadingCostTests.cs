@@ -168,10 +168,10 @@ public sealed class StatementReadingCostTests
     }
 
     /// <summary>The same for a whole compilation group, read as the compiler reads it: every token retyped before the parse, and the source parsed until no reading is left to revise.</summary>
-    private static (int Consumed, int Tokens, List<string> Messages) Group(string statement)
+    private static (int Consumed, int Tokens, List<string> Messages) Group(string statement, string before = "")
     {
         var edition = EditionInfo.Of(2023);
-        var (prepared, _) = CobolTokenStream.Prepare($"IDENTIFICATION DIVISION. PROGRAM-ID. P. PROCEDURE DIVISION. P-1. {statement}. STOP RUN.", edition, TokenRetypes.None,
+        var (prepared, _) = CobolTokenStream.Prepare($"IDENTIFICATION DIVISION. PROGRAM-ID. P. {before} PROCEDURE DIVISION. P-1. {statement}. STOP RUN.", edition, TokenRetypes.None,
             () => new Witness2(), CobolTokenStream.NoDebuggingLines, rewriteZero: true, CobolTokenStream.Retype.WholeText);
         var tokens = new CountingStream(new ListTokenSource(prepared.GetTokens()));
         tokens.Fill();
@@ -284,6 +284,19 @@ public sealed class StatementReadingCostTests
         Assert.NotEmpty(few.Messages);
         Assert.Equal(few.Messages, many.Messages);
         Assert.True(many.Consumed < 12 * many.Tokens, $"{many.Tokens} tokens of 400 items were read as {many.Consumed}, {few.Tokens} of 20 as {few.Consumed}");
+    }
+
+    /// <summary>A text with a fault that is repaired before the source is parsed again, many times: one more parse repairs all of them, and not one each.</summary>
+    [Theory]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 G. 05 D0 PIC 9.", "D{0} PIC 9(3). ", "")]
+    [InlineData("DATA DIVISION. WORKING-STORAGE SECTION. 01 G.", "05 D{0} PIC 9(3). E{0} PIC X. ", "")]
+    [InlineData("ENVIRONMENT DIVISION. INPUT-OUTPUT SECTION. FILE-CONTROL. SELECT F ASSIGN TO \"f\". SELECT G ASSIGN TO \"g\". I-O-CONTROL. SAME AREA FOR F", ". G", ".")]
+    public void AFaultManyTimes_IsRepairedInOneRound(string head, string item, string end)
+    {
+        (int Consumed, int Tokens, List<string> Messages) Items(int count) => Group("CONTINUE", head + " "
+            + string.Concat(Enumerable.Range(1, count).Select(i => item.Replace("{0}", i.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal))) + end);
+        var (few, many) = (Items(20), Items(400));
+        Assert.True(many.Consumed * (long)few.Tokens < 2L * few.Consumed * many.Tokens, $"{many.Tokens} tokens of 400 items were read as {many.Consumed}, {few.Tokens} of 20 as {few.Consumed}");
     }
 
     /// <summary>The walk that says which token no reading of a list takes: the items after the first few stand where those stood, so they ask for no memory of their own.

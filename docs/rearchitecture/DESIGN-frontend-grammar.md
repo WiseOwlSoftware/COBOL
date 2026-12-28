@@ -1718,9 +1718,12 @@ target:
 - ⛔ **An entry of the data division without its level-number is given one and the source is parsed again** (ISO §2023:13.18.33.3 SR1). `MissingLevelNumberReading` asks, where a pass stopped at the
   first word after a period in a section of the data division, whether an entry of that section goes on so after its level-number: from the word or the one after it a clause begins, or a lone name has
   items of a lower level after it. A level-number is put into the stream (`VirtualTokens`), chosen so that the entry draws no report of its own, and the fault is reported once at the word (COBOL2998).
+  When a pass has stopped at one such entry, every other one of the text is repaired in the same round, as with the early periods, so the number of parses does not grow with the faults.
   Words that go on with the entry before are that entry's, and the period between is the fault (COBOL2997, asked first).
 - ⛔ **A word that no open statement takes is reported in the innermost block** (`CobolErrorStrategy.SkipsWhatNoOpenStatementTakes`). After a whole statement every rule around may end, so the word
   would end each open statement in turn, and their phrases and scope terminators after it would be reported as stray. The text is skipped to where a statement around the word goes on.
+- **A name after a file-name of a SAME or MULTIPLE FILE clause is another file-name** (`CobolPrediction`), unless it is the word that begins the next clause. The other reading takes the rest of the list for a
+  clause no format prints, so each file-name would be read with all that follow it.
 - **A WHEN that reads as a WHEN phrase of the SEARCH before it is that statement's** (§2023:14.5.3.3, `CobolPrediction`), as a conditional phrase is that of the innermost statement that may take it.
   Predicted, it would be read with every SEARCH around it for its owner, to the end of the sentence.
 - ⛔ **A statement whose required scope terminator is missing is reported at its verb**. The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
