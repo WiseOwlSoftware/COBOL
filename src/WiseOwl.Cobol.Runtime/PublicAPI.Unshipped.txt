@@ -1304,6 +1304,8 @@ WiseOwl.Cobol.Runtime.Control.ActivationMatch
 WiseOwl.Cobol.Runtime.Control.ActivationSignature
 WiseOwl.Cobol.Runtime.Control.ArgumentConformance
 WiseOwl.Cobol.Runtime.Control.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.Control.CobolObject?
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.get -> bool
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.init -> void
 WiseOwl.Cobol.Runtime.Control.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.Control.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.Control.CharacterArea
@@ -1902,7 +1904,7 @@ WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PerformFrameStack(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PopPerformFrame() -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PushPerformFrame(WiseOwl.Cobol.Runtime.Exceptions.PerformFrame! f) -> void
-WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.RunTopFrame(string! ec, string? file) -> int
+WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.RunTopFrame(string? ec, string? file) -> int
 WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute
 WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute.GeneratedCodeCallableAttribute() -> void
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag
@@ -3167,6 +3169,7 @@ static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.CallArgumentViolation(W
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NameBoundParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NonMatchingParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, string! noMatch, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Aliased(WiseOwl.Cobol.Runtime.Control.CellPointer? sharedArea, WiseOwl.Cobol.Runtime.Control.ManagedPointer! area) -> bool
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.Control.CobolArg? ret) -> WiseOwl.Cobol.Runtime.Control.ResultLength?
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.Control.CobolArg arg, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.Control.CobolArg
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.SdidiValue(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding) -> WiseOwl.Cobol.Runtime.Control.CobolArg

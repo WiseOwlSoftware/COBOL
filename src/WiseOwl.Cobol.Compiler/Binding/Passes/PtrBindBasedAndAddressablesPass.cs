@@ -109,7 +109,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
                 continue;   // unresolved or ambiguous (the SET bind reports 0869 with the source text), or a container's GLOBAL item (declined, the container claims it; no 0869 follows)
             DataItem root = hit.Root;
             if (contained && !binder.Linkage.GlobalRoots.Contains(root)) continue;   // not a global name: not this unit's to force
-            if (binder.AlreadyInACell(root)) continue;
+            // An ANY LENGTH item stays with its carrier: its address is taken of the area it occupies at run time.
+            if (binder.AlreadyInACell(root) || root.IsAnyLength) continue;
             if (binder.ForceStringCanonical(root, "ADDRESS OF target record") is not { } cls) continue;   // rejected → loud
             binder.State.StorageTier.ClaimAddressableCell(cls);
         }

@@ -117,8 +117,9 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         // The CLASS says whether it is cell-backed (RedefinesClass.IsCellBacked, set by the one forcer for all three
         // surfaces), never this unit's own tables: a contained program's ADDRESS OF a GLOBAL name addresses the
         // container's cell, which the container's tables list and this unit's do not.
-        bool cellBacked = root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true };
-        if (!cellBacked)
+        // An ANY LENGTH item, held in its carrier, occupies an area that is found at run time (TextViews.RecordArea).
+        bool addressable = root.Class is { Tier: RedefinesTier.StringCanonical, IsCellBacked: true } || root is { IsAnyLength: true, ResidentCarrier: not null };
+        if (!addressable)
         {
             // Name the actual reason. The cell forcer already recorded why it refused (the residue clause
             // ByteWindowResidueOf produced, carried on the class as its RejectReason) and
@@ -130,7 +131,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
             // in (not an "OCCURS-resident anchor", which would be false for the
             // contained-program shape that reaches it: a record the data pass never claimed). A root is never an
             // OCCURS-resident item, and a carrier-resident LINKAGE formal never reaches here (an addressed formal
-            // is never resident).
+            // is resident only when it is described with ANY LENGTH).
             string why = root.Class is { Tier: RedefinesTier.Rejected, RejectReason: { } reason }
                 ? reason
                 : $"record '{root.DisplayName}' was not claimed for a cell by the data pass; its storage "

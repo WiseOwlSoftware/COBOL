@@ -55,6 +55,6 @@ internal sealed class TextRecord(string content)
         (_bits, _positions) = (bits, component ? -1 : _content.Length);
         // a dynamic-length item of usage bit holds its boolean characters
         string image = bits == NationalBits ? NationalImage.Bytes(_content) : bits == 1 && !component ? CobolBits.Pack(_content) : _content;
-        return _area = new CellPointer(component ? new StorageCell("").SeedDyn(0, image) : new StorageCell(image), 0);
+        return _area = new CellPointer(component ? new StorageCell("").SeedDyn(0, image) : new StorageCell(image), 0) { Component = component };
     }
 }

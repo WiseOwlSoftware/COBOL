@@ -284,7 +284,7 @@ internal sealed class ActivatedFormalEmitter
             var local = b.NewLocal($"__lc{f.Position}", new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [carrierType]));
             copyLocals[f] = local;
             yield return b.LocalDecl(local, b.Constant(local.Type, null));
-            guard = b.Logical(LogicalOp.AndAlso, guard, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolArgAdapt.Aliased, null, Args(b), position, b.Load(area))));
+            guard = b.Logical(LogicalOp.AndAlso, guard, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolArgAdapt.Aliased_CobolArgArray_Int32_ManagedPointer, null, Args(b), position, b.Load(area))));
             filled.Add(b.Do(b.Store(b.LocalAt(local), adopt)));
             copyCarrier = b.Load(b.LocalAt(local));
         }

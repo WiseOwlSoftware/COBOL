@@ -47,7 +47,9 @@ internal sealed class InlineInvocationBinder(BinderContext ctx, StatementBindCon
     /// <see cref="BoundNumRef"/> over the §2023:8.4.3.4.4 GR1c temporary, the same carrier a user-defined
     /// function's result takes, so every general-operand chokepoint
     /// (<c>IntrinsicBinder.OperandOf</c> → <see cref="BoundFieldOperand"/>) already serves it.</summary>
-    public BoundExpr OoBindInlineInvocation(Core.InlineMethodInvocationContext imi)
+    public BoundExpr OoBindInlineInvocation(Core.InlineMethodInvocationContext imi) => host.MethodSearch.OncePerSearch(imi, Bind);
+
+    private BoundExpr Bind(Core.InlineMethodInvocationContext imi)
     {
         // The introduction gate fires on recognition in the version-conformance pass
         // (OoConstructGate.CheckInlineMethodInvocation), never here: a below-2002 inline
