@@ -85,8 +85,16 @@ jobs:
         with:
           submodules: false
       - name: Check out the conformance suite (private)
+        id: suite
         uses: ./.github/actions/checkout-suite
-        timeout-minutes: 8
+        timeout-minutes: 4
+        continue-on-error: true  # one retry follows
+        with:
+          key: ${{ secrets.CONFORMANCE_SUITE_KEY }}
+      - name: Check out the conformance suite (second attempt)
+        if: steps.suite.outcome != 'success'
+        uses: ./.github/actions/checkout-suite
+        timeout-minutes: 4
         with:
           key: ${{ secrets.CONFORMANCE_SUITE_KEY }}
       - name: Setup the toolchain (toolchain.env's exact versions, cached)
