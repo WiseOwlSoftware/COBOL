@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using System.Globalization;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Control;
@@ -354,7 +355,7 @@ public sealed class CsNameScope
     public void Reserve(IEnumerable<string> names) => _claimed.UnionWith(names);
 
     /// <summary>The scope of the containing program's class, null for any other scope: a base name takes a suffix past the last one it gave there (<see cref="LeastSuffix"/>).</summary>
-    public CsNameScope? Outer { private get; set; }
+    public CsNameScope? Outer { set => _suffixes = value?._suffixes ?? _suffixes; }
 
     /// <summary>The names another scope holds that this one may not claim: the members of the containers' GLOBAL storage, bridged into this unit's class under their own names. A question, not a copy
     /// of them: a program contained in one of a thousand global items holds the few names it declares.</summary>
@@ -365,19 +366,14 @@ public sealed class CsNameScope
 
     /// <summary>The suffix <see cref="CsNames.Allocate"/> gave each base name last. A name once claimed stays claimed, so the smallest free suffix is past it, and a program of many sections that
     /// each hold a paragraph of one name asks each suffix once.</summary>
-    private readonly Dictionary<string, int> _suffixes = new(StringComparer.Ordinal);
+    private ImmutableDictionary<string, int> _suffixes = ImmutableDictionary.Create<string, int>(StringComparer.Ordinal);
 
-    /// <summary>The least suffix of <paramref name="baseName"/> that may be free: past the last one given here, and past the last one given in the nearest containing scope that gave one, which holds
+    /// <summary>The least suffix of <paramref name="baseName"/> that may be free: past the last one given here, and past the last one given in the containing scopes, which hold
     /// the suffixes below it (<see cref="HeldOutside"/>), so that programs nested deep that each declare one name ask each suffix once and not once for each level.</summary>
-    internal int LeastSuffix(string baseName)
-    {
-        for (var scope = this; scope is not null; scope = scope.Outer)
-            if (scope._suffixes.TryGetValue(baseName, out int last)) return last + 1;
-        return 2;
-    }
+    internal int LeastSuffix(string baseName) => _suffixes.TryGetValue(baseName, out int last) ? last + 1 : 2;
 
     /// <summary><see cref="CsNames.Allocate"/> gave <paramref name="baseName"/> the suffix <paramref name="n"/>.</summary>
-    internal void NoteSuffix(string baseName, int n) => _suffixes[baseName] = n;
+    internal void NoteSuffix(string baseName, int n) => _suffixes = _suffixes.SetItem(baseName, n);
 
     /// <summary>Claim <paramref name="name"/> when it is free; false when the scope already holds it.</summary>
     internal bool TryClaim(string name) => !_reserved.Contains(name) && !HeldOutside(name) && _claimed.Add(name);

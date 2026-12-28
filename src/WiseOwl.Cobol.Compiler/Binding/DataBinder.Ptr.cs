@@ -22,6 +22,9 @@ public sealed partial class DataBinder
     /// test construction) walks for itself.</summary>
     internal StorageClaimScan ClaimScans { get; init; } = new();
 
+    /// <summary>The group's reading of the TYPE clauses contained programs write (<see cref="BindSession.ContainedTypeClauses"/>).</summary>
+    internal ContainedTypeClauses ContainedTypeClauses { get; init; } = new();
+
     /// <summary>Who ends a cell's life, one classification. ISO §2023:13.18.5.4 GR4 raises EC-BOUND-PTR for a
     /// reference through an address that is "not a valid address of storage", and §2023:8.6.5 says the association "may cease
     /// to exist because the actual data no longer exists, as specified 8.6.4", so every cell-backed record's storage

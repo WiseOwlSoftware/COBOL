@@ -40,7 +40,7 @@ internal sealed class ProgramNameVisibility(IReadOnlyList<BoundUnit> group)
     /// <summary>The program of <paramref name="named"/> whose name is in the scope of <paramref name="caller"/> (<see cref="ProgramNameScope.ArmReaching"/>), or null. There is one program of the
     /// name unless the source repeats a program-name, which is reported (§2023:8.4.6.3).</summary>
     private static BoundUnit? InScope(BoundUnit caller, IEnumerable<BoundUnit> named, bool nestedOnly) =>
-        named.FirstOrDefault(u => ProgramNameScope.ArmReaching(caller, u, static x => x.Parent, static (outer, inner) => inner.SelfAndContainers().Skip(1).Contains(outer), static x => x.Recursive,
+        named.FirstOrDefault(u => ProgramNameScope.ArmReaching(caller, u, static x => x.Parent, static (outer, inner) => outer.Contains(inner), static x => x.Recursive,
             static x => x.Common) is { } arm && !(nestedOnly && arm is ProgramNameArm.RecursiveSelf));
 
     /// <summary>The program an AS NESTED call of <paramref name="caller"/> names (§2023:14.9.4.3 SR15 + §2023:10.7.2), or null. Directly-contained children first; a COMMON program

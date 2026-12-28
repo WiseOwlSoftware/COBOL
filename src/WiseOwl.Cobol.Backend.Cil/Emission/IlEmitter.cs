@@ -225,7 +225,7 @@ internal static class IlEmitter
         {
             refs.Enter(type, def);
             foreach (EmitType face in type.Interfaces) def.AddInterface(refs.Type(face));
-            // and every interface those inherit, as C# lists it (ECMA-335 II.12.2), once
+            // and every interface of the runtime that those inherit (ECMA-335 II.12.2), once
             foreach (IlType inherited in refs.InheritedInterfaces(type.Interfaces)) def.AddInterface(inherited);
             foreach (AttributeUse attribute in type.Attributes) def.AddAttribute(Attribute(attribute));
             _nullability.Type(type, def);

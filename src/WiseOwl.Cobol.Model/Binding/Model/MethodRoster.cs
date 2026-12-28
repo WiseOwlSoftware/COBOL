@@ -120,6 +120,20 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
         ?? candidates.FirstOrDefault(m => ask(m) is MethodMatch.Truncating);
 }
 
+/// <summary>The methods of the factory (<paramref name="factory"/>) or instance interface of <paramref name="cls"/> by name, for a reader that asks for many of them: it answers as
+/// <see cref="MethodRoster"/> does, and walks the <see cref="OoClassSymbol.Lineage"/> once and not for each name.</summary>
+internal sealed class MethodsByName(OoClassSymbol cls, bool factory)
+{
+    private readonly ILookup<ExternalizedMethodName, OoMethodSymbol> _methods =
+        cls.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods).ToLookup(static m => m.RosterKey);
+
+    /// <summary>The methods that the classes of the lineage declare under <paramref name="key"/>, in the order they are inspected.</summary>
+    public IEnumerable<OoMethodSymbol> Declared(ExternalizedMethodName key) => _methods[key];
+
+    /// <summary><see cref="MethodRoster.Candidates"/> of the class.</summary>
+    public IReadOnlyList<OoMethodSymbol> Candidates(ExternalizedMethodName key) => MethodRoster.Distinct(_methods[key]);
+}
+
 /// <summary>One CLR member of a class: the method-name, the half (§2023:11.4) and the digest of what the parameters and the returning item are
 /// (<c>MethodSignatureKey</c>), which the member's C# name states. Methods that conform to each other have one, and a class has as many
 /// members of a name as it inherits methods that do not (§2023:11.3.3 has no rule against them; §2002:11.2.2 SR7 has).</summary>

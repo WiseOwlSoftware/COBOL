@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// a value slice of <c>DataBindState</c> whose writers are the two halves that declare a
 /// file, the FILE-CONTROL binder (the SELECT entry) and the FILE SECTION walk (an FD or SD that names a file no SELECT
 /// specified, §2023:13.4.5.3 SR1 / §2023:13.4.6.3 SR1). A container's GLOBAL files are not here: they are
-/// inherited through <c>FileNames.InheritFiles</c>; the file-NAMES of both are <c>SymbolTable</c>'s (its file lookup reads this
+/// found by name in the program that declares them (<c>ContainerGlobals</c>); the file-NAMES of both are <c>SymbolTable</c>'s (its file lookup reads this
 /// unit's first, §2023:8.4.6.2.1 GR3).
 /// </summary>
 public sealed class FileSlice
@@ -22,5 +22,14 @@ public sealed class FileSlice
     /// <summary>Appends a file in the order declared: a SELECT entry's, or the model an FD or SD that no SELECT specified is
     /// bound to so that its records still resolve. Its file-name joins the name table through <c>FileNames.Declare</c>, the
     /// one caller.</summary>
-    internal void Declare(FileModel file) => _files.Add(file);
+    internal void Declare(FileModel file)
+    {
+        _files.Add(file);
+        _declared.Add(file);
+    }
+
+    private readonly HashSet<FileModel> _declared = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Whether <paramref name="file"/> is a file of this element.</summary>
+    internal bool Declares(FileModel file) => _declared.Contains(file);
 }

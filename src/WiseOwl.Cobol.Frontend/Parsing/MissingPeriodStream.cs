@@ -54,7 +54,7 @@ internal static class MissingPeriodStream
         var division = Division.Elsewhere;
         IToken? previous = null;
         var valueOperands = new ValueOperandRun(stream);
-        bool names = false;     // do the words since the last period head or end a definition?
+        (int Kind, bool Ends)? named = null;     // the definition that the words since the last period head or end
         // The program text as the parse reads it: the default channel, through the one reader of it (TokenSpan).
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF };
              token = TokenSpan.NextDefault(stream, token.TokenIndex))
@@ -62,15 +62,16 @@ internal static class MissingPeriodStream
             if (previous is { } p && p.Type != CobolLexer.DOT
                 && ((openings.Contains(token.TokenIndex) && IsMissingBefore(stream, token, division))
                     || (division == Division.Data && valueOperands.EndsBefore(p, token))
-                    || (names && BeginsAHeaderOrAnEndMarker(stream, token, words))))
+                    || (named is { } definition && BeginsAHeaderOrAnEndMarker(stream, token, words) && !StandsNowhereAfter(definition, token))))
             {
                 before.Add((token.TokenIndex, VirtualTokens.At(new CommonToken(token), CobolLexer.DOT, ".")));
                 valueOperands.Leave();
-                names = false;
+                named = null;
             }
-            names = token.Type == CobolLexer.DOT
-                ? previous is not null && DefinitionExtents.KindOpenedBy(previous.Type) is not null and not (CobolLexer.FACTORY or CobolLexer.OBJECT)
-                : names || previous is { Type: CobolLexer.END } && DefinitionExtents.KindEndedBy(token, words) is not null;
+            if (token.Type == CobolLexer.DOT)
+                named = previous is not null && DefinitionExtents.KindOpenedBy(previous.Type) is { } opened and not (CobolLexer.FACTORY or CobolLexer.OBJECT) ? (opened, false) : null;
+            else if (named is null && previous is { Type: CobolLexer.END } && DefinitionExtents.KindEndedBy(token, words) is { } ended)
+                named = (ended, true);
             division = Next(division, previous, token);
             if (division == Division.Data) valueOperands.Read(token);
             previous = token;
@@ -95,9 +96,16 @@ internal static class MissingPeriodStream
         => TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && (token.Type switch
         {
             CobolLexer.IDENTIFICATION or CobolLexer.ENVIRONMENT or CobolLexer.DATA or CobolLexer.PROCEDURE => next.Type == CobolLexer.DIVISION,
-            CobolLexer.END => DefinitionExtents.KindEndedBy(next, words) is not null,
+            CobolLexer.END => DefinitionExtents.KindEndedBy(next, words) is not null && !DefinitionExtents.NamesNoDefinition(stream, next),
             _ => DefinitionExtents.KindOpenedBy(token.Type) is not null && next.Type == CobolLexer.DOT,
         });
+
+    /// <summary>Can the header that <paramref name="token"/> begins stand nowhere after that of <paramref name="definition"/>, or after its end marker? No program or method holds the FACTORY paragraph
+    /// of <c>PROGRAM-ID. P FACTORY.</c>, and a class has one instance definition, so no OBJECT paragraph follows <c>END OBJECT</c> (ISO §2023:10.6.1): the word is a wrong or surplus one of its
+    /// sentence, and no period is missing before it.</summary>
+    private static bool StandsNowhereAfter((int Kind, bool Ends) definition, IToken token)
+        => DefinitionExtents.KindOpenedBy(token.Type) is { } kind && !DefinitionExtents.IsAUnit(kind)
+           && (definition.Ends ? !DefinitionExtents.Follows(definition.Kind, kind) : !DefinitionExtents.Holds(definition.Kind, kind));
 
     private static bool IsMissingBefore(ITokenStream stream, IToken token, Division division) => division switch
     {

@@ -45,16 +45,18 @@ internal static class ClassHalfMembers
             with { HidesInherited = hides };
     }
 
-    /// <summary>New's creation step (§2023:16.2.1.2 GR1): the factory half's covariant override of <c>__Create</c>, <c>new C()</c>, so New invoked on a subclass's factory, or
+    /// <summary>New's creation step (§2023:16.2.1.2 GR1): the factory half's override of <c>__Create</c>, <c>new C()</c>, so New invoked on a subclass's factory, or
     /// through SELF in an inherited factory method, creates the runtime factory's class. It overrides the <c>__Create</c> of the factory its class's emitted base renders
-    /// (<paramref name="baseFactory"/>, creating <paramref name="baseInstance"/>), the runtime <c>__FACTORY_BASE</c>'s for a class that derives from BASE; the copies stacked
-    /// between declare none.</summary>
-    public static MethodDecl CreateOverride(EmitBuilder b, ClrTypeName instanceClr, EmitType baseFactory, EmitType baseInstance)
+    /// (<paramref name="baseFactory"/>), the runtime <c>__FACTORY_BASE</c>'s for a class that derives from BASE; the copies stacked
+    /// between declare none. Each returns the type the runtime's returns: the CLR checks an override of another return type against every one it overrides, at each class of the
+    /// hierarchy, and New delivers the universal class whatever is created.</summary>
+    public static MethodDecl CreateOverride(EmitBuilder b, ClrTypeName instanceClr, EmitType baseFactory)
     {
         var instance = CarrierTypes.OfModuleClass(instanceClr);
-        MethodRef overridden = baseFactory is RuntimeType ? RuntimeRefs.__FACTORY_BASE.__Create : new MethodRef(baseFactory, "__Create", [], baseInstance, false, 0);
-        return b.Stamp(new MethodDecl("__Create", [], instance, Nullability.Oblivious, false, Visibility.Protected, b.Block(b.Return(b.New(new CtorRef(instance, [])))), []))
-            with { Slot = MethodSlot.Override, Overridden = overridden };
+        var created = RuntimeRefs.__FACTORY_BASE.__Create;
+        return b.Stamp(new MethodDecl("__Create", [], created.ReturnType, Nullability.Oblivious, false, Visibility.Protected,
+                b.Block(b.Return(b.Convert(b.New(new CtorRef(instance, [])), created.ReturnType, ConversionKind.Reference, isImplicit: true))), []))
+            with { Slot = MethodSlot.Override, Overridden = created with { DeclaringType = baseFactory } };
     }
 
     /// <summary>The type initializer of a copy of an imported class's factory: before any of the copy's methods runs

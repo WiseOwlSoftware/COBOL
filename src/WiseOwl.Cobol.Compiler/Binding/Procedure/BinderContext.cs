@@ -182,11 +182,10 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     private ExceptionPhraseRequirement? _exceptionPhrases;
     public ExceptionPhraseRequirement ExceptionPhrases => _exceptionPhrases ??= new(this);
 
-    /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1b), nearest container first: read lazily by
-    /// <see cref="ExceptionPhraseRequirement"/> because a container is bound before the programs it contains, and the answer
-    /// is wanted only when a statement omits its phrase. Null for a program no other program contains (and in unit-test direct
+    /// <summary>The GLOBAL USE declaratives of the containing programs (§1985:X.5.5.4 GR1b), read by
+    /// <see cref="ExceptionPhraseRequirement"/> when a statement omits its phrase; a container is bound before the programs it contains. None for a program no other program contains (and in unit-test direct
     /// construction). Set once by <c>ProcedureBindPass.BindUnitProcedure</c>.</summary>
-    public Func<IEnumerable<BoundDeclarative>>? ContainerUses { get; set; }
+    public UseCoverage ContainerUses { get; set; } = UseCoverage.None;
 
     // ── The placement-rule context: one "where am I bound?" probe, read by every syntax rule
     //    that says a statement "may be specified only in …". See EnclosingContext for the rule inventory. ──

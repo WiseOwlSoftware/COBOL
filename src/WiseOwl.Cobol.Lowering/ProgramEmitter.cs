@@ -51,7 +51,7 @@ internal sealed class ProgramEmitter
     private readonly Lazy<string> _whenCompiledStamp;
 
     /// <summary>The clause-subscript members of the classes emitted so far (<see cref="ClauseSubscriptMembers"/>), which a contained program calls.</summary>
-    private readonly Dictionary<PositionEvaluated, MethodRef> _clauseSubscriptMembers = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<PositionEvaluated, (MethodRef Member, int Level)> _clauseSubscriptMembers = new(ReferenceEqualityComparer.Instance);
 
     /// <param name="inputs">The compilation's ambient-input record. The WHEN-COMPILED capture reads
     /// the compile clock THROUGH it, and only on first use: a compilation that never renders WHEN-COMPILED never
@@ -78,24 +78,23 @@ internal sealed class ProgramEmitter
 
     /// <summary>Begin one emitted unit: re-create the per-unit context/renderer quadruple and every
     /// collaborator emitter over the fresh data/resolver (the <see cref="UnitEmitters"/> ctor wires
-    /// the cycles). <paramref name="container"/> is the unit's containing program, null for an outermost program, a class or an
+    /// the cycles). <paramref name="containers"/> is what the programs that contain the unit offer it, null for an outermost program, a class or an
     /// interface: a contained program renders its containers' GLOBAL condition-names, whose THROUGH range carriers are the
     /// containers' (<see cref="RangeCollationFields"/>).</summary>
-    internal void BeginUnit(DataBindResult data, PlaceTable places, BoundUnit? container, ElementEmissionScope element,
+    internal void BeginUnit(DataBindResult data, PlaceTable places, ContainerOffers? containers, ElementEmissionScope element,
         string? selfType = null, string? unitType = null, Func<string, CallBridge?>? bridgeTo = null,
         IReadOnlyList<DataItem>? classRegisters = null)
         => Current = new UnitEmitters(data, places, _names, _atoms, _masks, _dispatchState, _ecState, _modules, _resolution,
-            _clauseSubscriptMembers, _whenCompiledStamp, RangeCollationFields.Of(data, container), element, Containers(container), _offeredProfiles, selfType, unitType, bridgeTo, classRegisters);
+            _clauseSubscriptMembers, _whenCompiledStamp, element, containers, selfType, unitType, bridgeTo, classRegisters);
 
-    /// <summary>The numeric profiles each containing program offers, made for its first contained program (<see cref="TreeEmission.ProfileOwners"/>).</summary>
-    private readonly Dictionary<DataBindResult, IReadOnlySet<string>> _offeredProfiles = [];
+    private readonly Dictionary<BoundUnit, ContainerOffers> _containerOffers = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The containing programs of a unit whose innermost container is <paramref name="container"/>, nearest first, each with its class's qualified name: the
-    /// classes that declare the profiles of the GLOBAL items the unit references (<see cref="TreeEmission.ProfileOwners"/>).</summary>
-    private static IEnumerable<(DataBindResult Data, string Class)> Containers(BoundUnit? container)
+    /// <summary>What the programs that contain <paramref name="unit"/> offer its class, or null for an outermost program: made for the first program a program contains, and shared by the others.</summary>
+    internal ContainerOffers? ContainersOf(BoundUnit unit)
     {
-        for (var c = container; c is not null; c = c.Parent)
-            yield return (c.Data, c.ClassName);
+        if (unit.Parent is not { } container) return null;
+        if (!_containerOffers.TryGetValue(container, out var offers)) _containerOffers.Add(container, offers = new(container, ContainersOf(container), unit.Places));
+        return offers;
     }
 
     /// <summary>The emit half: lower the run unit to its <see cref="EmitModule"/> from an
@@ -233,7 +232,7 @@ internal sealed class ProgramEmitter
             // is the compilation's one: a group of prototypes alone (the library that publishes them to the
             // external repository) emits no program class, so no unit emitter is current here.
             Unit("host entries", null, new HostEntryEmitter(comp.SignEncoding, _atoms,
-                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _masks, _resolution, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
+                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _masks, _resolution, _whenCompiledStamp, new RangeCollationFields(data, null), ElementEmissionScope.None,
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));

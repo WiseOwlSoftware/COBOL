@@ -62,13 +62,18 @@ internal static class MissingProgramMarkers
     private static List<List<Step>> Runs(CommonTokenStream stream, CobolWordsMap words)
     {
         var runs = new List<List<Step>> { new() };
+        var declared = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // the names the headers of the last run write
         IToken? before = null, previous = null;
         IToken? division = null;   // the IDENTIFICATION of a division header that ends at the previous token
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF }; token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
             var run = runs[^1];
             bool begins = previous is null or { Type: CobolLexer.DOT };
-            if (begins && token.Type is (CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID)) runs.Add([]);
+            if (begins && token.Type is (CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID))
+            {
+                runs.Add([]);
+                declared.Clear();
+            }
             // FUNCTION-ID is a user-defined word before COBOL-2002.
             else if (DefinitionExtents.IsAProgramId(token, previous) || begins && token.Type == CobolLexer.FUNCTION_ID)
             {
@@ -76,16 +81,22 @@ internal static class MissingProgramMarkers
                 var name = TokenSpan.NextDefault(stream, token.TokenIndex);
                 if (name is { Type: CobolLexer.DOT }) name = TokenSpan.NextDefault(stream, name.TokenIndex);
                 run.Add(new(division ?? token, name, token.Type == CobolLexer.PROGRAM_ID ? CobolLexer.PROGRAM : CobolLexer.FUNCTION, Opens: true));
+                if (name is not null) declared.Add(name.Text);
+            }
+            // A marker with a wrong word in it ends the definition whose name it writes: it is another fault, and the marker is not missing.
+            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken)
+            {
+                if (declared.Contains(broken.Text)) run.Add(new(previous, broken, CobolLexer.PROGRAM, Opens: false));
             }
             else if (previous is { Type: CobolLexer.END } && token.Type is (CobolLexer.PROGRAM or CobolLexer.FUNCTION))
             {
                 if (!DefinitionExtents.NamesNoDefinition(stream, token))
                     run.Add(new(previous, TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name ? name : null, token.Type, Opens: false));
             }
-            // A marker with a wrong word in it ends the definition whose name it writes: it is another fault, and the marker is not missing.
-            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken
-                     && run.Exists(s => s.Opens && string.Equals(s.Name?.Text, broken.Text, StringComparison.OrdinalIgnoreCase)))
-                run.Add(new(previous, broken, CobolLexer.PROGRAM, Opens: false));
+            // The marker of a program with the word of another definition.
+            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.KindEndedBy(token, words) is not null
+                     && TokenSpan.NextDefault(stream, token.TokenIndex) is { } named && declared.Contains(named.Text))
+                run.Add(new(previous, named, CobolLexer.PROGRAM, Opens: false));
             else if (token.Type is (CobolLexer.COMMON or CobolLexer.GLOBAL) && run is [.., { Opens: true } unit])
                 run[^1] = token.Type == CobolLexer.COMMON ? unit with { IsContained = true } : unit with { IsGlobal = true };
             else if (token.Type == CobolLexer.LENGTH && previous is { Type: CobolLexer.ANY } && run is [.., { Opens: true, Kind: CobolLexer.PROGRAM } receiver])

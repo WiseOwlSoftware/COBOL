@@ -229,7 +229,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     }
 
     /// <summary>Stage five of the statement (§2002:14.8.46.3 GR6e): every entry whose VALIDATE-STATUS clause has a FOR phrase that references an element of
-    /// the operand, in data-division order (<see cref="ValidationClauseScreen.StatusEntries"/>), each clause with the identifier-2 that name elements of the operand and the move
+    /// the operand, in data-division order (<see cref="ValidationClauseScreen.Statuses"/>), each clause with the identifier-2 that name elements of the operand and the move
     /// into the subject at each of its occurrences, and the elements they name recorded for the expansion to mark (<see cref="OperandState.Targets"/>).
     /// §2023:14.9.50.3 SR3 is asked here: an entry that is identifier-1's or subordinate to it shall not contain such a clause. Null when refused
     /// (reported).</summary>
@@ -237,7 +237,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
     {
         var o = operand.Place.Item;
         var entries = new List<ValidateStatusEntry>();
-        foreach (var (clauses, container, facts) in screen.StatusEntries())
+        foreach (var (clauses, container, facts) in screen.Statuses.NamingRecordOf(o))
         {
             if (!facts.Any(f => f.For.Any(t => ValidateChecks.IsWithin(t.Item, o)))) continue;   // no FOR phrase references an element of the operand
             var item = clauses.Item;

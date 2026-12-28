@@ -9,122 +9,75 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// What a contained program inherits from the programs that contain it (ISO §2023:13.18.27.4 GR1: "A constant-name, data-name,
 /// file-name, report-name, or screen-name described using a GLOBAL clause is a global name"; GR2: a contained program "may
-/// reference that name without describing it again"; §2023:8.4.6.2): the value slice of <see cref="DataBindState"/> whose one
-/// producer is <see cref="InheritStep"/>,
-/// which writes it before the unit's first data phase from its containers, nearest container first. Empty for an outermost
+/// reference that name without describing it again"; §2023:8.4.6.2): the slice of <see cref="DataBindState"/> whose one
+/// producer is <see cref="InheritStep"/>, which writes it before the unit's first data phase. It holds the way to the containing program's names
+/// (<see cref="ContainerGlobals"/>) and none of them: a name table asks for the word a reference writes. Empty for an outermost
 /// program and for every OO source element.
-/// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="NameTables.FileNames.VisibleFiles"/>,
-/// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule ("if the name is declared in source
+/// <para>A lookup reads the unit's own declarations first and this slice after, which is the §2023:8.4.6.2.1 GR3a rule ("if the name is declared in source
 /// element B, the item in source element B is the referenced item") made structural: an own declaration never has to
 /// displace an inherited one.</para>
 /// </summary>
 public sealed class InheritedGlobals
 {
-    private readonly Dictionary<FileModel, int> _fileDepths = new(ReferenceEqualityComparer.Instance);
-    private readonly Dictionary<DataItem, FileModel> _recordAreas = new(ReferenceEqualityComparer.Instance);
-    private readonly List<FileModel> _containerLocalFiles = [];
+    private readonly Containment _containment;
+
+    internal InheritedGlobals(Containment containment) => _containment = containment;
 
     /// <summary>How many containment levels out <paramref name="file"/> is declared: n for a GLOBAL file of the n-th
-    /// container (<c>FileNames.InheritFiles</c>), 0 for any other, the file-name twin of <see cref="ForestSlice.DeclaringDepth"/>
+    /// container, 0 for any other, the file-name twin of <see cref="ForestSlice.DeclaringDepth"/>
     /// and <see cref="ReportScope.Depth"/>, so a name a container declares as a file and a nearer element declares
     /// as something else resolves to the nearer declaration (§2023:8.4.6.2.1 GR3).</summary>
-    public int FileDepth(FileModel file) => _fileDepths.GetValueOrDefault(file);
+    public int FileDepth(FileModel file) => _containment.DepthOf(file);
 
-    /// <summary>The record areas of every containing program's files that are GLOBAL names (§2023:13.18.27.4 GR1: the record of a
-    /// GLOBAL FD, or a level-1 entry with its own GLOBAL clause), each mapped to the file that owns it, §2023:12.4.6.3.3 SR11's
-    /// "a file or record area … declared with the GLOBAL clause". Keyed by the record itself, never by its name: the
-    /// record is a data item this unit inherits with its depth, so the one data-name lookup decides which record a written
-    /// operand names, and this map only says whether that record is a GLOBAL record area and of which file.</summary>
-    public IReadOnlyDictionary<DataItem, FileModel> RecordAreas => _recordAreas;
+    /// <summary>The file of a containing program whose record area <paramref name="record"/> is, when the record is a GLOBAL name (§2023:13.18.27.4 GR1: the record of a
+    /// GLOBAL FD, or a level-1 entry with its own GLOBAL clause), §2023:12.4.6.3.3 SR11's "file or record area" of a containing source element; null for any other item. Asked of the record itself, never of its
+    /// name: the record is a data item this unit inherits with its depth, so the one data-name lookup decides which record a written operand names.</summary>
+    internal FileModel? FileOfRecordArea(DataItem record) => record.RecordOfFile is { } file && _containment.DepthOf(record) > 0 ? file : null;
 
-    /// <summary>Every file of every containing program that is not a global name here: its FD has no GLOBAL clause
-    /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="NameTables.FileNames.InheritFiles"/>). It is still reachable through a record: a
-    /// file-section level-1 entry may carry its own GLOBAL clause (SR1b), and the record-name is then visible here.
-    /// Read by <c>FileOperandResolution.ResolveRecordName</c>, to refuse WRITE / REWRITE of such a record by §2023:14.9.51.3 SR21
-    /// / §2023:14.9.35.3 SR3, and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>
-    public IReadOnlyList<FileModel> ContainerLocalFiles => _containerLocalFiles;
-
-    /// <summary>The containers' GLOBAL reports, nearest container first, each with how many containment levels out it
-    /// lives (the <c>__outer</c> chain length a reference to its storage renders through). Like a GLOBAL FD, the report is
-    /// shared, never re-declared: the child's verbs hold the container's <see cref="ReportModel"/>. Offered here and made
-    /// visible by the unit's own data division at the end of its declaration half (<c>ReportSectionBinder.InheritContainerReports</c>),
-    /// so the unit's own clauses that name a report item (FILE STATUS, ODO, ASSIGN USING) see them.</summary>
-    public IReadOnlyList<(ReportModel Report, int Depth)> Reports { get; private set; } = [];
-
-    /// <summary>The nearest container's report that is not a global name here (its RD has no GLOBAL clause), or null: the report twin of
-    /// <see cref="ContainerLocalFiles"/>, read by <c>CounterResolver.ReportOf</c> to say why its counters are no names of this program
-    /// (§2023:8.4.6.2.5: "otherwise, they are local").</summary>
-    public ReportModel? ContainerLocalReport { get; private set; }
-
-    /// <summary>What the directly containing program offers (<see cref="ContainerGlobals"/>), and through it every container's GLOBAL data by name; null for an outermost program. It is here before the
+    /// <summary>What the directly containing program offers (<see cref="ContainerGlobals"/>), and through it every container's GLOBAL names; null for an outermost program. It is here before the
     /// unit's own data division binds: FILE STATUS, RECORD / RELATIVE KEY, OCCURS … DEPENDING ON and ASSIGN … USING of that division, a SAME AS clause and a constant's LENGTH OF
     /// may name a container's GLOBAL item.</summary>
     internal ContainerGlobals? Container { get; private set; }
 
-    /// <summary>What each containing program offers, the nearest first.</summary>
-    internal IEnumerable<ContainerGlobals> Containers
+    /// <summary>What the nearest container that declares the GLOBAL name <paramref name="name"/> offers under it, and through it (<see cref="GlobalDeclarations.Outer"/>) what the farther ones do; null when none
+    /// declares it. A name this unit declares hides a container's (§2023:8.4.6.2.1 GR3) at the reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>), never by being left out here.</summary>
+    internal GlobalDeclarations? Declarations(CobolName name) => Container?.Named(name);
+
+    /// <summary>How many containment levels out the program that offers <paramref name="declarations"/> stands.</summary>
+    internal int DepthOf(GlobalDeclarations declarations) => _containment.Level - declarations.Level;
+
+    /// <summary>What each container that declares <paramref name="name"/> offers under it, the nearest first, each with its containment distance. Null while no containing program is known: an outermost
+    /// program has none, and a contained one's is known when <see cref="InheritStep.Seed"/> has run.</summary>
+    internal IEnumerable<(GlobalDeclarations Declared, int Depth)>? Named(CobolName name) => Container is null ? null : Chain(Declarations(name), static d => d.Outer);
+
+    /// <summary>The same for the names a record declares (data-names, condition-names, index-names, CAPACITY registers): of the containers after the nearest, those a reference can identify one of
+    /// (<see cref="GlobalDeclarations.OuterData"/>).</summary>
+    internal IEnumerable<(GlobalDeclarations Declared, int Depth)>? RecordNamed(CobolName name) => Container is null ? null : Chain(Declarations(name), static d => d.OuterData);
+
+    private IEnumerable<(GlobalDeclarations Declared, int Depth)> Chain(GlobalDeclarations? declarations, Func<GlobalDeclarations, GlobalDeclarations?> next)
     {
-        get
-        {
-            for (var container = Container; container is not null; container = container.Outer) yield return container;
-        }
+        for (; declarations is not null; declarations = next(declarations)) yield return (declarations, DepthOf(declarations));
     }
 
-    /// <summary>The declarations of <paramref name="name"/> in the GLOBAL records of the containing programs, the nearest first, each with its containment distance. A name this unit declares hides a container's
-    /// (§2023:8.4.6.2.1 GR3) at the reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>), never by being left out here. Null while no containing program is known: an outermost program has none, and a contained one's
-    /// is known when <see cref="InheritStep.Seed"/> has run.</summary>
-    internal IEnumerable<(GlobalDeclarations Declared, int Depth)>? Named(CobolName name) => Container is null ? null : NamedInContainers(name);
-
-    private IEnumerable<(GlobalDeclarations Declared, int Depth)> NamedInContainers(CobolName name)
+    /// <summary>The nearest container's answer to <paramref name="of"/> among those that declare <paramref name="name"/>, or null when none has one.</summary>
+    internal T? Nearest<T>(CobolName name, Func<GlobalDeclarations, T?> of) where T : class
     {
-        if (!Container!.MayName(name)) yield break;
-        int depth = 1;
-        foreach (var container in Containers)
-        {
-            if (container.Named(name) is { } declared) yield return (declared, depth);
-            depth++;
-        }
+        for (var declarations = Declarations(name); declarations is not null; declarations = declarations.Outer)
+            if (of(declarations) is { } answer) return answer;
+        return null;
     }
 
-    /// <summary>The containers' DEFAULT and DESTINATION clauses as written and as each container bound them in its own scope, nearest container first. A contained program's VALIDATE statement may name a container's GLOBAL record (§2023:13.18.27.4
-    /// GR2), and the stage two of its elements is the clauses the container's entries wrote, whose operands name what the container sees
-    /// (<see cref="ValidationClauseBindings"/>, read by <c>ValidationClauseScope.ClausesOf</c>).</summary>
-    internal IReadOnlyList<ValidationClauseBindings> ContainerValidationClauses { get; private set; } = [];
-
-    /// <summary>Record one containing program's files, <paramref name="depth"/> containment levels out: a non-GLOBAL one is known
-    /// for the one question <see cref="ContainerLocalFiles"/> answers, and a record that is a GLOBAL name is recorded with its file.
-    /// <paramref name="globalRoots"/> is the container's GLOBAL data roots. Answers the GLOBAL files, whose file-names
-    /// <c>FileNames.InheritFiles</c> (the one caller) makes visible.</summary>
-    internal List<FileModel> AddContainerFiles(IEnumerable<FileModel> files, IReadOnlyCollection<DataItem> globalRoots, int depth)
+    /// <summary>The containing program whose GLOBAL record <paramref name="item"/> belongs to, or null when it belongs to none. A contained program's VALIDATE statement may name a container's GLOBAL record
+    /// (§2023:13.18.27.4 GR2), and the stages of its elements are the clauses the container's entries wrote, whose operands name what the container sees (<see cref="ValidationClauseBindings"/>).</summary>
+    internal ContainerGlobals? DeclaringContainer(DataItem item)
     {
-        var global = new List<FileModel>();
-        foreach (var f in files)
-        {
-            if (!f.IsGlobal)
-                _containerLocalFiles.Add(f);
-            else
-                global.Add(f);
-            foreach (var record in f.Records)
-                if (globalRoots.Contains(record))
-                    _recordAreas.TryAdd(record, f);
-        }
-        return global;
+        int depth = _containment.DepthOf(item.Root);
+        if (depth == 0) return null;
+        var container = Container;
+        for (; depth > 1; depth--) container = container?.Outer;
+        return container;
     }
 
-    /// <summary>The containment depth of a GLOBAL file whose file-name the table made visible (<c>FileNames.InheritFiles</c>).</summary>
-    internal void SetFileDepth(FileModel file, int depth) => _fileDepths[file] = depth;
-
-    /// <summary>Record the reports one containing program declares, asked of the nearest container first (<see cref="InheritStep"/> only).</summary>
-    internal void NoteContainerReports(IEnumerable<ReportModel> reports) => ContainerLocalReport ??= reports.FirstOrDefault(r => !r.IsGlobal);
-
-    /// <summary>Offer what the directly containing program offers, the containers' GLOBAL reports and their DEFAULT and DESTINATION clauses, nearest container first. <see cref="InheritStep"/>
-    /// only.</summary>
-    internal void OfferContainerGlobals(ContainerGlobals? container, IReadOnlyList<(ReportModel Report, int Depth)> reports,
-        IReadOnlyList<ValidationClauseBindings> validationClauses)
-    {
-        Reports = reports;
-        container?.Offer();
-        Container = container;
-        ContainerValidationClauses = validationClauses;
-    }
+    /// <summary>The directly containing program's names, and its containers', are visible here from now on. <see cref="InheritStep"/> only.</summary>
+    internal void ContainedIn(ContainerGlobals container) => Container = container;
 }

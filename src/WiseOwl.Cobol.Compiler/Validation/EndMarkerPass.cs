@@ -71,11 +71,19 @@ internal static class EndMarkerPass
         ScreenPrograms(programs, precedeAnother: false, edition);
     }
 
-    /// <summary>One PROGRAM-ID or FUNCTION-ID definition: the name its ID paragraph declares, and the names of the definitions it
-    /// contains, at any depth.</summary>
-    private sealed record Unit(Core.ProgramNameContext Declared, ParserRuleContext Paragraph, bool IsProgram, bool IsPrototype,
-        IReadOnlyList<Core.ProgramNameContext> Contained)
+    /// <summary>One PROGRAM-ID or FUNCTION-ID definition: the name its ID paragraph declares, and the steps of the definitions it
+    /// contains, at any depth, <paramref name="First"/> the first of them in <paramref name="Text"/>, the steps of the whole run.</summary>
+    private sealed record Unit(Core.ProgramNameContext Declared, ParserRuleContext Paragraph, bool IsProgram, bool IsPrototype, List<Step> Text, int First)
     {
+        /// <summary>The step after the last one of the contained definitions.</summary>
+        public int End { get; set; } = First;
+
+        /// <summary>Whether it contains a definition.</summary>
+        public bool Contains => End > First;
+
+        /// <summary>The names of the definitions it contains, at any depth.</summary>
+        public IEnumerable<Core.ProgramNameContext> Contained => Text.GetRange(First, End - First).Select(static s => s.Opens?.Declared).OfType<Core.ProgramNameContext>();
+
         /// <summary>SR1 is asked of a program definition alone: its format brackets the end marker (§2023:10.6.1); the other three
         /// formats print it unconditionally, and <c>SourceUnitShape</c> asks that.</summary>
         public bool AnswersToTheMarkerRule => IsProgram && !IsPrototype;
@@ -88,7 +96,8 @@ internal static class EndMarkerPass
     /// against the definitions still open. <paramref name="precedeAnother"/>: a class or interface follows the run.</summary>
     private static void ScreenPrograms(IReadOnlyList<ProgramShape> shapes, bool precedeAnother, EditionContext edition)
     {
-        var steps = shapes.SelectMany(Steps).ToList();
+        List<Step> steps = [];
+        foreach (var shape in shapes) AddSteps(shape, steps);
         var last = steps.FindLast(static s => s.Opens is not null).Opens;
         var open = new List<Unit>();   // the innermost last
         for (int i = 0; i < steps.Count; i++)
@@ -114,27 +123,24 @@ internal static class EndMarkerPass
                 ReportMismatch(marker, innermost, outOfOrder: ended >= 0 || EndMarkerNames.NamesAny(marker, innermost.Contained), edition);
         }
         foreach (var u in open.Where(static u => u.AnswersToTheMarkerRule))
-            if (u.Contained.Count > 0) ReportMissing(u, "contains", nesting: true, edition);
+            if (u.Contains) ReportMissing(u, "contains", nesting: true, edition);
             else if (precedeAnother || !ReferenceEquals(u, last)) ReportMissing(u, "precedes", nesting: false, edition);
     }
 
-    /// <summary>The definitions and end markers of <paramref name="shape"/> in source order. A unit the parser could not recover an ID
+    /// <summary>Adds the definitions and end markers of <paramref name="shape"/> to <paramref name="steps"/> in source order. A unit the parser could not recover an ID
     /// paragraph for has no declared name to compare, and its text is not read: the syntax error already reported is the
     /// diagnostic.</summary>
-    private static List<Step> Steps(ProgramShape shape)
+    private static void AddSteps(ProgramShape shape, List<Step> steps)
     {
         var body = shape.Id?.identificationBody();
         var pid = body?.programIdParagraph();
         var fid = body?.functionIdParagraph();
-        if ((pid?.programName() ?? fid?.programName()) is not { } declared) return [];
-        var inside = shape.Nested.SelectMany(static n =>
-            Steps(new(n.identificationDivision(), n.nestedProgram(), n.WrittenEnd()))).ToList();
-        var unit = new Unit(declared, (ParserRuleContext?)pid ?? fid!, pid is not null,
-            (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null,
-            [.. inside.Where(static s => s.Opens is not null).Select(static s => s.Opens!.Declared)]);
-        return shape.End?.programName() is { } marker
-            ? [new(unit, null), .. inside, new(null, marker)]
-            : [new(unit, null), .. inside];
+        if ((pid?.programName() ?? fid?.programName()) is not { } declared) return;
+        var unit = new Unit(declared, (ParserRuleContext?)pid ?? fid!, pid is not null, (pid?.prototypePhrase() ?? fid?.prototypePhrase()) is not null, steps, steps.Count + 1);
+        steps.Add(new(unit, null));
+        foreach (var n in shape.Nested) AddSteps(new(n.identificationDivision(), n.nestedProgram(), n.WrittenEnd()), steps);
+        unit.End = steps.Count;
+        if (shape.End?.programName() is { } marker) steps.Add(new(null, marker));
     }
 
     /// <summary>SR1 for a program with no end marker, named by its own PROGRAM-ID. <paramref name="position"/> is what the rule says of

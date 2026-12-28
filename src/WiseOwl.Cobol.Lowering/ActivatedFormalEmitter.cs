@@ -337,9 +337,9 @@ internal sealed class ActivatedFormalEmitter
     /// one of <paramref name="element"/>'s (a contained program's forward reaches a container formal it sees as a GLOBAL name, GR1c); any other is a binder defect, refused here.</summary>
     private static EmitExpr CarrierOmitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe.Carrier probe)
     {
-        var formal = element.Formals.FirstOrDefault(f => f.CarrierField == probe.CarrierField)
+        var formal = element.Formals.OfCarrier(probe.CarrierField)
             ?? throw new InvalidOperationException($"the presence of the carrier {probe.CarrierField}, which is no formal of the element (§2023:8.8.4.8.3 SR1)");
-        return b.Call(RuntimeRefs.ManagedPointer.IsNull.Getter!, CarrierPointer(b, tree, formal, element.FormalCrossings[formal]));
+        return b.Call(RuntimeRefs.ManagedPointer.IsNull.Getter!, CarrierPointer(b, tree, formal, element.Formals.CrossingOf(formal)));
     }
 
     /// <summary>The formal's carrier field, the <c>ManagedPointer&lt;T&gt;</c> the program class declares for it (<see cref="PlaceTree.FormalCarrierPlace"/>, the one place form

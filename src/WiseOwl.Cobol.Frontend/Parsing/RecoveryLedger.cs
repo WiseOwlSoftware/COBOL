@@ -342,7 +342,7 @@ internal sealed class RecoveryLedger
         for (int i = _left.Count - 1; i >= 0; i--)
         {
             var left = _left[i];
-            if (HoldsAPeriod(stream, left.Start, token.TokenIndex)) { _left.RemoveRange(0, i + 1); return false; }
+            if (left.EndsAtAPeriodBefore(stream, token.TokenIndex)) { _left.RemoveRange(0, i + 1); return false; }
             // The statement went on after all and ended with its own terminator: nothing is due to it.
             if (EndedWithItsTerminator(recognizer, left.Statement)) { _left.RemoveAt(i); continue; }
             // The statement enclosing it ended: its scope terminator (or its end) terminated this one with it (§2023:14.5.3.2 GR2),
@@ -353,15 +353,6 @@ internal sealed class RecoveryLedger
             taker = left;
             return true;
         }
-        return false;
-    }
-
-    /// <summary>Does a separator period stand among the tokens from <paramref name="from"/> up to, not including,
-    /// <paramref name="to"/>?</summary>
-    private static bool HoldsAPeriod(ITokenStream stream, int from, int to)
-    {
-        for (int i = from; i < to; i++)
-            if (stream.Get(i).Type == CobolLexer.DOT) return true;
         return false;
     }
 
@@ -383,6 +374,16 @@ internal sealed class RecoveryLedger
         /// <summary>The token indexes of the phrase words the recovery took as this statement's own (the ELSE it faulted at,
         /// the ELSE and the WHENs met after it), in order: the statement's phrases so far.</summary>
         public List<int> Phrases { get; } = [];
+
+        /// <summary>The first token after the statement's start that was not looked at for its period.</summary>
+        private int _next = start;
+
+        /// <summary>Does a separator period stand between the statement's start and the token at <paramref name="to"/>? A token without one is looked at once, however many tokens after it ask.</summary>
+        public bool EndsAtAPeriodBefore(ITokenStream stream, int to)
+        {
+            while (_next < to && stream.Get(_next).Type != CobolLexer.DOT) _next++;
+            return _next < to;
+        }
     }
 
     /// <summary>Records <paramref name="statement"/>, a statement the recovery left before its end

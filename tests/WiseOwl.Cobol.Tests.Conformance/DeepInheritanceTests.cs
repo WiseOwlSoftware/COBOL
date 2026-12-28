@@ -1,6 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using System.Text;
+using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -139,4 +146,118 @@ public sealed class DeepInheritanceTests
         Assert.Equal((0, ""), (exit, stderr));
         Assert.Equal("WHO OF C", stdout.Trim());
     }
+
+    /// <summary>What a line of classes or interfaces costs the loader and the compiler is counted, not timed: the search for the implementation of each interface that a type lists, and the check of each
+    /// member that is mapped apart (ECMA-335 II.12.2, II.22.23, II.22.27). Four times as many classes or interfaces name four times as many interfaces, and no member is mapped apart, on every back end.
+    /// A class names its class interface, its factory object's, and the one interface that its superclass does not name; an INTERFACE-ID names the interface it inherits.</summary>
+    [Theory]
+    [InlineData(BackendId.CSharp, true, false)]
+    [InlineData(BackendId.CSharp, false, true)]
+    [InlineData(BackendId.CSharp, true, true)]
+    [InlineData(BackendId.CilCecil, true, false)]
+    [InlineData(BackendId.CilCecil, false, true)]
+    [InlineData(BackendId.CilCecil, true, true)]
+    [InlineData(BackendId.CilSrm, true, false)]
+    [InlineData(BackendId.CilSrm, false, true)]
+    [InlineData(BackendId.CilSrm, true, true)]
+    public void ALineFourTimesAsLong_ListsFourTimesAsManyInterfaces(BackendId backend, bool classes, bool interfaces)
+    {
+        const int levels = 8;
+        var shorter = Listed(levels, backend, classes, interfaces);
+        var longer = Listed(4 * levels, backend, classes, interfaces);
+        int each = (classes ? 2 : 0) + (interfaces ? 2 : 0), methods = (longer.Methods - shorter.Methods) / (3 * levels);
+        Assert.Equal((shorter.Interfaces + 3 * levels * each, shorter.Methods + 3 * levels * methods, shorter.Apart), longer);
+    }
+
+    /// <summary>The interfaces of the module that its types name, the methods and the members mapped apart in the module of a line of <paramref name="levels"/> classes, of interfaces, or of
+    /// both, where each class implements the interface of its level. What a type names is read from the C# where a back end writes C#, because the C# compiler adds to the module's rows every interface
+    /// that a named one extends, and from the rows of the module otherwise.</summary>
+    private static (int Interfaces, int Methods, int Apart) Listed(int levels, BackendId backend, bool classes, bool interfaces)
+    {
+        string dir = ScratchDirectory.Create("deep-inheritance");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "DEEPLINE", (interfaces ? InterfaceLine(levels) : "") + (classes ? ClassLine(levels, interfaces) : Implementing(levels)), 2023, backend: backend);
+            using var file = File.OpenRead(Path.Combine(dir, "DEEPLINE.dll"));
+            using var pe = new PEReader(file);
+            var metadata = pe.GetMetadataReader();
+            int named = backend is BackendId.CSharp
+                ? NamedInCSharp(File.ReadAllText(Path.Combine(dir, "DEEPLINE.g.cs")))
+                : metadata.TypeDefinitions.SelectMany(t => metadata.GetTypeDefinition(t).GetInterfaceImplementations())
+                    .Count(i => metadata.GetInterfaceImplementation(i).Interface.Kind is HandleKind.TypeDefinition);
+            return (named, metadata.GetTableRowCount(TableIndex.MethodDef), metadata.GetTableRowCount(TableIndex.MethodImpl));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    private static int NamedInCSharp(string source)
+    {
+        var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+        var interfaces = root.DescendantNodes().OfType<InterfaceDeclarationSyntax>().Select(i => i.Identifier.ValueText).ToHashSet();
+        return root.DescendantNodes().OfType<BaseListSyntax>().SelectMany(b => b.Types).Count(t => interfaces.Contains(t.Type.ToString()));
+    }
+
+    private static string ClassLine(int levels, bool implementing)
+    {
+        var source = new StringBuilder();
+        for (int i = 0; i < levels; i++)
+        {
+            string parent = i == 0 ? "BASE" : $"K{i - 1}";
+            source.Append($"""
+                IDENTIFICATION DIVISION.
+                CLASS-ID. K{i} INHERITS FROM {parent}.
+                ENVIRONMENT DIVISION.
+                CONFIGURATION SECTION.
+                REPOSITORY.
+                    CLASS {parent}{(implementing ? $" INTERFACE I{i}" : "")}.
+                FACTORY.
+                PROCEDURE DIVISION.
+                METHOD-ID. F{i}.
+                PROCEDURE DIVISION.
+                END METHOD F{i}.
+                END FACTORY.
+                OBJECT.{(implementing ? $" IMPLEMENTS I{i}." : "")}
+                PROCEDURE DIVISION.
+                METHOD-ID. M{i}.
+                PROCEDURE DIVISION.
+                END METHOD M{i}.
+                END OBJECT.
+                END CLASS K{i}.
+
+                """);
+        }
+        return source.ToString();
+    }
+
+    private static string InterfaceLine(int levels)
+    {
+        var source = new StringBuilder();
+        for (int i = 0; i < levels; i++)
+            source.Append($"""
+                IDENTIFICATION DIVISION.
+                INTERFACE-ID. I{i}{(i == 0 ? "." : $" INHERITS FROM I{i - 1}.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    INTERFACE I{i - 1}.")}
+                PROCEDURE DIVISION.
+                METHOD-ID. M{i}.
+                PROCEDURE DIVISION.
+                END METHOD M{i}.
+                END INTERFACE I{i}.
+
+                """);
+        return source.ToString();
+    }
+
+    /// <summary>A class that implements the last interface of a line, and so every one of them (§2023:11.8.4 GR2 b)).</summary>
+    private static string Implementing(int levels) => $"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. C INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE INTERFACE I{levels - 1}.
+            OBJECT. IMPLEMENTS I{levels - 1}.
+            PROCEDURE DIVISION.
+            {string.Concat(Enumerable.Range(0, levels).Select(i => $"METHOD-ID. M{i}.\nPROCEDURE DIVISION.\nEND METHOD M{i}.\n"))}
+            END OBJECT.
+            END CLASS C.
+            """;
 }

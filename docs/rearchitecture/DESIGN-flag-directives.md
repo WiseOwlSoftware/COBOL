@@ -132,7 +132,7 @@ the operand node to** (`DataBindState.ResolvedOperands`: recorded at the binder'
 statement stands in, so qualification, §2023:8.4.6.2.1 visibility and a method's own names, §2023:11.7.4 GR5, are the
 binder's by construction) and read the **role off the resolved object** (the `FileModel.Linage`, the
 `ReportModel.HasVarying`, a `DataItem` that is reference-equal to a file's `FileStatusItem`). The pass resolves no name
-and enters no binder scope: each source element's procedure state (its files, `FilesOfContainingChain` for a FILE STATUS
+and enters no binder scope: each source element's procedure state (its files and those of its containers for a FILE STATUS
 item; its configuration; the OPTIONS paragraph in effect for its body; its own USE declaratives) is the binder's record
 too (`ProcedureElement`, keyed by a unit's IDENTIFICATION DIVISION or a method's definition), which the walk enters with
 the element. It does not rebuild the unit and method scopes or resolve any operand a second time: a second resolution

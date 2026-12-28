@@ -247,11 +247,10 @@ internal sealed class DataForests(DataBinder data)
         }
     }
 
-    /// <summary>The registers of the non-repeating sum counters of every report this unit can name, its own and its containers'
-    /// GLOBAL ones (<see cref="ReportScope.Visible"/>, <see cref="DataBinder.SumCounterPlaceOf"/>): the items a COBOL-85 data-division
+    /// <summary>The registers of the non-repeating sum counters of <paramref name="reports"/>, an element's own or the GLOBAL ones of a containing program (<see cref="DataBinder.SumCounterPlaceOf"/>): the items a COBOL-85 data-division
     /// clause may name besides <see cref="PlaceableItems"/>, so the place table holds them too.</summary>
-    internal IEnumerable<DataItem> SumCounterRegisters() =>
-        State.Reports.Visible.SelectMany(r => r.SumFamilies).Select(f => f.Register).Where(r => r.SubscriptArity == 0);
+    internal static IEnumerable<DataItem> SumCounterRegistersOf(IEnumerable<ReportModel> reports) =>
+        reports.SelectMany(static r => r.SumFamilies).Select(static f => f.Register).Where(static r => r.SubscriptArity == 0);
 
     /// <summary>Whether <paramref name="item"/> belongs to a TYPE declaration's own subtree (a template member,
     /// or a member a template's expansion copied in): storage-less, and off the name index (§2023:13.18.58.4 GR1/GR2).</summary>

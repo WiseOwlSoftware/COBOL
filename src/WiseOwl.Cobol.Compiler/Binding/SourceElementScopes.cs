@@ -55,8 +55,21 @@ internal sealed class SourceElementScopes
         // Built from the source element, not from `site`: the two walks are identical (nothing between a
         // reference and its source element carries a REPOSITORY paragraph or names a class), and starting at
         // the memo key makes that identity a property of the code rather than an argument about it.
-        if (!_scopes.TryGetValue(key, out var scope))
-            _scopes[key] = scope = RepositoryScope.Build(key, _variables, _edition.Edition.Year);
+        // An element that adds no name (every contained program, §2023:12.3.3 SR1) has the scope of the element round it, the same object.
+        List<Antlr4.Runtime.RuleContext>? asked = null;
+        RepositoryScope? scope;
+        for (var element = key; !_scopes.TryGetValue(element, out scope);)
+        {
+            (asked ??= []).Add(element);
+            if (!RepositoryScope.AddsNames(element) && SourceElementOf(element.Parent) is { } round)
+            {
+                element = round;
+                continue;
+            }
+            scope = RepositoryScope.Build(element, _variables, _edition.Edition.Year);
+            break;
+        }
+        foreach (var element in asked ?? []) _scopes[element] = scope;
         return scope;
     }
 

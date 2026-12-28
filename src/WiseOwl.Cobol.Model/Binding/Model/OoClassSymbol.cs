@@ -407,23 +407,17 @@ public sealed class OoClassSymbol
     /// it, an imported method's record included, which can be read while the group's classes are still being linked.</summary>
     public bool IsCarried { get; init; }
 
-    /// <summary>The one superclass of this class when it is carried: its class interfaces are what this class's extend, and give every method this class only inherits. Null for a class of no
-    /// or several superclasses, or of the standard class BASE: its class interfaces declare all its methods.</summary>
-    public OoClassSymbol? InterfaceBase => _superclasses is [{ IsCarried: true } one] ? one : null;
+    /// <summary>Whether this class's class interface of one half declares the method whose CLR member is <paramref name="slot"/>: a method of the class's own, or of a superclass that has no
+    /// class interface to declare it (the standard class BASE). Every other inherited method is declared by the class interface of the class that defines it.</summary>
+    public bool InterfaceDeclares(MethodSlotKey slot) => OwnMethod(slot) is not null || _superclasses.Exists(c => !c.IsCarried && c.InheritedMethod(slot) is not null);
 
-    /// <summary>Whether this class's class interface of one half declares the method whose CLR member is <paramref name="slot"/>, one of the class's own or inherited: where the class has an
-    /// <see cref="InterfaceBase"/>, only its own method, or one an interface it lists in its IMPLEMENTS clause has too, which a reference to the class would otherwise find twice.</summary>
-    public bool InterfaceDeclares(MethodSlotKey slot) => InterfaceBase is null || OwnMethod(slot) is not null
-        || (slot.Factory ? FactoryImplements : Implements).Any(i => i.InheritedClosure(includeSelf: true).SelectMany(static c => c.Prototypes).Any(m => m.Slot with { Factory = slot.Factory } == slot));
+    /// <summary>The methods this class's class interface of one half declares (<see cref="InterfaceDeclares"/>), each CLR member once, by its own method where it has one.</summary>
+    public IEnumerable<OoMethodSymbol> InterfaceMethods(bool factory) =>
+        LineageOf(_superclasses.Where(static c => !c.IsCarried)).Prepend(this).SelectMany(c => factory ? c.FactoryMethods : c.Methods).DistinctBy(static m => m.Slot);
 
-    /// <summary>The class whose class interface declares the C# member a call through a reference to this class names for <paramref name="slot"/>: this class, or the nearest up its
-    /// <see cref="InterfaceBase"/>s that <see cref="InterfaceDeclares"/> it.</summary>
-    public OoClassSymbol InterfacePresenting(MethodSlotKey slot)
-    {
-        var at = this;
-        while (!at.InterfaceDeclares(slot)) at = at.InterfaceBase!;
-        return at;
-    }
+    /// <summary>The class whose class interface declares the C# member a call through a reference to this class names for <paramref name="slot"/>: the first of its lineage, this class before
+    /// the inherited, whose interface <see cref="InterfaceDeclares"/> it. An object of this class or of a subclass implements the class interface of every class of the lineage.</summary>
+    public OoClassSymbol InterfacePresenting(MethodSlotKey slot) => Lineage().First(c => c.InterfaceDeclares(slot));
 
     /// <summary>Whether a class of this class's lineage, itself included, has several superclasses, so one CLR member may have two roots.</summary>
     public bool InheritsSeveral
@@ -481,14 +475,39 @@ public sealed class OoClassSymbol
     public bool IsFinal { get; init; }
 
     /// <summary>The OBJECT paragraph's IMPLEMENTS interfaces (§2023:11.8.2), resolved at pass-1; the conformance
-    /// closure (§2023:11.8.4 GR2: direct + interface-INHERITed + class-INHERITed) is computed by
-    /// <c>ValidateImplements</c>, the C# base-list emission carries only the direct list (the closure
-    /// arrives transitively at the C# level).</summary>
+    /// closure (§2023:11.8.4 GR2: direct + interface-INHERITed + class-INHERITed) is
+    /// <c>ObjectReferenceFacts.ImplementsClosure</c>, and what the emitted class lists is <see cref="ListedInterfaces"/>.</summary>
     public List<OoInterfaceSymbol> Implements { get; } = [];
 
     /// <summary>The FACTORY paragraph's IMPLEMENTS interfaces (§2023:11.8.2). The factory singleton class
     /// (which has real virtual members) emits and satisfies them exactly like the instance side.</summary>
     public List<OoInterfaceSymbol> FactoryImplements { get; } = [];
+
+    /// <summary>The interfaces that the emitted instance or factory half of this class lists for its IMPLEMENTS clause: each one named and each that one inherits (§2023:11.8.4 GR2,
+    /// §2023:11.4.4 GR2), so that an object is of an inherited interface also where the module of the one that inherits it is absent. One that its superclass answers for is left to it: the interface's members there are the slots that the methods of
+    /// this class override. The class states it again where that does not hold: it has several superclasses, whose methods of one name can have several slots, or the superclass is of another module, which
+    /// can be compiled again without the interface.</summary>
+    internal IReadOnlyList<OoInterfaceSymbol> ListedInterfaces(bool factory)
+    {
+        ref var known = ref factory ? ref _listedByFactory : ref _listedByObject;
+        if (known is not null) return known;
+        var below = new HashSet<OoInterfaceSymbol>();
+        if (_superclasses.Count < 2 && (factory ? FactoryImplements : Implements).Count > 0)
+            for (var c = EmittedBase; c is { Origin: OoSymbolOrigin.Source }; c = c._superclasses.Count < 2 ? c.EmittedBase : null) AddNamed(c, below);
+        return known = AddNamed(this, below);
+
+        // An interface met has had all it inherits met.
+        List<OoInterfaceSymbol> AddNamed(OoClassSymbol c, HashSet<OoInterfaceSymbol> met)
+        {
+            var added = new List<OoInterfaceSymbol>();
+            foreach (var named in factory ? c.FactoryImplements : c.Implements)
+                if (!met.Contains(named))
+                    foreach (var i in named.InheritedClosure(includeSelf: true))
+                        if (met.Add(i)) added.Add(i);
+            return added;
+        }
+    }
+    private IReadOnlyList<OoInterfaceSymbol>? _listedByObject, _listedByFactory;   // found once the hierarchy is resolved
 
 
     private readonly Dictionary<ExternalizedMethodName, OoMethodSymbol> _methods = [];
@@ -632,10 +651,15 @@ public sealed class OoClassSymbol
         return at._superclasses.Count == 0;
     }
 
+    /// <summary>How many classes the readers of this class's <see cref="Lineage"/> have read where it is a line, the figure a test pins: a reader that has many names to look up
+    /// reads it once (<see cref="MethodsByName"/>).</summary>
+    internal int LineageRead { get; private set; }
+
     private IEnumerable<OoClassSymbol> Line()
     {
         for (var at = this; ; at = at._superclasses[0])
         {
+            LineageRead++;
             yield return at;
             if (at._superclasses.Count == 0) yield break;
         }

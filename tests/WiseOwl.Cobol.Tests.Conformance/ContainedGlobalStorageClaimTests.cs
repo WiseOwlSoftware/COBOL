@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// REFERENCE operand that names a container's GLOBAL item is claimed by the CONTAINER, which scans its contained programs
 /// (<c>PtrBindBasedAndAddressablesPass</c>); the contained program reaches the cell through its GLOBAL bridge.
 /// The containers' GLOBAL names are visible to the contained unit's own storage pass only through the bridge
-/// (<c>InheritContainerGlobalData</c>); were that pass to resolve the head to the inherited item it would claim the cell a second
+/// (<c>InheritContainerGlobals</c>); were that pass to resolve the head to the inherited item it would claim the cell a second
 /// time, and the contained program's C# type would declare <c>_scell_R2</c> and <c>_redef_R2</c> beside the bridge's (CS0102). <c>ResolveStorageClaimHead</c> answers only an item of the head's own
 /// element. Each arm here is one shape of that rule: unqualified, qualified, BY REFERENCE, two containment levels out,
 /// and a contained program's own record that shares the name (which IS its own to claim).

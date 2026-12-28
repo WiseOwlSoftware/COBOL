@@ -148,7 +148,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // register) nor the CAPACITY register of another dynamic table.
             // "Elsewhere in the source element" means among this element's own names: a contained
             // program inherits its containers' GLOBAL data-names and CAPACITY registers before this pass runs
-            // (InheritContainerGlobalData), and those are defined in another source element, this element's own
+            // (InheritContainerGlobals), and those are defined in another source element, this element's own
             // declaration of the spelling hides them (§2023:8.4.6.2.1 GR3), so only the depth-0 names and registers are the
             // duplicates SR30 forbids (DeclaresOwnDataName; DeclaringDepth).
             // "Defined elsewhere" compares definitions, not expansions: data-name-3 written once in a

@@ -133,6 +133,15 @@ internal sealed class RepositoryScope
         }
     }
 
+    /// <summary>Whether <paramref name="element"/> itself puts a name in its scope: it is a class or interface definition, or it writes a REPOSITORY paragraph.</summary>
+    internal static bool AddsNames(RuleContext element)
+    {
+        if (element is Core.ClassDefinitionContext or Core.InterfaceDefinitionContext) return true;
+        for (int i = 0; i < element.ChildCount; i++)
+            if (element.GetChild(i) is Core.EnvironmentDivisionContext env && RepositoryEntries(env).Any()) return true;
+        return false;
+    }
+
     private static void Collect(Core.EnvironmentDivisionContext env, Dictionary<CobolName, Target> classes,
         Dictionary<CobolName, Target> interfaces, DirectiveTimeline<CompilationVariableEvent> variables, int dialectLevel)
     {

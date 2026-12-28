@@ -58,9 +58,11 @@ internal sealed class ProgramClassEmitter
         // The program's facts are built once, here, as the root of its unit's emission context: a containing
         // program with USE … GLOBAL declaratives makes this unit's I-O hooks walk outward on a no-local-match (ISO §2023:14.9.49.4 GR4b),
         // through the containing program's class.
-        var element = ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: ChainHasGlobalUse(unit.Parent),
+        var containers = _owner.ContainersOf(unit);
+        bool outerGlobalUse = containers?.HasGlobalUse == true;
+        var element = ElementEmissionScope.OfProgram(unit, unit.Places, outerGlobalUse: outerGlobalUse,
             outerClass: unit.Parent is { } parent ? parent.ClassName : null);
-        _owner.BeginUnit(data, unit.Places, unit.Parent, element, unit.ClassName, bridgeTo: unit.BridgeTo,
+        _owner.BeginUnit(data, unit.Places, containers, element, unit.ClassName, bridgeTo: unit.BridgeTo,
             classRegisters: element.DebugActive ? unit.Bound.DebugSubRegisters : null);
         var places = _owner.Current.Places;
 
@@ -100,12 +102,11 @@ internal sealed class ProgramClassEmitter
                 EmitStmt Hold(string field, EmitType type, EmitExpr value) => b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, field, type, false)), value));
                 var stores = ImmutableArray.CreateBuilder<EmitStmt>();
                 for (int i = 0; i < over.Count; i++) stores.Add(Hold(over[i].Field, over[i].Parameter.Type, b.Load(b.ParamAt(i, over[i].Parameter.Name, over[i].Parameter.Type))));
-                var containers = Containers(unit);
-                if (ContainerWalk.Span(containers.Count) is > 1 and var span)
+                if (ContainerWalk.Span(unit.Level) is > 1 and var span)
                 {
                     var direct = over[0].Parameter;
-                    var (farther, instance) = ContainerWalk.Out(b, (ModuleType)direct.Type, b.Load(b.ParamAt(0, direct.Name, direct.Type)), containers.Count - 1, span - 1,
-                        levels => new ModuleType(containers[levels].ClassName));
+                    var (farther, instance) = ContainerWalk.Out(b, (ModuleType)direct.Type, b.Load(b.ParamAt(0, direct.Name, direct.Type)), unit.Level - 1, span - 1,
+                        levels => new ModuleType(unit.Out(levels + 1).ClassName));
                     members.Add(Field(MemberNames.FartherField, farther, isReadOnly: true));
                     stores.Add(Hold(MemberNames.FartherField, farther, instance));
                 }
@@ -264,18 +265,19 @@ internal sealed class ProgramClassEmitter
                 members.Add(b.Stamp(new PropertyDecl("Edition", year, Nullability.Oblivious, false, Visibility.Private,
                     b.Block(b.Return(b.Constant(year, unit.Data.DialectLevel))), program)));
             }
-            if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
+            if (unit.Children.Count > 0 && (outerGlobalUse || (unit.Bound.Declaratives ?? []).Any(static d => d.Global && d.ReportGroup is null)))
             {
-                members.Add(EmitRunGlobalUse(unit, b));
+                members.Add(EmitRunGlobalUse(unit, outerGlobalUse, b));
             }
-            // The Format-2 half of §2023:14.9.49.4 GR4: per visible report, the selector its GENERATE
-            // and TERMINATE statements hand the engine. Emitted before the dispatcher, which emits the statements.
-            foreach (var selector in _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit)) members.Add(selector);
+            // The Format-2 half of §2023:14.9.49.4 GR4: the selectors the GENERATE and TERMINATE statements hand the engine stand here, before the dispatcher, whose statements name them.
+            int selectors = members.Count;
+            _dispatchState.BeforeReportingSelectors = new(unit.Bound.Declaratives ?? [], containers);
 
             // the dispatcher's declarations, a blank line before them. A program with no paragraph has them too: what its data division
             // declares (a report's engine and its members, a file's registration) belongs to the class whether or not a statement uses it.
             IReadOnlyList<EmitMember> dispatcher = _owner.Current.Dispatch.EmitDispatcher(unit.Bound);
             for (int i = 0; i < dispatcher.Count; i++) members.Add(i == 0 ? dispatcher[i] with { BlankLinesBefore = dispatcher[i].BlankLinesBefore + 1 } : dispatcher[i]);
+            members.InsertRange(selectors, _owner.Current.ReportWriter.EmitBeforeReportingSelectors(unit));
             // the cached LINAGE readers the statements named (FileRegistrationEmitter.LinageArg)
             members.AddRange(_owner.Current.SeqIo.Registration.TakeLinageReaderFields(b));
             // the held CONTROL subscripts the report construction named (ReportControlEmitter.Control)
@@ -399,35 +401,15 @@ internal sealed class ProgramClassEmitter
     private static (BoundUnit Container, ModuleType Declaring, EmitExpr Receiver) OutTo(BoundUnit unit, CallBridge bridge, int depth, EmitBuilder b)
     {
         if (depth <= 0) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}': a bridge names a containing program's member");
-        var containers = Containers(unit);
-        if (depth > containers.Count) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
+        if (depth > unit.Level) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
         var type = new ModuleType(unit.ClassName);
-        var (declaring, receiver) = ContainerWalk.Out(b, type, b.Load(b.ThisAt(type)), containers.Count, depth, levels => new ModuleType(containers[levels - 1].ClassName));
-        return (containers[depth - 1], declaring, receiver);
-    }
-
-    /// <summary>The programs that contain <paramref name="unit"/>, the nearest first.</summary>
-    private static List<BoundUnit> Containers(BoundUnit unit)
-    {
-        var containers = new List<BoundUnit>();
-        for (var at = unit.Parent; at is not null; at = at.Parent) containers.Add(at);
-        return containers;
+        var (declaring, receiver) = ContainerWalk.Out(b, type, b.Load(b.ThisAt(type)), unit.Level, depth, levels => new ModuleType(unit.Out(levels).ClassName));
+        return (unit.Out(depth), declaring, receiver);
     }
 
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);
 
     private static Comment Note(EmitBuilder b, string text) => b.Stamp(new Comment(text, CommentPlacement.EndOfLine));
-
-    /// <summary>True when <paramref name="u"/> or any of its containers declares a FORMAT 1 <c>USE GLOBAL AFTER …</c>
-    /// declarative (ISO §2023:14.9.49.4 GR4b, the containment chain a contained program's I-O check walks outward). A
-    /// Format-2 <c>USE GLOBAL BEFORE REPORTING</c> is GR4's other half and has its own walk, the per-report selector
-    /// (<c>ReportWriterEmitter.EmitBeforeReportingSelectors</c>): it never reaches an I-O check.</summary>
-    private static bool ChainHasGlobalUse(BoundUnit? u)
-    {
-        for (; u is not null; u = u.Parent)
-            if (u.Bound.Declaratives is { } ds && ds.Any(d => d.Global && d.ReportGroup is null)) return true;
-        return false;
-    }
 
     /// <summary>The cross-program GLOBAL USE dispatch member, <c>public bool __RunGlobalUse(string __f)</c> (ISO §2023:14.9.49.4 GR4b): a contained program's
     /// <c>__IoCheck</c> fallthrough (no local match, GR4a) calls the container instance's
@@ -437,7 +419,7 @@ internal sealed class ProgramClassEmitter
     /// directly containing source element", GR4b) or stops false at the outermost. Emitted only on classes a
     /// contained program can actually reach (children exist + the chain has GLOBAL declaratives), so a
     /// declarative-free compilation group's generated source carries none of it.</summary>
-    private MethodDecl EmitRunGlobalUse(BoundUnit unit, EmitBuilder b)
+    private MethodDecl EmitRunGlobalUse(BoundUnit unit, bool outerGlobalUse, EmitBuilder b)
     {
         var decls = unit.Bound.Declaratives ?? [];
         var self = new ModuleType(unit.ClassName);
@@ -454,7 +436,7 @@ internal sealed class ProgramClassEmitter
         // so the action is never produced. __IoCheck's local tier is the one that hands an action back.
         var body = new List<EmitStmt>(UseTierEmitter.EmitScopeTiers(b, decls, File, self,
             i => [b.Do(_dispatchState.RunUseNode(b, self, i, decls[i].Range, _ecState.Active)), b.Return(b.Constant(flag, true))], globalOnly: true));
-        if (unit.Parent is { } p && ChainHasGlobalUse(p))
+        if (outerGlobalUse && unit.Parent is { } p)
         {
             var outer = new ModuleType(p.ClassName);
             var walk = b.Call(new MethodRef(outer, "__RunGlobalUse", [str], flag, false, 0), b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.OuterField, outer, false))), File());

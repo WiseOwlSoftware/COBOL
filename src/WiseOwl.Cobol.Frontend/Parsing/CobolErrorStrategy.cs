@@ -728,6 +728,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private int? AfterTheDeclaratives(Parser recognizer)
     {
         if (recognizer.Context.RuleIndex is not (CobolParserCore.RULE_declarativeSection or CobolParserCore.RULE_declarativePart)) return null;
+        if (recognizer.Context.Start is { } begun && EndsTheDeclarativesWithAFault(recognizer, begun)) return null;     // no section, but the end of the portion with a wrong word
         var stream = (ITokenStream)recognizer.InputStream;
         int marker = Extents(recognizer).Around(recognizer.Context)?.Marker ?? int.MaxValue;
         for (var at = stream.LT(1); at is { Type: not TokenConstants.EOF } && at.TokenIndex < marker; at = TokenSpan.NextDefault(stream, at.TokenIndex))
@@ -825,10 +826,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
     }
 
-    /// <summary>Is the sentence at <paramref name="word"/>, in a declarative portion, the portion's end with a word wrong in it (<c>END-PERFORM DECLARATIVES.</c>)?</summary>
-    private static bool EndsTheDeclarativesWithAFault(Parser recognizer, IToken word)
+    /// <summary>Is the sentence at <paramref name="word"/>, in a declarative portion, the portion's end with a word wrong in it (<c>END-PERFORM DECLARATIVES.</c>, <c>END SECTION.</c>) or without one?</summary>
+    private bool EndsTheDeclarativesWithAFault(Parser recognizer, IToken word)
     {
         if (recognizer.Context.RuleIndex is not (CobolParserCore.RULE_declarativeSection or CobolParserCore.RULE_declarativeParagraph)) return false;
+        if (word.Type == CobolLexer.END && Extents(recognizer).Around(recognizer.Context)?.Marker != word.TokenIndex) return true;
         for (var at = word; at is { Type: not (TokenConstants.EOF or CobolLexer.DOT) }; at = TokenSpan.NextDefault((ITokenStream)recognizer.InputStream, at.TokenIndex))
             if (at.Type == CobolLexer.DECLARATIVES) return true;
         return false;

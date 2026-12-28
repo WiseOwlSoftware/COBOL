@@ -10,6 +10,9 @@ public sealed class ReportGroupModel
     public string? Name { get; set; }
     public ReportGroupKindModel Kind { get; set; } = ReportGroupKindModel.Detail;
 
+    /// <summary>The report the group belongs to.</summary>
+    public required ReportModel Report { get; init; }
+
     /// <summary>The level 1 entry that opened the group, where a diagnostic about the group as a whole stands
     /// (§2023:13.18.57.3 SR13-SR15, <c>ScreenReportGroupCensus</c>).</summary>
     public required ReportEntry Entry { get; init; }

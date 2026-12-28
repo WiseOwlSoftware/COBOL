@@ -251,23 +251,19 @@ internal static class OverrideResolver
     private static bool Refused(DataItem item) =>
         RecordTree.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
 
-    /// <summary>Finds the method of the class of <paramref name="roster"/> that implements the prototype <paramref
+    /// <summary>Finds the method of the class of <paramref name="methods"/> that implements the prototype <paramref
     /// name="proto"/>, or null when the class has no method of that name. A class can have several methods of one
     /// name (<see cref="OoMethodSymbol.Slot"/>). The one wanted has the same description as the prototype, because
     /// methods that conform to each other share one description.</summary>
-    internal static OoMethodSymbol? Implementing(MethodRoster roster, OoMethodSymbol proto)
-    {
-        var first = roster.Find(proto.RosterKey);
-        return first is null || first.Slot.Digest == proto.Slot.Digest ? first
-            : roster.Class!.Lineage().Select(c => c.OwnMethod(proto.RosterKey, roster.Factory)).FirstOrDefault(m => m?.Slot.Digest == proto.Slot.Digest) ?? first;
-    }
+    private static OoMethodSymbol? Implementing(MethodsByName methods, OoMethodSymbol proto) =>
+        methods.Declared(proto.RosterKey).FirstOrDefault(m => m.Slot.Digest == proto.Slot.Digest) ?? methods.Declared(proto.RosterKey).FirstOrDefault();
 
     /// <summary>Gives every method the C# member name it is emitted under.
     /// <para>Some methods have to share one C# name, and such a set is called a slot. An override and the method it
     /// overrides are one slot, because C# overrides by name (§2023:11.7.3 SR3 pairs them by method resolution
     /// signature). A class's method and every interface prototype it implements are one slot too, because C#
     /// implements an interface member implicitly by name. §2023:9.3.11 pairs those by the externalized name, which
-    /// <see cref="OoConformance.ValidateImplements"/> looks up through the same <see cref="MethodRoster.Find"/>. A
+    /// <see cref="OoConformance.ValidateImplements"/> looks up through the same <see cref="MethodsByName"/>. A
     /// slot is named once, after its first method in source order that overrides nothing, or after the runtime's
     /// member when the slot holds a standard method. Every member of the slot takes that name.</para>
     /// <para>A C# member cannot have the name of its enclosing type (CS0542), so a slot cannot be named like the
@@ -335,8 +331,12 @@ internal static class OverrideResolver
                 }
         foreach (var cls in table.Classes)
             foreach (bool factory in new[] { false, true })
-                foreach (var proto in ObjectReferenceFacts.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
-                    if (Implementing(MethodRoster.Of(cls, factory), proto) is { } impl)
+            {
+                var implemented = ObjectReferenceFacts.ImplementsClosure(cls, factory);
+                if (implemented.Count == 0) continue;
+                var methods = new MethodsByName(cls, factory);
+                foreach (var proto in implemented.SelectMany(static i => i.Prototypes))
+                    if (Implementing(methods, proto) is { } impl)
                     {
                         // The prototype of a standard or imported interface was not added above.
                         // It joins the slot of the method that implements it and keeps the name
@@ -347,6 +347,7 @@ internal static class OverrideResolver
                         if (impl.HasFixedClrName) Add(impl, "");
                         if (parent.ContainsKey(impl) && parent.ContainsKey(proto)) Join(impl, proto);
                     }
+            }
 
         foreach (var slot in order.GroupBy(Root, ReferenceEqualityComparer.Instance))
         {

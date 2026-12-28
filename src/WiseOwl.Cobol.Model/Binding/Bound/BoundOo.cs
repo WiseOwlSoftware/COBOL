@@ -11,7 +11,7 @@ public enum InvokeForm
     /// <summary>The standard class BASE's New (ISO §2023:16.2.1) on a named factory object: <c>INVOKE Class "New"
     /// RETURNING obj</c> (<see cref="BoundInvoke.ClassClrName"/>, the class's factory singleton) or through a FACTORY OF
     /// reference (<see cref="BoundInvoke.Receiver"/>). Both render <c>obj = (T)factory.__New()</c>: the runtime
-    /// __FACTORY_BASE's one body, whose covariant <c>__Create</c> is the generated constructor.</summary>
+    /// __FACTORY_BASE's one body, whose <c>__Create</c> is the generated constructor.</summary>
     New,
     /// <summary><c>INVOKE obj "M" …</c> → <c>RequireNonNull(obj).M(…)</c>: virtual dispatch on the runtime
     /// class (§2023:9.3.6) behind the §2023:14.9.23.4 GR5 null guard.</summary>
@@ -35,7 +35,7 @@ public enum InvokeForm
     /// virtual, so an inherited factory override dispatches).</summary>
     Factory,
     /// <summary><c>INVOKE SELF "New" RETURNING r</c> inside a FACTORY method → <c>r = (T)this.__New()</c>
-    /// (§2023:16.2.1.2 GR1 ACTIVE-CLASS creation: the covariant per-class <c>__Create</c> override makes an inherited
+    /// (§2023:16.2.1.2 GR1 ACTIVE-CLASS creation: each class's <c>__Create</c> override makes an inherited
     /// factory make create the runtime factory's class, the canonical factory pattern). Virtual, like every SELF
     /// call: a subclass's <c>NEW OVERRIDE</c> runs.</summary>
     NewSelf,

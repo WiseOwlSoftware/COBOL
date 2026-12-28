@@ -105,6 +105,9 @@ internal sealed class BindSession
     /// program it contains. Every unit's <see cref="DataBinder.ClaimScans"/> is this one.</summary>
     public StorageClaimScan ClaimScans { get; } = new();
 
+    /// <summary>The group's walk of the parse tree for the TYPE clauses contained programs write, done once for each outermost program.</summary>
+    internal ContainedTypeClauses ContainedTypeClauses { get; } = new();
+
     /// <summary>The one seeding of a SOURCE element's <see cref="DataBinder"/> with the session's facts: the class
     /// table, the element's own §2023:8.3.2.2 census (<paramref name="censusElement"/>, the node its class-name references record
     /// into; a null node gets a census of its own), &gt;&gt;REF-MOD-ZERO-LENGTH, &gt;&gt;COBOL-WORDS, the token retypes, the storage-claim
@@ -123,6 +126,7 @@ internal sealed class BindSession
         CobolWords = CobolWords,   // >>COBOL-WORDS intrinsic-function-name synonym/removal (§2023:7.3.10)
         Retypes = Retypes,         // the fragment re-parses read words as the tree does
         ClaimScans = ClaimScans,   // the group's one storage-claim walk, sliced per element
+        ContainedTypeClauses = ContainedTypeClauses,
         LeapSecond = LeapSecond.IsOnAt(firstLine),   // >>LEAP-SECOND ON at this element (§2023:7.3.17, §2023:7.3.4 GR5)
         // CONSTANT … FROM reads the >>DEFINE table at its own line (§2023:7.3.11.4 GR1): the group's, except for the text of a skeleton read
         // from the repository, which reads the table recorded at its definition

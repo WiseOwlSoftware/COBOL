@@ -202,23 +202,25 @@ public static class OoConformance
 
         void Check(OoClassSymbol cls, IReadOnlyList<OoInterfaceSymbol> closure, bool factory)
         {
+            if (closure.Count == 0) return;
+            var methods = new MethodsByName(cls, factory);
             string side = factory ? "factory " : "";
-            // The interfaces this class's own IMPLEMENTS clause brings in: its superclasses' are implemented in their types, whose
-            // members call the object's override.
-            var listed = (factory ? cls.FactoryImplements : cls.Implements).SelectMany(i => i.InheritedClosure(includeSelf: true)).ToHashSet();
+            // The interfaces this class's own IMPLEMENTS clause brings in.
+            var named = (factory ? cls.FactoryImplements : cls.Implements).SelectMany(i => i.InheritedClosure(includeSelf: true)).ToHashSet();
+            var listed = cls.ListedInterfaces(factory).ToHashSet();   // those the emitted type implements itself
             // Where a diagnostic about the class, and not about one method of it, stands: at the IMPLEMENTS clause that brings the interface
             // in (§2023:11.4.3 SR2, §2023:11.8.3 SR2), or at the class-name where a superclass implements it.
             var written = factory ? sources.Of(cls).factoryParagraph()?.implementsClause() : sources.Of(cls).objectParagraph()?.implementsClause();
             ParserRuleContext SiteOf(OoInterfaceSymbol iface) =>
-                written is not null && listed.Contains(iface) ? written : sources.Of(cls).classIdParagraph().className(0);
+                written is not null && named.Contains(iface) ? written : sources.Of(cls).classIdParagraph().className(0);
             // Each interface answers for the prototypes it presents itself: those it inherits are the inherited interfaces', which the closure holds too.
             foreach (var iface in closure)
                 foreach (var proto in iface.PresentedHere)
                 {
-                    var first = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
+                    var first = methods.Declared(proto.RosterKey).FirstOrDefault();
                     // Every method of the class's interface is in it (§2023:9.3.8.2.1), so the prototype has its method when one of them conforms to it: the first
                     // in the order method resolution inspects them, and the one a diagnostic is about where none does.
-                    var candidates = MethodRoster.Of(cls, factory).Candidates(proto.RosterKey);
+                    var candidates = methods.Candidates(proto.RosterKey);
                     var impl = candidates.Count > 1 ? candidates.FirstOrDefault(m => !Mismatches(cls, iface, m, proto).Any()) ?? first : first;
                     // The CLR member is the one of its first method, whichever of the member's methods an invocation then binds (MethodInvocation).
                     var presented = impl is null ? null : candidates.FirstOrDefault(m => m.Slot == impl.Slot) ?? impl;

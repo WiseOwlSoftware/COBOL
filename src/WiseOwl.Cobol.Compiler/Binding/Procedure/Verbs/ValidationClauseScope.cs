@@ -184,9 +184,7 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
     public IReadOnlyList<ValidateVaryingModel> CountersOf(DataItem item)
     {
         if (ctx.Data.State.Clauses.ValidationClausesOf(item) is not null) return ctx.Data.State.ValidationBindings.CountersOf(item);
-        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
-            if (container.ClausesOf(item) is not null) return container.CountersOf(item);
-        return [];
+        return ctx.Data.State.Inherited.DeclaringContainer(item)?.ValidationClauses.CountersOf(item) ?? [];
     }
 
     /// <summary>The counters a clause of <paramref name="item"/>'s entry may name (§2002:13.16.62.2 SR2: "This definition of data-name-1 may be
@@ -210,12 +208,10 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
 
     /// <summary>The DEFAULT and DESTINATION clauses <paramref name="item"/>'s entry wrote, and, for an entry a container declares (a GLOBAL
     /// record a contained program validates, §2023:13.18.27.4 GR2), that container's bindings
-    /// (<see cref="InheritedGlobals.ContainerValidationClauses"/>, nearest first); null for this element's own entry.</summary>
+    /// (<see cref="InheritedGlobals.DeclaringContainer"/>); null for this element's own entry.</summary>
     public (ValidationClauses? Clauses, ValidationClauseBindings? Container) ClausesOf(DataItem item)
     {
         if (ctx.Data.State.Clauses.ValidationClausesOf(item) is { } own) return (own, null);
-        foreach (var container in ctx.Data.State.Inherited.ContainerValidationClauses)
-            if (container.ClausesOf(item) is { } inherited) return (inherited, container);
-        return (null, null);
+        return ctx.Data.State.Inherited.DeclaringContainer(item)?.ValidationClauses is { } container && container.ClausesOf(item) is { } inherited ? (inherited, container) : (null, null);
     }
 }

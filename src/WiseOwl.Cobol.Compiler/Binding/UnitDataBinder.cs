@@ -39,10 +39,10 @@ internal static class UnitDataBinder
             IsRecursive: unit.Recursive,   // §2023:12.4.6.3.3 SR5
             StaticWs: unit.Recursive && !unit.Initial));
         // §2023:8.4.6.6 / §2023:8.4.6.8: the no-specifier leg of the two prototype-name scope rules: the one set the prototype
-        // tables read (BoundUnit.SelfAndContainers), held by the symbol table and
+        // tables read, held by the symbol table and
         // declared before the unit's data binds so its USAGE TO screen reads it.
         data.Symbols.Prototypes.DeclareProgram(unit, definition.WrittenEnd()?.programName());   // the unit's own name is an entry of the symbol table
-        data.Symbols.Prototypes.DeclareContainingDefinitions(unit);
+        data.Symbols.Prototypes.DeclareContainingDefinitions(unit, unit.Parent is { } direct ? session.Binders.Of(direct).Data.Symbols.Prototypes : null);
         data.CallSeedUids(session.TakeUidBand(), sharedBy: unit.Children.Count > 0 ? unit.ClassName : null);
 
         // The configuration slice (ISO §2023:12.3.4 GR1 / §2023:11.9.4 GR1; §2023:12.3.3 SR1, a contained program cannot have its own

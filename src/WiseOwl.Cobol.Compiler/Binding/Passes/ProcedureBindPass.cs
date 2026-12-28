@@ -40,7 +40,7 @@ internal static class ProcedureBindPass
                 // answer of the procedure binders.
                 UnitKind = SourceElementKinds.Of(unit),
                 // §1985:VII.4.6.4 GR1: the declaratives of the separately compiled program, a containing program's included, are applicable here.
-                ContainerUses = unit.Parent is null ? null : () => ContainerUsesOf(unit),
+                ContainerUses = data.State.Inherited.Container?.Uses ?? UseCoverage.None,
             },
             // §2023:15.65.3 argument rule 1: MODULE-NAME NESTED requires a contained program.
             InNestedProgram = unit.Parent is not null,
@@ -60,30 +60,16 @@ internal static class ProcedureBindPass
         unit.Bound = binder.ProcedureDivision.Bind(session.Sources.Of(unit));
         // The temporaries the screen of the unit's GLOBAL validation clauses made are bridged like its GLOBAL roots (containers bind first).
         InheritStep.OfferScreenTemps(unit, session.Binders);
+        data.Globals.OfferProcedure(unit.Bound.Declaratives ?? []);
         // The unit as a source element, keyed by its IDENTIFICATION DIVISION: the one node a contained program
         // shares with the synthetic unit context its binder is built over (SourceUnitForest.Reparent adopts the children).
         if (session.Sources.Of(unit).identificationDivision() is { } identification)
             data.State.ResolvedOperands.RecordElement(identification, new ProcedureElement(data.Symbols.Files,
                 data.State.Configuration, data.State.Configuration.Options,
-                [.. unit.Bound.Declaratives ?? [], .. ContainerUsesOf(unit)]));
+                (data.State.Inherited.Container?.Uses ?? UseCoverage.None).With(unit.Bound.Declaratives ?? [])));
         // The boundary-copied GROUP formals + RETURNING item are registered whole-group-referenced (so StorageFormPass
         // flips their numeric-DISPLAY leaves to image storage, and the formal's FromImage/AsImage round trip
         // type-checks, ISO §2023:14.2.3 GR8 / §2023:14.9.25.4 MOVE GR4) by the post-bind UsageCollectionPass, from data.Linkage.Formals
         // + data.Linkage.Returning.
-    }
-
-    /// <summary>The USE declaratives of the programs that contain <paramref name="unit"/> that a statement of
-    /// <paramref name="unit"/> can select, nearest first: only those written with the GLOBAL phrase (§1985:X.5.5.4 GR1 b:
-    /// "The declarative in which the GLOBAL phrase is specified and which is within the program directly containing the
-    /// program which was last examined for a qualifying declarative", applied outward by GR1 c; the run time's outward walk
-    /// selects the same set, <c>UseTierEmitter.EmitScopeTiers</c>' globalOnly). A container's declarative without GLOBAL is
-    /// never executed for a contained program's statement, so it is not applicable to it. A container binds before the
-    /// programs it contains, so its declaratives are known when a statement of <paramref name="unit"/> asks.</summary>
-    private static IEnumerable<BoundDeclarative> ContainerUsesOf(BoundUnit unit)
-    {
-        for (var u = unit.Parent; u is not null; u = u.Parent)
-            foreach (var d in u.Bound?.Declaratives ?? [])
-                if (d.Global)
-                    yield return d;
     }
 }

@@ -57,7 +57,7 @@ public enum TypeDeclKind
     RecordStruct,
     /// <summary>A C# <c>interface</c> (ECMA-335 II.10.1.4 <c>interface abstract</c>; the OO emitter's INTERFACE-ID and class interfaces): the abstract instance methods
     /// of its contract (<see cref="MethodSlot.Abstract"/>), the static fields and nested record structs a unit's numeric profiles and group layouts need (C# 8 interface
-    /// statics), and the interfaces it extends (<see cref="TypeDecl.Interfaces"/>, each a runtime interface or a module interface). It holds no instance state and no
+    /// statics), and the interfaces it extends (<see cref="TypeDecl.Interfaces"/>: those an INTERFACE-ID inherits; a class interface extends none). It holds no instance state and no
     /// constructor.</summary>
     Interface,
     /// <summary>An open C# <c>class</c> (the OO emitter's class halves): not sealed, so a subclass may derive from it, and with the base type

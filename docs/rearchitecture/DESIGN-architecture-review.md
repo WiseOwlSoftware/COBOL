@@ -574,12 +574,10 @@ Draft 6 re-modelled them from the code after the fifth refuter, G2):
   generation reads them, `ProgramEmitter.cs:255,396,747,753` `ClassUnitEmitter` and `MethodEmitter`);
 - for a contained program, the **GLOBAL merge** (§2023:13.18.27.4 GR1: "A constant-name, data-name, file-name, report-name,
   or screen-name described using a GLOBAL clause is a global name"; §2023:8.4.6.2), which writes the child's state after its
-  data phases have frozen (`UnitDataBinder.Bind`): it adds the containers' GLOBAL files to `FilesByName` by
-  `TryAdd` (a local declaration shadows) and their other files to `ContainerLocalFiles`; inherits their GLOBAL reports
-  (`SymbolTable.InheritReport`, listing step 6b slice 5) and GLOBAL subtrees with their depth (`InheritGlobalSubtree`: `ByName`, `Conditions`,
-  `IndexNames`, `_capacityRegisters`) and bridges; and marks the formals' omitted-argument guards (`MarkFormals`). Its seed
-  half runs before `data.Bind` (`InheritGlobalConstants`, `InheritGlobalTypeDecls`, `ReserveInheritedMemberNames`,
-  `UnitDataBinder.Bind`), because the child's first phase reads it.
+  data phases have frozen (`UnitDataBinder.Bind`): it bridges the containers' GLOBAL storage
+  and marks the formals' omitted-argument guards (`MarkFormals`). Its seed half runs before `data.Bind`, because the child's
+  first phase reads it: it gives the child its container's table of global names (`ContainerGlobals`), which every name class asks by
+  word after the child's own declarations.
 *Target types.* Binder state takes the shapes the code already has. A **value slice** is a record of the facts ONE phase
 produces (the type forest's derived tables, the usage facts, the sign facts, the REDEFINES classes, the OCCURS facts,
 the file and storage-tier facts …): each field in exactly one slice, written through the slice's builder by the passes
@@ -688,13 +686,10 @@ the symbol table's type-name lookup (`SymbolTable.TypeDeclarationNamed`) — whi
 writes the rest at `GlobalsInherited`, after the last data phase and before ProcedureBound: the formals'
 omitted-argument guards (`MarkFormals`, a write to the formals' items, ordered by the step as today), the GLOBAL
 bridges. A container's GLOBAL reports and GLOBAL data
-subtrees are made visible in the seed half (`ReportSectionBinder.InheritContainerReports`,
-`InheritContainerGlobalData`), because the clauses of the unit's own data division name them: FILE STATUS, KEY, DEPENDING ON, ASSIGN
+subtrees are looked up by word in the container's table (`ContainerGlobals.Named`), which the seed half gives the element, because the clauses of the unit's own data division name them: FILE STATUS, KEY, DEPENDING ON, ASSIGN
 USING, and a SAME AS or LENGTH OF read while the entries bind. The
-inherited constant-names are the symbol table's (`SymbolTable.InheritConstants`, each with its container's depth, written by
-the seed half from the container's table and read by `SymbolTable.Identify`'s constant arm after the unit's own entries; listing step 6b
-slice 3, kb/Work PB5932); the inherited
-subtrees join its own name indexes with their depth. A nearer declaration hides an inherited name of any class at the lookup, by the one
+inherited constant-names are the symbol table's (`ConstantNames`, which asks the container's table by word, and read by `SymbolTable.Identify`'s constant arm after the unit's own entries; listing step 6b
+slice 3, kb/Work PB5932). A nearer declaration hides an inherited name of any class at the lookup, by the one
 rule `SymbolTable.NearerNameHides` (§2023:8.4.6.2.1 GR3): the step drops nothing, and the words the unit's own divisions declare
 (`DeclaredWords`, read before anything binds) answer for an entry still to bind. `ConstantEntryBinder` (`DataBinder.Constants`) declares the unit's
 constant entries, binds each in order or on demand and reports a cycle; one job per type: it constructs the
@@ -858,7 +853,7 @@ keeps its position and the words it writes (`WrittenWords`), and the tree a bind
 `ClauseSyntax` (`Binding/ClauseSyntax.cs`, one per compilation group), keyed by the model object. `ReportSectionBinder`
 (`Binding/ReportSectionBinder.cs`, `DataBinder.ReportSection`) is the binder: it binds the RD entries
 (`BindReportSection`), resolves them after the data division is built (`ResolveReports`, the `FilesResolved` pass of that
-name), makes a container's GLOBAL reports visible (`InheritContainerReports`) and answers the report-item refusal
+name), and answers the report-item refusal
 (`ReportEntryReferenceRefused`, §2023:13.8.6.2.3); it reaches the data binder's shared helpers (the clause-operand resolvers,
 the picture screens, the unique-id counter) through the `DataBinder` it is built with, which the later steps that extract
 those helpers replace one by one. `ReportScope` (`Binding/Bound/Reports/ReportScope.cs`, `DataBindState.Reports`) is the read side the binder
@@ -1293,7 +1288,7 @@ suffix is the house form the nested tables already use, and each name is the nam
   (static) and `PreBindConstants` (static). A static comparison whose subject has a table goes to that table's type
   (`SymbolTable.DirectiveNamesFile` and `SymbolTable.DistinctFileNamesWritten` to `FileNames`, `SymbolTable.CdEntryNamesElsewhere` to
   `CommunicationNames`, `SymbolTable.RepeatedIndexNames` and `SymbolTable.SpellsIndexName` to `IndexNames`,
-  `SymbolTable.NamesContainedProgramHolding` and `SymbolTable.IsRefusedFunctionReference` to `PrototypeNames`).
+  `SymbolTable.IsRefusedFunctionReference` to `PrototypeNames`).
 - *The pass.* `RepositoryPrototypeBinder` (`Binding/`, beside `RepositoryResolver` and outside the namespace: it holds no table) resolves the specifiers
   and reports; the store answers and never reports. It reads the specifiers the table declares, in declaration order, and hands
   back each resolved prototype by its written word, which the table keys and joins to the specifier's entry. The SR1 comparison
@@ -1551,7 +1546,7 @@ asks the structural rule itself, and every rank is a `HintRank`. The decompositi
 `DataBinder`'s `Reports` partial; a later review found it.
 *Responsibilities, from the members* (at main 53149179a4: one file of 5,071 lines, one class of about 120 members and two private
 nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
-- **The bind-phase driver**: `InheritContainerReports`, `BindReportSection` (one `ReportModel` per RD) and `BindReportGroups`
+- **The bind-phase driver**: `BindReportSection` (one `ReportModel` per RD) and `BindReportGroups`
   (the order of the flat screens, the walk and the NEXT GROUP binding).
 - **The RD clauses**: PAGE with its GR3 defaults (`BindReportDescriptionClauses`, `ScreenReportPageIntegers` with `MaxPageLimit`, the `PagePhrase`
   enum and its readers), CODE (`BindCodeClause`, `CodeFigurativeCharacters`, `Screen85CodeLiteral`, `CodeLiteralRule`) and the
@@ -1649,7 +1644,7 @@ goes when it reads clean. Each is named in the sites of the step that moves its 
   totals, UPON, RESET); `ReportLayoutScreens` (the census and the group-lines and column-arrangement screens); `ReportResolver`
   (the phase's entry `ResolveReports` and the rest of its rules), held by `DataBinder` as `ReportResolution`, which
   `ResolveReportsPass` calls.
-- *What `ReportSectionBinder` keeps.* The bind-phase driver: `InheritContainerReports`, `BindReportSection`, `BindReportGroups`
+- *What `ReportSectionBinder` keeps.* The bind-phase driver: `BindReportSection`, `BindReportGroups`
   and the composition of the bind-phase parts (with `Screens`, the one part another binder asks: `DataBinder.ReportItemDescription`
   calls `ScreenReportUsage`); no nested type and no rule. It stays `Binding/ReportSectionBinder.cs`, the owner beside the folder of
   its parts, the shape of `DataBinder` beside `Binding/Passes/`; its path is the one R0 names, and keeping it keeps the
