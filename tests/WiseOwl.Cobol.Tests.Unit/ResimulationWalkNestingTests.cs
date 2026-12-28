@@ -65,7 +65,7 @@ public sealed class ResimulationWalkNestingTests
     /// <summary>The bytes the compiling thread allocates to check the program at <paramref name="depth"/>, warm: the least
     /// of three compiles after a discarded one, so the parser's shared DFA cache holds everything this program's parse
     /// adds to it and the measure does not depend on what ran before.</summary>
-    private static long WarmAllocation(int depth)
+    private static long WarmAllocation(int depth) => DeepStack.Run(() =>   // the thread a compile runs on
     {
         Check(depth);
         long least = long.MaxValue;
@@ -76,7 +76,7 @@ public sealed class ResimulationWalkNestingTests
             least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
         }
         return least;
-    }
+    });
 
     /// <summary>Compile the fuzz program's shape with <paramref name="depth"/> FUNCTION calls around the malformed
     /// argument list; it must be rejected.</summary>

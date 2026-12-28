@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Xunit;
 
+using WiseOwl.Cobol.Frontend.Diagnostics;
+
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>What a program costs that contains many programs and describes many GLOBAL names (§2023:8.4.6.2.1 GR1 makes each a name of each contained program), and one whose programs stand one in the other: in
@@ -64,7 +66,7 @@ public sealed class ContainedProgramCostTests
 
     public static TheoryData<string> Names => [.. Shapes.Keys];
 
-    private static long Allocated(string source)
+    private static long Allocated(string source) => DeepStack.Run(() =>   // the thread that every phase runs on
     {
         long before = GC.GetAllocatedBytesForCurrentThread();
         var group = RepositoryCodecTests.Bind(source, 2023);
@@ -72,7 +74,7 @@ public sealed class ContainedProgramCostTests
         long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.NotNull(module);
         return bytes;
-    }
+    });
 
     [Theory, MemberData(nameof(Names))]
     public void ManyContainedPrograms_CostWhatTheTextIs(string shape)
