@@ -360,6 +360,16 @@ internal sealed class OffendingPosition
     /// <summary>Does the parser stand at the token?</summary>
     private bool ParserIsThere => !CarriedForward && ParserTokenIndex == Token.TokenIndex;
 
+    /// <summary>A walk of the grammar to <paramref name="earlier"/>, a token written before this one: from the parser where it stands before that
+    /// token, else through the construct that holds it, the one the parser completed last or the innermost one still open; or null.</summary>
+    public ResimulationWalk? WalkTo(IToken earlier)
+    {
+        if (ParserTokenIndex <= earlier.TokenIndex) return ResimulationWalk.To(_recognizer, earlier);
+        var around = ClosedJustBefore()?.Closed ?? _recognizer.Context as ParserRuleContext;
+        while (around is not null && !(around.Start is { } start && start.TokenIndex <= earlier.TokenIndex)) around = around.Parent as ParserRuleContext;
+        return around is null ? null : ResimulationWalk.Over(_recognizer, around, before: earlier);
+    }
+
     /// <summary>Is the entry's own name due at the token? The token is the first word after the
     /// level-number of a data description entry that has written no data-name, so it is read two ways at once, as the
     /// entry-name and as the first clause (<see cref="ClosedFormats.EntryAwaitingItsName"/>). False where the report was

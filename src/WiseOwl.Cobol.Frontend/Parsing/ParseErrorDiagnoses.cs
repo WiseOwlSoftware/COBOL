@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
@@ -77,6 +78,7 @@ internal static class ParseErrorDiagnoses
         new("0g'", false, MoveCorrespondingAfterSender),
         new("0c'", false, CorrespondingSecondReceiver),
         new("0h'", true, RequiredTerminatorMissing),
+        new("0h-", true, NonnumericOperandBeforeAnOperator),
         new("0h", true, StatementEndedBefore),
         new("0i", true, KindNotAdmitted),
         new("7", true, SpecialNamesKeyword),
@@ -648,6 +650,29 @@ internal static class ParseErrorDiagnoses
                && ResimulationWalk.After(fault.Recognizer, perform).TakesAll(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(written))
             ? when
             : null;
+    }
+
+    // 0h-. An arithmetic operator after a nonnumeric operand (`COMPUTE A = "12" + 1`, `IF SPACE * 2 > 3`). No arithmetic expression takes the
+    // literal, so the parse read it as the operand of another format or of a relation and ended there: the operator is what
+    // the programmer meant, and the literal is the fault, wherever a numeric literal in its place would have let the operator follow.
+    // A boolean literal is not asked: the expression it stands in may be a boolean one, whose fault is the operator.
+    private static void NonnumericOperandBeforeAnOperator(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.Token.Type is not (CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR or CobolLexer.SLASH or CobolLexer.POWER)
+            || TokenSpan.PreviousDefault(fault.Stream, fault.Token.TokenIndex) is not { } last) return;
+        var first = TokenSpan.PreviousDefault(fault.Stream, last.TokenIndex) is { Type: CobolLexer.ALL } all ? all : last;
+        var refusal = first.Type == CobolLexer.ALL || last.Type is CobolLexer.SPACE or CobolLexer.SPACES or CobolLexer.HIGH_VALUE or CobolLexer.HIGH_VALUES
+                or CobolLexer.LOW_VALUE or CobolLexer.LOW_VALUES or CobolLexer.QUOTE_ or CobolLexer.QUOTES
+            ? DiagnosticArms.ArithmeticOperandNotNumeric.FigurativeConstantNotNumericOperandOnly.With(WrittenSource.Of(first, last), "")
+            : last.Type switch
+            {
+                CobolLexer.STRINGLIT or CobolLexer.HEXLIT => DiagnosticArms.ArithmeticOperandNotNumeric.AlphanumericLiteralNotNumericOperandArithmetic.With(""),
+                CobolLexer.NATLIT => DiagnosticArms.ArithmeticOperandNotNumeric.LiteralNotNumericOperandArithmeticOperands.With("national", ""),
+                _ => null,
+            };
+        if (refusal is null || fault.At.WalkTo(first)?.TakesAll([CobolLexer.INTEGERLIT, fault.Token.Type]) != true) return;
+        hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0844, HintRank.Structural, [refusal.In(FaultTokenFacts.EditionOf(fault.Recognizer))],
+            Subject: first, StandsAlone: true));
     }
 
     // 0h. A word the statement just written does not print here. A statement the parser has ended
