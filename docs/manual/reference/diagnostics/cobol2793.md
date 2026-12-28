@@ -45,8 +45,9 @@ To fix it, spell the name in the end marker exactly as the PROGRAM-ID (or CLASS-
 add the missing end markers, and close each contained program before the program that contains it.
 
 A program without its end marker is reported once. A later program that has its own end marker is then taken as a
-separate program, unless the source says that it is contained: an item with the GLOBAL clause in the first program, or
-the COMMON phrase on the later one.
+separate program, unless the source says that it is contained: an item with the GLOBAL clause or a CALL with the NESTED
+phrase in the first program, or the COMMON phrase, an ANY LENGTH item or `FUNCTION MODULE-NAME (NESTED)` in the later
+one.
 <!-- /hand:cause -->
 
 ## Example

@@ -33,9 +33,6 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
         public string Marker => $"END {WordOf(kind)}" + (name is null ? "" : $" {WrittenSource.Of(name)}");
     }
 
-    /// <summary>A token of a virtual end marker, told by its type from a virtual separator period that stands alone.</summary>
-    internal sealed class MarkerToken(IToken before) : CommonToken(before);
-
     /// <summary>Inserts the missing end markers into <paramref name="stream"/> (a filled stream that no parse has consumed) and answers them in source order. A text that has its
     /// markers gets none. At an edition without classes the words are user-defined and there is nothing to look for.</summary>
     internal static IReadOnlyList<MissingEndMarkers> InsertInto(CommonTokenStream stream, EditionInfo edition, CobolWordsMap words)
@@ -99,7 +96,7 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
             }
         }
 
-        void Put(IToken before, int type, string text) => inserted.Add((before.TokenIndex, VirtualTokens.At(new MarkerToken(before), type, text)));
+        void Put(IToken before, int type, string text) => inserted.Add((before.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(before), type, text)));
     }
 
     /// <summary>Whether the header word before <paramref name="period"/> opens a definition of <paramref name="kind"/>: a FACTORY or OBJECT paragraph as it stands, every other when

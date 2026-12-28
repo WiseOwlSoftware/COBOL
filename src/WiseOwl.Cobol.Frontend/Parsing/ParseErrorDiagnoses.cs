@@ -58,7 +58,6 @@ internal static class ParseErrorDiagnoses
     private static readonly HintArm[] Arms =
     [
         new("0", false, ExtensionReservedWord),
-        new("0i'", false, MissingDivisionHeader),
         new("0j", false, DeclarativesDelimiters),
         new("0k", false, SentenceWithoutStatement),
         new("0l", false, PhraseAfterTheSentence),
@@ -139,16 +138,6 @@ internal static class ParseErrorDiagnoses
                  && extensionParser.EditionWords.ExtensionReservedWord(token) is { } extensionWord)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL0313, HintRank.Structural,
                 [ExtensionReservationSentence(recognizer, token, extensionWord) + "."]));
-    }
-
-    // 0i'. A section header whose division header is not written. The section is where it belongs and nothing of it is wrong.
-    private static void MissingDivisionHeader(Fault fault, List<DiagnosticHint> hints)
-    {
-        if (DivisionHeaderReading.MissingBefore(fault.Stream, fault.Token) is not { } division) return;
-        hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Overriding,
-            [$"the {division} DIVISION header is missing before {WrittenSource.Of(fault.Token)} SECTION: the sections of a division follow its header "
-            + $"({EditionInfo.Designated(FaultTokenFacts.EditionOf(fault.Recognizer).FormatSequenceRule)})."],
-            StandsAlone: true));
     }
 
     // 0j. The DECLARATIVES are grouped between DECLARATIVES and END DECLARATIVES (§2023:14.3), with one or more sections between them.

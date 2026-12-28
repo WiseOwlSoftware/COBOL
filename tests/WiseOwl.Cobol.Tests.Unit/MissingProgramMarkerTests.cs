@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// A program or function definition without its end marker is one fault, reported at its name. ISO §2023:10.7.3 SR1: "An end marker shall be present in every source unit that contains, is
 /// contained in, or precedes another source unit." The units after it are judged as what they are: a unit that no later marker ends does not contain them, for its marker would
-/// stand after theirs, so a CONFIGURATION SECTION of theirs, or a name another program contains too, is right. A unit that says it contains them (GLOBAL in it, COMMON in one of
-/// them) does.
+/// stand after theirs, so a CONFIGURATION SECTION of theirs, or a name another program contains too, is right. A unit that says it contains them (GLOBAL in it, a CALL of one of
+/// them AS NESTED; COMMON, ANY LENGTH or MODULE-NAME NESTED in one of them) does.
 /// </summary>
 public sealed class MissingProgramMarkerTests : WiseOwlCobolTestBase
 {
@@ -37,6 +37,13 @@ public sealed class MissingProgramMarkerTests : WiseOwlCobolTestBase
             (85, Program("A", data: Global) + Program("B", body: "MOVE 1 TO G.") + "END PROGRAM B.|", ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
         ["a program before a COMMON program"] =
             (85, Program("A") + Program("B IS COMMON") + "END PROGRAM B.|", ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
+        ["a program that calls the next one AS NESTED"] =
+            (2002, Program("A", body: "CALL \"B\" AS NESTED.") + Program("B") + "END PROGRAM B.|", ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
+        ["a program before one with an ANY LENGTH parameter"] =
+            (2002, Program("A") + "IDENTIFICATION DIVISION.|PROGRAM-ID. B.|DATA DIVISION.|LINKAGE SECTION.|01 L PIC X ANY LENGTH.|PROCEDURE DIVISION USING L.|P1.|EXIT PROGRAM.|END PROGRAM B.|",
+                ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
+        ["a program before one that asks for MODULE-NAME NESTED"] =
+            (2023, Program("A") + Program("B", body: "DISPLAY FUNCTION MODULE-NAME (NESTED).") + "END PROGRAM B.|", ["COBOL2793 PROGRAM-ID. A."], "contains another source unit"),
         ["a contained program"] =
             (85, Program("A", data: Global) + Program("B", body: "MOVE 1 TO G.") + "END PROGRAM A.|", ["COBOL2793 PROGRAM-ID. B."], "is contained in another source unit"),
         ["a contained program before its sibling"] =
