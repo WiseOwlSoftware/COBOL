@@ -712,14 +712,24 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// each method after it, would draw a fault where the one fault is in the text before.</summary>
     private bool EndsTheDefinitionAtItsMarker(Parser recognizer)
     {
-        if (!DefinitionExtents.IsADefinition(recognizer.Context.RuleIndex) || _fault.ReparsedFromItsStart || Extents(recognizer).Around(recognizer.Context) is not { } extent) return false;
+        bool definition = DefinitionExtents.IsADefinition(recognizer.Context.RuleIndex);
+        if (!definition && !IsInTheEndMarker(recognizer) || _fault.ReparsedFromItsStart || Extents(recognizer).Around(recognizer.Context) is not { } extent) return false;
         var input = (ITokenStream)recognizer.InputStream;
         while (input.LA(1) != TokenConstants.EOF && input.LT(1).TokenIndex <= extent.Last) recognizer.Consume();
-        ReportMatch(recognizer);
+        if (definition) ReportMatch(recognizer);     // the rules around a wrong word of the marker end before what they miss is reported too
         return true;
     }
 
-    private DefinitionExtents Extents(Parser recognizer)
+    /// <summary>Has the recovery of a rule of the end marker gone to the end of it, so that the definition is over whatever else its rule wants?</summary>
+    private bool IsAfterTheEndMarker(Parser recognizer) => TokenSpan.PreviousDefault((ITokenStream)recognizer.InputStream, ((ITokenStream)recognizer.InputStream).LT(1).TokenIndex) is { } previous
+        && Extents(recognizer).Around(recognizer.Context)?.Last == previous.TokenIndex;
+
+    /// <summary>Is the parser at a word after the END of the end marker that ends the definition it is in? A wrong word there is the one fault of the marker (<c>END PROGRM P2.</c>), and the text goes on after it.</summary>
+    private bool IsInTheEndMarker(Parser recognizer) => ((ITokenStream)recognizer.InputStream).LT(1) is { Type: not CobolLexer.DOT } word
+        && Extents(recognizer).Around(recognizer.Context) is { } extent && word.TokenIndex > extent.Marker && word.TokenIndex <= extent.Last;
+
+    /// <summary>The definitions of the text <paramref name="recognizer"/> reads.</summary>
+    internal DefinitionExtents Extents(Parser recognizer)
         => _extents ??= new((ITokenStream)recognizer.InputStream, ((CobolParserCoreBase)recognizer).CobolWords);
 
     private DefinitionExtents? _extents;
@@ -744,7 +754,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var stream = (ITokenStream)recognizer.InputStream;
         var word = stream.LT(1);
         if (word.Type is TokenConstants.EOF or CobolLexer.DOT || TokenSpan.PreviousDefault(stream, word.TokenIndex) is not { Type: CobolLexer.DOT }) return false;
-        if (DefinitionExtents.BeginsADefinition(stream, word)) return false;
+        if (DefinitionExtents.BeginsADefinition(stream, word) || EndsTheDeclarativesWithAFault(recognizer, word)) return false;
         var state = recognizer.Atn.states[recognizer.State];
         if (word.Type == CobolLexer.END ? EndsWhatIsOpen(recognizer, word) : Follows(recognizer).MayFollow(state, recognizer.Context, word.Type)) return false;
         // The word after END says what it was written to end.
@@ -754,6 +764,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (stream.LA(1) == CobolLexer.DOT) recognizer.Consume();
         ReportMatch(recognizer);
         return true;
+    }
+
+    /// <summary>Is the sentence at <paramref name="word"/>, in a declarative portion, the portion's end with a word wrong in it (<c>END-PERFORM DECLARATIVES.</c>)?</summary>
+    private static bool EndsTheDeclarativesWithAFault(Parser recognizer, IToken word)
+    {
+        if (recognizer.Context.RuleIndex is not (CobolParserCore.RULE_declarativeSection or CobolParserCore.RULE_declarativeParagraph)) return false;
+        for (var at = word; at is { Type: not (TokenConstants.EOF or CobolLexer.DOT) }; at = TokenSpan.NextDefault((ITokenStream)recognizer.InputStream, at.TokenIndex))
+            if (at.Type == CobolLexer.DECLARATIVES) return true;
+        return false;
     }
 
     /// <summary>The end marker of the definition where the END DECLARATIVES of its declarative portion is due: the portion is not ended (COBOL9640), and the END is the marker's.</summary>
@@ -968,7 +987,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 recognizer.Consume();
                 ttype = input.LA(1);
             }
-            while (depth > 0 && ttype != TokenConstants.EOF && ttype != CobolLexer.DOT);
+            while (depth > 0 && ttype != TokenConstants.EOF && ttype != CobolLexer.DOT && input.LT(1).TokenIndex != endOfTheDefinition);
         }
 
         // A phrase word of a statement around the fault ends the faulted statement, whether or not the statement may take another
@@ -1051,7 +1070,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// refused where it stands, unrepaired: the mismatch the base repair throws when neither deletion nor insertion applies
     /// ("unexpected '.'", the operand still due). Every other inline match keeps ANTLR's repair.</summary>
     public override IToken RecoverInline(Parser recognizer)
-        => recognizer.Context.RuleIndex == CobolParserCore.RULE_cobolWord
+        => recognizer.Context.RuleIndex == CobolParserCore.RULE_cobolWord || InErrorRecoveryMode(recognizer) && IsAfterTheEndMarker(recognizer)
             ? throw new InputMismatchException(recognizer)
             : base.RecoverInline(recognizer);
 
@@ -1104,7 +1123,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         if (SkipsToTheKeyword(recognizer) is { } keyword) return keyword;
         var stream = (ITokenStream)recognizer.InputStream;
-        if (IsOpenParen(stream.LA(1))) return null;
+        if (IsOpenParen(stream.LA(1)) || Extents(recognizer).Around(recognizer.Context)?.Marker == stream.LT(1).TokenIndex) return null;
         // The word FUNCTION brings a function-name and its argument list with it: deleted alone, it leaves them to be refused again.
         if (stream.LA(1) == CobolLexer.FUNCTION) return null;
         bool operand = IsReservedOperand(recognizer, stream.LT(1));
@@ -1125,7 +1144,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     }
 
     /// <summary>ANTLR's single-token insertion, where the token in hand may follow the one that is due, asked of <see cref="FollowSets"/>.</summary>
-    protected override bool SingleTokenInsertion(Parser recognizer)
+    protected override bool SingleTokenInsertion(Parser recognizer) => !IsInTheEndMarker(recognizer) && InsertsTheMissingToken(recognizer);
+
+    private bool InsertsTheMissingToken(Parser recognizer)
     {
         if (!Follows(recognizer).MayFollow(recognizer.Atn.states[recognizer.State].Transition(0).target, recognizer.Context, ((ITokenStream)recognizer.InputStream).LA(1))) return false;
         ReportMissingToken(recognizer);
@@ -1269,9 +1290,20 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             || FaultedStatement.WhereTheNestGoesOn(parser, word) is not { } end
             || new OffendingPosition(recognizer, word).Carried is not null) return false;
         ReportUnwantedToken(recognizer);
+        if (UnterminatedBefore(parser) is { Start: { } start } unterminated) _ledger.NoteLeft(recognizer, unterminated.RuleIndex, start.TokenIndex, unterminated, word);
         while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < end) recognizer.Consume();
         ReportMatch(recognizer);
         return true;
+    }
+
+    /// <summary>The last statement of the block the parser is in, where a scope terminator closes it and none has: the terminator of its kind further on is its own (ISO §2023:14.5.3.2 GR1), and not that of a
+    /// statement around it (<c>PERFORM 2 TIMSE DISPLAY "A" END-PERFORM</c>). A PERFORM of a procedure has none.</summary>
+    private static ParserRuleContext? UnterminatedBefore(CobolParserCoreBase parser)
+    {
+        var last = parser.Context.ChildCount == 0 ? null : parser.Context.GetChild(parser.Context.ChildCount - 1) as ParserRuleContext;
+        while (last is { ChildCount: > 0 } && ParserGrammarFacts.TerminatorOf(last.RuleIndex) is null) last = last.GetChild(0) as ParserRuleContext;
+        if (last is not { ChildCount: > 0, Stop: { } stop } || ParserGrammarFacts.TerminatorOf(last.RuleIndex) == stop.Type) return null;
+        return last.RuleIndex == CobolParserCore.RULE_performStatement && last.ChildCount > 1 && parser.Declared.NamesAProcedure(last.GetChild(1).GetText()) ? null : last;
     }
 
     /// <summary>Has the recovery of a statement ended at a phrase of a statement around it (<see cref="BeginsAPhraseAround"/>)? The

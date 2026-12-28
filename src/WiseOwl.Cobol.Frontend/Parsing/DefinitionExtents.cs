@@ -26,7 +26,7 @@ internal sealed class DefinitionExtents
         IToken? previous = null, division = null;     // division: the IDENTIFICATION of a division header that ends at the previous token
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF }; token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
-            if (previous is { Type: CobolLexer.END } && KindEndedBy(token, words) is { } ended)
+            if (previous is { Type: CobolLexer.END } && KindEndedBy(token, words) is { } ended && !NamesASection(stream, token))
             {
                 var name = TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not (CobolLexer.DOT or TokenConstants.EOF) } word ? word : null;
                 // A program holds others, and its name tells its marker from theirs (§2023:10.7.3 SR3).
@@ -37,10 +37,13 @@ internal sealed class DefinitionExtents
                 {
                     var last = name ?? token;
                     if (TokenSpan.NextDefault(stream, last.TokenIndex) is { Type: CobolLexer.DOT } period) last = period;
-                    EndFrom(at + 1, previous.TokenIndex);
-                    _byStart[open[at].Start] = new(previous.TokenIndex, last.TokenIndex);
-                    open.RemoveAt(at);
+                    End(at, previous, last);
                 }
+            }
+            else if (previous is { Type: CobolLexer.END } && LastWordOfABrokenMarker(stream, previous, words) is { } broken)
+            {
+                int at = open.FindLastIndex(d => string.Equals(d.Name, broken.Text, StringComparison.OrdinalIgnoreCase));
+                if (at >= 0) End(at, previous, TokenSpan.NextDefault(stream, broken.TokenIndex)!);
             }
             else if (previous is null or { Type: CobolLexer.DOT } && KindOpenedBy(token.Type) is { } kind
                      && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT } period
@@ -56,6 +59,13 @@ internal sealed class DefinitionExtents
         }
         EndFrom(0, stream.Size - 1);
 
+        void End(int at, IToken end, IToken last)
+        {
+            EndFrom(at + 1, end.TokenIndex);
+            _byStart[open[at].Start] = new(end.TokenIndex, last.TokenIndex);
+            open.RemoveAt(at);
+        }
+
         void EndFrom(int first, int at)
         {
             for (int i = first; i < open.Count; i++) _byStart[open[i].Start] = new(at, at - 1);
@@ -70,6 +80,24 @@ internal sealed class DefinitionExtents
             if (IsADefinition(c.RuleIndex)) return c is ParserRuleContext { Start: { } start } && _byStart.TryGetValue(start.TokenIndex, out var extent) ? extent : null;
         return null;
     }
+
+    /// <summary>Is the word after <paramref name="kind"/>, the second word of an end marker, the name of the section that follows it (<c>END PROGRAM</c> alone on a line before <c>MM SECTION.</c>)?</summary>
+    internal static bool NamesASection(ITokenStream stream, IToken kind)
+        => TokenSpan.NextDefault(stream, kind.TokenIndex) is { } name && TokenSpan.NextDefault(stream, name.TokenIndex) is { Type: CobolLexer.SECTION };
+
+    /// <summary>The last word of a sentence that begins with <paramref name="end"/> and names no kind of definition after it, or null where there is none. Where the word is the name of an open definition,
+    /// the sentence is that definition's end marker with a fault in it (<c>END CALL P3.</c>), which the parse reports there: the marker is not missing.</summary>
+    internal static IToken? LastWordOfABrokenMarker(ITokenStream stream, IToken end, CobolWordsMap words)
+    {
+        if (TokenSpan.PreviousDefault(stream, end.TokenIndex) is not { Type: CobolLexer.DOT } || TokenSpan.NextDefault(stream, end.TokenIndex) is not { Type: not (CobolLexer.DOT or CobolLexer.DECLARATIVES) } word
+            || KindEndedBy(word, words) is not null) return null;
+        for (int i = 0; i < MarkerWords; i++, word = TokenSpan.NextDefault(stream, word.TokenIndex) ?? word)
+            if (TokenSpan.NextDefault(stream, word.TokenIndex) is { Type: CobolLexer.DOT }) return word;
+        return null;
+    }
+
+    /// <summary>The kind and the name, and one word too many.</summary>
+    private const int MarkerWords = 3;
 
     /// <summary>Does the header of a definition begin at <paramref name="word"/>, the first token of a sentence: its identification division header, or its header paragraph without one?</summary>
     public static bool BeginsADefinition(ITokenStream stream, IToken word) => TokenSpan.NextDefault(stream, word.TokenIndex) is { } next

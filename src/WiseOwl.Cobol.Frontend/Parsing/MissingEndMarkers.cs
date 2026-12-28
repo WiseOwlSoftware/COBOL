@@ -41,7 +41,7 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
     /// markers gets none. At an edition without classes their words are user-defined and only programs are looked for.</summary>
     internal static IReadOnlyList<MissingEndMarkers> InsertInto(CommonTokenStream stream, EditionInfo edition, CobolWordsMap words)
     {
-        InsertProgramMarkers(stream);
+        InsertProgramMarkers(stream, words);
         if (!ConstructRegistry.IsAvailable(edition, Constructs.ClassDefinition2002)) return [];
         var found = new List<MissingEndMarkers>();
         var inserted = new List<(int Before, IToken Token)>();
@@ -61,6 +61,15 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
                 if (ended >= 0)
                 {
                     Close(open.Count - ended - 1, end, $"END {WordOf(kindEnded)}", endsText: false);
+                    open.RemoveAt(ended);
+                }
+            }
+            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken)
+            {
+                int ended = open.FindLastIndex(d => string.Equals(d.Name?.Text, broken.Text, StringComparison.OrdinalIgnoreCase));
+                if (ended >= 0)
+                {
+                    Close(open.Count - ended - 1, previous, open[ended].Marker, endsText: false);
                     open.RemoveAt(ended);
                 }
             }
@@ -108,19 +117,25 @@ internal sealed record MissingEndMarkers(IToken At, IReadOnlyList<string> Missin
     }
 
     /// <summary>Inserts the marker of each program that a program ended after it holds, and that has none.</summary>
-    private static void InsertProgramMarkers(CommonTokenStream stream)
+    private static void InsertProgramMarkers(CommonTokenStream stream, CobolWordsMap words)
     {
+        var programs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var steps = new List<(IToken Word, IToken Name, bool Ends)>();     // each PROGRAM-ID, FUNCTION-ID and class or interface header, and each END PROGRAM and END FUNCTION
         IToken? previous = null;
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF }; token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
             if (previous is { Type: CobolLexer.END } && token.Type is CobolLexer.PROGRAM or CobolLexer.FUNCTION)
             {
-                if (TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name) steps.Add((previous, name, true));
+                if (TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: not CobolLexer.DOT } name && !DefinitionExtents.NamesASection(stream, token)) steps.Add((previous, name, true));
             }
             else if (previous is null or { Type: CobolLexer.DOT } && token.Type is CobolLexer.PROGRAM_ID or CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID
                      && TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.DOT } period && TokenSpan.NextDefault(stream, period.TokenIndex) is { } name)
+            {
                 steps.Add((token, name, false));
+                programs.Add(name.Text);
+            }
+            else if (previous is { Type: CobolLexer.END } && DefinitionExtents.LastWordOfABrokenMarker(stream, previous, words) is { } broken && programs.Contains(broken.Text))
+                steps.Add((previous, broken, true));
             previous = token;
         }
         var lastMarker = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);     // where the last marker of each name stands

@@ -199,11 +199,12 @@ internal static class ParseErrorDiagnoses
 
     // 0l. A conditional phrase after the period that ended its statement. A separator period ends every statement of the sentence
     // (§2023:14.5.3.3), so the phrase belongs to none, and it begins none. `END` alone begins AT END too, where the parse read it as the
-    // first word of an end marker and failed at the statement after it.
+    // first word of an end marker and failed at the statement after it. An END that ends the definition is the marker's, whatever follows it.
     private static void PhraseAfterTheSentence(Fault fault, List<DiagnosticHint> hints)
     {
         var phrase = fault.Token;
         if (ParserGrammarFacts.StatementOpeners.Contains(phrase.Type) && PreviousDefault(fault) is { Type: CobolLexer.END } end) phrase = end;
+        if ((fault.Recognizer.ErrorHandler as CobolErrorStrategy)?.Extents(fault.Recognizer).Around(fault.Recognizer.Context)?.Marker == phrase.TokenIndex) return;
         if (!FollowsAPeriodInTheProcedureDivision(fault, phrase)
             || ConditionalPhraseAssociation.PhraseAt(fault.Stream, phrase.TokenIndex) is not { } words) return;
         string ended = ConditionalPhraseAssociation.EndedStatementPrinting(fault.Recognizer.Context, phrase, words) is { } statement

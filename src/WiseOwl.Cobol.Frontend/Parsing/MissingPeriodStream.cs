@@ -66,6 +66,7 @@ internal static class MissingPeriodStream
             {
                 before.Add((token.TokenIndex, VirtualTokens.At(new CommonToken(token), CobolLexer.DOT, ".")));
                 valueOperands.Leave();
+                names = false;
             }
             names = token.Type == CobolLexer.DOT
                 ? previous is not null && DefinitionExtents.KindOpenedBy(previous.Type) is not null and not (CobolLexer.FACTORY or CobolLexer.OBJECT)

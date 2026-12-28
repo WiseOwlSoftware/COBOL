@@ -19,6 +19,14 @@ public sealed class DefinitionEndRecoveryTests
     private static string Contained(string body) => "IDENTIFICATION DIVISION.\nPROGRAM-ID. DERO.\nPROCEDURE DIVISION.\nM. CALL \"DERI\". STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. DERI.\n"
         + $"PROCEDURE DIVISION.\n{body}END PROGRAM DERI.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. DERJ.\nPROCEDURE DIVISION.\nM. DISPLAY \"J\".\nEND PROGRAM DERJ.\nEND PROGRAM DERO.\n";
 
+    /// <summary>A program whose declarative portion (line 4) ends with <paramref name="end"/>, and that contains a program with a whole one.</summary>
+    private static string Containing(string end)
+    {
+        const string portion = "PROCEDURE DIVISION.\nDECLARATIVES.\nD1 SECTION.\n    USE AFTER ERROR PROCEDURE ON INPUT.\nP1. DISPLAY \"X\".\n";
+        return $"IDENTIFICATION DIVISION.\nPROGRAM-ID. DERO.\n{portion}{end}M1 SECTION.\nM. CALL \"DERI\". STOP RUN.\n"
+            + $"IDENTIFICATION DIVISION.\nPROGRAM-ID. DERI.\n{portion}END DECLARATIVES.\nM1 SECTION.\nM. DISPLAY \"Y\".\nEND PROGRAM DERI.\nEND PROGRAM DERO.\n";
+    }
+
     /// <summary>One program whose paragraph M has <paramref name="statements"/>, from line 5 on.</summary>
     private static string Program(string statements) => $"IDENTIFICATION DIVISION.\nPROGRAM-ID. DERP.\nPROCEDURE DIVISION.\nM.\n{statements}    STOP RUN.\n";
 
@@ -36,13 +44,31 @@ public sealed class DefinitionEndRecoveryTests
         // The end of a declarative portion that nothing begins, and a portion that has no end (§2023:14.3).
         { Contained("D1 SECTION.\n    USE AFTER ERROR PROCEDURE ON INPUT.\nP1. DISPLAY \"X\".\nEND DECLARATIVES.\nM1 SECTION.\nM. DISPLAY \"Y\".\n"), ["11 COBOL9640"] },
         { Contained("DECLARATIVES.\nD1 SECTION.\n    USE AFTER ERROR PROCEDURE ON INPUT.\nP1. DISPLAY \"X\".\nM1 SECTION.\nM. DISPLAY \"Y\".\n"), ["8 COBOL9640"] },
+        // ... in a program that contains another, which has declaratives of its own: the header of the contained program ends the portion.
+        { Containing(""), ["4 COBOL9640"] },
+        { Containing("END\n"), ["4 COBOL9640"] },
+        { Containing("END DECLARATIVE.\n"), ["4 COBOL9640"] },
+        { Containing("END PROGRAM\n"), ["4 COBOL9640"] },
+        // A statement without its operand before the end marker does not take the marker's word for it.
+        { Class(Method("P1.\n    DISPLAY \"A\"\n    RESUME\n")), ["13 COBOL5506"] },
         // The header paragraph or the end marker of a method without its period (§2023:11.7.2, §2023:10.7.2).
         { Class("METHOD-ID. MA\nPROCEDURE DIVISION.\n    DISPLAY \"A\".\nEND METHOD MA.\n"), ["9 COBOL0307"] },
         { Class("METHOD-ID. MA.\nPROCEDURE DIVISION.\n    DISPLAY \"A\".\nEND METHOD MA\n"), ["12 COBOL0307"] },
+        // ... before the end marker of the definition around it.
+        { "IDENTIFICATION DIVISION.\nCLASS-ID. DERM INHERITS FROM BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY. CLASS BASE.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. MA.\nPROCEDURE DIVISION.\n"
+            + "    DISPLAY \"A\".\nEND METHOD MA\nEND OBJECT.\nEND CLASS DERM.\n", ["12 COBOL0307"] },
+        // An end marker, or the end of a declarative portion, with a wrong word in it is not a missing one (§2023:10.7.2, §2023:14.3).
+        { Contained("M. DISPLAY \"X\".\n").Replace("END PROGRAM DERI", "END CALL DERI"), ["9 COBOL5506"] },
+        { Contained("M. DISPLAY \"X\".\n").Replace("END PROGRAM DERI", "END PROGRM DERI"), ["9 COBOL5506"] },
+        { Contained("M. DISPLAY \"X\".\n").Replace("END PROGRAM DERI", "( END PROGRAM DERI"), ["9 COBOL0001"] },
+        { Class(Method("P1.\n    DISPLAY \"A\".\n")).Replace("END METHOD MA", "END METHD MA"), ["12 COBOL5506"] },
+        { Contained("DECLARATIVES.\nD1 SECTION.\n    USE AFTER ERROR PROCEDURE ON INPUT.\nP1. DISPLAY \"X\".\nEND-PERFORM DECLARATIVES.\nM1 SECTION.\nM. DISPLAY \"Y\".\n"), ["12 COBOL0306"] },
         // The one fault of an inline PERFORM closed by a period is the period: its exception phrases and its END-PERFORM follow it (§2023:14.9.28.2 Format 3).
         { Program("    PERFORM\n      DISPLAY \"A\" .\n      DISPLAY \"B\"\n    WHEN EC-SIZE DISPLAY \"C\"\n    WHEN OTHER DISPLAY \"D\"\n    WHEN COMMON DISPLAY \"E\"\n    FINALLY DISPLAY \"F\"\n    END-PERFORM\n"), ["5 COBOL2996"] },
         { Program("    PERFORM\n    PERFORM 2 TIMES\n      DISPLAY \"A\".\n    END-PERFORM\n    WHEN EC-SIZE DISPLAY \"D\"\n    END-PERFORM\n"), ["6 COBOL2996"] },
         { Program("    PERFORM\n    PERFORM\n      DISPLAY \"A\" .\n      DISPLAY \"B\"\n    WHEN EC-SIZE DISPLAY \"C\"\n    END-PERFORM\n    WHEN EC-BOUND DISPLAY \"D\"\n    WHEN OTHER DISPLAY \"E\"\n    END-PERFORM\n"), ["6 COBOL2996"] },
+        // The END-PERFORM of a PERFORM with a wrong word before it is its own (§2023:14.5.3.2 GR1), and the WHEN after it is that of the PERFORM around it.
+        { Program("    PERFORM\n      DISPLAY \"A\"\n    WHEN EC-USER-C\n      PERFORM 2 LOCAL-STORAGE TIMES\n        DISPLAY \"B\"\n      END-PERFORM\n    WHEN EC-SIZE DISPLAY \"C\"\n    END-PERFORM\n"), ["8 COBOL0901"] },
     };
 
     [Theory]
