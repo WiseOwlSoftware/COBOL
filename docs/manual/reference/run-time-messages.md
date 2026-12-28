@@ -486,17 +486,14 @@ The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and
 - the *item* (*description*) and the *item* (*value*) are not compatible: *reason*
 - the formal parameter (*size* character positions, as *the standard* measures the pair) is larger than the argument (*size*)
 - the formal parameter (*formal*) and the argument (*argument*): opposite an alphanumeric group the other item shall be an alphanumeric group item or an elementary item of category alphanumeric
-- the formal parameter (*formal positions* character positions) is larger than the argument (*argument positions*)
+- the formal parameter (*size* character positions) is larger than the argument (*size*)
 - the argument (*argument*) is described with the ANY LENGTH clause and the formal parameter is not
 - the formal parameter (*formal*) and the argument (*argument*) do not match
-- the formal parameter (*formal*) and the argument (*argument*) do not match: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the lengths of the *item* and the *item* are known only when the program runs
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the length of the reference-modified *role* is known only when the program runs, and the *item* has *item positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the length of the *role* is known only when the program runs, and the *item* has *item positions* positions
 - the formal parameter (*formal*) and the argument (*argument*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
-- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
-- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* has *item positions* positions and the *item* has *other positions*
-- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses
-- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
-- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* and the *item* is not
-- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the two are restricted to type declarations that are not equivalent
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses*difference*
 - the argument (*argument*) is not a valid sending operand of a SET into the formal parameter (*formal*)
 - NULL is a sending operand only of a SET into a data item of class pointer or object reference, and the formal parameter (*formal*) is neither
 - an arithmetic expression has no character image for the group move into the formal parameter (*formal*) to copy
@@ -505,21 +502,27 @@ The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and
 - the argument (*argument*) is not a numeric sending operand of the COMPUTE into the numeric formal parameter (*formal*)
 - the formal parameter is not of the same length as the argument
 - the receiving item (*receiving*) is described with the ANY LENGTH clause and the returning item (*sending*) is not
-- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
-- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the lengths of the *item* and the *item* are known only when the program runs
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the length of the reference-modified *role* is known only when the program runs, and the *item* has *item positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the length of the *role* is known only when the program runs, and the *item* has *item positions* positions
 - the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* has *item positions* positions and the *item* has *other positions*
 - the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
 - the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* is described with *clauses* and the *item* is not
 - the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the two are restricted to type declarations that are not equivalent
 - the returning item (*sending*) and the receiving item (*receiving*) are not both object references
 - the returning item (*sending*) is not a valid sending operand of a SET into the receiving item (*receiving*): *reason*
 - the returning items (*sending* / *receiving*) are not of the same type
-- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
-- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the lengths of the *item* and the *item* are known only when the program runs
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the length of the reference-modified *role* is known only when the program runs, and the *item* has *item positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the length of the *role* is known only when the program runs, and the *item* has *item positions* positions
 - the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length
-- the returning item (*sending*) and the receiving item (*receiving*) do not match: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
-- the returning item (*sending*) and the receiving item (*receiving*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the lengths of the *item* and the *item* are known only when the program runs
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the length of the reference-modified *role* is known only when the program runs, and the *item* has *item positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the length of the *role* is known only when the program runs, and the *item* has *item positions* positions
 - the returning item (*sending*) and the receiving item (*receiving*) do not match
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
 - they are not described with the same PICTURE, SIGN and USAGE clauses
 - the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
 - the invocation's number of arguments differs from the method's number of formal parameters (*formals*)
@@ -527,9 +530,19 @@ The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and
 - a returning item is specified for the invocation if and only if the method has one
 - the formal parameter (*formal*) is specified BY VALUE and the argument is passed by reference
 - the argument is OMITTED and the formal parameter (*formal*) is not described with the OPTIONAL phrase
-- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
-- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the lengths of the *item* and the *item* are known only when the program runs
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the length of the reference-modified *role* is known only when the program runs, and the *item* has *item positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the length of the *role* is known only when the program runs, and the *item* has *item positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* and the *item* is not
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the two are restricted to type declarations that are not equivalent
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the lengths of the *item* and the *item* are known only when the program runs
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the length of the reference-modified *role* is known only when the program runs, and the *item* has *item positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the length of the *role* is known only when the program runs, and the *item* has *item positions* positions
 - the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* has *item positions* positions and the *item* has *other positions*
 - the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* is described with *clauses* where the *item* is described with *clauses*
 - the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* is described with *clauses* and the *item* is not
 - the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the two are restricted to type declarations that are not equivalent

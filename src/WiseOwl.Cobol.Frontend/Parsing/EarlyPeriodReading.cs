@@ -172,8 +172,10 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
     /// <summary>Is there an entry or a header whose format takes the words up to <paramref name="period"/> and then, without the period, <paramref name="next"/>?</summary>
     public bool GoesOnAfter(Parser parser, IToken period, IToken next)
     {
-        // An integer may be the level-number of the next entry, which the word after it then belongs to.
         var after = TokenSpan.NextDefault(tokenStream, next.TokenIndex);
+        // No entry prints SECTION or DIVISION: the word before it is the header's (FILE SECTION, though FILE STATUS is a clause).
+        if (after is { Type: CobolLexer.SECTION or CobolLexer.DIVISION }) return false;
+        // An integer may be the level-number of the next entry, which the word after it then belongs to.
         bool isALevelNumber = next.Type == CobolLexer.INTEGERLIT && (after is null or { Type: CobolLexer.DOT or CobolLexer.IDENTIFIER }
             || ResimulationWalk.AtTheStartOf(parser, CobolParserCore.RULE_dataDescriptionEntry, skipsErrorProductions: true).TakesAll([next.Type, after.Type]));
         if (isALevelNumber) return false;

@@ -133,7 +133,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         {
             // §2023:14.2.2 SR3: "The RETURNING phrase shall be specified in a function definition and in a function prototype
             // definition." A definition of this compilation group without it was refused once, at its FUNCTION-ID (COBOL1507),
-            // and the activation is that refusal's cascade. A signature from elsewhere that lacks it is
+            // and the activation is that refusal's cascade, as it is of a RETURNING operand refused at the header. A signature from elsewhere that lacks it is
             // refused here, under the same rule.
             if (!ctx.Edition.NoteCauseReportedAtEntry(fn.Definition))
                 ctx.Edition.Error(DiagnosticArms.FunctionIdReturningRequired.FunctionSpecifiesNoReturningPhraseDelivers,
@@ -168,6 +168,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
             operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.Arguments.BindArgOperand(a, function: null));
+
+        // A USING operand refused at the function's own header leaves no formals for the arguments to correspond to.
+        if (fn.Callee.FormalsRefused && ctx.Edition.NoteCauseReportedAtEntry(fn.Definition))
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name} USING");
 
         // Positional correspondence (§2023:14.8.2.1): one argument per USING formal, "with the exception of trailing
         // formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the

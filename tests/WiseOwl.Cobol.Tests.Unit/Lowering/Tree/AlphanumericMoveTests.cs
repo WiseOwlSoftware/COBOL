@@ -84,7 +84,7 @@ public sealed class AlphanumericMoveTests
             "CobolTable.At(T.TE, (Occurrence)((long)(2))) = CobolString.Store(A, 3);",
             "string __sending = CobolString.Store(CobolTable.At(T.TE, CobolPosition<PositionUse.Subscript>.Read(I, _P_",
             "B = CobolString.SpliceInto(B, (Occurrence)((long)(2)), (Occurrence)((long)(3)), A);",
-            "B = CobolString.Store(CobolString.RefMod(A, (Occurrence)((long)(2)), (Occurrence)((long)(3))), 8);",
+            "B = CobolString.StoreText(CobolString.RefModText((ExaminedText)(A), (Occurrence)((long)(2)), (Occurrence)((long)(3))), 8);",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -257,9 +257,9 @@ public sealed class AlphanumericMoveTests
             "DA = CobolDynString.Store(\"AB\", ",
             "DA = CobolDynString.Store(new string(' ', 1), ",
             "DN = CobolDynString.Store(\"Q\", ",
-            "X4 = CobolString.Store(CobolString.RefMod(NumericImage.FormatImage((Int128)(ZD), _P_",
+            "X4 = CobolString.StoreText(CobolString.RefModText((ExaminedText)(NumericImage.FormatImage((Int128)(ZD), _P_",
             "ZW = NumericImage.StoreImage(CobolString.SpliceInto(NumericImage.FormatImage(ZW, _P_",
-            ".Value = CobolString.Store(CobolString.Repeat(\"AB\", __lnk",
+            ".Value = CobolString.Store(CobolString.Repeat(\"AB\", CobolString.LengthText(TextViews.ValueText(__lnk",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);

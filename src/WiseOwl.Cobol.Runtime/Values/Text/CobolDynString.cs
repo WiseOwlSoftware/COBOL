@@ -75,6 +75,12 @@ public static class CobolDynString
         return value.Length > maxSize ? value[..maxSize] : value;
     }
 
+    /// <summary><see cref="Store"/> of a value examined where it stands: only the characters the item takes are copied.</summary>
+    /// <param name="value">The characters to store.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    [GeneratedCodeCallable]
+    public static string StoreText(ExaminedText value, int maxSize) => value.Text(0, Math.Min(value.Length, maxSize));
+
     /// <summary>
     /// The sending read of a dynamic-length item whose storage another description may have written (ISO
     /// §2023:14.6.13.2 GR5): "When the internal format of a dynamic-length elementary item is not
@@ -96,6 +102,16 @@ public static class CobolDynString
     public static string Agree(string? value, int maxSize)
     {
         value ??= "";
+        AgreedLength(value.Length, maxSize);
+        return value;
+    }
+
+    /// <summary><see cref="Agree"/> of a content examined where it stands.</summary>
+    /// <param name="value">The content of the item.</param>
+    /// <param name="maxSize">The maximum size of the item in characters.</param>
+    [GeneratedCodeCallable]
+    public static ExaminedText AgreeText(ExaminedText value, int maxSize)
+    {
         AgreedLength(value.Length, maxSize);
         return value;
     }

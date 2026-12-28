@@ -143,7 +143,7 @@ public sealed class StringLiveReadDriftTests
             """;
         string cs = EmitCSharp(Program(data, """STRING "XY" DELIMITED BY SIZE V2(1:2) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(0, Stores(cs));
-        Assert.Matches(new Regex(@"\.StringTransfer\([^;]*;\s*__strSrc\d+_1 = [^;]*\.Slice\([^;]*;\s*\S+\.StringTransfer\([^;]*__strSrc\d+_1,"), cs);
+        Assert.Matches(new Regex(@"\.StringTransfer\([^;]*;\s*__strSrc\d+_1 = [^;]*\.SliceText\([^;]*;\s*\S+\.StringTransfer\([^;]*__strSrc\d+_1,"), cs);
         Assert.Equal(2, Regex.Count(cs, @"\.StringTransfer\("));
     }
 
@@ -188,7 +188,7 @@ public sealed class StringLiveReadDriftTests
         // failure still interrupts the statement before "XY" is transferred.
         string cs = EmitCSharp(Program(Disjoint, """STRING "XY" DELIMITED BY SIZE FUNCTION UPPER-CASE(R1) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
-        Assert.Matches(new Regex(@"string __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
+        Assert.Matches(new Regex(@"ExaminedText __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
         Assert.DoesNotMatch(Reread, cs);
         Assert.Single(Regex.Matches(cs, @"TextFunctions\.UpperCase\("));
     }
@@ -213,7 +213,7 @@ public sealed class StringLiveReadDriftTests
     {
         string cs = EmitCSharp(Program(Disjoint, """STRING "XY" DELIMITED BY SIZE FUNCTION UPPER-CASE(S1) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
-        Assert.Matches(new Regex(@"string __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
+        Assert.Matches(new Regex(@"ExaminedText __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class StringLiveReadDriftTests
         // identified in statement order (§2023:14.6.4 GR7), before identifier-3 is read - not inline in the transfer after that read.
         string cs = EmitCSharp(Program(Disjoint, """STRING FUNCTION UPPER-CASE(R1) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
-        Assert.Matches(new Regex(@"string __strSrc\d+_0 = ", RegexOptions.Multiline), cs);
+        Assert.Matches(new Regex(@"ExaminedText __strSrc\d+_0 = ", RegexOptions.Multiline), cs);
         Assert.Single(Regex.Matches(cs, @"TextFunctions\.UpperCase\("));
     }
 
@@ -232,7 +232,7 @@ public sealed class StringLiveReadDriftTests
     {
         string cs = EmitCSharp(Program(Disjoint, """STRING S1 DELIMITED BY FUNCTION UPPER-CASE(R1(1:1)) INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
-        Assert.Matches(new Regex(@"string __strDlm\d+_0 = ", RegexOptions.Multiline), cs);
+        Assert.Matches(new Regex(@"ExaminedText __strDlm\d+_0 = ", RegexOptions.Multiline), cs);
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class StringLiveReadDriftTests
             """;
         string cs = EmitCSharp(Program(data, """STRING "XY" DELIMITED BY SIZE FUNCTION UPPER-CASE(S1)(1:N1) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
-        Assert.Matches(new Regex(@"string __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
+        Assert.Matches(new Regex(@"ExaminedText __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public sealed class StringLiveReadDriftTests
             """;
         string cs = EmitCSharp(Program(data, """STRING "XY" DELIMITED BY SIZE FUNCTION CHAR(N1 + 64) DELIMITED BY SIZE INTO R1 END-STRING"""));
         Assert.Equal(1, Stores(cs));
-        Assert.Matches(new Regex(@"string __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
+        Assert.Matches(new Regex(@"ExaminedText __strSrc\d+_1 = ", RegexOptions.Multiline), cs);
     }
 
     [Fact]

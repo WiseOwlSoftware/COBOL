@@ -191,11 +191,11 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // An item treated part by part that no cell holds has an area of its own (PartwiseAreas): last, because a cell is an area already.
         var parts = OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.PartReferences(r.Region).Select(part => (part, r.Method, Contained: false)))
             .Concat(containedPrograms.SelectMany(binder.ClaimScans.PartReferences).Select(part => (part, Method: (OoMethodSymbol?)null, Contained: true)));
-        var partwise = new List<(DataItem Item, bool Stored)>();
+        var partwise = new List<(DataItem Item, PartUse Use)>();
         foreach (var (part, method, contained) in parts)
             if (ResolveStorageClaimHead(binder, part.Written, method, contained, firstOfSeveral: false) is { } item
                 && (!contained || binder.Linkage.GlobalRoots.Contains(item.Root)))
-                partwise.Add((item, part.Stored));
+                partwise.Add((item, part.Use));
         PartwiseAreas.Claim(binder, partwise);
     }
 

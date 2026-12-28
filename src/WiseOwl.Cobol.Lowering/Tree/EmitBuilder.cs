@@ -109,8 +109,16 @@ public sealed class EmitBuilder
     public AddressOf OutDeclaration(Local local) => new(LocalAt(local), EmitRefKind.Out) { Declares = true, Origin = Current };
     /// <summary>An assignment.</summary>
     public Store Store(EmitPlace place, EmitExpr value) => new(place, value) { Origin = Current };
-    /// <summary>A call; <paramref name="receiver"/> is null for a static method.</summary>
-    public Call Call(MethodTarget target, EmitExpr? receiver, params ImmutableArray<EmitExpr> args) => new(target, receiver, args) { Origin = Current };
+    /// <summary>A call; <paramref name="receiver"/> is null for a static method. An operand the member only examines is examined where it stands (<see cref="InPlaceText"/>).</summary>
+    public Call Call(MethodTarget target, EmitExpr? receiver, params ImmutableArray<EmitExpr> args)
+    {
+        (target, receiver, args) = InPlaceText.Examine(this, target, receiver, args);
+        return new(target, receiver, args) { Origin = Current };
+    }
+
+    /// <summary>The characters of <paramref name="value"/> for a local that holds a sending operand: examined where they stand when that is possible, else the string. The local has the
+    /// type of the result. It is for an operand no store of the statement can reach before the local is read for the last time, or is assigned again.</summary>
+    public EmitExpr ExaminedInPlace(EmitExpr value) => InPlaceText.Read(this, value) ?? value;
     /// <summary>A base call (<see cref="Lowering.Tree.Call.IsBaseCall"/>): <paramref name="method"/>, declared by a base class of <paramref name="self"/>, run on <c>this</c> as declared.</summary>
     public Call BaseCall(ModuleType self, MethodTarget method, params ImmutableArray<EmitExpr> args) => new(method, Load(ThisAt(self)), args) { Origin = Current, IsBaseCall = true };
     /// <summary>A constructor's call of its base class's constructor (<see cref="ConstructorDecl.Base"/>).</summary>

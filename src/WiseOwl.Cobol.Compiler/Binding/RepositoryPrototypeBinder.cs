@@ -134,11 +134,8 @@ internal static class RepositoryPrototypeBinder
         }
         // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.
         foreach (var u in (unit?.SelfAndContainers() ?? []).Where(static u => u.IsFunction))
-        {
-            var signature = binders.SignatureOf(u);
-            resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
+            resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, binders.SignatureOf(u),
                 DefinitionCompiledHere: true) { Definition = u }));   // §2023:8.4.6.6: the element's own definition
-        }
         table.Prototypes.FunctionPrototypesResolved(word => repository.Group.FunctionVisibleAt(word, position)?.Signature, resolved);
     }
 }

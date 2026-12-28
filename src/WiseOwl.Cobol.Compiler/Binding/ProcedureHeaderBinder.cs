@@ -33,8 +33,19 @@ internal enum ProcedureHeaderOwner
 internal readonly record struct HeaderFormal(DataItem Item, int Position, bool ByValue, bool Optional, bool CarrierResident);
 
 /// <summary>A bound procedure division header: its formals in order, and its RETURNING item or null.</summary>
-internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, DataItem? Returning, bool OperandRefused = false)
+internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, DataItem? Returning)
 {
+    /// <summary>A USING operand was refused, with its report: <see cref="Formals"/> lacks it (<see cref="CalleeSignature.FormalsRefused"/>).</summary>
+    public bool FormalsRefused { get; init; }
+
+    /// <summary>The RETURNING operand was refused, with its report: <see cref="Returning"/> is null
+    /// (<see cref="CalleeSignature.ReturningRefused"/>).</summary>
+    public bool ReturningRefused { get; init; }
+
+    /// <summary>An operand names no linkage item, or one that another operand names, so which item was meant, and what the header admits, is not
+    /// known.</summary>
+    public bool OperandRefused => FormalsRefused || ReturningRefused;
+
     /// <summary>A source element with no procedure division.</summary>
     public static readonly ProcedureHeader None = new([], null);
 }
@@ -74,7 +85,7 @@ internal static class ProcedureHeaderBinder
         var shared = parameters.Length == 0 ? SharedNames.None : sharedNames();
         var formals = new List<HeaderFormal>(parameters.Length);
         int pos = 0;
-        bool byValue = false, operandRefused = false;   // an operand that names no linkage item: what the header admits is not known
+        bool byValue = false;
         foreach (var prm in parameters)
         {
             using var _ = edition.At(prm);
@@ -91,7 +102,6 @@ internal static class ProcedureHeaderBinder
 
             string pname = dref.GetText();
             var item = data.Symbols.IdentifyHeaderOperand(linkageRoots, dref);
-            operandRefused |= item is null;
             if (item is null)
                 edition.Error(DiagnosticArms.ProcedureHeaderItemNotLinkageRoot.ProcedureDivisionUsingParameterNotLevel, prefix,
                     WrittenSource.Of(dref), owner);
@@ -121,14 +131,17 @@ internal static class ProcedureHeaderBinder
             // §2023:14.2.3 GR6: the returning item's storage is allocated in the activated element; its value transfers out at
             // termination (GR7).
             returning = data.Symbols.IdentifyHeaderOperand(linkageRoots, rref);
-            operandRefused |= returning is null;
             if (returning is null)
                 edition.Error(DiagnosticArms.ProcedureHeaderItemNotLinkageRoot.ProcedureDivisionReturningItemNotLevel, prefix,
                     WrittenSource.Of(rref), owner);
-            else
-                header.CheckReturning(rref.GetText(), returning, method);   // SR5 / SR6, §2023:13.18.60.3 SR10
+            else if (!header.AdmitReturning(rref.GetText(), returning, method))   // SR5 / SR6, §2023:13.18.60.3 SR10
+                returning = null;
         }
-        return new ProcedureHeader(formals, returning, operandRefused);
+        return new ProcedureHeader(formals, returning)
+        {
+            FormalsRefused = formals.Count != parameters.Length,
+            ReturningRefused = returning is null && pd.returningClause() is not null,
+        };
     }
 
     /// <summary>The ANY LENGTH placement sweep (ISO §2023:13.18.2.3 SR2/SR3/SR4) over <paramref name="candidates"/>, once the

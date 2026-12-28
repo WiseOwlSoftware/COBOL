@@ -233,6 +233,8 @@ public sealed class CorrectlyRoundedDriftTests
             return $"calls a virtual, abstract or interface method ({Describe(callee)}) whose override the IL does not fix, in {Describe(caller)}";
         if (type == typeof(RunUnit) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ArgumentExceptions))
             return null;   // BOUNDARY: a read of the run unit or a raise decides WHETHER a body answers or answers a default, never the bits of a value it returns; ConstantFold runs a body with no run unit (RunUnit.TryRunAmbientFree) and declines one that touches it
+        if (type == typeof(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText) || type == typeof(WiseOwl.Cobol.Runtime.Values.Text.TextCursor))
+            return null;   // BOUNDARY: the characters of an operand where they stand, as the indexer of a string gives them: bytes and bits become characters there, and no number is computed
         if (type.Assembly == Runtime || IsPlant(type)) return FirstFinding(callee, seen, path);
         string key = Key(callee);
         if (Members.ContainsKey(key))

@@ -64,7 +64,7 @@ or implied, is an alphanumeric group item
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
 <!-- /generated:specifics -->
 

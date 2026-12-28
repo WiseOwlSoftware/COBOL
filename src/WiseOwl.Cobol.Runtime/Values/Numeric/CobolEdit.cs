@@ -870,6 +870,13 @@ public static class CobolEdit
         return sb.ToString();
     }
 
+    /// <summary><see cref="FormatSimpleInsertion"/> of an operand examined where it stands: the picture has no more data positions than symbols, so no further character is taken.</summary>
+    /// <param name="source">The characters of the sending operand.</param>
+    /// <param name="mask">The picture of the item.</param>
+    [GeneratedCodeCallable]
+    public static string FormatSimpleInsertionText(ExaminedText source, EditMask mask) =>
+        FormatSimpleInsertion(source.Text(0, Math.Min(source.Length, mask.Picture.Length)), mask);
+
     /// <summary>Whether an alphanumeric-edited or national-edited item's content is one its PICTURE admits (ISO §2023:13.18.40.4 GR15, the format
     /// validation stage of a VALIDATE statement): each simple insertion position holds its insertion character ('B' a space, '0' a zero, '/' a
     /// slant, a PICTURE EDITING character-1 its literal-1, at that literal's width, GR14 'es'), each 'A' position "an alphabetic character" by "the

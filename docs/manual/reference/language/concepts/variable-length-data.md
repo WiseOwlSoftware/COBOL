@@ -196,7 +196,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-SIZE-ERROR-IN-IDENTIFICATION** (determination): an exception condition raised while an arithmetic statement with a SIZE ERROR phrase identifies its operands (COBOL-2002 and later)
 - **D-SRCH-DYN** (determination): which enclosing occurrence bounds a SEARCH of a dynamic-capacity table nested under other tables
 - **D-VGB** (determination): a BY REFERENCE formal's FIXED table stored past the capacity of the argument's dynamic-capacity table creates the occurrences the callee stored into

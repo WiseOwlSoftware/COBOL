@@ -136,7 +136,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-OMITTED-INTRINSIC** (determination): an omitted parameter given to an intrinsic function raises the omitted-argument condition of its element ([§2023:8.4.3.2.4 GR8](../../../../standard/2023/clause-8-4/#8-4-3-2-4-gr8); [§2023:14.9.4.4 GR12](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr12); [§2023:14.9.23.4 GR10](../../../../standard/2023/clause-14-9-23/#14-9-23-4-gr10))
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
 - **VALIDATE** (optional facility): facility
 - **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item

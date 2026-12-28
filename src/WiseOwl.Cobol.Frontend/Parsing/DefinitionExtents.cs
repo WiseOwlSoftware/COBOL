@@ -104,6 +104,10 @@ internal sealed class DefinitionExtents
     public static bool BeginsADefinition(ITokenStream stream, IToken word) => TokenSpan.NextDefault(stream, word.TokenIndex) is { } next
         && (word.Type == CobolLexer.IDENTIFICATION ? next.Type == CobolLexer.DIVISION : KindOpenedBy(word.Type) is not null && next.Type == CobolLexer.DOT);
 
+    /// <summary>Is <paramref name="token"/>, after <paramref name="previous"/>, the PROGRAM-ID of a header paragraph, with or without the period before it that ends its division header? Elsewhere
+    /// the word is written for a name (<c>01 PROGRAM-ID PIC X.</c>), which is the fault there.</summary>
+    internal static bool IsAProgramId(IToken token, IToken? previous) => token.Type == CobolLexer.PROGRAM_ID && previous is null or { Type: CobolLexer.DOT or CobolLexer.DIVISION };
+
     /// <summary>Is <paramref name="rule"/> one that reads a whole definition, its end marker included?</summary>
     public static bool IsADefinition(int rule) => rule is CobolParserCore.RULE_programUnit or CobolParserCore.RULE_nestedProgram or CobolParserCore.RULE_classDefinition
         or CobolParserCore.RULE_factoryParagraph or CobolParserCore.RULE_objectParagraph or CobolParserCore.RULE_interfaceDefinition or CobolParserCore.RULE_methodDefinition;

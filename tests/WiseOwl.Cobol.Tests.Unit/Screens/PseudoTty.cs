@@ -15,7 +15,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// <c>script</c>'s standard input and reads from its standard output the bytes the program wrote to the terminal. The pty
 /// starts with no size, so the shell inside it gives it one (<c>stty rows cols</c>), says the pty's name (<c>tty</c>), by
 /// which <see cref="ResizeDevice"/> resizes it from outside, and then runs the program with <c>TERM=xterm-256color</c> and
-/// without the <c>NO_COLOR</c> of the test's environment.
+/// without the <c>NO_COLOR</c> of the test's environment. When the program ends and leaves the pty without its echo or its line
+/// editing, the shell writes a line about it (<see cref="LeftWithoutLineMode"/>) before its last one.
 /// </summary>
 [SupportedOSPlatform("linux")]
 internal sealed partial class PseudoTty : PseudoTerminal
@@ -28,7 +29,9 @@ internal sealed partial class PseudoTty : PseudoTerminal
         string program = $"env -u NO_COLOR TERM=xterm-256color dotnet {Quoted(assembly)} {arguments}";
         if (standardInput is not null) program += " < " + Quoted(standardInput);
         string shell = string.Create(CultureInfo.InvariantCulture,
-            $"stty rows {size.Lines} cols {size.Columns}; echo \"PTY $(tty).\"; {program}; echo \"PROGRAM ENDED $?\"");
+            $"stty rows {size.Lines} cols {size.Columns}; echo \"PTY $(tty).\"; {program}; ended=$?; ") +
+            // What a program must have given back when it ends: a pty without echo or line editing has a line that says so.
+            $"left=$(stty -a | grep -ow -e -echo -e -icanon); [ -z \"$left\" ] || echo \"{LeftWithoutLineMode}\" $left; echo \"PROGRAM ENDED $ended\"";
         var start = new ProcessStartInfo("script")
         {
             RedirectStandardInput = true,
@@ -73,18 +76,29 @@ internal sealed partial class PseudoTty : PseudoTerminal
     /// <inheritdoc/>
     public override bool WaitForExit() => _tree.Root.WaitForExit(ObservationBudget.UnitMs);
 
+    /// <summary>The start of the line the shell writes when the program left the pty without echo or line editing.</summary>
+    public const string LeftWithoutLineMode = "TERMINAL LEFT WITH";
+
+    /// <summary>Send the program a signal from outside, as <c>kill</c> does: the process in this pty that is <c>dotnet</c>.</summary>
+    public void Signal(string signal) => RunOutside("pkill", "-" + signal, "-t", NameOfDevice()["/dev/".Length..], "-x", "dotnet");
+
     /// <summary>Give the pty another size from outside, as a terminal window that is resized does: the foreground of the pty
     /// gets the signal of a changed window.</summary>
-    protected override void ResizeDevice(TerminalSize size)
+    protected override void ResizeDevice(TerminalSize size) => RunOutside("stty", "-F", NameOfDevice(),
+        "rows", size.Lines.ToString(CultureInfo.InvariantCulture), "cols", size.Columns.ToString(CultureInfo.InvariantCulture));
+
+    private string NameOfDevice()
     {
         string? name = null;
         if (!WaitUntil(() => (name = NameOfPty().Match(Received) is { Success: true } match ? match.Groups[1].Value : null) is not null))
             throw new InvalidOperationException("the shell in the pty did not say the pty's name:\n" + Shown());
-        var stty = new ProcessStartInfo("stty") { UseShellExecute = false };
-        foreach (string argument in (string[])["-F", name!, "rows", size.Lines.ToString(CultureInfo.InvariantCulture), "cols", size.Columns.ToString(CultureInfo.InvariantCulture)])
-            stty.ArgumentList.Add(argument);
-        ProcessObservation observed = ProcessObserver.ObserveOrThrow(stty);
-        if (observed.ExitCode != 0) throw new InvalidOperationException($"stty could not resize {name}: {observed.Stderr}");
+        return name!;
+    }
+
+    private static void RunOutside(string command, params string[] arguments)
+    {
+        ProcessObservation observed = ProcessObserver.ObserveOrThrow(new ProcessStartInfo(command, arguments) { UseShellExecute = false });
+        if (observed.ExitCode != 0) throw new InvalidOperationException($"{command} {string.Join(' ', arguments)} ended with {observed.ExitCode}: {observed.Stderr}");
     }
 
     [GeneratedRegex(@"PTY (/dev/[a-z0-9/]+)\.")]

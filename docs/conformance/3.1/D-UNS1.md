@@ -6,7 +6,7 @@
   the same as if the data items shared no part of their respective storage areas"*) so the overlap is undefined even
   then. **WiseOwl COBOL examines identifier-1 as it stands before each receiving area:** the characters of the sending
   item are read from storage again before every receiving area after the first, so an earlier area's INTO, DELIMITER IN
-  and COUNT IN stores into the sender's storage (the same record, a REDEFINES view, a level-66 alias, a BASED item or a
+  and COUNT IN stores into the sender's storage (the same record, a REDEFINES view, a level-66 alias, the same external record or external file described under another name, a BASED item or a
   LINKAGE item passed twice by reference) change what the later areas see. Nothing is snapshotted at initiation except
   the pointer's starting value and, for a fixed-length sender, its size; a variable-length sender is re-read at its current
   extent, and a subscript or reference modifier inside the sender is evaluated again with the re-read. No diagnostic is

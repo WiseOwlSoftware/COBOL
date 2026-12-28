@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// "shall not contain a BASED clause or a REDEFINES clause" (<see cref="AdmitFormal"/>).</item>
 /// <item><b>SR5</b>, the RETURNING item's entry shall not contain a BASED or REDEFINES clause; <b>SR6</b>, it shall
 /// not be the same as a formal; and it shall not be an index data item, except a method's
-/// (<see cref="CheckReturning"/>).</item>
+/// (<see cref="AdmitReturning"/>).</item>
 /// <item><b>§2023:14.2.1</b>, OPTIONAL is printed only in the BY REFERENCE alternative (<see cref="OptionalNeedsByReference"/>).</item>
 /// </list>
 /// One instance screens one header; the level-01/77-in-the-LINKAGE-SECTION half of SR1 / SR5 is the caller's, because
@@ -60,8 +60,9 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     /// rule widens for a program or a function. For a method (<paramref name="method"/>) §2023:9.3.6 rule 6 does ("If the
     /// invocation specifies a returning item and the returning item is usage … INDEX"; §2014:9.3.6 rule 6), and at every
     /// edition the PROPERTY clause defines a GET method of an index item as one whose header has
-    /// <c>RETURNING LS-data-name</c> (§2002:13.16.40.3 GR1, §2023:13.18.42.4 GR1).</summary>
-    public void CheckReturning(string written, DataItem item, bool method)
+    /// <c>RETURNING LS-data-name</c> (§2002:13.16.40.3 GR1, §2023:13.18.42.4 GR1). Returns false when the item shall not be admitted: it is
+    /// a formal parameter too.</summary>
+    public bool AdmitReturning(string written, DataItem item, bool method)
     {
         if (!method) ReturningIndexItem(edition, item, $"{where}: RETURNING item '{written}'");
         if (item.RedefinesTargetName is not null)
@@ -71,8 +72,9 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
             Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemNotContainBasedClause.With(where, written));
             item.IsBased = false;
         }
-        if (_formals.Contains(item))
-            Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemAlsoFormalParameterData.With(where, written));
+        if (!_formals.Contains(item)) return true;
+        Refuse(DiagnosticArms.ProcedureHeaderParameter.ReturningItemAlsoFormalParameterData.With(where, written));
+        return false;
     }
 
     /// <summary>No index data item in the RETURNING phrase of a program's or function's procedure division header (a

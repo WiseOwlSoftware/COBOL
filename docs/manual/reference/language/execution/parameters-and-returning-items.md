@@ -167,7 +167,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-GROUP-ELEMENTARY-MATCH** (determination): an alphanumeric group and an elementary alphanumeric item of the same length, argument and parameter of a method, BY REFERENCE
 - **D-MCS-ARG** (determination): a message-tag argument is checked like a pointer
 - **D-NATIONAL-ARGUMENT** (determination): a national item and an alphanumeric item opposite each other in a CALL without a prototype ([§2023:14.8.2.3.2 GR1](../../../../standard/2023/clause-14-8/#14-8-2-3-2-gr1), [§2023:14.2.3 GR8](../../../../standard/2023/clause-14-2/#14-2-3-gr8))
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-RP1** (determination): restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature
 - **RETURNING-MISMATCH** (determination): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking off in either element
 - **DOC-A.1-161** (Annex A.1, implementor-defined): REPOSITORY paragraph — how the external repository and the class-specifier determine which class is used
