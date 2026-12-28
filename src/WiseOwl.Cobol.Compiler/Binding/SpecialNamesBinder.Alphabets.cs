@@ -96,6 +96,7 @@ public sealed partial class SpecialNamesBinder
         // too, so it must be told it names nothing rather than that the range's class forbids a phrase it never was.
         if (!IsAlphabetName(alphabetName))
         {
+            if (WrittenAlphabet(written).DeclarationRefused) return null;   // its ALPHABET clause reported
             Edition.Error(DiagnosticArms.RangeAlphabetUndeclared.AfterThroughPhraseAlphabetName1, where, alphabetNameWritten);
             return null;
         }
@@ -126,11 +127,11 @@ public sealed partial class SpecialNamesBinder
                         alphabetNameWritten, nd.Phrase);
                     return null;
                 }
-                return RangeCollationOf(alphabetName, nd);
+                return nd.Incomplete ? null : RangeCollationOf(alphabetName, nd);
             }
         }
         else if (_host.Symbols.Identify(written, NameClasses.Alphabet, report: true)?.Symbol is { } ad)
-            return RangeCollationOf(alphabetName, ad);
+            return ad.Incomplete ? null : RangeCollationOf(alphabetName, ad);
         // The name is an alphabet (the type test above) but not in this class's domain, so it is declared in the
         // other one: SR3 sentence 2's violation, told apart from a word that is no alphabet at all so the message
         // names the rule the program actually broke.
@@ -289,8 +290,8 @@ public sealed partial class SpecialNamesBinder
                 return;
         }
 
-        if (AlphabetLiteralPhrase(name, def, national: false) is { } table)
-            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, table, null, "literal-phrase"));
+        if (AlphabetLiteralPhrase(name, def, national: false) is { } phrase)
+            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.Alphanumeric, phrase.Table, null, "literal-phrase", Incomplete: phrase.Incomplete));
     }
 
     /// <summary>A LOCALE sequence's run-time citation at the edition in force, or null where it is COBOL-2023's, the text the runtime's
@@ -387,12 +388,13 @@ public sealed partial class SpecialNamesBinder
     /// <para>SR14 b4/c4 ("<i>The number of characters specified shall not exceed the number of characters in the
     /// native … character set</i>") needs no separate check: SR14 a makes every specified character distinct, and
     /// distinct characters of a set cannot outnumber the set. Enforcing a) enforces it.</para></remarks>
-    /// <returns>The table, or null when the phrase specified nothing (every operand failed its syntax rule and the
+    /// <returns>The table, and whether a part of the phrase was refused and is missing from it; null when the phrase specified nothing (every operand failed its syntax rule and the
     /// diagnostics are already reported).</returns>
-    private CollatingTable? AlphabetLiteralPhrase(string name, Core.AlphabetDefinitionContext def, bool national)
+    private (CollatingTable Table, bool Incomplete)? AlphabetLiteralPhrase(string name, Core.AlphabetDefinitionContext def, bool national)
     {
         var rules = LiteralPhraseRules.Alphabet(name, national);
         string what = rules.What;
+        int errorsBefore = Edition.ErrorCount;
         var pos = new Dictionary<char, int>();
         var specOrder = new List<char>();       // every specified character in source order (the GR8/GR9 tie rules)
         var repByPos = new List<char>();        // per position: the FIRST character DEFINED there (§2023:15.15.4 RV2 / GR7 k6)
@@ -464,7 +466,7 @@ public sealed partial class SpecialNamesBinder
         // The sparse arrays and the §2023:12.3.7.4 GR8/GR9 extremes: CollatingTable.Build, the one place either is
         // computed, shared with the implementor code-name arm (GR7 i/j) which walks a code page instead of a
         // clause. This method carries no copy of its own of the extremes rule.
-        return CollatingTable.Build(pos, specOrder, repByPos, next);
+        return (CollatingTable.Build(pos, specOrder, repByPos, next), Incomplete: Edition.ErrorCount > errorsBefore);
     }
 
     /// <summary>A character named in a diagnostic: its literal form when it is printable, else its U+ code point.</summary>
@@ -536,8 +538,8 @@ public sealed partial class SpecialNamesBinder
                     codeName.Name, CodeName: codeName));
                 return;
         }
-        if (AlphabetLiteralPhrase(name, def, national: true) is { } table)
-            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, table, null, "literal-phrase"));
+        if (AlphabetLiteralPhrase(name, def, national: true) is { } phrase)
+            _host.Symbols.Configuration.Declare(word, new AlphabetDef(CodedSetClass.National, phrase.Table, null, "literal-phrase", Incomplete: phrase.Incomplete));
     }
 
     /// <summary>The ALPHABET clause's view of <see cref="LiteralPhraseOperand"/>: the operands of one alphabet

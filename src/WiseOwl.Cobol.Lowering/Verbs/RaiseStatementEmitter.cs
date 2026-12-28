@@ -67,8 +67,8 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
                 "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 GR1)")))]);
     }
 
-    /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the F4 declarative if one matches (GR14; GR3: F4 replaces the F1/F3 tiers for object
-    /// raises), and in every no-match/complete case continue with the next statement: a RAISE of an object is never fatal by itself.</summary>
+    /// <summary>RAISE identifier-1 (ISO §2023:14.9.29.4 GR2; §2023:14.6.13.1.5): set EXCEPTION-OBJECT, run the WHEN OTHER phrase of an active exception-checking PERFORM or the F4 declarative
+    /// that matches (<see cref="ConditionRaiseEmitter.SelectObject"/>; §2023:14.9.49.4 GR3: F4 replaces the F1/F3 tiers for object raises), and in every no-match/complete case continue with the next statement: a RAISE of an object is never fatal by itself.</summary>
     public Lowered EmitRaiseObject(BoundRaiseObject ro)
     {
         var b = B;
@@ -78,7 +78,7 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetObject, RunUnitNodes.Exceptions(b), b.Convert(ctx.Tree!.Places.Read(ro.Source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))),
             "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal(NameStems.RaiseResult.At(id), Int);
-        body.Add(b.LocalDecl(r, raises.ObjectDispatch(b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(b)))));
+        body.AddRange(raises.SelectObject(r, () => b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(b))));
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path is the normal exit
         // (GR2: never fatal by itself).

@@ -120,11 +120,12 @@ public sealed class CobolSizeError : CobolFatalException
     [GeneratedCodeCallable]
     public bool IsProhibitedInexact { get; private init; }
 
-    /// <summary>Does an arithmetic statement with no SIZE ERROR phrase take this condition: its name is one of <paramref name="names"/>, the conditions whose checking is enabled, or it
-    /// is §2023:14.7.4.3 GR7's (<see cref="IsProhibitedInexact"/>), which keeps the resultant whether or not checking is enabled? The filter of the statement's catches.</summary>
+    /// <summary>Does an arithmetic statement with no SIZE ERROR phrase take this condition: its name is one of <paramref name="names"/>, the conditions whose checking is enabled?
+    /// The filter of the statement's catches. The inexact value of ROUNDED MODE IS PROHIBITED (<see cref="IsProhibitedInexact"/>) is EC-SIZE-TRUNCATION and is taken with it alone;
+    /// where that name is not enabled the condition is not raised, and only the store of the resultant is left out.</summary>
     /// <param name="names">The exception-names (<see cref="ExceptionNameList"/>).</param>
     [GeneratedCodeCallable]
-    public bool IsTakenBy(string names) => IsProhibitedInexact || ExceptionNameList.Contains(names, EcName);
+    public bool IsTakenBy(string names) => ExceptionNameList.Contains(names, EcName);
 
     /// <summary>The one raise of §2023:14.7.4.3 rule 7: "If the PROHIBITED phrase is specified, and the
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception

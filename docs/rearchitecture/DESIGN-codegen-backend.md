@@ -81,6 +81,8 @@ The framework `MetadataReference` set is built once and cached (`static readonly
 in `RoslynBackend.cs`) and reused by every compile. Packaging (runtimeconfig + runtime-dll deploy) lives outside the
 compile path, in `AssemblyPackager`, so the `RoslynBackend.Compile` step is pure compilation with no packaging/deploy
 side effects — its only writes are the emitted assembly itself and the failed-emit cleanup of that partial output.
+The `runtimeconfig.json` sets `System.GC.Concurrent` to false (`AssemblyPackager.WriteRuntimeConfig` gives the reason, and
+`Sdk.props` sets the same for a `.cobproj`): the time of a deep recursion then follows its depth, not the square of it.
 
 **Output kind (DESIGN-external-repository §7.2):** a compilation group with a main program — its first
 top-level PROGRAM definition, `ModuleRegistrarEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is

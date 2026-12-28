@@ -599,8 +599,11 @@ internal sealed class ObjectClassNames
     // ---- a name a symbol carries -------------------------------------------------------------------------------------
 
     /// <summary>The class an object-reference description names (its <see cref="ObjectRefDescriptor.Name"/>, the table key the
-    /// description was resolved to where it was written), or null.</summary>
-    internal OoClassSymbol? ClassOf(ObjectRefDescriptor described) => described.Name is { } n ? ClassKeyed(n) : null;
+    /// description was resolved to where it was written), or null. ACTIVE-CLASS written in a parameterized class definition that is bound as itself names that
+    /// definition: it is in no name lookup (it creates no class, §2023:12.3.8.4 GR1), and its methods are bound, where an ACTIVE-CLASS item and SELF are of the class
+    /// that contains the statement (§2023:13.18.60.4 GR22e, §2023:14.9.23.3 SR4 c), d)).</summary>
+    internal OoClassSymbol? ClassOf(ObjectRefDescriptor described) => described.Name is not { } n ? null
+        : ClassKeyed(n) ?? (described.IsActiveClass ? _table.ParameterizedClass(NameKeys.Key(n)) : null);
 
     /// <summary>The interface an object-reference description names, or null.</summary>
     internal OoInterfaceSymbol? InterfaceOf(ObjectRefDescriptor described) => described.Name is { } n ? InterfaceKeyed(n) : null;
@@ -608,15 +611,8 @@ internal sealed class ObjectClassNames
     /// <summary>The class or interface a table key <paramref name="name"/> names (an object-reference description's), printed for a diagnostic: its definition's <see cref="OoClassSymbol.DisplayName"/> or
     /// <see cref="OoInterfaceSymbol.DisplayName"/>, never the key, which below 2023 may hold a private-use stand-in; the key itself
     /// when it names neither.</summary>
-    internal string DisplayNameOf(string name) => ClassKeyed(name)?.DisplayName ?? InterfaceKeyed(name)?.DisplayName ?? name;
-
-    /// <summary>The unexpanded parameterized class an ACTIVE-CLASS description written inside it names (its containing class,
-    /// <see cref="ObjectRefDescriptor.ActiveClass"/>): it is in no name lookup (it creates no class), but its
-    /// bodies bind as themselves and SELF there is described by it.</summary>
-    internal OoClassSymbol? SkeletonOf(ObjectRefDescriptor described) =>
-        described.IsActiveClass && described.Name is { } n
-            ? _table.ParameterizedClasses.FirstOrDefault(c => NameKeys.Key(c.Name) == NameKeys.Key(n))
-            : null;
+    internal string DisplayNameOf(string name) => ClassKeyed(name)?.DisplayName ?? InterfaceKeyed(name)?.DisplayName
+        ?? _table.ParameterizedClass(NameKeys.Key(name))?.DisplayName ?? name;
 
     /// <summary>A class of the group or an imported one by its table key, or the standard class BASE (ISO §2023:16.1) by its own, which is no word's
     /// (<see cref="OoStandardClasses.BaseIdentity"/>): what the word means is its specifier's question (<see cref="Specified"/>).</summary>

@@ -547,7 +547,9 @@ exitStatement
     // EXIT PROGRAM [RAISING …] (ISO §2023:14.9.14 Format 2, the RAISING tail re-raises in the activator; archaic-
     // flagged in 2023, parsed at every edition and binder-gated). The METHOD/FUNCTION forms share the tail
     // syntactically (Formats 3/4).
-    : EXIT ( PROGRAM raisingPhrase? | PERFORM CYCLE? | SECTION | PARAGRAPH | methodKeyword raisingPhrase? | FUNCTION raisingPhrase? )?
+    // EXIT_PERFORM is the PERFORM that follows an EXIT (ExitPerformRewriter): no statement begins with it, so no decision
+    // carries the EXIT of format 1 and an inline PERFORM beside the EXIT PERFORM of format 3.
+    : EXIT ( PROGRAM raisingPhrase? | EXIT_PERFORM CYCLE? | SECTION | PARAGRAPH | methodKeyword raisingPhrase? | FUNCTION raisingPhrase? )?
     ;
 
 // ==========================================

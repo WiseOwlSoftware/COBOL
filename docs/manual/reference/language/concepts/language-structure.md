@@ -142,6 +142,7 @@ more than three
 - [COBOL2632](../../../../reference/diagnostics/cobol2632/) (error): A period is not followed by a space, so it is not a separator period.
 - [COBOL2633](../../../../reference/diagnostics/cobol2633/) (error): A literal's opening delimiter is not immediately preceded by a space, left parenthesis or opening pseudo-text…
 - [COBOL2995](../../../../reference/diagnostics/cobol2995/) (error): A right parenthesis closes no left parenthesis.
+- [COBOL2997](../../../../reference/diagnostics/cobol2997/) (error): A separator period stands before the end of its sentence, entry or header, whose format goes on with the word after it.
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL5704](../../../../reference/diagnostics/cobol5704/) (error): Internal: no rule of the lexer matches the source text here (a compiler defect: every lexer mode is total).
 - [COBOL5842](../../../../reference/diagnostics/cobol5842/) (error): An embedded-language block, EXEC language-name, has no END-EXEC before the separator period that ends its sentence.

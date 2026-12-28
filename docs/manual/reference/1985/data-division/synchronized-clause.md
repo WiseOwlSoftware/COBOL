@@ -104,8 +104,7 @@ binary item costs no extra operations, and the clause moves nothing:
   has the same size and the same image on external media as without the clause. `05 A PIC X`, `05 B PIC 9(4) COMP
   SYNC`, `05 C PIC X` is a 4-byte group.
 - **DOC-A.1-7**: WiseOwl COBOL specifies no automatic alignment (GR9), so items without the clause are not aligned either.
-- **DOC-A.1-196**: WiseOwl COBOL has no rule for synchronizing the records of a file (GR10, listed above as not
-  supported). A record is written and read as its own image.
+- **DOC-A.1-196**: WiseOwl COBOL has no rule for synchronizing the records of a file (GR10). A record is written and read as its own image.
 
 The compiler still records which form of the clause each item carries.
 <!-- /hand:specifics -->

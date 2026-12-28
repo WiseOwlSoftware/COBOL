@@ -68,8 +68,8 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program writes its Procedure Division words and a data-name in lowercase letters. Outside nonnumeric literals each
-lowercase letter is equivalent to its uppercase letter, so `greeting` names the item declared as `GREETING`
+The program writes its Procedure Division words and a data-name in lowercase letters. Outside nonnumeric literals
+and some PICTURE symbols each lowercase letter is equivalent to its uppercase letter, so `greeting` names the item declared as `GREETING`
 ([§1985:III.2 p331](../../../../standard/1985/section-iii/#iii-2-p331)). Inside a nonnumeric literal any character of
 the computer's character set may appear, and lowercase letters keep their case
 ([§1985:IV.4.1 p1](../../../../standard/1985/section-iv/#iv-4-1-p1)).

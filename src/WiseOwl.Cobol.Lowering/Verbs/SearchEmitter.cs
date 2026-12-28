@@ -186,7 +186,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // §2023:14.9.37.4 GR3b: identifier-2 is incremented with the search index, so an object-property identifier-2 is SET with each
         // increment, before the next WHEN evaluation can read it.
         if (s.AlsoVaried is { } also)
-            list.AddRange(brackets.Receive(also, () => set.AugmentSetTarget(also, down: false, new NumX(b.Constant(new PrimitiveType(Primitive.Int32), 1), 0), "SEARCH VARYING")));
+            list.AddRange(brackets.Receive(also, () => set.AugmentSetTarget(also, new BoundNumLiteral("1"), "SEARCH VARYING")));
         // The new value is judged against both bounds (§2023:14.9.37.4 GR4; §1985:VI.6.22.4 GR2b words it the same). From 2002 the
         // start test admitted only an index at or above 1, so after an increment the lower half cannot hold and is not emitted; at
         // COBOL-85 an index that started below 0 is still below 1 after the increment and ends the search.

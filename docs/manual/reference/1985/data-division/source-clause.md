@@ -32,8 +32,10 @@ editing it by the printable item's picture. A program uses SOURCE to print its o
 The general format is [§1985:XIII.3.18.2](../../../../standard/1985/section-xiii/#xiii-3-18-2).
 
 **What identifier-1 may be.** Identifier-1 may be defined in any section of the Data Division. If it is an item of the
-Report Section, it must be PAGE-COUNTER, LINE-COUNTER or a sum counter of the same report as the SOURCE clause
-([§1985:XIII.3.18.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr1)).
+Report Section, it must be PAGE-COUNTER, LINE-COUNTER or a sum counter, and a sum counter must be part of the same
+report as the SOURCE clause ([§1985:XIII.3.18.3 SR1](../../../../standard/1985/section-xiii/#xiii-3-18-3-sr1)). The PAGE-COUNTER or
+LINE-COUNTER of another report must be qualified by that report's name
+([§1985:XIII.3.5.5 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr3), [§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3)).
 
 **An implicit MOVE.** Identifier-1 is the sending item of an implicit MOVE statement that the RWCS executes to move its
 content to the printable item, so identifier-1 must be a legal sending item of a
@@ -42,8 +44,9 @@ item moved to a numeric edited printable item is edited; an alphanumeric item is
 
 **When the move happens.** The RWCS formats the print lines of a report group just before it presents the group, and
 that is when it executes the implicit MOVE statements of the group's SOURCE clauses ([§1985:XIII.3.18.4 GR1](../../../../standard/1985/section-xiii/#xiii-3-18-4-gr1)). The value
-printed is the value the item holds at that moment, not when the GENERATE statement began. For a control footing the
-[TYPE clause](../type-clause/) supplies the prior value of a control item instead
+printed is the value the item holds at that moment, not when the GENERATE statement began. A control footing,
+and at TERMINATE the report footing, instead prints the prior value of a control item (see the
+[TYPE clause](../type-clause/))
 ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13)).
 <!-- /hand:rules -->
 
@@ -57,6 +60,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
+- **D-INCREMENT** (determination): the arithmetic of a value that the standard increments or sets without naming a statement ([§2023:14.9.28.4 GR13](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13), [§2023:14.9.22.4 GR12](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr12), [§2023:14.9.37.4 GR3](../../../../standard/2023/clause-14-9-37/#14-9-37-4-gr3), [§2023:14.9.48.4 GR6](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr6))
 - **SUM-CATEGORY** (determination): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
 - **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->

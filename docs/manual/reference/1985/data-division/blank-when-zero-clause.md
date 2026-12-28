@@ -11,8 +11,8 @@ Defined in Nucleus module ([§1985:VI.5.4](../../../../standard/1985/section-vi-
 ## Purpose
 
 <!-- hand:purpose -->
-The BLANK WHEN ZERO clause makes a numeric or numeric edited item show spaces when its value is zero. A report or a
-screen uses it to leave a column empty instead of printing `000` or `0.00`.
+The BLANK WHEN ZERO clause makes a numeric or numeric edited item show spaces when its value is zero. A report
+uses it to leave a column empty instead of printing `000` or `0.00`.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -31,7 +31,9 @@ The general format is [§1985:VI.5.4.2](../../../../standard/1985/section-vi-5/#
 **Where the clause may appear.** You write BLANK WHEN ZERO only on an elementary item whose picture is numeric or
 numeric edited ([§1985:VI.5.4.3 SR1](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr1)). The item's usage must be
 DISPLAY, whether you write USAGE IS DISPLAY or leave the usage to its default
-([§1985:VI.5.4.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr2)).
+([§1985:VI.5.4.3 SR2](../../../../standard/1985/section-vi-5/#vi-5-4-3-sr2)). The
+picture must not use the asterisk as its zero suppression symbol
+([§1985:VI.5.9.3 SR7](../../../../standard/1985/section-vi-5/#vi-5-9-3-sr7)).
 
 **What the clause does.** When the value of the item is zero, the item contains nothing but spaces
 ([§1985:VI.5.4.4 GR1](../../../../standard/1985/section-vi-5/#vi-5-4-4-gr1)). A numeric picture with the clause makes

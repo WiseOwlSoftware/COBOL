@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;        // PicInfo / Usage / UsageFamilies
 using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Expressions;          // SoleOperand
 using WiseOwl.Cobol.Frontend.Parsing;              // CobolParserCore
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -95,10 +96,11 @@ internal static class NativeArithmeticOperations
         && facts.IntrinsicOf((ParserRuleContext)node) is { Type: IntrinsicType.Numeric or IntrinsicType.Integer };
 
     /// <summary>Whether the expression is an arithmetic operation: it carries an operator, or it is a sole operand that a
-    /// relation or EVALUATE compares, or it is an arithmetic argument of a function.</summary>
+    /// relation or EVALUATE compares, or it is an arithmetic argument of a function. One that consists of a numeric or integer
+    /// function alone is that function, which is the operation (<see cref="IsArithmeticFunction"/>): the operators of its arguments
+    /// are not the expression's, and a position that takes it as the identifier it is (the SOURCE clause) binds no expression.</summary>
     internal static bool IsOperation(CobolParserCore.ArithmeticExpressionContext expression, IOperandFacts facts) =>
-        HasOperator(expression)
-        || expression.Parent switch
+        !IsFunctionAlone(expression, facts) && (HasOperator(expression) || expression.Parent switch
         {
             CobolParserCore.FunctionArgumentContext arg => IsArithmeticOperand(arg, facts),
             CobolParserCore.ValueOperandContext { Parent: CobolParserCore.ComparisonOperandContext compared } =>
@@ -106,7 +108,11 @@ internal static class NativeArithmeticOperations
             CobolParserCore.ValueOperandContext { Parent: CobolParserCore.EvaluateSubjectContext
                 or CobolParserCore.EvaluateWhenItemContext or CobolParserCore.ValueRangeContext } => true,
             _ => false,
-        };
+        });
+
+    private static bool IsFunctionAlone(CobolParserCore.ArithmeticExpressionContext expression, IOperandFacts facts) =>
+        SoleOperand.Primary(expression) is { } primary
+        && ((ParserRuleContext?)primary.functionCall() ?? primary.dataReference()) is { } reference && IsArithmeticFunction(reference, facts);
 
     /// <summary>Whether a comparison operand is compared: the operand of a relation, of an abbreviated relation or of a sign
     /// condition (§2002:8.8.4.1.1.3 and §2002:8.8.4.1.6 compare it with a value). The class condition and the omitted-argument

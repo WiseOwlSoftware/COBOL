@@ -126,10 +126,10 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- The option [`--flag-extensions`](../../../command-line/#--flag-extensions) warns
+- The option [`--flag-extensions`](../../../command-line/#flag-extensions) warns
   ([COBOL2894](../../../../reference/diagnostics/cobol2894/)) at every use of a nonstandard extension the compiler
   accepts.
-- [`--conformance-checking`](../../../command-line/#--conformance-checking) turns the parameter, returning-item and
+- [`--conformance-checking`](../../../command-line/#conformance-checking) turns the parameter, returning-item and
   interface checks on or off.
 - WiseOwl COBOL reserves these words at every edition for extensions: `COMP-1` to `COMP-5`, `COMPUTATIONAL-1` to
   `COMPUTATIONAL-5`, `END-JSON`, `END-XML`, `ENTRY`, `JSON` and `XML` (**D-RW1**). With `--std 2023`, the

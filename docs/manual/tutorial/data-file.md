@@ -18,7 +18,7 @@ Make an empty directory named `stock`, and work in it.
 
 ## Store the items
 
-Three programs of the application use the same record, so its description stands in a file of its own, a copybook. Save it as `item.cpy`:
+Four programs of the application use the same record, so its description stands in a file of its own, a copybook. Save it as `item.cpy`:
 
 ```cobol title="item.cpy"
        01 ITEM-RECORD.
@@ -155,7 +155,7 @@ What the program does:
   calculates with it. `ACCESS MODE IS RANDOM` lets
   the program write them in any order.
 - Each file has a FILE STATUS item. After every statement for the file it holds the I-O status: `00` is success, and `10` is the end of the file.
-- After the loop the status must be `10`. Another one means that a line could not be read, such as one longer than the 80 characters of `ITEM-LINE`.
+- After the loop the status must be `10`. Another one means that a line could not be read whole, such as one longer than the 80 characters of `ITEM-LINE`.
 - `UNSTRING` takes the line apart at the commas. Each text item is as long as the line, so nothing is lost here. `ON OVERFLOW` is taken when the
   line has a sixth part.
 - `TEST-NUMVAL` returns 0 for a text that is a number. Test text from outside before `NUMVAL` converts it.

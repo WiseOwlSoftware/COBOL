@@ -510,6 +510,11 @@
       "changedIn": 2023
     },
     {
+      "id": "sum-addends-are-totalled-separately",
+      "vcrRow": "7.164",
+      "changedIn": 2002
+    },
+    {
       "id": "sum-additions-in-dependency-order",
       "vcrRow": "7.87",
       "changedIn": 2002
@@ -1253,6 +1258,7 @@
     "COBOL2994",
     "COBOL2995",
     "COBOL2996",
+    "COBOL2997",
     "COBOL3146",
     "COBOL3317",
     "COBOL3318",
@@ -1765,6 +1771,7 @@
     66,
     69,
     70,
+    71,
     72,
     73,
     74,
@@ -2679,19 +2686,6 @@
       ]
     },
     {
-      "name": "FixedFormRecord",
-      "parameters": [
-        {
-          "name": "file",
-          "optional": false
-        },
-        {
-          "name": "layouts",
-          "optional": false
-        }
-      ]
-    },
-    {
       "name": "GivingForm",
       "parameters": [
         {
@@ -2699,7 +2693,11 @@
           "optional": false
         },
         {
-          "name": "layouts",
+          "name": "givingLayouts",
+          "optional": false
+        },
+        {
+          "name": "sortLayouts",
           "optional": false
         },
         {
@@ -2966,6 +2964,23 @@
         },
         {
           "name": "file",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "UsingRecord",
+      "parameters": [
+        {
+          "name": "file",
+          "optional": false
+        },
+        {
+          "name": "layouts",
+          "optional": false
+        },
+        {
+          "name": "fixedForm",
           "optional": false
         }
       ]

@@ -159,6 +159,11 @@ internal sealed class ProgramClassEmitter
                     CallCrossing.VarGroup => b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty)),
                     _ => dataEmitter.UnboundFormalCarrierNode(f.Item, Math.Max(1, f.Item.ImageWidth)),
                 };
+                if (EmitTypeText.Is(value, Primitive.String) && seed is not Constant)
+                {
+                    members.Add(b.Stamp(new FieldDecl(f.UnboundField, value, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], seed)));
+                    seed = b.Load(b.FieldAt(null, new FieldRef(self, f.UnboundField, value, true)));
+                }
                 members.Add(b.Stamp(new FieldDecl(f.CarrierField, cell, Nullability.Oblivious, false, false, Visibility.Private, [],
                     b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(value), null, seed))) with { Comments = [Note(b, carrierNote)] });
                 // the argument's storage area this formal occupies, passed on by a forward (ISO §2023:14.2.3 GR8)

@@ -104,7 +104,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return RetryAttempt.InRunUnit(FileStatusCode.PermanentError); }
         if (holdings.Unlistable) return RetryAttempt.InRunUnit(FileStatusCode.PermissionDenied);
         if (!holdings.Any) return null;
-        int? own = registry.Transactions.Journals.Of(c.HostPath)?.Id;
+        long? own = registry.Transactions.Journals.Of(c.HostPath)?.Id;
         return holdings.Live.All(h => h.Id == own)
             ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);

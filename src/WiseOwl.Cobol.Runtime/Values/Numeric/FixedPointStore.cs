@@ -72,6 +72,23 @@ public static class FixedPointStore
             ? value.ToUnscaledBits(receiver.FractionScale, mode, 8 * receiver.StorageLength) : value.ToUnscaled(receiver.FractionScale, mode), receiver);
     }
 
+    /// <summary>The unchecked store of an exact value (<see cref="CobolExact"/>), truncated: every digit of it, on whichever form holds it.</summary>
+    internal static Int128 Store(CobolExact value, in NumProfile receiver)
+    {
+        const CobolRounding Mode = CobolRounding.Truncation;
+        if (HoldsPastInt128(receiver)) return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, Mode, checkedTransfer: false));
+        return Commit(receiver.Truncation == NumericTruncation.BinaryCapacity
+            ? value.ToUnscaledBits(receiver.FractionScale, Mode, 8 * receiver.StorageLength) : value.ToUnscaled(receiver.FractionScale, Mode, checkedTransfer: false), receiver);
+    }
+
+    /// <summary>The checked store of an exact value, truncated: a value the item has no room for raises EC-SIZE-TRUNCATION.</summary>
+    internal static Int128 StoreOrRaise(CobolExact value, in NumProfile receiver)
+    {
+        const CobolRounding Mode = CobolRounding.Truncation;
+        if (HoldsPastInt128(receiver)) return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, Mode, checkedTransfer: true));
+        return TryCommit(value.ToUnscaled(receiver.FractionScale, Mode, checkedTransfer: true), receiver, out Int128 stored) ? stored : throw SizeTruncation(receiver);
+    }
+
     /// <summary>Stores a binary64: the value its <paramref name="kind"/> converts to (<see cref="CobolFloat.ConvertsExactly"/>: its exact expansion, or its
     /// shortest decimal), of any size, landed unchecked. A NaN or an infinity has no digits and stores zero (docs/conformance DOC-A.1-70).</summary>
     /// <param name="value">The value to store.</param>

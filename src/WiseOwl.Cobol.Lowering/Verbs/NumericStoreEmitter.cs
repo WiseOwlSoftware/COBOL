@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -44,17 +45,30 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         return StoreNodes(target, value, mode);
     }
 
-    /// <summary>The place's content plus or minus <paramref name="amount"/>, stored back unchecked: the addition of a statement that is no arithmetic
-    /// statement (SET UP or DOWN BY, a PERFORM VARYING augment, the TALLYING counters of INSPECT and UNSTRING). A sum past the native carrier lands with every
-    /// digit the place can use, as an arithmetic statement's does.</summary>
-    public ImmutableArray<EmitStmt> StoreSum(Place target, string op, NumX amount)
+    /// <summary>The addition of a statement that is no arithmetic statement, <paramref name="amount"/> added to the content of <paramref name="target"/>: the item PERFORM
+    /// VARYING or SEARCH VARYING varies. Its rules say that the item "is incremented" (§2023:14.9.28.4 GR13, §2023:14.9.37.4 GR3) and name no statement
+    /// (docs/conformance D-INCREMENT): it is <c>ADD amount TO target</c> with neither a ROUNDED nor a SIZE ERROR phrase, by the sum of that statement
+    /// (<see cref="NumericRenderer.SumInto(Place, string, NumX, in ReceiverContext)"/>) and, under ARITHMETIC IS STANDARD, by the arithmetic its two operands give it
+    /// (§2002:8.8.1.3), whatever the other operations of the statement are. No size error exists, because §2023:14.7.5 does not list these statements: the store is unchecked.</summary>
+    public ImmutableArray<EmitStmt> StoreSum(Place target, BoundExpr amount)
+    {
+        var pic = target.Item.OperandPic;
+        using var arithmetic = ctx.NativeArithmeticOperation.Push(NativeOperands.IsNativeOperand(pic) || NativeOperands.IsNativeOperand(new BoundComputedOperand(amount)));
+        return SumStored(target, num.Sum([amount], NumericRenderer.Total, ReceiverContext.None, NumericRenderer.ResultantsOf(pic)));
+    }
+
+    /// <summary><see cref="StoreSum(Place, BoundExpr)"/> of a count the statement holds itself, an integer of no usage: the TALLYING counters of INSPECT and UNSTRING.</summary>
+    public ImmutableArray<EmitStmt> StoreSum(Place target, NumX count)
+    {
+        using var arithmetic = ctx.NativeArithmeticOperation.Push(NativeOperands.IsNativeOperand(target.Item.OperandPic));
+        return SumStored(target, count);
+    }
+
+    private ImmutableArray<EmitStmt> SumStored(Place target, NumX addend)
     {
         using var family = B.Family(EmitFamily.Arithmetic);
-        NumX sum = num.Combine(num.FieldNum(target), op, amount, ReceiverContext.None, keepWide: true);
-        sum = target.Item.Pic is { IsFloatingPointReceiver: true } ? NumericRenderer.ExactWhole(sum)
-            : NumericRenderer.TransferWide(sum, ScaleOf(target), CobolRounding.Truncation, checkedTransfer: false,
-                target.Item.Pic is { IsUnsignedWideBinary: true }, target.Item.Pic?.NativeBinaryBits ?? 0);
-        return StoreNodes(target, sum, CobolRounding.Truncation);
+        var receiver = ReceiverContext.Of(target.Item.Pic, CobolRounding.Truncation, rounded: false, SizeChecks.None, underflowIsSizeError: null);
+        return StoreNodes(target, num.SumInto(target, "+", addend, receiver), CobolRounding.Truncation);
     }
 
     /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with

@@ -122,7 +122,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         // An area formal's carrier is its class's data-address pointer, one of the seeds above (FormalCarrier.AreaPointerName).
         EmitPlace AreaPointer(OoFormal f) => (ptrSeeds.FirstOrDefault(s => s.Member.Name == f.AreaPointerClrName)
             ?? throw new InvalidOperationException($"OO method: the area formal '{f.Item.CobolName}' has no per-activation data-address pointer '{f.AreaPointerClrName}'")).At(b);
-        EmitExpr Fresh(OoFormal f) => b.Unary(UnaryOp.Not, new ConditionNodes(b).ReferenceEquals(b.Load(AreaPointer(f)), Area(f)));
+        EmitExpr Fresh(OoFormal f) => b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolArgAdapt.Aliased_CellPointer_ManagedPointer, null, Area(f), b.Load(AreaPointer(f))));
         // The activation's nonfatal selector (the method twin of ProgramTable's install): a
         // condition raised at a runtime site while this method executes selects over this method's declaratives
         // (§2023:14.9.49.4 GR4a), never its invoker's. Installed on the method's own frame where its selection is in

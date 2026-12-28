@@ -1431,7 +1431,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
         // '51': another transaction holds the end of the file (the print stream is covered too), or another file
         // connector holds the record's lock
-        if (EnterChange(JournalAppend, NextRecordId, out releaseStep) is { } held) return Status = held;
+        if (EnterChange(JournalAppend, NextRecordId, out releaseStep, appends: true) is { } held) return Status = held;
         EndTheLineTheFileEndsIn();
         return null;
     }
@@ -1443,13 +1443,32 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>The step of a change and, under it, the hold on the record it changes (<see cref="FileConnector.RecordHold"/>), one way for
     /// WRITE and REWRITE. The step keeps every other run unit's sharing writer out until the release, so the place of a record a
     /// WRITE appends is known before the record is there, and two writers of one record wait for each other and do not refuse each
-    /// other. A refused hold gives the step back before its RETRY waits.</summary>
-    private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep)
+    /// other. A refused hold gives the step back before its RETRY waits: the record's holder may need the entry mutex to go on, so nobody waits for a record with the mutex
+    /// in hand (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.15, rule 7).
+    /// <para><paramref name="heldMeanwhile"/> asks again, with the record held, whether another transaction changed it since the step's test: it is
+    /// needed where the step keeps nothing (a covered REWRITE), and from here on no one else can change the record before its image is journaled.</para>
+    /// <para>A change that <paramref name="appends"/> names a record that is not there, so no file connector has it locked (§2023:9.1.16). Another run unit's hold on
+    /// it is a READ's at the end of the file, which asks for the lock first and gives it back when it finds no record; it may be waiting for this very step to do so.
+    /// It is waited for and refuses nothing.</para></summary>
+    private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile = null, bool appends = false)
     {
         if (RecordHold is not { } hold) return enter(out releaseStep);
         string? refused = null;
         IDisposable? kept = null;
         string status = RetryDiscipline.RetryLoop(() =>
+        {
+            var answer = Attempt();
+            for (int wait = 1; appends && answer.HolderOutsideRunUnit && wait <= FileJournal.LongestPassingWait; wait *= 2)
+            {
+                Thread.Sleep(wait);
+                answer = Attempt();
+            }
+            return answer;
+        }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
+        releaseStep = kept;
+        return refused ?? (status == FileStatusCode.Success ? null : status);
+
+        RetryAttempt Attempt()
         {
             if ((refused = enter(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
             bool taken = false;
@@ -1457,12 +1476,16 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             {
                 var answer = hold.Attempt(recordId());
                 taken = answer.Status == FileStatusCode.Success;
+                if (taken && heldMeanwhile?.Invoke() is { } conflict)
+                {
+                    taken = false;
+                    hold.Dispose();
+                    return conflict;
+                }
                 return answer;
             }
             finally { if (taken) kept = new HeldChange(hold, step); else step?.Dispose(); }
-        }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
-        releaseStep = kept;
-        return refused ?? (status == FileStatusCode.Success ? null : status);
+        }
     }
 
     /// <summary>A change under its step with its record held: the record goes back before the step, so the next writer the step lets
@@ -1781,6 +1804,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } guard) return ReadUnsuccessful(guard);   // '47'/'46'/'10': FileConnector
         if (_reader is null) return ReadUnsuccessful(FileStatusCode.ReadNotOpenForInput);   // '47'
+        MetAHeldRecord = false;
+        var before = new ReadIndicator(_codec.ReadPosition, _readOrdinal, _startEstablished);
 
         // §2023:14.9.30.4 GR21, "When the file is a sequential file": the direction selects the record NUMBER, so a
         // backward read is a reposition to that ordinal followed by the ordinary physical read. Rule e), "If no
@@ -1817,8 +1842,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about that text, not the record area's
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
-            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
-            else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
+            else if (NextFrameNotHeld(out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
+            else return MetAHeldRecord ? HeldByATransaction(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
             // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
             // integer-3 exceeds every description, which sizes the file's records (RecordArea.RecordMax).
@@ -1861,7 +1886,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > Area.Width ? delivered : image, Area.National && Format is null);
             }
         }
-        else if (NextFrame(out _, out RecordExtents? extents) is { } physicalRecord)
+        else if (NextFrameNotHeld(out RecordExtents? extents) is { } physicalRecord)
         {
             // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3). The RECORD clause bounds the record on the medium
             // (§2023:14.9.51.4 GR14), so a longer one is truncated on the right (GR14) before its items are restored.
@@ -1881,7 +1906,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // OPEN.
             shortLong = Area.RecordLengthConflicts(physicalRecord.Length);
         }
-        else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
+        else return MetAHeldRecord ? HeldByATransaction(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
         _readOrdinal++;   // the record just made available is ordinal N+1 (§2023:9.1.16 lock identity)
         ReadSucceeded(lineBadChar ? FileStatusCode.LineRecordInvalidCharRead   // '09' §2023:14.9.30.4 GR16: stated after GR15, so it wins over '06'
             : lineTooLong ? FileStatusCode.LineRecordTooLong
@@ -2157,7 +2182,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         byte[] bytes = FileCharacterSet.Medium.GetBytes(MediumData(content, national));
         // '51' when another transaction holds the record, or another connector locked it after the statement's own test:
         // the record is held from here through the release, and an uncovered sharing writer's entry mutex too (UncoveredChangeGuard).
-        if (EnterChange((out IDisposable? step) => JournalTestOfRecord(anchor, out step), () => LastReadRecordId, out var imageStep) is { } held)
+        if (EnterChange((out IDisposable? step) => JournalTestOfRecord(anchor, out step), () => LastReadRecordId, out var imageStep, () => RecordHeldMeanwhile(anchor)) is { } held)
             return Status = held;
         using var releaseStep = imageStep;
         JournalImage(stream, anchor, framing.Length + bytes.Length);   // Journaled, and synced, before the overwrite

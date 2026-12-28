@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Compiler;
+using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using Xunit;
@@ -51,6 +52,92 @@ public sealed class DeepNestingTests : WiseOwlCobolTestBase
         Assert.True(deep <= 16, $"depth 16 classified {deep} variable-length groups; the memo allows at most 16 — "
             + "GroupImageCodec.VarParts recomputes nested groups again (kb/Work PB6263)");
         Assert.Equal(16 - 8, deep - shallow);   // one more classification per added nesting level — linear, not doubling
+    }
+
+    /// <summary>An inline invocation nested as the argument of another, of a method name for which the class inherits two methods (§2023:9.3.6), is bound on trial once,
+    /// however many methods of however many invocations around it are asked about, and what is bound on trial leaves no temporary: the bindings and the record
+    /// storage grow by the same amount with each level.</summary>
+    [Fact]
+    public void NestedInlineInvocation_OfANameWithTwoMethods_IsBoundInProportionToItsDepth()
+    {
+        var (binds5, records5) = NestedInvocationAt(5);
+        var (binds10, records10) = NestedInvocationAt(10);
+        var (binds20, records20) = NestedInvocationAt(20);
+        Assert.True(binds10 > binds5);
+        Assert.Equal(2 * (binds10 - binds5), binds20 - binds10);
+        Assert.Equal(2 * (records10 - records5), records20 - records10);
+    }
+
+    /// <summary>Compile <c>o :: "mm" (o :: "mm" (… n))</c> nested to <paramref name="depth"/> and return how often an invocation was bound against a method, and how many
+    /// records the program's storage has.</summary>
+    private (int Binds, int Records) NestedInvocationAt(int depth)
+    {
+        static string ClassOf(string name, string picture) => $"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. {name} INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. mm.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 k PIC {picture}.
+            01 r PIC {picture}.
+            PROCEDURE DIVISION USING k RETURNING r.
+                MOVE k TO r.
+            END METHOD mm.
+            END OBJECT.
+            END CLASS {name}.
+
+            """;
+        string nested = "n";
+        for (int i = 0; i < depth; i++) nested = $"o :: \"mm\"\n ({nested})";
+        string source = ClassOf("AA", "9(4)") + ClassOf("BB", "X(4)") + $"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. CC INHERITS FROM AA BB.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS AA
+                CLASS BB.
+            END CLASS CC.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. NESTINV{depth}.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS CC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 o USAGE OBJECT REFERENCE CC.
+            01 n PIC 9(4) VALUE 5.
+            PROCEDURE DIVISION.
+            MAIN.
+                INVOKE CC "NEW" RETURNING o.
+                MOVE {nested} TO n.
+                STOP RUN.
+            END PROGRAM NESTINV{depth}.
+            """;
+        string srcPath = Path.Combine(TempDir, $"nestinv{depth}.cob");
+        File.WriteAllText(srcPath, source);
+        int binds = 0;
+        var models = new List<PhysicalModel>();
+        MethodSearchBinder.BindObserver.Value = () => binds++;   // AsyncLocal: only this test's own compilation reports here
+        PhysicalModel.Observer.Value = models.Add;
+        try
+        {
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(srcPath, EditionInfo.Latest, Path.Combine(TempDir, $"nestinv{depth}.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.True(result.Success, $"depth-{depth} compile failed: {result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
+        }
+        finally
+        {
+            MethodSearchBinder.BindObserver.Value = null;
+            PhysicalModel.Observer.Value = null;
+        }
+        return (binds, models.Sum(m => m.RootPhysicals().Count));
     }
 
     /// <summary>The storage forest is laid out once per unit, however many statements and sections ask for a VALUE recipe, a seed or a

@@ -417,7 +417,10 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // is the one WRITE and REWRITE already make (D-WRT1, FileModel.TransfersPastRecord), position n past the end of
         // record-name-1 is position n of the record area. The released length is not the named record's own size,
         // which would leave one SD holding records of two sizes and write a short record into a longer GIVING record.
-        int width = file.TransfersPastRecord(record.Item) && ctx.Refs.Places.RecordArea(file) is { } area
+        // A description that holds an item of varying length has no one size: the largest its records reach is the one the RECORD clause of
+        // a file of fixed-length records states, which §2023:13.18.43.3 SR3 keeps every description within (GR14 b), GR19 b)).
+        int width = Model.RecordLayout.IsVariableLengthRecord(record.Item) ? file.RecordWidth
+            : file.TransfersPastRecord(record.Item) && ctx.Refs.Places.RecordArea(file) is { } area
             ? Model.RecordLayout.AreaWidth(area.Item)
             : Model.RecordLayout.AreaWidth(record.Item);
         // A record outside the RECORD clause's range when no checking raises an exception condition. COBOL-85 has no

@@ -163,6 +163,15 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         ? new NumX(ctx.RequiredTree(nameof(ScaledFunctionRenderer)).Places.AfterBoundsTests(item, length), 0)
         : null;
 
+    /// <summary>The length of a dynamic-length item in a cell, in characters or <paramref name="bytes"/>, which is read without its characters; null for another argument, and for the
+    /// bytes of an item of usage bit, whose positions are packed.</summary>
+    private NumX? LengthInPlace(BoundIntrinsicCall ic, bool bytes)
+    {
+        if (ic.Args[0] is not BoundFieldOperand { Place: { } place } || bytes && place.Item.OperandPic is { Usage: Usage.Bit }
+            || ctx.RequiredTree(nameof(ScaledFunctionRenderer)).Places.LengthInPlace(place, bytes) is not { } length) return null;
+        return new NumX(K.W(length), 0);
+    }
+
     /// <summary>LENGTH of an argument whose length the run time knows (§2023:15.50).</summary>
     internal NumX Length(BoundIntrinsicCall ic)
     {
@@ -174,6 +183,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
         // r6, a national DYNAMIC LENGTH item's CURRENT length in bytes (the storage image); every other
         // runtime shape (a ref-mod view, an ANY LENGTH / dynamic-length alphanumeric item, a nested
         // string-function result) is the character-position count over the string image.
+        if (LengthInPlace(ic, bytes: ic.LengthInBytes) is { } held) return held;
         if (ic.LengthInBytes && ic.Args[0] is BoundFieldOperand { Place: { } lp })
             return new NumX(Body(IntrinsicBody.ByteLength, texts.StorageOf(lp)), 0);
         return new NumX(Body(IntrinsicBody.Length, texts.Str(ic.Args[0])), 0);
@@ -184,6 +194,7 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     {
         if (DescribedLength(ic) is { } described) return described;
         if (LengthOfCurrentImage(ic) is { } image) return image;
+        if (LengthInPlace(ic, bytes: true) is { } held) return held;
         if (ic.Args[0] is BoundFieldOperand { Place: { } bp })
             return new NumX(Body(IntrinsicBody.ByteLength, texts.StorageOf(bp)), 0);
         // A nested function result is not storage the renderer can slice; its string image is the value's

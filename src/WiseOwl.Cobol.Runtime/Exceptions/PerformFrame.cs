@@ -20,8 +20,8 @@ public sealed class PerformFrame
     [GeneratedCodeCallable]
     public PerformFrame() { }
 
-    /// <summary>The tier-ordered WHEN selector the emitted PERFORM installs. Given the raised exception-name and
-    /// (for EC-I-O) the file-connector key, it returns the per-statement dispatch-result action,
+    /// <summary>The tier-ordered WHEN selector the emitted PERFORM installs. Given the raised exception-name (null for an exception
+    /// object, which no exception-name of a WHEN phrase names and WHEN OTHER takes) and (for EC-I-O) the file-connector key, it returns the per-statement dispatch-result action,
     /// <see cref="DispatchResult.Normal"/> handled/continue, <see cref="DispatchResult.ResumeNext"/> RESUME AT NEXT STATEMENT, or a pc <c>&gt;= 0</c> (the last is
     /// unreachable from a WHEN body: RESUME AT procedure-name in a WHEN is bind-rejected, COBOL1610), or
     /// <see cref="DispatchResult.NoHandler"/> when neither a WHEN nor WHEN OTHER selects <c>(ec, file)</c>, the one
@@ -30,7 +30,7 @@ public sealed class PerformFrame
     /// non-I-O condition. <c>fatal</c> is deliberately not a parameter: the fatal-vs-nonfatal split (GR20) is
     /// realized by each raise site's own throw idiom, not by the matcher.</summary>
     [GeneratedCodeCallable]
-    public required Func<string /*ec*/, string? /*file*/, int> Matcher { get; init; }
+    public required Func<string? /*ec*/, string? /*file*/, int> Matcher { get; init; }
 
     /// <summary>GR21 transparency: set while this frame is the one whose handler bodies (imp-2..5) are running, so
     /// an exception condition raised inside a handler is not re-caught by this same PERFORM (nor by an outer frame

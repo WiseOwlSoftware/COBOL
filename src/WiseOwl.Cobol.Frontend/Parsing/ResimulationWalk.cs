@@ -10,13 +10,14 @@ using WiseOwl.Cobol.Frontend.Cst;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>The walk is ANTLR's own full-context simulation, not a copy of it. The re-simulation
-/// runs on the runtime's <see cref="ParserATNSimulator"/>: its <c>Closure</c> in full-context mode, its
+/// runs on the runtime's <see cref="ParserATNSimulator"/>: its step over an epsilon transition in full-context mode, its
 /// graph-structured call stacks (<see cref="PredictionContext"/>, seeded from the parser's real invocation stack by
 /// <see cref="PredictionContext.FromRuleContext"/>) and its merge of the configurations reaching one state. The walk
 /// keeps no closure of its own with one linked call stack per path: every argument reaches a function-identifier
 /// along many call paths, so the stacks would multiply with each nested argument list and <c>FUNCTION A(FUNCTION B(FUNCTION
-/// C(FUNCTION SUBSTRING(X FROM 1 FOR 4))))</c> would never finish. Merged, the work grows with the nesting, never
-/// exponentially in it.
+/// C(FUNCTION SUBSTRING(X FROM 1 FOR 4))))</c> would never finish. The runtime's own <c>Closure</c> follows every path through the merged
+/// stacks, two for each statement of a nest whose word may be either of two statements', so the walk closes with
+/// <see cref="Reach"/>, which leaves each rule with each stack once. The work grows with the nesting, never exponentially in it.
 /// <para>Why not the failed prediction's own <c>NoViableAltException.DeadEndConfigs</c>: the parse predicts in SLL
 /// mode first, and an SLL closure that leaves the decision's rule follows the links to every caller of that rule
 /// (the outer context is a wildcard), so those configurations cannot say which list a word stands in. And not the
@@ -63,9 +64,9 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     }
 
     /// <summary>A walk positioned at the start of <paramref name="rule"/>, which is the root of every stack: what the rule itself
-    /// takes, whatever stands around it.</summary>
-    public static ResimulationWalk AtTheStartOf(Parser recognizer, int rule)
-        => new(recognizer, [new ATNConfig(recognizer.Atn.ruleToStartState[rule], 1, EmptyPredictionContext.Instance)]);
+    /// takes, whatever stands around it. With <paramref name="skipsErrorProductions"/> it takes only what a general format prints.</summary>
+    public static ResimulationWalk AtTheStartOf(Parser recognizer, int rule, bool skipsErrorProductions = false)
+        => new(recognizer, [new ATNConfig(recognizer.Atn.ruleToStartState[rule], 1, EmptyPredictionContext.Instance)], skipsErrorProductions);
 
     /// <summary>Takes the phrase that begins at token <paramref name="first"/>, and the imperative block that follows its
     /// words as one statement. The words are the tokens from <paramref name="first"/> up to where a
@@ -323,11 +324,14 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     private bool WordChangesNothing(ATNConfigSet configs, IntervalSet tokens, int type)
     {
         if (!tokens.Contains(type)) return false;
-        var after = TokensOf(Step(configs, type));
         var without = new IntervalSet();
         without.AddAll(tokens);
         without.Remove(type);
-        return after.Count > 0 && after.Equals(without);
+        // A word that can end the statement would have each closure leave every statement around it, so the closure stops at the first token the parse did not admit before.
+        (_onlyWithin, _leftIt) = (without, false);
+        var after = TokensOf(Step(configs, type));
+        _onlyWithin = null;
+        return !_leftIt && after.Count > 0 && after.Equals(without);
     }
 
     /// <summary>A walk over <paramref name="closed"/>, a construct the parser has completed, re-run from its rule's
@@ -675,10 +679,11 @@ internal sealed class ResimulationWalk : ParserATNSimulator
 
     /// <summary>A walk from the ATN positions <paramref name="seeds"/> (each with its own stack), in no rule context of the
     /// parser: <see cref="AfterABlockOf"/>. It never predicts either (see the constructor above).</summary>
-    private ResimulationWalk(Parser parser, List<ATNConfig> seeds)
+    private ResimulationWalk(Parser parser, List<ATNConfig> seeds, bool skipsErrorProductions = false)
         : base(parser, parser.Atn, new DFA[parser.Atn.NumberOfDecisions], new PredictionContextCache())
     {
         mergeCache = new MergeCache();
+        _skipsErrorProductions = skipsErrorProductions;
         _entered = seeds;
         _configs = Close(_entered);
     }
@@ -739,14 +744,64 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         return true;
     }
 
+    /// <summary>The tokens a closure may come to, null for any; it stops, and <see cref="_leftIt"/> says so, at a state that takes another.</summary>
+    private IntervalSet? _onlyWithin;
+
+    private bool _leftIt;
+
     private ATNConfigSet Close(IEnumerable<ATNConfig> seeds)
     {
         var closed = new ATNConfigSet(fullCtx: true);
-        var busy = new HashSet<ATNConfig>();
+        var reached = new HashSet<Place>();
         if (_evaluatesPredicates) _closureWords = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var c in seeds)
-            Closure(c, closed, busy, collectPredicates: _evaluatesPredicates, fullCtx: true, treatEofAsEpsilon: false);
+            Reach(c, closed, reached, _evaluatesPredicates, depth: 0);
         return _skipsErrorProductions ? WithoutErrorProductions(closed) : closed;
+    }
+
+    /// <summary>The end of a rule the closure has gone over with one stack, <paramref name="Depth"/> rules in from the configuration it began at, -1 in every rule around that one. The stacks are compared as objects: the ones the closure
+    /// pops to are parts of the merged graph.</summary>
+    private readonly record struct Place(int State, PredictionContext Stack, int Alternative, int Depth, bool Predicates)
+    {
+        public bool Equals(Place other) => ReferenceEquals(Stack, other.Stack) && (State, Alternative, Depth, Predicates) == (other.State, other.Alternative, other.Depth, other.Predicates);
+
+        public override int GetHashCode() => HashCode.Combine(State, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Stack), Alternative, Depth, Predicates);
+    }
+
+    /// <summary>Adds to <paramref name="closed"/> what <paramref name="config"/> reaches without a token in full context. The paths of a nest meet where a rule ends, so each such place is gone over once. A predicate is asked where the runtime asks it: in the rule the
+    /// closure began in (<paramref name="depth"/> 0) and, for one that reads no context, everywhere.</summary>
+    private void Reach(ATNConfig config, ATNConfigSet closed, HashSet<Place> reached, bool predicates, int depth)
+    {
+        if (_onlyWithin is not null && _leftIt) return;
+        if (config.state is RuleStopState)
+        {
+            if (!reached.Add(new Place(config.state.stateNumber, config.context, config.alt, depth, predicates))) return;
+            for (int i = 0; i < config.context.Size; i++)
+                if (config.context.GetReturnState(i) == PredictionContext.EMPTY_RETURN_STATE)
+                    closed.Add(new ATNConfig(config, config.state, EmptyPredictionContext.Instance), mergeCache);
+                else
+                    Reach(new ATNConfig(atn.states[config.context.GetReturnState(i)], config.alt, config.context.GetParent(i), config.semanticContext), closed, reached, predicates, Math.Max(depth, 0) - 1);
+            return;
+        }
+        if (!config.state.OnlyHasEpsilonTransitions)
+        {
+            closed.Add(config, mergeCache);
+            if (_onlyWithin is not null && !IsWithin(_onlyWithin, config.state)) _leftIt = true;
+        }
+        for (int i = 0; i < config.state.NumberOfTransitions; i++)
+        {
+            var step = config.state.Transition(i);
+            bool asks = predicates && step is not Antlr4.Runtime.Atn.ActionTransition;
+            if (GetEpsilonTarget(config, step, asks, inContext: depth == 0, fullCtx: true, treatEofAsEpsilon: false) is { } target)
+                Reach(target, closed, reached, asks, step is Antlr4.Runtime.Atn.RuleTransition && depth >= 0 ? depth + 1 : depth);
+        }
+    }
+
+    private static bool IsWithin(IntervalSet tokens, ATNState state)
+    {
+        for (int i = 0; i < state.NumberOfTransitions; i++)
+            if (state.Transition(i) is { IsEpsilon: false } t && t is not NotSetTransition && t.Label is { } label && label.Subtract(tokens).Count > 0) return false;
+        return true;
     }
 
     /// <summary>What the closed configurations show at the refused token: every call of the error production on a

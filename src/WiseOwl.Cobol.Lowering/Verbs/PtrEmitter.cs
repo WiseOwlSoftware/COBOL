@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramTable</c> (EntryOf, FunctionAddressOf): the nodes only wire
 /// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
 /// </summary>
-internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, ReceiverBracketEmitter brackets)
+internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, ReceiverBracketEmitter brackets, ArgumentFacts arguments)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -44,8 +44,9 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image; a bit item's offset and displacement are in bits
     /// (§2023:8.5.1.6.3: its occurrences share bytes) and their sum divides by eight, exactly, by its SR4 b) alignment proof. A reference-modified operand's address is its leftmost position's
     /// (over §2023:8.4.3.3.4 GR5): the checked zero-based position, tested against identifier-1's CURRENT size, times the storage width of a position (a
-    /// bit position is a bit). An occurrence out of range, checking off, has no storage and its address is NULL (D-FATAL-UNCHECKED). The bind pass
-    /// guaranteed cell backing, so the fall-through is a loud guard.</summary>
+    /// bit position is a bit). An occurrence out of range, checking off, has no storage and its address is NULL (D-FATAL-UNCHECKED). An ANY LENGTH item
+    /// is reached through its carrier, and its address is that of the area it occupies, its argument's or its own record's (<see cref="ArgumentFacts.ArgumentAreaNode"/>, §2023:14.2.3 GR8,
+    /// GR9). The bind pass guaranteed cell backing of every other item, so the fall-through is a loud guard.</summary>
     public EmitExpr AddressOf(BoundAddressOf a)
     {
         var b = B;
@@ -53,6 +54,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         using var family = b.Family(EmitFamily.PointersAndAllocation);
         var item = a.Item;
         DataItem root = item.Root;
+        if (item is { IsAnyLength: true, ResidentCarrier: not null } && a.Written is { } held)
+        {
+            Place addressed = a.RefMod is { Spec: var spec } ? new RefModPlace(held, spec.Start, spec.Length) { AllowZeroLength = spec.AllowZeroLength } : held;
+            if (arguments.ArgumentAreaNode(addressed) is { } area)
+                return b.Call(RuntimeRefs.CobolPtr.Within_ManagedPointer_Int64, null, b.Convert(area, Pointer, ConversionKind.Reference), b.Constant(Long, 0L));
+        }
         if (root.Class is not { } cls) return LoudPointer($"ADDRESS OF '{item.CobolName}' without cell storage");
         EmitExpr Offset()
         {

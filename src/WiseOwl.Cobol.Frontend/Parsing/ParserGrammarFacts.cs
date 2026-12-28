@@ -423,6 +423,34 @@ internal static class ParserGrammarFacts
             && Closure(t.target, ClosureEdges.Predicates).Contains(stop));
     });
 
+    /// <summary>The rules of the entries, the headers and the clause lists that show a separator period themselves, without the sentence and what may begin with one or show one after its header.</summary>
+    internal static IReadOnlyList<int> RulesOfOnePeriod => s_rulesOfOnePeriod.Value;
+
+    private static readonly Lazy<int[]> s_rulesOfOnePeriod = new(static () => [.. Enumerable.Range(0, CobolParserCore.ruleNames.Length)
+        .Where(static rule => StatesOf(rule).SelectMany(TokenEdges).Any(IsAPeriod) && !Atn.NextTokens(Atn.ruleToStartState[rule]).Contains(CobolLexer.CONTINUE)
+            && rule is not (CobolParserCore.RULE_paragraphDefinition or CobolParserCore.RULE_sectionDefinition))]);
+
+    private static bool IsAPeriod(Transition edge) => edge.Label is { Count: 1 } label && label.Contains(CobolLexer.DOT);
+
+    /// <summary>Every token that some format shows after a separator period, in the rule that has the period or in one that goes on after it.</summary>
+    internal static IntervalSet TokensAfterAPeriod => s_tokensAfterAPeriod.Value;
+
+    private static readonly Lazy<IntervalSet> s_tokensAfterAPeriod = new(static () =>
+    {
+        var tokens = new IntervalSet();
+        var places = new Queue<ATNState>(Enumerable.Range(0, CobolParserCore.ruleNames.Length).SelectMany(StatesOf).SelectMany(TokenEdges).Where(IsAPeriod).Select(edge => edge.target));
+        var ended = new HashSet<int>();
+        var callers = Enumerable.Range(0, CobolParserCore.ruleNames.Length).SelectMany(CallsIn).ToLookup(call => call.target.ruleIndex);
+        while (places.TryDequeue(out var place))
+        {
+            var next = Atn.NextTokens(place);
+            tokens.AddAll(next);
+            if (next.Contains(TokenConstants.EPSILON) && ended.Add(place.ruleIndex))
+                foreach (var call in callers[place.ruleIndex]) places.Enqueue(call.followState);
+        }
+        return tokens;
+    });
+
     /// <summary>Every rule that ends at a separator period (<see cref="EndsWithPeriod"/>), by name: the units whose tail a
     /// discarded fault leaves at the period, the list the drift test of the recovery reads
     /// (<c>ParseRecoveryUnitTailTests</c>).</summary>

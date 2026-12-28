@@ -105,6 +105,11 @@ public static class DiagnosticDescriptors
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FigurativeSpellingNotTheKeyword.Code,
         "{0}");
 
+    // COBOL2793: end markers of class, factory, object, interface and method definitions that are missing before what follows them, the parse-layer twin of the other end-marker rules.
+    public static readonly DiagnosticDescriptor COBOL2793 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.EndMarkerRule.Code,
+        "{0}");
+
     // COBOL2994: an inline method invocation's empty parenthesis pair: the grammar requires the
     // argument list inside the optional parentheses, and CobolErrorStrategy names the refused shape.
     public static readonly DiagnosticDescriptor COBOL2994 = new(
@@ -194,6 +199,7 @@ public static class DiagnosticDescriptors
         COBOL2173,
         COBOL2269,
         COBOL2418,
+        COBOL2793,
         COBOL2994,
         COBOL2996,
         COBOL3620,

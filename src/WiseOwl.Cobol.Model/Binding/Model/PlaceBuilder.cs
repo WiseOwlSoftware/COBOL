@@ -160,6 +160,15 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // differently.
         if (ren.Thru is null)
             return PlaceForItem(ren.From!, [], out refused) is { } fwdPlace ? fwdPlace with { DenotesAs = alias } : null;
+        // Where data-name-2 and data-name-3 stand in one area, the alias is a window of it: "an alphanumeric group item" over the storage from the first of the one to the last of
+        // the other (§2023:13.18.45.4 GR2), read and stored in place, whatever number of items it includes. SR10 has it begin and end at a byte (§2023:13.18.45.3).
+        if (ren.From!.Class is { Tier: RedefinesTier.StringCanonical } shared && ReferenceEquals(ren.Thru.Class, shared))
+        {
+            if (PlaceForItem(ren.From, [], out refused) is not RedefViewPlace first) return null;
+            int width = (int)((ren.Thru.ClassBitOffset + RecordLayout.OccupiedBits(ren.Thru) - ren.From.ClassBitOffset) / BitLayout.BitsPerCharacter);
+            var view = first with { Coding = null, Width = width, ViewItem = ReferenceEquals(ren.Holder?.Class, shared) ? ren.Holder! : ren.From };
+            return new RenamesPlace([view], alias, [width]);
+        }
         // A record that holds a bit item is renamed as a window of its storage image. The alias is "an alphanumeric group item" over the record's
         // storage (§2023:13.18.45.4 GR2), and §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so neither a bit leaf's carrier (its boolean
         // positions, one character each) nor a byte of its own is any part of that storage: concatenating the leaves sent B"1010" B"0101" as the eight

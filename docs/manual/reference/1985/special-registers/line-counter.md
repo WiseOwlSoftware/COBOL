@@ -31,7 +31,7 @@ short:
 - **Where it exists.** One LINE-COUNTER is created for each report in the Report Section. Its implicit description is an
   unsigned integer able to hold 0 through 999999, with a usage the implementor defines
   ([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1), [§1985:XIII.3.5.6 GR1](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr1)).
-- **Who may use it.** A SOURCE clause of the Report Section and Procedure Division statements may reference it; only
+- **Who may use it.** Only a SOURCE clause of the Report Section and Procedure Division statements may reference it; only
   the report writer control system may change it ([§1985:XIII.1.2.3 p1](../../../../standard/1985/section-xiii/#xiii-1-2-3-p1),
   [§1985:XIII.3.5.6 SR2](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr2)). It may not be used as a subscript in the Report Section
   ([§1985:XIII.1.2.4 p1](../../../../standard/1985/section-xiii/#xiii-1-2-4-p1)).
@@ -109,7 +109,7 @@ This entry has no rules of its own.
 The page has four lines, and the detail group is one line at LINE NUMBER PLUS 1. INITIATE sets LINE-COUNTER to zero
 ([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4)). The first detail of a page goes on the FIRST DETAIL line, 1, and each
 later one on the line after the last ([§1985:XIII.3.10.8 GR4](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr4) b), and LINE-COUNTER is the line
-just presented ([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). The fifth detail does not fit above the LAST DETAIL
+just presented ([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). The fifth detail would go past the LAST DETAIL
 line, 4, so the report writer control system advances the page, which resets LINE-COUNTER to zero, and presents the
 detail on line 1 ([§1985:XIII.3.10.8 GR3](../../../../standard/1985/section-xiii/#xiii-3-10-8-gr3) b).
 

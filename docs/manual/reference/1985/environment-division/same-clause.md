@@ -13,7 +13,7 @@ Defined in Sequential I-O module ([§1985:VII.2.13](../../../../standard/1985/se
 <!-- hand:purpose -->
 The SAME clause of the I-O-CONTROL paragraph lets several files share storage. SAME AREA lets files that are never
 open at the same time share all their storage areas. SAME RECORD AREA lets files share the area that holds the current
-logical record, so a record read from one file is at once a record of the others, without a MOVE. SAME SORT AREA and
+logical record, so a record read from one file is at once a record of each of them open for output, without a MOVE. SAME SORT AREA and
 SAME SORT-MERGE AREA let sort and merge files share the storage used for sorting and merging.
 <!-- /hand:purpose -->
 
@@ -51,7 +51,8 @@ Every file named in a SAME clause must be described in the FILE-CONTROL paragrap
 ([§1985:VII.2.13.3 SR1](../../../../standard/1985/section-vii/#vii-2-13-3-sr1), [§1985:XI.2.5.3 SR1](../../../../standard/1985/section-xi/#xi-2-5-3-sr1)), and none may reference an external file connector
 ([§1985:VII.2.13.3 SR2](../../../../standard/1985/section-vii/#vii-2-13-3-sr2), [§1985:XI.2.5.3 SR2](../../../../standard/1985/section-xi/#xi-2-5-3-sr2)). The files need not have the same organization or access
 ([§1985:VII.2.13.3 SR4](../../../../standard/1985/section-vii/#vii-2-13-3-sr4), [§1985:XI.2.5.3 SR6](../../../../standard/1985/section-xi/#xi-2-5-3-sr6)). A sort or merge file may appear in a SAME clause only with the
-RECORD, SORT or SORT-MERGE phrase ([§1985:XI.2.5.3 SR4](../../../../standard/1985/section-xi/#xi-2-5-3-sr4)). SORT and SORT-MERGE mean the same thing
+RECORD, SORT or SORT-MERGE phrase ([§1985:XI.2.5.3 SR4](../../../../standard/1985/section-xi/#xi-2-5-3-sr4)). A report file
+may appear only in one without the RECORD phrase ([§1985:XIII.2.4.3 SR2](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr2)). SORT and SORT-MERGE mean the same thing
 ([§1985:XI.2.5.3 SR3](../../../../standard/1985/section-xi/#xi-2-5-3-sr3)).
 
 **More than one SAME clause**
@@ -92,6 +93,11 @@ these ways:
   they need a SAME AREA or SAME RECORD AREA clause.
 - While a SORT or MERGE statement for a named sort or merge file runs, no named file that is not a sort or merge file
   may be open.
+
+The SORT and MERGE statements limit which of their own files may share a clause: no two files of one SORT or MERGE
+statement may be named in the same SAME SORT AREA or SAME SORT-MERGE AREA clause ([§1985:XI.4.4.3 SR9](../../../../standard/1985/section-xi/#xi-4-4-3-sr9),
+[§1985:XI.4.1.3 SR8](../../../../standard/1985/section-xi/#xi-4-1-3-sr8)). The clause cannot name a sort file together with a USING or
+GIVING file of its SORT statement.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

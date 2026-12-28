@@ -260,7 +260,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         // WHEN OTHER. The identity copy of an index data item into its own class-index clone is the SET it names.
         if (content && op is BoundFieldOperand { Place: var source })
         {
-            if (model.Item.Pic is { Category: PicCategory.Numeric }) ctx.Data.Temps.ContentClones.Add((temp, model.Item));
+            if (model.Item.Pic is { Category: PicCategory.Numeric } && !ctx.Edition.OnTrial) ctx.Data.Temps.ContentClones.Add((temp, model.Item));
             ctx.Data.Procedure.PendingPreOps.Add(new BoundHoldContent(source, place));
         }
         else ctx.Data.Procedure.PendingPreOps.Add(IdentityStore(op, model.Item, place));

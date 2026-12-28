@@ -80,7 +80,7 @@ public static class WordCharacterScreen
         var scanner = new WordScanner(ClientWrittenTokens.FlaggedOnly);
         foreach (var token in tokens)
         {
-            if (token.Channel != Lexer.DefaultTokenChannel || token.Type == TokenConstants.EOF
+            if (token.Channel != Lexer.DefaultTokenChannel || token.Type == TokenConstants.EOF || VirtualTokens.IsVirtual(token)
                 || commentEntries.Contains(token.TokenIndex))
                 scanner.Break();
             else

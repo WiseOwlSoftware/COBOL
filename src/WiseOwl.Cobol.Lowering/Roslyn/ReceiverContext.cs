@@ -129,6 +129,16 @@ internal readonly record struct ReceiverContext(
     public static readonly ReceiverContext None =
         new(0, false, CobolRounding.Truncation, SizeChecks.None, 0, Receiverless: true);
 
+    /// <summary>The context of the COMPUTE into a numeric formal parameter that the activating element cannot see (§2023:14.2.3 GR9 and GR10 at an activation located at
+    /// run time): the value stays whole, and the activation boundary makes the one transfer. A quotient inside it is formed for the largest scale a fixed-point item has, as in every value
+    /// that is evaluated once and read later (docs/conformance DOC-A.1-123).</summary>
+    public static ReceiverContext Unseen(SizeChecks checks) =>
+        None with { Scale = PicInfo.ScaledCarrierDigits, Checks = checks };
+
+    /// <summary>The context of the same COMPUTE for a floating-point formal among them: an expression is formed in binary64, an exact value stays whole for the one transfer, and
+    /// the activation boundary makes it, with its condition.</summary>
+    public static readonly ReceiverContext UnseenFloat = new(0, true, CobolRounding.Truncation, SizeChecks.None);
+
     /// <summary>The one rule for "the context of a resultant described by <paramref name="pic"/>": its scale
     /// (<c>PicInfo.ReceiverScale</c>), its floating-point-ness, its integer digit positions (measured from
     /// <c>DigitPositions</c>, never from the '9' count: over-counting is safe, under-counting is not, see
@@ -182,7 +192,7 @@ internal readonly record struct ReceiverContext(
     /// The floor <c>NumericRenderer.Landed</c> uses when it lands an SDIDI intermediate into the exact
     /// <c>Int128</c> lane for a VALUE-SEMANTICS consumer that supplies no scale of its own (an intrinsic argument,
     /// a SET pointer UP/DOWN BY amount, an ALLOCATE character count): 6 fraction digits. (Not a CALL argument: one
-    /// no formal can see crosses at its SDIDI's own exponent, <c>CobolArgAdapt.SdidiValue</c>.)
+    /// whose formal is not seen crosses with every digit, <see cref="Unseen"/>.)
     /// <para>It is not a NUMVAL rule: §2023:15.67/§2023:15.68/§2023:15.69
     /// prescribe no working scale at all. §2023:15.67.4 RV1 / §2023:15.68.4 RV1 fix the returned value as "the numeric value
     /// represented by argument-1" with no arithmetic-mode qualification, so NUMVAL and NUMVAL-C render on the

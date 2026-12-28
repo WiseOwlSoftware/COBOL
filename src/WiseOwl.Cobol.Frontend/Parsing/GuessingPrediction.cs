@@ -136,16 +136,14 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
             int middle = (low + high) / 2;
             if (Passes(_guesses[middle])) low = middle; else high = middle;
         }
-        var (decision, index, context, alternative) = _guesses[low];
-        int here = input.Index;
-        input.Seek(index);
-        try { if (Ask(input, decision, context, PredictionMode.LL) == alternative || !_misleading.Add(decision)) return false; }
-        catch (NoViableAltException) { return false; }
-        finally { input.Seek(here); }
+        var (decision, _, _, alternative) = _guesses[low];
+        // Where the alternative that was answered takes the fault too, no guess led away: a rule that is certain, such as the owner of a phrase, refuses the token.
+        if (PassesFrom(_guesses[low], atn.GetDecisionState(decision).Transition(alternative - 1).target) || !_misleading.Add(decision)) return false;
         _settled = null;
         return true;
 
-        bool Passes(Guess guess) => ReadingWalk.Takes(input, atn.GetDecisionState(guess.Decision), guess.Context, guess.Index, fault);
+        bool Passes(Guess guess) => PassesFrom(guess, atn.GetDecisionState(guess.Decision));
+        bool PassesFrom(Guess guess, ATNState start) => ReadingWalk.Takes(input, start, guess.Context, guess.Index, fault);
     }
 
     protected override DFAState GetExistingTargetState(DFAState previousD, int t) => _reached = Alive(base.GetExistingTargetState(previousD, t), previousD);
@@ -154,10 +152,14 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
 
     // ── the decisions that need no reading ahead ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    private const int GoRound = 1;     // the alternatives of a loop: go round, leave
+    protected const int GoRound = 1;     // the alternatives of a loop: go round, leave
+    protected const int Leave = 2;
+    private const int Written = 1;       // the alternatives of an optional part: written, left out
 
     private readonly int _sumLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_additiveExpression);
     private readonly int _statementLoop = Loop<PlusLoopbackState>(atn, CobolParserCore.RULE_statementBlock);
+    protected readonly int PhraseLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_conditionalPhrases);
+    private readonly Dictionary<int, int> _optionalWords = OptionalWords(atn);
     private readonly int _classLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_classValueSet);
     private readonly int _alphabetLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_alphabetDefinition);
     private readonly int _residueLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_unrecognizedClause);
@@ -177,6 +179,10 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     /// <item>A sign after a term of a sum joins another term to it. The other reading takes it as the start of an argument written without a comma.</item>
     /// <item>A verb after a statement of a block is another statement of that block, as §2023:14.5.3.3 gives a phrase to the innermost statement. The other reading ends the block and the statement around
     /// it before the verb.</item>
+    /// <item>A conditional phrase after a statement that has such phrases is that statement's, as §2023:14.5.3.3 gives it to the innermost. <see cref="CobolPrediction"/> asks whether the statement
+    /// may take it.</item>
+    /// <item>A scope terminator that a statement prints in brackets ends the innermost statement of its verb that is open (§2023:14.5.3.2), an ELSE belongs to the innermost IF without one (§2023:14.9.19.3 SR2a),
+    /// and EXCEPTION after RAISING LAST is the optional word of that phrase and no phrase of a statement around it.</item>
     /// <item>A literal after a value of a CLASS or ALPHABET clause is another value. The other reading takes it, and every literal after it, for an entry that no format of the SPECIAL-NAMES paragraph prints.</item>
     /// <item>A word before another word is another item of a list of words, and an integer before an integer one of a list of integers. The other reading ends the list at any of its
     /// items, and takes the rest for a clause that no format has.</item>
@@ -190,6 +196,8 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     {
         if (decision == _sumLoop) return input.LA(1) is CobolLexer.PLUS or CobolLexer.MINUS ? GoRound : null;
         if (decision == _statementLoop) return ParserGrammarFacts.StatementOpeners.Contains(input.LA(1)) ? GoRound : null;
+        if (decision == PhraseLoop) return ConditionalPhrases.KindAhead(input) is not null ? GoRound : null;
+        if (_optionalWords.TryGetValue(decision, out int word)) return input.LA(1) == word ? Written : null;
         if (decision == _classLoop || decision == _alphabetLoop) return ParserGrammarFacts.WholeLiterals.Contains(input.LA(1)) ? GoRound : null;
         if (_lists.TryGetValue(decision, out int item)) return input.LA(1) == item && input.LA(2) == item ? GoRound : null;
         if (decision == _residueLoop || decision == _dataResidueLoop)
@@ -329,6 +337,18 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     {
         while (transition is EpsilonTransition && transition.target is not BlockEndState) transition = transition.target.Transition(0);
         return transition;
+    }
+
+    /// <summary>The decisions whether an optional word or the part that begins with it is written, where a statement around the rule may show the same word after it: the explicit scope terminators, the ELSE
+    /// and the EXCEPTION of RAISING LAST, each with its token.</summary>
+    private static Dictionary<int, int> OptionalWords(ATN atn)
+    {
+        var found = new Dictionary<int, int>();
+        foreach (var state in atn.decisionToState)
+            if (state is BasicBlockStartState { NumberOfTransitions: 2 } && First(state.Transition(0)) is AtomTransition { token: var token } && First(state.Transition(1)) is EpsilonTransition
+                && (ParserGrammarFacts.ScopeTerminator(token) is not null || token == CobolLexer.ELSE || token == CobolLexer.EXCEPTION && state.ruleIndex == CobolParserCore.RULE_raisingPhrase))
+                found[state.decision] = token;
+        return found;
     }
 
     private static int Loop<T>(ATN atn, int rule) where T : DecisionState => atn.decisionToState.Single(state => state is T && state.ruleIndex == rule).decision;

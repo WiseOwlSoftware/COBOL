@@ -13,9 +13,12 @@ field that holds characters that are not digits. Each has an exception-name that
 
 An exception status indicator is set only when checking for the condition is enabled, either by a TURN compiler directive
 or by a WHEN phrase in a PERFORM statement (ISO/IEC 1989:2023 section 14.6.13.1.1). The compiler turns nothing on by
-default, so a program that does not ask for checking is not checked, and the condition's effect is whatever the
-standard says it is when checking is off. Section 3 of the conformance statement records, case
-by case, what WiseOwl COBOL does then.
+default, so a program that does not ask for checking is not checked. The standard then leaves the effect of a fatal
+condition to the implementor. WiseOwl COBOL goes on where there is something to go on with: a subscript outside its table
+reads an empty item, and a store to it is lost. Where there is nothing, the run unit ends with status 1 although checking
+is off: a division by zero with no ON SIZE ERROR phrase (COBOL 2002 and later), or a CALL with no ON EXCEPTION phrase of a
+program that is not found. The entry D-FATAL-UNCHECKED in section 3 of the conformance statement gives the outcome of
+every condition.
 
 The TURN directive (section 7.3.25) enables checking from where it is written. This program checks subscripts:
 

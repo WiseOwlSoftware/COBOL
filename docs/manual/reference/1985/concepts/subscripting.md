@@ -72,8 +72,10 @@ statement, in a REDEFINES clause and in the KEY IS phrase of an OCCURS clause
   ([§1985:IV.4.3.8.2.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr4)). The data item and the index are
   not changed.
 - ALL may be used only when the subscripted identifier is a function argument, and never with a condition-name
-  ([§1985:IV.4.3.8.2.3 SR7](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7)). Its effect is as if every element
-  of that dimension had been written as a separate argument
+  ([§1985:IV.4.3.8.2.3 SR7](../../../../standard/1985/section-iv/#iv-4-3-8-2-3-sr7)). The function must be one that
+  permits the argument to be repeated
+  ([§1989:A.2.2 p4](../../../../standard/1985/amendment-1/#a-2-2-p4)). The effect is as if every element of that dimension had been written as a separate
+  argument; for a dimension with a DEPENDING ON phrase, the elements are those the DEPENDING ON item currently counts
   ([§1989:A.2.2 p5](../../../../standard/1985/amendment-1/#a-2-2-p5)).
 
 **The range of a subscript.** The value of a subscript must be a positive integer. Occurrence 1 is the first element of a

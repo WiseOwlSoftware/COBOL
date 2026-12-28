@@ -55,6 +55,31 @@ public sealed class ParenthesizedIntrinsicArgumentPermissiveTests : WiseOwlCobol
             stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
+    /// <summary>A comparison of a character operand with a parenthesized numeric item or literal, which is an arithmetic expression (§2023:8.8.1.1) and refused
+    /// in every strict edition (COBOL2532), compares under <c>--permissive</c> as the item or literal without its parentheses does.</summary>
+    [Fact]
+    public void AParenthesizedNumericOperandOfACharacterComparison_ComparesAsTheBareOneDoes()
+    {
+        string[] relations = ["X1 = {0}", "{0} = X1", "X1 < {0}", "X1 NOT > {0}", "X3 = {0}", "X3 > {0}"];
+        string[] operands = ["C", "3", "D"];
+        string body = string.Concat(from r in relations from o in operands from w in (string[])[o, "(" + o + ")"]
+                                    select $"IF {r.Replace("{0}", w)} DISPLAY \"T\" ELSE DISPLAY \"F\" END-IF\n");
+        string srcPath = Path.Combine(TempDir, "parenrel.cob"), dllPath = Path.Combine(TempDir, "parenrel.dll");
+        File.WriteAllText(srcPath, "IDENTIFICATION DIVISION.\nPROGRAM-ID. PARENREL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 C PIC 9 VALUE 3.\n01 D PIC 99 VALUE 12.\n"
+            + "01 X1 PIC X VALUE \"3\".\n01 X3 PIC X(3) VALUE \"12\".\nPROCEDURE DIVISION.\nMAIN-P.\n" + body + "STOP RUN.\n");
+        var compiled = CompilerDriver.Compile(new CompilerDriver.Options(
+            srcPath, EditionInfo.Of(2023, true), dllPath, SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
+        Assert.True(compiled.Success, $"({compiled.Status}):\n  {string.Join("\n  ", compiled.Diagnostics.Errors())}");
+
+        var (ran, stdout, detail) = RunAssembly(dllPath);
+        Assert.True(ran, detail);
+        string[] shown = stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n');
+        Assert.Equal(2 * relations.Length * operands.Length, shown.Length);
+        Assert.Equal(shown.Where((_, i) => i % 2 == 0), shown.Where((_, i) => i % 2 == 1));
+        Assert.Contains("T", shown);
+        Assert.Contains("F", shown);
+    }
+
     /// <summary>
     /// ⛔ THE SHAPE RULE OF A CHARACTER-READING POSITION HAS NO <c>--permissive</c> COERCION.
     /// CONCAT's arguments are "data items or literals" (§2023:15.18.3 AR1) and BASECONVERT's argument-1 "a usage display or national data item

@@ -277,7 +277,7 @@ predicate and one action, `gatedDeclaration`. The procedure-name references are 
  because they are the slot a statement reading competes for: RECEIVE, SEND and VALIDATE begin
 statements, so without the arm `PERFORM RECEIVE.` parsed as an inline PERFORM whose RECEIVE statement refused the
 period and `GO TO SEND.` as the 1985 target-less GO TO followed by a SEND statement, a COBOL0001 at the period that
-never named the word. (A name reading that parses only because a PERFORM around it is not closed is taken back:
+never named the word. (Where no procedure has the name and the inline PERFORM takes the word, the verb is marked before the parse:
 `InlinePerformReading`, in the recovery rules below.) The full-context prediction still prefers every reading that parses (the inline PERFORM is the
 earlier alternative), and the only procedure-name lists — GO TO … DEPENDING's, ALTER's entries — end at a keyword
 (DEPENDING, TO) no statement's verb can supply, so neither list can absorb the next statement's leading verb, the
@@ -1605,6 +1605,8 @@ target:
   asks one walk over the sentence (`ReadingWalk.Takes`, which follows every reading at once on one shared graph of stacks) whether any reading takes that token. Where none does, the fault is the text's. Where
   one does, the last guess that leaves a reading past the token is found by halving, its decision is predicted in full context from then on, and the parse is made
   again. Each round adds one decision of the grammar. The reports of the second stage are held until the parse that stands (`CobolParserCoreBase.HoldReports`).
+  Whether a guess was wrong is asked by walking from the alternative it took, never by predicting again. The walk (`ResimulationWalk.Reach`) leaves each rule with each stack once: the
+  paths of a nest meet where a rule ends, and following each of them would double the work at every level.
   The speculative readings of a sentence (`SpeculativeReadings.Reading`) predict the same way.
 - **Which program contains which is decided from the end markers, once per stream** (`CobolPrediction`, §2023:10.7.3 SR1): the
   two readings of `nestedProgram*` differ only at the marker, so a prediction would read the text to its end for every
@@ -1613,7 +1615,10 @@ target:
 - **A decision that one token or one pair of parentheses settles is not read ahead** (`GuessingPrediction.Known`), so the text of a nest is
   read once and not once per level: a `+` or `-` after a term goes on with the sum; a verb after a statement goes on with the innermost
   block (§2023:14.5.3.3); parentheses after a name hold a reference modification where a colon stands between them outside any inner
-  pair, and subscripts or arguments otherwise; a name or a FUNCTION with such parentheses is an operand. A wrong answer is
+  pair, and subscripts or arguments otherwise; a name or a FUNCTION with such parentheses is an operand; a conditional phrase belongs to the innermost statement that may take it (§2023:14.5.3.3,
+  `conditionalPhraseAssociates`); EXCEPTION after RAISING LAST is that phrase's own word; an optional scope terminator belongs to the innermost statement
+  it can end (§2023:14.5.3.2) and ELSE to the innermost IF without one (§2023:14.9.19.3 SR2a). `EXIT PERFORM` is one token (`EXIT_PERFORM`, `ExitPerformRewriter`), so its PERFORM is
+  no verb a prediction could open a statement at. A wrong answer is
   a guess like any other. Parentheses that hold a relational or logical operator outside any
   argument or subscript hold a condition.
 - **What stands in the parentheses after a name does not choose between two alternatives, so a prediction that reads past a nest reads its outline** (`OutlinedTokens`):
@@ -1703,15 +1708,21 @@ target:
 - ⛔ **A right parenthesis that closes nothing is taken out and the source is parsed again**. `UnbalancedParenthesisReading` takes a right parenthesis that a pass refused, and that has no
   left parenthesis since the last period, off the default channel; `ReservationGateRewriter.ParseToFixpoint` parses again and reports each such parenthesis once (COBOL2995). Recovery from the error at the
   parenthesis would lose the rest of the statement, and with it the terminators and the WHEN phrases of the statements around it.
+- ⛔ **A separator period inside a sentence, an entry or a header is taken out and the source is parsed again** (ISO §2023:8.3.5 SR3). `EarlyPeriodReading` asks, where a pass stopped at a period or
+  at the word after one, whether the words before the period and the word after it are one entry, header or sentence of the grammar without it. Such a period leaves the channel of the parse, is reported once
+  (COBOL2997), and the text around it is judged as written. Recovery at the period would end the entry, and with it the division, and END PROGRAM would draw a second report.
+  Between two statements, or before a phrase of a statement, a period keeps its own reports; so does one that ends a whole entry before a name or a verb, where the
+  level-number or the PROCEDURE DIVISION header is what is missing.
 - ⛔ **A statement whose required scope terminator is missing is reported at its verb**. The arm `RequiredTerminatorMissing` of `ParseErrorDiagnoses` finds the innermost open statement whose
   rule requires its END word at the fault, which is a period, a word of the statement around it, or the end of the source, and reports COBOL2996 at the verb (`DiagnosticHint.Unclosed`). It reads the
   requirement from the ATN at the fault: the statement is open there at a place where its rule cannot end (`OffendingPosition.IsUnfinished`), so a statement whose terminator stands in brackets, or one that
   the words between the parser's position and the fault have closed, is never named. It stands down where the refused token opens a statement: the fault is then in that statement. An END word written
   after the period, in the same paragraph, belongs to the statement already reported (`RecoveryLedger.ClosesAStatementReportedUnclosed`).
 - ⛔ **A PERFORM whose reserved word names no procedure is read as the inline PERFORM where that format takes the word**. `procedureName` offers `reservedGatedWord`, so inside a PERFORM that is
-  not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. After such a pass
-  `InlinePerformReading` makes the verb a `PERFORM_INLINE`, a virtual token only the inline alternative of `performStatement` takes, and `ReservationGateRewriter.ParseToFixpoint` parses again: the outer PERFORM draws its COBOL2996.
-  The grammar decides (the inline alternative takes the word and the token after it); a word the program gives to a paragraph or section stays the procedure-name, for the funnel's COBOL0901. A predicate on the
+  not closed, `PERFORM LOCATION CONTINUE WHEN … END-PERFORM` and `PERFORM GOBACK END-PERFORM` would parse with the word as a procedure-name and the one END-PERFORM closing the outer statement. Before the first pass
+  `InlinePerformReading` makes the verb a `PERFORM_INLINE`, a virtual token only the inline alternative of `performStatement` takes, so no nest of them is read ahead at each level and the outer PERFORM draws its COBOL2996.
+  The grammar decides (the inline alternative takes the word and the token after it); a word the program gives to a paragraph or section stays the procedure-name, for the funnel's COBOL0901. A word the edition
+  leaves free is read as the inline PERFORM's own where an END-PERFORM follows in the sentence. A predicate on the
   alternatives cannot do this: the decision of the enclosing PERFORM looks past the inner one and evaluates no predicate there.
 - ⛔ **The token that ends an empty required block is never deleted** (ISO §2023:5.2.6.2, §2023:5.2.6.3).
   `SingleTokenDeletion` declines when `OffendingPosition.EmptyBlockOwner()` names an owner at the token (one statement

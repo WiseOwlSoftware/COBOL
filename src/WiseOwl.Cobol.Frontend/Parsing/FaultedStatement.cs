@@ -107,7 +107,7 @@ internal readonly record struct FaultedStatement(IToken Verb, int End)
     /// <summary>Does <paramref name="word"/> begin a phrase that one of the statements <paramref name="open"/> (rules) prints after a
     /// statement it holds, whether or not the statement has every permitted occurrence of it? A conditional phrase begins at its first
     /// word, and ON, AT and NOT begin nothing else (<see cref="ConditionalPhrases.KindOfLeadingTokens"/>).</summary>
-    private static bool BeginsAPhraseOf(IEnumerable<int> open, ITokenStream stream, IToken word)
+    internal static bool BeginsAPhraseOf(IEnumerable<int> open, ITokenStream stream, IToken word)
     {
         var second = TokenSpan.NextDefault(stream, word.TokenIndex);
         var third = second is null ? null : TokenSpan.NextDefault(stream, second.TokenIndex);

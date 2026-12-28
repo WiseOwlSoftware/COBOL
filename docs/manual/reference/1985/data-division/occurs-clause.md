@@ -139,11 +139,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-An index name holds the occurrence number itself, not a byte offset, in a signed 64-bit integer (**DOC-A.1-128**). A
-table may have at most 2^30 - 1 occurrences.
+An index name holds the occurrence number itself, not a byte offset, in a signed 64-bit integer (**DOC-A.1-128**). The
+size of a table is limited by the size of the item that contains it, at most 134,217,728 character positions
+([COBOL7641](../../../../reference/diagnostics/cobol7641/)).
 
-The other entries listed above decide points of later editions (2023 dynamic-length records, INITIALIZE of a variable
-table, bit data). At `--std 85` a variable table follows GR2 and GR3 as written above.
+At `--std 85` a variable table follows GR2 and GR3 as written above.
 <!-- /hand:specifics -->
 
 ## Editions

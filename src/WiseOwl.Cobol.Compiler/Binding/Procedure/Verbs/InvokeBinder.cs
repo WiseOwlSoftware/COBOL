@@ -482,6 +482,9 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // axis of its own description, a FACTORY-OF reference holds the factory object (§2023:13.18.60.4 GR22d.1.a)
         // and therefore resolves the FACTORY roster (§2023:14.9.23.3 SR4b/SR4c). Both arms of one dispatch.
         var m = MethodRoster.Of(cls, rdesc.Factory).Find(new ExternalizedMethodName(method));
+        // Not in a parameterized definition bound as itself, which an ACTIVE-CLASS item names, whose superclass is a parameter-name: the method may be the
+        // actual's, as for SELF (§2023:9.3.9, §2023:9.3.8.2.4).
+        if (m is null && cls.InheritsFormal) return OoBindDeferredInvoke(site, $"INVOKE '{recvName}' \"{method}\"");
         // §2023:14.9.23.3 SR4 a)-d): the rule a typed receiver's method name answers to is chosen by its description's
         // two axes, object-class-name or ACTIVE-CLASS, with or without FACTORY, so the citation is derived from
         // the same two facts the roster lookup above used, never written per arm.

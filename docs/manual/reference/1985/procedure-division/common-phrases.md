@@ -171,13 +171,15 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
 - **DOC-A.1-70**: when a size error condition exists and no ON SIZE ERROR phrase is written, the standard leaves the
-  affected receivers undefined. WiseOwl COBOL continues with the next statement and stores the low-order digits of the
-  result, aligned on the receiver's decimal point.
+  affected receivers undefined. WiseOwl COBOL continues with the next statement. A result too large for its receiver is
+  stored as its low-order digits, aligned on the receiver's decimal point. When there is no result to store (a division
+  by zero, or an exponentiation that breaks its rules), or when the statement has a NOT ON SIZE ERROR phrase, the
+  receiver keeps its old value.
 - **D-CORR66**: at `--std 85` an operand of ADD, SUBTRACT or MOVE CORRESPONDING described with level-number 66 is
   refused, as GR3 requires.
 - **DRV-1985-GR-VI.6.4.5-p1**: an overlapping sender and receiver have an undefined result, so no program can rely on
-  one. What WiseOwl COBOL does in that case, reading the whole sender before it writes the receiver, is the conformance
-  entry D-OVL1.
+  one. WiseOwl COBOL reads the whole sender before it writes the receiver (conformance entry D-OVL1), except in the MOVE
+  statements that entry D-OVL2 lists, such as a MOVE of a shorter item to an overlapping JUSTIFIED item.
 <!-- /hand:specifics -->
 
 ## Editions

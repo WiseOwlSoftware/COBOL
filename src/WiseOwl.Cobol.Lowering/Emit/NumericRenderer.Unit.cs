@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
@@ -124,7 +123,7 @@ internal sealed partial class NumericRenderer
         if (_unit is null) return ValueOf(call);
         NumX x;
         using (OutsideUnit()) x = ValueOf(call);
-        if (_unit.EveryOperand || ((call.Sig.Id == IntrinsicFunction.Random || CanRaise(function: true)) && Evaluates(x.Node))) _unit.Operand(x.Node, x.WithPrecision);
+        if (_unit.EveryOperand || ((call.HasEffect || CanRaise(function: true)) && Evaluates(x.Node))) _unit.Operand(x.Node, x.WithPrecision);
         return x;
     }
 

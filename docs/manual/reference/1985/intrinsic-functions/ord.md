@@ -39,7 +39,8 @@ ordinal position is 1, and the type of the function is integer ([§1989:A.2.31.1
 **Returned value.** The value is the ordinal position of argument-1 in the program collating sequence
 ([§1989:A.2.31.4 RV1](../../../../standard/1985/amendment-1/#a-2-31-4-rv1)). That sequence is the one the PROGRAM COLLATING SEQUENCE clause of the OBJECT-COMPUTER
 paragraph names ([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr5)); without the clause it is the native collating sequence
-([§1985:VI.4.4.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr6)).
+([§1985:VI.4.4.4 GR6](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr6)). A program contained in a program that has
+the clause takes that program's sequence ([§1985:VI.4.4.4 GR2](../../../../standard/1985/section-vi-4/#vi-4-4-4-gr2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

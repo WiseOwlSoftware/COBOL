@@ -20,10 +20,13 @@ internal sealed class ReferenceReports
     /// <summary>True the first time <paramref name="written"/> is reported under <paramref name="rule"/>.</summary>
     internal bool First(ReferenceReportRule rule, object written) => _reported.Add((rule, written));
 
+    /// <summary>True when <paramref name="written"/> has been reported under <paramref name="rule"/>.</summary>
+    internal bool Holds(ReferenceReportRule rule, object written) => _reported.Contains((rule, written));
+
     /// <summary>True when the data reference or reference modifier <paramref name="written"/> has been reported about
     /// itself (<see cref="ReferenceReportRule.Reference"/>): a null answer the receiving chokepoint gets back is then
     /// already reported, never silently dropped.</summary>
-    internal bool WasReported(ParserRuleContext written) => _reported.Contains((ReferenceReportRule.Reference, written));
+    internal bool WasReported(ParserRuleContext written) => Holds(ReferenceReportRule.Reference, written);
 
     /// <summary>Equality by the rule and the written node's identity: two parse nodes with the same text are two references.</summary>
     private sealed class WrittenKey : IEqualityComparer<(ReferenceReportRule Rule, object Written)>

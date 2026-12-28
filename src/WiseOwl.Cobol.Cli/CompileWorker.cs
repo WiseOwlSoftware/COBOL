@@ -20,7 +20,8 @@ namespace WiseOwl.Cobol.Cli;
 /// The two output streams travel as bytes, so what the harness reads is exactly what a cold <c>cobol</c> process writes to its redirected
 /// pipes. A request may also carry <c>"limit"</c>, the most bytes each output stream may hold, and an answer <c>"refused"</c> (why the request
 /// was not served) or <c>"overflowed"</c> (an output passed the limit). A line that is not a request is answered with exit status
-/// <see cref="UsageExitCode"/> and a message on standard error; the worker ends at the end of its standard input.</para>
+/// <see cref="UsageExitCode"/> and a message on standard error; the worker ends at the end of its standard input, or after an answer that carries
+/// <c>"last": true</c>.</para>
 /// <para><b>What one request is.</b> <c>args</c> are the arguments a cold <c>cobol</c> process would get, after its program name, and are parsed
 /// by <see cref="Program.Parse"/>, the one route of every verb: the exit status and both streams are those of <c>cobol &lt;args&gt;</c> started in
 /// <c>cwd</c> with exactly <c>env</c> as its environment (absent: the environment this worker was started with). The two process-global inputs
@@ -38,7 +39,9 @@ namespace WiseOwl.Cobol.Cli;
 /// <para><b>Crash and hang.</b> A request that kills this process or never answers ends only itself: the harness sees the pipe close or its own
 /// hang guard fire, replaces the worker and reports that one compile as having crashed or hung (run.py: no verdict, exactly the verdict a cold
 /// crash or hang gets). A fault the compiler can report (an exception of a compiler pass) is caught by <see cref="Program.RunGuarded"/> as in
-/// every verb and answered with exit status <see cref="Program.InternalErrorExitCode"/>.</para>
+/// every verb and answered with exit status <see cref="Program.InternalErrorExitCode"/>. A request there was no memory for is answered with
+/// <see cref="Program.OutOfMemoryExitCode"/> and <c>"last"</c>, and the worker ends: a type whose initializer ran out of memory stays failed for the
+/// life of its process, so what it answered next would say nothing of the source. The harness starts another.</para>
 /// </remarks>
 internal static class CompileWorker
 {
@@ -67,7 +70,12 @@ internal static class CompileWorker
         [property: JsonPropertyName("stdout")] string Stdout,
         [property: JsonPropertyName("stderr")] string Stderr,
         [property: JsonPropertyName("refused")] string? Refused = null,
-        [property: JsonPropertyName("overflowed")] bool Overflowed = false);
+        [property: JsonPropertyName("overflowed")] bool Overflowed = false)
+    {
+        /// <summary>The worker ends after this answer: its process ran out of memory (<see cref="Program.OutOfMemoryExitCode"/>).</summary>
+        [JsonPropertyName("last")]
+        public bool Last => Exit == Program.OutOfMemoryExitCode;
+    }
 
     /// <summary>The verb's own command tree (see <see cref="Program.Parse"/>): no argument and no option.</summary>
     internal static RootCommand BuildParser()
@@ -79,7 +87,7 @@ internal static class CompileWorker
         return root;
     }
 
-    /// <summary>Answer the requests of <paramref name="input"/> on <paramref name="output"/> until the input ends; 0.</summary>
+    /// <summary>Answer the requests of <paramref name="input"/> on <paramref name="output"/> until the input ends or an answer is the last; 0.</summary>
     internal static int Serve(Stream input, Stream output)
     {
         using var reader = new StreamReader(input, Utf8, detectEncodingFromByteOrderMarks: false);
@@ -97,6 +105,7 @@ internal static class CompileWorker
                 if (line.Length == 0) continue;
                 Answer answer = Handle(line, isolation);
                 writer.WriteLine(JsonSerializer.Serialize(answer));
+                if (answer.Last) break;
             }
         }
         finally

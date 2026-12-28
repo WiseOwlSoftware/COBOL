@@ -63,6 +63,9 @@ internal sealed class SortRunFile : IDisposable
     /// <summary>The bit of the count word that says the table is that of a padded record (<see cref="RecordExtents.Padded"/>).</summary>
     private const int PaddedTable = 1 << 30;
 
+    /// <summary>The bit of the count word that says the table only tells where its record ends (<see cref="RecordExtents.End"/>); the word a layout has otherwise is that place.</summary>
+    private const int EndOnlyTable = 1 << 29;
+
     private readonly SortLayouts _layouts;
     private byte[] _head = new byte[64];
     private long _written;
@@ -101,10 +104,11 @@ internal sealed class SortRunFile : IDisposable
             if (headBytes > _head.Length) _head = new byte[headBytes];
             Span<byte> head = _head.AsSpan(0, headBytes);
             BinaryPrimitives.WriteInt32LittleEndian(head, carried ? image.Length | int.MinValue : image.Length);
-            BinaryPrimitives.WriteInt32LittleEndian(head[4..], extents is null ? NoTable : extents.Count | (extents.Padded ? PaddedTable : 0));
+            BinaryPrimitives.WriteInt32LittleEndian(head[4..], extents is null ? NoTable
+                : extents.Count | (extents.Padded ? PaddedTable : 0) | (extents.End is null ? 0 : EndOnlyTable));
             if (extents is not null)
             {
-                BinaryPrimitives.WriteInt32LittleEndian(head[8..], _layouts.IndexOf(extents.Layout));
+                BinaryPrimitives.WriteInt32LittleEndian(head[8..], extents.End ?? _layouts.IndexOf(extents.Layout));
                 for (int k = 0; k < extents.Count; k++)
                 {
                     BinaryPrimitives.WriteInt32LittleEndian(head[(12 + (8 * k))..], extents.FixedAt[k]);
@@ -148,7 +152,7 @@ internal sealed class SortRunFile : IDisposable
             RecordExtents? extents = null;
             if (counted != NoTable)
             {
-                int components = counted & ~PaddedTable;
+                int components = counted & ~(PaddedTable | EndOnlyTable);
                 int tableBytes = 4 + (8 * components);
                 if (tableBytes > _head.Length) _head = new byte[tableBytes];
                 Span<byte> table = _head.AsSpan(0, tableBytes);
@@ -160,7 +164,9 @@ internal sealed class SortRunFile : IDisposable
                     fixedAt[k] = BinaryPrimitives.ReadInt32LittleEndian(table[(4 + (8 * k))..]);
                     lengths[k] = BinaryPrimitives.ReadInt32LittleEndian(table[(8 + (8 * k))..]);
                 }
-                extents = new RecordExtents(fixedAt, lengths, _layouts.At(BinaryPrimitives.ReadInt32LittleEndian(table))) { Padded = (counted & PaddedTable) != 0 };
+                int word = BinaryPrimitives.ReadInt32LittleEndian(table);
+                extents = (counted & EndOnlyTable) != 0 ? RecordExtents.EndingAt(word)
+                    : new RecordExtents(fixedAt, lengths, _layouts.At(word)) { Padded = (counted & PaddedTable) != 0 };
             }
             int ticket = StoredFrame.NotCarried;
             if (carried)

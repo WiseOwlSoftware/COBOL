@@ -313,4 +313,5 @@ MAIN 016
 - [COBOL2272](../../../../reference/diagnostics/cobol2272/) (error): A program prototype, function prototype or method prototype carries a part its definition may not.
 - [COBOL2273](../../../../reference/diagnostics/cobol2273/) (error): A program prototype or function prototype is written after a program, function, class or interface definition.
 - [COBOL2274](../../../../reference/diagnostics/cobol2274/) (error): A source unit does not follow its §2023:10.6.1 format.
+- [COBOL2793](../../../../reference/diagnostics/cobol2793/) (error): An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is…
 <!-- /generated:diagnostics -->

@@ -43,6 +43,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         for (int i = 0; i < n; i++)
         {
             int at = i;
+            if (i == 1) order.StoresBegin();   // the first sending operand is transferred before anything is stored
             using var atOperand = ctx.Edition.At(phrases[i].sendingOperand());
             values[i] = order.Operand(() => StrUnstrOperand(phrases[at].sendingOperand(), "STRING sending operand"));
             if (BeginsWithAllWord(phrases[i].sendingOperand(), values[i]))   // SR2: literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
@@ -175,6 +176,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // identifier-3, identifier-4), as the statement's first operation, so a subscript naming the receiver or the pointer keeps the
         // value it had at the start. The identification point is a pre-op of the statement (BoundIdentify), after the activations of the
         // operands; a sending operand a later one's activation would overtake is held before it (OperandOrder.Sequence).
+        order.ReadAtTheirTurnAfterStoresInto([into]);   // D-STR1, D-STR2: the pointer is stored last (D-STR3), so it is not named
         var identification = new OperandIdentification(ctx.Data);
         var identifiedSendings = sendings.Select(x => x with
         {
@@ -208,6 +210,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         string senderText = WrittenSource.Of(un.sendingIdentifier());
         using var atSender = ctx.Edition.At(un.sendingIdentifier());
         var order = host.OperandOrder.Operands(identificationStep: true);   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
+        order.StoresBegin();   // each is read before every receiving area (D-UNS1, D-UNS2)
         var source = order.Operand(() => StrUnstrSender(un.sendingIdentifier(), $"UNSTRING source '{senderText}'"));
         // A refused operand refuses the statement, after the other operands are bound: each reports its own fault.
         BoundStatement? refusal = source is BoundOperandError ? BoundRejected.Reported(ctx.Edition) : null;
@@ -418,6 +421,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // identifier, each receiving area's INTO / DELIMITER IN / COUNT IN, then WITH POINTER and TALLYING IN), as its first operation:
         // §2023:14.9.48.4 states no other timing, so `UNSTRING S INTO I UE(I)` stores into UE(1), the occurrence I named before the
         // first store changed it. The implicit MOVEs are retargeted onto the identified places.
+        order.ReadAtTheirTurnAfterStoresInto(receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn }).OfType<Place>());
         var identification = new OperandIdentification(ctx.Data);
         var identifiedSource = identification.Identify(order.Of(source));
         var identifiedDelims = delims.Select(d => d with { Value = identification.Identify(order.Of(d.Value)) }).ToList();

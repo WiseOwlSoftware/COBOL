@@ -113,13 +113,9 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
             }
         }
         if (alphaWord is not null) BindRangeAlphabet(alphaWord, value.valueItem().Any(i => i.valueClauseRange() is not null), cond, subject);
-        // §2023:13.18.63.3 SR26: every THROUGH pair ascends, in the sequence cond.Collation (just resolved)
-        // names. Before literal-4, whose SR27 screen reads the same ordering.
-        _d.ConditionValues.CheckRangesAscending(cond, cond.Parent, subject, contentEntry: validPhrase is not null);
-        // literal-4 LAST, because the phrase is written last (§2023:13.18.63.2 format 3 prints
-        // `[ WHEN SET TO FALSE IS literal-4 ]` on the line after the operand list), and AFTER the
-        // alphabet because §2023:13.18.63.3 SR27b weighs literal-4 against the ranges in the sequence
-        // §2023:14.7.8 GR2 gives them, which `cond.Collation` is what names.
+        // literal-4 last, because the phrase is written last (§2023:13.18.63.2 format 3 prints
+        // `[ WHEN SET TO FALSE IS literal-4 ]` on the line after the operand list). The values are weighed against each other
+        // (SR26, SR27: ConditionValueRules) once the size of the conditional variable is known, by CheckValueLiteralClassesPass.
         if (validPhrase is null) BindFalsePhraseOperand(value, cond.Parent, cond);
         else if (value.valueClauseFalsePhrase() is { } falsePhrase)
         {
@@ -250,7 +246,7 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
     /// size sentences name an elementary or group item as the VALUE bearer and do not reach a Format-3
     /// subject.</para>
     /// <para>The screened value is stored in <see cref="Condition88.FalseValue"/>. It has two readers: the §2023:13.18.63.3 SR27
-    /// comparison below, and the store of <c>SET condition-name TO FALSE</c> in <c>SetEmitter</c>
+    /// comparison (<see cref="ConditionValueRules"/>), and the store of <c>SET condition-name TO FALSE</c> in <c>SetEmitter</c>
     /// (§2023:13.18.63.4 GR20).</para></summary>
     private void BindFalsePhraseOperand(Core.ValueClauseContext value, DataItem parent, Condition88 cond)
     {
@@ -261,7 +257,6 @@ internal sealed class ConditionNameEntryBinder(DataBinder host) : DataDescriptio
         if (parent.OperandPic is { } fp)
             raw = _d.ValueLiterals.ScreenValueLiteral(fp, raw, where, ValueSubject.ForConditionName(fp, Edition.Edition));
         cond.FalseValue = raw;
-        _d.ConditionValues.CheckFalseValueDistinct(cond, parent, where);
     }
 
     /// <summary>The connectives of a content-validation entry, the VALUE clause's format 5. It prints <c>{ VALUE | VALUES }</c>

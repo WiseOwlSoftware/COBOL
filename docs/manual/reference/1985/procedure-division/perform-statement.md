@@ -144,8 +144,10 @@ statement, as if no PERFORM referred to it
   condition-1 is false, the set runs and the item is augmented by its BY value. With AFTER phrases, each inner item
   goes through a complete cycle (FROM, BY, UNTIL) for each value of the item before it. When an inner condition
   becomes true, the outer item is augmented first, the inner item is then reset to its FROM value, and the outer
-  condition is tested again. With TEST AFTER, the set runs before each test. The standard's figures 1 to 4 draw these
-  flows and are not meant to dictate an implementation.
+  condition is tested again. With TEST AFTER, the set runs before each test, and an item is augmented only when its
+  condition tests false. When an inner condition becomes true, the outer condition is tested first; if it is false, the
+  outer item is augmented, the inner item is reset to its FROM value and the set runs again. The standard's figures 1 to
+  4 draw these flows and are not meant to dictate an implementation.
 - In format 4, a change the set makes to a VARYING, AFTER, FROM or BY item affects the rest of the PERFORM. At the end,
   with TEST BEFORE, each AFTER item holds its FROM value and the VARYING item is one increment past its last setting
   (or holds its FROM value, if condition-1 was true at the start); with TEST AFTER, each item holds the value it had at
@@ -193,7 +195,8 @@ declaratives, both must be in the same declarative section
 declarative sections it causes to run, either procedures wholly in one or more non-independent segments or procedures
 wholly in a single independent segment
 ([§1985:VI.6.21.4 GR15](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr15)). A PERFORM in an independent segment
-may have either procedures wholly in non-independent segments or procedures wholly in its own independent segment
+may have, besides such declarative sections, either procedures wholly in one or more non-independent segments or
+procedures wholly in its own independent segment
 ([§1985:VI.6.21.4 GR16](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr16)).
 <!-- /hand:rules -->
 
@@ -208,6 +211,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-F3S** (determination): the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it ([§2023:14.9.28.4 GR1](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1), GR17, GR20; [§2023:14.6.13.1.4 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-4-gr2); [§2023:9.1.12 GR1](../../../../standard/2023/clause-9/#9-1-12-gr1); the clauses word the…
+- **D-INCREMENT** (determination): the arithmetic of a value that the standard increments or sets without naming a statement ([§2023:14.9.28.4 GR13](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13), [§2023:14.9.22.4 GR12](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr12), [§2023:14.9.37.4 GR3](../../../../standard/2023/clause-14-9-37/#14-9-37-4-gr3), [§2023:14.9.48.4 GR6](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr6))
 - **D-PERFORM-ACTIVE-LIMIT** (determination): how many out-of-line PERFORM statements can be active at once ([§2023:14.9.28.4 GR5](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr5))
 - **D-PERFORM-WHEN-IO** (determination): WHEN EXCEPTION IO in the format of the exception-checking PERFORM ([§2023:14.9.28.2 Format 3](../../../../standard/2023/clause-14-9-28/#14-9-28-2), a typesetting slip of the standard)
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached

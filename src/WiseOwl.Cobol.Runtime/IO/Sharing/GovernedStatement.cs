@@ -82,21 +82,28 @@ internal readonly struct GovernedStatement : IDisposable
         // can make it unsuccessful, exactly as the three mutating verbs do it.
         ReleasePriorRecordLocks();
         bool setsLock = _share.ReadSetsRecordLock(phrase) && LocksEffective;
+        // What the retrieval does with a record of a sequential file another transaction holds (SequentialConnector.NextFrameNotHeld).
+        var sequential = c as SequentialConnector;
+        if (sequential is not null)
+            sequential.OnHeldRecord = ignoringLock ? HeldRecordRule.Deliver : advancingOnLock ? HeldRecordRule.PassOver : HeldRecordRule.Refuse;
+        bool held = false;   // the last retrieval refused a record for a transaction's holding
         while (true)
         {
             // The pre-read legs. ADVANCING ON LOCK takes neither peek nor conflict check: GR22 rules the
             // conflict condition out and its skip-scan below is post-read on every organization. Nor does a READ on a
             // connector whose permanent error is in effect (NoLockQuestion).
             string peek = advancingOnLock || NoLockQuestion(setsLock) ? "" : read.PeekRecordId(c);
-            // A sequential file's transaction journal answers for a record it holds; it is null for a keyed file.
-            if (JournalConflict(read.Previous, testsLocks: !advancingOnLock && !ignoringLock) is { } journaled)
+            // A sequential file's transactions hold their records in their journals, and the retrieval has the last word on them. The
+            // question is asked before it where the READ would lock the record (a lock on a record a transaction holds would refuse
+            // that transaction's own statements), and after a refusal, where the RETRY phrase waits.
+            if ((held || setsLock) && !advancingOnLock && !ignoringLock && JournalConflict(read.Previous) is { } journaled)
                 return NoRecord(journaled, out image);    // GR10: nothing has moved
             if (peek.Length > 0)
             {
                 if (ConflictOnLockedRecord(peek, ignoringLock) is { } pre)
                     return NoRecord(pre, out image);      // GR10: nothing has moved, so a),c),d) hold by construction
-                if (HoldingsConflict(peek, ignoringLock, out bool reevaluate) is { } held)
-                    return NoRecord(held, out image);     // GR10: nothing has moved
+                if (HoldingsConflict(peek, ignoringLock, out bool reevaluate) is { } heldInFile)
+                    return NoRecord(heldInFile, out image);     // GR10: nothing has moved
                 if (reevaluate) continue;   // a dead holder was rolled back: the record to read is named again
                 if (PreflightReadLock(peek, setsLock) is { } predenied)
                 {
@@ -116,7 +123,10 @@ internal readonly struct GovernedStatement : IDisposable
             string recId = Succeeded(status) ? c.LastReadRecordId : "";
             if (peek.Length > 0 && recId != peek && c.RecordLockHeldBeforeRead is not null)
                 ReleaseUnusedReadLockGrant(peek);           // the granted record was not made available
+            held = sequential is { MetAHeldRecord: true };
+            if (held) continue;                             // GR22: passed over; else asked again before the next retrieval, with RETRY
             if (!Succeeded(status)) return status;          // at end (GR24), invalid key (§2023:9.1.14), a mode failure
+            if (advancingOnLock && !ignoringLock && c is KeyedConnector keyed && keyed.HeldByATransaction(recId)) continue;   // GR22
             if (!RecordLocksGovern) return status;          // no lock on the file and none to set
             if (recId.Length == 0) return status;           // no record identity to govern
             // §2023:14.9.30.4 GR22: the one ADVANCING on lock skip-scan, reached by all three organizations. The
@@ -562,13 +572,11 @@ internal readonly struct GovernedStatement : IDisposable
     /// record-lock tables (and the peek they gate) do not see it; a READ that does not ignore locks, through a connector whose
     /// file lock admits another run unit's writer, meets it with '51' (§2023:9.1.13.8 GR1; §2023:9.1.16's implementor-specified
     /// circumstance, DOC-A.1-152) and settles a dead owner's transaction first (<see cref="SequentialConnector.ReadHoldingsGate"/>).
-    /// A READ that tests no lock (<paramref name="testsLocks"/> false: IGNORING LOCK, §2023:14.9.30.4 GR12; ADVANCING ON LOCK, GR22)
-    /// still settles the dead owners, since a rollback owed by §2023:9.1.18.5 is not a lock it may ignore
-    /// (<see cref="SequentialConnector.ReadHoldingsGate"/>). A connector whose permanent error is in effect
+    /// A connector whose permanent error is in effect
     /// asks no lock question (§2023:9.1.13.1). Returns the conflict status (stored on the connector) or null.</summary>
-    private string? JournalConflict(bool previous, bool testsLocks) =>
+    private string? JournalConflict(bool previous) =>
         _connector is SequentialConnector sequential && !PermanentErrorOutranksLocks
-        && sequential.ReadHoldingsGate(previous, testsLocks) is { } held ? Refuse(held) : null;
+        && sequential.ReadHoldingsGate(previous) is { } held ? Refuse(held) : null;
 
     /// <summary>The §2023:12.4.5.9.4 GR7 record-lock ceiling, tested against the record a READ has identified but not
     /// yet made available: <i>"Any I-O statement that attempts to obtain a record lock that would exceed either

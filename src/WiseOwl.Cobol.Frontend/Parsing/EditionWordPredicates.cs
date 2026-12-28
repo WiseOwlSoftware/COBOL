@@ -23,8 +23,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     internal void Reset()
     {
         _freeGatedDeclarations = null;
-        _reservedProcedureReferences = null;
-        _reservedProcedures = null;
+        _refusedDeclarations = null;
     }
 
     /// <summary>Whether the RETRY ahead in an OPEN statement is the word of its RETRY phrase (§2023:14.7.9), which stands before the
@@ -146,6 +145,13 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
 
     private HashSet<string>? _freeGatedDeclarations;
 
+    /// <summary>The reservation-gated words this parse matched as the name of a data item and that §2023:8.9 reserves here. The entry is
+    /// the fault and the funnel names the word there, so the gate reads every reference to the item, with its subscript, as one, and
+    /// keeps each occurrence whose keyword reading parses. Upper-case. Cleared by <see cref="CobolParserCoreBase.Reset"/>.</summary>
+    internal IReadOnlyCollection<string> RefusedDeclarations => (IReadOnlyCollection<string>?)_refusedDeclarations ?? [];
+
+    private HashSet<string>? _refusedDeclarations;
+
     /// <summary>The <c>reservedGatedWord</c> action: <paramref name="word"/> was read as a user-defined word, every use
     /// of that rule is a user-defined-word slot (CobolWordGate.CheckReservedGatedWord relies on the same fact):
     /// a definition slot, or <c>procedureName</c>, whose REFERENCES match the word only where the full-context parse
@@ -153,25 +159,14 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// error, or the computer-name, a system-name slot that offers the rule only where the word is free
     /// (<see cref="gatedWordFreeHere"/>), and a free word is retyped there for the same reason. Recorded only
     /// when §2023:8.9 leaves it free here; where §2023:8.9 reserves it the match stands and the funnel answers COBOL0901.
+    /// A data-name slot stands only in a declaration, so the word names an item there although it is reserved (<see cref="RefusedDeclarations"/>).
     /// Actions never run during prediction.</summary>
     internal void gatedDeclaration(IToken? word)
     {
         FreeGatedWord(word);
-        if (ReservedGatedWord(word) is not { } reserved || parser.Context.Parent is not { RuleIndex: CobolParserCore.RULE_procedureName } name) return;
-        if (name.Parent is { RuleIndex: CobolParserCore.RULE_paragraphName or CobolParserCore.RULE_sectionName })
-            (_reservedProcedures ??= new(StringComparer.Ordinal)).Add(reserved);
-        else
-            (_reservedProcedureReferences ??= []).Add((word!, reserved));
+        if (parser.Context.Parent is { RuleIndex: CobolParserCore.RULE_dataName } && word?.Text is { Length: > 0 } item && !userWordHere(item))
+            (_refusedDeclarations ??= new(StringComparer.Ordinal)).Add(CobolNames.UpperFold(item));
     }
-
-    /// <summary>The words this pass read as a procedure-name in a reference, that §2023:8.9 reserves at this edition (whatever
-    /// <c>--permissive</c> admits), and that the program gives to no paragraph or section: what <see cref="InlinePerformReading"/>
-    /// asks about. Cleared by <see cref="CobolParserCoreBase.Reset"/>.</summary>
-    internal IEnumerable<IToken> ReservedWordsReferredToAsProcedures =>
-        _reservedProcedureReferences?.Where(r => _reservedProcedures?.Contains(r.Reserved) != true).Select(r => r.Word) ?? [];
-
-    private List<(IToken Word, string Reserved)>? _reservedProcedureReferences;
-    private HashSet<string>? _reservedProcedures;
 
     private void FreeGatedWord(IToken? word)
     {

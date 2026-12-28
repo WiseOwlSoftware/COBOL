@@ -238,11 +238,14 @@ the file except CLOSE fails with the same status, and a CLOSE ends the condition
 unsuccessful value always wins over a successful one.
 
 **Implementor-defined values** (DOC-A.1-110, DOC-A.1-106): '90' reports a LINAGE clause whose values break its rules,
-and '91' a record holding a character that the file's character set cannot store. There are no other 0x or 9x values.
+'91' a record holding a character that the file's character set cannot store, and '99' a record holding a character that
+a file with RECORD DELIMITER LINE-SEQUENTIAL cannot hold, such as a line delimiter. All three are critical. A COBOL-85
+program meets no other 9x value and no 0x value beyond the table's.
 
 **Boundaries** (DOC-A.1-107, DOC-A.1-108): the boundary of a sequential file is the capacity of the host medium (a full
 disk or a size quota gives '34'). The boundary of a relative or indexed file is the host's maximum file size, capped
-at 16 TiB by the file format; a WRITE or REWRITE past it gives '24'.
+at 16 TiB by the file format; a WRITE or REWRITE past it gives '24'. So does a WRITE of a relative file with a relative
+key below 1 or above 2,147,483,647.
 
 **D-MEDIUM-85**: every file at `--std 85` is on a non-reel/unit medium, a single host file. An OPEN or CLOSE with NO
 REWIND, and a CLOSE with REEL, UNIT or FOR REMOVAL, succeed with status '07' (**D-IO-STATUS-07-OPEN-CLOSE**: no other
@@ -257,7 +260,9 @@ CLOSE through the refused one gets '42'.
 as the RECORD clause or the record descriptions fix them. The READ succeeds; a long record is truncated on the right.
 
 **D-FIXED-REWRITE-SIZE**: a REWRITE through a record description shorter than the size a fixed-length file's RECORD
-clause gives releases a record of the file's one size, filled with spaces, and succeeds with '00'.
+clause gives is unsuccessful with status '44', and the record on the file is unchanged. A file with no RECORD clause has the
+size of its largest record description, and the same holds for it. Rewrite such a file through a description as long as
+its record.
 
 **Record sizes** (DOC-A.1-146, DOC-A.1-147): a character position is one byte. A file with no RECORD clause has
 fixed-length records the size of its largest record description. A record sequential file with fixed-length records

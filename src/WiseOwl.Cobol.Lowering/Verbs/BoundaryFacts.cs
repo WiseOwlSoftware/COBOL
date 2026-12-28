@@ -20,7 +20,7 @@ internal static class BoundaryFacts
     /// the current-extent gate, <see cref="Place.BoundaryImageCapable"/>, asked of the operand): the carrier
     /// arm stages it loud and the MOVE's sending half states nothing for it. A redefinition view is the group's storage
     /// and always has one.</summary>
-    public static bool HasNoBoundaryImage(Place p) => p.Item.IsGroup && !p.BoundaryImageCapable && p is not RedefViewPlace;
+    public static bool HasNoBoundaryImage(Place p) => p.Item.IsGroup && !p.BoundaryImageCapable && p.Undecorated is not RedefViewPlace;
 
     /// <summary>The node of <see cref="BoundaryProfileNode"/>: the one rule of which storage states a profile.</summary>
     public static EmitExpr? BoundaryProfileNode(DataItem? item, SignEncoding signEncoding) =>
@@ -126,6 +126,10 @@ internal static class BoundaryFacts
     /// answer for the CALL callee's resident carrier and the INVOKE argument / copy-out windows.</summary>
     public static int ElementaryFormalWindow(DataItem formal) =>
         Math.Max(1, formal.StoreAsImage ? formal.ImageWidth : formal.Pic!.Length);
+
+    /// <summary>The number of spaces that stand for a group argument whose subscript selects no occurrence, as <see cref="BoundaryImages.Selected"/> takes it: its image's width, and
+    /// null for an item, or a part of one, that states its own number.</summary>
+    public static int? GroupWindow(Place p) => p is not RefModPlace && p.Item.IsGroup && !p.Item.IsAsIfElementary ? BoundaryImageWidth(p.Item) : null;
 
     /// <summary>The character window of any formal or returning item that crosses as characters: a group's <see cref="BoundaryImageWidth"/>, an elementary item's
     /// <see cref="ElementaryFormalWindow"/>.</summary>

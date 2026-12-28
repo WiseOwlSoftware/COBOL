@@ -44,7 +44,11 @@ public sealed class OoClassTable
     internal void AddInterface(OoInterfaceSymbol symbol) => _interfaces.Add(symbol);
 
     /// <summary>Append a parameterized class definition bound as itself to <see cref="ParameterizedClasses"/>.</summary>
-    internal void AddParameterized(OoClassSymbol symbol) => _parameterizedClasses.Add(symbol);
+    internal void AddParameterized(OoClassSymbol symbol)
+    {
+        _parameterizedClasses.Add(symbol);
+        _ = _parameterizedByName.TryAdd(NameKeys.Key(symbol.Name), symbol);
+    }
 
     /// <summary>Append a parameterized interface definition bound as itself to <see cref="ParameterizedInterfaces"/>.</summary>
     internal void AddParameterized(OoInterfaceSymbol symbol) => _parameterizedInterfaces.Add(symbol);
@@ -74,6 +78,10 @@ public sealed class OoClassTable
     /// the binder binds it as itself, for its own rules, and emits nothing from it.</summary>
     public IReadOnlyList<OoClassSymbol> ParameterizedClasses => _parameterizedClasses;
     private readonly List<OoClassSymbol> _parameterizedClasses = [];
+    private readonly Dictionary<CobolName, OoClassSymbol> _parameterizedByName = [];
+
+    /// <summary>The one of <see cref="ParameterizedClasses"/> whose table key is <paramref name="key"/>, or null.</summary>
+    internal OoClassSymbol? ParameterizedClass(CobolName key) => _parameterizedByName.GetValueOrDefault(key);
     /// <summary>The interface twin of <see cref="ParameterizedClasses"/>.</summary>
     public IReadOnlyList<OoInterfaceSymbol> ParameterizedInterfaces => _parameterizedInterfaces;
     private readonly List<OoInterfaceSymbol> _parameterizedInterfaces = [];

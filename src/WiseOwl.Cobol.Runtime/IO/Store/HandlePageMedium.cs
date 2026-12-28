@@ -35,7 +35,11 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     /// travels as the host raised it.</remarks>
     public void Write(uint page, ReadOnlySpan<byte> source)
     {
-        try { RandomAccess.Write(handle, source[..PageHeader.PageSize], Offset(page)); }
+        try
+        {
+            try { RandomAccess.Write(handle, source[..PageHeader.PageSize], Offset(page)); }
+            catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+        }
         catch (IOException e) when (Refusal(e, new RefusedWrite(handle, Offset(page) + PageHeader.PageSize)) is MediumSizeLimitException limit) { throw limit; }
     }
 
@@ -50,7 +54,11 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     public void Sync() => RandomAccess.FlushToDisk(handle);
 
     /// <inheritdoc/>
-    public void SetLength(long bytes) => RandomAccess.SetLength(handle, bytes);
+    public void SetLength(long bytes)
+    {
+        try { RandomAccess.SetLength(handle, bytes); }
+        catch (Exception e) when (HostFaultClassifier.IsRefusalOfAnotherType(e)) { throw HostFaultClassifier.AsIOException(e); }
+    }
 
     private static long Offset(uint page) => (long)page * PageHeader.PageSize;
 }

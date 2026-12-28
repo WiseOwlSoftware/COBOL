@@ -96,6 +96,24 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [GeneratedCodeCallable]
     public FloatKind ExpressionKind { get; init; }
 
+    /// <summary>The value the COMPUTE of §2023:14.2.3 GR9 and GR10 transfers to a numeric formal, where the operand conversion of that statement, made in the arithmetic of the
+    /// activating element (§2023:11.9.5), gives another value than <see cref="Carrier"/> holds: a floating-point item under standard-decimal arithmetic, and a computed value
+    /// no cell holds with every digit (<see cref="CobolArgAdapt.ComputedValue"/>). A formal that is not numeric, and one that receives the argument without conversion, reads the
+    /// carrier. Null for every other argument, and for one landed already.</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<CobolExact>? ComputeSent { get; init; }
+
+    /// <summary>The argument as a formal of a native usage takes it (<see cref="NumProfile.IsNativeUsage"/>), stated under ARITHMETIC IS STANDARD: a COMPUTE whose resultant is of such a
+    /// usage is native (§2002:8.8.1.3, §2014:8.8.1.3) and any other formal's is standard, and only the activation boundary knows the formal. A data item is itself there, and an
+    /// expression or function has the value native arithmetic gives it. Null where the COMPUTE is one for every formal.</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<CobolArg>? NativeSent { get; init; }
+
+    /// <summary>The argument as a floating-point formal takes it: a COMPUTE forms an arithmetic expression for its resultant (docs/conformance DOC-A.1-123), in binary64 for a
+    /// floating-point one, and only the activation boundary knows the formal. Null for an argument with one value for every formal.</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<CobolArg>? FloatSent { get; init; }
+
     /// <summary>What the binary floating-point value on <see cref="Carrier"/> is where it converts to decimal.</summary>
     internal FloatKind RealKind => Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } item ? item.FloatKind
         : ExpressionKind == FloatKind.Long && Carrier is ManagedPointer<float> ? FloatKind.Short : ExpressionKind;

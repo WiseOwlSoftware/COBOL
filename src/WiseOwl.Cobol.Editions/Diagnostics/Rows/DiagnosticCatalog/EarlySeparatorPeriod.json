@@ -1,0 +1,17 @@
+{
+  "name": "EarlySeparatorPeriod",
+  "code": "COBOL2997",
+  "id": "early-separator-period",
+  "severity": "error",
+  "title": [
+    "A separator period stands before the end of its sentence, entry or header, whose format goes on with the word after it. A separator ",
+    "period is written only at the end of a sentence or where a format shows it: delete the period."
+  ],
+  "citation": "ISO §2023:8.3.5 SR3",
+  "rule1985": "§1985:IV.4.2.1 SR3",
+  "doc": [
+    "COBOL2997: a separator period inside a sentence, an entry or a header (<c>01 A PIC 99. VALUE 7.</c>). Found where the parse stops at the word after",
+    "it (<c>EarlyPeriodReading</c>), taken out of the text the parse reads, and reported once, so the entry is judged as if it were whole",
+    "and the text around it as written."
+  ]
+}

@@ -85,11 +85,10 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
     public SizeChecks TakenBy(bool inSizeError) => inSizeError && ecState.SizeScope is { } scope ? scope.Checks : SizeChecks.None;
 
     /// <summary>The size-error catch pair (factored so the outer statement try and every per-receiver <see cref="GuardedStore"/> emit the identical discipline).
-    /// <para>A statement without a SIZE ERROR phrase catches only the conditions it takes (<see cref="SizeScope.OnlyNames"/>): the enabled names, and §2023:14.7.4.3 GR7's
-    /// keep, which the rule makes whether or not checking is enabled (the condition is latched, the receiver stays, and the EC-SIZE handling then finds the name not enabled
-    /// and does nothing, <c>CobolSizeError.IsProhibitedInexact</c>). Every other condition is not enabled, so it propagates: a zero divisor or an exponentiation-rule
-    /// violation ends the run unit exactly as it does with checking off (DOC-A.1-70), where a family-wide catch would latch it, drop it and go on with the receiver
-    /// unchanged. A statement with the phrase catches everything: §2023:14.7.5 enables checking of all of it. So does a COBOL-85 statement without it, which checks nothing and
+    /// <para>A statement without a SIZE ERROR phrase catches only the conditions it takes (<see cref="SizeScope.OnlyNames"/>), the enabled names. Every other condition is not
+    /// enabled, so it propagates as it does with checking off: a zero divisor or an exponentiation-rule violation ends the run unit (DOC-A.1-70), where a family-wide catch
+    /// would latch it, drop it and go on with the receiver unchanged, and an inexact value under ROUNDED MODE IS PROHIBITED reaches the keep of its receiver
+    /// (<see cref="KeepsOnProhibitedInexact"/>), which leaves the statement's flag alone. A statement with the phrase catches everything: §2023:14.7.5 enables checking of all of it. So does a COBOL-85 statement without it, which checks nothing and
     /// ends only itself (§1985:VI.6.4.2 p3; <see cref="EmitArith"/>).</para></summary>
     /// <param name="flag">The statement's flag; null in a flagless statement.</param>
     /// <param name="ecn">The local that latches the condition's name.</param>
@@ -197,11 +196,12 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
     /// <c>CobolSizeError.ProhibitedInexact</c> before it stores (<see cref="NumericStoreEmitter.StoreNodes"/>), so the receiver's compute+store (and its
     /// accessors, whose SET a size error skips as under checking) runs in a try that catches that condition alone and
     /// goes on to the next receiver: a zero divisor or any other size error keeps its own disposition. A statement with
-    /// a SIZE ERROR phrase or EC-SIZE checking (<paramref name="inSizeError"/>) needs none: its own catch takes the raise
-    /// and sets the flag. A receiver of any other mode gets nothing, so the common store is unchanged.</summary>
+    /// a SIZE ERROR phrase or EC-SIZE-TRUNCATION checking (<paramref name="inSizeError"/>) needs none: its own catch takes the raise
+    /// and sets the flag. One that enables other EC-SIZE conditions and not EC-SIZE-TRUNCATION is unchecked here: the condition is not raised, so what follows only "if the
+    /// size error condition is not raised" (the REMAINDER, §2023:14.9.12.4 GR6c) follows. A receiver of any other mode gets nothing, so the common store is unchanged.</summary>
     public ImmutableArray<EmitStmt> KeepsOnProhibitedInexact(bool inSizeError, CobolRounding mode, Func<ImmutableArray<EmitStmt>> emit)
     {
-        if (inSizeError || mode != CobolRounding.Prohibited) return emit();
+        if (mode != CobolRounding.Prohibited || (TakenBy(inSizeError) & SizeChecks.Truncation) != 0) return emit();
         return [ProhibitedInexactKeep(B, ctx.Names, emit())];
     }
 

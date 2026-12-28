@@ -44,7 +44,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
             {
                 // An address-identifier boxes its pointer VALUE (the one address-operand node the typed path uses) under its class-pointer descriptor; SR19 makes it sending, so
                 // nothing copies back.
-                var boxed = NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(a.Description), ObjectNodes.ToObject(b, ptr.AddressOperand(ao)));
+                var boxed = NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, facts.DescribedItem(null, a.Description), ObjectNodes.ToObject(b, ptr.AddressOperand(ao)));
                 boxes.Add(boxed);
                 continue;
             }
@@ -133,22 +133,20 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
     /// <summary>The box of the argument <paramref name="src"/>, passed by reference and described by <paramref name="described"/>.</summary>
     private EmitExpr LiveArgument(EmitBuilder b, TreeEmission tree, Place src, ActivationDescription described)
     {
-        var description = ActivationDescriptionTree.Of(described);
         // The box is live over the argument (§2023:14.2.3 GR8): its accessors read and write the argument's own storage, so the method's formal (a view over the box) is
-        // the argument, and there is no copy-out. A reference-modified argument's length is its evaluated length (§2023:8.4.3.3.4 GR5c): the runtime measures the slice the
-        // box reads.
+        // the argument, and there is no copy-out. An argument whose characters stand in place states them too (CobolInvokeArg.Characters), by the carrier a CALL gives it.
         var getter = b.Lambda(null, [], b.Block(b.Return(ObjectNodes.ToObject(b, UniversalRead(b, tree, src)))), new GenericInstance(RuntimeRefs.Types.Func_1, [ObjectNodes.ObjectType]), isStatic: false);
         var v = b.Stamp(new ParameterDecl("__v", ObjectNodes.ObjectType, Nullability.Nullable, null));
         var setter = b.Lambda(null, [v], b.Block(UniversalWrite(b, tree, src, b.Load(b.ParamAt(0, "__v", ObjectNodes.ObjectType)), argumentView: true)),
             new GenericInstance(RuntimeRefs.Types.Action_1, [ObjectNodes.ObjectType]), isStatic: false);
         var area = facts.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b);
-        EmitExpr live = src is RefModPlace
-            ? b.Call(RuntimeRefs.CobolInvokeArg.ReferenceModified, null, description, getter, setter, area)
-            : b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Func_Object_Action_Object_CellPointer, description, getter, setter, area);
+        EmitExpr live = b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Func_Object_Action_Object_CellPointer, facts.DescribedItem(src, described), getter, setter, area);
+        if (ActivationCrossing.Of(src) is CallCrossing.Text && !ActivationCrossing.LeafCarried(src.Item) && tree.Places.CharactersCarrier(src) is { } characters)
+            live = b.ObjectInit((New)live, b.PropertyInit(RuntimeRefs.CobolInvokeArg.Characters, images.Selected(src, Str, characters, BoundaryFacts.GroupWindow(src))));
         // A forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
         return ctx.Element.WholeFormalProbe(src) is { } probe
             ? b.Conditional(facts.Omitted(probe),
-                b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(described), b.Constant(ObjectNodes.NullableObject, null), b.Constant(Bool, true)),
+                b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, facts.DescribedItem(null, described), b.Constant(ObjectNodes.NullableObject, null), b.Constant(Bool, true)),
                 live)
             : live;
     }

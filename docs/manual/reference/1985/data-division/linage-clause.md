@@ -122,6 +122,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 than zero and a footing start between 1 and the page body, and COBOL-85 gives no result for a data-name whose value
 breaks them. WiseOwl COBOL makes the OPEN OUTPUT (or the WRITE that starts the next page) unsuccessful with the
 implementor-defined I-O status `90` (a 9x status, [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)), so a FILE STATUS item or a USE procedure sees it.
+After such a WRITE the file stays open, and every later WRITE gives `90` until the file is closed.
 
 **The page on the medium.** OPEN OUTPUT writes nothing: the device stands on line 1 of the first logical page, and the
 top margin lines are written just before the first record. A WRITE without the ADVANCING phrase acts as AFTER
@@ -219,7 +220,7 @@ AFTER PAGE: 1
 
 When the page size comes from a data item, its value is read at the OPEN OUTPUT ([§1985:VII.3.7.4 GR7](../../../../standard/1985/section-vii/#vii-3-7-4-gr7)). A value of
 zero breaks [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2); WiseOwl COBOL makes the OPEN unsuccessful with I-O status `90`, so the file is not
-open and the WRITE fails with status `48`, the status for a WRITE to a file not open in the output mode
+open and the WRITE fails with status `48`, the status for a WRITE to a file not open in the output or extend mode
 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
 
 ```cobol edition=85 format=fixed

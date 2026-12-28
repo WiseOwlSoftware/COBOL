@@ -21,9 +21,11 @@ internal static class HostFileIdentity
     private const int AT_FDCWD = -100;
     private const int AT_EMPTY_PATH = 0x1000;
     private const uint STATX_TYPE = 0x1;
+    private const uint STATX_NLINK = 0x4;
     private const uint STATX_INO = 0x100;
     private const int StatxBytes = 256;          // sizeof(struct statx); the kernel fills the first 144
     private const int StatxMaskOffset = 0;       // stx_mask
+    private const int StatxLinksOffset = 16;     // stx_nlink: after mask, blksize, attributes
     private const int StatxModeOffset = 28;      // stx_mode: after mask, blksize, attributes, nlink, uid, gid
     private const int StatxInodeOffset = 32;     // stx_ino
     private const int StatxDevMajorOffset = 136; // stx_dev_major, then stx_dev_minor
@@ -50,6 +52,28 @@ internal static class HostFileIdentity
     internal static bool IsRegularFile(int fd) =>
         Statx(fd, "", AT_EMPTY_PATH, STATX_TYPE) is { } status
         && (BitConverter.ToUInt16(status, StatxModeOffset) & S_IFMT) == S_IFREG;
+
+    /// <summary>Whether the physical file <paramref name="path"/> names has another name too (a hard link), so that another run unit may have reached it through a
+    /// different directory; false when it cannot be told.</summary>
+    internal static bool HasAnotherName(string path) =>
+        Statx(AT_FDCWD, path, 0, STATX_NLINK) is { } status
+        && (BitConverter.ToUInt32(status, StatxMaskOffset) & STATX_NLINK) != 0
+        && BitConverter.ToUInt32(status, StatxLinksOffset) > 1;
+
+    /// <summary>The path of the physical file <paramref name="handle"/> is open on, with no symbolic link left in it, or null when the host does not say (only Linux
+    /// does, in <c>/proc</c>) or the file has been removed: two run units that reached one file through different links derive the same directory from it.</summary>
+    internal static string? PathOf(SafeFileHandle handle)
+    {
+        if (!HostAbi.IsLinux64) return null;
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            return File.ResolveLinkTarget("/proc/self/fd/" + (int)handle.DangerousGetHandle(), returnFinalTarget: false)?.FullName is { } path && File.Exists(path) ? path : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ObjectDisposedException) { return null; }
+        finally { if (added) handle.DangerousRelease(); }
+    }
 
     /// <summary>The identity in a <c>statx</c> answer, when it carries the inode (<c>STATX_INO</c> in <c>stx_mask</c>; the device
     /// is always filled).</summary>

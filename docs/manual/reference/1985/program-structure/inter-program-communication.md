@@ -54,12 +54,15 @@ contained in A if no program contained in A also contains B; otherwise B is indi
 physical file and to the file's record area ([§1985:X.1.3.2 p1](../../../../standard/1985/section-x/#x-1-3-2-p1)).
 
 **Global and local names.** A data-name names a data item, and a file-name names a file connector; each such name is
-either global or local ([§1985:X.1.3.3 p1](../../../../standard/1985/section-x/#x-1-3-3-p1)). A local name can be used only from within the program that declares it.
+either global or local ([§1985:X.1.3.3 p1](../../../../standard/1985/section-x/#x-1-3-3-p1)). A global name can be used from
+within the program that declares it and from within any program contained in it ([§1985:X.1.3.3 p2](../../../../standard/1985/section-x/#x-1-3-3)).
+A local name can be used only from within the program that declares it.
 Some names are always global, some always local, and some are global or local depending on how the program declares
 them ([§1985:X.1.3.3 p3](../../../../standard/1985/section-x/#x-1-3-3-p3)). A record-name is global when the GLOBAL clause is in its record description entry or, in the
 File Section, in the file description entry of its file. A data-name is global when the GLOBAL clause is in its own
 entry or in an entry it is subordinate to, and a condition-name is global when its entry is subordinate to an entry
-with the GLOBAL clause. Specific rules forbid the GLOBAL clause in some entries ([§1985:X.1.3.3 p4](../../../../standard/1985/section-x/#x-1-3-3-p4)). A data-name,
+with the GLOBAL clause. Specific rules forbid the GLOBAL clause in some entries ([§1985:X.1.3.3 p4](../../../../standard/1985/section-x/#x-1-3-3-p4)). A
+file-name is global when the GLOBAL clause is in its file description entry ([§1985:X.1.3.3 p5](../../../../standard/1985/section-x/#x-1-3-3)). A data-name,
 file-name or condition-name that is not global is local ([§1985:X.1.3.3 p6](../../../../standard/1985/section-x/#x-1-3-3-p6)).
 
 **External and internal objects.** Data items and file connectors need storage, and that storage is either external
@@ -191,7 +194,7 @@ The 2002 and 2014 editions are between the two.
 <!-- hand:examples -->
 SCOPEDEMO declares SHARED-NAME as global and LOCAL-NAME as local. FIRST-PGM declares its own LOCAL-NAME, so its
 reference to that name is to its own item, while its reference to SHARED-NAME reaches the global item of the containing
-program ([§1985:X.1.3.8.2 GR1](../../../../standard/1985/section-x/#x-1-3-8-2-gr1), [§1985:X.1.3.8.2 GR3](../../../../standard/1985/section-x/#x-1-3-8-2-gr3)). HELPER is a common program directly contained in
+program ([§1985:X.1.3.8.2 GR1](../../../../standard/1985/section-x/#x-1-3-8-2-gr1), [§1985:X.1.3.8.2 GR2](../../../../standard/1985/section-x/#x-1-3-8-2-gr2)). HELPER is a common program directly contained in
 SCOPEDEMO, so FIRST-PGM, which SCOPEDEMO also contains, may call it ([§1985:II.6.4.1.2 SR3](../../../../standard/1985/section-ii/#ii-6-4-1-2-sr3)). Each program that
 changes SHARED-NAME changes the one item that all three share ([§1985:X.1.3.6 GR2](../../../../standard/1985/section-x/#x-1-3-6-gr2)), while SCOPEDEMO's own
 LOCAL-NAME keeps its value. Both items are six characters long, so a shorter value is padded with spaces on the right.
