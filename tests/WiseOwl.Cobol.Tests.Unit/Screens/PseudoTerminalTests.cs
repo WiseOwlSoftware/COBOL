@@ -16,6 +16,15 @@ internal sealed class PseudoTerminalFactAttribute : FactAttribute
     }
 }
 
+/// <summary>A test that runs in a Linux pty.</summary>
+internal sealed class LinuxTerminalTheoryAttribute : TheoryAttribute
+{
+    public LinuxTerminalTheoryAttribute()
+    {
+        if (!OperatingSystem.IsLinux()) Skip = "a signal of a Unix host, and the line mode of a Unix terminal";
+    }
+}
+
 /// <summary>
 /// The real-terminal tests of the console terminal alone (docs/rearchitecture/DESIGN-screen-facility.md section 6.4): the driver
 /// process (tests/WiseOwl.Cobol.Tests.TerminalDriver) runs the console terminal in a pseudo-terminal with no compiler between,
@@ -242,6 +251,34 @@ public sealed class PseudoTerminalTests
         Assert.True(terminal.WaitForExit(), terminal.Shown());
         Assert.True(terminal.WaitFor(s => s.CursorVisible && s.RenditionIsDefault), terminal.Shown());
         Assert.DoesNotContain("GOT", terminal.Look(s => s.Text()), StringComparison.Ordinal);
+    }
+
+    /// <summary>Test 8: a signal from outside ends the program during an ACCEPT, with the cursor hidden. The terminal is given back as
+    /// at an interrupt from the keyboard, with its echo and line editing, and the shell sees the end by the signal: 128 and the
+    /// signal's number.</summary>
+    [LinuxTerminalTheory]
+    [InlineData("TERM", 143)]
+    [InlineData("HUP", 129)]
+    [InlineData("QUIT", 131)]
+    [InlineData("INT", 130)]
+    public void ASignalDuringAnAccept_GivesTheTerminalBack_AndEndsTheProgram(string signal, int exitCode)
+    {
+        using PseudoTerminal terminal = Start("interrupt");
+        Assert.True(terminal.WaitFor(s => s.Line(2).StartsWith("NAME:", StringComparison.Ordinal) && !s.CursorVisible), terminal.Shown());
+        AssertGivenBackAtSignal(terminal, signal, exitCode);
+        Assert.StartsWith("NAME:", terminal.Look(s => s.Line(2)), StringComparison.Ordinal);
+        Assert.DoesNotContain("GOT", terminal.Look(s => s.Text()), StringComparison.Ordinal);
+    }
+
+    /// <summary>Send the program <paramref name="signal"/>: it ends with <paramref name="exitCode"/>, and the pty has its rendition, its
+    /// cursor, its echo and its line editing.</summary>
+    internal static void AssertGivenBackAtSignal(PseudoTerminal terminal, string signal, int exitCode)
+    {
+        if (!OperatingSystem.IsLinux()) throw new PlatformNotSupportedException();
+        ((PseudoTty)terminal).Signal(signal);
+        Assert.True(terminal.WaitForProgramEnd() == exitCode, terminal.Shown());
+        Assert.True(terminal.Look(s => s.CursorVisible && s.RenditionIsDefault), terminal.Shown());
+        Assert.False(terminal.Received.Contains(PseudoTty.LeftWithoutLineMode, StringComparison.Ordinal), terminal.Shown());
     }
 
     /// <summary>The keys of a console (design section 4.4, rows I8 and I9).</summary>

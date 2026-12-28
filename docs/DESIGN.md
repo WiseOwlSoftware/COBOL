@@ -1375,7 +1375,7 @@ runtime is one of four things, and each is safe under concurrent use:
 - an identity that has to differ between run units: the bases of pointer images (`PointerImage`), the blocks of message tags (`SlotImageTable`), the collation
   generation;
 - a record of what the process has: the modules loaded and those stood in for (`ModuleStandIns`, `SiblingAssemblies`), the run units that owe an ending at
-  process exit, the open `RecordWriter`s an interrupt releases, the encoding of the standard streams, the notices already written, the session of each terminal;
+  process exit, the open `RecordWriter`s and the screens released where a signal ends the process (`UnwoundlessEnds`), the encoding of the standard streams, the notices already written, the session of each terminal;
 - a scratch cell of the thread, read before the thread does anything else (`CobolTable`'s discarded slot), or the thread's own stack floors (`ActivationStack`).
 
 Generated code has only `static readonly` profiles and tables; every COBOL item is in an object of the run unit. `RunUnitStateDriftTests` holds that a new run unit
