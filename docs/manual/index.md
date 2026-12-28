@@ -53,9 +53,9 @@ answered.
 | 4.2.12, 4.2.13 | Archaic and obsolete elements | [Edition matrix](reference/editions/#archaic-and-obsolete); [Editions](user-guide/editions/) |
 
 The conformance statement records every choice the standard leaves to the implementor and what WiseOwl COBOL does
-with it. It is a document of its own, not a chapter of this manual: the packages of the compiler and of the runtime library hold it, as the file
-`CONFORMANCE.md` in the package's `docs` directory. When a page names a section or an item of the statement, look for that
-number there. Each entry of the
+with it. The manual on the web site has a page for each of its sections and decisions, and the packages of the compiler and
+of the runtime library hold the whole statement as one file, `CONFORMANCE.md` in the package's `docs` directory. When a page
+names a section or an entry of the statement, look for that number there. Each entry of the
 [language reference](reference/language/) and of the [COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL
 specifics*, and each page of the [diagnostics reference](reference/diagnostics/) names the rule its diagnostic
 enforces.
