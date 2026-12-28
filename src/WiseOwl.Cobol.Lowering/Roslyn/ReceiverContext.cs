@@ -129,14 +129,15 @@ internal readonly record struct ReceiverContext(
     public static readonly ReceiverContext None =
         new(0, false, CobolRounding.Truncation, SizeChecks.None, 0, Receiverless: true);
 
-    /// <summary>The most digits the significand of a floating-point numeric-edited item has (§2023:13.18.40.3 SR15).</summary>
-    private const int MaxFloatSignificandDigits = 36;
-
     /// <summary>The context of the COMPUTE into a numeric formal parameter that the activating element cannot see (§2023:14.2.3 GR9 and GR10 at an activation located at
-    /// run time): the value keeps every digit such a formal can hold, as it does for a floating-point numeric-edited receiver, which has no fraction scale to cut a quotient at
-    /// either, and the activation boundary makes the one transfer. A standard intermediate data item stays whole (<see cref="Rounded"/>), for a MOVE may take the value.</summary>
+    /// run time): the value stays whole, and the activation boundary makes the one transfer. A quotient inside it is formed for the largest scale a fixed-point item has, as in every value
+    /// that is evaluated once and read later (docs/conformance DOC-A.1-123).</summary>
     public static ReceiverContext Unseen(SizeChecks checks) =>
-        new(0, false, CobolRounding.Truncation, checks, FloatEdited: true, FloatSignificandDigits: MaxFloatSignificandDigits, Rounded: true);
+        None with { Scale = PicInfo.ScaledCarrierDigits, Checks = checks };
+
+    /// <summary>The context of the same COMPUTE for a floating-point formal among them: an expression is formed in binary64, an exact value stays whole for the one transfer, and
+    /// the activation boundary makes it, with its condition.</summary>
+    public static readonly ReceiverContext UnseenFloat = new(0, true, CobolRounding.Truncation, SizeChecks.None);
 
     /// <summary>The one rule for "the context of a resultant described by <paramref name="pic"/>": its scale
     /// (<c>PicInfo.ReceiverScale</c>), its floating-point-ness, its integer digit positions (measured from

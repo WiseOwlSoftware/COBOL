@@ -452,7 +452,10 @@ floating-point formal evaluates in binary64 as any COMPUTE into one does (D16). 
 the value is evaluated for a numeric formal of any description (`ReceiverContext.Unseen`: every digit kept) and **crosses exactly, not
 cut at a scale the activating element chose:** `CobolArgAdapt.ComputedValue` carries it as a `CobolExact` (`CobolArg.ComputeSent`)
 beside a cell that shows its digits to a formal that is not numeric, and an item whose COMPUTE converts it (STANDARD-DECIMAL) sends the
-converted value beside its own, so only the formal cuts it: a `CALL W USING BY CONTENT FUNCTION
+converted value beside its own, so only the formal cuts it. The formal also chooses how the COMPUTE is formed, so an expression that depends on it crosses in
+each form and the landing takes the formal's (`NumericLanding.SentTo`): in binary64 for a floating-point formal (`CobolArg.FloatSent`; docs/conformance DOC-A.1-123), and under
+ARITHMETIC IS STANDARD by native arithmetic for a formal of a native usage (`CobolArg.NativeSent`; §2014:8.8.1.3). A function whose evaluation changes the next one's value
+(RANDOM) is evaluated once for all of them (`NumericRenderer.EvaluateEffectsOnce`): a `CALL W USING BY CONTENT FUNCTION
 MIN(F 3)` of a prototype whose program is compiled apart sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
 of 2, from the 6-digit floor), and a formal the activation boundary lands by GR9's COMPUTE (a REPOSITORY program-specifier)
 takes `0.333333333333` of 0.3333333333333333 where the floor gave `0.333333000000`.

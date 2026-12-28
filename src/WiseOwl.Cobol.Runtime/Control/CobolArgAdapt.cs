@@ -67,6 +67,14 @@ public static class CobolArgAdapt
     public static CobolArg ComputedValue(CobolPassMode mode, CobolExact value, SignEncoding signEncoding, CobolRounding? intermediateRounding = null) =>
         ArgumentSending.ComputedValue(mode, value, signEncoding, intermediateRounding);
 
+    /// <summary>A data item's argument under ARITHMETIC IS STANDARD with the value the COMPUTE of the crossing sends to a numeric formal (<see cref="CobolArg.ComputeSent"/>); a formal of
+    /// a native usage takes the item as it is (<see cref="CobolArg.NativeSent"/>).</summary>
+    /// <param name="item">The argument.</param>
+    /// <param name="sent">The value as standard arithmetic converts it; null for an omitted argument.</param>
+    [GeneratedCodeCallable]
+    public static CobolArg WithStandardSending(CobolArg item, ManagedPointer<CobolExact>? sent) =>
+        item with { ComputeSent = sent, NativeSent = ManagedPointer<CobolArg>.Cell(item) };
+
     /// <summary>The BY CONTENT record of a group whose values ride managed slots
     /// (<see cref="AreaArgumentAdapter.ContentRecord"/>).</summary>
     /// <param name="area">The group's storage, or null when it has none.</param>

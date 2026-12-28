@@ -217,6 +217,10 @@ public sealed record BoundPerEvaluationExpr(IReadOnlyList<BoundStatement> Steps,
 public sealed record BoundIntrinsicCall(
     IntrinsicSig Sig, IReadOnlyList<BoundOperand> Args, PicCategory ResultCategory, bool Collate = false) : BoundExpr
 {
+    /// <summary>Whether an evaluation of the function changes the value of the next one: RANDOM's "next number in the current sequence" (§2023:15.75.3 AR5). A
+    /// statement that has more than one use for its value evaluates it once.</summary>
+    public bool HasEffect => Sig.Id is IntrinsicFunction.Random;
+
     /// <summary>The call's §2023:15.2 type, decided once (from the arguments as written) when the call is bound. Every reader
     /// asks this (the Integer-position screens, <c>IsIntegerOperand</c>, the value lane), and none
     /// re-derives it from <see cref="Args"/>: <c>OperandOrder.Window.Settle</c> swaps a frozen argument for the
