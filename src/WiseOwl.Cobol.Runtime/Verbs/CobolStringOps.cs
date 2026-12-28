@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Verbs;
 /// The STRING (ISO/IEC 1989:2023 §2023:14.9.43) and UNSTRING (§2023:14.9.48) runtime kernels over the typed-native string
 /// substrate: values come in and go out as .NET <see cref="string"/>s; the POINTER item travels as a 1-based
 /// <c>ref long</c>. One <see cref="StringTransfer"/> call per STRING sending operand, each writing the one working image the
-/// statement holds; one
+/// statement holds, or a transfer of the receiver's own storage (<see cref="Control.StorageCell.StringTransfer"/>, <see cref="Control.TextViews.StringTransfer"/>) where its characters stand there; one
 /// <see cref="UnstringExtract"/> call per UNSTRING receiving area (plus one <see cref="UnstringSkipRun"/> after its
 /// INTO store when the statement has an ALL delimiter): the emitter unrolls the operand lists and stores the
 /// receivers back through the compiler's established store paths.

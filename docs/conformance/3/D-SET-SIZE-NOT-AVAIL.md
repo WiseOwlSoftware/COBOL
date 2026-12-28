@@ -7,7 +7,7 @@
   maximum (GR38 second sentence); and, when the host cannot hand over the storage that expansion needs, **the size
   is not changed** (GR38 third sentence): the item stays as it was and the program goes on, where .NET's own
   `OutOfMemoryException` would have ended it. The condition is raised ONCE per statement: a request that was already clamped has set it
-  to exist. <!-- maintainers: `CobolDynString.SetSize`, `CobolDynString.MaxSizeOf`; `SetCapacityBinder.BindSetSize` over `SetLiteralAmount`. Goldens `conformance:cases/14.9.39-SET/ec_storage_not_avail` (a LIMIT-phrase item) and `conformance:cases/8.5.1.10-Variable-length-data-items/pb463_dyn_implementor_maximum` (an
+  to exist. <!-- maintainers: `CobolDynString.NewSize`, `CobolDynString.SetSize`, `CobolDynString.MaxSizeOf`; `SetCapacityBinder.BindSetSize` over `SetLiteralAmount`. Goldens `conformance:cases/14.9.39-SET/ec_storage_not_avail` (a LIMIT-phrase item) and `conformance:cases/8.5.1.10-Variable-length-data-items/pb463_dyn_implementor_maximum` (an
   item with none). -->
   EVERY dynamic-length item has a maximum size, found by one rule (A.1 item 62 in §7), so every over-large request is
   clamped. The integer-2 literal form is bounded at compile time by SR34 (COBOL2113), so its out-of-range

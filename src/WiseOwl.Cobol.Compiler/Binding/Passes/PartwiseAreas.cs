@@ -9,13 +9,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// it writes (§2023:14.9.43.4 GR7), so the statement reaches those positions and no other: in an area it costs them (<c>CharacterArea.StoreSlice</c>, <c>StringTransfer</c>). An
 /// elementary item held as a string would be copied at each store, and a group held as its leaves would be composed at each read and distributed at each store, so a loop over a
 /// long item would be quadratic in its length. The area is the one form of storage several descriptions share (<see cref="RedefinesTier.StringCanonical"/>); here the item, with
-/// everything subordinate to it, has it to itself.
+/// everything subordinate to it, has it to itself. Content whose length varies stands in a cell instead (<see cref="NeedsCell"/>).
 /// <para>The form changes no result of the program, so an item it does not reach (<see cref="CanHold"/>) is treated through a copy and differs in time alone.</para>
 /// </summary>
 internal static class PartwiseAreas
 {
     /// <summary>The fewest positions of an item that is held in an area for its parts' sake. Below it a copy of the item costs no more than the area's own bookkeeping: measured
-    /// at 1 to 100,000 positions, an area is up to 17 % slower on an item of 64 positions or fewer that is also moved as a whole, and at 100 or more it is never over 5 % slower.</summary>
+    /// at 1 to 100,000 positions, an area is up to 17 % slower on an item of 64 positions or fewer that is also moved as a whole, and at 100 or more it is never over 5 % slower.
+    /// The same number serves a group with numbers: an ADD to one takes some 40 ns longer in the area, and one store by parts some 250 ns less at 200 positions, 700 at 1,000.</summary>
     internal const int LeastPositions = 100;
 
     /// <summary>Give each item of <paramref name="references"/>, which <paramref name="data"/>'s source element declares, an area of its own when it can have one, or, where only a
