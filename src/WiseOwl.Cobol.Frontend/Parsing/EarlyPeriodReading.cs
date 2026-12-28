@@ -17,6 +17,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <para>The grammar says which period that is: one where a pass stopped, and where the words from the start of the entry or header to it go on with
 /// the word after it. When a pass has found one, the periods whose next word follows no period in any format are taken in the same round, so a text with many costs no
 /// round for each.</para>
+/// <para>Where the words after the period write a clause again that the entry already has, they are an entry of their own that lacks its level-number, and the period is right.</para>
 /// <para>In a sentence each statement has its end at the period, and what follows is a sentence of its own. There a period is early only where the text on both sides of it is one
 /// whole sentence, and the word after it begins neither a statement nor a phrase, each of which has its own report (COBOL9642).</para>
 /// </summary>
@@ -118,11 +119,22 @@ internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
                 foreach (int rule in ParserGrammarFacts.RulesOfOnePeriod)
                     if (parser.Atn.NextTokens(parser.Atn.ruleToStartState[rule]).Contains(words[^1])
                         && ResimulationWalk.AtTheStartOf(parser, rule, skipsErrorProductions: true).TakesAll([.. Enumerable.Reverse(words)]))
-                        return true;
+                        return !RepeatsAClause(rule, words.Skip(written), next);
                 if (at is null || periods++ == PeriodsWithinAHeader) return false;
             }
             words.Add(at.Type);
         }
+    }
+
+    /// <summary>Does the text from <paramref name="next"/> to its period write a clause that the words <paramref name="before"/> of the entry <paramref name="rule"/> already hold? A clause stands once
+    /// in an entry, so the two are two entries and the second lacks its level-number: the period is right.</summary>
+    private bool RepeatsAClause(int rule, IEnumerable<int> before, IToken next)
+    {
+        var clauses = ParserGrammarFacts.ClauseWords(rule);
+        var written = before.Where(clauses.Contains).ToHashSet();
+        for (var at = next; written.Count > 0 && at is { Type: not (TokenConstants.EOF or CobolLexer.DOT) }; at = TokenSpan.NextDefault(tokenStream, at.TokenIndex))
+            if (written.Contains(at.Type)) return true;
+        return false;
     }
 
     /// <summary>Is the text from the period before <paramref name="period"/> to the one after it a whole sentence without it?</summary>
