@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 internal sealed record MissingDivisionHeaders(IToken At, string Division, string Before)
 {
     /// <summary>Inserts the missing headers into <paramref name="stream"/> (a filled stream that no parse has consumed) and answers them in source order.</summary>
-    internal static IReadOnlyList<MissingDivisionHeaders> InsertInto(CommonTokenStream stream, EditionInfo edition)
+    internal static IReadOnlyList<MissingDivisionHeaders> InsertInto(CommonTokenStream stream, EditionInfo edition, CobolWordsMap words)
     {
         bool hasClasses = ConstructRegistry.IsAvailable(edition, Constructs.ClassDefinition2002);
         var found = new List<MissingDivisionHeaders>();
@@ -79,7 +79,7 @@ internal sealed record MissingDivisionHeaders(IToken At, string Division, string
         void Put(IToken next, int type, string text) => inserted.Add((next.TokenIndex, VirtualTokens.At(new VirtualTokens.PhraseToken(next), type, text)));
 
         // The header of the paragraph that begins a source element, which stands between two periods.
-        bool BeginsElement(IToken token, bool begins) => token.Type == CobolLexer.PROGRAM_ID
+        bool BeginsElement(IToken token, bool begins) => DefinitionExtents.IsAProgramId(token, previous)
             || hasClasses && begins && Next(token) is { Type: CobolLexer.DOT }
                 && token.Type is CobolLexer.FUNCTION_ID or CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID or CobolLexer.METHOD_ID or CobolLexer.OBJECT or CobolLexer.FACTORY;
 
@@ -90,12 +90,17 @@ internal sealed record MissingDivisionHeaders(IToken At, string Division, string
                 && TokenSpan.PreviousDefault(stream, division.TokenIndex) is { Type: CobolLexer.IDENTIFICATION } identification
                 ? identification : paragraph;
 
+        // A word that begins a statement and that the edition reserves. A block for a precompiler (EXEC) and an entry without its level-number whose name is a verb of a later edition
+        // (FREE PIC X. at COBOL-85) stand in the DATA DIVISION too.
+        bool IsAVerb(IToken token) => token.Type != CobolLexer.IDENTIFIER && ParserGrammarFacts.StatementOpeners.Contains(token.Type)
+            && CobolWordsRewriter.CanonicalWordOf(token, words) is { } word && ReservedWordSet.Default.RejectsAt(word, edition.Year);
+
         // A statement, the declaratives, or at most two headers, of a section and a paragraph, before one of these.
         bool OpensProcedure(IToken? token)
         {
             for (int headers = 0; token is not null; headers++)
             {
-                if (token.Type != CobolLexer.IDENTIFIER && ParserGrammarFacts.StatementOpeners.Contains(token.Type)) return true;
+                if (IsAVerb(token)) return true;
                 var next = Next(token);
                 if (token.Type == CobolLexer.DECLARATIVES) return next is { Type: CobolLexer.DOT };
                 if (headers == 2 || HeadsParagraph(token.Type) || !ParserGrammarFacts.IsProcedureNameToken(token.Type)) return false;

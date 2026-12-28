@@ -69,8 +69,8 @@ internal static class MissingProgramMarkers
             var run = runs[^1];
             bool begins = previous is null or { Type: CobolLexer.DOT };
             if (begins && token.Type is (CobolLexer.CLASS_ID or CobolLexer.INTERFACE_ID)) runs.Add([]);
-            // PROGRAM-ID is written nowhere else at any edition; FUNCTION-ID is a user-defined word before COBOL-2002.
-            else if (token.Type == CobolLexer.PROGRAM_ID || begins && token.Type == CobolLexer.FUNCTION_ID)
+            // FUNCTION-ID is a user-defined word before COBOL-2002.
+            else if (DefinitionExtents.IsAProgramId(token, previous) || begins && token.Type == CobolLexer.FUNCTION_ID)
             {
                 division ??= previous is { Type: CobolLexer.DIVISION } && before is { Type: CobolLexer.IDENTIFICATION } ? before : null;
                 var name = TokenSpan.NextDefault(stream, token.TokenIndex);

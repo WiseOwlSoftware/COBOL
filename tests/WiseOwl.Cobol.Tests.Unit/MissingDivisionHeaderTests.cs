@@ -101,6 +101,16 @@ public sealed class MissingDivisionHeaderTests : WiseOwlCobolTestBase
             Assert.DoesNotContain(RecoverySources.Errors(string.Join('\n', s_program.Select(l => l == line ? l.TrimEnd('.') : l)) + "\n", edition),
                 d => d.Message.Contains("header is missing", StringComparison.Ordinal)));
 
+    /// <summary>A block for a precompiler, an entry without its level-number and a reserved word for a name stand in the DATA DIVISION: the fault is another one, and no header is absent.</summary>
+    [Theory]
+    [InlineData("EXEC SQL INCLUDE SQLCA END-EXEC.|01 B PIC X.")]
+    [InlineData("01 B PIC X.|EXEC SQL INCLUDE SQLCA END-EXEC.")]
+    [InlineData("FREE PIC X.")]
+    [InlineData("01 PROGRAM-ID PIC X.|LINKAGE SECTION.|01 L PIC X.")]
+    public void AFaultOfTheDataDivision_LacksNoHeader(string entries)
+        => Assert.Single(RecoverySources.Errors((Identification + Data + entries + "|PROCEDURE DIVISION.|MAIN.|" + Body + "END PROGRAM MDP.|").Replace('|', '\n'), 85),
+            e => !e.Message.Contains("header is missing", StringComparison.Ordinal));
+
     /// <summary>Words that begin a statement, or a name before one, stand after a period in these divisions too, and no header is absent.</summary>
     [Theory]
     [InlineData(85, "IDENTIFICATION DIVISION.|PROGRAM-ID. RAISE.|AUTHOR. MOVE ON. DISPLAY A.|SECURITY. MAIN. STOP RUN.|ENVIRONMENT DIVISION.|CONFIGURATION SECTION.|SOURCE-COMPUTER. FREE.|OBJECT-COMPUTER. VALIDATE.|PROCEDURE DIVISION.|P1.|DISPLAY \"RUNS\".|STOP RUN.|")]
