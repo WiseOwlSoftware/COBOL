@@ -38,6 +38,18 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
         return OoSignatureNodes.MethodRefOf(CarrierTypes.OfClass(m.ProfileOwnerClrName), name, m);
     }
 
+    /// <summary>A SELF call as a node (§2023:8.4.3.8.4 GR1/GR2), of the method <paramref name="m"/>, made in the type being rendered, <paramref name="self"/>: on <c>this</c>, whose
+    /// dispatch runs the object's override. In a copy the method can stand above the caller alone, because copies stack in lineage order and the class a diamond shares may come
+    /// before a class that inherits it (§2002:11.2.3 GR4); every object of the derivation is of the type that declares it, so <c>this</c> is converted to that type.</summary>
+    public Call SelfCall(EmitBuilder b, ModuleType self, BoundInvoke inv, OoMethodSymbol m, ImmutableArray<EmitExpr> args)
+    {
+        var method = InvokedMethod(inv, m, null);
+        EmitExpr receiver = b.Load(b.ThisAt(self));
+        if (m.Standard is StandardMethod.None && ctx.Element.Derivation is { Position: > 0 } f && f.Stack.SelfCallReach(f.Position, m.Slot) is null)
+            receiver = b.Convert(receiver, method.DeclaringType, ConversionKind.Reference, isImplicit: false);
+        return b.Call(method, receiver, args);
+    }
+
     /// <summary>The class interface that declares the C# member which <paramref name="inv"/>, an invocation through a reference typed by one, names for <paramref name="m"/>.</summary>
     public static EmitType ClassInterfaceOf(BoundInvoke inv, OoMethodSymbol m)
     {

@@ -593,10 +593,14 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The statement that gives the dynamic-length item at <paramref name="p"/> the length <paramref name="size"/> where its content stands (§2023:14.9.39.4 GR39), or null
-    /// when it stands in no cell. <paramref name="notAvailable"/> is the address of the flag set when the storage cannot be had.</summary>
-    public EmitStmt? ResizeInPlace(Place p, EmitExpr size, EmitExpr notAvailable) => p is not RedefViewPlace { Coding: DynSlotWindow slot } v ? null
-        : Received(v, recordReceipt: true, _b.Do(_b.Call(RuntimeRefs.StorageCell.DynResize, Value(Walk(slot.Cell, AccessDir.Receiving)), [Int32Of(slot.Ordinal), size,
-            _b.Constant(Bool, v.ViewItem.ImageUnit > 1), notAvailable])));
+    /// when a string of the element holds it. <paramref name="notAvailable"/> is the address of the flag set when the storage cannot be had.</summary>
+    public EmitStmt? ResizeInPlace(Place p, EmitExpr size, EmitExpr notAvailable) => p switch
+    {
+        RedefViewPlace { Coding: DynSlotWindow slot } v => Received(v, recordReceipt: true, _b.Do(_b.Call(RuntimeRefs.StorageCell.DynResize,
+            Value(Walk(slot.Cell, AccessDir.Receiving)), [Int32Of(slot.Ordinal), size, _b.Constant(Bool, v.ViewItem.ImageUnit > 1), notAvailable]))),
+        MemberPlace formal when FormalInPlace(formal) => _b.Do(_b.Call(RuntimeRefs.TextViews.Resize, null, FormalCarrier(formal), size, notAvailable)),
+        _ => null,
+    };
 
     /// <summary>The call of <paramref name="kernel"/> on what holds the positions of <paramref name="v"/>: its area, or the cell of a dynamic-length item's content.</summary>
     private EmitExpr PartCall(PartwiseView v, AccessDir dir, AreaKernel kernel, ImmutableArray<EmitExpr> arguments) => v.View.Coding is DynSlotWindow slot

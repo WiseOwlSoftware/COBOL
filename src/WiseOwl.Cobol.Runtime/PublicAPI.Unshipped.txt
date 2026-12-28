@@ -3294,9 +3294,11 @@ static WiseOwl.Cobol.Runtime.Control.RuntimeAbi.CallAbi.get -> int
 static WiseOwl.Cobol.Runtime.Control.StorageCell.LayoutOf(int width, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynMax, System.ReadOnlySpan<int> dynStructure, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.Values.OdoTail tail) -> WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout!
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static WiseOwl.Cobol.Runtime.Control.TextViews.Dynamic(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! argument, int limit) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.TextViews.DynamicSliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bytes, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.Positions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.RecordArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, bool component, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
+static WiseOwl.Cobol.Runtime.Control.TextViews.Resize(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, int size, ref bool notAvailable) -> void
 static WiseOwl.Cobol.Runtime.Control.TextViews.SentPositions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.Slice(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
 static WiseOwl.Cobol.Runtime.Control.TextViews.SliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
