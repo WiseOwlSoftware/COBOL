@@ -1,0 +1,9 @@
+{
+  "name": "COBOL0844",
+  "twinOf": "DiagnosticCatalog.ArithmeticOperandNotNumeric",
+  "template": "{0}",
+  "comment": [
+    "COBOL0844: a nonnumeric literal or a figurative constant written before an arithmetic operator, where the parse ends at the operator:",
+    "the parse-layer twin of the operand the compiler's screen reports."
+  ]
+}

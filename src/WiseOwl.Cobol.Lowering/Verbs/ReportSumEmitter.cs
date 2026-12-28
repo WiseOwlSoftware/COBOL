@@ -81,15 +81,22 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         }
     }
 
-    /// <summary>The number of the total <paramref name="addend"/> is added into. ISO §2023:13.18.54.4 GR9: "If the SUM clause specifies more than one addend, the result is the
-    /// same as when all the addends were summed separately according to the above rules and the results added together", so each addend of such a clause, whatever SUM phrase
-    /// it is written in, has its own. −1 is the counter: the total of a clause's one addend (GR3), and at 1985 of every addend
-    /// (<see cref="DialectBehavior.SumAddendsAreTotalledSeparately"/>).</summary>
+    /// <summary>The number of the sum <paramref name="addend"/> is added into. ISO §2023:13.18.54.4 GR9: "If the SUM clause specifies more than one addend, the result is the
+    /// same as when all the addends were summed separately according to the above rules and the results added together", so each addend of the clause, whatever SUM phrase
+    /// it is written in, has its own. At 1985 the clause has one, the counter (<see cref="DialectBehavior.SumAddendsAreTotalledSeparately"/>).</summary>
     private int TotalOf(ReportSumModel sum, ReportSumAddend addend)
     {
-        var addends = sum.Terms.SelectMany(t => t.Addends).ToList();
-        return addends.Count > 1 && DialectBehaviors.IsActive(DialectBehavior.SumAddendsAreTotalledSeparately, Ctx.Data.DialectLevel) ? addends.IndexOf(addend) : -1;
+        if (!DialectBehaviors.IsActive(DialectBehavior.SumAddendsAreTotalledSeparately, Ctx.Data.DialectLevel)) return 0;
+        if (!_totals.TryGetValue(addend, out int total))
+        {
+            int next = 0;
+            foreach (var a in sum.Terms.SelectMany(t => t.Addends)) _totals[a] = next++;
+            total = _totals[addend];
+        }
+        return total;
     }
+
+    private readonly Dictionary<ReportSumAddend, int> _totals = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The additions of <paramref name="addends"/> into a SUM counter, the array the engine performs one after the other: the
     /// generate-driven term and the rolled registration both are this. <c>SUM A B</c> is <c>SUM A SUM B</c>: an addend finer than the counter loses its extra digits, and one

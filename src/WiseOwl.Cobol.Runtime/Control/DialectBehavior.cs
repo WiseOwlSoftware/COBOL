@@ -318,7 +318,7 @@ public enum DialectBehavior
     /// sets "the associated size error indicator" and nothing else, and its GR4 raises the exception condition when the
     /// item is presented, so at <c>--std 2002</c> a GENERATE whose addition overflows raises nothing and the condition
     /// is raised when the entry is presented. Both editions are quoted; 1985 has no
-    /// exception conditions. The consumer is <c>SumCounters.Accumulate</c>.</summary>
+    /// exception conditions. The consumer is <c>SumCounters.RaiseSizeError</c>.</summary>
     SumSizeErrorRaisedAtAddition = 27,
     /// <summary>§2002:13.16.32.3 GR6 and §2023:13.18.34.4 GR6: a LINAGE value that violates the two value rules sets EC-I-O-LINAGE, and "the
     /// LINAGE-COUNTER is set to 0 and remains at that value until the file is closed; and all subsequent WRITE statements referencing the file
