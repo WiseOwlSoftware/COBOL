@@ -149,8 +149,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// populated for one kind of unit only, a <see cref="UnitStaticWs"/> unit's WORKING-STORAGE and FILE SECTION
     /// (<see cref="RouteStaticUnitStoragePass.Run"/>), so a non-empty channel is the condition, with no unit-kind conjunct (a METHOD
     /// owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
-    /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
-    /// class the contained class is nested in) and its methods' (the method's own scope holds the NAME,
+    /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is a member of its
+    /// container's class) and its methods' (the method's own scope holds the NAME,
     /// the method's own register table, <c>MethodTier</c>; the class still emits the profile, as it does for the
     /// method's other numeric items).</para></summary>
     internal DataBindResult Result() =>

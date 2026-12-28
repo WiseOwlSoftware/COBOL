@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// The run-unit emission orchestrator (the inter-program half; ISO §2023:14.9.4 / §2023:14.9.5 / §2023:14.2 /
 /// §2023:8.4.6.3):
 /// the module preamble, the multi-unit loop (every top-level program unit and every contained
-/// program compiles, one instantiable C# class per program, nested programs as nested classes, one
+/// program compiles, one instantiable C# class per program, side by side, one
 /// <c>.g.cs</c> / one assembly, the first unit as entry), the program-class plumbing
 /// (the <see cref="ICobolProgram"/> ABI, LINKAGE carrier mapping, GLOBAL bridges, EXTERNAL backings), and the
 /// run-unit entry wrapper. One instance per <c>Lowerer.Lower</c>; owns the run-unit-scoped emitter state (the
@@ -233,7 +233,7 @@ internal sealed class ProgramEmitter
                 (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _masks, _resolution, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
-                units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
+                units.Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));
             signEncoding = ModuleSignEncoding.Of(types, comp.SignEncoding);
             Unit("module trailer", null,
                 ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.BoundaryItems : null, references, signEncoding));

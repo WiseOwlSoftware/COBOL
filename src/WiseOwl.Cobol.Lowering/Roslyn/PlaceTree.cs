@@ -1529,7 +1529,7 @@ internal sealed partial class PlaceTree
 
     /// <summary>The numeric profile of <paramref name="item"/> (the static <c>NumProfile</c> field named <c>_P_n</c>), passed by <c>in</c> reference as every runtime
     /// member that takes a profile declares it, named by the program class that declares it: the unit's own, or for a GLOBAL item of a containing program
-    /// (§2023:13.18.27.4 GR2) the container's, which the emitted C# reaches by lookup through the enclosing class. A profile no class of the unit's chain
+    /// (§2023:13.18.27.4 GR2) the container's. A profile no class of the unit's chain
     /// declares (an item outside the program's data) is refused (<see cref="UnbuiltPlaceException"/>).</summary>
     public EmitExpr Profile(DataItem item) => _b.AddressOf(ProfileField(item), EmitRefKind.In);
 
