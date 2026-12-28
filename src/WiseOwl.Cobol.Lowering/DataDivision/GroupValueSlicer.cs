@@ -108,7 +108,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
                 off = RecordLayout.Advance(off, w);
             }
         }
-        return SeedNodes.RecordOf(b, item.StructName, parts);
+        return SeedNodes.RecordOf(b, item.StructTypeName, parts);
     }
 
     /// <summary>Build the composed initializer of a BIT group from its §2023:13.18.63.4 GR5 area (the group's m
@@ -182,7 +182,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
             parts.Add((filler.ClrName, OccurrenceRunEmit.Image(b, gaps,
                 o => SeedNodes.Text(b, BitWindow(area, RecordLayout.OccurrenceAt(first, o - 1, stride), pad).Text))));
         }
-        return SeedNodes.RecordOf(b, item.StructName, parts);
+        return SeedNodes.RecordOf(b, item.StructTypeName, parts);
     }
 
     /// <summary>One member's window of the area's boolean positions, ZERO-filled past the area's end: the

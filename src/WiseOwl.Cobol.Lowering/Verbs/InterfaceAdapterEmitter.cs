@@ -12,12 +12,14 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </summary>
 internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapters, OtherModules modules)
 {
+    private readonly ILookup<(OoClassSymbol, bool), AdapterPair> _adapters = adapters.ToLookup(static a => (a.Class, a.Factory));
+
     /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half, in the type <paramref name="self"/> of
     /// <paramref name="stack"/>'s derivation: each implements the prototype explicitly with the prototype's signature (an adapter is no COBOL method, §2023:6.2 "Anchoring") and
     /// returns the implementing method's result cast to the prototype's type, which rule 5 c) 2. makes an upcast and rule 5 a) an interface-typed value returned as the universal
     /// class, which C# converts only by a cast.</summary>
     public ImmutableArray<EmitMember> Adapters(EmitBuilder b, OoClassSymbol stack, ModuleType self, OoClassSymbol listing, bool factory) =>
-        [.. adapters.Where(a => a.Factory == factory && ReferenceEquals(a.Class, listing)).Select(a =>
+        [.. _adapters[(listing, factory)].Select(a =>
         {
             var parameters = OoSignatureNodes.Parameters(b, a.Proto, null);
             var (returns, nullability) = OoSignatureNodes.Return(a.Proto);
@@ -44,6 +46,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
     /// conformance makes an upcast at run time. An adapter is no COBOL method (§2023:6.2 "Anchoring").</summary>
     public ImmutableArray<EmitMember> ClassInterfaceAdapters(EmitBuilder b, OoClassSymbol stack, int position, ModuleType self, bool factory)
     {
+        if (!stack.InheritsSeveral) return [];   // one root for each member
         var apart = MembersApart(stack, position);
         if (apart.Count == 0) return [];
         var adapters = ImmutableArray.CreateBuilder<EmitMember>();
@@ -55,7 +58,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
             foreach (var member in carried.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
             {
                 // of the methods of one CLR member the first in lineage order is the interface's, as EmitClassInterfaces declares it
-                if (!apart.TryGetValue(member.Slot, out var reached) || !declared.Add(member.Slot) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.Slot))) continue;
+                if (!apart.TryGetValue(member.Slot, out var reached) || !declared.Add(member.Slot) || !carried.InterfaceDeclares(member.Slot) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.Slot))) continue;
                 var typed = member.OverriddenRoot;
                 if (EmitTypeText.Same(OoSignatureNodes.ReturnTypeOf(reached.Root), OoSignatureNodes.ReturnTypeOf(typed))) continue;
                 var slot = reached.Called;
@@ -78,25 +81,43 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
     /// another root's type, each with the method a call on <c>this</c> names there and the root of its C# override chain: the method each override's base call reaches
     /// (<see cref="DerivationFrame.Overrides"/>' rule: in a copy whenever a base call there reaches one, in a class's own type when the method overrides), until one overrides nothing.
     /// C# implements an interface member through that root's signature. One walk down the derivation answers for every member. A member of the standard class BASE is none of them.</summary>
-    private static Dictionary<MethodSlotKey, (OoMethodSymbol Called, OoMethodSymbol Root)> MembersApart(OoClassSymbol stack, int position)
+    private Dictionary<MethodSlotKey, (OoMethodSymbol Called, OoMethodSymbol Root)> MembersApart(OoClassSymbol stack, int position)
     {
-        var reached = new Dictionary<MethodSlotKey, (OoMethodSymbol Called, OoMethodSymbol Root, bool Overrides)>();
-        foreach (var (at, m) in stack.RenderedMethods(position))
-        {
-            bool overrides = m.Standard is StandardMethod.None && (at > 0 || m.OverrideOf is not null);
-            if (!reached.TryGetValue(m.Slot, out var above)) reached.Add(m.Slot, (m, m, overrides));
-            else if (above.Overrides) reached[m.Slot] = above with { Root = m, Overrides = overrides };
-        }
-        var roots = new Dictionary<OoMethodSymbol, OoMethodSymbol>(ReferenceEqualityComparer.Instance);
         var apart = new Dictionary<MethodSlotKey, (OoMethodSymbol Called, OoMethodSymbol Root)>();
-        foreach (var c in stack.Lineage().Reverse())   // an overridden method before its overrides
-            foreach (var m in c.Methods.Concat(c.FactoryMethods))
-            {
-                var root = roots[m] = m.OverrideOf is { } overridden ? roots.GetValueOrDefault(overridden) ?? overridden.OverriddenRoot : m;
-                if (m.Standard is StandardMethod.None && reached.TryGetValue(m.Slot, out var there) && there.Root.Standard is StandardMethod.None && !ReferenceEquals(there.Root, root)
-                    && !EmitTypeText.Same(OoSignatureNodes.ReturnTypeOf(there.Root), OoSignatureNodes.ReturnTypeOf(root)))
-                    apart.TryAdd(m.Slot, (there.Called, there.Root));
-            }
+        foreach (var (slot, returned) in SlotsOfSeveralTypes(stack))
+        {
+            if (stack.Rendered(position, slot) is not { } called) continue;
+            var root = called;
+            while (root.Method.Standard is StandardMethod.None && (root.Position > 0 || root.Method.OverrideOf is not null)
+                   && root.Host.Rendered(root.Position + 1, slot) is { } below) root = below;
+            if (root.Method.Standard is not StandardMethod.None) continue;
+            var there = ReturnTypeOf(root.Method);
+            if (returned.Exists(type => !EmitTypeText.Same(there, type))) apart.Add(slot, (called.Method, root.Method));
+        }
         return apart;
     }
+
+    /// <summary>The CLR members of <paramref name="stack"/>'s lineage whose methods, and the roots of whose override chains, do not all return one type, each with the types the roots
+    /// return: the only ones that can be apart at a position of its derivation. Found once for all positions.</summary>
+    private IReadOnlyList<(MethodSlotKey Slot, List<EmitType> Returned)> SlotsOfSeveralTypes(OoClassSymbol stack)
+    {
+        if (_severalTypes.TryGetValue(stack, out var known)) return known;
+        var first = new Dictionary<MethodSlotKey, EmitType>();
+        var several = new Dictionary<MethodSlotKey, List<EmitType>>();
+        foreach (var m in Methods())
+        {
+            var (own, root) = (ReturnTypeOf(m), ReturnTypeOf(m.OverriddenRoot));
+            if (!first.TryAdd(m.Slot, own) && !EmitTypeText.Same(first[m.Slot], own) || !EmitTypeText.Same(first[m.Slot], root)) several.TryAdd(m.Slot, []);
+        }
+        if (several.Count > 0)
+            foreach (var m in Methods())
+                if (m.Standard is StandardMethod.None && several.TryGetValue(m.Slot, out var returned)) returned.Add(ReturnTypeOf(m.OverriddenRoot));
+        return _severalTypes[stack] = [.. several.Select(s => (s.Key, s.Value))];
+
+        IEnumerable<OoMethodSymbol> Methods() => stack.Lineage().SelectMany(c => c.Methods.Concat(c.FactoryMethods));
+    }
+    private readonly Dictionary<OoClassSymbol, IReadOnlyList<(MethodSlotKey Slot, List<EmitType> Returned)>> _severalTypes = new(ReferenceEqualityComparer.Instance);
+
+    private EmitType ReturnTypeOf(OoMethodSymbol m) => _returnTypes.TryGetValue(m, out var known) ? known : _returnTypes[m] = OoSignatureNodes.ReturnTypeOf(m);
+    private readonly Dictionary<OoMethodSymbol, EmitType> _returnTypes = new(ReferenceEqualityComparer.Instance);
 }

@@ -58,7 +58,17 @@ internal sealed partial class IlTypeLoadRules
     /// <summary>A type as the loader reads it: one the module defines or one a reference states, an instance's type arguments put for its parameters. A referenced type
     /// the module states nothing of is not <see cref="Known"/>: it demands nothing and may supply anything.</summary>
     private sealed record View(string Key, bool IsInterface, bool IsAbstract, string? Base, ImmutableArray<string> Interfaces, ImmutableArray<Member> Methods,
-        ImmutableArray<Impl> Overrides, bool Known);
+        ImmutableArray<Impl> Overrides, bool Known)
+    {
+        private ILookup<string, Member>? _named;
+        private HashSet<string>? _declarations;
+
+        /// <summary>The methods of the name and signature key <paramref name="signature"/> (<see cref="Member.ToString"/>), in the type's order.</summary>
+        public IEnumerable<Member> Named(string signature) => (_named ??= Methods.ToLookup(static m => m.ToString(), StringComparer.Ordinal))[signature];
+
+        /// <summary>Whether a MethodImpl row names <paramref name="declaration"/> (<see cref="Impl.Declaration"/>).</summary>
+        public bool Overriding(string declaration) => !Overrides.IsEmpty && (_declarations ??= [.. Overrides.Select(static o => o.Declaration)]).Contains(declaration);
+    }
 
     /// <summary>A method of a <see cref="View"/>: its name, its signature key and its flags.</summary>
     private sealed record Member(string Name, string Signature, MethodAttributes Flags)
@@ -69,7 +79,9 @@ internal sealed partial class IlTypeLoadRules
 
         public bool IsPublic => (Flags & MethodAttributes.MemberAccessMask) == MethodAttributes.Public;
 
-        public override string ToString() => Name + Signature;
+        public override string ToString() => _text ??= Name + Signature;
+
+        private string? _text;
     }
 
     /// <summary>A MethodImpl row of a <see cref="View"/>: the declaration's type, name and signature key, and the body's name and signature key.</summary>
@@ -102,7 +114,7 @@ internal sealed partial class IlTypeLoadRules
         foreach (Member method in chain[0].Methods)
         {
             if (!method.IsInstanceVirtual || (method.Flags & MethodAttributes.NewSlot) != 0) continue;
-            Member? inherited = chain.Skip(1).Select(c => c.Methods.FirstOrDefault(m => m.IsInstanceVirtual && m.ToString() == method.ToString())).FirstOrDefault(m => m is not null);
+            Member? inherited = chain.Skip(1).Select(c => c.Named(method.ToString()).FirstOrDefault(static m => m.IsInstanceVirtual)).FirstOrDefault(m => m is not null);
             if (inherited is null) continue;
             MethodAttributes from = inherited.Flags & MethodAttributes.MemberAccessMask, to = method.Flags & MethodAttributes.MemberAccessMask;
             bool narrows = from switch
@@ -122,6 +134,8 @@ internal sealed partial class IlTypeLoadRules
     private static void AbstractSlots(IlTypeDef type, List<View> chain)
     {
         for (int j = 1; j < chain.Count; j++)
+        {
+            if (!chain[j].IsAbstract) continue;   // it declares no abstract method (rule 1)
             foreach (Member slot in chain[j].Methods)
             {
                 if (!slot.IsAbstract || !slot.IsInstanceVirtual) continue;
@@ -131,9 +145,9 @@ internal sealed partial class IlTypeLoadRules
                 for (int i = j - 1; i >= 0; i--)
                 {
                     View d = chain[i];
-                    Impl? named = d.Overrides.FirstOrDefault(o => names.Contains(o.Declaration));
+                    Impl? named = d.Overrides.IsEmpty ? null : d.Overrides.FirstOrDefault(o => names.Contains(o.Declaration));
                     Member? body = named is null ? null : d.Methods.FirstOrDefault(m => m.Name == named.BodyName && m.Signature == named.BodySignature);
-                    if (named is null && open) body = d.Methods.FirstOrDefault(m => m.IsInstanceVirtual && m.ToString() == current);
+                    if (named is null && open) body = d.Named(current).FirstOrDefault(static m => m.IsInstanceVirtual);
                     if (body is null) continue;
                     if (named is null && (body.Flags & MethodAttributes.NewSlot) != 0)
                     {
@@ -148,6 +162,7 @@ internal sealed partial class IlTypeLoadRules
                 if (isAbstract)
                     throw new IlModelException($"{type} is a class that is not abstract and leaves the abstract method {chain[j].Key}::{slot} without an override in it or in a class between (ECMA-335 II.10.3); the runtime would not load it");
             }
+        }
     }
 
     /// <summary>Rule 3: every abstract instance method of every interface <paramref name="type"/> implements, and of the interfaces those extend, maps to a method
@@ -155,11 +170,15 @@ internal sealed partial class IlTypeLoadRules
     private void InterfaceMap(IlTypeDef type, List<View> chain)
     {
         if (chain.Any(c => !c.Known)) return;   // a base class the module states nothing of may implement any member
-        List<View> faces = Closure(chain[0].Interfaces);
-        foreach (View face in faces)
+        // a base class that is not abstract maps those it implements, and its map is inherited
+        View? mapped = chain.Skip(1).FirstOrDefault(static c => !c.IsAbstract);
+        HashSet<View> inherited = mapped is null ? [] : new(InheritedBy(mapped), ReferenceEqualityComparer.Instance);
+        List<View> faces = InheritedBy(chain[0]);
+        var overriding = faces.Where(static f => !f.Overrides.IsEmpty).ToList();
+        foreach (View face in faces.Where(f => !inherited.Contains(f)))
             foreach (Member method in face.Methods)
             {
-                if (!method.IsAbstract || !method.IsInstanceVirtual || Implemented(face, method, chain, faces)) continue;
+                if (!method.IsAbstract || !method.IsInstanceVirtual || Implemented(face, method, chain, overriding)) continue;
                 throw new IlModelException($"{type} implements {face.Key} and no method implements its member {method}: no MethodImpl row of {type} or of a base class names it, no public virtual method of theirs has its name and exact signature, return type included, and no interface gives it a default (ECMA-335 II.12.2); the runtime would not load the type");
             }
     }
@@ -167,8 +186,7 @@ internal sealed partial class IlTypeLoadRules
     private static bool Implemented(View face, Member method, List<View> chain, List<View> faces)
     {
         string declaration = face.Key + "::" + method;
-        return chain.Any(c => c.Overrides.Any(o => o.Declaration == declaration)
-                || c.Methods.Any(m => m.IsInstanceVirtual && m.IsPublic && m.Name == method.Name && m.Signature == method.Signature))
+        return chain.Exists(c => c.Overriding(declaration) || c.Named(method.ToString()).Any(static m => m.IsInstanceVirtual && m.IsPublic))
             || faces.Any(f => f.Overrides.Any(o => o.Declaration == declaration
                 && f.Methods.Any(m => m.Name == o.BodyName && m.Signature == o.BodySignature && !m.IsAbstract)));
     }
@@ -183,7 +201,7 @@ internal sealed partial class IlTypeLoadRules
         View owner = ViewOf(declaring);
         if (!owner.Known) return;
         List<View> chain = Chain(type, self);
-        if (!chain.Skip(1).Any(c => c.Key == declaring) && !Closure(chain.SelectMany(c => c.Interfaces)).Any(f => f.Key == declaring))
+        if (!chain[0].Interfaces.Contains(declaring) && !chain.Skip(1).Any(c => c.Key == declaring) && !Closure(chain.SelectMany(c => c.Interfaces)).Any(f => f.Key == declaring))
         {
             if (chain.Any(c => !c.Known)) return;   // a base the module states nothing of may extend it or implement it
             throw new IlModelException($"{what}, and {declaring} is neither a base class of {type} nor an interface it implements (ECMA-335 II.22.27)");
@@ -217,18 +235,32 @@ internal sealed partial class IlTypeLoadRules
         return chain;
     }
 
-    /// <summary>The interfaces <paramref name="keys"/> name and every interface they extend, each once.</summary>
+    /// <summary>The interfaces <paramref name="type"/> names and every interface they extend, each once.</summary>
+    private List<View> InheritedBy(View type)
+    {
+        if (!_inheritedBy.TryGetValue(type.Key, out List<View>? faces))
+        {
+            _inheritedBy.Add(type.Key, faces = []);
+            faces.AddRange(Closure(type.Interfaces));
+        }
+        return faces;
+    }
+
+    private readonly Dictionary<string, List<View>> _inheritedBy = new(StringComparer.Ordinal);
+
+    /// <summary>The interfaces <paramref name="keys"/> name and every interface they extend, each once. An interface met among those another extends brings none that the other does not, so
+    /// a list that names all of a hierarchy is read once.</summary>
     private List<View> Closure(IEnumerable<string> keys)
     {
         var faces = new List<View>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        var pending = new Queue<string>(keys);
-        while (pending.TryDequeue(out string? key))
+        foreach (string key in keys)
         {
             if (!seen.Add(key)) continue;
             View face = ViewOf(key);
             faces.Add(face);
-            foreach (string inherited in face.Interfaces) pending.Enqueue(inherited);
+            foreach (View inherited in InheritedBy(face))
+                if (seen.Add(inherited.Key)) faces.Add(inherited);
         }
         return faces;
     }

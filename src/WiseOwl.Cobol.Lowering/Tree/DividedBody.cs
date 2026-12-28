@@ -234,38 +234,36 @@ internal sealed class DividedBody
     /// <paramref name="stays"/> becomes the first statement met that stays.</summary>
     private int Cut(BlockUses block, int first, int end, ref int stays)
     {
-        int asked = end;
-        for (bool moved = true; moved;)
+        // One walk to the first statement that stays wherever the run ends, or whose local or label is named past the end asked for; then the run ends at the last place in it
+        // that no declaration's reach crosses: reached[k] is the last statement that names what the k statements from first declare.
+        var declared = new HashSet<int>();
+        var passed = new HashSet<int>();
+        var reached = new List<int> { -1 };
+        int at = first;
+        for (; at < end; at++)
         {
-            moved = false;
-            var declared = new HashSet<int>();
-            var passed = new HashSet<int>();
-            for (int i = first; i < end; i++)
-            {
-                var uses = block.Uses[i];
-                declared.UnionWith(uses.Declared);
-                passed.UnionWith(uses.Named.Keys.Where(id => Outside(id, declared)));
-                bool remains = passed.Count > MostPassed || uses.Rethrows || uses.DeclaresFunction || uses.CapturesParameter
-                    || uses.Declared.Any(id => block.LastNamed.GetValueOrDefault(id) >= end)
-                    || uses.Labels.Any(id => block.Jumped.TryGetValue(id, out var jumps) && (jumps.First < first || jumps.Last >= end))
-                    || uses.Environments.Any(id => _own.OpenedEnvironments.Contains(id) && !uses.OpenedEnvironments.Contains(id))
-                    || uses.Named.Any(l => Outside(l.Key, declared) && (l.Value.Type is ByRefType || _own.Patterns.Contains(l.Key) || uses.NamedInLambda.Contains(l.Key)))
-                    || uses.Parameters.Keys.Any(p => _parameters[p].RefKind == EmitRefKind.Out)
-                    || uses.Leaves.OfType<Return>().Any(r => r.Value is not (null or Constant or Load { Place: ParamPlace }) && !(r.Value is Load { Place: LocalPlace l } && !declared.Contains(l.Local.Id)));
-                if (!remains) continue;
-                if (end == asked && i > first) stays = i;   // one that stays at the start says nothing of the runs after it
-                end = i;
-                moved = true;
+            var uses = block.Uses[at];
+            int reach = reached[^1];
+            foreach (int id in uses.Declared) reach = Math.Max(reach, block.LastNamed.GetValueOrDefault(id));
+            foreach (int id in uses.Labels) if (block.Jumped.TryGetValue(id, out var jumps)) reach = Math.Max(reach, jumps.First < first ? int.MaxValue : jumps.Last);
+            if (reach >= end) break;
+            declared.UnionWith(uses.Declared);
+            passed.UnionWith(uses.Named.Keys.Where(id => Outside(id, declared)));
+            if (passed.Count > MostPassed || uses.Rethrows || uses.DeclaresFunction || uses.CapturesParameter
+                || uses.Environments.Any(id => _own.OpenedEnvironments.Contains(id) && !uses.OpenedEnvironments.Contains(id))
+                || uses.Named.Any(l => Outside(l.Key, declared) && (l.Value.Type is ByRefType || _own.Patterns.Contains(l.Key) || uses.NamedInLambda.Contains(l.Key)))
+                || uses.Parameters.Keys.Any(p => _parameters[p].RefKind == EmitRefKind.Out)
+                || uses.Leaves.OfType<Return>().Any(r => r.Value is not (null or Constant or Load { Place: ParamPlace }) && !(r.Value is Load { Place: LocalPlace l } && !declared.Contains(l.Local.Id))))
                 break;
-            }
-            // a run that never completes and leaves only by an exception keeps its last statement in a body that returns a value, whose end C# would find reachable (CS0161)
-            if (!moved && end > first && _returnsValue && !Completes(block.Statements[end - 1]) && !Leaving(block, first, end).Any())
-            {
-                end--;
-                moved = true;
-            }
+            reached.Add(reach);
         }
-        return end;
+        if (at < end && at > first) stays = at;   // one that stays at the start says nothing of the runs after it
+        for (end = at; ; end--)
+        {
+            while (reached[end - first] >= end) end--;
+            // a run that never completes and leaves only by an exception keeps its last statement in a body that returns a value, whose end C# would find reachable (CS0161)
+            if (end == first || !_returnsValue || Completes(block.Statements[end - 1]) || Leaving(block, first, end).Any()) return end;
+        }
     }
 
     /// <summary>Whether the local <paramref name="id"/> is this body's and not one of <paramref name="declared"/>.</summary>

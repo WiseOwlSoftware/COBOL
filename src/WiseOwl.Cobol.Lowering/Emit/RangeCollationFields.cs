@@ -13,8 +13,8 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// names it crosses units: a container's GLOBAL condition-name is rendered in every contained program that references it
 /// (§2023:13.18.27.4 GR1, §2023:13.18.27.4 GR2), and a clone of a GLOBAL TYPEDEF's condition-name keeps the template's phrase. So
 /// the lookup is by the node's identity, in this unit's own carriers first and then in each container's, outward; a container's
-/// field is reached through the container's type, which encloses this one (a contained program is a nested class, and a
-/// carrier is a static field). A position in the rendering unit's own list would name a different carrier or none, which is why the lookup is by identity.
+/// field is reached through the container's type (a carrier is a static field, internal in a class whose program contains
+/// others). A position in the rendering unit's own list would name a different carrier or none, which is why the lookup is by identity.
 /// </para>
 /// <para>An identity no unit of the chain made is a compiler defect and fails loudly: the backend never guesses a sequence.</para>
 /// </summary>
@@ -35,7 +35,7 @@ internal sealed class RangeCollationFields
         foreach (var (id, field) in ObjectComputerEmit.RangeCollationFieldsOf(own)) fields.Add(id, field is null ? null : new Carrier(null, field));
         for (var u = container; u is not null; u = u.Parent)
             foreach (var (id, field) in ObjectComputerEmit.RangeCollationFieldsOf(u.Data))
-                fields.TryAdd(id, field is { } f ? new Carrier(ProgramClassEmitter.QualifiedClassName(u), f) : null);
+                fields.TryAdd(id, field is { } f ? new Carrier(u.ClassName, f) : null);
         return new(fields);
     }
 

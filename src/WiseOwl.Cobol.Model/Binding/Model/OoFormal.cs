@@ -28,7 +28,7 @@ public sealed record OoFormal(DataItem Item, int Position, string ParamName, boo
     /// <summary>The method-local carrier a resident formal's references read and write: named by its identity, which the
     /// backend spells where it declares the local. Only a
     /// <see cref="CarrierResident"/> formal's method declares it.</summary>
-    public MethodLocal Carrier => new StatementLocal(StatementLocalRole.MethodFormalCarrier, Item.Uid);
+    public MethodLocal Carrier => new StatementLocal(StatementLocalRole.MethodFormalCarrier, Item.Uid.Number);
 
     /// <summary>The CLR name of the per-activation data-address pointer an AREA formal's class is described over
     /// (<see cref="IsArea"/>): a member of the class, re-seeded at each activation of the method to the argument's area,

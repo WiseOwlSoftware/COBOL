@@ -159,8 +159,9 @@ public sealed class DirectiveStateStack
             + "is restored (ISO §2023:7.3.20.4 GR2)", at, default);
     }
 
-    /// <summary>The states of <paramref name="row"/> a PUSH saved and no POP restored, the oldest first.</summary>
-    public IEnumerable<object?> SavedOf(string row) => _saved.TryGetValue(row, out var stack) ? stack.Reverse() : [];
+    /// <summary>How many states of <paramref name="row"/> a PUSH saved and no POP restored, and the last of them.</summary>
+    public (int Count, object? Last) SavedOf(string row) =>
+        _saved.TryGetValue(row, out var stack) && stack.TryPeek(out object? last) ? (stack.Count, last) : (0, null);
 
     /// <summary>Take the last <paramref name="restored"/> saved states of <paramref name="row"/> off and put
     /// <paramref name="saved"/> on, the oldest first, the state in effect untouched: what a text this instance does not read did to
@@ -334,19 +335,35 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
     /// follows it, the <c>&gt;&gt;TURN</c> GR5 discipline) and still in effect there (<see cref="InEffectAt"/>, a
     /// POP-revoked event is gone). False when no such event exists: the directive is unspecified at the site, and
     /// each caller applies its own default. The REF-MOD-ZERO-LENGTH and PROPAGATE states are this fold,
-    /// so neither re-spells the line test or the revocation test. <paramref name="where"/> narrows the fold to
-    /// the events of one instance of a multi-instance directive: the compilation-variable table's per-name fold
-    /// (<see cref="CompilationVariableTimeline.DefinitionAt"/>).</summary>
+    /// so neither re-spells the line test or the revocation test. <paramref name="lineOf"/> is an event's line, the same function
+    /// at every question. <paramref name="where"/> passes over the events that changed nothing; the events of one instance of a
+    /// multi-instance directive are a timeline of their own (<see cref="By"/>).</summary>
     public bool TryLastInEffectBefore(int siteLine, Func<T, int> lineOf, out T ev, Func<T, bool>? where = null)
     {
+        _inEffect ??= new EventsInEffect(_events.Count, k => lineOf(_events[k]) + 1, RevokedAt);
+        for (int k = _inEffect.At(siteLine); k >= 0; k = _inEffect.Below(k))
+            if (InEffectAt(k, siteLine) && (where is null || where(_events[k]))) { ev = _events[k]; return true; }
         ev = default!;
-        bool found = false;
+        return false;
+    }
+
+    private EventsInEffect? _inEffect;
+
+    /// <summary>The events of this timeline that have a key, as one timeline for each key: the events of one instance of a directive that has
+    /// several (a compilation variable's name, a flagging option), so that a question about one passes none of the others.</summary>
+    public Dictionary<TKey, DirectiveTimeline<T>> By<TKey>(Func<T, IEnumerable<TKey>> keysOf, IEqualityComparer<TKey>? comparer = null) where TKey : notnull
+    {
+        var indices = new Dictionary<TKey, List<int>>(comparer);
         for (int k = 0; k < _events.Count; k++)
-        {
-            if (lineOf(_events[k]) >= siteLine) break;   // events are in line order
-            if (InEffectAt(k, siteLine) && (where is null || where(_events[k]))) { ev = _events[k]; found = true; }
-        }
-        return found;
+            foreach (var key in keysOf(_events[k]))
+            {
+                if (!indices.TryGetValue(key, out var of)) indices[key] = of = [];
+                of.Add(k);
+            }
+        var by = new Dictionary<TKey, DirectiveTimeline<T>>(indices.Count, comparer);
+        foreach (var (key, of) in indices)
+            by[key] = new([.. of.Select(k => _events[k])], _revokedAt is null ? null : [.. of.Select(RevokedAt)], null, []);
+        return by;
     }
 
     /// <inheritdoc/>

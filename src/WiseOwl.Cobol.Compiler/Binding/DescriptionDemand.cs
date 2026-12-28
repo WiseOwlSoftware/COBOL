@@ -501,7 +501,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
         void Reach(DataItem? parent, DataItem? table, Core.DataDescriptionEntryContext? entry, string? spelling)
         {
             if (parent is null || DataForests.InTypeDeclaration(parent) || Distance(parent) is not { } distance) return;
-            var register = DynamicResolvePass.RegisterOf(parent, table, written.Name, spelling, uid: 0);
+            var register = DynamicResolvePass.RegisterOf(parent, table, written.Name, spelling, uid: default);
             if (owner.Symbols.QualifierChains.QualifierChainMatches(register, written.QualifierWords)) reached.Add((register, table, entry, distance));
         }
         var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);

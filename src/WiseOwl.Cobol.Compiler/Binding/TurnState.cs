@@ -56,6 +56,9 @@ public sealed class TurnState
         /// events are line-ordered, so a fold stops at the first such event.</summary>
         public bool After(int statementLine) => Line >= statementLine && !(Inclusive && Line == statementLine);
 
+        /// <summary>The first line of a statement this event governs: the start of the lines <see cref="After"/> is false for.</summary>
+        public int From => Inclusive ? Line : Line + 1;
+
         /// <summary>Has a POP revoked this event before the statement starting on <paramref name="statementLine"/>
         /// (§2023:7.3.20.4 GR1/GR3)? A revoked event is skipped, never a stopping point: later events still apply.</summary>
         public bool RevokedFor(int statementLine) => statementLine >= RevokedAt;
@@ -66,6 +69,27 @@ public sealed class TurnState
     }
 
     private readonly List<Ev> _events = [];
+
+    /// <summary>Some of the events, in line order, and which of them are in effect at a line.</summary>
+    private sealed class Selection(Ev[] events)
+    {
+        private readonly EventsInEffect _inEffect = new(events.Length, k => events[k].From, k => events[k].RevokedAt);
+
+        /// <summary>The events in effect at the statement starting on <paramref name="statementLine"/>, the last written first.</summary>
+        public IEnumerable<Ev> InEffectAt(int statementLine)
+        {
+            for (int k = _inEffect.At(statementLine); k >= 0; k = _inEffect.Below(k))
+                if (!events[k].RevokedFor(statementLine)) yield return events[k];
+        }
+
+        /// <summary>The place among these events of the last written one in effect at the statement starting on <paramref name="statementLine"/>, or -1.</summary>
+        public int NewestAt(int statementLine)
+        {
+            int k = _inEffect.At(statementLine);
+            while (k >= 0 && events[k].RevokedFor(statementLine)) k = _inEffect.Below(k);
+            return k;
+        }
+    }
 
     /// <summary>The edition the group is compiled for (its <c>--std</c> year): a hierarchy name in a directive expands to that
     /// edition's own exception-names (<see cref="ExceptionCatalog.DirectiveCovers"/>; §2002:7.2.19.3 GR2/GR3).</summary>
@@ -209,18 +233,19 @@ public sealed class TurnState
     public CheckingReach ReachAt(int statementLine)
     {
         if (EnablesNothing) return default;
-        _changeLines ??= [.. _events.Select(e => e.Inclusive ? e.Line : e.Line + 1).Concat(_events.Where(e => e.RevokedAt != int.MaxValue).Select(e => e.RevokedAt)).Distinct().Order()];
+        _changeLines ??= [.. _events.Select(e => e.From).Concat(_events.Where(e => e.RevokedAt != int.MaxValue).Select(e => e.RevokedAt)).Distinct().Order()];
         int at = Array.BinarySearch(_changeLines, statementLine);
         int run = at >= 0 ? at + 1 : ~at;   // the changes made at or before the line
         _reaches ??= new CheckingReach?[_changeLines.Length + 1];
         return _reaches[run] ??= GroupChecking.ReachOf(name => Enabled(name, null, statementLine),
             // What no level-3 row answers for: an event of a file or of an open mode, which governs the statements on such a file, and the EC-USER names, those
             // an event names and, by the name of their family, all the others.
-            _events.Exists(e => e.On && !e.After(statementLine) && !e.RevokedFor(statementLine)
-                && (e.File is not null || e.Identified is not null || e.Modes != 0
-                    || ExceptionCatalog.UnderLevel2(e.Ec, "EC-USER") && Enabled(e.Ec, null, statementLine)))
-            || Enabled("EC-USER", null, statementLine));
+            Enabled("EC-USER", null, statementLine)
+            || (_unlisted ??= new([.. _events.Where(e => e.On && (e.File is not null || e.Identified is not null || e.Modes != 0 || ExceptionCatalog.UnderLevel2(e.Ec, "EC-USER")))]))
+                .InEffectAt(statementLine).Any(e => e.File is not null || e.Identified is not null || e.Modes != 0 || Enabled(e.Ec, null, statementLine)));
     }
+
+    private Selection? _unlisted;
 
     private int[]? _changeLines;
     private CheckingReach?[]? _reaches;
@@ -238,11 +263,8 @@ public sealed class TurnState
     public EnabledModes EnabledInModes(string level3, FileModel? file, int statementLine)
     {
         var result = default(EnabledModes);
-        var events = EventsNaming(level3);
-        for (int k = CountBefore(events, statementLine) - 1; k >= 0; k--)
+        foreach (var e in EventsNaming(level3).InEffectAt(statementLine))
         {
-            var e = events[k];
-            if (e.RevokedFor(statementLine)) continue;
             if (e.Modes != 0) result = new(result.Modes | e.Modes, e.WithLocation ? result.WithLocation | e.Modes : result.WithLocation & ~e.Modes);
             else if (e.AppliesTo(file)) return e.On ? default : result;
         }
@@ -277,40 +299,29 @@ public sealed class TurnState
     /// <see cref="EnabledInModes"/>'s.</para></summary>
     private Ev? Fold(string level3, FileModel? file, int statementLine)
     {
-        var events = EventsNaming(level3);
         Ev? assumed = null;
-        for (int k = CountBefore(events, statementLine) - 1; k >= 0; k--)
+        foreach (var e in EventsNaming(level3).InEffectAt(statementLine))
         {
-            var e = events[k];
-            if (e.Modes != 0 || e.RevokedFor(statementLine) || !e.AppliesTo(file)) continue;
+            if (e.Modes != 0 || !e.AppliesTo(file)) continue;
             if (e.AssumedWhereNotEnabled) assumed = e;      // of nested PERFORMs, the outermost: the inner ones find checking enabled
             else return e.On ? e : assumed ?? e;
         }
         return assumed;
     }
 
-    /// <summary>How many of <paramref name="events"/>, in line order, are written before the statement starting on <paramref name="statementLine"/> or govern it.</summary>
-    private static int CountBefore(Ev[] events, int statementLine)
-    {
-        int low = 0, high = events.Length;
-        while (low < high)
-        {
-            int middle = (low + high) / 2;
-            if (events[middle].After(statementLine)) high = middle; else low = middle + 1;
-        }
-        return low;
-    }
-
     /// <summary>The events whose name covers <paramref name="level3"/>, in line order. The events of a state do not change once it is
-    /// built, so the selection is kept.</summary>
-    private Ev[] EventsNaming(string level3)
+    /// built, so the selection is kept, and what covers a name is asked once for each name the events write.</summary>
+    private Selection EventsNaming(string level3)
     {
-        if (!_eventsNaming.TryGetValue(level3, out var events))
-            _eventsNaming[level3] = events = [.. _events.Where(e => NameMatches(e.Ec, level3))];
-        return events;
+        if (_eventsNaming.TryGetValue(level3, out var events)) return events;
+        var covering = EventNames.Where(name => NameMatches(name, level3)).ToHashSet(StringComparer.Ordinal);
+        return _eventsNaming[level3] = new([.. _events.Where(e => covering.Contains(e.Ec))]);
     }
 
-    private readonly Dictionary<string, Ev[]> _eventsNaming = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Selection> _eventsNaming = new(StringComparer.Ordinal);
+
+    /// <summary>The names the events write, each once.</summary>
+    private string[] EventNames => field ??= [.. _events.Select(e => e.Ec).Distinct(StringComparer.Ordinal)];
 
     /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/> in the group's edition?
     /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/>: the
@@ -331,19 +342,16 @@ public sealed class TurnState
     /// </summary>
     public EcCheckingProfile ProfileAt(int statementLine)
     {
-        List<(string Ec, bool On)>? evs = null;
-        foreach (var e in _events)
-        {
-            if (e.After(statementLine)) break;
-            if (e.File is not null || e.Identified is not null || e.Modes != 0 || e.RevokedFor(statementLine)) continue;   // a POP-revoked event is gone
-            // Only the last event naming a given exception-name can ever be a query's last match, so an earlier
-            // one with the same name is dead weight in the emitted literal. Dropping it preserves the fold
-            // exactly (the relative order of the surviving, differently-named events is untouched) and bounds
-            // the literal by the count of distinct names the element mentions rather than by directive count.
-            evs ??= [];
-            evs.RemoveAll(x => CobolNames.Same(x.Ec, e.Ec));
-            evs.Add((e.Ec, e.On));
-        }
-        return evs is null ? EcCheckingProfile.None : EcCheckingProfile.FromEvents(evs, _dialectLevel);
+        // Only the last event naming a given exception-name can ever be a query's last match, so an earlier
+        // one with the same name is dead weight in the emitted literal. Dropping it preserves the fold
+        // exactly (the relative order of the surviving, differently-named events is untouched) and bounds
+        // the literal by the count of distinct names the element mentions rather than by directive count.
+        _ofEachName ??= [.. _events.Index().Where(e => e.Item is { File: null, Identified: null, Modes: 0 }).GroupBy(e => e.Item.Ec, CobolNames.Comparer)
+            .Select(named => (Places: named.Select(e => e.Index).ToArray(), Events: new Selection([.. named.Select(e => e.Item)])))];
+        var last = _ofEachName.Select(named => (named.Places, At: named.Events.NewestAt(statementLine))).Where(named => named.At >= 0)
+            .Select(named => named.Places[named.At]).Order().Select(place => (_events[place].Ec, _events[place].On)).ToList();
+        return last.Count == 0 ? EcCheckingProfile.None : EcCheckingProfile.FromEvents(last, _dialectLevel);
     }
+
+    private (int[] Places, Selection Events)[]? _ofEachName;
 }

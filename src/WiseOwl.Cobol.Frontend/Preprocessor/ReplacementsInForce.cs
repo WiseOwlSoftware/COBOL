@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 /// <param name="edition">The edition the replacing actions follow.</param>
 /// <param name="copies">The operands of each inclusion's REPLACING phrase (<see cref="CopyProcessor.InclusionReplacements"/>).</param>
-internal sealed class ReplacementsInForce(EditionInfo edition, IReadOnlyDictionary<int, IReadOnlyList<Replacement>> copies)
+internal sealed class ReplacementsInForce(EditionInfo edition, IReadOnlyDictionary<int, ReplacementSet> copies)
 {
     // What each REPLACE statement left in force: the 1-based resultant line the text after it goes on in, and the line its last
     // character was written on.
@@ -26,7 +26,7 @@ internal sealed class ReplacementsInForce(EditionInfo edition, IReadOnlyDictiona
     /// <summary>The most text-words that an operand in force at a place compares, which is how much of the text a word written there
     /// can depend on; 0 when no replacing action is in force. The parameters are those of <see cref="After"/>.</summary>
     public int LongestOperand(int inclusion, int line, SourceOrigin at) =>
-        (copies.GetValueOrDefault(inclusion) ?? []).Concat(StatesAt(line, at)?.Active ?? []).Select(r => r.From.Count).DefaultIfEmpty().Max();
+        Math.Max(copies.GetValueOrDefault(inclusion)?.Longest ?? 0, StatesAt(line, at)?.Active.Longest ?? 0);
 
     /// <summary><paramref name="text"/> as the replacing actions in force leave it when it stands in inclusion
     /// <paramref name="inclusion"/>, on physical line <paramref name="at"/>, which resultant line <paramref name="line"/> stands for.</summary>

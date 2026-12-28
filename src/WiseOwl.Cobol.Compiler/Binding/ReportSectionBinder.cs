@@ -72,7 +72,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 At = Edition.Cursor,   // positioned at the RD by the `using var _ = Edition.At(rd)` above
                 WrittenEntries = WrittenEntriesOf(rd),
                 CsIndex = _scope.Declared.Count,
-                Uid = _d.TakeUid(),
+                Uid = _d.TakeUid().Number,
                 // §2023:13.18.39.4 GR5: "If integer-2 is omitted, a value of 999 is assumed for the page width" (the PAGE clause
                 // below replaces it with integer-2); ANSI X3.23-1985 gives a report no page width at all.
                 PageWidth = DialectBehaviors.IsActive(DialectBehavior.ReportPageWidth, Edition.DialectLevel)

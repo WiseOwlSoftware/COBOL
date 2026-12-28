@@ -96,7 +96,7 @@ internal sealed class CSharpDeclPrinter(CSharpDirectiveWriter writer, CSharpExpr
     private void Field(FieldDecl f)
     {
         Attributes(f.Attributes);
-        string initializer = f.Initializer is { } value ? " = " + expressions.Target(value) : "";
+        string initializer = f.Initializer is { } value ? " = " + expressions.Target(value).Flat() : "";
         writer.Line(Trailing(f, $"{Access(f.Visibility)} {(f.IsStatic ? "static " : "")}{(f.IsReadOnly ? "readonly " : "")}{TypeText(f.Type, f.Nullability)} {f.Name}{initializer};"));
     }
 

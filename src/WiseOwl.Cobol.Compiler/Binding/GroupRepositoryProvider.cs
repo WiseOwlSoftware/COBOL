@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <summary>
 /// The one search of the compilation group that a REPOSITORY specifier resolves through (ISO
 /// §2023:12.3.8.4 GR10 for a program-prototype-name, GR11 for a function-prototype-name, one sentence written twice,
-/// which is why it is one function here, <see cref="Find"/>). It is the
+/// which is why it is one function here, <see cref="Candidates"/>). It is the
 /// group's <see cref="IRepositoryProvider"/>: <see cref="RepositoryResolver"/> asks it first and applies the rules that
 /// span providers (determination D-R3) once, over every provider.
 /// <para>The rule, in full:</para>
@@ -45,8 +45,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal sealed class GroupRepositoryProvider : IRepositoryProvider
 {
-    private readonly List<BoundUnit> _functions = [];
-    private readonly List<BoundUnit> _programs = [];
+    private readonly ILookup<string, BoundUnit> _functions;   // by externalized name, each name's in source order
+    private readonly ILookup<string, BoundUnit> _programs;
     private readonly IReadOnlyList<Frontend.Pipeline.SourcePart> _sources;   // of a compilation of several whose later sources answer; else none
     private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts
     private readonly ProcedureUnitNames _unitNames;   // the group tier's units by word: the one answer to which carry a word
@@ -65,60 +65,51 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
         _sources = sources;
         _binders = binders;
         _unitNames = unitNames;
-        foreach (var u in units)
-            if (u.IsFunction) _functions.Add(u);
-            else if (u.Parent is null) _programs.Add(u);
+        _functions = units.Where(static u => u.IsFunction).ToLookup(static u => u.ExternalizedName, ExternalizedNames.Comparer);
+        _programs = units.Where(static u => !u.IsFunction && u.Parent is null).ToLookup(static u => u.ExternalizedName, ExternalizedNames.Comparer);
     }
 
     /// <summary>GR10 / GR11 a) then b), as seen by a source element that starts at <paramref name="position"/>: the
-    /// units <paramref name="matches"/> accepts that may supply a prototype's details, in the rule's own order, every
+    /// ones of <paramref name="units"/> that may supply a prototype's details, in the rule's own order, every
     /// definition that starts strictly before the element, then every prototype definition, then every later definition of another
     /// source, each in source order. The
-    /// first is the unit that supplies the details (<see cref="Find"/>); none is c). The predicate is the
-    /// externalized-name test for GR10 / GR11; for D-R3 steps 2 and 3, <paramref name="units"/> are already the units the symbol
-    /// table keys under the word (<see cref="ProcedureUnitNames.Named"/>) and every one matches.</summary>
-    private IEnumerable<BoundUnit> Candidates(IReadOnlyList<BoundUnit> units, Func<BoundUnit, bool> matches, int position)
+    /// first is the unit that supplies the details; none is c). For GR10 / GR11 the units are those of the externalized
+    /// name; for D-R3 steps 2 and 3, those the symbol table keys under the word (<see cref="ProcedureUnitNames.Named"/>).</summary>
+    private IEnumerable<BoundUnit> Candidates(IEnumerable<BoundUnit> units, int position)
     {
         foreach (var u in units)
-            if (!u.IsPrototype && u.SourcePosition < position && matches(u)) yield return u;
+            if (!u.IsPrototype && u.SourcePosition < position) yield return u;
         foreach (var u in units)
-            if (u.IsPrototype && matches(u)) yield return u;
+            if (u.IsPrototype) yield return u;
         if (_sources.Count == 0) yield break;
         foreach (var u in units)
-            if (!u.IsPrototype && u.SourcePosition >= position && SourceAt(u.SourcePosition) != SourceAt(position) && matches(u)) yield return u;
+            if (!u.IsPrototype && u.SourcePosition >= position && SourceAt(u.SourcePosition) != SourceAt(position)) yield return u;
     }
 
     /// <summary>The source of a compilation of several that holds <paramref name="position"/>.</summary>
     private Frontend.Pipeline.SourcePart SourceAt(int position) => _sources.Last(s => s.Start <= position);
 
-    private BoundUnit? Find(List<BoundUnit> units, Func<BoundUnit, bool> matches, int position) =>
-        Candidates(units, matches, position).FirstOrDefault();
-
-    private static Func<BoundUnit, bool> Externalized(string externalized) =>
-        u => ExternalizedNames.Same(u.ExternalizedName, externalized);
-
     /// <inheritdoc/>
     public ProgramAnswer? Program(string externalizedName, int position) =>
-        Find(_programs, Externalized(externalizedName), position) is { } u ? ProgramAnswerOf(u) : null;
+        Candidates(_programs[externalizedName], position).FirstOrDefault() is { } u ? ProgramAnswerOf(u) : null;
 
     /// <inheritdoc/>
     public FunctionAnswer? Function(string externalizedName, int position) =>
-        Find(_functions, Externalized(externalizedName), position) is { } u ? FunctionAnswerOf(u) : null;
+        Candidates(_functions[externalizedName], position).FirstOrDefault() is { } u ? FunctionAnswerOf(u) : null;
 
     /// <inheritdoc/>
     public IEnumerable<NamedUnit> Declaring(RepositoryFamily family, string word, int position) =>
-        Candidates(_unitNames.Named(word, functions: family == RepositoryFamily.Function), static _ => true, position)
+        Candidates(_unitNames.Named(word, functions: family == RepositoryFamily.Function), position)
             .Select(u => new NamedUnit(u.ExternalizedName, new GroupUnitOrigin(u).Describe(RepositoryIndexCache.KindWord(family))));
 
-    /// <summary>The user-defined functions a source element at <paramref name="position"/> can see by word, without a
-    /// REPOSITORY entry resolving them: every function unit that may supply details as of the element, in D-R3 step 2's order
-    /// (each definition specified before the element, then each prototype, in source order), so each word's first answer is its
-    /// function. The symbol table keys them by word (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>), and the entries of the
-    /// element's own specifiers replace them; the rest is what lets a reference to a function the element did not declare say
+    /// <summary>The user-defined function a source element at <paramref name="position"/> sees by <paramref name="word"/>, without a
+    /// REPOSITORY entry resolving it: of the function units of the word that may supply details as of the element, the first in D-R3 step 2's order
+    /// (each definition specified before the element, then each prototype, in source order). The symbol table asks it of a word that none of the
+    /// element's own specifiers answers (<see cref="RepositoryPrototypeBinder.ResolveFunctions"/>); it is what lets a reference to a function the element did not declare say
     /// which function it could have meant. The group's alone: a later-compiled unit reaches a repository function only through a
     /// REPOSITORY specifier (§2023:8.4.6.7), so no other provider has a counterpart.</summary>
-    public IEnumerable<FunctionAnswer> FunctionsVisibleAt(int position) =>
-        Candidates(_functions, static _ => true, position).Select(FunctionAnswerOf);
+    public FunctionAnswer? FunctionVisibleAt(string word, int position) =>
+        Candidates(_unitNames.Named(word, functions: true), position).FirstOrDefault() is { } u ? FunctionAnswerOf(u) : null;
 
     /// <summary>A program unit's answer: its signature, its externalized name and its origin.</summary>
     private ProgramAnswer ProgramAnswerOf(BoundUnit u) => new(u.ExternalizedName, _binders.SignatureOf(u), new GroupUnitOrigin(u));

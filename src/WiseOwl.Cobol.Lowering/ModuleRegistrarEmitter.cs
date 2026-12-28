@@ -120,7 +120,7 @@ internal static class ModuleRegistrarEmitter
         // a function-name is not a program-name, so CALL/CANCEL/SET TO ENTRY must not see it and a
         // FUNCTION reference must not see a program).
         string? extName = string.Equals(u.ExternalizedName, u.Name, StringComparison.Ordinal) ? null : u.ExternalizedName;
-        string className = ProgramClassEmitter.QualifiedClassName(u);
+        string className = u.ClassName;
         var program = (RuntimeType)RuntimeRefs.Types.ICobolProgram;
         var self = new ModuleType(className);
         var factoryType = new GenericInstance(RuntimeRefs.Types.Func_2, [program, program]);

@@ -60,7 +60,7 @@ public sealed class DataItem
     /// two distinct groups both named <c>REC</c>, or two leaves both named <c>NUM</c> in different groups, would
     /// otherwise collide. (The member/field name, <see cref="ClrName"/>, only needs to be unique within its struct.)
     /// </summary>
-    public int Uid { get; set; }
+    public ItemUid Uid { get; set; }
 
     /// <summary>The original COBOL data-name, or <see langword="null"/> for <c>FILLER</c>.</summary>
     public string? CobolName { get; init; }
@@ -1093,6 +1093,9 @@ public sealed class DataItem
 
     /// <summary>The generated <c>record struct</c> type name for a group item (unique via <see cref="Uid"/>).</summary>
     public string StructName => "_T_" + Uid;
+
+    /// <summary>The name a type or a body refers to the item's <see cref="StructName"/> by: with the class that declares it when other classes of the module name it too (<see cref="ItemUid.SharedBy"/>).</summary>
+    public string StructTypeName => Uid.SharedBy is { } home ? home + "." + StructName : StructName;
 
     /// <summary>The generated runtime <c>NumProfile</c> field name for a numeric item (unique via <see cref="Uid"/>).</summary>
     public string ProfileName => "_P_" + Uid;

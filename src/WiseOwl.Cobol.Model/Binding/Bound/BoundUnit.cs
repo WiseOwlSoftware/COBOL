@@ -34,10 +34,10 @@ internal sealed class BoundUnit
     /// specified using the user-defined words, as opposed to the externalized names." It is also the key of
     /// §2023:12.3.8.4 GR10a's program-definition search.</summary>
     public required string ExternalizedName;
+    /// <summary>The name of the unit's class, which no other class of the module has. A contained program's class is a class of the module beside its container's: nested in it, the class of a program
+    /// d levels deep would have a name of d parts, and the C# compiler looks a name up, and asks whether it may be used, through every class round it.</summary>
     public required string ClassName;
 
-    /// <summary>The class's name after its containers' classes, outermost first, each separated from the next by a period.</summary>
-    public string QualifiedClassName => field ??= Parent is { } container ? $"{container.QualifiedClassName}.{ClassName}" : ClassName;
     /// <summary>Where this unit's source text starts in the compilation group, the character offset of its first
     /// token, a total order over every source element of the group (§2023:12.3.8.4 GR10a / GR11 a): "a program
     /// definition specified PREVIOUSLY in the same compilation group" means a definition whose position is less
@@ -108,7 +108,7 @@ internal sealed class BoundUnit
     /// name, which alone identifies it in a run unit (§2023:8.3.2.2 GRL2.1 externalizes the "program-names of outermost programs",
     /// and "when two or more source elements identify something with the same externalized name, they refer to the same
     /// instance"), so two outermost programs of different externalized names never share one. A run-time datum, never C# text.</summary>
-    public string RegistryKey => Parent is null
+    public string RegistryKey => field ??= Parent is null
         ? WiseOwl.Cobol.Runtime.Control.ProgramTable.OutermostPath(ExternalizedName)
         : WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
 

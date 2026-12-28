@@ -190,7 +190,7 @@ internal sealed class DynamicResolvePass : IBindPass
     /// data division is bound, a constant entry's length phrase measures it before (<see cref="DescriptionDemand.CapacityRegisterNamed"/>), and a
     /// compiler temporary's table has one with no name (<see cref="CompilerTemps"/>).
     /// <paramref name="table"/> is null while the table's own entry is still being described.</summary>
-    internal static DataItem RegisterOf(DataItem? parent, DataItem? table, string? name, string? written, int uid) => new()
+    internal static DataItem RegisterOf(DataItem? parent, DataItem? table, string? name, string? written, ItemUid uid) => new()
     {
         Level = 49,
         ClrName = NamingConvention.CapacityRegisterName(table?.ClrName ?? CsNames.WordIdentifier(name!)),

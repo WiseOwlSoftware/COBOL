@@ -64,7 +64,7 @@ public sealed class ImplicitRegisters
     /// COMPUTE or DISPLAY sees the value, and a MOVE to an alphanumeric item drops the separate sign (§2023:14.9.25.4 GR6; CCVS DB201A
     /// moves it to X(5) and compares <c>"0005"</c>). <paramref name="takeUid"/> is the binder's unique-id counter
     /// (<c>DataBinder.TakeUid</c>).</summary>
-    internal void ActivateDebugRegisters(Func<int> takeUid, int contentsWidth)
+    internal void ActivateDebugRegisters(Func<ItemUid> takeUid, int contentsWidth)
     {
         contentsWidth = Math.Max(contentsWidth, Runtime.Control.DebugItem.MinContentsWidth);
         if (_debugRegisters.Count > 0 && contentsWidth <= DebugContentsWidth) return;

@@ -14,6 +14,7 @@ COBOL can reach them.
 | Operators in one expression or condition, counting those inside its parentheses, subscripts and function arguments | 8,000 |
 | Operands written in one ADD or SUBTRACT statement | 8,000 |
 | Arguments of one CALL or INVOKE statement | 8,000 |
+| Names and numbers in the operands of one STRING, UNSTRING or INSPECT statement, those in subscripts and reference modifiers included | 30,000 |
 | Formal parameters of one program or function, and so the arguments of one reference to a user function | 8,000 |
 | Formal parameters of one method, and so the arguments of one INVOKE of it | 2,500 |
 | Statements, conditions, expressions and signs nested inside each other | 4,000 |

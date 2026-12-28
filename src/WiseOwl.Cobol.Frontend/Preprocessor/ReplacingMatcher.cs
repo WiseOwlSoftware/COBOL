@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -120,13 +119,12 @@ internal static class ReplacingMatcher
     /// <para><paramref name="onMatch"/>, when given, is told the offset in <paramref name="mapped"/> at which each match begins
     /// (the source listing's record of a changed line); a compilation without a listing passes
     /// none.</para>
-    internal static MappedText ApplyReplacements(MappedText mapped, IReadOnlyList<Replacement> replacements,
+    internal static MappedText ApplyReplacements(MappedText mapped, ReplacementSet replacements,
         ResultRule rule, EditionInfo edition, bool firstLineIsDebugging, DiagnosticBag? diagnostics,
         IReadOnlyDictionary<string, ReferenceFormatMap>? formats, Action<int>? onMatch = null, Func<int, bool>? substituted = null)
     {
         bool fixedForm = edition.ReplacedTextIsLaidOutInFixedForm;
-        var active = replacements.Where(r => r.From.Count > 0).ToList();   // an empty operand cannot match
-        if (active.Count == 0) return mapped;
+        if (replacements.IsEmpty) return mapped;
         // COBOL7039: the replacement is placed on a debugging line, and the program-text area from the
         // margin of the area a literal begins in (§1985:XII.2.4 GR9) to margin R cannot hold it, so it would have to be
         // continued on a debugging line.
@@ -182,105 +180,90 @@ internal static class ReplacingMatcher
         int w = 0;
         while (w < words.Count)
         {
-            bool matched = false;
-            for (int operand = 0; operand < active.Count; operand++)
+            if (replacements.At(words, w, substituted) is not { } match)
             {
-                var (from, to, toIsPseudoText, kind, literals) = active[operand];
-                if (kind == ReplaceKind.Whole)
-                {
-                    if (w + from.Count > words.Count) continue;
-                    bool eq = true;
-                    for (int k = 0; k < from.Count; k++)
-                        if (!words[w + k].MatchesForReplacing(from[k]) || substituted?.Invoke(words[w + k].Start) == true)
-                        { eq = false; break; }
-                    if (!eq) continue;
-
-                    int matchStart = words[w].Start;
-                    int matchEnd = words[w + from.Count - 1].End;
-                    onMatch?.Invoke(matchStart);
-                    written?.Judge(w, w + from.Count);
-                    CopyThrough(matchStart);
-                    int lineStart = matchStart == 0 ? 0 : text.LastIndexOf('\n', matchStart - 1) + 1;
-                    bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, lineStart);
-                    // Only pseudo-text-2 keeps the debugging lines written inside it (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13:
-                    // "only those text-words that are specified on debugging lines where the debugging line is within
-                    // pseudo-text-2 appear on debugging lines"): an identifier-2 the COPY statement writes over a
-                    // debugging line takes the replaced line's indicator on every line it introduces (§1985:XII.2.4
-                    // GR11).
-                    var introducedText = IntroducedText(to, onDebuggingLine,
-                        takesReplacedIndicator: !toIsPseudoText);
-                    string introduced = introducedText.Text;
-                    // A replacement that begins on a debugging line of its own (pseudo-text-2 written with its D indicator, which COPY
-                    // and REPLACE keep) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
-                    // library text ahead of the match on the same line would be hidden with it and the program with the debugging lines
-                    // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one.
-                    if (TextCarrier.DebugLine.IsAt(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
-                        sb.NewLine(mapped.PointAt(matchStart));
-                    // The replacement is written here, so it stands at the position of the text it replaced.
-                    // A word of pseudo-text-2 "begins in the same area of the resultant program as it appears in
-                    // pseudo-text-2", and identifier-2, literal-2 and word-2 in that of the leftmost word replaced
-                    // (§1985:XII.2.4 GR9; REPLACE's pseudo-text-2 the same, §1985:XII.3.4 GR10): pseudo-text-2 is laid out
-                    // where it was written.
-                    if (toIsPseudoText) sb.AppendLaidOut(introducedText, mapped.PointAt(matchStart));
-                    else sb.Append(introduced.AsSpan(), mapped.PointAt(matchStart));
-                    screen.Write(sb.Length, operand, matchStart);
-                    if (onDebuggingLine && fixedForm) ContinuedLiterals(literals, matchStart);
-                    while (nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchStart) nextAlone++;
-                    bool keptLine = false;
-                    for (; nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchEnd; nextAlone++)
-                    {
-                        var (start, end, piece) = aloneLines[nextAlone];
-                        if (!keptLine) sb.NewLine(mapped.PointAt(matchStart));   // ends the replacement's own line
-                        sb.AppendSlice(mapped, start, end - start);
-                        sb.NewLine(mapped.Lines[piece]);   // an empty line keeps its origin and what became of it
-                        keptLine = true;
-                    }
-                    // The text after the match keeps the indicator of the line the match ends on (§1985:XII.3.4 GR11 decides
-                    // the introduced lines only): when the replacement ends on a line of the other kind, or a line that
-                    // stands alone intervenes, the rest starts a line of its own, with its own line's indicator.
-                    int lastLine = introduced.LastIndexOf('\n') + 1;
-                    bool resultEndsDebugging = lastLine > 0 || TextCarrier.DebugLine.IsAt(introduced, 0)
-                        ? TextCarrier.DebugLine.IsAt(introduced, lastLine) : onDebuggingLine;
-                    int endLineStart = text.LastIndexOf('\n', matchEnd - 1) + 1;
-                    bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, endLineStart);
-                    if (keptLine || resultEndsDebugging != endLineDebugging)
-                    {
-                        if (!keptLine) sb.NewLine(mapped.PointAt(matchEnd));
-                        if (endLineDebugging && matchEnd < text.Length && text[matchEnd] != '\n')
-                            sb.Append(TextCarrier.DebugLine.Text.AsSpan(), mapped.PointAt(matchEnd));
-                    }
-                    copiedUpTo = matchEnd;
-                    w += from.Count;
-                    matched = true;
-                    break;
-                }
-
-                // LEADING / TRAILING (b)): partial-word-1 is equal "character for character" to the leftmost /
-                // rightmost characters of one source text-word. The comparison is case-insensitive (c) 3.) without
-                // exception: partial-word-1 is not a literal (§2023:7.2.3.3 SR13 / §2023:7.2.4.3 SR7), so it holds no quotation
-                // symbol and can never reach the case-significant CONTENT of a literal text-word, a literal both
-                // begins (after an optional prefix) and ends with its quotation symbol.
-                if (substituted?.Invoke(words[w].Start) == true) continue;
-                var part = from[0].Span;
-                var word = words[w].Span;
-                bool leading = kind == ReplaceKind.Leading && CobolNames.StartsWith(word, part);
-                bool trailing = kind == ReplaceKind.Trailing && CobolNames.EndsWith(word, part);
-                if (!leading && !trailing) continue;
-
-                onMatch?.Invoke(words[w].Start);
-                written?.Judge(w, w + 1);
-                CopyThrough(words[w].Start);
-                var at = mapped.PointAt(words[w].Start);
-                string produced = leading ? string.Concat(to.Text.AsSpan(), word[part.Length..])
-                    : string.Concat(word[..^part.Length], to.Text.AsSpan());
-                screen.Write(sb.Length + produced.Length, operand, words[w].Start);
-                sb.Append(produced.AsSpan(), at);
-                copiedUpTo = words[w].End;
                 w++;
-                matched = true;
-                break;
+                continue;
             }
-            if (!matched) w++;
+            var (operand, (from, to, toIsPseudoText, kind, literals)) = match;
+            if (kind == ReplaceKind.Whole)
+            {
+                int matchStart = words[w].Start;
+                int matchEnd = words[w + from.Count - 1].End;
+                onMatch?.Invoke(matchStart);
+                written?.Judge(w, w + from.Count);
+                CopyThrough(matchStart);
+                int lineStart = matchStart == 0 ? 0 : text.LastIndexOf('\n', matchStart - 1) + 1;
+                bool onDebuggingLine = lineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, lineStart);
+                // Only pseudo-text-2 keeps the debugging lines written inside it (§1985:XII.2.4 GR9, §2002:7.1.2.3 GR13:
+                // "only those text-words that are specified on debugging lines where the debugging line is within
+                // pseudo-text-2 appear on debugging lines"): an identifier-2 the COPY statement writes over a
+                // debugging line takes the replaced line's indicator on every line it introduces (§1985:XII.2.4
+                // GR11).
+                var introducedText = IntroducedText(to, onDebuggingLine,
+                    takesReplacedIndicator: !toIsPseudoText);
+                string introduced = introducedText.Text;
+                // A replacement that begins on a debugging line of its own (pseudo-text-2 written with its D indicator, which COPY
+                // and REPLACE keep) starts a line: the carrier makes every text word after it on the resultant line debugging text, so
+                // library text ahead of the match on the same line would be hidden with it and the program with the debugging lines
+                // "considered as comment lines" (§1985:VI.7.3) would lose words that are not on one.
+                if (TextCarrier.DebugLine.IsAt(introduced, 0) && !CobolSpace.IsBlank(text.AsSpan(lineStart, matchStart - lineStart)))
+                    sb.NewLine(mapped.PointAt(matchStart));
+                // The replacement is written here, so it stands at the position of the text it replaced.
+                // A word of pseudo-text-2 "begins in the same area of the resultant program as it appears in
+                // pseudo-text-2", and identifier-2, literal-2 and word-2 in that of the leftmost word replaced
+                // (§1985:XII.2.4 GR9; REPLACE's pseudo-text-2 the same, §1985:XII.3.4 GR10): pseudo-text-2 is laid out
+                // where it was written.
+                if (toIsPseudoText) sb.AppendLaidOut(introducedText, mapped.PointAt(matchStart));
+                else sb.Append(introduced.AsSpan(), mapped.PointAt(matchStart));
+                screen.Write(sb.Length, operand, matchStart);
+                if (onDebuggingLine && fixedForm) ContinuedLiterals(literals, matchStart);
+                while (nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchStart) nextAlone++;
+                bool keptLine = false;
+                for (; nextAlone < aloneLines.Count && aloneLines[nextAlone].Start < matchEnd; nextAlone++)
+                {
+                    var (start, end, piece) = aloneLines[nextAlone];
+                    if (!keptLine) sb.NewLine(mapped.PointAt(matchStart));   // ends the replacement's own line
+                    sb.AppendSlice(mapped, start, end - start);
+                    sb.NewLine(mapped.Lines[piece]);   // an empty line keeps its origin and what became of it
+                    keptLine = true;
+                }
+                // The text after the match keeps the indicator of the line the match ends on (§1985:XII.3.4 GR11 decides
+                // the introduced lines only): when the replacement ends on a line of the other kind, or a line that
+                // stands alone intervenes, the rest starts a line of its own, with its own line's indicator.
+                int lastLine = introduced.LastIndexOf('\n') + 1;
+                bool resultEndsDebugging = lastLine > 0 || TextCarrier.DebugLine.IsAt(introduced, 0)
+                    ? TextCarrier.DebugLine.IsAt(introduced, lastLine) : onDebuggingLine;
+                int endLineStart = text.LastIndexOf('\n', matchEnd - 1) + 1;
+                bool endLineDebugging = endLineStart == 0 ? firstLineIsDebugging : TextCarrier.DebugLine.IsAt(text, endLineStart);
+                if (keptLine || resultEndsDebugging != endLineDebugging)
+                {
+                    if (!keptLine) sb.NewLine(mapped.PointAt(matchEnd));
+                    if (endLineDebugging && matchEnd < text.Length && text[matchEnd] != '\n')
+                        sb.Append(TextCarrier.DebugLine.Text.AsSpan(), mapped.PointAt(matchEnd));
+                }
+                copiedUpTo = matchEnd;
+                w += from.Count;
+                continue;
+            }
+
+            // LEADING / TRAILING (b)): partial-word-1 is equal "character for character" to the leftmost /
+            // rightmost characters of one source text-word. The comparison is case-insensitive (c) 3.) without
+            // exception: partial-word-1 is not a literal (§2023:7.2.3.3 SR13 / §2023:7.2.4.3 SR7), so it holds no quotation
+            // symbol and can never reach the case-significant CONTENT of a literal text-word, a literal both
+            // begins (after an optional prefix) and ends with its quotation symbol.
+            var part = from[0].Span;
+            var word = words[w].Span;
+            onMatch?.Invoke(words[w].Start);
+            written?.Judge(w, w + 1);
+            CopyThrough(words[w].Start);
+            var at = mapped.PointAt(words[w].Start);
+            string produced = kind == ReplaceKind.Leading ? string.Concat(to.Text.AsSpan(), word[part.Length..])
+                : string.Concat(word[..^part.Length], to.Text.AsSpan());
+            screen.Write(sb.Length + produced.Length, operand, words[w].Start);
+            sb.Append(produced.AsSpan(), at);
+            copiedUpTo = words[w].End;
+            w++;
         }
         CopyThrough(text.Length);
         var result = screen.Judge(sb.Finish());

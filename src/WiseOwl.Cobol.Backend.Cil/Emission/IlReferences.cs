@@ -153,14 +153,27 @@ internal sealed partial class IlReferences
         return known;
     }
 
+    /// <summary>The home of the object type <paramref name="m"/> when another assembly declares it, or null when this module does.</summary>
+    private TypeRef? ForeignHome(ModuleType m) => _types.ContainsKey(m.QualifiedName) ? null : _ooHomes.GetValueOrDefault(m.QualifiedName);
+
     /// <summary>The member <paramref name="key"/> of the module type <paramref name="m"/> when <paramref name="m"/> is an object type another assembly declares, or null when
     /// this module declares it.</summary>
     private ReferencedMember? ForeignMember(ModuleType m, string key, string what)
     {
-        if (_types.ContainsKey(m.QualifiedName) || !_ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) return null;
+        if (ForeignHome(m) is not { } home) return null;
         return Foreign(home).Members.TryGetValue(key, out ReferencedMember? member) ? member
             : throw new IlModelException($"the tree names {what} {key}, which {home.Assembly} does not declare");
     }
+
+    /// <summary>Whether the type <paramref name="declaration"/> of this module names the runtime's interface <paramref name="face"/> among its own.</summary>
+    public bool Lists(TypeDecl declaration, RuntimeType face)
+    {
+        if (!_runtimeFaces.TryGetValue(declaration, out HashSet<TypeRef>? faces))
+            _runtimeFaces.Add(declaration, faces = [.. declaration.Interfaces.OfType<RuntimeType>().Select(static i => i.Type)]);
+        return faces.Contains(face.Type);
+    }
+
+    private readonly Dictionary<TypeDecl, HashSet<TypeRef>> _runtimeFaces = new(ReferenceEqualityComparer.Instance);
 
     // ── types ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -325,64 +338,72 @@ internal sealed partial class IlReferences
     /// <summary>Whether one of the interfaces <paramref name="faces"/>, or an interface one extends, declares the instance method <paramref name="name"/> with these parameter and return
     /// types, abstract or default-implemented: the interface mapping of an implicit implementation (ECMA-334 clause 18.6.5). A runtime interface is read from the catalogue's
     /// slots, an interface of this module from its declaration's methods and getters, and one another assembly declares from that assembly's metadata.
-    /// Each interface is asked once, however many of the others extend it.</summary>
+    /// The members of an interface are read once, and a method is asked of the interfaces that declare one of its name and types (<see cref="_declaring"/>), not of every interface.</summary>
     public bool InterfaceDeclares(ImmutableArray<EmitType> faces, string name, ImmutableArray<EmitType> parameters, EmitType returns)
     {
-        if (faces != _askedFaces) (_askedFaces, _askedClosure) = (faces, FacesOf(faces));
-        var asked = new HashSet<string>(StringComparer.Ordinal);
-        foreach (EmitType face in _askedClosure)
-            if (InterfaceDeclares(face, name, parameters, returns, asked)) return true;
-        return false;
+        if (faces != _askedFaces) (_askedFaces, (_asked, _askedRuntime)) = (faces, FacesOf(faces));
+        return (_declaring.TryGetValue(SlotKey(name, parameters, returns), out List<string>? declaring) && declaring.Exists(_asked.Contains))
+            || _askedRuntime.Exists(face => CatalogMembers.Value.ContainsKey(MemberKey(face, name, parameters, returns, isStatic: false, arity: 0)));
     }
 
-    private bool InterfaceDeclares(EmitType face, string name, ImmutableArray<EmitType> parameters, EmitType returns, HashSet<string> asked)
-    {
-        if (face is RuntimeType r) return RuntimeInterfaceDeclares(TypeKey(r), name, parameters, returns);
-        if (face is not ModuleType m) return false;
-        if (DeclarationOf(m) is not { } decl) return _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home) && asked.Add(IdentityOf(m)) && ForeignInterfaceDeclares(home, name, parameters, returns, asked);
-        if (!_membersOf.TryGetValue(decl, out var members))
-            _membersOf.Add(decl, members = (decl.Methods.Where(static x => !x.IsStatic).ToLookup(static x => x.Name, StringComparer.Ordinal),
-                decl.Properties.Where(static x => !x.IsStatic).ToLookup(static x => x.GetterName, StringComparer.Ordinal)));
-        return members.Methods[name].Any(x => EmitTypeText.Same(x.Return, returns) && x.Parameters.Length == parameters.Length
-                && x.Parameters.Select(p => p.SignatureType).Zip(parameters).All(pair => EmitTypeText.Same(pair.First, pair.Second)))
-            || (parameters.IsEmpty && members.Getters[name].Any(x => EmitTypeText.Same(x.Type, returns)));
-    }
+    /// <summary>A method's name, parameter types and return type, which tell it from every other method of its type.</summary>
+    private string SlotKey(string name, ImmutableArray<EmitType> parameters, EmitType returns) => name + "(" + ParametersKey(parameters) + ")" + TypeKey(returns);
 
-    /// <summary>The instance methods and getters each interface of this module declares, by name, and the interfaces of the type asked about last with all that they inherit: every method of a
-    /// type is asked of them.</summary>
-    private readonly Dictionary<TypeDecl, (ILookup<string, MethodDecl> Methods, ILookup<string, PropertyDecl> Getters)> _membersOf = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The interfaces of this module and of the external repository read so far, by <see cref="IdentityOf"/>, and under the key of each instance method and getter (<see cref="SlotKey"/>)
+    /// those that declare one.</summary>
+    private readonly HashSet<string> _read = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<string>> _declaring = new(StringComparer.Ordinal);
+
+    /// <summary>The interfaces of the type asked about last with all that they inherit: every method of a type is asked of them.</summary>
     private ImmutableArray<EmitType> _askedFaces;
-    private IReadOnlyList<EmitType> _askedClosure = [];
+    private HashSet<string> _asked = [];
+    private List<string> _askedRuntime = [];
 
-    /// <summary><paramref name="faces"/> and the interfaces they inherit through the interfaces of this module, each once. What an interface of the runtime or of another assembly inherits is
-    /// not among them.</summary>
-    private List<EmitType> FacesOf(ImmutableArray<EmitType> faces)
+    /// <summary><paramref name="faces"/> and the interfaces they inherit, each once: the identity of each (<see cref="IdentityOf"/>), and of those the ones the runtime declares.</summary>
+    private (HashSet<string> All, List<string> Runtime) FacesOf(ImmutableArray<EmitType> faces)
     {
         var known = new HashSet<string>(StringComparer.Ordinal);
-        var closure = new List<EmitType>();
+        var runtime = new List<string>();
         foreach (EmitType face in faces)
         {
-            if (!known.Add(IdentityOf(face))) continue;
-            closure.Add(face);
+            string identity = IdentityOf(face);
+            if (!known.Add(identity)) continue;
+            if (face is RuntimeType) runtime.Add(identity);
+            else Read(identity, DeclarationOf(face), face is ModuleType m ? _ooHomes.GetValueOrDefault(m.QualifiedName) : null);
             foreach (Inherited inherited in InheritedBy(face))
-                if (inherited.Face is { } next && known.Add(inherited.Identity)) closure.Add(next);
+            {
+                if (!known.Add(inherited.Identity)) continue;
+                if (inherited is { Face: null, Home: null } or { Face: RuntimeType }) runtime.Add(inherited.Identity);
+                else Read(inherited.Identity, inherited.Face is { } declared ? DeclarationOf(declared) : null, inherited.Home);
+            }
         }
-        return closure;
+        return (known, runtime);
     }
 
-    /// <summary>Whether the runtime interface keyed <paramref name="face"/>, or one it inherits, holds the instance method in the catalogue.</summary>
-    private bool RuntimeInterfaceDeclares(string face, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
-        InterfaceClosure(face).Any(key => CatalogMembers.Value.ContainsKey(MemberKey(key, name, parameters, returns, isStatic: false, arity: 0)));
-
-    /// <summary>Whether the interface another assembly declares at <paramref name="home"/>, or one it extends, declares the instance method, by that assembly's metadata
-    /// (an extended interface of the runtime by the catalogue).</summary>
-    private bool ForeignInterfaceDeclares(TypeRef home, string name, ImmutableArray<EmitType> parameters, EmitType returns, HashSet<string> asked)
+    /// <summary>Reads the methods and getters of the interface <paramref name="identity"/>, which this module declares as <paramref name="declaration"/> or another assembly at
+    /// <paramref name="home"/>.</summary>
+    private void Read(string identity, TypeDecl? declaration, TypeRef? home)
     {
-        var (type, members) = Foreign(home);
-        return members.ContainsKey(MemberKey(Key(home.Assembly, Qualified(home)), name, parameters, returns, isStatic: false, arity: 0))
-            || type.Interfaces.Select(HomeOf).Any(inherited => _catalogs.ContainsKey(inherited.Assembly)
-                ? asked.Add(Foreign(inherited).Type.Text) && ForeignInterfaceDeclares(inherited, name, parameters, returns, asked)
-                : RuntimeInterfaceDeclares(Key(inherited.Assembly, Qualified(inherited)), name, parameters, returns));
+        if (!_read.Add(identity)) return;
+        if (declaration is not null)
+        {
+            foreach (MethodDecl method in declaration.Methods)
+                if (!method.IsStatic) Add(SlotKey(method.Name, [.. method.Parameters.Select(static p => p.SignatureType)], method.Return));
+            foreach (PropertyDecl property in declaration.Properties)
+                if (!property.IsStatic) Add(SlotKey(property.GetterName, [], property.Type));
+        }
+        else if (home is not null)
+        {
+            string prefix = "instance " + Key(home.Assembly, Qualified(home)) + "::";
+            foreach (string member in Foreign(home).Members.Keys)
+                if (member.StartsWith(prefix, StringComparison.Ordinal)) Add(member[prefix.Length..]);
+        }
+
+        void Add(string slot)
+        {
+            if (!_declaring.TryGetValue(slot, out List<string>? declaring)) _declaring.Add(slot, declaring = []);
+            declaring.Add(identity);
+        }
     }
 
     /// <summary>The home of a type a referenced assembly names.</summary>
@@ -393,7 +414,7 @@ internal sealed partial class IlReferences
     public bool IsOverridable(MethodTarget target)
     {
         MethodRef method = target.Definition;
-        if (method.DeclaringType is ModuleType m
+        if (method.DeclaringType is ModuleType m && ForeignHome(m) is not null
             && ForeignMember(m, MemberKey(m, method.Name, method.ParameterTypes, method.ReturnType, method.IsStatic, method.GenericArity), "the method") is { } foreign)
             return foreign.IsOverridable;
         return Method(target) is IlMethodDef { Flags: var flags } && (flags & (MethodAttributes.Virtual | MethodAttributes.Final)) == MethodAttributes.Virtual;
@@ -412,8 +433,9 @@ internal sealed partial class IlReferences
         return inherited;
     }
 
-    /// <summary>An inherited interface: what tells it from every other (<see cref="IdentityOf"/>), its type in the seam, and the tree's type of it where an interface of this module names it.</summary>
-    private readonly record struct Inherited(string Identity, Func<IlType> Type, EmitType? Face);
+    /// <summary>An inherited interface: what tells it from every other (<see cref="IdentityOf"/>), its type in the seam, the tree's type of it where an interface of this module names it, and its home
+    /// where an interface of another assembly inherits it from the external repository.</summary>
+    private readonly record struct Inherited(string Identity, Func<IlType> Type, EmitType? Face, TypeRef? Home);
 
     private readonly Dictionary<string, List<Inherited>> _inheritedBy = new(StringComparer.Ordinal);
 
@@ -435,13 +457,13 @@ internal sealed partial class IlReferences
                 if (!_catalogs.ContainsKey(next.Assembly)) Runtime(Key(next.Assembly, Qualified(next)));
                 else if (!known.Contains(Foreign(next).Type.Text))
                 {
-                    Add(new(Foreign(next).Type.Text, () => SignatureReader.Type(_imports, _module, Foreign(next).Type.Text), null));
+                    Add(new(Foreign(next).Type.Text, () => SignatureReader.Type(_imports, _module, Foreign(next).Type.Text), null, next));
                     Foreigns(next);
                 }
         }
         void Runtime(string key)
         {
-            foreach (string next in InterfaceClosure(key)) Add(new(next, Catalogued(next), null));
+            foreach (string next in InterfaceClosure(key)) Add(new(next, Catalogued(next), null, null));
         }
         Func<IlType> Catalogued(string key) => () => SignatureReader.Type(_imports, _module, CatalogTypes.Value[key]);
         if (DeclarationOf(face) is { } declaration)
@@ -449,7 +471,7 @@ internal sealed partial class IlReferences
             {
                 string named = IdentityOf(next);
                 if (known.Contains(named)) continue;   // inherited by one before it, and so is all that it inherits
-                Add(new(named, next is RuntimeType ? Catalogued(named) : () => Type(next), next));
+                Add(new(named, next is RuntimeType ? Catalogued(named) : () => Type(next), next, next is ModuleType another ? _ooHomes.GetValueOrDefault(another.QualifiedName) : null));
                 foreach (Inherited further in InheritedBy(next)) Add(further);
             }
         else if (face is ModuleType m && _ooHomes.TryGetValue(m.QualifiedName, out TypeRef? home)) Foreigns(home);
@@ -473,10 +495,9 @@ internal sealed partial class IlReferences
     private IlMethod Method(EmitType declaringType, string name, ImmutableArray<EmitType> parameters, EmitType returns, bool isStatic, int arity)
     {
         (EmitType definition, ImmutableArray<EmitType> arguments) = declaringType is GenericInstance g ? (g.Definition, g.Args) : (declaringType, []);
-        string key = MemberKey(definition, name, parameters, returns, isStatic, arity);
         if (definition is ModuleType m)
         {
-            if (ForeignMember(m, key, "the method") is { } foreign)
+            if (ForeignHome(m) is not null && ForeignMember(m, MemberKey(m, name, parameters, returns, isStatic, arity), "the method") is { } foreign)
             {
                 if (!arguments.IsDefaultOrEmpty) throw new IlModelException($"the object type {m.QualifiedName} of another assembly is applied to type arguments");
                 SignatureReader.MemberShape shape = _imports.Shape(foreign.Signature);
@@ -507,17 +528,15 @@ internal sealed partial class IlReferences
     private IlField FieldOf(FieldRef field)
     {
         (EmitType definition, ImmutableArray<EmitType> arguments) = field.DeclaringType is GenericInstance g ? (g.Definition, g.Args) : (field.DeclaringType, []);
+        if (definition is ModuleType own && ForeignHome(own) is null)
+            return _fields.TryGetValue((ModuleTypeOf(own.QualifiedName), field.Name), out IlFieldDef? def) ? def
+                : throw new IlModelException($"the tree names the field {own.QualifiedName}.{field.Name}, which the module does not declare");
         string key = "field " + (field.IsStatic ? "static " : "instance ") + TypeKey(definition) + "::" + field.Name + ":" + TypeKey(field.Type);
         if (definition is ModuleType m)
         {
-            if (ForeignMember(m, key, "the field") is { } foreign)
-            {
-                SignatureReader.MemberShape shape = _imports.Shape(foreign.Signature);
-                return _module.FieldRef(shape.Declaring, shape.Name, shape.FieldType ?? throw new IlModelException($"{foreign.Signature} is a method, not a field"));
-            }
-            IlTypeDef type = ModuleTypeOf(m.QualifiedName);
-            return _fields.TryGetValue((type, field.Name), out IlFieldDef? def) ? def
-                : throw new IlModelException($"the tree names the field {m.QualifiedName}.{field.Name}, which the module does not declare");
+            ReferencedMember foreign = ForeignMember(m, key, "the field")!;
+            SignatureReader.MemberShape shape = _imports.Shape(foreign.Signature);
+            return _module.FieldRef(shape.Declaring, shape.Name, shape.FieldType ?? throw new IlModelException($"{foreign.Signature} is a method, not a field"));
         }
         MemberEntry entry = CatalogMembers.Value.TryGetValue(key, out MemberEntry? found) ? found
             : throw new IlModelException($"the catalogue (RuntimeMembers) holds no field {key}");

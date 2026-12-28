@@ -141,8 +141,8 @@ internal sealed class BindSession
 
     private int _uidBand;
 
-    /// <summary>Take the next disjoint 100k uid band (one per DataBinder, so nested-class struct/profile names
-    /// never shadow a container's).</summary>
+    /// <summary>Take the next disjoint 100k uid band (one per DataBinder, so the struct and profile names
+    /// of one unit are no other unit's).</summary>
     public int TakeUidBand()
     {
         int band = _uidBand;

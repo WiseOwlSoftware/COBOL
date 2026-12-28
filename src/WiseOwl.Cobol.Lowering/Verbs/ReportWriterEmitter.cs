@@ -71,7 +71,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
             if (unit.Data.Reports.Depth(r) > 0 && ChainSelects(unit.Parent, r, globalOnly: true))
             {
                 // GR4 b): the next directly containing source element's selector, through this class's container field
-                var outer = new ModuleType(ProgramClassEmitter.QualifiedClassName(unit.Parent!));
+                var outer = new ModuleType(unit.Parent!.ClassName);
                 var container = b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.OuterField, outer, false)));
                 tail = b.Commented(b.Return(b.Call(SelectorMethod(outer, r), container, b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, true))),
                     "GR4 b) — the next directly containing source element");

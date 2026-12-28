@@ -37,9 +37,10 @@ internal sealed class ObsoleteFdClauseBinder(DataBinder host, EditionContext edi
     /// description (or sort-merge file description) entry.</summary>
     internal void ScreenDataRecords(Core.DataRecordsClauseContext clause, IReadOnlyList<DataItem> records, string fileName)
     {
+        var named = _host.Symbols.DataRecordsByName(records);
         foreach (var word in clause.cobolWord())
         {
-            if (_host.Symbols.IdentifyDataRecord(records, word) is not null) continue;
+            if (_host.Symbols.IdentifyDataRecord(named, word) is not null) continue;
             string name = word.GetText();
             using var _ = Edition.At(word);
             Edition.Error(DiagnosticArms.FileDescriptionClauseOperand.NotName01RecordDescriptionFile, name, fileName);
