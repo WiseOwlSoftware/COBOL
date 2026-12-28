@@ -49,7 +49,7 @@ internal sealed class ServerActivation(McsSocketDirectory sockets, string mcsDir
         string lockPath = Path.Combine(sockets.Path, "start", spelling + ".lock");
         while (true)
         {
-            using var lockFile = sockets.PublishIn(() => new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete), "start");
+            using var lockFile = sockets.PublishIn(() => HostStream.Open(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None), "start");
             using var region = HostRegionLocks.Open(lockFile.SafeFileHandle, lockPath, writable: true);
             var held = region.Hold(HostRegionLocks.McsStartByte, exclusive: true, wait: true);
             if (held != RegionLockResult.Ok)

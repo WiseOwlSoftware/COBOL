@@ -30,6 +30,7 @@ internal static class HostFileIdentity
     private const int StatxDevMinorOffset = 140;
     private const int S_IFMT = 0xF000;
     private const int S_IFREG = 0x8000;
+    private const int S_IFDIR = 0x4000;
 
     /// <summary><c>statx</c> of <paramref name="path"/> relative to <paramref name="dirfd"/> (<paramref name="flags"/> as the call
     /// takes them), or null when the call fails or this libc has none.</summary>
@@ -47,9 +48,15 @@ internal static class HostFileIdentity
 
     /// <summary>Whether descriptor <paramref name="fd"/> is a REGULAR file (not a device node, a FIFO or a terminal): the
     /// question <see cref="OfdRegionLocks.Open"/> asks before it locks anything; false when it cannot be told.</summary>
-    internal static bool IsRegularFile(int fd) =>
+    internal static bool IsRegularFile(int fd) => IsOfKind(fd, S_IFREG);
+
+    /// <summary>Whether descriptor <paramref name="fd"/> is a directory, which <c>open(2)</c> gives to a reader; false when it cannot
+    /// be told.</summary>
+    internal static bool IsDirectory(int fd) => IsOfKind(fd, S_IFDIR);
+
+    private static bool IsOfKind(int fd, int kind) =>
         Statx(fd, "", AT_EMPTY_PATH, STATX_TYPE) is { } status
-        && (BitConverter.ToUInt16(status, StatxModeOffset) & S_IFMT) == S_IFREG;
+        && (BitConverter.ToUInt16(status, StatxModeOffset) & S_IFMT) == kind;
 
     /// <summary>The identity in a <c>statx</c> answer, when it carries the inode (<c>STATX_INO</c> in <c>stx_mask</c>; the device
     /// is always filled).</summary>

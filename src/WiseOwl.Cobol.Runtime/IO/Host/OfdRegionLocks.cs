@@ -84,23 +84,24 @@ internal static class OfdRegionLocks
     /// <see cref="Open"/> (a connector's own store handle) ask it before any native call.</summary>
     internal static bool Available => HostAbi.IsLinux64;
 
-    /// <summary>Hold a lock on the one byte at <paramref name="offset"/> through <paramref name="handle"/>'s
+    /// <summary>Hold a lock on the <paramref name="length"/> bytes (one, for every byte of the region map) at <paramref name="offset"/> through <paramref name="handle"/>'s
     /// description: exclusive (incompatible with every other holder; the descriptor must be open for writing) or
     /// shared (compatible with every other shared holder, incompatible with an exclusive one). With
     /// <paramref name="wait"/> the call blocks until the byte can be had (<c>F_OFD_SETLKW</c>); without it a conflicting
     /// holder answers <see cref="RegionLockResult.Held"/> at once.</summary>
-    internal static RegionLockResult Hold(SafeFileHandle handle, long offset, bool exclusive, bool wait)
+    internal static RegionLockResult Hold(SafeFileHandle handle, long offset, bool exclusive, bool wait, long length = 1)
     {
-        var request = new LibC.Flock { Type = exclusive ? F_WRLCK : F_RDLCK, Whence = 0, Start = offset, Length = 1 };
+        var request = new LibC.Flock { Type = exclusive ? F_WRLCK : F_RDLCK, Whence = 0, Start = offset, Length = length };
         return Classify(handle, wait ? F_OFD_SETLKW : F_OFD_SETLK, ref request);
     }
 
-    /// <summary>Does a description other than <paramref name="handle"/>'s hold the byte at
+    /// <summary>Does a description other than <paramref name="handle"/>'s hold one of the <paramref name="length"/> bytes at
     /// <paramref name="offset"/>? The question is asked as an exclusive request (<c>F_OFD_GETLK</c> with
-    /// <c>F_WRLCK</c>), which any foreign holder of any kind conflicts with, and nothing is taken.</summary>
-    internal static RegionLockResult HeldByAnother(SafeFileHandle handle, long offset)
+    /// <c>F_WRLCK</c>), which any foreign holder of any kind conflicts with, or, with <paramref name="against"/> false, as a shared
+    /// one, which only an exclusive holder does; nothing is taken.</summary>
+    internal static RegionLockResult HeldByAnother(SafeFileHandle handle, long offset, long length = 1, bool against = true)
     {
-        var request = new LibC.Flock { Type = F_WRLCK, Whence = 0, Start = offset, Length = 1 };
+        var request = new LibC.Flock { Type = against ? F_WRLCK : F_RDLCK, Whence = 0, Start = offset, Length = length };
         var result = Classify(handle, F_OFD_GETLK, ref request);
         return result == RegionLockResult.Ok && request.Type != F_UNLCK ? RegionLockResult.Held : result;
     }

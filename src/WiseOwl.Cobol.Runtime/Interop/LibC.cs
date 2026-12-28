@@ -48,6 +48,34 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Open(string path, int flags);
 
+    /// <summary><c>open(2)</c> with its mode argument, for <paramref name="flags"/> that may include <c>O_CREAT</c>. Linux 64-bit only
+    /// (<see cref="HostAbi.IsLinux64"/>): the mode is variadic, which this fixed signature passes correctly there and not on
+    /// Apple's arm64.</summary>
+    [LibraryImport(Library, EntryPoint = "open", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Open(string path, int flags, uint mode);
+
+    /// <summary><c>flock(2)</c>: the advisory lock of a whole file, <paramref name="operation"/> as the call takes it.</summary>
+    [LibraryImport(Library, EntryPoint = "flock", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int LockFile(int fd, int operation);
+
+    /// <summary><c>fstatfs(2)</c> into <paramref name="buffer"/> (at least <c>sizeof(struct statfs)</c>, 120 bytes). Linux 64-bit only
+    /// (<see cref="HostAbi.IsLinux64"/>): the first 8 bytes are the file system's type, <c>f_type</c>.</summary>
+    [LibraryImport(Library, EntryPoint = "fstatfs", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Fstatfs(int fd, Span<byte> buffer);
+
+    /// <summary><c>ftruncate(2)</c>. Linux 64-bit only: <c>off_t</c> is 64 bits wide there.</summary>
+    [LibraryImport(Library, EntryPoint = "ftruncate", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Ftruncate(int fd, long length);
+
+    /// <summary><c>posix_fadvise(2)</c>, which returns its error and sets no <c>errno</c>. Linux 64-bit only.</summary>
+    [LibraryImport(Library, EntryPoint = "posix_fadvise")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int PosixFadvise(int fd, long offset, long length, int advice);
+
     /// <summary><c>close(2)</c>.</summary>
     [LibraryImport(Library, EntryPoint = "close", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
