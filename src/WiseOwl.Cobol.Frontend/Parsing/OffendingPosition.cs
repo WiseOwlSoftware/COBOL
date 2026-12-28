@@ -536,11 +536,13 @@ internal sealed class OffendingPosition
     /// next program, the end of the file) names nothing about a sentence. The boundary is read from the parse
     /// instead: the rule whose last token is that period (the sentence it ended, the paragraph, section or division
     /// header it ended), re-simulated over its own tokens in its real context
-    /// (<see cref="ResimulationWalk.Over"/>), may be followed there by every token a statement begins with.</summary>
+    /// (<see cref="ResimulationWalk.Over"/>), may be followed there by every token a statement begins with. A parser that is still
+    /// in the list of sentences answers for itself.</summary>
     public bool SentenceMayBeginAt()
     {
         var stream = (ITokenStream)_recognizer.InputStream;
         if (TokenSpan.PreviousDefault(stream, Token.TokenIndex) is not { } period || !TokenSpan.EndsSentence(period)) return false;
+        if (ParserIsThere && ParserGrammarFacts.StatementBlockStart.ToIntegerList().TrueForAll(_recognizer.GetExpectedTokens().Contains)) return true;
         ParserRuleContext? owner = null;
         for (var c = _recognizer.Context; c is not null; c = ParseTreeTail.LastRuleChild(c))
             if (c.Stop?.TokenIndex == period.TokenIndex) owner = c;

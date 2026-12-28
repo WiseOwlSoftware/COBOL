@@ -9,9 +9,10 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// Handles a separator period whose absence the parse cannot see, as a fact of the token stream. Two places have one: before an
-/// area-A opening, and before an entry that follows the operands of a VALUE clause (<see cref="ValueOperandRun"/>, every edition
-/// and both reference formats).
+/// Handles a separator period whose absence the parse cannot see, as a fact of the token stream. Three places have one: before an
+/// area-A opening, before an entry that follows the operands of a VALUE clause (<see cref="ValueOperandRun"/>, every edition
+/// and both reference formats), and after the header paragraph or the end marker of a definition (<c>METHOD-ID. M</c>, <c>END METHOD M</c>,
+/// ISO §2023:10.7.2) that the next header or end marker follows, which no format of either takes.
 /// <para>In the COBOL-85 reference
 /// format a sentence, entry, phrase or clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2) and
 /// "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a token that begins its fixed-form line in
@@ -46,24 +47,29 @@ internal static class MissingPeriodStream
     /// <summary>Inserts the virtual periods into <paramref name="stream"/> (a filled stream that no parse has consumed) and
     /// answers the area-A openings of the stream as it stands after, and the number of virtual periods the stream now holds.
     /// Idempotent: a token whose previous token is a period (a virtual one included) gets none.</summary>
-    internal static (IReadOnlySet<int> Openings, int Periods) InsertInto(CommonTokenStream stream, IReadOnlySet<int> openings)
+    internal static (IReadOnlySet<int> Openings, int Periods) InsertInto(CommonTokenStream stream, IReadOnlySet<int> openings, CobolWordsMap words)
     {
         var tokens = stream.GetTokens();
         var before = new List<(int Before, IToken Token)>();
         var division = Division.Elsewhere;
         IToken? previous = null;
         var valueOperands = new ValueOperandRun(stream);
+        bool names = false;     // do the words since the last period head or end a definition?
         // The program text as the parse reads it: the default channel, through the one reader of it (TokenSpan).
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF };
              token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
             if (previous is { } p && p.Type != CobolLexer.DOT
                 && ((openings.Contains(token.TokenIndex) && IsMissingBefore(stream, token, division))
-                    || (division == Division.Data && valueOperands.EndsBefore(p, token))))
+                    || (division == Division.Data && valueOperands.EndsBefore(p, token))
+                    || (names && BeginsAHeaderOrAnEndMarker(stream, token, words))))
             {
                 before.Add((token.TokenIndex, VirtualTokens.At(new CommonToken(token), CobolLexer.DOT, ".")));
                 valueOperands.Leave();
             }
+            names = token.Type == CobolLexer.DOT
+                ? previous is not null && DefinitionExtents.KindOpenedBy(previous.Type) is not null and not (CobolLexer.FACTORY or CobolLexer.OBJECT)
+                : names || previous is { Type: CobolLexer.END } && DefinitionExtents.KindEndedBy(token, words) is not null;
             division = Next(division, previous, token);
             if (division == Division.Data) valueOperands.Read(token);
             previous = token;
@@ -82,6 +88,15 @@ internal static class MissingPeriodStream
             if (IsVirtual(token)) count++;
         return count;
     }
+
+    /// <summary>Is <paramref name="token"/> the first of a division header, of the header of a definition or of an end marker?</summary>
+    private static bool BeginsAHeaderOrAnEndMarker(ITokenStream stream, IToken token, CobolWordsMap words)
+        => TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && (token.Type switch
+        {
+            CobolLexer.IDENTIFICATION or CobolLexer.ENVIRONMENT or CobolLexer.DATA or CobolLexer.PROCEDURE => next.Type == CobolLexer.DIVISION,
+            CobolLexer.END => DefinitionExtents.KindEndedBy(next, words) is not null,
+            _ => DefinitionExtents.KindOpenedBy(token.Type) is not null && next.Type == CobolLexer.DOT,
+        });
 
     private static bool IsMissingBefore(ITokenStream stream, IToken token, Division division) => division switch
     {
