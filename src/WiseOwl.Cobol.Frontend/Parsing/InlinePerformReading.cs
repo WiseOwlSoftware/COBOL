@@ -8,41 +8,50 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// A PERFORM whose reserved word names no procedure and begins the inline format is the inline PERFORM.
 /// ISO §2023:8.3.2.1 SR1 keeps a reserved word from being a procedure-name, so <c>PERFORM LOCATION CONTINUE</c> and
 /// <c>PERFORM GOBACK END-PERFORM</c> have one reading in the general formats of §2023:14.9.28.2: Format 2 or 3, where the word is
-/// the phrase or the statement it spells. The parse takes the other one, a procedure-name (<c>reservedGatedWord</c>), where that is
-/// the only way to end the sentence: an outer PERFORM that lacks its END-PERFORM then takes the inner one's, the sentence parses,
-/// and the report blames the word (COBOL0901, COBOL1639), which is right where it stands.
-/// <para>So after each pass <see cref="Revise"/> makes the verb of such a PERFORM a <c>PERFORM_INLINE</c>, the token only the
-/// inline format takes, and the source is parsed again (<see cref="ReservationGateRewriter.ParseToFixpoint"/>). The sentence
-/// then fails as the same sentence with a word that is never a name does (<c>PERFORM WITH LOCATION</c>, <c>PERFORM CONTINUE</c>),
-/// and the diagnosis names the statement that is not closed (COBOL2996).</para>
+/// the phrase or the statement it spells. The grammar holds another, a procedure-name (<c>reservedGatedWord</c>). The two differ only at the
+/// END-PERFORM, so a prediction would read each statement of the body to choose, and each PERFORM in it again; and an outer PERFORM that lacks its
+/// END-PERFORM would take the inner one's, the word drawing the report (COBOL0901, COBOL1639) that the outer PERFORM deserves (COBOL2996).
+/// <para>So before the source is parsed <see cref="Mark"/> makes the verb of such a PERFORM a <c>PERFORM_INLINE</c>, the token only the
+/// inline format takes.</para>
+/// <para>In an edition that leaves the word free the same is done where an END-PERFORM follows in the sentence: the program was written for a later edition, and its gate names the phrase or the
+/// statement. Without one the word is a name, and the report is that no procedure has it (COBOL1639).</para>
 /// <para>The name reading, with its COBOL0901, stands where the inline format does not take the word and the token after it
 /// (<c>PERFORM RECEIVE.</c>, <c>PERFORM LOCATION THRU P2</c>): the grammar is asked, no word is listed. It stands too where the
-/// program has a paragraph or a section of that name: the program was written for an edition that leaves the word free, and the
-/// word is what it has to change.</para>
-/// <para>The token type serves the parse alone: <see cref="Restore"/> gives each verb its own type back when the loop ends.</para>
+/// program has a paragraph or a section of that name (<see cref="DeclaredNames.NamesAProcedure"/>): the program was written for an edition that
+/// leaves the word free, and the word is what it has to change.</para>
+/// <para>The token type serves the parse alone: <see cref="Restore"/> gives each verb its own type back when the parse is done.</para>
 /// </summary>
 internal sealed class InlinePerformReading(CommonTokenStream tokenStream)
 {
     private readonly List<CommonToken> _inline = [];
 
-    /// <summary>Makes each PERFORM of the pass that just ran whose procedure-name is such a word an inline one. Returns whether there
-    /// was one, in which case the caller parses again; each round takes at least one more PERFORM, so the loop ends.</summary>
-    public bool Revise(CobolParserCoreBase parser)
+    /// <summary>Makes each PERFORM of the text whose next word is such a word an inline one. The text is gone over from its end, so what follows a PERFORM is known at it.</summary>
+    public void Mark(CobolParserCoreBase parser)
     {
-        bool changed = false;
-        foreach (var word in parser.EditionWords.ReservedWordsReferredToAsProcedures)
+        var takes = new Dictionary<(int Word, int Next), bool>();
+        IToken? word = null, next = null;
+        bool closes = false;      // does an END-PERFORM follow in the sentence?
+        for (int i = tokenStream.Size - 1; i >= 0; i--)
         {
-            if (TokenSpan.PreviousDefault(tokenStream, word.TokenIndex) is not CommonToken { Type: CobolLexer.PERFORM } verb
-                || TokenSpan.NextDefault(tokenStream, word.TokenIndex) is not { } next
-                || !ResimulationWalk.AtTheStartOf(parser, CobolParserCore.RULE_performStatement)
-                       .TakesAll([CobolParserCore.PERFORM_INLINE, word.Type, next.Type]))
-                continue;
-            verb.Type = CobolParserCore.PERFORM_INLINE;
-            _inline.Add(verb);
-            changed = true;
+            if (tokenStream.Get(i) is not CommonToken { Channel: TokenConstants.DefaultChannel } token) continue;
+            if (token.Type is CobolLexer.DOT or CobolLexer.END_PERFORM) closes = token.Type == CobolLexer.END_PERFORM;
+            if (token.Type == CobolLexer.PERFORM && word is not null && next is not null
+                && (parser.EditionWords.ReservedGatedWord(word) is not null || closes && CobolLexerWordSet.IsReservationGated(word.Type))
+                && Takes(word.Type, next.Type) && !parser.Declared.NamesAProcedure(word.Text))
+            {
+                token.Type = CobolParserCore.PERFORM_INLINE;
+                _inline.Add(token);
+            }
+            (word, next) = (token, word);
         }
-        if (changed) tokenStream.Seek(0);
-        return changed;
+
+        bool Takes(int first, int next)
+        {
+            if (!takes.TryGetValue((first, next), out bool taken))
+                takes[(first, next)] = taken = ResimulationWalk.AtTheStartOf(parser, CobolParserCore.RULE_performStatement)
+                    .TakesAll([CobolParserCore.PERFORM_INLINE, first, next]);
+            return taken;
+        }
     }
 
     /// <summary>Gives each PERFORM taken its own token type back, in the stream and so in the tree that holds the token.</summary>

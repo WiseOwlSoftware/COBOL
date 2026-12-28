@@ -23,8 +23,6 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     internal void Reset()
     {
         _freeGatedDeclarations = null;
-        _reservedProcedureReferences = null;
-        _reservedProcedures = null;
     }
 
     /// <summary>Whether the RETRY ahead in an OPEN statement is the word of its RETRY phrase (§2023:14.7.9), which stands before the
@@ -154,24 +152,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// (<see cref="gatedWordFreeHere"/>), and a free word is retyped there for the same reason. Recorded only
     /// when §2023:8.9 leaves it free here; where §2023:8.9 reserves it the match stands and the funnel answers COBOL0901.
     /// Actions never run during prediction.</summary>
-    internal void gatedDeclaration(IToken? word)
-    {
-        FreeGatedWord(word);
-        if (ReservedGatedWord(word) is not { } reserved || parser.Context.Parent is not { RuleIndex: CobolParserCore.RULE_procedureName } name) return;
-        if (name.Parent is { RuleIndex: CobolParserCore.RULE_paragraphName or CobolParserCore.RULE_sectionName })
-            (_reservedProcedures ??= new(StringComparer.Ordinal)).Add(reserved);
-        else
-            (_reservedProcedureReferences ??= []).Add((word!, reserved));
-    }
-
-    /// <summary>The words this pass read as a procedure-name in a reference, that §2023:8.9 reserves at this edition (whatever
-    /// <c>--permissive</c> admits), and that the program gives to no paragraph or section: what <see cref="InlinePerformReading"/>
-    /// asks about. Cleared by <see cref="CobolParserCoreBase.Reset"/>.</summary>
-    internal IEnumerable<IToken> ReservedWordsReferredToAsProcedures =>
-        _reservedProcedureReferences?.Where(r => _reservedProcedures?.Contains(r.Reserved) != true).Select(r => r.Word) ?? [];
-
-    private List<(IToken Word, string Reserved)>? _reservedProcedureReferences;
-    private HashSet<string>? _reservedProcedures;
+    internal void gatedDeclaration(IToken? word) => FreeGatedWord(word);
 
     private void FreeGatedWord(IToken? word)
     {

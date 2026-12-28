@@ -53,13 +53,17 @@ internal static class Program
     /// exit-status table is held to this list (<c>DocumentedFactsDriftTests</c>).</summary>
     internal static IReadOnlyList<int> ExitStatuses { get; } =
         [.. Enum.GetValues<CompilerDriver.Outcome>().Select(ExitCode)
-            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode,
+            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, OutOfMemoryExitCode, DeploymentFaultExitCode,
                 McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode, VsCodeCommand.NotDoneExitCode])
             .Distinct().Order()];
 
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
     /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
     internal const int InternalErrorExitCode = 70;
+
+    /// <summary>The exit status where the system gives the compiler no more memory: POSIX sysexits EX_OSERR. Neither the compiler's code nor the COBOL
+    /// source is at fault, and the same command may succeed when other programs have ended.</summary>
+    internal const int OutOfMemoryExitCode = 71;
 
     /// <summary>The exit status of a fault in the compiler's own deployment (<see cref="CompilerDeploymentException"/>: its runtime or a
     /// reference assembly missing or not whole): POSIX sysexits EX_OSFILE, a file the program needs is missing or bad. Neither the
@@ -90,6 +94,11 @@ internal static class Program
             error.WriteLine($"error: {unreadable.Message}");
             return ExitCode(CompilerDriver.Outcome.SourceNotFound);
         }
+        catch (Exception e) when (RanOutOfMemory(e))
+        {
+            error.WriteLine("cobol: the system has no more memory for the compiler, so this compile did not finish. End other programs or compile fewer sources at a time, and run the command again.");
+            return OutOfMemoryExitCode;
+        }
         catch (Exception e)
         {
             error.WriteLine($"internal compiler error: {FaultingPass(e)} threw {e.GetType().Name} while running `cobol {string.Join(' ', args)}`."
@@ -108,6 +117,10 @@ internal static class Program
             DeploymentFault(first),
         _ => null,
     };
+
+    /// <summary>Is <paramref name="e"/> the system's refusal of memory, itself or as the cause of what a pass or a parallel loop threw? One refusal among other faults of a loop
+    /// explains them.</summary>
+    private static bool RanOutOfMemory(Exception? e) => e is OutOfMemoryException || (e is AggregateException all ? all.InnerExceptions.Any(RanOutOfMemory) : e is not null && RanOutOfMemory(e.InnerException));
 
     /// <summary>The compiler type that threw: the innermost stack frame in a <c>WiseOwl.Cobol</c> namespace (past the parallel-loop wrapper's
     /// <see cref="AggregateException"/>), else <c>the compiler</c>: an exception raised outside every

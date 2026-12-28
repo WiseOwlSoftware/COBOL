@@ -241,7 +241,7 @@ public sealed class CobolWordsDriftTests
             + "program that declares the word cannot write that format (kb/Work PB3794)");
     }
 
-    /// <summary>Reconciliation + reserved-words cross-check. The two documented asymmetries are pinned, and the
+    /// <summary>Reconciliation + reserved-words cross-check. The one asymmetry is pinned, and the
     /// SOUND reserved-words linkage (RW-1) holds. See the DESIGN-DEVIATION note in <c>gen-cobol-words.ps1</c> for
     /// why the plan's naive "every trigger word is user-legal at >=1 edition" predicate was rejected as unsound
     /// (COLUMN/LENGTH are §2023:8.9-reserved at all editions yet name-slot-admitted; the six functionName collisions
@@ -253,19 +253,14 @@ public sealed class CobolWordsDriftTests
         var nameSlot = words.Where(w => w.NameSlot).Select(w => w.Token).ToHashSet(StringComparer.Ordinal);
         var subTrig = words.Where(w => w.SubscriptTrigger).Select(w => w.Token).ToHashSet(StringComparer.Ordinal);
 
-        // Both asymmetry sides are PINNED to their documented membership (FU-1) — symmetric, so a one-sided flip of a
-        // currently-SHARED word is drift. Without the subscriptTrigger-only pin, flipping a shared+2023-reserved word
-        // (COLUMN/LENGTH/SCREEN) to nameSlot=false would silently drop its cobolWord admission yet pass RW-1 (it stays
-        // reserved) — the false-green gap the adversarial review flagged.
-        // AS joined BIT at P10 Step 15 BY DESIGN: the §2023:13.10 constant entry's `AS (arith-expr)` must lex its
-        // parenthesized expression in NORMAL mode, so AS cannot be a subscript trigger (the FU-1 ledger).
+        // A word that may be a data-name may be a table's, whose '(' opens a subscript.
         var nameSlotOnly = nameSlot.Where(w => !subTrig.Contains(w)).OrderBy(w => w, StringComparer.Ordinal).ToList();
-        Assert.True(nameSlotOnly.SequenceEqual(new[] { "AS", "BIT" }),
-            $"nameSlot-only expected [AS,BIT] but was [{string.Join(",", nameSlotOnly)}] — update the FU-1 ledger if intended");
+        Assert.True(nameSlotOnly.Count == 0, $"nameSlot word(s) that are no subscript trigger: [{string.Join(",", nameSlotOnly)}]");
 
+        // Pinned to its membership: a word that loses its nameSlot row stays reserved and would pass RW-1 below.
         var subTrigOnly = subTrig.Where(w => !nameSlot.Contains(w)).OrderBy(w => w, StringComparer.Ordinal).ToList();
         Assert.True(subTrigOnly.SequenceEqual(new[] { "DISPLAY", "MERGE", "RANDOM", "SIGN", "SORT", "SUM" }),
-            $"subscriptTrigger-only expected the six functionName collisions but was [{string.Join(",", subTrigOnly)}] — a shared word flipped to nameSlot=false lands here; update the FU-1 ledger if intended");
+            $"subscriptTrigger-only expected the six functionName collisions but was [{string.Join(",", subTrigOnly)}] — a shared word flipped to nameSlot=false lands here");
 
         // RW-1 (sound reserved-words linkage): each subscriptTrigger-only word is a genuine 2023-reserved keyword.
         var reserved2023 = LoadReserved2023();

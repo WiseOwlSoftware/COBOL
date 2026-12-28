@@ -7777,6 +7777,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol2997_1",
+      "page": "docs/manual/reference/diagnostics/cobol2997.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EARLY.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "expected": "0001\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3146_1",
       "page": "docs/manual/reference/diagnostics/cobol3146.md",
       "edition": 2002,
@@ -21968,6 +21977,19 @@
       "diagnostics": [
         {
           "code": "COBOL2996",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2997_0",
+      "page": "docs/manual/reference/diagnostics/cobol2997.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EARLY.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  COUNTER         PIC 9(4). VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY COUNTER\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2997",
           "severity": "error"
         }
       ]

@@ -1679,6 +1679,16 @@ public static partial class DiagnosticCatalog
         "ISO §2023:8.3.5 SR4",
         Rule1985: "§1985:IV.4.2.1 SR4");
 
+    /// <summary>COBOL2997: a separator period inside a sentence, an entry or a header (<c>01 A PIC 99. VALUE 7.</c>). Found where the parse stops at the word after
+    /// it (<c>EarlyPeriodReading</c>), taken out of the text the parse reads, and reported once, so the entry is judged as if it were whole
+    /// and the text around it as written.</summary>
+    public static readonly DiagnosticDescriptor EarlySeparatorPeriod = new(
+        "COBOL2997", "early-separator-period", DiagnosticSeverity.Error,
+        "A separator period stands before the end of its sentence, entry or header, whose format goes on with the word after it. A separator "
+        + "period is written only at the end of a sentence or where a format shows it: delete the period.",
+        "ISO §2023:8.3.5 SR3",
+        Rule1985: "§1985:IV.4.2.1 SR3");
+
     /// <summary>COBOL3146: a relation condition whose subject and object are both literals.
     /// ISO §2023:8.8.4.2.1 closes its general rules with an unnumbered sentence (cite.py stamps it "13)"): "A relation
     /// condition shall contain at least one reference to an operand that is not a literal." It is neither a general

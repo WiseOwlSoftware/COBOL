@@ -163,7 +163,7 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
             Check(Constructs.ExitSection2002, "the EXIT SECTION statement");
         else if (ctx.PARAGRAPH() is not null)   // §2023:14.9.14.2 Format 4: the COBOL-2002 EXIT PARAGRAPH twin of EXIT SECTION
             Check(Constructs.ExitParagraph2002, "the EXIT PARAGRAPH statement");
-        else if (ctx.PERFORM() is not null)     // §2023:14.9.14.2 Format 3: EXIT PERFORM [CYCLE], a COBOL-2002 structured exit
+        else if (ctx.EXIT_PERFORM() is not null)     // §2023:14.9.14.2 Format 3: EXIT PERFORM [CYCLE], a COBOL-2002 structured exit
             Check(Constructs.ExitPerform2002, "the EXIT PERFORM statement");
     }
 

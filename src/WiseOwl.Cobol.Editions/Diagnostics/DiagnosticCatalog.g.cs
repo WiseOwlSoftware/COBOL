@@ -852,6 +852,7 @@ public static partial class DiagnosticCatalog
         InlineInvocationEmptyArguments,
         UnbalancedRightParenthesis,
         RequiredScopeTerminatorMissing,
+        EarlySeparatorPeriod,
         RelationOperandsAllLiteral,
         ConditionNameReferenceModified,
         ClassConditionSubjectNotIdentifier,
