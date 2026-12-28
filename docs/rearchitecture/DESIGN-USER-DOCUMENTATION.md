@@ -54,8 +54,11 @@ them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbi
 - **The standard appendices** (`docs/manual/standard/<edition>/`) are rendered from `specs/` by
   `scripts/docs/ref_standard.py --write` when the bundle is built, and are not committed (`.gitignore`): they are the
   transcriptions themselves, and a second committed copy of them would only drift.
+- **The conformance statement** (`docs/manual/conformance/`) is rendered from `docs/conformance/` by
+  `scripts/docs/ref_statement.py --write`: a page per section, a page per determination, an anchor per table row. `--link`
+  turns every mention of an entry in an exported manual into a link to it. Neither result is committed.
 - **Bundle (a build input, never a user download):** `scripts/docs/bundle.py` makes `docs-bundle-<version>.zip` (the
-  pages, the rendered appendices and an `index.json` with version and commit), and the publishing workflow (§6) attaches it to the
+  pages, the rendered appendices, the conformance statement and an `index.json` with version and commit), and the publishing workflow (§6) attaches it to the
   release. `main` has no bundle of its own: a rolling one would need a release that changes under its name, and the site
   makes `next` from a checkout of `main`.
 - **Site:** the wiseowlsoftware.com repo mounts Starlight at `/cobol/docs/` and its build puts each release's bundle into

@@ -80,7 +80,7 @@ def _reference_pages(root: Path) -> dict[str, str]:
 def _manual_pages(root: Path) -> dict[str, str]:
     base = root / MANUAL
     return {p.relative_to(base).as_posix(): p.read_text(encoding="utf-8") for p in sorted(base.rglob("*.md"))
-            if not p.relative_to(base).as_posix().startswith("standard/")}
+            if not p.relative_to(base).as_posix().startswith(("standard/", "conformance/"))}
 
 
 def url_of(page: str) -> str:

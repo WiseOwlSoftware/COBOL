@@ -131,6 +131,8 @@ docs/CONFORMANCE.md
 # The standard as an appendix of the manual (scripts/docs/ref_standard.py --write), a pure function of specs/*.md: the
 # docs bundle step writes it, and no page is committed (DESIGN-USER-DOCUMENTATION section 3).
 docs/manual/standard/
+# The conformance statement as pages of the manual (scripts/docs/ref_statement.py --write), a pure function of docs/conformance/.
+docs/manual/conformance/
 # Generated status page for the owner's "WiseOwl COBOL Completion Ledger" artifact (scripts/spec/gen_ledger.py).
 # A build output for the same reason kb/Conformance/ is: every input it reads IS tracked, so the page can be
 # re-derived at will — and committing it would make `--check` red after every landing that moves a row, which
