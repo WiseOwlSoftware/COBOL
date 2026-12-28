@@ -34,8 +34,9 @@ underlined or not, must be spelled correctly." COBOL-2023 states the same in
 - a literal of the wrong category, such as an alphanumeric literal where the format prints an integer
   (`SET W-IX TO "A"`);
 - a period that ends the sentence in the middle of a statement;
-- a section without the header of its division, such as `FILE SECTION` with no `DATA DIVISION.` before it. The message
-  names the header that is missing, and the section is read as part of that division;
+- a section, a statement or a method without the header of its division, such as `FILE SECTION` with no `DATA DIVISION.`
+  before it, or the first statement with no `PROCEDURE DIVISION.` before it. The message names the header that is missing,
+  and what follows is read as part of that division;
 - a keyword of a later edition, written at an edition that does not reserve it. At that edition the word is a
   user-defined word ([§2023:8.3.2.1](../../../standard/2023/clause-8-3/#8-3-2-1)), so the compiler does not expect it.
 
