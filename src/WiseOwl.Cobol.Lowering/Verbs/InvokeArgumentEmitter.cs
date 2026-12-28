@@ -218,10 +218,10 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     public EmitExpr ArgumentView(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, Place src, EmitType crossing, EmitExpr value)
     {
         // An argument that is characters of a cell crosses as the carrier a CALL gives it, whose parts the method reads and stores where they stand; a formal opposite a whole
-        // group, or a group itself, is a window of its leading positions (§2023:14.8.2.2 rule 1).
+        // group, or a group itself, is a window of its leading positions (§2023:14.8.2.2 rule 1), and one of ANY LENGTH is as long as its argument (§2023:13.18.2.4 GR1).
         if (EmitTypeText.Is(crossing, Primitive.String) && ActivationCrossing.Of(src) is CallCrossing.Text && !ActivationCrossing.LeafCarried(src.Item)
             && tree.Places.CharactersCarrier(src) is { } characters)
-            return a.Formal.IsGroup || src.Item.IsGroup && src is not RefModPlace
+            return !a.Formal.IsAnyLength && (a.Formal.IsGroup || src.Item.IsGroup && src is not RefModPlace)
                 ? images.Selected(src, crossing, b.Call(RuntimeRefs.TextViews.Window, null, characters, b.Constant(Int, BoundaryFacts.FormalWindow(a.Formal))), BoundaryFacts.FormalWindow(a.Formal))
                 : images.Selected(src, crossing, characters);
         var (written, received) = CarrierView.Parameters(b, crossing);
