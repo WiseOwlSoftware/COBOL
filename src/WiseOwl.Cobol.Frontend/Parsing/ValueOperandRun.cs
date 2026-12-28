@@ -14,13 +14,23 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// declared and what the program does with B is reported in its place. Every clause of another kind ends before the integer, and the
 /// parse names the period there. Every entry ends with one (§2023:13.16.2, §2023:13.17.2, §2023:13.15.2).</para>
 /// <para>The integer begins an entry only where no reading takes it as an operand: it is a level-number, and what follows it is FILLER,
-/// a clause, or a name that the period or a clause follows and that the source declares neither as a constant-name nor in its
-/// configuration section (a symbolic-character). <c>88 V VALUES 10 20 30.</c> and <c>88 V VALUES 10 20 MAX-N.</c> with a constant MAX-N
+/// a name that the period or a clause follows and that the source declares neither as a constant-name nor in its
+/// configuration section (a symbolic-character), or a clause the entry cannot go on with after its list
+/// (<see cref="TheEntryGoesOnWith"/>). <c>88 V VALUES 10 20 30.</c> and <c>88 V VALUES 10 20 MAX-N.</c> with a constant MAX-N
 /// stay the lists they are. The layout of the lines is not asked: it means nothing in free form, and none of these is a list on any.</para>
 /// </summary>
 internal sealed class ValueOperandRun(ITokenStream stream)
 {
     private bool _open;
+
+    /// <summary>Does the next token begin an entry: has a separator period ended the one before it?</summary>
+    private bool _atAnEntry;
+
+    /// <summary>Is the entry one of level-number 88, a condition-name or content validation entry?</summary>
+    private bool _isLevel88;
+
+    private bool _inReportSection;
+    private int _previousType;
 
     /// <summary>The words that begin a clause of an entry a general format prints, or what an entry holds in place of its clauses: the error
     /// production, which begins with anything a clause does not, is no clause, and a place for any name says nothing of the word.</summary>
@@ -51,10 +61,14 @@ internal sealed class ValueOperandRun(ITokenStream stream)
     {
         if (token.Type is CobolLexer.VALUE or CobolLexer.VALUES) _open = true;
         else if (_open) _open = IsWithin(token.Type) && !OpensAClause(token);
+        if (token.Type == CobolLexer.SECTION) _inReportSection = _previousType == CobolLexer.REPORT;
+        if (_atAnEntry) _isLevel88 = token.Type == CobolLexer.INTEGERLIT && int.TryParse(token.Text, out int level) && level == 88;
+        _atAnEntry = token.Type == CobolLexer.DOT;
+        _previousType = token.Type;
     }
 
     /// <summary>The entry has ended.</summary>
-    internal void Leave() => _open = false;
+    internal void Leave() => (_open, _atAnEntry) = (false, true);
 
     /// <summary>Does the list end before <paramref name="token"/>, because it is the level-number of the next entry?</summary>
     /// <param name="previous">The program-text token before it.</param>
@@ -65,9 +79,33 @@ internal sealed class ValueOperandRun(ITokenStream stream)
             || !LevelNumberCst.IsLevelNumber(token.Text)
             || TokenSpan.NextDefault(stream, token.TokenIndex) is not { } word) return false;
         if (word.Type == CobolLexer.FILLER) return true;
+        if (TheEntryGoesOnWith(word)) return false;
         if (!ParserGrammarFacts.IsNameToken(word.Type)) return OpensAClause(word);
         return TokenSpan.NextDefault(stream, word.TokenIndex) is { } after && (after.Type == CobolLexer.DOT || OpensAClause(after))
                && !IsDeclaredAsAValue(word);
+    }
+
+    /// <summary>May <paramref name="word"/> go on with the entry after its list of literals? The format of the entry decides, not the word:
+    /// <list type="bullet">
+    /// <item>a report group entry takes "all other clauses ... in any order" (ISO §2023:13.15.3 SR2), so any clause may follow
+    /// <c>VALUES ARE 1 5</c>;</item>
+    /// <item>an entry of level-number 88 goes on with <c>[ WHEN SET TO FALSE IS literal-4 ]</c>, of which FALSE alone is required, and with
+    /// <c>[ IS | ARE ] { INVALID | VALID } [ WHEN condition-1 ]</c> (§2023:13.18.63.2 formats 3 and 5), and with no clause;</item>
+    /// <item>a data item's clause has one literal and a table's has its FROM (formats 1 and 2), so a clause after a second literal is
+    /// another entry's.</item>
+    /// </list></summary>
+    private bool TheEntryGoesOnWith(IToken word)
+    {
+        if (_inReportSection) return OpensAClause(word);
+        if (!_isLevel88) return false;
+        if (word.Type is CobolLexer.IS or CobolLexer.ARE) word = TokenSpan.NextDefault(stream, word.TokenIndex) ?? word;
+        return word.Type switch
+        {
+            CobolLexer.WHEN or CobolLexer.SET or CobolLexer.TO or CobolLexer.FALSE_ or CobolLexer.INVALID => true,
+            // A free word at COBOL-85, where it may name the next entry.
+            CobolLexer.VALID => TokenSpan.NextDefault(stream, word.TokenIndex) is { Type: CobolLexer.DOT or CobolLexer.WHEN },
+            _ => false,
+        };
     }
 
     private static bool IsWithin(int type) => OperandEnds.Value.Contains(type)

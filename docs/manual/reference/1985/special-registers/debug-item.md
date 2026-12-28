@@ -36,7 +36,8 @@ section links each of them. In short:
 - **What it holds.** It is a group item: DEBUG-LINE `X(6)`, DEBUG-NAME `X(30)`, DEBUG-SUB-1 to DEBUG-SUB-3, each
   `S9999 SIGN IS LEADING SEPARATE CHARACTER`, and DEBUG-CONTENTS `X(n)`, with a one-space FILLER between each pair
   ([§1985:XV.3.2.4 GR10](../../../../standard/1985/section-xv/#xv-3-2-4-gr10)). Before each execution of a debugging section, the whole item is filled
-  with spaces and then the members that apply are set by the rules of the MOVE statement
+  with spaces and then the members that apply are set by the rules of the MOVE statement,
+  except that DEBUG-CONTENTS receives the characters of the item as they are stored, with no conversion of a numeric item
   ([§1985:XV.3.2.4 GR11](../../../../standard/1985/section-xv/#xv-3-2-4-gr11)). Which members are set, and to what, depends on the cause; the USE FOR
   DEBUGGING page gives each case.
 <!-- /hand:rules -->

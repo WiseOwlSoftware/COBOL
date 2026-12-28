@@ -70,6 +70,13 @@ public sealed class ConfigurationSlice
     /// alphabet of its own (GR13 / §2023:14.9.40.4 GR5b).</summary>
     public AlphabetDef? NationalCollating { get; internal set; }
 
+    /// <summary>The PROGRAM COLLATING SEQUENCE clause names an alphanumeric sequence and the name or a part of its ALPHABET clause was refused: the order the program was written for is
+    /// not known, and the refusal is the one report.</summary>
+    internal bool CollatingRefused { get; set; }
+
+    /// <summary><see cref="CollatingRefused"/> for the national sequence.</summary>
+    internal bool NationalCollatingRefused { get; set; }
+
     /// <summary>DECIMAL-POINT IS COMMA (ISO §2023:12.3.7.4 GR14, the decimal and grouping separator characters EXCHANGE
     /// functionality in numeric literals [GR14a] and PICTURE character-strings / edited insertion [GR14b]).
     /// Version-invariant 85→2023. Set before any data description literal or PICTURE binds: <c>DataBinder.BindDeclarations</c>

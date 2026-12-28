@@ -12,8 +12,8 @@ Defined in Indexed I-O module ([§1985:IX.2.7](../../../../standard/1985/section
 
 <!-- hand:purpose -->
 The RECORD KEY clause names the prime record key of an indexed file: a field of the record whose value identifies the
-record uniquely. Random reads, writes, rewrites and deletes find a record by this key, and sequential access returns the
-records in its order unless the program chooses an alternate key. Every indexed file has one.
+record uniquely. Random writes, rewrites and deletes find a record by this key. Random reads and sequential access use
+it too, unless the program chooses an alternate key. Every indexed file has one.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -75,7 +75,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-85-FORMAT3-KEY-MINIMUM**: when the RECORD clause gives a range (RECORD VARYING IN SIZE FROM integer-4 TO integer-5)
+**D-85-FORMAT3-KEY-MINIMUM**: when the RECORD clause gives a range (RECORD CONTAINS integer-4 TO integer-5 CHARACTERS)
 and integer-4 differs from the smallest record described, the 1985 text does not say which one is the "minimum record
 size specified for the file" of [§1985:IX.2.7.3 SR4](../../../../standard/1985/section-ix/#ix-2-7-3-sr4). WiseOwl COBOL takes the smaller of the two, so the key must end
 within both. A key that reaches past it is refused ([COBOL0863](../../../../reference/diagnostics/cobol0863/)).

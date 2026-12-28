@@ -48,8 +48,8 @@ subscripted ([§1985:IV.4.3.8.4.3 SR4](../../../../standard/1985/section-iv/#iv-
 alphanumeric function ([§1985:IV.4.3.8.4.3 SR5](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr5)). Unless a
 statement's rules say otherwise, reference modification is allowed anywhere an identifier that references a data item
 of the class alphanumeric is permitted
-([§1985:IV.4.3.8.4.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr3)), as a receiving operand as well as a
-sending one.
+([§1985:IV.4.3.8.4.3 SR3](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr3)), and a modified data-name may be a
+receiving operand as well as a sending one.
 
 **The positions.** Leftmost-character-position and length are arithmetic expressions
 ([§1985:IV.4.3.8.4.3 SR2](../../../../standard/1985/section-iv/#iv-4-3-8-4-3-sr2)). The characters of the item are

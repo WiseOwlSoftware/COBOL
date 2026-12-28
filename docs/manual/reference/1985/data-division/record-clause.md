@@ -144,9 +144,9 @@ are never padded to integer-5. At `--std 85` integer-4 and integer-5 only docume
 preceded by a 4-byte length.
 
 **No RECORD clause makes fixed-length records** at the size of the largest record description, so a WRITE through a
-shorter description writes the whole record area. Under format 1 (or no clause) a COBOL-85 file has one record size,
-so a sequential REWRITE through a description shorter than integer-1 rewrites a record of the file's size and
-succeeds (D-FIXED-REWRITE-SIZE).
+shorter description writes the whole record area. A REWRITE of a sequential file is different: with fixed-length
+records, a REWRITE through a description shorter than the file's record size is unsuccessful with I-O status `44` and
+leaves the record as it was. Rewrite the record through a description of the full size (D-FIXED-REWRITE-SIZE).
 
 **The key of an indexed file and format 3** (D-85-FORMAT3-KEY-MINIMUM). A record key must lie within the minimum
 record size of the file. When integer-4 and the smallest record description disagree, the compiler takes the smaller

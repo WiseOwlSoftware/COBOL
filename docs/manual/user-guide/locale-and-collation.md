@@ -53,7 +53,8 @@ the program collating sequence:
 When `LOCALE` is written with no locale name, the sequence is the one defined by the locale that is current when the
 sequence is used (section 12.3.7.4 general rule 7 e). The same alphabet can be named as the COLLATING SEQUENCE of a
 SORT, a MERGE or a file. The locale functions (`LOCALE-COMPARE`, `LOCALE-DATE`, `LOCALE-TIME`, `LOCALE-TIME-FROM-SECONDS`), the
-`LOCALE` phrase of `UPPER-CASE` and `LOWER-CASE`, locale editing PICTUREs and `SET LOCALE` are all supported.
+`LOCALE` phrase of `UPPER-CASE` and `LOWER-CASE`, locale editing PICTUREs and `SET LOCALE` are all supported. They need
+COBOL 2002 or later; `LOCALE-TIME-FROM-SECONDS` and the `LOCALE` phrase of the two case functions need COBOL 2014.
 
 The answer of this program depends on the current locale: in a Spanish locale `ñ` is a letter after `n`, so `"nz"` sorts first; in a German locale `ñ` is `n` with an
 accent, the letters `u` and `z` decide, and `"ñu"` sorts first.
@@ -92,7 +93,9 @@ while a run unit is active does not change that run unit's locale: the run unit 
 and Annex A.1 item 120 records that a switch by a non-COBOL runtime module is not utilized, in any locale category.
 `SET LOCALE LC_ALL TO USER-DEFAULT` after such a change still gives the user default the run unit began with. The next run unit starts from the culture then in effect.
 
-Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale, and a variable that names another one ends the run unit.
+Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale. A variable
+can still name a locale that WiseOwl COBOL ships collation data for, such as `es-ES`: comparisons and sorts follow that
+locale, and dates and times have the form of the root locale. A name without such data, such as `de-DE`, ends the run unit.
 
 You can add your own collation files, and set how much memory the collation keys take, with the variables that
 [Environment variables](../environment-variables/#locale-and-collation) lists.

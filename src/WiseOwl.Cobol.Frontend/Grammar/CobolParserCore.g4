@@ -22,8 +22,9 @@ options {
 // Virtual token: EMBEDDED_BLOCK, an embedded precompiler block (EXEC ... END-EXEC) EmbeddedBlockReading made one
 // token before the parse: see embeddedBlockStatement.
 // Virtual token: PERFORM_INLINE, a PERFORM the inline format alone may take, its reserved word being no procedure-name
-// (InlinePerformReading): see performStatement. No lexer rule emits any of these tokens.
-tokens { ZERO_ARITH, EMBEDDED_BLOCK, PERFORM_INLINE }
+// (InlinePerformReading): see performStatement.
+// Virtual token: EXIT_PERFORM, the PERFORM of an EXIT PERFORM statement (ExitPerformRewriter): see exitStatement. No lexer rule emits any of these tokens.
+tokens { ZERO_ARITH, EMBEDDED_BLOCK, PERFORM_INLINE, EXIT_PERFORM }
 
 import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
        CobolControlFlow, CobolOO, CobolScreen, CobolValidation, CobolCommunication, CobolWords;

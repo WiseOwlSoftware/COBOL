@@ -73,7 +73,7 @@ internal static class ObjectReferenceFacts
             if (identities) name = i.ExternalizedName;
         }
         else if (d.Kind is ObjectRefKind.ObjectClass or ObjectRefKind.ActiveClass && d.Name is not null
-                 && (table.Names.ClassOf(d) ?? table.Names.SkeletonOf(d)) is { } c)
+                 && table.Names.ClassOf(d) is { } c)
         {
             classes = c.Lineage().Select(x => identities ? x.ExternalizedName : x.Name).ToArray();
             interfaces = ImplementsClosure(c, d.Factory).Select(x => Spell(x)).ToArray();
@@ -102,10 +102,10 @@ internal static class ObjectReferenceFacts
         // An ACTIVE-CLASS sender in a definition whose superclass is a parameter-name: its class inherits from the actual,
         // which may be the receiver's class or one implementing the receiver's interface (§2023:9.3.9), most favourable too; and in one
         // that implements a parameter-name, whose actual may be the receiver's interface or inherit from it (§2023:11.8.4 GR2).
-        if (send.IsActiveClass && send.Name is not null && table.Names.SkeletonOf(send) is { } skeleton)
+        if (send.IsActiveClass && send.Name is not null && table.Names.ClassOf(send) is { } active)
         {
-            if (skeleton.InheritsFormal) s = s with { Classes = [.. s.Classes ?? [], .. r.Classes ?? []] };
-            if (skeleton.ImplementsFormal(send.Factory)) s = s with { Interfaces = [.. s.Interfaces ?? [], .. r.Interfaces ?? []] };
+            if (active.InheritsFormal) s = s with { Classes = [.. s.Classes ?? [], .. r.Classes ?? []] };
+            if (active.ImplementsFormal(send.Factory)) s = s with { Interfaces = [.. s.Interfaces ?? [], .. r.Interfaces ?? []] };
         }
         if (send.Formal && recv.Formal && CobolNames.Same(send.Name, recv.Name)) return (s, r);
         if (send.Formal)

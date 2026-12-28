@@ -74,12 +74,12 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         if (p is RefModPlace rm)
         {
             if (rm.Inner.Item is { IsDynamicLength: true }) return ArgumentAreaNode(rm.Inner) is { } content ? places.DynamicSliceArea(rm, content) : null;
-            if (rm.Inner is not RedefViewPlace) return ArgumentAreaNode(rm.Inner) is { } formalArea ? places.FormalSliceArea(rm, formalArea) : null;
+            if (PlaceFacts.Window(rm.Inner) is null) return ArgumentAreaNode(rm.Inner) is { } formalArea ? places.FormalSliceArea(rm, formalArea) : null;
             if (rm.StaticLength(rm.StaticInnerPositions) is null) extent = places.SlicePositions(rm);
             start = b.Binary(BinaryOp.Subtract, places.LongPositionOf(rm.Start), LongOf(1));
             p = rm.Inner;
         }
-        if (BoundaryFacts.FullAllocation(p) is not RedefViewPlace { Cell: { } cell } view || start is not null && view.Coding is not (null or NationalWindow or BitWindow)) return null;
+        if (PlaceFacts.Window(BoundaryFacts.FullAllocation(p)) is not { Cell: { } cell } view || start is not null && view.Coding is not (null or NationalWindow or BitWindow)) return null;
         // a slice starts and ends at positions of its item, which are bytes, UTF-16 pairs of them, or bits of them (§2023:14.9.4.3 SR6: at a byte boundary)
         int bytes = view.Coding is NationalWindow ? NationalImage.BytesPerNational : 1;
         if (start is not null && bytes > 1) start = b.Binary(BinaryOp.Multiply, start, LongOf(bytes));
@@ -100,7 +100,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         // a dynamic-length elementary item has no character position either: its content is the component its window names
         if (view.Coding is DynSlotWindow d)
         {
-            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)));
+            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)), b.PropertyInit(RuntimeRefs.CellPointer.Component, b.Constant(new PrimitiveType(Primitive.Boolean), true)));
         }
         // the description of a based item may be wider than the storage at its address, so the cell's end does not say what the argument occupies: its own width does
         if (extent is null && start is null && view.ViewItem.Root.IsBased) extent = b.Constant(Int, view.Width);

@@ -30,7 +30,7 @@ The general format of the section, as [§1985:XIV.2.1](../../../../standard/1985
 (checked against the printed page XIV-2):
 
 <pre>
-<u>COMMUNICATION</u> SECTION.
+<u>COMMUNICATION</u> <u>SECTION</u>.
 
 [communication-description-entry
 

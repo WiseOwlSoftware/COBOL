@@ -1767,7 +1767,7 @@ chokepoint) / the class-condition arm (`CheckClassConditionOperand`) / `OoConfor
 predicates); the TYPE-reference rule pre-existed. The COBOL-2002 introduction gates are the `VersionConformancePass`
 parse arms (`DataConstructGate.CheckTypedefClause` / `DataConstructGate.CheckTypeClause` / `DataConstructGate.CheckSameAsClause`, recognition-based) → **COBOL0900**
 (rows `typedef-def-2002` / `type-clause-2002` / `same-as-clause-2002`). The `AS` token is shared with the
-CONSTANT-entry surface (both §2023:8.9-interval words; `AS` is nameSlot-only — the FU-1 ledger). `POINTER TO type-name`
+CONSTANT-entry surface (both §2023:8.9-interval words). `POINTER TO type-name`
 stays out.
 
 **SAME AS (§2023:13.18.49) rides the SAME machinery** — it is the TYPE expansion with a DATA-NAME source:

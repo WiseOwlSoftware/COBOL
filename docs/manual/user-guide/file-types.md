@@ -51,9 +51,14 @@ variable-record framing cannot.
 ## Line sequential files
 
 A line sequential file is UTF-8 text, one record per line, with the host's line ending. Trailing spaces of a record are
-not written. It can be read and written by any text editor. Reading a line longer than the record is status `06`, and
-a record that holds a character the file cannot take is status `71` on a WRITE or REWRITE. A line sequential file is a
-COBOL 2023 element, so compile it at `--std 2023` (the default).
+not written. It can be read and written by any text editor. Reading a line longer than the record is status `06`, and the
+next READ gives the rest of the line. A record that holds a character the file cannot take is status `71` on a WRITE or
+REWRITE.
+
+`ORGANIZATION LINE SEQUENTIAL` is a COBOL 2023 element, so compile it at `--std 2023` (the default). At an earlier
+edition, write `RECORD DELIMITER IS LINE-SEQUENTIAL` in the SELECT entry of a sequential file to get such a text file. Its
+records then follow other rules: a record is written with its trailing spaces, and a READ of a line longer than the
+record is status `04` and drops the rest of the line (Annex A.1 item 150).
 
 Describe every item of the record as text. An ordinary group is an alphanumeric record, and its bytes are its
 characters: a binary or packed item in it, or a national item (`PIC N`, two bytes for each character), puts bytes in the
@@ -216,7 +221,8 @@ comes from the OPEN statement's SHARING phrase or from the file's SHARING clause
 - `SHARING WITH NO OTHER`: no one else may open it.
 
 With neither, OPEN INPUT takes `READ ONLY` and every other open mode takes `NO OTHER` (Annex A.1 item 77). An OPEN that
-the mode refuses is status `61`, and a DELETE FILE of a file another connector has open is `62`.
+the mode refuses is status `61`, and a DELETE FILE of a file another connector has open is `62`. COBOL-85 has no file
+sharing: at `--std 85` a second OPEN of a file the run unit has open is status `41`.
 
 On a Windows drive mounted in WSL (`/mnt/c`), file sharing works but commit control does not: the first change of a file
 under APPLY COMMIT is status `30` there. Keep such files on the Linux disk.
@@ -225,7 +231,8 @@ Record locks are taken only through a file whose SELECT entry has a LOCK MODE cl
 `NO OTHER`. A file without the clause takes none, but still respects the locks of others (Annex A.1 item 153). A
 statement that meets a record another file connector has locked is status `51`; a RETRY phrase tries again, every 100
 milliseconds against another run unit, for at most one day. A run unit holds at most 255 record locks and one
-file connector at most 15 (status `53` and `54`, Annex A.1 items 154 and 155). Status `52`, deadlock, is detected only
+file connector at most 15 (status `53` and `54`, Annex A.1 items 154 and 155); the locks of a file under APPLY COMMIT do
+not count. Status `52`, deadlock, is detected only
 for `RETRY FOREVER` waiting on a record that another connector of the same run unit holds (item 109).
 
 ```cobol title="shrdemo.cob" edition=2023 format=fixed
@@ -285,7 +292,9 @@ after UNLOCK: 00
 ## Commit and rollback
 
 `I-O-CONTROL. APPLY COMMIT ON file-name.` puts a file under commit control (2023). COMMIT makes the changes since the
-last COMMIT permanent; ROLLBACK undoes them. It applies to sequential, line sequential, relative and indexed files. A
+last COMMIT permanent; ROLLBACK undoes them. ROLLBACK also closes a file that was opened after the last COMMIT and gives
+the FILE STATUS items the values they had then, so a program that goes on after a ROLLBACK needs a COMMIT after the OPEN,
+or opens the file again. Commit control applies to sequential, line sequential, relative and indexed files. A
 run unit that ends normally commits, one that ends abnormally rolls back, and a run unit that is killed has its
 unfinished transaction rolled back by the next program that opens the file.
 
@@ -348,35 +357,39 @@ end, `2` invalid key, `3` permanent error, `4` logic error, `5` record operation
 |---|---|---|
 | `00` | success | all |
 | `02` | success, and a duplicate key was met | indexed |
-| `04` | the record read is shorter or longer than the file allows | all |
+| `04` | the record read is shorter or longer than the file allows | all but line sequential |
 | `05` | the OPTIONAL file is absent (OPEN), or the file to delete is absent | all |
 | `06`, `09` | a line longer than the record; a character the file cannot hold | line sequential |
 | `07` | a tape or unit phrase on a file that is not on one | sequential |
 | `10` | end of file | all, sequential READ |
 | `14` | the relative record number does not fit the key item | relative |
-| `21` | the prime key changed between sequential READ and REWRITE | indexed |
+| `21` | the prime key changed between sequential READ and REWRITE, or a WRITE in sequential access is out of ascending key order | indexed |
 | `22` | the key already exists | relative, indexed |
 | `23` | no record with that key | relative, indexed |
-| `24` | the file would pass its boundary | relative, indexed |
+| `24` | the file would pass its boundary, or the record number of a sequential WRITE does not fit the key item | relative, indexed |
 | `30` | permanent error, for example damage or a failing medium | all |
 | `31` | the name given by `ASSIGN ... USING` is unusable | all |
-| `34` | the sequential file would pass its boundary | sequential, line sequential |
+| `34` | the sequential file would pass its boundary; a random WRITE has a relative key below 1 or above 2,147,483,647 (`24` at COBOL-85 and 2002) | sequential, line sequential, relative |
 | `35` | the file does not exist | all |
 | `37` | the file does not allow the open mode, or access is refused | all |
-| `38` | the file was closed WITH LOCK | all |
+| `38` | the file was closed WITH LOCK, a phrase that COBOL 2023 does not have | all |
 | `39` | the file's attributes conflict with the program's | all |
-| `41`, `42` | OPEN of an open file; CLOSE or UNLOCK of a closed one | all |
+| `41`, `42` | OPEN or DELETE FILE of an open file; CLOSE or UNLOCK of a closed one | all |
 | `43` | REWRITE or DELETE without a successful READ before it | all |
 | `44` | a record length the file does not allow | all |
+| `45` | the record matches no SELECT WHEN clause of the file's record descriptions | files with SELECT WHEN |
 | `46` | a sequential READ with no valid next record | all |
-| `47`, `48`, `49` | READ, WRITE, or REWRITE and DELETE in the wrong open mode | all |
+| `47`, `48`, `49` | READ or START, WRITE, or REWRITE and DELETE in the wrong open mode | all |
 | `51`, `52`, `53`, `54` | the record is locked; deadlock; too many locks | files with record locking |
 | `61`, `62` | the OPEN or DELETE FILE conflicts with another connector | all |
 | `71` | a character a line sequential file cannot hold, on a WRITE | line sequential |
 | `90` | a LINAGE value that is not valid | files with LINAGE |
-| `91` | a character with no byte in a file of one byte per character | sequential, report |
+| `91` | a character with no byte in a file of one byte per character | sequential, relative, indexed |
 | `9A` | a key outside the locale's collating sequence | indexed |
 | `9B` | the evaluation of an operand of the statement raised an exception condition | all |
+
+The values `06`, `09` and `71` are new in COBOL 2023. A program compiled for an earlier edition gets `04`, `00` and `99` in
+their place.
 
 A statement that ends with a status of class `3`, `4`, `7` or `9` is fatal: the run unit continues when the file has a
 FILE STATUS clause or a USE procedure that applies, and ends otherwise, unless checking for the exception condition is on

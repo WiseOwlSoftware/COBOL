@@ -117,8 +117,8 @@ status 65 and writes no assembly. `--warning-not-as-error` keeps one a warning u
 
 For `cobol hello.cob -o out/hello.dll` the files `hello.dll`, `hello.pdb` (its debugging symbols: one sequence point per COBOL
 statement, at the line and column it is written, so a .NET debugger steps through the COBOL source), `hello.runtimeconfig.json`,
-`WiseOwl.Cobol.Runtime.dll` and `hello.g.cs` are written to `out/`, and with a listing (the default at `--std 85`) `hello.lst` too. A compilation group with no main program (for instance, one that holds only
-subprograms or a function) is a library: it writes no `.runtimeconfig.json`, `--run` does not apply to it (exit status
+`WiseOwl.Cobol.Runtime.dll` and `hello.g.cs` are written to `out/`, and with a listing (the default at `--std 85`) `hello.lst` too. A compilation group with no main program (one that holds only
+functions, classes or prototypes, or one compiled with `--library`) is a library: it writes no `.runtimeconfig.json`, `--run` does not apply to it (exit status
 64), and a .NET host calls its programs; see
 [.NET interoperability](../../dotnet-interop/).
 
@@ -136,12 +136,13 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | Status | Meaning |
 |---|---|
 | 0 | the compile succeeded (with `--run`: the program ended normally) |
-| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, a file named with `@` cannot be read, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
+| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, an option that takes one value is given twice, a file named with `@` cannot be read, or the command names no source. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic, or a warning that `--warning-as-error` names; or `--main` names a program the sources do not define |
 | 66 | a source file, a resource or the key file was not found or cannot be read (another program has it open, or you have no permission), or the key file holds no key that can sign; or `cobol mcs` was given a directory that does not exist |
 | 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it; or `cobol vscode` found no editor, or did not change one it found |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
+| 71 | the system had no memory left for the compiler (the output begins `cobol: out of memory:`). Neither the source nor the compiler is at fault: end other programs or compile fewer sources at a time, and run the command again |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or no assembly (its file name does not end in `.dll` or `.exe`, or the name before that is empty, begins with a space or has a colon, a semicolon or a backslash); the output has the name of an assembly of .NET (such as `System.Data` or `netstandard`) or of the COBOL runtime, which .NET would load in its place; a file the compile would write is one it reads (the source, a copybook, a referenced assembly, a response file) or another of its outputs, and then nothing is written; or the file system refuses a file the compile writes |
 | 74 | `cobol mcs`: the store `mcs.store` cannot be read or written, or its file system cannot lock it |

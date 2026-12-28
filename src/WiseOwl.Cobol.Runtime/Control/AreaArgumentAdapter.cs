@@ -24,7 +24,7 @@ internal static class AreaArgumentAdapter
     /// <para>Every other argument, BY CONTENT (§2023:14.2.3 GR9's record "allocated by the activating runtime element"),
     /// a BY VALUE formal (GR10's record allocated in the activated one), or a BY REFERENCE argument whose storage is
     /// not a cell, gets a fresh cell of <paramref name="areaWidth"/> positions, which the activated element fills
-    /// from the argument's carrier (and, BY REFERENCE, stores back at return); <see cref="Aliased"/> tells the two
+    /// from the argument's carrier (and, BY REFERENCE, stores back at return); <see cref="Aliased(CobolArg[], int, ManagedPointer)"/> tells the two
     /// apart. An omitted argument (GR11) gets a fresh cell whose pointer answers <see cref="ManagedPointer.IsNull"/>
     /// true, so the omitted-argument condition (§2023:8.8.4.8.4 GR1) reads the same carrier every other formal's does
     /// while an unchecked reference still has storage to read (the documented GR12 leniency).</para>
@@ -59,7 +59,7 @@ internal static class AreaArgumentAdapter
     {
         if (!present)
             return new CellPointer(FreshArea(areaWidth, fresh), 0) { OmittedArgument = true, Shape = formalShape };
-        if (sharedArea is { } a && a.Generation == a.Cell.Generation && a.Offset >= 0
+        if (sharedArea is { } shared && shared.Generation == shared.Cell.Generation && shared.Offset >= 0 && shared.Positioned is var a
             && areaWidth <= (a.Extent ?? (long)a.Cell.Length - a.Offset)
             && (a.Shape is { } shape ? formalShape is not null && GroupCompatibility.LaysOver(formalShape, shape) : formalShape is null))
             return a;
@@ -83,7 +83,12 @@ internal static class AreaArgumentAdapter
     /// <paramref name="i"/>'s own storage (§2023:14.2.3 GR8 realized by identity), so there is nothing to fill at entry and
     /// nothing to store back at return.</summary>
     internal static bool Aliased(CobolArg[] args, int i, ManagedPointer area) =>
-        i < args.Length && ReferenceEquals(args[i].Area, area);
+        i < args.Length && Aliased(args[i].Area, area);
+
+    /// <summary><see cref="Aliased(CobolArg[], int, ManagedPointer)"/> of an argument whose own area is <paramref name="argument"/>.</summary>
+    internal static bool Aliased(CellPointer? argument, ManagedPointer area) =>
+        ReferenceEquals(argument, area)
+        || argument is { Component: true } && area is CellPointer formal && ReferenceEquals(formal.Cell, argument.Positioned.Cell);
 
     /// <summary>An area formal the main-program entry finds unbound (docs/conformance DOC-A.1-116).
     /// ISO §2023:13.7.4 GR3 and GR5 leave to the implementor whether a non-COBOL activator's access to the formals is

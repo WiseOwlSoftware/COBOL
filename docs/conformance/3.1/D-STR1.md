@@ -12,10 +12,12 @@
   numeric DISPLAY item as its own sender (`"99"` then `N` over 123456) gives `999934` with the overflow of GR8, a group
   sender that contains its receiver (`"ab"` then `G` into `G`'s first four bytes) gives `ababBBBB`. **A data item to
   the left of a user-defined function's reference** has its value taken before that function runs (§2023:14.6.4 GR7), into an item of its
-  own that no transfer reaches, so it is not read again. **Not an overlap effect:** ONE sender whose own transfer overlaps the positions it writes (`STRING R(1:6) INTO R WITH
+  own that no transfer reaches, so it is not read again; a sending operand that may share storage with identifier-3 is read when its transfer begins there too, so one rule gives its value whatever stands to its right and whatever
+  checking of exceptions is on. **Not an overlap effect:** ONE sender whose own transfer overlaps the positions it writes (`STRING R(1:6) INTO R WITH
   POINTER 3`): libcob calls `memcpy` over overlapping storage, which the C standard leaves undefined, and glibc moves
   the sender as it stood when that transfer began (`ABABCDEFIJKL`; a character-at-a-time smear, GR6 read literally,
   would give `ABABABABIJKL`). WiseOwl COBOL does the same, because a transfer copies the sender's image in one step, and it is the platform's behavior, not a rule. The compiler decides from the declarations whether a transfer can reach an operand; an operand that only may share the storage is read again too, which changes nothing where it does not share it. A STRING whose operands are provably disjoint, or whose only reachable operand is its first sending, reads each operand once and stores identifier-3 once. <!-- maintainers: `OperandOrder.Sequence`, `StringTransfer`, `StorageOverlap.MayShareStorage` asked by `StringEmitter.ReadsStorageOf`. Pinned by
   `conformance:cases/14.9.43-STRING/pb1908_string_overlap_sender` (S1 to S5) and
-  `conformance:cases/14.9.43-STRING/pb1908_string_overlap_linkage` (K1, by-reference aliasing), and held by
+  `conformance:cases/14.9.43-STRING/pb1908_string_overlap_linkage` (K1, by-reference aliasing), a function to the right by
+  `conformance:wiseowl/cases/14.9.43-STRING/string-shared-sender-function-right`, and held by
   `unit:StringLiveReadDriftTests`. -->

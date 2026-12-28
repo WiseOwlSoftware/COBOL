@@ -91,21 +91,25 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
         }
     }
 
-    private HashSet<string>? _procedureNames;
+    private Dictionary<string, List<IToken>>? _procedureHeaders;
 
     /// <summary>Does the text have a paragraph or a section of the name <paramref name="word"/>? A reference comes before the header as often as
-    /// after it, so the headers are read off the whole token stream once: a word between two separator periods, or between one and SECTION.</summary>
+    /// after it, so the headers are read off the whole token stream once: a word between two separator periods, or between one and SECTION. A verb alone between two
+    /// periods is a statement unless the program refers to it as a procedure (<see cref="ProcedureNameReadings.SentenceIsTheVerbsStatement"/>).</summary>
     internal bool NamesAProcedure(string word)
     {
-        if (_procedureNames is null)
+        if (_procedureHeaders is null)
         {
-            _procedureNames = new(CobolNames.Comparer);
+            _procedureHeaders = new(CobolNames.Comparer);
             var tokens = TokenSpan.DefaultChannelTokens(TokenStream);
             for (int i = 1; i + 1 < tokens.Count; i++)
                 if (tokens[i - 1].Type == CobolLexer.DOT && tokens[i + 1].Type is CobolLexer.DOT or CobolLexer.SECTION)
-                    _procedureNames.Add(tokens[i].Text);
+                {
+                    if (!_procedureHeaders.TryGetValue(tokens[i].Text, out var headers)) _procedureHeaders[tokens[i].Text] = headers = [];
+                    headers.Add(tokens[i]);
+                }
         }
-        return _procedureNames.Contains(word);
+        return _procedureHeaders.TryGetValue(word, out var found) && found.Exists(header => !parser.ProcedureNames.SentenceIsTheVerbsStatement(header));
     }
 
     /// <summary>Records a user-defined word the program declares (a data-name, a file-name): called by grammar

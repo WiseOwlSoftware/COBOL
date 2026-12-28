@@ -245,8 +245,14 @@ CLOSE of that second connector then ends with status 42. Once the first connecto
 it.
 
 **DOC-A.1-149**: for an external file connector, two entries that write the RECORD DELIMITER clause agree only when they
-write the same phrase; an entry without the clause agrees with any entry. The other items of the agreement are checked
-as the standard states them, within one compilation group
+write the same phrase; an entry without the clause agrees with any entry.
+
+**DOC-A.1-72**: the ASSIGN clauses of an external file connector are consistent when they write the same name, without
+regard to case. The device word is left out of the comparison, and a word agrees with a literal of the same spelling,
+but `ASSIGN TO XADAT` and `ASSIGN TO "xadat.txt"` differ although both open `xadat.txt`.
+
+The other items of the agreement are checked as the standard states them. All of them are checked within one
+compilation group
 ([COBOL6847](../../../../reference/diagnostics/cobol6847/)).
 
 **DRV-1985-GR-VII.1.3.3-p1**: every WiseOwl COBOL file is one host file on one volume. A file never spans several reels

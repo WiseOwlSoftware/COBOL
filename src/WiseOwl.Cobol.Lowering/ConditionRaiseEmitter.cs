@@ -118,9 +118,9 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     /// (<see cref="BoundStatement.ArgumentEvaluation"/>).</summary>
     public bool EndsIdentification => dispatch.InOperandEvaluation && (dispatch.InArgumentEvaluation || ecState.Info is { IdentificationEndsStatement: true });
 
-    /// <summary>The outcome of an exception object's selection where <see cref="EndsIdentification"/> holds: an object a declarative took is a processed condition of the operand's
+    /// <summary>The outcome of an exception object's selection where <see cref="EndsIdentification"/> holds: an object a handler took is a processed condition of the operand's
     /// evaluation, as a named one is (<see cref="Select"/>). Elsewhere the selection stands.</summary>
-    public EmitExpr ObjectOutcome(EmitExpr selected) =>
+    private EmitExpr ObjectOutcome(EmitExpr selected) =>
         !EndsIdentification ? selected
         : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionEngine.ArgumentObjectOutcomeOf, RunUnitNodes.Exceptions(B), selected)
         : B.Call(RuntimeRefs.ExceptionEngine.ObjectOutcomeOf, RunUnitNodes.Exceptions(B), selected);
@@ -250,8 +250,25 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         return pending.ToImmutable();
     }
 
+    /// <summary>The selection of the procedure that takes the exception object <paramref name="obj"/>, <paramref name="result"/> receiving its dispatch result: the WHEN OTHER phrase of an active
+    /// exception-checking PERFORM (§2023:14.9.28.4 GR18, "any exception condition": an exception object is one, §2023:14.6.13.1.1), which has any USE declarative ignored, and otherwise the
+    /// USE AFTER EXCEPTION OBJECT declaratives (§2023:14.9.49.4 GR14). One selection for an object a RAISE statement raises here and one an activated element returned.</summary>
+    public ImmutableArray<EmitStmt> SelectObject(Local result, Func<EmitExpr> obj)
+    {
+        var b = B;
+        if (!ctx.Element.UnitHasF3Perform) return [b.Commented(b.LocalDecl(result, ObjectOutcome(ObjectDispatch(obj()))), "USE AFTER EXCEPTION OBJECT (§2023:14.9.49.4 GR14)")];
+        var selected = ImmutableArray.CreateBuilder<EmitStmt>();
+        selected.Add(b.Commented(b.LocalDecl(result, b.Call(RuntimeRefs.PerformFrameStack.RunTopFrame, RunUnitNodes.PerformFrames(b), b.Constant(Str, null), b.Constant(Str, null))),
+            "WHEN OTHER (§2023:14.9.28.4 GR18)"));
+        if (ctx.Element.UnitHasF4)
+            selected.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(result)), b.Constant(Int, DispatchResult.NoHandler)), b.Block(b.Do(b.Store(b.LocalAt(result), ObjectDispatch(obj()))))),
+                "else USE AFTER EXCEPTION OBJECT (§2023:14.9.49.4 GR14)"));
+        if (EndsIdentification) selected.Add(b.Do(b.Store(b.LocalAt(result), ObjectOutcome(b.Load(b.LocalAt(result))))));
+        return selected.ToImmutable();
+    }
+
     /// <summary>The exception-OBJECT selector call of a raise (<c>__EcObjDispatch</c>, §2023:14.9.49.4 GR14), or the no-declarative constant when this unit has no Format-4 declaratives.</summary>
-    public EmitExpr ObjectDispatch(EmitExpr obj) =>
+    private EmitExpr ObjectDispatch(EmitExpr obj) =>
         !ctx.Element.UnitHasF4 ? B.Constant(Int, DispatchResult.NoHandler)
         : dispatch.UseMachineryCall(B, ctx.RequiredTree("ConditionRaiseEmitter: a raise site").Self, "__EcObjDispatch", [ObjectT], Int, B.Convert(obj, ObjectT, ConversionKind.Reference, isImplicit: false));
 

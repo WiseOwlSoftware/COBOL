@@ -239,9 +239,11 @@ internal sealed class CompilerTemps(DataBinder data)
         // a group subordinate to a strongly-typed item is strongly typed with no TYPE clause of its own (ISO §2023:8.5.3.1), which its clone, a record, has no other item to say
         t.StrongType |= StrongTypeModel.IsStrongGroup(model);
         t.Uid = data.TakeUid();
+        // A temporary made while an operand is bound on trial stands in no statement: it is a description, asked how it meets a parameter.
+        bool declared = !data.Edition.OnTrial;
         // A temporary belongs to the activation that executes its statement (§2023:9.3.4, §2023:14.6.4): in a method, or in a clause
         // operand's evaluation, it is a local of the code that runs, never a member of the object every activation shares.
-        if (data.Procedure.TemporaryOwner.Current is { } owner)
+        if (declared && data.Procedure.TemporaryOwner.Current is { } owner)
         {
             t.ActivationLocal = new MethodDataLocal(t);
             data.Linkage.SuppressRootField(t.ClrName);
@@ -252,6 +254,7 @@ internal sealed class CompilerTemps(DataBinder data)
             CloneSubordinates(model, t);
             LinkDepending(model, t, model, t);
         }
+        if (!declared) return t;
         data.State.Forest.AddTemporaryRoot(t);
         // A value that rides managed slots crosses a program or function activation only as an AREA, delivered into the temporary
         // (a function's result) or passed from it (§2023:14.8.2.2), so its storage is a cell.
@@ -278,7 +281,7 @@ internal sealed class CompilerTemps(DataBinder data)
         model.AddMember(CloneNode(element, model, table));
         var temp = Create(model, cobolPrefix, csPrefix, tag);
         cell = temp.Children[0];
-        Clones.Add((cell, element));   // the member's storage form follows the element's (StorageFormPass)
+        if (!data.Edition.OnTrial) Clones.Add((cell, element));   // the member's storage form follows the element's (StorageFormPass)
         return temp;
     }
 

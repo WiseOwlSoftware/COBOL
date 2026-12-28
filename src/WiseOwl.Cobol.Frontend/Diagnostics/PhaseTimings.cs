@@ -79,9 +79,11 @@ public sealed class PhaseTimings
         public void Dispose() => _current = null;
     }
 
-    /// <summary>Span <paramref name="phase"/> until the result is disposed. Free when no recording is active.</summary>
+    /// <summary>Span <paramref name="phase"/> until the result is disposed. A phase starts only where the host has memory for it (<see cref="HostMemory.Require"/>); without a recording that
+    /// is all this does.</summary>
     public static Span Begin(CompilePhase phase)
     {
+        HostMemory.Require();
         if (_current is not { } t) return default;
         t.Open(phase);
         return new Span(t, null);

@@ -48,7 +48,8 @@ that is not being checked does nothing. For a fatal one, the implementor defines
 
 **An exception object.** Identifier-1 is an object reference, other than the predefined NULL or SUPER
 ([§2023:14.9.29.3 SR2](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2)), and it is a sending operand ([§2023:14.9.29.3 SR3](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr3)). The statement sets
-EXCEPTION-OBJECT to reference the object. If no declarative applies, execution continues with the statement after the
+EXCEPTION-OBJECT to reference the object. In imperative-statement-1 of an exception-checking PERFORM statement with WHEN
+OTHER, that phrase takes the object. If neither such a phrase nor a declarative applies, execution continues with the statement after the
 RAISE ([§2023:14.9.29.4 GR2](../../../../standard/2023/clause-14-9-29/#14-9-29-4-gr2)).
 <!-- /hand:rules -->
 

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -12,6 +13,14 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </summary>
 internal static class PlaceFacts
 {
+    /// <summary>The window of an area that <paramref name="p"/> is: a view, or a level-66 THROUGH alias of items in one area (§2023:13.18.45.4 GR2); null for any other place.</summary>
+    internal static RedefViewPlace? Window(Place p) => p switch
+    {
+        RedefViewPlace view => view,
+        RenamesPlace { Leaves: [RedefViewPlace { Coding: null, ViewItem.IsGroup: true } span] } => span,
+        _ => null,
+    };
+
     /// <summary>Whether a store through the view <paramref name="v"/> is recorded on its cell (<c>PlaceTree.Received</c>): a view of a class located by a data-address
     /// pointer whose description holds a table of a fixed or DEPENDING occurrence count. The one rule; <c>PlaceTree</c>'s window store asks it too.</summary>
     internal static bool RecordsReceipt(RedefViewPlace v) =>
@@ -49,18 +58,11 @@ internal static class PlaceFacts
         return null;
     }
 
-    /// <summary>Whether locating <paramref name="occurrence"/>, one occurrence of a table (<c>PlaceTree.Located</c>), can set an exception
-    /// condition: a based item whose address may be NULL (§2023:13.18.5.4 GR3), an omitted formal parameter, or a subscript that may be out of
-    /// range (§2023:8.4.2.3.4 GR2), which every one but the constant 1 may be.</summary>
+    /// <summary>Whether locating <paramref name="occurrence"/> (<c>PlaceTree.Located</c>) can set an exception condition: a based item whose address may be NULL
+    /// (§2023:13.18.5.4 GR3), an omitted formal parameter, an element of a dynamic-capacity table, which may be past its capacity (§2023:8.5.1.9.2), or a test of the bounds of
+    /// one of its tables that can fail (<see cref="ItemIdentification.BoundsTests"/>: §2023:8.4.2.3.4 GR2, and §2023:13.18.38.4 GR7 whatever the subscript is).</summary>
     internal static bool LocatingCanRaise(Place occurrence) =>
-        occurrence.Item.Root.IsBased || RootGuard(occurrence) is not null || occurrence switch
-        {
-            MemberPlace m => m.Path.Segments.Any(MayBeOutOfRange),
-            RedefViewPlace v => v.Offset.Int32Literal is null || v.Backing.Segments.Any(MayBeOutOfRange),
-            _ => true,
-        };
-
-    private static bool MayBeOutOfRange(AccessSegment step) => step is DynTableSegment or FixedTableSegment { OneBasedIndex.Int32Literal: not 1 };
+        occurrence.Item.Root.IsBased || RootGuard(occurrence) is not null || DynamicElement(occurrence) is not null || ItemIdentification.BoundsTests(occurrence).Any();
 
     /// <summary>True when a numeric place's storage is its character or byte image rather than a native carrier: an image-stored
     /// leaf (<see cref="DataItem.StoreAsImage"/>), an identity-coded window over a class's backing (a Tier-B REDEFINES view, a

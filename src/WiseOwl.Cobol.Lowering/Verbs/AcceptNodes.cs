@@ -62,7 +62,7 @@ internal static class AcceptNodes
         // (GR4b), so the item is referenced as the receiving operand it is before that length is read (§2023:8.5.1.9.3).
         if (item.IsDynamicLength)
         {
-            var length = b.Call(RuntimeRefs.String.get_Length, places.Read(target));
+            var length = places.LengthInPlace(target) ?? b.Call(RuntimeRefs.String.get_Length, places.Read(target));
             var content = b.Call(RuntimeRefs.AcceptSource.DeviceContent, null, length, b.Constant(Int, item.DynMaxSize));
             return b.Block([.. places.ReferenceElements([target], AccessDir.Receiving), places.Write(target, ReceivingStore.DynamicCharacters(b, item, content))]);
         }

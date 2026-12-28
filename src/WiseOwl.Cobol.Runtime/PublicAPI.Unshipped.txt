@@ -282,7 +282,9 @@
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CloseSymbol.PreviousUnits = 1 -> WiseOwl.Cobol.Runtime.IO.CloseSymbol
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CloseSymbol.Rewind = 32 -> WiseOwl.Cobol.Runtime.IO.CloseSymbol
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CloseSymbol.UnitRemoval = 8 -> WiseOwl.Cobol.Runtime.IO.CloseSymbol
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddGenerateTrigger(string! detailName, WiseOwl.Cobol.Runtime.IO.CobolReport! target, int sumId, System.Func<System.Int128, System.Int128>! apply) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddSumTerm(int id, System.Func<System.Int128, System.Int128>! apply, string![]? uponDetails) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.GroupIndicatePresent.get -> bool
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, bool>? beforeReporting = null) -> void
@@ -1304,6 +1306,8 @@ WiseOwl.Cobol.Runtime.Control.ActivationMatch
 WiseOwl.Cobol.Runtime.Control.ActivationSignature
 WiseOwl.Cobol.Runtime.Control.ArgumentConformance
 WiseOwl.Cobol.Runtime.Control.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject() -> WiseOwl.Cobol.Runtime.Control.CobolObject?
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.get -> bool
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.init -> void
 WiseOwl.Cobol.Runtime.Control.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.Control.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.Control.CharacterArea
@@ -1332,10 +1336,14 @@ WiseOwl.Cobol.Runtime.Control.CharacterArea.UnstringFrom(int view, int length) -
 WiseOwl.Cobol.Runtime.Control.CharacterArea.Window(int leftmost, int length) -> string!
 WiseOwl.Cobol.Runtime.Control.CobolArg.Asked.get -> WiseOwl.Cobol.Runtime.Control.ResultLength?
 WiseOwl.Cobol.Runtime.Control.CobolArg.Asked.init -> void
+WiseOwl.Cobol.Runtime.Control.CobolArg.ComputeSent.get -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact>?
+WiseOwl.Cobol.Runtime.Control.CobolArg.ComputeSent.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.get -> WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.get -> bool?
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.init -> void
+WiseOwl.Cobol.Runtime.Control.CobolArg.NativeFormalTakesCarrier.get -> bool
+WiseOwl.Cobol.Runtime.Control.CobolArg.NativeFormalTakesCarrier.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.get -> int
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Asked.get -> WiseOwl.Cobol.Runtime.Control.ResultLength?
@@ -1706,10 +1714,17 @@ WiseOwl.Cobol.Runtime.Control.SliceMeasure
 WiseOwl.Cobol.Runtime.Control.SliceMeasure.Evaluated = 1 -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
 WiseOwl.Cobol.Runtime.Control.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
 WiseOwl.Cobol.Runtime.Control.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
+WiseOwl.Cobol.Runtime.Control.StorageCell.BitCarrier(int startBit, int positions) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.Control.StorageCell.BitSlice(int startBit, int positions, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.Control.StorageCell.BitWindow(int startBit, int count) -> string!
 WiseOwl.Cobol.Runtime.Control.StorageCell.Carrier(int view, int width) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.Control.StorageCell.ContiguousExtentsAt(int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynMax, System.ReadOnlySpan<int> dynStructure, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.Values.OdoTail tail, int count, WiseOwl.Cobol.Runtime.Control.CellGroupShape?[]? elems = null) -> WiseOwl.Cobol.Runtime.Values.RecordExtents!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynCarrier(int ordinal, int maxSize, bool national) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynContent(int ordinal) -> WiseOwl.Cobol.Runtime.Control.StorageCell!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynLength(int ordinal) -> int
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynResize(int ordinal, int size, bool national, ref bool notAvailable) -> void
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynSending(int ordinal) -> WiseOwl.Cobol.Runtime.Control.StorageCell!
+WiseOwl.Cobol.Runtime.Control.StorageCell.DynStringTransfer(int ordinal, int maxSize, bool national, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
 WiseOwl.Cobol.Runtime.Control.StorageCell.NationalCarrier(int startByte, int positions) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.Control.StorageCell.NationalSlice(int startByte, int positions, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.Control.StorageCell.NationalSliceAt(int startByte, int positions, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength, out int size) -> int
@@ -1902,7 +1917,7 @@ WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PerformFrameStack(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PopPerformFrame() -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PushPerformFrame(WiseOwl.Cobol.Runtime.Exceptions.PerformFrame! f) -> void
-WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.RunTopFrame(string! ec, string? file) -> int
+WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.RunTopFrame(string? ec, string? file) -> int
 WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute
 WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute.GeneratedCodeCallableAttribute() -> void
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag
@@ -1912,7 +1927,9 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Extension.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsRoot.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
-WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply, bool crossFoot) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddGenerateTrigger(string! detailName, WiseOwl.Cobol.Runtime.IO.CobolReport! target, int sumId, System.Func<System.Int128, System.Int128>![]! additions) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>![]! additions, bool crossFoot) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddSumTerm(int id, System.Func<System.Int128, System.Int128>![]! additions, string![]? uponDetails) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.init -> void
@@ -3167,9 +3184,10 @@ static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.CallArgumentViolation(W
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NameBoundParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> string?
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.NonMatchingParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, string! noMatch, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Aliased(WiseOwl.Cobol.Runtime.Control.CellPointer? sharedArea, WiseOwl.Cobol.Runtime.Control.ManagedPointer! area) -> bool
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.AskedLength(WiseOwl.Cobol.Runtime.Control.CobolArg? ret) -> WiseOwl.Cobol.Runtime.Control.ResultLength?
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.ComputedValue(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact value, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding? intermediateRounding = null) -> WiseOwl.Cobol.Runtime.Control.CobolArg
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.Control.CobolArg arg, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.Control.CobolArg
-static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.SdidiValue(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding) -> WiseOwl.Cobol.Runtime.Control.CobolArg
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.StoreReturn(WiseOwl.Cobol.Runtime.Control.CobolArg? ret, WiseOwl.Cobol.Runtime.Messaging.MessageTag value) -> void
@@ -3258,6 +3276,7 @@ static WiseOwl.Cobol.Runtime.Control.SwitchStore.Names.get -> System.Collections
 static WiseOwl.Cobol.Runtime.Control.TextViews.DynamicSliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bytes, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.Positions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.RecordArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, bool component, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
+static WiseOwl.Cobol.Runtime.Control.TextViews.SentPositions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.Slice(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
 static WiseOwl.Cobol.Runtime.Control.TextViews.SliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.SliceAt(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength, out int size) -> int
@@ -3935,6 +3954,11 @@ static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.FromCharacters(string? v) -> 
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.MoveSending(string? v) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.Selected(string! bits, int count) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.AgreedLength(int length, int maxSize) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(System.Int128 unscaled, int scale, int maxSize, out bool notAvailable) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(System.UInt128 unscaled, int scale, int maxSize, out bool notAvailable) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec newLen, int maxSize, out bool notAvailable) -> int
+static WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.NewSize(double newLen, int maxSize, out bool notAvailable) -> int
 static WiseOwl.Cobol.Runtime.Values.Text.LiteralPhraseCollation.Values(params int[]! runs) -> ushort[]!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.FromStorage(string! image) -> string!
@@ -3952,6 +3976,7 @@ static WiseOwl.Cobol.Runtime.Values.VarGroupConversion.StoreBack(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.Values.VarGroupConversion.ToImage(WiseOwl.Cobol.Runtime.Values.CobolVarGroup! v, WiseOwl.Cobol.Runtime.Values.GroupAtom![]! from, WiseOwl.Cobol.Runtime.Values.GroupAtom![]! imageShape, int width) -> string!
 static WiseOwl.Cobol.Runtime.Values.VarGroupRunCodec.RunOf(string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
 static WiseOwl.Cobol.Runtime.Values.VarGroupRunCodec.WindowOf(string! run, string! window, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable) -> string!
+static WiseOwl.Cobol.Runtime.Verbs.CobolStringOps.DynStringTransfer(ref string! content, int maxSize, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
 static WiseOwl.Cobol.Runtime.Verbs.CobolStringOps.StringAccepts(int size, long pointer, bool overflow) -> bool
 static WiseOwl.Cobol.Runtime.Verbs.SetIndexTableRange.AugmentWithinTable(long index, System.Int128 amount, bool down, long highest, string! detail) -> long
 static WiseOwl.Cobol.Runtime.Verbs.SetIndexTableRange.WithinTable(long occurrence, long highest, string! detail) -> bool

@@ -1,0 +1,152 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
+
+namespace WiseOwl.Cobol.Frontend.Parsing;
+
+/// <summary>
+/// A separator period inside a sentence, an entry or a header is one fault, and nothing around it is. ISO §2023:8.3.5 SR3: "The separator period shall be used
+/// only to indicate the end of a sentence, or as shown in formats", so the period after the PICTURE clause of <c>01 A PIC 99. VALUE 7.</c> stands
+/// where no format shows one. The parse ends the entry there and meets a word that begins none, so every rule up to the compilation group ends:
+/// the recovery would skip the rest of the text and blame its correct END PROGRAM. So the period is taken out of the text the parse reads and the
+/// source is parsed again (<see cref="ReservationGateRewriter.ParseToFixpoint"/>, as <see cref="UnbalancedParenthesisReading"/> does): the entry is
+/// judged as if it were whole, and the period is reported once (<see cref="Violations"/>).
+/// <para>The grammar says which period that is: one where a pass stopped, and where the words from the start of the entry or header to it go on with
+/// the word after it. When a pass has found one, the periods whose next word follows no period in any format are taken in the same round, so a text with many costs no
+/// round for each.</para>
+/// <para>In a sentence each statement has its end at the period, and what follows is a sentence of its own. There a period is early only where the text on both sides of it is one
+/// whole sentence, and the word after it begins neither a statement nor a phrase, each of which has its own report (COBOL9642).</para>
+/// </summary>
+internal sealed class EarlyPeriodReading(CommonTokenStream tokenStream)
+{
+    private readonly List<IToken> _taken = [];
+
+    /// <summary>Was any period taken out of the text?</summary>
+    public bool Any => _taken.Count > 0;
+
+    /// <summary>Takes the early periods the pass that just ran stopped at out of the stream. Returns whether there was one, in which case the caller
+    /// parses again; each round takes at least one more token, so the loop ends.</summary>
+    public bool Revise(Parser parser, IParseTree tree, IReadOnlyList<IToken> offenders)
+    {
+        HashSet<int>? commentEntries = null;
+        int before = _taken.Count;
+        bool first = true;
+        foreach (var offender in offenders)
+        {
+            if (offender.Channel != Lexer.DefaultTokenChannel || offender.Type == TokenConstants.EOF) continue;
+            var (period, next) = offender.Type == CobolLexer.DOT
+                ? (offender, TokenSpan.NextDefault(tokenStream, offender.TokenIndex))
+                : (TokenSpan.PreviousDefault(tokenStream, offender.TokenIndex), offender);
+            // A name follows many periods, so after another fault it may be what that fault left behind. The first word a pass refuses is not.
+            if (period is { Type: CobolLexer.DOT } && next is { Type: not TokenConstants.EOF } && IsNoPartOfTheTextAsWritten(period)
+                && (ReadsAsAPicture(period, next) || (first || FollowsNoPeriod(next)) && (period == offender || !BeginsWhatItsHeadIsMissingFrom(next)) && GoesOnAfter(parser, period, next) || MakesOneSentence(parser, period, next)))
+                Take(period);
+            first = false;
+        }
+        if (_taken.Count == before) return false;
+        for (int i = 0; i < tokenStream.Size; i++)
+            if (tokenStream.Get(i) is { Type: CobolLexer.DOT, Channel: Lexer.DefaultTokenChannel } period
+                && TokenSpan.NextDefault(tokenStream, i) is { Type: not TokenConstants.EOF } next && FollowsNoPeriod(next)
+                && IsNoPartOfTheTextAsWritten(period) && GoesOnAfter(parser, period, next))
+                Take(period);
+        tokenStream.Seek(0);
+        return true;
+
+        bool IsNoPartOfTheTextAsWritten(IToken period) =>
+            !MissingPeriodStream.IsVirtual(period) && !(commentEntries ??= CommentEntryTokens.Of(tree)).Contains(period.TokenIndex);
+
+        void Take(IToken period)
+        {
+            ((IWritableToken)period).Channel = Lexer.Hidden;
+            _taken.Add(period);
+        }
+    }
+
+    /// <summary>The symbols a character-string of the PICTURE clause is written with (ISO §2023:13.18.40.3), the digits and parentheses of a repetition among them.</summary>
+    private const string PictureSymbols = "ABCDENPRSUVXZ0123456789()+-*/,.$";
+
+    /// <summary>Does the PICTURE clause's character-string follow <paramref name="period"/>, which stands after the word PICTURE or its IS? The lexer has read it as ordinary words, so where it
+    /// does they become the one token it is.</summary>
+    private bool ReadsAsAPicture(IToken period, IToken next)
+    {
+        var before = TokenSpan.PreviousDefault(tokenStream, period.TokenIndex);
+        if (before is { Type: CobolLexer.IS }) before = TokenSpan.PreviousDefault(tokenStream, before.TokenIndex);
+        if (before is not { Type: CobolLexer.PIC }) return false;
+        var parts = new List<IToken> { next };
+        var after = TokenSpan.NextDefault(tokenStream, next.TokenIndex);
+        for (; after is { Type: not (TokenConstants.EOF or CobolLexer.DOT) } && after.StartIndex == parts[^1].StopIndex + 1; after = TokenSpan.NextDefault(tokenStream, after.TokenIndex))
+            parts.Add(after);
+        string text = string.Concat(parts.Select(t => t.Text));
+        // An integer or a level indicator before a name begins the next entry, and a level-number is no character-string.
+        if (after is { Type: CobolLexer.IDENTIFIER } || text.All(char.IsAsciiDigit) && text.Any(c => c != '9')
+            || !text.All(c => PictureSymbols.Contains(char.ToUpperInvariant(c), StringComparison.Ordinal))) return false;
+        foreach (var part in parts.Skip(1)) ((IWritableToken)part).Channel = Lexer.Hidden;
+        var whole = (CommonToken)next;
+        (whole.Type, whole.Text, whole.StopIndex) = (CobolLexer.PIC_STRING, text, parts[^1].StopIndex);
+        return true;
+    }
+
+    /// <summary>May <paramref name="next"/>, refused after a period that ends a whole entry, begin a text whose first words are missing: a name the entry that lacks its level-number, or the
+    /// paragraph of a program that lacks its PROCEDURE DIVISION header, and a verb the statement of one? That is the fault then, and not the period.</summary>
+    private static bool BeginsWhatItsHeadIsMissingFrom(IToken next) => next.Type == CobolLexer.IDENTIFIER || ParserGrammarFacts.StatementOpeners.Contains(next.Type);
+
+    private static bool FollowsNoPeriod(IToken next) => !ParserGrammarFacts.TokensAfterAPeriod.Contains(next.Type);
+
+    /// <summary>How many periods a header may show before its last (<c>PROGRAM-ID. P.</c>).</summary>
+    private const int PeriodsWithinAHeader = 2;
+
+    /// <summary>Is there an entry or a header whose format takes the words up to <paramref name="period"/> and then, without the period, <paramref name="next"/>?</summary>
+    private bool GoesOnAfter(Parser parser, IToken period, IToken next)
+    {
+        // An integer may be the level-number of the next entry, which the word after it then belongs to.
+        var after = TokenSpan.NextDefault(tokenStream, next.TokenIndex);
+        bool isALevelNumber = next.Type == CobolLexer.INTEGERLIT && (after is null or { Type: CobolLexer.DOT or CobolLexer.IDENTIFIER }
+            || ResimulationWalk.AtTheStartOf(parser, CobolParserCore.RULE_dataDescriptionEntry, skipsErrorProductions: true).TakesAll([next.Type, after.Type]));
+        if (isALevelNumber) return false;
+        var words = next.Type == CobolLexer.INTEGERLIT ? new List<int> { after!.Type, next.Type } : [next.Type];
+        int written = words.Count;
+        int periods = 0;
+        for (var at = TokenSpan.PreviousDefault(tokenStream, period.TokenIndex); ; at = TokenSpan.PreviousDefault(tokenStream, at.TokenIndex))
+        {
+            if (at is null or { Type: CobolLexer.DOT })
+            {
+                // Words that begin with a verb are a sentence, whatever division they stand in.
+                if (words.Count == written || periods == 0 && ParserGrammarFacts.StatementOpeners.Contains(words[^1])) return false;
+                foreach (int rule in ParserGrammarFacts.RulesOfOnePeriod)
+                    if (parser.Atn.NextTokens(parser.Atn.ruleToStartState[rule]).Contains(words[^1])
+                        && ResimulationWalk.AtTheStartOf(parser, rule, skipsErrorProductions: true).TakesAll([.. Enumerable.Reverse(words)]))
+                        return true;
+                if (at is null || periods++ == PeriodsWithinAHeader) return false;
+            }
+            words.Add(at.Type);
+        }
+    }
+
+    /// <summary>Is the text from the period before <paramref name="period"/> to the one after it a whole sentence without it?</summary>
+    private bool MakesOneSentence(Parser parser, IToken period, IToken next)
+    {
+        if (ParserGrammarFacts.StatementOpeners.Contains(next.Type) || ConditionalPhraseAssociation.PhraseAt(tokenStream, next.TokenIndex) is not null
+            || ParserGrammarFacts.HeaderWords.Contains(next.Type) || TokenSpan.NextDefault(tokenStream, next.TokenIndex) is null or { Type: CobolLexer.DOT or CobolLexer.SECTION })
+            return false;
+        var walk = ResimulationWalk.AtTheStartOf(parser, CobolParserCore.RULE_sentence, skipsErrorProductions: true);
+        bool takes = false;
+        foreach (var token in TokenSpan.Sentence(tokenStream, TokenSpan.SentenceStart(tokenStream, period.TokenIndex), period.TokenIndex))
+            if (token != period && !(takes = walk.Consume(token.Type))) return false;
+        for (var at = next; takes && at is not null; at = TokenSpan.NextDefault(tokenStream, at.TokenIndex))
+        {
+            if (!walk.Consume(at.Type)) return false;
+            if (at.Type == CobolLexer.DOT) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The report of each period taken, in source order.</summary>
+    public IEnumerable<ScreenViolation> Violations(EditionInfo edition)
+        => _taken.OrderBy(t => t.TokenIndex).Select(t => new ScreenViolation(t, DiagnosticCatalog.EarlySeparatorPeriod,
+            $"this separator period stands before the end of its sentence, entry or header, which goes on with '{TokenSpan.NextDefault(tokenStream, t.TokenIndex)?.Text}': "
+            + "a separator period is written only at the end of a sentence or where a format shows it "
+            + $"({EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR3", "§2023:8.3.5 SR3", y2002: "§2002:8.3.2 SR3", y2014: "§2014:8.3.2 SR3"))})"));
+}

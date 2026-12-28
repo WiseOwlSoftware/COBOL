@@ -146,7 +146,12 @@ duplicates, that is the first of the duplicates written ([§1985:IX.4.5.4 GR17](
 When no such record exists, or the file is an optional input file that is not present, the invalid key condition
 exists and the READ is unsuccessful ([§1985:VIII.4.5.4 GR9](../../../../standard/1985/section-viii/#viii-4-5-4-gr9), [§1985:VIII.4.5.4 GR15](../../../../standard/1985/section-viii/#viii-4-5-4-gr15), [§1985:IX.4.5.4 GR9](../../../../standard/1985/section-ix/#ix-4-5-4-gr9),
 [§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-5-4-gr17)). The status is 23 ([§1985:VIII.1.3.4 GRL2.3b](../../../../standard/1985/section-viii/#viii-1-3-4-grl2-3) for a relative file, [§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-3) for an
-indexed file).
+indexed file). Imperative-statement-3 then runs, if the INVALID KEY phrase is written, and no USE AFTER EXCEPTION
+procedure does; without the phrase, the file's USE AFTER EXCEPTION procedure runs. Either way the NOT INVALID KEY phrase
+is ignored ([§1985:VIII.1.3.5 GR2](../../../../standard/1985/section-viii/#viii-1-3-5-gr2),
+[§1985:VIII.1.3.5 GR3](../../../../standard/1985/section-viii/#viii-1-3-5-gr3),
+[§1985:IX.1.3.5 GR2](../../../../standard/1985/section-ix/#ix-1-3-5-gr2),
+[§1985:IX.1.3.5 GR3](../../../../standard/1985/section-ix/#ix-1-3-5-gr3)).
 
 **The at end condition**
 
@@ -173,6 +178,10 @@ the rules of the USE statement after any USE AFTER EXCEPTION procedure for the f
 available, the INTO move (if any) is done, and control passes to imperative-statement-2 of NOT AT END (or
 imperative-statement-4 of NOT INVALID KEY), if written, and then to the end of the READ statement
 ([§1985:VII.4.4.4 GR11](../../../../standard/1985/section-vii/#vii-4-4-4-gr11), [§1985:VIII.4.5.4 GR11](../../../../standard/1985/section-viii/#viii-4-5-4-gr11), [§1985:IX.4.5.4 GR11](../../../../standard/1985/section-ix/#ix-4-5-4-gr11)).
+
+A successful READ of an indexed file has status 02, not 00, when the next record has the same value of the key of
+reference ([§1985:IX.1.3.4 GRL2.1b](../../../../standard/1985/section-ix/#ix-1-3-4-grl2-1)). A program that
+tests the status must accept both.
 
 However the implementor overlaps input with processing, the record is available before imperative-statement-2 or -4
 runs, or before the statement after the READ ([§1985:VII.4.4.4 GR5](../../../../standard/1985/section-vii/#vii-4-4-4-gr5), [§1985:VIII.4.5.4 GR5](../../../../standard/1985/section-viii/#viii-4-5-4-gr5),
@@ -273,9 +282,9 @@ is padded with spaces.
 volume behind it. The reel/unit swap of [§1985:VII.4.4.4 GR9](../../../../standard/1985/section-vii/#vii-4-4-4-gr9) never happens, and that rule is documented as not
 supported.
 
-**D-ODO2**: when a record's size depends on an OCCURS DEPENDING ON item in the record, WiseOwl COBOL reads the item
-after the record lands in the record area and compares the size it gives with the file's maximum record size. A READ
-whose count makes the record larger than that maximum is unsuccessful.
+**D-ODO2**: the test of an OCCURS DEPENDING ON count against the file's maximum record size belongs to COBOL 2023. At
+`--std 85` a READ is successful whatever count the record carries; a count too large for the table leaves later
+references to the table undefined.
 
 **DOC-A.1-150**: the RECORD DELIMITER clause accepts two implementor names. BINARY-SEQUENTIAL is the method every
 record sequential file already has, each record framed by a length prefix; LINE-SEQUENTIAL makes the file a line

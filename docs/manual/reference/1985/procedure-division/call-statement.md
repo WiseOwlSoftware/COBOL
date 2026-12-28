@@ -81,8 +81,8 @@ control goes to the end of the CALL statement unless a statement in it transfers
 
 **When the program cannot be made available.** The implementor defines which object time resources are checked
 ([§1985:X.5.2.4 GR3](../../../../standard/1985/section-x/#x-5-2-4-gr3)). When the program cannot be made available
-and ON OVERFLOW or ON EXCEPTION is written, control goes to imperative-statement-1 and then to the end of the CALL
-statement; NOT ON EXCEPTION is ignored. When neither phrase is written, NOT ON EXCEPTION is ignored and every other
+and ON OVERFLOW or ON EXCEPTION is written, control goes to imperative-statement-1 and then, unless a statement in it
+transfers control explicitly, to the end of the CALL statement; NOT ON EXCEPTION is ignored. When neither phrase is written, NOT ON EXCEPTION is ignored and every other
 effect is defined by the implementor.
 
 **The state of the called program.** A called program without the initial attribute is in its initial state the
@@ -148,6 +148,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-GROUP-ELEMENTARY-MATCH** (determination): an alphanumeric group and an elementary alphanumeric item of the same length, argument and parameter of a method, BY REFERENCE
 - **D-INCOMPATIBLE-DYNAMIC** (determination): Incompatible dynamic-length and dynamic-capacity data ([§2023:14.6.13.2](../../../../standard/2023/clause-14-6/#14-6-13-2) rules 5 and 6)
+- **D-INCREMENT** (determination): the arithmetic of a value that the standard increments or sets without naming a statement ([§2023:14.9.28.4 GR13](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13), [§2023:14.9.22.4 GR12](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr12), [§2023:14.9.37.4 GR3](../../../../standard/2023/clause-14-9-37/#14-9-37-4-gr3), [§2023:14.9.48.4 GR6](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr6))
 - **D-NATIONAL-ARGUMENT** (determination): a national item and an alphanumeric item opposite each other in a CALL without a prototype ([§2023:14.8.2.3.2 GR1](../../../../standard/2023/clause-14-8/#14-8-2-3-2-gr1), [§2023:14.2.3 GR8](../../../../standard/2023/clause-14-2/#14-2-3-gr8))
 - **D-NONCONFORMING-ACTIVATION** (determination): under --conformance-checking off an activation whose argument or returning item does not conform crosses by the MOVE ([§2023:4.2.2](../../../../standard/2023/clause-4/#4-2-2), [§2023:14.2.3 GR9](../../../../standard/2023/clause-14-2/#14-2-3-gr9), [§2023:9.3.6](../../../../standard/2023/clause-9/#9-3-6))
 - **D-OO-EXCEPTION-PROPAGATED** (determination): An exception object converted to EC-OO-EXCEPTION is "propagated" (CALL / INVOKE NOT ON EXCEPTION) only when it is RAISED in the activator ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3), [§2023:14.6.13.1.5](../../../../standard/2023/clause-14-6/#14-6-13-1-5) items 1 and 4, spec…
@@ -174,7 +175,8 @@ Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides 
 
 - **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): a CALL reaches only a WiseOwl COBOL program. The runtime
   looks first among the programs of the run unit, then for a separately compiled WiseOwl COBOL module named
-  `<program-name>.dll` in the application directory. Any other target, a .NET assembly included, is not found.
+  `<program-name>.dll` in the application directory, then for another WiseOwl COBOL module there that contains the
+  program (DOC-A.1-14). Any other target, a .NET assembly included, is not found.
 - **Programs in other languages** (DOC-A.1-13): WiseOwl COBOL calls no program written in another language, so the
   implementor-defined branches of GR1 and GR9 for such programs never apply. The
   [.NET interoperability](../../../../dotnet-interop/) chapter describes calling COBOL from C#.

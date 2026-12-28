@@ -130,7 +130,7 @@ internal static class SetNodes
     /// <summary>The store of an occurrence number into an INDEX (§2023:14.9.39.4 GR2a, GR2b; PERFORM VARYING's index-name initialization, §2023:14.9.28.4 GR13): an
     /// index-name's cell or an index data item takes the integer <paramref name="value"/> unchanged (an index is its occurrence number, through the one carrier store,
     /// <see cref="PlaceTree.WriteCarrier"/>, which encodes the eight bytes of an index item that holds its image). A numeric data item (GR2c) is the arithmetic store's
-    /// (<c>SetEmitter.StoreSetTarget</c>). <paramref name="value"/> shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
+    /// (<c>SetEmitter.StoreSetTarget</c>), and a numeric induction variable's initialization a MOVE (<c>SetEmitter.Initialize</c>). <paramref name="value"/> shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
     /// the value before it reaches the <c>long</c> carrier.</summary>
     public static EmitStmt Occurrence(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitExpr value) => t switch
     {
@@ -143,7 +143,7 @@ internal static class SetNodes
 
     /// <summary>The augment of a SET-style index by ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
     /// §2023:14.9.37.4 GR3 b and c): <paramref name="amount"/> aligned to scale 0 and widened to the <c>Int128</c> the guard takes, so a 31-digit BY operand reaches it unwrapped.
-    /// A numeric data item varied by PERFORM is its PICTURE's store, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
+    /// A numeric data item varied by PERFORM or SEARCH is added to, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
     public static EmitStmt Augment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail)
     {
         var tree = ctx.RequiredTree("the augment of an index");
@@ -275,8 +275,8 @@ internal static class SetNodes
 
     // ── Format 16 ──────────────────────────────────────────────────────────────────────────────
 
-    /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): the dynamic-length item takes <c>CobolDynString.SetSize</c> of its current content and the amount
-    /// evaluated once on its own lane, the runtime holding GR37 to GR39 (the sign and toward-zero truncation of the exact value, the clamp to the LIMIT, the space fill of grown
+    /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): content in a cell takes the length <c>CobolDynString.NewSize</c> gives where it stands,
+    /// and a string is <c>CobolDynString.SetSize</c> of the current one, for the amount evaluated once on its own lane, the runtime holding GR37 to GR39 (the sign and toward-zero truncation of the exact value, the clamp to the LIMIT, the space fill of grown
     /// positions): an exact amount as its scaled <c>Int128</c> (an unsigned 16-byte value's <c>UInt128</c> through that overload) and scale, a binary64 value and a standard
     /// decimal value on their own overloads, never lifted or narrowed (a fraction in (−1, 0) still raises, and 2.99999999999999999 truncates to 2 where a binary64 image is 3.0).
     /// The nonfatal EC-STORAGE-NOT-AVAIL of GR37 and GR38 is raised after the store, because the rules set the length and then the condition: a declarative sees the new length, and
@@ -287,21 +287,33 @@ internal static class SetNodes
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Set);
         var amount = Rendered(b, num.Render(s.Amount, ReceiverContext.None));
-        var current = tree.Places.Read(s.Target);
         var limit = b.Constant(Int, s.MaxSize);
         var notAvailable = b.NewLocal(NameStems.SetSizeNotAvailable.At(ctx.Names.Ordinal(NameSequence.SetAmount)), Bool);
         var answer = b.AddressOf(b.LocalAt(notAvailable), EmitRefKind.Out);
-        var resized = amount.Lane switch
+        bool unsignedWide = NumValue.IsUnsignedWide(amount.Value);
+        // content in a cell takes its new length there, whatever its length; a string is made anew
+        var resize = tree.Places.ResizeInPlace(s.Target, amount.Lane switch
         {
-            AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.SetSize_String_Double_Int32_RefBoolean, null, current, amount.Value, limit, answer),
-            AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.SetSize_String_CobolDec_Int32_RefBoolean, null, current, amount.Value, limit, answer),
-            _ => b.Call(NumValue.IsUnsignedWide(amount.Value) ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32_RefBoolean,
-                null, current, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
-        };
+            AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.NewSize_Double_Int32_RefBoolean, null, amount.Value, limit, answer),
+            AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.NewSize_CobolDec_Int32_RefBoolean, null, amount.Value, limit, answer),
+            _ => b.Call(unsignedWide ? RuntimeRefs.CobolDynString.NewSize_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.NewSize_Int128_Int32_Int32_RefBoolean,
+                null, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
+        }, b.AddressOf(b.LocalAt(notAvailable)));
+        if (resize is null)
+        {
+            var current = tree.Places.Read(s.Target);
+            resize = tree.Places.Write(s.Target, amount.Lane switch
+            {
+                AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.SetSize_String_Double_Int32_RefBoolean, null, current, amount.Value, limit, answer),
+                AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.SetSize_String_CobolDec_Int32_RefBoolean, null, current, amount.Value, limit, answer),
+                _ => b.Call(unsignedWide ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32_RefBoolean,
+                    null, current, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
+            });
+        }
         return
         [
             b.LocalDecl(notAvailable),
-            tree.Places.Write(s.Target, resized),
+            resize,
             b.If(b.Load(b.LocalAt(notAvailable)), b.Block([b.Do(b.Call(RuntimeRefs.CobolDynString.SizeNotAvailable, null))])),
         ];
     }

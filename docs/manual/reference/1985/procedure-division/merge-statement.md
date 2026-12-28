@@ -61,7 +61,8 @@ AREA, SAME SORT AREA or SAME SORT-MERGE AREA clause, and only the GIVING files m
 
 A record of a USING file must fit the merge file: no larger than the largest record of the merge file, and, when the
 merge file has variable-length records, no smaller than its smallest record ([§1985:XI.4.1.3 SR3](../../../../standard/1985/section-xi/#xi-4-1-3-sr3)). With the GIVING
-phrase, the same holds between the merge file's records and the GIVING file's records ([§1985:XI.4.1.3 SR11](../../../../standard/1985/section-xi/#xi-4-1-3-sr11)).
+phrase, a record of the merge file must fit each GIVING file in the same way: no larger than the largest record of the
+GIVING file, and, when the GIVING file has variable-length records, no smaller than its smallest record ([§1985:XI.4.1.3 SR11](../../../../standard/1985/section-xi/#xi-4-1-3-sr11)).
 
 When the merge file has only fixed-length records, a shorter record from a USING file is filled with spaces on the
 right as it is released to the merge file ([§1985:XI.4.1.4 GR2](../../../../standard/1985/section-xi/#xi-4-1-4-gr2)). When a GIVING file has only fixed-length records,
@@ -182,7 +183,10 @@ refused, as [§1985:XI.4.1.3 SR4](../../../../standard/1985/section-xi/#xi-4-1-3
 **D-SORT-IMPLICIT-TRANSFERS**: when an implicit OPEN, READ, WRITE or CLOSE of a USING or GIVING file is unsuccessful,
 the file's USE procedure runs first. A critical status (a 3x or 4x value, such as '35' for a USING file that does not
 exist) then ends the MERGE statement and control passes to the next statement, when the file has a FILE STATUS clause
-or a USE procedure; with neither, the run unit ends as it would for the explicit statement. An invalid key condition on
+or a USE procedure; with neither, the run unit ends as it would for the explicit statement. A GIVING file has three
+exceptions. If its OPEN fails and its USE procedure completes normally, the merge bypasses that file and still writes the
+other GIVING files. If a write fails and the USE procedure completes normally, the merge continues. A write beyond the
+file's boundaries closes that file, and the statement goes on. An invalid key condition on
 a GIVING file leaves that one write unsuccessful; the merge goes on writing the remaining records and then closes the
 file, with or without a USE procedure.
 

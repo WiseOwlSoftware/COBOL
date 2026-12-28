@@ -70,10 +70,10 @@ The conformance statement records these entries for this entry's rules:
   repository schema version, the runtime version and the call convention beside the required information, and a
   compilation refuses an entry that does not fit (**DOC-A.1-67**).
 - A specifier that the compiled sources do not define is looked for in the
-  [`--repository`](../../../command-line/#--repository) directories, by default the output directory, and then in the
-  [`--reference`](../../../command-line/#--reference) files (**DOC-A.1-161**, **DOC-A.1-162**).
-- [`--repository-update`](../../../command-line/#--repository-update) and
-  [`--repository-check`](../../../command-line/#--repository-check) are the two controls, both `on` by default
+  [`--repository`](../../../command-line/#repository) directories, by default the output directory, and then in the
+  [`--reference`](../../../command-line/#reference) files (**DOC-A.1-161**, **DOC-A.1-162**).
+- [`--repository-update`](../../../command-line/#repository-update) and
+  [`--repository-check`](../../../command-line/#repository-check) are the two controls, both `on` by default
   (**DOC-A.1-66**).
 - See [Separately compiled units](../../../../separately-compiled-units/) for the whole procedure.
 <!-- /hand:specifics -->

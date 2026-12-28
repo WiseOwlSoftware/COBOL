@@ -384,8 +384,8 @@ public sealed class RedefinesClassificationTests
     }
 
     /// <summary>What has an area for the sake of an item that statements treat part by part (PartwiseAreas): a national item by its bytes, a boolean one, a bit item by its bits,
-    /// the receiver of a STRING, a group of characters sliced or unstrung, a table of long elements whatever stands beside it, and a member of a strongly-typed group. Not an
-    /// occurs-depending table, a group with a number in it, a member of a strongly-typed group with a pointer, or an elementary item that is only read.</summary>
+    /// the receiver of a STRING, a group sliced or unstrung whatever it holds, the group a level-66 THROUGH alias is a window of, a table of long elements whatever stands beside it, an
+    /// occurs-depending table, and a member of a strongly-typed group, which is in its record's cell when a pointer stands beside it. Not an elementary item that is only read.</summary>
     [Theory]
     [InlineData("01 A PIC N(50).", "MOVE N'q' TO A(1:1)", "A")]
     [InlineData("01 A PIC N(49).", "MOVE N'q' TO A(1:1)", null)]
@@ -397,13 +397,17 @@ public sealed class RedefinesClassificationTests
     [InlineData("01 G.\n   05 B PIC 1 USAGE BIT.\n   05 A PIC 1(800) USAGE BIT.", "MOVE B'1' TO A(1:1)", "A")]
     [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC N(3).", "MOVE 'q' TO G(1:1)", "G")]
     [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC X.\n01 C PIC X.", "UNSTRING G DELIMITED BY ',' INTO C", "G")]
-    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC 9.", "MOVE 'q' TO G(1:1)", null)]
+    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC 9.", "MOVE 'q' TO G(1:1)", "G")]
+    [InlineData("01 G.\n   05 A PIC X(100).\n   05 B PIC S9(5) COMP-3.\n   05 C COMP-2.\n   05 D USAGE INDEX.\n   05 E PIC 1 USAGE BIT.", "MOVE 'q' TO G(1:1)", "G")]
+    [InlineData("01 G.\n   05 A PIC X(98).\n   05 B PIC 9.", "MOVE 'q' TO G(1:1)", null)]
+    [InlineData("01 G.\n   05 B PIC 9.\n   05 A PIC X(100).\n   05 C PIC 9.\n66 R RENAMES B THRU A.", "MOVE 'q' TO R(1:1)", "G")]
+    [InlineData("01 G.\n   05 B PIC 9.\n   05 A PIC X(100).\n66 R RENAMES A.", "MOVE 'q' TO R(1:1)", "A")]
     [InlineData("01 G.\n   05 A PIC X(100) OCCURS 3.", "MOVE 'q' TO A(2)(5:3)", "A")]
     [InlineData("01 G.\n   05 A PIC X(99) OCCURS 3.", "MOVE 'q' TO A(2)(5:3)", null)]
     [InlineData("01 G.\n   05 A PIC X(100) OCCURS 3.\n   05 B PIC 9.", "MOVE 'q' TO A(2)(5:3)", "A")]
-    [InlineData("01 G.\n   05 B PIC 9.\n   05 A PIC X(100) OCCURS 1 TO 3 DEPENDING ON B.", "MOVE 'q' TO A(2)(5:3)", null)]
+    [InlineData("01 G.\n   05 B PIC 9.\n   05 A PIC X(100) OCCURS 1 TO 3 DEPENDING ON B.", "MOVE 'q' TO A(2)(5:3)", "A")]
     [InlineData("01 T TYPEDEF STRONG.\n   05 A PIC X(100).\n   05 C PIC 9.\n01 V TYPE T.", "MOVE 'q' TO A OF V(5:3)", "A")]
-    [InlineData("01 T TYPEDEF STRONG.\n   05 A PIC X(100).\n   05 C USAGE POINTER.\n01 V TYPE T.", "MOVE 'q' TO A OF V(5:3)", null)]
+    [InlineData("01 T TYPEDEF STRONG.\n   05 A PIC X(100).\n   05 C USAGE POINTER.\n01 V TYPE T.", "MOVE 'q' TO A OF V(5:3)", "V")]
     [InlineData("01 G.\n   05 F OCCURS 2.\n      10 A PIC X(100) OCCURS 3.", "STRING 'q' DELIMITED BY SIZE INTO A(2 1)", "A")]
     [InlineData("01 G.\n   05 F OCCURS 2.\n      10 A PIC X(100).\n      10 B PIC X.", "MOVE 'q' TO F(2)(5:3)", "F")]
     public void AnItemTreatedPartByPart_HasAnArea_OrTheGroupItFills(string ws, string statement, string? holder)
@@ -411,6 +415,24 @@ public sealed class RedefinesClassificationTests
         var (d, ed) = BindFull(ws, dialect: 2002, statements: statement);
         Assert.Empty(ed.Diagnostics);
         Assert.Equal(holder, d.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).Last(static i => i.CobolName == "A").Class?.Canonical.CobolName);
+    }
+
+    /// <summary>A dynamic-length item that a statement stores into by parts, or gives a new length, is in its record's cell, where its content grows (§2023:8.5.1.10.4;
+    /// PartwiseAreas). One whose maximum size is below 100 bytes keeps its string, as does one whose slices are only read.</summary>
+    [Theory]
+    [InlineData("01 A PIC X DYNAMIC LENGTH.", "STRING 'q' DELIMITED BY SIZE INTO A", true)]
+    [InlineData("01 A PIC X DYNAMIC LENGTH LIMIT 100.", "MOVE 'q' TO A(1:1)", true)]
+    [InlineData("01 A PIC X DYNAMIC LENGTH LIMIT 99.", "MOVE 'q' TO A(1:1)", false)]
+    [InlineData("01 A PIC N DYNAMIC LENGTH LIMIT 50.", "MOVE N'q' TO A(1:1)", true)]
+    [InlineData("01 A PIC X DYNAMIC LENGTH.", "SET SIZE OF A TO 5", true)]
+    [InlineData("01 A PIC X DYNAMIC LENGTH.\n01 B PIC X.", "MOVE A(1:1) TO B", false)]
+    [InlineData("01 G.\n   05 B PIC 9.\n   05 T OCCURS 3.\n      10 A PIC X DYNAMIC LENGTH.", "STRING 'q' DELIMITED BY SIZE INTO A(2)", true)]
+    public void ADynamicLengthItemStoredIntoByParts_IsInACell(string ws, string statement, bool inACell)
+    {
+        var (d, ed) = BindFull(ws, dialect: 2023, statements: statement);
+        Assert.Empty(ed.Diagnostics);
+        var item = d.Forest.Roots.SelectMany(RecordTree.SelfAndDescendantsOf).Last(static i => i.CobolName == "A");
+        Assert.Equal(inACell, item.Class is { IsCellBacked: true });
     }
 
     [Fact]

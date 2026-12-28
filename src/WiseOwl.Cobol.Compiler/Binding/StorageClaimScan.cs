@@ -121,8 +121,8 @@ internal sealed class StorageClaimScan
     }
 
     /// <summary>The data-name heads under <paramref name="region"/> (as <see cref="AddressTargets"/>) whose characters a statement treats part by part, in document order: each
-    /// reference-modified identifier (§2023:8.4.3.3), identifier-3 of a STRING statement (§2023:14.9.43.4 GR7) and identifier-1 of an UNSTRING statement
-    /// (§2023:14.9.48.4 GR11).</summary>
+    /// reference-modified identifier (§2023:8.4.3.3), identifier-3 of a STRING statement (§2023:14.9.43.4 GR7), identifier-1 of an UNSTRING statement
+    /// (§2023:14.9.48.4 GR11) and data-name-3 of a SET statement (§2023:14.9.39.4 GR39).</summary>
     public IEnumerable<PartReference> PartReferences(IParseTree region)
     {
         var scan = ScanOf(region, out var span);
@@ -261,13 +261,15 @@ internal sealed class StorageClaimScan
         }
 
         /// <summary>The head of <paramref name="reference"/> when a statement treats its item part by part: the reference is modified, at whichever of its names the modifier is
-        /// written, or it is identifier-3 of a STRING or identifier-1 of an UNSTRING.</summary>
+        /// written, or it is identifier-3 of a STRING, identifier-1 of an UNSTRING or data-name-3 of a SET SIZE.</summary>
         private void RecordParts(Core.DataReferenceContext reference)
         {
             bool strung = reference.Parent is Core.ReceivingIdentifierContext { Parent: Core.StringIntoPhraseContext };
             bool unstrung = reference.Parent is Core.SendingIdentifierContext { Parent: Core.UnstringStatementContext };
-            if (!strung && !unstrung && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null)) return;
-            bool stored = reference.Parent is Core.ReceivingIdentifierContext
+            // the SET of a size is written with or without SIZE OF (§2023:14.9.39.2 Format 16)
+            bool resized = reference.Parent is Core.SetReceivingIdentifierContext { Parent: Core.SetSizeStatementContext } or Core.SetToReceiverContext;
+            if (!strung && !unstrung && !resized && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null)) return;
+            bool stored = resized || reference.Parent is Core.ReceivingIdentifierContext
                 || reference.Parent is Core.SendingIdentifierContext { Parent: Core.InspectStatementContext inspect }
                     && (inspect.inspectReplacingPhrase() is not null || inspect.inspectConvertingPhrase() is not null);
             if (Head(reference) is { } head) Parts.Add(new PartReference(head, stored));

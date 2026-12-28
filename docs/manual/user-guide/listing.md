@@ -32,7 +32,7 @@ compile is often the one most worth reading. A source file that does not exist h
 Each listing option other than `--listing off` asks for a listing at any edition. A value outside its range is a
 command-line error, reported before anything is compiled (exit status 1), never a COBOL diagnostic.
 
-A listing file that the file system refuses (a `BASE` in a directory that does not exist, a file another program holds) is an
+A listing file that the file system refuses (a `BASE` in a directory you may not write to, a file another program holds) is an
 error, `cannot write the listing 'BASE.lst'` with the system's reason, and a compile that succeeded otherwise ends with exit
 status 73. The assembly and the other listing files are written all the same.
 
@@ -46,8 +46,8 @@ The listing is made of sections, each starting a page, in this order:
 | Source | `source` | every line of the source and of each library text, with the diagnostics under their lines and the `>>DISPLAY` output (below) |
 | Program map | `programs` | every program, its kind, the listing lines it spans, and the programs nested in it; for each program the compiler bound, its COMMON, INITIAL, RECURSIVE and PROTOTYPE attributes, the name it is externalized as, and the .NET type it became |
 | Data map | `data-map` | every data item, condition-name, index-name, constant, report, CD and file of every program, class and method, in the order written, with its level, offset, length, usage, picture and the .NET field it became; and, in the source section, each data description line's offset, length and usage in the right margin |
-| Statistics | `statistics` | the lines by kind and by file, the programs, the statements, the diagnostics by severity, and each verb with its count and lines, and with `xref` the names and references |
 | Cross-reference | `xref` | every name the program declares, with the line it is defined on and every line that references it, each reference marked written (`W`) or modified (`M`) when the statement stores into it, a name never referenced flagged `UNREFERENCED`, and the library texts the COPY statements name; then the PERFORM graph and the CALL graph; and, in the source section, a statement line's right margin lists the lines that define the names it uses (`DEF 12 15`) |
+| Statistics | `statistics` | the lines by kind and by file, the programs, the statements, the diagnostics by severity, and each verb with its count and lines, and with `xref` the names and references |
 | Object-code map | `object-map` | each COBOL statement's object code: the .NET method that holds it and its IL offset range, read from the assembly the compilation wrote and its PDB (below) |
 | Object code | `object-code` | under each COBOL statement, its IL instructions, decoded from the assembly (below) |
 | Diagnostics | `diagnostics` | the summary of every diagnostic; without this section no diagnostic is printed under its line either |
@@ -162,7 +162,7 @@ compiler refused the program, since the sizes it would show are those of a progr
 Each page begins with heading lines: the compiler and its version, the edition (for example
 `ANSI X3.23-1985 (--std 85)`), the name of the program the page's first line belongs to, the compilation date and time,
 and the page number; then the section's title (`SOURCE` and the source path, `OPTIONS`, `PROGRAMS`, `DATA MAP`,
-`STATISTICS` or `DIAGNOSTICS`); a blank line; and, on a source page, a ruler that numbers the 80 source columns. A page outside the source
+`CROSS-REFERENCE`, `STATISTICS`, `OBJECT MAP`, `OBJECT CODE` or `DIAGNOSTICS`); a blank line; and, on a source page, a ruler that numbers the 80 source columns. A page outside the source
 section names the first program of the source.
 No heading line is wider than the page. When the first one does not fit, the compiler's version is shortened first, then
 the edition; the date and time and the page number are always printed whole, and so is the program name unless it is
