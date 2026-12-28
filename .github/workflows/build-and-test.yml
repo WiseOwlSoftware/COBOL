@@ -216,7 +216,7 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.run_matrix == 'true' }}
     runs-on: windows-2025-vs2026
-    timeout-minutes: 30
+    timeout-minutes: 45   # about 2x the usual shard run; a slow runner needs more than 30
     strategy:
       fail-fast: false
       matrix:
