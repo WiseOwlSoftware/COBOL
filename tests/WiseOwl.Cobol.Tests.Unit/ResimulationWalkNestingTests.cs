@@ -54,12 +54,13 @@ public sealed class ResimulationWalkNestingTests
             + "walk's stacks multiply per level, the blow-up of kb/Work PB3489 has regressed");
     }
 
+    /// <summary>The argument list <c>( {argument-1} … )</c> (§2023:8.4.3.2.2) has no word FROM: the message names the word and what the format has there.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(3)]
     [InlineData(5)]
     public void NestedFunctionCallSyntaxError_IsReportedAtTheOffendingWord(int depth)
-        => Assert.Contains(Check(depth).Diagnostics.Errors(), e => e.Code == "COBOL0001" && e.Message.Contains("near 'FROM'"));
+        => Assert.Contains(Check(depth).Diagnostics.Errors(), e => e.Code == "COBOL5506" && e.Message.Contains("near 'FROM'") && e.Message.Contains("expected ')'"));
 
     /// <summary>The bytes the compiling thread allocates to check the program at <paramref name="depth"/>, warm: the least
     /// of three compiles after a discarded one, so the parser's shared DFA cache holds everything this program's parse

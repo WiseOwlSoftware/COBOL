@@ -54,10 +54,10 @@ public static class ListReading
                 outermost ??= node;
                 atItems = expression is null || !ReferenceEquals(node.Parent, expression);
             }
-            if (notOfItsName(node) is var (open, close, paren))
+            if (notOfItsName(node) is { } parenthesis)
             {
-                found.Add(new Unowned(outermost, open, close, paren, atItems, depth));
-                expression = paren;
+                found.Add(new Unowned(outermost, parenthesis.Open, parenthesis.Close, parenthesis.Paren, atItems, depth));
+                expression = parenthesis.Paren;
             }
             if (node is CobolParserCore.SubscriptPartContext or CobolParserCore.FunctionCallContext) depth++;
             for (int i = 0; i < node.ChildCount; i++)

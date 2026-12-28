@@ -44,8 +44,7 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
             if (outline.Outlined)
             {
                 _reached = null;
-                if (_outlines is [.., var last] && last.Through < index) _outlines.Clear();
-                _outlines.Add((index, outline.Through));
+                NotePassed(index, outline.Through);
             }
             return alternative;
         }
@@ -98,10 +97,16 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         _outlines.Clear();
     }
 
-    /// <summary>The text of each prediction that an outline answered: from the decision through the last pair of parentheses outlined.</summary>
+    /// <summary>The text each decision was answered over without a look at what stands in its parentheses: from the decision through the last closing parenthesis passed.</summary>
     private readonly List<(int From, int Through)> _outlines = [];
 
-    /// <summary>Whether <paramref name="fault"/> stands where a prediction read an outline, so the prediction that reads the text itself would have failed at it.</summary>
+    private void NotePassed(int from, int through)
+    {
+        if (_outlines is [.., var last] && last.Through < from) _outlines.Clear();
+        _outlines.Add((from, through));
+    }
+
+    /// <summary>Whether <paramref name="fault"/> stands in parentheses that a decision passed over, so the prediction that reads the text itself would have failed at it.</summary>
     public bool WouldHaveFailedAt(IToken fault) => _outlines.Exists(read => read.From < fault.TokenIndex && fault.TokenIndex < read.Through);
 
     /// <summary>Did a guess lead the parse to stop at <paramref name="fault"/>, where another reading of the sentence goes on? The decision is then predicted in full
@@ -191,8 +196,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         if (decision == _argument.Decision) return BooleanExpressionLookahead.AtExpression(input) ? null : _argument.Of(CobolParserCore.RULE_arithmeticExpression);
         IToken? after;
         while ((after = TokenSpan.NextDefault(input, group.Close)) is not null && GroupAt(input, after.TokenIndex) is { } next) group = next;
-        return after?.Type is CobolLexer.COLONCOLON or CobolLexer.AS or CobolLexer.OF or CobolLexer.IN ? null
-            : operand!.Find(function ? CobolParserCore.RULE_functionCall : CobolParserCore.RULE_dataReference);
+        if (after?.Type is CobolLexer.COLONCOLON or CobolLexer.AS or CobolLexer.OF or CobolLexer.IN) return null;
+        if (!ReferenceEquals(operand, _operands[0])) NotePassed(input.Index, group.Close);   // a term of an expression is a reference or a call as soon as its parenthesis opens
+        return operand!.Find(function ? CobolParserCore.RULE_functionCall : CobolParserCore.RULE_dataReference);
     }
 
     /// <summary>The parentheses that open at the stream index, or null where no closed pair does.</summary>
