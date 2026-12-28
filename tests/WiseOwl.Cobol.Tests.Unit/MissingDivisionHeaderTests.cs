@@ -90,6 +90,17 @@ public sealed class MissingDivisionHeaderTests : WiseOwlCobolTestBase
             Assert.Contains(division.Length == 0 ? "expected DIVISION" : $"the {division} DIVISION header is missing before", error.Message, StringComparison.Ordinal);
         });
 
+    /// <summary>A header after an entry without its period is written: only the period is missing.</summary>
+    [Theory]
+    [InlineData("PROGRAM-ID. MDH.")]
+    [InlineData("SPECIAL-NAMES. DECIMAL-POINT IS COMMA.")]
+    [InlineData("FILE-CONTROL. SELECT F ASSIGN TO \"mdh.dat\".")]
+    [InlineData("01 L PIC X.")]
+    public void AHeaderAfterAMissingPeriod_IsWritten(string line)
+        => Assert.All(new[] { 85, 2002, 2014, 2023 }, edition =>
+            Assert.DoesNotContain(RecoverySources.Errors(string.Join('\n', s_program.Select(l => l == line ? l.TrimEnd('.') : l)) + "\n", edition),
+                d => d.Message.Contains("header is missing", StringComparison.Ordinal)));
+
     /// <summary>Words that begin a statement, or a name before one, stand after a period in these divisions too, and no header is absent.</summary>
     [Theory]
     [InlineData(85, "IDENTIFICATION DIVISION.|PROGRAM-ID. RAISE.|AUTHOR. MOVE ON. DISPLAY A.|SECURITY. MAIN. STOP RUN.|ENVIRONMENT DIVISION.|CONFIGURATION SECTION.|SOURCE-COMPUTER. FREE.|OBJECT-COMPUTER. VALIDATE.|PROCEDURE DIVISION.|P1.|DISPLAY \"RUNS\".|STOP RUN.|")]

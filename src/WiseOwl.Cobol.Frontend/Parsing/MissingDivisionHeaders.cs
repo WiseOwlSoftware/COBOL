@@ -42,8 +42,9 @@ internal sealed record MissingDivisionHeaders(IToken At, string Division, string
             }
             else if (begins && token.Type == CobolLexer.END)
                 (element, reached) = (TokenConstants.InvalidType, CobolLexer.PROCEDURE);
-            // The header itself, also with its other word misspelt or absent. That of the IDENTIFICATION DIVISION begins an element with the paragraph after it.
-            else if (begins && token.Type is CobolLexer.ENVIRONMENT or CobolLexer.DATA or CobolLexer.PROCEDURE)
+            // The header itself: its two words, whether or not a period stands before them, or one of them where the other is misspelt or absent. The header of the IDENTIFICATION
+            // DIVISION begins an element with the paragraph after it.
+            else if (token.Type is CobolLexer.ENVIRONMENT or CobolLexer.DATA or CobolLexer.PROCEDURE && (begins || Next(token) is { Type: CobolLexer.DIVISION }))
                 reached = token.Type;
             else if (token.Type == CobolLexer.DIVISION && previous?.Type is not (CobolLexer.IDENTIFICATION or CobolLexer.ENVIRONMENT or CobolLexer.DATA))
                 reached = CobolLexer.PROCEDURE;
