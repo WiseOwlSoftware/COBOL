@@ -4010,3 +4010,6 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.Values.Numeric.CobolDecWithPrecision.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.ToString() -> string
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.get -> bool
+WiseOwl.Cobol.Runtime.Control.CellPointer.Component.init -> void
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Aliased(WiseOwl.Cobol.Runtime.Control.CellPointer? sharedArea, WiseOwl.Cobol.Runtime.Control.ManagedPointer! area) -> bool

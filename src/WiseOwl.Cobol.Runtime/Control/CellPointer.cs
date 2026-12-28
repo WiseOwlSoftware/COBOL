@@ -55,6 +55,17 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     [GeneratedCodeCallable]
     public int DynBase { get; init; }
 
+    /// <summary>True for the area of a dynamic-length elementary item, whose content is the component <see cref="DynBase"/> of the cell and stands at no character
+    /// position of it: what stands at <see cref="Offset"/> is the next item of the record. A description with character positions is laid over
+    /// <see cref="Positioned"/>.</summary>
+    [GeneratedCodeCallable]
+    public bool Component { get; init; }
+
+    /// <summary>The area of character positions a description of fixed length is laid over (ISO §2023:14.2.3 GR8): the content of a dynamic-length item, in the cell it stands
+    /// in from then on, and this area itself for any other.</summary>
+    internal CellPointer Positioned => !Component ? this
+        : new CellPointer(Cell.DynContentCell(DynBase), 0) { Extent = Cell.DynAt(DynBase).Length };
+
     /// <summary>The §2023:8.5.1.12 atoms of the variable-length group whose storage this area is, or null for
     /// any other area. A description of another shape cannot be laid over the area (its components would name other
     /// slots) so <see cref="CobolArgAdapt.Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/> lays a

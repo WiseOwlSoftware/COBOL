@@ -144,12 +144,19 @@ public static class CobolArgAdapt
     public static CellPointer? ArgumentArea(CobolArg[] args, int i) => AreaArgumentAdapter.ArgumentArea(args, i);
 
     /// <summary>True when <paramref name="area"/> is argument <paramref name="i"/>'s own storage
-    /// (<see cref="AreaArgumentAdapter.Aliased"/>).</summary>
+    /// (<see cref="AreaArgumentAdapter.Aliased(CobolArg[], int, ManagedPointer)"/>).</summary>
     /// <param name="args">The arguments of the CALL, in the order written.</param>
     /// <param name="i">The 0-based index of the argument in <paramref name="args"/>.</param>
     /// <param name="area">The storage the formal parameter was bound to.</param>
     [GeneratedCodeCallable]
     public static bool Aliased(CobolArg[] args, int i, ManagedPointer area) => AreaArgumentAdapter.Aliased(args, i, area);
+
+    /// <summary>True when <paramref name="area"/>, the storage a method's formal was bound to, is that of its argument
+    /// (<see cref="AreaArgumentAdapter.Aliased(CellPointer, ManagedPointer)"/>).</summary>
+    /// <param name="sharedArea">The argument's own area, or null when it has none.</param>
+    /// <param name="area">The storage the formal parameter was bound to.</param>
+    [GeneratedCodeCallable]
+    public static bool Aliased(CellPointer? sharedArea, ManagedPointer area) => AreaArgumentAdapter.Aliased(sharedArea, area);
 
     // ---- a formal held in a carrier ----
 
