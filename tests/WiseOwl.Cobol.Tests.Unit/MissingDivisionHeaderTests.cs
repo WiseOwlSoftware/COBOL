@@ -5,7 +5,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// A division whose header is not written before its first section is one fault, reported where the section begins. ISO §2023:5.2.1: "The words, phrases, clauses, punctuation, and operands
+/// A division whose header is not written is one fault, reported where its first section, statement, procedure or method begins. ISO §2023:5.2.1: "The words, phrases, clauses, punctuation, and operands
 /// in each general format shall be written in the compilation group in the sequence given in the general format", and the format of a division begins with its header (§2023:12.2.1,
 /// §2023:13.2.1). Every section, and every entry in it, is read as it would be with the header.
 /// </summary>
@@ -46,6 +46,61 @@ public sealed class MissingDivisionHeaderTests : WiseOwlCobolTestBase
     [InlineData(new[] { 3 })]
     public void NothingElseOfTheProgramIsReported(int[] absent)
         => Assert.All(new[] { 85, 2002, 2014, 2023 }, edition => Assert.Single(Judge(edition, absent).Errors));
+
+    private const string Identification = "IDENTIFICATION DIVISION.|PROGRAM-ID. MDP.|";
+    private const string Data = "DATA DIVISION.|WORKING-STORAGE SECTION.|01 A PIC 9 VALUE 1.|";
+    private const string Body = "DISPLAY \"A\".|DISPLAY \"B\".|STOP RUN.|";
+    private const string Method = "METHOD-ID. N.|PROCEDURE DIVISION.|DISPLAY \"N\".|END METHOD N.|";
+
+    private static string Class(string definition, string text) => $"IDENTIFICATION DIVISION.|CLASS-ID. K.|{definition}.|{text}END {definition}.|END CLASS K.|";
+
+    /// <summary>Statements, methods and sections whose header is absent: the edition, the source, its line the one report stands at, and the division.</summary>
+    public static TheoryData<int, string, string, string> OneHeaderAbsent => new()
+    {
+        { 85, Identification + "MAIN.|" + Body, "MAIN.", "PROCEDURE" },
+        { 85, Identification + "MAIN SECTION 50.|P1.|" + Body, "MAIN SECTION 50.", "PROCEDURE" },
+        { 85, Identification + Data + "100.|" + Body, "100.", "PROCEDURE" },
+        { 85, Identification + "ENVIRONMENT DIVISION.|CONFIGURATION SECTION.|SOURCE-COMPUTER. PC.|OBJECT-COMPUTER. PC.|MAIN.|" + Body, "MAIN.", "PROCEDURE" },
+        { 85, Identification + "ENVIRONMENT DIVISION.|CONFIGURATION SECTION.|SPECIAL-NAMES. DECIMAL-POINT IS COMMA.|MAIN.|" + Body, "MAIN.", "PROCEDURE" },
+        { 85, Identification + "DATA DIVSION.|WORKING-STORAGE SECTION.|01 A PIC 9.|PROCEDURE DIVISION.|MAIN.|" + Body, "DATA DIVSION.", "" },
+        { 2002, Identification + Body, "DISPLAY \"A\".", "PROCEDURE" },
+        { 2023, Identification + "OPTIONS. DEFAULT ROUNDED MODE IS TRUNCATION.|" + Body, "DISPLAY \"A\".", "PROCEDURE" },
+        { 2023, Identification + Data + Body, "DISPLAY \"A\".", "PROCEDURE" },
+        { 2023, Identification + "ENVIRONMENT DIVISION.|INPUT-OUTPUT SECTION.|FILE-CONTROL.|SELECT F ASSIGN TO \"X\".|DATA DIVISION.|FILE SECTION.|FD F.|01 R PIC X.|DECLARATIVES.|D1 SECTION.|"
+            + "USE AFTER ERROR PROCEDURE ON F.|D2.|DISPLAY \"E\".|END DECLARATIVES.|S1 SECTION.|P1.|STOP RUN.|", "DECLARATIVES.", "PROCEDURE" },
+        { 2002, "IDENTIFICATION DIVISION.|FUNCTION-ID. FF.|DATA DIVISION.|LINKAGE SECTION.|01 R PIC 9.|MOVE 1 TO R.|GOBACK.|END FUNCTION FF.|", "MOVE 1 TO R.", "PROCEDURE" },
+        { 2002, Class("OBJECT", "PROCEDURE DIVISION.|METHOD-ID. M.|" + "DISPLAY \"M\".|DISPLAY \"O\".|END METHOD M.|" + Method), "DISPLAY \"M\".", "PROCEDURE" },
+        { 2002, Class("OBJECT", Method + Method.Replace(" N.", " O.", StringComparison.Ordinal)), "METHOD-ID. N.", "PROCEDURE" },
+        { 2002, Class("FACTORY", "IDENTIFICATION DIVISION.|" + Method), "METHOD-ID. N.", "PROCEDURE" },
+        { 2002, "IDENTIFICATION DIVISION.|INTERFACE-ID. IK.|METHOD-ID. N.|PROCEDURE DIVISION.|END METHOD N.|END INTERFACE IK.|", "METHOD-ID. N.", "PROCEDURE" },
+        { 2002, Class("OBJECT", "PROCEDURE DIVISION.|METHOD-ID. M.|LOCAL-STORAGE SECTION.|01 L PIC 9.|PROCEDURE DIVISION.|MOVE 1 TO L.|END METHOD M.|" + Method), "LOCAL-STORAGE SECTION.", "DATA" },
+        { 2002, Class("OBJECT", "PROCEDURE DIVISION.|METHOD-ID. M.|LINKAGE SECTION.|01 L PIC 9.|PROCEDURE DIVISION USING L.|MOVE 1 TO L.|END METHOD M.|" + Method), "LINKAGE SECTION.", "DATA" },
+        { 2002, Class("OBJECT", "WORKING-STORAGE SECTION.|01 W PIC 9.|PROCEDURE DIVISION.|" + Method), "WORKING-STORAGE SECTION.", "DATA" },
+        { 2002, Class("FACTORY", "WORKING-STORAGE SECTION.|01 W PIC 9.|PROCEDURE DIVISION.|" + Method), "WORKING-STORAGE SECTION.", "DATA" },
+    };
+
+    [Theory]
+    [MemberData(nameof(OneHeaderAbsent))]
+    public void AnAbsentHeader_IsTheOneReport_InEverySourceElement(int introducedAt, string source, string line, string division)
+        => Assert.All(new[] { 85, 2002, 2014, 2023 }.Where(e => e >= introducedAt || introducedAt == 85), edition =>
+        {
+            string[] lines = source.Split('|');
+            var error = Assert.Single(RecoverySources.Errors(string.Join('\n', lines), edition), d => d.Code != "COBOL0902");   // SECTION 50 is of COBOL-85 alone
+            Assert.Equal($"COBOL5506 {line}", $"{error.Code} {lines[error.Location!.Value.Line]}");
+            Assert.Contains(division.Length == 0 ? "expected DIVISION" : $"the {division} DIVISION header is missing before", error.Message, StringComparison.Ordinal);
+        });
+
+    /// <summary>Words that begin a statement, or a name before one, stand after a period in these divisions too, and no header is absent.</summary>
+    [Theory]
+    [InlineData(85, "IDENTIFICATION DIVISION.|PROGRAM-ID. RAISE.|AUTHOR. MOVE ON. DISPLAY A.|SECURITY. MAIN. STOP RUN.|ENVIRONMENT DIVISION.|CONFIGURATION SECTION.|SOURCE-COMPUTER. FREE.|OBJECT-COMPUTER. VALIDATE.|PROCEDURE DIVISION.|P1.|DISPLAY \"RUNS\".|STOP RUN.|")]
+    [InlineData(2023, "IDENTIFICATION DIVISION.|PROGRAM-ID. MDO.|OPTIONS.|INITIALIZE ALL SECTION TO BINARY ZEROES.|PROCEDURE DIVISION.|DISPLAY \"RUNS\".|STOP RUN.|")]
+    [InlineData(2002, "IDENTIFICATION DIVISION.|PROGRAM-ID. MDQ IS PROTOTYPE.|PROCEDURE DIVISION.|END PROGRAM MDQ.|IDENTIFICATION DIVISION.|PROGRAM-ID. MDO.|PROCEDURE DIVISION.|DISPLAY \"RUNS\".|STOP RUN.|END PROGRAM MDO.|")]
+    public void AVerbInAnotherDivision_LacksNoHeader(int edition, string source)
+    {
+        var (ok, stdout, detail) = CompileAndRun(source.Replace('|', '\n'), edition);
+        Assert.True(ok, detail);
+        Assert.Equal("RUNS", stdout);
+    }
 
     /// <summary>The INITIALIZE clause of the OPTIONS paragraph names a section (§2023:11.9.10.2) and heads none.</summary>
     [Theory]

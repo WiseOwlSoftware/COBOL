@@ -1366,8 +1366,8 @@ reference formats, and the only place source comments are recognized. Its model:
   **What else a source forgot and its tokens prove** the stream carries the same way (`VirtualTokens`), put there by `NewParser`
   before the periods: the end marker of a class, interface, factory, object or method definition (`MissingEndMarkers`), the end
   marker of a program or function another unit follows (`MissingProgramMarkers`; reported by the passes that judge the units, to
-  which `EndMarkerCst.WrittenEnd` shows a virtual marker as none), and the ENVIRONMENT or DATA DIVISION header before a section of
-  that division (`MissingDivisionHeaders`). The parse meets no fault there and needs no recovery.
+  which `EndMarkerCst.WrittenEnd` shows a virtual marker as none), and the header of a division before its first section, statement,
+  procedure or method (`MissingDivisionHeaders`). The parse meets no fault there and needs no recovery.
   **The one half the pass cannot ask is the CONTINUATION line**: X3.23-1985 also requires "Area A of a
   continuation line must be blank" (§1985:IV.7.2.2; VCR row 7.35), the same
   `fixed-form-text-in-area-a-2002` row. A continued literal's tail is no token's start, and a resultant position has no
