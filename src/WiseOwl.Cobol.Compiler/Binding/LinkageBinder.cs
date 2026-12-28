@@ -307,7 +307,7 @@ internal sealed class LinkageBinder(DataBinder data)
         var header = program.procedureDivision() is { } pd
             ? ProcedureHeaderBinder.Bind(data, pd, _roots,
                 () => LinkageNames.SharedBy(data.ClaimScans, data.Symbols.Prototypes,
-                    [.. StorageClaimScan.DivisionsOf(program.environmentDivision(), program.dataDivision(), pd), .. program.nestedProgram()]),
+                    [.. StorageClaimScan.DivisionsOf(program.environmentDivision(), program.dataDivision(), pd)], program.nestedProgram()),
                 new ProcedureHeaderScreen(data.Edition, "PROCEDURE DIVISION"), method: false)
             : ProcedureHeader.None;
         foreach (var f in header.Formals)
@@ -594,18 +594,18 @@ internal sealed class LinkageBinder(DataBinder data)
     /// usage (<c>01 L USAGE BINARY-SHORT. 05 LA.</c>) still carries the elementary profile bind synthesized for it
     /// until §2023:13.18.60.4 GR1 sheds it, so at this point an <c>IsElementary</c> verdict alone would be wrong for
     /// such a group.</para>
-    /// <para>An addressed formal is not resident. ISO §2023:8.4.3.11.3 SR1 admits a linkage-section item
+    /// <para>An addressed formal is not resident, one of varying length apart. ISO §2023:8.4.3.11.3 SR1 admits a linkage-section item
     /// as identifier-1 of ADDRESS OF, and §2023:8.4.3.11.4 GR1 makes the result "the address of identifier-1": an address
     /// the BASED machinery dereferences to a StorageCell, which a carrier accessor does not have; so an addressed formal
     /// is an AREA formal and its address is the argument's (§2023:14.2.3 GR8).</para>
-    /// <para>Nor is a formal the element passes on BY REFERENCE, whole or in part. What it is passed to may lay any description over it, and only a cell can hold them all: an
+    /// <para>Nor, with the same exception, is a formal the element passes on BY REFERENCE, whole or in part. What it is passed to may lay any description over it, and only a cell can hold them all: an
     /// argument that came BY CONTENT or BY VALUE has none, so the formal takes a cell of its own (§2023:14.2.3 GR9, GR10: the allocated record), and the formals of the next
-    /// activation are laid over that. A formal of varying length has no positions a cell can be made for when it is
-    /// declared: it stays with its carrier, and the area of its record is taken at run time (<c>TextViews.RecordArea</c>).</para></summary>
+    /// activation are laid over that.</para>
+    /// <para>A formal of varying length has as many positions as its argument (§2023:13.18.2.4 GR1), so no cell can be made for it when it is declared: it stays with its
+    /// carrier, whatever is done with it, and an address or a forward takes the area of its argument or of its record at run time (<c>TextViews.RecordArea</c>).</para></summary>
     internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, SharedNames shared) =>
         item.Children.Count == 0 && item.IsElementary && item.Pic is { IsFloat: false }
-        && !shared.Addresses(item)
-        && !(shared.Passes(item) && !item.IsAnyLength && !item.IsDynamicLength && DataBinder.CellCanCarry(item))
+        && (item.IsAnyLength || item.IsDynamicLength || !shared.Addresses(item) && !(shared.Passes(item) && DataBinder.CellCanCarry(item)))
         && !LinkageNames.IsRedefinedAmong(item, linkageRoots);
 
 }

@@ -84,7 +84,7 @@ public sealed partial class DataBinder
         int constantTier = Symbols.Constants.IsDeclaredConstant(name) ? 0 : Symbols.Constants.InheritedConstantDepthOf(name);
         int dataItems = Symbols.IdentifyDataName(written, report: false)
             .Where(d => State.Forest.DeclaringDepth(d) == constantTier).Count;
-        if (dataItems > 0 && _sharedSpellingReported.Add(reference.Node))
+        if (dataItems > 0 && (Edition.KeepsReports ? _sharedSpellingReported.Add(reference.Node) : !_sharedSpellingReported.Contains(reference.Node)))
         {
             var message = DiagnosticArms.UndefinedReference.EachNonUniqueUserDefinedName.With(reference.Text,
                 dataItems == 1 ? "a data item" : $"{dataItems} data items");

@@ -146,6 +146,7 @@ public sealed class HostLandingTests
             () => HostLanding.LandText("TOO LONG", 4, justified: false, boolean: false, "LK_REC", "LK-NAME"));
         Assert.Equal("LK_REC", e.ParamName);
         Assert.Contains("LK-NAME", e.Message);
+        Assert.Contains("a .NET host's argument is landed only when the landing loses nothing. (Parameter 'LK_REC')", e.Message);
         Assert.Equal("ABC", HostLanding.LandVariable("ABC", 5, boolean: false, "V", null));
         Assert.Equal(new string('X', 9000), HostLanding.LandVariable(new string('X', 9000), CobolArg.Unstated, false, "V", null));
         Refused(() => HostLanding.LandVariable("ABCDEF", 5, boolean: false, "V", null), "V");

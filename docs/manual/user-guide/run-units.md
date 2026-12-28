@@ -24,7 +24,7 @@ A program built by `cobol` and started with `dotnet program.dll`, or with `cobol
 
 A status value, when one is present, wins over ERROR and NORMAL: `STOP RUN WITH ERROR STATUS 0` ends with 0 and
 `STOP RUN WITH NORMAL STATUS 7` ends with 7. A main program's `GOBACK` takes the same phrases in COBOL 2023
-(`GOBACK WITH NORMAL STATUS 4` ends with 4). The status is an integer; an alphanumeric operand is read as the digits it holds (`STATUS "007"` is 7, `STATUS "ABEND"` is 0), a
+(`GOBACK WITH NORMAL STATUS 4` ends with 4). COBOL-85 has `STOP RUN` without these phrases. The status is an integer; an alphanumeric operand is read as the digits it holds (`STATUS "007"` is 7, `STATUS "ABEND"` is 0), a
 value beyond the 32-bit range is clamped to it, and a POSIX host keeps only the low 8 bits of what it receives
 (`STATUS 300` ends with 44). This is the determination for Annex A.1 item 192 in the conformance statement.
 

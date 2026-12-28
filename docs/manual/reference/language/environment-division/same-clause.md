@@ -64,6 +64,10 @@ A program may have several SAME clauses. Where a file may appear depends on its 
 
 - A SAME SORT AREA or SAME SORT-MERGE AREA clause names at least one sort or merge file
   ([§2023:12.4.6.4.3 SR8](../../../../standard/2023/clause-12/#12-4-6-4-3-sr8)).
+- Two files of one SORT or MERGE statement cannot be named in the same SAME SORT AREA or SAME SORT-MERGE AREA clause, so
+  a sort file cannot share one with its own USING or GIVING file. The [SORT](../../procedure-division/sort-statement/)
+  and [MERGE](../../procedure-division/merge-statement/) statements also limit the other SAME clauses
+  ([§2023:14.9.40.3 SR10](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr10), [§2023:14.9.24.3 SR11](../../../../standard/2023/clause-14-9-24/#14-9-24-3-sr11)).
 - When some files of a SAME AREA clause appear in a SAME RECORD AREA clause, all the files of that SAME AREA clause
   must appear in it. The SAME RECORD AREA clause may name other files too
   ([§2023:12.4.6.4.3 SR9](../../../../standard/2023/clause-12/#12-4-6-4-3-sr9)).

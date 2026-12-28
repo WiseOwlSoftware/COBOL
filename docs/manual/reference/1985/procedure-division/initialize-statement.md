@@ -16,7 +16,8 @@ alphabetic, alphanumeric and alphanumeric edited items to spaces, and numeric an
 a REPLACING phrase it stores a value of your choosing only in the items of the categories you name.
 
 A program uses INITIALIZE to clear a record or a table before it builds new contents, in place of a series of MOVE
-statements, one per elementary item. FILLER items, index data items and redefining items keep their contents.
+statements, one per elementary item. Elementary FILLER items, index data items
+and redefining items within a group keep their contents.
 <!-- /hand:purpose -->
 
 ## Syntax

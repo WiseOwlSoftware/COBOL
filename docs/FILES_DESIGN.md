@@ -146,10 +146,12 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   that word, in both the stream shape (a RECORD VARYING record-sequential file) and the store shape (relative and
   indexed — `StoredFrame`); the sort store holds it beside the record and an indexed record's frame in the prime tree carries it; a READ / RETURN hands it back
   in `RecordArea.Current` / `CobolSort.LastReturned`, written only through `NoteRecordRead` and the sort's RETURN. A record a SORT
-  or MERGE reads from a file of fixed-length records (D-FRA (vi)) has no table on the medium; `CobolSort.FixedFormRecord` gives it the
-  one its layout states, marked `RecordExtents.Padded` (the spaces that fill each component are padding, which the receiver drops), and
-  a run file and a frame keep that mark. `CobolSort.GivingForm` gives a returned record the form of a GIVING file that keeps
-  no table: the fixed form by the GIVING file's own layout, or the unpadded contiguous line.
+  or MERGE reads and that has no table on the medium takes one in `CobolSort.UsingRecord`, once, before any fill: from a file of
+  fixed-length records (D-FRA (vi)) the one its layout states, marked `RecordExtents.Padded` (the spaces that fill each component are padding, which the receiver drops;
+  a run file and a frame keep that mark), from any other file the one the take step of its READ gives. A record whose description is
+  not known (descriptions that divide it differently, or none with such an item) keeps where it ended before the fill of a sort file of fixed-length records
+  (`RecordExtents.End`), and each description divides the characters before that place. `CobolSort.GivingForm` gives a returned record the form of the GIVING file:
+  its table for a file that keeps one, the fixed form by the GIVING file's own layout, or the unpadded contiguous line.
   `CobolContiguousLayout` honours it only when `RecordExtents.Describes` accepts it — the receiving group's
   components at the same fixed-run offsets (§2023:8.5.1.12.2) and each within the record — so a
   record written through another description, or held where no frame exists (a LINE

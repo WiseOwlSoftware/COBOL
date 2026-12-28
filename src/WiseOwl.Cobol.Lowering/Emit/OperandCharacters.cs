@@ -74,8 +74,8 @@ internal sealed class OperandCharacters(NumericRenderer num)
             BoundComputedOperand { Expr: var register } when CounterRegisterDigits(register) is { } digits =>
                 Fields.UnsignedDigits(num.Render(register, ReceiverContext.None).Node, digits),
             // A function-identifier the binder folded into an arithmetic sum (FUNCTION LENGTH of a variable-length group, §2023:15.50.4 RV7), or the --permissive coercion of an
-            // arithmetic expression at a character position: the value's text, in the same form.
-            BoundComputedOperand { Expr: BoundBinary or BoundNegate or BoundPower or BoundHeldValue } sum => NumericValueText(sum.Expr, deSign),
+            // arithmetic expression at a character position, `(C)` and `(3)` among them (§2023:8.8.1.1): the value's text, in the same form.
+            BoundComputedOperand sum when sum.ExpressionAsWritten || sum.Expr is BoundBinary or BoundNegate or BoundPower or BoundHeldValue => NumericValueText(sum.Expr, deSign),
             BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, category ?? PicCategory.Alphanumeric)), b.Constant(Int, 1)),
             BoundBoolOperand bo => BooleanRenderer.Node(bo.Expr, num, sending),
             BoundStringLiteral s => b.Constant(Text, s.Value),

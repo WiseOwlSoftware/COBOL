@@ -284,7 +284,7 @@ internal sealed class ActivatedFormalEmitter
             var local = b.NewLocal($"__lc{f.Position}", new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [carrierType]));
             copyLocals[f] = local;
             yield return b.LocalDecl(local, b.Constant(local.Type, null));
-            guard = b.Logical(LogicalOp.AndAlso, guard, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolArgAdapt.Aliased, null, Args(b), position, b.Load(area))));
+            guard = b.Logical(LogicalOp.AndAlso, guard, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolArgAdapt.Aliased_CobolArgArray_Int32_ManagedPointer, null, Args(b), position, b.Load(area))));
             filled.Add(b.Do(b.Store(b.LocalAt(local), adopt)));
             copyCarrier = b.Load(b.LocalAt(local));
         }
@@ -365,7 +365,7 @@ internal sealed class ActivatedFormalEmitter
     private static EmitExpr ReturningDelivery(EmitBuilder b, TreeEmission tree, BoundaryImages images, ArgumentFacts facts, Place ret)
     {
         if (ret.DescribedItem is { } leafGroup && ActivationCrossing.LeafCarried(leafGroup) && facts.AreaNode(ret) is { } area)
-            return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturnArea, null, Ret(b), area, b.Constant(Int, leafGroup.ByteWidth), b.Constant(Int, CellComponents.PerOccurrence(leafGroup)));
+            return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturnArea, null, Ret(b), area, b.Constant(Int, leafGroup.ByteWidth), b.Constant(Int, CellComponents.HeldBy(leafGroup)));
         var atoms = facts.BoundaryAtomsNode(ret);
         if (ActivationCrossing.Of(ret) is CallCrossing.VarGroup)
             return b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_CobolVarGroup_GroupAtomArray, null, Ret(b),

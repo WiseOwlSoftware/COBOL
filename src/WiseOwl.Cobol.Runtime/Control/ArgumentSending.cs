@@ -20,7 +20,7 @@ internal static class ArgumentSending
     /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).</summary>
     internal static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null) => arg with
     {
-        // A cell that stated its own sending operand (SdidiValue) keeps it: its characters are the value's, not the cell's.
+        // A cell that stated its own sending operand (ComputedValue) keeps it: its characters are the value's, not the cell's.
         Sending = arg.Sending ?? arg.Carrier switch
         {
             // storageImage is stated when the value's usage is national or bit (a national or boolean function): its characters
@@ -105,10 +105,11 @@ internal static class ArgumentSending
     /// last digit stands left of the units, so its at most 34 digits always fit and the landing at the formal alone decides what a value past
     /// the formal's range keeps. The scale is capped at the 38 digits <see cref="CobolNum.Rescale"/> can still scale from; a value
     /// with more fraction digits keeps its characters exactly in <see cref="CobolArg.Sending"/>, which is stated here from the value itself
-    /// (<see cref="CobolDec.ToFunctionText"/>, the text a MOVE of the function's value sends) so the cell's cap never shows in
-    /// a character formal.</para></summary>
-    internal static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding)
+    /// (<see cref="CobolDec.ToFunctionText"/>, the text a MOVE of the function's value sends), and its value in <see cref="CobolArg.ComputeSent"/>, so the cell's cap shows
+    /// in no formal: 1.0E-50 reaches a floating-point one as 1.0E-50.</para></summary>
+    internal static CobolArg ComputedValue(CobolPassMode mode, CobolExact computed, SignEncoding signEncoding, CobolRounding? intermediateRounding)
     {
+        CobolDec value = computed.Image;
         if (value.IsNonFinite) return new CobolArg(mode, ManagedPointer<double>.Cell(value.ToDouble()), null);   // no digits to scale: a floating-point value
         int scale = Math.Min(-value.Exp, SdidiCellScaleCap);
         Int128 unscaled = value.ToUnscaledIntermediate(scale, CobolRounding.Truncation);
@@ -122,10 +123,13 @@ internal static class ArgumentSending
             ByteForm = NumericByteForm.Zoned,
             SignEncoding = signEncoding,
         };
-        return new CobolArg(mode, ManagedPointer<Int128>.Cell(unscaled), profile, Sending: NumericSending(unscaled, scale, value.ToFunctionText(deSign: true)));
+        return new CobolArg(mode, ManagedPointer<Int128>.Cell(unscaled), profile, Sending: NumericSending(unscaled, scale, value.ToFunctionText(deSign: true)))
+        {
+            ComputeSent = ManagedPointer<CobolExact>.Cell(intermediateRounding is { } rounding ? CobolExact.FromDec(value.ToSidiRounded(rounding)) : computed),
+        };
     }
 
-    /// <summary>The fraction digits the Int128 cell of <see cref="SdidiValue"/> can carry: the carrier's own 38 digits, the
+    /// <summary>The fraction digits the Int128 cell of <see cref="ComputedValue"/> can carry: the carrier's own 38 digits, the
     /// widest scale difference <see cref="CobolNum.Rescale"/> divides or multiplies by.</summary>
     private const int SdidiCellScaleCap = 38;
 }

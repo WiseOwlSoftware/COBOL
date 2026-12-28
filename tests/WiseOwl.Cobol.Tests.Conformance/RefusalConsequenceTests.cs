@@ -35,6 +35,63 @@ public sealed class RefusalConsequenceTests
             STOP RUN.
         """.ReplaceLineEndings("\n");
 
+    // ── A sequence whose order is not known, and a word that names an item although it is reserved ──────────────────────────
+
+    private static string Collated(string sequence, string alphabet) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P1.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        OBJECT-COMPUTER. X PROGRAM COLLATING SEQUENCE IS {sequence}.
+        SPECIAL-NAMES.
+            ALPHABET AB IS {alphabet}.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 XX PIC XX.
+           88 XX1 VALUES "z" THRU "a".
+           88 XX2 VALUES "9" THRU "0".
+        PROCEDURE DIVISION.
+        M0.
+            IF XX1 OR XX2 DISPLAY "A".
+            STOP RUN.
+        """.ReplaceLineEndings("\n");
+
+    /// <summary>§2023:13.18.63.3 SR26 b) asks whether a range ascends "when ... the runtime collating sequence is known". The sequence of a clause or an alphabet that was
+    /// refused, whole or in a part, is not known, so its refusal is the one message, and in a contained program too.</summary>
+    [Theory]
+    [InlineData("AB", "LATIN-9", "COBOL1907@7")]
+    [InlineData("AB", "\"z\" THRU \"a\" ALSO \"A\" \"9\" THRU \"0\"", "COBOL2242@7")]
+    [InlineData("AB", "\"z\" THRU \"a\" \"9\" THRU \"0\" \"9\"", "COBOL1906@7")]
+    [InlineData("AX", "\"z\" THRU \"a\" \"9\" THRU \"0\"", "COBOL5989@5")]
+    [InlineData("AB", "\"z\" THRU \"a\" \"9\" THRU \"0\"", "")]
+    [InlineData("AB", "NATIVE", "COBOL2961@11 COBOL2961@12")]
+    public void ARefusedCollatingSequence_IsTheOneMessage(string sequence, string alphabet, string expected) =>
+        Reports(expected, Collated(sequence, alphabet), 85, 2002, 2014, 2023);
+
+    /// <summary>The same for the alphabet a VALUE clause names itself (§2023:14.7.8 GR2).</summary>
+    [Theory]
+    [InlineData("LATIN-9", "COBOL1907@7")]
+    [InlineData("\"z\" THRU \"a\" ALSO \"A\"", "COBOL2242@7")]
+    [InlineData("\"z\" THRU \"a\"", "")]
+    public void ARefusedAlphabetOfAValueClause_IsTheOneMessage(string alphabet, string expected) =>
+        Reports(expected, Collated("AC", alphabet).Replace("SPECIAL-NAMES.", "SPECIAL-NAMES. ALPHABET AC IS NATIVE", StringComparison.Ordinal)
+            .Replace("VALUES \"z\" THRU \"a\".", "VALUES \"z\" THRU \"a\" IN AB.", StringComparison.Ordinal).Replace("\"9\" THRU \"0\".", "\"0\" THRU \"9\".", StringComparison.Ordinal), 2002, 2014, 2023);
+
+    /// <summary>An item whose name is a reserved word (§2023:8.3.2.1 SR1) is reported where it is declared. A reference to it is right, a subscripted one too, and the word is the
+    /// keyword wherever its statement or its phrase stands.</summary>
+    [Fact]
+    public void AReservedWordThatNamesATable_IsReportedAtItsDeclaration()
+    {
+        Reports("COBOL0901@6", Program("01 T.\n   05 FLOAT-INFINITY PIC X OCCURS 3 VALUE \"b\".\n01 X PIC X.",
+            "    MOVE FLOAT-INFINITY (1) TO X.\n    IF FLOAT-INFINITY (2) = \"b\" DISPLAY FLOAT-INFINITY (3)."), 2014, 2023);
+        Reports("COBOL0901@5 COBOL0901@6", Program("01 GOBACK PIC X.\n01 NULL PIC X.\n01 X PIC X.\n01 P USAGE POINTER.",
+            "    MOVE GOBACK TO X.\n    SET P TO NULL.\n    IF P = NULL GOBACK."), 2002, 2014, 2023);
+        Reports("COBOL0901@5 COBOL0901@6 COBOL0901@7", Program("01 RAISE PIC 9 VALUE 1.\n01 RESUME PIC 9 VALUE 2.\n01 EC PIC 9 VALUE 3.",
+            "    DISPLAY RAISE RESUME EC.\n    ADD RAISE TO EC RESUME."), 2002, 2014, 2023);
+        Reports("COBOL0901@6", Program("01 T.\n   05 COMMIT PIC X OCCURS 3.\n01 X PIC 9 VALUE 1.",
+            "    MOVE COMMIT (X + 1) TO X.\n    COMMIT.\n    DISPLAY \"A\" COMMIT (X)."), 2023);
+    }
+
     // ── The level-number (§2023:13.18.33.3 SR5: the values are 1 through 49, 66, 77 and 88; §1985:VI.5.7.3 SR3) ──────────────
 
     /// <summary>An entry whose level-number is not one has no place in the hierarchy, so F1 has no subordinate entry and its PICTURE is right.</summary>

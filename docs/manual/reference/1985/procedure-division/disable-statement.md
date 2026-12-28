@@ -90,7 +90,8 @@ every path the statement names was already as asked.
 
 DISABLE I-O TERMINAL closes the terminal's link to the MCS. A message the MCS already holds for the terminal is still
 received, and a message that `mcs.json` seeds for a terminal it defines disabled is received before any ENABLE
-(**D-85-MCS-SEEDED-DISABLED**). A SEND while the path is inactive is status 10 and is held until ENABLE.
+(**D-85-MCS-SEEDED-DISABLED**). A SEND through an input-output CD to a disabled terminal takes no action: the status key
+is 10, and the message is not kept for a later ENABLE.
 
 The password of a destination, source, queue or terminal is the `key` that `mcs.json` gives it. The KEY value and the
 password are compared as alphanumeric operands, the shorter extended with spaces. An endpoint with no `key` admits any

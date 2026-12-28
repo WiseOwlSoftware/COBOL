@@ -303,7 +303,9 @@ internal abstract class KeyedConnector : FileConnector
                 break;
         }
         FpiValid = mode is FileOpenMode.Input or FileOpenMode.IO;
-        if (Opened(mode) is { } unpositioned) return unpositioned;
+        // The position an OPEN takes from the file's records is read as a statement reads them: under the store mutex, page 2 first.
+        if (InStoreMutex(() => AttachedStore.File is { } file && file.Enter(exclusive: StoreHandleWritable) != StoreStatus.Ok
+                ? FileStatusCode.PermanentError : Opened(mode)) is { } unpositioned) return unpositioned;
         CarryKeptOver();   // the OPEN succeeded: what a CLOSE under commit control kept is this OPEN's now
         (_begunByOpen, _openChangedFile) = (null, false);   // the journal this OPEN began is the run unit's transaction now
         return status;
@@ -609,7 +611,7 @@ internal abstract class KeyedConnector : FileConnector
     private void CarryKeptHoldings(KeyedStore store)
     {
         var own = _storeHandle!.Regions;
-        store.HoldLivenessThrough(own);
+        if (CommitControlled) store.HoldLivenessThrough(own, from: _kept?.Endpoint);   // the CLOSE of any other connector gives its handle back while the transaction stands
         if (_kept is { Adopted: false } carried && Physical is { } physical)
             physical.Locks.Rehome(carried.Endpoint, own);
     }
@@ -710,7 +712,7 @@ internal abstract class KeyedConnector : FileConnector
         if (_kept is { Handle: { } kept } && _attached)
             InStoreMutex(() =>
             {
-                AttachedStore.HoldLivenessThrough(kept.Regions);
+                AttachedStore.HoldLivenessThrough(kept.Regions, from: _storeHandle?.Regions);
                 if (Physical is { } physical && _storeHandle is { } mine) physical.Locks.Rehome(mine.Regions, kept.Regions);
                 return StoreStatus.Ok;
             });
@@ -1090,6 +1092,14 @@ internal abstract class KeyedConnector : FileConnector
         reevaluate = false;
         return IdentityOf(recordId) is { } identity ? HoldingsGate(() => [TransactionKeys.Record(identity)], out reevaluate) : null;
     }
+
+    /// <summary>Whether a transaction other than this connector's own holds the record <paramref name="recordId"/> names: what a READ
+    /// ADVANCING ON LOCK passes over (§2023:14.9.30.4 GR22: <i>"the result of this READ statement is as if the locked record were read
+    /// and then the same READ statement were executed"</i>). The caller is inside the statement's entry, which settled every dead owner.</summary>
+    internal bool HeldByATransaction(string recordId) =>
+        HoldingsMayExist && IdentityOf(recordId) is { } identity && AttachedStore is var store
+        && store.HolderOf(TransactionKeys.Record(identity), out ulong owner) == StoreStatus.Ok
+        && owner != 0 && !(owner == store.Transaction && CommitControlled);
 
     /// <inheritdoc/>
     internal override bool HoldingsMayExist => AttachedStore.File is { } file && !file.Meta.HoldingsRoot.IsNone;

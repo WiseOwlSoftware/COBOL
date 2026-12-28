@@ -604,7 +604,9 @@ A size error is reported with the name of its condition and `(fatal)`, with chec
 
 <!-- hand:settings -->
 An [environment variable](../../user-guide/environment-variables/) of the runtime that holds a value it cannot read ends the run unit abnormally, with exit
-status 1, at the first statement that needs the setting. A default locale that is not available ends it before the first statement. Correct the value or remove the variable.
+status 1, at the first statement that needs the setting. A default locale that is not available, and a wrong value of
+`WISEOWL_COBOL_COLLATION_CACHE`, `WISEOWL_COBOL_COLLATION_CACHE_EVICTION` or `WISEOWL_COBOL_COLLATION_WARMUP`, end it before
+the first statement. Correct the value or remove the variable.
 <!-- /hand:settings -->
 
 <!-- generated:settings -->

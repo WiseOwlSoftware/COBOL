@@ -234,10 +234,25 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
     {
         private readonly List<(Action<Holder>? Hold, int Before, int After, object? Bound)> _operands = [];
         private readonly Dictionary<object, object> _held = new(ReferenceEqualityComparer.Instance);
+        private StorageOverlap.Operands? _stored;
+        private int _firstAfterAStore = int.MaxValue;
         private bool _settled;
 
         /// <summary>Bind the next sending operand.</summary>
         internal BoundOperand Operand(Func<BoundOperand> bind) => Take(bind, static (h, o) => h.Operand(o));
+
+        /// <summary>State that the statement stores into <paramref name="stored"/> while operands are still to be read, by the order its
+        /// own rules or our determination give (INSPECT §2023:14.9.22.4 GR19 and D-INS1, STRING D-STR1, UNSTRING D-UNS1). A data item that
+        /// may share storage with one of these is identified where it is written and not held: the statement takes its value at the item's
+        /// own turn, whatever stands after it and whatever checking is on. The storage is asked for when the sequence ends, so the
+        /// receiving operands may be written after the sending ones.</summary>
+        internal void ReadAtTheirTurnAfterStoresInto(IEnumerable<Place> stored) => _stored = new StorageOverlap.Operands(stored);
+
+        /// <summary>State that the operands bound from here on may be read after a store of the statement (<see cref="ReadAtTheirTurnAfterStoresInto"/>).</summary>
+        internal void StoresBegin() => _firstAfterAStore = _operands.Count;
+
+        private Place? ReadAtItsTurn(int at) =>
+            at >= _firstAfterAStore && _operands[at].Bound is BoundFieldOperand { Place: var place } && _stored?.MayShareStorage(place) == true ? place : null;
 
         /// <summary>Bind the next arithmetic operand.</summary>
         internal BoundExpr Expr(Func<BoundExpr> bind) => Take(bind, static (h, e) => h.Expr(e));
@@ -307,7 +322,8 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             for (int i = 0; i < last; i++)
             {
                 var holder = new Holder(owner, _operands[i].After + shift);
-                _operands[i].Hold?.Invoke(holder);
+                if (ReadAtItsTurn(i) is { } live) holder.Test(live);
+                else _operands[i].Hold?.Invoke(holder);
                 shift += holder.Added;
             }
         }

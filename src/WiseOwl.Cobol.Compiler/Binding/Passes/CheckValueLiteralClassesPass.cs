@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.18.63.3 SR7 VALUE-literal class screen. SR7 reads §2023:8.5.2.1 Table 2's class of a numeric-edited item, which is its usage
+/// The §2023:13.18.63.3 SR7 VALUE-literal class screen, and SR26 and SR27, which weigh the values of a condition-name against each other (<see cref="DataDescription.ConditionValueRules"/>). SR7 reads §2023:8.5.2.1 Table 2's class of a numeric-edited item, which is its usage
 /// ("Numeric-edited (if usage is display)" / "(if usage is national)"), so UsageInheritancePass must have settled §2023:13.18.60.4 GR1: an
 /// inherited usage has to give the same verdict as a written one, in both directions. The rule reaches format 2 as well, and the pass runs after
 /// ResolveTableValues, which drops a table VALUE clause that has no OCCURS to fill. Nothing later is needed: it reads declared shape only.
@@ -47,7 +47,6 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
     /// a national or bit group has an as-if PICTURE and was already screened at bind.</summary>
     private static void ScreenGroupConditionName(DataBinder binder, DataItem group, Condition88 cond)
     {
-        using var _ = binder.Edition.At(cond.DeclaredAt);
         var pic = CheckGroupValueDeclarationsPass.GroupSubjectPic(group);
         var subject = ValueSubject.ForConditionName(pic, binder.Edition.Edition);
         string where = cond.Name.Length == 0 ? $"the content-validation entry of the alphanumeric group item '{group.DisplayName}'"
@@ -100,12 +99,13 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
             foreach (var cond in item.Level88Entries)
             {
                 if (cond.ClonedFrom is not null) continue;
+                using var atEntry = binder.Edition.At(cond.DeclaredAt);
+                binder.ConditionValues.Check(cond);
                 if (cond.Parent.OperandPic is not { } cp)
                 {
                     if (!cond.Parent.IsElementary) ScreenGroupConditionName(binder, item, cond);
                     continue;
                 }
-                using var _ = binder.Edition.At(cond.DeclaredAt);
                 var condSubject = ValueSubject.ForConditionName(cp, binder.Edition.Edition);
                 foreach (var (literal, isFalseValue) in cond.WrittenLiterals)
                     binder.ValueLiterals.ScreenNumericEditedLiteralClass(cp, literal,

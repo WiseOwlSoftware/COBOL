@@ -1,0 +1,6 @@
+{
+  "name": "COBOL2793",
+  "twinOf": "DiagnosticCatalog.EndMarkerRule",
+  "template": "{0}",
+  "comment": "COBOL2793: an END METHOD, END FACTORY or END OBJECT that is missing before the end marker of a definition around it, the parse-layer twin of the other end-marker rules."
+}

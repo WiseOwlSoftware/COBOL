@@ -100,12 +100,8 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     }
 
     /// <summary>The family of a resultant, and whether its usage is a standard floating-point one.</summary>
-    private static (SumResultants Resultants, bool StandardFloat) FamilyOf(Receiver r) => r.Place.Item.Pic switch
-    {
-        { IsFloat: true } pic => (SumResultants.BinaryFloat, pic.FloatContentKind == FloatKind.Standard),
-        { IsFloatEdited: true } => (SumResultants.FloatEdited, false),
-        _ => (SumResultants.FixedPoint, false),
-    };
+    private static (SumResultants Resultants, bool StandardFloat) FamilyOf(Receiver r) =>
+        (NumericRenderer.ResultantsOf(r.Place.Item.Pic), r.Place.Item.Pic is { IsFloat: true, FloatContentKind: FloatKind.Standard });
 
     /// <summary>In-place arithmetic: each receiver ← receiver op the value <paramref name="initial"/> gives it, rounded by the receiver's ROUNDED mode
     /// (ISO §2023:14.7.4), under the statement's ON SIZE ERROR phrase if any. The initial evaluation itself is

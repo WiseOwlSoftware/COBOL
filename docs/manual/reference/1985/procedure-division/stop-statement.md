@@ -39,7 +39,7 @@ literal form is an obsolete element ([§1985:VI.6.24.1 p1](../../../../standard/
 **STOP RUN.** With the RUN phrase, the run unit ends and control goes to the operating system
 ([§1985:VI.6.24.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr1)). While STOP RUN executes, every file of the run unit that is still open is closed as
 if by a CLOSE statement with no optional phrases, and no USE procedure of those files runs
-([§1985:VI.6.24.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr2)). If the run unit has been receiving messages, the message control system removes
+([§1985:VI.6.24.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr2)). If the run unit has been accessing messages, the message control system removes
 from its queue any message the run unit received only in part, and any part of a message the run unit sent with a SEND
 statement but did not end with an EMI or EGI is purged ([§1985:VI.6.24.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-24-4-gr3)).
 

@@ -117,8 +117,10 @@ internal static class ConfigurationStep
         // OBJECT-COMPUTER … PROGRAM COLLATING SEQUENCE (§2023:12.3.6.4 GR9-GR11) and CHARACTER CLASSIFICATION (GR1, every
         // OBJECT-COMPUTER clause applies to the contained units)
         into.CollatingSequence = from.CollatingSequence;
+        into.CollatingRefused = from.CollatingRefused;
         into.Classification = from.Classification;
         into.NationalCollating = from.NationalCollating;
+        into.NationalCollatingRefused = from.NationalCollatingRefused;
         // REPOSITORY (§2023:12.3.8). The containee's own specifier wins on a name clash, TryAdd, the sibling posture, and the one
         // §2023:12.3.8.3 SR15 shape that matters here (the containee may re-specify a name the container also declares).
         // §2023:12.3.8.2's program-specifiers reach contained units on the same rule: §2023:12.3.8.4 GR10 scopes

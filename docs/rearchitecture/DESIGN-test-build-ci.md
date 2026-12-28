@@ -974,6 +974,17 @@ one route of every verb, so the exit status and both streams are the cold comman
   run.py reads the field, never the status: a refusal is NO VERDICT, never a compile's exit.
 - **Output is capped per request** at the `limit` the request names (run.py sends its `OUTPUT_LIMIT`, 64 MiB): a compile that prints without end is
   ended by the capture's refusal of the write and answered `overflowed`, as run.py ends a cold process there.
+- **A worker that ran out of memory is not used again.** The answer (status 71, below) carries `last` and the worker ends: a type whose
+  initializer ran out of memory stays failed for the life of its process. run.py starts another for the next request, and reads status 71
+  as no verdict (`crash-exit-codes`).
+
+**Out of memory (`Program.OutOfMemory`, `HostMemory`).** Several compilers at once on a machine whose commit limit other programs have used
+up fail wherever the next allocation happens to be. That is no defect of the pass: `cobol` prints one line, `cobol: out of memory: ...`,
+with exit status 71 (EX_OSERR). An allocation of the .NET runtime itself (a stack that grows, a method it compiles) that fails ends the
+process with "Stack overflow" or with nothing at all, and no handler sees it, so every phase asks first whether the host has 48 MB for it
+(`PhaseTimings.Begin`), and the deep stack commits its first 2 MB before the work starts. Measured with a job object that limits what one
+process may commit, 20 to 198 MB in steps of 2, three programs, `csharp` and `srm`, 540 compiles: each ended with its result or with status 71; without the
+question 7 of 100 ended the process in the runtime.
 
 **The harness.** The adapter's optional `compile-server` (`config.CompileServer`) names the worker's command and the operations it serves
 (WiseOwl: `{cobol} serve`, `compile` and `flag`, never `run`). `run.py` holds `--compile-workers` of them (default a quarter of `--jobs`, at

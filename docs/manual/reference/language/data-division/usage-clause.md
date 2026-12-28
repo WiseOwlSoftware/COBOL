@@ -283,7 +283,7 @@ WiseOwl COBOL fixes each representation the rules leave to the implementor. Only
   position, one UTF-16 code unit, most significant byte first.
 - **BINARY** and **COMPUTATIONAL** (**DOC-A.1-205**, **DOC-A.1-208**): a two's-complement integer of the unscaled
   value, most significant byte first. The width follows the digits of the PICTURE: 1 byte for 1 or 2 digits, 2 for 3 or
-  4, 4 for 5 to 9, 8 for 10 to 18, 16 for 19 to 38.
+  4, 4 for 5 to 9, 8 for 10 to 18, 16 for 19 to 31.
 - **PACKED-DECIMAL** (**DOC-A.1-215**): two digits per byte with the sign in the low half of the last byte (`C`
   positive, `D` negative, `F` unsigned). With WITH NO SIGN every half byte is a digit.
 - **BINARY-CHAR, -SHORT, -LONG, -DOUBLE** (**DOC-A.1-206**, **DOC-A.1-207**): 1, 2, 4 and 8 bytes, two's complement,

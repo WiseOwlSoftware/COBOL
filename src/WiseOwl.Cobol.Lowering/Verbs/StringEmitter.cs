@@ -104,6 +104,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         var inPlace = Places.StringReceiver(s.Into, NameStems.StringInto.At(id));
         // identifier-3 is "the receiving operand" (§2023:14.9.43.3 SR10) although its untouched positions are read below (GR7)
         body.AddRange(Places.ReferenceElements([s.Into], AccessDir.Receiving));
+        // D-STR3: the pointer is stored last, so a sending operand or delimiter in its storage holds the characters the earlier transfers wrote. The store ahead of a checked read,
+        // which lets a declarative see the pointer, is made only where no operand of the statement can read it.
+        bool pointerSeenByDeclaratives = s.Pointer is { } position && !new StorageOverlap.Operands(
+            s.Sendings.SelectMany(x => new[] { x.Value, x.Delimiter }).OfType<BoundFieldOperand>().Select(f => f.Place)).MayShareStorage(position);
         // Identifier-3 is stored once, so an object-property identifier-3 has its SET after that store
         // (ReceiverBracketEmitter.Receive), and not after the statement's ON OVERFLOW phrase bodies.
         body.AddRange(brackets.Receive(s.Into, null, () =>
@@ -141,13 +145,13 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
                 if (sendings[k].Checks.Count > 0)
                 {
                     // The operand's turn, when a character of it can be moved (GR8): the checked read of its content. The characters moved so far, and the
-                    // pointer they advanced (GR6), are stored first, so a declarative the check runs sees the statement as it stands. An object
-                    // property's SET still follows the one store its bracket makes.
+                    // pointer they advanced (GR6), are stored first, so a declarative the check runs sees the statement as it stands (the pointer unless an
+                    // operand reads its storage). An object property's SET still follows the one store its bracket makes.
                     var turn = ImmutableArray.CreateBuilder<EmitStmt>();
                     if (k > 0)
                     {
                         if (inPlace is null && !sendings[k].ReadsReceiver) turn.Add(StoreImage());
-                        if (s.Pointer is { } moved)
+                        if (pointerSeenByDeclaratives && s.Pointer is { } moved)
                             turn.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)),
                                 b.Block(numericStore.StoreArith(moved, new NumX(Load(ptr), 0), CobolRounding.Truncation))));
                     }
@@ -364,7 +368,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // acted upon; without an overlap that is "its value at the beginning plus the count". Stored before the pointer
         // so that, when both name one item, the pointer is the last value stored (D-UNS3; libcob cob_unstring_finish).
         if (s.Tallying is { } t)
-            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreSum(t, "+", new NumX(Load(tly), 0))));
+            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreSum(t, new NumX(Load(tly), 0))));
         // GR13: stored only when the pointer moved (as in STRING), so a pointer that
         // was out of range before any examination keeps its exact value.
         if (s.Pointer is { } p)

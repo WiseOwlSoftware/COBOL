@@ -436,17 +436,19 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// would wrap such a value silently, and §2023:14.9.28.3 SR4a admits an integer data item of up to 31 digits as the FROM operand, so the wrap is reachable from conforming source.
     /// Inside that success leg, when EC-RANGE-PERFORM-VARYING checking is enabled (§2023:14.9.28.4 GR3) and the FROM operand is a data item, the fatal EC is raised for a non-positive value
     /// (<see cref="RangeCheckedFrom"/>). GR3 governs FROM initialization only, so the BY/augment sites are unaffected; a literal FROM and an index-name FROM are out of GR3 scope.</para>
-    /// <para>A NUMERIC induction variable (§2023:14.9.28.3 SR2, the only other legal VARYING identifier) is a PICTURE store with its own §2023:14.7 size rules and has no index range, so it
-    /// keeps the plain store.</para></summary>
+    /// <para>A NUMERIC induction variable (§2023:14.9.28.3 SR2, the only other legal VARYING identifier) has no index range and takes the operand by the elementary MOVE
+    /// (<see cref="SetEmitter.Initialize"/>).</para></summary>
     private ImmutableArray<EmitStmt> InitVaryingTarget(PerformVarying v, VaryingLevel lv)
     {
         var output = new List<EmitStmt>();
-        NumX from = RenderPerEvaluation(lv.From, output);
-        if (lv.Var is not SetIndexTarget)
+        var from = OperandAtOperation(lv.From, output);
+        if (lv.Var is SetPlaceTarget { Place: var variable })
+        {
             // GR12: identified as it is set; the setting operation only stores the variable, so an object property's GET is not invoked for it (§2023:8.4.3.9.4 GR2, GR3)
-            output.AddRange(brackets.Receive(lv.Var, () => set.StoreSetTarget(lv.Var, from), storesOnly: true));
+            output.AddRange(brackets.Receive(variable, null, () => set.Initialize(variable, lv), storesOnly: true));
+        }
         else
-            output.AddRange(SetNodes.Landed(ctx, num, from, "PERFORM VARYING index-name FROM", (b, places, landed) =>
+            output.AddRange(SetNodes.Landed(ctx, num, num.RenderOperandLike(from), "PERFORM VARYING index-name FROM", (b, places, landed) =>
                 [.. RangeCheckedFrom(b, v, lv, landed), SetNodes.Occurrence(b, places, lv.Var, landed)]));
         return [.. output];
     }
@@ -466,12 +468,12 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     private ImmutableArray<EmitStmt> Augment(VaryingLevel lv)
     {
         var output = new List<EmitStmt>();
-        NumX by = RenderPerEvaluation(lv.By, output);
-        output.AddRange(brackets.Receive(lv.Var, () => set.AugmentSetTarget(lv.Var, down: false, by, "PERFORM VARYING")));
+        var by = OperandAtOperation(lv.By, output);
+        output.AddRange(brackets.Receive(lv.Var, () => set.AugmentSetTarget(lv.Var, by, "PERFORM VARYING")));
         return [.. output];
     }
 
-    /// <summary>Render a varying-phrase operand at the setting or augmenting operation that reads it, placing any function activations it carries as STATEMENTS immediately before that
+    /// <summary>A varying-phrase operand at the setting or augmenting operation that reads it, placing any function activations it carries as STATEMENTS immediately before that
     /// operation (into <paramref name="before"/>), ISO §2023:14.9.28.4 GR12: "Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and index-name-4
     /// is done each time the content of the data item referenced by the identifier or the index referenced by the index-name is used in a setting or augmenting operation", and
     /// §2023:8.4.3.2.4 GR1/GR6a makes a function-identifier's value "determined when the function is referenced at runtime".
@@ -479,11 +481,11 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// in a C# loop header where no statement can precede it per iteration; every site that calls this method is a statement position, so the activations are emitted directly. Both go
     /// through the one statement emitter, and in both a condition an activation propagates leaves through the PERFORM's <c>BoundActivationSite</c>. Each of the three call sites emits the
     /// activations exactly once per operation, because each renders the operand exactly once.</para></summary>
-    private NumX RenderPerEvaluation(BoundExpr e, List<EmitStmt> before)
+    private BoundExpr OperandAtOperation(BoundExpr e, List<EmitStmt> before)
     {
-        if (e is not BoundPerEvaluationExpr w) return num.RenderOperandLike(e);
+        if (e is not BoundPerEvaluationExpr w) return e;
         foreach (var activation in w.Steps) before.AddRange(statements.EmitStatement(activation).Statements);
-        return num.RenderOperandLike(w.Inner);
+        return w.Inner;
     }
 
     /// <summary>The TIMES count as a <c>long</c> (§2023:14.9.28.4 GR7, determined once), narrowed only through the saturating <c>CobolNum.Position</c> (a plain cast would wrap 2^64 + 1 to one

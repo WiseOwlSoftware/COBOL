@@ -104,12 +104,12 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // the CURRENT RECORD itself (RecordArea.CurrentRecord, the record as the as-if READ obtained it, truncated to
             // the USING file's maximum, and whole when a variable-length record reaches past
             // the character area, determination D-FRA). Either arm releases it with its division (TransferRecord, D-FRA (v)): the
-            // extent table it was read with, or, from a file of fixed-length records, the places its fixed form gives the items; the
-            // fill of the fixed arm stands past the last item. So a variable-length record crosses the sort exactly as it crossed the file.
+            // extent table it was read with, the places the fixed form of a file of fixed-length records gives the items, or, from a file that keeps
+            // neither, the places the take step of the READ finds them at (CobolSort.UsingRecord); the fill of the fixed arm stands past the last item. So a variable-length record crosses the sort exactly as it crossed the file.
             var (min, max) = ReleaseReturnEmitter.RecordRange(varying, sdWidth);
             var release = RuntimeRefs.CobolSort.Release;
-            EmitExpr Current() => RecordLayouts(input) is { Length: > 0 } layouts && input.FixedFormRecords
-                ? b.Call(RuntimeRefs.CobolSort.FixedFormRecord, null, Key(input), b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, layouts))
+            EmitExpr Current() => RecordLayouts(input) is { Length: > 0 } layouts
+                ? b.Call(RuntimeRefs.CobolSort.UsingRecord, null, Key(input), b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, layouts), b.Constant(Flag, input.FixedFormRecords))
                 : b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input));
             EmitExpr Sent() => varying is not null ? Current()
                 : b.Call(RuntimeRefs.CobolSort.FillTo, null, Current(), b.Constant(Int, sdWidth), ShortRecordFillNational(input, Current()));
@@ -227,14 +227,14 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // file has no fixed length to fill to; a LINE SEQUENTIAL file's records are written without trailing
             // spaces (§2023:14.9.51.4 GR21), so the connector's own fit-and-trim owns its shape. Neither file keeps an extent
             // table, so a record that holds items of varying length takes the form those files hold it in (D-FRA (vi), (x)).
-            // The record goes to a file of variable-length records as it was released, with its extent table (D-FRA (v)).
+            // The record goes to a file of variable-length records as it was released, with its extent table (D-FRA (v)), or with the one
+            // the descriptions give a record released without (CobolSort.GivingForm).
             bool line = output.Organization == FileOrganization.LineSequential, filled = !output.RecordSizeVaries && !line;
-            var layouts = filled || line ? RecordLayouts(output).AddRange(RecordLayouts(sdFile)) : [];
-            if (filled || layouts.Length > 0)
-                record.Add(b.Commented(b.Do(b.Store(b.LocalAt(tmp), b.Call(RuntimeRefs.CobolSort.GivingForm, null, b.Load(b.LocalAt(tmp)),
-                    b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, layouts), b.Constant(Int, line ? -1 : output.RecordWidth),
-                    line ? b.Constant(Flag, false) : ShortRecordFillNational(output, b.Load(b.LocalAt(tmp)))))),
-                    "GR16 / MERGE GR13 — the short-record fill"));
+            record.Add(b.Commented(b.Do(b.Store(b.LocalAt(tmp), b.Call(RuntimeRefs.CobolSort.GivingForm, null, b.Load(b.LocalAt(tmp)),
+                b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, RecordLayouts(output)), b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, RecordLayouts(sdFile)),
+                b.Constant(Int, line ? -1 : filled ? output.RecordWidth : 0),
+                filled ? ShortRecordFillNational(output, b.Load(b.LocalAt(tmp))) : b.Constant(Flag, false)))),
+                "GR16 / MERGE GR13 — the form of the GIVING file"));
             var write = RuntimeRefs.CobolFile.WriteShared;
             var types = write.Definition.ParameterTypes;
             record.Add(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),

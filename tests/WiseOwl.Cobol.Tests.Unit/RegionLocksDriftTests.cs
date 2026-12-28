@@ -839,4 +839,18 @@ public sealed class RegionLocksDriftTests
         using var back = HostRegionLocks.Open(stream.SafeFileHandle, site.File, writable: true);
         Assert.Equal(ReferenceEquals(HostRegionLocks.HostOfThisProcess, HandleRegionLocks.Host), back is HandleRegionLocks);
     }
+
+    /// <summary>The bytes of records whose identities are consecutive numbers are consecutive, so a run unit that holds the lock of every record it read holds one range, which Linux
+    /// keeps as one entry of the list it walks at every request: 20,000 records leave no more entries than there are counts of digits. Distinct identities have distinct bytes.</summary>
+    [Fact]
+    public void ConsecutiveRecords_AreLockedInConsecutiveBytes()
+    {
+        var bytes = Enumerable.Range(1, 20_000).Select(n => HostRegionLocks.RecordLockByte(n.ToString(System.Globalization.CultureInfo.InvariantCulture))).ToList();
+        Assert.Equal(5, 1 + bytes.Zip(bytes.Skip(1)).Count(pair => pair.Second != pair.First + 1));   // 1-9, 10-99, 100-999, 1000-9999, 10000-20000
+        var keys = Enumerable.Range(0, 20_000).Select(n => HostRegionLocks.RecordLockByte("CUST" + n.ToString("D9", System.Globalization.CultureInfo.InvariantCulture))).ToList();
+        Assert.Equal(1, 1 + keys.Zip(keys.Skip(1)).Count(pair => pair.Second != pair.First + 1));
+        string[] others = ["", "A", "B", "A1", "A01", "1A", "1", "01", "1 ", "0", "1000000", "2000000", "123456789012345678901"];
+        Assert.Equal(others.Length, others.Select(HostRegionLocks.RecordLockByte).Distinct().Count());
+        Assert.All(bytes.Concat(keys).Concat(others.Select(HostRegionLocks.RecordLockByte)), b => Assert.True(HostRegionLocks.IsRecordLockByte(b)));
+    }
 }

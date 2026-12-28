@@ -102,8 +102,10 @@ def resolve(from_url: str, link: str) -> str:
 
 
 def heading_slug(heading: str) -> str:
+    """The id the site gives a heading. Outside code its typography makes a dash of `--`, and an id holds no dash."""
     out = []
-    for c in heading.replace("`", "").lower():
+    prose = "".join(part if i % 2 else re.sub(r"-{2,}", "", part) for i, part in enumerate(heading.split("`")))
+    for c in prose.lower():
         if c.isalnum() or c in "-_":
             out.append(c)
         elif c == " ":
@@ -446,6 +448,7 @@ def self_test() -> list[str]:
         ("a link without its slash is a finding", len(link_findings({"x.md": "[a](gone)"}, manual, std)), 1),
         ("a missing heading is a finding", len(link_findings({"index.md": "[a](#nope)"}, manual, std)), 1),
         ("an HTML id is an anchor", anchors_of('<a id="vi-6-19"></a>x'), {"vi-6-19"}),
+        ("an option's heading has an id without its dashes", anchors_of("### --flag-extensions\n"), {"flag-extensions"}),
         ("an appendix page's anchors are the ids and headings it carries",
          standard_anchors({"standard/2023/index.md": "## Contents\n", "standard/2023/clause-6.md": '<a id="s-6"></a>x'}),
          {"standard/2023/": {"contents"}, "standard/2023/clause-6/": {"s-6"}}),

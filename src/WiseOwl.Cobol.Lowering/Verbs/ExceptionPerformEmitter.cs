@@ -95,7 +95,8 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
     /// (fall to the USE declaratives). The tier is the bound operand's and the test is <see cref="ExceptionSelectionEmitter"/>'s,
     /// the one renderer the USE <c>__EcDispatch</c> selector shares. An EC-ALL operand is the catch-all (its
     /// <c>true</c> test makes a following OTHER/NoHandler unreachable, so it terminates the body). Every handler runs with its
-    /// WHEN COMMON (imp-4) via <c>__RunF3</c>.</summary>
+    /// WHEN COMMON (imp-4) via <c>__RunF3</c>. An exception object, whose exception-name is null, goes past the operands, an EC-ALL one included: no exception-name is
+    /// associated with it (§2023:14.6.13.1.1), and WHEN OTHER takes it (GR18).</summary>
     private Lambda Matcher(EmitBuilder b, TreeEmission tree, BoundExceptionPerform p)
     {
         var self = tree.Self;
@@ -126,7 +127,13 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
         // the unit's __RunF3, or an object-oriented method's own local function (§2023:14.9.28.4 GR19)
         EmitExpr RunF3(int pc) => dispatch.UseMachineryCall(b, self, "__RunF3", [IntT, IntT, IntT, IntT], IntT,
             b.Constant(IntT, HandlerUseId(pc)), b.Constant(IntT, pc), b.Constant(IntT, cu), b.Constant(IntT, cpc));
+        // WHEN OTHER (imp-3) rides the same __RunF3 return path as a named WHEN. GR18 prints two sentences naming
+        // different destinations after imp-3; GR20 ("the processing in General rules 17, 18, and 19") settles it - a
+        // nonfatal condition resumes in place, a fatal one terminates - so there is one destination rule, not one per
+        // arm (docs/conformance D-PERFORM-WHEN-OTHER). No WHEN and no OTHER selects: fall to __EcDispatch (USE), GR17's tail.
+        EmitStmt Other() => b.Return(p.OtherPc is int opc ? RunF3(opc) : b.Constant(IntT, DispatchResult.NoHandler));
         var body = new List<EmitStmt>();
+        if (arms.Count > 0) body.Add(b.If(b.IsNull(Ec()), b.Block(Other())));   // an exception object (docs/conformance D-PERFORM-WHEN-OTHER-OBJECT)
         foreach (var arm in arms)
         {
             if (arm.Tier == ExceptionSelectionTier.EcAll)
@@ -136,19 +143,13 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             }
             body.Add(b.If(arm.Test(), b.Block(b.Return(RunF3(arm.Imp2Pc)))));
         }
-        // WHEN OTHER (imp-3) rides the same __RunF3 return path as a named WHEN. GR18 prints two sentences naming
-        // different destinations after imp-3; GR20 ("the processing in General rules 17, 18, and 19") settles it - a
-        // nonfatal condition resumes in place, a fatal one terminates - so there is one destination rule, not one per
-        // arm (docs/conformance D-PERFORM-WHEN-OTHER).
-        body.Add(p.OtherPc is int opc
-            ? b.Return(RunF3(opc))
-            : b.Return(b.Constant(IntT, DispatchResult.NoHandler)));   // no WHEN/OTHER selects → fall to __EcDispatch (USE), GR17 tail
+        body.Add(Other());
         return MatcherLambda(b, body);
     }
 
     /// <summary>The matcher's lambda over its two delegate parameters, <c>Func&lt;string, string?, int&gt;</c>; it binds <c>this</c>, whose <c>__RunF3</c> (or the method's) it calls.</summary>
     private static Lambda MatcherLambda(EmitBuilder b, List<EmitStmt> body) =>
-        b.Lambda(null, [b.Stamp(new ParameterDecl("__ec", Str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__f", Str, Nullability.Nullable, null))], b.Block([.. body]),
+        b.Lambda(null, [b.Stamp(new ParameterDecl("__ec", Str, Nullability.Nullable, null)), b.Stamp(new ParameterDecl("__f", Str, Nullability.Nullable, null))], b.Block([.. body]),
             new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Str, IntT]), isStatic: false);
 
     /// <summary>The <c>__useActive</c> re-entrancy-array id of an appended handler pc, its slot sits above the

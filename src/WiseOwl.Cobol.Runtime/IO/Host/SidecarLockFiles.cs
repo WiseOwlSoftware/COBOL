@@ -195,22 +195,25 @@ internal static class SidecarLockFiles
     /// <summary>Remove the lock file <paramref name="path"/> so that no prober ever meets it DELETE-PENDING (class
     /// remarks): where share modes are mandatory it is renamed to a retired name first, which keeps every open handle
     /// (a holder's own, a tester's probe) and takes the name out of every tester's reach, and the retired name is then
-    /// deleted; elsewhere it is deleted. A file another tester retired first is simply gone.</summary>
-    internal static void Retire(string path)
+    /// deleted; elsewhere it is deleted. A file another tester retired first is simply gone. Returns whether this call took the
+    /// name: a caller that asks again after it did would ask about whatever has the name by then.</summary>
+    internal static bool Retire(string path)
     {
-        if (!HostFile.ShareModesAreMandatory) { TryDelete(path); return; }
+        if (!HostFile.ShareModesAreMandatory) return TryDelete(path);
         string retired = Path.Combine(Path.GetDirectoryName(path)!, RetiredPrefix + Guid.NewGuid().ToString("N"));
         try { File.Move(path, retired); }
-        catch (IOException) { return; }                    // gone already: another tester retired it, or the directory went
-        catch (UnauthorizedAccessException) { return; }    // not ours to rename: left for its owner's CLOSE
-        TryDelete(retired);                                // delete-pending while a handle lives, under a name nobody probes
+        catch (IOException) { return false; }                    // gone already: another tester retired it, or the directory went
+        catch (UnauthorizedAccessException) { return false; }    // not ours to rename: left for its owner's CLOSE
+        TryDelete(retired);                                      // delete-pending while a handle lives, under a name nobody probes
+        return true;
     }
 
-    internal static void TryDelete(string path)
+    internal static bool TryDelete(string path)
     {
         try { File.Delete(path); }
-        catch (IOException) { }                    // held by a tester (Windows), or the directory is gone: the next tester reaps it
-        catch (UnauthorizedAccessException) { }    // not ours to delete: left for its owner's CLOSE
+        catch (IOException) { return false; }                    // held by a tester (Windows), or the directory is gone: the next tester reaps it
+        catch (UnauthorizedAccessException) { return false; }    // not ours to delete: left for its owner's CLOSE
+        return true;
     }
 
     /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
@@ -285,9 +288,9 @@ internal static class SidecarLockFiles
         {
             if (_stream is not { } held) return;
             _stream = null;
-            Retire(_path);    // the name goes first: see the class remarks
+            bool taken = Retire(_path);     // the name goes first: see the class remarks
             held.Dispose();
-            Retire(_path);    // a name the first Retire could not take (the host refused the rename) goes once nothing holds it
+            if (!taken) Retire(_path);      // a name the host would not take from its holder goes once nothing holds it
             RetireDirectory(directory);
         }
 

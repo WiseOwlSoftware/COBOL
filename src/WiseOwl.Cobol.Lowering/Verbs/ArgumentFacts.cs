@@ -100,7 +100,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         // a dynamic-length elementary item has no character position either: its content is the component its window names
         if (view.Coding is DynSlotWindow d)
         {
-            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)));
+            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)), b.PropertyInit(RuntimeRefs.CellPointer.Component, b.Constant(new PrimitiveType(Primitive.Boolean), true)));
         }
         // the description of a based item may be wider than the storage at its address, so the cell's end does not say what the argument occupies: its own width does
         if (extent is null && start is null && view.ViewItem.Root.IsBased) extent = b.Constant(Int, view.Width);

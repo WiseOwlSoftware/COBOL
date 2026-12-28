@@ -91,8 +91,8 @@ statements that follow. The comparison uses data-name-1 when the KEY phrase is w
 the prime record key when it is not ([§1985:IX.4.7.4 GR12](../../../../standard/1985/section-ix/#ix-4-7-4-gr12)).
 
 The comparison is made on the ascending key of reference, in the collating sequence of the file. When the two operands
-differ in length, the longer is treated as truncated on the right to the length of the shorter, so a short data item
-selects every record whose key begins with its value. All other rules for comparing nonnumeric operands apply. The file
+differ in length, the longer is treated as truncated on the right to the length of the shorter, so with
+EQUAL a short data item finds the first record whose key begins with its value. All other rules for comparing nonnumeric operands apply. The file
 position indicator is set to the key of reference value of the first record that satisfies the comparison. If no
 record does, the invalid key condition exists and the START is unsuccessful ([§1985:IX.4.7.4 GR4](../../../../standard/1985/section-ix/#ix-4-7-4-gr4)).
 

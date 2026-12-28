@@ -57,11 +57,13 @@ public sealed class PerformFrameStack(IActivationIdentity activations)
     /// exception raised inside a selected (outer) handler is not re-caught by a skipped inner frame whose imp-1 is
     /// suspended. When no frame matches, returns <see cref="DispatchResult.NoHandler"/> (the protocol's one "nothing
     /// selected" value) and the caller falls to the USE dispatch (<c>__EcDispatch</c>), GR17's
-    /// "otherwise" tail.</summary>
-    /// <param name="ec">The exception-name that is raised.</param>
+    /// "otherwise" tail.
+    /// <para>An exception object is an exception condition too (§2023:14.6.13.1.1), so it goes the same way: with no exception-name, it is
+    /// taken by the closest WHEN OTHER (docs/conformance D-PERFORM-WHEN-OTHER-OBJECT).</para></summary>
+    /// <param name="ec">The exception-name that is raised, or null for an exception object.</param>
     /// <param name="file">The file-name of an EC-I-O condition, or null.</param>
     [GeneratedCodeCallable]
-    public int RunTopFrame(string ec, string? file)
+    public int RunTopFrame(string? ec, string? file)
     {
         var marked = new List<PerformFrame>(4);   // per-raise (the EC path is rare); re-entrancy-safe
         long running = activations.CurrentActivation;

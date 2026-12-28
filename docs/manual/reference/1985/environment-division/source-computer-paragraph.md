@@ -57,8 +57,9 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DOC-A.1-198** (system-names): a computer-name is any COBOL word of up to 30 characters that is not all digits. It
-identifies nothing: WiseOwl COBOL compiles on whatever computer runs the compiler, whether the name is written or not.
+**DOC-A.1-198** (system-names): a computer-name is any COBOL word of up to 30 characters that is not all digits and
+is not one of WiseOwl COBOL's implementor-names, such as `CONSOLE`, `DISK` or `PRINTER`
+([COBOL7624](../../../../reference/diagnostics/cobol7624/)). It identifies nothing: WiseOwl COBOL compiles on whatever computer runs the compiler, whether the name is written or not.
 
 **D-DEBUG**: a debugging line is compiled as source when the SOURCE-COMPUTER paragraph of its program says WITH
 DEBUGGING MODE, and as a comment otherwise. The clause applies to its program and the programs contained in it, never

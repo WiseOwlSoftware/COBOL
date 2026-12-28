@@ -204,4 +204,51 @@ public sealed class CompileWorkerTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>A compiler with a heap too small for the work says that it is out of memory, with status 71, on every back end and at every size of the heap: never an internal compiler
+    /// error and never nothing. The limit is the .NET runtime's own setting, so the machine's memory does not matter.</summary>
+    [Theory]
+    [InlineData("csharp", 8)]
+    [InlineData("csharp", 12)]
+    [InlineData("srm", 8)]
+    [InlineData("srm", 12)]
+    [InlineData("cecil", 12)]
+    public void ACompileWithoutMemory_SaysSo_WithStatus71(string backend, int megabytes)
+    {
+        string work = ScratchDirectory.Create("nomemory");
+        try
+        {
+            File.WriteAllText(Path.Combine(work, "p.cob"), Probe);
+            var limited = Cobol(work, [.. Compile, "--backend", backend]);
+            limited.Environment["CN-WORKER-PROBE"] = "42";
+            limited.Environment["DOTNET_GCHeapHardLimit"] = $"0x{megabytes * 1024 * 1024:X}";
+            var run = ProcessObserver.ObserveOrThrow(limited);
+            Assert.True(run.ExitCode == 71, $"exit {run.ExitCode}:\n{run.Stdout}\n{run.Stderr}");
+            Assert.StartsWith("cobol: out of memory: ", run.Stderr, StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(work, "p.dll")));
+        }
+        finally { ScratchDirectory.Remove(work); }
+    }
+
+    /// <summary>A worker that ran out of memory answers the request with status 71 and <c>last</c>, and ends: what a type initializer that failed would make of the next request says nothing of its
+    /// source.</summary>
+    [Fact]
+    public void AWorkerWithoutMemory_AnswersThatItIsItsLast_AndEnds()
+    {
+        string work = ScratchDirectory.Create("nomemoryworker");
+        try
+        {
+            File.WriteAllText(Path.Combine(work, "p.cob"), Probe);
+            var limited = Cobol(work, "serve");
+            limited.Environment["DOTNET_GCHeapHardLimit"] = "0xC00000";
+            var run = ProcessObserver.ObserveOrThrow(limited, Request(Compile, work, Env(("CN-WORKER-PROBE", "42"))) + "\n" + Request(Compile, work, Env(("CN-WORKER-PROBE", "42"))) + "\n",
+                ObservationBudget.For(ObservationBudget.UnitMs, children: 0, parallel: 1, "one warm compile worker with a small heap"));
+            Assert.Equal(0, run.ExitCode);
+            string answer = Assert.Single(run.Stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries));
+            using var doc = JsonDocument.Parse(answer);
+            Assert.Equal(71, doc.RootElement.GetProperty("exit").GetInt32());
+            Assert.True(doc.RootElement.GetProperty("last").GetBoolean());
+        }
+        finally { ScratchDirectory.Remove(work); }
+    }
 }

@@ -22,6 +22,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// of the list are integers this compiler adds exactly in any case.</para>
 /// <para>The entries here are the only sums of the two statements, of each pair of their CORRESPONDING phrase (§2023:14.9.2.4 GR5:
 /// "separate ADD statements") and of a SUM counter (§2023:13.18.54.4 GR3: "consistent with the general rules of the ADD statement").
+/// The increments of other statements (<c>NumericStoreEmitter.StoreSum</c>) are sums of an ADD too.
 /// Under a decimal engine the rule does not apply and the operation is the engine's.</para>
 /// </summary>
 internal sealed partial class NumericRenderer
@@ -38,6 +39,10 @@ internal sealed partial class NumericRenderer
         using var unit = OpenUnit();
         return unit.Evaluated(form(this, ReadOperands(operands, rcv), rcv, resultants));
     }
+
+    /// <summary>The family a sum's resultant of the description <paramref name="pic"/> is of.</summary>
+    public static SumResultants ResultantsOf(PicInfo? pic) =>
+        pic is { IsFloat: true } ? SumResultants.BinaryFloat : pic is { IsFloatEdited: true } ? SumResultants.FloatEdited : SumResultants.FixedPoint;
 
     /// <summary>What an ADD or SUBTRACT makes of its operands as they were read (<see cref="Total"/>, <see cref="Remainder"/>).</summary>
     public delegate NumX SumForm(NumericRenderer num, IReadOnlyList<SumRead> operands, in ReceiverContext rcv, SumResultants resultants);

@@ -35,7 +35,9 @@ description entry ([§1985:X.4.6.3 SR1](../../../../standard/1985/section-x/#x-4
 
 **Names.** In one Data Division, two data description entries with the same data-name do not both have GLOBAL
 ([§1985:X.4.6.3 SR2](../../../../standard/1985/section-x/#x-4-6-3-sr2)). When the SAME RECORD AREA clause names several files, neither their file description entries nor
-their record description entries have GLOBAL ([§1985:X.4.6.3 SR3](../../../../standard/1985/section-x/#x-4-6-3-sr3)).
+their record description entries have GLOBAL ([§1985:X.4.6.3 SR3](../../../../standard/1985/section-x/#x-4-6-3-sr3)). A level 01 entry with GLOBAL, and each record
+description of a file whose file description entry has it, needs a data-name: FILLER is not enough
+([§1985:X.4.3.3 SR5](../../../../standard/1985/section-x/#x-4-3-3-sr5)).
 
 **What it means.** A data-name, file-name or report-name described with GLOBAL is a global name, and so is every
 data-name subordinate to it and every condition-name associated with it ([§1985:X.4.6.4 GR1](../../../../standard/1985/section-x/#x-4-6-4-gr1)). A statement in any program

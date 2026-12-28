@@ -38,7 +38,8 @@ internal static class Program
         // or a CI log. One rule, one place: WiseOwl.Cobol.Runtime.IO.StandardStreams, which the other process entry,
         // a compiled program's Main (ProgramTable.RunModule), calls too; a host entry never does.
         WiseOwl.Cobol.Runtime.IO.StandardStreams.EnsureUtf8();
-        return RunGuarded(args, () => Parse(args).Invoke(InvocationWithoutDefaultHandler), Console.Error);
+        // The command runs on the deep stack, whose first part is committed before the work starts.
+        return RunGuarded(args, () => Frontend.Diagnostics.DeepStack.Run(() => Parse(args).Invoke(InvocationWithoutDefaultHandler)), Console.Error);
     }
 
     /// <summary>System.CommandLine's own handler catches an exception an action throws, prints its text and answers 1, the status of a
@@ -53,13 +54,17 @@ internal static class Program
     /// exit-status table is held to this list (<c>DocumentedFactsDriftTests</c>).</summary>
     internal static IReadOnlyList<int> ExitStatuses { get; } =
         [.. Enum.GetValues<CompilerDriver.Outcome>().Select(ExitCode)
-            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode,
+            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, OutOfMemoryExitCode, DeploymentFaultExitCode,
                 McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode, VsCodeCommand.NotDoneExitCode])
             .Distinct().Order()];
 
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
     /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
     internal const int InternalErrorExitCode = 70;
+
+    /// <summary>The exit status of a command the host had no memory for: POSIX sysexits EX_OSERR, a fault of the operating system. Nothing
+    /// is said of the source: the same command given again, with memory free, answers.</summary>
+    internal const int OutOfMemoryExitCode = 71;
 
     /// <summary>The exit status of a fault in the compiler's own deployment (<see cref="CompilerDeploymentException"/>: its runtime or a
     /// reference assembly missing or not whole): POSIX sysexits EX_OSFILE, a file the program needs is missing or bad. Neither the
@@ -73,7 +78,9 @@ internal static class Program
     /// <see cref="InternalErrorExitCode"/>. It is not a licence to throw: the fault is a defect of its pass. A run's own exit status passes
     /// through unchanged, and an exception of the compiled program is its own process's, never this one's.
     /// <para>A fault of the compiler's own deployment (<see cref="DeploymentFault"/>) is no defect of a pass: its message alone, which names
-    /// the file, says what is wrong with it and what replaces it, is the one line printed, with <see cref="DeploymentFaultExitCode"/>.</para></summary>
+    /// the file, says what is wrong with it and what replaces it, is the one line printed, with <see cref="DeploymentFaultExitCode"/>.</para>
+    /// <para>Memory the host did not give (<see cref="OutOfMemory"/>) is no defect of a pass either: which pass asked for it is chance. One line says
+    /// so, with <see cref="OutOfMemoryExitCode"/>.</para></summary>
     internal static int RunGuarded(IReadOnlyList<string> args, Func<int> invoke, TextWriter error)
     {
         try
@@ -84,6 +91,11 @@ internal static class Program
         {
             error.WriteLine($"cobol: {fault.Message}");
             return DeploymentFaultExitCode;
+        }
+        catch (Exception e) when (OutOfMemory(e))
+        {
+            ReportOutOfMemory(e, error);
+            return OutOfMemoryExitCode;
         }
         catch (Frontend.Common.UnreadableInputException unreadable)
         {
@@ -108,6 +120,39 @@ internal static class Program
             DeploymentFault(first),
         _ => null,
     };
+
+    /// <summary>Whether <paramref name="e"/> is memory the host did not give, or was caused by it: the exception itself, one that wraps it (a
+    /// type initializer's, a task's), or a system call's error of that kind. Every entry of an <see cref="AggregateException"/> must be one: a
+    /// batch with any other fault is an internal error, printed whole.</summary>
+    internal static bool OutOfMemory(Exception e) => e switch
+    {
+        OutOfMemoryException => true,
+        AggregateException { InnerExceptions: [_, ..] } all => all.InnerExceptions.All(OutOfMemory),
+        { HResult: NotEnoughMemory or OutOfMemoryResult or NoSystemResources or CommitmentLimit } => true,
+        { InnerException: { } cause } => OutOfMemory(cause),
+        _ => false,
+    };
+
+    // The HRESULTs of Windows' ERROR_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY, ERROR_NO_SYSTEM_RESOURCES and ERROR_COMMITMENT_LIMIT, which an
+    // IOException, a FileLoadException or a Win32Exception carries.
+    private const int NotEnoughMemory = unchecked((int)0x80070008), OutOfMemoryResult = unchecked((int)0x8007000E),
+        NoSystemResources = unchecked((int)0x800705AA), CommitmentLimit = unchecked((int)0x800705AF);
+
+    private const string OutOfMemoryText = "cobol: out of memory: the system did not give the compiler the memory it asked for, so the command was not completed."
+        + " Nothing is said about the COBOL source: give the command again when more memory is free.";
+
+    /// <summary>Say that the host gave no memory: one line, which holds what the compiler held and where it asked, so that a compiler that asks
+    /// for too much can be told from a host that has too little. A host with none left for that detail either gets the constant text.</summary>
+    private static void ReportOutOfMemory(Exception e, TextWriter error)
+    {
+        string text = OutOfMemoryText;
+        try
+        {
+            text += $" (The compiler held {Environment.WorkingSet / (1024 * 1024)} MB, in {FaultingPass(e)}; if the system had memory to spare, please report it with the source.)";
+        }
+        catch (Exception again) when (OutOfMemory(again)) { }   // the constant text says it
+        error.WriteLine(text);
+    }
 
     /// <summary>The compiler type that threw: the innermost stack frame in a <c>WiseOwl.Cobol</c> namespace (past the parallel-loop wrapper's
     /// <see cref="AggregateException"/>), else <c>the compiler</c>: an exception raised outside every

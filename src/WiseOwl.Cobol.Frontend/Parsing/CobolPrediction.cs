@@ -23,13 +23,42 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
     private Dictionary<int, bool>? _ended;
     private ITokenStream? _of;
 
+    /// <summary>Does TIMES follow the word ahead before the next statement, scope terminator or period?</summary>
+    private static bool IsACountOfTimes(ITokenStream input)
+    {
+        for (var at = TokenSpan.NextDefault(input, input.LT(1).TokenIndex); at is { Type: not (TokenConstants.EOF or CobolLexer.DOT) }; at = TokenSpan.NextDefault(input, at.TokenIndex))
+        {
+            if (at.Type == CobolLexer.TIMES) return true;
+            if (ParserGrammarFacts.StatementOpeners.Contains(at.Type) || ParserGrammarFacts.ScopeTerminator(at.Type) is not null) return false;
+        }
+        return false;
+    }
+
+    /// <summary>The decisions whether another loop phrase follows the one of a PERFORM.</summary>
+    private readonly int[] _loopPhraseLoops = [.. generated.atn.decisionToState.Where(state => state is StarLoopEntryState
+        && state.ruleIndex is CobolParserCore.RULE_performInlineHead or CobolParserCore.RULE_performStatement
+        && generated.atn.NextTokens(state).Contains(CobolLexer.VARYING)).Select(state => state.decision)];
+
+    /// <summary>The decision between the inline formats of PERFORM and the one that names a procedure.</summary>
+    private readonly int _performFormats = ((DecisionState)generated.atn.ruleToStartState[CobolParserCore.RULE_performStatement].Transition(0).target).decision;
+    private const int OutOfLine = 2;
+
     public override int AdaptivePredict(ITokenStream input, int decision, ParserRuleContext outerContext)
     {
         if (IsTheContainedProgramLoop(atn.GetDecisionState(decision)))
         {
             if (_ended is null || !ReferenceEquals(_of, input)) (_ended, _of) = (EndedPrograms(input), input);
-            if (_ended.TryGetValue(input.Index, out bool ended)) return ended ? Contained : NotContained;
+            if (_ended.TryGetValue(input.Index, out bool ended)) return ended ? GoRound : Leave;
         }
+        // Which statement a conditional phrase belongs to is one rule (§2023:14.5.3.3), and no word after the phrase's own changes it. Predicted, each
+        // phrase would be read with every statement around it for its owner, and a nest of n statements 2ⁿ times.
+        if (decision == PhraseLoop && cobol.Context is CobolParserCore.ConditionalPhrasesContext phrases && ConditionalPhrases.KindAhead(input) is not null)
+            return cobol.EditionWords.conditionalPhraseAssociates(phrases) ? GoRound : Leave;
+        // A paragraph or a section named as the word after PERFORM settles the format (InlinePerformReading). The two formats differ only at the END-PERFORM.
+        if (decision == _performFormats && input.LA(1) == CobolLexer.PERFORM && input.LT(2) is { } name && CobolLexerWordSet.IsReservationGated(name.Type)
+            && cobol.Declared.NamesAProcedure(name.Text)) return OutOfLine;
+        // A second loop phrase is refused by name (COBOL2117). A word that no TIMES follows begins none: it stands where a statement is due.
+        if (Array.IndexOf(_loopPhraseLoops, decision) >= 0 && input.LA(1) == CobolLexer.IDENTIFIER && !IsACountOfTimes(input)) return Leave;
         return base.AdaptivePredict(input, decision, outerContext);
     }
 
@@ -86,9 +115,6 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
         Lives(reach is not null || !fullCtx, closure);
         return reach!;
     }
-
-    private const int Contained = 1;       // the loop's alternatives: go round, leave
-    private const int NotContained = 2;
 
     /// <summary>Did the prediction die beyond the start of a statement that the rule deciding is not the rule of, or does it decide on a
     /// phrase word that the open statement prints after a statement it holds? The decision (whether a list has another statement, whether

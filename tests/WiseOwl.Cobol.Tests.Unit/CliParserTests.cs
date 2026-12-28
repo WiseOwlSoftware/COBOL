@@ -503,6 +503,23 @@ public sealed class CliParserTests
         }
     }
 
+    /// <summary>A refusal of memory by the system is no defect of a pass: one line says so, with status 71 (EX_OSERR), whichever wrapper the exception comes in.</summary>
+    [Fact]
+    public void AnEndForWantOfMemory_IsReportedAsThat_WithStatus71()
+    {
+        foreach (Func<int> invoke in (Func<int>[])[
+                     () => throw new OutOfMemoryException(),
+                     () => throw new InvalidOperationException("a pass", new InsufficientMemoryException()),
+                     () => throw new AggregateException(new InvalidOperationException("the pass fell over"), new OutOfMemoryException())])
+        {
+            var error = new StringWriter();
+
+            Assert.Equal(71, Program.RunGuarded(["x.cob"], invoke, error));
+            Assert.StartsWith("cobol: the system has no more memory", error.ToString());
+            Assert.DoesNotContain("internal compiler error", error.ToString());
+        }
+    }
+
     /// <summary>A batch in which another fault rode beside a deployment fault is an internal error, printed whole: the deployment
     /// line would hide the other.</summary>
     [Fact]
@@ -516,6 +533,41 @@ public sealed class CliParserTests
         Assert.Equal(Program.InternalErrorExitCode, status);
         Assert.Contains("internal compiler error", error.ToString());
         Assert.Contains("the pass fell over", error.ToString());
+    }
+
+    /// <summary>Memory the host did not give is no defect of the pass that asked for it: the user reads one line that says so, with status 71 (EX_OSERR), whatever wraps the failure: a type
+    /// initializer that ran out of memory, a task, a system call that names it.</summary>
+    [Fact]
+    public void MemoryTheHostDidNotGive_IsReportedAsItself_WithStatus71()
+    {
+        var none = new OutOfMemoryException();
+        foreach (Exception fault in (Exception[])[
+                     none, new InsufficientMemoryException(), new TypeInitializationException("System.Threading.Tasks.Task", none), new AggregateException(none, none),
+                     new IOException("The paging file is too small for this operation to complete.", unchecked((int)0x800705AF)),
+                     new FileLoadException("Not enough memory resources are available to process this command.") { HResult = unchecked((int)0x80070008) }])
+        {
+            var error = new StringWriter();
+
+            int status = Program.RunGuarded(["x.cob"], () => throw fault, error);
+
+            Assert.Equal(71, status);
+            Assert.StartsWith("cobol: out of memory: ", error.ToString(), StringComparison.Ordinal);
+            Assert.DoesNotContain("internal compiler error", error.ToString(), StringComparison.Ordinal);
+            Assert.Single(error.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries));
+        }
+    }
+
+    /// <summary>A batch in which another fault rode beside a failed allocation is an internal error, printed whole.</summary>
+    [Fact]
+    public void ABatchWithAnotherFaultBesideAFailedAllocation_IsAnInternalCompilerError()
+    {
+        var error = new StringWriter();
+
+        int status = Program.RunGuarded(["check-batch", "m.tsv"], () => throw new AggregateException(
+            new OutOfMemoryException(), new InvalidOperationException("the pass fell over")), error);
+
+        Assert.Equal(Program.InternalErrorExitCode, status);
+        Assert.Contains("the pass fell over", error.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>A command that finishes passes its own status through the guard unchanged.</summary>

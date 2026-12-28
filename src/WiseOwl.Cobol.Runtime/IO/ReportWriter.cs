@@ -208,7 +208,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// the group's processing prologue (<see cref="ReportGroupPresentation"/>) performs it.</summary>
     internal List<RolledAddition> Rolled { get; } = [];
 
-    /// <summary>One rolled addition: add <paramref name="Apply"/>'s result into counter <paramref name="SumId"/> of
+    /// <summary>One registration of rolled additions: perform <paramref name="Additions"/> into counter <paramref name="SumId"/> of
     /// <paramref name="Target"/> when the group is processed, unless the addend entry is absent in this
     /// presentation's snapshot at <paramref name="PresentSlot"/> (§2023:13.18.54.4 GR11; −1 = always present).
     /// <paramref name="CrossFoot"/> marks the additions that are the group's own sum-counter arithmetic, the addend is a
@@ -216,7 +216,7 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
     /// precede the group's USE BEFORE REPORTING declarative (§1985:XIII.3.20.4 GR10 a)/b); §2023:14.9.49.4 GR9b). Any
     /// other addition is a data entry's contribution into another group's counter (a detail's SOURCE added into its
     /// control footing's total): it follows the declarative, which may compute the entry's source.</summary>
-    internal readonly record struct RolledAddition(SumCounters Target, int SumId, int PresentSlot, Func<Int128, Int128> Apply, bool CrossFoot);
+    internal readonly record struct RolledAddition(SumCounters Target, int SumId, int PresentSlot, Func<Int128, Int128>[] Additions, bool CrossFoot);
 
     /// <summary>The group's NEXT GROUP clause (ISO §2023:13.18.37; §2023:13.15.3 SR6, level 1 only), null when none.</summary>
     [GeneratedCodeCallable]
@@ -509,23 +509,24 @@ public sealed class CobolReport
         _sums.Add(id, resetLevel, printedIn, presentSlot);
 
     /// <summary>Register one <c>SUM … [UPON …]</c> group of the counter <paramref name="id"/> (ISO §2023:13.18.54.3
-    /// SR1, "the SUM keyword may appear more than once"). <paramref name="apply"/> is that group's one addition:
-    /// the counter's current content in, its content after the ADD-consistent addition of the group's addends out
-    /// (GR3, GR9); <paramref name="uponDetails"/> restricts its accumulation to the named details (GR7 c) 2); null =
+    /// SR1, "the SUM keyword may appear more than once"). <paramref name="additions"/> are the additions of that group's addends, one
+    /// for each (GR9: "the result is the same as when all the addends were summed separately"), each consistent with the ADD
+    /// statement (GR3); <paramref name="uponDetails"/> restricts the accumulation to the named details (GR7 c) 2); null =
     /// every GENERATE for this report, GR7 c) 1).</summary>
     /// <param name="id">The number of the counter in the report.</param>
-    /// <param name="apply">The addition: the counter's content before it in, the content after it out.</param>
+    /// <param name="additions">The additions, in the order the addends are written: the counter's content before each in, the content after it out.</param>
     /// <param name="uponDetails">The names of the detail groups in the UPON phrase, or null without one.</param>
     [GeneratedCodeCallable]
-    public void AddSumTerm(int id, Func<Int128, Int128> apply, string[]? uponDetails) =>
-        _sums.AddTerm(id, apply, uponDetails);
+    public void AddSumTerm(int id, Func<Int128, Int128>[] additions, string[]? uponDetails) =>
+        _sums.AddTerm(id, additions, uponDetails);
 
     /// <summary>A rolled total (ISO §2023:13.18.54.3 SR4, §2023:13.18.54.4 GR6/GR7 a)/b)): register, on the
     /// report <paramref name="source"/> group that contains data-name-1, the addition of its value into counter
     /// <paramref name="sumId"/> of this report, "adding takes place when the report group description containing
     /// data-name-1 is processed" (a), "during the processing of the current report group before any of the report
-    /// group's lines are printed" (b). <paramref name="apply"/> is the ADD-consistent addition of the addend's CURRENT
-    /// value into the counter's content (GR3), exactly as <see cref="AddSumTerm"/>'s is; <paramref name="presentSlot"/>
+    /// group's lines are printed" (b). <paramref name="additions"/> is the ADD-consistent addition of the addend's CURRENT
+    /// value into the counter's content (GR3), exactly as <see cref="AddSumTerm"/>'s are (several only for the crossfoot of
+    /// §1985:XIII.3.19.4 GR9a, whose addends are all read before the counter changes); <paramref name="presentSlot"/>
     /// is the addend entry's slot in <paramref name="source"/>'s presence snapshot: an entry "declared to be absent as
     /// a result of a PRESENT WHEN clause or an OCCURS clause with the DEPENDING phrase … is not added into the sum
     /// counter during the processing of that instance of the report group" (GR11); −1 = unconditional. The source group
@@ -534,25 +535,25 @@ public sealed class CobolReport
     /// <param name="sumId">The number of the counter in this report.</param>
     /// <param name="presentSlot">The slot of the addend's entry in that group's presence snapshot, or -1 for one that is
     /// always present.</param>
-    /// <param name="apply">The addition: the counter's content before it in, the content after it out.</param>
+    /// <param name="additions">The additions: the counter's content before each in, the content after it out.</param>
     /// <param name="crossFoot">Whether the addend and the counter are in the same group.</param>
     [GeneratedCodeCallable]
-    public void AddRolled(ReportGroup source, int sumId, int presentSlot, Func<Int128, Int128> apply, bool crossFoot) =>
-        source.Rolled.Add(new ReportGroup.RolledAddition(_sums, sumId, presentSlot, apply, crossFoot));
+    public void AddRolled(ReportGroup source, int sumId, int presentSlot, Func<Int128, Int128>[] additions, bool crossFoot) =>
+        source.Rolled.Add(new ReportGroup.RolledAddition(_sums, sumId, presentSlot, additions, crossFoot));
 
     /// <summary>One SUM group's UPON on a detail of another report (ISO §2023:13.18.54.4 GR7c.2), "whenever any GENERATE
     /// statement is executed for a detail referenced by the UPON phrase", the detail being of a different report
     /// description, SR7 permits only the report-name qualifier to say so): register, on this report's engine, whose
-    /// GENERATE of <paramref name="detailName"/> is the event, the addition into counter <paramref name="sumId"/> of
+    /// GENERATE of <paramref name="detailName"/> is the event, the additions into counter <paramref name="sumId"/> of
     /// <paramref name="target"/>. A detail named n times in the phrase registers n times: "the adding takes place as
     /// many times as data-name-2 appears" (GR7).</summary>
     /// <param name="detailName">The name of the detail group.</param>
     /// <param name="target">The report that has the counter.</param>
     /// <param name="sumId">The number of the counter in that report.</param>
-    /// <param name="apply">The addition: the counter's content before it in, the content after it out.</param>
+    /// <param name="additions">The additions, as <see cref="AddSumTerm"/> takes them.</param>
     [GeneratedCodeCallable]
-    public void AddGenerateTrigger(string detailName, CobolReport target, int sumId, Func<Int128, Int128> apply) =>
-        _sums.AddGenerateTrigger(detailName, target._sums, sumId, apply);
+    public void AddGenerateTrigger(string detailName, CobolReport target, int sumId, Func<Int128, Int128>[] additions) =>
+        _sums.AddGenerateTrigger(detailName, target._sums, sumId, additions);
 
     /// <summary>A SUM counter's content as its character image under its GR1 <paramref name="profile"/>: the counter is
     /// a signed USAGE DISPLAY item carried as its image (docs/conformance A.4.11), read by the
