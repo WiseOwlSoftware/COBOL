@@ -94,12 +94,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             full.CountUnreportedParseError();
             return;
         }
-        PredictionStart? failsFrom = null;
+        bool predictionFails = false;
         if (recognizer is CobolParserCoreBase { Prediction: { } prediction })
         {
             // Only a fault of the text is reported. What the parse guessed before it is settled with it.
             if (prediction.WasMisled((ITokenStream)recognizer.InputStream, token)) throw new MisledParseException();
-            failsFrom = prediction.WouldHaveFailedFrom(token);
+            predictionFails = prediction.WouldHaveFailedAt(token);
             prediction.ForgetGuesses();
         }
         var diedAt = token;
@@ -114,8 +114,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             if (comma.Literal.TokenIndex < token.TokenIndex) cut = OffendingPosition.OfACutLiteral(recognizer, comma.Literal);
         }
         // A fault draws one message whether or not the parentheses round it were outlined for the prediction.
-        if (failsFrom is not null) kind = ErrorKind.NoViableAlternative;
-        var at = cut ?? new OffendingPosition(recognizer, token, failsFrom is null && IsPredictionFailedAt(e, token)) { PredictedFrom = failsFrom };
+        if (predictionFails) kind = ErrorKind.NoViableAlternative;
+        var at = cut ?? new OffendingPosition(recognizer, token, !predictionFails && IsPredictionFailedAt(e, token));
         if (cut is not null) kind = ErrorKind.InputMismatch;
         at.LeftStatementPrintingTheToken = () => _ledger.NameOfALeftStatementPrinting(recognizer, token);
         if (Reported(at))
