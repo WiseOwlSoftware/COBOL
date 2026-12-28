@@ -1443,7 +1443,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>The step of a change and, under it, the hold on the record it changes (<see cref="FileConnector.RecordHold"/>), one way for
     /// WRITE and REWRITE. The step keeps every other run unit's sharing writer out until the release, so the place of a record a
     /// WRITE appends is known before the record is there, and two writers of one record wait for each other and do not refuse each
-    /// other. A refused hold gives the step back before its RETRY waits.
+    /// other. A refused hold gives the step back before its RETRY waits: the record's holder may need the entry mutex to go on, so nobody waits for a record with the mutex
+    /// in hand (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.15, rule 7).
     /// <para><paramref name="heldMeanwhile"/> asks again, with the record held, whether another transaction changed it since the step's test: it is
     /// needed where the step keeps nothing (a covered REWRITE), and from here on no one else can change the record before its image is journaled.</para>
     /// <para>A change that <paramref name="appends"/> names a record that is not there, so no file connector has it locked (§2023:9.1.16). Another run unit's hold on

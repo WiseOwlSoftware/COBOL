@@ -3505,9 +3505,21 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
 6. **What a connector may assume of the other connectors of its run unit.** They share the run unit's transaction on the file and, for a keyed file, the store
    object. That object is never known to be current, because another run unit can have written since its last statement. Their handles are their
    own: closing one ends nothing of the transaction. A connector that no APPLY COMMIT clause names meets the run unit's own transaction as any other.
+7. **The order of the locks, and who waits for what.** ENTRY MUTEX (the journal's), then STORE MUTEX, then RECORD LOCK, then the journal's own files. A run unit waits
+   without a time limit for the two mutexes alone; it asks for a record lock without waiting whenever it holds a mutex. So a record lock may be held while a mutex is
+   waited for (a sequential READ has its record's lock before its retrieval takes the entry mutex shared, and a transaction holds the locks of all its READs), and
+   this closes no circle: whoever holds a mutex waits for no record lock and gives the mutex back at the end of the attempt. A record operation or
+   file sharing conflict ends the attempt, and every mutex goes back BEFORE the statement's RETRY phrase waits: `RetryLoop` waits outside
+   `EnterChange`'s and `JournalLockTest`'s step, `DeleteCovered`'s attempt and the keyed statement (`WaitOutsideStatement`). A REWRITE ... RETRY FOREVER whose record another
+   run unit has locked therefore leaves the entry mutex free, and the holder's READ, REWRITE, UNLOCK, COMMIT, ROLLBACK and CLOSE proceed. A wait for a mutex ends with the
+   attempt of the run unit that has it (at the longest the copy of a file that is replaced, or a dead transaction's rollback) or with that run unit, so a READ without a RETRY
+   phrase ends with its status. While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
+   byte. A sequential WRITE that meets a READ's request for the lock of the record it appends gives the mutex back and tries again, for half a second at most: the READ may be waiting
+   for that mutex to find that there is no such record.
 
 `unit:SequentialJournalTests`, `unit:SequentialCommitControlTests` and `unit:CommitRollbackRuntimeTests` hold the rules one by one with two owners in one process; the race of
-rule 2 and the readers of rule 5 need two processes that run freely.
+rule 2 and the readers of rule 5 need two processes that run freely. `unit:WriteWithLockCompetitionTests` holds rule 7: the competing READ runs in a thread of its own, as in another
+run unit, because on the statement's own thread it would wait for the mutex its caller holds, which no other process can bring about.
 
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing
 
