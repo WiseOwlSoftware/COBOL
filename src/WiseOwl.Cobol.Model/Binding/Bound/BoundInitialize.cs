@@ -23,6 +23,13 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
     /// <summary>True for the INITIALIZE that <c>ALLOCATE … INITIALIZED</c> performs (ISO §2023:14.9.3.4 GR7), which the program never wrote.</summary>
     public bool AllocateImplicit { get; init; }
 
+    /// <summary>COBOL-85 only: the identification steps of identifier-1 and of the REPLACING phrase's identifier-2s (the statement pre-ops their
+    /// subscripts registered), run again before each store. §1985:VI.6.17.4 GR2 performs "all operations ... as if a series of MOVE statements had been
+    /// written, each of which has an elementary item as its receiving field", and §1985:VI.6.19.4 GR2 evaluates each one's subscripts immediately before
+    /// its data is moved, as <see cref="BoundCorresponding.PairIdentification"/> does for a pair of MOVE CORRESPONDING (docs/conformance D-INIT85). Empty
+    /// from COBOL-2002, whose identifier-1 is identified once, at the start of its implicit statement (§2023:14.6.4 GR7).</summary>
+    public IReadOnlyList<BoundStatement> StoreIdentification { get; init; } = [];
+
     /// <summary>The places of the expansion that the program did not write: the receiving places below <see cref="Written"/> (a group's
     /// members and a table's occurrences), or every receiver of the ALLOCATE lowering. (The places each per-occurrence loop's count reads are
     /// no reference either: <c>BoundReferences</c> reads no <see cref="AllCount"/> as one.)</summary>

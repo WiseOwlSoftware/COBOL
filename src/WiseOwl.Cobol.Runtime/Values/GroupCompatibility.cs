@@ -578,21 +578,34 @@ public static class GroupCompatibility
     /// <param name="area">The description of the elements the storage holds.</param>
     public static bool LaysOver(GroupAtom[] formal, GroupAtom[] area) => Overlays(formal, area, prefix: true);
 
+    /// <summary>True when the two descriptions divide a storage area into the same positions and components: one can be laid over the other, whole.</summary>
+    internal static bool SameStorage(GroupAtom[] a, GroupAtom[] b) => ReferenceEquals(a, b) || Overlays(a, b, prefix: false);
+
     private static bool Overlays(GroupAtom[] formal, GroupAtom[] area, bool prefix)
     {
-        (formal, area) = (Flat(formal), Flat(area));
-        int[] f = Layout(formal), a = Layout(area);
-        if (prefix ? f.Length > a.Length : f.Length != a.Length) return false;
-        for (int k = 0; k < f.Length; k += 3)
+        var (f, a) = (Storage(formal), Storage(area));
+        if (prefix ? f.Count > a.Count : f.Count != a.Count) return false;
+        for (int k = 0; k < f.Count; k++)
         {
-            bool shorterTail = prefix && k + 3 == f.Length && f[k] == (int)GroupLayoutKind.Fixed && f[k + 1] <= a[k + 1];
-            if (f[k] != a[k] || f[k + 2] != a[k + 2] || f[k + 1] != a[k + 1] && !shorterTail) return false;
+            var (x, y) = (f[k], a[k]);
+            bool shorterTail = prefix && k == f.Count - 1 && x.Kind is GroupAtomKind.Fixed && x.Chars <= y.Chars;
+            if (x.Kind != y.Kind || x.Chars != y.Chars && !shorterTail) return false;
+            if (x.Kind is GroupAtomKind.DynamicTable
+                && !Overlays(VarGroupGeometry.ElementShape(x), VarGroupGeometry.ElementShape(y), prefix: false)) return false;
         }
-        var (tf, ta) = (formal.Where(x => x.IsTable).ToArray(), area.Where(x => x.IsTable).ToArray());
-        for (int i = 0; i < tf.Length; i++)
-            if (!Overlays(tf[i].Element ?? FixedRun(tf[i].ElementChars), ta[i].Element ?? FixedRun(ta[i].ElementChars), prefix: false))
-                return false;
         return true;
+    }
+
+    /// <summary>What a group's storage is made of: runs of character positions, and the components between them. A table with no component in its
+    /// elements is so many positions, whatever its elements are (§2023:14.2.3 GR8 speaks of the storage area, not of its division into items).</summary>
+    private static List<GroupAtom> Storage(GroupAtom[] atoms)
+    {
+        var parts = new List<GroupAtom>();
+        foreach (var at in Flat(atoms))
+            if (at.IsComponent) parts.Add(at);
+            else if (parts.Count > 0 && parts[^1].Kind is GroupAtomKind.Fixed) parts[^1] = new GroupAtom(GroupAtomKind.Fixed, 0, parts[^1].Chars + at.Chars);
+            else if (at.Chars > 0) parts.Add(new GroupAtom(GroupAtomKind.Fixed, 0, at.Chars));
+        return parts;
     }
 
     /// <summary>True when <paramref name="atoms"/> hold a variable-length component: a dynamic-length item or a

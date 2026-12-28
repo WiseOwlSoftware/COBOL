@@ -899,7 +899,8 @@ public enum DialectBehavior
     NotBeforeIsLedOperatorJoinsIt = 101,
     /// <summary>§2002:14.6.5 (§2023:14.7.6): the item identification of the operands of a MOVE CORRESPONDING is done once, at the start of the statement.
     /// §1985:VI.6.19.4 GR1 makes it separate MOVE statements and GR2 evaluates a subscript of the receiving group immediately before the data is moved, so at COBOL-85
-    /// each pair identifies the groups afresh (D-CORR85). The consumer is <c>CorrespondingBinder</c>.</summary>
+    /// each pair identifies the groups afresh (D-CORR85). §1985:VI.6.17.4 GR2 makes an INITIALIZE a series of MOVE statements as well, so there each elementary item
+    /// of a group is identified afresh (D-INIT85). The consumers are <c>CorrespondingBinder</c> and <c>InitializeBinder</c>.</summary>
     CorrespondingMoveIdentifiesOnce = 102,
     /// <summary>§2023:9.1.13.6 GR4b: a READ whose record holds an OCCURS DEPENDING ON count that makes it longer than the file description allows is unsuccessful,
     /// I-O status 34. The status 34 of the earlier editions (§2014:9.1.12.5 GR3) is of an attempt to write only, and §1985:IX.4.5.4 GR18 truncates a longer record, so there
@@ -1412,8 +1413,8 @@ public static class DialectBehaviors
             + "COBOL-2002; at COBOL-85 it is the logical operator"),
         new(DialectBehavior.CorrespondingMoveIdentifiesOnce, "corresponding-move-identifies-once", 2002,
             "7.155", "§2002:14.6.5", "§1985:VI.6.19.4 GR2",
-            "MOVE CORRESPONDING identifies its two groups once, at the start of the statement, only from COBOL-2002; at COBOL-85 "
-            + "each pair of items identifies them afresh"),
+            "MOVE CORRESPONDING identifies its two groups, and INITIALIZE a group, once, at the start of the statement, only from COBOL-2002; at COBOL-85 "
+            + "each pair of items, and each item, identifies them afresh"),
         new(DialectBehavior.OdoRecordPastMaximumIsUnsuccessful, "odo-record-past-maximum-is-unsuccessful", 2023,
             "7.156", "§2023:9.1.13.6 GR4b", "§1985:IX.4.5.4 GR18",
             "a READ of a record whose OCCURS DEPENDING ON count makes it longer than the file description allows is unsuccessful "

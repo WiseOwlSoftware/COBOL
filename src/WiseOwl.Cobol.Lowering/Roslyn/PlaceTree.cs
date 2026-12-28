@@ -697,7 +697,7 @@ internal sealed partial class PlaceTree
 
     /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is, or a
     /// reference-modified part of such a view or of a formal (<c>TextViews.SliceCarrier</c>); null when
-    /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).
+    /// <paramref name="p"/> is another place, or a dynamic-length item whose stores the activation records (<see cref="Received"/>).
     /// "For an argument ... described as an occurs-depending group item passed by reference, the maximum length is used" (§2023:14.8.2.2); a slice of it is of the group's
     /// current extent (<paramref name="atMaximum"/> false).</summary>
     public EmitExpr? CharactersCarrier(Place p, bool atMaximum = true) => p switch
@@ -708,7 +708,7 @@ internal sealed partial class PlaceTree
         RedefViewPlace { Coding: DynSlotWindow slot } v => PlaceFacts.RecordsReceipt(v) ? null
             : _b.Call(RuntimeRefs.StorageCell.DynCarrier, Value(Walk(slot.Cell, AccessDir.Sending)), Int32Of(slot.Ordinal), _b.Constant(Int, v.ViewItem.DynMaxSize),
                 _b.Constant(Bool, v.ViewItem.ImageUnit > 1)),
-        _ => ViewInPlace(p, AccessDir.Receiving, atMaximum) is { View: { Cell: { } cell } view } v && !PlaceFacts.RecordsReceipt(view)
+        _ => ViewInPlace(p, AccessDir.Receiving, atMaximum) is { View.Cell: { } cell } v
             ? _b.Call(v.Kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null,
     };
 

@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -135,7 +136,9 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
         // statement site, a RESUME NEXT STATEMENT would skip every remaining identifier-1. At COBOL-85 the same shape is
         // §1985:VI.6.17.4 GR2 ("all operations are performed as if a series of MOVE statements had been written"), the
         // order §1985:VI.6.17.4 GR6, each receiver identified at its own store (§1985:VI.6.19.4 GR2), the "otherwise
-        // specified" of §1985:IV.4.3.8 (docs/conformance/3/D-INIT85.md).
+        // specified" of §1985:IV.4.3.8 (docs/conformance/3/D-INIT85.md): there the steps that identify the operands run
+        // before each implied MOVE, as they do before each pair of a MOVE CORRESPONDING.
+        bool perStore = !DialectBehaviors.IsActive(DialectBehavior.CorrespondingMoveIdentifiesOnce, ctx.Edition.DialectLevel);
         // BoundImplicitSeries IS the per-implicit-statement boundary, and it collapses to the bare node for the
         // one-operand case the rule's "more than one" premise excludes.
         var members = new List<BoundStatement>();
@@ -146,9 +149,12 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
             members.Add(host.Statements.ImplicitStatement(() =>   // GR3: per identifier-1, in source order
             {
                 var actions = new List<InitializeAction>();
+                var identification = host.Window.Mark;
                 BindInitializeTarget(dref, spec, actions, out var written);
-                return new BoundInitialize(actions) { Replacing = replacements, Written = written };
-            }, senderSteps)!);
+                IReadOnlyList<BoundStatement> steps = perStore
+                    ? [.. host.Window.OperandSteps([.. senderSteps ?? []]), .. host.Window.TakeOperandSteps(identification) ?? []] : [];
+                return new BoundInitialize(actions) { Replacing = replacements, Written = written, StoreIdentification = steps };
+            }, perStore ? null : senderSteps)!);
         }
         return BoundImplicitSeries.Of(members);
     }
