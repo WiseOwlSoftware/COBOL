@@ -195,8 +195,7 @@ internal static class IlEmitter
             IlTypeDef def = outer is null
                 ? refs.Module.DefineType(refs.Namespace, type.Name, kind | visibility, null, isValueType)
                 : outer.DefineNestedType(type.Name, kind | visibility, null, isValueType);
-            string qualified = ModuleTypeKeys.Of(type, outerName.Length == 0 ? null : outerName);
-            refs.Declare(qualified, type, def);
+            string qualified = refs.Declare(outerName.Length == 0 ? null : outerName, type, def);
             made.Add((type, def));
             _types.Add(type, def);
             foreach (TypeDecl nested in type.Nested) DefineType(nested, def, qualified, made);

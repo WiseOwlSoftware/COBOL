@@ -58,8 +58,9 @@ public static class EmitTreeChecker
     {
         var findings = new List<EmitTreeFinding>();
         var declared = new Dictionary<string, TypeDecl>(StringComparer.Ordinal);
-        foreach (var type in module.Declaration.Types) Declare(type, null, declared, findings);
-        var all = new DeclaredTypes(declared, scope: null);
+        var keys = new ModuleTypeKeys();
+        foreach (var type in module.Declaration.Types) Declare(type, null, keys, declared, findings);
+        var all = new DeclaredTypes(declared, keys, scope: null);
         EmitDeclarationChecker.Check(all, module.Declaration, findings);
         DeclarationConstants(module.Declaration.AssemblyAttributes, all, findings, "module " + module.Declaration.Name);
         foreach (var (qualified, type) in declared)
@@ -152,11 +153,11 @@ public static class EmitTreeChecker
         if (EmitTypeRules.ConstantProblem(constant, types) is { } problem) findings.Add(new(constant.Origin, null, where, problem));
     }
 
-    private static void Declare(TypeDecl type, string? outer, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)
+    private static void Declare(TypeDecl type, string? outer, ModuleTypeKeys keys, Dictionary<string, TypeDecl> into, List<EmitTreeFinding> findings)
     {
-        string qualified = ModuleTypeKeys.Of(type, outer);
+        string qualified = keys.Declare(type, outer);
         if (!into.TryAdd(qualified, type)) findings.Add(new(type.Origin, null, qualified, "D1: two types of the module have this name"));
-        foreach (var nested in type.Nested) Declare(nested, qualified, into, findings);
+        foreach (var nested in type.Nested) Declare(nested, qualified, keys, into, findings);
     }
 
     /// <summary>The structural pass over everything the module holds: origins, and every type a node names. It reads each kind's state from <see cref="EmitShape"/>.</summary>

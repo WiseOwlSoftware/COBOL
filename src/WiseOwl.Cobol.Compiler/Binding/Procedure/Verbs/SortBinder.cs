@@ -261,6 +261,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 keys.AddRange(k);
             }
         }
+        RegionNames? names = null;
         foreach (var phrase in s.sortKeyPhrase())
         {
             bool desc = phrase.DESCENDING() is not null;
@@ -273,6 +274,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 keys.AddRange(wholeElement);
                 continue;
             }
+            names ??= new RegionNames(table);
             foreach (var dref in drefs)
             {
                 using var atKey = ctx.Edition.At(dref);
@@ -298,7 +300,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 // word alone and taking the first same-named item would key `SORT E ASCENDING K OF B` on A's K.
                 // Ambiguity is §2023:8.4.2.2.3 SR1's violation, reported by the shared uniqueness check.
                 var within = WrittenQualifiedName.Of(dref) is { } keyName
-                    ? ctx.Symbols.IdentifyWithin(table, keyName, report: true)
+                    ? ctx.Symbols.IdentifyWithin(names, keyName, report: true)
                     : new NameCandidates<DataItem>([]);   // a reference that writes no name names no key
                 DataItem? key = ctx.Data.Uniqueness.UniqueOrReportAmbiguous(within, "SORT table key", kn, out bool ambiguous);
                 // A table key is identified under the table, not by the reference resolver, so it is recorded here.

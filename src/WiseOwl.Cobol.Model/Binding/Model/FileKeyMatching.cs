@@ -38,12 +38,12 @@ internal static class FileKeyMatching
     /// record type's runtime layout (<c>CobolContiguousLayout.Position</c>) starts from, and its
     /// <see cref="KeyWindow.MaxEnd"/> charges every preceding member its maximum extent (§2023:13.18.43.4 GR8b): the
     /// furthest byte the key can occupy in any record, which is what "contained within the first n bytes" has to
-    /// hold for. Every other key keeps <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem, IReadOnlyList{int})"/>'s fixed window.</para>
+    /// hold for. Every other key keeps <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem, IReadOnlyList{int}, RecordOffsets)"/>'s fixed window.</para>
     /// <para>Null when the key does not lie in <paramref name="root"/>'s area, or is subject to OCCURS.</para></summary>
-    public static KeyWindow? KeyWindowOf(DataItem root, DataItem key, int bytes, IReadOnlyList<int> occurrence)
+    public static KeyWindow? KeyWindowOf(DataItem root, DataItem key, int bytes, IReadOnlyList<int> occurrence, RecordOffsets offsets)
     {
-        if (OffsetInRecord(root, key, occurrence) is not { } off) return null;
-        if (IsVariableLengthRecord(root) && ContiguousPlaceOf(root, key, occurrence) is { Preceding: > 0 } p)
+        if (OffsetInRecord(root, key, occurrence, offsets) is not { } off) return null;
+        if (ContiguousPlaceOf(root, key, occurrence, offsets) is { Preceding: > 0 } p)
         {
             int shift = OccurrenceDisplacement(key, occurrence);
             return new KeyWindow(p.FixedOffset + shift, bytes, true, p.FixedOffset + shift + p.PrecedingMaxBytes + bytes);
@@ -55,48 +55,60 @@ internal static class FileKeyMatching
     /// every rule that reads a RECORD KEY or ALTERNATE RECORD KEY asks (§2023:12.4.5.12.3 SR4, §2023:12.4.5.6.3 SR4 and SR5):
     /// the key's window in the record that holds it, null when <paramref name="key"/> is null, is not in a record of
     /// the file (its SR2 reports that), or is subject to OCCURS (its SR1 reports that).</summary>
-    public static KeyWindow? KeyWindowInFile(FileModel file, DataItem? key, IReadOnlyList<int> occurrence)
+    public static KeyWindow? KeyWindowInFile(FileModel file, DataItem? key, IReadOnlyList<int> occurrence, RecordOffsets offsets)
     {
         if (key is null || !IsInRecordOfFile(file, key)) return null;
         var root = key.Root;
-        return KeyWindowOf(root, key, key.ByteWidth, occurrence);
+        return KeyWindowOf(root, key, key.ByteWidth, occurrence, offsets);
     }
 
-    /// <summary>The walk behind <see cref="KeyWindowOf"/>: <paramref name="key"/>'s offset in
-    /// <paramref name="root"/>'s fixed run (every variable-length member contributing zero, the §2023:8.5.1.12.3
-    /// accounting the emitted layout's <c>FixedAt</c> uses, flattened through nested variable-length groups the
-    /// same way), how many variable-length members precede it, and their summed maximum byte extents. A fixed table of
-    /// variable-length elements before the key counts at every occurrence, one that holds the key at those before
-    /// <paramref name="occurrence"/>'s, the offset itself being the first occurrence's. The fixed
-    /// members advance by <see cref="RecordLayout.ExactPhysicalAdvance"/>, as <see cref="RecordLayout.OffsetOf(DataItem)"/> does (the codec basis), so the offset is the one the
-    /// layout's take step starts from.</summary>
-    private static (int FixedOffset, int Preceding, long PrecedingMaxBytes)? ContiguousPlaceOf(DataItem root, DataItem key, IReadOnlyList<int> occurrence)
+    /// <summary>Where an item of a variable-length record begins: <paramref name="FixedOffset"/> in the record's fixed run (every variable-length member contributing zero, the §2023:8.5.1.12.3
+    /// accounting the emitted layout's <c>FixedAt</c> uses, flattened through nested variable-length groups the same way), how many variable-length members precede it
+    /// (<paramref name="Preceding"/>), and their summed maximum byte extents.</summary>
+    public readonly record struct ContiguousPlace(int FixedOffset, int Preceding, long PrecedingMaxBytes);
+
+    /// <summary><paramref name="key"/>'s place in the variable-length record <paramref name="root"/> (<see cref="ContiguousPlacesOf"/>), or null when the record has one length or the key is not of
+    /// it. A fixed table of variable-length elements that holds the key counts at the occurrences before <paramref name="occurrence"/>'s, the place itself being the first occurrence's.</summary>
+    private static ContiguousPlace? ContiguousPlaceOf(DataItem root, DataItem key, IReadOnlyList<int> occurrence, RecordOffsets offsets)
     {
         // A level-66 alias is no child of the walk; its storage begins where data-name-2's does (§2023:13.18.45.4).
         if (key.Renames is { From: { } renamed }) key = renamed;
+        if (offsets.ContiguousPlacesOf(root) is not { } places || !places.TryGetValue(key, out var place)) return null;
+        var levels = key.SubscriptLevels();
+        for (int i = 0; i < levels.Count && i < occurrence.Count; i++)
+            if (VariableLengthCompatibility.IsVariableLength(levels[i]) && levels[i].RedefinesTargetName is null)
+                place = place with { PrecedingMaxBytes = place.PrecedingMaxBytes + MaximumBeneath(levels[i]) * (occurrence[i] - 1) };
+        return place;
+
+        // The largest number of bytes the variable-length members of one occurrence of a group can hold.
+        static long MaximumBeneath(DataItem group) => group.Children.Where(c => c.RedefinesTargetName is null)
+            .Sum(c => c.IsDynamicLength ? MaxDynamicExtent(c) : VariableLengthCompatibility.IsVariableLength(c) ? MaximumBeneath(c) * Occurrences(c) : 0);
+    }
+
+    /// <summary>The place of every item of the variable-length record <paramref name="root"/> at its first occurrence, from one walk. A fixed table of
+    /// variable-length elements counts at every occurrence for the items after it. The fixed
+    /// members advance by <see cref="RecordLayout.ExactPhysicalAdvance"/>, as <see cref="RecordLayout.OffsetOf(DataItem, RecordOffsets)"/> does (the codec basis), so the offset is the one the
+    /// layout's take step starts from.</summary>
+    public static IReadOnlyDictionary<DataItem, ContiguousPlace> ContiguousPlacesOf(DataItem root, RecordOffsets offsets)
+    {
         int preceding = 0;
         long maxBytes = 0;
-        long? found = null;
-        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        var starts = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        var places = new Dictionary<DataItem, ContiguousPlace>(ReferenceEqualityComparer.Instance);
         Walk(root, 0);
-        // Bit items of one level share bytes (§2023:8.5.1.6.3), which the sum below does not see: a record that holds one is placed by
-        // the one offset walk, whose fixed run counts a dynamic-length item as no bytes too.
-        if (found is not null && root.HasBitDescendant) found = OffsetInRootWithEveryIndexOne(key);
-        return found is { } f ? (ItemSize(f), preceding, maxBytes) : null;
+        return places;
 
         // Returns the fixed-run offset just past node.
         long Walk(DataItem node, long start)
         {
-            offsets[node] = start;
-            if (ReferenceEquals(node, key)) { found = start; return start; }
+            Place(node, start);
             long running = start;
             foreach (var c in node.Children)
             {
-                if (found is not null) return running;
-                long cStart = c.RedefinesTarget is { } t && offsets.TryGetValue(t, out long tOff) ? tOff : running;
+                long cStart = c.RedefinesTarget is { } t && starts.TryGetValue(t, out long tOff) ? tOff : running;
                 if (c.IsDynamicLength)
                 {
-                    if (ReferenceEquals(c, key)) { found = cStart; return running; }
+                    Place(c, cStart);
                     if (c.RedefinesTargetName is null) { preceding++; maxBytes += MaxDynamicExtent(c); }
                     continue;   // §2023:8.5.1.12.3: contributes nothing to the fixed run
                 }
@@ -104,34 +116,23 @@ internal static class FileKeyMatching
                 {
                     // a nested variable-length group flattens in place, each occurrence of a table of them after the one before it
                     long maxBefore = maxBytes, end = Walk(c, cStart);
-                    if (found is not null)
-                    {
-                        maxBytes += MaximumBeneath(c) * (OccurrenceOf(c) - 1);
-                        return end;
-                    }
                     running = Plus(cStart, (end - cStart) * Occurrences(c));
                     maxBytes = maxBefore + (maxBytes - maxBefore) * Occurrences(c);
                     continue;
                 }
                 Walk(c, cStart);
-                if (found is not null) return running;
                 running = Plus(running, ExactPhysicalAdvance(c));
             }
             return running;
         }
 
-        // The occurrence of a table that holds the key: the one its subscript names, the first without subscripts.
-        int OccurrenceOf(DataItem table)
+        // Bit items of one level share bytes (§2023:8.5.1.6.3), which the sum above does not see: a record that holds one is placed by
+        // the one offset walk, whose fixed run counts a dynamic-length item as no bytes too.
+        void Place(DataItem item, long start)
         {
-            var levels = key.SubscriptLevels();
-            for (int i = 0; i < levels.Count && i < occurrence.Count; i++)
-                if (ReferenceEquals(levels[i], table)) return occurrence[i];
-            return 1;
+            starts[item] = start;
+            places[item] = new ContiguousPlace(root.HasBitDescendant && offsets.OffsetInRootWithEveryIndexOne(item) is { } bits ? bits : ItemSize(start), preceding, maxBytes);
         }
-
-        // The largest number of bytes the variable-length members of one occurrence of a group can hold.
-        static long MaximumBeneath(DataItem group) => group.Children.Where(c => c.RedefinesTargetName is null)
-            .Sum(c => c.IsDynamicLength ? MaxDynamicExtent(c) : VariableLengthCompatibility.IsVariableLength(c) ? MaximumBeneath(c) * Occurrences(c) : 0);
     }
 
     // ── Key-of-reference operand screens (ISO §2023:14.9.41.3 SR6 · §2023:14.9.30.3 SR11 · §2023:12.4.5.12.4 GR4) ─────────────
@@ -152,7 +153,7 @@ internal static class FileKeyMatching
     /// is what makes the second form a key, and it is why the positional arm demands the same byte width
     /// rather than a smaller one: GR4 promotes the key's whole span, never a prefix of it. A prefix is SR6 b)'s
     /// generic key, which START admits and READ does not (see <see cref="GenericKeyIndex"/>).</summary>
-    public static int? KeyIndexOfKeyItem(FileModel file, DataItem operand, IReadOnlyList<int> occurrence)
+    public static int? KeyIndexOfKeyItem(FileModel file, DataItem operand, IReadOnlyList<int> occurrence, RecordOffsets offsets)
     {
         if (file.PrimeKey is { } prime && prime.Names(operand, occurrence)) return -1;
         for (int i = 0; i < file.AlternateKeys.Count; i++)
@@ -162,7 +163,7 @@ internal static class FileKeyMatching
         // record description entry of this file: GR4 speaks of the file's own record description entries, and
         // without that test offset 0 in any 01 anywhere (WORKING-STORAGE included) collides with offset 0 in
         // the record.
-        if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;
+        if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence, offsets) is not { } off) return null;
         // The implicit key is "specified as a record key" only if it can be one: the item shares the key's class,
         // category and usage (§1985:IX.2.7.3 SR2 makes every key alphanumeric; §2023:14.9.41.3 SR6b), so a numeric
         // item of the same width at the key's positions is no key.
@@ -170,7 +171,7 @@ internal static class FileKeyMatching
         // in the key's own record description entry that is not the key itself (a REDEFINES of it) is not specified as a
         // record key, so it is no implicit key. Names() above already answered the key itself.
         DataItem operandRecord = operand.Root;
-        return KeyIndexAtOffset(file, off,
+        return KeyIndexAtOffset(file, off, offsets,
             key => !ReferenceEquals(key.Root, operandRecord) && key.ByteWidth == operand.ByteWidth && SameClassCategoryUsage(operand, key));
     }
 
@@ -184,13 +185,20 @@ internal static class FileKeyMatching
     /// has no data item of its own to coincide with, and <see cref="KeyIndexAtOffset"/> passes
     /// over it, the same exclusion START's §2023:14.9.41.3 SR6a and READ's §2023:14.9.30.3 SR11 get, since a SOURCE-form
     /// key is named only by its record-key-name (§2023:14.9.41.3 SR7).</para></summary>
-    public static int? GenericKeyIndex(FileModel file, DataItem operand, IReadOnlyList<int> occurrence)
+    public static int? GenericKeyIndex(FileModel file, DataItem operand, IReadOnlyList<int> occurrence, RecordOffsets offsets)
     {
-        if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence) is not { } off) return null;   // b) 1.
-        return KeyIndexAtOffset(file, off,
+        if (!IsInRecordOfFile(file, operand) || OffsetOf(operand, occurrence, offsets) is not { } off) return null;   // b) 1.
+        return KeyIndexAtOffset(file, off, offsets,
             key => SameClassCategoryUsage(operand, key)                                        // b) 2.
                 && operand.ByteWidth <= key.ByteWidth);                                        // b) 3.
     }
+
+    /// <summary>The data-name-1 keys of <paramref name="file"/>, the prime (-1) and each ALTERNATE RECORD KEY clause as written (its ordinal), by the position they begin at, in that order: what §2023:12.4.5.6.3 SR4
+    /// asks of each alternate key, that its leftmost byte position is no other key's.</summary>
+    public static ILookup<(int Offset, bool FollowsVariable), int> KeysByPosition(FileModel file, RecordOffsets offsets) =>
+        file.AlternateKeyNames.Select((a, i) => (Ordinal: i, a.Item, a.Subscripts)).Prepend((Ordinal: -1, file.PrimeKey?.Item, Subscripts: file.PrimeKey?.Subscripts ?? []))
+            .Select(k => (k.Ordinal, Window: KeyWindowInFile(file, k.Item, k.Subscripts, offsets)))
+            .Where(k => k.Window is not null).ToLookup(k => (k.Window!.Value.Offset, k.Window.Value.FollowsVariable), k => k.Ordinal);
 
     /// <summary>The item's 01 record description entry is one of <paramref name="file"/>'s records, ISO
     /// §2023:14.9.41.3 SR6b 1.'s <i>"within a record of the file"</i>, and the same predicate the file control
@@ -205,14 +213,14 @@ internal static class FileKeyMatching
 
     /// <summary>The index of the record key whose leftmost byte position is <paramref name="off"/> and which
     /// satisfies the caller's rule (−1 = prime, i = the i-th alternate, null = none). Positions are the physical
-    /// codec layout via <see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>: the basis §2023:12.4.5.12.4 GR4 states the correspondence on.</summary>
-    private static int? KeyIndexAtOffset(FileModel file, int off, Func<DataItem, bool> admits)
+    /// codec layout via <see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int}, RecordOffsets)"/>: the basis §2023:12.4.5.12.4 GR4 states the correspondence on.</summary>
+    private static int? KeyIndexAtOffset(FileModel file, int off, RecordOffsets offsets, Func<DataItem, bool> admits)
     {
         // Only data-name-1 keys: a SOURCE-form key (Item null) is no data item, so no operand's byte positions are
         // it (§2023:14.9.41.3 SR6b.1 "defined without the SOURCE phrase").
-        if (file.PrimeKey is { Item: { } prime } primeKey && OffsetOf(prime, primeKey.Subscripts) == off && admits(prime)) return -1;
+        if (file.PrimeKey is { Item: { } prime } primeKey && OffsetOf(prime, primeKey.Subscripts, offsets) == off && admits(prime)) return -1;
         for (int i = 0; i < file.AlternateKeys.Count; i++)
-            if (file.AlternateKeys[i].Key is { Item: { } alt } altKey && OffsetOf(alt, altKey.Subscripts) == off && admits(alt)) return i;
+            if (file.AlternateKeys[i].Key is { Item: { } alt } altKey && OffsetOf(alt, altKey.Subscripts, offsets) == off && admits(alt)) return i;
         return null;
     }
 

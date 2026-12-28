@@ -99,13 +99,19 @@ internal sealed class DividedBody
         var blocks = Blocks(statement);
         statement = Replace(statement, blocks.Where(b => _division.Weight(b) > target).Select(b => (b, Reduce(b, Rest(target, whole - _division.Weight(b)), scope))));
         if (statement is Switch { Value: Load { Place: LocalPlace or ParamPlace } } selection) statement = MoveSections(selection, target, scope);
+        // Every block outside the others is one part of the statement's weight, so what a move takes off the block comes off the statement.
+        int left = _division.Weight(statement);
+        var reduced = new List<(Block, Block)>();
         foreach (var block in Blocks(statement).OrderByDescending(_division.Weight))
         {
-            if (_division.Weight(statement) <= target || _division.Weight(block) < LeastPart) break;
+            if (left <= target || _division.Weight(block) < LeastPart) break;
             var moved = MoveRuns(block.Statements, scope);
-            if (Weight(moved) < _division.Weight(block)) statement = Replace(statement, [(block, block with { Statements = moved })]);
+            if (Weight(moved) >= _division.Weight(block)) continue;
+            var smaller = block with { Statements = moved };
+            left -= _division.Weight(block) - _division.Weight(smaller);
+            reduced.Add((block, smaller));
         }
-        return statement;
+        return Replace(statement, reduced);
     }
 
     /// <summary>The outermost blocks of <paramref name="statement"/>, which hold the statements inside it.</summary>

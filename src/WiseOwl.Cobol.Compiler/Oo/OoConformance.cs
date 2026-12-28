@@ -68,7 +68,8 @@ public static class OoConformance
             if (cls.Superclasses.Count == 0) continue;
             foreach (bool factory in new[] { false, true })
             {
-                var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey).Distinct();
+                // Both rules are about a name that several inherited definitions declare.
+                var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).GroupBy(m => m.RosterKey).Where(static g => g.Skip(1).Any()).Select(static g => g.Key);
                 foreach (var key in keys)
                 {
                     var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()

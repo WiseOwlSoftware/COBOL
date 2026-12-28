@@ -15,14 +15,15 @@ internal static class ProcedureBindPass
     /// class bodies).</summary>
     internal static void Run(GroupBindContext ctx)
     {
-        foreach (var unit in ctx.Units) BindUnitProcedure(unit, ctx.Session, ctx.Units);
+        var programs = new ProgramNameVisibility(ctx.Units);
+        foreach (var unit in ctx.Units) BindUnitProcedure(unit, ctx.Session, programs);
     }
 
     /// <summary>The PROCEDURE half of unit binding: every unit's DATA is already bound
     /// (<c>UnitDataBinder.Bind</c>) and the group's <see cref="RepositoryResolver"/> is built, so a
     /// <c>FUNCTION user-name(args)</c> reference resolves its callee's RETURNING/USING descriptions from the
     /// definition or prototype §2023:12.3.8.4 GR11 a) / b) selects as of this unit's position (§2023:8.4.3.2.4 GR1).</summary>
-    private static void BindUnitProcedure(BoundUnit unit, BindSession session, IReadOnlyList<BoundUnit> group)
+    private static void BindUnitProcedure(BoundUnit unit, BindSession session, ProgramNameVisibility programs)
     {
         var data = session.Binders.Of(unit).Data;
         // The unit's user-defined functions (§2023:12.3.8.4 GR11, plus §2023:8.4.6.6's containing function definition: inside a
@@ -48,8 +49,8 @@ internal static class ProcedureBindPass
             // children, plus every COMMON program contained in a (transitive) ancestor, the §2023:10.7.2
             // visibility the runtime ResolveVisible applies, computed statically so GR9's formal-mode
             // lookup and SR15's scope check both happen at bind time.
-            NestedCallables = ProgramNameVisibility.NestedCallablesOf(unit, session.Binders),
-            ProgramReached = name => ProgramNameVisibility.ReachedFrom(unit, name, group),
+            NestedCallable = name => programs.NestedCallable(unit, name) is { } callee ? session.Binders.SignatureOf(callee) : null,
+            ProgramReached = name => programs.ReachedFrom(unit, name),
             UnitRecursive = unit.Recursive,   // §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1
         };
         // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus

@@ -15,12 +15,28 @@ using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
 /// <summary>One written position (a subscript of a subscript list, or a reference modifier's leftmost position or
-/// length) as the PARSE gives it. <paramref name="Tokens"/> are its terminals, for the readers
+/// length) as the PARSE gives it. <see cref="Tokens"/> are its terminals, for the readers
 /// whose syntax rules are about the written text (§2023:14.9.37.3 SR8/SR9's index-name subscript, §2023:13.10.3 SR3's
-/// literal subscripts). <paramref name="Operand"/> is the node the position binds from: the subscript item's or
+/// literal subscripts). <see cref="Operand"/> is the node the position binds from: the subscript item's or
 /// the modifier's <c>functionArgument</c>; null for <c>ALL</c> and for a piece of a written item the tree cannot
 /// give a subscript reading (<see cref="WrittenListReader.SegmentsOf"/>), which the binder refuses by name.</summary>
-internal sealed record PositionSegment(List<IToken> Tokens, Core.FunctionArgumentContext? Operand);
+internal sealed class PositionSegment
+{
+    private readonly ParserRuleContext? _written;
+
+    /// <summary>The position <paramref name="written"/>, which binds from <paramref name="operand"/>.</summary>
+    public PositionSegment(ParserRuleContext written, Core.FunctionArgumentContext? operand) => (_written, Operand) = (written, operand);
+
+    /// <summary>A piece of a written item, no operand of its own.</summary>
+    public PositionSegment(List<IToken> tokens) => Tokens = tokens;
+
+    /// <summary>The position's terminals, collected when a reader asks: a position holds every position nested in it, so collecting
+    /// each one's would cost the square of the nesting.</summary>
+    public List<IToken> Tokens => field ??= WrittenListReader.LeafTokens(_written!);
+
+    /// <summary>The node the position binds from.</summary>
+    public Core.FunctionArgumentContext? Operand { get; }
+}
 
 /// <summary>Which ordinal-position rule a position is subject to. The two kinds share one walk and one integrality
 /// rule, and differ only in the Table 13 condition a non-integer value sets:
@@ -52,6 +68,30 @@ internal enum SegmentPosition
 /// </summary>
 internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 {
+    /// <summary>The arithmetic operators written in a position.</summary>
+    [Flags]
+    private enum WrittenOperators { None, Any = 1, Division = 2 }
+
+    private readonly Dictionary<Antlr4.Runtime.Tree.IParseTree, WrittenOperators> _operators = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The operators written in <paramref name="node"/>, those of the positions nested in it included. Kept for each argument, because every position nested in another asks of its own.</summary>
+    private WrittenOperators OperatorsOf(Antlr4.Runtime.Tree.IParseTree node)
+    {
+        if (node is Antlr4.Runtime.Tree.ITerminalNode { Symbol.Type: var type })
+            return type switch
+            {
+                Core.SLASH => WrittenOperators.Division | WrittenOperators.Any,
+                Core.PLUS or Core.MINUS or Core.STAR or Core.POWER => WrittenOperators.Any,
+                _ => WrittenOperators.None,
+            };
+        bool kept = node is Core.ArithmeticExpressionContext;
+        if (kept && _operators.TryGetValue(node, out var known)) return known;
+        var written = WrittenOperators.None;
+        for (int i = 0; i < node.ChildCount; i++) written |= OperatorsOf(node.GetChild(i));
+        if (kept) _operators.Add(node, written);
+        return written;
+    }
+
     /// <summary>Bind one subscript / ref-mod position to its typed <see cref="Position"/>, or
     /// <see langword="null"/> if neither the direct walk nor the materialization route can bind it (so the
     /// caller fails loud). The direct walk reads the PARSE node through the arithmetic grammar and keeps the shapes
@@ -77,14 +117,14 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     internal Position? BindPosition(PositionSegment seg, SegmentPosition position, out bool deferred, List<IndexUse>? indexNames = null)
     {
         deferred = false;
-        var tokens = seg.Tokens;
         if (seg.Operand?.arithmeticExpression() is not { } expr)
             return MaterializePosition(seg, position, out deferred);
+        var operators = OperatorsOf(expr);
         // A quotient-bearing position is materialized unconditionally: the direct form would be C#
         // integer division over long reads, truncating where §2023:8.4.2.3.4 GR1b evaluates the exact result of the whole
         // expression and requires EC-BOUND-SUBSCRIPT on a non-integer (`E((W-A + W-B) / 2)` with the sum 7 would
         // silently select occurrence 3).
-        if (tokens.Any(t => t.Type is Core.SLASH)) return MaterializePosition(seg, position, out deferred);
+        if (operators.HasFlag(WrittenOperators.Division)) return MaterializePosition(seg, position, out deferred);
         // A compound position (one carrying an arithmetic operator) whose operands include a scaled item cannot be
         // read operand by operand, because §2023:8.4.2.3.4 GR1b tests the integrality of the result of the whole
         // expression, not of each operand: `W-E(W-P + W-Q)` with W-P = W-Q = 1.5 has the integral result 3.0 and is
@@ -92,7 +132,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // source that never violated it. Such a position goes to materialization, which evaluates the expression at full
         // precision into the §2023:15.4 temp and applies the integrality rule exactly once, to the result. A single
         // scaled operand needs no such detour: it is the result, so the direct read is equivalent and cheaper.
-        bool compound = tokens.Any(t => t.Type is Core.PLUS or Core.MINUS or Core.STAR or Core.SLASH or Core.POWER);
+        bool compound = operators != WrittenOperators.None;
         List<PendingScreen>? pending = null;
         bool functionChecked = false;
         if (Additive(expr.additiveExpression()) is not { } bound) return MaterializePosition(seg, position, out deferred);
@@ -177,7 +217,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             if (!functionChecked)
             {
                 functionChecked = true;
-                if (IsFunctionBearing(tokens)) return null;
+                if (IsFunctionBearing(expr)) return null;
             }
             // A reference carrying its own subscripts, reference modifier or object qualifier is not a bare name (a list
             // the declarations gave to the next subscript is none of its own: ReadWritten skips it).
@@ -232,35 +272,15 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     private readonly record struct PendingScreen(DataItem? Item, string Name, Antlr4.Runtime.ParserRuleContext Written,
         bool AllZero = false, Core.DataReferenceContext? LinkageRef = null);
 
-    /// <summary>True when this segment contains a function-identifier (ISO §2023:8.4.3.1.2 Format 1) and therefore
+    /// <summary>True when <paramref name="position"/> contains a function-identifier (ISO §2023:8.4.3.1.2 Format 1) and therefore
     /// belongs to the materialization route rather than the direct position walk: either the explicit
     /// <c>FUNCTION</c> keyword, or the §2023:8.4.3.2.3 SR2 keyword-omitted form, a function-pointer data item, or a REPOSITORY-declared intrinsic or a
     /// user-function name, immediately followed by its parenthesis, that is not shadowed by a declared data item (any other declared item wins, exactly as in
     /// <c>IntrinsicBinder.KeywordOmittedFunction</c>; the two must not drift apart, which is why both ask the
     /// question the same way).</summary>
-    private bool IsFunctionBearing(List<IToken> tokens)
+    private bool IsFunctionBearing(Core.ArithmeticExpressionContext position)
     {
-        for (int i = 0; i < tokens.Count; i++)
-        {
-            if (tokens[i].Type == Core.FUNCTION) return Activation(tokens[i]);
-            if (!WrittenListReader.IsNameToken(tokens[i])) continue;
-            string w = tokens[i].Text;
-            // This arm detects the keyword-omitted form `name(args)`, which by definition has no FUNCTION token
-            // before the name, so its '(' is never retyped FNARG_LPAREN (the lexer's mark keys on exactly that
-            // token): it is the reference paren REF_LPAREN the lexer gives every '(' after a name.
-            // The explicit-keyword form is caught by the FUNCTION test above and never reaches here.
-            if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
-            if (refs.Names.FunctionPointerNamed(tokens[i], report: false) is not null) return Activation(tokens[i]);
-            if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // any other declared item wins
-            // The REPOSITORY half is the one membership the declaration screen and KeywordOmittedFunction ask
-            // (UserWordDeclarations.IsRepositoryIntrinsic, >>COBOL-WORDS and the edition window included).
-            // An IDENTIFIER keeps its written word (the lexer retypes only keyword-token words), so the directive is
-            // applied to it once, here.
-            if (data.Symbols.Prototypes.DeclaresFunctionPrototype(w)
-                || data.Words.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(w, data.CobolWords)))
-                return Activation(tokens[i]);
-        }
-        return false;
+        return FunctionHeadIn(position) is { } first && Activation(first);
 
         // The function-identifier's head token is an activation site (ISO §2023:7.3.14.4 GR4 b reads it back from
         // DataBindState.ActivationSites, the subscript has no FunctionCall parse node of its own). A clause's subscript is recorded where the
@@ -269,6 +289,49 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         {
             if (refs.Site is not null) data.State.ActivationSites.Add(head);
             return true;
+        }
+    }
+
+    private readonly Dictionary<Core.ArithmeticExpressionContext, IToken?> _functionHeads = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The head of the first function-identifier written in <paramref name="position"/>, the positions nested in it included: its word FUNCTION, or its name. Kept for each position, because every one
+    /// that holds another asks it.</summary>
+    private IToken? FunctionHeadIn(Core.ArithmeticExpressionContext position)
+    {
+        if (_functionHeads.TryGetValue(position, out var known)) return known;
+        IToken? before = null;
+        var head = Within(position);
+        _functionHeads.Add(position, head);
+        return head;
+
+        IToken? Within(Antlr4.Runtime.Tree.IParseTree node)
+        {
+            if (node is Antlr4.Runtime.Tree.ITerminalNode { Symbol: var token })
+            {
+                var name = before;
+                before = token;
+                return token.Type == Core.FUNCTION ? token
+                    // This arm detects the keyword-omitted form `name(args)`, which by definition has no FUNCTION token
+                    // before the name, so its '(' is never retyped FNARG_LPAREN (the lexer's mark keys on exactly that
+                    // token): it is the reference paren REF_LPAREN the lexer gives every '(' after a name.
+                    // The explicit-keyword form is caught by the FUNCTION test and never reaches it.
+                    : token.Type == Core.REF_LPAREN && name is not null && WrittenListReader.IsNameToken(name) && NamesFunction(name) ? name : null;
+            }
+            for (int i = 0; i < node.ChildCount; i++)
+                if ((node.GetChild(i) is Core.ArithmeticExpressionContext nested ? FunctionHeadIn(nested) : Within(node.GetChild(i))) is { } found) return found;
+            return null;
+        }
+
+        bool NamesFunction(IToken name)
+        {
+            if (refs.Names.FunctionPointerNamed(name, report: false) is not null) return true;
+            if (data.Symbols.DeclaresDataName(name.Text, data.ActiveScope)) return false;   // any other declared item wins
+            // The REPOSITORY half is the one membership the declaration screen and KeywordOmittedFunction ask
+            // (UserWordDeclarations.IsRepositoryIntrinsic, >>COBOL-WORDS and the edition window included).
+            // An IDENTIFIER keeps its written word (the lexer retypes only keyword-token words), so the directive is
+            // applied to it once, here.
+            return data.Symbols.Prototypes.DeclaresFunctionPrototype(name.Text)
+                || data.Words.IsRepositoryIntrinsic(FunctionWord.OfWrittenWord(name.Text, data.CobolWords));
         }
     }
 
@@ -305,8 +368,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
                 foreach (var name in known.ConstantNames) data.State.ResolvedOperands.RecordConstant(name);
             return new PositionLiteralExpression(new PositionConstant(integer), known.Operands, integer, known.IsPositiveInteger);
         }
-        var tokens = seg.Tokens;
-        if (refs.Site is not { } site || tokens.Count == 0) return null;
+        if (refs.Site is not { } site) return null;
         // A reference the declarations cut is read without its list by every reader (ReadWritten), so a
         // position the walk cannot read binds through the expression binder like any other.
         if (seg.Operand?.arithmeticExpression() is not { } expr)
@@ -318,11 +380,12 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             // intrinsic-function argument or a SORT table's rightmost subscript, neither of which resolves through
             // here), or not a subscript at all (`E("A")`). It is reported here as COBOL2363, so the caller never binds a
             // run-time NotImplemented that would abort the run unit.
-            string text = WrittenSource.Of(tokens[0], tokens[^1]);
+            if (seg.Tokens is not [var from, ..] tokens) return null;
+            string text = WrittenSource.Of(from, tokens[^1]);
             data.Edition.Error(IllegalPosition(text.Trim(), position, data.Edition.Edition));
             return null;
         }
-        var value = site.MaterializeSegment(expr, position, tokens[0].Line);
+        var value = site.MaterializeSegment(expr, position, expr.Start.Line);
         deferred = value.Unbuilt;
         if (value.Temp is not { } temp || PositionRead(temp, position) is not { } read) return null;
         return literals is { } of ? new PositionLiteralExpression(read, of.Operands, of.Integer, of.IsPositiveInteger) : read;

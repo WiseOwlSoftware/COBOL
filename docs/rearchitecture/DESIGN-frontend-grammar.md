@@ -1616,6 +1616,10 @@ target:
   pair, and subscripts or arguments otherwise; a name or a FUNCTION with such parentheses is an operand. A wrong answer is
   a guess like any other. Parentheses that hold a relational or logical operator outside any
   argument or subscript hold a condition.
+- **What stands in the parentheses after a name does not choose between two alternatives, so a prediction that reads past a nest reads its outline** (`OutlinedTokens`):
+  parentheses after a name or a function that hold further ones are read as one literal, or as a literal and a colon. An operand n deep is then predicted in
+  as many steps as it has levels. The answer is a guess, and a fault inside an outlined pair draws the message of the prediction that would have read it
+  (`GuessingPrediction.WouldHaveFailedAt`).
 - **A sentence is read again for a reserved word only where a procedure-name may stand** (`ProcedureNameReadings.MayNameAProcedure`): every
   statement open around a fault offers its verb. `StatementReadingCostTests` counts the tokens and the readings.
 - ⛔ **Every fact the parse layer derives from the generated grammar has one home, `Parsing/ParserGrammarFacts.cs`.**

@@ -131,10 +131,11 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);
         var parts = new List<(string Name, EmitExpr Init)>();
+        var starts = BitLayout.StartBitsWithin(item);
         foreach (var c in item.Children)
         {
             if (TakesNoSlice(c)) continue;
-            int at = BitLayout.StartBitWithin(item, c);
+            int at = starts[c];
             // StartBitWithin's documented -1 is an overlay chain it does not model; a non-redefining member is
             // never one, so a -1 here is a member the area cannot be placed over: loud, never the member's default.
             if (at < 0)

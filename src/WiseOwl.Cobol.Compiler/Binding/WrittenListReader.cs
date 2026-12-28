@@ -50,15 +50,13 @@ internal static class WrittenListReader
         var segments = new List<PositionSegment>();
         foreach (var item in group.subscriptList()?.subscriptItem() ?? [])
         {
-            var tokens = LeafTokens(item);
-            int at = unreadable is null ? -1 : tokens.IndexOf(unreadable.Start);
-            if (at < 0)
+            if (unreadable is null || LeafTokens(item) is var tokens && tokens.IndexOf(unreadable.Start) is var at && at < 0)
             {
-                segments.Add(new PositionSegment(tokens, item.functionArgument()));
+                segments.Add(new PositionSegment(item, item.functionArgument()));
                 continue;
             }
-            segments.Add(new PositionSegment(tokens.GetRange(0, at), null));
-            segments.Add(new PositionSegment(tokens.GetRange(at, tokens.Count - at), null));
+            segments.Add(new PositionSegment(tokens.GetRange(0, at)));
+            segments.Add(new PositionSegment(tokens.GetRange(at, tokens.Count - at)));
         }
         return segments;
     }
@@ -112,50 +110,49 @@ internal static class WrittenListReader
     /// expression's side: a unary-led expression that "immediately follows an identifier" stands in its own parentheses.
     /// <para>The expression the paren begins may go on past its ')', so the list is parsed again with the paren as a plain one
     /// (<see cref="ListReading"/>), and the new list takes the old one's place in the tree: every later reader, the edition gates
-    /// included, sees the items the descriptions make. A list already read has nothing left to give.</para></summary>
+    /// included, sees the items the descriptions make. The lists inside it are read with it.</para></summary>
     /// <param name="list">The list as it stands in the tree, asked again after each reading.</param>
     /// <param name="cannotBeSubscripted">Whether a name is a data item's on which no subscript may be written.</param>
+    /// <param name="read">The lists of the unit in which every paren has its owner: they have nothing left to give.</param>
     /// <param name="edition">The edition the source is read at.</param>
     /// <param name="words">The words map in force.</param>
     /// <returns>Null, or the first such paren that begins no expression (<c>A (B C)</c>, <c>A ("X")</c>), for the caller to refuse by name.</returns>
     internal static Core.SubscriptPartContext? ReadByDeclarations(Func<ParserRuleContext?> list,
-        Func<WrittenQualifiedName, bool> cannotBeSubscripted, EditionInfo edition, CobolWordsMap words)
+        Func<WrittenQualifiedName, bool> cannotBeSubscripted, HashSet<ParserRuleContext> read, EditionInfo edition, CobolWordsMap words)
     {
-        while (list() is { } read && FirstNotOfItsName(read, cannotBeSubscripted) is (var reference, var paren))
-            if (!ListReading.TryReadAsNextItem(reference, paren.Start, paren.Stop, edition, words)) return paren;
+        // A paren of a list inside this one that has no such reading is that list's to refuse, so this one is then read for its own alone.
+        bool ownAlone = false;
+        while (list() is { } standing && !read.Contains(standing))
+        {
+            var lists = new List<ParserRuleContext>();
+            var unowned = ListReading.UnownedIn(standing, node => NotOfItsName(node, cannotBeSubscripted), lists).FindAll(u => u.AtItems && (u.Depth == 0 || !ownAlone));
+            if (unowned.Count == 0)
+            {
+                if (!ownAlone) read.UnionWith(lists);
+                return null;
+            }
+            if (ListReading.ReadAsNextItems(unowned, edition, words) is not { } refused) continue;
+            if (ownAlone) return (Core.SubscriptPartContext)refused.Paren;
+            ownAlone = true;
+        }
         return null;
     }
 
-    /// <summary>The first subscript list under <paramref name="node"/> hung on a name that cannot be subscripted, with the reference it
-    /// hangs on, at the items' own level: inside a nested paren (another reference's subscripts or reference modifier, a function's
-    /// arguments, a parenthesized expression) the question belongs to that paren's owner, so the walk does not descend there.</summary>
-    private static (Core.DataReferenceContext Reference, Core.SubscriptPartContext Paren)? FirstNotOfItsName(ParserRuleContext node,
-        Func<WrittenQualifiedName, bool> cannotBeSubscripted)
+    /// <summary>The subscript list hung on the reference <paramref name="node"/> when its name cannot be subscripted, or null.</summary>
+    private static (IToken Open, IToken Close, ParserRuleContext Paren)? NotOfItsName(ParserRuleContext node, Func<WrittenQualifiedName, bool> cannotBeSubscripted)
     {
-        switch (node)
+        // A counter register names no word, and it owns no list.
+        if (node is not Core.DataReferenceContext dref || dref.cobolWord() is not { } word) return null;
+        List<IToken>? qualifiers = null;
+        for (int i = 0; i < dref.ChildCount; i++)
         {
-            case Core.DataReferenceContext dref:
-                // A counter register names no word, and it owns no list.
-                if (dref.cobolWord() is not { } word) return null;
-                List<IToken>? qualifiers = null;
-                foreach (var suffix in dref.dataReferenceSuffix())
-                {
-                    Core.SubscriptPartContext? paren = suffix.subscriptPart();
-                    if (suffix.qualification() is { } q)
-                        (qualifiers ??= []).Add(q.cobolWord().Start);
-                    if (paren is null) continue;
-                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers written before it. The first list
-                    // decides; what follows it is that list's own reading.
-                    return cannotBeSubscripted(new WrittenQualifiedName(word.Start, qualifiers ?? (IReadOnlyList<IToken>)[])) ? (dref, paren) : null;
-                }
-                return null;
-            case Core.SubscriptPartContext or Core.RefModPartContext or Core.FunctionCallContext:
-                return null;
-            case Core.PrimaryExpressionContext p when p.LPAREN() is not null:
-                return null;   // GROUPING-PAREN-ONLY: a parenthesized expression's inside is its own level (FNARG_ / ref_ parens belong to functionCall / subscriptPart, handled above)
+            if (dref.GetChild(i) is not Core.DataReferenceSuffixContext suffix) continue;
+            if (suffix.qualification() is { } q) (qualifiers ??= []).Add(q.cobolWord().Start);
+            if (suffix.subscriptPart() is not { } paren) continue;
+            // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers written before it. The first list
+            // decides; what follows it is that list's own reading.
+            return cannotBeSubscripted(new WrittenQualifiedName(word.Start, qualifiers ?? (IReadOnlyList<IToken>)[])) ? (paren.Start, paren.Stop, paren) : null;
         }
-        for (int i = 0; i < node.ChildCount; i++)
-            if (node.GetChild(i) is ParserRuleContext child && FirstNotOfItsName(child, cannotBeSubscripted) is { } found) return found;
         return null;
     }
 }

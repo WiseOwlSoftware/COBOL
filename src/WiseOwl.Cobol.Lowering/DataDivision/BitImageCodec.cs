@@ -59,9 +59,10 @@ internal static class BitImageCodec
         EmitExpr bits() => b.Load(s.Parameter(0, "__b", SeedNodes.StringType));
         // pad with boolean zeros / truncate to m (§2023:14.6.8.6)
         var statements = new List<EmitStmt> { s.Assign(s.Parameter(0, "__b", SeedNodes.StringType), SeedNodes.BoolStore(b, bits(), BitLayout.ExtentBits(group))) };
+        var starts = BitLayout.StartBitsWithin(group);
         foreach (var m in BitMembersOf(group))
         {
-            int at = BitLayout.StartBitWithin(group, m);
+            int at = starts.GetValueOrDefault(m, -1);
             statements.AddRange(RunMemberFromBits(s, m, bits, at < 0 ? 0 : at));
         }
         // The implicit filler between the runs takes what the area holds there (§2023:8.5.1.6.3 "implicitly described as a
@@ -115,9 +116,10 @@ internal static class BitImageCodec
     {
         var parts = new List<T>();
         int at = 0;
+        var starts = BitLayout.StartBitsWithin(group);
         foreach (var m in BitMembersOf(group))
         {
-            int start = BitLayout.StartBitWithin(group, m);
+            int start = starts.GetValueOrDefault(m, -1);
             if (start < 0) start = at;      // an unmodelled overlay chain: keep the composition total
             if (start > at) parts.Add(gapAt(at, start - at) ?? zeros(start - at));
             parts.Add(carrierOf(m));
