@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -31,7 +32,15 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// <summary>The program-specifiers in scope, in the order written (the container's first: units bind container-first and a
     /// contained unit inherits before its own REPOSITORY binds, §2023:12.3.8.4 GR10's "scope of the containing environment
     /// division").</summary>
-    private readonly Dictionary<CobolName, ProgramSpecifier> _programSpecifiers = [];
+    private readonly InheritedTable<CobolName, ProgramSpecifier> _programSpecifiers = new();
+
+    /// <summary>The nearest containing element that writes a specifier, or the outermost one, whose resolution of its specifiers (<see cref="RepositoryPrototypeBinder"/>) is this element's when it writes none
+    /// itself; null for an element that inherits none.</summary>
+    private PrototypeNames? _specifying;
+
+    /// <summary>Whether what the specifiers of <see cref="_specifying"/> resolved to is this element's answer (<see cref="ProgramPrototypesInherited"/>); false for the half of a class, which resolves the class's
+    /// specifiers itself.</summary>
+    private bool _takesSpecifying;
 
     /// <summary>The program-prototype-names a specifier declares that register no prototype, why, and the specifier's REPOSITORY
     /// entry (the declaration a reference answers through on the refusal ledger).</summary>
@@ -41,29 +50,37 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// the group's REPOSITORY can be searched; empty before.</summary>
     private Dictionary<CobolName, ProgramPrototype> _programPrototypes = [];
 
+    /// <summary>The programs of <see cref="_programPrototypes"/> that are others in the programs this one contains: a specifier of the name this outermost program externalizes. The program is not specified
+    /// previously to itself (§2023:12.3.8.4 GR10 a), and is to every program it contains.</summary>
+    private Dictionary<CobolName, ProgramPrototype> _programPrototypesInside = [];
+
+    /// <summary>The prototypes of the definitions of <see cref="_containingDefinitions"/> a word named, and what makes one; null before the element's prototypes are resolved.</summary>
+    private Dictionary<CobolName, ProgramPrototype> _definitionPrototypes = [];
+    private Func<BoundUnit, ProgramPrototype>? _definitionPrototype;
+
     /// <summary>The §2023:12.3.8.3 SR1 memory of this element's REPOSITORY paragraph: each specified name's first specification
     /// and the externalized name it gave.</summary>
     private readonly Dictionary<CobolName, (RepositorySpecification Spec, string Externalized)> _repositorySpecified = [];
 
-    /// <summary>The names of the definitions containing this source element (<see cref="BoundUnit.SelfAndContainers"/>): its own
+    /// <summary>The names of the definitions containing this source element (<see cref="BoundUnit.Parent"/>): its own
     /// and, for a contained program, every program containing it, all of the unit's own kind (<see cref="_containingAreFunctions"/>).
     /// They are the no-specifier leg of the two prototype-name scope rules: ISO §2023:8.4.6.6 admits "the user-function-name of the
     /// containing function definition" as a function-prototype-name and §2023:8.4.6.8 "the program-name of a containing program
     /// definition" as a program-prototype-name. Empty for a class, factory or interface forest: a class
     /// is neither definition kind. Declared before the element's data binds, so its USAGE TO screen reads them.</summary>
-    private readonly Dictionary<CobolName, BoundUnit> _containingDefinitions = [];
+    private ImmutableDictionary<CobolName, BoundUnit> _containingDefinitions = ImmutableDictionary<CobolName, BoundUnit>.Empty;
 
     /// <summary>Whether <see cref="_containingDefinitions"/> are function definitions (the element is one) or program definitions.</summary>
     private bool _containingAreFunctions;
 
     // ---- declaration -----------------------------------------------------------------------------------------------------
 
-    /// <summary>Declare the definitions containing this source element (<paramref name="unit"/>, null for a class forest), once, by
-    /// <c>UnitDataBinder.Bind</c> before the element's data binds.</summary>
-    internal void DeclareContainingDefinitions(BoundUnit? unit)
+    /// <summary>Declare the definitions containing this source element, <paramref name="unit"/> itself and those that contain the program that directly contains it, whose table is
+    /// <paramref name="container"/> (null for an outermost unit), once, by <c>UnitDataBinder.Bind</c> before the element's data binds. Of two definitions of one name the nearer is the one the name means.</summary>
+    internal void DeclareContainingDefinitions(BoundUnit unit, PrototypeNames? container)
     {
-        _containingAreFunctions = unit?.IsFunction == true;
-        foreach (var u in unit?.SelfAndContainers() ?? []) _containingDefinitions.TryAdd(NameKeys.Key(u.Name), u);
+        _containingAreFunctions = unit.IsFunction;
+        _containingDefinitions = (container?._containingDefinitions ?? _containingDefinitions).SetItem(NameKeys.Key(unit.Name), unit);
     }
 
     /// <summary>Declare the program-name or user-function-name of <paramref name="unit"/>, this source element (§2023:8.3.2.2): its
@@ -137,15 +154,19 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// §2023:12.3.4 GR1), before its own bind; the container's order is kept.</summary>
     internal void InheritFrom(PrototypeNames container)
     {
-        InheritProgramSpecifiers(container);
-        InheritFunctionSpecifiers(container);
+        _specifying = container.WritesSpecifier || container._specifying is null ? container : container._specifying;
+        _programSpecifiers.InheritFrom(container._programSpecifiers);
+        _functionWords.InheritFrom(container._functionWords);
+        _functionSpecifiers.InheritFrom(container._functionSpecifiers);
+        _refusedFunctionSpecifiers.InheritFrom(container._refusedFunctionSpecifiers);
     }
 
-    private void InheritProgramSpecifiers(PrototypeNames container)
-    {
-        foreach (var (key, specifier) in container._programSpecifiers) _programSpecifiers.TryAdd(key, specifier);
-        foreach (var (key, refusal) in container._refusedProgramSpecifiers) _refusedProgramSpecifiers.TryAdd(key, refusal);
-    }
+    /// <summary>Whether this element's own REPOSITORY paragraph writes a program-specifier or a function-specifier, refused ones included.</summary>
+    internal bool WritesSpecifier => _programSpecifiers.HasOwn || _refusedProgramSpecifiers.Count != 0 || _functionWords.HasOwn;
+
+    /// <summary>The refusal of the program-specifier in scope that declares <paramref name="key"/> and registers no prototype, or null: this element's own, else the specifying container's.</summary>
+    private (ProgramSpecifierRefusal Why, ParserRuleContext Entry)? RefusedSpecifier(CobolName key) =>
+        _refusedProgramSpecifiers.TryGetValue(key, out var refusal) ? refusal : _specifying?.RefusedSpecifier(key);
 
     /// <summary>The §2023:12.3.8.3 SR1 comparison, over the whole specification: "If any object-class-name-1,
     /// interface-name-2, program-prototype-name-1, function-prototype-name-1, intrinsic-function-name-1 or property-name-1 is
@@ -175,26 +196,62 @@ internal sealed class PrototypeNames(ElementEntries entries)
         foreach (var (key, specifier) in _programSpecifiers) yield return (key.Word, specifier);
     }
 
+    /// <summary>The program-specifier in scope that declares <paramref name="word"/>, or null.</summary>
+    internal ProgramSpecifier? ProgramSpecifierNamed(string word) => _programSpecifiers.GetValueOrDefault(NameKeys.Key(word));
+
     /// <summary>Whether <paramref name="word"/> is the name of a definition containing this source element of the kind
     /// <paramref name="function"/> asks (<see cref="DeclareContainingDefinitions"/>): a REPOSITORY specifier of that name is ignored
     /// (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a program-specifier), and the definition is the name's prototype.</summary>
     internal bool NamesContainingDefinition(string word, bool function) =>
         _containingAreFunctions == function && _containingDefinitions.ContainsKey(NameKeys.Key(word));
 
-    /// <summary>The one write of a program-prototype resolution (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>): each
-    /// resolved prototype by the word that names it, with the declaration whose entry it joins (the specifier, or a containing
-    /// program definition), keyed in the order given, so a later pair of one word replaces an earlier one (the self entry is
-    /// given last). It replaces the element's program prototypes (§2023:8.4.6.8).</summary>
-    internal void ProgramPrototypesResolved(IEnumerable<(string Word, ProgramPrototype Prototype, object Declaration)> resolved)
+    /// <summary>The one write of a program-prototype resolution (<see cref="RepositoryPrototypeBinder.ResolvePrograms"/>), which replaces the element's program prototypes (§2023:8.4.6.8): each
+    /// prototype a specifier resolved to by the word that names it, with the specifier, whose entry it joins; <paramref name="inside"/>, those the programs the element contains see instead
+    /// (<see cref="_programPrototypesInside"/>); and <paramref name="definition"/>, the prototype of a containing program definition, made when a word names it.</summary>
+    internal void ProgramPrototypesResolved(IEnumerable<(string Word, ProgramPrototype Prototype, ProgramSpecifier Declaration)> resolved,
+        IEnumerable<(string Word, ProgramPrototype Prototype, ProgramSpecifier Declaration)> inside, Func<BoundUnit, ProgramPrototype> definition)
     {
-        var map = new Dictionary<CobolName, ProgramPrototype>();
-        foreach (var (word, prototype, declaration) in resolved)
-            entries.Answer(map[NameKeys.Key(word)] = prototype, entries.EntryOf(declaration));
-        _programPrototypes = map;
+        _programPrototypes = Keyed(resolved);
+        _programPrototypesInside = Keyed(inside);
+        DefinitionsMadeBy(definition);
+
+        Dictionary<CobolName, ProgramPrototype> Keyed(IEnumerable<(string Word, ProgramPrototype Prototype, ProgramSpecifier Declaration)> prototypes)
+        {
+            var map = new Dictionary<CobolName, ProgramPrototype>();
+            foreach (var (word, prototype, declaration) in prototypes) entries.Answer(map[NameKeys.Key(word)] = prototype, entries.EntryOf(declaration));
+            return map;
+        }
     }
 
-    /// <summary>The program prototype one word names here, or null (<see cref="NameClass.ProgramPrototype"/>).</summary>
-    internal ProgramPrototype? ProgramPrototypeNamed(CobolName key) => _programPrototypes.GetValueOrDefault(key);
+    /// <summary>The program prototypes of an element that writes no specifier are those of the containing element that does (<see cref="_specifying"/>), and the containing definitions' (<paramref name="definition"/>).</summary>
+    internal void ProgramPrototypesInherited(Func<BoundUnit, ProgramPrototype> definition)
+    {
+        _takesSpecifying = true;
+        DefinitionsMadeBy(definition);
+    }
+
+    private void DefinitionsMadeBy(Func<BoundUnit, ProgramPrototype> definition)
+    {
+        _definitionPrototypes = [];
+        _definitionPrototype = definition;
+        _programSpecifierNames = null;
+    }
+
+    /// <summary>The program prototype one word names here, or null (<see cref="NameClass.ProgramPrototype"/>): a containing program definition's, of whatever specifier the name has (§2023:12.3.8.3 SR15), else a
+    /// specifier's. It answers the entry of what declared its name.</summary>
+    internal ProgramPrototype? ProgramPrototypeNamed(CobolName key)
+    {
+        if (_definitionPrototype is not { } make) return null;
+        if (_definitionPrototypes.TryGetValue(key, out var definition)) return definition;
+        if (_containingDefinitions.TryGetValue(key, out var unit) && !unit.IsFunction)
+        {
+            entries.Answer(definition = _definitionPrototypes[key] = make(unit), entries.EntryOf(unit));
+            return definition;
+        }
+        if (_programPrototypes.TryGetValue(key, out var specified)) return specified;
+        return !_takesSpecifying || _specifying is not { } specifying ? null
+            : specifying._programPrototypesInside.GetValueOrDefault(key) ?? specifying._programPrototypes.GetValueOrDefault(key);
+    }
 
     /// <summary>The prototype a restricted program-pointer's USAGE TO phrase names (ISO §2023:13.18.60.4 GR25), resolved in this
     /// element (<c>DataBinder.ResolveRestrictedPrototypes</c>); null for any other item and for a name this element's
@@ -255,7 +312,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// asks (the spelling-(b) arm of <c>CallTargetResolver</c>, <see cref="WhyNoPrototype"/>, the ADDRESS OF PROGRAM operand of
     /// <c>SetBinder</c> and the USAGE PROGRAM-POINTER TO screen of the data binder).</summary>
     internal bool DeclaresProgramSpecifier(string name) =>
-        _programSpecifiers.ContainsKey(NameKeys.Key(name)) || _refusedProgramSpecifiers.ContainsKey(NameKeys.Key(name));
+        _programSpecifiers.ContainsKey(NameKeys.Key(name)) || RefusedSpecifier(NameKeys.Key(name)) is not null;
 
     /// <summary>Whether a restricted pointer's <c>USAGE {FUNCTION|PROGRAM}-POINTER TO</c> phrase names a prototype in this element's
     /// scope (§2023:8.4.6.6 for a function-pointer, <paramref name="function"/>, §2023:8.4.6.8 for a program-pointer, the same
@@ -267,28 +324,12 @@ internal sealed class PrototypeNames(ElementEntries entries)
             ? DeclaresFunction(NameKeys.Key(name))
             : (!_containingAreFunctions && _containingDefinitions.ContainsKey(NameKeys.Key(name))) || DeclaresProgramSpecifier(name);
 
-    /// <summary>Whether <paramref name="word"/> is the program-name of a contained program whose subtree holds <paramref name="node"/>:
-    /// the program written around it and every contained program between it and the outermost one, each a containing program
-    /// definition of the source element that writes <paramref name="node"/>, so a program-prototype-name there (§2023:8.4.6.8). The
-    /// parse-tree half of <see cref="DeclaresPrototypeName"/>'s containing-definition leg, for a container asking about its contained
-    /// programs' statements before they bind (<c>StorageClaimScan</c>): the container's own table holds
-    /// only itself and the programs containing it.</summary>
-    internal static bool NamesContainedProgramHolding(Antlr4.Runtime.Tree.IParseTree node, string word)
-    {
-        for (var up = node.Parent; up is not null; up = up.Parent)
-            if (up is WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.NestedProgramContext nested
-                && nested.identificationDivision()?.identificationBody()?.programIdParagraph()?.programName()?.GetText() is { } name
-                && NameKeys.Key(name) == NameKeys.Key(word))
-                return true;
-        return false;
-    }
-
     /// <summary>The REPOSITORY entry of the PROGRAM specifier declaring <paramref name="name"/> whose <c>AS literal-3</c> was refused
     /// (§2023:12.3.8.3 SR2) or whose word several programs declare (COBOL1508), or null: a reference to the word is that refusal's cascade, and its binder, not the table, asks
     /// <see cref="EditionContext.NoteCauseReportedAtEntry(object)"/> with this entry to answer for the refusal it builds.
     /// The twin of <see cref="FunctionPrototypeReference.Specifier"/>.</summary>
     internal ParserRuleContext? RefusedProgramSpecifier(string name) =>
-        _refusedProgramSpecifiers.TryGetValue(NameKeys.Key(name), out var refusal) && refusal.Why is ProgramSpecifierRefusal.Literal3 or ProgramSpecifierRefusal.SeveralUnits
+        RefusedSpecifier(NameKeys.Key(name)) is { } refusal && refusal.Why is ProgramSpecifierRefusal.Literal3 or ProgramSpecifierRefusal.SeveralUnits
             ? refusal.Entry : null;
 
     /// <summary>Why <paramref name="name"/> is no program prototype here, the one sentence <c>CallTargetResolver.ResolvePrototype</c>
@@ -309,7 +350,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         string declared = $"it is declared by {repository}, but ";
         var key = NameKeys.Key(name);
         if (_programSpecifiers.ContainsKey(key))
-            return _refusedProgramSpecifiers.TryGetValue(key, out var refusal) && refusal.Why == ProgramSpecifierRefusal.RepositoryFinding
+            return RefusedSpecifier(key) is { } refusal && refusal.Why == ProgramSpecifierRefusal.RepositoryFinding
                 ? declared + "the external repository's entry for it was refused by that repository's own finding, so it "
                   + "registers no program prototype"
                 : declared + "no program prototype and no program definition specified previously in this compilation group "
@@ -321,15 +362,15 @@ internal sealed class PrototypeNames(ElementEntries entries)
 
     /// <summary>The function-prototype-names the REPOSITORY paragraph in scope declares (every user-defined-function specifier,
     /// a refused one included), the container's first.</summary>
-    private readonly Dictionary<CobolName, SymbolId> _functionWords = [];
+    private readonly InheritedTable<CobolName, SymbolId> _functionWords = new();
 
     /// <summary>The user-defined-function specifiers in scope, in the order written: the container's first, and this element's own
     /// specifier of a name replacing the container's in its place (§2023:12.3.8.3 SR15's shape for a contained element).</summary>
-    private readonly Dictionary<CobolName, FunctionSpecifier> _functionSpecifiers = [];
+    private readonly InheritedTable<CobolName, FunctionSpecifier> _functionSpecifiers = new();
 
     /// <summary>The function-prototype-names whose <c>AS literal-5</c> was refused where it is written (§2023:12.3.8.3 SR2), each with
     /// its specifier's REPOSITORY entry: declared (<see cref="_functionWords"/>), but no <see cref="_functionSpecifiers"/> row.</summary>
-    private readonly Dictionary<CobolName, ParserRuleContext> _refusedFunctionSpecifiers = [];
+    private readonly InheritedTable<CobolName, ParserRuleContext> _refusedFunctionSpecifiers = new();
 
     /// <summary>The user-defined functions this element may name, by function-prototype-name, made by
     /// <see cref="RepositoryPrototypeBinder.ResolveFunctions"/> once the group's REPOSITORY can be searched; empty before.</summary>
@@ -354,15 +395,6 @@ internal sealed class PrototypeNames(ElementEntries entries)
         else _refusedFunctionSpecifiers.TryAdd(key, entry);
     }
 
-    /// <summary>A contained unit's, or a class half's, inheritance of its container's function specifiers (§2023:12.3.4 GR1), before
-    /// its own bind; the container's order is kept.</summary>
-    private void InheritFunctionSpecifiers(PrototypeNames container)
-    {
-        foreach (var (key, id) in container._functionWords) _functionWords.TryAdd(key, id);
-        foreach (var (key, specifier) in container._functionSpecifiers) _functionSpecifiers.TryAdd(key, specifier);
-        foreach (var (key, entry) in container._refusedFunctionSpecifiers) _refusedFunctionSpecifiers.TryAdd(key, entry);
-    }
-
     // ---- the prototypes ------------------------------------------------------------------------------------------------------
 
     /// <summary>The user-defined-function specifiers in scope, in the order written (the container's first, this element's own of a
@@ -381,11 +413,16 @@ internal sealed class PrototypeNames(ElementEntries entries)
     {
         _groupFunction = groupFunction;
         _userFunctions = [];
+        _renamed = null;
         foreach (var (word, signature) in resolved) _userFunctions[NameKeys.Key(word)] = signature;
     }
 
+    /// <summary>The user-defined functions of an element that writes no specifier are those of the containing element that does (<see cref="_specifying"/>).</summary>
+    internal void FunctionPrototypesInherited() => (_takesSpecifying, _renamed) = (true, null);
+
     private UserFunctionSignature? UserFunction(CobolName key)
     {
+        if (_takesSpecifying && _specifying is { } specifying) return specifying.UserFunction(key);
         if (!_userFunctions.TryGetValue(key, out var signature) && _groupFunction is not null) _userFunctions.Add(key, signature = _groupFunction(key.Word));
         return signature;
     }
@@ -400,13 +437,17 @@ internal sealed class PrototypeNames(ElementEntries entries)
                 FunctionEntryOf(key))
             : default;
 
+    private IReadOnlyList<FunctionPrototypeExternalName>? _renamed;
+
     /// <summary>The function-prototype-names of this element's scope (§2023:8.4.6.6) whose externalized name is another word, each with
     /// that name: what a function-prototype-name held in a data item is read through at run time (§2023:8.4.3.12.4 GR1 a). It answers
     /// for each word what <see cref="FunctionPrototypeNamed"/> answers for the word written in the source.</summary>
     internal IReadOnlyList<FunctionPrototypeExternalName> RenamedFunctionPrototypes()
     {
+        if (_renamed is not null) return _renamed;
+        if (_takesSpecifying && _specifying is { } specifying) return _renamed = specifying.RenamedFunctionPrototypes();
         var keys = _containingAreFunctions ? _functionWords.Keys.Union(_containingDefinitions.Keys) : _functionWords.Keys;
-        return [.. keys
+        return _renamed = [.. keys
             .Select(key => new FunctionPrototypeExternalName(key.Word, UserFunction(key)?.Externalized ?? key.Word))
             .Where(static p => !Runtime.Control.ExternalizedNames.Same(p.Word, p.Externalized))];
     }
@@ -464,11 +505,14 @@ internal sealed class PrototypeNames(ElementEntries entries)
     /// hint a refused <c>FUNCTION word</c> adds ("the compilation group defines FUNCTION-ID ..., declare it", §2023:12.3.8.4 GR12).</summary>
     internal bool GroupDefinesFunction(string word) => UserFunction(NameKeys.Key(word)) is not null;
 
+    private IReadOnlyList<string>? _programSpecifierNames;
+
     /// <summary>The externalized names of the programs the program-specifiers name, in the order the specifiers were written, for the
     /// backend's <see cref="ConfigurationFacts"/>: the resolved prototype's, which is not the specifier's word when the word alone
     /// names a program with an AS phrase (determination D-R3). A specifier that resolves to nothing was refused; its own name stands.</summary>
-    internal IReadOnlyList<string> ProgramSpecifierExternalizedNames() =>
-        [.. _programSpecifiers.Select(e => _programPrototypes.GetValueOrDefault(e.Key)?.ExternalizedName ?? e.Value.ExternalizedName)];
+    internal IReadOnlyList<string> ProgramSpecifierExternalizedNames() => _programSpecifierNames ??= _takesSpecifying && _specifying is { } specifying
+        ? specifying.ProgramSpecifierExternalizedNames()
+        : [.. _programSpecifiers.Select(e => ProgramPrototypeNamed(e.Key)?.ExternalizedName ?? e.Value.ExternalizedName)];
 }
 
 /// <summary>One REPOSITORY specification of a name, as §2023:12.3.8.3 SR1 compares it: the specifier kind (class,

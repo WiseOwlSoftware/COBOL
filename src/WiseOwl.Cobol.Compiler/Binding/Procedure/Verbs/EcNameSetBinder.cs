@@ -65,7 +65,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         // and this is the one place they are filtered by the TurnState at the statement's line (§2023:7.3.25.4 GR6). Nothing
         // else computes a statement's names, so a name added to a table is checkable by construction.
         var scope = new StatementRaiseDeclarations.EcRaiseScope(OmittedArgumentBinder.ElementKindOf(ctx.SourceElement), ctx.Data.State.Configuration.Classification is not null,
-            ctx.Data.State.Reports.Visible.Count > 0, ctx.Edition.Edition.Year);
+            ctx.Data.State.Reports.Any, ctx.Edition.Edition.Year);
         // The name the edition's text raises: a table names a condition by its 2014/2023 spelling; at 2002 the
         // function's locate miss and the omitted-argument reference are EC-PROGRAM-NOT-FOUND and EC-PROGRAM-ARG-OMITTED
         // (ExceptionNameRule.NameInEdition), which is what a 2002 program can write in a TURN directive or a USE statement.

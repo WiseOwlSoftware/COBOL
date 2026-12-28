@@ -308,7 +308,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                     b.Stamp(new ParameterDecl("__startPc", Int, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl("__exitPc", Int, Nullability.Oblivious, null)),
                     b.Stamp(new ParameterDecl(DispatchState.DirectParam, Bool, Nullability.Oblivious, b.Constant(Bool, false))),
                 ], dispatchBody));
-            dispatch.BeforeReportingSelectors.Clear();   // the selectors are this method's locals, no other unit's statement may name them
+            dispatch.BeforeReportingSelectors = BeforeReportingSelectors.None;   // the selectors are this method's locals, no other unit's statement may name them
             // The activation boundary's checking scope (the INVOKE twin of ProgramTable.CallProgram):
             // the method's statements are its own source text (§2023:7.3.25.4 GR6), so they start from all-off whatever
             // guard the INVOKE ran under, and the activator's flags come back on return. Taken here, after

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -33,15 +34,23 @@ internal static class RepositoryPrototypeBinder
     /// <item>for a program <paramref name="unit"/>, its own name and every containing program definition's name, which §2023:8.4.6.8
     /// admits with no specifier at all, and which is also exactly what §2023:12.3.8.3 SR15 means by "references to
     /// program-prototype-name-1 are to the named program definition and this program-specifier is ignored": a self- or
-    /// container-named specifier is never resolved, and the definition, registered LAST, is the name's entry. A class forest
+    /// container-named specifier is never resolved, and the definition is the name's entry. A class forest
     /// (<paramref name="unit"/> null) has neither.</item>
     /// </list>
+    /// A contained program takes what the containing program's specifiers resolved to (<see cref="TakesContainers"/>).
     /// The table is the same at every edition. COBOL-85 has no program-prototype-names, and the verbs that read a bare word
     /// against this table decide that (<c>CallTargetResolver.ProgramPrototypeNamesExist</c>).</summary>
     internal static void ResolvePrograms(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var table = data.Symbols;
-        var resolved = new List<(string Word, ProgramPrototype Prototype, object Declaration)>();
+        if (TakesContainers(table.Prototypes, unit))
+        {
+            // the unit's own name is a containing definition's name, so a specifier of it is ignored here and refers to the unit
+            if (table.Prototypes.ProgramSpecifierNamed(unit.Name) is { } own) table.Prototypes.RecordSpecified(own.At, unit);
+            table.Prototypes.ProgramPrototypesInherited(Definition);
+            return;
+        }
+        List<(string Word, ProgramPrototype Prototype, ProgramSpecifier Declaration)> resolved = [], inside = [];
         foreach (var (word, spec) in table.Prototypes.ProgramSpecifiersInScope())
         {
             // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" -- never
@@ -57,10 +66,24 @@ internal static class RepositoryPrototypeBinder
             // program the word alone names, whose own externalized name is what is called. None is REPO-1 (SR14), at the specifier,
             // and registers no prototype: a CALL through it is COBOL1760.
             using var _ = data.Edition.At(spec.At);
-            var (named, answer) = repository.ResolveProgram(spec.Name, spec.ExternalizedName, spec.ByLiteral, position);
+            var named = Resolve(word, spec, position, resolved);
+            // A program contained in this one starts after it, so this one is specified previously to it: a specifier that names it by its externalized name is another there.
+            if (unit is { Parent: null, Children.Count: > 0 } && (ExternalizedNames.Same(spec.ExternalizedName, unit.ExternalizedName) || named.Unit.ExternalizedName is { } name && ExternalizedNames.Same(name, unit.ExternalizedName)))
+                Resolve(word, spec, position + 1, inside);
+        }
+        table.Prototypes.ProgramPrototypesResolved(resolved, inside, Definition);
+
+        // The prototype of a containing definition: its NAME is the referable word, its externalized name what a CALL activates (§2023:8.4.6.8).
+        ProgramPrototype Definition(BoundUnit u) => new(u.Name, u.ExternalizedName, new ProgramAnswer(u.ExternalizedName, binders.SignatureOf(u), new GroupUnitOrigin(u)));
+
+        // What a specifier names as of a position, registered when a definition, a prototype or an entry of the external repository answers it.
+        RepositoryResolution<ProgramAnswer> Resolve(string word, ProgramSpecifier spec, int at, List<(string, ProgramPrototype, ProgramSpecifier)> prototypes)
+        {
+            var found = repository.ResolveProgram(spec.Name, spec.ExternalizedName, spec.ByLiteral, at);
+            var (named, answer) = found;
             if (answer is not null)
             {
-                resolved.Add((word, new ProgramPrototype(spec.Name, answer.ExternalizedName, answer), spec));
+                prototypes.Add((word, new ProgramPrototype(spec.Name, answer.ExternalizedName, answer), spec));
                 if (answer.Origin is GroupUnitOrigin { Unit: var program }) table.Prototypes.RecordSpecified(spec.At, program);
                 RepositoryNameRule.ReportShadowed(RepositoryFamily.Program, spec.Name, named, data.Edition);
             }
@@ -74,16 +97,15 @@ internal static class RepositoryPrototypeBinder
                 else if (named.Others.Count > 0)
                     table.Prototypes.RefuseProgramSpecifier(word, ProgramSpecifierRefusal.SeveralUnits, spec.At);
             }
+            return found;
         }
-        // §2023:8.4.6.8's other spelling, registered LAST (it also realizes SR15's "ignored"). The prototype NAME
-        // is the referable word, its externalized name what a CALL activates.
-        // Each prototype answers the entry of what declared its name: the specifier, or the containing definition's program-name.
-        foreach (var u in unit?.SelfAndContainers() ?? [])
-            if (!u.IsFunction)
-                resolved.Add((u.Name, new ProgramPrototype(u.Name, u.ExternalizedName,
-                    new ProgramAnswer(u.ExternalizedName, binders.SignatureOf(u), new GroupUnitOrigin(u))), u));
-        table.Prototypes.ProgramPrototypesResolved(resolved);
     }
+
+    /// <summary>Whether the prototypes of <paramref name="unit"/> are those of the containing program that writes the REPOSITORY paragraph (§2023:12.3.4 GR1): a contained program may write none (§2023:12.3.3
+    /// SR1), and what a specifier names does not depend on which contained program asks. A group whose shape is refused (a function that contains a program, a paragraph in a contained program) is resolved
+    /// for each unit.</summary>
+    private static bool TakesContainers(PrototypeNames prototypes, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] BoundUnit? unit) =>
+        unit is { Parent: not null, IsFunction: false, Outermost.IsFunction: false } && !prototypes.WritesSpecifier;
 
     /// <summary>Make the user-defined functions one source element may reference, by the function-prototype-name it writes -- the
     /// function twin of <see cref="ResolvePrograms"/>, resolved by
@@ -105,6 +127,11 @@ internal static class RepositoryPrototypeBinder
     internal static void ResolveFunctions(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var table = data.Symbols;
+        if (TakesContainers(table.Prototypes, unit))
+        {
+            table.Prototypes.FunctionPrototypesInherited();
+            return;
+        }
         var resolved = new List<(string Word, UserFunctionSignature? Signature)>();
         foreach (var (name, specifier) in table.Prototypes.FunctionSpecifiersInScope())
         {

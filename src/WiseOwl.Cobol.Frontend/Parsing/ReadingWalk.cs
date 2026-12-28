@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Misc;
 using WiseOwl.Cobol.Frontend.Cst;
 using Stacks = WiseOwl.Cobol.Frontend.Parsing.StackGraph.Stacks;
 
@@ -65,8 +66,11 @@ internal sealed class ReadingWalk
         /// <summary>The predicates asked on the way here, with their answers.</summary>
         public Dictionary<(int Rule, int Predicate), bool> Asked { get; } = [];
 
-        /// <summary>Where a token leads from here, for the tokens met; null where no reading takes it. A step on the way of which a predicate is asked is not kept here.</summary>
+        /// <summary>Where a token leads from here, for the tokens met, and at its complement where it leads as a keyword; null where no reading takes it. A step on the way of which a predicate is asked is not kept here.</summary>
         public Dictionary<int, Standing?> Next { get; } = [];
+
+        /// <summary>The keywords taken next (<see cref="ReadingWalk.Keywords"/>), once asked for.</summary>
+        public IntervalSet? Keywords { get; set; }
     }
 
     private Standing _standing;
@@ -139,6 +143,20 @@ internal sealed class ReadingWalk
     /// <summary>Does some reading take <paramref name="token"/> next?</summary>
     public bool Takes(int token) => States.Any(state => Targets(state, token).Any());
 
+    /// <summary>The keywords that some reading takes next.</summary>
+    public IntervalSet Keywords
+    {
+        get
+        {
+            if (_standing.Keywords is { } known) return known;
+            var words = new IntervalSet();
+            foreach (var state in States)
+                foreach (var edge in ParserGrammarFacts.TokenEdges(state))
+                    if (!ParserGrammarFacts.IsNameSlot(edge) && state.ruleIndex != CobolParserCore.RULE_reservedGatedWord) words.AddAll(edge.Label);
+            return _standing.Keywords = words;
+        }
+    }
+
     /// <summary>The states with a token to match where the readings stand.</summary>
     public IEnumerable<ATNState> States => _standing.At.Keys;
 
@@ -150,6 +168,12 @@ internal sealed class ReadingWalk
 
     /// <summary>The predicates met on the way to this place that refuse the next token.</summary>
     public IEnumerable<(int Rule, int Predicate)> Refused => _standing.Asked.Where(a => !a.Value).Select(a => a.Key);
+
+    /// <summary>A walk of its own from here on; this one stays here. What either finds of a place serves both.</summary>
+    public ReadingWalk Fork() => (ReadingWalk)MemberwiseClone();
+
+    /// <summary>The place where the readings stand: walks forked from one that stand at the same place take the same words from there on.</summary>
+    public object Here => _standing;
 
     /// <summary>What <paramref name="question"/> answers about the readings from here on; they stand here again after it.</summary>
     public T Ahead<T>(Func<T> question)
@@ -206,10 +230,17 @@ internal sealed class ReadingWalk
     }
 
     /// <summary>Every reading goes on over one token, by the edges that <paramref name="only"/> accepts; false where none does, and they stay.</summary>
-    public bool Over(int token, Func<ATNState, Transition, bool>? only = null)
+    public bool Over(int token, Func<ATNState, Transition, bool>? only = null) => Over(token, only, only is null ? token : null);
+
+    /// <summary>Every reading goes on over one keyword as such, and not as a name; false where none does, and they stay.</summary>
+    public bool OverAsKeyword(int token)
+        => Over(token, static (state, edge) => state.ruleIndex != CobolParserCore.RULE_reservedGatedWord && !ParserGrammarFacts.IsNameSlot(edge), ~token);
+
+    /// <summary>The step over one token, kept under <paramref name="kept"/> in <see cref="Standing.Next"/>.</summary>
+    private bool Over(int token, Func<ATNState, Transition, bool>? only, int? kept)
     {
         _work.Steps++;
-        if (only is null && _standing.Next.TryGetValue(token, out var seen))
+        if (kept is { } key && _standing.Next.TryGetValue(key, out var seen))
         {
             _standing = seen ?? _standing;
             return seen is not null;
@@ -219,11 +250,11 @@ internal sealed class ReadingWalk
             foreach (var target in Targets(state, token, only)) after.Add((target, Known(below)));
         if (after.Count == 0)
         {
-            if (only is null) _standing.Next[token] = null;
+            if (kept is { } refused) _standing.Next[refused] = null;
             return false;
         }
         var next = Place(after);
-        if (only is null && next.Asked.Count == 0) _standing.Next[token] = next;
+        if (kept is { } taken && next.Asked.Count == 0) _standing.Next[taken] = next;
         _standing = next;
         return true;
     }

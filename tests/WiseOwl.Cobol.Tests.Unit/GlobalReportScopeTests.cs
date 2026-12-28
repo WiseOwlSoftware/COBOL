@@ -207,7 +207,7 @@ public sealed class GlobalReportScopeTests
                        DISPLAY "A".
             """, "", "           GENERATE DET-1."));
         Assert.Contains("__outer.__RPT_0.Generate(\"DET-1\");", Inner(cs));
-        Assert.Matches(new Regex(@"case 0:\s*\{\s*(//[^\n]*\s*)?if \(!__globalOnly\)"), Outer(cs));
+        Assert.DoesNotContain("__BeforeReporting_", cs);   // no statement of the program that declares it presents the group
     }
 
     /// <summary>GR4 b) — a GLOBAL declarative of the container qualifies: the contained program's selector has no

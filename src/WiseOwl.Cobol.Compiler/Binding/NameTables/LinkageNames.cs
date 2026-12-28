@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -16,18 +17,15 @@ internal static class LinkageNames
     /// <para>The header is bound before the element's names are, so a word that may be a function-pointer data item is taken for one
     /// (<see cref="StorageClaimScan.DescribesFunctionPointer"/>): an area formal nothing is laid over holds the same values.</para></summary>
     internal static SharedNames SharedBy(StorageClaimScan scans, PrototypeNames prototypes, IReadOnlyCollection<ParserRuleContext> own,
-        IReadOnlyCollection<ParserRuleContext> contained)
+        CobolParserCore.NestedProgramContext[] contained)
     {
-        return new(NamesIn(own), NamesIn(contained));
+        return new([.. own.SelectMany(scans.AddressTargets).Select(t => NameKeys.Key(t.Written.Name))],
+            [.. own.SelectMany(region => scans.ByReferenceOperands(region, name => Activates(region, name), IsPrototype)).Where(o => !o.SlotsOnly).Select(o => NameKeys.Key(o.Written.Name))],
+            name => scans.ContainedAddressTargets(contained, [name]).Any(),
+            name => scans.ContainedByReferenceOperands(contained, [name], function => Activates(contained[0], function), IsPrototype).Any(static o => !o.SlotsOnly));
 
-        SharedNames.Written NamesIn(IReadOnlyCollection<ParserRuleContext> regions) => new(
-            [.. regions.SelectMany(scans.AddressTargets).Select(t => NameKeys.Key(t.Written.Name))],
-            [.. regions.SelectMany(region =>
-            {
-                bool mayBePointer = scans.DescribesFunctionPointer(region);
-                return scans.ByReferenceOperands(region, name => mayBePointer || prototypes.DeclaresFunctionPrototype(name.Text),
-                    word => prototypes.DeclaresPrototypeName(word, function: false));
-            }).Where(o => !o.SlotsOnly).Select(o => NameKeys.Key(o.Written.Name))]);
+        bool Activates(ParserRuleContext region, IToken function) => scans.DescribesFunctionPointer(region) || prototypes.DeclaresFunctionPrototype(function.Text);
+        bool IsPrototype(string word) => prototypes.DeclaresPrototypeName(word, function: false);
     }
 
     /// <summary>The record among <paramref name="roots"/>, other than <paramref name="redefiner"/>, that its REDEFINES clause's
@@ -54,23 +52,20 @@ internal static class LinkageNames
         subject.CobolName is { } name && objectItems.Count(i => i.CobolName is { } n && NameKeys.Key(n) == NameKeys.Key(name)) > 1;
 }
 
-/// <summary>The data-names an element's ADDRESS OF operands write, and those of the operands its activations may pass BY REFERENCE (<see cref="LinkageNames.SharedBy"/>):
-/// <paramref name="own"/>, the element's, and <paramref name="contained"/>, those of the programs it contains, which reach an item of this element only by a global name
-/// (§2023:8.4.6.2.1, §2023:13.18.27.4 GR2).</summary>
-internal sealed class SharedNames(SharedNames.Written own, SharedNames.Written contained)
+/// <summary>The data-names an element's ADDRESS OF operands write (<paramref name="addressed"/>), and those of the operands its activations may pass BY REFERENCE (<paramref name="passed"/>,
+/// <see cref="LinkageNames.SharedBy"/>), and the same two questions of the programs it contains, which reach an item of this element only by a global name (§2023:8.4.6.2.1, §2023:13.18.27.4 GR2) and are asked for that
+/// name alone.</summary>
+internal sealed class SharedNames(HashSet<CobolName> addressed, HashSet<CobolName> passed, Func<CobolName, bool> addressedBelow, Func<CobolName, bool> passedBelow)
 {
-    /// <summary>The data-names some divisions write as an ADDRESS OF operand, and as an operand an activation may pass BY REFERENCE.</summary>
-    internal sealed record Written(HashSet<CobolName> Addressed, HashSet<CobolName> Passed);
-
     /// <summary>None: a header with no formal to classify asks nothing.</summary>
-    public static readonly SharedNames None = new(new([], []), new([], []));
+    public static readonly SharedNames None = new([], [], static _ => false, static _ => false);
 
     /// <summary>Does an ADDRESS OF operand write the data-name of <paramref name="item"/>?</summary>
-    public bool Addresses(DataItem item) => Names(item, static names => names.Addressed);
+    public bool Addresses(DataItem item) => Names(item, addressed, addressedBelow);
 
     /// <summary>May an activation the element writes pass <paramref name="item"/>, or a part of it, BY REFERENCE?</summary>
-    public bool Passes(DataItem item) => Names(item, static names => names.Passed);
+    public bool Passes(DataItem item) => Names(item, passed, passedBelow);
 
-    private bool Names(DataItem item, Func<Written, HashSet<CobolName>> among) =>
-        item.CobolName is { } n && NameKeys.Key(n) is var key && (among(own).Contains(key) || item.IsGlobalName && among(contained).Contains(key));
+    private static bool Names(DataItem item, HashSet<CobolName> own, Func<CobolName, bool> below) =>
+        item.CobolName is { } name && NameKeys.Key(name) is var key && (own.Contains(key) || item.IsGlobalName && below(key));
 }

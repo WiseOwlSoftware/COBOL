@@ -4,7 +4,6 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
@@ -30,52 +29,28 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     /// program instance, not per GENERATE).</summary>
     private static string SelectorField(ReportModel r) => $"__brSel_{r.Uid}";
 
-    /// <summary>Does a qualifying USE BEFORE REPORTING declarative for a group of <paramref name="r"/> exist in
-    /// <paramref name="unit"/> (any, when <paramref name="globalOnly"/> is false; only a GLOBAL one otherwise) or,
-    /// as a GLOBAL one, in a container between it and the program that declares the report? §2023:14.9.49.4 GR4: a) the
-    /// source element containing the statement, then b) "a qualifying declarative with the GLOBAL attribute in the
-    /// next inclusive directly containing source element", repeated outward. The walk stops at the declaring
-    /// program: no program outside it can name the report's groups (§2023:13.18.27.4 GR2).</summary>
-    public static bool ChainSelects(BoundUnit? unit, ReportModel r, bool globalOnly)
-    {
-        for (; unit is not null && unit.Data.Reports.Visible.Contains(r); unit = unit.Parent, globalOnly = true)
-        {
-            if (unit.Bound.Declaratives is { } ds
-                && ds.Any(d => d.ReportGroup is { } g && r.Groups.Contains(g) && (!globalOnly || d.Global)))
-                return true;
-            if (unit.Data.Reports.Depth(r) == 0) break;   // the declaring program: GR4 b)'s walk ends here
-        }
-        return false;
-    }
-
-    /// <summary>The members, for every report <paramref name="unit"/> can see whose GR4 chain has a qualifying
-    /// declarative, of the selector the engine asks just before producing each group (§2023:14.9.49.4 GR8): the unit's
+    /// <summary>The members, for every report whose selector the unit's statements name (<see cref="DispatchState.BeforeReportingSelectors"/>) or a contained program's may, being one a GLOBAL
+    /// declarative of the unit names a group of, of the selector the engine asks just before producing each group (§2023:14.9.49.4 GR8): the unit's
     /// own declarative for the group, any, when the statement is this unit's (GR4 a)); only a GLOBAL one when
     /// the walk arrived from a contained program (GR4 b)), run in this instance (the declaring program's data,
-    /// §2023:8.4.6.2), else the next container outward. Records the reports whose statements pass it in
-    /// <see cref="DispatchState.BeforeReportingSelectors"/>. Nodes of the program class (<see cref="EmitContext.Tree"/>).</summary>
+    /// §2023:8.4.6.2), else the nearest container that has one. Asked once the unit's statements are emitted. Nodes of the program class (<see cref="EmitContext.Tree"/>).</summary>
     public ImmutableArray<EmitMember> EmitBeforeReportingSelectors(BoundUnit unit)
     {
-        dispatch.BeforeReportingSelectors.Clear();
         var tree = ctx.Tree ?? throw new InvalidOperationException("ReportWriterEmitter: a program's USE BEFORE REPORTING selectors are members of its program class, which has a tree");
         var b = tree.Builder;
         var self = tree.Self;
         using var family = b.Family(EmitFamily.ReportWriter);
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         var decls = unit.Bound.Declaratives ?? [];
-        foreach (var r in unit.Data.Reports.Visible)
+        var selectors = dispatch.BeforeReportingSelectors;
+        var offered = unit.Children.Count == 0 ? [] : decls.Where(static d => d.Global).Select(static d => d.ReportGroup?.Report).OfType<ReportModel>();
+        foreach (var r in selectors.Named.Concat(offered).Distinct())
         {
-            if (!ChainSelects(unit, r, globalOnly: false)) continue;
-            dispatch.BeforeReportingSelectors.Add(r);
             EmitStmt tail;
-            if (unit.Data.Reports.Depth(r) > 0 && ChainSelects(unit.Parent, r, globalOnly: true))
-            {
-                // GR4 b): the next directly containing source element's selector, through this class's container field
-                var outer = new ModuleType(unit.Parent!.ClassName);
-                var container = b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, MemberNames.OuterField, outer, false)));
-                tail = b.Commented(b.Return(b.Call(SelectorMethod(outer, r), container, b.Load(b.ParamAt(0, "__gi", SelectorInt)), b.Constant(SelectorBool, true))),
-                    "GR4 b) — the next directly containing source element");
-            }
+            if (selectors.NearestContainer(r) is { } container)
+                // GR4 b): the selector of the nearest containing program with a qualifying declarative
+                tail = b.Commented(b.Return(tree.Places.CallOnContainer(SelectorMethod(new ModuleType(container.ClassName), r), container.Level, b.Load(b.ParamAt(0, "__gi", SelectorInt)),
+                    b.Constant(SelectorBool, true))), "GR4 b) — the nearest containing source element with a qualifying declarative");
             else tail = b.Commented(b.Return(b.Constant(SelectorResult, DispatchResult.NoHandler)), "no qualifying declarative — the group is produced with none (GR4 b) exhausted)");
             members.Add(b.Stamp(new FieldDecl(SelectorField(r), SelectorDelegate, Nullability.Nullable, false, false, Visibility.Private, [])) with
             {
@@ -101,14 +76,12 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     public ImmutableArray<EmitStmt> EmitMethodBeforeReportingSelectors(IReadOnlyList<BoundDeclarative> decls)
     {
         var statements = ImmutableArray.CreateBuilder<EmitStmt>();
-        dispatch.BeforeReportingSelectors.Clear();
+        dispatch.BeforeReportingSelectors = new(decls, null);
         var tree = ctx.RequiredTree("ReportWriterEmitter: a method's USE BEFORE REPORTING selectors");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.ReportWriter);
-        foreach (var r in ctx.Data.Reports.Visible)
+        foreach (var r in dispatch.BeforeReportingSelectors.OwnReports)
         {
-            if (!decls.Any(d => d.ReportGroup is { } g && r.Groups.Contains(g))) continue;
-            dispatch.BeforeReportingSelectors.Add(r);
             var functions = dispatch.MethodUse ?? throw new InvalidOperationException("internal: a method's USE BEFORE REPORTING selectors are built outside the scope that names its local functions");
             var slot = b.NewLocal(SelectorField(r), SelectorDelegate);
             functions.DeclareSlot(slot);
@@ -176,7 +149,7 @@ internal sealed class ReportWriterEmitter(EmitContext ctx, DispatchState dispatc
     /// <paramref name="r"/> (<c>__brSel_r ??= __gi => __BeforeReporting_r(__gi, false)</c>), or the null delegate when no declarative in its GR4 chain names a group of the report.</summary>
     private EmitExpr SelectorArgument(EmitBuilder b, ReportModel r)
     {
-        if (!dispatch.BeforeReportingSelectors.Contains(r)) return b.Constant(SelectorDelegate, null);
+        if (!dispatch.BeforeReportingSelectors.Name(r)) return b.Constant(SelectorDelegate, null);
         var self = ctx.RequiredTree("ReportWriterEmitter: a GENERATE or TERMINATE").Self;
         // the slot and selector of the program class, or an OO method's own local and local function (EmitMethodBeforeReportingSelectors)
         var method = dispatch.MethodUse;

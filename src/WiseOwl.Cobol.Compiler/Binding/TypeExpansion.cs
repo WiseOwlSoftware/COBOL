@@ -42,7 +42,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// Returns false when the declaration is still in progress: the caller's TYPE clause is then part of this
     /// declaration's own description, directly or through another declaration, which is the recursion
     /// §2023:13.18.58.3 SR2 forbids. A GLOBAL declaration inherited from a containing program
-    /// (the symbol table's inherited type-names, <c>TypeNames.InheritTypeDeclarations</c>) was completed by that program's own bind, which runs first.
+    /// (the symbol table's inherited type-names, <c>TypeNames.DeclaredOrInherited</c>) was completed by that program's own bind, which runs first.
     /// <para>§2023:13.18.58.3 SR1 ("If the subject of the entry is an elementary item, the STRONG phrase shall not be
     /// specified") is asked here, after the chained TYPE clause has composed the subject: by
     /// §2023:13.18.57.4 GR1 <c>01 T TYPEDEF STRONG TYPE E.</c> over an elementary E is an elementary subject exactly as

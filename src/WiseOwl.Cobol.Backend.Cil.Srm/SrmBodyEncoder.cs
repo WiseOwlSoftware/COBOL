@@ -32,10 +32,10 @@ internal static class SrmBodyEncoder
                 && ExceptionRegionEncoder.IsSmallExceptionRegion(handlerOffset, handlerLength);
         }
         // The header form is the seam's (IlBody.TinyHeader). AddMethodBody chooses it itself; given no dynamic stack
-        // allocation its rule is the seam's, and the byte it wrote is checked, so a library that chose otherwise throws.
+        // allocation its rule is the seam's, and the size it wrote is checked (a tiny header is one byte, a fat one twelve), so a library that chose otherwise throws.
         MethodBodyStreamEncoder.MethodBody encoded = stream.AddMethodBody(body.CodeSize, body.MaxStack, regions.Length, small,
             localsSignature, body.InitLocals ? MethodBodyAttributes.InitLocals : MethodBodyAttributes.None, hasDynamicStackAllocation: false);
-        bool tiny = (il.ToArray(encoded.Offset, 1)[0] & 0x3) == 0x2;
+        bool tiny = il.Count - encoded.Offset == body.CodeSize + 1;
         if (tiny != body.TinyHeader)
             throw new IlModelException($"{method}: System.Reflection.Metadata wrote a {(tiny ? "tiny" : "fat")} header; the seam states a {(body.TinyHeader ? "tiny" : "fat")} one");
 

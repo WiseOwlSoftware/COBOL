@@ -406,11 +406,9 @@ internal sealed partial class DispatchState
     /// <summary>Close a scope opened by <see cref="EnterOperandEvaluation"/>.</summary>
     public void ExitOperandEvaluation(bool saved) => InOperandEvaluation = saved;
 
-    /// <summary>The reports whose GENERATE / TERMINATE statements in the unit being emitted pass a USE BEFORE
-    /// REPORTING selector (ISO §2023:14.9.49.4 GR4 / GR8): the reports the unit emitted a selector
-    /// member for. Written per unit by <c>ReportWriterEmitter.EmitBeforeReportingSelectors</c> before any statement
-    /// of the unit is emitted; cleared by the OO class-unit emission.</summary>
-    public HashSet<WiseOwl.Cobol.Compiler.Binding.Bound.Reports.ReportModel> BeforeReportingSelectors { get; } = new(ReferenceEqualityComparer.Instance);
+    /// <summary>The USE BEFORE REPORTING selectors the GENERATE and TERMINATE statements of the element being emitted pass (ISO §2023:14.9.49.4 GR4 / GR8): a program's set by
+    /// <c>ProgramClassEmitter</c> before any statement of the unit is emitted, a method's by <c>ReportWriterEmitter.EmitMethodBeforeReportingSelectors</c>, none outside them.</summary>
+    public BeforeReportingSelectors BeforeReportingSelectors { get; set; } = BeforeReportingSelectors.None;
 
     /// <summary>True when the program's dispatcher returns an independent segment's ALTERed GO TOs to their initial state on
     /// entry from another segment (§1985:XVI.1.4.3): the program has an

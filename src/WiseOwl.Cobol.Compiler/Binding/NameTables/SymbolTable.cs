@@ -52,18 +52,18 @@ public sealed class SymbolTable
         Procedures = new ProcedureNames(Entries);
         Prototypes = new PrototypeNames(Entries);
         Files = new FileNames(Entries, data.State.Files, data.State.Inherited, NearerNameHides);
-        Reports = new ReportNames(Entries, data.ClauseSyntax, data.State.Reports, data.State.Require, data.Edition.DialectLevel, NearerNameHides);
+        Reports = new ReportNames(Entries, data.ClauseSyntax, data.State.Reports, data.State.Inherited, data.State.Require, data.Edition.DialectLevel, NearerNameHides);
         Constants = new ConstantNames(Entries, MethodTiers, () => data.Oo.CurrentMethodScope,
-            d => data.Constants.BindDeclaredConstant(d, demanded: true), NearerNameHides);
-        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameHides);
+            d => data.Constants.BindDeclaredConstant(d, demanded: true), data.State.Inherited, NearerNameHides);
+        Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.State.Inherited, data.ScopeOf, () => data.ActiveScope, NearerNameHides);
         QualifierChains = new QualifierChains(Communication, Files);
-        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types, name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Items));
+        DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types, data.State.Inherited);
         ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.State.Forest,
-            name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Conditions));
+            name => data.State.Inherited.RecordNamed(name)?.SelectMany(static n => n.Declared.Conditions));
         Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains, NearerNameHides,
-            name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.Indexes.Select(index => (index, n.Depth))));
+            name => data.State.Inherited.RecordNamed(name)?.SelectMany(static n => n.Declared.Indexes.Select(index => (index, n.Depth))));
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
-            () => data.Oo.BoundMethods.Select(static m => m.DataScope), name => data.State.Inherited.Named(name)?.SelectMany(static n => n.Declared.CapacityTables));
+            () => data.Oo.BoundMethods.Select(static m => m.DataScope), name => data.State.Inherited.RecordNamed(name)?.SelectMany(static n => n.Declared.CapacityTables));
         NameSet = new NameSet(this, data.State.Forest, data.State.Reports, data.State.Screens, data.State.Inherited);
         Declared = new Declarations(this, data);
     }
@@ -595,13 +595,13 @@ public sealed class SymbolTable
     internal bool DeclaresDataName(string word, Scope scope) => DataNames.TryResolve(NameKeys.Key(word), scope, out _);
 
     /// <summary>How many data items of <paramref name="name"/> are visible in <paramref name="scope"/> (<c>Declared</c>, 0 when the
-    /// spelling names none) and how many of them the written <paramref name="qualifiers"/> reach (<c>Reached</c>), before the
-    /// §2023:8.4.6.2.1 GR3 narrowing: the counts the unidentified-reference wording quotes (<c>NameResolution.ReportUnidentified</c>).</summary>
+    /// spelling names none) and how many of them the written <paramref name="qualifiers"/> reach (<c>Reached</c>), each in the nearest
+    /// source element that declares one (§2023:8.4.6.2.1 GR3: a declaration farther out is not the referenced item): the counts the unidentified-reference wording quotes (<c>NameResolution.ReportUnidentified</c>).</summary>
     internal (int Declared, int Reached) DataNameDeclarationCounts(string name, IReadOnlyList<string> qualifiers, Scope scope)
     {
         if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var candidates)) return (0, 0);
-        if (qualifiers.Count == 0) return (candidates.Count, candidates.Count);
-        return (candidates.Count, QualifierChains.Qualified(candidates, qualifiers).Count());
+        int declared = DataNames.NearestDeclaring(candidates, static i => i).Count;
+        return (declared, qualifiers.Count == 0 ? declared : DataNames.NearestDeclaring([.. QualifierChains.Qualified(candidates, qualifiers)], static i => i).Count);
     }
 
     /// <summary>The entry the REDEFINES clause of <paramref name="redefiner"/> names, read off the redefiner, which carries its
@@ -680,7 +680,7 @@ public sealed class SymbolTable
     internal int ReportEntriesInTier(NameCandidates<DataItem> dataItems, string name, IReadOnlyList<string> qualifiers)
     {
         // Free for a unit with no report: the data-name lookup (IdentifyDataName) asks it for every reference.
-        if (_data.State.Reports.Visible.Count == 0) return 0;
+        if (!_data.State.Reports.Any) return 0;
         var entries = Declared.ReportEntriesNamed(name, qualifiers);
         return entries.Count != 0 && dataItems.Any(item => _data.State.Forest.DeclaringDepth(item) == entries[0].Depth)
             ? entries.Count
@@ -776,7 +776,7 @@ public sealed class SymbolTable
         if (scope.Method is { } method && MethodTiers.Declares(method, NameKeys.Key(written.Name))) return none;
         var named = none;
         int nearest = int.MaxValue;
-        foreach (var file in Files.FilesWithRecordKeyName(NameKeys.Key(written.Name)))
+        foreach (var file in Files.FilesDeclaringRecordKey(NameKeys.Key(written.Name)))
         {
             int depth = _data.State.Inherited.FileDepth(file);
             if (depth > nearest || Files.RecordKeyNamesOf(file, written) is not { Count: > 0 } keys) continue;

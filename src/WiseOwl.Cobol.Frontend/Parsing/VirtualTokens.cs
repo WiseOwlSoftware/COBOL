@@ -23,6 +23,10 @@ public static class VirtualTokens
         return token;
     }
 
+    /// <summary>A virtual token that a guess put in for a wrong or missing word (<see cref="WrongWordReading"/>). What holds one is not what the source wrote, so nothing but the fault is said of it
+    /// (<see cref="ParseFaults"/>).</summary>
+    internal sealed class Guessed(IToken before) : CommonToken(before);
+
     /// <summary>Put each token of <paramref name="inserted"/> before the token at its index, which is an index of the stream as it stands, in ascending order. Every token's
     /// <see cref="IToken.TokenIndex"/> is its index after it.</summary>
     internal static void Insert(CommonTokenStream stream, IReadOnlyList<(int Before, IToken Token)> inserted)
@@ -36,8 +40,20 @@ public static class VirtualTokens
             for (; next < inserted.Count && inserted[next].Before == i; next++) merged.Add(inserted[next].Token);
             merged.Add(tokens[i]);
         }
+        Replace(stream, merged);
+    }
+
+    /// <summary>Take the tokens <paramref name="removed"/> out again.</summary>
+    internal static void Remove(CommonTokenStream stream, IReadOnlySet<IToken> removed)
+    {
+        if (removed.Count > 0) Replace(stream, [.. stream.GetTokens().Where(token => !removed.Contains(token))]);
+    }
+
+    private static void Replace(CommonTokenStream stream, List<IToken> with)
+    {
+        var tokens = stream.GetTokens();
         tokens.Clear();
-        foreach (var token in merged) tokens.Add(token);
+        foreach (var token in with) tokens.Add(token);
         for (int i = 0; i < tokens.Count; i++)
             if (tokens[i] is IWritableToken writable) writable.TokenIndex = i;
         stream.Seek(0);

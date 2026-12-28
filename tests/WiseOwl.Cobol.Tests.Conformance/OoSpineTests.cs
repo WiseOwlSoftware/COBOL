@@ -2107,6 +2107,48 @@ public sealed class OoSpineTests
             END CLASS CSPK50.
             """), "COBOL0841");
 
+    /// <summary>A method with more parameters than the prototype it is to implement (§2023:9.3.8.2.3 GR1) is refused at the class, beside an INVOKE through the interface that passes the prototype's.</summary>
+    [Fact]
+    public void Implements_MoreParameters_InvokedThroughTheInterface_0841()
+        => EditionHarness.AssertHasDiagnostic(ErrorsOf($$"""
+            {{SpeakerInterface.Replace("PIC 9(4)", "PIC X(4)")}}
+
+            IDENTIFICATION DIVISION.
+            CLASS-ID. CSPK52.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                INTERFACE ISPK50.
+            IDENTIFICATION DIVISION.
+            OBJECT. IMPLEMENTS ISPK50.
+            PROCEDURE DIVISION.
+            METHOD-ID. SPEAK.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 LK-N PIC X(4).
+            01 LK-M PIC X(4).
+            PROCEDURE DIVISION USING LK-N LK-M.
+            END METHOD SPEAK.
+            END OBJECT.
+            END CLASS CSPK52.
+
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PSPK52.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                INTERFACE ISPK50.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 O USAGE OBJECT REFERENCE ISPK50.
+            01 N PIC X(4).
+            PROCEDURE DIVISION.
+            MM.
+                INVOKE O "SPEAK" USING N.
+                GOBACK.
+            END PROGRAM PSPK52.
+            """), "COBOL0841");
+
     /// <summary>§2023:9.3.11 — a class shall implement ALL prototypes of its interfaces (incl. inherited).</summary>
     [Fact]
     public void Implements_MissingMethod_0841()

@@ -22,12 +22,12 @@ internal enum TypeNameCarried
 
 /// <summary>The type-names of one source element: its
 /// own type declarations, each method's (held by its <see cref="MethodTier"/>, read through <see cref="TieredNames{T}"/>'s one
-/// precedence), the containers' GLOBAL ones, and the lapsed members a referenced type declaration contributes to the data-name,
+/// precedence), the containers' GLOBAL ones (<see cref="InheritedGlobals.Declarations"/>), and the lapsed members a referenced type declaration contributes to the data-name,
 /// index-name and condition-name candidates (§2023:8.4.2.2.1 SR4). The element's table composes it (<see cref="SymbolTable.Types"/>);
 /// it enters each declaration through the element's <see cref="ElementEntries"/> and writes the forest slice it was made over.
 /// <paramref name="scopeOf"/> and <paramref name="activeScope"/> are the binder's scope questions, so the table holds no binder;
 /// <paramref name="nearerHides"/> is <see cref="SymbolTable.NearerNameHides"/>.</summary>
-internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, Func<DataItem, Scope> scopeOf,
+internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, InheritedGlobals inherited, Func<DataItem, Scope> scopeOf,
     Func<Scope> activeScope, Func<string, IReadOnlyList<string>, int, bool> nearerHides)
 {
     /// <summary>This element's own type declarations by type-name (§2023:13.18.58), the first of a spelling kept (a second is the
@@ -37,21 +37,10 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
 
     // A method's own type declarations are its MethodTier.TypeNames (MethodTier.cs).
 
-    /// <summary>The GLOBAL type declarations of every containing program, the nearest container's declaration of a name kept
-    /// (§2023:13.18.58.4 GR3; §2023:8.4.6.2.2). Kept apart from <see cref="_ownTypeNames"/>: an own declaration
-    /// must neither collide with an inherited one (§2023:8.4.6.2.1 GR3a) nor be walked, emitted or re-validated as this unit's.</summary>
-    private readonly Dictionary<CobolName, DataItem> _inheritedTypeNames = [];
-
-    /// <summary>Every GLOBAL type declaration of a containing program, a nearer one of its name included. "All data-names … subordinate
-    /// to a global name are global names" (§2023:8.4.6.2.2), so the members of one a TYPE clause references are other definitions
-    /// here too, each at its container's distance (<see cref="ForestSlice.DeclaringDepth"/>).</summary>
-    private readonly List<DataItem> _inheritedDeclarations = [];
-
-    /// <summary>The members of every type declaration of this element a TYPE clause references, by name: §2023:8.4.2.2.1 SR4's
-    /// "other definitions" (<see cref="WithLapsedTypeMembers"/>). Built once, when <see cref="Passes.ExpandTypesPass.Run"/> has
+    /// <summary>What each word names inside this element's own type declarations (<see cref="MembersOf"/>). Built once, when <see cref="Passes.ExpandTypesPass.Run"/> has
     /// completed every declaration (<see cref="IndexLapsedTypeMembers"/>); null until then, when they are walked live (a SAME AS
     /// operand resolved while the declarations are being completed, whose copies are still arriving).</summary>
-    private Dictionary<CobolName, List<DataItem>>? _lapsedTypeMembers;
+    private Dictionary<CobolName, TypeMembers>? _members;
 
     /// <summary>Declares a type declaration in the table of the source element <paramref name="scope"/> names (a method's
     /// type-name is local to the method, §2023:8.4.6.2.2), and the declaration joins that element's list in
@@ -67,18 +56,6 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         if (method is null) forest.AddTypeDeclaration(template);
         else method.AddTypeDeclaration(template);
         return true;
-    }
-
-    /// <summary>The container's own GLOBAL type declarations join this element's inherited ones (§2023:13.18.58.4 GR3), called for
-    /// each container nearest first, so the nearest container's declaration of a name is kept.</summary>
-    internal void InheritTypeDeclarations(TypeNames container)
-    {
-        foreach (var (name, declaration) in container._ownTypeNames)
-        {
-            if (!IsOffered(declaration)) continue;
-            _inheritedTypeNames.TryAdd(name, declaration);
-            _inheritedDeclarations.Add(declaration);
-        }
     }
 
     /// <summary>The type declarations of this element that a program it contains can name.</summary>
@@ -140,37 +117,48 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
 
     /// <summary>The name set's type-name row as declared: this element's own declaration of the spelling, else the nearest containing
     /// program's GLOBAL one, hidden or not.</summary>
-    internal DataItem? DeclaredOrInherited(CobolName key) => _ownTypeNames.GetValueOrDefault(key) ?? _inheritedTypeNames.GetValueOrDefault(key);
+    internal DataItem? DeclaredOrInherited(CobolName key) => _ownTypeNames.GetValueOrDefault(key) ?? inherited.Nearest(key, static d => d.TypeDeclaration);
 
-    /// <summary>The type declarations visible in <paramref name="scope"/>, in <see cref="TypeDeclarationNamed(CobolName, Scope)"/>'s order: a method's
-    /// own, this element's, a container's GLOBAL one.</summary>
-    internal IEnumerable<DataItem> VisibleTypeDeclarations(Scope scope)
+    /// <summary>What <paramref name="name"/> names inside the type declarations of the elements a reference sees, the nearest element's first: <paramref name="method"/>'s own, or, when null, this element's and
+    /// then each container's GLOBAL ones ("All data-names … subordinate to a global name are global names", §2023:8.4.6.2.2), each at its container's distance (<see cref="ForestSlice.DeclaringDepth"/>).</summary>
+    private IEnumerable<TypeMembers> MembersOf(CobolName name, OoMethodDataScope? method)
     {
-        IEnumerable<DataItem> visible = _ownTypeNames.Values.Concat(_inheritedTypeNames.Values);
-        return scope.Method is { } m && tiers.Find(m) is { } own ? own.TypeNames.Values.Concat(visible) : visible;
+        if (method is not null || _members is null)
+        {
+            // A method's declarations are few, and this element's are walked while they are being completed.
+            TypeMembers walked = new();
+            foreach (var declaration in method is null ? _ownTypeNames.Values : tiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>())
+                TypeMembers.Collect(declaration, word => word == name ? walked : new());
+            yield return walked;
+        }
+        else if (_members.TryGetValue(name, out var own)) yield return own;
+        if (method is not null) yield break;
+        for (var declared = inherited.Declarations(name)?.WithTypeMembers; declared is not null; declared = declared.Outer?.WithTypeMembers) yield return declared.TypeMembers;
     }
 
-    /// <summary>The type declarations whose members the names <paramref name="method"/>'s element sees may meet, in declaration order:
-    /// the method's own, or, when null, this element's and its containers' GLOBAL ones.</summary>
-    private IEnumerable<DataItem> TypeDeclarationsOf(OoMethodDataScope? method) =>
-        method is null ? _inheritedDeclarations.Count == 0 ? _ownTypeNames.Values : _ownTypeNames.Values.Concat(_inheritedDeclarations) : tiers.Find(method)?.TypeNames.Values ?? Enumerable.Empty<DataItem>();
+    /// <summary>The type declaration visible in <paramref name="scope"/> that has a subordinate entry of the word <paramref name="name"/>, and whether the word is that entry's data-name or a condition-name; null
+    /// when none has. In <see cref="TypeDeclarationNamed(CobolName, Scope)"/>'s order: a method's own, this element's, a container's GLOBAL one.</summary>
+    internal (DataItem Declaration, bool IsCondition)? DeclarationWithMember(CobolName name, Scope scope)
+    {
+        foreach (var members in scope.Method is { } method ? MembersOf(name, method).Concat(MembersOf(name, null)) : MembersOf(name, null))
+            if (members.Items is [var item, ..]) return (item.Root, false);
+            else if (members.Conditions is [var condition, ..]) return (condition.Parent.Root, true);
+        return null;
+    }
 
-    /// <summary>Builds the index of the lapsed type-declaration members (<see cref="_lapsedTypeMembers"/>), once, when
+    /// <summary>Builds the index of what each word names inside this element's type declarations (<see cref="_members"/>), once, when
     /// <see cref="Passes.ExpandTypesPass.Run"/> has completed every declaration of this element.</summary>
     internal void IndexLapsedTypeMembers()
     {
-        if (_lapsedTypeMembers is not null)
-            throw new InvalidOperationException("the lapsed type members are indexed once, by ExpandTypesPass");
-        var index = new Dictionary<CobolName, List<DataItem>>();
-        foreach (var declaration in TypeDeclarationsOf(null).Where(d => d.ReferencedByTypeClause))
-            foreach (var member in RecordTree.DescendantsOf(declaration))
-                if (member.CobolName is { } n)
-                {
-                    if (!index.TryGetValue(NameKeys.Key(n), out var list)) index[NameKeys.Key(n)] = list = [];
-                    list.Add(member);
-                }
-        _lapsedTypeMembers = index;
+        if (_members is not null)
+            throw new InvalidOperationException("the type declarations' members are indexed once, by ExpandTypesPass");
+        Dictionary<CobolName, TypeMembers> index = [];
+        foreach (var declaration in _ownTypeNames.Values)
+            TypeMembers.Collect(declaration, word => index.TryGetValue(word, out var members) ? members : index[word] = new());
+        _members = index;
     }
+
+    private static bool IsReferenced(DataItem member) => member.Root.ReferencedByTypeClause;
 
     /// <summary>ISO §2023:8.4.2.2.1 rule 4, in the one place every data-name lookup reads. "Qualification of a
     /// user-defined name is required unless … 4) Any other definition of the name is subordinate to a type declaration entry for
@@ -188,7 +176,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     internal List<DataItem> WithLapsedTypeMembers(CobolName name, List<DataItem> storage, OoMethodDataScope? method)
     {
         List<DataItem>? merged = null;
-        foreach (var member in LapsedTypeMembers(name, method))
+        foreach (var member in MembersOf(name, method).SelectMany(static m => m.Items).Where(IsReferenced))
             if (!storage.Exists(s => IsCopyOf(s, member)))
                 (merged ??= [.. storage]).Add(member);
         return merged ?? storage;
@@ -206,15 +194,10 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         if (declared.Count == 0) return declared;
         int depth = declared.NearestDepth(d => forest.DeclaringDepth(d.Table));
         List<IndexDeclaration> lapsed = [];
-        foreach (var declaration in TypeDeclarationsOf(method))
-        {
-            if (!declaration.ReferencedByTypeClause || forest.DeclaringDepth(declaration) > depth) continue;
-            foreach (var table in RecordTree.DescendantsOf(declaration))
-                if (table.IndexNames.Exists(n => NameKeys.Key(n) == name)
-                    && !declared.Any(d => IsCopyOf(d.Table, table))
-                    && new IndexDeclaration(name.Word, table, "") is var member && qualifies(member))
-                    lapsed.Add(member);
-        }
+        foreach (var table in MembersOf(name, method).SelectMany(static m => m.IndexedTables).Where(IsReferenced))
+            if (forest.DeclaringDepth(table) <= depth && !declared.Any(d => IsCopyOf(d.Table, table))
+                && new IndexDeclaration(name.Word, table, "") is var member && qualifies(member))
+                lapsed.Add(member);
         return declared.Including(lapsed);
     }
 
@@ -223,17 +206,6 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         for (var from = copy.ClonedFrom; from is not null; from = from.ClonedFrom)
             if (ReferenceEquals(from, definition)) return true;
         return false;
-    }
-
-    /// <summary>The members of every type declaration a TYPE clause references, by name (<see cref="WithLapsedTypeMembers"/>): the
-    /// index once it is built, else (a SAME AS operand resolved while the declarations are being completed) walked live. A
-    /// method's declarations (<paramref name="method"/>) are few and always walked live.</summary>
-    private IEnumerable<DataItem> LapsedTypeMembers(CobolName name, OoMethodDataScope? method)
-    {
-        if (method is null && _lapsedTypeMembers is { } index)
-            return index.TryGetValue(name, out var hits) ? hits : [];
-        return TypeDeclarationsOf(method).Where(d => d.ReferencedByTypeClause)
-            .SelectMany(RecordTree.DescendantsOf).Where(m => m.CobolName is { } n && NameKeys.Key(n) == name);
     }
 
     /// <summary>The condition-name arm of <see cref="WithLapsedTypeMembers"/>: §2023:8.4.2.2.1 SR4 is about "the name" of any
@@ -245,16 +217,8 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     internal List<Condition88> WithLapsedTypeConditions(CobolName name, List<Condition88> registered, OoMethodDataScope? method)
     {
         List<Condition88>? merged = null;
-        foreach (var declaration in TypeDeclarationsOf(method))
-        {
-            if (!declaration.ReferencedByTypeClause) continue;
-            foreach (var holder in RecordTree.DescendantsOf(declaration).Prepend(declaration))
-                foreach (var member in holder.Own88s)
-                {
-                    if (NameKeys.Key(member.Name) != name || registered.Exists(c => IsCopyOf(c, member))) continue;
-                    (merged ??= [.. registered]).Add(member);
-                }
-        }
+        foreach (var member in MembersOf(name, method).SelectMany(static m => m.Conditions))
+            if (IsReferenced(member.Parent) && !registered.Exists(c => IsCopyOf(c, member))) (merged ??= [.. registered]).Add(member);
         return merged ?? registered;
 
         static bool IsCopyOf(Condition88 copy, Condition88 definition)

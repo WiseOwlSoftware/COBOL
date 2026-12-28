@@ -1,10 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -34,6 +32,10 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
 {
+    /// <summary>The coverage of the first <see cref="_taken"/> of this element's declaratives.</summary>
+    private UseCoverage _own = UseCoverage.None;
+    private int _taken;
+
     /// <summary>Refuse a statement that omits its mandatory exception phrase. Reports and returns false when the rule is
     /// violated; true otherwise (a screen, not a branch: the caller keeps binding).</summary>
     /// <param name="file">The file the statement names.</param>
@@ -68,20 +70,16 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
     /// ON OUTPUT procedure takes (§1985:VII.4.6.4 GR5c), and CCVS-85's SQ148A is written on exactly that. So a mode
     /// declarative is applicable to every statement of every file that can be open in that mode: INPUT, OUTPUT and I-O
     /// cover every file (a DELETE, REWRITE or START of a file open in the mode raises its exception to that procedure), but
-    /// EXTEND only a file that can be opened EXTEND (<see cref="FileModel.CanOpenExtend"/>; §1985:VIII.4.8.4 GR5: the procedure
-    /// runs "for any file open in the extend mode"), so a keyed file's USE ... ON EXTEND procedure never excuses its phrase.</summary>
+    /// EXTEND only a file that can be opened EXTEND (<see cref="UseCoverage.Covers"/>).</summary>
     private bool HasApplicableUse(FileModel file)
     {
-        foreach (var d in ctx.Table.Declaratives)
-            if (Covers(d, file)) return true;
-        if (ctx.ContainerUses is { } containers)
-            foreach (var d in containers())
-                if (Covers(d, file)) return true;
-        return false;
-
-        static bool Covers(BoundDeclarative d, FileModel file) =>
-            d.Files.Any(f => ReferenceEquals(f, file))
-            || (d.Mode is { } mode && (mode != FileOpenMode.Extend || file.CanOpenExtend));
+        var declaratives = ctx.Table.Declaratives;
+        if (_taken < declaratives.Count)
+        {
+            _own = _own.With(declaratives.Skip(_taken));
+            _taken = declaratives.Count;
+        }
+        return _own.Covers(file) || ctx.ContainerUses.Covers(file);
     }
 
     /// <summary>One row of the rule: the statement's name, the phrase the rule names, and the 1985 syntax rule that words

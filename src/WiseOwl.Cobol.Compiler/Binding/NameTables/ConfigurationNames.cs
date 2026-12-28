@@ -50,12 +50,8 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
     /// <summary>The element's own SPECIAL-NAMES mnemonic-names (§2023:12.3.7.2: <c>switch-name-1 IS mnemonic-name-1</c> |
     /// <c>feature-name-1 IS mnemonic-name-2</c> | <c>device-name-1 IS mnemonic-name-3</c>) and the implementor-name row each
     /// stands for, so every consumer asks the row's kind, never the entry's spelling. The first declaration of a
-    /// spelling is kept; a container's entries are read after these (<see cref="_configurationContainer"/>).</summary>
-    private readonly Dictionary<CobolName, NameDeclaration<ImplementorName>> _mnemonics = [];
-
-    /// <summary>The containing element's table whose mnemonic-names this element reads after its own (§2023:12.3.7.4 GR1, the
-    /// nearest declaration winning); null for an outermost element.</summary>
-    private ConfigurationNames? _configurationContainer;
+    /// spelling is kept, and hides a container's (§2023:12.3.7.4 GR1).</summary>
+    private readonly InheritedTable<CobolName, NameDeclaration<ImplementorName>> _mnemonics = new();
 
     // ---- the typed answers the nine tokens of NameClasses resolve through ---------------------------------
 
@@ -84,8 +80,7 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
         declared is null ? default : (declared.Value, entries.EntryOf(declared));
 
     /// <summary>The declaration of the row a mnemonic-name names: this element's own entry, else the nearest container's.</summary>
-    private NameDeclaration<ImplementorName>? MnemonicDeclaration(CobolName key) =>
-        _mnemonics.GetValueOrDefault(key) ?? _configurationContainer?.MnemonicDeclaration(key);
+    private NameDeclaration<ImplementorName>? MnemonicDeclaration(CobolName key) => _mnemonics.GetValueOrDefault(key);
 
     // ---- declarations (the SPECIAL-NAMES binder) --------------------------------------------------------------------------
     // Each takes the declaring word's token (the written word travels, never its text): the entry stands at it.
@@ -132,12 +127,12 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
 
     /// <summary>Declares a mnemonic-name and the implementor-name row it stands for; the first declaration of a spelling stands.</summary>
     internal void DeclareMnemonic(Antlr4.Runtime.IToken word, ImplementorName row) =>
-        _mnemonics.TryAdd(NameKeys.Key(word.Text), EnterConfiguration(NameClass.Mnemonic, word, row));
+        _mnemonics.TryAddOwn(NameKeys.Key(word.Text), EnterConfiguration(NameClass.Mnemonic, word, row));
 
     /// <summary>Takes the containing element's configuration-section names (§2023:12.3.4 GR1: "The entries explicitly or
     /// implicitly specified in the configuration section of a source unit that contains other source units apply to each directly
-    /// or indirectly contained source unit"): each table copies the container's entries this element does not declare, one level
-    /// farther out, and the mnemonic-names are read from the container after this element's own. Asked by the element's
+    /// or indirectly contained source unit"): each table reads the container's after its own
+    /// (<see cref="InheritedTable{TKey, T}"/>). Asked by the element's
     /// <see cref="SymbolTable.InheritConfigurationNames"/> only.</summary>
     internal void InheritFrom(ConfigurationNames container)
     {
@@ -149,7 +144,7 @@ internal sealed class ConfigurationNames(ElementEntries entries, Func<string, IR
         _orderTables.InheritFrom(container._orderTables);
         _dynamicLengthStructures.InheritFrom(container._dynamicLengthStructures);
         _locales.InheritFrom(container._locales);   // §2023:12.3.7.4 GR1: locale-names reach contained units
-        _configurationContainer = container;
+        _mnemonics.InheritFrom(container._mnemonics);
     }
 
     // ---- questions that answer no symbol -----------------------------------------------------------------------------------

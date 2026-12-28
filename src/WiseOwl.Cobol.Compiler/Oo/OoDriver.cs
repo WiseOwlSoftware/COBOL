@@ -226,7 +226,7 @@ internal sealed class OoDriver(BindSession session)
         foreach (var m in data.Oo.BoundMethods)
             if (m.Origin is OoSymbolOrigin.Source)
                 data.State.ResolvedOperands.RecordElement(session.Sources.Of(m), new ProcedureElement(data.Symbols.Files,
-                    data.State.Configuration, m.MethodOptions ?? data.State.Configuration.Options, declaratives.GetValueOrDefault(m, [])));
+                    data.State.Configuration, m.MethodOptions ?? data.State.Configuration.Options, UseCoverage.None.With(declaratives.GetValueOrDefault(m, []))));
     }
 
     /// <summary>Re-shape one OO source element's own divisions into a synthetic <c>programUnit</c> context for the

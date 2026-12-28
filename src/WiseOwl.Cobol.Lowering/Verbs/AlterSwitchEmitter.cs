@@ -69,11 +69,11 @@ internal sealed class AlterSwitchEmitter(EmitContext ctx, DispatchState dispatch
         // each pc's segment-number (§1985:XVI.3.2.4 GR1), the table DispatchEmitter.SegmentOf reads
         var table = b.Stamp(new PropertyDecl("__SegOf", new GenericInstance(RuntimeRefs.Types.ReadOnlySpan_1, [byte_]), Nullability.Oblivious, true, Visibility.Private,
             b.Block(b.Return(b.SpanInit(byte_, [.. segments.Select(segment => (EmitExpr)b.Constant(byte_, (byte)segment))])))));
-        // The instance starts in the segment of its first nondeclarative procedure, where every segment is still in its initial state, and the activation's own __Dispatch restores that
-        // segment when it returns. So a later CALL of the same instance enters its program in the last-used state (a re-entered program is not a transfer from "a segment with a
-        // different segment-number"), and only a fresh instance (CANCEL, an INITIAL program) starts initial again.
-        int entrySegment = bound.EntryPc < segments.Count ? segments[bound.EntryPc] : 0;
-        var current = Field(b, "__seg", entrySegment, "the segment control is in (§1985:XVI.1.4.3; control-flow design D4)");
+        // Between the activations of the program control is in no segment of it (-1), and the activation's own __Dispatch restores that when it returns. So every CALL enters the segment of the
+        // first nondeclarative procedure from outside: CALL is a procedure branching statement (§1985:IV.4.4.2, an explicit transfer), and the exception that §1985:XVI.1.4.3 makes for the
+        // return by EXIT PROGRAM shows that a transfer between programs is one the rule means. The state that §1985:X.5.2.4 GR5 keeps from the last exit is the rest of the program's. The
+        // segment-number of the calling statement is not asked: the numbers of two programs name different segments.
+        var current = Field(b, "__seg", -1, "the segment control is in, -1 between activations (§1985:XVI.1.4.3; control-flow design D4)");
         return [table, current, EnterSegment(b, self, bySegment)];
     }
 

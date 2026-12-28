@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
 /// WHERE THE PARSE OF A TREE FAILED, and so which of its nodes hold what the source wrote. A rule that caught an error, and a token
-/// the recovery skipped or conjured, are faults. Up to its first fault a unit (a sentence, an entry, a paragraph: a rule that ends at a
+/// the recovery skipped or conjured, are faults, and so is one that stands for a wrong word (<see cref="VirtualTokens.Guessed"/>). Up to its first fault a unit (a sentence, an entry, a paragraph: a rule that ends at a
 /// separator period) was read as written; after it, the recovery chose where the parse went on, so a unit that begins there, with no
 /// period between, may be the tail of the one that failed.
 /// </summary>
@@ -54,6 +54,10 @@ public sealed class ParseFaults
                     Fault(node, unit, taken);
                     // A period the recovery put in where the source lacks it ends the unit: what follows begins one of its own.
                     if (error.Symbol is { TokenIndex: < 0, Type: CobolLexer.DOT }) _resuming = false;
+                    break;
+                case ITerminalNode { Symbol: VirtualTokens.Guessed guessed }:
+                    Fault(node, unit, taken);
+                    taken = guessed.TokenIndex;
                     break;
                 case ITerminalNode { Symbol.TokenIndex: >= 0 and var index }:
                     taken = index;

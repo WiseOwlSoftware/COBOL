@@ -168,7 +168,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             bool opensGroup = level == 1 && ordinal == 0;
             if (opensGroup)
             {
-                st.Group = new ReportGroupModel { Name = entryName, Entry = entry };
+                st.Group = new ReportGroupModel { Name = entryName, Entry = entry, Report = model };
                 model.Groups.Add(st.Group);
                 st.Line = null;
             }

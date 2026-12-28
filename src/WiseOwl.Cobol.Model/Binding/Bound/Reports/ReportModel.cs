@@ -133,6 +133,9 @@ public sealed class ReportModel
     /// <summary>The report groups in declaration order.</summary>
     public List<ReportGroupModel> Groups { get; } = [];
 
+    /// <summary>The <see cref="Groups"/> by data-name.</summary>
+    public NameIndex<ReportGroupModel> GroupsByName => field ??= new(Groups, static g => g.Name);
+
     /// <summary>The SUM terms of OTHER reports that name a detail group of this report in their UPON phrase (§2023:13.18.54.3 SR7;
     /// from 2002, where the detail's report-name qualifier may name any report): a GENERATE of that detail adds each such term's
     /// addends into the other report's counter (§2023:13.18.54.4 GR7c.2), so this report's presentation evaluates their operands.

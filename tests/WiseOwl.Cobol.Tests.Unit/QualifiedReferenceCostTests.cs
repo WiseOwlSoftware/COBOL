@@ -14,7 +14,7 @@ public sealed class QualifiedReferenceCostTests
     private const int Groups = 500;
 
     /// <summary>The chains of an element that has no file and no communication description.</summary>
-    private static QualifierChains Chains() => new(new CommunicationNames(null!, null!), new FileNames(null!, null!, null!, null!));
+    private static QualifierChains Chains() => new(new CommunicationNames(null!, null!), new FileNames(null!, null!, new Compiler.Binding.InheritedGlobals(new Compiler.Binding.Model.Containment()), null!));
 
     private static DataItem Item(string name, DataItem? parent) => new() { Level = parent is null ? 1 : parent.Level + 5, CobolName = name, ClrName = name, Parent = parent };
 

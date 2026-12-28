@@ -203,8 +203,8 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             throw new InvalidOperationException($"ClassUnitEmitter: {csName} has {roster.Count} methods and {methodRecords.Count} method records");
         // A class half is a source element of its own: its facts are built once, as the root of its unit's
         // emission context, so nothing of the program or class half emitted before it is in force here.
-        program.BeginUnit(data, places, container: null, ElementEmissionScope.OfClassHalf(bound, describerPath, frame), selfType: csName.Name);
-        dispatch.BeforeReportingSelectors.Clear();   // no GR4 report selector crosses into a class unit
+        program.BeginUnit(data, places, containers: null, ElementEmissionScope.OfClassHalf(bound, describerPath, frame), selfType: csName.Name);
+        dispatch.BeforeReportingSelectors = BeforeReportingSelectors.None;   // no GR4 report selector crosses into a class unit
 
         // The class's members, in declaration order: the nodes its producers return.
         var classMembers = ImmutableArray.CreateBuilder<EmitMember>();
