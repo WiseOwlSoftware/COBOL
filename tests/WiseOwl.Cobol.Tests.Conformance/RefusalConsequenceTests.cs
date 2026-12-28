@@ -75,7 +75,7 @@ public sealed class RefusalConsequenceTests
     [InlineData("\"z\" THRU \"a\"", "")]
     public void ARefusedAlphabetOfAValueClause_IsTheOneMessage(string alphabet, string expected) =>
         Reports(expected, Collated("AC", alphabet).Replace("SPECIAL-NAMES.", "SPECIAL-NAMES. ALPHABET AC IS NATIVE", StringComparison.Ordinal)
-            .Replace("THRU \"a\".\n", "THRU \"a\" IN AB.\n", StringComparison.Ordinal).Replace("\"9\" THRU \"0\".", "\"0\" THRU \"9\".", StringComparison.Ordinal), 2002, 2014, 2023);
+            .Replace("VALUES \"z\" THRU \"a\".", "VALUES \"z\" THRU \"a\" IN AB.", StringComparison.Ordinal).Replace("\"9\" THRU \"0\".", "\"0\" THRU \"9\".", StringComparison.Ordinal), 2002, 2014, 2023);
 
     /// <summary>An item whose name is a reserved word (§2023:8.3.2.1 SR1) is reported where it is declared. A reference to it is right, a subscripted one too, and the word is the
     /// keyword wherever its statement or its phrase stands.</summary>
@@ -86,6 +86,8 @@ public sealed class RefusalConsequenceTests
             "    MOVE FLOAT-INFINITY (1) TO X.\n    IF FLOAT-INFINITY (2) = \"b\" DISPLAY FLOAT-INFINITY (3)."), 2014, 2023);
         Reports("COBOL0901@5 COBOL0901@6", Program("01 GOBACK PIC X.\n01 NULL PIC X.\n01 X PIC X.\n01 P USAGE POINTER.",
             "    MOVE GOBACK TO X.\n    SET P TO NULL.\n    IF P = NULL GOBACK."), 2002, 2014, 2023);
+        Reports("COBOL0901@5 COBOL0901@6 COBOL0901@7", Program("01 RAISE PIC 9 VALUE 1.\n01 RESUME PIC 9 VALUE 2.\n01 EC PIC 9 VALUE 3.",
+            "    DISPLAY RAISE RESUME EC.\n    ADD RAISE TO EC RESUME."), 2002, 2014, 2023);
         Reports("COBOL0901@6", Program("01 T.\n   05 COMMIT PIC X OCCURS 3.\n01 X PIC 9 VALUE 1.",
             "    MOVE COMMIT (X + 1) TO X.\n    COMMIT.\n    DISPLAY \"A\" COMMIT (X)."), 2023);
     }

@@ -13,5 +13,5 @@
   issued. This is libcob `cob_unstring_into`, which scans `unstring_src->data` on every call. Measured (cobc 3.2.0 and WiseOwl COBOL agree): `UNSTRING REC DELIMITED BY "," INTO F2 B C TALLYING IN T`, with `F2` the second 4-byte field of
   `REC = "AAA,BBB,CCC"`, gives `REC=[AAA,AAA CCC] B=[AAA CCC] C=[zzz] T=02` (a snapshot would give `B=[BBB    ] C=[CCC]
   T=03`). The compiler decides from the declarations whether a store can reach an operand; an operand that only may share the storage is read again too, which changes nothing where it does not share it. A delimiter that may share the storage of a receiving item is read so whatever stands after it in the statement and whatever checking of exceptions is on. An UNSTRING whose operands are provably disjoint reads nothing again. <!-- maintainers: `StorageOverlap.MayShareStorage`. Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_sender` (same record,
-  COUNT IN, REDEFINES) and `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_linkage` (by-reference aliasing), and held by
+  COUNT IN, REDEFINES) and `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_linkage` (by-reference aliasing) and `conformance:wiseowl/cases/14.9.48-UNSTRING/unstring-shared-delimiter-function-right`, and held by
   `unit:UnstringLiveReadDriftTests`. -->

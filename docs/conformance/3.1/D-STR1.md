@@ -19,5 +19,5 @@
   would give `ABABABABIJKL`). WiseOwl COBOL does the same, because a transfer copies the sender's image in one step, and it is the platform's behavior, not a rule. The compiler decides from the declarations whether a transfer can reach an operand; an operand that only may share the storage is read again too, which changes nothing where it does not share it. A STRING whose operands are provably disjoint, or whose only reachable operand is its first sending, reads each operand once and stores identifier-3 once. <!-- maintainers: `OperandOrder.Sequence`, `StringTransfer`, `StorageOverlap.MayShareStorage` asked by `StringEmitter.ReadsStorageOf`. Pinned by
   `conformance:cases/14.9.43-STRING/pb1908_string_overlap_sender` (S1 to S5) and
   `conformance:cases/14.9.43-STRING/pb1908_string_overlap_linkage` (K1, by-reference aliasing), a function to the right by
-  `conformance:cases/14.9.43-STRING/string-shared-sender-function-right`, and held by
+  `conformance:wiseowl/cases/14.9.43-STRING/string-shared-sender-function-right`, and held by
   `unit:StringLiveReadDriftTests`. -->

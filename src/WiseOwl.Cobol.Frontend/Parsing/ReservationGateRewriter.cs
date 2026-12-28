@@ -155,7 +155,7 @@ public static class ReservationGateRewriter
                 {
                     var faults = witness.Offenders.Select(static t => t.TokenIndex).ToHashSet();
                     var kept = KeywordsReadIn(tree, declaredThoughReserved, witness.Offenders,
-                        word => TokenSpan.NextDefault(tokens, word.TokenIndex) is { } next && faults.Contains(next.TokenIndex));
+                        (word, construct) => FaultAround(word, construct, tokens, faults));
                     retypes = retypes with { KeptKeywords = new HashSet<int>(retypes.KeptKeywords.Concat(kept)) };
                 }
                 keywordReadings.UnionWith(KeywordsReadIn(tree, newlyFreed, witness.Offenders));
@@ -226,8 +226,8 @@ public static class ReservationGateRewriter
     /// COBOL-85 stays an entry named LOCAL-STORAGE). These are the occurrences whose keyword reading the gate has seen parse;
     /// <see cref="NameReadingsRefused"/> gives one its keyword back only where its user-word reading then fails. The tree is
     /// walked only when a word was freed, which nearly no program does. <paramref name="failsAfter"/> says of a token that its keyword
-    /// reading fails at the next one.</summary>
-    private static HashSet<int> KeywordsReadIn(IParseTree tree, List<string> newlyFreed, List<IToken> offenders, Func<IToken, bool>? failsAfter = null)
+    /// reading is the error recovery's.</summary>
+    private static HashSet<int> KeywordsReadIn(IParseTree tree, List<string> newlyFreed, List<IToken> offenders, Func<IToken, ParserRuleContext, bool>? failsAfter = null)
     {
         var words = newlyFreed.ToHashSet(StringComparer.Ordinal);
         var refused = offenders.Select(t => t.StartIndex).ToHashSet();
@@ -241,7 +241,7 @@ public static class ReservationGateRewriter
             {
                 if (terminal is not IErrorNode && symbol.TokenIndex >= 0 && CobolLexerWordSet.IsReservationGated(symbol.Type)
                     && terminal.Parent is ParserRuleContext { RuleIndex: var rule } && rule != CobolParserCore.RULE_reservedGatedWord
-                    && words.Contains(CobolNames.UpperFold(symbol.Text)) && !refused.Contains(symbol.StartIndex) && failsAfter?.Invoke(symbol) is not true
+                    && words.Contains(CobolNames.UpperFold(symbol.Text)) && !refused.Contains(symbol.StartIndex) && failsAfter?.Invoke(symbol, (ParserRuleContext)terminal.Parent) is not true
                     && (spells.TryGetValue((rule, symbol.Type), out bool known) ? known : spells[(rule, symbol.Type)] = RuleSpells(rule, symbol.Type)))
                     result.Add(symbol.StartIndex);
                 continue;
@@ -249,6 +249,21 @@ public static class ReservationGateRewriter
             for (int i = 0; i < node.ChildCount; i++) work.Push(node.GetChild(i));
         }
         return result;
+    }
+
+    /// <summary>Is the token before <paramref name="word"/>, or one after it as far as the one after its <paramref name="construct"/>, a syntax
+    /// error's (<paramref name="faults"/>)? The keyword reading is then the error recovery's: it began where the operand list before
+    /// it was given up (<c>DISPLAY RAISE RESUME EC</c>), or what follows the word does not read as the construct it begins.</summary>
+    private static bool FaultAround(IToken word, ParserRuleContext construct, CommonTokenStream tokens, HashSet<int> faults)
+    {
+        if (TokenSpan.PreviousDefault(tokens, word.TokenIndex) is { } before && faults.Contains(before.TokenIndex)) return true;
+        int last = Math.Max(word.TokenIndex, construct.Stop?.TokenIndex ?? word.TokenIndex);
+        for (var token = TokenSpan.NextDefault(tokens, word.TokenIndex); token is not null; token = TokenSpan.NextDefault(tokens, token.TokenIndex))
+        {
+            if (faults.Contains(token.TokenIndex)) return true;
+            if (token.TokenIndex > last) return false;
+        }
+        return false;
     }
 
     /// <summary>Does <paramref name="rule"/> itself match <paramref name="tokenType"/> (a token edge of one of its own ATN

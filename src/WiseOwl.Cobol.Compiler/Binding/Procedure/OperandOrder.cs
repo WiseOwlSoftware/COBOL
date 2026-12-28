@@ -241,9 +241,11 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         /// <summary>Bind the next sending operand.</summary>
         internal BoundOperand Operand(Func<BoundOperand> bind) => Take(bind, static (h, o) => h.Operand(o));
 
-        /// <summary>State that the statement stores into <paramref name="stored"/> while operands are still to be read, by the order its own rules or our determination give (INSPECT §2023:14.9.22.4 GR19 and D-INS1, STRING D-STR1, UNSTRING D-UNS1). A data item that may share storage with one of these is identified where it is written and not
-        /// held: the statement takes its value at the item's own turn, whatever stands after it and whatever checking is on. The storage is asked for when the sequence ends, so
-        /// the receiving operands may be written after the sending ones.</summary>
+        /// <summary>State that the statement stores into <paramref name="stored"/> while operands are still to be read, by the order its
+        /// own rules or our determination give (INSPECT §2023:14.9.22.4 GR19 and D-INS1, STRING D-STR1, UNSTRING D-UNS1). A data item that
+        /// may share storage with one of these is identified where it is written and not held: the statement takes its value at the item's
+        /// own turn, whatever stands after it and whatever checking is on. The storage is asked for when the sequence ends, so the
+        /// receiving operands may be written after the sending ones.</summary>
         internal void ReadAtTheirTurnAfterStoresInto(IEnumerable<Place> stored) => _stored = new StorageOverlap.Operands(stored);
 
         /// <summary>State that the operands bound from here on may be read after a store of the statement (<see cref="ReadAtTheirTurnAfterStoresInto"/>).</summary>

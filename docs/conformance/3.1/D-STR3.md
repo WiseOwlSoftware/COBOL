@@ -10,4 +10,4 @@
   INTO G WITH POINTER P` with `P` the first two bytes of `G` gives `05YZcdefghij`; `"ab" "cd"` with `P` (3) at bytes
   3-4 of the receiver gives `..07cd..` (the second transfer continues at 5 although the item now holds `ab`); and the
   pointer item as a sender after a transfer overwrote it gives `05ABefgh`. <!-- maintainers: Pinned by
-  `conformance:cases/14.9.43-STRING/pb1908_string_overlap_pointer` (P1 to P3) and, with checking on, by `conformance:cases/14.9.43-STRING/string-pointer-sender-checked`. -->
+  `conformance:cases/14.9.43-STRING/pb1908_string_overlap_pointer` (P1 to P3) and, with checking on, by `conformance:wiseowl/cases/14.9.43-STRING/string-pointer-sender-checked`. -->
