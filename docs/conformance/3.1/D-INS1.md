@@ -9,7 +9,7 @@
   stored (over `01A1A1` the result is `31A1A1`, not `21A1A1`). A single-operand statement is unaffected (the counter is stored after the
   scan). One rule decides when the operands are read again: before each operand after the first, when the
   previous counter MAY share storage with identifier-1 or any operand the cycle reads, the data items it may share
-  are read again and the one comparison cycle re-run. The compiler decides from the declarations: containment, REDEFINES, LINKAGE and BASED storage count as storage that may be shared, and where the storage turns out not to be shared the re-run changes no result. <!-- maintainers: `InspectEmitter.EmitBody`, `StorageOverlap.MayShareStorage`. --> **A function-identifier is outside this choice and is evaluated
+  are read again and the one comparison cycle re-run. The compiler decides from the declarations: containment, REDEFINES, LINKAGE and BASED storage count as storage that may be shared, and where the storage turns out not to be shared the re-run changes no result. An operand that may share a counter's storage is read so whatever stands after it in the statement (a user-defined function, an operand whose subscript is checked), and whatever checking of exceptions is on. <!-- maintainers: `InspectEmitter.EmitBody`, `StorageOverlap.MayShareStorage`. --> **A function-identifier is outside this choice and is evaluated
   ONCE, when the tallying begins:** it *"references a temporary data item whose value is determined
   when the function is referenced at runtime"* (§2023:8.4.3.2.4 GR1), INSPECT
   references each identifier once (§2023:14.9.22.4 GR6), and no counter can occupy a temporary item, so GR13's overlap

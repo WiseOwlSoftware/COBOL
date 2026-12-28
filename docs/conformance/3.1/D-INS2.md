@@ -4,7 +4,7 @@
   statement runs as GR19 words it: item identification once, then the whole tallying statement (counters stored), then
   the whole replacing statement over identifier-1 and operand values as they stand when it starts. A counter inside
   identifier-1 therefore keeps its tallied value (`INSPECT G5 TALLYING G5T FOR ALL "A" REPLACING ALL "A" BY "B"` over
-  `0AAA` gives `3BBB`), and a replacing operand that is the counter reads the counter's new value. Between the two halves the items are read again under the same condition as in D-INS1. GnuCOBOL 3.2 emits the two statements separately
+  `0AAA` gives `3BBB`), and a replacing operand that is the counter reads the counter's new value. Between the two halves the items are read again under the same condition as in D-INS1, whatever the order of the REPLACING operands and whatever checking of exceptions is on. GnuCOBOL 3.2 emits the two statements separately
   and gives the same lines. <!-- maintainers: Pinned by `conformance:cases/14.9.22-INSPECT/pb1907_inspect_format3_counter_overlap`, and at 2002 by `conformance:wiseowl/cases/14.8.21@2002-INSPECT-STATEMENT/g2-inspect-tally-counter-overlap` (its F3A-F3C lines). -->
   **The length of an occurs-depending identifier-1** is part of that identification
   (§2023:14.6.4 step 6; the 2002 text words it for a variable-length data item), so from 2002 a TALLYING counter that is

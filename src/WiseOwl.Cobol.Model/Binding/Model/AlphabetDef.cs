@@ -52,8 +52,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// §2023:12.3.7.3 SR15 / §2023:12.3.7.4 GR7 i and j), else null. It is what carries GR7 i's other two obligations (the
 /// set's ordinal count and its correspondence with the native set) which <see cref="CodedCharacterSet"/> reads; the
 /// collating half is already in <paramref name="Table"/>.</param>
+/// <param name="Incomplete">A part of the clause was refused (reported) and is missing from <paramref name="Table"/>, so the order the program was written for is not
+/// known and no rule that depends on it is asked.</param>
 public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, LocaleCollatingSpec? Locale, string Phrase,
-    bool HasCollatingSequence = true, ImplementorCodeName? CodeName = null)
+    bool HasCollatingSequence = true, ImplementorCodeName? CodeName = null, bool Incomplete = false)
 {
     /// <summary>The identity (native-order) alphanumeric alphabet: NATIVE, STANDARD-1, STANDARD-2 (their <see cref="Phrase"/>
     /// differs, the coded character sets differ per Table 6 even though the sequences are all the native order).</summary>

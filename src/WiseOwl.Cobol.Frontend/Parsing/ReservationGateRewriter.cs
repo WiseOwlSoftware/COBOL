@@ -27,8 +27,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// sees a plain user-defined word. The second witness is a syntax error whose offending token is such a free word
 /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>): its keyword reading failed to parse, and the only other
 /// reading §2023:8.9 leaves it is a user-defined word, which is how a name introduced in a slot that does not offer
-/// <c>reservedGatedWord</c> (an index-name, a SPECIAL-NAMES class-name) is reached. Where §2023:8.9 reserves the word
-/// nothing is retyped: no other name slot can take the keyword token, a data or file reference fails with the
+/// <c>reservedGatedWord</c> (an index-name, a SPECIAL-NAMES class-name) is reached. A word §2023:8.9 reserves
+/// is retyped only where a data description entry names an item with it: the entry is the fault, which the funnel names there, and
+/// a reference to the item is no second one. Otherwise nothing is retyped: no other name slot can take the keyword token, a data or file reference fails with the
 /// targeted COBOL0901 (<see cref="EditionWordPredicates.ReservedUserWordViolation"/>, reported by
 /// <c>CobolErrorStrategy.ReservedWordUse</c> only where a user-defined word could stand, so a stray END-DISPLAY is the
 /// misplaced terminator it is), and a declaration or a procedure-name draws it from the funnel.</para>
@@ -88,8 +89,9 @@ public static class ReservationGateRewriter
     /// again. A right parenthesis that closes nothing is taken out of the text and reported once
     /// (<see cref="UnbalancedParenthesisReading"/>), and the source is parsed again. A PERFORM whose reserved word a pass read as the
     /// name of a procedure the program does not have is read as an inline PERFORM where that format takes the word
-    /// (<see cref="InlinePerformReading"/>), and the source is parsed again. Every whole-group parse therefore gets all
-    /// five decisions from the one entry.</para>
+    /// (<see cref="InlinePerformReading"/>), and the source is parsed again. A word that names no division, written before
+    /// DIVISION, is read as the division meant and reported once (<see cref="DivisionHeaderReading"/>). Every whole-group parse therefore gets all
+    /// six decisions from the one entry.</para>
     /// <para>Every round runs the one whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
@@ -117,6 +119,7 @@ public static class ReservationGateRewriter
         var reportSums = new ReportSumReading(tokens);
         var parentheses = new UnbalancedParenthesisReading(tokens);
         var inlinePerforms = new InlinePerformReading(tokens);
+        var divisionHeaders = new DivisionHeaderReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
         // the occurrences whose keyword reading the gate has seen parse, the only ones it may put back.
         var keywordReadings = new HashSet<int>(retypes.ReadBeforeTheRetype.Keywords);
@@ -130,6 +133,8 @@ public static class ReservationGateRewriter
             // The words the recovery of this pass read as names are the pass's own repair: put back before
             // the gate looks for the keyword tokens it retypes, and before another pass reads the stream.
             parser.RestoreWordsReread();
+            // A misspelt division header is settled before all else: what the pass found after it is its consequence.
+            if (divisionHeaders.Revise(witness.Offenders)) continue;
             // A refused user-word reading is settled first: what the pass found after it may be its consequence. `OPTIONS.`
             // read as an unknown paragraph leaves `DEFAULT ROUNDED MODE …` no paragraph to sit in, and the syntax error at
             // DEFAULT would free DEFAULT too, so the restored OPTIONS paragraph would lose its clause. A
@@ -142,8 +147,17 @@ public static class ReservationGateRewriter
             }
             // Before a word is freed: under --permissive a reserved word that names no procedure of the program is still the keyword.
             if (inlinePerforms.Revise(parser)) continue;
-            if (parser.EditionWords.FreeGatedDeclarations.Where(freed.Add).ToList() is { Count: > 0 } newlyFreed)
+            var declaredThoughReserved = parser.EditionWords.RefusedDeclarations.Where(freed.Add).ToList();
+            if (parser.EditionWords.FreeGatedDeclarations.Where(freed.Add).Concat(declaredThoughReserved).ToList() is { Count: > 0 } newlyFreed)
             {
+                // A reserved word is the keyword wherever that reading parses, whatever the program names with it.
+                if (declaredThoughReserved.Count > 0)
+                {
+                    var faults = witness.Offenders.Select(static t => t.TokenIndex).ToHashSet();
+                    var kept = KeywordsReadIn(tree, declaredThoughReserved, witness.Offenders,
+                        word => TokenSpan.NextDefault(tokens, word.TokenIndex) is { } next && faults.Contains(next.TokenIndex));
+                    retypes = retypes with { KeptKeywords = new HashSet<int>(retypes.KeptKeywords.Concat(kept)) };
+                }
                 keywordReadings.UnionWith(KeywordsReadIn(tree, newlyFreed, witness.Offenders));
                 faultsOfTheKeywordReading.UnionWith(witness.Offenders.Select(t => t.StartIndex));
                 var lexedWith = retypes;
@@ -172,13 +186,14 @@ public static class ReservationGateRewriter
             inlinePerforms.Restore();
             int parseStart = diagnostics.Diagnostics.Count;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
-            if (parentheses.Any)
+            if (parentheses.Any || divisionHeaders.Any)
             {
                 parser.CountUnreportedParseError();   // the source did not parse as written
-                var unbalanced = new DiagnosticBag();
-                if (listener(unbalanced) is CobolErrorListener reports)
-                    foreach (var violation in parentheses.Violations(parser.Edition)) reports.Report(violation);
-                diagnostics.AddBeforeEffects(unbalanced.Diagnostics, parseStart);
+                var repaired = new DiagnosticBag();
+                if (listener(repaired) is CobolErrorListener reports)
+                    foreach (var violation in divisionHeaders.Violations(parser.Edition).Concat(parentheses.Violations(parser.Edition)).OrderBy(static v => v.Token.TokenIndex))
+                        reports.Report(violation);
+                diagnostics.AddBeforeEffects(repaired.Diagnostics, parseStart);
             }
             tree.TokenRetypes = retypes;
             return new GatedParse(tree, witness.Offenders);
@@ -210,8 +225,9 @@ public static class ReservationGateRewriter
     /// (<paramref name="offenders"/>: its keyword reading is the one that failed, so <c>01 LOCAL-STORAGE SECTION.</c> at
     /// COBOL-85 stays an entry named LOCAL-STORAGE). These are the occurrences whose keyword reading the gate has seen parse;
     /// <see cref="NameReadingsRefused"/> gives one its keyword back only where its user-word reading then fails. The tree is
-    /// walked only when a word was freed, which nearly no program does.</summary>
-    private static HashSet<int> KeywordsReadIn(IParseTree tree, List<string> newlyFreed, List<IToken> offenders)
+    /// walked only when a word was freed, which nearly no program does. <paramref name="failsAfter"/> says of a token that its keyword
+    /// reading fails at the next one.</summary>
+    private static HashSet<int> KeywordsReadIn(IParseTree tree, List<string> newlyFreed, List<IToken> offenders, Func<IToken, bool>? failsAfter = null)
     {
         var words = newlyFreed.ToHashSet(StringComparer.Ordinal);
         var refused = offenders.Select(t => t.StartIndex).ToHashSet();
@@ -225,7 +241,7 @@ public static class ReservationGateRewriter
             {
                 if (terminal is not IErrorNode && symbol.TokenIndex >= 0 && CobolLexerWordSet.IsReservationGated(symbol.Type)
                     && terminal.Parent is ParserRuleContext { RuleIndex: var rule } && rule != CobolParserCore.RULE_reservedGatedWord
-                    && words.Contains(CobolNames.UpperFold(symbol.Text)) && !refused.Contains(symbol.StartIndex)
+                    && words.Contains(CobolNames.UpperFold(symbol.Text)) && !refused.Contains(symbol.StartIndex) && failsAfter?.Invoke(symbol) is not true
                     && (spells.TryGetValue((rule, symbol.Type), out bool known) ? known : spells[(rule, symbol.Type)] = RuleSpells(rule, symbol.Type)))
                     result.Add(symbol.StartIndex);
                 continue;
