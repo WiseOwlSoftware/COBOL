@@ -784,8 +784,9 @@ public enum DialectBehavior
     /// report footing's first print line rule for that row of Table 5, states a condition on the page instead: it "directs that the
     /// report footing report group is presented on a page on which no other report group has been presented", and
     /// §1985:XIII.3.10.1 makes the tables' rules the interpretation the RWCS gives the LINE NUMBER clause (§1985:XIII.3.15.4 GR5's
-    /// "new page" included), as the body-group counterpart §1985:XIII.3.10.8 GR3c presents an NP body group "on the page to which
-    /// the report is currently positioned" when none is on it. So at <c>--std 85</c> a footing whose current page holds no report
+    /// "new page" included). An empty current page and the next page both meet the condition, so either is allowed; the choice is
+    /// the current page (docs/conformance/4/LINE-NEXT-PAGE.md), as the body-group counterpart §1985:XIII.3.10.8 GR3c presents an NP
+    /// body group "on the page to which the report is currently positioned" when none is on it. So at <c>--std 85</c> a footing whose current page holds no report
     /// group (a summary report that presented nothing, §1985:XIII.4.3.4 GR1, or every group SUPPRESSed) is presented on that page
     /// with no page advance, and PAGE-COUNTER is unchanged (§1985:XIII.3.5.5 GR5); a report heading, page heading, body group or
     /// page footing already on the page still sends it to a new one. Both editions are quoted.
@@ -1337,8 +1338,8 @@ public static class DialectBehaviors
         new(DialectBehavior.ReportFootingNextPageAlwaysAdvances, "report-footing-next-page-always-advances", 2002,
             "7.140", "13.18.35.4 GR5a", "§1985:XIII.3.10.10 GR3c",
             "a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current page holds "
-            + "only from COBOL-2002; COBOL-85 presents it on the page the report is positioned to when no other report group has "
-            + "been presented on that page, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
+            + "only from COBOL-2002; COBOL-85 allows the page the report is positioned to when no other report group has "
+            + "been presented on that page, and WiseOwl COBOL presents it there, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
         new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
             "7.141", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "

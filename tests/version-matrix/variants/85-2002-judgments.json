@@ -14095,48 +14095,6 @@
     "why": "No PAGE width is written and every COLUMN in the program ends far inside 2002's default width of 999, so nothing is truncated or changed."
    }
   },
-  "pb6778_report_footing_next_page_empty_page": {
-   "R:1985-GR-XIII.3.10.10-1": {
-    "reached": false,
-    "why": "The report has no report footing following a page footing with a NEXT GROUP clause."
-   },
-   "R:1985-GR-XIII.4.3.4-6": {
-    "reached": false,
-    "why": "No page heading or page footing in the report shows a control data item value."
-   },
-   "VCR-7.140": {
-    "reached": true,
-    "why": "RA (summary report, nothing presented) and RC (RH NEXT GROUP NEXT PAGE leaves page 2 empty) both have an RF 'LINE 3 ON NEXT PAGE' on an empty page; the displayed PAGE-COUNTER is 1/2 at 1985 against 2/3 at 2002."
-   },
-   "VCR-7.54": {
-    "reached": false,
-    "why": "No page heading or page footing group shows a control data item (none is defined, or they hold only literals/PAGE-COUNTER), so a control footing's page advance shows no control value there."
-   },
-   "VCR-7.59": {
-    "reached": false,
-    "why": "The program writes no absolute NEXT GROUP integer that could be saved before a TERMINATE that produces control footings."
-   },
-   "VCR-7.82": {
-    "reached": false,
-    "why": "No absolute NEXT GROUP integer is saved in this program, so no saved integer forces a page advance before a body group."
-   },
-   "VCR-7.90": {
-    "reached": false,
-    "why": "The report names no page width (PAGE LIMIT has no COLUMNS) and every COLUMN ends far inside the 2002 default width of 999, so the printed lines are the same at both editions."
-   },
-   "VCR-7.92": {
-    "reached": false,
-    "why": "Every CONTROL clause names distinct data items once each (no name, qualified or not, repeated)."
-   },
-   "VCR-7.99": {
-    "reached": false,
-    "why": "Each RF is LINE 3 ON NEXT PAGE and RH is LINE 1 with HEADING 1, inside both editions' vertical limits; where each group lands is decided by VCR-7.140 (the NEXT PAGE advance), not by a limit rule."
-   },
-   "VCR-7.160": {
-    "reached": false,
-    "why": "The one NEXT GROUP clause is NEXT PAGE on the report heading of RC; no body group has the clause, so no integer is saved."
-   }
-  },
   "pb6827_alternate_key_past_odo_record_minimum_written_at_x": {
    "R:1985-FMT-VII.3.8.2": {
     "reached": false,
