@@ -94,7 +94,7 @@ public sealed class MissingEndMarkerTests
         // The function definition's own rule, and no other of the units the parse then gives it.
         { Function + Program, ["END FUNCTION MEMF."], ["1 FUNCTION-ID 'MEMF': the end marker is required"] },
         { Function + Function.Replace("MEMF", "MEMG") + Program, ["END FUNCTION MEMF."], ["1 FUNCTION-ID 'MEMF': the end marker is required"] },
-        { Program + Function, ["END PROGRAM MEMP."], ["2 PROGRAM-ID 'MEMP' contains another source unit, so its end marker END PROGRAM MEMP shall be present"] },
+        { Program + Function, ["END PROGRAM MEMP."], ["2 PROGRAM-ID 'MEMP' precedes another source unit, so its end marker END PROGRAM MEMP shall be present"] },
     };
 
     [Theory]
