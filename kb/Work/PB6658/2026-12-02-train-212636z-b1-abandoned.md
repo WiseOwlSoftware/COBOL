@@ -4,7 +4,7 @@ This file stands beside the note (CLAUDE.md rule 8); the note's body is unchange
 
 train-20261202T212636Z-b1 ABANDONED: its two commits are the train's merges of `worktree-wf_57ed8558-f68-3` (PB6666) and
 `worktree-wf_57ed8558-f68-2` (PB6658), and both members landed elsewhere: f68-3 through `train-20261202T212636Z-b2`
-(27dbfbb017, merge 85719176a6), f68-2 through `train-20261203T004141Z` (db43eab09e, merge 90418b2833, whose DEVLOG 4295 carries the
+(0904bf0f62, merge 442c746f09), f68-2 through `train-20261203T004141Z` (08de03f9d4, merge b5f887336f, whose DEVLOG 4295 carries the
 member's `pending-odo-walk-offset-memo-record-geometry-file-status-subject.md` entry). `git cherry -v origin/main
 train-20261202T212636Z-b1` lists no commit, and `git log train-20261202T212636Z-b1 --not origin/main
 worktree-wf_57ed8558-f68-2` lists only the two merges. Nothing unique remains.

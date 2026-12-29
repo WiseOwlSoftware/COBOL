@@ -1,6 +1,6 @@
 ## Review round 2 (2026-11-11): a module loaded by exec_module, and the re-derived key
 
-The reviewer (w20261997b, head d0c8e9d495, same findings file, probe `hook_probe.py`) confirmed that R1-1 and R1-2 are
+The reviewer (w20261997b, head cf86cfc9f8, same findings file, probe `hook_probe.py`) confirmed that R1-1 and R1-2 are
 fixed for the cases they raised. It found one blocking gap and one lead.
 
 **R2-1 (medium): a module loaded by `spec_from_file_location` + `exec_module` was unjudged with a warm cache.**

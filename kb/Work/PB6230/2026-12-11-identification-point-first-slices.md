@@ -4,7 +4,7 @@ The decision of 2026-12-10 is taken in this order. The design is `DESIGN-binder-
 run-time address fragment on a `StatementLocal`, `BoundIdentify` is the pre-op step that evaluates the fragments in source order, `OperandIdentification` is the
 binder's hoist over the walk `ItemIdentification.Freeze` already drives. `STRING_OPS_DESIGN.md` matches.
 
-Moved, one family per commit, each proven by `scripts/arch/compare_oracle.py --presentation` against `1578f948ae` (the only differences are the names of the identification
+Moved, one family per commit, each proven by `scripts/arch/compare_oracle.py --presentation` against `1afa5fecb5` (the only differences are the names of the identification
 locals and, where a lambda captures a hoisted cell, the display-class field that carries that name; diagnostics identical):
 
 - STRING and UNSTRING: `StringUnstringBinder`; `StringEmitter.IdentifyOperands` (both overloads) deleted.

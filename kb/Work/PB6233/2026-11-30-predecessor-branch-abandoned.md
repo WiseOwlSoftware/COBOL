@@ -2,5 +2,5 @@
 
 Branch `worktree-wf_532ad453-91f-4` ABANDONED: wave 20262216 group D (`worktree-wf_34857d32-ea8-9`) carried its mechanism
 onto main and fixed the train red the predecessor caused (train 20261129T044350Z); PB6233 reads `status: landed` on
-main 17df2b10f9 (DEVLOG 4172). Nothing unique remains on the branch.
+main db7b630874 (DEVLOG 4172). Nothing unique remains on the branch.
 Removed with `prune_worktrees.py --apply --abandon worktree-wf_532ad453-91f-4` once this note is on main.

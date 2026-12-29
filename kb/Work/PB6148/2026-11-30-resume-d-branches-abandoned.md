@@ -1,7 +1,7 @@
 # PB6148: the finished branch and the two it replayed carry nothing main lacks (resume unit, 2026-11-30 d)
 
 `worktree-wf_dd592772-57f-3` ABANDONED: its three commits (f52259e6b8, 2c80be0a48, ee063de29a) are patch-equivalent
-to commits on main (`git cherry origin/main worktree-wf_dd592772-57f-3` prints `-` for each, at main 5d4b089a38), and
+to commits on main (`git cherry origin/main worktree-wf_dd592772-57f-3` prints `-` for each, at main 3536b936ca), and
 PB6148 is `status: landed`. The file named as absent from main is its `DEVLOG/pending-*` entry, numbered at landing.
 
 `train-20261130T181415Z` ABANDONED: it carries the same three commits (each `-` under `git cherry`) plus its train merge.

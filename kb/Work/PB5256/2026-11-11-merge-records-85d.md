@@ -6,9 +6,9 @@
 `_ENTITY`, `self_test`), `docs/rearchitecture/spec-lineage-candidates-2002.json` (regenerated),
 `docs/rearchitecture/DESIGN-spec-conformance-review.md` (the lineage seed).
 
-**What main brought.** origin/main 6a0c71a9be, 19 commits past the merge base 89fe19d4de: records-85d (kb/Work PB4996: 116
+**What main brought.** origin/main aaab9f9289, 19 commits past the merge base 78ed7f27ec: records-85d (kb/Work PB4996: 116
 refuter-upheld verdicts of 1985 code-read slices and 12 re-read rows, 128 store files), the 2014 transcription (kb/Work
-PB5268) and kb/Work PB5121. records-85c landed before 89fe19d4de, so its records were among the 1,937 this branch stamped.
+PB5268) and kb/Work PB5121. records-85c landed before 78ed7f27ec, so its records were among the 1,937 this branch stamped.
 
 **The 1985 store needed no restamp.** records-85d changed no record's `next`: it added `verdict`, `code-location` and
 `notes` lines, which git merged beside this branch's `next.digests` without a conflict. Checked over the merged tree by a
@@ -38,7 +38,7 @@ character (a self-test arm plants both; `A & B`, `a &amp b` and `a\b` stay unequ
 2002-RV-15.18.3-1, among them). The 1985 pairing is unchanged (none paired).
 
 **The gate found a sibling R1-4 missed: a self-test that plants a 1985 change record.** The first gate of the merged head
-(run 000005-20261111T155134Z at 76e471c79b) was RED in its SELF-TESTS, 1 of 87: `audit_witness_loss.py --self-test`, three
+(run 000005-20261111T155134Z at 4ca8a94cf1) was RED in its SELF-TESTS, 1 of 87: `audit_witness_loss.py --self-test`, three
 arms of "writer at 1985" (PB4995's witness-before-verdict, already on this branch before the merge, so not a merge
 interaction). Its planted CHANGED record named `to: ["SR-1"]` with no `next.digests`, which R1-4's `next_errors` now refuses;
 no earlier gate of this branch had reached the self-tests (each was withdrawn in the slot queue). The planted targets now

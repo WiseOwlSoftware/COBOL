@@ -5,7 +5,7 @@ This file stands beside the note (CLAUDE.md rule 8). Kind: decision.
 `worktree-wf_d1fa6548-dfb-2` is ABANDONED, superseded by main: PB5580 landed through other branches (DEVLOG 4393, 4420, 4429,
 4583), and main holds everything this branch carries.
 
-Evidence, read 2026-12-10 against origin/main 59f790ec92:
+Evidence, read 2026-12-10 against origin/main f0347a234c:
 - `git cherry origin/main worktree-wf_d1fa6548-dfb-2`: three of its five commits (63769c117b, 4d709837b6, ee90a448d2) are
   patch-equivalent to commits on main.
 - The other two (ab71f94b83, the copy-model emission; 46fdcc15c5, goldens, docs and the decision addendum) are on main in

@@ -7,6 +7,6 @@ same wording for the advance, so the reading is the same at every edition; from 
 to increment. The ISO text controls (CLAUDE.md rule 1), so no implementor latitude arises and GnuCOBOL is not consulted. Each
 citation was checked with `scripts/spec/cite.py --check`.
 
-Re-probe on the base tree (a2cfdd444a): the reviewer's `m1.cob` printed `FOUND AT 2` at 85 and `AT END` at 2023. After the fix
+Re-probe on the base tree (095cc8f2db): the reviewer's `m1.cob` printed `FOUND AT 2` at 85 and `AT END` at 2023. After the fix
 both print `AT END`, and `pb5121_search_index_below_table_85` (start index 0) still prints `FOUND AT 2`.
 Witness: `conformance-suite/cases/14.9.37-SEARCH/pb5302_search_advance_below_table_85` (`AT END`).

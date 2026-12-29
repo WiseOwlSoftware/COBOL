@@ -1,6 +1,6 @@
 # PB6728: the resume unit's DECISION rows of 2026-12-04 08:15 UTC
 
-This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main dcb00e21a4) listed 23
+This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main 655e11f79e) listed 23
 DECISION rows. The decisions of the earlier files (through `2026-12-04-resume-decisions-g.md`) stand for every row but one
 new one, which the earlier units saw only while it was under the minimum idle age:
 

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#InheritSignWalk",
  "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/g2-sign-cd-record-precedence; conformance:cases/13.16.50@2002-SIGN-clause/2002-GR-13_16_50_3-2",
- "notes": "§2002:13.16.50.3 GR2 in a CD record: subordinate group G1 SIGN LEADING SEPARATE wins over the 01 TRAILING SEPARATE: S1 = \"-012\". Run with the pinned compiler (tree 808b8b107f) at --std 2002: output equals the derived golden. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritSignWalk (the usage and sign inheritance walks moved off DataBinder.cs into DescriptionInheritance.cs (kb/Work PB6465); the same member, re-sited)"
+ "notes": "§2002:13.16.50.3 GR2 in a CD record: subordinate group G1 SIGN LEADING SEPARATE wins over the 01 TRAILING SEPARATE: S1 = \"-012\". Run with the pinned compiler (tree 467efb70ed) at --std 2002: output equals the derived golden. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritSignWalk (the usage and sign inheritance walks moved off DataBinder.cs into DescriptionInheritance.cs (kb/Work PB6465); the same member, re-sited)"
 }

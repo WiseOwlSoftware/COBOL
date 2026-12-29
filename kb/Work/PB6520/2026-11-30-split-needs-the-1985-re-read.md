@@ -1,6 +1,6 @@
 # PB6520 — the split moves members that 33 stored 1985 code reads name; it lands only with their re-read (wave 20262228 group A)
 
-**What happened.** Wave 20262228 group A made the split (commit 05062ab6c3 on `worktree-wf_3a809b99-013-1`, reverted on the same
+**What happened.** Wave 20262228 group A made the split (commit 374cc413bd on `worktree-wf_3a809b99-013-1`, reverted on the same
 branch): `FileSupport.cs` renamed `HostFile.cs`, `FileStatus.cs` renamed `FileStatusCode.cs`, one file per vocabulary enum,
 `SharedAppendStream` in its own file, a `HostFaultClassifier` for the errno and HRESULT tables (with `FileStatusCode.ForDeleteFileFailure`
 and `ForWriteFailure` as `HostFaultClassifier.DeleteFileStatus` and `WriteStatus`) and an `IoAreaSizing`. Unit (32,704) and file

@@ -1,6 +1,6 @@
 ## Another arm of the same family: `filter_population.py --self-test` lost to vstest's 90 s host connect
 
-On branch `fable-2-member-collisions` at 4550b93bf0, gate run `000001-20261210T063341Z` went RED on POST-BUILD
+On branch `fable-2-member-collisions` at b1c6fb280e, gate run `000001-20261210T063341Z` went RED on POST-BUILD
 SELF-TESTS alone. `scripts/filter_population.py --self-test` asks vstest (`dotnet test --no-build --list-tests`) what
 the built Unit assembly discovers. vstest did not connect to its test host within its fixed 90 s while the host was at
 100% CPU under several other gates. The branch changes no file that self-test reads; Conformance and Unit were up to

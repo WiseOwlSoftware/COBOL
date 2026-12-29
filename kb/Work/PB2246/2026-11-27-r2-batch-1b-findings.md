@@ -1,4 +1,4 @@
-## R2 batch 1b (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 1b (pin bf9fbd250518): 1 finding on this note
 
 ### `parser-tree-4--modern-csharp--f1#4` (finding, move-and-rename, votes upheld/upheld/upheld)
 

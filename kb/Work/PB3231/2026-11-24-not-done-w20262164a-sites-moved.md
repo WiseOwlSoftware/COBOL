@@ -5,7 +5,7 @@ PB2627, PB2724 and PB3227. This wave carried the finished PB2627 and PB2724 work
 for landing. It did not start PB3231 (one mechanism per implementer). The note says PB3231 "lands as part of PB2372
 or immediately before it". PB2372 has since landed, so PB3231 is no longer blocked and can be its own dispatch.
 
-**Sites (re-measured 2026-11-24, merge of origin/main 1aa85f6cff):** `ReferenceResolver.ObjectProperty.cs` no
+**Sites (re-measured 2026-11-24, merge of origin/main 6e4b9809c8):** `ReferenceResolver.ObjectProperty.cs` no
 longer exists. Its forgers are in `ObjectPropertyResolver.cs`.
 - `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs:104` (`ReferenceResolver.WithoutTrailingSuffix`)
 - `src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs:560` (`ReferenceResolver.ReadWritten`), `:1003` (`WrittenReference`)

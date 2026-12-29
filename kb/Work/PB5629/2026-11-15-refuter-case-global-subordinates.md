@@ -25,7 +25,7 @@ Under reading B the probes below are legal 1985 source, and COBOL6862 rejects le
 
 The words that separate the readings: "possessing the global attribute" (SR4, GR3, X.1.3.8.3) against "global names" (GR1).
 
-**The refuter's three probes**, re-run 2026-11-15 on the build of branch `records-1985-reread` (main 38c36f338a),
+**The refuter's three probes**, re-run 2026-11-15 on the build of branch `records-1985-reread` (main 939e98154c),
 `--std 85` (`E:/COBOL-coord/scratch/op-20261115/registrar-1985-reread/log-misc.txt`):
 - `E:/COBOL-coord/scratch/op-20261115/open-rows-1985/refute-a/s4-g-within.cob` (two same-named subordinates X inside ONE
   GLOBAL record, this note's own arm): `error COBOL6862: data-name 'X' names this GLOBAL item and also a GLOBAL item

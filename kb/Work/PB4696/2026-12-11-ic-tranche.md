@@ -1,9 +1,9 @@
 ## Stage 4, fifteenth step: the Inter-Program Communication module (2026-12-11, account operator)
 
 The 92 open units of 22 IC programs (IC101A to IC401M) are adjudicated, all to `rows`. Design §6.3 carries the paragraph "Stage 4,
-fifteenth step: the Inter-Program Communication module". Commit 3f87c303e5.
+fifteenth step: the Inter-Program Communication module". Commit c082f8e777.
 
-**Re-probe** (main 08f8982ed5). `crosswalk.py`: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459
+**Re-probe** (main a5b22b471a). `crosswalk.py`: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459
 programs: mapped 3039, ambiguous 2210, unmapped 1414, excluded 233; 6 unenumerated sites) ===`; open units by module NC 2,400, IX 517,
 SG 345, DB 219, IC 92, OB 51.
 

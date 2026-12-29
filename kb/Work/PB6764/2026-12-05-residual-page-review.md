@@ -1,7 +1,7 @@
 # PB6764 addendum (2026-12-05): the 162 residual rows are reviewed against the printed page; Table 22 repaired
 
 **What was read.** Every LIKELY-ERROR (39), UNEXPLAINED (119) and UNCOVERED (4) row of `TEXT-LAYER-DIFF-2002.json` at
-dab94176d7: 162 rows on 29 pages. Workflow wf_ff7fafb6-923 ran two Opus readers. Each judged every row from the page
+f5b80dec0b: 162 rows on 29 pages. Workflow wf_ff7fafb6-923 ran two Opus readers. Each judged every row from the page
 rendered by `render-spec-page.py --edition 2002` and compared every cell of each table with the print. The record of
 every row is `docs/rearchitecture/spec-reconciliation/2002/TEXT-LAYER-RESIDUAL-VERDICTS.json`.
 

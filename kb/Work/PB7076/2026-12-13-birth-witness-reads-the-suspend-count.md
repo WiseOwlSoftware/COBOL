@@ -1,7 +1,7 @@
 # PB7076 — the birth witness read the scheduler's state of a suspended thread, and a busy host turned the gate red
 
 **What happened.** The first gate of the branch that lands the observer tree with the rest of the landing-pipeline
-build (`acct1-pipeline-1` at `91b803413b`, run `000001-20261213T201343Z`) ended `=== BUILD-LOCAL GATE: RED — Unit RED`.
+build (`acct1-pipeline-1` at `32d84f6313`, run `000001-20261213T201343Z`) ended `=== BUILD-LOCAL GATE: RED — Unit RED`.
 One of 46,307 Unit cases failed, and every other leg ran whole and passed. The case is this note's own new witness,
 `ProcessObservationDriftTests.AChildThatMakesAJobOfItsOwnAtItsStart_IsInItsTreeFromBirth_AndSoIsWhatItStarts`:
 
@@ -33,7 +33,7 @@ ahead of the root's first thread, so the root has not had its first turn when it
 
 | The witness | Result of 4 runs |
 |---|---|
-| as gated at `91b803413b` | 0 passed, 4 failed, each `[0]: Item:  "thread <id>: Ready"` |
+| as gated at `32d84f6313` | 0 passed, 4 failed, each `[0]: Item:  "thread <id>: Ready"` |
 | reading the suspend count | 4 passed, 0 failed |
 
 The whole class, unconfined: `Passed! - Failed: 0, Passed: 53`.

@@ -10,4 +10,4 @@ Of the 58 tests of PB6842 and PB6843 (counted at this head by `grep -l "portable
 
 Each representation test needs a portable witness written beside it, and the old test stays as a Wise Owl-tree witness.
 
-`suite_status.py --edition 85`: before (stated at origin/main 2ce539ecb3) `rows 782 · points 1006 · NIST 6660`; after (this branch) `rows 753 · points 1006 · NIST 6649 · second compiler 0 · transcription 0`. GnuCOBOL 3.2 at -std=cobol85 over the 39 changed tests: PASS 24, FAIL 15; the 15 are tests with a recorded cause or a new row for the 18 outside the measured population (baseline written with `config.write_baseline`).
+`suite_status.py --edition 85`: before (stated at origin/main 28304f07b2) `rows 782 · points 1006 · NIST 6660`; after (this branch) `rows 753 · points 1006 · NIST 6649 · second compiler 0 · transcription 0`. GnuCOBOL 3.2 at -std=cobol85 over the 39 changed tests: PASS 24, FAIL 15; the 15 are tests with a recorded cause or a new row for the 18 outside the measured population (baseline written with `config.write_baseline`).

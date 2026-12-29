@@ -1,6 +1,6 @@
 # PB5683 - landed: nothing of 1985 is owed (wave 20262132 group h, 2026-11-21)
 
-Measured on branch `train85e-e3-cat` (cut from train D at 4afb6ba738):
+Measured on branch `train85e-e3-cat` (cut from train D at 6ca2f94742):
 
 - **What PB5692 requires** (its adjudication file, "What the sample decides" item 1): every KEPT row of 1985 needs a
   verdict adjudicated at 1985, a code read at `--std 85` with a refuter.
@@ -9,7 +9,7 @@ Measured on branch `train85e-e3-cat` (cut from train D at 4afb6ba738):
 - `python scripts/spec/edition_status.py --edition 1985`, part 2: `1357 code read(s) stored`, `0 owed a read (a stale
   record, 9, counts as no read) · 0 owed a re-read · 0 contradicted · 0 undecided`; part 1: `0 of 3109 rule rows in state
   GAP`. The last owed read this note gained (`1989-RV-A.2.46.3-3`, the sub-note of the same day) went in on train D
-  (`c768f704cb`, slice 1985-c03, CONFORMS, UPHELD).
+  (`20c91f1dd9`, slice 1985-c03, CONFORMS, UPHELD).
 - **The 14 rules with no record:** none is left. The 3109 rows of the 1985 inventory by record: KEPT 1365, CHANGED 556,
   REMOVED 319, an own verdict 869 (CONFORMS 868, DOCUMENTED-NON-SUPPORT 1); no row has neither a record nor a verdict.
 - **What stays elsewhere:** how a read that confirms a KEPT row becomes the row's `adjudicated` verdict is the switch's

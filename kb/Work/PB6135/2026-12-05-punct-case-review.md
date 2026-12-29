@@ -1,6 +1,6 @@
 # PB6135 addendum (2026-12-05): all 1,590 1985 punctuation and case rows are read, with no Markdown error; 93 Amendment entries are still not located
 
-**What was read.** Every PUNCT (1,167) and CASE (423) row of `TEXT-LAYER-DIFF-1985.json` at 0a15cb5e61, 1,590 rows. Workflow
+**What was read.** Every PUNCT (1,167) and CASE (423) row of `TEXT-LAYER-DIFF-1985.json` at 8b33169543, 1,590 rows. Workflow
 wf_d34bf03b-6a9 ran Opus readers over page slices. Each reader judged every row against the page rendered by
 `render-spec-page.py --edition 1985`. One Opus refuter stood by for MD-ERRORs, and none were found. The harness is
 `E:/COBOL-coord/scratch/prp-punct/`.

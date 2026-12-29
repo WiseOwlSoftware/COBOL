@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8). Wave 20262419 group A, the finish of the open half.
 
-**Re-probe.** On main 7abf37556a merged with worktree-wf_4bbfdd19-d75-1, the wiseowl case
+**Re-probe.** On main 80ef97254a merged with worktree-wf_4bbfdd19-d75-1, the wiseowl case
 `pb5580-inherited-copy-unavailable` (P58UC INHERITS FROM P58UA P58UB, lineage P58UC P58UA P58UZ P58UB BASE, BASE only
 through P58UB, whose lineage P58UB P58UZ BASE orders P58UZ after P58UB) still printed `error COBOL8989: class 'P58UC'
 inherits 'BASE' ...` at `--std 2002`. Legal source (§2002:11.2.3 GR2 inherits each class "according to 9.3.9").

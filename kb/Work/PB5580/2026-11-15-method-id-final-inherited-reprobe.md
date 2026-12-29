@@ -1,4 +1,4 @@
-**Re-probe (the golden-2002-4 integrator, build of main ad667ffb5d).** The gl2002 writer of g2002-11-6-method-id
+**Re-probe (the golden-2002-4 integrator, build of main 496cac5cee).** The gl2002 writer of g2002-11-6-method-id
 hit this note's refusal while witnessing `2002-SR-11.2.2-6` and the "any subclasses" scope of `2002-GR-11.6.3-3`:
 `E:/COBOL-coord/scratch/gl2002/integrate-4/repro/mi_final.cob` (class G2MIC INHERITS FROM G2MIA G2MIZ; G2MIA's
 method M1 IS FINAL, inherited and not overridden). Expected at --std 2002: accepted, printing `A-M1` then `Z-MZ`.

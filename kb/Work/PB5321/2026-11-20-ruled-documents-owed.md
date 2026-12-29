@@ -6,7 +6,7 @@ The ruling as written (E:\COBOL-coord\scratch\rulings-1985-open3\out\PB5321.md):
 
 # PB5321 ruling
 Verdict: NOT-A-DEFECT (the code agrees with each edition's text on both points; the two determinations' wording is stale and must be rewritten as below, a docs change under CLAUDE.md rule 6, no behavior change)
-Rule (each run through `cite.py --check` at `E:/COBOL/.claude/worktrees/rule85b`, main 9501583f5c):
+Rule (each run through `cite.py --check` at `E:/COBOL/.claude/worktrees/rule85b`, main 4d5c70266d):
 - `OK  §1985:XI.4.4.3 SR4c  (4.4.3 Syntax Rules)  the text is in SR4c` — "The data items identified by key data-names must not be group items that contain variable occurrence data items." `OK  §1985:XI.4.1.3 SR4c` (MERGE, the same words).
 - `OK  §1985:XI.4.4.3 SR4e  (4.4.3 Syntax Rules)  the text is in SR4e` — "None of the data items identified by key data-names can be described by an entry which either contains an OCCURS clause or is subordinate to an entry which contains an OCCURS clause". `OK  §1985:XI.4.1.3 SR4e` (MERGE prints "that" for "which": "None of the data items identified by key data-names can be described by an entry that either contains an OCCURS clause"). The note's "`§1985:XI.4.1.3 SR4c` (OK, same words)" is right for c; for e, the SORT wording does NOT pass against MERGE (`FAIL [text-not-in-clause]`), so each statement's own wording must be quoted.
 - `OK  §2002:14.8.23.2 SR4d` "The data items identified by key data-name shall not be variable-length data items"; `OK  §2002:14.8.36.2 SR6d` (SORT, "shall not be variable-length data items"); `OK  §2002:14.8.23.2 SR4f` (the OCCURS rule, "contains an OCCURS clause or is subordinate to an entry").

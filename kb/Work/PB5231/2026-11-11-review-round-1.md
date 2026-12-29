@@ -1,6 +1,6 @@
 ## Review round 1 (2026-11-11): two false greens and one lead, fixed
 
-The reviewer (w20261997b, head a150cd3d67; `E:/COBOL-coord/scratch/review-w20261997-b.jsonl`, probes in
+The reviewer (w20261997b, head 68ac1639c8; `E:/COBOL-coord/scratch/review-w20261997-b.jsonl`, probes in
 `E:/COBOL-coord/scratch/review-w20261997-b/`) found two blocking false greens and one lead.
 
 **R1-1 (high): the trace never judged a module imported from a warm `__pycache__`.**

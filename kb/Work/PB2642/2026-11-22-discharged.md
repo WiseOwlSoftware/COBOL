@@ -1,6 +1,6 @@
 ## Discharged (2026-11-22, wave 20262135 group A)
 
-Re-read on 3da1a1939b: the second validity test no longer exists. `CobolEdit.DeEditFloat`
+Re-read on cb054a85a2: the second validity test no longer exists. `CobolEdit.DeEditFloat`
 (`src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs:310`) reads the significand digits, the sign and the exponent,
 returns zero for an all-spaces image under BLANK WHEN ZERO, and under EC-DATA-INCOMPATIBLE checking re-renders the value
 through `FormatFloatCore(NormalizeFloat(…), m, blankWhenZero, out _)` and compares the image: the round trip DeEdit runs.

@@ -1,4 +1,4 @@
-## Review round 2 (selftest-cost at 545ad4592f): six findings in the tracer, all fixed
+## Review round 2 (selftest-cost at 4857542470): six findings in the tracer, all fixed
 
 Reviewer's probes: `E:\COBOL-coord\scratch\review-w20261995-a\r2b\` (probe_imports.py, probe_submodule.py,
 probe_unkeyed.py); records in `review-w20261995-a.jsonl`.
@@ -23,7 +23,7 @@ HEAD x` keyed `paths:HEAD`. `log --format=%H -- <path>` read nothing. Fix: a DEC
 (`GIT_GRAMMAR`) gives its options, which options take a value (a value is never an argument), what its positionals
 are, and what it reads. Declared: `ls-files` and `rev-parse` (the self-tests run these in the real checkout), plus
 `log`, `grep` and the read of one `config` key, which are cheap to model exactly. Any other subcommand, option or
-argument form is UNKEYED, the rule a8132a03fb built. Arms cover each of the reviewer's three forms and one undeclared
+argument form is UNKEYED, the rule e138eb39d1 built. Arms cover each of the reviewer's three forms and one undeclared
 option per declared subcommand.
 
 **The history decision.** A command that reads history answers from commits, which no working-tree key holds, and a
@@ -54,7 +54,7 @@ the declared grammar, history keyed by revision, and the UNKEYED READ red.
 **The schema.** The record's meaning changed (history keys, `__init__` entries), so `PASS_SCHEMA` is 5. A PASS recorded
 under the narrower rule is not reused.
 
-**Proof** (at 545ad4592f plus this change, in a scratch worktree, while the gate ran in the branch's own):
+**Proof** (at 4857542470 plus this change, in a scratch worktree, while the gate ran in the branch's own):
 - `python scripts/self_test_inputs.py --self-test`: ALL GREEN.
 - `python scripts/self_tests.py --self-test`: ALL GREEN.
 - `python scripts/self_test_clock.py --self-test`: ALL GREEN.

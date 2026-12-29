@@ -1,6 +1,6 @@
 # PB3227, 2026-11-22: the refused argument reports once, and the count rule is written once (wave 20262139 group D)
 
-**Re-probe (base 760f70c963).** A two-formal FUNCTION-ID R35TWO, `MOVE FUNCTION R35TWO(NOSUCH 1) TO X` and
+**Re-probe (base c5b8bd6c03).** A two-formal FUNCTION-ID R35TWO, `MOVE FUNCTION R35TWO(NOSUCH 1) TO X` and
 `MOVE FUNCTION R35TWO(LEADING 1) TO X`: each drew its own error (COBOL1639, COBOL1638) and a second
 `COBOL1506: FUNCTION R35TWO argument 1: ... is not yet supported for user-defined function activation`.
 After: COBOL1639 and COBOL1638 alone.

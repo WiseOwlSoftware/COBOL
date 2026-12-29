@@ -1,6 +1,6 @@
 ## Fixed on train85b-seg (wave 20262131 group b), with PB6008: one reach walk
 
-Re-probed at --std 85 on the base build (3b924b89b1): s19_p16_perform_reach_out_and_back_bad compiled with warnings only
+Re-probed at --std 85 on the base build (ba0082e414): s19_p16_perform_reach_out_and_back_bad compiled with warnings only
 (the defect); s19_p13f refused COBOL6877. On the fix both are refused COBOL6877 ("names lie in segments 30, 60").
 
 Root cause: `Segmentation.ReachedPcs` was its own walker over the parse tree, and it dropped every step outside the named

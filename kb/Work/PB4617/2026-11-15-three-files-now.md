@@ -11,7 +11,7 @@ FAIL was seen did not cause it:
 semgrep scan --pattern 'class $C { ... }' --lang csharp <file>   ->   Syntax error at line 1
 ```
 
-(`git show c3c7e39047:src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs`). It is the whole-file mechanism PB4970 and this note describe, now seen in three files. Fix per this note's direction: find the construct that breaks the parse in each file (a
+(`git show d075e201fa:src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs`). It is the whole-file mechanism PB4970 and this note describe, now seen in three files. Fix per this note's direction: find the construct that breaks the parse in each file (a
 semgrep C# grammar gap or a timeout under the whole-tree run, PB4970's reading), or name each in `WHOLE_FILE_UNREADABLE`
 (`scripts/semgrep/verify.py`) with its first failing member and reason. Sites stay as this note lists them; add
 `src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs` and

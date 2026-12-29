@@ -22,7 +22,7 @@ final transfer):
   `pb60_numvalf_native_channels`.
 
 **Evidence** (probe `E:/COBOL-coord/scratch/my-20261115/w20262099/d/probes/bis2.cob`, --std 2023; R PIC 9V9(30) holding
-2.333333333333333333333333333333, A PIC 9 VALUE 7, F2 COMP-2; main build 9190d50600, branch runs under `.../d/r6`):
+2.333333333333333333333333333333, A PIC 9 VALUE 7, F2 COMP-2; main build e9270ac5dd, branch runs under `.../d/r6`):
 
 | Statement | main | branch | the value's lane |
 |---|---|---|---|

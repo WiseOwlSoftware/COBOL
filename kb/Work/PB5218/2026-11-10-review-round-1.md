@@ -1,4 +1,4 @@
-## Review round 1 (w20261991a-reviewer at 87fb73faad): FINDINGS 1, both answered at the root
+## Review round 1 (w20261991a-reviewer at 928d2bf75f): FINDINGS 1, both answered at the root
 
 - **R1-1 (medium, performance).** The BUILD TARGETS audit took 62 s on the real tree, because `unjudged_roots`
   recomputed `_top_dirs` (a `git ls-tree` process) once per C# source file, about 1,100 times, and read every target's

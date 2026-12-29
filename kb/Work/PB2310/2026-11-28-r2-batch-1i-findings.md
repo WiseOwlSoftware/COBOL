@@ -1,4 +1,4 @@
-## R2 batch 1i (pin 8b1cc81d2a61): 2 findings on this note
+## R2 batch 1i (pin bf9fbd250518): 2 findings on this note
 
 ### `validation-1--architecture--f1#1` (finding, extract, votes upheld/upheld/refuted)
 

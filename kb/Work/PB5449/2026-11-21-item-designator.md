@@ -1,6 +1,6 @@
 ## 2026-11-21 - item 4 built: `item <n>` is a designator; every 1985 item citation checks (wave 20262132 group e)
 
-Branch `train85d-itemcite` (main 72bef6bd05 + `origin/train85b-g3-cite`, group s's one designator grammar, + group c's
+Branch `train85d-itemcite` (main 112777cbdd + `origin/train85b-g3-cite`, group s's one designator grammar, + group c's
 `origin/train85d-register`, whose `cite.py` it builds on). The decision it implements is recorded as an addendum to
 decision PB5448 (`kb/Work/PB5448/2026-11-21-item-designator.md`).
 

@@ -1,6 +1,6 @@
 # PB2744, 2026-11-23: the table-enumeration exclusion is built; the note is landed (wave 20262154 group D)
 
-**Re-probe (base 7348c56db9).** `Reachability.Rules` had no `table-enumeration` key, and `MembersAsync` answered every
+**Re-probe (base b92b4ca154).** `Reachability.Rules` had no `table-enumeration` key, and `MembersAsync` answered every
 confirmed test-only member `test-only`, so the finding `tests-scripts-ci-31--architecture--f2#1` still held. The
 constructor arm stays discharged by PB2756 (the 2026-11-22 addendum).
 
@@ -19,7 +19,7 @@ the Debug solution build builds it at Debug only, and the workspace resolves it 
 analyzer at the configuration the props file pins (`analyzer_reference`, with a self-test arm), and
 `LoadedSolution.LoadAsync` refuses an unresolved analyzer reference by name.
 
-**Measured.** `python scripts/arch/census.py --out-dir <scratch>` at f7f4cf5578: `=== ARCH CENSUS: RECORDED … ===`,
+**Measured.** `python scripts/arch/census.py --out-dir <scratch>` at bd12db0289: `=== ARCH CENSUS: RECORDED … ===`,
 reach counts `table-enumeration 36, test-only 147, unreferenced 97` (without the rule those 36 were test-only: 183).
 The 36 are the section 8.7 (a) tables (`FileControlKeyRules.Catalog*`, `ExceptionCatalog.Level3Rows`,
 `Table19.StandardModes`, `IntegerOperandRules.LiteralOnlySlots`, `ArithmeticOperandRole.MixedRules`, `ZonedSign.TableCount`,

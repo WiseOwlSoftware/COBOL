@@ -1,6 +1,6 @@
 # PB6022 - the three reads follow PB6020's moves; the gate's audit now refuses an unmapped one (wave 20262132 group h)
 
-**Re-probe (branch train85e-e3-cat at 4afb6ba738, train D's head).** The note's repro, over a scratch copy of the tracked
+**Re-probe (branch train85e-e3-cat at 6ca2f94742, train D's head).** The note's repro, over a scratch copy of the tracked
 record directory with an empty reads directory and an empty state:
 
     python scripts/spec/audit_batch.py import-reads --edition 1985 --reads <empty> --asked <empty> --record <copy of

@@ -1,4 +1,4 @@
-**Decision: the generated suite in CI's plan, made once per leg (2026-11-11, PB5235 round 2).** PB5231 landed on main (merge 89fe19d4de): `conformance-suite` is a generated target, and Conformance's key takes its OUTPUT digest.
+**Decision: the generated suite in CI's plan, made once per leg (2026-11-11, PB5235 round 2).** PB5231 landed on main (merge 78ed7f27ec): `conformance-suite` is a generated target, and Conformance's key takes its OUTPUT digest.
 This branch merged main and carried the plan and the workflow over to the graph.
 
 **The plan** (`scripts/ci_plan.py plan`) keys every target per leg in topological order. A leg that accepts records takes

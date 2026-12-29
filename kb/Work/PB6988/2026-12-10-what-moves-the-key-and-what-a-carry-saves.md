@@ -7,7 +7,7 @@ finds a pass at its key saves roughly 900 CPU seconds of a gate's roughly 5,600 
 capture 130): about 16 %, not the 3x of the wall times that motivated the note (those carried the capture's second compile and
 its contention with the host, which PB6989 removed).
 
-2. What moves the key (the 159 first-parent landings to `d6d68a803e`, `Differential.class_of` over each landing's changed paths):
+2. What moves the key (the 159 first-parent landings to `b0c051f1d5`, `Differential.class_of` over each landing's changed paths):
 56 moved it. By path: runtime sources 32, Conformance test sources 31, `tests/_shared/` 18, the differential's own inputs
 (`scripts/build_targets.json` 7, `scripts/buildgraph.py` 4, `scripts/gate_differential.py` 3), `Directory.Build.props` 5, other
 build inputs 6. Only 14 of the 56 move it by Conformance test sources or `tests/_shared/` alone. So the closure classification of

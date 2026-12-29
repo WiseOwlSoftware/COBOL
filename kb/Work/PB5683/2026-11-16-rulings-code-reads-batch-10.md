@@ -2,13 +2,13 @@
 
 **The batch.** Slices 1985-186 to 1985-215 of `E:/COBOL-coord/scratch/coderead-1985/`: 176 KEPT rows of 1985 that
 were closed on a witness AFTER the first population was built and so had never been read
-(`my-20261115/store-import/unread-kept.json`). Read on the code at `--std 85` at main a1160ffcb4 (the Mythos lane's
+(`my-20261115/store-import/unread-kept.json`). Read on the code at `--std 85` at main a1efb68525 (the Mythos lane's
 six runs of the operator's workflow: wf_30ad8780-d5f, wf_c19cedfb-502, wf_729025f2-331, wf_5796f951-4c2,
 wf_fbd69145-7f8, wf_42d314e7-e6a). 159 agree with the inherited verdict. Seventeen do not
 (`coderead-1985/non-agreeing-186-215.json`). The refuters also raised four leads outside their rows.
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) ran its own
-fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main a1160ffcb4:
+fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main a1efb68525:
 `my-20261115/contradictions-b10/rulings.json`, programs under `contradictions-b10/src/`. I ran two myself at `--std 85`
 with the tracked probe runner. `grpv.cob` printed `G1=[ABCD]`, `G3=[    ]` and `G5=[0000]`: the group VALUE is lost
 when a subordinate carries REDEFINES. `iclose.cob` printed `AFTER CANCEL GST=10` and `AFTER INITIAL GST=10`.

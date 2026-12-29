@@ -1,6 +1,6 @@
 # Two adjudications by the Mythos lane, Sunday 2026-11-15 about 18:45 PST
 
-Both were derived from the 1985 text first and then run on a build of main 253ba16302
+Both were derived from the 1985 text first and then run on a build of main 9a58c96fd0
 (`E:/COBOL-wt/gl1985-tree-a/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe`). Every citation below was run through
 `python scripts/spec/cite.py --check` this evening with verdict OK.
 

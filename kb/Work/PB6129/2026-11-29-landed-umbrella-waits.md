@@ -1,6 +1,6 @@
 # PB6129: landed by wave 20262200 group D (the third empty dispatch of PB2119)
 
-Wave 20262200 group D dispatched PB2119 alone a third time. Re-probe on base be49c94f58:
+Wave 20262200 group D dispatched PB2119 alone a third time. Re-probe on base 818cca4f97:
 `python scripts/spec/work.py next --cluster PB1754` listed PB2119 ready, waiting on nothing. Instead of a third empty
 return, the group fixed the root here.
 
@@ -14,7 +14,7 @@ because each would deadlock:
 - a member the lead blocks (PB5450 leads PB5451, which it blocks), or a sibling, a member the lead's own `cluster`
   names (PB1320 and PB1321 each name the other).
 
-**Measured on be49c94f58** (scratch `E:\COBOL-coord\scratch\w20262200d\measure4.py`, `measure5.py`):
+**Measured on 818cca4f97** (scratch `E:\COBOL-coord\scratch\w20262200d\measure4.py`, `measure5.py`):
 
 - The fix lane's population (`work.actionable`) is unchanged: 53 notes before and after. Every open umbrella has no harm
   flag that the fix lane works.

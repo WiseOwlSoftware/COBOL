@@ -1,4 +1,4 @@
-## R2 batch 1d (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 1d (pin bf9fbd250518): 1 finding on this note
 
 ### `reference-resolution-1--architecture--f1#5` (lead, unify, votes upheld/refuted/upheld)
 

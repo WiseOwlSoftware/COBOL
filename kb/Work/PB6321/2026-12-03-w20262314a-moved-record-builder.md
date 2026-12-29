@@ -6,16 +6,16 @@ This file stands beside the note (CLAUDE.md rule 8); the note's body gains only 
 `MovedRecordBuilder` (`CodeGen/Verbs/MovedRecordBuilder.cs`: `RecordValue`, `MovedRecord`, `EditedValue`, `GroupRecord`), left
 `MoveEmitter`. Its callers are `CallEmitter` (constructor parameter `records`) and `OoEmitter` (`U.Records`); it reaches the MOVE's
 conversion through `MoveEmitter.ConvertSource` and `MoveEmitter.CharacterStore` (now internal). The oracle on the extraction alone:
-`=== ARCH-ORACLE: IDENTICAL — 24130 cases (baseline 9b87e50df916, new 59a196190241-dirty) ===`. The two inventory rows that named
+`=== ARCH-ORACLE: IDENTICAL — 24130 cases (baseline 0d5c008a55e0, new 59a196190241-dirty) ===`. The two inventory rows that named
 the moved members (GR-14.2.3-9, 2002-GR-14.1.3-9) were re-sited by `record_verdicts` batches (retire and name); no 1985 code read
 names them. The DESIGN-architecture-review §8.3 table has a `CodeGen.MoveEmitter` row.
 
 **Not done: `ElementaryMoveConverter`.** The statement emitter keeps its name and file (65 inventory and code-read anchors name
 `MoveEmitter.cs`, 40 of them members that stay). The converter would move `ConvertSource`, `AllLiteralNumber`, `CharacterStore`,
 `SendersSign`, `RaisingImage`, `SenderContext`, `GroupSenderImage` and `SendingCharacters`. Measured with
-`code_location.PinnedTrees(...).member_digest` at each read's pin against main f958d25edd:
+`code_location.PinnedTrees(...).member_digest` at each read's pin against main 18f0b2b1ee:
 
-| member | digest at the pins (a1160ffcb4, b80cd04596, b06b172b58) | equals main's text |
+| member | digest at the pins (a1efb68525, c71cc80ac8, 4cc40b3f8d) | equals main's text |
 |---|---|---|
 | `ConvertSource` | 45065a8f94 | no |
 | `AllLiteralNumber` | c129a56a5e | no |

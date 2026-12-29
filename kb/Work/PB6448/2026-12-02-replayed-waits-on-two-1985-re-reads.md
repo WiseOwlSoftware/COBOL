@@ -1,9 +1,9 @@
-# PB6448: replayed on main fc636a98d5; it waits on two 1985 code re-reads (wave 20262277 group B)
+# PB6448: replayed on main af11455920; it waits on two 1985 code re-reads (wave 20262277 group B)
 
 This file stands beside the note (CLAUDE.md rule 8).
 
 **What was done.** Branch `worktree-wf_0054a8b7-11a-2` carries the predecessor's three commits (from
-`worktree-wf_3f84eda1-74d-4`, head 35fa43bc4f) cherry-picked onto main fc636a98d5. It also carries three fixes:
+`worktree-wf_3f84eda1-74d-4`, head 35fa43bc4f) cherry-picked onto main af11455920. It also carries three fixes:
 - The citations red that stopped train 20261129T232916Z: the note's line 77 now names the design document for both of
   the sections it cites.
 - The conflicts with PB6464's `ValueLiteralScreen` extract and with main's `binder-member-readers.json` are resolved.
@@ -20,5 +20,5 @@ cannot keep them:
 
 The remedy is a reader and a refuter re-reading the two rows on this branch, then `code_reads.py import --replace`. That is
 the 1985 code-read lane's work: it needs agents, and an implementer does not run them. The behaviour did not change
-(`=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline fc636a98d555, new bf80b7c46ac2) ===`), so each re-read should
+(`=== ARCH-ORACLE: IDENTICAL — 24065 cases (baseline af114559202d, new 95ff8e4a987d) ===`), so each re-read should
 confirm the stored verdict at the new location.

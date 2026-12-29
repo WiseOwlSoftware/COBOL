@@ -1,10 +1,10 @@
-**2026-11-11, review round 2 of `spec-2002-reconcile-tools` at 9fc87cf729: R1-1 to R1-9 confirmed; one blocking finding
+**2026-11-11, review round 2 of `spec-2002-reconcile-tools` at ecdf678b33: R1-1 to R1-9 confirmed; one blocking finding
 and one lead, both fixed (review record `E:\COBOL-coord\scratch\review-w20261997-f.jsonl`, probe `probe2.py`).**
 
 **R2-1 (high).** A verdict attached by `claim_id`, page and kind, but an id is not an identity: a re-run batch numbers its
 claims afresh, so `p5-1` can name another claim. With the batch re-run, its old files not deleted and the new verifier
 dead, the old `verify-p5-1.json` (real=false) attached to the new p5-1 and `--write` decided it REFUTED for the old
-claim's reason (probe2 case 2 on 9fc87cf729: rc 0, `('p5-1', '{| ADVANCING |} lost its choice bars', 'REFUTED',
+claim's reason (probe2 case 2 on ecdf678b33: rc 0, `('p5-1', '{| ADVANCING |} lost its choice bars', 'REFUTED',
 'REFUTED', 'OLD claim: present, reflowed')`).
 
 **R2-2 (low).** A kept decision was held to its claim by `pdf_says` alone, so a re-run claim with the same quote and
@@ -33,7 +33,7 @@ found again, identical in every keyed field, is a verdict on exactly that claim,
 **Proof.** `merge_reconciliation.py --self-test` PASS, new arms: a stale verdict after a re-run refused by name, a verdict
 with no key refused, a verdict differing only in kind refused, an identical re-found claim keeps its verdict, a kept
 decision on a re-kinded claim refused, and the key covers page and every text field but not severity or id.
-`test_wf_spec_reconcile.py` PASS (10 arms; on 9fc87cf729's workflow the wrong-key arm and the key-equality arm FAIL). probe2
+`test_wf_spec_reconcile.py` PASS (10 arms; on ecdf678b33's workflow the wrong-key arm and the key-equality arm FAIL). probe2
 on this merge: case 2's first run is refused, because the probe's verify file carries no key. A copy whose `ver()` writes
 the key shows case 2's re-run refused (rc 1, ledger unchanged) and case 3 refused (rc 1). `merge_probe.py` is still
 refused (8 problems in 4 files).

@@ -30,7 +30,7 @@
   scratch copy print `=== PRUNE_WORKTREES SELF-TEST: RED (10) ===` and case_090 `got (False, True), want (True, True)`.
 
 **The acceptance figure.** Over the reproduction's planted repository (the replay's shape, seven reports and a train):
-base `240f466e9d` reads 0 of the 1 branch the train lane takes READY, `landing_driver.paths` `[]`, and offers the
+base `e640149f8a` reads 0 of the 1 branch the train lane takes READY, `landing_driver.paths` `[]`, and offers the
 `decide` unit 6 branches (`ready-tip` and the train's member among them); this change reads 1 of 1, `paths`
 `[('ready-tip', 'build')]`, and offers 4. On the live reports at 2026-12-13T18:13Z the train lane takes one READY branch
 (`w20262486c-jobs`) and refuses five as carried by a live train. Read by this rule (the survey was not run on the live

@@ -13,7 +13,7 @@
   `COBOL run unit` thread inside the recursion (`_PRG_CBRP_DPN.__Dispatch` / `ProgramTable.Activate` repeated), its top frame
   a `[DynamicHelperFrame]` under `CobolNum.FormatImage`, `ManagedPointer<T>.Cell` or the module's `Register` lambda. No
   thread waits on a lock, a pipe or a child: the run unit is RUNNING, at a runtime helper, and slow.
-- Alone, at the branch head merged with origin/main ff241d69c5, the case passes in all three editions in 23.1-24.6 s each,
+- Alone, at the branch head merged with origin/main 0b0d15ec32, the case passes in all three editions in 23.1-24.6 s each,
   compile included: `dotnet test tests/WiseOwl.Cobol.Tests.Conformance --no-build --filter
   "DisplayName~call_by_reference_formal_passed_on|DisplayName~pb5472|DisplayName~pb6963|DisplayName~pb6962"`, 17/17 Passed.
 
@@ -22,7 +22,7 @@ no COPY or REPLACE statement, so the branch's only compiler change (`ReplacingOp
 reached and the compiled program is the one main compiles.
 
 **Again at the finisher's gate, and beside it on another branch.** The finisher's gate of the same branch merged with
-origin/main ff241d69c5 (run `000001-20261210T094444Z` of `wf_455e4a24-d9a-1`, head f220253a4b) went RED on the same two
+origin/main 0b0d15ec32 (run `000001-20261210T094444Z` of `wf_455e4a24-d9a-1`, head ae8d9caa95) went RED on the same two
 cases: the 2023 run of this case TimedOut twice at 120000 ms (7.0 s and 5.8 s of processor time, host 61 % busy, durable
 flush median 393.4 ms on the first attempt) at 10:36-10:41Z, its 2002 and 2014 runs passing in 36.1 s and 31.0 s; and
 AnalyzerBuildsOnce, this time its `git add -A` TimedOut twice at 120 s with 0.5-0.6 s of processor time (PB6641). In the

@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOLLIT; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode",
  "test-ref": "conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/g2002_boolean_literal_forms; conformance:cases/8.3.1.2.3@2002-Boolean-literals/2002-FMT-8_3_1_2_3_1",
- "notes": "Braces: one or more boolean characters / hex digits. cobol.exe (pinned 808b8b107f) --std 2002 --run: accepted case MATCH 1[1010][1] 2[10100101][00001111] 3[1][10][0]; empty twins COBOL0900. Equals derivation."
+ "notes": "Braces: one or more boolean characters / hex digits. cobol.exe (pinned 467efb70ed) --std 2002 --run: accepted case MATCH 1[1010][1] 2[10100101][00001111] 3[1][10][0]; empty twins COBOL0900. Equals derivation."
 }

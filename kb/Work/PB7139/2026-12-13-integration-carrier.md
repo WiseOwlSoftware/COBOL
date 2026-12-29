@@ -51,7 +51,7 @@
   `integration-all` (DECISION), read through the real `prune_worktrees.contained` and `owned`: IN FLIGHT, carried; no
   finisher, the note waiting with the line above. CONTROL (no integration read, the planner before this change): the
   finisher is planned. Abandoned by the landing lane's record: DECISION again and the finisher planned.
-- At `17c047b511`, through the heavy-run queue, `python scripts/self_tests.py --only scripts/prune_worktrees.py
+- At `bd5b40aede`, through the heavy-run queue, `python scripts/self_tests.py --only scripts/prune_worktrees.py
   scripts/selftests/orchestrator/landing_states/test_landing_states.py
   scripts/selftests/orchestrator/landing_states/test_held.py scripts/selftests/orchestrator/owner/test_owner.py`:
   `=== SELF-TESTS: GREEN — 4 ran in 231s ===` (`prune_worktrees.py --self-test` GREEN in 215.0 s; the other three

@@ -26,10 +26,10 @@ back, refused); `scripts/self_tests.py --self-test` (the verdict file; every CI 
 under `test-results-*`);
 `scripts/selftests/gate/test_driver.py` (the gate hands its run directory); `scripts/shard_weights.py --self-test`.
 
-**The acceptance figure.** The week's seven INFRA reds, replayed from their recorded jobs: run 49096111159 (merge 240f466e9d),
-49055416390 and 49056857341 (#2746) and 48579409876 (merge d6d68a803e) read GENUINE with the file named and no re-queue
-(48583734508, merge d6d68a803e's second red, failed the same job at the same file as 48579409876's `audits (selftests)`); 48789570759
-(merge 16292c1366) reads RUNNER, re-queued once, and the same check red on another pull request is HELD; 48405268565 (merge 91e5ae87a1) stays
+**The acceptance figure.** The week's seven INFRA reds, replayed from their recorded jobs: run 49096111159 (merge e640149f8a),
+49055416390 and 49056857341 (#2746) and 48579409876 (merge b0c051f1d5) read GENUINE with the file named and no re-queue
+(48583734508, merge b0c051f1d5's second red, failed the same job at the same file as 48579409876's `audits (selftests)`); 48789570759
+(merge d5cfdf8a59) reads RUNNER, re-queued once, and the same check red on another pull request is HELD; 48405268565 (merge d95cb728da) stays
 INFRA, naming `Linux shard 5/16` at its checkout. Origin/main's classifier reads the four replayed bounces INFRA.
 Six of seven INFRA reds become one; the two blind second runs, 48583734508 and 49056857341, do not happen.
 

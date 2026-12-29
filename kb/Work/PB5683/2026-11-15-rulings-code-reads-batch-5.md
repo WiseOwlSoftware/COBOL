@@ -2,11 +2,11 @@
 
 **The batch.** The operator's run wf_fadf5469-1bf: slices 1985-085 to 1985-104 of
 `E:/COBOL-coord/scratch/coderead-1985/`, 120 KEPT rows of 1985 that gained a witness of their own today, read on the
-code at `--std 85` (main b80cd04596). 111 agree with the inherited verdict. Nine do not
+code at `--std 85` (main c71cc80ac8). 111 agree with the inherited verdict. Nine do not
 (`coderead-1985/non-agreeing-085-104.json`).
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) derived each from the
-1985 text and ran its own fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main f6e0e1b3d4:
+1985 text and ran its own fixed-form programs at `--std 85` and `--std 2023` on a compiler built at main 9105c40ede:
 `my-20261115/contradictions-b5/rulings.json`, programs under `contradictions-b5/src/`. I ran two myself at `--std 85`:
 `stopsym.cob` was refused (`COBOL5506 ... expected '&'`, citing a 2023 clause), and `odord.cob` printed
 `USE-RDF 34`, `R2 34 CNT 9`, `USE-RDF 34`, `R1 34 CNT 9 T AB`.

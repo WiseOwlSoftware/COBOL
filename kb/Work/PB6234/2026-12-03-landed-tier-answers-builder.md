@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged. Status: `landed` (every step of design
 §8.3 (13) is built; `closes_rows: []`, a behavior-neutral restructuring).
 
-**Done (behavior-neutral; `compare_oracle.py` IDENTICAL, 24069 cases, baseline 49d1f2dd2e44, at 5254f595e2 and at 8f8f6dfa3c):**
+**Done (behavior-neutral; `compare_oracle.py` IDENTICAL, 24069 cases, baseline 1d731654724c, at ea1d39bd15 and at 5cd6cc3544):**
 steps 1, 2 and 4 of `2026-12-02-step-1-override-resolver.md`'s list (step 3, `ObjectReferenceFacts`, landed with the predecessor).
 - The group tier: `Binding/SourceElementScopes.cs` owns the group `EntryStore` (`Entries`), the memoized §2023:8.4.6.4
   REPOSITORY scopes (`RepositoryScopeFor`), the §2023:8.3.2.2 censuses (`CensusOf(site)`, `CensusOf(method)`), the reference
@@ -26,7 +26,7 @@ steps 1, 2 and 4 of `2026-12-02-step-1-override-resolver.md`'s list (step 3, `Ob
 
 - `Oo/OoClassTableBuilder.cs`, static, owns the pass-1 `Build` (its local functions included) and `ScreenInheritsNames`; it makes
   the table through its internal constructor and appends through `AddClass`, `AddInterface` and `AddParameterized`, and the
-  table's fields are `readonly`. `OoClassTable` (1,153 lines at a223c9c186) is 205 lines: the group lists, the name tier, the
+  table's fields are `readonly`. `OoClassTable` (1,153 lines at 855651d9f6) is 205 lines: the group lists, the name tier, the
   importer, BASE, `MethodDefinedBy` and the §2023:11.6.3 SR5 inherited-prototype choice. 36 rows of 2023 and 6 of 2002 re-sited
   (`OoClassTable.cs#Build` → `OoClassTableBuilder.cs#Build`), and the prose of 9 rows of 2023 that named it restated
   (GR-9.3.6-L4.1, -L4.2, -L4.3, SR-11.7.3-3, -8, GR-11.7.4-2, -3, SR-11.8.3-1, GR-11.8.4-1).

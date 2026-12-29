@@ -1,7 +1,7 @@
 # PB2248: wave 20262221 group B BLOCKED on 32 stale 1985 code reads
 
-Wave 20262221 group B replayed the predecessor branch (PB2306, PB2335, PB5528) onto `d539651ccd`. It is BLOCKED at
-`cec5a0bd16` on branch `worktree-wf_dd592772-57f-2` (report `E:/COBOL-coord/scratch/reports/w20262221b-PB2248-report.md`).
+Wave 20262221 group B replayed the predecessor branch (PB2306, PB2335, PB5528) onto `75baeeb543`. It is BLOCKED at
+`fb7e28c0b2` on branch `worktree-wf_dd592772-57f-2` (report `E:/COBOL-coord/scratch/reports/w20262221b-PB2248-report.md`).
 Unit 43642/43642, Conformance 29763/29763 and RepoDrift 270/270 pass. The one red gate audit is CODE READ LANDING
 (`E:/COBOL-coord/scratch/w20262221b/audits.log`): 32 stored 1985 code reads name code that the PB2306 and PB2335 extracts
 moved, in `LinageControl.cs`, `RecordArea.cs` and `OpenModeMachine.cs`. The rows are listed in

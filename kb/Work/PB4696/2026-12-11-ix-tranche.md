@@ -5,7 +5,7 @@ IX302M) are adjudicated: all 517 to `rows`, none `excluded`. Design §6.3 carrie
 Indexed I-O module". The brief names the module chapter VIII; chapter VIII of the held text is the relative module and the indexed
 module is chapter IX (§1985:IX), so the rows are IX's.
 
-**Re-probe** (main 08f8982ed5). `crosswalk.py`: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459
+**Re-probe** (main a5b22b471a). `crosswalk.py`: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459
 programs: mapped 3039, ambiguous 2210, unmapped 1414, excluded 233; 6 unenumerated sites) ===`; the 517 IX open units were all
 `unmapped` or `ambiguous` and `mechanical`. After: `=== CROSSWALK 85: 5357 of 6669 ISO-language units owed (6896 units in 459
 programs: mapped 3556, ambiguous 2205, unmapped 902, excluded 233; 6 unenumerated sites) ===`; `--check` GREEN, `--build` keeps

@@ -2,7 +2,7 @@
 `census.measure` builds Debug only, `Tests.Unit` references the analyzer with `SetConfiguration=Release`, and
 `bin/Release` has no analyzer dll at all (not a stale one, as above). The host then dies in
 `tools/ArchCensus/Reachability.cs:313` (`StrongestUseAsync`) with "Unexpected value UnresolvedAnalyzerReference" instead of
-a refusal. Repro: `python scripts/arch/census.py --commit HEAD --work <dir>` at 354f509a37 (log
+a refusal. Repro: `python scripts/arch/census.py --commit HEAD --work <dir>` at 670af9df1a (log
 `E:\COBOL-coord\scratch\w20262135\w20262135f\census-before.log`). The root fix here (the census builds the Release analyzer
 it loads, or refuses naming the missing file and the rebuild command) covers it; the fix's test needs an absent-dll arm
 beside the stale-dll arm, and `Reachability.cs:313` must refuse loudly on an unresolved analyzer reference. PB3201's

@@ -2,7 +2,7 @@
 leads (FORMAT with ODO / no record entries refused COBOL7344; the MERGE/SORT short-record fill witness) are already recorded above in this note's landing file
 under "Leads (still open under this note)", so they are not refiled.
 
-**R3-1 (doc).** `docs/VERSION_CHANGE_REFERENCE.md:486`, VCR row 7.78 (new in 8ae09fb67d), names as its witnesses
+**R3-1 (doc).** `docs/VERSION_CHANGE_REFERENCE.md:486`, VCR row 7.78 (new in 0387222d34), names as its witnesses
 `13.18.51-SELECT-WHEN-clause/select_when_write_no_record_selected_status_45` (2002), which the same commit deleted, and `select_when_record_name_write_names_its_entry`
 (2014, 2023), which does not exist. The actual witnesses (checked in this filing, both files exist) are
 `13.18.51-SELECT-WHEN-clause/select_when_record_name_write_by_edition` (with its `.2002.out`) and `13.18.13-CODE-SET/select_when_code_set_rewrite_record_name_by_edition`.

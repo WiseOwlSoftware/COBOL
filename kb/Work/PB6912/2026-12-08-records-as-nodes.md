@@ -12,13 +12,13 @@
 `tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_*.g.cs.txt`, `scripts/spec/data/cite-resolve-baseline.json` (three
 entries the entry class's text doc comments held, gone with the text).
 
-**Decision: the order of the conversion.** The class first (e3a7da89d4: a `TypeDecl` whose records and `Call` were
-`UnconvertedMembers`), then the records (3b1f9be740, 713e939faa), then `Call`. `Call` cannot be a node before the records are:
+**Decision: the order of the conversion.** The class first (3630db8ec5: a `TypeDecl` whose records and `Call` were
+`UnconvertedMembers`), then the records (97f8d89036, aa5ef15827), then `Call`. `Call` cannot be a node before the records are:
 it names each record's `ModuleType`, which the checker resolves only against declared types.
 
 **Step 4a, done.** `HostEntryEmitter.EmitEntry` declares the class (`w.Declare`): its `[CobolUnit]` and table attributes
 (`RepositoryAttributeNodes`), its static `NumProfile` and fresh-cell fields, its records and its `Cancel` are nodes. The
-conversion oracle at e3a7da89d4 against ec84021bf2: `CONVERSION`, 9532 of 24444 cases moved, IL and diagnostics identical.
+conversion oracle at 3630db8ec5 against 873413f92c: `CONVERSION`, 9532 of 24444 cases moved, IL and diagnostics identical.
 
 **Step 3a's producer, done.** `PublishedRecordEmitter.Emit` builds each record as a `RecordStruct` nested in the class.
 New: `SpanInit` (a `ReadOnlySpan<int>` collection expression of constants, rule B10, planted and held to Roslyn CS0029);

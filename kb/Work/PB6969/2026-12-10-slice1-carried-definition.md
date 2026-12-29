@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8). Kind: analysis. The note stays open: slices 2 and 3 remain.
 
-- **Re-probe** on this branch (main ff3e227d14, built 0/0): `ExternalRepositoryClassImportTests` all pass, so
+- **Re-probe** on this branch (main 27257f5af0, built 0/0): `ExternalRepositoryClassImportTests` all pass, so
   `TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable` still asserts COBOL8989; row 2002-GR-11.2.3-2 stays PARTIAL.
 - **Built (behaviour-neutral):** `CarriedDefinition(Source, Resolutions, State)` in `Binding/Model/SkeletonRecord.cs`; `SkeletonRecord` holds it
   as `Definition`. Its writer (`RepositoryAttributes.SkeletonAttribute`), reader (`RepositoryReader.Skeleton`), key (`ExpansionKey.Of`, the same

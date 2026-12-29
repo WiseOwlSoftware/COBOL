@@ -27,8 +27,8 @@ withdrawn pb5125 pre2014), 2014 6 to 156, 2023 6 to 179 (NOT APPLICABLE: the pro
 FAIL to PASS at 2002 and at 2014: the second improvement PB6897's addendum missed), and one `not-run`
 (`pb5125_relative_write_key_range_pre2014`, withdrawn). No regression, and the 17 NO VERDICT of 85 are the same 17 as before.
 
-**The history sweep.** The 85 record's last tool write before PB6897 was PB6888's (`92e68e0fd5`); since then the file changed
-only by PB6897's hand edit (`72e03af0e6`: `1985-GR-VII_4_3_4-12` dropped, `pb317_open_no_rewind_85` FAIL to PASS). The tool's
+**The history sweep.** The 85 record's last tool write before PB6897 was PB6888's (`15f8032f94`); since then the file changed
+only by PB6897's hand edit (`b0ba71b243`: `1985-GR-VII_4_3_4-12` dropped, `pb317_open_no_rewind_85` FAIL to PASS). The tool's
 whole-run output agrees with both: the 85 record differs from the file before this change in exactly the four entries above
 (three new, one withdrawn), so no other hand edit survives and none disagrees with a run.
 

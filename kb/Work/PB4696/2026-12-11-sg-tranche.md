@@ -3,7 +3,7 @@
 The 345 open units of SG101A to SG303M (5 OBSOLETE flags of SG302M and SG303M, 340 under no flag) are adjudicated: 339 to `rows`,
 6 `excluded` (`ccvs-scaffolding`). Design §6.3 carries the paragraph "Stage 4, eleventh step: the Segmentation module".
 
-**Re-probe** (main 08f8982ed5). `crosswalk.py`: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459
+**Re-probe** (main a5b22b471a). `crosswalk.py`: `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459
 programs: mapped 3039, ambiguous 2210, unmapped 1414, excluded 233; 6 unenumerated sites) ===`; `--check` GREEN over 459
 programs. Open units in the SG programs 345 (SG101A to SG106A, SG201A to SG204A, and the flags of SG302M and SG303M), in the DB
 programs 219.

@@ -5,7 +5,7 @@ PB6375 into steps. Four of the steps edit or re-home members that stored 1985 co
 declares `blocked_by` this note: PB7044 (`FileSectionBinder`, 3 rows owed), PB7045 (`FileCollatingResolver`, 6 rows), PB7046
 (`FileResolver`, the rows that name `ResolveFiles`) and PB7049 (`ClassOfPlace` and `IsIntegerOperand`, 13 rows).
 
-What the planner check has to tell apart, measured in that examination on origin/main 82de3c7471
+What the planner check has to tell apart, measured in that examination on origin/main f210896993
 (`E:\COBOL-coord\scratch\acct1-pre\examine-r3-seven\`):
 
 - A file the change renames with its members untouched keeps every read by a re-site (kb/Work PB6832): a bare rename of

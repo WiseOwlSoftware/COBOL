@@ -1,7 +1,7 @@
 ## 2026-11-12 — the design's adversarial review: thirteen findings, each answered in the design and the notes
 
 An adversarial reviewer re-ran the measurement of the dated file `2026-11-12-measured-and-designed.md` at head
-4c309dc31e of branch `design-pb479`, took its own paragraph sample and found thirteen findings, six blocking (F1, F2, F3,
+ec43137b67 of branch `design-pb479`, took its own paragraph sample and found thirteen findings, six blocking (F1, F2, F3,
 F5, F6, F7); its verdict: the unit, ruling on every unit and the step order hold. Each finding's command was re-run on
 this tree before acting; the review's probes are kept in `E:/COBOL-coord/scratch/pb479/review/`. The design text is
 "Phase A, continued" of section 3 of `docs/rearchitecture/DESIGN-spec-conformance-review.md` (rewritten, not appended
@@ -69,6 +69,6 @@ replaced by the ones below and in decision PB5448.
 - **F12 (figures and tiers).** Reproduced 63 (frame) and 142 (1985 Section II); both corrected in the design. PB5453's
   tier is now `PB479:4`. Not changed: PB5452 and PB5456 keep `PB479:2`, since a tier is the dependency depth and both
   need only step 1. The 55 is corrected (F1).
-- **F13 (`1985-SR-X.4.6.3-2`).** Reproduced: no file in `inventory-1985/`; the row exists since d8daa75554
+- **F13 (`1985-SR-X.4.6.3-2`).** Reproduced: no file in `inventory-1985/`; the row exists since f8b1b5d4f8
   (2026-11-07). Changed: PB5454 says it writes that record; PB5148's dated file and PB5448 say the 1985 half's residue
   is PB5454's.

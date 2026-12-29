@@ -1,20 +1,20 @@
-# PB6526: R2 re-pinned at aa5961d00741 for the data-binding shards (account 1, 2026-12-02)
+# PB6526: R2 re-pinned at 64e528495748 for the data-binding shards (account 1, 2026-12-02)
 
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
-**The condition the decision waited on has been met.** At pin 8b1cc81d2, every production shard in `shards.json` has a
+**The condition the decision waited on has been met.** At pin bf9fbd250, every production shard in `shards.json` has a
 `batch-*/batch-args.json` except data-binding-7 … 13. The only other unreviewed shards are the "tests, scripts and CI" ones,
 whose scope is a separate open choice.
 
-**The re-pin.** The detached tree `.claude/worktrees/pin-r2-be8b678b3` is at origin/main aa5961d00741 and builds with 0 warnings
-and 0 errors. `census.py --commit aa5961d00741` recorded `=== ARCH CENSUS: RECORDED … aa5961d00741….json ===`, and
+**The re-pin.** The detached tree `.claude/worktrees/pin-r2-be8b678b3` is at origin/main 64e528495748 and builds with 0 warnings
+and 0 errors. `census.py --commit 64e528495748` recorded `=== ARCH CENSUS: RECORDED … 64e528495748….json ===`, and
 `member_index.py --record` recorded the members index. Both records are on this branch. Then
 `r2_inputs.py --pin <tree> --out E:/COBOL-coord/scratch/r2-be8b678b3` printed
-`=== R2 INPUTS: WROTE 149 shard inputs, 0 pending, at aa5961d00741 ===`.
+`=== R2 INPUTS: WROTE 149 shard inputs, 0 pending, at 64e528495748 ===`.
 
 **Shard mapping.** Each new-pin data-binding shard's files were intersected with the old pin's shard map:
 
-| new-pin shard | files from the old data-binding-7 … 13 | files new since 8b1cc81d2 | files reviewed in another shard at the old pin |
+| new-pin shard | files from the old data-binding-7 … 13 | files new since bf9fbd250 | files reviewed in another shard at the old pin |
 |---|---|---|---|
 | data-binding-7 | 34 | 1 | 0 |
 | data-binding-8 | 25 | 1 | 0 |

@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8). It lands the note's last unblocked shapes and closes it, handing each remaining line to the note that owns it.
 
-- **Re-probe** (main 37d4ea00d6): `MOVE D1 TO D2` (two variable-length groups of one shape), `MOVE D1 TO D3` (reshaped), `MOVE FG TO DT1` and `MOVE DT1 TO FG`
+- **Re-probe** (main 94b6089809): `MOVE D1 TO D2` (two variable-length groups of one shape), `MOVE D1 TO D3` (reshaped), `MOVE FG TO DT1` and `MOVE DT1 TO FG`
   (a fixed-length group opposite a dynamic-capacity table, §2023:8.5.1.12.3), `MOVE DO1 TO DO2` (an OCCURS DEPENDING table whose data-name-1 lies outside), and
   `MOVE "ABCDEFGHIJ" TO V1` / `TO V3` (an occurs-depending group receiver, data-name-1 inside and outside) were text, e.g. `D2.FromVarImage(D1.AsVarImage(true));`
   and `V3.FromImage(CobolString.WindowInto(V3.AsImage(), 1, CobolTable.OdoExtentChars(…), CobolString.Store("ABCDEFGHIJ", 10)));`. Each probe printed the same

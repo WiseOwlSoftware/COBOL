@@ -1,4 +1,4 @@
-**Review finding R1-1 (2026-11-16, round 1 at a88ca59159) and its fix.** The character screen ran only over
+**Review finding R1-1 (2026-11-16, round 1 at 2ac6863fd2) and its fix.** The character screen ran only over
 `==pseudo-text==` operands, so below 2014 `COPY RVX REPLACING X€ BY "Z".` (word-1 X, U+20AC) compiled and printed Z at
 85 and 2002 (finisher re-probe `rv4-001`/`rv4-002`, exit 0), while the same characters as pseudo-text were COBOL2572.
 

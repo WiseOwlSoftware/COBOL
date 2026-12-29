@@ -502,7 +502,7 @@ process and one per serial round of its children; the credit is the time spent n
 
 **Measured (one Conformance project run: `dotnet test --no-build`, 30,235 tests, Debug, cold compile cache, the 32-processor
 host at 100% CPU with other test runs and agents running, so the wall times carry that noise; the peak is the count of `cobol.exe`
-descendants of the test host, sampled every 300 ms).** Before (`6758279e4b`): peak **244** concurrent `cobol.exe`, wall **1,261 s**, above
+descendants of the test host, sampled every 300 ms).** Before (`11b5c44ed3`): peak **244** concurrent `cobol.exe`, wall **1,261 s**, above
 32 in 107 of 376 samples. After: peak **32**, wall **1,020 s**, above 32 in 0 of 492 samples; the same 30,235 tests passed.
 
 ### 3.12 THE COMPILED-PROGRAM CACHE — reducing the WORK of a re-run

@@ -1,6 +1,6 @@
 ## 2026-11-12 — a second form of the guess, and where the repair lands (kb/Work PB5449 and PB5451)
 
-On origin/main 08d3770c63 the walk-back is gone but the same answer comes from the catalog's reading: `cite.py --check
+On origin/main 95c9183b97 the walk-back is gone but the same answer comes from the catalog's reading: `cite.py --check
 "§2023:8.8.4.2.1" "A relation condition shall contain at least one reference to an operand that is not a literal"`
 prints "it lies in GR13", and the §2023:14.8.2.2 variable-length sentence "lies in SR2", because the extractor appends
 a margin paragraph to the rule above it and `rule_book` takes the row's extent. Measured on the PDF while designing kb/Work

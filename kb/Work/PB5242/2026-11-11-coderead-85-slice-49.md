@@ -4,4 +4,4 @@
 - `1985-FMT-XIII.3.16.2` - `§1985:XIII.3.16.2` (read: PARTIAL, under-rejects): `NEXT GROUP IS {integer-1 | PLUS integer-2 | NEXT PAGE}`. `NEXT PAGE WITH RESET` and `NEXT PAGE RESET` compile at 85 and reset PAGE-COUNTER (`c04b-withreset.cob`, `c04b-reset.cob`).
 - `1985-FMT-XIII.3.19.2` - `§1985:XIII.3.19.2` (read: PARTIAL, under-rejects): `SUM {identifier-1} ...`. SUM OF, ROUNDED and expression addends are already in this note. A literal, figurative or function addend also compiles (`SUM 5`, `SUM ZERO`, `SUM FUNCTION LENGTH(WS-T)`: `c07-lit.cob`, `c07-fig.cob`, `c07-fn.cob`); SUM 5 prints 00015.
 
-On the build of origin/main 551d564c17 (2026-11-11), this note's repros `rw_ngreset.cob`, `rw_linenp.cob`, `rw_sumof.cob`, `rw_sumrnd.cob` and `rw_sumexp.cob` (in `E:/COBOL-coord/scratch/coderead-85/reprobe-85c`) still compile at --std 85.
+On the build of origin/main b08753f9e8 (2026-11-11), this note's repros `rw_ngreset.cob`, `rw_linenp.cob`, `rw_sumof.cob`, `rw_sumrnd.cob` and `rw_sumexp.cob` (in `E:/COBOL-coord/scratch/coderead-85/reprobe-85c`) still compile at --std 85.

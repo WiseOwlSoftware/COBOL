@@ -345,7 +345,7 @@ The rules, each listed with the measure that shows today's distance from it:
 1. **Folder equals namespace**, the project's root namespace plus its folder path, in every project, the tests' included. The build enforces it:
    IDE0130 is an error (`WiseOwl.Cobol.globalconfig`). A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the
    segment. The runtime follows the rule as every other assembly does (`DESIGN-runtime-library.md` §2.8 has what a host and generated code see).
-2. **One public type per file.** Measured at `d8907418443e`: 186 of 1,075 authored files
+2. **One public type per file.** Measured at `9aae1799ee42`: 186 of 1,075 authored files
    declare a second public top-level type outside their family (the `multi-type-file` finding; the text scan
    it replaced had counted 178 of 553 with more than one top-level type). The exception, stated once: **a closed node
    family is one file** — a `[BoundNode]` root (`closed`, §8.5) and the leaves that name it as a direct base, in the
@@ -356,7 +356,7 @@ The rules, each listed with the measure that shows today's distance from it:
    measurement reported it and the Move change states it. `BoundCall.cs`'s `BoundCallArg` is that case.
 3. **File name equals its type** (for a family file, its root; for a family file of a root declared elsewhere, the
    concern its leaves share, `BoundCall.cs`; for a partial, its type and the concern, rule 4). Measured
-   at `d8907418443e`: 32 files are named for no type they declare (`CallAbi.cs` holds `CobolPassMode`,
+   at `9aae1799ee42`: 32 files are named for no type they declare (`CallAbi.cs` holds `CobolPassMode`,
    `CobolArg`, `BoundaryItem`…; `EmitCore.cs` holds `EmitContext`, `NumX`, `NumXCarrier`; `ReportWriter.cs` holds
    `CobolReport`; the text scan had counted 22).
 4. **A partial type splits only along a named concern, and the partial is named for it.** Measured: 11 of the 52
@@ -1544,7 +1544,7 @@ asks the structural rule itself, and every rank is a `HintRank`. The decompositi
 
 **(12) `WiseOwl.Cobol.Compiler.Binding.ReportSectionBinder`** — the binder step 7 of (1) carved whole out of
 `DataBinder`'s `Reports` partial; a later review found it.
-*Responsibilities, from the members* (at main 232d52a654: one file of 5,071 lines, one class of about 120 members and two private
+*Responsibilities, from the members* (at main 64c475a999: one file of 5,071 lines, one class of about 120 members and two private
 nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirteen things live in it:
 - **The bind-phase driver**: `BindReportSection` (one `ReportModel` per RD) and `BindReportGroups`
   (the order of the flat screens, the walk and the NEXT GROUP binding).
@@ -1762,7 +1762,7 @@ A difference in output is a `kind: defect` lead, never part of the change. Each 
 
 **(13) `WiseOwl.Cobol.Compiler.Oo.OoClassTable`** — the pass-1 class symbol table of a compilation group; a later review found it
 (1,149 lines, 59 members, 18 fields). **Every step is built.**
-*Responsibilities, from the members* (at main a223c9c186, one file of 1,153 lines). Five concerns, each with state of its own:
+*Responsibilities, from the members* (at main 855651d9f6, one file of 1,153 lines). Five concerns, each with state of its own:
 the pass-1 build and its §2023:11.3.3 / §2023:11.6.3 / §2023:11.7.3 structural screens (`Build` and its local functions,
 `ScreenInheritsNames`); the override marking, the §2023:13.18.42.3 SR4 property-name screen and the C# member-slot naming
 (`ResolveOverrides`, `MarkRoster`, `ScreenInheritedPropertyNames`, `NameMethodSlots`); the binder's per-source-element working
@@ -1800,7 +1800,7 @@ name tier, the importer, the BASE symbol, `MethodDefinedBy` and the §2023:11.6.
 (`ResolveInheritedPrototypes`, `InheritedPrototypeConflicts`), and the builder appends through `AddClass`, `AddInterface` and
 `AddParameterized`.
 
-**(14)–(21): later candidates.** A later measurement (at `d89074184`) listed god-class candidates the R0
+**(14)–(21): later candidates.** A later measurement (at `9aae1799e`) listed god-class candidates the R0
 record does not hold: types that grew, or were made, after it. Each entry below was read from the members at the tree its
 notes name. A verdict of *not a god class* files no note: the measurement lists candidates by size, and this section is where a candidate is judged. The decision
 record kb/Work PB7051 lists each entry's step notes.

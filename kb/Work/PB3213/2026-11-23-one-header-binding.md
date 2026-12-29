@@ -1,6 +1,6 @@
 # PB3213, 2026-11-23: one procedure division header binding for every arm (wave 20262147 group B)
 
-**Re-probe (base ffb303bf32 plus the w20262139d replay).** Structural; the sites had moved since the finding (the DataBinder
+**Re-probe (base 21606b2ff8 plus the w20262139d replay).** Structural; the sites had moved since the finding (the DataBinder
 extract): the program/function arm is `LinkageBinder.CallBindLinkage` with `LinkageBinder.AnyLengthValidateUnit`, the method arm
 `OoDataBinder.BindMethodData`. Both still threaded the BY REFERENCE / BY VALUE / OPTIONAL modes line for line, each reported
 COBOL0888 at two sites, each screened BY VALUE and resident formals, and the ANY LENGTH sweep was written twice with its
@@ -24,7 +24,7 @@ The two formal records stay two: their consumers (the program emitter's `CobolAr
 arm used ("only in an elementary level 1 entry in the LINKAGE SECTION"); the contained-program and method SR3 messages read
 "in the procedure division header" (no "in a contained program" / "method's"). Codes unchanged.
 
-Evidence: `compare_oracle.py --base 452d7e7111 --no-build` → `=== ARCH-ORACLE: IDENTICAL — 23455 cases ===`.
+Evidence: `compare_oracle.py --base 065c8b5387 --no-build` → `=== ARCH-ORACLE: IDENTICAL — 23455 cases ===`.
 `ByValueFormalScreenDriftTests` now pins that both arms call `ProcedureHeaderBinder.Bind` and the binder is the one
 `ByValueClass` asker. Inventory: SR-13.18.2.3-2/-3/-4 and 2002-SR-13.16.2.2-2 re-sited from `#AnyLengthValidateUnit` to
 `ProcedureHeaderBinder.cs#SweepAnyLength` (record_verdicts; GAP unchanged).

@@ -3,7 +3,7 @@
 **Measured (read only, the coordination directory of account 1).** The BOUNCED row of DESIGN-landing-pipeline.md 7.4
 read "INFRA requeues once; any other class is a finisher job", and no code started that finisher once the landing
 lane's queue watch ended: `land_lane.agent_work` offered the row to an enqueue unit, and account 1 runs none.
-merge 240f466e9d of `train-20261213T083925Z` (attempt 001667-20261213T095818Z, ENQUEUED at 7c573d5c96cd, exit 0,
+merge e640149f8a of `train-20261213T083925Z` (attempt 001667-20261213T095818Z, ENQUEUED at 481623523b65, exit 0,
 uncollected) bounced twice: merge-group run 49096111159 (failed_checks at 10:17:53Z), INFRA, re-queued by the lane at
 10:21:58Z (lanes-loop.log line 61373: "re-queued once by the landing lane, no agent woken"); run 49097895286
 (failed_checks at 10:38:34Z), INFRA, the watch ended `left` at 10:41:25Z (line 63103: "the second red of a landing the
@@ -13,7 +13,7 @@ lane already re-queued: the enqueue unit's finisher"). Nothing in the log acted 
 (selftests)`, `scripts/selftests/orchestrator/train_lane/test_train_lane.py` red on Linux. Across every recorded
 attempt (`land-lane/attempts/`): 38 queue watches ended at a red, every one recorded act `finisher` (23 UNCLASSIFIED,
 10 INFRA, 4 RUNNER, 1 MERGE); 31 were followed by a later attempt (a finisher's new head, or an enqueue unit's re-arm),
-and 7 never were: 000597 #1045, 000635 merge 50f5bb6197, 000709 merge 12fa5eb8f0, 000845 #1465, 001039 merge 1144755ec9, 001250 merge 15f9f80651 and 001667 merge 240f466e9d.
+and 7 never were: 000597 #1045, 000635 merge d026bfff2e, 000709 merge c2ad374818, 000845 #1465, 001039 merge da20f8ab4b, 001250 merge 463334da4d and 001667 merge e640149f8a.
 No recorded red was held for its cause's fix.
 
 **Built (branch pb7120-refused-train-stays, on top of the REFUSAL arm).** A BOUNCE stop is the review lane's
@@ -40,9 +40,9 @@ at that head. `landing_driver.paths` reads a due bounce finisher as a path in fl
 `scripts/orchestrator/next_unit.py` (rule 4), `scripts/prune_worktrees.py` (the BOUNCED state's doc),
 DESIGN-landing-pipeline.md 7.4 and 8.2, DESIGN-orchestrator-loop.md (rule 4, 4.9, 4.9.1, 4.9.2, 16.7).
 
-**Test.** `scripts/selftests/orchestrator/land_lane/test_bounced_train.py` (7 cases, 33 expectations) replays merge 240f466e9d from
+**Test.** `scripts/selftests/orchestrator/land_lane/test_bounced_train.py` (7 cases, 33 expectations) replays merge e640149f8a from
 its attempt record: at the first red no stop, a merge-watch path, no finisher and no unit work; at the second ONE
-bounce finisher on the train's branch at 7c573d5c96, its prompt carrying each red's line and the marker's run, nothing
+bounce finisher on the train's branch at 481623523b, its prompt carrying each red's line and the marker's run, nothing
 collected, none on the next tick; two unchanged heads are a BOUNCE hold that parks nothing; a held red starts none; a
 DIRTY or foreseen bounce starts the conflict finisher only; a stop file or the quota line starts none; a moved head is
 published and reviewed. On the lane modules of 2e09dff306 the file is red (7 cases, 13 expectations, 7 failed), and the

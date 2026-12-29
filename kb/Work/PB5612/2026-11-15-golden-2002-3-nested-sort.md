@@ -2,7 +2,7 @@
 
 Rows added: `2002-GR-14.8.36.3-9`.
 
-The writer of g2002-14-8-36-sort found it, and the integrator re-ran it on a build of main 3e9e888c3c. The repro
+The writer of g2002-14-8-36-sort found it, and the integrator re-ran it on a build of main eddde797ae. The repro
 (`E:/COBOL-coord/scratch/gl2002/integrate-3/repro/sort/g9.cob`, copied from `gl2002/lane1/run/g2002-14-8-36-sort/gr9/`)
 starts with `>>TURN EC-SORT-MERGE-ACTIVE CHECKING ON`. Its outer SORT's input procedure RELEASEs a record, displays
 BEFORE-INNER and then runs a second SORT. No USE procedure applies.

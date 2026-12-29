@@ -4,7 +4,7 @@
 `src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#EntryConventionViolation` (the descriptor text and its
 `ISO §2023:11.9.7.3 SR1; §2023:11.9.7.4 GR3` citation); `docs/conformance/7/DOC-A.1-64.md` (states only 2023).
 
-**Repro, re-run on the golden-2002-7 build (main 253ba16302).** `E:/COBOL-coord/scratch/gl2002/integrate-7/repro/ecn/ecn.cob`
+**Repro, re-run on the golden-2002-7 build (main 9a58c96fd0).** `E:/COBOL-coord/scratch/gl2002/integrate-7/repro/ecn/ecn.cob`
 (from `lane1/run/g2002u-11-8-5-1-convention/ecname/`), command `cobol.exe ecn.cob --std 2002`:
 
 ```cobol

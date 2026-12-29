@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#HexGroupViolation; src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs",
  "test-ref": "conformance:cases/8.3.1.2.4@2002-NATIONAL-LITERALS/g2002_national_literal_forms",
- "notes": "SR5: each hex-character-sequence-1 has the implementor's digit count per national character, four (DOC-A.1-97). cobol.exe (pinned 808b8b107f) --std 2002 --run: MATCH; misgrouped twin COBOL1635 'NX\"004\" has 3 hexadecimal digit(s)'. Equals derivation."
+ "notes": "SR5: each hex-character-sequence-1 has the implementor's digit count per national character, four (DOC-A.1-97). cobol.exe (pinned 467efb70ed) --std 2002 --run: MATCH; misgrouped twin COBOL1635 'NX\"004\" has 3 hexadecimal digit(s)'. Equals derivation."
 }

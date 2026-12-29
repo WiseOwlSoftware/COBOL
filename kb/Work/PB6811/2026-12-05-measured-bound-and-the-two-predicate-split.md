@@ -1,4 +1,4 @@
-**2026-12-05, measurement and the redesign it forces (implementer, worktree acct1-pb6811, branch pb6811-perf, tree at origin/main 6bc5987dc5, Debug build, 0 warnings 0 errors).**
+**2026-12-05, measurement and the redesign it forces (implementer, worktree acct1-pb6811, branch pb6811-perf, tree at origin/main c4d397fca4, Debug build, 0 warnings 0 errors).**
 
 **Upper bound, measured.** A scratch console (`E:\COBOL-coord\scratch\pb6811\bench`, one cold `FrontendDriver.Parse` per process, process CPU around the call) over the base parser and over a parser generated from `CobolWords.g4` with EVERY predicate removed from `cobolWord` (a correctness-breaking experiment, kept out of the tree; the grammar was restored). CPU ms, 5 runs each, machine loaded:
 

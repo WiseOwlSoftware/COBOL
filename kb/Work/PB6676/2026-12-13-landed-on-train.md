@@ -1,6 +1,6 @@
 ## Landed on train-20261213T053532Z, after main had discharged this note into PB7110 and PB7111
 
-On main, 77f72d6e50 (PB7106) retired this note as "designed as DESIGN-architecture-review §8.3 (24), carried by
+On main, fc046a41ed (PB7106) retired this note as "designed as DESIGN-architecture-review §8.3 (24), carried by
 PB7110, PB7111" (`2026-12-13-discharged.md`). Meanwhile this train's branch had already carried out the note's own
 target (wave 20262476 group B). When main was merged into the train, the code kept that split: `MetadataRepositoryProvider.cs`
 is deleted, and its three jobs are `RepositoryIndexCache`, `ImportedOoSymbols` and `ExpansionFileInspector` in

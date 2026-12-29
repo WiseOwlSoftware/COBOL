@@ -1,7 +1,7 @@
 ## Leads: two low leads of the step 4b review (2002 and 2014), open on origin/main
 
 Source: review-LS4b round 1, CLEAN with two low leads, `E:/COBOL-coord/scratch/reports/w20262104e-PB5925-report.md` lines 91-92. Each was re-read on
-origin/main abda335fb0 for this file.
+origin/main 945f87c11c for this file.
 
 **R1-1. DESIGN-listing.md still says step 4b adjudicates all twelve 2002 rows; ten closed and two are held by PB5930.**
 Sites: `docs/rearchitecture/DESIGN-listing.md` (line 1482, step 4b: "the records change adjudicates the twelve 2002 rows of section 2.2"; line 1349,

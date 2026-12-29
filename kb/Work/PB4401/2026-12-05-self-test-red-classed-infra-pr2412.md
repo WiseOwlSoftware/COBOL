@@ -1,9 +1,9 @@
-# PB4401: a script self-test red classed INFRA, a new witness (2026-12-05, merge f445befd86)
+# PB4401: a script self-test red classed INFRA, a new witness (2026-12-05, merge 67827fbe21)
 
 This file stands beside the note (CLAUDE.md rule 8). It is a new witness of the note's section "A third wrong class, made
 more frequent by PB4409".
 
-**Seen.** merge f445befd86 (branch `notes-pb6769-plan-landed-note`) bounced from the merge queue twice: merge-group runs
+**Seen.** merge 67827fbe21 (branch `notes-pb6769-plan-landed-note`) bounced from the merge queue twice: merge-group runs
 47522791777 and 47524435566. Both failed the job "Windows script self-tests 1/2" on
 `scripts/selftests/spec/code_reads/test_code_reads.py` case 35 (kb/Work PB6776, a deterministic witness defect). The lane
 classed the first red INFRA ("no test failed ... a job died before or outside its tests"), re-queued it once, and the

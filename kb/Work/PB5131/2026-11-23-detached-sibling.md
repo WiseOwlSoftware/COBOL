@@ -1,4 +1,4 @@
-**2026-11-23, siblings of this note's pid-file race, found when the merge group's `audits` job went RED on Linux (merge 3846a2347b, run 45250073773): `scripts/detached.py --self-test` raised `ValueError: invalid literal for int() with base 10: ''` at `survivor = int(mark.read_text(...))`.**
+**2026-11-23, siblings of this note's pid-file race, found when the merge group's `audits` job went RED on Linux (merge 4ca17566a3, run 45250073773): `scripts/detached.py --self-test` raised `ValueError: invalid literal for int() with base 10: ''` at `survivor = int(mark.read_text(...))`.**
 
 **Mechanism (one, written five times).** A child writes a pid with `write_text` / `open(p, 'w').write(...)`, which creates the name EMPTY and then fills it; a parent that waits for the name (`exists()`) and then reads it sees the empty file in between. The fix is the one this note's branch made in `self_tests.py`: the writer writes `<name>.tmp` beside the name and `os.replace()`s it on, so the name never exists without the whole pid. The waits keep their existence predicate (no wall clock in a verdict; `_wait_for` is a hang guard that raises a named `TimeoutError`, not a verdict).
 

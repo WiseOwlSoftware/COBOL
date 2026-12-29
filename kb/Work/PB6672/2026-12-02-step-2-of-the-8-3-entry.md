@@ -11,7 +11,7 @@ The design narrows the note's Target in one place. The note moves the four looku
 goes to the table; the reporters become their own type outside the namespace:
 
 - **Wave kind:** move and rename.
-- **Sites** (read at main 232d52a654, 2026-12-02):
+- **Sites** (read at main 64c475a999, 2026-12-02):
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs` (`ReportSectionBinder.ReportItemOperandRefused`, `ReportSectionBinder.SumCounterOperand85`, `ReportSectionBinder.ReportEntryReferenceRefused`, `ReportSectionBinder.EntryDataNameRule1985`)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs` (`ReportGroupRules.ControlDataReferenceOf`, `ReportGroupRules.ControlDataRuleWords`, `ReportGroupRules.SourceControlRelation`, `ReportGroupRules.IsAncestorOf`: this and the next two moved by the first half, 2026-12-03)
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportGroupRules.cs` (`ReportGroupRules.AbsoluteLineClauseIn`, `ReportGroupRules.AbsoluteColumnClauseIn`, `ReportGroupRules.IsReportGroupEntry`, `ReportGroupRules.SubordinateToLineClause`, `ReportGroupRules.HasWord`, `ReportGroupRules.GroupKindOf`, `ReportGroupRules.WrittenGroupKind`, `ReportGroupRules.WrittenGroupType`)
@@ -50,7 +50,7 @@ goes to the table; the reporters become their own type outside the namespace:
   `ReportItemReferences.cs`); `NameTableOwnershipDriftTests` and `NameTablesReportNothingDriftTests` (the table's new member is a
   count and calls no sink); `BinderMemberReadersDriftTests` (owners gain `ReportItemReferences`).
 - **Code reads:** the moved members keep their text (the reporters through `ReportSectionPart`, the static facts as they are), so
-  the 11 stored 1985 reads that name one in their `code-location` (re-sites applied) at main 232d52a654
+  the 11 stored 1985 reads that name one in their `code-location` (re-sites applied) at main 64c475a999
   (1985-GR-XIII.3.12.4-1, 1985-GR-XIII.3.19.4-5, 1985-SR-VII.2.5.3-2, 1985-SR-XIII.3.11.3-1, 1985-SR-XIII.3.13.3-1, 1985-SR-XIII.3.15.3-7, 1985-SR-XIII.3.15.3-8, 1985-SR-XIII.3.20.3-1, 1985-SR-XIII.3.20.3-2, 1985-SR-XIII.3.20.3-3, 1985-SR-XIII.3.9.3-7) are kept with `code_reads.py resite`. `ReportEntriesInTierOf` changes text as it
   moves (it reads the scope and the forest through the table), and no stored read names it.
 - **Oracle requirement:** `python scripts/arch/compare_oracle.py` prints `ARCH-ORACLE: IDENTICAL` against the wave's base: the

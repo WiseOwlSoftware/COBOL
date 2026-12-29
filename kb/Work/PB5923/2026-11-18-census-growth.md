@@ -5,7 +5,7 @@ because `ArchCensusDriftTests.TheNewestRecord_CoversEveryProductProject_AndItsWh
 record to cover every `src/` project, and `WiseOwl.Cobol.Listing` is new. The previous record was `2a581b75c6`. The new
 census measured four tolerated rows of `docs/rearchitecture/architecture-edges.json` LARGER than the old one:
 
-| Row | uses at 2a581b75c6 | at 13459ee6f2c0 |
+| Row | uses at 2a581b75c6 | at 28b79ee05702 |
 |---|---|---|
 | `WiseOwl.Cobol.Binding.Bound -> WiseOwl.Cobol.Binding` | 47 | 48 |
 | `WiseOwl.Cobol.Binding.Bound -> WiseOwl.Cobol.Binding.Procedure` | 40 | 43 |

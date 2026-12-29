@@ -1,6 +1,6 @@
-## The merge-group bounce of merge dd4e1935a0 (2026-11-11): three causes, each fixed at its root
+## The merge-group bounce of merge 3c0a956618 (2026-11-11): three causes, each fixed at its root
 
-merge dd4e1935a0 (selftest-cost, tip a19fd78fe8, tree equal to 3b2104e2b8) left the merge queue when merge-group run
+merge 3c0a956618 (selftest-cost, tip ff1488c3ac, tree equal to cfecd02046) left the merge queue when merge-group run
 43001930001 failed two jobs. Logs: `E:\COBOL-coord\scratch\pr1499-audits-failed.log` (Linux `audits`, which runs every
 self-test) and `E:\COBOL-coord\scratch\pr1499-winselftests-failed.log` (GitHub's Windows runner).
 
@@ -10,7 +10,7 @@ self-test) and `E:\COBOL-coord\scratch\pr1499-winselftests-failed.log` (GitHub's
 - **Windows runner:** 2 of 170 RED: `hooks/test_forbidden_commands.py` with one `UNKEYED READ`, and the same
   `self_tests.py` arm.
 
-The traced phase that cleared the branch ran on this Windows host only, at 4f032780c9, before the branch merged main.
+The traced phase that cleared the branch ran on this Windows host only, at 26b6f4606b, before the branch merged main.
 
 ### Cause 1: the trace format split a record that held a newline (Linux, seven self-tests)
 
@@ -45,7 +45,7 @@ New arms in `self_test_inputs.py --self-test`:
 ### Cause 2: `git remote get-url origin` had no declared grammar (Linux and the Windows runner)
 
 `hooks/forbidden_commands.py` asks for this repository's remote URL when it judges a unit's push. That reached the
-branch with the merge of main (PB5234, 4f0c9ff1f5), after the traced run at 4f032780c9. So this was a MERGE red, not a
+branch with the merge of main (PB5234, 284e87686d), after the traced run at 26b6f4606b. So this was a MERGE red, not a
 runner difference: the merged tree had never been traced here.
 
 The Linux log shows a second read, `in E:/claude-skills`. On Linux the hook test's Windows-shaped cwd is a relative
@@ -64,7 +64,7 @@ to `'<today+100>'`. The two versions have the same size. CPython trusts a `.pyc`
 size and whole-second mtime, so on a runner that makes both edits inside one second, the shifted run imported the OLD
 date and stayed GREEN. Result: `got ('GREEN', ['0', '400'], True), want ('RED', ...)`.
 
-**Reproduced under WSL** at the unfixed tip ef9d5c78cb: `self_tests.py --self-test: 1 FAILED`, the same arm, exit 1.
+**Reproduced under WSL** at the unfixed tip 8b43d9ee2c: `self_tests.py --self-test: 1 FAILED`, the same arm, exit 1.
 It never failed on this slower host.
 
 **Fix:** `self_tests.py` `_rewrite(module, text)` writes a planted module and deletes its compiled bytecode. Every arm

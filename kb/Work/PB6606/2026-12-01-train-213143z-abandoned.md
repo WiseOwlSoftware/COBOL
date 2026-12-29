@@ -2,11 +2,11 @@
 
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
-`train-20261201T213143Z` merged three members: `worktree-wf_9fe2b146-81c-2` (PB6618, merged tip 8de0ac7266),
-`worktree-wf_9fe2b146-81c-3` (PB6626, e4d604fecb) and `worktree-wf_af12e80d-f4b-5` (PB6606, dfa6daa627). Its bisect legs
+`train-20261201T213143Z` merged three members: `worktree-wf_9fe2b146-81c-2` (PB6618, merged tip fa770aaa36),
+`worktree-wf_9fe2b146-81c-3` (PB6626, 8c98c7024c) and `worktree-wf_af12e80d-f4b-5` (PB6606, e0af511ef6). Its bisect legs
 `-b1` (81c-3, f4b-5) and `-b2` (f4b-5) replay subsets of the same members. `git log origin/main..<train>` lists only the
 train's own merge commits, no other commit, and `git merge-base --is-ancestor` reports all three member tips on main at
-d7fa513dc5: PB6618 and PB6626 landed in `train-20261201T221138Z` (DEVLOG 4251), PB6606 in `train-20261201T225130Z`
+c2021a75c0: PB6618 and PB6626 landed in `train-20261201T221138Z` (DEVLOG 4251), PB6606 in `train-20261201T225130Z`
 (DEVLOG 4253). The "added files absent from main" the lifecycle lists are those members' `DEVLOG/pending-*` entries,
 which main carries stamped.
 

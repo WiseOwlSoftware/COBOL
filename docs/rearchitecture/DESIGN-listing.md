@@ -96,7 +96,7 @@ its replacement happens at `--std 85` only; at a later edition the paragraph is 
 
 ## 3. What the compiler already knows, and where
 
-The design names the structures each part reads. Every claim is from the tree at d32832aaa0.
+The design names the structures each part reads. Every claim is from the tree at bec5bb59bd.
 
 | Fact | Where it lives today |
 |---|---|
@@ -534,7 +534,7 @@ its PDB or null; the options; the timestamp). Each section has one builder class
 build one fact.
 
 The driver gets ONE exit for the listing. `CompilerDriver.Compile` has ten return points today (`CompilerDriver.cs`
-lines 169, 175, 251, 271, 275, 284, 306, 312, 316 and 321 at d32832aaa0), and the hook must not depend on that count:
+lines 169, 175, 251, 271, 275, 284, 306, 312, 316 and 321 at bec5bb59bd), and the hook must not depend on that count:
 `Compile` becomes a thin wrapper over the existing body (`CompileCore`, the current method with every return point
 unchanged). The body takes a `ListingFacts` collector and DEPOSITS each fact as its phase finishes: the front end's
 listed pass (after `Frontend.Parse`), the diagnostics ((step 3) once, from `Result.Diagnostics`, which every return carries), the bound compilation (after

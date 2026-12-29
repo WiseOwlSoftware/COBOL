@@ -1,6 +1,6 @@
 ## 2026-12-03 - the cross-references of the conformance reasons cite their edition (wave 20262297 group D)
 
-**Re-probe on main ad8cc4de6f.** The first landing holds: `oo-interface-arg-mismatch` at `--std 2002` prints COBOL0828 with
+**Re-probe on main d769f17686.** The first landing holds: `oo-interface-arg-mismatch` at `--std 2002` prints COBOL0828 with
 `(ISO §2002:14.7.1.2.1 rule 2)`. The same compile's COBOL0826 (`INVOKE "New" RETURNING 'C'`, the standard class BASE's
 lane in `OoBinder`) still printed `(ISO §2023:14.8.3.3 rule 1)`, and the reasons' cross-references to other chapters
 still printed 2023 numbers below 2023, as the first landing's "Not done here" paragraph said.

@@ -1,7 +1,7 @@
 ## Leads: three low leads of the step 3 review (diagnostics), open on origin/main
 
 Source: review-LS3 round 1, CLEAN with three low leads, `E:/COBOL-coord/scratch/reports/w20262104c-PB5925-report.md` lines 146-148. Each was
-re-read on origin/main abda335fb0 for this file; none was probed by running code.
+re-read on origin/main 945f87c11c for this file; none was probed by running code.
 
 **R1-1. The diagnostic's Column is a UTF-16 index, the schema and the model call it a character position.**
 Sites: `src/WiseOwl.Cobol.Compiler/Listing/DiagnosticSectionBuilder.cs#Build` (line 28-31), `src/WiseOwl.Cobol.Listing/ListingDocument.cs#ListingDiagnostic`

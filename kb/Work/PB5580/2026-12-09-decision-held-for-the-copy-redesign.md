@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8). Kind: decision. Wave 20262425 group A, the third FINISH-FIRST dispatch of
 this `half` note on 2026-12-09 (after w20262419a and w20262422a).
 
-**Re-probe.** On main 795bd4d94a, built 0/0, `ExternalRepositoryClassImportTests` passes 17 of 17, among them
+**Re-probe.** On main 68b2c068bc, built 0/0, `ExternalRepositoryClassImportTests` passes 17 of 17, among them
 `TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable`: P5583C INHERITS FROM two imported root classes is still
 refused COBOL8989. That shape is the only open item. Every other shape in the note's scope builds and has a witness
 (addenda 2026-12-05 and 2026-12-09). Row 2002-GR-11.2.3-2 stays PARTIAL because of it alone. The source is legal:

@@ -1,6 +1,6 @@
 {
  "edition": 2002,
- "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at dab94176d7; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows and the LIKELY-ERROR and UNEXPLAINED rows of TEXT-LAYER-DIFF-2002.json at 0a15cb5e61; the operator of kb/Work PB5456's segmentation repairs, the two p736 rows its Table E.1 repair moves, read on the rendered page",
+ "source": "Workflow wf_ff7fafb6-923 (2 Opus readers), the LIKELY-ERROR, UNEXPLAINED and UNCOVERED rows of TEXT-LAYER-DIFF-2002.json at f5b80dec0b; Workflow wf_d34bf03b-6a9 (12 Opus readers, 1 Opus refuter), the PUNCT and CASE rows and the LIKELY-ERROR and UNEXPLAINED rows of TEXT-LAYER-DIFF-2002.json at 8b33169543; the operator of kb/Work PB5456's segmentation repairs, the two p736 rows its Table E.1 repair moves, read on the rendered page",
  "keyed": "each record judges the `rows` rows of its page in a class of text_layer_diff.READ_CLASSES whose row_key (a digest of the row's text-layer and Markdown words) is its `key`; MD-ERROR records were repaired and must match no row",
  "records": [
   {

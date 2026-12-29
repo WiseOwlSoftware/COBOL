@@ -3,10 +3,10 @@
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
 prune_worktrees reads `train-20261203T030108Z` as DECISION, "superseded", because PB6706's status is `landed`. It is not
-superseded. Its member `pb6706-blockers-drain` (report w20262276o) adds 0dc5ea2206: the starvation witness in
+superseded. Its member `pb6706-blockers-drain` (report w20262276o) adds f235b76a66: the starvation witness in
 StreamPumpDriftTests now waits for its 3,000 queued blockers before it disposes their event. Train 20261203T021901Z had
 seen the RepoDrift test host crash with ObjectDisposedException, from a blocker that started after the event was disposed.
-That commit is not on main. The train gated GREEN at d4be6fa986 (local gate run 000001-20261203T030306Z, base 90418b2833).
+That commit is not on main. The train gated GREEN at 69f310565e (local gate run 000001-20261203T030306Z, base b5f887336f).
 `enqueue.py land` refused it as UNREVIEWED, which is correct: the report carries no review stamp.
 **Decision: land** after a cobol-reviewer reviews the tip. The review lane will not pick a DECISION row, so the enqueue
 unit's reviewer takes it.

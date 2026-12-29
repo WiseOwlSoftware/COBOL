@@ -1,6 +1,6 @@
 ## The lock's live holder is read through its stale layers, and a train's build gives its lease back however it ends
 
-Built on branch `pb7079-job-lease` (fast-forwarded to the integration's head `3515f0f0c3`), from a read-only review of
+Built on branch `pb7079-job-lease` (fast-forwarded to the integration's head `8a0f3edfed`), from a read-only review of
 that head, per DESIGN-landing-pipeline.md section 9.1.
 
 **Finding 1 (critical): the readers of a lock read its top layer only.** The dispatch guard parsed the lock's reason as

@@ -1,4 +1,4 @@
-## R2 batch 1g (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 1g (pin bf9fbd250518): 1 finding on this note
 
 ### `procedure-binding-6--performance--f1#1` (finding, extract, votes refuted/upheld/upheld)
 

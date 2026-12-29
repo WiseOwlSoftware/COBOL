@@ -1,7 +1,7 @@
 # PB5970 addendum (2026-11-24): five sequential-file NIST cases and the analyzer-once build, one gate
 
-**Evidence:** gate run `000002-20261124T132542Z` of `worktree-wf_c37a519f-ba4-18` (head 6261a21467, slot 2 of 3; a merge of
-origin/main 837e92a9e2 that renumbers PB5706's DialectBehavior to 70 and its VCR row to 7.126; it touches no file or
+**Evidence:** gate run `000002-20261124T132542Z` of `worktree-wf_c37a519f-ba4-18` (head 3a96a515ac, slot 2 of 3; a merge of
+origin/main defc9015bd that renumbers PB5706's DialectBehavior to 70 and its VCR row to 7.126; it touches no file or
 SORT path). The gate was RED with no value compared:
 
 - `NistProgram_MatchesGolden` SQ214A (P4), SQ224A (P0), OBSQ5A (P1), SQ206A (P2) and OBSQ4A (P0): each timed out

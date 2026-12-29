@@ -6,7 +6,7 @@ Three of this note's four targets landed (`StoreHandle`, `DeadOwnerSettle`, `Sto
 the addendum of 2026-12-08). The fourth, the state a CLOSE under commit control kept, was left as "not a seam yet" with two
 options: an interface the connector implements, or `Attach` and `Detach` moved to the store side.
 
-Entry (23) reads every member of `KeyedConnector` at origin/main 092d84b104 and judges the type not cut further. A third
+Entry (23) reads every member of `KeyedConnector` at origin/main 4320ee8aea and judges the type not cut further. A third
 option was designed and a refuter overturned it from the code: the kept fields (`_kept`, `_givenBack`,
 `_unpublishedBySettle`) as a type whose operations take what they act on as arguments.
 

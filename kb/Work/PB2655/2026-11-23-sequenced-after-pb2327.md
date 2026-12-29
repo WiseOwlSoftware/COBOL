@@ -5,7 +5,7 @@ wave after PB2327's CobolEdit/FloatEdit extract", and PB2327 is still `open`: ru
 store's emitted call twice (once here, once when the extract moves the entries), where the design asks for one explained
 re-baseline. `blocked_by` now names PB2327 so the planner holds it.
 
-What the next implementer will find (read on the branch at 664d3dba33): the runtime entries `CobolEdit.Format`, `TryFormat`,
+What the next implementer will find (read on the branch at 489a392722): the runtime entries `CobolEdit.Format`, `TryFormat`,
 `DeEdit`, the float family (`FormatFloatStore`/`U`, `TryFormatFloat`/`U`, `TruncateToFloatShape`, `DeEditFloat`, each re-running
 `FloatMask.Parse`) and `FormatSimpleInsertion` all take the expanded mask string plus the per-item configuration
 (`EmitContext.EditCfg`: `currencyString:`, `commaMode:`, `edits:`), and `RuntimeApi.EditsArg` emits

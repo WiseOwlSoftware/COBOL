@@ -1,6 +1,6 @@
 ## A sibling: `AKilledPartnerEndsTheOtherEndsLinkAndNothingElse` failed once under load (listing step 4a, w20262104d)
 
-On branch `listing-step-4a` (head c3d61c619b, a change to the listing and the text stages that touches no messaging code), a
+On branch `listing-step-4a` (head 0a0d2fcc75, a change to the listing and the text stages that touches no messaging code), a
 whole run of the Unit assembly (`test_population.py scrubbed dotnet test tests/WiseOwl.Cobol.Tests.Unit --no-build`, the
 Conformance and RepoDrift assemblies following it on the same host) reported
 `SocketTransportTests.AKilledPartnerEndsTheOtherEndsLinkAndNothingElse` Failed after 2 m, 1 of 41,583. The class alone, re-run

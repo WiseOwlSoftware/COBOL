@@ -32,7 +32,7 @@ describes it). With it nothing of section 3.3 is unbuilt, and the note is `lande
   per-tree job carries a child's death with its host. A RepoDrift sweep holds the rule that no test source starts a child
   outside the launcher, by the runtime or by the operating system's own call.
 
-**The review of the tree's code** (read-only, at 5eccc1a3a7), by its numbers. 1: a timed assertion in a witness made a
+**The review of the tree's code** (read-only, at 7e1ebbe039), by its numbers. 1: a timed assertion in a witness made a
 red with no regression; every wait of the witnesses is a non-observation on expiry (`AwaitKilled`), and the pseudoconsole
 run's timeout raises the non-observation with the tree's stacks. 2: survivors were named past their end and waited for
 by id after their handles closed; now as above. 3: any refusal but access denied read as an end; now only 87. 4: the
@@ -66,7 +66,7 @@ Conformance `WindowsPseudoConsoleTests.ARun_ReturnsAfterItsTree_AProcessTheScrip
 `AnOutputAProcessOutsideTheTreeHolds_IsANonObservationThatNamesIt`;
 `ALiveProcessWhoseOutputOutlivesItsTree_RaisesOnItsKill_AndItsDisposeReturns`.
 
-**Ran** at 1cca999db7, the code this file's commit carries. Windows, Debug: Unit's 8 classes that use the changed
+**Ran** at 2f64e5b66f, the code this file's commit carries. Windows, Debug: Unit's 8 classes that use the changed
 instruments 126/126, Conformance's 4 process classes 38/38, RepoDrift's 14 sweeps 61/61. WSL, Debug and Release: Unit's
 6 classes 102/102 and RepoDrift's 14 sweeps 61/61 in each; Conformance's 2 process classes 27/27 (Debug). Each replaced
 mechanism was put back for one run and the branch's files restored after (Windows: `git status` of `tests` empty; the

@@ -1,8 +1,8 @@
 ## The READY stamp names a branch RED only on evidence, offers only a READY row, and reads a clean tree as git's
 
-A read-only review of the integration's head `3515f0f0c3` (`acct1-pipeline-all`, which `pb7079-union-rules` fast-forwards
+A read-only review of the integration's head `8a0f3edfed` (`acct1-pipeline-all`, which `pb7079-union-rules` fast-forwards
 to) found three defects in the READY stamp. Branch `pb7079-union-rules` fixes each with its cases
-(DESIGN-landing-pipeline.md sections 5.2, 6.2 and 7.5). Each case below was run on `3515f0f0c3`'s code with the case
+(DESIGN-landing-pipeline.md sections 5.2, 6.2 and 7.5). Each case below was run on `8a0f3edfed`'s code with the case
 added, and fails as said.
 
 **1. A stamp's red turned a branch back with no evidence the red is the branch's.** `ready.stamp` raised `Red` for any
@@ -16,7 +16,7 @@ base with `origin/main`, so a TEST_RUNS audit attributes nobody; `Judged`, `Red`
 `ensure_stamp` parks it with its why, `ensure_stamps` tells a parked round never told). An UNATTRIBUTED round is PARKED
 once with the one notice, naming the red and saying it is not shown to be the branch's; nothing is marked and no stamp
 starts again at that head. Case: `scripts/selftests/orchestrator/ready/test_ready.py`
-`case_p_a_red_no_branchs_path_explains_turns_no_branch_back`. On `3515f0f0c3`: seven READY branches, one shared red
+`case_p_a_red_no_branchs_path_explains_turns_no_branch_back`. On `8a0f3edfed`: seven READY branches, one shared red
 none of their paths explains, read (marked, turned back, parked, notices, stamps, statuses) `(7, 7, 0, 0, 7, ['SPLIT'])`
 for `(0, 0, 7, 7, 7, ['READY'])`, each journal `stamping, stamp-red, marked`; the eighth branch whose own path a finding
 names is marked there too. Also `case_i` (the recorded refusal block of train 20261213T013219Z, naming no path:
@@ -34,7 +34,7 @@ stamped or not (the why tells them apart: "READY, waits for a train" against "RE
 "being stamped"), and the lists themselves split stamped from unstamped (`train.ready_branches`,
 `unstamped_branches`), so the one test needs only the state. An abandoned branch reads DECISION
 "ABANDONED (<record>): ..." (`hold_rows`). Case: `scripts/selftests/orchestrator/train_lane/test_train_lane.py`
-`case_253_an_abandoned_branch_ready_at_its_tip_is_offered_no_train_and_no_stamp`. On `3515f0f0c3`: `fx.ready()` and
+`case_253_an_abandoned_branch_ready_at_its_tip_is_offered_no_train_and_no_stamp`. On `8a0f3edfed`: `fx.ready()` and
 `fx.unstamped()` read `(['b-gone-stamped'], ['b-gone-unstamped'], [])` (nothing said) for `([], [], [two lines])`. The
 HELD (`case_250`, `landing_states/test_held.py` `case_020`) and carried (`case_252`, now said with the row's own why)
 cases still hold; `owner/test_owner.py` `case_030` writes each account's survey.
@@ -43,7 +43,7 @@ cases still hold; `owner/test_owner.py` `case_030` writes each account's survey.
 after the run read `git status --porcelain --untracked-files=all` without `coord.NEVER_WORK_PATHSPECS`, so every
 implementer's stamp was refused and fell back to the lane's stamp worktree. Site: `ready.dirt`, the one reading of
 both. Case: `test_ready.py` `case_q_a_worktree_whose_only_change_is_the_harness_settings_file_is_stamped_in_place`. On
-`3515f0f0c3`: by hand `Unfit` "the tree is not clean (M .claude/settings.local.json ...)"; by the lane WRITTEN in
+`8a0f3edfed`: by hand `Unfit` "the tree is not clean (M .claude/settings.local.json ...)"; by the lane WRITTEN in
 `lane-stamp-operator` with the own worktree passed over; the CONTROL (a changed README) is refused either way.
 
 **Left, with why.** The BASE CONTROL (the same checks at the branch's merge base, cached, deciding an unattributed red

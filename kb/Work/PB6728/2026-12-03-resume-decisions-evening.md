@@ -1,6 +1,6 @@
 # PB6728: the evening resume unit's DECISION rows of 2026-12-03
 
-This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main 51b01b819d) listed 20
+This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main e95c036971) listed 20
 DECISION rows. Eighteen are rows that `kb/Work/PB6728/2026-12-03-resume-decisions.md` and
 `2026-12-03-resume-decisions-afternoon.md` already decided; those decisions stand. The two new rows:
 

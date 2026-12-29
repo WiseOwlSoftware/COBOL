@@ -2,7 +2,7 @@
 
 <!-- audit-code-citations: names-phantoms (the answers name the wrong citations they repaired) -->
 
-The branch review at b18025bca3 recorded three findings (`E:/COBOL-coord/scratch/review-fix-cite-1985-ordinals.jsonl`).
+The branch review at 165943b599 recorded three findings (`E:/COBOL-coord/scratch/review-fix-cite-1985-ordinals.jsonl`).
 
 **R1-1 (low).** `citation.py`'s `_rule` docstring and self-test justified reading `GRLm.n` in ISO editions with 7.2.3.4,
 whose general rules are one unbroken list GR1-GR13. The example is now §2023:9.3.6 GRL2.1 (method invocation restarts its

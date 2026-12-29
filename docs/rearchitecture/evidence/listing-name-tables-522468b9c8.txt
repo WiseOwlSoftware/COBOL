@@ -1,4 +1,4 @@
-# Name-keyed symbol tables (TABLE) and string-parameter members returning a binder symbol (LOOKUP) in WiseOwl.Cobol.Compiler at bca1e5a469.
+# Name-keyed symbol tables (TABLE) and string-parameter members returning a binder symbol (LOOKUP) in WiseOwl.Cobol.Compiler at 732a2fb883.
 # Produced by a Roslyn semantic sweep (MSBuildWorkspace over WiseOwl.Cobol.sln); evidence for docs/rearchitecture/DESIGN-listing.md section 6.7.2.
 # LOOKUP is a superset: a string parameter is not always a name (step 7 classifies each).
 LOOKUP  internal  WiseOwl.Cobol.Binding.Bound.StatementBinder.ProgramRestrictionOf(string) -> WiseOwl.Cobol.Binding.PrototypeSignatures.PrototypeRestriction  StatementBinder.cs:142

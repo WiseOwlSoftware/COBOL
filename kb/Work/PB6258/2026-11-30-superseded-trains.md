@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
-PB6258 landed on main through train 20261130T031748Z-b1 (merge d5648ff4c7, merge b5780848eb), which merged
+PB6258 landed on main through train 20261130T031748Z-b1 (merge c3fe719fea, merge f095bfef5e), which merged
 `worktree-agent-aa162a7d62be7ae73`. The two earlier trains that merged the same branch never landed and carry only that
 merge plus their own DEVLOG stamp (4152 and 4154, numbers main never used):
 

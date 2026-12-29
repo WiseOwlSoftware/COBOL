@@ -4,7 +4,7 @@ The sample is the operator's (`E:/COBOL-coord/scratch/sample-shared/RESULT.md`: 
 each code-adjudicated blind at its own edition and refuted). The decision rule was fixed before it ran: no upheld
 contradiction of kind (a), where the code takes another arm at the row's edition and that arm is wrong, means a shared
 verdict keeps closing a row; any (a) means it does not. Every candidate (a) row came to this session before it counted.
-Each was derived from the 1985 text first, then run on a build of main 89d6fb61e9
+Each was derived from the 1985 text first, then run on a build of main f79651c391
 (`E:/COBOL-wt/gl1985-tree-a/src/WiseOwl.Cobol.Cli/bin/Debug/net10.0/cobol.exe`); every citation below was run through
 `python scripts/spec/cite.py --check` with verdict OK. Probes and runs: `E:/COBOL-coord/scratch/my-20261115/pb5692/`.
 

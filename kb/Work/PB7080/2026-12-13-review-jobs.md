@@ -57,7 +57,7 @@ in the same change, and the run records on the live directory are adopted once b
   live runs alive under their runners and given no second agent, an end written after the adoption recorded, a runner
   gone resumed; the driver's paths, `agent_work`, the stall lines and `status` equal the answers the run-record
   readers gave over the same directory (pinned from that code).
-- On the code before (20873f661f, the same case file run over a copy of it), each fails on what it does: A and B, the
+- On the code before (0c634a3b47, the same case file run over a copy of it), each fails on what it does: A and B, the
   tick starts its agent as a run and registers no job (`got ([], 1)`), so no recovery reaches it; C, the lane starts a
   third reviewer and keeps a run record; D and E, no record is adopted (`got ([], [the nine run files])`).
 
