@@ -66,7 +66,7 @@ edition's text (`§1985:` ...) without declaring it unless a recorded judgment (
 the check, the seed and the narrowing are `work_editions.py`; `declared_editions` here is the field's one reader, and
 `edition_status.py` part 3 reads nothing else.
 
-GNUCOBOL'S FAULTS ARE NO WORK OF OURS. They have a register of their own, `kb/GnuCOBOL/` (`gnucobol_register.py`), whose records are
+GNUCOBOL'S FAULTS ARE NO WORK OF OURS. They have a register of their own, `conformance-suite/gnucobol/` (`gnucobol_register.py`), whose records are
 read by the reader here (`read_notes`) and take their ids from the same numbers (`next_id`, `python scripts/spec/work.py next-id`).
 `check` refuses one filed here (`foreign_problems`).
 
@@ -104,7 +104,7 @@ QUEUE = REPO / "docs" / "rearchitecture" / "CONFORMANCE-FIX-QUEUE.md"
 PLAN = REPO / "docs" / "REARCHITECTURE_PLAN.md"
 WORK = REPO / "kb" / "Work"
 #: The records of GnuCOBOL's faults (`gnucobol_register.py`), whose ids come from the same numbers.
-GNUCOBOL_RECORDS = REPO / "kb" / "GnuCOBOL" / "records"
+GNUCOBOL_RECORDS = REPO / "conformance-suite" / "gnucobol" / "records"
 
 KINDS = {"defect", "analysis", "adjudication", "decision"}
 STATUSES = {"open", "half", "landed", "owner", "blocked", "retired"}
@@ -504,13 +504,16 @@ def ids_in(directory: pathlib.Path) -> set[str]:
 
 
 def next_id() -> str:
-    """The id of a new note or a new GnuCOBOL record: the number after the highest either register holds, so none is given twice."""
+    """The id of a new note or a new GnuCOBOL record: the number after the highest either register holds, so none is given twice.
+    Refused where the suite is not checked out: the records would be missing, and the number could be one of theirs."""
+    if not ids_in(GNUCOBOL_RECORDS):
+        raise SystemExit(f"{GNUCOBOL_RECORDS} holds no record: check out the suite first (`git submodule update --init conformance-suite`)")
     return f"PB{max((id_order(i)[0] for i in ids_in(WORK) | ids_in(GNUCOBOL_RECORDS) if i.startswith('PB')), default=0) + 1}"
 
 
 def shared_id_problems() -> list[str]:
     """An id that both registers hold: one of its two files takes another (`next_id`)."""
-    return [f"{i} is a note of kb/Work and a record of kb/GnuCOBOL: give the newer one another id (`python scripts/spec/work.py next-id`)"
+    return [f"{i} is a note of kb/Work and a record of conformance-suite/gnucobol: give the newer one another id (`python scripts/spec/work.py next-id`)"
             for i in sorted(ids_in(WORK) & ids_in(GNUCOBOL_RECORDS), key=id_order)]
 
 
@@ -624,7 +627,7 @@ def foreign_problems(it: dict) -> list[str]:
     if it.get("kind") != "upstream" and not keys:
         return []
     said = "has the kind `upstream`" if it.get("kind") == "upstream" else f"has the key(s) {', '.join(keys)}"
-    return [f"{it['_file']}: {said}: a fault of GnuCOBOL is no work of ours, and its record is kb/GnuCOBOL/records/{it['_file']} "
+    return [f"{it['_file']}: {said}: a fault of GnuCOBOL is no work of ours, and its record is conformance-suite/gnucobol/records/{it['_file']} "
             f"(scripts/spec/gnucobol_register.py says what it holds)"]
 
 

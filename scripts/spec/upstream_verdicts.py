@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """APPLY THE JUDGES' VERDICTS ON A SECOND COMPILER'S FAILURES: write each failure's cause and links, and one record of the
-GnuCOBOL register (kb/GnuCOBOL, scripts/spec/gnucobol_register.py) for
+GnuCOBOL register (conformance-suite/gnucobol, scripts/spec/gnucobol_register.py) for
 each defect that has none.
 
     python scripts/spec/upstream_verdicts.py DIR [--dry-run] [--compiler gnucobol]

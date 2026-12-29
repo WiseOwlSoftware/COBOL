@@ -39,7 +39,7 @@ def main():
     rpat = re.compile(r'\b' + re.escape(a.rule) + r'\b', re.I) if a.rule else None
     hits = collections.defaultdict(list)
     for base, globs in (('src', ('*.cs', '*.g4')), ('tests', ('*.cs',)), ('kb/Work', ('*.md',)),
-                        ('kb/GnuCOBOL/records', ('*.md',)), ('docs', ('*.md',))):
+                        ('conformance-suite/gnucobol/records', ('*.md',)), ('docs', ('*.md',))):
         for g in globs:
             for p in (ROOT / base).rglob(g):
                 if 'Generated' in p.parts or 'bin' in p.parts or 'obj' in p.parts:
@@ -57,7 +57,7 @@ def main():
         print(f'no citation of §2023:{a.clause}' + (f' {a.rule}' if a.rule else '') + ' — the rule may be unimplemented; '
               'check the traceability inventory row and kb/Work before surveying')
         return 1
-    groups = collections.OrderedDict((k, []) for k in ('src', 'tests', 'kb/Work', 'kb/GnuCOBOL', 'docs'))
+    groups = collections.OrderedDict((k, []) for k in ('src', 'tests', 'kb/Work', 'conformance-suite/gnucobol', 'docs'))
     for f, ls in hits.items():
         key = next((k for k in groups if f.startswith(k + '/')), f.split('/')[0])
         groups.setdefault(key, []).append((f, ls))

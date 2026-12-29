@@ -150,7 +150,7 @@ specs/ISO_COBOL_2023.md                   the standard, transcribed to Markdown 
 docs/DESIGN.md                       the design, with one deep-dive document per subsystem beside it
 docs/conformance/                    the conformance statement, one file per entry (its README says how to read it as one document)
 kb/Work/                             the work register: one note per defect, analysis or decision
-kb/GnuCOBOL/                         GnuCOBOL's known faults: one record each, and one register per edition of the standard
+conformance-suite/gnucobol/          GnuCOBOL's known faults: one record each, and one register per edition of the standard
 scripts/                             the gate, the specification tools, the generators
 ```
 

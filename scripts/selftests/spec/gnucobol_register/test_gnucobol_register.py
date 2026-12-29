@@ -74,7 +74,7 @@ def case_04_a_link_that_does_not_hold_is_named(expect):
     for what, failure, version, want in (
             ("a record of the measured version", {"defects": ["PB1"]}, "3.2.0", ""),
             ("no link", {}, "3.2.0", ""),
-            ("no such note", {"defects": ["PB99"]}, "3.2.0", "PB99 is no record of kb/GnuCOBOL"),
+            ("no such note", {"defects": ["PB99"]}, "3.2.0", "PB99 is no record of conformance-suite/gnucobol"),
             ("another project's record", {"defects": ["PB5"]}, "3.2.0", "PB5 is no record of gnucobol"),
             ("a defect fixed after the measured version", {"defects": ["PB4"]}, "3.2.0", ""),
             ("a defect fixed in a version not newer than the measured one", {"defects": ["PB4"]}, "3.3.0", "PB4 does not say that 3.3.0"),

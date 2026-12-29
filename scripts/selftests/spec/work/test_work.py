@@ -191,7 +191,7 @@ def case_04_a_fault_of_gnucobol_is_refused_here(expect):
         (d / "PB9100.md").write_bytes(NL.join(["---", *(f"{k}: {v}" for k, v in fm.items()), "---", "", "# PB9100", ""]).encode("utf-8"))
         _, problems = W.register_problems(d)
         expect(f"{what} is one problem, and it names the place of the record",
-               len(problems) == 1 and "kb/GnuCOBOL/records/PB9100.md" in problems[0], str(problems))
+               len(problems) == 1 and "conformance-suite/gnucobol/records/PB9100.md" in problems[0], str(problems))
 
 
 def case_05_both_registers_take_their_ids_from_the_same_numbers(expect):
@@ -209,7 +209,13 @@ def case_05_both_registers_take_their_ids_from_the_same_numbers(expect):
         (theirs / "PB12.md").write_bytes(b"")
         expect.equal("wherever the highest is", W.next_id(), "PB41")
         [problem] = W.shared_id_problems()
-        expect("an id of both is named", problem.startswith("PB12 is a note of kb/Work and a record of kb/GnuCOBOL"), problem)
+        expect("an id of both is named", problem.startswith("PB12 is a note of kb/Work and a record of conformance-suite/gnucobol"), problem)
+        W.GNUCOBOL_RECORDS = root / "not-checked-out"
+        try:
+            said = W.next_id()
+        except SystemExit as e:
+            said = str(e)
+        expect("no id is given without the records", "holds no record" in said, said)
     finally:
         W.WORK, W.GNUCOBOL_RECORDS = kept
 

@@ -131,4 +131,5 @@ def all_files() -> list[pathlib.Path]:
     out = declaration_files() + prose_files()
     out += sorted(REPO.joinpath("tests").rglob("*.cs"))
     out += sorted(REPO.joinpath("kb").rglob("*.md"))
+    out += sorted(REPO.joinpath("conformance-suite", "gnucobol").rglob("*.md"))
     return [p for p in dict.fromkeys(out) if _keep(p)]
