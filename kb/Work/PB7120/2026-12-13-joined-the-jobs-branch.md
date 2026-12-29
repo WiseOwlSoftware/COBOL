@@ -2,7 +2,7 @@
 
 `2026-12-13-landed-from-main.md` left three items on the stacked branch `pb7120-refused-train-stays` because the files or
 functions they speak of arrived with the jobs branch (`w20262486c-jobs`) or would have made the train
-`train-20261213T083925Z` (merge 240f466e9d) conflict. The jobs branch merged that train's head, so all three are true
+`train-20261213T083925Z` (merge e640149f8a) conflict. The jobs branch merged that train's head, so all three are true
 on one tree now and land with it.
 
 1. **The STOPPED and BOUNCED rows of `landing_states.STATES`** (`scripts/orchestrator/landing_states.py`) named the

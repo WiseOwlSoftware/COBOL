@@ -7,7 +7,7 @@ Rows added: `2002-SR-13.16.61.2-2`, `2002-SR-13.16.61.2-4`, `2002-SR-13.16.61.2-
 - `§2002:13.16.61.2 SR2`: "all literals in the VALUE clause shall be numeric"
 - `§2002:13.16.61.3 GR10`: "The manner of determining the range of values specified by the THROUGH phrase"
 
-**Repro, re-run on the golden-2002-8 build (main 253ba16302).** `E:/COBOL-coord/scratch/gl2002/integrate-8/repro/f5/f5.cob` (from `lane1/run/g2002u-13-16-61-value-p2/probe-f5/`), command `cobol.exe f5.cob --std 2002 --run`: rc 65, `f5.cob(6,40): error COBOL1708: the VALUE clause's content-validation entry (ISO §2023:13.18.63 format 5 ...`.
+**Repro, re-run on the golden-2002-8 build (main 9a58c96fd0).** `E:/COBOL-coord/scratch/gl2002/integrate-8/repro/f5/f5.cob` (from `lane1/run/g2002u-13-16-61-value-p2/probe-f5/`), command `cobol.exe f5.cob --std 2002 --run`: rc 65, `f5.cob(6,40): error COBOL1708: the VALUE clause's content-validation entry (ISO §2023:13.18.63 format 5 ...`.
 
 ```cobol
        IDENTIFICATION DIVISION.

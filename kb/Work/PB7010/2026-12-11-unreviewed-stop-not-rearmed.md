@@ -1,6 +1,6 @@
 # PB7010: the second half, an UNREVIEWED stop is not re-armed when its review comes back CLEAN
 
-Once the report named the finisher's head (575fb1cf0d), the land lane and the review lane started together on the same tick:
+Once the report named the finisher's head (ca687049e9), the land lane and the review lane started together on the same tick:
 `enqueue.py land` stopped `UNREVIEWED` (exit 11, `land-lane-001619`) because round 5 had not run yet, and round 5 then stamped
 CLEAN at that head (`lane-review-train-20261211T130925Z-r5-762`). Nothing re-arms a STOPPED UNREVIEWED branch when the review
 it waited for lands at the stopped head, so the train idled for an hour until `land_lane.py rearm` by hand.

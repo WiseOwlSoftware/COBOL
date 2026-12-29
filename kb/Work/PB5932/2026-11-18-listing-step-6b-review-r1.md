@@ -12,7 +12,7 @@
 - **R1-2 (LEAD, stale doc comments).** `NearerFileNameHides` has its summary back, and `IsSelected` has one; crefs and prose
   naming `DeclarationFactOf` now name `OtherThanData`, `NonDataDeclaration` now `DeclarationFact`, `InheritedGlobals.DropShadowed`
   as the file arm now `SymbolTable.HideShadowedFiles`, and "Resolve through VisibleFiles" now `SymbolTable.Identify`. Sweep: a
-  `GenerateDocumentationFile` build of `WiseOwl.Cobol.Compiler` at the branch against the same build at its merge base ecbe2d6ccd
+  `GenerateDocumentationFile` build of `WiseOwl.Cobol.Compiler` at the branch against the same build at its merge base 4c60918797
   found six unresolved crefs the branch introduced, all fixed (four unqualified crefs in `SymbolTable.Declarations.cs` to
   members of `DataBinder` and `FileControlBinder`, `DataBinder.cs`'s cref to the moved `ConditionNameHiddenByNearerNonDataName`,
   and `InheritedGlobals.cs`'s cref to its deleted `Files`); three test comments that named the deleted

@@ -8,4 +8,4 @@ ran them again on its own build (`python scripts/orchestrator/run_probe.py --std
 - `b7b.cob` (ON W-R W-Y): `EXIT: 0`, stdout `D1 W-Y` then `D1 W-R`.
 
 Both equal the note's Expected, derived from §1985:XV.3.2.4 GR6c and GR13; the note observed no output and `D1 W-Y` twice
-on ebc1ca8069. No change of this branch touches the debug trigger, so the fix is main's.
+on 1690ab2af3. No change of this branch touches the debug trigger, so the fix is main's.

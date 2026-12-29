@@ -58,7 +58,7 @@ None had another cause. `TEXT-LAYER-RESIDUAL-VERDICTS.json` goes from 2,314 to 2
 
 **Measured** (`python scripts/spec/text_layer_diff.py --edition 1985 --arbitrate`):
 
-| class | before (main b531ee2271) | after |
+| class | before (main 11a3f2e706) | after |
 |---|---|---|
 | AMENDMENT-APPLIED | 33 | 64 |
 | READ-EXPLAINED | 2605 | 2574 |

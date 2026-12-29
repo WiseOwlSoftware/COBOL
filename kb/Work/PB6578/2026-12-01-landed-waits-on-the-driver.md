@@ -1,7 +1,7 @@
 # PB6578 - the mechanism is on main; the note waits on PB6580 (2026-12-01, wave 20262241 A)
 
-**Re-probe (on main 60031ab0e2 plus train-20261201T081124Z).** The findings finisher rule landed with merge 0fc304c05f
-(merged 2026-12-01 07:12 UTC; commits 3956670954, 68e6b6b3e5, 8409e25d81, 59d57f42da are ancestors of origin/main). Its
+**Re-probe (on main 7e1e304e48 plus train-20261201T081124Z).** The findings finisher rule landed with merge a15e5f5516
+(merged 2026-12-01 07:12 UTC; commits 3956670954, 4578c8c870, c62c6193a3, fe56e81d32 are ancestors of origin/main). Its
 self-tests are green on this tree: `review_lane.py --self-test` `=== REVIEW LANE SELF-TEST: GREEN ===`; land_lane
 `test_tick.py` (cases 005b, 005c) and plan_wave `test_planner.py` (case 234) each `=== SELF-TESTS: GREEN — 1 ran ...`;
 `landing_driver/test_landing_driver.py` `=== SELF-TESTS: GREEN — 1 ran ...`. The landing driver (PB6580, first

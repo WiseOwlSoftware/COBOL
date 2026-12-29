@@ -1,6 +1,6 @@
 ## Review finisher (2026-11-16): the independent hunt's four findings, each answered on the branch
 
-Source: `HUNT-gate-differential.md`, a read-only review of head 69960c12c1. The loop's branch review recorded CLEAN.
+Source: `HUNT-gate-differential.md`, a read-only review of head f52f8a541e. The loop's branch review recorded CLEAN.
 
 - **F1, the compile's ambient inputs. CONFIRMED and fixed.** Before the fix, the capture gave
   `suite/2002/g2df04_parameter_environment` a hex program digest (`baf28350…`), so the case could be carried. After the

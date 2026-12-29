@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8). Kind: analysis, with two decisions recorded. The note stays open: slice 3 (the
 copy unit and COBOL8989's retirement) remains, so row 2002-GR-11.2.3-2 stays PARTIAL and `closes_rows` stays `[]`.
 
-- **Re-probe** on this branch (main b1dd5b449c, built 0/0): `ExternalRepositoryClassImportTests` 17/17, so
+- **Re-probe** on this branch (main 24485d7b6b, built 0/0): `ExternalRepositoryClassImportTests` 17/17, so
   `TwoImportedClassesOnTwoLineages_AreRefusedAsAnInheritedCopyUnavailable` still asserts COBOL8989.
 - **Built.** Schema 5: `[CobolSkeleton]` keeps the formals and the new `[CobolDefinition(source, …)]` carries a `CarriedDefinition`, a skeleton's
   always and a non-FINAL class's under `--repository-definitions on` (R1, default off), read as `ClassRecord.Definition`. The producer is

@@ -1,10 +1,10 @@
-# PB6902 addendum (wave 20262433 group A, 2026-12-09, base f8679b3908): the GLOBAL bridges as emit-tree nodes
+# PB6902 addendum (wave 20262433 group A, 2026-12-09, base d409771fc1): the GLOBAL bridges as emit-tree nodes
 
 This file stands beside the note (CLAUDE.md rule 8). It finishes the part of the open half that is this row's own: the GLOBAL bridges
 (`kb/Work/PB6902/2026-12-09-reprobe-w20262428a.md`, first bullet). The note stays `half`: the rest of `EmitProgramClass`'s text is
 other families' producers (below).
 
-**Re-probe.** On f8679b3908 the ratchet (`UnconvertedCSharpSites.json`) still lists `ProgramClassEmitter.EmitProgramClass`, and its only
+**Re-probe.** On d409771fc1 the ratchet (`UnconvertedCSharpSites.json`) still lists `ProgramClassEmitter.EmitProgramClass`, and its only
 text of its own was the two bridge lines (`CallBridgeKind.Cell` and the `ref` form). The producers named as blockers had not changed:
 `OoEmitter.EmitExternalBackings`/`EmitPointerBackings` (text), `SequentialIoEmitter.EmitImplicitClose`, `TransactionEmitter.EmitRetire`.
 
@@ -38,8 +38,8 @@ two renderers, so a renderer that changes a member's form changes it in one file
   capture its name (the PB6919 capture from the other side; `HostEntryTests.AHost_KeepsAMemberNamedLikeTheEntryClass_UnrenamedInThePublishedRecord`
   went red without it, CS0120 on the published record's member `CobolNum_2`).
 
-**Proof.** `compare_oracle.py --conversion --families ProgramShell --base f8679b3908`: `=== ARCH-ORACLE: CONVERSION — 388 of 24471 cases moved
-their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline f8679b390881, new e26252a465a8-dirty) ===`.
+**Proof.** `compare_oracle.py --conversion --families ProgramShell --base d409771fc1`: `=== ARCH-ORACLE: CONVERSION — 388 of 24471 cases moved
+their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline d409771fc134, new e26252a465a8-dirty) ===`.
 
 **Still text in `EmitProgramClass`, and its owner** (the ratchet entry stays):
 - `OoEmitter.EmitExternalBackings`, `EmitPointerBackings`, `EmitExternalDescribes` (the backings' renderers, shared with the OO type half).
@@ -47,7 +47,7 @@ their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics ar
   `SequentialIoEmitter.EmitImplicitClose`, `ReportWriterEmitter.EmitBeforeReportingSelectors`, `DispatchEmitter.EmitDispatcher` (PB6906's doors).
 - The class-body run itself (`CodeWriter.OpenMembers`), which stays while any of those writes text.
 
-**Measure** (plan r2 section 4.2), `git diff -w --numstat` of `src` against f8679b3908 (added/removed): converted 85/35 (`ProgramClassEmitter`);
+**Measure** (plan r2 section 4.2), `git diff -w --numstat` of `src` against d409771fc1 (added/removed): converted 85/35 (`ProgramClassEmitter`);
 printer 16/5 (`CSharpDeclPrinter` 6/3, `CSharpExprPrinter` 10/2); infrastructure 79/29 (`EmitBodyChecker` 28/1, `EmitDeclarationChecker` 7/3,
 `PlaceTree` 16/10, `TreeEmission` 5/2, `UnitEmitters` 2/2, `ProgramEmitter` 2/2, `OoEmitter` 11/0, `PlaceRenderer` 0/9); binding model 17/15
 (`AccessPath`, `StorageTierSlice`, `InheritStep`, `LinkageBinder`, `BoundUnit`); fix-lane: none.

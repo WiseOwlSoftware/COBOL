@@ -1,6 +1,6 @@
 # PB2404 addendum 2026-11-30: the move is done and builds, but ten stored 1985 code reads name the members it moves
 
-**What wave 20262216 group C did.** Commit `c6613b252b` on branch `worktree-wf_34857d32-ea8-3` moves the three types to
+**What wave 20262216 group C did.** Commit `dad5ad0ea6` on branch `worktree-wf_34857d32-ea8-3` moves the three types to
 `src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs` (new; namespace `WiseOwl.Cobol.Compiler.Binding`). The move:
 - moves `IntegerSlotKind`, `IntegerSlot` and `IntegerOperandRules` unchanged; only the two `cref`s to
   `IntegerOperandPass` became `<c>Validation.IntegerOperandPass</c>`, so binding names no validation type;
@@ -9,7 +9,7 @@
   SpecialNamesBinder partials and SubscriptBinder);
 - adds `using WiseOwl.Cobol.Compiler.Binding` to `IntegerOperandSlotDriftTests`.
 
-`dotnet build WiseOwl.Cobol.sln -c Debug` passed with 0 warnings and 0 errors. The next commit, `0c77c152d2`, reverts the
+`dotnet build WiseOwl.Cobol.sln -c Debug` passed with 0 warnings and 0 errors. The next commit, `280bd879b8`, reverts the
 move, and the reason is below.
 
 **Why it is reverted.** `python scripts/spec/code_read_landing.py --base origin/main` refused the move (exit 1). Ten
@@ -33,7 +33,7 @@ terms of 1985 that `edition_status.py` counts. So the move needs a dispatch that
 case kb/Work PB6510 describes (the planner offers a code-read-bound move to a plain implementer), the same as PB6502.
 
 **To finish.** Do one of the following, on a dispatch that can run the reader and the refuter:
-- `git cherry-pick c6613b252b`, then re-read the ten rows (`code_reads.py plan --edition 1985` lists them, from the
+- `git cherry-pick dad5ad0ea6`, then re-read the ten rows (`code_reads.py plan --edition 1985` lists them, from the
   pin of the move), import them with `import --replace`, ratchet `architecture-edges.json` (since deleted), and
   record a census;
 - or redo the move by hand.

@@ -1,6 +1,6 @@
 # PB5828: a tooling-lane gate's prune_worktrees self-test stopped as a HANG beside a whole-population gate (2026-12-12)
 
-Measured by the review-findings finisher of branch pb-awaiting-untouched on 2026-12-12 (PST), at head 41321be261.
+Measured by the review-findings finisher of branch pb-awaiting-untouched on 2026-12-12 (PST), at head a97bbd554c.
 
 - Gate run `000004-20261213T035513Z` (tooling lane, 8 changed paths, none read by `prune_worktrees.py`'s self-test
   beyond `plan_wave.py`/`reports.py`/`clusters.py` imports) ended

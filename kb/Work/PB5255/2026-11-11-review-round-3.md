@@ -1,4 +1,4 @@
-**2026-11-11, review round 3 of `spec-2002-reconcile-tools` at c99c7a9b7b (de4eef8aab plus the coordinator's merge of
+**2026-11-11, review round 3 of `spec-2002-reconcile-tools` at 0f6d5cb9e5 (0fea89bdfa plus the coordinator's merge of
 origin/main): the content key and the re-run rule accepted; one blocking finding, fixed (review record
 `E:\COBOL-coord\scratch\review-w20261997-f.jsonl`, probes `r3.py`, `probe3.py`).**
 

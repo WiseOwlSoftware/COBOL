@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8); the note's body is unchanged.
 
 The finish decided on 2026-12-01 (`2026-12-01-57f-1-blocked-finish.md`) is done. The operator session re-sited 34 rows
-(PB6683), re-read the other 27 with a refuter per slice (27 confirmed, 0 contradicted, pin c71fa95314) and gated the
-branch GREEN at ab2737c6a8. Report w20262221a-PB5575-report.md now reads READY. `prune_worktrees.py` still lists it as a
+(PB6683), re-read the other 27 with a refuter per slice (27 confirmed, 0 contradicted, pin f89417d5f9) and gated the
+branch GREEN at d133fc40a6. Report w20262221a-PB5575-report.md now reads READY. `prune_worktrees.py` still lists it as a
 DECISION row because the branch has been idle for more than 180 minutes. **Decision: land.** It rides the train lane
 after 084-1 (operator plan, STATE-operator 14:10). If a bisect names it red, a finisher takes it.

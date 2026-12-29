@@ -1,4 +1,4 @@
-## R2 batch 3a (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 3a (pin bf9fbd250518): 1 finding on this note
 
 ### `preprocessor-1--duplication--f2#3` (finding, unify, votes upheld/upheld/refuted/upheld)
 

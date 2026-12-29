@@ -1,4 +1,4 @@
-## R2 batch 1c (pin 8b1cc81d2): the filer and the collector matched upheld findings to notes of other mechanisms, and merged unlike findings
+## R2 batch 1c (pin bf9fbd250): the filer and the collector matched upheld findings to notes of other mechanisms, and merged unlike findings
 
 `file_census_notes.py --r2` over batch 1c's collected.json repeated the 1a and 1b defect. Each match below was checked against the matched note's title and sites. The 28 notes PB6255 to PB6282 were filed by running the filer over an adjusted copy of collected.json (the unlike merges split, the four wrongly "already tracked" findings moved to upheld) with an empty notes directory, so no match could swallow a finding; the site blocks were then rewritten by hand to the form `work.py check` reads (PB4080).
 

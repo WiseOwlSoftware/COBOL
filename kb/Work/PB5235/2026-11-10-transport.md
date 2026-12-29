@@ -61,7 +61,7 @@ were the seven Windows shards re-running a population the local Windows gate had
 The 14 runs that skipped the matrix (the inert lane) averaged 5.6 minutes of wall time.
 
 **The plan replayed against this host's store** (12 records, written since stage 1 began recording, at main's
-first-parent merges merge b822ae091d to merge 288e63b3a5): 15 of the 33 Windows target runs had a pass at the merged tree's key, and one merge
-(merge 4d0d140da7, 4d0d140da7) had all three, so its Windows matrix would have been skipped entirely. Unit is the target usually not
+first-parent merges merge 6f471247a9 to merge 426da839f2): 15 of the 33 Windows target runs had a pass at the merged tree's key, and one merge
+(merge 8a60b99aea, 8a60b99aea) had all three, so its Windows matrix would have been skipped entirely. Unit is the target usually not
 covered. Its key is every population input, so almost any merge of main changes it. PB5230's split of repository drift
 out of Unit is what raises that share.

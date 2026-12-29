@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8).
 
-`prune_worktrees.py` (dry run at origin/main ef41c46023) listed `pb6183-prose-hold` as a DECISION row: one commit
+`prune_worktrees.py` (dry run at origin/main 66fb0867d9) listed `pb6183-prose-hold` as a DECISION row: one commit
 (d847e6c4a6, wave 20262303's unit), no worktree, no pull request, no fix-lane report. It is the only row that
 `kb/Work/PB6728/2026-12-03-resume-decisions*.md` had not decided.
 

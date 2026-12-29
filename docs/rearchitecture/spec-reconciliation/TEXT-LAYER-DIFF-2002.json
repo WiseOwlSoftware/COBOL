@@ -6,7 +6,7 @@
   "ledger_sha256": "3f8cc196b561f9b877d0a8937685c171830d4b258991c2bf54af6a296674fd9f",
   "script_sha256": "67b79a70d2c407781002088d9847ea216ed8de08164525911fa4bd3409e9796f",
   "reader_sha256": "ca66f3a35a89ba0b30ccb258c535abd1a50f9f281f2fef87492d484aff7f70ea",
-  "verdicts_sha256": "19bc35a77ea47e1e76d84a0bebf5b6721a35645968cf9b41a7bae35ea5f42ac3",
+  "verdicts_sha256": "15b9bac0b801dbaec7544f646cf79a6b789f987412f725a407383e456532ab57",
   "tesseract": "tesseract v5.4.0.20240606"
  },
  "classes": [

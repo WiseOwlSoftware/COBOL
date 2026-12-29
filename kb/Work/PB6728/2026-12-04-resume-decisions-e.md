@@ -1,6 +1,6 @@
 # PB6728: the resume unit's DECISION rows of 2026-12-04 05:20 UTC
 
-This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main b0e6593260) listed 24
+This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main cec927881e) listed 24
 DECISION rows. This unit ran `--apply --abandon train-20261203T214230Z-b1`, which `2026-12-04-resume-decisions-d.md`
 decided ABANDONED. Four READY rows ride `train-20261204T045640Z` (gating, report w20262314t2 pending):
 `worktree-wf_26b0b935-cca-1` (PB2622), `-cca-2` (PB6741), `-cca-3` (PB6744) and `worktree-wf_4c63b440-d3a-2` (PB6711).
@@ -8,10 +8,10 @@ The FINISH decisions of the earlier files stand for the other rows. Two rows had
 
 | Branch | Evidence | Decision |
 |---|---|---|
-| `worktree-wf_af12e80d-f4b-2` | w20262252b (SPLIT), PB6608; `git cherry origin/main` marks 4 of its 7 commits equivalent, and the other three landed under new SHAs (323807ab6a, cd29b03bfd, 70a6087a62); PB6607, PB6608, PB6609 and PB6611 are all `status: landed` | ABANDONED |
-| `worktree-wf_4367e3b9-98d-1` | w20262315a (READY, tip c095f61986), PB6183 open; no train contains its tip | TRAIN (PB6183): its report is READY at its tip, so the train lane carries it |
+| `worktree-wf_af12e80d-f4b-2` | w20262252b (SPLIT), PB6608; `git cherry origin/main` marks 4 of its 7 commits equivalent, and the other three landed under new SHAs (668aeea75b, 3bd9e19539, 5adce49bf5); PB6607, PB6608, PB6609 and PB6611 are all `status: landed` | ABANDONED |
+| `worktree-wf_4367e3b9-98d-1` | w20262315a (READY, tip 6663a80906), PB6183 open; no train contains its tip | TRAIN (PB6183): its report is READY at its tip, so the train lane carries it |
 
-`worktree-wf_af12e80d-f4b-2` ABANDONED, superseded: wave 20262252 group B landed on main (323807ab6a and its siblings). Its
+`worktree-wf_af12e80d-f4b-2` ABANDONED, superseded: wave 20262252 group B landed on main (668aeea75b and its siblings). Its
 only change main lacks is one paragraph of its pending DEVLOG entry (e05bc21b37: the oracle and Linux gate verdicts).
 That paragraph is history, not code, and the entry is already on main.
 

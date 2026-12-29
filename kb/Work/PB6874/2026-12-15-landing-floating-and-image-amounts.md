@@ -3,7 +3,7 @@
 This file stands beside the note (CLAUDE.md rule 8). The note's status moves to `half`: the shapes SET owns are nodes, and the family flip in
 `EmitFamilies` still waits on shapes other families own (below).
 
-- **Re-probe** (base 37d4ea00d6): `SET IX TO F2` (COMP-2), `SET IX UP BY F1` (COMP-1), `SET IX DOWN BY FB` (FLOAT-BINARY-64), `SET IX TO 2.0E0`,
+- **Re-probe** (base 94b6089809): `SET IX TO F2` (COMP-2), `SET IX UP BY F1` (COMP-1), `SET IX DOWN BY FB` (FLOAT-BINARY-64), `SET IX TO 2.0E0`,
   `SET P UP BY F2`, `SET SIZE OF D TO F2`, `SET CP TO F2` and `SET CP UP BY 1.0E0` kept `SetEmitter.LandAmount`'s and `PtrEmitter.EmitSetPointerUpDown`'s
   binary64 and decimal text, under native arithmetic and under ARITHMETIC IS STANDARD-DECIMAL. A census of the oracle capture (the text landing declares its
   `out long` inline) also found the index data item stored as its image (NIST IC106A `SET IDN1 TO IN1`, `SET IN1 TO IDN1`), amounts read through an
@@ -22,8 +22,8 @@ This file stands beside the note (CLAUDE.md rule 8). The note's status moves to 
 - **Format 14 through a cell:** the table is `PlaceTree.PathValue` (the value its path designates), so `StorageCell.DynTableAt`'s result takes the call. An EXTERNAL
   area's cell, and a BASED item's dereferencing cell, are properties of the class, not fields: `PlaceTree` now reads such a root through its getter
   (`OoEmitter.CellProperties`), where it had named a field the class does not declare (the checker's B1 on pb4162 found it).
-- **Proof.** `python scripts/arch/compare_oracle.py --conversion --families Set,PointersAndAllocation,Move --base 37d4ea00d6` printed
-  `=== ARCH-ORACLE: CONVERSION — 405 of 25821 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 37d4ea00d658, new b89010fd611a-dirty) ===`.
+- **Proof.** `python scripts/arch/compare_oracle.py --conversion --families Set,PointersAndAllocation,Move --base 94b6089809` printed
+  `=== ARCH-ORACLE: CONVERSION — 405 of 25821 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 94b6089809c4, new b89010fd611a-dirty) ===`.
 
 **Still text, each another family's:** an amount that is an arithmetic expression, a negated operand (NC140A's `UP BY -4` binds as `BoundNegate`) or an intrinsic
 function (Arithmetic, IntrinsicFunctions); every SET in an OO class or method unit (no `EmitContext.Tree`, ObjectOrientedUnits); Format 5 (ObjectOrientedStatements);

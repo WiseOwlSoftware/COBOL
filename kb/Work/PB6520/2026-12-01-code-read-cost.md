@@ -1,6 +1,6 @@
 ## Not started in wave 20262249 group E: the split moves members that stored 1985 code reads name
 
-Measured on main b1d70414ae. Renaming `FileStatus.cs` to `FileStatusCode.cs` moves every status constant that 30 stored 1985
+Measured on main bc8720d9bb. Renaming `FileStatus.cs` to `FileStatusCode.cs` moves every status constant that 30 stored 1985
 code reads name (`AtEnd`, `RecordNotFound`, `OptionalFileNotFound`, `Success` and 15 more); moving `HostFile` out of
 `FileSupport.cs` moves `Probe` and `PermitsWrite` (4 reads), and the fault classifier and I-O area sizing move
 `IsFileSizeLimit` and `InputOutputAreaBuffer` (1 read each). `scripts/spec/code_read_landing.py` refuses each until the branch

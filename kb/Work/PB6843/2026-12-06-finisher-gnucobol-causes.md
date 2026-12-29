@@ -1,6 +1,6 @@
 # PB6843 addendum 2026-12-06: the GnuCOBOL failures of the cleared tests, each with its cause
 
-The finisher of branch `worktree-wf_730b9d1b-fff-1` (after merging origin/main f701b19f55) re-ran each GnuCOBOL 3.2 FAIL
+The finisher of branch `worktree-wf_730b9d1b-fff-1` (after merging origin/main 4e5b22d201) re-ran each GnuCOBOL 3.2 FAIL
 among the 39 cleared tests that had no cause, and the three whose recorded cause was `non-portable-test`, at
 `-std=cobol85` (`run.py --compiler gnucobol --editions 85 --test ... --keep`, WSL), and read each diff against the rule the
 test names. Of the 39, **34 stay cleared and 5 are restored to `portable: unverified`**; 24 of the 58 now stay, not 19.

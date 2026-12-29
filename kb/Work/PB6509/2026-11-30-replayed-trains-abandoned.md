@@ -1,6 +1,6 @@
 # PB6509: the replayed trains recorded ABANDONED (resume unit, 2026-11-30, account 2)
 
-At main `b7e182ee22`, `python scripts/prune_worktrees.py` read each branch below IN FLIGHT as "replayed by <carrier>
+At main `3959518f69`, `python scripts/prune_worktrees.py` read each branch below IN FLIGHT as "replayed by <carrier>
 (DECISION): every commit of it is on that branch, patch-equivalent or identical". Each carries nothing its carrier does
 not, and each holds its files against every group, the carriers' own finishers included (the cycle this note files). So
 each is abandoned in favour of its carrier, whose finisher lands the work; the abandon record also takes the branch out
@@ -29,7 +29,7 @@ of `replay_view`'s sources. The fix of the class stays PB6509's.
 
 Two notes branches are superseded by `notes-pb6509-replay-hold-cycle`, which carries their records:
 
-- `notes-abandon-trains-20261130` ABANDONED, superseded: its one commit (24a7669c3c, five trains recorded ABANDONED)
+- `notes-abandon-trains-20261130` ABANDONED, superseded: its one commit (25f0070448, five trains recorded ABANDONED)
   is cherry-picked onto `notes-pb6509-replay-hold-cycle`, which lands it with this note.
 - `notes-resume-abandon-20261130b` ABANDONED, superseded: its record of three trains (`train-20261130T011315Z`,
   `train-20261130T021321Z`, `train-20261130T031748Z`) repeats what `notes-abandon-trains-20261130` records, now

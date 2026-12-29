@@ -1,6 +1,6 @@
 # PB2652, 2026-11-22: `--suppress` ships; two decisions (wave 20262139 group D)
 
-**Re-probe (base 760f70c963).** `cobol pb595_turn_inside_format3_perform.cob --source-format free` prints
+**Re-probe (base c5b8bd6c03).** `cobol pb595_turn_inside_format3_perform.cob --source-format free` prints
 `warning COBOL2187: ...`, exit 0; adding `--suppress COBOL2187` printed `Unrecognized command or argument '--suppress'`, exit 1.
 
 **What shipped.** One rule, `WarningSuppression` (`src/WiseOwl.Cobol.Frontend/Diagnostics/WarningSuppression.cs`): a name is a

@@ -2,7 +2,7 @@
 
 Filed by the enqueue unit's lead clerk. The reports of the PB5801, PB5575, PB5775, PB5768, PB5733, PB5615 and PB5795 branches each
 record `python scripts/semgrep/verify.py` FAILing on main for files that are not named in `WHOLE_FILE_UNREADABLE`. All name
-`IntrinsicArgumentRules.cs` and `VersionConformancePass.cs`; the PB5795 report (w20262091a, base 5dc5f2c13b) adds:
+`IntrinsicArgumentRules.cs` and `VersionConformancePass.cs`; the PB5795 report (w20262091a, base ec4d769f23) adds:
 
 > `DiagnosticCatalog.cs` fails only inside the full scan (alone it parses, base and branch): `FAIL: 3 unreadable file(s) unnamed`.
 > The base copy of `VersionConformancePass.cs` scanned alone: Syntax error.

@@ -10,8 +10,8 @@ PB3236 (`worktree-wf_719c2b9f-32b-1`, 2026-12-01-split-branch-finish.md) and PB2
 2026-12-01-57f-2-blocked-finish.md). Without an owner, no lane could plan their finishers for a week.
 
 Five detached scratch worktrees (no branch, no commit of their own unreachable from main except the backend prototype)
-were removed with `git worktree remove`: `.claude/worktrees/acct1-plan` (190ef1746e, on main, clean),
-`scratch/pb6832-w2/base` (4ca3e427ff, on main, clean), `scratch/w20262371/r/base` (fa373c6564, on main, clean),
-`scratch/pb6811/oldwt` (544755fdf4, on main; its one edit was two `WODBG` debug prints in CobolErrorStrategy.cs) and
+were removed with `git worktree remove`: `.claude/worktrees/acct1-plan` (dc3a73b9a6, on main, clean),
+`scratch/pb6832-w2/base` (abf1320c20, on main, clean), `scratch/w20262371/r/base` (1d915deece, on main, clean),
+`scratch/pb6811/oldwt` (ee994db7f0, on main; its one edit was two `WODBG` debug prints in CobolErrorStrategy.cs) and
 `scratch/designs/backend-proto` (581094b699, a never-pushed prototype merge of train-perf1 for the D1 backend question,
 which the owner decided 2026-12-05; the design notes beside it in scratch/designs are kept).

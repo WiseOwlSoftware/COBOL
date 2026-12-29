@@ -1,6 +1,6 @@
 ## 2026-11-21 - what of this note is still 1985's: only the `item <n>` designator (wave 20262132 group c)
 
-Of the remaining items of `2026-11-20-items-6-and-3-for-1985.md`, re-checked at 72bef6bd05:
+Of the remaining items of `2026-11-20-items-6-and-3-for-1985.md`, re-checked at 112777cbdd:
 
 - **Item 3, 1985 (the mint):** done by PB5452 (landed): the 1985 catalog holds 824 rows minted from units, each equal in
   text to its segmentation unit (`extract_rule_catalog.units_1985`, 824 of 824 compared), and the 1985 manifest holds no

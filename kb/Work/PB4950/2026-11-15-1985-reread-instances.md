@@ -1,6 +1,6 @@
 **2026-11-15: four more diagnostics that cite 2023 rules at `--std 85`, one of them citing ANOTHER statement's rule (registrar re-read of the open PARTIAL 1985 rows).**
 
-Re-run on the build of branch `records-1985-reread` (main 38c36f338a), `--std 85`
+Re-run on the build of branch `records-1985-reread` (main 939e98154c), `--std 85`
 (`E:/COBOL-coord/scratch/op-20261115/registrar-1985-reread/log-fmt.txt`, `log-misc.txt`; sources under
 `E:/COBOL-coord/scratch/op-20261115/open-rows-1985/`). The registrar searched kb/Work for a note of this pattern before
 filing (the brief's PB5769): this decision note is it, so these are instances here and PB5769 was not used.

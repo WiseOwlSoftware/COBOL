@@ -1,6 +1,6 @@
 # PB2763, 2026-11-23: STANDARD-COMPARE's ordering table and level resolve once (wave 20262147 group B)
 
-**Re-probe (base ffb303bf32 plus the w20262139d replay).** The finding is a static allocation count, so the re-probe is the
+**Re-probe (base 21606b2ff8 plus the w20262139d replay).** The finding is a static allocation count, so the re-probe is the
 code read: `CollationEngine.TryGetOrderingTable` still ran `IsDefaultOrderingTableName` (two `Canon` passes, one on the
 constant), `IsKnownLocale` (two `CldrLocaleTag.Parse` passes) and `ResolveLocale` on every call; `StandardAtLevel` reached
 `Cached`, which built a `CollationOptions` per call; `StandardCompare` trimmed each operand through the `string` overload of

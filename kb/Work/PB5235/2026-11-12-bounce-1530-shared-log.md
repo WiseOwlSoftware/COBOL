@@ -1,4 +1,4 @@
-**Merge-group bounces 2 and 3 of merge aebb827cc4 (runs 43130044782 and 43132487649, 2026-11-12): one cause, a GENUINE red of
+**Merge-group bounces 2 and 3 of merge e1a9e4a4d3 (runs 43130044782 and 43132487649, 2026-11-12): one cause, a GENUINE red of
 this branch's CI change, fixed on the branch.**
 
 In both runs Linux shards 2-5/5 and Windows shards 2-7/7 failed at ONE step, "The hosts ran the generated outputs they

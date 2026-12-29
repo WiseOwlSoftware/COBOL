@@ -9,7 +9,7 @@ The status stays `half`: the finisher job for a red `main` is not built (section
   act was `HEARTBEAT_MAX_S` (30 minutes) old, whether or not its runner stood. A host that slept, or a lane that did
   not tick, for longer than that left the runner and its agent at work and the job read dead; `jobs.recover` then
   started the job again in the same worktree. A runner that ended on an exception also left its agent running with
-  nothing to end it. This rule reached `main` with the first integration (merge 65cbd6a377) for the roles it landed; the second
+  nothing to end it. This rule reached `main` with the first integration (merge e803baccd7) for the roles it landed; the second
   integration would have widened it to every agent of the review lane.
   The rule now: a job the lane starts is alive while it has no outcome and its runner stands (`jobs.runner_stands`:
   the recorded pid is a running Python whose command line names the job, started when the record says), whatever the
@@ -34,11 +34,11 @@ The status stays `half`: the finisher job for a red `main` is not built (section
   (`review_lane.start_decided`). It is fixed with the finisher job for a red `main`, whose worktree is born leased by
   the same mechanism, on `pb7077-main-finisher`.
 
-Evidence, on the integration branch at `df50eb2669`: `python scripts/self_tests.py --only` over the fourteen
+Evidence, on the integration branch at `e35ea0e409`: `python scripts/self_tests.py --only` over the fourteen
 self-test files the review fixes and the last merges touch ran the five files of
 `scripts/selftests/orchestrator/jobs/` green in one run with seven others; the two files that run reported red
 (`train_lane/test_train_lane.py`, `ready/test_ready.py`) were tests of other merged branches, repaired and each run
 again alone: `=== SELF-TESTS: GREEN — 1 ran in 85s` and `=== SELF-TESTS: GREEN — 1 ran in 109s`.
 
 The fixes A to D were written by a builder agent to these rules and stood uncommitted in its worktree when the fleet
-was stopped; they were applied to the integration branch as a patch and committed there (`df50eb2669`).
+was stopped; they were applied to the integration branch as a patch and committed there (`e35ea0e409`).

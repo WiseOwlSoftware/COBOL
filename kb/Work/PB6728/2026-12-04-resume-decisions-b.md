@@ -1,6 +1,6 @@
 # PB6728: the resume unit's DECISION rows of 2026-12-04 02:10 UTC
 
-This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main 33d9fe7c6a) listed 26
+This file stands beside the note (CLAUDE.md rule 8). `prune_worktrees.py` (dry run at origin/main 0b2db44d1a) listed 26
 DECISION rows. Twenty-four were decided by the earlier files beside this note; those decisions stand, and this unit ran
 `--apply --abandon` on the two that `2026-12-04-resume-decisions.md` decided ABANDONED (`pb6183-prose-hold`,
 `train-20261203T214230Z`). The two new rows:

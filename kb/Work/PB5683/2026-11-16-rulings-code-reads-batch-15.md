@@ -1,7 +1,7 @@
 # Rulings on the re-reads of batch 15 (the Mythos lane, Monday 2026-11-16 08:41 PST)
 
 **The batch.** Slices 1985-229 and 1985-230 of `E:/COBOL-coord/scratch/coderead-1985/`: eleven KEPT rows of 1985,
-read on a compiler built at main c60113d90d (the Mythos lane's run wf_dabeb5ce-52d of the operator's workflow).
+read on a compiler built at main 299d578a6f (the Mythos lane's run wf_dabeb5ce-52d of the operator's workflow).
 Eight are rows whose first read was contradicted and whose defect note has landed since (kb/Work PB5854; among
 them the rows of kb/Work PB5851 and PB5781); three are the rows whose reads the fix of kb/Work PB5847 withdrew
 because it renamed a member they cited (kb/Work PB5863). Nine agree with the inherited verdict: every one of those

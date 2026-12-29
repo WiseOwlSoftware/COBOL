@@ -6,7 +6,7 @@ Nucleus statements without the ENTER statement, which the held text prints as VI
 for n of 12 or more is the held 6.(n+1). `crosswalk.RENUMBERED` holds the table and `crosswalk.held` applies it to each cite
 before the section is resolved; the words-agree check still decides.
 
-**Measured first** (main ba2899c4bc, every non-flag unit citing VI 6.n): from 6.12, 696 units' words name the held 6.(n+1)
+**Measured first** (main aefefdf5d8, every non-flag unit citing VI 6.n): from 6.12, 696 units' words name the held 6.(n+1)
 and none the held 6.n (four INSPECT units citing 6.17 seem to, through INITIAL/INITIALIZE); below 6.12, 194 units' words
 name the cited section and none the next; in chapters IV, VI.4, VI.5, VII and X no section shift holds (eleven units name the
 next section, each an OPEN or WRITE test citing a CLOSE or USE rule its test also exercises, and one BLANK WHEN ZERO unit

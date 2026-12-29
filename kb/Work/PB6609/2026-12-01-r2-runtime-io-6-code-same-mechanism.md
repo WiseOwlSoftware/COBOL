@@ -19,7 +19,7 @@ census_refs: R0-0074
 
 **Scenario:** PagedFile.cs (1117 lines) holds StoreStatus, WorkSlotClass, Adoption, IoCounters, PagedFile, BoundaryAt, PageOrigin, Reservation, StatementBound and PageStatement. PagedFile itself carries five concerns in 23 fields: creation and undo (Create, UndoCreation), the OPEN adoption rule (Open, FreshPagesVerify), the coherent entry and restart rule (Enter, ResolvePromotion), promotion and retirement (PromoteAt twice, Retire, Commit, RollBackUnacknowledged, with the _reversalLanded flag declared mid-class at line 633) and reservation (Reserve, TakeLowest). A change to the R5 promotion rule re-reviews the R2 reservation rule in the same type, and a reader of a stack trace naming PageStatement or Reservation cannot find it by file name.
 
-**Measured how:** R2 batch finding `runtime-io-6--code--f1#1` (pair runtime-io-6--code), read in the pinned tree at 8b1cc81d2a61; skeptics rule upheld, scenario upheld, site upheld.
+**Measured how:** R2 batch finding `runtime-io-6--code--f1#1` (pair runtime-io-6--code), read in the pinned tree at bf9fbd250518; skeptics rule upheld, scenario upheld, site upheld.
 
 **Target:** Extract a promotion/retirement type (PromoteAt, Retire, Commit, RollBackUnacknowledged, ResolvePromotion, FlushRestored, WriteBookkeeping) and a reservation type (Reserve, TakeLowest, Reservation, StatementBound, BoundaryAt, PageOrigin) from PagedFile, leaving it the medium, mints, cache and meta state; give StoreStatus, Adoption, IoCounters, WorkSlotClass and PageStatement each their own file in IO/Store.
 

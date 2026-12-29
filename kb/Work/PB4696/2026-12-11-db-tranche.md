@@ -3,7 +3,7 @@
 The 219 open units of DB101A to DB305M (5 OBSOLETE flags of DB302M to DB305M, 214 tests) are adjudicated: 211 to `rows`, 8 `excluded`
 (4 `ccvs-scaffolding`, 4 `nist-deleted`). Design §6.3 carries the paragraph "Stage 4, twelfth step: the Debug module".
 
-**Re-probe** (the segmentation tranche applied on 08f8982ed5). `crosswalk.py`: `=== CROSSWALK 85: 5352 of 6663 ISO-language units
+**Re-probe** (the segmentation tranche applied on a5b22b471a). `crosswalk.py`: `=== CROSSWALK 85: 5352 of 6663 ISO-language units
 owed (6896 units in 459 programs: mapped 3378, ambiguous 2205, unmapped 1074, excluded 239; 6 unenumerated sites) ===`; open units in
 the DB programs 219.
 

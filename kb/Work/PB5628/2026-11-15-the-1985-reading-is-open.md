@@ -1,6 +1,6 @@
 **2026-11-15: at 85 the RELEASE half of this note waits on a reading of §1985:X.1.3.7; the RETURN half has nothing to fix (registrar re-read of the open PARTIAL 1985 rows).**
 
-Re-run on the build of branch `records-1985-reread` (main 38c36f338a), `--std 85`
+Re-run on the build of branch `records-1985-reread` (main 939e98154c), `--std 85`
 (`E:/COBOL-coord/scratch/op-20261115/registrar-1985-reread/log-misc.txt`):
 `E:/COBOL-coord/scratch/op-20261115/open-rows-1985/work-b/r9.cob` (`SD SORT-A` with `01 REC-A IS GLOBAL`; the input
 procedure CALLs the contained program R9N, which RELEASEs REC-A) is refused: `error COBOL1757: RELEASE 'REC-A' — 'REC-A' is

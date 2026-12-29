@@ -1,7 +1,7 @@
 {
   "about": "One semgrep scan of the product tree, recorded for scripts/semgrep/verify.py's self-test, which runs no semgrep: `results` are the scan's own (its paths as semgrep printed them on Windows), less the fields verify.py does not read; `extra.lines` shows why check 3 reads each matched text from the file. `spans` holds each result's text, the bytes of its file from its start offset to its end offset at the scanned commit, keyed `<path>:<start>-<end>`, so the self-test plants those bytes where the offsets point.",
   "semgrep": "1.189.0",
-  "commit": "e9c79e3680277acfac9a171f27a374fe2dc8364c",
+  "commit": "2ec704a9295cb33b2c28addf3282ca066e034335",
   "command": "semgrep scan --metrics=off --json -q --timeout 0 --config scripts/semgrep/invariants.yml src/WiseOwl.Cobol.Cli src/WiseOwl.Cobol.Compiler src/WiseOwl.Cobol.Editions src/WiseOwl.Cobol.Frontend src/WiseOwl.Cobol.Runtime",
   "results": [
     {

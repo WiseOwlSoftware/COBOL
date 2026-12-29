@@ -1,7 +1,7 @@
 # PB6011, 2026-11-21: the missing-period half lands; the parser knows each token's reference-format area (wave 20262131 group n)
 
 **Landed.** `01  A PIC X VALUE "A"` then `01  B PIC X.` (`E:/COBOL-coord/scratch/w20262131c/p/noperiod.cob`) drew at --std 85
-COBOL3735 "'01' begins in area A", COBOL1639 twice, COBOL1585 and COBOL2423 (base 7f2e4dd692, re-probed through run_probe.py). It now
+COBOL3735 "'01' begins in area A", COBOL1639 twice, COBOL1585 and COBOL2423 (base 040214c26a, re-probed through run_probe.py). It now
 draws one diagnostic, `noperiod.cob(6,8): error COBOL0307: cannot parse construct near '01'. A period may be missing at the end of
 the previous sentence.` The same for a condition-name's `VALUE 1 THRU 5` and a 77 item's `VALUE 3` before an area-A level-number
 (one COBOL0307 at each), and for any level-number written in area A (§1985:IV.7.4 "Each new data description entry may begin any

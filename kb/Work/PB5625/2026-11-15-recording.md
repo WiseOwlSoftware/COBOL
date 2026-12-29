@@ -1,6 +1,6 @@
 **2026-11-15, the recording of the adjudication (records worker, branch `adjudication-pb5625`): what was put on record, and the one check that failed.**
 
-The adjudication beside this file (`2026-11-15-adjudication.md`, copied unchanged) decides readings A to D. This round recorded A, B and C and held D; the second round (`2026-11-15-recording-d.md`) records D after the supplement. Every citation below was run through `python scripts/spec/cite.py --check` in this session and answered OK, including the 31 the adjudication carries (its `§2002:8.1.2` folding sentence checked as `§2002:8.1.2.1 GR3`). All probes ran on the build of main 1831af1d50 at `E:/COBOL-wt/coderead85-tree-d` (`cobol.exe <file> --std 2002 -o <dll> --run`); sources and outputs are in `E:/COBOL-coord/scratch/my-20261115/pb5625-rec/`.
+The adjudication beside this file (`2026-11-15-adjudication.md`, copied unchanged) decides readings A to D. This round recorded A, B and C and held D; the second round (`2026-11-15-recording-d.md`) records D after the supplement. Every citation below was run through `python scripts/spec/cite.py --check` in this session and answered OK, including the 31 the adjudication carries (its `§2002:8.1.2` folding sentence checked as `§2002:8.1.2.1 GR3`). All probes ran on the build of main af87a419b1 at `E:/COBOL-wt/coderead85-tree-d` (`cobol.exe <file> --std 2002 -o <dll> --run`); sources and outputs are in `E:/COBOL-coord/scratch/my-20261115/pb5625-rec/`.
 
 ## Recorded
 

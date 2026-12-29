@@ -1,9 +1,9 @@
 # PB6641: the observer's kill-path wiring has no test (review lead R1-1 of w20262266a, 2026-12-02)
 
-**Lead, severity low, not blocking.** Branch `pb6641-observer-records-killed-tail` (merged as merge f01f0c54fd) wired the kill path of
+**Lead, severity low, not blocking.** Branch `pb6641-observer-records-killed-tail` (merged as merge ad617c82d6) wired the kill path of
 `tests/_shared/ProcessObserver.cs#Observe`: `Drain` fills a `StringBuilder` per stream while the child runs, and on the budget
 kill `HarnessLog.Record($"KILLED-TAIL  {CommandLine(psi)} :: {KilledTail(Snapshot(outText), Snapshot(errText))}")` runs before
-`proc.Kill(entireProcessTree: true)` (ProcessObserver.cs lines 178-199 on origin/main a616d7322e).
+`proc.Kill(entireProcessTree: true)` (ProcessObserver.cs lines 178-199 on origin/main a6c5791a1f).
 
 **What is tested and what is not.** The only test the change added, in
 `tests/WiseOwl.Cobol.Tests.Unit/ProcessObservationDriftTests.cs`, calls the pure formatter `ProcessObserver.KilledTail` on

@@ -1,6 +1,6 @@
-## 2026-12-07 - three leads from the round-4 review of PB6843's branch (merge 9367e098d5)
+## 2026-12-07 - three leads from the round-4 review of PB6843's branch (merge de91ba3490)
 
-The round-4 review of `worktree-wf_730b9d1b-fff-1` (head 40e3b99a48, verdict CLEAN, findings file
+The round-4 review of `worktree-wf_730b9d1b-fff-1` (head d14103d7a0, verdict CLEAN, findings file
 `E:\COBOL-coord\scratch\review-wf_730b9d1b-fff-1.jsonl`, probes in `...\review-wf_730b9d1b-fff-1\r4\`) left three low
 leads on the collating lint this note owns. No test in any suite is affected today; each is a hole the lint should close
 when this note is worked.

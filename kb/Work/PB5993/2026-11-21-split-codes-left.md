@@ -1,6 +1,6 @@
 # PB5993 - SPLIT, 2026-11-21: arms fixed, codes left (wave 20262118 group A finisher)
 
-**Status: PB5993 stays open.** The implementer's gate (run 000003-20261121T061238Z, head b8f422642e) is GREEN: Conformance 28,245/28,245,
+**Status: PB5993 stays open.** The implementer's gate (run 000003-20261121T061238Z, head 3695bf44d2) is GREEN: Conformance 28,245/28,245,
 Unit 42,515/42,515, RepoDrift 190/190, Characterization 37/37.
 
 **Before / after.** Before: 27 codes named by the note (20 measured, 7 found by hand). After: 9 of those were real offenders, 8 fixed

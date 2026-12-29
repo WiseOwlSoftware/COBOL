@@ -1,6 +1,6 @@
 **Landing (2026-11-11, wave 20262004 group B): the report SOURCE site; the note is landed.**
 
-Re-probed on the branch's base (8d52a2aac6): `05 COLUMN 1 PIC X(5) SOURCE FUNCTION UPPER-CASE(WS-T).`
+Re-probed on the branch's base (55d626ac2c): `05 COLUMN 1 PIC X(5) SOURCE FUNCTION UPPER-CASE(WS-T).`
 (`E:/COBOL-coord/scratch/coderead-85/out-pipe/work-slice-49/c06-fnalpha.cob`) exits 65 at --std 85 with COBOL2141,
 COBOL0844 and COBOL0900, and at --std 2023 with COBOL2141 and COBOL0844.
 

@@ -79,7 +79,7 @@ Each is a decision about the codebase, taken by the building session and stated 
 
 ## The measurement
 
-One run of the asked legs on this host, from the Windows side, at 1a4230a1eb: 9 minutes 24 seconds from start to
+One run of the asked legs on this host, from the Windows side, at 517c61227e: 9 minutes 24 seconds from start to
 verdict (08:42:57Z to 08:52:21Z). The build took 118 s, the 283 Linux script self-tests 423 s, RepoDrift 41 s (352
-passed). `=== LINUX GATE: GREEN (legs selftests repo-drift inert-watch; HEAD 1a4230a1e) ===`. A bounce costs the merge
+passed). `=== LINUX GATE: GREEN (legs selftests repo-drift inert-watch; HEAD 517c61227) ===`. A bounce costs the merge
 group's run (22 minutes for pull request 2778), then a gate and a landing again.

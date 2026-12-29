@@ -200,7 +200,7 @@
         },
         {
           "batch": "1a",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 65485,
           "findings": 71,
           "verdicts": 213,
@@ -216,7 +216,7 @@
         },
         {
           "batch": "1b",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 91905,
           "findings": 117,
           "verdicts": 351,
@@ -232,7 +232,7 @@
         },
         {
           "batch": "1c",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 89310,
           "findings": 103,
           "verdicts": 309,
@@ -248,7 +248,7 @@
         },
         {
           "batch": "1d",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 78930,
           "findings": 81,
           "verdicts": 243,
@@ -264,7 +264,7 @@
         },
         {
           "batch": "1e",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 73215,
           "findings": 75,
           "verdicts": 225,
@@ -280,7 +280,7 @@
         },
         {
           "batch": "1f",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 75280,
           "findings": 84,
           "verdicts": 252,
@@ -296,7 +296,7 @@
         },
         {
           "batch": "1g",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 79290,
           "findings": 75,
           "verdicts": 225,
@@ -312,7 +312,7 @@
         },
         {
           "batch": "1h",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 84505,
           "findings": 79,
           "verdicts": 237,
@@ -328,7 +328,7 @@
         },
         {
           "batch": "1i",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 54805,
           "findings": 43,
           "verdicts": 129,
@@ -344,7 +344,7 @@
         },
         {
           "batch": "2a",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 25335,
           "findings": 37,
           "verdicts": 113,
@@ -370,7 +370,7 @@
         },
         {
           "batch": "2b",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 5780,
           "findings": 18,
           "verdicts": 59,
@@ -396,7 +396,7 @@
         },
         {
           "batch": "2c",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 17225,
           "findings": 27,
           "verdicts": 88,
@@ -422,7 +422,7 @@
         },
         {
           "batch": "2d",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 41385,
           "findings": 69,
           "verdicts": 236,
@@ -448,7 +448,7 @@
         },
         {
           "batch": "3a",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 97770,
           "findings": 129,
           "verdicts": 419,
@@ -474,7 +474,7 @@
         },
         {
           "batch": "3b",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 96210,
           "findings": 150,
           "verdicts": 489,
@@ -500,7 +500,7 @@
         },
         {
           "batch": "3c",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 56295,
           "findings": 54,
           "verdicts": 177,
@@ -526,7 +526,7 @@
         },
         {
           "batch": "3d",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "line_dimensions": 27920,
           "findings": 30,
           "verdicts": 105,
@@ -552,7 +552,7 @@
         },
         {
           "batch": "4c",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "tokens_by_model": {
             "sonnet": 8463272,
             "opus": 491779
@@ -578,7 +578,7 @@
         },
         {
           "batch": "4d",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "tokens_by_model": {
             "sonnet": 3570386,
             "opus": 356859
@@ -604,7 +604,7 @@
         },
         {
           "batch": "4e",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "tokens_by_model": {
             "sonnet": 6433597,
             "opus": 549517
@@ -630,7 +630,7 @@
         },
         {
           "batch": "4f",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "tokens_by_model": {
             "sonnet": 3125227,
             "opus": 166897
@@ -656,7 +656,7 @@
         },
         {
           "batch": "4ga",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "tokens_by_model": {
             "sonnet": 9197243,
             "opus": 924200
@@ -682,7 +682,7 @@
         },
         {
           "batch": "4gb",
-          "pin": "8b1cc81d2a61",
+          "pin": "bf9fbd250518",
           "tokens_by_model": {
             "sonnet": 1049807,
             "opus": 168802
@@ -708,7 +708,7 @@
         },
         {
           "batch": "1a",
-          "pin": "aa5961d00741",
+          "pin": "64e528495748",
           "tokens_by_model": {
             "sonnet": 8249208,
             "opus": 707093
@@ -734,7 +734,7 @@
         },
         {
           "batch": "1b",
-          "pin": "aa5961d00741",
+          "pin": "64e528495748",
           "tokens_by_model": {
             "sonnet": 15824762,
             "opus": 1172110

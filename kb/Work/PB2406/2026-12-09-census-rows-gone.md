@@ -1,6 +1,6 @@
 ## The census measures the rows PB2406 removes at zero
 
-The census recorded at main b2224257c0 (`python scripts/arch/census.py`, evidence
+The census recorded at main da7657ca7c (`python scripts/arch/census.py`, evidence
 `docs/rearchitecture/evidence/arch-census/be04adfc4079cfcde4a355c0d9f002b2a5ef0c7e.json`) and the ratchet
 (`WISEOWL_COBOL_ARCH_EDGES_RATCHET=1`, ArchitectureEdgesDriftTests.EveryProductDependency: Passed 1/1) deleted every
 census-only tolerated row naming PB2406 from `docs/rearchitecture/architecture-edges.json`: their uses are zero. The

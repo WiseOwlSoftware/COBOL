@@ -1,6 +1,6 @@
 # PB6776 - the witness killed Git for Windows' launcher, 2026-12-05 (branch notes-pb6769-plan-landed-note)
 
-**Recurrence.** merge f445befd86 bounced twice from the merge queue (runs 47522791777 and 47524435566), both on the job
+**Recurrence.** merge 67827fbe21 bounced twice from the merge queue (runs 47522791777 and 47524435566), both on the job
 "Windows script self-tests 1/2" and the same case of `scripts/selftests/spec/code_reads/test_code_reads.py`: "a read after
 its git has ended raises GitError naming the read", whose read was ANSWERED with the blob of `kb/Work/PB1.md`. The case
 was green on this host.

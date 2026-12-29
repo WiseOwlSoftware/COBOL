@@ -1,10 +1,10 @@
 ## An unresolved read fails the self-test; it is never keyed as the whole tree
 
-**Supersedes** the fix described in `2026-11-10-absolute-pathspec.md` (commit 3e6ca3eaab), which made every git path
+**Supersedes** the fix described in `2026-11-10-absolute-pathspec.md` (commit 508d8bca9f), which made every git path
 argument `repo_path` could not place inside the repository key the WHOLE tree. That addendum stays as the record of
 what was done; this one replaces its rule.
 
-**The owner (2026-11-10), on 3e6ca3eaab:** "This is a bad hack: anything that can't be resolved will count as the whole
+**The owner (2026-11-10), on 508d8bca9f:** "This is a bad hack: anything that can't be resolved will count as the whole
 tree changed. If it cannot be resolved, there is a problem/bug."
 
 **Why the fallback was wrong.** A self-test that runs git on a path outside the repository, or with a form the tracer
@@ -51,7 +51,7 @@ so it is exempt.
 was logged: 0 UNKEYED READ. 31 distinct git commands ran inside the real checkout, all `ls-files` (17 self-tests),
 `rev-parse` (4) or `--exec-path`, and every one is RESOLVED. No read of a git-ignored path. The one red,
 `inert_lane.py` ("scripts/gate.py no longer says `self.host.audits(_no_slot, …)`"), is red at the branch head
-dcbfdadcf3 without this change too. A static grep of scripts/ for magic pathspecs found `:(glob)` (devlog.py,
+0555586efb without this change too. A static grep of scripts/ for magic pathspecs found `:(glob)` (devlog.py,
 work.py), `:(exclude)` (arch/capture_oracle.py) and `:!` (orchestrator/coord.py), all modelled. The reviewer's probe,
 adapted: 21 pathspecs against real `git ls-files`. Each is keyed with git's match set under the key, or UNKEYED
 (`:(icase)`, `:(attr:…)`, outside, `../../x`); none is keyed narrower or constant.

@@ -1,6 +1,6 @@
 # PB6712: the 85 run-time messages re-probed, and the ratchet's 280 lines classified (2026-12-08)
 
-This file stands beside the note (CLAUDE.md rule 8). Wave 20262381 group D re-probed the note's open half on 473740036a.
+This file stands beside the note (CLAUDE.md rule 8). Wave 20262381 group D re-probed the note's open half on 3e6ae981d2.
 
 **Re-probe.** Nine COBOL-85 programs aimed at run-time messages a 1985 program can reach (a subscript out of range, a
 recursive CALL, a zero divisor with no SIZE ERROR phrase, CANCEL of an active program, a CALL with fewer and with more

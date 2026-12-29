@@ -5,7 +5,7 @@ overturned it, and each time the earlier ruling found that the 1985 words admit 
 not close by waiting. This file rules each one, by CLAUDE.md rule 1's order: the 1985 text where it controls, then
 what GnuCOBOL does, then a recorded determination. Nine are ruled here; one waits for a fix that decides it.
 
-Every citation below was run through `python scripts/spec/cite.py --check` on main `18a47958bf` and answered OK
+Every citation below was run through `python scripts/spec/cite.py --check` on main `5cf27b9806` and answered OK
 (`E:/COBOL-coord/scratch/my-20261115/b17-check/cites.py`: 32 OK, 0 not OK; the two SET and subscripting citations
 were checked beside it). The GnuCOBOL readings are of the 3.3-dev sources, `cobc/parser.y`, `cobc/field.c` and
 `libcob/reportio.c` (the 3.x branch), by line.
@@ -150,7 +150,7 @@ program with a GLOBAL report. It refers to that program's report when there is e
 when there is more than one. The report descriptions of a contained program are not counted against its
 container, and a container's GLOBAL report is not counted against a contained program that describes a report of
 its own. The 1985 text leaves the count open (`§1985:IV.4.3.8.1 SRL2.9`, `§1985:XIII.3.5.6 SR3`); GnuCOBOL counts
-per program." The sentence is what `CounterResolver.ReportOf` does (read on main `18a47958bf`: the enclosing
+per program." The sentence is what `CounterResolver.ReportOf` does (read on main `5cf27b9806`: the enclosing
 report description first, then `Reports.NearestInScope` over the visible reports, exactly one or `COBOL2729`).
 The GLOBAL case stands on `§1985:X.4.4.4 GR1` alone: GnuCOBOL gives a contained program no counter of a
 container's report. PB5800 closes when the entry is in the register.

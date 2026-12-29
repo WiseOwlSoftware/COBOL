@@ -1,6 +1,6 @@
 # PB5970 sighting (2026-12-10): five NIST file programs and AnalyzerBuildsOnce, PB6966's finisher gate
 
-Gate run `000001-20261210T094126Z` of `worktree-wf_12a71ea2-48a-7` (head 5122b6d19c, a clean merge of origin/main into the
+Gate run `000001-20261210T094126Z` of `worktree-wf_12a71ea2-48a-7` (head 77018d0ab3, a clean merge of origin/main into the
 PB6966 branch, whose change is one compile-time REWRITE length argument and no runtime I/O code) went RED with six HARNESS
 NON-OBSERVATIONs beside two real reds of the branch: NIST SQ217A, IC114A, SQ116A, SQ204A and SQ214A each TimedOut twice at
 120000 ms with 0.8-3.6 s of processor time, and `AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll`
@@ -9,7 +9,7 @@ TimedOut twice at 360000 ms. Every NIST stack the harness took has the run-unit 
 the 2026-12-08 sighting on kb/Work PB4398 caught live. Stacks: `TestResults/build-local/000001-20261210T094126Z/hung-stacks-*.txt`
 in that worktree (`hung-stacks-212016-104550305.txt` is SQ217A's first attempt). The gate held slot 2 of 3.
 
-The re-gate at head 2df1770a6f (run `000002-20261210T111900Z`, after the waiting slot queue of 41 min) fixed the branch's own two reds and
+The re-gate at head 9043a67e29 (run `000002-20261210T111900Z`, after the waiting slot queue of 41 min) fixed the branch's own two reds and
 went RED on SQ214A and SQ224A alone, each TimedOut twice at 120000 ms with 1.4-3.4 s of processor time; AnalyzerBuildsOnce passed.
 Of the 17 stack files that run took, every one taken of a NIST program (SQ205A, IC114A, SQ214A twice, SQ116A, SQ224A twice, SQ217A;
 SQ205A, IC114A, SQ116A and SQ217A then passed on their retry) has the run-unit thread inside `SidecarLockFiles.LockFileHolder.Rename`,

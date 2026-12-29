@@ -3,7 +3,7 @@
 Slice: XIV, XV, XVI and the 1989 amendment (Communication, Debug, Segmentation, intrinsic functions). Every figure is
 from `python E:/COBOL-coord/scratch/op1985/k/partition.py <worktree>` before and after, in this session.
 
-| | at main cbb60ae480 | after 17 tests |
+| | at main b4c7b84789 | after 17 tests |
 |---|---|---|
 | rows | 57 | 3 owed in stage 3, and 23 witnessed only by the seven non-portable tests (PB7024's residue) |
 | points | 142 | 137 |

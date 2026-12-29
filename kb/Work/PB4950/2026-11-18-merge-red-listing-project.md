@@ -1,7 +1,7 @@
 **2026-11-18: the merge group of pb4950-sweep went red on main's new src project (run 44281451776); fixed in the branch.**
 
-- **The red.** `EditionCiteOneDeciderDriftTests` built its Roslyn compilations from a fixed list of five src projects. Main merge 2daaf6f602
-  (2daaf6f602) added `src/WiseOwl.Cobol.Listing`, which `WiseOwl.Cobol.Compiler` references. The merged tree's Compiler reached a
+- **The red.** `EditionCiteOneDeciderDriftTests` built its Roslyn compilations from a fixed list of five src projects. Main merge defa90dc29
+  (defa90dc29) added `src/WiseOwl.Cobol.Listing`, which `WiseOwl.Cobol.Compiler` references. The merged tree's Compiler reached a
   reference the list never built, and `built[reference]` threw `KeyNotFoundException`. The branch's own gate could not see it:
   the project was not on the branch until the merge group merged main in.
 - **The root fix: no fixed list remains.**

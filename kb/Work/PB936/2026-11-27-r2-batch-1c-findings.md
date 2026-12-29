@@ -1,4 +1,4 @@
-## R2 batch 1c (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 1c (pin bf9fbd250518): 1 finding on this note
 
 ### `codegen-1--duplication--f1#4` (lead, unify, votes upheld/upheld/upheld)
 

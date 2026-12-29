@@ -1,7 +1,7 @@
 # Rulings on the reads of slices 1985-250 and 1985-251 (batch 23), and a correction to batch 22
 
 Written 2026-11-17 by the Mythos lane session (Claude Opus 5.5, main thread). Read pass 21: run wf_728e4fd8-03f of
-`coderead-1985/coderead-sample.js` on a compiler built at main 3c835b6dbd. These are the nine KEPT rows whose rule
+`coderead-1985/coderead-sample.js` on a compiler built at main 7bdfbe491e. These are the nine KEPT rows whose rule
 text changed when the printed folios XIII-30, XIII-31, XIII-54 and XIII-55 replaced the reconstruction (pull request
 1849). Reader: 9 CONFORMS. Refuter: 8 UPHELD, 1 DOUBTFUL (`1985-SR-XIII.3.20.3-4`). Every citation below answered
 `python scripts/spec/cite.py --check` OK in this session or in the refuter's run.

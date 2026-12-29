@@ -4,9 +4,9 @@ The resume unit of 2026-11-30 (third) decides the DECISION row `worktree-agent-a
 (report w20262179a-PB6219-report.md, DONE at 41d91cc18f, review round 1 FINDINGS R1-1).
 
 `worktree-agent-a59a4c5fbc48d5a8f` is ABANDONED, superseded by `worktree-wf_dd592772-57f-1`. Wave 20262221 A
-(report w20262221a-PB5575-report.md) cherry-picked all six of its commits onto d539651ccd. `git cherry -v
+(report w20262221a-PB5575-report.md) cherry-picked all six of its commits onto 75baeeb543. `git cherry -v
 worktree-wf_dd592772-57f-1 worktree-agent-a59a4c5fbc48d5a8f` shows three as patch-identical. The other three were
-re-applied over conflicts and carry the same subjects (48ee163e5f, 0d6a045abf, c4e56de18a). The same group then
-fixed R1-1 in e7eadc30fb: `Sr7ToLast` cites §2002:14.1.2 SR7–SR9 and `EditionPinnedCitationTests` pins all three
+re-applied over conflicts and carry the same subjects (ef6170a768, 4ea5d1a1da, 3bdd83536c). The same group then
+fixed R1-1 in 08dfb3ef51: `Sr7ToLast` cites §2002:14.1.2 SR7–SR9 and `EditionPinnedCitationTests` pins all three
 editions. Nothing on the abandoned branch is missing from the group branch, so PB6219 lands with the PB5575 group.
 Removing the old branch also clears the same-member collision that held PB5612's finisher (`OoExpansion.Expand`).

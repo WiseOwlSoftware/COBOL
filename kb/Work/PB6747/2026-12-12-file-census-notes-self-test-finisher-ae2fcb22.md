@@ -1,6 +1,6 @@
 ## PB6747 addendum (2026-12-12): a fleet self-test held off the processor for 120 s twice in a finisher's gate
 
-The finisher's gate of branch `worktree-agent-ae2fcb22f9da60a07` at head `2b889d1104` (run
+The finisher's gate of branch `worktree-agent-ae2fcb22f9da60a07` at head `e469eaad7c` (run
 `TestResults/build-local/000003-20261212T174017Z` in that worktree) went RED on one RepoDrift case. It is a HARNESS
 NON-OBSERVATION, not a value mismatch:
 

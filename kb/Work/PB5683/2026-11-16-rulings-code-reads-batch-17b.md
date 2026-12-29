@@ -1,7 +1,7 @@
 # Rulings on the top-up slice of read pass 17 (slice 1985-243, the four rows of pull request 1833)
 
 Ruled 2026-11-16 about 18:40 PST by the Mythos lane session (Claude Mythos 5.2). The slice read again, on a compiler
-built at main d8fd6772a3, the four KEPT rows whose fixes landed with pull request 1833 (kb/Work PB5805, PB5857,
+built at main e89acfa5ec, the four KEPT rows whose fixes landed with pull request 1833 (kb/Work PB5805, PB5857,
 PB5876, PB5878). Three agree (reader CONFORMS, refuter UPHELD): `1985-GR-X.5.1-4`, `1985-GR-XIII.4.8.4-5`,
 `1985-SR-VII.4.7.3-5`. One does not (`E:/COBOL-coord/scratch/coderead-1985/non-agreeing-243-243.json`). I ran the
 programs named below myself, with the tracked probe runner on the same compiler.

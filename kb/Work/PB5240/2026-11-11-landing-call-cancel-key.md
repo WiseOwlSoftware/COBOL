@@ -1,6 +1,6 @@
 **Landing (2026-11-11, wave 20262001 group B): the CALL, CANCEL and KEY sites; the SOURCE site remains.**
 
-Re-probed on the branch's base (97fd68855c): `CANCEL FUNCTION UPPER-CASE(N)` (c-func.cob), `ENABLE ... WITH KEY FUNCTION
+Re-probed on the branch's base (bc06213598): `CANCEL FUNCTION UPPER-CASE(N)` (c-func.cob), `ENABLE ... WITH KEY FUNCTION
 UPPER-CASE("pw")` (k1) and `DISABLE ... KEY FUNCTION REVERSE(WS-K)` (k2) each exit 65 with COBOL5506 at FUNCTION, at 85 and
 at 2023.
 

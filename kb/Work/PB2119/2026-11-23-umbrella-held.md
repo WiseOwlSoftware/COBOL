@@ -7,7 +7,7 @@ change, for two reasons.
    for example PB2155 to PB2162). Each of those is its own Delete wave, measured dead by the census. The note names no
    file and no member, so a group made of it alone has nothing to delete.
 2. **The owner's hold still stands** (`2026-11-15-owner-wait.md`). The program waits until the 2002 and 1985 inventories
-   read zero GAP. On this tree (base 6397510cab) `python scripts/spec/inventory_view.py --summary` reads
+   read zero GAP. On this tree (base 1672683863) `python scripts/spec/inventory_view.py --summary` reads
    `2002 ... 1161 GAP (1148 never adjudicated · 13 open) | 1985 3109 rules · 0 GAP`.
 
 `status: blocked` records the hold where `work.waiting_on` reads it, so the planner reports the note as waiting and stops

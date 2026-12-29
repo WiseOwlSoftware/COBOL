@@ -1,4 +1,4 @@
-# PB6643: the round-1 review leads of merge d1a3b8a791 are closed (2026-12-03, account 2's operator)
+# PB6643: the round-1 review leads of merge e6797a0920 are closed (2026-12-03, account 2's operator)
 
 These are the two non-blocking leads from the review of `pb6643-starved-nonobs-host` (lane-review-...-r1-432):
 

@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8). It lands the last shapes the note owns and closes it.
 
-- **Re-probe** (main 37d4ea00d6): `MOVE A TO PE` with PICTURE EDITING rules, `MOVE A TO FE` (`PIC +9.99E+99`), `MOVE A TO L1` (LOCALE), `MOVE "123" TO ME`,
+- **Re-probe** (main 94b6089809): `MOVE A TO PE` with PICTURE EDITING rules, `MOVE A TO FE` (`PIC +9.99E+99`), `MOVE A TO L1` (LOCALE), `MOVE "123" TO ME`,
   `MOVE ALL "5" TO ME` (2014), `MOVE A TO G.N1` for a leaf of a group used as a whole and `MOVE F2 TO G` were text, e.g.
   `G.N1 = CobolNum.FormatImage((long)(CobolNum.Store(A, 2, _P_3, CobolRounding.Truncation)), _P_3);`. Each probe's run output and the Roslyn IL of its
   assembly were identical before and after the change, at 2023, 2014 and 1985.
@@ -23,8 +23,8 @@ This file stands beside the note (CLAUDE.md rule 8). It lands the last shapes th
 - **Finding (not changed, behaviour-neutral):** at 2014, `MOVE ALL "5" TO FE` with `FE PIC +9.999E+99` displays `+5.000E-06`, from
   `ElementaryMoveConverter.FillNumber`'s 5 at scale 6 (`FormatFloatStore((Int128)(5L), 6, …)`, the text's value and the node's alike). Whether that is the value
   the fill rule gives a floating-point edited receiver is not adjudicated; it is worth one.
-- **Proof**: `python scripts/arch/compare_oracle.py --conversion --families Move --base 37d4ea00d6586d86bf3b545405e8856bb50c7c18` printed `=== ARCH-ORACLE: CONVERSION — 870 of
-  25821 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 37d4ea00d658, new b89010fd611a-dirty) ===`, exit 0.
+- **Proof**: `python scripts/arch/compare_oracle.py --conversion --families Move --base 94b6089809c40a2427dbd40a8630fc0beb6ddbdb` printed `=== ARCH-ORACLE: CONVERSION — 870 of
+  25821 cases moved their tree and/or C# text and nothing else: the Roslyn IL and the diagnostics are identical (baseline 94b6089809c4, new b89010fd611a-dirty) ===`, exit 0.
   `dotnet test tests/WiseOwl.Cobol.Tests.Conformance`: 31975 passed, 0 failed. `dotnet test tests/WiseOwl.Cobol.Tests.Unit`: 44650 tests, 0 failed after a clean build
   (the one red of the first run, `RecordedBuildPathTests`, was this session's scratch generator-output path recorded in a stale PDB). RepoDrift's
   `UnconvertedCSharp` tests: 2 passed, no count changed. New unit tests: `NumericMoveTests.TheEditedForms_AreMoveStatementNodes`,

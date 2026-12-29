@@ -1,6 +1,6 @@
 **2026-11-15, the registrar landing records-sample-pb5692: the crash is real at --std 2023, but it does not contradict the 2023 row this note names, so that row is not re-recorded or claimed.**
 
-The repro was re-run on that landing's build of main a9a9aa509b: `cobol.exe pos-sr9.cob --std 2023 --source-format fixed --run`
+The repro was re-run on that landing's build of main 5e23a7cf78: `cobol.exe pos-sr9.cob --std 2023 --source-format fixed --run`
 ends `Unhandled exception: System.ArgumentOutOfRangeException ... at WiseOwl.Cobol.CodeGen.SetEmitter.EmitSet(BoundSetConditions set)
 in ...SetEmitter.cs:line 396`, rc=1, and the same at `--std 2002` (the line is 396 on this head, 391 when the note was filed).
 

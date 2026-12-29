@@ -4,7 +4,7 @@
 verdicts) and the owner's decisions 1-16 (§1.1) except decision 15, whose order §8 replaces, and replaces its order of work (§8) and its slices (§13) for COBOL-85:
 the 85 suite's unit is the 1985 catalog's row; four denominators are measured first; one pilot runs end to end; tests clear
 mechanically where two compilers agree. Revision 3's figures, measured on
-main at 16dde4fbd by the scripts in `E:/COBOL-coord/scratch/pb4614/`, stand in §2-§7 as that revision's measurement, and
+main at 24f07200e by the scripts in `E:/COBOL-coord/scratch/pb4614/`, stand in §2-§7 as that revision's measurement, and
 revision 4's own are in §2's first paragraph and PB6046.
 
 ## 1. The direction and the decisions
@@ -60,9 +60,9 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 15 | The pilot (S3) runs after S5-S8 and before the coverage-point catalog, and sets its scope. **Superseded by revision 4** (kb/Work PB6046): the pilot runs after Stage 0's measurements, which include the 1985 point catalog | §8 |
 | 16 | The tool slices (generator, point extractor, NIST crosswalk) may start now as pilot work; the GAP rise they cause is reported as newly measured scope, not regression | §4.1, §8 |
 
-## 2. What exists (main at 16dde4fbd)
+## 2. What exists (main at 24f07200e)
 
-**Revision 4's measurement (main 354f509a37, kb/Work PB6046).** 11,098 tests (against 6,323 below) and 5,329
+**Revision 4's measurement (main 670af9df1a, kb/Work PB6046).** 11,098 tests (against 6,323 below) and 5,329
 Wise Owl diagnosis files (3,370). The 1985 catalog holds 3,109 rows (GR 1,861, SR 874, FMT 213, RV 91, AR 70), all closed;
 2,624 tests in 293 `cases/<clause>@1985-<Name>/` folders name one, 43 of them cleared. By row: 46 have a suite test,
 1,973 only an uncleared accepted test, 325 only a refusal test, 647 no test header naming them, 113 a derivation, 5

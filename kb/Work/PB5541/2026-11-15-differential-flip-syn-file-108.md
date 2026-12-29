@@ -1,11 +1,11 @@
 # 2026-11-15 - the nightly's one differential flip, syn_file:108, is PB5541's intended refusal
 
-**What flipped.** Nightly run 43734875156 at main ce6aa65082 (the GnuCOBOL differential, 1,323 cases) reported one
+**What flipped.** Nightly run 43734875156 at main e9820b2edb (the GnuCOBOL differential, 1,323 cases) reported one
 per-case flip: `syn_file:108` (the corpus group titled "Duplicated FD"), `WE_ACCEPT_THEY_REJECT -> AGREE_REJECT`. Our
 diagnostic is COBOL4250 at the second FD (`prog.cob(14,8): error COBOL4250`, line 26 of the run's `gnucobol.log`).
 GnuCOBOL rejects the case, so the verdict moved from "we accept, they reject" to "both reject".
 
-**Why it is PB5541's intended effect.** kb/Work/PB5541.md landed at a323e3d0f0 on 2026-11-14: `DescriptionRepeated`
+**Why it is PB5541's intended effect.** kb/Work/PB5541.md landed at e298a367ed on 2026-11-14: `DescriptionRepeated`
 refuses a second FD or SD of one file-name under COBOL4250 at both arms of `BindFileSection`. The manifest row
 (`tests/external/gnucobol-verdict-baseline.tsv`) predates that fix and still recorded the old acceptance. The
 compiler is right; the row was stale. The case is a duplicate FD of one file-name, the shape PB5541 refuses.

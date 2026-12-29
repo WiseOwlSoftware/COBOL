@@ -1,6 +1,6 @@
-## 2026-11-11: merge 7fa42203d1 removed from the merge queue on `checks_timed_out` with every job green (class (e), GitHub's runners)
+## 2026-11-11: merge 6e4044c66c removed from the merge queue on `checks_timed_out` with every job green (class (e), GitHub's runners)
 
-merge 7fa42203d1 (branch `spec-2002-catalog`, head 4ea15b1c43, kb/Work PB5256) was removed from the merge queue at
+merge 6e4044c66c (branch `spec-2002-catalog`, head b597040fb2, kb/Work PB5256) was removed from the merge queue at
 20:08:06Z, sixty minutes after it entered, with the reason `checks_timed_out`. No job failed.
 
 What GitHub recorded (read 20:30Z to 20:35Z):
@@ -9,7 +9,7 @@ What GitHub recorded (read 20:30Z to 20:35Z):
   `ci-gate`, the one required check, is not among them: the job never started.
 - The matrix jobs started at 19:28:47Z, 16 minutes after `changes` completed at 19:12:29Z.
 - At 20:32Z the run still read `in_progress`, and `actions/runs/43084093039/jobs` answered 502 or 504 on five reads.
-- Run 43084616737 (merge 1f82496b1e stacked on that same merge commit) completed `success`.
+- Run 43084616737 (merge a6040fc877 stacked on that same merge commit) completed `success`.
 - The three live runs at 20:32Z (43093640955, 43093642718, 43094625899) showed jobs whose limits are 15 and 20 minutes
   reading `in_progress` 24 minutes after their 20:08:47Z start. githubstatus.com read "All Systems Operational".
 

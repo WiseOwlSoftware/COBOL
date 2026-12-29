@@ -4,7 +4,7 @@ The 484 open units of SQ101M to SQ303M (407 under no ANSI-REFERENCE, 6 OBSOLETE 
 468 to `rows`, 16 `excluded` (`ccvs-scaffolding`). Design §6.3 carries the paragraph "Stage 4, tenth step: the Sequential I-O
 module".
 
-**Re-probe** (main 0dbb0bb1af). `crosswalk.py`: `=== CROSSWALK 85: 5376 of 6685 ISO-language units owed (6896 units in 459
+**Re-probe** (main 4b588360b9). `crosswalk.py`: `=== CROSSWALK 85: 5376 of 6685 ISO-language units owed (6896 units in 459
 programs: mapped 2571, ambiguous 2285, unmapped 1823, excluded 217; 6 unenumerated sites) ===`; open units by module NC 2,400,
 IX 517, SQ 484, SG 345, DB 219, IC 92, OB 51. The group's root file, ST301M.json, holds only FIPS flags (`fips-pub-21-1`) and
 does not change.
@@ -35,7 +35,7 @@ SQ229A READ-TEST-01; each gains §1985:VII.1.3.5. A procedure that reads no stat
 **Refuter.** A second extraction sharing no code with the adjudicator: 484 checked, 0 refuted. Controls: rows swapped for
 another proposal's, 484 of 484 refuted; one row dropped, 484 of 484; disposition flipped, 484 of 484. The adjudicator, refuter
 and controls are `E:\COBOL-coord\scratch\findings-train-20261209T231843Z\sq_adjudicate.py`, `sq_refute.py` and
-`sq_perturb.py` (scratch, as the earlier tranches' were; run on the base tree 0dbb0bb1af); `dump.txt` lists every unit's region,
+`sq_perturb.py` (scratch, as the earlier tranches' were; run on the base tree 4b588360b9); `dump.txt` lists every unit's region,
 statements and row count. Given the first application's proposals, the refuter refuted exactly the 7 units R1-1 changed.
 
 **Result** (`crosswalk.py`): `=== CROSSWALK 85: 5358 of 6669 ISO-language units owed (6896 units in 459 programs: mapped 3039,

@@ -2,7 +2,7 @@
 
 Owner 2026-11-20: "We should create a test case or golden or whatever appropriate for each new requirement. Compile it using
 1985 and determine the current status." Workflow wf_10563339-8c6: 14 slices of the measured holes (Appendix C excluded), an
-Opus reader and a Sonnet refuter each, compiler at main 9501583f5c; records E:/COBOL-coord/scratch/prose85/out/, drafted goldens
+Opus reader and a Sonnet refuter each, compiler at main 4d5c70266d; records E:/COBOL-coord/scratch/prose85/out/, drafted goldens
 E:/COBOL-coord/scratch/prose85/work/<slice>/goldens/ (271 files, `rules: [TBD-1985-PROSE <locator> s<n>]` until the PR rows exist).
 
 198 sentences: RESTATES an existing row 45 (4 overturned by the refuter to TESTED/CONFORMS, each owed its own golden),

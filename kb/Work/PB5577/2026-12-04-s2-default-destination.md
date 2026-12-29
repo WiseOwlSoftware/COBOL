@@ -1,6 +1,6 @@
 **2026-12-04, implementer wave 20262322 (group A): stage S2 of docs/rearchitecture/DESIGN-validate-facility.md landed (DEFAULT, DESTINATION, GR9, GR10).**
 
-Re-probe at the base (37a9122e74 plus the PB5580 replay): every DEFAULT and DESTINATION clause drew COBOL1708, so a 2002 program using
+Re-probe at the base (22c2f06b79 plus the PB5580 replay): every DEFAULT and DESTINATION clause drew COBOL1708, so a 2002 program using
 stage two did not compile (`dest1.cob`, EXIT 65).
 
 What S2 builds, from §2002:13.16.16, §2002:13.16.17 and §2002:14.8.46.3:

@@ -7,7 +7,7 @@ and it comes before the operand binder is extracted (step 9, PB6699) so that typ
 The note's Target stands as written. What the design adds:
 
 - **Wave kind:** unify.
-- **Sites** (read at main 232d52a654, 2026-12-02):
+- **Sites** (read at main 64c475a999, 2026-12-02):
   - `src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs:3199-3268` (`ReportSectionBinder.BareReferenceOf`, `ReportSectionBinder.IsParenthesized`, `ReportSectionBinder.ScreenSourceOperandParens`, `ReportSectionBinder.IdentifierOperandOf`)
   - `src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs:207-230` (`SetIndexBinder.Cobol85AmountRefusal`)
   - `src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs:542-565` (`SearchAllFormat2Rules.SoleDataReference`)

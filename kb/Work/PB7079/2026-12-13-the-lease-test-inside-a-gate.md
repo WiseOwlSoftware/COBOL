@@ -1,6 +1,6 @@
 # PB7079 — the lease's own self-test was red inside a gate: it took its caller's environment for an empty one
 
-**What happened.** The fourth gate of the second integration (run 000004-20261214T025721Z at 7dfe4c313d) ran every
+**What happened.** The fourth gate of the second integration (run 000004-20261214T025721Z at a9d4a04cee) ran every
 test host green (Conformance 31,108 of 31,108, Unit 46,173 of 46,173, RepoDrift 351 of 351, Characterization 39 of
 39) and 155 of 156 self-tests, and ended RED on `scripts/selftests/worktree_lease/test_lease.py`:
 `FAIL its release gives the lease back and the environment with it` (12 cases, 59 expectations, 1 failed). The file

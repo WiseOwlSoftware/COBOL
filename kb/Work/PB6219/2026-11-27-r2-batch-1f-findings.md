@@ -1,4 +1,4 @@
-## R2 batch 1f (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 1f (pin bf9fbd250518): 1 finding on this note
 
 ### `procedure-binding-3--code--f1#3` (defect, defect-for-fix-lane, votes upheld/upheld/upheld)
 

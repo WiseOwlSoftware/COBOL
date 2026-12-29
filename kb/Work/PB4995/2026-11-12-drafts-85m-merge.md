@@ -3,7 +3,7 @@
 `git merge origin/main` stopped on an add/add conflict in
 `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-5.{cob,out}`. Both sides had added a witness
 for `1985-GR-VI.6.3.1.2-5` under the name `place_witnesses.py` gives it (`test_id`). Main's test came from the PB5122
-landing (the WIP checkpoint d4f8042e2a, merged with witnesses-85n, merge 3f871bf080). PB5122 placed the slice-04 draft as a
+landing (the WIP checkpoint e8bdf0395e, merged with witnesses-85n, merge d201500fee). PB5122 placed the slice-04 draft as a
 witness of its fix. This branch's test was the draft-85m draft.
 
 **Both expected outputs follow the text.** I checked every line of each program against `§1985:VI.6.3.1.2 GR5`, checked
@@ -35,5 +35,5 @@ test-refs names main's test. The six mismatches and the notes filed for them are
 
 **Left uncovered (a finding against main's test, not a defect).** No conformance test exercises GR5's function-identifier
 sentence at 85: no alphanumeric function as identifier-1 of a class condition. The branch's dropped draft did, and it
-ran MATCH on abcdb57fd5. Its text is in `E:/COBOL-coord/scratch/draft-85m/`. Adding it needs either a second-test name
+ran MATCH on 0131f49265. Its text is in `E:/COBOL-coord/scratch/draft-85m/`. Adding it needs either a second-test name
 in `place_witnesses.py` or an extension of main's test by its owner.

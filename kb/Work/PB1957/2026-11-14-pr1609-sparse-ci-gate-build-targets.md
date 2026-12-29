@@ -1,11 +1,11 @@
-## 2026-11-14: merge f7265035da bounced because `ci-gate`'s sparse checkout left out a file `test_population.py` reads (class (e), GitHub's runners)
+## 2026-11-14: merge d04a6ee974 bounced because `ci-gate`'s sparse checkout left out a file `test_population.py` reads (class (e), GitHub's runners)
 
-merge f7265035da (branch `worktree-wf_52dcfb9a-25b-1`, landed head 51f0d07b03; kb/Work PB5163's group, which carried
+merge d04a6ee974 (branch `worktree-wf_52dcfb9a-25b-1`, landed head 4eeaf25af9; kb/Work PB5163's group, which carried
 PB5230) failed merge-group run 43552030404 in job `ci-gate`, step "The shards' union is exactly the discovered
 population". Every shard passed. Each `test_population.py check` call died with `FileNotFoundError:
 .../scripts/build_targets.json` (`scripts/test_population.py` line 106, `GATED_ASSEMBLIES`, which PB5230's review R1-4
-made read the targets file at import), so every assembly on both OSes read POPULATION MISMATCH. merge dab7194ff2 and merge 2348dd85d4, queued
-behind it, failed the same way and re-ran once GitHub ejected merge f7265035da.
+made read the targets file at import), so every assembly on both OSes read POPULATION MISMATCH. merge 69a7dc4575 and merge eb2d15500d, queued
+behind it, failed the same way and re-ran once GitHub ejected merge d04a6ee974.
 
 Why no local run saw it: `ci-gate` checks out only its sparse list, and the local gate runs on a whole tree. The audit
 that models the list, `scripts/sparse_checkout.py`, followed a Python script's imports but not the files it reads by a

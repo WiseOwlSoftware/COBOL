@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#InheritSignWalk",
  "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/g2-sign-cd-record-precedence; conformance:cases/13.16.50@2002-SIGN-clause/2002-GR-13_16_50_3-3",
- "notes": "§2002:13.16.50.3 GR3 in a CD record: S3 SIGN LEADING wins over the group TRAILING SEPARATE: length 3, trailing \"12\", sign on the leading digit (GR5a), value -12. Run with the pinned compiler (tree 808b8b107f) at --std 2002: output equals the derived golden. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritSignWalk (the usage and sign inheritance walks moved off DataBinder.cs into DescriptionInheritance.cs (kb/Work PB6465); the same member, re-sited)"
+ "notes": "§2002:13.16.50.3 GR3 in a CD record: S3 SIGN LEADING wins over the group TRAILING SEPARATE: length 3, trailing \"12\", sign on the leading digit (GR5a), value -12. Run with the pinned compiler (tree 467efb70ed) at --std 2002: output equals the derived golden. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritSignWalk (the usage and sign inheritance walks moved off DataBinder.cs into DescriptionInheritance.cs (kb/Work PB6465); the same member, re-sited)"
 }

@@ -8,7 +8,7 @@ The R1-3 fix (the beside file `2026-11-18-listing-step-2-review-r1.md`) validate
 `FormatsProblem(value, _formats)` and the `Formats` accessor asks `FormatsProblem(_outputBase, value)`, each against the OTHER property's value at
 the moment it runs. So `request with { OutputBase = null, Formats = Text | Html }` is read in the order written: the formats are set (and checked)
 against the OLD output base, then the output base is set. A request that changes both together (standard output, which takes one format, and two
-formats) is refused or accepted by the order of the two assignments, not by the request it builds. Read on origin/main abda335fb0: lines 32 and 45
+formats) is refused or accepted by the order of the two assignments, not by the request it builds. Read on origin/main 945f87c11c: lines 32 and 45
 are exactly this; the constructor (line 26-28) checks the pair once, with both values, and is order-free. No caller changes both in one `with` today
 (the lead's own statement; not re-searched).
 

@@ -1,7 +1,7 @@
 # PB5970 addendum (2026-12-01): AnalyzerBuildsOnce timed out twice with the host 100% busy
 
 **Source:** gate run `TestResults/build-local/000002-20261201T111204Z` of worktree `train-20261201T102651Z` (the review-findings
-finisher of PB6592's train), head `4b9a730f8e`, gate slot 2 of 3. The branch changes `.github/workflows/nightly.yml`, CI shard
+finisher of PB6592's train), head `6a76cc9a48`, gate slot 2 of 3. The branch changes `.github/workflows/nightly.yml`, CI shard
 counts, `tests/_shared/test-weights.json`, the one-leg declaration and docs; no runtime or analyzer source.
 
 - RepoDrift `AnalyzerBuildsOnceDriftTests.OneReleaseBuild_BuildsTheAnalyzerOnce_AndASecondNotAtAll`: the Release build of the

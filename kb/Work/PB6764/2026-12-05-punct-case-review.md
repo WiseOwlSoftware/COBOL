@@ -1,6 +1,6 @@
 # PB6764 addendum (2026-12-05): the last 57 rows are read, 15 Markdown repairs, a kept-hyphen rule; 2002 `--require-zero` passes
 
-**What was read.** Every row the diff left for a reader at 0a15cb5e61: PUNCT 40, CASE 5, LIKELY-ERROR 10 and UNEXPLAINED
+**What was read.** Every row the diff left for a reader at 8b33169543: PUNCT 40, CASE 5, LIKELY-ERROR 10 and UNEXPLAINED
 2, 57 rows on 43 pages. Workflow wf_d34bf03b-6a9 ran Opus readers on the page rendered by `render-spec-page.py --edition
 2002`, with one Opus refuter on every MD-ERROR. The harness is `E:/COBOL-coord/scratch/prp-punct/`.
 

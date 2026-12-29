@@ -1,7 +1,7 @@
 # PB5970 addendum (2026-12-03): a PlatformAssumptionTests child printed nothing in 120 s, host 100 % busy
 
 **Source:** gate run `TestResults/build-local/000002-20261203T051056Z` of worktree `train-20261203T043632Z` (review-findings
-finisher, round 1), head `d9842be662`; log `E:\COBOL-coord\scratch\findings-train-20261203T043632Z\gate1.log`.
+finisher, round 1), head `8edd49c2bd`; log `E:\COBOL-coord\scratch\findings-train-20261203T043632Z\gate1.log`.
 
 - Unit `PlatformAssumptionTests.ConnectToTheKilledListenersSocketFileFails`: `HARNESS NON-OBSERVATION — no stdout line from
   'dotnet ' within 120000 ms`; the child had used 1.4 s of processor time, the host (32 logical processors) 100 % busy across

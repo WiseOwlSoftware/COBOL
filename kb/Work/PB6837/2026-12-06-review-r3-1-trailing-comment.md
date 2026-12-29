@@ -2,7 +2,7 @@
 
 This file stands beside the note (CLAUDE.md rule 8); the note is unchanged.
 
-**Found by:** the round-3 review of pb-nightly-green, a non-blocking lead. The branch landed as merge b645dfbe48 without this fix,
+**Found by:** the round-3 review of pb-nightly-green, a non-blocking lead. The branch landed as merge 471c068465 without this fix,
 because every gate on the host was waiting on its toolchain bump.
 
 **The defect:** `ci_workflow.jobs` collected every comment before a job key as that job's banner. A comment indented as

@@ -1,4 +1,4 @@
-## R2 batch 3b (pin 8b1cc81d2a61): 1 finding on this note
+## R2 batch 3b (pin bf9fbd250518): 1 finding on this note
 
 ### `data-binding-1--architecture--f1#2` (finding, extract, votes upheld/upheld/upheld)
 

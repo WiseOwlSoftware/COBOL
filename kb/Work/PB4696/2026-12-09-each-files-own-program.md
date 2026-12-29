@@ -3,7 +3,7 @@
 The reader lead of the Sort-Merge and Source Text Manipulation tranches is fixed at its root: `crosswalk.parse_program` read
 a chain file whole.
 
-**Re-probe** (main 795bd4d94a). ST101A.cob is 1,128 lines holding three separately compiled programs, `END PROGRAM ST101A.`
+**Re-probe** (main 68b2c068bc). ST101A.cob is 1,128 lines holding three separately compiled programs, `END PROGRAM ST101A.`
 at line 576 and `END PROGRAM ST102A.` before ST103A; ST102A.cob and ST103A.cob are corpus files of their own. 50 files hold
 more than one PROGRAM-ID: in 38 every later program is a corpus file of its own (ST, SM, RL, IX, IC1xx, OBIC1A, OBSQ3A,
 SQ202A), in 7 the later program has no file (IC222A to IC227A and IC237A: the IC222A-1 its first program calls), and in 5

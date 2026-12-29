@@ -1,4 +1,4 @@
-## Review r1 of the landed fix (merge ae8da85139, 3f944f1c02): a basis of neither legal form, fixed
+## Review r1 of the landed fix (merge 9e238e8e32, 248165cfaa): a basis of neither legal form, fixed
 
 Review r1 (E:/COBOL-coord/scratch/review-pb6131-r1.jsonl) arrived after the branch had landed:
 

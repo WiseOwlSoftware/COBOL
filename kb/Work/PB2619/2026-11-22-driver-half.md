@@ -1,6 +1,6 @@
 ## 2026-11-22 — wave 20262135 (C): the driver half landed; PB2619 is closed
 
-**Re-probe (pin 3da1a1939b):** the CLI half (2026-11-21, wave 20262133) stood: `--std`'s spellings, error text, help
+**Re-probe (pin cb054a85a2):** the CLI half (2026-11-21, wave 20262133) stood: `--std`'s spellings, error text, help
 default and listing default read `EditionInfo.All`, `EditionInfo.Latest` and `EditionInfo.RequiresSourceListing`. What
 remained was the driver boundary: `CompilerDriver.Options` carried `int DialectLevel = 2023` and `bool Permissive = false`,
 the driver's own default edition, and `CliOptions` carried the same two loose values.

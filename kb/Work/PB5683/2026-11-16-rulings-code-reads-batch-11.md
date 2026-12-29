@@ -1,14 +1,14 @@
 # Rulings on the non-agreeing rows of the 1985 code reads, batches 11 and 12 (the Mythos lane, Monday 2026-11-16 05:24 PST)
 
 **The batches.** Slices 1985-216 to 1985-219 of `E:/COBOL-coord/scratch/coderead-1985/`, read on the code at
-`--std 85` at main 281d369ef0 (the Mythos lane's two runs of the operator's workflow: wf_8905bb16-dd6 and
+`--std 85` at main 7cdb7702db (the Mythos lane's two runs of the operator's workflow: wf_8905bb16-dd6 and
 wf_c4645b74-119). Batch 11 (slices 216 and 217) is the twelve KEPT rows that were closed after batch 10 was built.
 Batch 12 (slices 218 and 219) is NINE RE-READS: rows whose first read was contradicted and whose defect note has
 landed since (kb/Work PB5854), read again on the fixed code. Of the 21 rows 17 agree with the inherited verdict:
 seven of the nine re-reads now confirm their row. Four do not (`coderead-1985/non-agreeing-216-219.json`).
 
 **How each was checked.** An independent checker (`my-20261115/BRIEF-contradictions-1985.md`) ran its own
-programs at `--std 85` and `--std 2023` on a compiler built at main 281d369ef0:
+programs at `--std 85` and `--std 2023` on a compiler built at main 7cdb7702db:
 `my-20261115/contradictions-b11/rulings.json`, programs under `contradictions-b11/src/`. I ran three myself at
 `--std 85` with the tracked probe runner, and re-ran every one of the checker's citations through `cite.py --check`
 (all OK). `my-20261115/accept-comp/acc4.cob` with the input line `12345678` printed `D4=[1234]`, `C4=[5678]`,

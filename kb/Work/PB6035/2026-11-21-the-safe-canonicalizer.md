@@ -23,7 +23,7 @@ Every point of "The fix owed" is built, in `scripts/spec/citation_rewrite.py` (t
   A tail written right after another clause's citation is that clause's (`§2023:6.1 3) a)` is not the `3) a)` of
   §2023:8.4.6.2.1). A test's own string literal and a generated file are never rewritten by themselves.
 
-**Proof on the three breakages.** The base's `canonicalize_line` (HEAD 4afb6ba738, run from a scratch copy) still
+**Proof on the three breakages.** The base's `canonicalize_line` (HEAD 6ca2f94742, run from a scratch copy) still
 writes `SR12a2.)`, `(ISO §2023:14.9.40.3 SR14e"` and `GR9 {arm}))` for the three planted lines. The new self-test
 (`scripts/selftests/spec/citation_rewrite/test_citation_rewrite.py`, 9 cases) plants each and passes.
 

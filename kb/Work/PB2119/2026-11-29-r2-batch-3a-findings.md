@@ -1,4 +1,4 @@
-## R2 batch 3a (pin 8b1cc81d2a61): 2 findings on this note
+## R2 batch 3a (pin bf9fbd250518): 2 findings on this note
 
 ### `preprocessor-1--architecture--f2#7` (finding, delete, votes upheld/upheld/upheld)
 

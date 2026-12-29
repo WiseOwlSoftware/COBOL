@@ -1,21 +1,21 @@
-## Step 7b-2, review round 1: four findings, each fixed at its root (commit 01facbcf03)
+## Step 7b-2, review round 1: four findings, each fixed at its root (commit 1e2e30d981)
 
-The review of branch `listing-step-7b-2` at 497316c41e (`review-listing-step-7b-2.jsonl`). One line each, the fix and the commit
-(`01facbcf03`); the design's corrections are in `DESIGN-listing.md` 6.7.1 ("Step 7b, as built").
+The review of branch `listing-step-7b-2` at dccb81d9d9 (`review-listing-step-7b-2.jsonl`). One line each, the fix and the commit
+(`1e2e30d981`); the design's corrections are in `DESIGN-listing.md` 6.7.1 ("Step 7b, as built").
 
 - **R1-1 (blocking), an index-name's store and a whole table's store printed Read:** a store position stands at a SITE, a `Place` or a
   `SetIndexTarget`; `BoundStores.StorePositionsOf` asks every site the tree holds (`Reach.IndexTargets`) and every site the table linked, so an
   unlinked store is seen and the pairing is red; `ExpressionBinder.IndexTargetOf`, `BoundSearch.VaryingIndex` and the linking
   `ReferenceResolver.WholeTable` link them; INITIALIZE's dynamic-table arm now records its occurrence; `ReferenceStoreKindDriftTests` shows both
-  links red by mutation (01facbcf03).
+  links red by mutation (1e2e30d981).
 - **R1-2 (blocking), the CALL graph was empty for a 1985 program:** literal-1 of CALL and CANCEL is a `lit`-labelled reference slot of the
   grammar, recorded by `CallBinder.RecordProgramName` as an occurrence of the program it reaches by §2023:8.4.6.3 SR1 to SR3
   (`BinderDriver.ProgramsVisibleFrom`) or of the new `ExternalProgram` entry of that name; `ListingCallGraphTests` holds the edges to a contained
-  and an external program at `--std 85` (01facbcf03).
+  and an external program at `--std 85` (1e2e30d981).
 - **R1-3 (lead), no listing asked, entry lookup done:** every funnel records a data item through `SymbolTable.RecordData`, which asks the entry
-  only when the group records references; a source scan holds it (01facbcf03).
+  only when the group records references; a source scan holds it (1e2e30d981).
 - **R1-4 (lead), a copy member sorted by its raw text:** its key is `TextInclusion.MemberFold`, `CobolNames.UpperFold` of its text-name
-  (01facbcf03).
+  (1e2e30d981).
 
 **Decisions recorded here (rule 3):**
 

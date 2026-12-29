@@ -1,7 +1,7 @@
 # PB7145: a self-test that stages the generator project did not stage the repository's targets file
 
 Found by the pre-check of the fourth landing-pipeline integration (`python scripts/gate.py --audits-only` at
-c3028b1526), before the gate:
+acd1f1565e), before the gate:
 
     self-test scripts/test_held_analyzer_output.py: RED (exit 1)
       FAIL  the generator project builds from a scratch copy

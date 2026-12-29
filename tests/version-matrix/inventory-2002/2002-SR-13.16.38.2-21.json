@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/EditingPhraseAnalyzer.cs#ValidateEditing",
  "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-sign-currency-forms; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-sr21-plus-in-middle; conformance:cases/13.16.38@2002-PICTURE-clause/2002-SR-13_16_38_2-21",
- "notes": "'+' leftmost and '-' rightmost are accepted: +99 and 99- edit -5 to '-05' '05-' and 5 to '+05' '05 ' (Table 9). (§2002:13.16.38.2 SR21, in a record under an OUTPUT CD; --std 2002 on the pinned build 808b8b107f printed the derived .out and refused the violating form with COBOL1935)."
+ "notes": "'+' leftmost and '-' rightmost are accepted: +99 and 99- edit -5 to '-05' '05-' and 5 to '+05' '05 ' (Table 9). (§2002:13.16.38.2 SR21, in a record under an OUTPUT CD; --std 2002 on the pinned build 467efb70ed printed the derived .out and refused the violating form with COBOL1935)."
 }

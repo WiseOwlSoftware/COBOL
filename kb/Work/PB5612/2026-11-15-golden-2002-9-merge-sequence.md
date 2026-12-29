@@ -2,7 +2,7 @@
 
 Row added: `2002-GR-14.8.23.3-6`.
 
-The writer of g2002u-14-8-23-merge found it, and the integrator re-ran it on a Debug build of main 253ba16302. The repro is
+The writer of g2002u-14-8-23-merge found it, and the integrator re-ran it on a Debug build of main 9a58c96fd0. The repro is
 `E:/COBOL-coord/scratch/gl2002/integrate-9/repro/merge/g2mrg6n-normal-completion.cob`, copied from
 `gl2002/lane1/out/g2002u-14-8-23-merge/repro/`. It is `MERGE ... USING M-A M-B GIVING G-OUT` with M-A out of KEY order, under
 `>>TURN EC-SORT-MERGE-SEQUENCE EC-I-O CHECKING ON`, with a USE procedure for EC-SORT-MERGE-SEQUENCE that ends normally (no RESUME).

@@ -1,4 +1,4 @@
-## R2 batch 1b (pin 8b1cc81d2): the filer and the collector matched upheld findings to notes of other mechanisms, and merged unlike findings
+## R2 batch 1b (pin bf9fbd250): the filer and the collector matched upheld findings to notes of other mechanisms, and merged unlike findings
 
 `file_census_notes.py --r2` over batch 1b's collected.json repeated the 1a defect, and the collector's own "already tracked" bucket held more of it. Each item below was checked against the matched note's title and sites.
 

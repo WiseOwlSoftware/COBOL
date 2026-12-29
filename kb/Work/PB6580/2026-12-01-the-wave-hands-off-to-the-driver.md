@@ -2,7 +2,7 @@
 
 Fourth mechanism, the last one the third addendum left open ("the rolling wave still reviews a DONE branch in-wave").
 
-**Re-probe (this tree, 14b066aac5).** `wf_rolling_wave.js` line 526 ran `if (r.finished) r = await reviewed(g, r)`: a DONE
+**Re-probe (this tree, 5a3fd52406).** `wf_rolling_wave.js` line 526 ran `if (r.finished) r = await reviewed(g, r)`: a DONE
 return was reviewed in the group's slot, its FINDINGS answered by the wave's own review finishers up to
 `review_fix_rounds`, and a same-file successor waited for that loop (`settled`). The review lane's `plan_review` waited
 `REPORT_GRACE_MIN` (5 min) on every fresh report for a wave reviewer that might be coming, and the survey and the planner

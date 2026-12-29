@@ -1,7 +1,7 @@
 # PB5970 addendum (2026-12-10): the console-listing "text" case timed out in one gate; the branch reaches no console path
 
 **Source:** gate run `TestResults/build-local/000011-20261210T051143Z` of worktree `worktree-wf_b4c2565d-c5e-10` (finisher after a
-merge of origin/main), head `28b6cd71c9`.
+merge of origin/main), head `8be8362f55`.
 
 - Conformance `WindowsConsoleDeviceTests.The_cobol_commands_listing_on_the_console_shows_its_characters_as_themselves(format: "text")`:
   `TimeoutException: the pseudoconsole child did not finish within 120000 ms` (`WindowsPseudoConsole.Run`, line 188), at
