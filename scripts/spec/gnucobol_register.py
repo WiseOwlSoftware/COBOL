@@ -5,7 +5,7 @@
     python scripts/spec/gnucobol_register.py --write                     # the registers, from the records
     python scripts/spec/gnucobol_register.py --list [--json] [--top N]   # each record with the tests that show it, and the summary
 
-A RECORD is `kb/GnuCOBOL/records/<id>.md`: one departure of GnuCOBOL from the standard, one crash or one missing feature. Its
+A RECORD is `conformance-suite/gnucobol/records/<id>.md`: one departure of GnuCOBOL from the standard, one crash or one missing feature. Its
 frontmatter is read by `work.parse_frontmatter`, the reader of the work register, and a paragraph added to a record is a file
 in the folder of its id (`work.read_notes`). `KEYS` is every key a record may have:
 
@@ -28,7 +28,7 @@ COBOL does with the same program, the place in GnuCOBOL's source, the state of t
 block is longer than `MAX_FENCE_LINES`: the text of GnuCOBOL's own test suite is under the GPL and is not kept here. A record
 that turns out to be no fault, or whose fault another record holds, is deleted.
 
-THE REGISTERS `kb/GnuCOBOL/<edition>.md` are written from the records alone (`render`), each complete for its edition: a fault of
+THE REGISTERS `conformance-suite/gnucobol/<edition>.md` are written from the records alone (`render`), each complete for its edition: a fault of
 several editions is one record and stands in several registers. `--check` refuses a register that is not what the records give.
 
 THE LINK is written in one place, the failing test's measurement (`defects`, conformance-suite/harness/measurements.py,
@@ -224,7 +224,7 @@ def edition_problems(it: dict) -> list[str]:
     missing = work_editions.cited(it) - declared
     if missing and work_editions.recorded(it) != declared:
         out.append(f"cites the text of {work_editions.render_value(missing)} and its editions are {value}: add the edition, or record "
-                   f"why the fault breaks no rule of it (`work.py set-editions --work kb/GnuCOBOL/records --from FILE`)")
+                   f"why the fault breaks no rule of it (`work.py set-editions --work conformance-suite/gnucobol/records --from FILE`)")
     return out
 
 
@@ -343,7 +343,7 @@ def link_problems(items: list[dict], measured: dict[str, dict[str, Any]]) -> lis
             sound = True
             for nid, it in zip(ids, notes):
                 if it is None:
-                    why = f"{nid} is no record of kb/GnuCOBOL"
+                    why = f"{nid} is no record of conformance-suite/gnucobol"
                 elif not is_record_of(it, compiler):
                     why = f"{nid} is no record of {compiler}"
                 elif not any(has_defect(it, v) for v in versions):

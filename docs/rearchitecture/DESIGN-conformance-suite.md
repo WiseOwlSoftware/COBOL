@@ -1238,6 +1238,7 @@ conformance-suite/
   readings/<rule-digest>.json   what readers found the cleared tests to show of one rule text (§6.1.1)
   measurements/<compiler>/record.json  the version line of the compiler measured, the editions whose record is complete, and
                                 per version and edition the most failures with no cause or no link (§5)
+  gnucobol/                     GnuCOBOL's known faults: one record each, and one register per edition (§5)
   harness/                      the generator, its sibling modules, the runner
   wiseowl/diagnostics/<test id>.json  Wise Owl's diagnosis of one test (§3.2)
   wiseowl/points/<test id>.json points Wise Owl's parse credits, per test and accepted edition, as catalog point numbers, with
@@ -1427,7 +1428,7 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   (`wrote more than 1024 MiB of files (a runaway)`, `held more than 4096 MiB of memory (a runaway)`), as a crash is, and the
   hang guard is the limit of its time. The working directory goes with the test. The cases are a GnuCOBOL preprocessor loop on a
   REPLACE test, which wrote about 100 GB of temporary file in the 600 s of the hang guard, and two compiles of a partial-word
-  REPLACING test (kb/GnuCOBOL PB8658), which came to hold 46 GiB.
+  REPLACING test (conformance-suite/gnucobol PB8658), which came to hold 46 GiB.
 - **Verdicts**, per test and edition: PASS; FAIL (an output difference; an accepted test whose program did not
   translate or run; a flagged test whose control was clean and whose compiles reported nothing the control did not);
   NOT APPLICABLE (the edition, or a needed optional or processor-dependent element, unclaimed; the control did not
@@ -1452,13 +1453,13 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   Wise Owl's own record it is a FAIL, whose diagnostic belongs at the marked line. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`.
-  **The link to the GnuCOBOL register.** A failure of either of the first two causes names the records of `kb/GnuCOBOL/records/`
+  **The link to the GnuCOBOL register.** A failure of either of the first two causes names the records of `conformance-suite/gnucobol/records/`
   it shows, `"defects": ["PB<number>", ...]`: one record is one defect or missing feature of the compiler, and many
   tests show it. A failure that shows a defect and a 2023 request is a nonconformance.
   Failures of the second cause are counted apart from the nonconformances (`gnucobol_register.py --list`). The link is part of the test's adjudication,
   so a renamed test carries it and `record` keeps it while the bucket is the same. The generator reads no `kb/` file: it checks the
   link's shape, and `scripts/spec/gnucobol_register.py --check` refuses a link to a record that does not exist, is not of this compiler or does
-  not have the defect in a version that shows the failure. The registers `kb/GnuCOBOL/<edition>.md` are written from the records
+  not have the defect in a version that shows the failure. The registers `conformance-suite/gnucobol/<edition>.md` are written from the records
   (`--write`), each with every known defect that breaks a rule of its edition. A failure with no cause,
   or the compiler's with no link, is OWED. `record.json` holds for each edition the most that may be owed: `generate.py --check`
   refuses more, so a new failure arrives categorized and linked, and only `measurements.py owed --lower` changes the count, down.

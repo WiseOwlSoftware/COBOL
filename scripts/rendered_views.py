@@ -20,7 +20,7 @@ tree (or the coordination directory), so it can be rendered on demand — the dr
 burn-down, the diagnostics table, the ledger page. These stay TRACKED, on purpose, and are not views: a SOURCE file
 the build compiles (`*.g.cs`, `*.Table.cs`: a clone must build with `dotnet build` and no pre-step; each is pinned by
 its own drift test), DATA extracted from the licensed standard (`spec-rule-catalog.json`, the reserved-word tables:
-the generator needs the private PDF, which CI does not have), and the registers of GnuCOBOL's faults (`kb/GnuCOBOL/<edition>.md`: a
+the generator needs the private PDF, which CI does not have), and the registers of GnuCOBOL's faults (`conformance-suite/gnucobol/<edition>.md`: a
 maintainer reads them on the repository's page, with no tool; `gnucobol_register.py --check` holds them to their records). The work register's own views are `work.py` subcommands,
 not files (kb/Work PB3799).
 
@@ -165,10 +165,9 @@ def tree_problems(views, root: pathlib.Path = ROOT) -> list[str]:
 GENERATED_MARKER = re.compile(r"(?i)\b(generated|rendered view)\b.*\b(do not|don't|never)\b.{0,24}\bedit")
 MARKER_LINES = 12
 SWEPT = ("docs", "kb")
-#: Not content that could be a view: the work register's notes (they quote the phrase when they are ABOUT generated files),
-#: the GnuCOBOL records and their tracked registers (the module docstring) and the frozen evidence records ("Recorded by …":
-#: a measurement, not an index).
-NOT_VIEWS = ("kb/Work/", "kb/GnuCOBOL/", "docs/rearchitecture/evidence/")
+#: Not content that could be a view: the work register's notes (they quote the phrase when they are ABOUT generated files)
+#: and the frozen evidence records ("Recorded by …": a measurement, not an index).
+NOT_VIEWS = ("kb/Work/", "docs/rearchitecture/evidence/")
 
 
 def unregistered_problems(views, root: pathlib.Path = ROOT) -> list[str]:

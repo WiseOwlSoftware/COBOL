@@ -431,7 +431,7 @@ CONFORMANCE_CITE = re.compile(r"CONFORMANCE\.md,? §([0-9]+(?:\.[0-9]+)*)|CONFOR
 #: The bodies of the work register's notes and of the GnuCOBOL records are not the CONFORMANCE arm's population, nor RESOLVE's designator-form check's: a note's
 #: prose is its owner's history (CLAUDE.md rule 8: a filed note is edited only by its owner), what it named then is not a
 #: pointer a reader follows now, and a note REPORTS the wrong spellings it is about.
-REGISTER_HISTORY = ("kb/Work/", "kb/GnuCOBOL/")
+REGISTER_HISTORY = ("kb/Work/", "conformance-suite/gnucobol/")
 
 
 @functools.lru_cache(maxsize=None)
