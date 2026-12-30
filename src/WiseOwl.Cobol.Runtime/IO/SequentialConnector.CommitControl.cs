@@ -521,7 +521,6 @@ internal sealed partial class SequentialConnector : IJournalData
     private string? FrameInTheAreas(out RecordExtents? extents)
     {
         extents = null;
-        if (_codec is LineRecordCodec { Remainder: not null }) return null;   // the rest of a line is with the codec, not in the areas
         if (_areasMetATransaction)
         {
             _areasMetATransaction = false;
