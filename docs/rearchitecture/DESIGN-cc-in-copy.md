@@ -1,73 +1,72 @@
 # DESIGN — conditional-compilation directives inside COPY (merged text-manipulation driver, ISO §2023:7.2.1)
 
-> **STATUS: IMPLEMENTED.** Subsystem deep-dive for merging the conditional-compilation (CC) and
-> COPY text-manipulation stages so directives INSIDE copybooks are processed (ISO §2023:7.2.1). Design SSOT; the plan
-> (`REARCHITECTURE_PLAN.md` §0) points here. Keep current with the code. The merged
+> **STATUS: IMPLEMENTED.** Subsystem deep-dive for the merged conditional-compilation (CC) and
+> COPY text-manipulation stage, which processes directives INSIDE copybooks (ISO §2023:7.2.1). Design SSOT.
+> Keep current with the code. The merged
 > `TextManipulationDriver.Manipulate` driver is the one entry of the stage: conditional compilation always runs with the
 > copybook engine.
 
-## §1 The defect
+## §1 The rule
 
 ISO §2023:7.2.1 orders the text-manipulation stage: **Step 1** incorporate COPY library text (false-path IF/EVALUATE
 lines, *including* COPY'd text, may be omitted); **Step 2** process DEFINE/IF/EVALUATE + variable substitution +
 PUSH/POP + COPY REPLACING, in encounter order over the expanded group; **Step 3** REPLACE; **Step 4** COBOL-WORDS.
 
-The current greenfield pipeline (`TextStages.Preprocess`) runs **CC (Step 2a) BEFORE COPY (Step 1)** —
-deliberately, so a main-source `>>IF` can gate a `COPY` statement. Consequence: a `>>DEFINE`/`>>IF`/`>>EVALUATE`
-**inside a copybook** is never processed — it survives COPY expansion and reaches the lexer as a stray token
-(**verified:** a copybook `>>IF` → `COBOL0001: unexpected '>'`). Steps 3/4 (REPLACE, COBOL-WORDS) and Step 2d
+Neither stage can run wholly before the other: CC first would never process a `>>DEFINE`/`>>IF`/`>>EVALUATE`
+**inside a copybook**, and COPY first would expand a `COPY` statement that a main-source `>>IF` leaves out. So
+`TextStages.Preprocess` runs the two INTERLEAVED (§3). Steps 3/4 (REPLACE, COBOL-WORDS) and Step 2d
 (COPY REPLACING) follow the selection of the lines (§3.2).
 
-## §2 What must be preserved (verified firsthand)
+## §2 The constraints
 
 1. A main-source `>>IF USEIT = 0` gating a `COPY` → the COPY is skipped (prints the un-copied value).
-2. A **missing copybook in a false branch** must NOT error (today it works because CC blanks the false-branch
-   COPY line before `CopyProcessor` runs). **This is why a simple order-swap (COPY-first) is unacceptable** —
+2. A **missing copybook in a false branch** must NOT error. **This is why COPY-first is unacceptable** —
    it would expand the false-branch COPY and raise a spurious COBOL3620.
 3. One entry point: `TextManipulationDriver.Manipulate`, over the mapped text and a `CopyProcessor`. There is no
    conditional-compilation-only or COPY-only entry; the unit tests that need only the resultant text ask through their own
    helper (`tests/WiseOwl.Cobol.Tests.Unit/TextStageEntries.cs`).
-4. The H3 line-count-preserving discipline: the five downstream directive-collection stages
-   (TURN/PROPAGATE/REF-MOD/FLAG/COBOL-WORDS) run AFTER, on the final expanded text; the `linesBefore` baseline is
-   captured after the merged driver. The merged driver itself changes line counts (COPY inserts lines) — it runs
-   BEFORE the baseline snapshot, exactly where CC+COPY run today.
+4. The H3 line-count-preserving discipline: the downstream directive stages
+   (the PUSH/POP/TURN site scan, TURN, PROPAGATE, REF-MOD-ZERO-LENGTH, FLAG, COBOL-WORDS, LEAP-SECOND) run AFTER, on the final
+   expanded text, whose line frame they keep (`DirectiveLines` only blanks a line; the `MappedText` constructor asserts the
+   count). The merged driver itself changes line counts (COPY inserts lines), so it runs before that frame is fixed.
 
 ## §3 Mechanism — one interleaved recursive driver (owner-directed)
 
-A new greenfield class **`CopyConditionalProcessor`** fuses the CC branch-selection state machine with COPY
+**`TextManipulationRun`**, one run of `TextManipulationDriver`, fuses the CC branch-selection state machine with COPY
 expansion into ONE pass with **shared directive state**, so:
 - an emitting-branch `COPY` is expanded and the copybook's incorporated text is fed through the SAME pass (so
   copybook `>>DEFINE`/`>>IF`/… are processed, with the DEFINE table shared across the copybook boundary);
 - an omitted-branch `COPY` is DROPPED (never expanded → constraint §2.2 holds);
-- a main-source `>>IF` still gates a `COPY` (constraint §2.1) — the driver reaches the `>>IF` first and its
+- a main-source `>>IF` gates a `COPY` (constraint §2.1) — the driver reaches the `>>IF` first and its
   false branch omits the following COPY line.
 
 This is the spec model (Step 1 flatten ⊕ Step 2 CC, processed in encounter order over the expanded group)
 realized lazily so false-path COPYs are never incorporated.
 
-### §3.1 Shared state (`CcState`)
+### §3.1 Shared state (`TextManipulationRun`)
 
-A per-run object threaded
-through recursion: the `defines` map (DEFINE/OFF/OVERRIDE), the `>>IF`/`>>EVALUATE` frame `stack`, the
-`FlagState.Scan` (the frontend-inline FLAG options b/c), and the shared `CompileTimeExpressionEvaluator`. One
-`CcState` per compilation group; recursion into a copybook shares it (so a copybook DEFINE is visible to
+The run holds the state that is threaded
+through recursion: the `CompilationVariableTable` (DEFINE/OFF/OVERRIDE), the `>>IF`/`>>EVALUATE` frame stack (`LineSelection`), the
+`FlagState.Scan` (the frontend-inline FLAG options b/c), the PUSH/POP `DirectiveStateStack`, and the shared
+`CompileTimeExpressionEvaluator` (`DirectiveEvaluator`). One
+run per compilation group; recursion into a copybook shares it (so a copybook DEFINE is visible to
 following main-source directives — spec Step-2 encounter order).
 
 ### §3.2 COPY expansion reuse
 
-The copybook mechanics stay with `CopyProcessor` (`NormalizeCopybook` fixed→free, the circular/`MaxCopyDepth` guards),
+The copybook mechanics stay with `CopyProcessor` (`NormalizeCopybookMapped` fixed→free, the circular/`MaxCopyDepth` guards),
 which asks three types of its own: `CopyTextLocator` finds and reads the library text
 (`FindCopybook`, `ReadLibraryText`), `ReplacingOperandReader` reads the REPLACING phrase's operands and
 `ReplacingMatcher.ApplyReplacements` applies them, the same reader and matcher the REPLACE statement
-(`ReplaceStatementProcessor`) uses. The merged driver calls a NEW `CopyProcessor` method
-that resolves ONE COPY statement at a given position (`ResolveOneCopy`): parse name + REPLACING (to the terminating period,
+(`ReplaceStatementProcessor`) uses. `CopyProcessor.ResolveOneCopy`
+resolves ONE COPY statement at a given position: parse name + REPLACING (to the terminating period,
 possibly multi-line), resolve, normalize, and return the library text AS WRITTEN with the operands (`OneCopyResult`), neither
 replaced nor recursively expanded; the merged driver recurses so nested COPY *and* nested CC both process.
 `alreadyIncluded` + `depth` thread through for the GR12 circular / depth-20 guards.
 
-**The lines are selected before REPLACING compares them.** `Run.RenderCopybook` first renders the library text (its directives
+**The lines are selected before REPLACING compares them.** `TextManipulationRun.RenderCopybook` first renders the library text (its directives
 act, the lines of each false path are omitted), then has `CopyProcessor.Replace` apply the REPLACING phrase to what is left
-(`Run.ReplaceSelected`). §2023:7.2.1 step 1 lets the lines of a false path "be omitted from the expanded compilation group",
+(`TextManipulationRun.ReplaceSelected`). §2023:7.2.1 step 1 lets the lines of a false path "be omitted from the expanded compilation group",
 which is before step 2 replaces, and §2023:7.3.16.4 GR3 omits them from the resultant text; so an omitted text-word matches
 nothing, and the text-words on both sides of an omitted block are contiguous (determination D-FALSE-PATH-NOT-COMPARED).
 Three facts follow the text through the replacement:
@@ -81,21 +80,22 @@ What is judged on the library text as written is what the text rules so: the syn
 inside a statement (§3.2b) and a COPY statement in it (§2023:7.2.3.4 GR10), a false path's included.
 At COBOL-85, which has no conditional compilation, the library text is replaced and then rendered.
 
-### §3.2b A directive never stands inside a COPY or REPLACE statement (§2023:7.3.3 SR8b
+### §3.2b A directive never stands inside a COPY or REPLACE statement (§2023:7.3.3 SR8b)
 
-The driver ends its text block at every directive line, which is also the only place it can SEE the violation: before it
-flushes, `Render` asks `StatementCursor.OpenStatementAt` whether the text since a COPY or REPLACE keyword has reached its
-separator period (the §3.2a words, pseudo-text delimiters toggling, so a period inside pseudo-text ends nothing). The open
-statement's text is carried from its keyword across further directive lines, so a statement split by several is reported at
-each (COBOL2697, `DirectiveDiag.WithinStatement`). The directive then takes effect like any other (superset-continue),
-and a truncated COPY still draws its own COBOL2449 after it.
+The driver sees the violation at the directive line: before it
+flushes its text block, `Render` asks `OpenStatementReader.Open` whether the text since a COPY or REPLACE keyword has reached its
+separator period (the §3.2a words, pseudo-text delimiters toggling, so a period inside pseudo-text ends nothing). A
+statement split by several directive lines is one fault, reported at the first of them (COBOL2697,
+`DirectiveDiagnostics.WithinStatement`). The directive then takes effect like any other (superset-continue)
+and leaves an empty line in the statement; the block that holds a COPY statement is not flushed there, so the statement is
+still read whole.
 
 A `>>SOURCE FORMAT` line never reaches `Render`: logical conversion DISCARDS it (§2023:6.5 GR1) and leaves a blank
 line, with its physical line recorded in the text's `ReferenceFormatMap.DirectiveLines`. `Render` therefore asks, of each
 BLANK line, `CopyProcessor.IsDiscardedFormatDirective(origin)` — the map registered under the line's file, which is the
-main source's or the library text's own — and puts the same `OpenStatementAt` question over the pending block WITHOUT
+main source's or the library text's own — and puts the same `OpenStatementReader` question over the pending block WITHOUT
 flushing it (the discarded line takes nothing from the text). One question, one answer, whichever stage consumed the
-directive. Inside pseudo-text the diagnostic also quotes §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 (`OpenStatementAt`'s `InPseudoText`).
+directive. Inside pseudo-text the diagnostic also quotes §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 (`OpenStatement.PseudoTextOpens`).
 
 ### §3.2c Step 2b and the false path: the constant entry with a FROM phrase, and the syntax of omitted text
 
@@ -108,7 +108,7 @@ to keep REPLACE off the name. `ConstantEntryFromPhrase` is the one recognizer of
 `SUBTRACT CONSTANT FROM X` of an edition or a COBOL-WORDS table where CONSTANT is no reserved word is not one).
 `ApplyReplaceStatements` asks it for the offsets of the substituted operands in the conditionally-processed group
 (`SubstitutedOperands`, pseudo-text skipped) and hands them to `ApplyReplacements`, where no whole or partial operand matches
-such a word. `ReplaceLineMap` replays the same pass, so the line map agrees. COPY's replacing actions are step 2c,
+such a word. `ReplaceLineMap` replays the same pass, so the line map agrees. COPY's replacing actions are step 2d,
 interleaved with 2b in encounter order: a COPY statement is met before the library text it incorporates, so they pass no
 substituted offsets, and a REPLACING operand can write the name a constant entry of the library text takes its value from.
 
@@ -221,13 +221,13 @@ noncharacter U+FDD0) + its text; the scanner skips only the carrier, so the line
 COBOL-85 rule) while no comment a programmer writes can be mistaken for one. The lexer later reads the carrier as the
 hidden `DEBUG_LINE` marker and `DebuggingLineRewriter` keeps or hides the line's tokens.
 
-### §3.3 The `leave*` flags + the collection stages
+### §3.3 The directives left in the text + the collection stages
 
-The driver keeps the exact `leave*` behavior: an emitting-branch `>>TURN`/`>>PROPAGATE`/`>>REF-MOD-ZERO-LENGTH`/
-`>>FLAG-02`/`>>FLAG-14`/`>>COBOL-WORDS` survives to its downstream stage; an omitted-branch one drops; the FLAG
+The driver leaves the directives of `TextStages.LeftDirectives` in the text: an emitting-branch `>>TURN`/`>>PUSH`/`>>POP`/
+`>>PROPAGATE`/`>>REF-MOD-ZERO-LENGTH`/`>>FLAG-02`/`>>FLAG-14`/`>>FLAG-85`/`>>FLAG-NATIVE-ARITHMETIC`/`>>COBOL-WORDS`/`>>LEAP-SECOND` survives to its downstream stage; an omitted-branch one drops; the FLAG
 options b/c update the shared `FlagState.Scan`. REPLACE (Step 3) runs after the whole interleaved expansion
-(`ReplaceStatementProcessor.ApplyReplaceStatements` over the merged text); the five collection stages + COBOL-WORDS run
-unchanged on the final text.
+(`ReplaceStatementProcessor.ApplyReplaceStatements` over the merged text); the collection stages run
+on the final text.
 
 ### §3.4 Copybook reference format (§2023:7.3.24.3 GR3 / GR5)
 
@@ -245,8 +245,7 @@ GR5's revert holds by construction.
 
 Every stage of the chain that CHANGES the line count or the columns is MAPPED, with no exception (the `--nist`
 placeholder substitution, `NistPreprocessor.Process`, included): it takes and returns a
-`MappedText` (the text plus ONE `LineOrigin` per `Split('\n')` piece — the invariant the constructor asserts), and its
-string overload is the mapped one's `.Text` (one implementation, never two). A `LineOrigin` is the piece's ordered list of
+`MappedText` (the text plus ONE `LineOrigin` per `Split('\n')` piece — the invariant the constructor asserts). A `LineOrigin` is the piece's ordered list of
 `OriginSpan(ResultColumn, SourceOrigin(File, Line), SourceColumn)`: the characters from a resultant column on came
 from that physical line, starting at that PHYSICAL column (an index of the line as the file holds it, so a TAB counts
 one, as in the user's editor). The piece is NAMED by its first span's line (`LineOrigin.Origin`: the
@@ -263,8 +262,8 @@ rebased to the column it lands on; text a stage writes itself (a REPLACE or COPY
   joined line keeps its head line's NUMBER while every fragment keeps its own line and column; a discarded
   `>>SOURCE FORMAT` directive line keeps its slot;
 - the CC driver's `Render(MappedText)`: an omitted or directive line keeps its own origin (a blank output line), a
-  block keeps its lines', a copybook expansion the copybook's (through `RenderCopybook(MappedText, depth,
-  lineOffset)` — the offset is where `ExpandCopiesOneLevel` splices the expansion, which lets the driver name the
+  block keeps its lines', a copybook expansion the copybook's (through `RenderCopybook(OneCopyResult, depth,
+  lineOffset, DivisionCursor)` — the offset is where `ExpandCopiesOneLevel` splices the expansion, which lets the driver name the
   output-frame line of every directive it meets, the DIRECTIVE ENCOUNTERS the §2023:14.9.28.4 GR14 fixed point keys its
   implicit PUSH ALL / POP ALL to; `DESIGN-frontend-grammar.md`);
 - `CopyProcessor.ExpandCopiesOneLevel(MappedText)`: the text before a COPY keeps its origins, the two framing
@@ -272,7 +271,7 @@ rebased to the column it lands on; text a stage writes itself (a REPLACE or COPY
   lines (`NormalizeCopybookMapped` — a fixed-form member's continuation joins are tracked exactly like the main
   source's) — and `ResolveOneCopy`, `OnNonPseudoTextOperand` and every COPY / REPLACE statement diagnostic report at
   `MappedText.LocateAt(position)` (the file, line AND column of the position they are looking at), the CC
-  `DirectiveDiag` at the directive's indicator, never at an ordinal of the text being processed. `MappedText` has no
+  `DirectiveDiagnostics` at the directive's indicator, never at an ordinal of the text being processed. `MappedText` has no
   accessor that answers a position with a column-less `SourceOrigin` (`SourceLineMapTests`);
 - `ApplyReplaceStatements(MappedText)` / `ApplyReplacements(MappedText)`: a REPLACE statement's own lines vanish
   from the resultant text; kept text keeps its origins, a replacement's text takes ONE span at the position of the
@@ -290,8 +289,8 @@ rebased to the column it lands on; text a stage writes itself (a REPLACE or COPY
 
 `TextStages.Preprocess` returns the final `MappedText`, publishes `FrontendResult.LineMap` (`SourceLineMap`: resultant
 line → origin; `Locate(line, column, fallbackFile)` is the ONE conversion to a 0-based `SourceLocation`) built from
-the NIST stage's output, asserts the six directive stages are line-count preserving, and hands the map to the parser listener
-(`CobolErrorListener` — which also stopped reporting every syntax error one line late), to the directive stages'
+the NIST stage's output, asserts the directive stages are line-count preserving, and hands the map to the parser listener
+(`CobolErrorListener`), to the directive stages'
 diagnostics, and (via `CompilerDriver` → `EditionContext.LineMap`) to the binder's diagnostic cursor and
 `EXCEPTION-LOCATION`. The `>>TURN` / `>>FLAG` / `>>REF-MOD-ZERO-LENGTH` event lines are compared with token lines
 and therefore stay in RESULTANT space — the map is consulted only at the user-facing boundary. Consumer side:
@@ -338,15 +337,15 @@ the text it writes, decided by the line the match begins on (`firstLineIsDebuggi
   text words that are specified on debugging lines where the debugging line is within pseudo-text-2 appear on debugging lines"). For
   COBOL-85's REPLACE the text is open: its GR11 (§1985:XII.3.4 GR11) can be read to give such a line the replaced line's
   indicator or, as the same sentence must be read in COPY beside GR9 (§1985:XII.2.4 GR11), to speak only of the
-  additional lines a placement creates, and REPLACE's GR8 ("Debugging lines are permitted in pseudo-text") does not choose. CLAUDE.md rule
-  1's precedence decides: GnuCOBOL keeps the line a debugging line, so §1985:VI.7.3 makes it a comment line when WITH DEBUGGING MODE is
+  additional lines a placement creates, and REPLACE's GR8 ("Debugging lines are permitted in pseudo-text") does not choose. The choice
+  follows GnuCOBOL, which keeps the line a debugging line, so §1985:VI.7.3 makes it a comment line when WITH DEBUGGING MODE is
   absent (determination `D-85-REPLACE-DEBUGGING-LINES`, docs/conformance/3/). Only an operand that is not pseudo-text takes the replaced
   line's indicator on every line.
 - **A kept carrier after text on the replaced line starts a line:** when the introduced text begins with a debugging-line
   carrier and the line holds non-blank text ahead of the match, `ApplyReplacements` writes a line break before the replacement. The carrier
   makes every word after it on the resultant line debugging text, so without the break the library words ahead of the match would be hidden
   with it when the program is read with the debugging lines considered as comment lines (§1985:VI.7.3), and a unit WITH DEBUGGING MODE
-  (the only unit whose source debugging lines run the §1985:VI.7.3 both-ways check) would be refused COBOL7061 at 85 for `COPY X REPLACING ==XX== BY == / D QQ==` into `DISPLAY "[" XX "]".`. Goldens
+  (the only unit whose source debugging lines run the §1985:VI.7.3 both-ways check) would be refused COBOL7061 at 85 for `COPY X REPLACING ==XX== BY == / D QQ==` into `DISPLAY "[" XX "]".`. Suite programs
   `pb5472-copy-debugging-line-replaces-mid-line` and `pb5472-copy-debugging-line-replacement-needed`.
 - The text after the match keeps the indicator of the line the match ENDS on (GR11 decides the introduced lines only). When the line the
   replacement ends on differs in kind from that line (a match crossing between a debugging line and a source line, either way) or a kept
@@ -359,7 +358,7 @@ debugging line: COBOL7039 (§1985:XII.2.4 GR9, §1985:XII.3.4 GR11). The area a 
 positions of the fixed-form line with every tab expanded (`ReferenceFormatMap.ProgramTextOffsetAt`, which inverts the line-entry stage's
 `ColumnMap`; the formats of every text read travel into `ApplyReplaceStatements` / `ApplyReplacements` and the `StatementCursor`), never
 in the file's physical column, where a tab counts one. The 2002 rules drop that error. A COPY statement written on a debugging
-line writes its whole library text behind the carrier (`ExpandCopiesOneLevel`: `LineIsDebugging`, `AppendAsDebuggingLines`; §1985:XII.2.4 GR9).
+line writes its whole library text behind the carrier (`ExpandCopiesOneLevel`: `TextCarrier.DebugLine.HoldsLineAt`, `AppendAsDebuggingLines`; §1985:XII.2.4 GR9).
 
 ### COPY names as user-defined words
 
@@ -376,26 +375,17 @@ one (COBOL2692) at the second declaration.
 The statement leaves its words out of the resultant text, so `EditionContext.CursorOf` makes the cursor of a name: the resultant line places the statement in its
 unit, and `DiagnosticCursor.Consumed` holds where the word is written, at which every diagnostic about it stands (COBOL2692 here, COBOL0901 in `CobolWordGate.CheckCopyNames`).
 
-## §4 Wiring (greenfield only)
+## §4 Wiring
 
 `TextStages.Preprocess` makes ONE call, `TextManipulationDriver.Manipulate(normalized, copy, …)`, with a
 `CopyProcessor` built from the compilation's copy search paths, and gets back the fully expanded text (COPY
 incorporated, CC applied, REPLACE applied) with its source map. Everything downstream (NIST,
-TURN/…/COBOL-WORDS, the H3 baseline) is unchanged. There is no second, COPY-only path.
-
-## §5 Increments
-
-- **Incr 1 — the merged driver, common case.** `CcState` extraction + `CopyConditionalProcessor` (CC
-  branch-selection + emitting-branch COPY expansion + omitted-branch COPY drop + shared DEFINE state) +
-  `CopyProcessor.ExpandOneCopy`. Wire into `Frontend`. Preserve §2.1/§2.2. Unit + conformance goldens (copybook
-  `>>IF`, copybook `>>DEFINE` seen by main `>>IF`, main `>>IF` gating COPY, false-branch missing copybook).
-- **Incr 2 — edges** (only if a probe/differential shows a gap): multi-line COPY REPLACING interleaved with CC;
-  mid-line COPY; PUSH/POP across the copybook boundary; nested-copybook directives.
+TURN/…/COBOL-WORDS) reads that text. There is no second, COPY-only path.
 
 ## §6 Tests
 
 - **Unit** `CopyConditionalProcessorTests` — copybook `>>IF` (both branches), copybook `>>DEFINE` visible to a
   later main `>>IF`, main `>>IF` gating COPY (taken/omitted), false-branch missing copybook (no error), nested
-  COPY with directives, the `leave*` survival (a copybook `>>TURN` reaches the TURN stage).
+  COPY with directives, the survival of a left directive (a copybook `>>TURN` reaches the TURN stage).
 - **Conformance** `conformance:cases/_unassigned/cc_in_copy` (+ `.out`) — an observable end-to-end (a copybook
   `>>IF` selecting a VALUE, printed).
