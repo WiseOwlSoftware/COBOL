@@ -105,6 +105,7 @@
 | Doc | Type | Subject |
 |---|---|---|
 | `docs/VERSION_CHANGE_REFERENCE.md` | LEDGER | Checklist of every edition-to-edition change documented in the 2023 spec (Annex E.2/E.3, Annex F, FLAG-02/14, NOTES) — drives version-gating. **Status is DERIVED:** each row carries a `<!-- gate:id -->`/`ref-only`/`pin-to-spec`/`todo` anchor; the "Gating status index" is a GENERATED block (`python scripts/doc_audits.py --write-vcr`; the DOC AUDITS gate audit guards it). Edit rows/prose by hand, never the generated block. |
+| `docs/COBOL-2027-draft-contradictions.md` | REFERENCE | The 221 places where the committee draft of the next COBOL standard (dated 2026-05-13) contradicts itself, in our own words, with the clause and page of both sides; for the standards committee and for anyone who plans to implement the draft. Wise Owl COBOL does not implement the draft. |
 | `docs/rearchitecture/CONFORMANCE-FIX-QUEUE.md` | REFERENCE | A signpost: conformance work is in `kb/Work/`. |
 | `docs/VERSION_TEST_MATRIX_DESIGN.md` | DESIGN | Test the compiler as N per-edition compilers: the (construct × edition) matrix, the 3 invariants, the standing runs and the edition-gating rules. |
 | `docs/rearchitecture/DESIGN-conformance-suite.md` | DESIGN | **The four per-edition conformance suites (85 / 2002 / 2014 / 2023), built:** one tree of compiler-neutral tests filed by ISO clause, case files of closely related tests, per-test verdicts, coverage points, diagnosis legs and the NIST-85 crosswalk, run on any COBOL compiler by a Python harness with adapters; what is open is §11. |
