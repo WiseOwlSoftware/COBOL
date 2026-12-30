@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Wise Owl COBOL implements standard COBOL. A missing **standard** feature is a conformance finding — please use
-        that form instead. Non-standard dialect extensions are generally out of scope unless the standard leaves the
+        Wise Owl COBOL implements standard COBOL. A missing **standard** feature is a defect: use the form
+        *Valid program refused, or invalid program accepted*. Non-standard dialect extensions are generally out of scope unless the standard leaves the
         behavior to the implementor.
   - type: textarea
     id: problem

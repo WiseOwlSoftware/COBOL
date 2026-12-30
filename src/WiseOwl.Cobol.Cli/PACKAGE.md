@@ -12,6 +12,12 @@ dotnet tool install -g WiseOwl.COBOL --prerelease
 cobol --version
 ```
 
+On Linux, if the shell does not find `cobol`, put the .NET tools on your path, here and in your shell's startup file:
+
+```bash
+export PATH="$PATH:$HOME/.dotnet/tools"
+```
+
 The compiler is precompiled for Windows x64 and Linux x64, the two platforms it is tested on. On any other platform the
 tool installs the portable compiler, which starts more slowly and is not tested there.
 
@@ -42,6 +48,11 @@ option. `cobol --explain COBOL1639` prints the manual's page of a diagnostic.
 A compiled program is an ordinary .NET assembly. Add the package `WiseOwl.COBOL.Runtime`, at the version of the compiler,
 to the project that calls it. The manual's page on
 [.NET interoperability](https://www.wiseowlsoftware.com/cobol/docs/next/dotnet-interop/) shows how.
+
+## Report a problem
+
+[Open an issue on GitHub](https://github.com/WiseOwlSoftware/COBOL/issues/new/choose) with the program, the command you ran and the
+output of `cobol --version`. Issues are public: leave out code and data that you may not share.
 
 ## Documentation
 

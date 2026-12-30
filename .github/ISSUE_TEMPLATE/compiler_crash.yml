@@ -6,7 +6,8 @@ body:
     attributes:
       value: |
         The compiler should never crash, whatever the input — even invalid COBOL must produce a diagnostic,
-        not an exception. Please reduce the source to the smallest input that still crashes.
+        not an exception. If you can, reduce the source to the smallest input that still crashes.
+        **This report is public.** Leave out code and data that you may not share.
   - type: textarea
     id: program
     attributes:
@@ -43,8 +44,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Wise Owl COBOL commit
-      description: Output of `git rev-parse --short HEAD` in your clone.
+      label: Wise Owl COBOL version
+      description: The output of `cobol --version`.
+      placeholder: 1.0.0-preview.2+c7423c5640d7
     validations:
       required: true
   - type: input

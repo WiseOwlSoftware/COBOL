@@ -40,6 +40,7 @@ answered.
 | run a program on another machine, under a scheduler or in a container, or upgrade the runtime library | [Deployment](deployment/) |
 | move a program from IBM Enterprise COBOL, Micro Focus or GnuCOBOL | [Migrating](migrating/) |
 | see what changed in a release | [Release notes](release-notes/) |
+| report a problem in the compiler or in this manual | [Report a problem](report-a-problem/) |
 
 ## Where each documentation obligation is answered
 

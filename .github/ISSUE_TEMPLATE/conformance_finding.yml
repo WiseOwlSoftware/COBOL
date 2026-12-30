@@ -1,14 +1,14 @@
-name: Conformance finding
-description: The compiler rejects COBOL the standard allows, accepts COBOL it forbids, or gates a construct to the wrong edition.
+name: Valid program refused, or invalid program accepted
+description: The compiler rejects COBOL the standard allows, accepts COBOL it forbids, or gives a wrong or missing message.
 labels: ["conformance", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
         Wise Owl COBOL conforms to ISO/IEC 1989:2023 and to the 1985, 2002 and 2014 editions. The text of the standard
-        decides every case. Please cite the clause with its edition (`§2023:14.9.25.3 SR1`, the format of
-        `scripts/spec/citation.py`), and check the citation with
-        `python scripts/spec/cite.py --check "§2023:<clause>" "<quoted text>"`.
+        decides every case. If you know the clause, cite it with its edition (`§2023:14.9.25.3 SR1`). If you do not, report the
+        program anyway.
+        **This report is public.** Leave out code and data that you may not share.
   - type: dropdown
     id: kind
     attributes:
@@ -36,15 +36,13 @@ body:
   - type: input
     id: citation
     attributes:
-      label: Clause and rule
+      label: Clause and rule (optional)
       description: The section and syntax/general rule, for example `§2023:13.18.40.3 SR1`.
-    validations:
-      required: true
   - type: textarea
     id: quote
     attributes:
-      label: What the standard says
-      description: The relevant sentence(s), quoted briefly.
+      label: What you expected, and why
+      description: What the compiler should do with this program. Quote the standard briefly if you can.
     validations:
       required: true
   - type: textarea
@@ -66,7 +64,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Wise Owl COBOL commit
-      description: Output of `git rev-parse --short HEAD` in your clone.
+      label: Wise Owl COBOL version
+      description: The output of `cobol --version`.
+      placeholder: 1.0.0-preview.2+c7423c5640d7
     validations:
       required: true

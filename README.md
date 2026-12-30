@@ -211,7 +211,11 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   multiple interface inheritance are supported.
 
 The compiler is on NuGet as the .NET tool `WiseOwl.COBOL`, which installs the `cobol` command:
-`dotnet tool install --global WiseOwl.COBOL --prerelease`. The manual is at https://www.wiseowlsoftware.com/cobol/docs/next/.
+`dotnet tool install --global WiseOwl.COBOL --prerelease`. On Linux, if the shell does not find `cobol`, put the .NET tools on
+your path: `export PATH="$PATH:$HOME/.dotnet/tools"`. The manual is at https://www.wiseowlsoftware.com/cobol/docs/next/.
+
+**Found a problem?** [Open an issue](https://github.com/WiseOwlSoftware/COBOL/issues/new/choose) with the program, the command and the
+output of `cobol --version`.
 
 ## What it covers
 

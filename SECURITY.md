@@ -12,7 +12,7 @@ Please include as much of the following as you can:
 
 - the kind of issue (for example: code execution through a crafted source file, path traversal in COPY library
   resolution, memory or resource exhaustion in the compiler, unsafe behavior in the runtime's file handlers);
-- the commit (`git rev-parse --short HEAD`) and the command line you ran, including `--std` and any other options;
+- the version (`cobol --version`) and the command line you ran, including `--std` and any other options;
 - a minimal COBOL program, copybook or data file that reproduces it;
 - the impact as you understand it, and how an attacker could use it.
 
@@ -26,12 +26,7 @@ Please include as much of the following as you can:
 
 ## Supported versions
 
-Wise Owl COBOL has not yet made a versioned release. Security fixes are made on the `main` branch only.
-
-| Version | Supported |
-|---|---|
-| `main` | ✅ |
-| anything else | ❌ |
+Security fixes are made on the `main` branch and go into the next release. Only the newest release on NuGet is supported.
 
 ## Scope
 

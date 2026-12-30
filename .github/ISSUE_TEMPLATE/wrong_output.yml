@@ -1,12 +1,13 @@
 name: Wrong output
-description: A program compiles and runs, but its behavior or output is not what ISO/IEC 1989 requires.
+description: A program compiles and runs, but its output or behavior is wrong.
 labels: ["bug", "wrong-answer", "needs-triage"]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for the report. Wrong-answer defects are the highest-priority bugs in this project.
-        Please reduce the program to the smallest one that still shows the problem.
+        If you can, reduce the program to the smallest one that still shows the problem.
+        **This report is public.** Leave out code and data that you may not share.
         **Security issues** go through private reporting instead — see SECURITY.md.
   - type: textarea
     id: program
@@ -28,7 +29,7 @@ body:
     id: expected
     attributes:
       label: Expected behavior
-      description: What should happen, and the clause of the standard that requires it (for example `§2023:14.9.25.4 GR1`).
+      description: What should happen. If you know the clause of the standard that requires it, add it (for example `§2023:14.9.25.4 GR1`).
     validations:
       required: true
   - type: textarea
@@ -47,8 +48,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Wise Owl COBOL commit
-      description: Output of `git rev-parse --short HEAD` in your clone.
+      label: Wise Owl COBOL version
+      description: The output of `cobol --version`.
+      placeholder: 1.0.0-preview.2+c7423c5640d7
     validations:
       required: true
   - type: input
