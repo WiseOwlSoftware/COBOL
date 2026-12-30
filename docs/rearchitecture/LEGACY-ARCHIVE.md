@@ -4,8 +4,9 @@ The CobolSharp byte engine is not on `main`. Owner decision R69 (`kb/Work/R69.md
 
 ## Where it is
 
-The annotated git tag **`legacy-byte-engine-final`** marks the last commit of `main` that contains the engine. At that
-tag the tree holds:
+The annotated git tag **`legacy-byte-engine-final`** is in the project's private archive repository,
+`WiseOwlSoftware/COBOL-archive`; this repository does not carry it. It marks the last commit there that contains the
+engine. At that tag the tree holds:
 
 | Path | What it is |
 |---|---|
@@ -20,14 +21,14 @@ leaf (`src/Cobol.Net.Editions`) at the tag are the ones the engine builds agains
 
 This page names the tree AS IT IS AT THE TAG, so it keeps the names the tag holds; it is history, and the one current
 page that may (`scripts/rename_retired_names.py`, `EXCEPT`). Everywhere else the product's earlier names are retired
- (kb/Work PB3837): the work register and the documents call these projects `Legacy.Compiler`, `Legacy.Runtime`,
+(kb/Work PB3837): the work register and the documents call these projects `Legacy.Compiler`, `Legacy.Runtime`,
 `Legacy.CLI` and `Legacy.Tests.*` (`src/Legacy.*`), and the driver `legacy.dll`; the front end and the editions leaf are
 `src/WiseOwl.Cobol.Frontend` and `src/WiseOwl.Cobol.Editions` on `main`.
 
 ## How to run it (WSL or Linux)
 
 ```bash
-git clone https://github.com/WiseOwlSoftware/COBOL.git cobol-legacy
+git clone https://github.com/WiseOwlSoftware/COBOL-archive.git cobol-legacy
 cd cobol-legacy
 git checkout legacy-byte-engine-final
 dotnet build CobolSharp.sln
