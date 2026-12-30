@@ -26,7 +26,7 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
     private static string Cobol(params string[] lines) => string.Join("\n", lines) + "\n";
 
     /// <summary>The beginning of a program that has the file <c>shared.dat</c> of <paramref name="organization"/>, with what the statements need of data.</summary>
-    private static string[] Head(string id, string[] organization, bool covered = false) =>
+    private static string[] Head(string id, string[] organization, bool covered = false, bool sharing = true) =>
     [
         "       IDENTIFICATION DIVISION.",
         $"       PROGRAM-ID. {id}.",
@@ -35,8 +35,8 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         "       FILE-CONTROL.",
         "           SELECT F ASSIGN TO \"shared.dat\"",
         .. organization,
-        "               SHARING WITH ALL OTHER",
-        .. covered ? [] : new[] { "               LOCK MODE IS MANUAL" },
+        .. sharing ? new[] { "               SHARING WITH ALL OTHER" } : [],
+        .. covered || !sharing ? [] : new[] { "               LOCK MODE IS MANUAL" },
         "               FILE STATUS IS ST.",
         .. covered ? new[] { "       I-O-CONTROL.", "           APPLY COMMIT ON F." } : [],
         "       DATA DIVISION.",
@@ -166,6 +166,39 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         .. Tail,
     ]);
 
+    /// <summary>Rewrites record one under commit control and is told to go on by nobody.</summary>
+    private static string Victim() => Cobol(
+    [
+        .. Head("RACEVIC", ["               ORGANIZATION IS SEQUENTIAL"], covered: true),
+        "           OPEN I-O F.",
+        "           READ F.",
+        "           MOVE \"Z\" TO REC-TAG.",
+        "           REWRITE REC.",
+        "           DISPLAY \"HELD \" ST.",
+        "           ACCEPT TAG.",
+        "           STOP RUN.",
+    ]);
+
+    /// <summary>Appends two records with a wait between them.</summary>
+    private static string Survivor(string id, bool covered, bool sharing) => Cobol(
+    [
+        .. Head(id, ["               ORGANIZATION IS SEQUENTIAL"], covered, sharing),
+        "           OPEN EXTEND F.",
+        "           PERFORM CHECK-IT.",
+        "           MOVE TAG TO REC-TAG.",
+        "           MOVE 1 TO REC-NUM.",
+        "           WRITE REC.",
+        "           DISPLAY \"WROTE \" ST.",
+        "           ACCEPT TAG.",
+        "           MOVE 2 TO REC-NUM.",
+        "           WRITE REC.",
+        "           PERFORM CHECK-IT.",
+        "           CLOSE F.",
+        "           PERFORM CHECK-IT.",
+        .. covered ? new[] { "           COMMIT." } : [],
+        .. Tail,
+    ]);
+
     private string SharedFile => Path.Combine(_work, "shared.dat");
 
     private LiveProcess Start(string dll)
@@ -222,6 +255,35 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal(from i in Enumerable.Range(1, Groups) where i % 2 == 0 from j in Enumerable.Range(1, 3) select $"T{(i * 10) + j:D7}",
             records.Where(r => r[0] == 'T'));
         Assert.Equal((3 * Times) + (Groups / 2 * 3), records.Count);
+        Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
+    }
+
+    /// <summary>A process that has a transaction on the file is killed; the next WRITE of a process that had the file open all the time takes the change back and goes on, whether it
+    /// is under commit control itself, is not, or is a COBOL-85 program whose record stays in its areas. No program waits for the dead one.</summary>
+    [Theory]
+    [InlineData("covered", 2023)]
+    [InlineData("uncovered", 2023)]
+    [InlineData("of 1985", 85)]
+    public void A_write_after_another_process_was_killed_in_its_transaction_goes_on(string kind, int edition)
+    {
+        File.WriteAllText(SharedFile, "C0000001C0000002", Encoding.Latin1);
+        bool covered = kind == "covered";
+        string id = $"RACESV{kind[0]}".ToUpperInvariant();
+        using var survivor = Start(programs.Build($"race_survivor_{kind[0]}{edition}", Survivor(id, covered, sharing: edition != 85), edition));
+        survivor.Send("S");
+        survivor.Send("00001");
+        Assert.Equal("WROTE 00", survivor.ExpectLine());
+        using (var victim = Start(programs.Build("race_victim", Victim())))
+        {
+            victim.Send("V");
+            victim.Send("00001");
+            Assert.Equal("HELD 00", victim.ExpectLine());
+            victim.Kill();
+        }
+        survivor.Send("S");
+        Assert.Equal("BAD 0000000 00", survivor.ExpectLine());
+        Assert.Equal(0, survivor.WaitForExit());
+        Assert.Equal("C0000001C0000002S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
         Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
     }
 

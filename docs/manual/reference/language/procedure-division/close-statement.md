@@ -86,6 +86,7 @@ implicit CLOSE runs a declarative that executes RESUME NEXT STATEMENT, processin
 The conformance statement records these entries for this entry's rules:
 
 - **DOC-A.3-28** (Annex A.3, processor-dependent): REEL/UNIT phrase of the CLOSE statement
+- **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified
 - **DOC-A.1-24** (Annex A.1, implementor-defined): CLOSE statement (closing operations)
 - **DOC-A.1-75** (Annex A.1, implementor-defined): File sharing — interaction with other facilities and languages
 <!-- /generated:specifics -->

@@ -72,6 +72,10 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>The host refused this endpoint the lock at its last hold. A denial that was made certain once, by asking again after a pause, is then believed at once.</summary>
     private bool _refused;
 
+    /// <summary>This process was denied the making of a name in the lock directory or of the directory. Whether another endpoint has made the lock file since is then all there is to
+    /// ask: a file that is not there is held by nobody.</summary>
+    private bool _mayNotMake;
+
     /// <summary>Whether the host tells how many names an open file has (<see cref="HostFileIdentity.LengthWhileNamed"/>).</summary>
     private readonly bool _countsNames = !DoesNotCountNames.Value;
 
@@ -119,6 +123,7 @@ internal sealed class EntryMutex : IDisposable
         Observer?.Invoke(Moment.Asked);
         var answer = Take(exclusive, wait);
         _refused = answer == RegionLockResult.Unavailable;
+        _mayNotMake &= _refused;
         if (answer == RegionLockResult.Ok) Observer?.Invoke(Moment.Granted);
         return answer;
     }
@@ -146,6 +151,7 @@ internal sealed class EntryMutex : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Leave();
+            _mayNotMake = e is UnauthorizedAccessException;
             return RegionLockResult.Unavailable;
         }
     }
@@ -257,6 +263,7 @@ internal sealed class EntryMutex : IDisposable
             SidecarLockFiles.PauseBeforeRetry(Math.Min(lost, SidecarLockFiles.PublishAttempts));
             if (SidecarLockFiles.RaceInjector.Value?.Invoke(lost) == true) continue;   // a test's lost race
             Tries++;
+            if (_mayNotMake && !File.Exists(path)) return RegionLockResult.Unavailable;
             if (!HostFile.ContainingDirectoryExists(_directory!)) return RegionLockResult.Unavailable;   // the physical file's own directory is not there
             try
             {

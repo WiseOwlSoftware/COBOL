@@ -2570,7 +2570,10 @@ the same for every organization and edition:
 - **A change is made safe by the hold, and what others did is found by a count.** A run unit that begins a transaction raises the count before it does anything else,
   so everyone who remembers the older count looks again. `DESIGN-runtime-library.md` 2.2.2.3 has the protocol, the race that
   each part answers, and what an earlier runtime on the same file sees.
-- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask the first question and take no hold.
+- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask the first question and take no hold. Whatever
+  sends the areas is one and takes it, the CLOSE too.
+- **What cannot change soon is asked once.** A process that may not write in the file's directory cannot hold the mutex. Its first statement makes sure, with pauses; every later one asks the host
+  once and goes on (`unit:RecordsBesideTransactionsTests` counts the questions).
   From COBOL-2002 a file that is shared in the mode it was opened in owes each record to the others at once (§2023:14.9.51.4 GR12), so its WRITE sends it and its
   READ fills the areas again.
 - **The cost grows with the records and with nothing else.** `unit:EntryMutexTests.A_statement_on_a_file_nobody_shares_asks_for_no_name_no_listing_and_no_open`

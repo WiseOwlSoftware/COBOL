@@ -2871,21 +2871,31 @@ not in a lock, because a transaction whose owner died holds no lock and must be 
 under a hold: outside one, a transaction may have been counted whose files are not there yet.
 *What needs the hold is a transfer to or from the file.* At COBOL-85, where no other connector is owed a record at once
 (`OtherConnectorsMayShare`), a WRITE that leaves its record in the connector's areas changes nothing in the file: it asks the count alone, meets a transaction with '51' like any other
-WRITE, and the WRITE that sends the areas holds the mutex for all that is in them. A READ whose record is whole in the areas takes it and then asks the
+WRITE. Whatever sends the areas holds the mutex and has made the test for all that is in them: a later WRITE, the CLOSE, and the points where the run
+unit waits or opens another file (`HoldForTheAreas`). Without it another run unit's covered records could be in the file ahead of them, and its ROLLBACK, which cuts the file back to its L, would cut
+off records whose WRITE answered '00'. The three differ in what they do when they meet a transaction. The WRITE answers '51', its RETRY phrase applying, and the
+earlier records stay in the areas. A point where the run unit waits leaves them there. The CLOSE is their last chance: it waits for the end of the transaction, as RETRY FOREVER waits (rule 7 of 2.2.2.15: with nothing in hand), and
+answers '00' (`docs/conformance/7/DOC-A.1-164.md`); the lines a report still holds back and the end of an open print line are written by the CLOSE too and wait alike
+(`FileConnector.StatementRetry`). A process that ends without a CLOSE has been told to end and waits for nobody: it asks through an endpoint of its own, because the
+connector's belongs to the run unit's thread, and names the file on standard error when the records may not go out (`RecordWriter.ReleaseAll`). A READ whose record is whole in the areas takes it and then asks the
 count: the areas were filled under a hold that met no transaction, so they hold committed records (`FrameInTheAreas`). Areas that were filled while a
 transaction lived are filled again before the next READ, because a ROLLBACK may have taken back what is in them.
 *Making and removing the lock file* is safe once per endpoint and not once per statement. Every endpoint holds the USE byte shared for its life. The one that
 closes gives it back and asks for it exclusively without waiting; the one that gets it is the last: it makes the length odd, removes the file and
-retires the directories. An endpoint that opened the file in between finds an odd length or a file without a name before it relies on it, and opens
-the one that stands. At its first open an endpoint also asks for the lock through a second handle, by the name: a refusal proves that this host
-carries the lock on this file system, and without it the mutex is `Unavailable`. A killed run unit leaves the file behind with no lock on it: the next endpoint uses it and takes it away, and
-so does an OPEN that finds it in its listing (`EntryMutex.RetireUnused`). An operator who removes the directory under an endpoint makes it join again
+retires the directories. An endpoint that opened the file in between has the lock of a file nobody else will open. So once it has the lock it opens the name again and asks the host whether both handles
+are on one file (`HostFileIdentity.AreOneFile`: device and inode, or volume and file id). A lock that is met under the name proves nothing about that, because it may be another endpoint's on the
+new file. When they are one file, the lock asked for through the second handle is refused, which proves that this host carries it on this file system.
+A race that is lost is no finding about the host: the endpoint tries again for as long as its caller waits, and answers `Held` to one that does not wait. `Unavailable` is said only of
+a lock file the host refuses and of a lock that is not met on the one file. The endpoint remembers it, so the pauses that tell a denial from a name whose removal is under way are
+made once, and every later hold asks once. A killed run unit leaves the file behind with no lock on it: the next endpoint uses it and takes it away, and
+so does an OPEN that finds it in its listing (`EntryMutex.RetireUnused`). On Windows a name is changed to `gone-<guid>` before it is deleted; one that a killed process left in between is
+deleted by the next endpoint that takes the directory away (`SidecarLockFiles.RetireDirectory`). An operator who removes the directory under an endpoint makes it join again
 at its next statement; Windows refuses that removal.
 *A waiting change is let in before new retrievals*: a request for the exclusive hold that is refused holds the TURN byte while it waits, and a retrieval that finds the
 turn taken waits for it first. On a host that locks whole files the turn is a `flock` on the lock directory.
 *Another version of the runtime.* The lock file is `.wolk-<id>/txn-0.live/mutex`. Previews 1 and 2 hold the mutex through one file per endpoint
 (`r…0102-…`) and list the directory for `txn-*` at every statement; the directory `txn-0.live` is to them the holder of a transaction that they cannot observe,
-which holds the whole file. So while an endpoint of this version stands, a statement of theirs that would have to agree with it is refused, '51' for a record, '61'
+which holds the whole file. So while an endpoint of this version stands, and after a kill until this version opens the file again, a statement of theirs that would have to agree with it is refused, '51' for a record, '61'
 for a writable OPEN, '62' for a DELETE FILE; none goes on beside it unseen. An endpoint of this version waits, when it joins, for a statement of
 theirs that is under way (`AwaitOlderHolders`), and the settle of a dead transaction takes their form of the mutex too. A transaction has the same files in
 every version, so each meets the other's holdings.
@@ -2897,7 +2907,8 @@ attempt function under `RetryDiscipline.RetryLoop` with the statement's phrase, 
 attempts again exactly as one that meets a region lock does. Each attempt is a whole entry step (a dead owner met on a later
 attempt is settled there); an attempt that needs the entry mutex (a covered connector's first change) takes it for that
 attempt alone and gives it back before the wait, so a waiting statement never keeps another run unit's entry step — or the
-holder's own retirement — out. A holding of the tester's OWN run unit's transaction (met through a connector no APPLY COMMIT
+holder's own retirement — out. An attempt that finds a dead owner settles it through the endpoint it holds the mutex with (`FileJournal.Enter`): a shared
+hold is given back and asked for again exclusively, so no statement waits for its own hold, and the directory is listed again under it. A holding of the tester's OWN run unit's transaction (met through a connector no APPLY COMMIT
 names) cannot end while the statement runs, so the attempt is `RetryAttempt.InRunUnit`: no wait, and RETRY FOREVER ends
 with '52' (A.1 item 109) — the region lock's rule for a holder inside the run unit (`unit:SequentialCommitControlTests`
 `A_statement_meeting_another_run_units_journal_holding_retries_under_its_retry_phrase` and
@@ -3414,12 +3425,13 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
 7. **The order of the locks, and who waits for what.** ENTRY MUTEX (the journal's), then STORE MUTEX, then RECORD LOCK, then the journal's own files. A run unit waits
    without a time limit for the two mutexes alone; it asks for a record lock without waiting whenever it holds a mutex. So a record lock may be held while a mutex is
    waited for (a sequential READ has its record's lock before its retrieval takes the entry mutex shared, and a transaction holds the locks of all its READs), and
-   this closes no circle: whoever holds a mutex waits for no record lock and gives the mutex back at the end of the attempt. A record operation or
+   no second endpoint of the run unit asks for a mutex that one of its endpoints holds, because a step is given the endpoint its caller holds the mutex with.
+   This closes no circle: whoever holds a mutex waits for no record lock and gives the mutex back at the end of the attempt. A record operation or
    file sharing conflict ends the attempt, and every mutex goes back BEFORE the statement's RETRY phrase waits: `RetryLoop` waits outside
    `EnterChange`'s and `JournalLockTest`'s step, `DeleteCovered`'s attempt and the keyed statement (`WaitOutsideStatement`). A REWRITE ... RETRY FOREVER whose record another
    run unit has locked therefore leaves the entry mutex free, and the holder's READ, REWRITE, UNLOCK, COMMIT, ROLLBACK and CLOSE proceed. A wait for a mutex ends with the
    attempt of the run unit that has it (at the longest the copy of a file that is replaced, or a dead transaction's rollback) or with that run unit, so a READ without a RETRY
-   phrase ends with its status. While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
+   phrase ends with its status. One statement waits for a transaction without a phrase that says so: the CLOSE that still has records to send (2.2.2.3). While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
    byte.
 8. **A lock is asked for, and asked about, only for a record that is there.** A sequential READ at the end of the file names a record that the next WRITE brings; a lock on it, held for the
    length of the READ, would refuse that WRITE with a '51' that depends on the moment. So the READ first asks, under one shared hold of the entry mutex, whether the file has data where

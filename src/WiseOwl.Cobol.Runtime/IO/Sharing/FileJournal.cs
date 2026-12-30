@@ -751,7 +751,7 @@ internal sealed class FileJournal
     }
 
     /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex, held exclusively through the caller's endpoint
-    /// <paramref name="mutex"/> or one of its own (<see cref="Enter"/>). A run unit of previews 1 and 2 settles under their form of
+    /// <paramref name="mutex"/> or one of its own (<see cref="Enter"/>); those that live after all are taken out of the list. A run unit of previews 1 and 2 settles under their form of
     /// the mutex (<see cref="EntryMutex"/>), which is taken too.</summary>
     private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<long> ids, EntryMutex? mutex)
     {
@@ -763,13 +763,9 @@ internal sealed class FileJournal
         {
             if (endpoint.Hold(exclusive: true) != RegionLockResult.Ok) throw NotHeld();
             if (older.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) != RegionLockResult.Ok) throw NotHeld();
-            foreach (long id in ids)
-            {
-                // Probed again under the mutex: an owner retiring its own transaction, or another settler, may have finished it.
-                var state = medium.ProbeHolder(Path.Combine(directory, HolderName(id)));
-                if (state is HostFile.LockFileState.Live or HostFile.LockFileState.Unobservable) continue;
-                Settle(medium, hostPath, directory, id);
-            }
+            // Probed again under the mutex: an owner retiring its own transaction, or another settler, may have finished it.
+            ids.RemoveAll(id => medium.ProbeHolder(Path.Combine(directory, HolderName(id))) is HostFile.LockFileState.Live or HostFile.LockFileState.Unobservable);
+            foreach (long id in ids) Settle(medium, hostPath, directory, id);
         }
         finally { if (!wasHeld) endpoint.Release(); }
 
