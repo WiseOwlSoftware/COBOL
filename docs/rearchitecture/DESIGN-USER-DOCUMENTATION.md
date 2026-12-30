@@ -357,7 +357,8 @@ them; a further platform is one entry in that property, added when CI tests it. 
 library package; a project that publishes with `PublishReadyToRun` precompiles it for its own platform.
 
 The icon of every package is `assets/icon.png` (`PackageIcon`, set once in `Directory.Build.props`), and the extension for Visual Studio
-Code carries the same file: the owl of Wise Owl Software over the word COBOL, on a transparent background, in colors that show on a light page and on a dark one.
+Code carries the same file: the owl of Wise Owl Software over the word COBOL, on a
+transparent background. A light edge around the owl and a dark one around the letters keep both clear on a light page and on a dark one.
 
 License metadata: `PackageLicenseExpression` `Apache-2.0`, set once in `Directory.Build.props`, which also packs the
 repository's `LICENSE`, `NOTICE` and `THIRD-PARTY-NOTICES.txt` at the root of every package whose project is packable.
