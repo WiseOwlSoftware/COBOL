@@ -272,8 +272,12 @@ internal abstract class FileConnector
 
     /// <summary>The RETRY phrase of the governed statement now executing (§2023:14.7.9; none outside one), which the keyed
     /// organizations' holdings test applies to a transaction's lock (§2023:14.9.51.4 GR16).
-    /// Set and cleared by the registry around the statement, as <see cref="CommitGate"/> is.</summary>
-    internal (FileRetryKind Kind, long Amount) StatementRetry { get; set; }
+    /// Set and cleared by the registry around the statement, as <see cref="CommitGate"/> is. A CLOSE has no such phrase, and what it still has to write (the lines a
+    /// report holds back, the records in the input-output areas) belongs to statements that were successful: it waits for as long as the holder stands.</summary>
+    internal (FileRetryKind Kind, long Amount) StatementRetry { get => _closing ? (FileRetryKind.Forever, 0) : field; set; }
+
+    /// <summary>A CLOSE of the connector is in progress.</summary>
+    private bool _closing;
 
     /// <summary>Whether a transaction may hold a record of this connector's physical file in the FILE (a keyed store's
     /// HOLDINGS tree is not empty), so a READ's lock question cannot be answered from
@@ -1656,6 +1660,7 @@ internal abstract class FileConnector
     {
         if (Modes.Transition(FileOperation.Close) is { } notOpen) return Status = notOpen;
         string s;
+        _closing = true;
         try
         {
             try { DrainPrintLines(); }
@@ -1663,6 +1668,7 @@ internal abstract class FileConnector
         }
         finally
         {
+            _closing = false;
             ReleaseRunUnitFileLock();   // §2023:9.1.15: "The file lock is removed by an explicit or implicit CLOSE statement"
             Modes.Closed();   // §2023:9.1.4 / §2023:14.9.6.4 GR8, a completed CLOSE leaves no open mode, failed ('30') or not
             // §2023:9.1.13.1 / Annex A.1 item 105, the correction technique: a completed CLOSE ends a permanent error in

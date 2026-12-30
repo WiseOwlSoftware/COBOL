@@ -178,7 +178,7 @@ internal static class SidecarLockFiles
     /// <see cref="AsyncLocal{T}"/>, so only the calling test's own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> PauseObserver = new();
 
-    /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> (0 for the first) is lost when the function answers
+    /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> or of an entry mutex's endpoint to open its lock file (0 for the first) is lost when the function answers
     /// true, as a sibling's removal of the directory loses it (nothing is published and the next attempt is paced), so a
     /// test drives the publication every try of which is lost without a host that holds a directory mid-<c>rmdir</c> on
     /// demand. An <see cref="AsyncLocal{T}"/>, as <see cref="PauseObserver"/> is: only the calling
@@ -229,7 +229,8 @@ internal static class SidecarLockFiles
     /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
     /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
     /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
-    /// deleted, an unlink being atomic. A directory with any entry is another holder's and is left standing, and so is
+    /// deleted, an unlink being atomic. A retired name in it is what a process that was killed between a rename and the deletion left, and is deleted first. A
+    /// directory with any other entry is another holder's and is left standing, and so is
     /// one the host will not rename (a holder published into it in the meantime, which the host refuses to move while the
     /// holder's file is open): the next holder's CLOSE removes it. A publisher that resolved the old name before the
     /// rename finds it gone and publishes again (<see cref="Publish"/>).</summary>
@@ -239,7 +240,13 @@ internal static class SidecarLockFiles
         string retired = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix + Guid.NewGuid().ToString("N"));
         try
         {
-            if (Directory.EnumerateFileSystemEntries(directory).Any()) return;   // another holder's files
+            foreach (string entry in Directory.GetFileSystemEntries(directory))
+            {
+                string name = Path.GetFileName(entry);
+                if (IsRetired(name)) { if (!TryDelete(entry)) return; }
+                else if (name.StartsWith(DirectoryPrefix + RetiredPrefix, StringComparison.Ordinal)) TryDeleteDirectory(entry);
+                else return;   // another holder's file
+            }
             Directory.Move(directory, retired);
         }
         catch (IOException) { return; }                    // gone already (a sibling's CLOSE won), or a holder is publishing into it

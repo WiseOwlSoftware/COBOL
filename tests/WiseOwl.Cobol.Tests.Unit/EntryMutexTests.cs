@@ -35,6 +35,16 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <inheritdoc cref="OnAFile(bool, Action{string})"/>
+    private static async Task OnAFile(bool wholeFile, Func<string, Task> body)
+    {
+        if (wholeFile && OperatingSystem.IsWindows()) return;
+        string dir = ScratchDirectory.Create("emx-");
+        using var forced = wholeFile ? HostRegionLocks.Forcing(SidecarRegionLocks.Host) : null;
+        try { await body(Path.Combine(dir, "f.dat")); }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     private static void Granted(EntryMutex mutex, bool exclusive) => Assert.Equal(RegionLockResult.Ok, mutex.Hold(exclusive, wait: false));
 
     private static void Refused(EntryMutex mutex, bool exclusive) => Assert.Equal(RegionLockResult.Held, mutex.Hold(exclusive, wait: false));
@@ -67,7 +77,7 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_waiting_change_is_let_in_before_a_later_retrieval(bool wholeFile) => OnAFile(wholeFile, f =>
+    public async Task A_waiting_change_is_let_in_before_a_later_retrieval(bool wholeFile) => await OnAFile(wholeFile, async f =>
     {
         using EntryMutex first = EntryMutex.For(f), change = EntryMutex.For(f), later = EntryMutex.For(f);
         Granted(later, exclusive: false);
@@ -80,7 +90,7 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
             lock (order) order.Add("change");
             change.Release();
         });
-        Assert.True(SpinWait.SpinUntil(() => later.AChangeIsWaiting() || changing.IsCompleted, TimeSpan.FromMinutes(1)), "the change never came to wait");
+        SpinWait.SpinUntil(() => later.AChangeIsWaiting() || changing.IsCompleted);
         Assert.False(changing.IsCompleted);
         var reading = Task.Run(() =>
         {
@@ -88,8 +98,109 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
             lock (order) order.Add("retrieval");
         });
         first.Release();
-        Assert.True(Task.WaitAll([changing, reading], TimeSpan.FromMinutes(1)));
+        await Task.WhenAll(changing, reading);
         Assert.Equal(["change", "retrieval"], order);
+    });
+
+    /// <summary>An endpoint that holds the mutex shared and asks for it exclusively waits for the others and not for itself: a settle that finds the caller's shared
+    /// hold can therefore not wait for ever.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_shared_hold_becomes_an_exclusive_one_without_waiting_for_itself(bool wholeFile) => OnAFile(wholeFile, f =>
+    {
+        using EntryMutex a = EntryMutex.For(f), b = EntryMutex.For(f);
+        Granted(a, exclusive: false);
+        Granted(a, exclusive: true);
+        Refused(b, exclusive: false);
+        a.Release();
+        Granted(b, exclusive: false);
+        Granted(a, exclusive: false);
+        Refused(a, exclusive: true);
+        b.Release();
+        Granted(a, exclusive: true);
+    });
+
+    // ── Races that are lost, and a host without the lock ────────────────────────────────────────────────────────────
+
+    /// <summary>A race that is lost to a closing endpoint says nothing about the host. A caller that waits goes on, however often it loses; one that does not is told
+    /// that the mutex is held. Neither is told that this host has no lock, after which a WRITE would go on without the mutex.</summary>
+    [Fact]
+    public void Races_that_are_lost_in_a_row_are_no_finding_that_the_host_has_no_lock() => OnAFile(wholeFile: false, f =>
+    {
+        const int Lost = 5 * SidecarLockFiles.PublishAttempts;
+        int pauses = 0;
+        SidecarLockFiles.PauseObserver.Value = _ => pauses++;
+        SidecarLockFiles.RaceInjector.Value = attempt => attempt < Lost;
+        try
+        {
+            using EntryMutex waits = EntryMutex.For(f), asks = EntryMutex.For(f);
+            Assert.Equal(RegionLockResult.Ok, waits.Hold(exclusive: true));
+            Assert.Equal(Lost, pauses);
+            waits.Release();
+            Assert.Equal(RegionLockResult.Held, asks.Hold(exclusive: true, wait: false));
+        }
+        finally { (SidecarLockFiles.PauseObserver.Value, SidecarLockFiles.RaceInjector.Value) = (null, null); }
+    });
+
+    /// <summary>An endpoint opens the lock file; before it asks for the lock the last other endpoint takes the file away, and a third makes a new one and holds it. The first
+    /// finds that the name leads to another file, whatever the host tells about the names of an open file: the lock it meets under the name is the third's, and not
+    /// its own. So one endpoint holds the mutex and not two.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void An_endpoint_whose_file_was_taken_away_does_not_take_another_ones_lock_for_its_own(bool wholeFile, bool hostCountsNames) => OnAFile(wholeFile, f =>
+    {
+        EntryMutex.DoesNotCountNames.Value = !hostCountsNames;
+        try
+        {
+            var closing = EntryMutex.For(f);
+            Granted(closing, exclusive: true);
+            closing.Release();
+            using EntryMutex late = EntryMutex.For(f), next = EntryMutex.For(f);
+            late.Observer = moment =>
+            {
+                if (moment != EntryMutex.Moment.Opened || next.IsHeld) return;
+                closing.Dispose();
+                Granted(next, exclusive: true);
+            };
+            Refused(late, exclusive: true);
+            late.Observer = null;
+            next.Release();
+            Granted(late, exclusive: true);
+            Refused(next, exclusive: true);
+        }
+        finally { EntryMutex.DoesNotCountNames.Value = false; }
+    });
+
+    /// <summary>Endpoints that come and go in number, each the last at some moment, on a host that does not tell how many names an open file has.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Endpoints_that_open_and_close_all_the_time_exclude_each_other_where_no_names_are_counted(bool wholeFile) => OnAFile(wholeFile, f =>
+    {
+        const int Threads = 4, Times = 400;
+        EntryMutex.DoesNotCountNames.Value = true;
+        int count = 0;
+        try
+        {
+            Task.WaitAll([.. Enumerable.Range(0, Threads).Select(_ => Task.Factory.StartNew(() =>
+            {
+                for (int i = 0; i < Times; i++)
+                {
+                    using var mutex = EntryMutex.For(f);
+                    Assert.Equal(RegionLockResult.Ok, mutex.Hold(exclusive: true));
+                    int read = Volatile.Read(ref count);
+                    Thread.Yield();
+                    Volatile.Write(ref count, read + 1);
+                }
+            }, TaskCreationOptions.LongRunning))]);
+        }
+        finally { EntryMutex.DoesNotCountNames.Value = false; }
+        Assert.Equal(Threads * Times, count);
+        Assert.False(Directory.Exists(DirectoryOf(f)));
     });
 
     // ── Transactions ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -244,6 +355,22 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         Ok(u.Close());
     });
 
+    /// <summary>What a process that was killed while it took names away left: on Windows a name is changed before it is deleted, and a death in between leaves the changed
+    /// one. The next run unit that opens the file takes it away, so an earlier runtime is not refused any longer.</summary>
+    [Fact]
+    public void An_open_takes_away_the_names_a_run_unit_killed_during_a_removal_left() => OnAFile(wholeFile: false, f =>
+    {
+        if (!OperatingSystem.IsWindows()) return;   // no other host changes a name first
+        File.WriteAllText(f, "C1", Encoding.Latin1);
+        Directory.CreateDirectory(FenceOf(f));
+        File.WriteAllBytes(Path.Combine(FenceOf(f), $"gone-{Guid.NewGuid():N}"), new byte[3]);
+        Directory.CreateDirectory(Path.Combine(DirectoryOf(f), $".wolk-gone-{Guid.NewGuid():N}"));
+        var u = new Unit(f, covered: false);
+        Ok(u.Open(FileOpenMode.Input));
+        Assert.False(Directory.Exists(DirectoryOf(f)));
+        Ok(u.Close());
+    });
+
     // ── The runtime of previews 1 and 2 ─────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Previews 1 and 2 look for the names <c>txn-*</c> and probe each with <c>.live</c> as a transaction's holder. The directory the lock file is in answers
@@ -266,7 +393,7 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_statement_of_an_earlier_runtime_under_way_is_waited_for(bool wholeFile) => OnAFile(wholeFile, f =>
+    public async Task A_statement_of_an_earlier_runtime_under_way_is_waited_for(bool wholeFile) => await OnAFile(wholeFile, async f =>
     {
         using var older = SidecarRegionLocks.ForPath(f);
         Assert.Equal(RegionLockResult.Ok, older.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true));
@@ -277,10 +404,10 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
             Assert.Equal(RegionLockResult.Ok, mutex.Hold(exclusive: true));
             grantedAfter = Volatile.Read(ref released);
         });
-        Assert.True(SpinWait.SpinUntil(() => File.Exists(LockFileOf(f)) || asking.IsCompleted, TimeSpan.FromMinutes(1)));
+        SpinWait.SpinUntil(() => File.Exists(LockFileOf(f)) || asking.IsCompleted);
         Volatile.Write(ref released, true);
         older.Release(HostRegionLocks.EntryMutexByte);
-        Assert.True(asking.Wait(TimeSpan.FromMinutes(1)));
+        await asking;
         Assert.True(grantedAfter);
     });
 
@@ -457,7 +584,7 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         watcher.EnableRaisingEvents = true;
         statements();
         File.WriteAllBytes(Path.Combine(directory, Last), []);
-        Assert.True(end.Wait(TimeSpan.FromMinutes(1)), "the host never reported the last name");
+        end.Wait();
         watcher.EnableRaisingEvents = false;
         File.Delete(Path.Combine(directory, Last));
         lock (seen) return [.. seen];

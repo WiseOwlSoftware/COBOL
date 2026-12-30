@@ -71,11 +71,17 @@ internal static class HostFileIdentity
         && BitConverter.ToUInt32(status, StatxLinksOffset) > 1;
 
     /// <summary>The length of the file <paramref name="handle"/> is open on, or null when the file has no name left (it was removed while it was open). A host that
-    /// does not tell how many names a file has answers its length alone. Nothing is allocated: it is asked once per input-output statement
-    /// (<see cref="EntryMutex"/>). Throws what the host refuses.</summary>
-    internal static long? LengthWhileNamed(SafeFileHandle handle)
+    /// does not tell how many names a file has answers its length alone, and so does this for a witness of such a host (<paramref name="countsNames"/> false). A
+    /// network file system may keep a removed file under a name of its own for as long as this computer has it open: it has a name then. Nothing is allocated: it
+    /// is asked once per input-output statement (<see cref="EntryMutex"/>). Throws what the host refuses.</summary>
+    internal static long? LengthWhileNamed(SafeFileHandle handle, bool countsNames = true)
     {
-        if (HostAbi.IsLinux64)
+        if (countsNames && OperatingSystem.IsMacOS())
+        {
+            Span<byte> status = stackalloc byte[AppleStatBytes];
+            if (AppleStatus(handle, status)) return BitConverter.ToUInt16(status[AppleLinksOffset..]) == 0 ? null : BitConverter.ToInt64(status[AppleSizeOffset..]);
+        }
+        if (countsNames && HostAbi.IsLinux64)
         {
             bool added = false;
             try
@@ -91,6 +97,41 @@ internal static class HostFileIdentity
             finally { if (added) handle.DangerousRelease(); }
         }
         return RandomAccess.GetLength(handle);
+    }
+
+    /// <summary>Whether two open handles are on one file, by what the host says of each; null when it does not say.</summary>
+    internal static bool? AreOneFile(SafeFileHandle one, SafeFileHandle other)
+    {
+        if (!OperatingSystem.IsMacOS())
+            return (Of(one), Of(other)) switch
+            {
+                (null, null) => null,
+                var (a, b) => a == b,   // one the host tells of and one it does not are two: a network file system no longer knows a file another computer removed
+            };
+        Span<byte> first = stackalloc byte[AppleStatBytes], second = stackalloc byte[AppleStatBytes];
+        if (!AppleStatus(one, first) || !AppleStatus(other, second)) return null;
+        var inode = AppleInodeOffset..(AppleInodeOffset + sizeof(ulong));
+        return first[..AppleModeOffset].SequenceEqual(second[..AppleModeOffset]) && first[inode].SequenceEqual(second[inode]);
+    }
+
+    // ── macOS: fstat(2), whose struct is the same on both of its architectures ─────────────────────────────────────────
+    private const int AppleStatBytes = 144;      // sizeof(struct stat) with the 64-bit inode
+    private const int AppleModeOffset = 4;       // st_mode, after the 4 bytes of st_dev
+    private const int AppleLinksOffset = 6;      // st_nlink
+    private const int AppleInodeOffset = 8;      // st_ino
+    private const int AppleSizeOffset = 96;      // st_size: after uid, gid, rdev and four times
+
+    private static bool AppleStatus(SafeFileHandle handle, Span<byte> status)
+    {
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            int fd = (int)handle.DangerousGetHandle();
+            return (RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? LibC.AppleArmFstat(fd, status) : LibC.AppleIntelFstat(fd, status)) == 0;
+        }
+        catch (EntryPointNotFoundException) { return false; }
+        finally { if (added) handle.DangerousRelease(); }
     }
 
     /// <summary>The path of the physical file <paramref name="handle"/> is open on, with no symbolic link left in it, or null when the host does not say (only Linux

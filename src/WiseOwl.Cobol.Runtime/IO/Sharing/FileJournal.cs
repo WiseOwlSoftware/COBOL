@@ -621,6 +621,10 @@ internal sealed class FileJournal
         /// the entry step needs, which an OPEN answers as such ('37', §2023:9.1.13.6 GR6b) rather than as a sharing conflict.</summary>
         internal bool Unlistable { get; } = unlistable;
 
+        /// <summary>The dead transactions this entry step settled. One whose name the host does not let this process remove is still listed; it holds nothing, and is
+        /// not settled again by the statement.</summary>
+        internal IReadOnlyList<long> Settled { get; init; } = [];
+
         /// <summary>The live transactions' holdings.</summary>
         internal IReadOnlyList<Holding> Live { get; } = live;
 
@@ -652,23 +656,31 @@ internal sealed class FileJournal
     }
 
     /// <summary>The ENTRY STEP on the physical file <paramref name="hostPath"/>: the lock directory listed for
-    /// transaction files, and for every id but <paramref name="ownId"/> (the caller's own transaction, when the caller is a
+    /// transaction files (<see cref="Look"/>), and for every id but <paramref name="ownId"/> (the caller's own transaction, when the caller is a
     /// connector under commit control): its holder held → a live transaction, whose holdings are read from its record; its
-    /// holder free → settled from its record (<see cref="Settle"/>) under the entry mutex, <paramref name="mutex"/> when the
-    /// caller holds it exclusively already, otherwise taken for that alone. A holder this process cannot observe, or a live record it cannot
+    /// holder free → settled from its record (<see cref="Settle"/>) under the entry mutex, held exclusively, and the directory listed again. A holder this process cannot observe, or a live record it cannot
     /// read, holds the whole file: a refusal, never a silent proceed ('51' or '61' until the owner or an administrator
-    /// removes the directory). <paramref name="mutex"/>, held or not, spares the listing
-    /// while no transaction has begun on the file since the last one (<see cref="EntryMutex.NoTransactionSince"/>).</summary>
+    /// removes the directory).
+    /// <para><paramref name="mutex"/> is the caller's endpoint, and a caller that holds the mutex passes the one it holds it with. A settle holds the mutex through
+    /// that same endpoint, so no caller waits for itself: a shared hold becomes an exclusive one and stays with the caller, and what the caller read under it
+    /// before is to be read again; a mutex that was not held is given back. It spares the listing, held or not, while no transaction has begun on the file since
+    /// the last one (<see cref="EntryMutex.NoTransactionSince"/>). Null for a step that stands alone: the settle then makes an endpoint for itself.</para></summary>
     internal static Holdings Enter(IHostMedium medium, string hostPath, long? ownId, EntryMutex? mutex)
     {
-        var live = Look(medium, hostPath, ownId, mutex, out var dead);
-        if (dead is not null) SettleUnderMutex(medium, hostPath, DirectoryOf(hostPath), dead, mutex);
-        return live;
+        List<long>? settled = null;
+        while (true)
+        {
+            var live = Look(medium, hostPath, ownId, mutex, out var dead);
+            if (settled is not null) dead?.RemoveAll(settled.Contains);
+            if (dead is not { Count: > 0 }) return settled is null ? live : new Holdings(live.Live, live.Unlistable) { Settled = settled };
+            SettleUnderMutex(medium, hostPath, DirectoryOf(hostPath), dead, mutex);
+            (settled ??= []).AddRange(dead);
+        }
     }
 
     /// <summary>The first half of the entry step (<see cref="Enter"/>): the holdings of the live transactions on the file other than
     /// <paramref name="ownId"/>, and in <paramref name="dead"/> the ids of those whose owner is dead (null: none), nothing settled. A READ
-    /// asks it while it holds the entry mutex shared, because a settle takes the mutex for itself.</summary>
+    /// asks it after its record's bytes, when a dead owner means that they are to be read again.</summary>
     internal static Holdings Look(IHostMedium medium, string hostPath, long? ownId, EntryMutex? mutex, out List<long>? dead)
     {
         dead = null;
@@ -738,20 +750,18 @@ internal sealed class FileJournal
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return WholeFileOf(id); }
     }
 
-    /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex: <paramref name="held"/> when the caller
-    /// holds it exclusively, otherwise taken (waiting) for that alone and given back. A run unit of previews 1 and 2 settles under their form of
+    /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex, held exclusively through the caller's endpoint
+    /// <paramref name="mutex"/> or one of its own (<see cref="Enter"/>). A run unit of previews 1 and 2 settles under their form of
     /// the mutex (<see cref="EntryMutex"/>), which is taken too.</summary>
-    private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<long> ids, EntryMutex? held)
+    private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<long> ids, EntryMutex? mutex)
     {
-        EntryMutex? taken = null;
+        using var own = mutex is null ? medium.EntryMutex(hostPath) : null;
+        var endpoint = mutex ?? own!;
+        bool wasHeld = endpoint.IsHeld;
         using var older = SidecarRegionLocks.ForPath(hostPath);
         try
         {
-            if (held is not { HeldExclusively: true })
-            {
-                taken = medium.EntryMutex(hostPath);
-                if (taken.Hold(exclusive: true) != RegionLockResult.Ok) throw NotHeld();
-            }
+            if (endpoint.Hold(exclusive: true) != RegionLockResult.Ok) throw NotHeld();
             if (older.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) != RegionLockResult.Ok) throw NotHeld();
             foreach (long id in ids)
             {
@@ -761,7 +771,7 @@ internal sealed class FileJournal
                 Settle(medium, hostPath, directory, id);
             }
         }
-        finally { taken?.Dispose(); }
+        finally { if (!wasHeld) endpoint.Release(); }
 
         IOException NotHeld() => new($"the entry mutex of '{hostPath}' cannot be held here (DOC-A.1-75)");
     }

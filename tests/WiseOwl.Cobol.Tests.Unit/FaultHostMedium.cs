@@ -60,7 +60,7 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Run whenever the run unit asks for the entry mutex of a physical file, before it holds it.</summary>
     internal Action? OnEntryMutex { get; init; }
 
-    /// <summary>Told of every hold of the entry mutex through this medium, before it, after its grant and after its release.</summary>
+    /// <summary>Told of every hold of the entry mutex through this medium (<see cref="EntryMutex.Moment"/>).</summary>
     internal Action<EntryMutex.Moment>? OnEntryMutexMoment { get; init; }
 
     /// <summary>How often a lock directory was listed.</summary>
@@ -68,6 +68,9 @@ internal sealed class FaultHostMedium : IHostMedium
 
     /// <summary>How often an endpoint opened an entry mutex's lock file.</summary>
     internal int MutexJoins => _mutexes.Sum(m => m.Joins);
+
+    /// <summary>How often an endpoint asked the host for an entry mutex's lock file, whatever the host answered.</summary>
+    internal int MutexTries => _mutexes.Sum(m => m.Tries);
 
     /// <summary>The handles opened for a purpose (<see cref="OpenAuxiliary"/>) that are still open: a statement that opened one
     /// closes it, whatever became of the statement.</summary>

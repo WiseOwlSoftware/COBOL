@@ -31,10 +31,15 @@ internal sealed class RecordWriter : IDisposable
     private readonly int _areas;
     private readonly bool _leaveOpen;
     private readonly bool _alone;
+    private readonly HoldAtTheEnd _holdAtTheEnd;
     private byte[] _buffer;
 
     /// <summary>The first byte not yet handed to the host; the end of the last whole record; the end of the bytes appended.</summary>
     private int _start, _whole, _end;
+
+    /// <summary>What keeps the transactions of other run units off the file while the areas are sent at the end of the process, in <paramref name="release"/> (null: nothing
+    /// needs to); false when the areas may not be sent.</summary>
+    internal delegate bool HoldAtTheEnd(out IDisposable? release);
 
     /// <summary>A writer over <paramref name="stream"/>, which holds no buffer of its own.</summary>
     /// <param name="stream">The host stream.</param>
@@ -42,13 +47,15 @@ internal sealed class RecordWriter : IDisposable
     /// <param name="areaBytes">The size of the connector's input-output areas.</param>
     /// <param name="alone">No other writer can be on the file, so the end of the file is this writer's own.</param>
     /// <param name="leaveOpen">The stream outlives the writer (a CLOSE under commit control keeps the handle).</param>
-    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen)
+    /// <param name="holdAtTheEnd">Asked by <see cref="ReleaseAll"/>, on the thread that ends the process.</param>
+    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen, HoldAtTheEnd holdAtTheEnd)
     {
         BaseStream = stream;
         _encoding = encoding;
         _areas = areaBytes;
         _alone = alone;
         _leaveOpen = leaveOpen;
+        _holdAtTheEnd = holdAtTheEnd;
         _buffer = new byte[areaBytes];
         Live.Add(this, null);
         UnwoundlessEnds.Watch();
@@ -56,6 +63,12 @@ internal sealed class RecordWriter : IDisposable
 
     /// <summary>The host stream.</summary>
     public Stream BaseStream { get; }
+
+    /// <summary>Whether nothing waits in the areas.</summary>
+    public bool IsEmpty => _end == _start;
+
+    /// <summary>Whether a whole record waits in the areas.</summary>
+    public bool HasWholeRecords => _whole > _start;
 
     /// <summary>The bytes of the last write the host refused: with the stream's position, where it would have ended.</summary>
     public int RefusedBytes { get; private set; }
@@ -187,16 +200,23 @@ internal sealed class RecordWriter : IDisposable
         lock (_gate) (_start, _whole, _end) = (0, 0, 0);
     }
 
+    private bool TrySendAtTheEnd()
+    {
+        if (!_holdAtTheEnd(out var hold)) return false;
+        using (hold) return TrySendWholeRecords();
+    }
+
     // ── The end of the process ──────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The writers of the process that are open; one whose connector was dropped without a CLOSE is not kept alive.</summary>
     private static readonly ConditionalWeakTable<RecordWriter, object?> Live = [];
 
     /// <summary>Send the whole records of every open writer to the operating environment: the process was told to end, and no run
-    /// unit will CLOSE its files. A writer the host refuses does not keep the others back, and is named (<see cref="LostRecords"/>).</summary>
+    /// unit will CLOSE its files. A writer the host refuses, or one whose file another run unit's transaction holds, does not keep the others back, and is named
+    /// (<see cref="LostRecords"/>).</summary>
     internal static void ReleaseAll()
     {
         foreach (var (writer, _) in Live)
-            if (!writer.TrySendWholeRecords()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
+            if (writer.HasWholeRecords && !writer.TrySendAtTheEnd()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
     }
 }

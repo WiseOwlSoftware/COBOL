@@ -20,9 +20,13 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// died, which holds no lock, is found all the same.</para>
 /// <para><b>Making and retiring the file.</b> An endpoint holds <see cref="UseByte"/> shared for as long as it has the file open. One that closes gives it back
 /// and asks for it exclusively, without waiting: a refusal means that another endpoint stays, or that another one is taking the file away. The one that
-/// gets it makes the length odd and then removes the name and the directories. An endpoint that opened the file just before finds it nameless, or its
-/// length odd, before it uses it, and opens the file that stands then. A new endpoint asks for the lock by the file's name through a second handle while
-/// it holds it: a refusal proves that this host carries the lock.</para>
+/// gets it makes the length odd and then removes the name and the directories. An endpoint that opened the file just before finds, once it has the lock, that the
+/// name is gone or leads to another file (<see cref="HostFileIdentity.AreOneFile"/>), or that its file has no name left, and opens the file that stands then. When
+/// the name leads to the file it holds, it asks for the lock through that second handle too: a refusal proves that this host carries the lock.</para>
+/// <para><b>Lost races and hosts without the lock.</b> A try that lost a race to an endpoint that was closing says nothing about the host: it is made again for as
+/// long as the caller waits, and answers <see cref="RegionLockResult.Held"/> to one that does not. <see cref="RegionLockResult.Unavailable"/> is a finding: the
+/// host refused the lock file, or a second handle on the locked file met no lock. An endpoint remembers it (<see cref="_refused"/>), and asks the host once at each later hold
+/// and not again and again.</para>
 /// <para><b>A waiting change is let in before new readers.</b> A change that finds the mutex held takes <see cref="TurnByte"/> while it waits, and a
 /// retrieval that finds the turn taken waits for it first. Without it, readers in number would hold the mutex without a gap.</para>
 /// <para><b>Another version of the runtime.</b> Previews 1 and 2 hold the mutex by renaming a file per endpoint and know no other form of it. The directory the
@@ -65,6 +69,15 @@ internal sealed class EntryMutex : IDisposable
     private SafeFileHandle? _file, _turn;
     private bool _writable, _held, _exclusive, _disposed;
 
+    /// <summary>The host refused this endpoint the lock at its last hold. A denial that was made certain once, by asking again after a pause, is then believed at once.</summary>
+    private bool _refused;
+
+    /// <summary>Whether the host tells how many names an open file has (<see cref="HostFileIdentity.LengthWhileNamed"/>).</summary>
+    private readonly bool _countsNames = !DoesNotCountNames.Value;
+
+    /// <summary>Test seam: the endpoints made on this flow are on a host that does not tell how many names an open file has.</summary>
+    internal static readonly AsyncLocal<bool> DoesNotCountNames = new();
+
     /// <summary>The transactions the last reading of the file counted, and the count at which the directory held none.</summary>
     private long _count = Unknown, _clearAt = Unknown;
 
@@ -79,27 +92,33 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>An endpoint for the physical file at <paramref name="hostPath"/>. It touches nothing on the host until its first hold.</summary>
     internal static EntryMutex For(string hostPath) => new(hostPath);
 
-    /// <summary>Whether this endpoint holds the mutex exclusively now.</summary>
-    internal bool HeldExclusively => _held && _exclusive;
+    /// <summary>Whether this endpoint holds the mutex now, exclusively or shared.</summary>
+    internal bool IsHeld => _held;
 
     /// <summary>How often this endpoint has opened the lock file: once, unless the file was retired or removed under it.</summary>
     internal int Joins { get; private set; }
 
-    /// <summary>Test seam: told before each hold is asked for, after one is granted and after each release.</summary>
+    /// <summary>How often this endpoint has asked the host for the lock file, whatever the host answered.</summary>
+    internal int Tries { get; private set; }
+
+    /// <summary>Test seam: told before each hold is asked for, when the lock file has been opened and is not locked yet, after a hold is granted and after each
+    /// release.</summary>
     internal Action<Moment>? Observer { private get; set; }
 
     /// <summary>What <see cref="Observer"/> is told.</summary>
-    internal enum Moment { Asked, Granted, Released }
+    internal enum Moment { Asked, Opened, Granted, Released }
 
     // ── Hold and release ────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Hold the mutex, exclusively or shared, waiting for the holders in the way when <paramref name="wait"/>.
     /// <see cref="RegionLockResult.Unavailable"/>: this host does not carry the lock here, or this process may not enter the lock directory or, for an
-    /// exclusive hold, write the file (DOC-A.1-75). Holds do not stack.</summary>
+    /// exclusive hold, write the file (DOC-A.1-75). <see cref="RegionLockResult.Held"/> is the answer to a caller that does not wait. Holds do not stack: a shared
+    /// one that is asked to be exclusive is given back first, so an endpoint never waits for itself, and what was read under it is to be read again.</summary>
     internal RegionLockResult Hold(bool exclusive, bool wait = true)
     {
         Observer?.Invoke(Moment.Asked);
         var answer = Take(exclusive, wait);
+        _refused = answer == RegionLockResult.Unavailable;
         if (answer == RegionLockResult.Ok) Observer?.Invoke(Moment.Granted);
         return answer;
     }
@@ -120,7 +139,7 @@ internal sealed class EntryMutex : IDisposable
                     if (Lock(exclusive, wait) is var taken and not RegionLockResult.Ok) return taken;
                     (_held, _exclusive) = (true, exclusive);
                 }
-                if ((_count = Count()) != Unknown) return RegionLockResult.Ok;
+                if ((_count = CountOrUnknown()) != Unknown) return RegionLockResult.Ok;
                 Leave();   // the last endpoint to close took the file away: open the one that stands now
             }
         }
@@ -205,52 +224,67 @@ internal sealed class EntryMutex : IDisposable
     private void Look()
     {
         if (_file is null) return;
-        try { _count = Count(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _count = Unknown; }
+        _count = CountOrUnknown();
         if (_count == Unknown) Leave();
     }
 
     private long Count()
     {
-        long length = HostFileIdentity.LengthWhileNamed(_file!) ?? Unknown;
+        long length = HostFileIdentity.LengthWhileNamed(_file!, _countsNames) ?? Unknown;
         return (length & 1) == 0 ? length : Unknown;
+    }
+
+    /// <summary>The count of a file that was good when it was opened. One the host no longer knows (a network file system answers so when another computer removed
+    /// it) is retired.</summary>
+    private long CountOrUnknown()
+    {
+        try { return Count(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return Unknown; }
     }
 
     // ── The life of the lock file ───────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Open the lock file, made if it is not there, and prove that it carries the mutex. The hold it proves this with is the one the
     /// caller asked for, and it is kept: a change that has waited for its turn does not give it up to a retrieval that came later. A try that lost its race
-    /// to an endpoint that was closing is made again, paced as a publication is (<see cref="SidecarLockFiles.RetryPauseCeiling"/>).</summary>
+    /// to an endpoint that was closing is made again, paced as a publication is (<see cref="SidecarLockFiles.RetryPauseCeiling"/>): each lost race is another
+    /// endpoint's progress, so a caller that waits goes on waiting, and one that does not is answered <see cref="RegionLockResult.Held"/>.</summary>
     private RegionLockResult Join(bool exclusive, bool wait)
     {
         string fence = Path.Combine(_directory!, FenceName), path = Path.Combine(fence, FileName);
-        for (int attempt = 0; attempt < SidecarLockFiles.PublishAttempts; attempt++)
+        for (int lost = 0, denied = 0, untold = 0; ; lost++)
         {
-            SidecarLockFiles.PauseBeforeRetry(attempt);
+            if (lost >= SidecarLockFiles.PublishAttempts && !wait) return RegionLockResult.Held;
+            SidecarLockFiles.PauseBeforeRetry(Math.Min(lost, SidecarLockFiles.PublishAttempts));
+            if (SidecarLockFiles.RaceInjector.Value?.Invoke(lost) == true) continue;   // a test's lost race
+            Tries++;
             if (!HostFile.ContainingDirectoryExists(_directory!)) return RegionLockResult.Unavailable;   // the physical file's own directory is not there
             try
             {
                 HostFile.CreateLockDirectory(_directory!);
                 HostFile.CreateLockDirectory(fence);
-                _file = HostFile.OpenMutexFile(path, create: true, out _writable);
+                _file = HostFile.OpenMutexFile(path, create: true, isPatient: !_refused, out _writable);
                 if (_wholeFile) _turn = HostFile.OpenMutexTurn(fence);
                 Joins++;
+                Observer?.Invoke(Moment.Opened);
                 if (exclusive && !_writable) return Refuse(RegionLockResult.Unavailable);
                 if (!_wholeFile && Ask(_file, UseByte, exclusive: false, wait: true) is var used and not RegionLockResult.Ok) return Refuse(used);
                 if (Lock(exclusive, wait) is var held and not RegionLockResult.Ok) return Refuse(held);
                 (_held, _exclusive) = (true, exclusive);
-                if (IsTheNamedFile(path) && IsInUse(wait))
+                var named = WhatTheNameLeadsTo(path);
+                if (named == Named.TheLockedFile && IsInUse(path, wait, out named))
                 {
                     AwaitOlderHolders();
                     return RegionLockResult.Ok;
                 }
+                // The host does not say whether the name leads to this file. One closing endpoint is a lost race; so many in a row are a host without the lock.
+                if (named == Named.Untold && ++untold >= SidecarLockFiles.PublishAttempts) named = Named.NoLock;
+                if (named == Named.NoLock) return Refuse(RegionLockResult.Unavailable);
             }
             catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException || e is IOException io && HostFaultClassifier.IsSharingRefusal(io)) { }
             // Windows answers so for a name whose removal is under way.
-            catch (UnauthorizedAccessException) when (HostFile.ShareModesAreMandatory && attempt < DeniedAttempts) { }
+            catch (UnauthorizedAccessException) when (HostFile.ShareModesAreMandatory && !_refused && denied++ < DeniedAttempts) { }
             Leave();
         }
-        return RegionLockResult.Unavailable;
 
         RegionLockResult Refuse(RegionLockResult answer)
         {
@@ -262,30 +296,64 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>How many times an open that Windows denies is made again before the denial is believed.</summary>
     private const int DeniedAttempts = 4;
 
-    /// <summary>Whether the file just locked is not one an endpoint has taken away. An odd length under a name that stands is that of an endpoint that died
-    /// before it removed the name: it is made even again, under the exclusive hold, so that no count made meanwhile is lost.</summary>
-    private bool IsInUse(bool wait)
+    /// <summary>What the name of the lock file leads to, asked by an endpoint that holds the lock of the file it opened.</summary>
+    private enum Named
     {
-        if (HostFileIdentity.LengthWhileNamed(_file!) is not long length) return false;
+        /// <summary>The file it holds, and the lock is met there.</summary>
+        TheLockedFile,
+
+        /// <summary>Another file: the one it holds was taken away.</summary>
+        AnotherFile,
+
+        /// <summary>The file it holds, and it does not carry the mutex for this process: the lock is not met there, or it is a dead endpoint's that this process may
+        /// not make good.</summary>
+        NoLock,
+
+        /// <summary>A file on which no lock is met, on a host that does not say which file it is.</summary>
+        Untold,
+    }
+
+    /// <summary>Whether the file just locked is not one an endpoint has taken away. An odd length under a name that stands is that of an endpoint that died
+    /// before it removed the name: it is made even again, under the exclusive hold, so that no count made meanwhile is lost. A shared hold is given up for that
+    /// one, and the name is asked again (<paramref name="named"/>), because the file can be taken away in between.</summary>
+    private bool IsInUse(string path, bool wait, out Named named)
+    {
+        named = Named.TheLockedFile;
+        if (HostFileIdentity.LengthWhileNamed(_file!, _countsNames) is not long length) return false;
         if ((length & 1) == 0) return true;
-        if (!_writable) return false;
-        Unlock();
-        if (Lock(exclusive: true, wait) != RegionLockResult.Ok) return false;
-        (_held, _exclusive) = (true, true);
-        if (HostFileIdentity.LengthWhileNamed(_file!) is not long now) return false;
-        if ((now & 1) != 0) RandomAccess.SetLength(_file!, now + 1);
+        if (!_writable)
+        {
+            named = Named.NoLock;   // no count this process may trust, and none it may write
+            return false;
+        }
+        if (!_exclusive)
+        {
+            Unlock();
+            if (Lock(exclusive: true, wait) != RegionLockResult.Ok) return false;
+            (_held, _exclusive) = (true, true);
+            if ((named = WhatTheNameLeadsTo(path)) != Named.TheLockedFile || HostFileIdentity.LengthWhileNamed(_file!, _countsNames) is not long now) return false;
+            length = now;
+        }
+        if ((length & 1) != 0) RandomAccess.SetLength(_file!, length + 1);
         return true;
     }
 
-    /// <summary>Whether the lock held through <see cref="_file"/> meets one who opens <paramref name="path"/>: false when the name leads to another file, or
-    /// the host does not carry the lock. Throws <see cref="FileNotFoundException"/> when the name is gone.</summary>
-    private bool IsTheNamedFile(string path)
+    /// <summary>What <paramref name="path"/> leads to while this endpoint holds the lock. A lock that is met there proves nothing by itself: another endpoint may
+    /// hold the lock of another file. Throws <see cref="FileNotFoundException"/> when the name is gone.</summary>
+    private Named WhatTheNameLeadsTo(string path)
     {
-        using var other = HostFile.OpenMutexFile(path, create: false, out _);
-        if (!OperatingSystem.IsWindows() && !_wholeFile) return OfdRegionLocks.HeldByAnother(other, MutexByte) == RegionLockResult.Held;   // asks for no writable handle
-        var asked = Ask(other, MutexByte, exclusive: true, wait: false);
-        if (asked == RegionLockResult.Ok) Free(other, MutexByte);
-        return asked == RegionLockResult.Held;
+        using var other = HostFile.OpenMutexFile(path, create: false, isPatient: false, out _);
+        bool? same = HostFileIdentity.AreOneFile(_file!, other);
+        if (same is false) return Named.AnotherFile;
+        return LockIsMet() ? Named.TheLockedFile : same is true ? Named.NoLock : Named.Untold;
+
+        bool LockIsMet()
+        {
+            if (!OperatingSystem.IsWindows() && !_wholeFile) return OfdRegionLocks.HeldByAnother(other, MutexByte) == RegionLockResult.Held;   // asks for no writable handle
+            var asked = Ask(other, MutexByte, exclusive: true, wait: false);
+            if (asked == RegionLockResult.Ok) Free(other, MutexByte);
+            return asked == RegionLockResult.Held;
+        }
     }
 
     /// <summary>Wait for the statements of an earlier version of the runtime that hold their form of the mutex now. None begins after this endpoint's

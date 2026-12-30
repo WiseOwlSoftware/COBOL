@@ -299,9 +299,10 @@ internal static class HostFile
     /// <summary>Open the lock file of an entry mutex (<see cref="EntryMutex"/>) at <paramref name="path"/> for reading and writing, made when it is not
     /// there and <paramref name="create"/>; for reading alone (<paramref name="writable"/> false) where this process may not write it. Every endpoint opens
     /// the one file, so no share mode refuses another endpoint, and the handle holds no lock: on Unix it is made by <c>open(2)</c>, because .NET would take
-    /// a <c>flock</c> on it. Windows refuses its removal while it is open. Throws <see cref="FileNotFoundException"/> or
+    /// a <c>flock</c> on it. Windows refuses its removal while it is open. <paramref name="isPatient"/>: a file this process may not write is asked for again after a
+    /// pause, because its maker gives it its mode a moment after it is made. Throws <see cref="FileNotFoundException"/> or
     /// <see cref="DirectoryNotFoundException"/> when a closing endpoint took the file or its directory away.</summary>
-    internal static SafeFileHandle OpenMutexFile(string path, bool create, out bool writable)
+    internal static SafeFileHandle OpenMutexFile(string path, bool create, bool isPatient, out bool writable)
     {
         writable = true;
         if (OperatingSystem.IsWindows())
@@ -327,8 +328,7 @@ internal static class HostFile
             }
             catch (UnauthorizedAccessException)
             {
-                // Its maker gives the file its mode after it is made: a moment later this process may be allowed to write it.
-                if (attempt >= 3) break;
+                if (!isPatient || attempt >= 3) break;
                 SidecarLockFiles.PauseBeforeRetry(attempt + 1);
             }
         }
