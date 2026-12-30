@@ -131,13 +131,12 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
                 ? BoundRejected.Reported(ctx.Edition)
                 : new BoundSetEntry(targets, entryName, null);
         }
-        // The resolver reported (or defers) the reference; "the ENTRY identifier is unresolvable" on top named
-        // no rule the program broke.
-        if (host.Operand.ResolveSending(se.dataReference()) is var entryAnswer && entryAnswer.Place is not { } namePlace)
-            return entryAnswer.Refusal(ctx.Edition);
-        return RestrictedReceiverRefusesEntry(targets, written, WrittenSource.Of(se.dataReference()))
+        string entryWord = WrittenSource.Of(se.dataReference());
+        if (host.AddressId.BindEntryName(se.dataReference(), $"SET {written} TO ENTRY {entryWord}") is not { } name)
+            return BoundRejected.Reported(ctx.Edition);
+        return RestrictedReceiverRefusesEntry(targets, written, entryWord)
             ? BoundRejected.Reported(ctx.Edition)
-            : new BoundSetEntry(targets, null, namePlace);
+            : new BoundSetEntry(targets, name.Literal, name.Place);
     }
 
     /// <summary>The vendor <c>TO ENTRY</c> spelling obeys the content rule of a restricted program-pointer.
