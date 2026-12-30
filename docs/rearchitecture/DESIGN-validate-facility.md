@@ -1,27 +1,23 @@
 # DESIGN - the VALIDATE facility (data validation, input distribution, error indication)
 
-> **Status: DESIGN, APPROVED BY THE CODEBASE OWNER (Claude, CLAUDE.md "Ownership"); S1 to S5 BUILT; Annex A.4.14 claimed (`docs/conformance/5/A.4.14.md`).**
+> **Status: IMPLEMENTED; Annex A.4.14 claimed (`docs/conformance/5/A.4.14.md`).**
 > The VALIDATE statement runs (`ValidateBinder`, `ValidateEmitter`) with all five stages; COBOL7363 is the guard where it reaches no storage
-> for an operand part, and no known program draws it (`docs/conformance/4/VALIDATE.md`). COBOL1580, COBOL1708 and COBOL1710 are retired.
-> Work register: kb/Work (the 2002 rows) with the 2023 rows of the same clauses.
+> for an operand part, and no known program draws it (`docs/conformance/4/VALIDATE.md`).
 
-## 1. Why the decline ends
+## 1. Why the facility is implemented
 
 `python scripts/spec/cite.py --check "§2002:3.1" "An implementation may optionally provide the elements specified in Annex A, Communications facility."`
 (verdict OK) shows the one optional element of 2002 is Annex A, the communication facility. `"§2002:3.1.1" "An implementation
 shall accept the syntax and provide the functionality for all standard language elements required by this International
-Standard"` (OK) makes VALIDATE, its statement (§2002:14.8.46) and its data-description clauses required at `--std 2002`. The
-decline rested on §2023:A.4.1's optional-module licence, which 2002 does not have (PB5574 decision 1: a 2002 rule is judged
-on the 2002 text).
+Standard"` (OK) makes VALIDATE, its statement (§2002:14.8.46) and its data-description clauses required at `--std 2002`.
+§2023:A.4.1's licence to decline an optional module is one 2002 does not have (a 2002 rule is judged on the 2002 text).
 
-**Decision (this design, owner-delegated): the facility is IMPLEMENTED at every edition that has it (2002, 2014,
+**Decision: the facility is IMPLEMENTED at every edition that has it (2002, 2014,
 2023) and claimed in `docs/CONFORMANCE.md` section 5 as such.** A per-edition split (working at 2002, declined at 2023) would
 keep two answers to one construct in the compiler for the sake of a licence the user never asked us to use; 2023
 marks the facility obsolete (Table 13 NOTE), which is an obsolescence warning (COBOL0903) the version matrix carries,
 not a reason to decline; where the 2023 clause text differs from 2002's (NONE in DEFAULT, message-tag) the edition's own
-text rules at its own `--std` (S1 to S5 read each clause at both). The facility's change sets therefore deleted `DeclinedFacilityBinder` (S1, replaced by `ValidateBinder`), COBOL1580 and
-COBOL1710 (S1), and the decline pass `DeclinedFacilityPass` with COBOL1708 (S5: its negative goldens became positive goldens), and
-`docs/conformance/` claims module A.4.14. No shim keeps the old codes alive (CLAUDE.md rule 4).
+text rules at its own `--std`.
 
 ## 2. Shape: expand at BIND time, as INITIALIZE does
 
@@ -40,11 +36,11 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
 - The plan is built by `ValidateBinder` (`Binding/Procedure/Verbs/ValidateBinder.cs`) walking the operand's elements (GR2: the
   operand and every subordinate item except class index, object and pointer) in DEFINITION ORDER over a `PlaceCursor`. Each element
   becomes a `ValidateElement` carrying its `Place`, and the clauses
-  that apply to each of the five stages (GR4), already bound (S1: the format test; S2: the DEFAULT recipe and the DESTINATION moves): the PICTURE/USAGE/SIGN format check, the DEFAULT recipe
+  that apply to each of the five stages (GR4), already bound: the PICTURE/USAGE/SIGN format check, the DEFAULT recipe
   (§2002:13.16.16), the DESTINATION receivers, the CLASS test and the 88-level VALID/INVALID entries, the INVALID WHEN
   conditions (several fold into one OR, GR6d), PRESENT WHEN (§2002:13.16.39), and the VALIDATE-STATUS items whose FOR
   names the element (§2002:13.16.60, in data-division order, GR6e).
-- An OCCURS dimension is a `ValidateLoop` (as `InitializeLoop`; S1) over the table's CURRENT count (`OccurrenceCounts.Current`: the
+- An OCCURS dimension is a `ValidateLoop` (as `InitializeLoop`) over the table's CURRENT count (`OccurrenceCounts.Current`: the
   fixed count, the DEPENDING item's value, a dynamic table's capacity). GR7c fixes the count at the format stage "for this and all
   subsequent stages", because a DESTINATION move (stage two) or a function a condition activates can change the DEPENDING item.
   An OCCURS DEPENDING table is the trailing storage of its record and lies in no other table (§2023:13.18.38.3 SR1 b, SR22), so
@@ -76,7 +72,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
   writes the clause is a `ValidatePinned` step: each stage sets its counters for occurrences 1 through the one identifier-1's subscript
   names, then processes the steps below once (docs/conformance/4/VALIDATE.md records the choice).
 - A REDEFINES entry is an element like any other (§2002:13.16.42.3 GR3: "each definition is used by the VALIDATE statement
-  independently of the others"); PRESENT WHEN (S4, built) selects among them: an element whose entry writes the clause is a
+  independently of the others"); PRESENT WHEN selects among them: an element whose entry writes the clause is a
   `ValidatePresent` step holding its own steps and its subordinates', so condition-2 decides for the whole subtree (§2023:13.18.41.4 GR5 b).
   Stage one evaluates condition-2, per occurrence, and records the answer (a `bool` outside every loop, a `List<bool>` read back by a cursor
   inside one); every later stage reads the record, so a function condition-2 activates runs once and stage two's moves cannot change the
@@ -97,7 +93,7 @@ per-element actions that the emitter renders through the ONE MOVE path. VALIDATE
 
 ## 3. The internal indicator (GR5)
 
-One small state per element: `NotProcessed | Valid | InvalidFormat | InvalidContent | InvalidRelation`,
+One small state per element: `NotProcessed | Valid | InvalidOnFormat | InvalidOnContent | InvalidOnRelation`,
 assigned `Valid` at statement start and `NotProcessed` for an element skipped (PRESENT WHEN false, an ODO occurrence past
 the count). It is set only from `Valid` (the NOTE of GR5: it never changes from one invalid kind to another). A group is
 invalid on format if a subordinate is; invalid on content or relation if a subordinate is or its own indicator says so
@@ -114,10 +110,10 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
 
 ## 4. The five stages (§2002:14.8.46.3 GR6)
 
-1. **Format (S1 built for numeric, alphabetic and boolean items; S4 built for edited items and for alphanumeric items with `A` or `9` positions).** Per elementary item: PICTURE/USAGE/SIGN compatibility. This is the
-   numeric, alphabetic and boolean class tests the compiler already owns, bound as a `BoundClassCondition` and rendered by the one
+1. **Format.** Per elementary item: PICTURE/USAGE/SIGN compatibility. For a numeric, alphabetic or boolean item this is the
+   class test the compiler already owns, bound as a `BoundClassCondition` and rendered by the one
    condition renderer (§2023:8.8.4.4.4 GR3 n, b, e), reused, not re-derived: a native numeric field folds to true, an image-stored (group
-   moved, READ, REDEFINES) one is tested on its characters. A failing item is InvalidFormat and its content is not changed (GR5). An
+   moved, READ, REDEFINES) one is tested on its characters. A failing item is invalid on format and its content is not changed (GR5). An
    EDITED item (numeric-edited, alphanumeric-edited, national-edited) is tested by `BoundPictureConformance`, the content being one its
    PICTURE admits (§2023:13.18.40.4 GR15: each position "will be checked to contain" what its symbol places there). For a numeric-edited
    picture that is the content being a possible result of editing, the round trip the de-editing MOVE makes under EC-DATA-INCOMPATIBLE
@@ -132,7 +128,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.
-3. **Content (S3 built).** CLASS clause and the level-88 VALID/INVALID entries (§2002:13.16.61 format 5). Subordinate before group
+3. **Content.** CLASS clause and the level-88 VALID/INVALID entries (§2002:13.16.61 format 5). Subordinate before group
    (GR6c): the content stage walks a `ValidateGroup` with `GroupOrder.AfterSubordinates`.
    Each element carries one `ContentValid` condition (`ValidateElement`), the AND of: every CLASS test that applies to it (its own
    entry's; for an elementary item each group's above it within the operand, §2002:13.16.11.3 GR4), each a class condition bound by the
@@ -142,22 +138,22 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    always applies, GR23), INVALID entries `NOT OR(when_i AND in_i)` (GR24). Where §2002:13.16.16.3 GR1 makes stage three read the default
    value and it can differ from the content (a DEFAULT clause's value, a national group's INITIALIZE default), the check reads the
    default temporary under the GR1 condition and the item otherwise.
-4. **Relation (S4 built for the INVALID clause).** INVALID WHEN conditions, subordinate before group (GR6d: the same
+4. **Relation.** INVALID WHEN conditions, subordinate before group (GR6d: the same
    `GroupOrder.AfterSubordinates` walk), through the ONE condition renderer. The data phase keeps every INVALID clause an entry writes
    (`ValidationClauses.Invalid`); `ValidateBinder.TryRelationOf` binds them per statement in the declaring element's scope, joined by OR
    (GR6d), into `ValidateElement.RelationInvalid`, with the functions they activate run once per check ahead of the test. The clause takes
    effect only while the indicator is still valid (§2023:13.18.31.4 GR2), so stage four reads the occurrence's indicator, or stage three's
    recorded answer (section 3), asks only the format test of a table element with no content check again, and sets bit 4 (`InvalidOnRelation`). `INVALID WHEN` after the VALUE clause of an entry that is not
    level 88 is this clause, never the VALUE clause's format-5 phrase (§2023:13.18.63.3 SR33; the parser's `contentValidationPhraseHere`).
-   A reference either condition makes to an element of the operand reads the default value (section 4a). An element whose content check's
-   WHEN phrase activates a function is built: the function runs once per check, in stage three. A container's GLOBAL entry validated in a
+   A reference either condition makes to an element of the operand reads the default value (section 4a). A function that the WHEN
+   phrase of an element's content check activates runs once per check, in stage three. A container's GLOBAL entry validated in a
    contained program is checked by the condition the container's screen bound in its own scope (`ValidationClauseScreen.ScreenCondition`,
    `ValidationClauseBindings.TryCondition`; section 6, S2's contained-program paragraph), with the counters and defaults the contained
    program's statement establishes. A condition that activates a function or a method is recorded with its activations (a
    `BoundPerEvaluation`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
    screen made, bridged into the contained program (`ValidationClauseBindings.ScreenTemps`, `InheritStep.OfferScreenTemps`;
    `conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`).
-4a. **The default value a reference reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
+4a. **The default value a reference reads.** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
    reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
    the item". The WHEN phrase of a content-validation entry (stage three) and the INVALID clause (stage four) run after stage one, so
    `ValidateBinder.BindWhen` hands each bound condition to `ValidateDefaultReads.Substitute`, which asks `ValidateBinder.ReadOf` of every
@@ -202,15 +198,15 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
 EC raising goes through the existing `ConditionRaiseEmitter`/`EcBinder` machinery (`StatementRaiseDeclarations.cs`): the VALIDATE node
-is the statement `NodeKindRaises` declares the EC-VALIDATE names for (S1: `EC-VALIDATE-FORMAT`; S3: `EC-VALIDATE-CONTENT`; each later stage adds its name), the emitter
-raises with `EmitConditionRaise` when `EnabledHere`, and `ExceptionCatalog`'s existing rows
-(`EC-VALIDATE-FORMAT/CONTENT/RELATION` nonfatal, `-VARYING` fatal, `-IMP`) stay. The level-2 name EC-VALIDATE is the category of the
+is the statement `NodeKindRaises` declares the EC-VALIDATE names for (`-FORMAT`, `-CONTENT`, `-RELATION`, `-VARYING`), the emitter
+sets each condition (`EmitConditionSet`) and selects the first (`SelectCondition`), and `ExceptionCatalog` holds the rows
+(`EC-VALIDATE-FORMAT/CONTENT/RELATION` nonfatal, `-VARYING` fatal, `-IMP`). The level-2 name EC-VALIDATE is the category of the
 level-3 names, so a directive or declarative naming it covers whichever are raised.
 
 ## 5. Syntax and the statement's rules
 
 The parse side is `Grammar/Core/CobolValidation.g4` (`validationClause`, `validateValidPhrase`, `validateStatusClause`), imported by the
-parser with the per-edition predicates kept; its printed keywords are those of the cited formats.
+parser; its printed keywords are those of the cited formats.
 Each clause is captured with its entry in `DataBinder` in the source element's clause syntax (`ClauseSyntax.ValidationOf(item)`, a `ValidationClauses`: one ordered list, `Written`, of every
 clause of the group, of which the named clauses are readings, and the content-validation entries that follow the entry; the format-5
 entry's placement by `CheckValuePlacementPass`, §2023:13.18.63.3 SR25). The statement's syntax rules SR1 to SR5 (§2002:14.8.46.2) are
@@ -245,13 +241,13 @@ identifier-2 in one FOR phrase are ORed (GR2 and GR3 say "identifier-2" of the c
 first clause that takes effect moves its literal-1 or identifier-1 (GR4, GR5); when none does, the subject is initialized (GR6). An entry with
 OCCURS takes one status per occurrence (GR8).
 
-## 6. Stages of the build (each a landing: parser + binder + emitter + golden + manifest entry)
+## 6. The parts of the facility
 
-- **S1 (BUILT)** the statement, the element walk (groups, REDEFINES views, fixed and ODO tables), the indicator, the FORMAT
-  stage for numeric, alphabetic and boolean items, EC-VALIDATE-FORMAT; `BoundValidate`, `ValidateBinder`, `ValidateEmitter`; COBOL1580 and
-  COBOL1710 retired, the EC-VALIDATE names resolve. NOT in S1 (DEFAULT is a clause, so it comes with its clause): the DEFAULT value
-  of §2023:13.18.17 (S2) and the edited-picture format check (S4).
-- **S2 (BUILT)** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
+The inventory rows name these parts S1 to S5.
+
+- **S1** the statement, the element walk (groups, REDEFINES views, fixed and ODO tables), the indicator, the FORMAT
+  stage for numeric, alphabetic and boolean items, EC-VALIDATE-FORMAT; `BoundValidate`, `ValidateBinder`, `ValidateEmitter`.
+- **S2** DEFAULT and DESTINATION (stage 2) and the overlap rules (§2002:14.8.46.3 GR9, GR10). The data phase
   captures the clauses with their entry (`ClauseSyntax.ValidationOf`); `ValidationClauseScreen.ScreenClauses` asks their syntax rules once
   per entry at the start of the procedure phase, in the scope of the source element that declares the entry (a method's own items for a
   method's entry, the object's for the object's, even inside a method's VALIDATE; `DataBinder.EnterEntryClauseOf`), and each
@@ -295,11 +291,11 @@ OCCURS takes one status per occurrence (GR8).
   OCCURS DEPENDING table is no variable-length group: its DESTINATION moves it at the length its held count gives.
   A DEFAULT identifier that is an earlier element of the operand (GR10's exception) is read as a condition reads it (`ValidateBinder.ReadOf`):
   that element's own default where stage one establishes it, its content otherwise (§2023:13.18.17.4 GR1, GR2). The element's default is held
-  first, and the selection steps run ahead of the move into the temporary (`ValidateDefault.Reads`). A later reference to a defaulted item by stages three and four is built in S3 (the content check) and S4
-  (the conditions, section 4a).
-- **S3 (BUILT)** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
+  first, and the selection steps run ahead of the move into the temporary (`ValidateDefault.Reads`). Section 4a holds the
+  references stages three and four make to a defaulted item.
+- **S3** CLASS and the level-88 VALID/INVALID entries (stage 3), EC-VALIDATE-CONTENT. The data phase captures the CLASS clause with
   its entry and each format-5 entry, named or nameless, as a `ContentValidationEntry` of its conditional variable
-  (`ClauseFacts.RecordContentEntry`; `ConditionNameEntryBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
+  (`ClauseSyntax.AddContentEntry`; `ConditionNameEntryBinder.BindCondition` binds its value set as it binds a format-3 entry, and a named one is also
   an ordinary condition-name, §2023:13.16.4 GR4). `ValidationClauseScreen.ScreenEntry` asks CLASS SR1 and format-5 SR27 (VALID with INVALID) once
   per entry, COBOL9446, and binds each CLASS operand once as a class condition; a FALSE phrase on a format-5 entry is COBOL9446 and the
   format's connective pairing (SR29) COBOL2177. From COBOL-2023 no such entry stands below a group that has one (§2023:13.18.63.3 SR36,
@@ -308,16 +304,13 @@ OCCURS takes one status per occurrence (GR8).
   classes as it is; an item of another class whose usage is display or national (numeric, numeric-edited, boolean) on its characters,
   a reference-modified view of its whole storage (§2023:13.18.11.4 GR3: "each character of the value"; `ClassView.Characters`); an item
   of another usage, which holds no characters, only for NUMERIC over a numeric item, as the class condition over the item, and
-  otherwise not at all (`docs/conformance/3/D-VALIDATE-CLASS-NON-CHARACTER.md`). The VARYING validation leg moved to
-  S4: its counters are read only by the WHEN and INVALID WHEN conditions.
-- **S4 (IN PART: INVALID WHEN BUILT, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read,
-  §2023:13.18.17.4 GR1, BUILT, section 4a; PRESENT WHEN format 2 and with it the selection among REDEFINES views, §2002:13.16.42.3 GR3,
-  BUILT, section 2; the stages run whenever a condition activates a function, checking on or off, BUILT; the VARYING validation leg and
-  EC-VALIDATE-VARYING, BUILT, section 2; the edited-picture format check, BUILT, section 4; the held occurrence count, GR7 c, BUILT, section 2;
-  the RECORD VARYING fill, GR8, BUILT, section 2)**.
-- **S5 (BUILT)** VALIDATE-STATUS (stage five, section 5), COBOL1708 and `DeclinedFacilityPass` deleted, the grammar fragment renamed
-  `CobolValidation.g4`, `docs/conformance/` module A.4.14 claimed, rows closed by `record_verdicts`. The remaining COBOL7363 sites are
-  guards no known program reaches (kb/Work PB7235 landed; Annex A.4.14 claimed).
+  otherwise not at all (`docs/conformance/3/D-VALIDATE-CLASS-NON-CHARACTER.md`).
+- **S4** INVALID WHEN, stage four and EC-VALIDATE-RELATION; the default value the WHEN and INVALID WHEN conditions read
+  (§2023:13.18.17.4 GR1, section 4a); PRESENT WHEN format 2 and with it the selection among REDEFINES views (§2002:13.16.42.3 GR3,
+  section 2); the stages run whenever a condition activates a function, checking on or off; the VARYING validation leg and
+  EC-VALIDATE-VARYING (section 2); the edited-picture format check (section 4); the held occurrence count (GR7 c, section 2);
+  the RECORD VARYING fill (GR8, section 2).
+- **S5** VALIDATE-STATUS (stage five, section 5).
 
 ## 7. Tests
 

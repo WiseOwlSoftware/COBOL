@@ -2,8 +2,10 @@
 
 Scope: how the compiler states that a rule of the standard differs between COBOL-85 (with its 1989 and 1993
 amendments), COBOL-2002, COBOL-2014 and COBOL-2023, and how the refusal, its message, its citation and its reference
-page follow from that statement. This document is a design; nothing in it is built. The measurements are of the tree
-at `d34af61dd1`; the scripts that produced them are named in §2.
+page follow from that statement. What is built is the two checks of §8 steps 1 and 2: the edition slots of every citation agree with each
+other and with the same-words chain (`audit_code_citations.py --agreement`), and an analyzer refuses a comparison of the edition's year
+outside the registers (WOCA0010). The rule store, its types and its checks (§6) do not exist: a message and its citations are an arm of the
+diagnostic's row (§2.2).
 
 ## 1. Recommendation
 
@@ -29,136 +31,84 @@ leave the condition as code that cannot report without that data in its hand.
    construct row, behaviour row and word row that does not yet state its standing in 2027 fails the check, after a
    tool has filled in every one whose words the 2027 text prints unchanged. The failures are the list of decisions.
 
-Steps 1 and 2 of §7 are worth doing alone and cost little. §7 says where to stop after them.
+Steps 1 and 2 of §8 stand alone. §8 says where to stop after them.
 
 The strongest argument against the design is in §5.4: of the eighteen defects examined, nine are not affected at all. A
 gate asked on one path and not on another, and the wrong rule of the right clause, are errors of the condition, and
 the condition stays code. The design removes one class completely (the words or the clause of another edition) and
-makes a second detectable (the rule of another statement). It also costs a conversion of about 1,450 report sites.
+makes a second detectable (the rule of another statement). It also costs a conversion of about 1,370 messages that cite a rule.
 
 ## 2. What exists, measured
 
-Scripts: `E:/COBOL-coord/scratch/fable-design/editions/sites.py`, `harvest.py`, `churn.py`, `sample.py`. Each
-reads `src/` with regular expressions, so each count is of what the expression matches; where that undercounts, the
-text says so.
+Each count is of the text of `src/` (generated files left out) and of the data files, so it is of what the expression matches.
 
 ### 2.1 Every mechanism that states an edition difference
 
 | Mechanism | Where | Size | States | What forces agreement with the others |
 |---|---|---|---|---|
-| Construct row | `tests/version-matrix/constructs/`, generated into `Constructs.g.cs` and `ConstructRegistry.g.cs` | 347 rows; 53 `ConstructRegistry.Check` sites in 29 files; 102 availability questions in 55 files | the window (introduced, removed, obsolete, archaic), a display name, the code, four free-text citation fields | `ConstructRegistryDriftTests` (generated file equals the rows); `VersionMatrixTests` (each row's probe is refused and accepted where the window says). The citation fields are prose |
+| Construct row | `tests/version-matrix/constructs/`, generated into `Constructs.g.cs` and `ConstructRegistry.g.cs` | 358 rows; 58 `ConstructRegistry.Check` sites in 37 files; 98 availability questions in 61 files | the window (introduced, removed, obsolete, archaic), a display name, the code, four free-text citation fields | `ConstructRegistryDriftTests` (generated file equals the rows); `VersionMatrixTests` (each row's probe is refused and accepted where the window says). The citation fields are prose |
 | `EditionWindow` in other catalogs | `IntrinsicSig.Window`, `EcInfo.IntroducedIn` (through `ExceptionNameRule.Window`) | 2 catalogs | the window of a function, of an exception-name | one type, `EditionWindow.VerdictAt` |
-| `DialectBehavior` | `src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs` | 106 members; 144 `IsActive` sites in 86 files, 36 of them within six lines of a report | one year at which a rule changed, a title, two citation strings | nothing ties the row's year to the citations written in the two arms of the `if` at the site |
-| Named `EditionInfo` predicate | `EditionInfo.cs` and its files by area, `EditionInfo.Source.cs`, `.DataDivision.cs`, `.Files.cs`, `.Procedure.cs` | 78 `bool` properties | a year comparison with a name, the text of each side cited in the comment | nothing |
+| `DialectBehavior` | `src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs` | about 105 members; 145 `IsActive` sites in 89 files | one year at which a rule changed, a title, two citation strings | nothing ties the row's year to the citations written in the two arms of the `if` at the site |
+| Named `EditionInfo` predicate | `EditionInfo.cs` and its files by area, `EditionInfo.Source.cs`, `.DataDivision.cs`, `.Files.cs`, `.Procedure.cs` | 83 `bool` properties | a year comparison with a name, the text of each side cited in the comment | nothing |
 | Raw year comparison | nowhere outside `WiseOwl.Cobol.Editions` and the run time's `DialectBehaviors` and `IsoCitations` | none | a condition | `EditionComparisonAnalyzer` (WOCA0010) refuses one |
 | Grammar predicate | `Grammar/Core/*.g4` | 2 uses: `retryPhraseHere()`, `performLocationPhraseHere()` | a parse that depends on the edition, by construct row | the ledger in `DESIGN-version-conformance-pipeline.md` §2.3 |
-| `EditionPlace` | `Frontend/Parsing/EditionPlace.cs` | 34 rows | a place (rule, token) where the edition's format prints no such word, by construct | the construct id is a generated constant; the place is written by hand |
+| `EditionPlace` | `Frontend/Parsing/EditionPlace.cs` | about 40 rows | a place (rule, token) where the edition's format prints no such word, by construct | the construct id is a generated constant; the place is written by hand |
 | Word tables | `reserved-words.json`, `context-sensitive-words.json`, `cobol-words.json`, generated into `ReservedWords.Table.cs` and others | 459 reserved words with one column per edition; 91 context-sensitive words with one `introduced` year | whether a word is reserved or context-sensitive in an edition | generated from the JSON; the two tables are separate files joined by spelling |
-| Citation chosen at the site | `EditionInfo.Cite`, `CiteRule`, `CiteFrom2002`, `CiteRuleFrom2002`, `CiteFrom2014`, `CiteRuleFrom2014`, `CiteByChain`, `CiteRuleByChain`, `CiteRemoved2014`, `CiteRuleRemoved2014` | 1,686 calls in 245 files (1,524 in the compiler, 146 in the front end) | up to four citation strings, by position | `EditionCiteAnalyzer` (a string chosen by edition goes through `Cite`); `EditionCiteSlotAnalyzer` (a `§2002:` string sits in the slot 2002 reads); `audit_code_citations.py` (each citation names a clause that exists; its AGREEMENT check holds the 2002 and 2014 citations to the same-words chain, the sites of one 2023 rule to one counterpart each, and lists the differences the texts justify in `scripts/spec/data/cite-agreement.json`). Where the words differ, nothing checks that the four name the same rule |
-| Citation rewritten in the message | `EditionInfo.CitingInForce`, `RuleChains.Iso.g.cs` (9,245 lines: 2,881 rules and 1,317 clauses for 2002, 3,569 and 1,448 for 2014), `RuleChains.g.cs` (788 rules for 1985); `IsoCitations` is the run time's twin | every diagnostic record | at 2002 and 2014, each `§2023:` citation in the finished message text becomes the edition's own when the same words stand there | `iso_rule_chains.py --check`, `rule_chains.py --check`. A message with a citation the chain cannot derive is left unchanged, and only a test that draws that message sees it |
-| `EditionRule`, `EditionCite`, and local tables | `Binding/EditionRule.cs`, `Binding/Model/EditionCite.cs`, `ArithmeticStatementRule`, `FromPhraseRules`, `IntrinsicCitations`, `BitAlignmentRule`, eleven private `Rule(...)` helpers | 51 and 22 references; 538 references to members named for an edition slot in 52 files | a citation per edition as a value, some keyed by a fact of the program (the file organization, the statement) | the types; each table has its own shape |
-| Descriptor fields | `DiagnosticCatalog.cs`, 11,347 lines | 811 descriptors, 802 codes; `Rule1985` on 317, `No1985Rule` on 421, `Title1985` on 2, `Title2002` on 4, `Title2014` on 5 | a description of about 750 characters, a 2023 citation string, the 1985 rule or the reason there is none | `DiagnosticReferenceFactsTests` holds `tests/doc-facts/diagnostics/*.json` (836 files) equal to the descriptors; the reference pages are generated from those files |
-| Inventories | `tests/version-matrix/inventory` (6,044 rows, 2023), `inventory-2014` (5,453), `inventory-2002` (4,876), `inventory-1985` (3,110) | 19,483 rows | per rule of an edition: a verdict, a code location, a test, the editions | `work.py check` and the inventory audits. 1,555 rows of 2023 are marked `restricts: yes`; no field names the code that refuses the violation, and 2,432 rows name one in their notes |
-| Permissive and extensions | `EditionSeverityPolicy`, `NonstandardExtension` | 47 reads of `.Permissive` in 33 files; 7 `Extension(` sites | the severity of a removed construct under `--permissive`; a vendor extension | one policy function; one register |
+| Citation of each edition by position | `EditionInfo.Cite`, `CiteRule`, `CiteFrom2002`, `CiteRuleFrom2002`, `CiteFrom2014`, `CiteRuleFrom2014`, `CiteByChain`, `CiteRuleByChain`, `CiteRemoved2014`, `CiteRuleRemoved2014` | 1,682 citations in the arms of the diagnostic rows, and 798 calls in 228 files | up to four citation strings, by position | `EditionCiteAnalyzer` (a string chosen by edition goes through `Cite`); `EditionCiteSlotAnalyzer` (a `§2002:` string sits in the slot 2002 reads); `audit_code_citations.py` (each citation names a clause that exists; its AGREEMENT check holds the 2002 and 2014 citations to the same-words chain, the sites of one 2023 rule to one counterpart each, and lists the differences the texts justify in `scripts/spec/data/cite-agreement.json`). Where the words differ, nothing checks that the four name the same rule |
+| Citation rewritten in the message | `EditionInfo.CitingInForce`, `RuleChains.Iso.g.cs` (about 9,300 lines), `RuleChains.g.cs` (about 790 rules for 1985); `IsoCitations` is the run time's twin | every diagnostic record | at 2002 and 2014, each `§2023:` citation in the finished message text becomes the edition's own when the same words stand there | `iso_rule_chains.py --check`, `rule_chains.py --check`. A message with a citation the chain cannot derive is left unchanged, and only a test that draws that message sees it |
+| `EditionRule`, `EditionCite`, and local tables | `Binding/EditionRule.cs`, `Binding/Model/EditionCite.cs`, `ArithmeticStatementRule`, `FromPhraseRules`, `IntrinsicCitations`, `BitAlignmentRule`, private `Rule(...)` helpers | 52 and 27 references to the two types | a citation per edition as a value, some keyed by a fact of the program (the file organization, the statement) | the types; each table has its own shape |
+| Descriptor fields | the rows of `WiseOwl.Cobol.Editions/Diagnostics/Rows/DiagnosticCatalog/`, generated into `DiagnosticCatalog.*.g.cs` | 857 rows, 844 codes; `rule1985` on 327; `no1985Rule` or `no1985Reason` on most others; `title1985` on 2, `title2002` on 2, `title2014` on 3 | a title of a few sentences, a 2023 citation string, the 1985 rule or the reason there is none | `gen_diagnostics.py --check` (the C# is what the rows yield); `DiagnosticReferenceFactsTests` holds `tests/doc-facts/diagnostics/*.json` (883 files) equal to the descriptors; the reference pages are generated from those files |
+| Inventories | `tests/version-matrix/inventory` (6,046 rows, 2023), `inventory-2014` (5,455), `inventory-2002` (4,878), `inventory-1985` (3,110) | 19,489 rows | per rule of an edition: a verdict, a code location, a test, the editions | `work.py check` and the inventory audits. 1,557 rows of 2023 are marked `restricts: yes`; no field names the code that refuses the violation, and 2,185 rows name one in their notes |
+| Permissive and extensions | `EditionSeverityPolicy`, `NonstandardExtension` | 44 reads of `.Permissive` in 33 files; 7 `Extension(` sites | the severity of a removed construct under `--permissive`; a vendor extension | one policy function; one register |
 
-### 2.2 How a refusal site matches edition, message and citation
+### 2.2 How a message matches edition, words and citation
 
-`DiagnosticCatalog.X` is named at 1,803 places outside the catalog. 1,446 are report calls. By what the statement
-holds (the script stops a statement at the first `;`, which an interpolated string may contain, so the last class is
-overcounted and the others undercounted):
+A refusal names an ARM: a message that a diagnostic's row states once, with a hole for each name or value of the site and a hole for each
+citation (`DiagnosticArm`, DESIGN-architecture-review section 8.3 (2)). Arms are named at about 1,880 places in 270 files. Of the 1,856
+arms, 1,371 cite a rule and hold 1,682 citations; each citation is four slots (1985, 2002, 2014 and 2023), so an arm renders the clause of
+the edition in force. The other arms name no rule, or take the citation as a value from the site, which the 798 Cite-family calls and the
+rule values (`EditionRule`, `EditionCite`) compute. The generator checks the shape of an arm: each hole a value or a citation, each edition's
+rule in the slot that edition prints.
 
-| The citation at the site | Sites |
-|---|---|
-| a Cite-family call with the citations of each edition written in place | 484 |
-| a `§2023:` literal only; the message rewriter restates it at 2002 and 2014 | 230 |
-| a chain call (`CiteByChain`) | 43 |
-| a literal of one other edition (`§1985:` 41, `§2002:` 8, `§2014:` 2) | 51 |
-| literals of several editions through a local helper | 12 |
-| a rule value (`EditionRule`, `EditionCite`) or a named rule of `EditionInfo` | 7 |
-| none in the statement: the message comes from a helper or a variable, or the citation follows a `;` | 626 |
-
-Forty-six sites were read by hand (`sample.py`, seed 20261223: 32 of the binder and validation passes, 9 of the
-preprocessor, 5 of the parser). All but four build the message as an interpolated string at the site. How the
-edition is matched to the words and the clause:
-
-| Pattern | Of 46 | Example |
-|---|---|---|
-| Citations of each edition by position, one requirement in 2023's words for every edition | 12 | `ReportEntryScreens.cs:397`: `CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR12", y2002: …, y2014: …)` |
-| The same, with a slot filled by a citation the site never prints | 3 | `DataBinder.cs:4218`: the 1985 slot holds `§2023:13.18.63.3 SR19`, for a construct COBOL-85 lacks |
-| A literal of one edition, right because the statement stands in a branch only that edition reaches | 7 | `FileSectionBinder.cs:476` cites `§1985:VII.3.3.3 GR4` in the `else` of a `DialectBehaviors.IsActive` test |
-| A rule value or a helper that answers by edition | 7 | `CounterResolver.cs:219` (`LinageCounterRule`) |
-| A `§2023:` literal left to the rewriter, or of a construct only 2023 has | 5 | `TurnDirectiveProcessor.cs:221` |
-| Whole sentences chosen by edition (`Cite` over message text) | 4 | `ReferenceFormatDiagnostics.cs:247` |
-| A private three-slot helper for a construct of 2002 | 4 | `ValidationClauseScreen.Rule(2002, 2014, 2023)` |
-| No citation: the descriptor's title, or a finding only | 4 | `LexerErrorListener.cs:39` |
-
-In no sampled site does a type or a check tie the words of the message to the edition of the citation beside them.
+The words are not per edition. An arm has one template, almost always in the words of the 2023 text, for every edition that reaches it;
+where the requirement differs, the site chooses another arm or passes the words as a value. No type and no check ties the words of a
+message to the edition of the citation beside them.
 
 ### 2.3 What the hand-written citations repeat
 
-`harvest.py` reads the 1,372 Cite-family calls whose arguments are single string literals.
+Of the 2,488 citations with edition slots (arms and calls), 2,230 have no slot with a computed part.
 
-- They hold 1,117 distinct tuples of (1985, 2023, 2002, 2014). 162 tuples are written at more than one site (417
-  calls; one tuple at 14 sites).
-- 1,045 calls have exactly one citation in the 2023 slot. Their 2002 slot: 533 written by hand and equal to what the
-  same-words chain derives, 367 written by hand where the chain derives nothing (the words of 2002 differ), 1 that
-  differs from the chain. Their 2014 slot: 744 equal to the chain, 278 where the words differ, 1 that differs.
-- 167 rules of 2023 are cited at more than one site; for 24 of them the sites disagree about the 2002 or 2014
-  counterpart (`harvest-mismatch.txt`). Most disagreements are of form; they were not adjudicated one by one.
+- They are 1,707 distinct tuples of (1985, 2002, 2014, 2023). 297 tuples are written more than once (820 citations; one tuple at 19).
+- The 2002 slot holds what the same-words chain derives in 890, and a rule whose words differ (the chain derives nothing) in 781. The 2014
+  slot: 1,168 and 513. The 13 that differ from the chain are listed with their reason in `scripts/spec/data/cite-agreement.json`.
 
 So about half of the 2002 citations and two thirds of the 2014 citations written by hand restate a fact the tree
-already derives, and the 645 slots where the words differ are the places where a message that quotes 2023 may quote
+already derives, and the 1,294 slots where the words differ are the places where a message that quotes 2023 may quote
 words the edition does not have.
 
 ### 2.4 Diagnostics and rules
 
-Counted from the `§2023:` rule citations (`SR`, `GR`) in the statement of each site, which misses citations built
-elsewhere:
-
-- 382 descriptors have a site that cites a rule. 252 cite one rule; 130 cite more than one (`ConstantEntryRule` 13,
-  `DataClausePlacement` 12, `PointerOperandShape` 10, `StatementOperandRule` 9).
-- 558 rules are cited. 80 are cited under more than one descriptor (six rules of §2023:8.8.4.4.3 under nine).
-- By sites: 485 descriptors have one use site, 213 have two or three, 88 have four to nine, 19 have ten or more.
-
-A code is therefore not a rule, in either direction, and the design must not pretend it is.
-
-### 2.5 What drove the churn of the catalog as one file
-
-`churn.py`: 691 commits in the file's history; in the last 30 days 135 commits that are not merges, of 137 touching
-the file, which makes it the third most changed file under `src/`.
-
-| What the commit changes | Commits (30 days) | Lines | Commits (90 days) |
-|---|---|---|---|
-| rewords an existing descriptor or changes its 2023 citation | 38 | 304 | 58 |
-| changes the per-edition fields or the citations of other editions | 33 | 498 | 66 |
-| adds a diagnostic | 20 | 576 | 93 |
-| rewords with no citation touched | 17 | 70 | 50 |
-| comments only | 17 | 43 | 35 |
-| removes a diagnostic | 6 | 218 | 13 |
-| a sweep of more than 400 lines | 4 | 4,010 | 10 |
-
-In the last month 71 of 135 commits (53%) restate what an existing diagnostic says about its rule, and a quarter of
-all commits change only what another edition calls the rule. New diagnostics are 15%. The file is one file, so every
-one of these commits meets every other in a merge.
+A code is not a rule, in either direction: a diagnostic such as `ConstantEntryRule`, `DataClausePlacement`, `PointerOperandShape` or
+`StatementOperandRule` serves many rules, and one rule may be enforced under several codes. The design does not pretend otherwise.
 
 ### 2.6 The defect class in the register
 
 Of 5,223 notes of `kind: defect` in `kb/Work`, the titles of 465 match one of three expressions (a title search,
 so an estimate): 242 say a message cites or names another rule, statement or edition; 181 say source is accepted or
 refused at an edition that lacks or has the construct; 76 say a message or an expected-word list holds the words of
-another edition. 81 of the 465 are open.
+another edition.
 
 ## 3. The four facts of a refusal, and where each is stated
 
 A refusal has a condition (what the program did), an edition range (where the rule stands in that form), words (what
 the rule requires) and a clause (where the edition prints it). Today the condition is code; the range is an `if`
-around the code, through one of five mechanisms; the words are typed into the message at the site, almost always
-from the 2023 text; the clause is a string in the same message, chosen by position or rewritten afterwards. The
+around the code, through one of five mechanisms; the words are typed into the message's template, almost always
+from the 2023 text; the clause is a string beside the message, chosen by position or rewritten afterwards. The
 descriptor repeats the words and the 2023 clause in prose, and the reference page prints the descriptor.
 
 Three of the four are facts about the standard. They do not depend on the program, and they can be checked against
-the transcriptions by a machine. They are written by hand at about 1,450 sites and nothing compares them with each
-other. That is the root cause of the citation and wording defects in §5.
+the transcriptions by a machine. They are written by hand, and what compares them is the agreement of the citations with each other
+(§8 step 1), never the words with the citation. That is the root cause of the citation and wording defects in §5.
 
 ## 4. Alternatives
 
@@ -179,8 +129,8 @@ message, and one engine evaluates all rules. Rejected:
 ### 4.2 Keep the mechanisms; close the gaps with types and analyzers
 
 `Cite` returns a `Citation` value in place of a string; an analyzer refuses a slot the chain derives differently;
-another refuses raw year comparisons. This is cheap, and two parts of it are steps 1 and 2 of §7. It does not reach
-the root cause: the four slots are still typed at 1,686 calls; the words stay 2023's whatever the slot says; the
+another refuses raw year comparisons. This is cheap, and two parts of it are steps 1 and 2 of §8. It does not reach
+the root cause: the four slots are still typed in each of 2,488 citations; the words stay 2023's whatever the slot says; the
 reference page still knows only 2023 and 1985; and a new edition is a fifth positional argument at each call, with a
 fallback (`y2014 ?? y2002 ?? later`) that prints something whether or not anyone decided.
 
@@ -227,22 +177,15 @@ Eighteen notes, nineteen causes (PB8014 and PB8222 have two each; PB8236 and PB8
 caught at build, one of them in part. Two are caught by the subject test. Ten are not affected. By note: nine are
 caught wholly or in part, and nine are not affected at all.
 
-### 5.3 One more, found while measuring
-
-`WRITE FILE F1 FROM 5` is refused with COBOL7352 citing `§2023:14.9.51.3 SR7 b), §2023:14.9.35.3 SR10 b)`. The second
-is the rule of the REWRITE statement. `MoveBinder.BindFilePhraseRecord` writes both statements' citations in three
-messages. It is the sibling of PB8139 in the same method and would fail the subject test. The program and output are
-in `E:/COBOL-coord/scratch/fable-design/editions/NOTES.md`.
-
 ### 5.4 The case against
 
 Half of the sample is untouched. The errors that remain are the ones that produce wrong refusals and illegal
 acceptances; the errors that are removed produce a wrong sentence under a right refusal. A wrong sentence costs a
-user less than a wrong verdict. The work is also large: 1,446 report sites in 245 files change, and every message
+user less than a wrong verdict. The work is also large: about 1,370 messages change, and every message
 that gains its edition's words changes a test's expected output.
 
-What answers it: the wording class is not small (242 note titles, and 53% of the catalog's commits), it recurs
-because nothing checks it, and each new edition multiplies it. The first two steps cost a few days and stand alone.
+What answers it: the wording class is not small (242 note titles), it recurs
+because nothing checks it, and each new edition multiplies it. The first two steps stand alone.
 The store is piloted on one subsystem before any other is converted, and §8 says what result of the pilot ends the
 work there.
 
@@ -389,8 +332,8 @@ Changes to the registers that stay:
 
 - A construct row's `citation`, `rule1985`, `citation2002` and `citation2014` become one `cite` object of the store's
   shape, with `words` where the row quotes. `ConstructRegistry.Check` prints them through `ClauseRef`.
-- A `DialectBehavior` row's two citation strings become `ClauseRef` values for each side of the change. The 36
-  `IsActive` sites that guard a refusal become rule entries with two forms; a member with no site left is deleted.
+- A `DialectBehavior` row's two citation strings become `ClauseRef` values for each side of the change. An
+  `IsActive` site that guards a refusal becomes a rule entry with two forms; a member with no site left is deleted.
 - The word tables merge into one row per word with a standing per edition (`reserved`, `context-sensitive` with
   its context, `free`), so a word that changed standing is one row.
 - A year comparison (`Year`, `DialectLevel`) outside `WiseOwl.Cobol.Editions` and generated code is an
@@ -405,7 +348,7 @@ An inventory row's id and a `ClauseRef` are the same designation in two spelling
 
 - requires that the row each `cite` names exists in that edition's inventory;
 - writes, into each inventory row a form cites, the code and rule id that enforce it (replacing the free notes that
-  name a code in 2,432 rows of 2023);
+  name a code in 2,185 rows of 2023);
 - compares the row's `editions` with the form's;
 - lists every row marked `restricts: yes` that no rule entry, construct row or general format accounts for, per
   edition. The length of that list is a count of illegal source the compiler may accept, and it is compiler progress
@@ -414,7 +357,7 @@ An inventory row's id and a `ClauseRef` are the same designation in two spelling
 ### 6.7 The subject test
 
 Each report made through `Refuse` records the rule's `subject` and the statement, clause, function or directive
-in which the binder stood (`EditionContext.At` already has the parse context). One conformance test reads every
+where the binder stands (`EditionContext.At` already has the parse context). One conformance test reads every
 diagnostic that the suite's cases draw and fails when a rule whose subject is one statement was reported in another.
 `general` subjects pass. This is a test of behaviour: it runs the compiler on programs and reads what it printed.
 
@@ -460,7 +403,7 @@ and `rule_chains.py` stay as the comparison behind `--propose`.
   store beside the registry and gives the registry's citation columns a type.
 - `DESIGN-version-conformance-pipeline.md`: §2.4.3 is **replaced in part.** A rule the program can break that
   differs by edition is a rule entry with forms, asked where the binder applies it. The behaviour register keeps the
-  differences in what a valid program does. Its ban on an inline year stands and gains its analyzer. The rest of the
+  differences in what a valid program does. Its ban on an inline year stands. The rest of the
   document (superset parse, one gating pass, the ledger of §1.1) stands.
 - `DESIGN-architecture-review.md`: the layer list stands; the diagnostic catalog stays in `editions`.
 - `DESIGN-intrinsic-functions.md` §5.3: **fits, with one change.** `RuleRef` derives a function's clause from its
@@ -561,11 +504,11 @@ Each step lands alone. A step is behaviour-neutral unless it names what it fixes
 
 | # | Step | Proof | Size | Model |
 |---|---|---|---|---|
-| 1 | **Citation agreement check.** `audit_code_citations.py` gains the comparison of `harvest.py`: a Cite-family call whose 2002 or 2014 slot differs from the same-words chain, and a 2023 rule whose sites disagree, fail unless listed with a reason. Adjudicate the 26 present cases; fix D1 (§5.3) | the check; a case for each citation corrected | 3 files, 250 lines, plus the fixes | Sonnet |
-| 2 | **No year comparison outside `Editions`.** Done: `EditionComparisonAnalyzer`, and each site a construct question, a behaviour or a named property | the solution builds with the analyzer at error; the conformance suite unchanged | 60 files, 600 lines | Opus |
+| 1 | **Citation agreement check. Built:** a citation whose 2002 or 2014 slot differs from the same-words chain, and a 2023 rule whose sites disagree, fail unless listed with a reason (`edition_cite_sites.py`, `data/cite-agreement.json`) | `audit_code_citations.py --agreement`, in `doc_audits.py` | | |
+| 2 | **No year comparison outside `Editions`. Built:** `EditionComparisonAnalyzer`, and each site a construct question, a behaviour or a named property | the solution builds with the analyzer at error | | |
 | 3 | **The store, the generator, the types, `Refuse`, and a pilot.** The preprocessor and compiler directives (45 report sites, with every hard case of the TURN directive). Messages keep their present text through a `text` field per form that the pilot allows in place of `words` | the pilot's cases unchanged; unit tests of the generator against invalid entries; `rule_store.py --check` in the gate | 40 files, 2,500 lines | Opus |
 | 4 | **Register citations.** Construct rows and `DialectBehavior` rows cite through the store's shape. Fixes PB787 | `VersionMatrixTests`; the COBOL0900 messages compared before and after by script | 350 row files by tool, 10 source files, 400 lines | Sonnet |
-| 5 | **Convert the sites, citations first**, one chunk per area: data description; file and report; procedure statements (two chunks); object orientation and repository; intrinsic functions; parser and syntax errors. A tool writes entries from the existing tuples; each site becomes `Refuse`. `text` keeps the message | expected output of the suite unchanged; the `§` analyzer at error for the converted projects' directories | about 1,400 sites, 245 files, seven chunks of about 3,000 lines | Sonnet, Opus for entries with several forms |
+| 5 | **Convert the sites, citations first**, one chunk per area: data description; file and report; procedure statements (two chunks); object orientation and repository; intrinsic functions; parser and syntax errors. A tool writes entries from the existing tuples; each site becomes `Refuse`. `text` keeps the message | expected output of the suite unchanged; the `§` analyzer at error for the converted projects' directories | about 1,370 messages and the sites that name them, seven chunks | Sonnet, Opus for entries with several forms |
 | 6 | **Words from the texts.** Per area, `text` is replaced by checked `words`. Each message whose words were another edition's is a defect, filed and fixed in the chunk | `rule_store.py --check`; the cases whose expected text changes are read, each against its citation | seven chunks, each about 200 entries and their cases | Opus |
 | 7 | **Pages and descriptors from the store; deletions of §6.10** | `ref_diagnostics.py --check`; the reference pages compared before and after | 30 files, minus about 22,000 lines | Sonnet |
 | 8 | **Inventory cross-check and the subject test** (§6.6, §6.7). Fixes PB870's class and finds the siblings of PB8139 | the two checks | 8 files, 800 lines | Opus |
@@ -574,8 +517,8 @@ Each step lands alone. A step is behaviour-neutral unless it names what it fixes
 Order: 1, 2, 3, 4, then 5 and 6 area by area, 8 after the first two areas, 7 when the last area is converted, 9 at
 any time after 3.
 
-**The smallest prefix worth doing alone is steps 1 and 2.** They need no new type, and they find citation
-disagreements now and make the year-comparison rule real.
+**Steps 1 and 2 stand alone.** They need no type of the store; they find citation
+disagreements and make the year-comparison rule real.
 
 **Where to stop.** After step 3 if the pilot shows what §9.2 lists. After step 5 the citations are data, checked in
 every edition, and the rewriter is gone; that is a stable state, and step 6 can then be paid for by area according
@@ -603,7 +546,7 @@ to how many defects each area yields.
 
 - In the pilot, more than about one site in seven needs an escape: a citation or words computed from the program in
   a way a closed key cannot express.
-- In the pilot or the first area, the forms whose words differ (367 slots at 2002, 278 at 2014) turn out to be
+- In the pilot or the first area, the forms whose words differ (781 slots at 2002, 513 at 2014) turn out to be
   rewordings with no difference in requirement in nearly every case. Then step 6 is copying, and the work should stop
   at step 5.
 - Entries per site stay near one, and entries reused by several sites stay rare. Then the store is the same text in
@@ -615,11 +558,7 @@ to how many defects each area yields.
 
 ## 10. Not checked
 
-- The 24 rules whose sites disagree on a counterpart were read in the list, not adjudicated or probed one by one.
-- The classification of §2.2 by script ends a statement at the first `;`. The hand sample is 47 sites of 1,446.
-- §2.4 counts rules from citations in the statement of the site. Citations built in helpers are not counted.
 - The count of 465 notes in §2.6 is a search of titles.
-- No conformance suite or solution build was run. The only compiler runs are the two probes in the notes file.
 - The size estimates of §8 are from the counts of §2, not from a trial conversion. The pilot is the first trial.
 - Whether an expected-output file of the conformance suite matches message text exactly, and so how much step 6
   changes, was not measured.

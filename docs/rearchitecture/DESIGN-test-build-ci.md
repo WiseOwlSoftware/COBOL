@@ -15,15 +15,15 @@ The goal is the compiler (CLAUDE.md): CI exists to build it and run the tests th
 runs in it.
 
 1. **The tests that prove the compiler** are the Conformance, Unit and Characterization assemblies (§1.1): programs
-   compiled and run against committed goldens, diagnostics checked against expectations, and emitted-C# and diagnostic
-   snapshots (§3.0).
+   compiled and run against committed goldens, diagnostics checked against expectations, and diagnostic snapshots (§3.0).
 2. **CI's merge group is the run of the merged tree, of Linux and of Release** (`.github/workflows/build-and-test.yml`,
    §1.4): sixteen Linux and eight Windows weighted shards build the solution and run the test assemblies, Linux
-   re-running the NIST goldens at `--std 2023 --permissive`; `ci-gate` checks their union against one listing per OS and
-   assembly (§3.14.4). Linux runs every test assembly in Release, Windows in Debug (§3.14.14).
+   re-running Conformance under each CIL writer and the NIST goldens at `--std 2023 --permissive`; `ci-gate` checks their
+   union against one listing per OS and assembly (§3.14.4). Linux runs every test assembly in Release, Windows in Debug (§3.14.14).
 3. **A test is not retried inside a run.**
 4. **The nightly runs the compiler tests too slow for every merge** (`.github/workflows/nightly.yml`, §1.4a): the CLI
-   NIST guard, the 1985 suite against its record and the GnuCOBOL differential. It blocks nothing.
+   NIST guard, the 1985 suite against its record, the GnuCOBOL differential and the member-reference census. It blocks
+   nothing.
 
 ---
 
@@ -34,9 +34,12 @@ runs in it.
 |---|---|
 | `tests/WiseOwl.Cobol.Tests.Conformance` | End-to-end program behavior against COMMITTED goldens only: the differential feature tests (`*DifferentialTests.cs`), `NistDifferentialTests` (the corpus goldens, `[MemberData]` over `corpus.tsv`, §3.2), `VersionMatrixTests`, `ConformanceSuiteTests` (the one runner of `conformance-suite/cases`), `EditionHarness`, `CompilerUnderTest`/`CutRunner`. The theory-heavy families are PARTITIONED across xUnit collections (§3.11). |
 | `tests/WiseOwl.Cobol.Tests.Unit` | Runtime kernels, `CheckOnlyCompileTests`, the CLI parser, `EditionContextTests`, the construct and reserved-word registries. |
-| `tests/WiseOwl.Cobol.Tests.Characterization` | The behavior-neutrality harness (§3.3): diagnostic and emitted-C# snapshots over `tests/characterization/`. |
+| `tests/WiseOwl.Cobol.Tests.Characterization` | The behavior-neutrality harness (§3.3): diagnostic snapshots over `tests/characterization/`. |
 
-Every one runs under the shared test framework `GateTestFramework` (§3.14.3).
+Every one runs under the shared test framework `GateTestFramework` (§3.14.3). The other projects under `tests/` are
+programs, not test projects: `WiseOwl.Cobol.ArchOracle` (the architecture oracle and the nightly census),
+`WiseOwl.Cobol.Benchmarks`, and two processes Unit starts, `WiseOwl.Cobol.Tests.OptimizeAll` and
+`WiseOwl.Cobol.Tests.TerminalDriver`.
 
 ### 1.2 The differential goldens
 `CompilerUnderTest.cs` defines `WiseOwlCobolCompiler` (drives `CompilerDriver`) and `CutRunner`. The `*DifferentialTests.cs`
@@ -72,9 +75,8 @@ its termination instead.
 ### 1.3 Guard scripts (bash, Linux, over the `cobol` CLI)
 ⛔ **The NIST leg drives `cobol` (`src/WiseOwl.Cobol.Cli`)** and no other compiler. A guard that
 drives a binary lacking `WiseOwl.Cobol.Compiler`, the Roslyn code generator that IS the product, is structurally blind to
-every codegen defect and reports a true statement about the wrong thing. There is ONE guard and ONE runner of NIST programs:
-a serial twin that ran every program in one shared directory let a program meet the files of those before
-it, and was retired.
+every codegen defect and reports a true statement about the wrong thing. There is ONE guard and ONE runner of NIST programs,
+and each program has a directory of its own: in one shared directory a program would meet the files of those before it.
 - `scripts/guard-compiler.sh` — ⭐ the ONE place that answers "which compiler is this guard measuring?". `guard_assert_compiler_identity`
   reads the resolved CLI's own `.deps.json` and REFUSES to run when the closure lacks `WiseOwl.Cobol.Compiler`, so a path typo,
   a stale bin directory or a project rename never silently points the guard at another binary.
@@ -95,8 +97,8 @@ it, and was retired.
   fails on any `BREAKS`.
 
 **NIST is measured twice, by two paths, and they are ONE POPULATION.** `NistDifferentialTests` (6 partitions) drives
-`CompilerDriver` IN-PROCESS over the 364 green and divergent rows on both OSes; `guard-fast.sh` drives the `cobol` CLI as a
-separate process over the whole 376-program in-scope corpus from bash on Linux. Neither subsumes the other (one covers the
+`CompilerDriver` IN-PROCESS over the 374 green and divergent rows on both OSes; `guard-fast.sh` drives the `cobol` CLI as a
+separate process over those rows and their predecessors, 386 programs, from bash on Linux. Neither subsumes the other (one covers the
 library API and Windows, the other the shipped exe, the CCVS chain-isolation model and the compile+run health of the
 golden-less programs), and both derive their population AND expected verdict from `tests/nist/corpus.tsv`;
 `guard-nist-audit.sh` checks it per program on every guard run.
@@ -113,13 +115,15 @@ cancelled when its head moves; a push run never is. Main's ruleset requires a pu
   twice; a pull request's own `ci-gate` is attached to its head commit and is never read as a verdict on the matrix).
 - **`linux-shard` (16) and `windows-shard` (8)** each build the solution (TreatWarningsAsErrors) and run every test
   assembly with `WISEOWL_COBOL_SHARD=k/N`; the test framework (tests/_shared/Gate/GateShard.cs) deals each
-  shard the classes `tests/_shared/test-weights.json` assigns it. Linux also re-runs the NIST goldens byte-exact at
+  shard the classes `tests/_shared/test-weights.json` assigns it. Linux also runs the Conformance population again under
+  each CIL writer (`WISEOWL_COBOL_BACKEND=cecil`, `=srm`) and re-runs the NIST goldens byte-exact at
   `--std 2023 --permissive` (INV-1-strong, VERSION_TEST_MATRIX_DESIGN §8). Every `dotnet test` step writes a TRX, and the
   job uploads it with the harness log through `./.github/actions/upload-results` (retried; an upload never decides a
   verdict).
 - **`ci-gate`** is the check main's ruleset requires. It reports on every run (`if: always()`), passes only when every
   job it needs is `success` or `skipped`, and checks that the shards together ran the discovered population exactly
-  once per OS and assembly (`scripts/test_population.py check`, INV-1-strong's cases included).
+  once per OS and assembly (`scripts/test_population.py check`, the two CIL writers' runs and INV-1-strong's cases
+  included).
 - **`toolchain-cache` / `package-cache`** save the toolchain, NuGet packages and the GnuCOBOL testsuite tarball under
   main on a push; every other job only restores them.
 
@@ -130,11 +134,13 @@ Every job states `timeout-minutes` and begins with a checkout retried once.
 A scheduled run of main (09:17 UTC) that blocks nothing; each job is independent. `guard`: the NIST corpus through the
 `cobol` CLI (`scripts/guard-fast.sh`). `suite-85`: Wise Owl's 1985-suite results against their per-test record
 (`conformance-suite/harness/measurements.py verify`), both OSes. `differential`: the GnuCOBOL differential, every
-accept/reject verdict compared per case with the committed baseline (Windows).
+accept/reject verdict compared per case with the committed baseline (Windows). `member-census`: every runtime or
+base-library member that a compiled program of the whole oracle population references is in the generated catalogue
+(`WiseOwl.Cobol.ArchOracle memberrefs`, Windows; the merge group checks every 60th case, DESIGN-backend-abstraction.md §2.3).
 
 ### 1.5 Discovery
-`conformance-suite/harness/generate.py --check` refuses every on-disk file no test declares (it replaced the corpus's
-`Manifest_CoversEveryProgram_NoOverlap`), so no case goes silently undiscovered.
+`conformance-suite/harness/generate.py --check` refuses every on-disk file no test declares, so no case goes silently
+undiscovered.
 
 ---
 
@@ -146,19 +152,18 @@ A change to the compiler is behavior-neutral iff, in order of authority:
    `.err` expectations. They are the ISO-conforming expected results and stay byte-identical across a refactor.
 2. **Diagnostic goldens** (primary): every emitted diagnostic (code, message, location) for a fixed corpus of positive and
    negative programs is snapshotted; a refactor does not change the diagnostic surface.
-3. **Emitted-C# snapshots** (secondary, reviewed): the generated `.g.cs` for a representative program set is snapshotted. A
-   pure reorganization leaves it byte-identical; a deliberate change of emission form RE-BASELINES it with explicit review,
-   and net (1) proves the re-baseline preserves behavior. The runtime version a module records (`CobolRepository`,
-   `EnsureRegistered`) is the package version, which every runtime major bump raises (DESIGN-external-repository.md §15.4):
-   the snapshot holds it as `{RUNTIME-VERSION}`, substituted only where it is the runtime's own version, so a bump
-   re-baselines nothing and an emitter stamping any other version still diffs.
+3. **The emitted C#, compared between two commits** (secondary, by hand): the architecture oracle
+   (`scripts/arch/capture_oracle.py`, `scripts/arch/compare_oracle.py`; DESIGN-architecture-review.md §4) captures the
+   generated C# and the diagnostics of every compile the file-driven suites make, at the change's base commit and at its
+   head. A pure reorganization leaves them identical; for a deliberate change of emission form, net (1) proves that
+   behavior is preserved. No test runs it and no capture is committed: a committed snapshot of the generated text would
+   fail on every intended emission change and catch no wrong answer that net (1) misses.
 
-Nets (1) and (2) fail their tests on any difference. Net (3) fails its test on any difference too, and its snapshots
-are rewritten only by the switch of §3.3.
+Nets (1) and (2) fail their tests on any difference.
 
 ### 3.1 Test project taxonomy
 The projects of section 1.1 live under one namespace root `WiseOwl.Cobol.Tests.*`. `ConformanceSuiteTests` is the one
-suite runner (it replaced `CorpusRunnerTests`), and no test compares against a live second compiler.
+suite runner, and no test compares against a live second compiler.
 
 ### 3.2 The green-corpus single source of truth: `tests/nist/corpus.tsv`
 ONE declarative manifest, consumed everywhere.
@@ -212,7 +217,7 @@ field's COLUMN under `--permissive` while `rw104a.txt` stayed byte-identical, an
 So **every file the program WROTE** — created or modified since just before it ran, which excludes the compiler's
 artefacts and a chain predecessor's files — plus its console output beside a print file or after an abnormal end (`(stdout)`) is
 compared with `tests/nist/valid-files/<TEST>/<file>`, and the two sets must be EQUAL: a file written with no golden,
-a golden not written and one different byte are each red. 150 programs write one or more: the sequential,
+a golden not written and one different byte are each red. 174 programs write one or more: the sequential,
 relative and indexed files of the SQ/RL/IX/ST/SM/IC families, the OBSQ chain, the RW report files. The next
 program that writes a second file is graded with no change anywhere.
 - **Two arms, one rule.** `NistRunner`/`NistOutputs` (`tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs`, graded by
@@ -232,31 +237,25 @@ program that writes a second file is graded with no change anywhere.
   `guard-verdict.sh#guard_canonical_into` are the one rule for a written file in its two arms.
   `guard_files_apply` has its own failure modes, each a `FILES NO-VERDICT` and never a pass or a difference: a missing
   run directory or marker, a `find` that fails, a canonicalization that fails.
-- **The population includes the 15 guard-asserted `pending` rows.** `OBSQ1A` and `SQ106A` … `SQ227A` have a golden and
-  were run by the guard only; the differential now runs them as green rows (they match on both hosts).
 - **Re-capture** after a deliberate format change: `WISEOWL_COBOL_UPDATE_NIST_FILES=1 dotnet test … --filter
   NistDifferentialTests` rewrites `tests/nist/valid-files` (§3.3's table).
 - **A `TERMINATES` row is graded for files too** (the owner's requirement that the abnormal paths are covered as fully as the success paths). Its run ends abnormally by declaration, and what it had written by then — the closed data files, the print file, the console output — is graded with the same rule: a run that exits non-zero has NO report to separate out, so `NistRunner` returns every file it wrote (print file included) and its console output whenever it printed anything (`NistRunResult.Written`), and `guard_files_apply` is called with an empty report name on the termination arm. ST146A is the witness: `xxxxx014.txt` (SQ-FS1, closed before the end), `xxxxx015.txt` and its partial `st146a.txt` have goldens. `NC401M` terminates before it writes any file, so it has no directory.
 
 ### 3.3 The characterization harness (`WiseOwl.Cobol.Tests.Characterization`)
 The behavior-neutrality proof for refactors. `CharacterizationCorpus.cs` discovers `tests/characterization/**/*.cob` (with a
-per-file `.std` directive); `positive/*.cob` compile clean and have their emitted C# snapshotted, `negative/*.cob` must
-diagnose and have their diagnostic list snapshotted. The snapshots are the committed `Snapshots/*.diag.txt` and
-`Snapshots/*.g.cs.txt`.
+per-file `.std` sidecar); `positive/*.cob` compile clean and `negative/*.cob` must diagnose, and both have their diagnostic
+list snapshotted. The snapshots are the committed `Snapshots/*.diag.txt`.
 
 - `DiagnosticSnapshotTests` compiles each program, formats its diagnostics deterministically
-  (`{code}\t{severity}\t{line}:{col}\t{message}`) and asserts equality with `Snapshots/<name>.diag.txt`.
-- `EmittedCSharpSnapshotTests` emits the C# for each positive program and asserts equality with `Snapshots/<name>.g.cs.txt`
-  (line endings normalized). Roslyn is NOT invoked: it snapshots the emitter's output string, which is cheap and
-  deterministic.
+  (`{code}\t{severity}\t{line}:{col}\t{message}`) and asserts equality with `Snapshots/<name>.<edition>.diag.txt`.
 - **Re-baselining.** Each switch below, set to `1`, makes its class rewrite its recorded file from the current
   compiler instead of comparing; CI never sets one, so CI always compares. A switch is meant for a filtered
   `dotnet test` of its one class:
 
   | Switch (`=1`) | Class | Recorded file |
   |---|---|---|
-  | `WISEOWL_COBOL_UPDATE_SNAPSHOTS` | `EmittedCSharpSnapshotTests` | `Characterization/Snapshots/*.g.cs.txt` |
   | `WISEOWL_COBOL_UPDATE_SNAPSHOTS` | `DiagnosticSnapshotTests` | `Characterization/Snapshots/*.diag.txt` |
+  | `WISEOWL_COBOL_UPDATE_SNAPSHOTS` | `CilStatementSkeletonTests` | `tests/WiseOwl.Cobol.Tests.Unit/Backend/Cil/Families/skeleton-baseline/*.txt` |
   | `WISEOWL_COBOL_UPDATE_LISTING_SCHEMA` | `ListingJsonSchemaDriftTests` | `src/WiseOwl.Cobol.Listing/Json/listing-v1.schema.json` (also decide the schema version, DESIGN-listing.md 7.3) |
   | `WISEOWL_COBOL_UPDATE_NIST_FILES` | `NistDifferentialTests` | `tests/nist/valid-files` |
 
@@ -312,9 +311,8 @@ and it fails the run as UNRESOLVED so it gets read rather than absorbed.
    moment a golden lands. It also cross-checks the manifest against what is on disk, so a golden that vanishes
    cannot quietly turn its program into an expected `NO BASELINE`.
 3. **Prove the instrument can fail, and prove it fails for the right reason.** `--self-test` on the audit runs
-   eleven synthetic runs each built to break exactly one check, and asserts each produces *its own named
-   finding* — the first draft had two cases "passing" because an unrelated bug had already reddened the
-   control. `gnucobol_differential.py` runs an **evidence control** at startup (one program that must be
+   a clean control and fifteen synthetic runs each built to break exactly one check, and asserts each produces *its own
+   named finding*, so an unrelated bug that reddens the control cannot pass for a check that works. `gnucobol_differential.py` runs an **evidence control** at startup (one program that must be
    accepted, one that must be rejected *with a reason*) and refuses to score anything if this build cannot be
    told apart, because `has_evidence` would otherwise reclassify every genuine rejection as a lost result.
 4. **⛔ THE POPULATION A CLAIM IS ABOUT MUST BE THE POPULATION THE INSTRUMENT OPENED — and two instruments
@@ -340,23 +338,23 @@ and it fails the run as UNRESOLVED so it gets read rather than absorbed.
    comparison reads REAL FILES whose writes have completed**, checks the normalization's own exit status, and
    distinguishes the comparator's *"different"* (exit 1) from its *"could not tell"* (anything else). Detecting
    the loss is not enough — remove the mechanism that can lose it
-   (`guard-verify.sh` fails on any `diff <(…)` / `comm … <(…)` in a verdict path). The same reasoning retired
-   the last one in `guard-fast.sh`'s lost-result computation, where a short read would have shrunk the set of
+   (`guard-verify.sh` fails on any `diff <(…)` / `comm … <(…)` in a verdict path). The same reasoning
+   holds in `guard-fast.sh`'s lost-result computation, where a short read would shrink the set of
    programs to re-observe.
 
 **Where it is implemented.**
 
 | site | what it does now |
 |---|---|
-| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** It replaced seven copies of "start `dotnet`, wait N s, return whatever came back". A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names its tree's processor time and live processes and the host's load (a holder that answers in under half a second alone was silent for the whole unit under three concurrent test hosts). A tree killed at its budget has not necessarily ended: the wait after the kill is read, a process of the tree still alive makes the attempt `ProcessOutcome.SurvivedKill` (every survivor named in the detail and carried held, a handle or an id with its start time, never a bare id), and the retry waits for them on that hold (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming them. A tree that ended with its output still open `DrainWaitMs` (5 s) later, a process outside it holding a pipe, is `ProcessOutcome.OutputHeld`, a non-observation naming the pipe's holders. A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input). **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are now part of its budget, which is a budget that says what the program does, not an explanation of why it was killed at 120 s on GitHub's Windows runners: that stall (31 s of CPU, then off the processor on an idle host) is UNEXPLAINED and open. A timeout reports the budget, the work it covered, the tree's processor time and live processes, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`: CM102M makes 544 durable device flushes, so a slow volume stalls it off the processor), so load is told from a hang and a hang from a slow disk (a hypothesis for CM102M, not yet read off a runner). What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream, a line over 400 characters cut to its END, with each stream's character and line counts (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs, each on a thread of its own (`tests/_shared/StreamPump.cs`, THE way the harness reads a child's stream; `LiveProcess` and every test that starts a process use it, never a thread-pool read, which a test host's blocked pool can stall until the child hangs in a full pipe)), never to the caller: a hung build's tail names the target it stood in. BEFORE the kill, the timeout arm also captures WHERE the child waits (`tests/_shared/HungChildStacks.cs`): every managed thread's stack of every process of the child's tree (the tree's members, `ChildTree.Live`, so a grandchild whose parent has exited is read with the root; on Linux, Yama's ptrace scope 1 lets the host read only its own descendants, and an orphan the kernel has given to another parent is named with the reason it was not read), read through ClrMD (`Microsoft.Diagnostics.Runtime`, the one package the linked `_shared` sources add) into a `hung-stacks-<pid>-<tick>.txt` (the first member's id) beside the observation log, bounded in time (`CaptureBudgetMs`), frames and file size, named with its top frames in a `KILLED-STACKS` record and in the observation's detail; a capture that fails says so in that line and never hides the timeout. Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the local test runs and every CI test step point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **Every child is the root of a tree of its own** (`tests/_shared/ChildTree.cs`, the one launcher this observer and `LiveProcess` start through, which also adopts the Windows pseudoconsole's child `WindowsPseudoConsole` starts suspended; `DESIGN-landing-pipeline.md` §3.3): on Windows a kill-on-close job of its own that the child enters before its first instruction (started suspended, assigned, resumed) and whose one handle is the host's, so a child that makes a job of its own is still in it and the host's death, however it comes, kills the tree; on Linux what `/proc` reads: the group the child leads, every process whose environment carries the tree's mark (`JobMark`, the scripts' process job's `WISEOWL_PROCESS_JOBS`) and every descendant of a member, so a member in a session of its own is still in it. The observer measures, kills and waits for the tree, and a file read after it (`tests/_shared/HeldFile.cs`) that another process still holds is a non-observation naming the holder. A dead host takes no tree with it on Linux, by decision. |
-| `scripts/guard-nist-audit.sh` | The population + manifest + expectation audit, consumed by the guard so the rule is written once. A plain `divergent` row expects `MATCH` and a `TERMINATES` row expects `TERMINATES <EC>`, the second set asked of `guard-population.sh`; a verdict word it does not know (the retired `LEGACY DIVERGENT` included) is an UNRECOGNIZED finding. `--self-test` proves all sixteen checks can fail, including the two `divergent` arms and the five TERMINATES arms. `guard-fast.sh` runs it, with `guard-population.sh --self-test` and `guard-verify.sh --self-test`, before every guard run. |
-| `scripts/guard-compiler.sh` | ⭐ **THE one answer to "which compiler is this guard measuring?"**: `cobol`. `guard_assert_compiler_identity` reads the resolved CLI's own `.deps.json` and REFUSES to run when the closure does not contain `WiseOwl.Cobol.Compiler`. Earned by the guards hard-coding the legacy CLI, so `guard NIST: 353 MATCH` measured the ORACLE for the whole rearchitecture and battery #58's NC215A wrong answer was invisible to it. `guard-verify.sh`'s self-test proves the refusal fires on synthetic manifests. |
+| `tests/_shared/ProcessObserver.cs` | **THE one child-process observer.** A run that does not complete raises `HarnessNonObservationException` and never returns partial output for a caller to compare. It retries **once, serialized**, first: that re-attempts a measurement that did not complete, not a failed assertion. A process a test holds open (`tests/_shared/LiveProcess.cs`, a file-lock holder) is started by the same rule: `LiveProcess.StartExpecting` takes its first stdout line, printed before the test sent it anything, and a first line that does not come within the unit kills it and starts it once more under the observer's retry gate; a second miss is the non-observation, and every live non-observation names its tree's processor time and live processes and the host's load (a holder that answers in under half a second alone was silent for the whole unit under three concurrent test hosts). A tree killed at its budget has not necessarily ended: the wait after the kill is read, a process of the tree still alive makes the attempt `ProcessOutcome.SurvivedKill` (every survivor named in the detail and carried held, a handle or an id with its start time, never a bare id), and the retry waits for them on that hold (`SurvivorWaitMs`) before it restores the run directory, or raises the non-observation naming them. A tree that ended with its output still open `DrainWaitMs` (5 s) later, a process outside it holding a pipe, is `ProcessOutcome.OutputHeld`, a non-observation naming the pipe's holders. A caller that runs a PROGRAM in a directory names it (`runDirectory:`), and the retry starts from the state that directory had before the first attempt (`RunDirectoryState`; a larger file the killed attempt changed makes the retry a non-observation, never a measurement over another input). **The budget is a rule over the WORK, never one fixed number** (`tests/_shared/ObservationBudget.cs`): one harness unit (120 s, `WISEOWL_COBOL_RUN_TIMEOUT_MS`) for the observed process plus one per serial round of the child processes it runs, `1 + ceil(children / parallel)` units. A program that waits on its own clock by design states the wait, which is ADDED to the units and never multiplied (`ObservationBudget.OneProcessWaiting`): CCVS CM102M's three 30-second ACCEPT FROM TIME delays (90 s) are part of its budget. A timeout reports the budget, the work it covered, the tree's processor time and live processes, the host's load across the attempt and the durable-flush time of its run volume (`HostLoad.Describe`, `HostLoad.DurableFlushLine`: CM102M makes 544 durable device writes, and a runner's volume varies by two orders of magnitude), so load is told from a hang and a hang from a slow disk. What a killed process had written by then goes to the observation log as one `KILLED-TAIL` record, the last 40 non-blank lines of each stream, a line over 400 characters cut to its END, with each stream's character and line counts (`ProcessObserver.KilledTail`; both streams are drained into buffers the timeout reads while the child still runs, each on a thread of its own (`tests/_shared/StreamPump.cs`, THE way the harness reads a child's stream; `LiveProcess` and every test that starts a process use it, never a thread-pool read, which a test host's blocked pool can stall until the child hangs in a full pipe)), never to the caller: a hung build's tail names the target it stood in. BEFORE the kill, the timeout arm also captures WHERE the child waits (`tests/_shared/HungChildStacks.cs`): every managed thread's stack of every process of the child's tree (the tree's members, `ChildTree.Live`, so a grandchild whose parent has exited is read with the root; on Linux, Yama's ptrace scope 1 lets the host read only its own descendants, and an orphan the kernel has given to another parent is named with the reason it was not read), read through ClrMD (`Microsoft.Diagnostics.Runtime`, the one package the linked `_shared` sources add) into a `hung-stacks-<pid>-<tick>.txt` (the first member's id) beside the observation log, bounded in time (`CaptureBudgetMs`), frames and file size, named with its top frames in a `KILLED-STACKS` record and in the observation's detail; a capture that fails says so in that line and never hides the timeout. Every retry and non-observation is appended to `WISEOWL_COBOL_HARNESS_LOG`, which the local test runs and every CI test step point into their results directory; CI uploads it with the TRX, so the rate is measurable and a CI non-observation is readable afterwards. **Every child is the root of a tree of its own** (`tests/_shared/ChildTree.cs`, the one launcher this observer and `LiveProcess` start through, which also adopts the Windows pseudoconsole's child `WindowsPseudoConsole` starts suspended; `DESIGN-landing-pipeline.md` §3.3): on Windows a kill-on-close job of its own that the child enters before its first instruction (started suspended, assigned, resumed) and whose one handle is the host's, so a child that makes a job of its own is still in it and the host's death, however it comes, kills the tree; on Linux what `/proc` reads: the group the child leads, every process whose environment carries the tree's mark (`JobMark`, the scripts' process job's `WISEOWL_PROCESS_JOBS`) and every descendant of a member, so a member in a session of its own is still in it. The observer measures, kills and waits for the tree, and a file read after it (`tests/_shared/HeldFile.cs`) that another process still holds is a non-observation naming the holder. A dead host takes no tree with it on Linux, by decision. |
+| `scripts/guard-nist-audit.sh` | The population + manifest + expectation audit, consumed by the guard so the rule is written once. A plain `divergent` row expects `MATCH` and a `TERMINATES` row expects `TERMINATES <EC>`, the second set asked of `guard-population.sh`; a verdict word it does not know is an UNRECOGNIZED finding. `--self-test` proves every check can fail, including the two `divergent` arms and the five TERMINATES arms. `guard-fast.sh` runs it, with `guard-population.sh --self-test` and `guard-verify.sh --self-test`, before every guard run. |
+| `scripts/guard-compiler.sh` | ⭐ **THE one answer to "which compiler is this guard measuring?"**: `cobol`. `guard_assert_compiler_identity` reads the resolved CLI's own `.deps.json` and REFUSES to run when the closure does not contain `WiseOwl.Cobol.Compiler`: a guard that measures another binary reports MATCH and sees no wrong answer of the product. `guard-verify.sh`'s self-test proves the refusal fires on synthetic manifests. |
 | `scripts/guard-compile.sh` | The compile invocation for one NIST program, written once (`cobol` needs `--nist NAME` because its parser binds the next token). Called by the guard's parallel compile and its serial re-observation retry, two call sites that would otherwise each have had to be kept in step by hand. |
 | `scripts/guard-verdict.sh` | ⭐ **THE evidence rules for the NIST guard, written ONCE and sourced by its one program runner** (`feedback_one_rule_one_place`). `guard_compile_verdict` (compile arm), `guard_output_verdict` (run + compare arms: normalization, candidate resolution, the FAIL*/footer rules, the verdict), `guard_preserve` (keep a non-MATCH's evidence). It reports through `GUARD_VERDICT` / `GUARD_CLASS` (`match` · `regression` · `no-verdict`) so each caller keeps its own recording and counting, and every function is option-local (`local -`) and returns 0: a scoring routine that can abort a `set -e` caller is not a scoring routine. **The comparison materializes both normalized sides into real files** — corollary 5 — and reads `diff`'s exit status explicitly. |
 | `scripts/guard-baselines.sh` | ⭐ **THE baseline-cleanliness audit, written ONCE and called by the guard** (`feedback_one_rule_one_place`). Empty / `FAIL*` / non-zero-footer baselines are refused, unless the program is declared `CCVS-DEFECT` in `tests/nist/corpus.tsv`. The complement is audited here too (a declaration with nothing to describe is a defect). Exits with the FAILURE COUNT, so each caller keeps its own aggregation. |
-| `scripts/guard-run-group.sh` | ⭐ **The ONE runner of NIST programs**: each named program in its own clean `mktemp` directory after exactly its declared predecessors. A serial twin, `scripts/guard.sh`, carried a COPY of the rules "kept character-for-character in step" by prose — which had already drifted (one `normalize()` had a `[ -f ]` guard, the other did not) and kept both copies of the compare-arm hole — and ran every program in ONE shared directory, so IX115A graded over the `tf024.txt` IX114A fenced; it is retired, and `guard-verify.sh` fails on any other guard script that runs a NIST program. Compile diagnostics are captured (`<TEST>.compile.log` + `.compile.rc`) instead of `/dev/null`; the run is bounded by `timeout` and its exit status kept instead of `\|\| true`; **any non-MATCH's report, streams and both normalized sides are copied into a run-scoped forensic directory** before the program's dir dies with it (attributing battery #43 cost hours because that directory was already gone). |
+| `scripts/guard-run-group.sh` | ⭐ **The ONE runner of NIST programs**: each named program in its own clean `mktemp` directory after exactly its declared predecessors. A second runner would carry a copy of the rules that drifts, and one shared directory would let IX115A grade over the `tf024.txt` IX114A fenced, so `guard-verify.sh` fails on any other guard script that runs a NIST program. Compile diagnostics are captured (`<TEST>.compile.log` + `.compile.rc`) instead of `/dev/null`; the run is bounded by `timeout` and its exit status kept instead of `\|\| true`; **any non-MATCH's report, streams and both normalized sides are copied into a run-scoped forensic directory** before the program's dir dies with it (attributing battery #43 cost hours because that directory was already gone). |
 | `scripts/guard-fast.sh` | THE NIST guard. Runner stderr captured instead of discarded (a runner could die and take its verdicts with it in silence); the audit decides `ALL GREEN`. ⛔ **FULL FAN-OUT IS KEPT AND THE LOST OBSERVATIONS ARE RE-TAKEN INSTEAD** — capping `-P` would pay for the damage on every run to protect against something the evidence rules now DETECT. Contention cannot corrupt a verdict, only lose one, so step 3b re-runs serially just the lost programs and the members that declare one of them as a predecessor. See this table's isolation row below. |
-| `scripts/guard-fast.sh` isolation | ⭐ **Every program is its own job**: its runner gives it a clean directory and runs its DECLARED predecessors (`corpus.tsv` `chain-preds`) there first, so no grouping and no order carries a chain, and a non-predecessor cannot touch a consumer's file at all. It replaced the chain graph's connected components (332 groups over 376 programs, each serial in one directory), which had replaced a hand-written "these six suites run serially" list. Justified by evidence, not guessed: `NistDifferentialTests` runs every asserted program in a per-program directory with only its declared predecessors and is green. A missing predecessor edge shows as a consumer DIFF, never a false green. The leg is throughput-bound on `dotnet` cold-start, not tail-bound; the isolation is kept for correctness and to retire a hand-maintained list, not for speed. |
+| `scripts/guard-fast.sh` isolation | ⭐ **Every program is its own job**: its runner gives it a clean directory and runs its DECLARED predecessors (`corpus.tsv` `chain-preds`) there first, so no grouping and no order carries a chain, and a non-predecessor cannot touch a consumer's file at all. `NistDifferentialTests` runs every asserted program in a per-program directory with only its declared predecessors and is green. A missing predecessor edge shows as a consumer DIFF, never a false green. The leg is throughput-bound on `dotnet` cold-start, not tail-bound; the isolation is for correctness, not for speed. |
 | `scripts/guard-verify.sh` | `--self-test`, run by `guard-fast.sh` before it measures. **The evidence-rule witnesses** — synthetic runs through the REAL `guard-run-group.sh` over a fake repo root with `dotnet`/`diff` shims on `PATH` and a fake `corpus.tsv`, one rule per case, no corpus and no compiler: absent report → NO-VERDICT, 0-byte report → NO-VERDICT, `diff` forced to exit 2 → NO-VERDICT, `rc≠0` with empty stderr → NO-VERDICT, **a genuinely wrong report → REGRESSION** and `rc≠0` *with* a reason → REGRESSION (the discriminators, without which the fix could turn every regression into a NO-VERDICT and look green), plus the compile arm, the FAIL*/footer rules, the written-files and termination arms, the forensics, **the run directory** (a consumer is not corrupted by a non-predecessor that wrote its file, and gets its declared predecessor's file when run alone — both red against a shared-directory runner — with a discriminator proving the consumer needs the file) and the structural checks (no process substitution in a verdict path; one copy of the rules; one runner of NIST programs). Re-run them against an old runner with `GUARD_GROUP_RUNNER=<old copy>`. |
 | `scripts/gnucobol_differential.py` | A rejection needs a non-zero exit **and** a diagnostic; an acceptance needs the artifact. Evidence-free compiles are retried once and then bucketed `NO_COMPILER_EVIDENCE`, which counts as a harness failure and is **named for re-run**, never folded into a divergence bucket. Its population is not its own: it filters with `gnucobol_extract.differential_cases()` before dispatch, so `len(payload)` IS `cases run` and the corpus has one definition. |
 | `scripts/gnucobol_extract.py` | **THE external-corpus population, as an API** — `primary_source` (the one "is this a case" predicate, returning the `(member, compile-check)` pair the caller actually needs so nothing re-derives half of it), `differential_cases` (the 1,323), `iter_programs` (the 1,611 COBOL members, what a sweep must read). Both readers call it; there is no second place to define the corpus. |
@@ -434,11 +432,14 @@ golden-adding change red once the suite crossed it.
 | family | `Partitions` | notes |
 |---|---|---|
 | `VersionMatrixTests_P0 … _P11` | 12 | the continuity cells, once the lexer lock was removed (§3.14.5) |
-| `NistDifferentialTests_P0 … _P5` | 6 | the 364 asserted programs |
+| `NistDifferentialTests_P0 … _P5` | 6 | the 374 asserted programs |
 | `ConformanceSuiteTests_P0 … _P31` | 32 | one partition per processor of the 32-way host, held above its floor of 24 |
 | `OptionalWordSubsetDriftTests_P0 … _P7` | 8 | each an eighth of the SPELLINGS |
 | `StorageFormNistEquivalenceTests_P0 … _P15` | 16 | slice-`[Fact]`s of the corpus |
 | `RunUnitFileLockPairDriftTests_P0 … _P7` | 8 | 768 (sharing × open mode) pairs, 96 each |
+| `ReferenceExamplesTests_P0 … _P15` | 16 | the programs of the language reference's pages |
+| `ManualExamplesTests_P0 … _P7` | 8 | the programs of the user manual, by section |
+| `StatementInterruptionTests_P0 … _P8` | 9 | one partition for each edition and back end |
 
 Four serial classes have no row set to slice (their cases are different programs), so they are split into classes along the
 cases themselves over one abstract harness holding the helpers: the keyed-store witnesses, 
@@ -538,7 +539,7 @@ performs the read AND records it; `CompilerDriver.Result.Inputs` carries the rec
 file the compile wrote (the backend and the packager report their own writes). That is the dependency list any
 incremental build needs (the `gcc -MD` shape), not a test-only affordance; the cache re-derives nothing. The
 WHEN-COMPILED stamp is captured LAZILY (still once per compilation), so only a compilation that renders it depends on
-the clock. The one direct `CompilerDriver.Compile` in the Conformance assembly is `CompiledProgramCache.CompileCold`.
+the clock. The Conformance assembly's cases reach `CompilerDriver.Compile` through `CompiledProgramCache.CompileCold`.
 
 **What is not keyed, and why that is safe.** Roslyn compiles a program against the host's trusted-platform set,
 which in a test host includes the TEST assemblies — deliberately unkeyed, or a test-only fix could never hit. The
@@ -560,7 +561,7 @@ relocates it). Entries (`entries/<key>.json`) name content-addressed, Brotli-com
 1.8 MB runtime every program deploys is not stored at all: an entry names it with no blob, and a hit deploys it beside the
 program by the compiler's own rule (`AssemblyPackager.DeployRuntime`: left alone when the file there already is this
 runtime, else a copy renamed over it; never a hard link), which the key covers because it hashes the runtime's bytes
-(`RuntimePath` is one of the tool files, cache format 7). Every write is temp-file-then-rename, so parallel test
+(`RuntimePath` is one of the tool files). Every write is temp-file-then-rename, so parallel test
 collections and parallel test hosts only ever see whole files, and every READ of a placed file shares write and delete (`CompilationInputs.ReadShared`, the ONE such read: the compiler's, and the store's key, verify and store reads call it): a rename's handle still holds the file with delete access for a moment after its name is visible, and a read sharing read alone was refused then (1,498 of 3,000 reads right after a move); a torn or evicted entry is a MISS, never an error —
 correctness never depends on the cache. Once per test process, under an exclusive lock file, a store over its cap
 (`WISEOWL_COBOL_COMPILE_CACHE_MAX_MB`, default 4096) drops its least-recently-used half and every blob no survivor
@@ -608,16 +609,17 @@ commit, a TEST-ONLY commit, rebuild, whole assembly): build 5 s + 1 m 18 s, 13,1
 - **A test host's environment is scrubbed** (`test_population.scrubbed_env`: no
   `WISEOWL_COBOL_SHARD`, `VSTest*` or `RunSettingsFilePath`) wherever a whole population is listed or run, so nothing
   narrows a host but the shard variable CI sets on purpose.
+- **Every test host checks the emit tree** (`WiseOwl.Cobol.Lowering.CheckEmitTree`, `tests/Directory.Build.props`;
+  DESIGN-emit-tree.md §6): a lowering defect is an exception in the test that compiled it. The product never sets it.
 
 #### 3.14.4 Soundness: the population check — ONE tool for every whole-assembly run
 
 `scripts/test_population.py` (a module and a CLI) answers one question for any run: did the union of its trx files
 execute exactly the discovered population? Its callers are the local test runs (per assembly: the module's
-`list_population` and `check`) and CI's `ci-gate` job (`check --assembly A --leg OS --listing … --trx …` per OS and test assembly, the one-leg families of the other leg expected to have run nowhere (§1.4), over the weighted shards' trx files, and `--method
-NistProgram_MatchesGolden` over INV-1-strong's; a bare count cannot see a dropped test offset by one that
+`list_population` and `check`) and CI's `ci-gate` job (`check --assembly A --leg OS --listing … --trx …` per OS and test assembly, over the weighted shards' trx files, over each CIL writer's Conformance trx files, and with `--method
+NistProgram_MatchesGolden` over INV-1-strong's; a family that `tests/_shared/one-leg-families.json` declares for one OS is expected to have run nowhere on the other, and it declares none; a bare count cannot see a dropped test offset by one that
 ran twice). Shard 1 of each OS lists its build's population (`test_population.py list`, 2 s) and uploads it beside its trx as
-`test-results-<OS>-conformance-<shard>`, so the checking job needs no .NET and no build of its own, and the listings
-of one platform must be identical — the shards ran one build — or the check is an error. It also owns the ONE parser
+`test-results-<OS>-shard-<k>`, so the checking job needs no .NET and no build of its own. It also owns the ONE parser
 of a `--list-tests` output (`parse_listing`); `filter_population.py` imports it.
 - **The population** is `dotnet test --list-tests` — vstest discovery, which never calls the executor and so cannot see
   the leg filter — listed by the tool itself in a SCRUBBED environment (§3.14.3), because the VSTest environment
@@ -685,7 +687,7 @@ scaling probe), never by assuming.
   filled up to 64,000,000 elements before reaching the SR23 violation that `COBOL1946` reports (ISO §2023:13.18.63.3 SR23). The
   fix computes the phrase's element count as the mixed-radix distance from subscript-1 to
   subscript-2 BEFORE anything is read, returns none for a phrase SR20/SR21/SR23 reject, and keeps the PHRASES instead of an
-  element map; the SR23 shape lives once in `TableValueOdometer.UnboundedBelow`. The pb505 program now rejects in 0.49 s.
+  element map; the SR23 shape lives once in `TableValueOdometer.UnboundedBelow`. The pb505 program rejects in 0.49 s.
 
 #### 3.14.11 The one Python interpreter the test scripts run
 
@@ -702,14 +704,14 @@ loud refusal, never a skipped check.
 and its PowerShell twin `scripts/python-resolve.ps1`. Each sets `PY`; the script then
 runs `"$PY"` (bash) or `& $PY` (PowerShell). Only a provisioner
 that installs the interpreter itself (`scripts/cloud/setup-env.sh`, `scripts/wsl/setup-wsl.sh`: `uv python install`)
-names one directly. The rule covers the scripts; CI's other workflow steps name the runner image's interpreter
-(`python3` on ubuntu, `python` on windows).
+names one directly. The rule covers the scripts; CI's other workflow steps name `python` or `python3`, which
+`setup-toolchain` put first on PATH at the manifest's version.
 
 #### 3.14.14 The legs
 
 | leg | configuration | what it proves |
 |---|---|---|
-| `linux` (`linux-shard`, 16 shards) | Release | Linux; Release; INV-1-strong; the merged tree on GitHub's runners |
+| `linux` (`linux-shard`, 16 shards) | Release | Linux; Release; the CIL back ends (`cecil`, `srm`); INV-1-strong; the merged tree on GitHub's runners |
 | `windows` (`windows-shard`, 8 shards) | Debug | Windows (line endings, paths, the console); Debug's assertions |
 
 Every merge group runs every test assembly on both legs. Every configuration builds with `TreatWarningsAsErrors`
@@ -754,9 +756,9 @@ JIT compiling the runtime's methods was paid at every program start; a test-spee
 - **Flow.** Target `_CobolReadyToRunContent` adds each image as a content item linked at
   `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll`, so it reaches the output of every referencing project (the compiler,
   the CLI, the test hosts) and the CLI's publish output, which is what the `WiseOwl.COBOL` tool package of
-  DESIGN-USER-DOCUMENTATION §6 packs (`PackAsTool` publishes, then packs). The CLI project sets no `PackAsTool`
-  (publishing the tool is the owner's decision), so a `dotnet pack` of it makes the library package `cobol`: its
-  assembly, with the projects it references as package dependencies, and no image.
+  DESIGN-USER-DOCUMENTATION §6 packs (`PackAsTool` publishes, then packs). A `dotnet pack` of the CLI project makes the
+  package `WiseOwl.COBOL` and one package per platform of `ToolPackageRuntimeIdentifiers` (the image platforms and
+  `any`, which holds the portable assemblies), each with every platform's runtime image.
 - **⛔ An output is trusted only when the step that wrote it finished (the repository's `Directory.Build.targets`).** An
   incremental step trusts an output newer than its inputs, and a build stopped while a step writes (a kill, a cancelled
   run, a restart of the host; none runs a cleanup) leaves that output torn, empty or cut short or whole in length with
@@ -855,14 +857,14 @@ JIT compiling the runtime's methods was paid at every program start; a test-spee
 - **Guard: `CobolAssertReadyToRunRuntimePublished`** in `src/WiseOwl.Cobol.Cli/WiseOwl.Cobol.Cli.csproj` fails a CLI publish
   that would ship without any declared platform's image. `CompilerDeploymentTests` (Unit) refuses each torn shape at
   the compiler.
-- **Off switch: `CobolRuntimeReadyToRun=false`.** It is the condition of the CLI's publish guard;
-  nothing in the tree sets it now.
+- **Off switch: `CobolRuntimeReadyToRun=false`.** It builds no image and turns the CLI's publish guard off;
+  nothing in the tree sets it.
 
 **What the tests run.** The programs the tests compile load the Release ReadyToRun runtime, not the Debug build of it: the same image
 the package ships. `src/WiseOwl.Cobol.Runtime` has no `Debug.Assert`, and CI's Linux Conformance shards run Release (§3.14.14),
 so no check is lost; the Debug portable assembly is still what the test hosts load in-process.
 
-**Measured** (shared host; 24 stride-sampled `tests/conformance/2023` programs, 21 runs each, the two runtimes
+**Measured** (shared host; 24 stride-sampled conformance programs of 2023, 21 runs each, the two runtimes
 interleaved): a program start's median fell from 104.7 ms (Debug portable runtime) to 74.5 ms (ReadyToRun), −29 %. A change to a
 runtime source costs about **+4 s** of build (two Release compiles and two crossgens, in parallel), and a clean restore
 downloads the crossgen2 pack and the two runtime packs once. A no-op `dotnet build WiseOwl.Cobol.sln` (Debug, three runs each,
@@ -949,10 +951,9 @@ flow analysis in parallel.
 ### 3.20 THE WARM COMPILE WORKER — a harness that compiles many programs sends them to one warm process (`cobol serve`; owner decision)
 
 **Why.** A cold `cobol.exe` compile of a 40-line program costs 1.8 s of CPU after ReadyToRun (the cold-start half) and a second compile in the same
-process 0.45 s: the cost is the process (JIT of Roslyn, ANTLR and the compiler), not the program. The runner-drift family
-(`BothRunnersVerdictDriftTests_P0 … _P31`, since deleted) started one cold process per compile and was 59 % of the measured test time
-(`tests/_shared/test-weights.json`: 10,494 s of 17,906 s). The in-process runners (`ConformanceSuiteRunner.Judge`, `NistRunner`) already
-compile in a warm host, so `run.py`, which must run any compiler through its adapter, was the cold caller that mattered.
+process 0.45 s: the cost is the process (JIT of Roslyn, ANTLR and the compiler), not the program. `run.py` over the whole suite with
+one cold process per compile was measured at 59 % of all test time (10,494 s of 17,906 s). The in-process runners (`ConformanceSuiteRunner.Judge`, `NistRunner`)
+compile in a warm host, so `run.py`, which must run any compiler through its adapter, is the caller that needs the worker.
 
 **The worker.** `cobol serve` (`src/WiseOwl.Cobol.Cli/CompileWorker.cs`) reads one JSON request per line on standard input and writes one
 answer per line on standard output, in lockstep: request `{"args": [...], "cwd": "...", "env": {...}}`, answer `{"exit": N, "stdout":
@@ -989,8 +990,7 @@ question 7 of 100 ended the process in the runtime.
 
 **The harness.** The adapter's optional `compile-server` (`config.CompileServer`) names the worker's command and the operations it serves
 (Wise Owl: `{cobol} serve`, `compile` and `flag`, never `run`). `run.py` holds `--compile-workers` of them (default a quarter of `--jobs`, at
-least one; 0 is the cold path. A warm worker holds 177 MB after its first compile and 235 MB after 60, so the 32 partitions' two each are about 15 GB,
-against the 203 cold `cobol.exe` of 170 MB the family held at once before) and sends each served operation
+least one; 0 is the cold path. A warm worker holds 177 MB after its first compile and 235 MB after 60) and sends each served operation
 to an idle worker (`WorkerPool`, `Run.operation`). THE CRASH AND HANG RULE: a worker that ends before it answers (`Step.died`), or does
 not answer within the hang guard (`Step.timed_out`), ends THAT request only: the compile is NO VERDICT as a cold crash or hang is, the worker is
 killed and reaped, and the next request starts a fresh one. A flagged test's control compile is made once per (edition, control) per run
@@ -1001,17 +1001,15 @@ directory, comparing the exit status, both streams and the SHA-256 of every file
 15,280 compiles (the 1,981 tests of the four suites, compile and flag operations; the 5,614 refused programs of the wiseowl diagnostics population at each edition they are refused at; the 459 NIST programs through `--nist NAME`), 2,435 emitting an assembly and 12,845 refused with 65: **15,273 identical** and 7 differing, all seven sources that read WHEN-COMPILED, whose generated C# and assembly hold the compilation instant, so two COLD compiles of them differ too (checked); the listing's heading instant is masked. A second pass of 240 compiles on the final binary: 0 differing.
 
 **Measured (Debug, a host loaded by the differential and other agents' test runs; CPU, summed over the process tree through a Job
-object, is the solid figure).** Two of the family's 32 shares, 62 tests each, `--jobs 8` as `RunPyHarness` runs them, the same `cobol.exe`:
+object, is the solid figure).** Two shares of the suite, 62 tests each, `--jobs 8` as `RunPyHarness` runs them, the same `cobol.exe`:
 
 | run.py | share 0 wall / CPU | share 1 wall / CPU |
 |---|---|---|
-| before: `origin/main`'s harness, a cold compile per program | 59.5 s / 239 s | 40.9 s / 256 s |
-| this harness, `--compile-workers 0` (the cold path, with the control memo) | 38.8 s / 244 s | 40.9 s / 253 s |
-| this harness, warm workers | 19.8 s / 45.5 s | 22.1 s / 49.4 s |
+| a cold compile per program, each control compile repeated | 59.5 s / 239 s | 40.9 s / 256 s |
+| `--compile-workers 0` (the cold path, with the control memo) | 38.8 s / 244 s | 40.9 s / 253 s |
+| warm workers | 19.8 s / 45.5 s | 22.1 s / 49.4 s |
 
-CPU falls to a fifth (3.9 s to 0.75 s per test; what remains is each program's run, `dotnet prog.dll`, and the workers' own cold start). The
-complete test, `BothRunnersVerdictDriftTests_P0` and `_P1` (run.py through workers, then the in-process judge of the same tests), ran 65 s each
-on the same loaded host.
+CPU falls to a fifth (3.9 s to 0.75 s per test; what remains is each program's run, `dotnet prog.dll`, and the workers' own cold start).
 
 **The child budget.** A worker is a LEAF child that lives for the run, and holding a slot for its life would pin a slot
 while the worker idles through its test's program run, so the slot is held PER REQUEST: `WorkerPool.request` is the one place a worker is given
@@ -1042,7 +1040,7 @@ A CI job builds once and never again, so nothing in it can collide: there the bu
 ---
 
 ## 4. Standing risks
-1. **Snapshot brittleness.** Emitted-C# snapshots (net 3) diff on almost every emitter refactor, which is why the
+1. **Snapshot brittleness.** A diagnostic snapshot (net 2) differs on every change of a message's text, which is why the
    characterization corpus is small and representative.
 2. **A Linux-only compiler red is found in the merge group**, since no local run tests Linux per change; §3.15's tool
    reproduces it on the development host.
