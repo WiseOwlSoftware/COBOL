@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """line_endings.py — ONE LINE ENDING, LF, IN EVERY TRACKED TEXT FILE: the index AND the working tree (kb/Work PB3029).
 
-    python scripts/line_endings.py --check          # THE SWEEP: every tracked text file (CI's backstop, a hand run)
-    python scripts/line_endings.py --check --base B --tree T   # THE CHANGE: only what T changes against B (the gate)
+    python scripts/line_endings.py --check          # THE SWEEP: every tracked text file (a gate audit of doc_audits.py)
+    python scripts/line_endings.py --check --base B --tree T   # THE CHANGE: only what T changes against B (a hand run)
     python scripts/line_endings.py --fix            # rewrite this checkout's CRLF text files to LF (content unchanged)
     python scripts/line_endings.py --fix-writers    # give every Python text-mode write the check names `newline="\\n"`
     python scripts/line_endings.py --self-test
@@ -38,8 +38,7 @@ Explicitly byte-exact files are exempt from every arm: the pinned Unicode/CLDR i
 and a conformance fixture whose lone CRs are its subject.
 
 ⛔ TWO POPULATIONS, ONE RULE (kb/Work PB5225). The attributes miss the three cases above, so the
-rule stays; but a file already on main was checked when it landed, and the sweep read all 35,241 tracked files in every
-gate (13.2 s measured). So the rule is applied to two populations:
+rule stays. It is applied to either of two populations:
   THE CHANGE   `--check --base B --tree T`, handed a change's cut point and measured tree (run by hand; no gate runs
                it). It reads the paths T changes against B (`changed`) plus every tracked file the checkout has modified and every untracked file
                git does not ignore (`git ls-files -m -o --exclude-standard`): a CRLF rewrite of an unchanged file cleans
@@ -51,11 +50,9 @@ gate (13.2 s measured). So the rule is applied to two populations:
                not list: removing a `-text` line makes a file with a lone CR a TEXT file without touching it.
                Such a change runs THE SWEEP instead, and says why. So the change form needs no attribute check
                over the whole tree: the attributes of a file the change does not list change only through a classifier.
-  THE SWEEP    `--check` alone: every tracked text file and every live Python file. CI's Linux `audits` job runs it once
-               per merge group, the backstop for a commit made outside git's attributes (an API upload) that no branch's
-               gate saw. The battery and a hand run use it too. CI runs no other: a CI checkout is a fresh checkout of
-               the blobs this sweep read, LF on every OS while ATTRIBUTES holds, and main changes only through a merge
-               group, so a Windows-job or nightly sweep would re-read bytes already read.
+  THE SWEEP    `--check` alone: every tracked text file and every live Python file. `doc_audits.py --check` runs it
+               (`docchecks/gates.py`), before a push. No CI job runs it, so a commit made outside git's
+               attributes (an API upload) is found by the next sweep of a checkout that holds it.
 The residue the change form cannot see: a CRLF rewrite of an UNCHANGED file that was then staged (`git add` records the
 CRLF size against the LF blob, so `-m` does not list it). The sweep and `--fix` find it.
 """

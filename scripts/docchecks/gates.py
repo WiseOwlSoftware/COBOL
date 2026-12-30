@@ -3,7 +3,7 @@ it is derived from.
 
 Each entry is a command that exits 0 when its data is true. `doc_audits.py --check` runs every one, each in a process of its
 own beside the checks of this process, so a script that calls itself a gate audit is run by the one command a push needs. An
-audit belongs here when it is green on main, needs no build and no licensed PDF, and takes seconds; `generate.py --check`,
+audit belongs here when it is green on main, needs no build and no licensed PDF, and takes under a minute; `generate.py --check`,
 `work.py check` and `audit_witness_loss.py --check` are the other static checks of the `gate` skill and run beside this one.
 """
 from __future__ import annotations
@@ -19,11 +19,17 @@ from .common import Check
 #: Each audit's name and command, the longest first: they share the processes `doc_audits.py` gives them.
 AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("DOC CITATIONS: every quotation stands in the clause it is cited from", ("scripts/spec/audit_doc_citations.py", "--check")),
+    # every test accepted at an edition with a point catalog has its points recorded from its text, the catalog and the
+    # reading (`coverage.py --record`, on a built tree), or `suite_status.py --edition E` reads ERROR
+    ("POINTS RECORD 2002", ("conformance-suite/harness/coverage.py", "--edition", "2002", "--check")),
+    ("POINTS RECORD 85", ("conformance-suite/harness/coverage.py", "--edition", "85", "--check")),
     ("LINEAGE READS: every kept row's own test runs at its edition", ("scripts/spec/lineage_reads.py", "--check")),
     ("VARIANTS of every edition edge: cited, judged once, refuted once", ("scripts/spec/audit_variants.py", "--check")),
     ("RETIRED NAMES are gone", ("scripts/rename_retired_names.py", "--check")),
     ("DIAGNOSTIC PREFIX: no code with the former one", ("scripts/rename_diagnostic_prefix.py", "--check")),
     ("DERIVATIONS of the inventory are complete", ("scripts/spec/audit_derivations.py", "--check")),
+    ("STANDARD STREAMS: every Python entry point puts them in UTF-8", ("scripts/standard_streams.py", "--check")),
+    ("LINE ENDINGS: LF in every tracked text file and from every Python writer", ("scripts/line_endings.py", "--check")),
     ("RULE CATALOGS are what the texts yield", ("scripts/spec/extract_rule_catalog.py", "--held", "--check")),
     ("CROSSWALK 85: every file agrees with its program", ("conformance-suite/harness/crosswalk.py", "--check")),
     ("INVENTORY VIEW of every held edition", ("scripts/spec/inventory_view.py", "--check")),

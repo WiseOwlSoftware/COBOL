@@ -930,6 +930,8 @@ the grammar-versus-printed-figure audit (`spec-grammar-conformance`), and a seco
   catalog are edited by most compiler changes, so such a digest would re-record on nearly every one and conflict whenever
   two of them merge. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
   whose credit differs from the record, writing nothing, and then proves each owed point a witness program (`reachable.prove`).
+  `doc_audits.py --check` runs `--check` for 85 and for 2002 (`scripts/docchecks/gates.py`, under a minute each). No
+  workflow runs `--verify`: it needs a build and is run by hand.
 - **A test Wise Owl cannot parse credits no points**. The credit is Wise Owl's parse, so a test whose
   source Wise Owl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
   UNLESS Wise Owl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or

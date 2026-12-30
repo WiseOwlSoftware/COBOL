@@ -876,7 +876,7 @@ collide only where they edit the same source.
 
 - **Line endings (kb/Work PB3029; owner decision: "standardize on a single line-ending format"): LF everywhere.** `.gitattributes`
   opens with `* text=auto eol=lf`, and a file that must keep its bytes is declared `-text` there with its reason.
-  `scripts/line_endings.py --check`, run by hand, refuses a CR in a tracked text file's blob or checkout, a Python
+  `scripts/line_endings.py --check`, a gate audit of `doc_audits.py --check` (`scripts/docchecks/gates.py`), refuses a CR in a tracked text file's blob or checkout, a Python
   text-mode write that does not state `newline=`, and any file whose attributes, as `git check-attr text eol` resolves
   them, are neither `-text` nor text (`auto` or set) with `eol=lf` (a narrower rule such as `*.cob -eol`); `--fix`
   rewrites a checkout made before the rule and re-states the index entry of each file whose cleaned content IS the staged
