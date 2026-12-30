@@ -1,4 +1,4 @@
-# DESIGN — Target Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
+# DESIGN — Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
 
 Status: §2 is the as-built runtime; §6 records the decisions. Scope: the organization and
 API of the runtime `src/WiseOwl.Cobol.Runtime` that Wise Owl COBOL-generated C# programs call. Upholds the hard invariants
@@ -12,7 +12,7 @@ never a generated compile.
 
 ---
 
-## 2. Target design
+## 2. The design
 
 ### 2.0 Guiding principles
 - **ONE owner for run-unit-lifetime state**: a `RunUnit` context object. Everything that is
@@ -3693,12 +3693,6 @@ What each reader sees:
 - *Generated IL* has no `using`; every member is a `RuntimeRefs` reference, generated from the compiled runtime.
 - *A name the product publishes is no CLR name*: the standard class's externalized name is `WiseOwl.Cobol.Runtime.BASE` (`OoStandardClasses`),
   whatever namespace its implementation has.
-
----
-
-## 3. What is not done
-
-Nothing of this design is open.
 
 ---
 
