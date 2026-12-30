@@ -6,7 +6,7 @@ Claude, Anthropic's AI model, read the whole draft and a second set of agents tr
 
 **Serious** means that two careful implementors could build compilers that behave differently, or that valid source becomes invalid or the reverse.
 
-**Origin** says whether the 2023 standard already has the contradiction.
+**Origin** says whether the 2023 standard already has the contradiction. "The 2023 text was changed here" means that the draft reworded one of the places; whether 2023 has the same conflict is not decided.
 
 ## Serious (81)
 
@@ -176,7 +176,7 @@ The signature of a method is said to hold everything needed to resolve a call, a
 
 - One place: 9.3.5.3 list item 6, page 288
 - The other: 9.3.6 parameter rule 3e (page 291) and exact-match rule 3 (page 293); uniqueness rule for signatures at page 192
-- Origin: in 2023 in a different form
+- Origin: new in this draft
 
 ### 22. NEAREST-EVEN for binary intermediates always demands a zero last bit
 
@@ -488,7 +488,7 @@ RESUME AT NEXT STATEMENT continues after the end of the "applicable statement". 
 
 - One place: 14.9.36.4 GR2a with GR2a3, page 780
 - The other: 14.9.36.1; 14.9.36.4 GR2a1, page 779
-- Origin: in 2023 in a different form
+- Origin: new in this draft
 
 ### 61. SEARCH VARYING an index data item: incremented, or always unsuccessful
 
@@ -706,7 +706,7 @@ The table of directives puts PAGE in the text manipulation stage. The clause on 
 
 - One place: 7.1, table of directives, page 73
 - The other: 7.3.20.1, page 117
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 88. REF-MOD-ZERO-LENGTH directive: two different processing stages
 
@@ -802,7 +802,7 @@ The clause on reserved words counts the special characters among them and lists 
 
 - One place: 8.3.2.4.2, page 145
 - The other: 8.9, page 255
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 100. UTF-8 literal: the format puts the escape sequence outside the quotes
 
@@ -930,7 +930,7 @@ The table ties each context-sensitive word to the constructs in which it is rese
 
 - One place: 8.10, page 256 to 259
 - The other: 14.9.18.2, page 690; 14.9.34.2; 14.9.25.2, page 721; 13.18.41.3 SR40, page 497; 13.18.61.2; 13.18.29.2
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 116. The new function MODE is missing from the list of intrinsic functions
 
@@ -994,7 +994,7 @@ When a program with an APPLY COMMIT clause is started from a recursive program o
 
 - One place: 9.1.19.7, page 281
 - The other: 12.4.6.3.4 GR3 and GR4, page 383; Table 14, page 610
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 124. Message-tag passed by value can never match a method parameter
 
@@ -1082,7 +1082,7 @@ A note in the TYPE clause says that syntax rule 15 of the VALUE clause prevents 
 
 - One place: 13.18.58.4 GR3 NOTE, page 550
 - The other: 13.18.64.4 GR5c and NOTE 1, page 576; 13.18.64.3 SR13 and SR15, page 573
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 135. Unchecked fatal exception: undefined, or defined and documented by the implementor
 
@@ -1090,7 +1090,7 @@ The general rule and the list of undefined elements call the outcome undefined. 
 
 - One place: 14.6.13.1.1 first paragraph, page 602; A.2 item 12, page 1045
 - The other: 14.6.13.1.3 first list, item 3, page 604; A.1 item 71, page 1030
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 136. EC-ALL-FATAL is "set", though only level-3 names have an indicator to set
 
@@ -1498,7 +1498,7 @@ The item has three bits and the value B"10", so it holds 100. Padded with zero b
 
 - One place: D.7.1, page 1144
 - The other: 15.20.4 RV4, page 910-911; 14.6.8.6, page 599
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 187. CONVERT from HEX: examples pass hexadecimal literals instead of digit strings
 
@@ -1506,7 +1506,7 @@ With source format HEX the argument is a string of hexadecimal digits that makes
 
 - One place: D.7.1, page 1144
 - The other: 15.20.3 AR4, page 909; 8.3.3.2 SR6
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 188. Table of CONVERT combinations lacks UTF-8
 
@@ -1538,7 +1538,7 @@ The rule and the annex contain the same sentence that the essential characterist
 
 - One place: D.8.1, page 1148
 - The other: 8.5.3.1, page 209
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 192. Fourth of seven bits called the rightmost
 
@@ -1634,7 +1634,7 @@ The annex says that a SIZE ERROR phrase stops the EC-SIZE exception from being r
 
 - One place: D.16.4, two paragraphs, page 1181
 - The other: 14.7.5, page 619-620
-- Origin: in 2023 in a different form
+- Origin: the 2023 text was changed here
 
 ### 204. Annex D writes RAISE with an exception-name but without the word EXCEPTION
 
