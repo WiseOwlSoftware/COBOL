@@ -1,30 +1,15 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Runtime.Versioning;
-using Microsoft.Win32.SafeHandles;
 
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// A lock file that is held and given back in place, for a holder that takes and gives back one byte once per statement
-/// (<see cref="SidecarRegionLocks.ParkingForPath"/>) on a host whose share modes are mandatory (Windows,
-/// <see cref="HostFile.ShareModesAreMandatory"/>). A parked plain holder costs two renames of its file per statement, and a rename
-/// is a journaled metadata operation under the volume's lock and every filter on the path: a program of 4,000 WRITEs makes about
-/// 8,000 of them, and on a saturated volume each can take long enough for the whole program to run for minutes. This holder
-/// renames nothing after its publication.
-/// <para><b>Two bytes, both locked exclusively through the holder's own handle, which is opened with every share mode.</b> Byte 0
-/// is the holder's life: locked from before publication until the handle closes, so the kernel drops it with a killed process
-/// and a prober reads a file whose byte 0 is free as <see cref="HostFile.LockFileState.Dead"/>, to be swept. Byte 1 is the hold:
-/// locked while the byte it stands for is held, unlocked (<see cref="Release"/>) when it is given back and locked again
-/// (<see cref="Hold"/>) when it is taken. A prober opens the file with every share mode and reads the two bytes
-/// (<see cref="Read"/>): a lock a handle holds is mandatory, so a read of a locked byte through another handle is refused with
-/// ERROR_LOCK_VIOLATION, and the probe takes no lock of its own that could make a holder's lock attempt lose. Byte 0 readable:
-/// Dead. Byte 0 refused and byte 1 refused: Live, a holder. Byte 0 refused and byte 1 readable: Idle, alive and holding nothing.</para>
-/// <para>The publish-then-test protocol is unchanged: <see cref="SidecarLockFiles.Publish"/> publishes the file under the holder's
-/// name, locked on both bytes, and the hold's look at the other holders follows; the name of a toggling holder is the one it was
-/// published under, for as long as it lives. The file is two bytes long so that both ranges lie inside it. A plain holder's file
-/// (share mode Delete only) is refused at the open and reads Live exactly as before, so toggling and plain holders of one byte
-/// see each other.</para>
+/// The lock file through which previews 1 and 2 hold the entry mutex on Windows, read and never made: an endpoint of this version waits for the
+/// statement such a file holds the mutex for (<see cref="EntryMutex"/>). A WIRE FORMAT of those versions: the file is open with every share mode, its
+/// byte 0 is locked for as long as its holder lives, and its byte 1 while the mutex is held. A lock a handle holds is mandatory, so a read of a locked
+/// byte through another handle is refused, and the question takes no lock. A lock file of any other kind is refused at the open and never comes here,
+/// unless its holder is dead.
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static class ToggleLockFile
@@ -32,28 +17,7 @@ internal static class ToggleLockFile
     private const long LifeByte = 0;
     private const long HoldByte = 1;
 
-    /// <summary>Make <paramref name="stream"/>, a new lock file opened by <see cref="HostFile.OpenToggleLockHolder"/>, a toggling holder's:
-    /// two bytes long, with its life byte and hold byte locked. A host that carries no byte-range lock leaves them unlocked, which the
-    /// publication's own probe reads as <see cref="HostFile.LockFileState.Dead"/> and answers <see cref="RegionLockResult.Unavailable"/>.</summary>
-    internal static void Establish(FileStream stream)
-    {
-        stream.Write(new byte[2]);   // unbuffered (the stream is opened with a buffer of one byte)
-        WindowsByteRangeLocks.Lock(stream.SafeFileHandle, LifeByte, 1, exclusive: true, wait: false);
-        WindowsByteRangeLocks.Lock(stream.SafeFileHandle, HoldByte, 1, exclusive: true, wait: false);
-    }
-
-    /// <summary>Give the hold back: unlock the hold byte. The life byte stays locked.</summary>
-    internal static bool Release(SafeFileHandle handle)
-    {
-        WindowsByteRangeLocks.Unlock(handle, HoldByte, 1);
-        return true;
-    }
-
-    /// <summary>Take the hold again: lock the hold byte.</summary>
-    internal static bool Hold(SafeFileHandle handle) =>
-        WindowsByteRangeLocks.Lock(handle, HoldByte, 1, exclusive: true, wait: false) == RegionLockResult.Ok;
-
-    /// <summary>What an opened lock file says (class remarks): <paramref name="stream"/> is opened unbuffered, so each read asks the host for
+    /// <summary>What an opened lock file says: <paramref name="stream"/> is opened unbuffered, so each read asks the host for
     /// exactly one byte and a lock on the other byte cannot refuse it. Throws the host's other failures.</summary>
     internal static HostFile.LockFileState Read(FileStream stream)
     {

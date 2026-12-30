@@ -325,7 +325,7 @@ internal abstract class KeyedConnector : FileConnector
     private string? JournalCreation()
     {
         if (!CommitControlled || Journal is not null) return null;
-        _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent, ofKeyedFile: true);
+        _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent, EntryMutex, ofKeyedFile: true);
         return null;
     }
 
@@ -381,7 +381,7 @@ internal abstract class KeyedConnector : FileConnector
         if (!CommitControlled) return null;
         var journal = Journal;
         if (journal is { Replaced: true }) return null;
-        journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present, ofKeyedFile: true);
+        journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present, EntryMutex, ofKeyedFile: true);
         journal.Capture(FileJournal.CaptureVerb.OpenOutput, _storeHandle!.Stream);
         return null;
     }

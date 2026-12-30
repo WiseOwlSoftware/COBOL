@@ -70,11 +70,20 @@ internal sealed class RecordWriter : IDisposable
     /// <inheritdoc cref="Write(ReadOnlySpan{char})"/>
     public void Write(char character) => Write(new ReadOnlySpan<char>(in character));
 
-    /// <summary>The record is whole: it may go out, and it does when the areas are full.</summary>
-    public void EndRecord()
+    /// <summary>Whether a record of about <paramref name="bytes"/> bytes would send the areas to the host (<see cref="EndRecord"/>).</summary>
+    public bool WouldSend(int bytes) => (long)_end - _start + bytes >= _areas;
+
+    /// <summary>The record is whole: it may go out, and it does when the areas are full. Not <paramref name="mayBeSent"/>: it stays in them, and what is in
+    /// them goes out with the next record that may be sent.</summary>
+    public void EndRecord(bool mayBeSent = true)
     {
         lock (_gate)
         {
+            if (!mayBeSent)
+            {
+                _whole = _end;
+                return;
+            }
             if (_end - _start > _areas && _whole > _start) Send(_whole);   // the records before it, in one write
             if (_end - _start >= _areas) Send(_end);                       // a record as large as the areas, alone
             _whole = _end;

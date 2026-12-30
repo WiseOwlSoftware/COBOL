@@ -43,7 +43,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 /// (<see cref="Enter"/>) at a writable OPEN, a DELETE FILE or a covered connector's first change reads every live
 /// transaction's holdings from its record and settles every dead one: litter deleted, a decided one retired, an open
 /// one rolled back through the entering run unit's own handle on F. Every step that changes F or the journal's names runs under
-/// the entry mutex (<see cref="HostRegionLocks.EntryMutexByte"/>) the caller holds.</para>
+/// the entry mutex (<see cref="EntryMutex"/>) the caller holds.</para>
 /// </summary>
 internal sealed class FileJournal
 {
@@ -177,11 +177,15 @@ internal sealed class FileJournal
     /// <summary>Begin a transaction on <paramref name="hostPath"/> (R1): an id no other transaction has or will have
     /// (<see cref="DrawId"/>), the holder published and
     /// held, the record created, the header written and synced, the lock directory synced, before the first byte of F changes or
-    /// F is created. The caller holds the entry mutex and has run <see cref="Enter"/>. A refusal leaves no file behind and
+    /// F is created. The caller holds the entry mutex <paramref name="mutex"/> and has run <see cref="Enter"/>; the mutex counts the transaction before any
+    /// of its files is there, so no endpoint goes on taking the lock directory for one without transactions (<see cref="EntryMutex.AnnounceTransaction"/>). A refusal leaves no file behind and
     /// throws: the statement answers '30'.</summary>
-    internal static FileJournal Begin(IHostMedium medium, string hostPath, StartState start, bool ofKeyedFile = false)
+    internal static FileJournal Begin(IHostMedium medium, string hostPath, StartState start, EntryMutex? mutex, bool ofKeyedFile = false)
     {
         string directory = DirectoryOf(hostPath);
+        // No mutex: the file's own directory is not there (FileConnector.EnterPhysicalFile), and nothing can be made in it.
+        if (mutex is null) throw new IOException($"the host cannot hold a transaction's holder in '{directory}' (DOC-A.1-75)");
+        mutex.AnnounceTransaction();
         long id = DrawId(medium, directory);
         // The publication's result says why no holder came back: a host that takes no lock here, or twelve tries
         // all lost to another run unit. SidecarLockFiles.Publish counts three ways to lose a try: the unit removed the lock directory,
@@ -216,7 +220,7 @@ internal sealed class FileJournal
         return new FileJournal(medium, Path.GetFullPath(hostPath), directory, id, start, holder, record, ofKeyedFile);
     }
 
-    /// <summary>The id of a new transaction, drawn at random from the non-negative 64-bit values and never one that a name in
+    /// <summary>The id of a new transaction, drawn at random from the positive 64-bit values and never one that a name in
     /// <paramref name="directory"/> carries. The files of a transaction are named by its id, so an id is never used twice: a name an owner
     /// retires, a settler removes or a prober asks about after the transaction ended is still that transaction's name, never
     /// the name of one that lives. An id that was free again as soon as its files were gone would give a new transaction the name
@@ -225,18 +229,18 @@ internal sealed class FileJournal
     {
         var taken = medium.ListNames(directory, NamePrefix).Select(IdOf).ToHashSet();
         long id;
-        do id = Random.Shared.NextInt64(); while (taken.Contains(id));
+        do id = Random.Shared.NextInt64(1, long.MaxValue); while (taken.Contains(id));   // 0 is the entry mutex's directory (EntryMutex.FenceName)
         return id;
     }
 
-    /// <summary>The id a transaction file's name carries, or null for a name that is not one.</summary>
+    /// <summary>The id a transaction file's name carries, or null for a name that is not one (the entry mutex's directory among them).</summary>
     private static long? IdOf(string name)
     {
         if (!name.StartsWith(NamePrefix, StringComparison.Ordinal)) return null;
         int dot = name.IndexOf('.', NamePrefix.Length);
         return dot > NamePrefix.Length
             && long.TryParse(name.AsSpan(NamePrefix.Length, dot - NamePrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out long id)
-            ? id : null;
+            && id != 0 ? id : null;
     }
 
     /// <summary>R3: the first append writes L; no append writes more. <paramref name="length"/> is F's length read
@@ -651,12 +655,13 @@ internal sealed class FileJournal
     /// transaction files, and for every id but <paramref name="ownId"/> (the caller's own transaction, when the caller is a
     /// connector under commit control): its holder held → a live transaction, whose holdings are read from its record; its
     /// holder free → settled from its record (<see cref="Settle"/>) under the entry mutex, <paramref name="mutex"/> when the
-    /// caller holds it already, otherwise taken for that alone. A holder this process cannot observe, or a live record it cannot
+    /// caller holds it exclusively already, otherwise taken for that alone. A holder this process cannot observe, or a live record it cannot
     /// read, holds the whole file: a refusal, never a silent proceed ('51' or '61' until the owner or an administrator
-    /// removes the directory). A file NOT under APPLY COMMIT pays one listing of a directory that usually does not exist.</summary>
-    internal static Holdings Enter(IHostMedium medium, string hostPath, long? ownId, RegionLocks? mutex)
+    /// removes the directory). <paramref name="mutex"/>, held or not, spares the listing
+    /// while no transaction has begun on the file since the last one (<see cref="EntryMutex.NoTransactionSince"/>).</summary>
+    internal static Holdings Enter(IHostMedium medium, string hostPath, long? ownId, EntryMutex? mutex)
     {
-        var live = Look(medium, hostPath, ownId, out var dead);
+        var live = Look(medium, hostPath, ownId, mutex, out var dead);
         if (dead is not null) SettleUnderMutex(medium, hostPath, DirectoryOf(hostPath), dead, mutex);
         return live;
     }
@@ -664,9 +669,10 @@ internal sealed class FileJournal
     /// <summary>The first half of the entry step (<see cref="Enter"/>): the holdings of the live transactions on the file other than
     /// <paramref name="ownId"/>, and in <paramref name="dead"/> the ids of those whose owner is dead (null: none), nothing settled. A READ
     /// asks it while it holds the entry mutex shared, because a settle takes the mutex for itself.</summary>
-    internal static Holdings Look(IHostMedium medium, string hostPath, long? ownId, out List<long>? dead)
+    internal static Holdings Look(IHostMedium medium, string hostPath, long? ownId, EntryMutex? mutex, out List<long>? dead)
     {
         dead = null;
+        if (mutex is not null && mutex.NoTransactionSince()) return Holdings.None;
         string directory;
         IReadOnlyList<string> names;
         try
@@ -679,10 +685,14 @@ internal sealed class FileJournal
         // lives on it: the OPEN's own probe answers for it (a data-name-1 holds an arbitrary string, §2023:12.4.5.3 GR3b).
         // The three exception types are SidecarRegionLocks's own set for the same call.
         catch (Exception e) when (e is PathTooLongException or ArgumentException or NotSupportedException) { return Holdings.None; }
-        if (names.Count == 0) return Holdings.None;
         var ids = new SortedSet<long>();
         foreach (string name in names)
             if (IdOf(name) is long id && id != ownId) ids.Add(id);
+        if (ids.Count == 0)
+        {
+            mutex?.NoteNoTransaction();
+            return Holdings.None;
+        }
         var live = new List<Holding>();
         foreach (long id in ids)
         {
@@ -728,18 +738,20 @@ internal sealed class FileJournal
     }
 
     /// <summary>Settle the dead transactions <paramref name="ids"/> under the entry mutex: <paramref name="held"/> when the caller
-    /// holds it, otherwise taken (waiting) for that alone and given back.</summary>
-    private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<long> ids, RegionLocks? held)
+    /// holds it exclusively, otherwise taken (waiting) for that alone and given back. A run unit of previews 1 and 2 settles under their form of
+    /// the mutex (<see cref="EntryMutex"/>), which is taken too.</summary>
+    private static void SettleUnderMutex(IHostMedium medium, string hostPath, string directory, List<long> ids, EntryMutex? held)
     {
-        RegionLocks? taken = null;
+        EntryMutex? taken = null;
+        using var older = SidecarRegionLocks.ForPath(hostPath);
         try
         {
-            if (held is null)
+            if (held is not { HeldExclusively: true })
             {
                 taken = medium.EntryMutex(hostPath);
-                if (taken.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) != RegionLockResult.Ok)
-                    throw new IOException($"the entry mutex of '{hostPath}' cannot be held here (DOC-A.1-75)");
+                if (taken.Hold(exclusive: true) != RegionLockResult.Ok) throw NotHeld();
             }
+            if (older.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) != RegionLockResult.Ok) throw NotHeld();
             foreach (long id in ids)
             {
                 // Probed again under the mutex: an owner retiring its own transaction, or another settler, may have finished it.
@@ -749,6 +761,8 @@ internal sealed class FileJournal
             }
         }
         finally { taken?.Dispose(); }
+
+        IOException NotHeld() => new($"the entry mutex of '{hostPath}' cannot be held here (DOC-A.1-75)");
     }
 
     /// <summary>Settle a dead transaction, whoever runs it: no record, or a torn header → litter (the holder, a before

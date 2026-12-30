@@ -241,7 +241,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         bool anotherWriter = HostFile.AdmitsAnotherWriter(HostShare);
         bool released = OtherConnectorsMayShare;   // a reader or a writer may be open beside this one
         if (released) _writer!.Flush();            // GR12: released, not merely buffered
-        else _writer!.EndRecord();                 // whole: it leaves the areas with the records before it, never in part
+        else _writer!.EndRecord(mayBeSent: !_staysInTheAreas);   // whole: it leaves the areas with the records before it, never in part
         _lineEndWritten = false;
         if (released)
         {
@@ -463,7 +463,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         {
             _regions = null;
             _regionsOn = null;
-            GiveUpEntryMutex();   // an uncovered sharing writer's kept entry mutex goes with its endpoint
+            GiveUpEntryMutex();
         }
     }
 
@@ -1431,7 +1431,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
         // '51': another transaction holds the end of the file (the print stream is covered too), or another file
         // connector holds the record's lock
-        if (EnterChange(JournalAppend, NextRecordId, out releaseStep) is { } held) return Status = held;
+        _recordBytes = image.Length;
+        if (EnterChange(_append ??= JournalAppend, _nextRecordId ??= NextRecordId, out releaseStep) is { } held) return Status = held;
         EndTheLineTheFileEndsIn();
         return null;
     }
@@ -1439,6 +1440,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>The journal's step of a change (<see cref="JournalAppend"/>, <see cref="JournalTestOfRecord"/>): the status that refuses it, or null
     /// with what the change holds until its record is released.</summary>
     private delegate string? ChangeStep(out IDisposable? release);
+
+    /// <summary>A WRITE's <see cref="JournalAppend"/> and <see cref="NextRecordId"/>, made once.</summary>
+    private ChangeStep? _append;
+
+    private Func<string>? _nextRecordId;
 
     /// <summary>The step of a change and, under it, the hold on the record it changes (<see cref="FileConnector.RecordHold"/>), one way for
     /// WRITE and REWRITE. The step keeps every other run unit's sharing writer out until the release, so the place of a record a
@@ -1451,7 +1457,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// (<see cref="ReadHoldingsGate"/>), so nothing refuses the hold on it.</para></summary>
     private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile = null)
     {
-        if (RecordHold is not { } hold) return enter(out releaseStep);
+        // A statement that holds no record allocates nothing here: the attempts of one that does are a method of their own.
+        return RecordHold is { } hold ? EnterHolding(hold, enter, recordId, out releaseStep, heldMeanwhile) : enter(out releaseStep);
+    }
+
+    private string? EnterHolding(IRecordHold hold, ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile)
+    {
         string? refused = null;
         IDisposable? kept = null;
         string status = RetryDiscipline.RetryLoop(() =>

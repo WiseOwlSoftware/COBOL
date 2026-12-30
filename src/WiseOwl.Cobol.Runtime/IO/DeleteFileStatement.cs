@@ -130,7 +130,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     private string DeleteCovered(FileConnector covered)
     {
         string path = Path.GetFullPath(covered.HostPath);
-        RegionLocks? mutex = null;
+        EntryMutex? mutex = null;
         KeptHandleGiveBack? givenBack = null;
         try
         {
@@ -168,7 +168,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
                 case FilePresence.Unauthorized: return FileStatusCode.PermissionDenied;   // '37' GR16
             }
             var journal = registry.Transactions.Journals.Of(path)
-                ?? registry.Transactions.Journals.Begin(path, FileJournal.StartState.Present, ofKeyedFile: covered is KeyedConnector);
+                ?? registry.Transactions.Journals.Begin(path, FileJournal.StartState.Present, mutex, ofKeyedFile: covered is KeyedConnector);
             givenBack?.SuspendFileLock();   // a column published through a handle on the file blocks the removal; the journal's holding is the lock now
             if (!journal.Replaced)
                 using (var copy = registry.Medium.OpenAuxiliary(path, FileMode.Open, FileAccess.Read))

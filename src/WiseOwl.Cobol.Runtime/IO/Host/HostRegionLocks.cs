@@ -70,14 +70,16 @@ internal static class HostRegionLocks
     /// anything in, costs one host question per statement.</summary>
     internal const long LockPresenceByte = RegionBase + 0x101;
 
-    /// <summary>A sequential file's entry mutex: held
-    /// exclusively for a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a
-    /// transaction's first change, a capture and a rollback, and shared by a READ under SHARING WITH ALL OTHER for its one record, so that no other
-    /// transaction begins on the file between a lock test and the header it decides, and a dead transaction is settled by one
-    /// run unit at a time. It is held through <see cref="SidecarRegionLocks"/> on every host (<see cref="EntryMutex"/>):
-    /// the file it guards may not exist (a creation's first change precedes the file, a DELETE FILE removes it), which is the
-    /// one case a byte held through a handle on the file cannot serve.</summary>
+    /// <summary>A sequential file's entry mutex (<see cref="EntryMutex"/>): held exclusively for a change under a file lock that admits another writer, for
+    /// a writable OPEN's entry step and the host open, creation or capture that follows it, a DELETE FILE, a transaction's first change, a capture and a
+    /// rollback, and shared for a READ's one record, so that no other transaction begins on the file between a lock test and the header it decides, and a
+    /// dead transaction is settled by one run unit at a time. It is a byte of the mutex's own lock file and not of the physical file, which may not exist (a
+    /// creation's first change precedes the file, a DELETE FILE removes it).</summary>
     internal const long EntryMutexByte = RegionBase + 0x102;
+
+    /// <summary>"A change is waiting for the entry mutex": held exclusively, on the mutex's lock file, by a request that found
+    /// <see cref="EntryMutexByte"/> held, until it has it (<see cref="EntryMutex"/>).</summary>
+    internal const long EntryTurnByte = RegionBase + 0x106;
 
     /// <summary>"A run unit has this message store open": held shared by every open
     /// message control system session of the run unit's host for the session's life. Held
@@ -93,18 +95,6 @@ internal static class HostRegionLocks
     /// <summary>"This endpoint keeps the locks of some records in a log": held shared by an endpoint of a host that walks its locks, for as long as
     /// it has a log (<see cref="BoundedRecordLocks"/>).</summary>
     internal const long LockLogByte = RegionBase + 0x105;
-
-    /// <summary>The endpoint the <see cref="EntryMutexByte"/> of the physical file at <paramref name="hostPath"/> is held through:
-    /// a lock file in the file's lock directory, on every host, needing no handle on the file
-    /// (<see cref="SidecarRegionLocks.ForPath"/>).</summary>
-    internal static RegionLocks EntryMutex(string hostPath) => SidecarRegionLocks.ForPath(hostPath);
-
-    /// <summary>The entry mutex for a holder who takes it once per statement for the life of a connector:
-    /// the same byte through the same lock-file mechanism, but the endpoint parks the byte each statement
-    /// gives back (<see cref="SidecarRegionLocks.ParkingForPath"/>), so the next statement's hold is one rename and one listing and not a
-    /// publication, a listing and two retirements. The endpoint is disposed by its owner at the connector's CLOSE, which retires the
-    /// parked file and the lock directory with it.</summary>
-    internal static RegionLocks KeptEntryMutex(string hostPath) => SidecarRegionLocks.ParkingForPath(hostPath);
 
     /// <summary>The first byte of the record-lock region; a record's byte is <see cref="RecordLockByte"/>.</summary>
     private const long RecordRegionBase = RegionBase + (1L << 60);
@@ -192,6 +182,10 @@ internal static class HostRegionLocks
         OperatingSystem.IsWindows() || OfdRegionLocks.Available ? HandleRegionLocks.Host : SidecarRegionLocks.Host;
 
     private static readonly AsyncLocal<IRegionLockHost?> Forced = new();
+
+    /// <summary>Whether a witness forces the lock files of <see cref="SidecarRegionLocks"/>, the host of a Unix without open-file-description locks, on
+    /// this flow: the entry mutex then takes that host's lock too.</summary>
+    internal static bool ForcesLockFiles => ReferenceEquals(Forced.Value, SidecarRegionLocks.Host);
 
     /// <summary>Make the endpoint of a connector whose <paramref name="handle"/> is open on
     /// <paramref name="hostPath"/> through the host of this process, or, in a witness, the host

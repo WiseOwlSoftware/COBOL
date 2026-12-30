@@ -34,11 +34,11 @@ internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
         hostPath.Length > 0 && _open.TryGetValue(Path.GetFullPath(hostPath), out var open) ? open.Journal : null;
 
     /// <summary>Begin the run unit's transaction on <paramref name="hostPath"/> (<see cref="FileJournal.Begin"/>), under the
-    /// entry mutex the caller holds; <paramref name="ofKeyedFile"/> for a RELATIVE or INDEXED file's creation or capture
+    /// entry mutex <paramref name="mutex"/> the caller holds; <paramref name="ofKeyedFile"/> for a RELATIVE or INDEXED file's creation or capture
     /// (<see cref="FileJournal.OfKeyedFile"/>).</summary>
-    internal FileJournal Begin(string hostPath, FileJournal.StartState start, bool ofKeyedFile = false)
+    internal FileJournal Begin(string hostPath, FileJournal.StartState start, EntryMutex? mutex, bool ofKeyedFile = false)
     {
-        var journal = FileJournal.Begin(Medium, hostPath, start, ofKeyedFile);
+        var journal = FileJournal.Begin(Medium, hostPath, start, mutex, ofKeyedFile);
         _open[journal.HostPath] = (journal, nextOrder());
         return journal;
     }
@@ -57,14 +57,14 @@ internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
     /// <summary>Every open transaction with its place in the order of the run unit's open files.</summary>
     internal IEnumerable<(FileJournal Journal, long Order)> Open => _open.Values;
 
-    /// <summary>Hold the entry mutex of the physical file at <paramref name="hostPath"/> (<see cref="HostRegionLocks.EntryMutexByte"/>),
+    /// <summary>Hold the entry mutex of the physical file at <paramref name="hostPath"/> (<see cref="EntryMutex"/>),
     /// waiting for another run unit's entry step: the returned endpoint holds it until disposed. A host that cannot hold it here (a
     /// lock directory this process may not create or list, a file system that does not keep a lock file) is a refused first change: <see cref="IOException"/>, the statement's
     /// '30', with F unchanged.</summary>
-    internal RegionLocks HoldEntryMutex(string hostPath)
+    internal EntryMutex HoldEntryMutex(string hostPath)
     {
         var mutex = Medium.EntryMutex(hostPath);
-        if (mutex.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) == RegionLockResult.Ok) return mutex;
+        if (mutex.Hold(exclusive: true) == RegionLockResult.Ok) return mutex;
         mutex.Dispose();
         throw new IOException($"the entry mutex of '{hostPath}' cannot be held: its lock directory cannot be written, or its file system does not keep a lock file (DOC-A.1-75)");
     }

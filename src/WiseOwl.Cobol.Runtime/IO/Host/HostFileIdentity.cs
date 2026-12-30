@@ -23,11 +23,14 @@ internal static class HostFileIdentity
     private const uint STATX_TYPE = 0x1;
     private const uint STATX_NLINK = 0x4;
     private const uint STATX_INO = 0x100;
+    private const uint STATX_SIZE = 0x200;
+    private const int AT_STATX_FORCE_SYNC = 0x2000;   // a network file system asks its server; every other ignores it
     private const int StatxBytes = 256;          // sizeof(struct statx); the kernel fills the first 144
     private const int StatxMaskOffset = 0;       // stx_mask
     private const int StatxLinksOffset = 16;     // stx_nlink: after mask, blksize, attributes
     private const int StatxModeOffset = 28;      // stx_mode: after mask, blksize, attributes, nlink, uid, gid
     private const int StatxInodeOffset = 32;     // stx_ino
+    private const int StatxSizeOffset = 40;      // stx_size
     private const int StatxDevMajorOffset = 136; // stx_dev_major, then stx_dev_minor
     private const int StatxDevMinorOffset = 140;
     private const int S_IFMT = 0xF000;
@@ -66,6 +69,29 @@ internal static class HostFileIdentity
         Statx(AT_FDCWD, path, 0, STATX_NLINK) is { } status
         && (BitConverter.ToUInt32(status, StatxMaskOffset) & STATX_NLINK) != 0
         && BitConverter.ToUInt32(status, StatxLinksOffset) > 1;
+
+    /// <summary>The length of the file <paramref name="handle"/> is open on, or null when the file has no name left (it was removed while it was open). A host that
+    /// does not tell how many names a file has answers its length alone. Nothing is allocated: it is asked once per input-output statement
+    /// (<see cref="EntryMutex"/>). Throws what the host refuses.</summary>
+    internal static long? LengthWhileNamed(SafeFileHandle handle)
+    {
+        if (HostAbi.IsLinux64)
+        {
+            bool added = false;
+            try
+            {
+                handle.DangerousAddRef(ref added);
+                Span<byte> status = stackalloc byte[StatxBytes];
+                const uint asked = STATX_NLINK | STATX_SIZE;
+                if (LibC.StatxWithoutErrno((int)handle.DangerousGetHandle(), "\0"u8, AT_EMPTY_PATH | AT_STATX_FORCE_SYNC, asked, status) == 0
+                    && (BitConverter.ToUInt32(status[StatxMaskOffset..]) & asked) == asked)
+                    return BitConverter.ToUInt32(status[StatxLinksOffset..]) == 0 ? null : BitConverter.ToInt64(status[StatxSizeOffset..]);
+            }
+            catch (EntryPointNotFoundException) { }   // a libc without statx (before glibc 2.28)
+            finally { if (added) handle.DangerousRelease(); }
+        }
+        return RandomAccess.GetLength(handle);
+    }
 
     /// <summary>The path of the physical file <paramref name="handle"/> is open on, with no symbolic link left in it, or null when the host does not say (only Linux
     /// does, in <c>/proc</c>) or the file has been removed: two run units that reached one file through different links derive the same directory from it.</summary>

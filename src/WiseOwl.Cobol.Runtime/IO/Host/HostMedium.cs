@@ -45,7 +45,5 @@ internal sealed class HostMedium : IHostMedium
 
     public void RetireDirectory(string directory) => SidecarLockFiles.RetireDirectory(directory);
 
-    public RegionLocks EntryMutex(string hostPath) => HostRegionLocks.EntryMutex(hostPath);
-
-    public RegionLocks KeptEntryMutex(string hostPath) => HostRegionLocks.KeptEntryMutex(hostPath);
+    public EntryMutex EntryMutex(string hostPath) => Host.EntryMutex.For(hostPath);
 }
