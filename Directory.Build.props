@@ -24,7 +24,7 @@
          (src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj), which counts the changes of the runtime's interface. From
          1.0.0 on a change that raises that number raises VersionPrefix's major too. -->
     <VersionPrefix>1.0.0</VersionPrefix>
-    <VersionSuffix>preview.2</VersionSuffix>
+    <VersionSuffix>preview.3</VersionSuffix>
     <FileVersion>$(VersionPrefix).0</FileVersion>
     <!-- What every package says of itself. The repository's commit is the SDK's to add (Release builds alone, below). -->
     <Company>Wise Owl Software</Company>
