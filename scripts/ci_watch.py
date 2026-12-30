@@ -28,6 +28,8 @@ import subprocess
 import sys
 import time
 
+from standard_streams import ensure_utf8
+
 RED = {"failure", "timed_out", "startup_failure", "action_required"}
 FIELDS = "databaseId,attempt,workflowName,headBranch,headSha,event,status,conclusion,createdAt,updatedAt,url"
 
@@ -103,7 +105,6 @@ def main() -> int:
     parser.add_argument("--state", type=pathlib.Path, help="the file that keeps what was reported")
     parser.add_argument("--once", action="store_true", help="poll once and end")
     args = parser.parse_args()
-    sys.stdout.reconfigure(encoding="utf-8")
     start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=args.since_hours)
     reported = set(args.state.read_text(encoding="utf-8").splitlines()) if args.state and args.state.exists() else set()
     misses = 0
@@ -138,4 +139,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())

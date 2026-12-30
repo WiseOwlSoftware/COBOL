@@ -39,20 +39,15 @@ CHAINS = "src/WiseOwl.Cobol.Editions/RuleChains.Iso.g.cs"
 
 #: Each Cite-family method: its parameters in order, then where the four slots (1985, 2023, 2002, 2014) come from.
 #: `CiteByChain` reads its 1985 citation from the lineage, which `rule_chains.py` checks.
-FAMILY: dict[str, tuple[tuple[str, ...], tuple[str | None, str, str, str]]] = {
+_BY_NAME: dict[str, tuple[tuple[str, ...], tuple[str | None, str, str, str]]] = {
     "Cite": (("y1985", "later", "y2002", "y2014"), ("y1985", "later", "y2002", "y2014")),
     "CiteFrom2002": (("y2002", "later", "y2014"), ("y2002", "later", "y2002", "y2014")),
     "CiteFrom2014": (("y2014", "later"), ("y2014", "later", "y2014", "y2014")),
     "CiteByChain": (("rule2023", "y2002", "y2014"), (None, "rule2023", "y2002", "y2014")),
     "CiteRemoved2014": (("y1985", "y2002", "removedIn2014"), ("y1985", "removedIn2014", "y2002", "removedIn2014")),
 }
-FAMILY.update({
-    "CiteRule": FAMILY["Cite"],
-    "CiteRuleFrom2002": FAMILY["CiteFrom2002"],
-    "CiteRuleFrom2014": FAMILY["CiteFrom2014"],
-    "CiteRuleByChain": FAMILY["CiteByChain"],
-    "CiteRuleRemoved2014": FAMILY["CiteRemoved2014"],
-})
+#: Each method and its `CiteRule` twin, which takes the same parameters.
+FAMILY = _BY_NAME | {name.replace("Cite", "CiteRule", 1): shape for name, shape in _BY_NAME.items()}
 CALL = re.compile(r"(?<![\w])(" + "|".join(sorted(FAMILY, key=len, reverse=True)) + r")\s*\(")
 #: An `EditionCite` (the same four slots as a table's row), written `new EditionCite(…)` or target-typed with an
 #: `Iso2002:` or `Iso2014:` argument.

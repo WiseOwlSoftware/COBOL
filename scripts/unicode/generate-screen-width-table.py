@@ -176,7 +176,6 @@ def main() -> int:
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--check", action="store_true", help="write nothing; exit 1 when the committed table differs")
     args = ap.parse_args()
-    ensure_utf8()
 
     p_eaw = os.path.join(args.data, "EastAsianWidth.txt")
     p_ucd = os.path.join(args.data, "UnicodeData.txt")
@@ -208,4 +207,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())
