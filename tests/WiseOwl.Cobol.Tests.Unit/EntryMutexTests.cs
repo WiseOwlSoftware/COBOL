@@ -380,6 +380,64 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>A READ asks the host once whether another run unit holds a record lock on the file, in every organization, and a WRITE does not ask.</summary>
+    [Theory]
+    [MemberData(nameof(EveryOrganization))]
+    public void A_read_asks_once_whether_another_run_unit_holds_record_locks(FileOrg org, bool lines, FileSharing? sharing, int edition) => OnAFile(wholeFile: false, f =>
+    {
+        const int Records = 40;
+        var host = new CountingHost();
+        using var forced = HostRegionLocks.Forcing(host);
+        var reg = new FileRegistry();
+        switch (org)
+        {
+            case FileOrg.Relative: reg.Registration.RegisterRelative("F", f, 8, false, FileAccessMode.Sequential, 4, -1, -1, edition: edition); break;
+            case FileOrg.Indexed: reg.Registration.RegisterIndexed("F", f, 8, false, FileAccessMode.Sequential, [new(0, 8)], -1, -1, edition: edition); break;
+            default: reg.Registration.Register("F", f, 8, lines, false, -1, -1, edition: edition); break;
+        }
+        if (sharing is { } s) reg.Sharing.RegisterSharing("F", s, LockModeRequiredBy(s), multiple: false);
+        reg.OpenStatic("F", FileOpenMode.Output);
+        for (int i = 0; i < Records; i++)
+            Assert.Equal("00", reg.WriteShared("F", TransferRecord.Undivided($"{i:D8}"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        reg.Close("F");
+        Assert.Equal(0, host.Questions);
+        reg.OpenStatic("F", FileOpenMode.Input);
+        for (int i = 0; i < Records; i++)
+        {
+            Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
+            Assert.Equal(i + 1, host.Questions);
+        }
+        reg.Close("F");
+    });
+
+    /// <summary>The host of this process, which counts the questions about <see cref="HostRegionLocks.LockPresenceByte"/>.</summary>
+    private sealed class CountingHost : IRegionLockHost
+    {
+        internal int Questions { get; private set; }
+
+        public HoldCost HoldCost => HoldCost.Independent;   // the endpoint is the counting one, with nothing around it
+
+        public RegionLocks Open(Microsoft.Win32.SafeHandles.SafeFileHandle handle, string hostPath, bool writable) =>
+            new Endpoint(this, HostRegionLocks.HostOfThisProcess.Open(handle, hostPath, writable));
+
+        private sealed class Endpoint(CountingHost host, RegionLocks inner) : RegionLocks(inner.Writable)
+        {
+            internal override bool ExclusiveNeedsWritableHandle => inner.ExclusiveNeedsWritableHandle;
+
+            internal override RegionLockResult Hold(long offset, bool exclusive, bool wait) => inner.Hold(offset, exclusive, wait);
+
+            internal override RegionLockResult HeldByAnother(long offset)
+            {
+                if (offset == HostRegionLocks.LockPresenceByte) host.Questions++;
+                return inner.HeldByAnother(offset);
+            }
+
+            internal override void Release(long offset) => inner.Release(offset);
+
+            public override void Dispose() => inner.Dispose();
+        }
+    }
+
     /// <summary>The names made, renamed or removed under <paramref name="directory"/> while <paramref name="statements"/> run, as the operating environment reports them. A last
     /// name made after them marks the end of the report, which is in order.</summary>
     private static List<string> NamesChangedBy(string directory, Action statements)
