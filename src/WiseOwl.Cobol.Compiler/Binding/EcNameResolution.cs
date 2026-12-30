@@ -19,11 +19,14 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// </summary>
 internal static class EcNameResolution
 {
+    /// <summary>The level-2 name of the VALIDATE facility's exception-names (§2023:14.6.13.1.6 Table 13).</summary>
+    private const string ValidateFamily = "EC-VALIDATE";
+
     /// <summary>Resolve a written exception-name: COBOL0711 when it is neither in the §2023:14.6.13.1 catalog nor
     /// a valid EC-USER- name; optionally COBOL0710 when a level-1/-2 name stands where
     /// only level-3 is legal (the RAISE/RAISING contexts, checked before the introduction gate so the level
     /// error keeps priority for a level-2 name of a later family); COBOL0878 when the name's family postdates
-    /// the targeted edition. Otherwise <see cref="Advise"/> adds the §2023:15.33 width advisory.
+    /// the targeted edition. Otherwise <see cref="Advise"/> adds the obsolete-element warning and the §2023:15.33 width advisory.
     /// <para><paramref name="level3"/> is the RAISING site, not a bool, because the rule it enforces has a
     /// different ordinal in each of the three statements that reach here (EXIT §2023:14.9.14.3 SR3 · GOBACK
     /// §2023:14.9.18.3 SR2 · RAISE §2023:14.9.29.3 SR1) and this one message prints it, see <see cref="EcRaiseSite"/>.</para></summary>
@@ -60,7 +63,8 @@ internal static class EcNameResolution
 
     /// <summary>The binder half of a name the front end already resolved (<c>&gt;&gt;TURN</c>: the directive stage
     /// reports the §2023:7.3.25.3 SR2 diagnostics itself, compiled or omitted): look the canonical name up
-    /// again for its row and apply <see cref="Advise"/>, which is policy and not syntax (the §2023:15.33 width advisory). A name the stage let through always resolves; one that does not is a broken hand-off,
+    /// again for its row and apply <see cref="Advise"/>, which is policy and not syntax (the obsolete-element warning and the
+    /// §2023:15.33 width advisory). A name the stage let through always resolves; one that does not is a broken hand-off,
     /// never a user error, so it throws rather than vanish.</summary>
     public static bool AdviseResolved(EditionContext edition, string resolvedName, string where, out EcInfo info)
     {
@@ -70,7 +74,13 @@ internal static class EcNameResolution
         return Advise(edition, info, where);
     }
 
-    /// <summary>The §2023:15.33 width advisory (COBOL1636, Warning, legal source stays legal): §2023:15.33.3 RV1 fixes
+    /// <summary>The warnings a legal exception-name draws where it is written: the obsolete-element warning and the width advisory.
+    /// <para>The names of the VALIDATE facility, EC-VALIDATE and every name under it, "are an obsolete feature" at COBOL-2023
+    /// (§2023:14.6.13.1.6, the note to Table 13; §2023:F.2 item 5), so each use draws the warning §2023:4.2.13 requires (COBOL0903,
+    /// <see cref="Constructs.EcValidateNames2002"/>). COBOL-85 has no exception-name: the construct that writes one is refused there
+    /// by its own gate, so the row is not asked a second time (as <see cref="ExceptionNameRule.Window"/> is not). EC-ALL covers
+    /// the family without naming it and draws nothing.</para>
+    /// <para>The §2023:15.33 width advisory (COBOL1636, Warning, legal source stays legal): §2023:15.33.3 RV1 fixes
     /// FUNCTION EXCEPTION-STATUS's value at 31 characters while COBOL-2023 words run to 63 (§2023:8.3.2.1) and the
     /// §2023:14.6.13.1.1 open-family suffixes are unbounded, so a level-3 name of 32..63 characters is legal and
     /// indistinguishable from anything sharing its first 31 characters through that one function, checking,
@@ -78,11 +88,13 @@ internal static class EcNameResolution
     /// implemented as written (EcFunctions.Status); this makes the collision visible at compile time instead of
     /// a silent truncation. Below 2023 the word itself cannot reach here (the 31-char
     /// COBOL-2002 word limit rejects it first), so no edition guard is needed. One advisory per spelling:
-    /// the same name legitimately appears at TURN + RAISE + USE in one program.</summary>
+    /// the same name legitimately appears at TURN + RAISE + USE in one program.</para></summary>
     /// <returns><see langword="true"/>: every exception-name of the edition in force belongs to a module this implementation
     /// claims, so the advisory refuses none.</returns>
     public static bool Advise(EditionContext edition, EcInfo info, string where = "exception-name")
     {
+        if ((info.Level2Parent ?? info.Name) is ValidateFamily && edition.Edition.HasExceptionConditions)
+            ConstructRegistry.Check(edition.Edition, edition.Sink, Constructs.EcValidateNames2002, $"{where} {info.Name}");
         if (info.Level != 3 || info.Name.Length <= 31) return true;
         if (edition.Records.Any(d =>
                 d.Code == DiagnosticCatalog.EcNameWiderThanStatus.Code && d.Message.Contains(info.Name, StringComparison.Ordinal))) return true;

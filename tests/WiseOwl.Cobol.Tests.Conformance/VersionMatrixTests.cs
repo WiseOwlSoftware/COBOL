@@ -25,7 +25,7 @@ internal static class VersionMatrixCatalogue
     internal sealed record Construct(string Id, string Description, int IntroducedIn, int? RemovedIn, string Vcr,
         string Source, string Status, string? ExpectDiagnostic, int? ObsoleteIn, string? ExpectDiagnosticBelow,
         IReadOnlyDictionary<string, string>? Copybooks = null, string? Declined = null,
-        InitialReferenceFormat SourceFormat = TestSourceFormat.Inline, int? ArchaicIn = null)
+        InitialReferenceFormat SourceFormat = TestSourceFormat.Inline, int? ArchaicIn = null, string? Requires = null)
     {
         /// <summary>The first edition that flags the construct COBOL0903: the earlier of its archaic and obsolete edges.</summary>
         internal int? FlaggedFrom => ArchaicIn is { } a ? Math.Min(a, ObsoleteIn ?? a) : ObsoleteIn;
@@ -46,12 +46,15 @@ internal static class VersionMatrixCatalogue
     internal static bool ExpectCompiles(Construct c, int edition)
         => c.Declined is null && edition >= c.IntroducedIn && (c.RemovedIn is null || edition < c.RemovedIn);
 
-    /// <summary>The code a REJECT cell expects, or null when the row names none. Below the introduction a dual-window
+    /// <summary>The code a REJECT cell expects, or null when the row names none. Below the introduction of the older construct
+    /// the row's program is written with (<see cref="Construct.Requires"/>: an exception-name stands in a TURN directive), that
+    /// construct is refused and the code is its own. Below the row's introduction a dual-window
     /// row names its below-edge code (<see cref="Construct.ExpectDiagnosticBelow"/>, 0900 not-yet-introduced); inside
     /// the availability window a declined row names its decline (<see cref="Construct.Declined"/>); otherwise the
     /// row's <see cref="Construct.ExpectDiagnostic"/>.</summary>
     internal static string? ExpectedRejection(Construct c, int edition)
-        => edition < c.IntroducedIn ? c.ExpectDiagnosticBelow ?? c.ExpectDiagnostic
+        => c.Requires is { } older && edition < ById[older].IntroducedIn ? ExpectedRejection(ById[older], edition)
+           : edition < c.IntroducedIn ? c.ExpectDiagnosticBelow ?? c.ExpectDiagnostic
            : c.Declined is { } declined && (c.RemovedIn is null || edition < c.RemovedIn) ? declined
            : c.ExpectDiagnostic;
 
@@ -197,7 +200,9 @@ internal static class VersionMatrixCatalogue
                 // says "fixed" — a row that exercises a fixed-form rule. Never the detector.
                 e.TryGetProperty("sourceFormat", out var sf) ? StatedFormat(e.GetProperty("id").GetString()!, sf.GetString()) : TestSourceFormat.Inline,
                 // The first edition whose archaic list names the construct.
-                e.TryGetProperty("archaicIn", out var ar) && ar.ValueKind != JsonValueKind.Null ? ar.GetInt32() : null));
+                e.TryGetProperty("archaicIn", out var ar) && ar.ValueKind != JsonValueKind.Null ? ar.GetInt32() : null,
+                // The row of an older construct the program needs, whose gate refuses it below that construct's introduction.
+                e.TryGetProperty("requires", out var rq) ? rq.GetString() : null));
         }
 
         return list;

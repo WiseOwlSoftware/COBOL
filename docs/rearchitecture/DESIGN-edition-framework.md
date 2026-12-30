@@ -268,7 +268,8 @@ which absorbs and replaces `EditionValidator`:
   `VersionMatrixTests`), so a row's status is *derived* from a passing (construct × edition) fixture,
   never hand-ticked.
 - **Every VCR row needs a positive + negative fixture** in `constructs/` (the schema already
-  supports `expectDiagnostic` / `expectDiagnosticBelow`); the audit backfills the missing
+  supports `expectDiagnostic` / `expectDiagnosticBelow`, and `requires` for the older construct a source needs, whose gate
+  refuses it below that construct's own introduction); the audit backfills the missing
   85→2002 and 2002→2014 row sets the doc admits are absent, and adds the known holes (SYNCHRONIZED-
   on-group, etc.) as `pending` rows so they are catalogued and LOUD rather than a generic
   `COBOL0001`.

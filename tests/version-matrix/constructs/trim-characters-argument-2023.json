@@ -1,0 +1,13 @@
+{
+ "id": "trim-characters-argument-2023",
+ "status": "active",
+ "description": "The second argument of FUNCTION TRIM (ISO §2023:15.96), the characters to remove in place of space. Through COBOL-2014 the function removes spaces only. Introduced by COBOL-2023 (§2023:E.3.3 item 31). TrimBinder gates it by the named edition fact EditionInfo.TrimNamesItsCharacters: below 2023 the argument is refused (COBOL1502).",
+ "display": "the characters argument of FUNCTION TRIM",
+ "diagnosticCode": "COBOL1502",
+ "citation": "ISO §2023:15.96.2; §2023:15.96.3; introduced by COBOL-2023 (§2023:E.3.3 item 31)",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL1502",
+ "vcr": "2023 introduction (§2023:E.3.3 item 31)",
+ "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VMTRIMCH.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 S PIC X(6) VALUE \"**AB**\".\n       01 R PIC X(8).\n       PROCEDURE DIVISION.\n       MAIN-P.\n           MOVE FUNCTION TRIM(S \"*\") TO R\n           DISPLAY R\n           STOP RUN.\n"
+}

@@ -33,8 +33,11 @@ internal static class ExceptionSelectionOperands
         Action<BoundExceptionSelector, IToken> select)
     {
         string raw = operand.cobolWord().GetText();
-        // Resolution and the 0711/0878/1636 diagnostics live in the one funnel.
-        if (!EcNameResolution.TryResolve(ctx.Edition, raw, where, out var info)) return;
+        // Resolution and its diagnostics live in the one funnel; each is about the name, so it is reported there: a USE
+        // statement is bound with its section, whose heading is on another line.
+        EcInfo info;
+        using (ctx.Edition.At(operand.cobolWord()))
+            if (!EcNameResolution.TryResolve(ctx.Edition, raw, where, out info)) return;
         var files = operand.fileName();
         if (files.Length == 0)
         {
