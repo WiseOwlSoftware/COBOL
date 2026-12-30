@@ -45,11 +45,11 @@ public abstract class SequentialCommitControlHarness
         internal int Handed = int.MaxValue, Synced = int.MaxValue;
 
         internal Unit(string host, bool covered, IHostMedium? medium = null, bool optional = false, bool line = false,
-            FileSharing? sharing = null)
+            FileSharing? sharing = null, int edition = 2023)
         {
             _medium = medium as FaultHostMedium;
             Reg = medium is null ? new FileRegistry() : new FileRegistry { Medium = medium };
-            Reg.Registration.Register(N, host, recordWidth: 2, lineSequential: line, optional: optional, varyMin: -1, varyMax: -1);
+            Reg.Registration.Register(N, host, recordWidth: 2, lineSequential: line, optional: optional, varyMin: -1, varyMax: -1, edition: edition);
             if (sharing is { } s) Reg.Sharing.RegisterSharing(N, s, LockModeRequiredBy(s), multiple: false);
             if (covered) Reg.Transactions.RegisterCommitControl(N);
         }
