@@ -1,0 +1,14 @@
+{
+ "id": "user-word-first-character-2023",
+ "status": "active",
+ "description": "A character that may begin a user-defined word from COBOL-2023 (§2023:E.3.3 item 4: U+00B5, U+2102, U+212A and the others the item lists). In COBOL-2014 it is a special character of Annex B and in COBOL-2002 one of Annex C, which 'shall not be written as the first or last character of a user-defined word' (§2014:8.1.2.1 GR4b). Annex B.3 item 1 of 2023 permits it anywhere. The one per-edition table is CobolCharacterRepertoire (AnnexBCDriftTests), and CobolCharacterRepertoire.Violation refuses the word at 2002 and 2014 (COBOL2773). At COBOL-85, which has no extended letter, the gate of user-word-extended-letter-2002 refuses it (COBOL0900). The source names an item with U+00B5 MICRO SIGN first.",
+ "display": "a special character of the older annexes as the first character of a user-defined word",
+ "diagnosticCode": "COBOL2773",
+ "citation": "ISO §2023:B.3 item 1; §2023:E.3.3 item 4",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL2773",
+ "requires": "user-word-extended-letter-2002",
+ "vcr": "VCR row 47 (§2023:E.3.3 item 4)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMUWFST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 µX PIC X VALUE \"M\".\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY µX.\n    STOP RUN.\n"
+}

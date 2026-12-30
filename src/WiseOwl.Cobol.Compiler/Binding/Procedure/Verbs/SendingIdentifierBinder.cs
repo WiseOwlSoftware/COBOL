@@ -45,14 +45,14 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindCo
     /// <summary>The operand of an identifier that references a temporary item (a function-identifier in either spelling, an inline method
     /// invocation, an object-view, SELF, an address-identifier, a counter register) or null when it is a reference to a declared item.</summary>
     internal BoundOperand? Temporary(Core.SendingIdentifierContext identifier, string site) =>
-        identifier.dataReference() is { } dref ? TemporaryNamed(dref) : OfFormat(FormatOf(identifier), site);
+        identifier.dataReference() is { } dref ? Temporary(dref) : OfFormat(FormatOf(identifier), site);
 
     /// <summary><see cref="Temporary(Core.SendingIdentifierContext, string)"/> for a position the grammar writes as an expression: the
     /// expression's sole primary, or null when it consists of anything but an identifier that references a temporary item.</summary>
     internal BoundOperand? Temporary(Core.ArithmeticExpressionContext? expression) =>
         expression is null ? null : SoleOperand.FormOf(expression) switch
         {
-            SoleOperandForm.DataReference d => TemporaryNamed(d.Reference),
+            SoleOperandForm.DataReference d => Temporary(d.Reference),
             SoleOperandForm.Function f => OfFormat(f.Call, ""),
             SoleOperandForm.OoIdentifier o => OfFormat(o.Identifier, ""),
             SoleOperandForm.PredefinedObject p => OfFormat(p.Identifier, ""),
@@ -62,7 +62,7 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBindCo
     /// <summary>The two data references that name a temporary item: a function-identifier written without the word FUNCTION
     /// (§2023:8.4.3.2.3 SR2), and a counter register, "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1).
     /// Null for every other.</summary>
-    private BoundOperand? TemporaryNamed(Core.DataReferenceContext dref) =>
+    internal BoundOperand? Temporary(Core.DataReferenceContext dref) =>
         dref.Register() != SpecialRegister.None ? host.Operand.FieldOperand(dref)
         : host.Intrinsic.KeywordOmittedFunction(dref) is { } function ? IntrinsicBinder.OperandOf(function, functionValue: true) : null;
 

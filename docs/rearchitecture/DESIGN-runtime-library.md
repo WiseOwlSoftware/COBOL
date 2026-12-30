@@ -1,6 +1,6 @@
-# DESIGN — Target Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
+# DESIGN — Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
 
-Status: §2 is the as-built runtime. §1 records the problems the design answers; §6 records the decisions. Scope: the organization and
+Status: §2 is the as-built runtime; §6 records the decisions. Scope: the organization and
 API of the runtime `src/WiseOwl.Cobol.Runtime` that Wise Owl COBOL-generated C# programs call. Upholds the hard invariants
 (typed-native only; spec-first; one mechanism per job; four editions in one; JSON/XML out of scope).
 
@@ -12,96 +12,39 @@ never a generated compile.
 
 ---
 
-## 1. The pre-P8 problems this design fixed (the rationale record; all remedied by PHASE-08)
-
-The pre-P8 runtime was a flat collection of **static facade classes** whose organization had drifted along three
-axes (line references are to the pre-P8 tree):
-
-### 1.1 Run-unit state is process-global ambient statics with an INCONSISTENT threading model (the prime smell)
-Run-unit-lifetime state is spread across five unrelated static classes, each with its *own* threading assumption:
-
-| State | Home | Threading model (current) |
-|---|---|---|
-| Program registry (names, instances, containment) | `Control/ProgramRegistry.cs` (static `Dictionary`/`List`) | plain process-global, "single-threaded in-process" assumed |
-| Last-exception status, propagation slots, EC ambient gates | `Exceptions/ExceptionState.cs` (all `static … { get; private set; }`) | plain process-global |
-| EXTERNAL data store | `ExceptionState.cs` → `ExternalStore` (static `Dictionary`) | plain process-global |
-| `FUNCTION MODULE-NAME` call stack | `Control/CobolModule.cs` | **`[ThreadStatic]`** — the ONE type that is thread-local |
-| File connector registries + GC-close queue | `IO/CobolFile.cs` (static `Dictionary` + `ConcurrentQueue`) | single-thread registries + a lock-free finalizer hand-off |
-| ACCEPT clock / test seam | `IO/AcceptSource.cs` `public static Func<DateTime> Now { get; set; }` | process-global mutable |
-
-`ProgramRegistry.Reset()` (ProgramRegistry.cs:359) is the de-facto run-unit boundary — it clears `ByPath`/`Order`,
-`ExternalStore`, and `CobolModule`. But `ExceptionState`, `CobolFile.Init()`, and `AcceptSource.Now` reset through
-*separate* entry points, so "start a clean run unit" has no single owner. Consequences: (a) two run units cannot
-coexist in one process (forces the test harness to spawn `dotnet out.dll` per program — see the efficiency critique);
-(b) the `[ThreadStatic]` vs plain-static split is a latent bug if a host ever thread-hops; (c) `AcceptSource.Now` and
-the `ExceptionState` checking flags are genuine process-global mutable seams.
-
-### 1.2 The three file organizations duplicate the ISO §2023:9.1.13 status machine + position state
-`SequentialFile` (438), `RelativeFile` (487), `IndexedFile` (707) each independently re-implement: the two-character
-FILE STATUS field + transition rules; the read-position guard pair `_lastReadUnsuccessful` /
-`_prevOpWasSuccessfulRead` (verbatim in all three — SequentialFile.cs:31-32, IndexedFile.cs:47-48); `_mode` /
-`_optionalAbsent` open-mode tracking; host-path resolution; and record framing (`KeyedFrames` is shared between
-relative/indexed, but sequential re-does length-framing separately, SequentialFile.cs:42-48). The `CobolFile` static
-facade then dispatches by *trying the sequential registry first and falling through to a parallel `Keyed*` fan-out*
-(`CobolFile.cs:103-108,116,169,172,177` → `KeyedOpen/KeyedClose/KeyedStatus/KeyedLastReadLength/KeyedOpenModeOf`,
-whose bodies live at the bottom of `IndexedFile.cs:570-707`). That is a second dispatch mechanism layered on the
-type split — a singular-pattern violation.
-
-### 1.3 Powers-of-ten recomputed by an identical multiply-loop in FOUR copies (efficiency critique, MEDIUM)
-`CobolNum.Pow10`/`Pow10Wide` (CobolNum.cs:404-418), `CobolDec.Pow10` (CobolDec.cs:272), `CobolDate.Pow10`
-(CobolDate.cs:154), `CobolIntrinsics.Pow10D`/`Pow10I` (CobolIntrinsics.cs:43-56) — every one is a
-`for` loop recomputing a compile-time-constant table on every numeric store/rescale/format.
-
-### 1.4 Value-library folder taxonomy is arbitrary; namespaces are incoherent
-`Text/` holds value types (`CobolString`, `CobolBool`, `CobolClass`) while `Strings/` holds *statement runtime*
-(`CobolStringOps` = STRING/UNSTRING, `CobolInspect` = INSPECT) — the split is by word, not by role. Namespaces are
-mixed: the function families, `ProgramRegistry`, `NumProfile`, `CobolModule`, `ManagedPointer`, `ExternalStore` sit in the
-**root** `WiseOwl.Cobol.Runtime`; `CobolNum`/`CobolDec` in `.Numeric` reference-only-by-string from the compiler;
-`ExceptionState` in `.Exceptions`; files in `.IO`. There is no `.Control` namespace even though a `Control/` folder
-exists. And the assembly is `WiseOwl.Cobol.Runtime` while the root namespace is still `WiseOwl.Cobol.Runtime` (a deliberate
-G0→G7 deferral so generated `using WiseOwl.Cobol.Runtime;` is unaffected — csproj comment).
-
-### 1.5 Minor API-coherence nicks
-`NotImplemented`, `StopRun`, `MethodReturn`, `CobolInvokeArg`, `ResumeSignal`, `CobolFatalException` are one-purpose
-control/signal types scattered between `Control/` and `Exceptions/`. `FileStatusCode` (the status constants) lives
-inside `HostFile.cs:74` next to the enums but is consumed by all three connectors.
-
----
-
-## 2. Target design
+## 2. The design
 
 ### 2.0 Guiding principles
-- **ONE owner for run-unit-lifetime state**: a `RunUnit` context object. Everything currently process-global that is
-  *conceptually per-run-unit* moves onto it. Ambient access via `RunUnit.Current` (see §2.1) so the emitted surface
+- **ONE owner for run-unit-lifetime state**: a `RunUnit` context object. Everything that is
+  *conceptually per-run-unit* is on it. Ambient access via `RunUnit.Current` (see §2.1) so the emitted surface
   need not thread a parameter.
-- **ONE canonical mechanism per job** (singular pattern): one file-connector base + polymorphic dispatch (no
-  `Keyed*` shim); one `Pow10` table; one clock; one status machine.
+- **ONE canonical mechanism per job** (singular pattern): one file-connector base + polymorphic dispatch; one `Pow10` table; one clock; one status machine.
 - **Role-based folders, not word-based**: *value library* (elementary/aggregate value operations) vs *verb runtime*
   (statement implementations) vs *IO connectors* vs *control/inter-program* vs *exceptions* vs *intrinsics*.
 - **Typed-native invariant preserved**: the only character-image (`string`) boundaries remain the on-disk file edge
   (`FileConnector`), the Tier-B/EXTERNAL `StorageCell`, and the CALL-ABI adapters. No new byte substrate.
 
-### 2.1 The `RunUnit` context (NEW) — the state-ownership + threading fix
+### 2.1 The `RunUnit` context — state ownership and threading
 ```csharp
 namespace WiseOwl.Cobol.Runtime.Control;
 
-/// The single owner of all run-unit-lifetime state (ISO §2023:14.6.1 run unit). Replaces the five independent
-/// process-global static stores. One instance per run unit; the ambient current run unit is an AsyncLocal so a
-/// host that thread-hops or runs run units concurrently each see their own (uniform threading model — no more
-/// [ThreadStatic]-vs-plain-static split).
+/// The single owner of all run-unit-lifetime state (ISO §2023:14.6.1 run unit).
+/// One instance per run unit; the ambient current run unit is an AsyncLocal so a
+/// host that thread-hops or runs run units concurrently each see their own (one uniform threading model).
 public sealed class RunUnit
 {
     private static readonly AsyncLocal<RunUnit?> _current = new();
-    public static RunUnit Current => _current.Value ?? throw new InvalidOperationException("no active run unit");
+    public static RunUnit Current => _current.Value ??= new RunUnit();
 
     public ProgramTable   Programs   { get; }   // the registered units, CALL and CANCEL
     public ExceptionEngine Exceptions { get; }  // checking, the raise, and the parts it owns
     public ExternalTable  External   { get; }   // the EXTERNAL records
     public ModuleStack    Modules    { get; }   // the activations now executing
-    internal FileRegistry Files      { get; }   // was static CobolFile registries
-    public IClock         Clock      { get; set; } = SystemClock.Instance;   // was AcceptSource.Now
-    public RandomSequence Random     { get; }   // was static CobolIntrinsics._random (§2023:15.75.3 AR4)
-    internal SortFileTable SortFiles { get; }   // was static CobolSort.Files (§2023:14.6.1 + §2023:14.9.40.4 GR10)
+    internal FileRegistry Files      { get; }   // the open-file table and its connectors
+    public IClock         Clock      { get; set; } = SystemClock.Instance;   // every reading of the date and time
+    public RandomSequence Random     { get; }   // FUNCTION RANDOM's sequence (§2023:15.75.3 AR4)
+    internal SortFileTable SortFiles { get; }   // the sort-merge files (§2023:14.6.1 + §2023:14.9.40.4 GR10)
+    // … and Switches, Locale, ReportFlow, Transactions, MessageControl, Messaging, Terminal, Screen, SlotImages
 
     /// A host's run unit for the duration of `body`; the generated Main begins its own with RunUnit.Begin().
     public static void Run(Action<RunUnit> body)
@@ -109,8 +52,8 @@ public sealed class RunUnit
         var prior = _current.Value;
         var ru = StartAfter(prior, serve: true);   // a NEW object; only HostConfiguration carries over
         _current.Value = ru;
-        try { body(ru); }
-        finally { ru.Terminate(); _current.Value = prior; }   // the ONE §2023:14.6.11 epilogue (RunMain calls it too)
+        try { body(ru); }                       // an exception filter records how the body ended
+        finally { …; _current.Value = prior; }   // the ONE §2023:14.6.11 epilogue (RunMain takes it too)
     }
 }
 ```
@@ -121,9 +64,7 @@ OBJECTS (`RunUnit.FactoryObject<F>()`, ISO §2023:9.3.14.2: created before the f
 termination status — is fresh by construction. Only the declared HOST CONFIGURATION (`RunUnit.HostConfiguration`:
 the clock seam, the object-time debug switch, the messaging settings and the terminal) is carried from the ambient run unit being replaced. The run unit's
 use of its terminal's screen (`RunUnit.Screen`, DESIGN-screen-facility.md section 4.2) is fresh like the rest, while the screen itself belongs to the
-terminal and is shared by the run units that have it; `Terminate` first leaves that screen, which takes the terminal out of screen mode when no other run unit uses it. The earlier
-shape reset a HAND LIST of members on the one ambient object, and the switch, locale and report-flow state (and the
-process-static factory singletons) survived into the next run unit.
+terminal and is shared by the run units that have it; `Terminate` first leaves that screen, which takes the terminal out of screen mode when no other run unit uses it.
 
 **Static storage belongs to the run unit.** The static items of a unit whose every activation has an instance of its own (a RECURSIVE program's or a FUNCTION-ID's
 WORKING-STORAGE and FILE SECTION, §2023:13.5.4 GR1) are "one copy in a run unit" (§2023:8.6.4), so they are never C# statics, of which a process has one. They are the fields of
@@ -145,8 +86,8 @@ not end abnormally pays nothing, and a failure to read it leaves the condition's
   without one makes the report name the statement that executes the procedure, and say so.
 
 **No run-unit state in a static.** A writable static field in `WiseOwl.Cobol.Runtime` is PROCESS-lifetime state
-only (console encoding, collation-subsystem configuration, the per-thread overwritten-before-use subscript scratch
-cell). The RANDOM sequence is one more run-unit store.
+only (docs/DESIGN.md, "What the runtime keeps per process": caches, identities, records of the process, and the per-thread
+overwritten-before-use subscript scratch cell).
 
 **The run unit's thread and the activation resource check.** Every COBOL activation — a CALL, a
 user-defined function reference, an INVOKE or inline method invocation — is a chain of .NET frames on the thread that
@@ -157,8 +98,8 @@ owns both halves of the rule:
   (`ActivationStack.RunOnRunUnitThread`) whose stack is `RunUnitThreadStackBytes` = 384 MiB of reserved address
   space, committed only as deep as the run unit goes. The thread is transparent: the ambient `RunUnit` flows to it
   with the execution context, it takes the caller's culture, and whatever escapes it (the `StopRun` unwind the
-  generated `Main` catches, or a defect) is rethrown on the calling thread. Before it, the main program ran on the
-  host's default stack (about 1 MB for a Windows main thread) and a self-CALLing program died of a CLR stack overflow at a
+  generated `Main` catches, or a defect) is rethrown on the calling thread. On the
+  host's default stack (about 1 MB for a Windows main thread) a self-CALLing program would die of a CLR stack overflow at a
   depth of about 250 — no exception condition, no §2023:14.6.11 CLOSE.
 - **The check.** §2023:14.9.4.4 GR3c, §2023:8.4.3.2.4 GR6c and §2023:14.9.23.4 GR7b give "the resources necessary to execute the
   program are not available" a defined outcome, and Annex A.1 items 14, 89 and 102 let the implementor say which
@@ -175,9 +116,9 @@ owns both halves of the rule:
   which is the room of the deepest activation's own PERFORMs. The end is a `CobolImplementorFatalException`, because no
   exception-name covers it (D-PERFORM-ACTIVE-LIMIT).
 - **No catch-and-rethrow on the activation path.** A catch block runs on top of the stack the exception was thrown
-  from, so a `throw;` inside it starts a nested dispatch there. The GR3i boundary mark in `CallProgram` was such a
-  rethrow, and a condition crossing N boundaries stacked N dispatches: the EC-PROGRAM-RESOURCES of an exhausted
-  recursion overflowed the stack again while unwinding. The mark is an exception FILTER (`MarkBoundaryCrossing`),
+  from, so a `throw;` inside it starts a nested dispatch there: a condition crossing N boundaries would stack N dispatches, and the
+  EC-PROGRAM-RESOURCES of an exhausted recursion would overflow the stack again while unwinding. The GR3i boundary mark
+  in `CallProgram` is therefore an exception FILTER (`MarkBoundaryCrossing`),
   which runs in the dispatch's first pass in the same innermost-first order and declines the condition.
 
 The size is chosen from measurement, not guessed. The target is the depth GnuCOBOL 3.2 reaches on its default 8 MB
@@ -240,11 +181,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 internal abstract class FileConnector
 {
     public string Status { get; protected set; } = FileStatusCode.Success;   // §2023:9.1.13
-    protected FileOpenMode Mode;
+    internal OpenModeMachine Modes { get; }                    // the open mode; §2023:14.9.49.4 GR6 USE-declarative mode scoping
     protected bool OptionalAbsent, LastReadUnsuccessful, PrevOpWasSuccessfulRead;   // the shared position pair
-    protected readonly string HostPath;
-    public int  OpenModeView { get; protected set; } = -1;    // §2023:14.9.49.4 GR6 USE-declarative mode scoping
-    public int  LastReadLength { get; protected set; }
+    public string HostPath { get; private set; }               // the physical file; an ASSIGN USING association replaces it
 
     public string Open(FileOpenMode mode);                     // shared preamble → OpenCore; returns the status
     public string Close();                                     // shared → CloseCore
@@ -264,17 +203,17 @@ internal abstract class FileConnector
     protected virtual void InvalidateFilePosition();          // keyed connectors also clear their FPI validity bit
     protected abstract string OpenCore(FileOpenMode mode, FilePresence presence);   // takes the ONE presence probe
     //   (Open also answers GR3/'37', GR10/'39' and GR16's write capability/'37' before OpenCore is reached)
-    protected abstract bool ReadNext(out string image);        // sequential retrieval
-    protected abstract void WriteRecord(string image, int length);
-    // Keyed subclasses add: ReadByKey / Start / Delete / Rewrite; sequential adds ADVANCING / LINAGE.
+    // The organization's body of each statement, each returning the I-O status: WriteOperation, RewriteOperation,
+    // ReadStep(previous, …), ReadRandomOperation, DeleteOperation, StartFirstLast(last). Sequential adds ADVANCING / LINAGE.
 }
 
-internal sealed class SequentialConnector : FileConnector { … }  // was SequentialFile (incl. line- & record-seq, LINAGE)
-internal sealed class RelativeConnector   : FileConnector { … }  // was RelativeFile
-internal sealed class IndexedConnector    : FileConnector { … }  // was IndexedFile (record-list-as-truth design kept)
+internal sealed class SequentialConnector : FileConnector { … }  // record sequential, line sequential, print; LINAGE
+internal abstract class KeyedConnector    : FileConnector { … }  // what the two keyed organizations share
+internal sealed class RelativeConnector   : KeyedConnector { … }
+internal sealed class IndexedConnector    : KeyedConnector { … }
 
 /// The per-run-unit connector registry + the GC-finalizer deferred-close queue. ONE lookup keyed by COBOL
-/// file-name; dispatch is polymorphic on FileConnector — no Sequential-first/Keyed-fallthrough split.
+/// file-name; dispatch is polymorphic on FileConnector.
 internal sealed class FileRegistry { … Enter/Open/Close/Read/Write/Status/CloseAll … }
 /// The registrations of a program's SELECTs, which enter their connectors in that table, and the clauses that follow one.
 internal sealed class FileRegistration { … Register/RegisterRelative/RegisterIndexed/RegisterCodeSet … }
@@ -309,8 +248,7 @@ what GR25 (*"the file is not affected"*) requires of the open that is about to f
 ONE catch, which asks the host ONE question first: `HostFaultClassifier.IsSharingRefusal` (Windows
 `ERROR_SHARING_VIOLATION`/`ERROR_LOCK_VIOLATION`, Unix `EWOULDBLOCK` from .NET's `flock`). A sharing refusal is
 §2023:9.1.13.9 GR1's '61' — another run unit's connector holds the file, and the host said so — and only the residue
-is §2023:9.1.13.6 GR1's '30', *"no further information is available"* (every organization answered
-'30'). DELETE FILE asks the same question of the host before it deletes (`HostFile.IsHeldByAnother`, an
+is §2023:9.1.13.6 GR1's '30', *"no further information is available"*. DELETE FILE asks the same question of the host before it deletes (`HostFile.IsHeldByAnother`, an
 exclusive read request, inside the RETRY loop) and answers §2023:9.1.13.9 GR2's '62', because a Unix unlink never
 consults open handles and would otherwise destroy a file another run unit holds open. INPUT is excluded and the exclusion is load-bearing: a read-only file supports everything
 Table 20 permits in the input mode, and item 6 a) 3.'s read-capability question is already answered eagerly by
@@ -319,7 +257,7 @@ the sequential reader and the keyed `Attach()`. `PermitsWrite` is asked once, in
 indexed arms only read their store, so only one ask in the OPEN contract gives every organization the same answer for the
 same read-only file ('37').
 
-**One host-path OPEN, five named roles (`HostFile.OpenConnectorStream` / `HostFile.OpenConnectorWriteStream` / `HostFile.OpenConnectorStore` / `HostFile.OpenAuxiliary` / `HostFile.CreateSortWork`, same file).**
+**One host-path OPEN, one named role for each use of a handle (`HostFile.OpenConnectorStream` / `HostFile.OpenConnectorWriteStream` / `HostFile.OpenConnectorStore` / `HostFile.OpenAuxiliary` / `HostFile.CreateSortWork`, and the transient-file, RERUN-device and message-device roles, same file).**
 The third question `HostFile` owns is *"what may every OTHER handle on this physical file do while this one is
 open?"*, and it is not a per-call-site decision: §2023:9.1.15 puts the in-run-unit gate on the file connectors —
 *"Before access to a shared physical file is allowed through an OPEN statement, the sharing mode and the open
@@ -350,8 +288,8 @@ RECEIVE that waits. A process that ends without unwinding (SIGINT, SIGTERM, SIGH
 exception no one handles) sends them through `RecordWriter.ReleaseAll`, from the signal's thread; what a kill or a crash of the
 process takes is the records still in the areas (docs/conformance/7/DOC-A.1-164.md). **The other end of the rule is OPEN
 EXTEND** (§2023:14.9.51.4 GR18, the first record written is the successor of the last): a fixed-length file that is no whole
-number of records and a RECORD VARYING file with a torn frame anywhere are refused, '39', before the writer exists
-(`SequentialConnector.ExtendsAFraction`), and a line sequential file whose last line has no delimiter gets it from the first
+number of records is refused with '39' and a RECORD VARYING file that ends inside a frame with '30', before the writer exists
+(`SequentialConnector.EndsInsideARecord`), and a line sequential file whose last line has no delimiter gets it from the first
 WRITE (`EndTheLineTheFileEndsIn`). **A torn frame is no end of file**: `RecordFraming.ReadStreamFrame` answers a record, the end
 of the data at a frame boundary, or `TornRecordException`, which every reader's medium-boundary catch makes '30'
 (§2023:9.1.13.4 GR1 keeps '10' for "no next or prior logical record exists"); beside a writer of another run unit the reader
@@ -377,12 +315,12 @@ would be refused, and a refusal outside `FileConnector.Open`'s try would leave t
 moment of the release.** `OpenConnectorWriteStream(path, mode, share)` is a connector's own write handle — `Create`
 for `OPEN OUTPUT`, `Append` for `OPEN EXTEND` — and it exists because
 .NET has no atomic append: `FileMode.Append` seeks to the end ONCE, at open, and every later write goes at that
-stream's own position. For the connector holding the only writable handle there is that is right, and it keeps the
-plain handle byte for byte. When the posture admits ANOTHER WRITER it is wrong, and silently: ISO §2023:14.9.51.4 GR19 says of two
+stream's own position. For the connector holding the only writable handle there is that is right, and it uses the
+plain handle. When the posture admits ANOTHER WRITER it is wrong, and silently: ISO §2023:14.9.51.4 GR19 says of two
 connectors extending one shared file that *"the added records follow the records present in the physical file
-when it was opened, but are otherwise in an undefined order"* — only their ORDER is undefined — and both
-connectors anchored at the same offset, so the later flush wrote over the earlier record while both WRITEs
-reported '00'. Such a connector therefore gets `SharedAppendStream`, which repositions at the physical end before
+when it was opened, but are otherwise in an undefined order"* — only their ORDER is undefined — but both
+connectors would be anchored at the same offset, so the later flush would write over the earlier record while both WRITEs
+report '00'. Such a connector therefore gets `SharedAppendStream`, which repositions at the physical end before
 every write, over an UNBUFFERED handle; and `SequentialConnector.ReleaseRecord` — the ONE place a sequential
 record is released, reached by all three write arms — flushes it there, because GR12 (*"The successful execution
 of a WRITE statement releases a logical record to the operating environment"*) is what makes the '00' a promise
@@ -392,15 +330,15 @@ admits a writer takes the repositioning stream and flushes each release, which m
 connector declared `SHARING WITH ALL OTHER` (the only mode Table 19 admits a writing sibling beside); and a handle
 whose lock admits a READER (`SHARING WITH READ ONLY` too) flushes each release over its plain stream.
 Keying it on
-"this SELECT wrote a clause" would have left a pair that shares a file without either having written one —
+"this SELECT wrote a clause" would leave a pair that shares a file without either having written one
 writing through two independent buffers.
 
 The same sentence settles the record's IDENTITY, which is the half that shows up in §2023:9.1.16 (*"While locked by a
 given file connector, a record is not accessible to another file connector in the same or a different run
 unit"*). The ordinal is minted from `PhysicalFileTable.State.ReleasedOrdinal` — one mint per physical file,
 seeded by a shared `OPEN EXTEND` from the records already there and reset by a shared `OPEN OUTPUT` — rather than
-from a per-connector base plus a per-connector count, which had both connectors calling their first appended
-record ordinal 2. `FileConnector.Physical` is how a connector reaches that state and EVERY connector holds it —
+from a per-connector base plus a per-connector count, under which both connectors would call their first appended
+record by one ordinal. `FileConnector.Physical` is how a connector reaches that state and EVERY connector holds it —
 Table 19 arbitrates every open over it, and two clause-less connectors may share one physical file,
 so a rule about the MEDIUM cannot be gated on a clause. `SharedPhysical` is the §2023:9.1.16 RECORD-LOCKING view of
 it, non-null only for a connector whose current OPEN can SET record locks (`ConnectorShare.RecordLocksSetUnder`: a
@@ -469,8 +407,8 @@ incompatible sharing rules"*, for two measured reasons: .NET reaches `FileShare`
 `flock` whose only states are `LOCK_EX` (`FileShare.None`) and `LOCK_SH` (every other value), so rule 2's
 *"restricts concurrent access … to input mode"* — admit a reader, refuse a writer — has no expression in it; and
 on EVERY host a share mode refuses an open by its ACCESS, so it cannot refuse the truncation of an `OPEN OUTPUT`
-when a sibling's posture admits a writer (measured on Windows: a second run unit's `OPEN OUTPUT`
-answered `00` against a file the first held open `SHARING WITH ALL OTHER`, and emptied it, where Table 19 prints
+when a sibling's posture admits a writer (measured on Windows with the share mode alone: a second run unit's `OPEN OUTPUT`
+answers `00` against a file the first holds open `SHARING WITH ALL OTHER`, and empties it, where Table 19 prints
 *Unsuccessful open* in every OUTPUT cell). The remedy is not to widen the posture to `FileShare.None`, which
 refuses the reader rule 2 admits; it is a second expression of the same table:
 
@@ -503,7 +441,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   truncation) are .NET's, held to it by `HostStreamTests`.
 - **Every native call of the runtime is declared once, in `Interop/`.** `LibC`
   (`open`, `close`, `fsync`, `fcntl`, `flock`, `fstatfs`, `ftruncate`, `posix_fadvise`, `statx`, `geteuid`) and `Kernel32` (`LockFileEx`, `UnlockFileEx`, `GetFileType`,
-  `GetFileInformationByHandleEx`, `GetVolumeInformationByHandleW`, `CreateFileW`) and `NtDll` (`NtQueryVolumeInformationFile`)
+  `GetFileInformationByHandleEx`, `GetVolumeInformationByHandleW`, `CreateFileW`, `GetStdHandle`, `GetConsoleMode`, `SetConsoleMode`) and `NtDll` (`NtQueryVolumeInformationFile`)
   are source-generated `[LibraryImport]` bindings with their string
   marshalling and library search stated in the declaration (System32 for `kernel32` and `ntdll`; `SafeDirectories` for `libc`, which
   on Unix only leaves the application directory out of the probe); `HostAbi.IsLinux64` is the one statement of the
@@ -567,9 +505,9 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   owes, never an instant before; where the column is taken after the body (a CLOSE under SHARING WITH NO OTHER kept a
   `FileShare.None` handle that publishes no column, `KeptHandleExcludesEveryOpen`) the handle the body took says it
   (`FileLock.CanWrite`). It is tested as a column's range is, its own byte left out
-  (`RunUnitFileLock.AnotherOwesWrites`). It is the one fact a share mode needs to yield to the right writer, and it
-  replaced a proxy ("does any other INPUT opener hold a column") that an unrelated ALL OTHER reader satisfied, so
-  a `SHARING WITH READ ONLY` OPEN beside a program outside the protocol that holds the file for writing answered '00' with
+  (`RunUnitFileLock.AnotherOwesWrites`). It is the one fact a share mode needs to yield to the right writer. The
+  proxy "does any other INPUT opener hold a column" would be satisfied by an unrelated ALL OTHER reader, so
+  a `SHARING WITH READ ONLY` OPEN beside a program outside the protocol that holds the file for writing would answer '00' with
   a reader open and '61' without one; the other two hosts have no share mode to yield and publish nothing for it.
   `SHARING WITH NO OTHER` publishes nothing (`Unavailable`): its own handle is
   `FileShare.None`, which refuses the holder's read handle and every other open, so the share mode already says all
@@ -592,8 +530,8 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   and the open file must still be renamed) and tested by `HostFile.ProbeLockFile` (a read open under a share mode
   that admits every other reader and writer — a SHARED `flock` — refused only while a holder lives; the kernel drops
   the lock with the descriptor, so a killed run unit holds nothing). ⛔ HOLDERS EXCLUSIVE, PROBES SHARED, so two
-  testers sweeping one dead file never read each other as a holder (exclusive probes made the second
-  tester's OPEN '61' for a connector that did not exist). The probe answers four states — `Live` (the sharing
+  testers sweeping one dead file never read each other as a holder (exclusive probes would make the second
+  tester's OPEN '61' for a connector that does not exist). The probe answers four states — `Live` (the sharing
   refusal), `Dead` (opened freely: the caller retires it, below), `Gone`, and `Unobservable` (the process may not open it,
   or it is not a file): an unobservable holder is neither free nor swept, and a request row that refuses its column
   is refused. A lock file PER HOLDER and not per column, because a request row can refuse its own column and a
@@ -603,7 +541,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   meantime is retried, not `Unavailable`) and RENAMES it to its final name, so the testers, which read only final
   names, never see a half-published holder; a file they can open freely belongs to a dead run unit and is deleted. The
   CLOSE takes the file's name BEFORE closing the descriptor (a `fork` for `CALL "SYSTEM"` holds a copy of the description
-  until its `exec`; a name nobody can see cannot refuse a successor) and the directory with its last file. ⛔ NO NAME A PROBER READS IS DELETED IN PLACE (`SidecarLockFiles.Retire`): where share modes are mandatory a file deleted while another handle has it open stays listed, delete-pending, and every open of it is "access denied", the unobservable holder's answer, which no bound on asking again tells apart; so a lock file there is renamed to `gone-<guid>` (a wire value no tester probes) before it is deleted, and "access denied" is always an answer. ⛔ THE SAME HOLDS OF THE LOCK DIRECTORY (`SidecarLockFiles.RetireDirectory`): the last holder's CLOSE removes the empty directory, and where share modes are mandatory the directory passes through delete-pending under its own name for as long as any other handle on it is open, so a publisher's `CreateNew` inside it and a tester's listing of it were "access denied" — read as a directory this user may not write, a waiting region hold answered `Unavailable` and the store mutex went untaken (11 of 3,000 two-endpoint rounds under CPU load). So there the empty directory is renamed to `.wolk-gone-<guid>` first and only that name is deleted; a directory with any entry, or one the host will not move while a holder's file is open, stays standing, and a publisher that resolved the old name finds it gone and publishes again (the residue of a kill between the rename and the delete is one empty `.wolk-gone-` directory). Where an `rmdir` is atomic the same race meets a publisher one step earlier: its `mkdir` answers `EEXIST` because a sibling had just made the directory, the sibling's CLOSE removes it before .NET's own existence check, and .NET throws the `EEXIST` — so `HostFile.CreateLockDirectory` reads `EEXIST` with no FILE at the name as that race and returns (`HostFile.IsClosingSiblingRace`), as .NET on Windows does: with nothing left at the name the publication into the missing directory publishes again, and with a directory there again (a sibling's next publication made it after the CLOSE) the directory is another holder's (14 of 24,000 waiting two-endpoint rounds under CPU load on Linux answered `Unavailable` before it; the directory-again arm covers the closing sibling's race). ⛔ A DIRECTORY IN THE MIDDLE OF ITS `rmdir` IS NOT YET GONE: the kernel marks the inode dead and the name stays resolvable until the remover finishes unlinking it, so for as long as a preempted remover is off the CPU (measured up to 17 ms, 240 consecutive refusals, 8 processes beside 24 CPU burners) the directory answers `stat` and an empty listing while every creation inside it answers `ENOENT`; eight immediate tries in `SidecarLockFiles.Publish` all fell inside that window (1 waiting hold in about 500,000 answered `Unavailable`), so a lost race that repeats is paced by TIME instead — the first retry is immediate, every later one sleeps a jittered span up to twice the longest before it, to 128 ms (`SidecarLockFiles.RetryPauseCeiling`, 12 attempts, about 0.6 s at the ceiling), spent only when the race does not end. A directory
+  until its `exec`; a name nobody can see cannot refuse a successor) and the directory with its last file. ⛔ NO NAME A PROBER READS IS DELETED IN PLACE (`SidecarLockFiles.Retire`): where share modes are mandatory a file deleted while another handle has it open stays listed, delete-pending, and every open of it is "access denied", the unobservable holder's answer, which no bound on asking again tells apart; so a lock file there is renamed to `gone-<guid>` (a wire value no tester probes) before it is deleted, and "access denied" is always an answer. ⛔ THE SAME HOLDS OF THE LOCK DIRECTORY (`SidecarLockFiles.RetireDirectory`): the last holder's CLOSE removes the empty directory, and where share modes are mandatory the directory passes through delete-pending under its own name for as long as any other handle on it is open, so a publisher's `CreateNew` inside it and a tester's listing of it are "access denied" — read as a directory this user may not write, so that a waiting region hold would answer `Unavailable` and the store mutex go untaken (measured: 11 of 3,000 two-endpoint rounds under CPU load). So there the empty directory is renamed to `.wolk-gone-<guid>` first and only that name is deleted; a directory with any entry, or one the host will not move while a holder's file is open, stays standing, and a publisher that resolved the old name finds it gone and publishes again (the residue of a kill between the rename and the delete is one empty `.wolk-gone-` directory). Where an `rmdir` is atomic the same race meets a publisher one step earlier: its `mkdir` answers `EEXIST` because a sibling had just made the directory, the sibling's CLOSE removes it before .NET's own existence check, and .NET throws the `EEXIST` — so `HostFile.CreateLockDirectory` reads `EEXIST` with no FILE at the name as that race and returns (`HostFile.IsClosingSiblingRace`), as .NET on Windows does: with nothing left at the name the publication into the missing directory publishes again, and with a directory there again (a sibling's next publication made it after the CLOSE) the directory is another holder's (14 of 24,000 waiting two-endpoint rounds under CPU load on Linux answered `Unavailable` before it; the directory-again arm covers the closing sibling's race). ⛔ A DIRECTORY IN THE MIDDLE OF ITS `rmdir` IS NOT YET GONE: the kernel marks the inode dead and the name stays resolvable until the remover finishes unlinking it, so for as long as a preempted remover is off the CPU (measured up to 17 ms, 240 consecutive refusals, 8 processes beside 24 CPU burners) the directory answers `stat` and an empty listing while every creation inside it answers `ENOENT`; eight immediate tries in `SidecarLockFiles.Publish` all fell inside that window (1 waiting hold in about 500,000 answered `Unavailable`), so a lost race that repeats is paced by TIME instead — the first retry is immediate, every later one sleeps a jittered span up to twice the longest before it, to 128 ms (`SidecarLockFiles.RetryPauseCeiling`, 12 attempts, about 0.6 s at the ceiling), spent only when the race does not end. A directory
   the process may not write is `Unavailable`, never an exception — except that a user who may not WRITE the lock
   directory still LOOKS: a live or unobservable conflicting holder refuses it. A user who may enter the lock directory but not LIST it cannot look: every holder is unobservable to it, so a request row that refuses any column is refused (the other user of a `0711` parent, whose mode the lock directory copies). ⛔ THE CROSS-USER MODEL: the lock
   directory is created with the permissions of the physical file's directory (`HostFile.CreateLockDirectory`) and a
@@ -645,7 +583,7 @@ the share mode of the connector's own handle, whose strength is the host's:
 
 - **On Windows** the share modes are mandatory and per-access: rules 1–3 are enforced as written against every
   process on the machine, with one yielding posture. A share mode refuses by ACCESS, and an INPUT
-  opener can owe writes (2.2.1.10), so `SHARING WITH READ ONLY`'s `FileShare.Read` refused a request Table 19 admits
+  opener can owe writes (2.2.1.10), so `SHARING WITH READ ONLY`'s `FileShare.Read` alone would refuse a request Table 19 admits
   beside it. A connector whose first attempt the host refused with its Table 19 column HELD (the table admitted it
   against every Wise Owl COBOL run unit) AND another run unit's connector OWES WRITES (an INPUT opener holding a handle
   open for writing, published with its column: `RunUnitFileLock.AnotherOwesWrites`) is OPENed again with
@@ -671,14 +609,14 @@ organization spells it in its own terms and each must read the shared medium at 
 captured at OPEN:
 
 - sequential — the medium is the file, and the position is its current end (GR19);
-- relative — the medium is the shared `RelativeStore`, and the number is `Highest + 1` at the write. GR29 a) says
+- relative — the medium is the shared `RelativeStore`, and the number is one more than its highest record number
+  (`RelativeStore.Edge`) at the write. GR29 a) says
   so twice: *"one greater than the highest relative record number existing in the physical file"*, and *"If the
   physical file is shared and the open mode is extend, the record numbers are not necessarily consecutive.
   Otherwise, they are consecutive"* — one expression yields consecutive numbers when nothing else is releasing
-  and the ascending-with-gaps sequence GR31 describes when something is. `RelativeConnector`'s captured
-  `_seqNext` is gone; the store's map is exposed read-only and every mutation goes through `Put`/`Remove`/`Clear`,
-  which maintain `Highest`, so the high-water mark has no second way to go stale;
-- indexed — the medium is the shared `IndexedStore`, whose `NextOrdinal` was already the shared mint. Its GR38
+  and the ascending-with-gaps sequence GR31 describes when something is. The highest number is a seek to the tree's
+  last key, so there is no high-water mark to go stale;
+- indexed — the medium is the shared `IndexedStore`, whose release mint is the file's own (`PagedFile.ReleaseMint`). Its GR38
   high key is per-connector on purpose: the rule says *"when it was opened through that file connector"*.
 
 **And the READ side of the same sentence: what a READ delivers is read from the shared medium AT THE READ.**
@@ -701,7 +639,7 @@ whose medium is the file system, needed the rule stating in two places at once:
   truncation is admitted, so an open reader's next READ re-anchors and meets the empty file (the at end condition).
 - and the OS handle carries NO buffer of its own when the posture admits another writer, because
   `StreamReader.DiscardBufferedData` reaches only the reader's own characters: with the generation in place and
-  a 4096-byte `FileStream` underneath, a sibling's REWRITE was STILL invisible, since `FileStream.Seek` reuses
+  a 4096-byte `FileStream` underneath, a sibling's REWRITE would STILL be invisible, since `FileStream.Seek` reuses
   its read buffer whenever the target offset lands inside it. One managed buffer between the connector and the
   medium is the most that leaves GR21 c) true.
 
@@ -794,11 +732,11 @@ connector's, a kept handle's give-back, `KeptFile.GiveBack`) disposes it BEFORE 
 successor can rely on: a Linux open-file-description lock lives until every descriptor on the description is closed, and a
 `fork` in another thread (a `CALL "SYSTEM"`, any child process the host program starts) holds a copy of every descriptor
 until its `exec`; Windows documents that the time it takes to unlock a closed handle's locks *"depends upon available system
-resources"*. A transaction's liveness byte left to the close was read as a LIVE owner by the next writable OPEN, whose
-dead-owner step left the abandoned transaction standing (an intermittent red in a parallel Linux run; reproduced
+resources"*. A transaction's liveness byte left to the close would be read as a LIVE owner by the next writable OPEN, whose
+dead-owner step would leave the abandoned transaction standing (reproduced
 deterministically by a second handle on the same open file, `tests/_shared/DescriptionCopy.cs`). The Windows column holder
-(`HandleColumnLockHost`) unlocks its byte before it closes its handle for the same reason, and the OFD column host already
-did. The model is `scripts/models/kept_liveness_model.py` (a hand-run model): the give-back under every
+(`HandleColumnLockHost`) and the OFD column host unlock their byte before they close their handle for the same
+reason. The model is `scripts/models/kept_liveness_model.py` (a hand-run model): the give-back under every
 fork and exec interleaving, the probe's transient answers, a live owner never rolled back, and a watchdog of mutations (the
 disposal that unlocks nothing, the close before the disposal, an interrupted or transiently refused probe read as unavailable,
 an unknowable owner read as dead) each RED on the row it names. The region map: `RegionBase` = 2^62; the five
@@ -898,18 +836,16 @@ the store for the statement's life:
   but the chunk.
 
 The static `CobolFile` is the public boundary over the internal `RunUnit.Current.Files` (§2.1).
-The `Keyed*` static methods at `IndexedFile.cs:570-707` are **deleted**; their callers in `CobolFile.cs` collapse to a
-single `Files[name]` polymorphic call. `RecordFraming` (today `KeyedFrames`) becomes the ONE framing helper used by all
-three (sequential varying framing folds into it — same 4-byte LE prefix). File **sharing/locking**
-(`CobolFile.Locks.cs` + the `FileSharing`/`FileLockMode` enums) becomes `IO/Sharing/` — a `PhysicalFileTable` owned by
-`RunUnit` (today the sharing registry is another static in the Locks partial). `CobolSort`, `ReportWriter`,
-`AcceptSource` (renamed `IClock`/`SystemClock`) stay in IO.
+Every statement reaches its connector by one polymorphic call. `RecordFraming` is the ONE framing helper used by all
+three organizations (sequential varying framing and the keyed frame have the same 4-byte LE prefix). File **sharing/locking**
+is `IO/Sharing/`, over a `PhysicalFileTable` owned by the run unit's `FileRegistry`. `CobolSort`, `ReportWriter`,
+`AcceptSource` and the clock (`IClock`/`SystemClock`) are in IO.
 
 #### 2.2.1 The keyed store engine — a record-level, crash-consistent, page-granular format for RELATIVE and INDEXED files
 
 ⛔ **STATUS.** This section is the design of the keyed store, and the engine implements it: the page layer and its ledger, the
 B+ tree, RELATIVE and INDEXED on the engine, coherence across run units at page granularity, and the runtime half of 2.2.1.10's
-transactions: in the tree, `Store/Transactions.cs` (the three trees' keys, the one walk that
+transactions: `Store/Transactions.cs` (the three trees' keys, the one walk that
 retires a transaction, `IRestoringTrees`), the UNDO and HOLDINGS edits of every changing statement under commit control
 (`KeyedStore.Change`), COMMIT as a promotion whose retirement retires the transaction with the region-3 reversal
 (`PagedFile.Commit`, `Retire`), ROLLBACK and the dead-owner rollback as one statement (`KeyedStore.RollBack`), the
@@ -927,8 +863,7 @@ paragraphs above and the two `docs/CONFORMANCE.md` rows (DOC-A.1-107, DOC-A.1-75
 witnesses (a) to (d) of 2.2.1.11 hold it to its bounds. The engine meets this bar: no statement reads or writes the whole file; OPEN
 reads the header; a keyed statement touches O(log n) pages; the size limit is the host's; a statement's change reaches the
 file when it completes, crash-consistently; `SHARING WITH ALL OTHER` is coherent at page granularity with the record locks;
-every golden passes plus the measured performance witnesses; one engine, no second path and no reader of the old
-format; and APPLY COMMIT / COMMIT / ROLLBACK are built on it.
+every golden passes plus the measured performance witnesses; one engine and no second path; and APPLY COMMIT / COMMIT / ROLLBACK are built on it.
 
 **2.2.1.1 What the surveyed engines do (sources; copied nothing).**
 
@@ -950,7 +885,7 @@ without a log (GnuCOBOL's RELATIVE, Vision, Micro Focus) ship a rebuild utility 
 in release order by the ENGINE (`DB_DUP` insertion order; an AIX record's list), never recomputed from a record list — the
 per-key ordinal vector is the same fact.
 
-**2.2.1.2 What the host costs (measured, `scratchpad/proto-pb3330/Program.cs`, Windows 11 26300, .NET 10.0.13, NTFS,
+**2.2.1.2 What the host costs (measured, Windows 11 26300, .NET 10.0.13, NTFS,
 the repository's drive and the temp drive; the numbers decide the fsync policy and the page size).**
 
 | Operation (4 KiB pages) | Per operation |
@@ -960,8 +895,8 @@ the repository's drive and the temp drive; the numbers decide the fsync policy a
 | positional read, hot page | 1.4-1.8 µs |
 | write + `FlushFileBuffers` (`FileStream.Flush(true)`) | 2.9-3.1 ms |
 | appends with one fsync per 10 / per 100 statements | 0.28-0.32 / 0.025-0.027 ms per statement |
-| the whole-store model (deleted): a persist of 64 MiB through the areas (every changing statement under ALL OTHER) | 77-92 ms |
-| the whole-store model (deleted): a load of 64 MiB (every OPEN; every reload) | 65-68 ms |
+| a whole-store model, for comparison: a persist of 64 MiB through the areas (every changing statement under ALL OTHER) | 77-92 ms |
+| a whole-store model, for comparison: a load of 64 MiB (every OPEN; every reload) | 65-68 ms |
 
 An fsync is three hundred times a page write. A design that makes every statement durable against POWER LOSS costs 3 ms per
 WRITE (a million-record load: 50 minutes); one that makes every statement durable against PROCESS DEATH costs one page write
@@ -1004,25 +939,22 @@ whoever retires or rolls back a transaction finds every holding by the walk it a
 identifier, lock and before-image, who finds it and through which index, and, for every answer a program can be given, what the
 file holds after any later crash.)
 
-1. **ONE paged file, no sidecar, one engine.** The data file IS the store (owner decision, kb/Work PB802: "No sidecar of any
+1. **ONE paged file, no sidecar, one engine.** The data file IS the store (owner decision: "No sidecar of any
    type"). It is a sequence of 4 KiB pages; pages 0, 1 and 2 are the three META pages (two COMMITTED slots and the WORK slot,
    2.2.1.6); every other page is a B+ tree page, an overflow page or a free page. RELATIVE and INDEXED are the same engine with
    different KEY ORDERS and a different number of trees; every sharing mode runs the same statement path. There is no small-file
-   path, no in-memory path and no reader of the whole-store format: a whole-store file (its header's magic at offset 0,
-   version 5) is `StoreFormat.Foreign` and its OPEN answers '39' exactly as a format-3 file does today
-   (CLAUDE.md rule 4; the paged format's meta pages carry the magic at offset 32 with version 6, so neither reader can
-   take the other's file for its own, and `MetaPage.Describes` answers the existing `Foreign` arm).
+   path and no in-memory path. A file in any other layout, a store of an earlier format included, is `StoreFormat.Foreign`
+   and its OPEN answers '39' (the meta pages carry the magic at offset 32 with version 6; `MetaPage.Describes`).
 2. **The page size is 4 096 bytes**, the host's I/O block (Berkeley DB's default rule) and the size the measurements were taken
    at. It is a WIRE value, written as the literal `PageHeader.PageSize = 4096`: the §2023:12.4.5.14.3 GR1 input-output area
-   (`IoAreaSizing.InputOutputAreaBytes`, DOC-A.1-164) is also 4 096 today, but it is an implementor tunable and the page size
-   once aliased it, so retuning the area would have moved every page of every store file. It is a format constant, not a per-file choice: one size makes
+   (`IoAreaSizing.InputOutputAreaBytes`, DOC-A.1-164) is also 4 096, but it is an implementor tunable: a page size that
+   aliased it would move every page of every store file when the area is retuned. It is a format constant, not a per-file choice: one size makes
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
    key ((alternate key, release ordinal) → prime key). RELATIVE: one tree (relative record number → the record's frame).
    The leaf entry's value is the ONE frame shape `RecordFraming.EncodeFrameHead`/`ReadFrame` already define (length word,
-   extent table, an indexed record's ordinal vector, payload), so the frame codec is the one codec and the
-   store-level shape around it (`ComposeStore`, `DecodeStore`, the gap tag, the composed image) is deleted. The FREE tree, the
+   extent table, an indexed record's ordinal vector, payload), so the frame codec is the one codec. The FREE tree, the
    LEDGER tree, the TRANSACTIONS tree and every UNDO tree (2.2.1.10) are the same engine.
 4. **Crash consistency is SHADOW PAGING with a GENERATION LEDGER and STAMPED POINTERS, not a log** (2.2.1.6): no page that
    either the COMMITTED meta or the WORK meta references is ever overwritten; a statement writes every page it changes to a
@@ -1117,9 +1049,9 @@ META (page 0 and page 1 = the two COMMITTED slots, written alternately; page 2 =
                         stamped; equal to `generation` after a completed statement, above it after a dead one
  148   1  flags         bit 0 PROMOTING: a promotion's claim set it and the retirement's page 2 clears it (R5), so a
                         coherent statement that finds it set under the mutex completes the promotion; the other bits 0
-                        (the first draft's CLEAN CLOSE bit is gone: a writable OPEN fences whether or not the last close
+                        (there is no clean-close bit: a writable OPEN fences whether or not the last close
                         was clean, R6, so no bit need prove one)
- 149   8  committing    the transaction id a COMMIT's promotion commits (2.2.1.10; round 4's self-attack): set by that
+ 149   8  committing    the transaction id a COMMIT's promotion commits (2.2.1.10): set by that
                         promotion's claim, carried into the committed slot by its slot write — the one durable write that
                         decides the COMMIT — and cleared by the retirement that removes the entry; a fence copies it from
                         the committed meta it adopts; 0 otherwise. Meaningful in a committed slot; in page 2 it is a claim
@@ -1195,7 +1127,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
     above the bound while its truncation is below the probe. (A tailoring with a contraction that holds a space gives
     every key the deficit of its whole length, so every partial key takes the empty bound.)
   - **The walk.** FORWARD relations (EQUAL, GREATER, NOT LESS) seat at the first entry at or above B, REVERSE relations
-    (LESS, NOT GREATER) at the last at or below it, both by the tree's binary descent (`Cursor.Search`); the walk is
+    (LESS, NOT GREATER) at the last at or below it, both by the tree's binary descent (`BTreeCursor.Search`); the walk is
     GR17's, entry by entry in the search's direction with the exact GR17 predicate (`ComparePrefix`) deciding, and it never
     leaves the RUN (the entries that tie B): an entry past the run's end has a truncation above the probe, so it is the
     answer of GREATER and NOT LESS when nothing in the run qualified and ends EQUAL with none (GR17 e) 2.); an entry before
@@ -1204,7 +1136,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
     every continuation is its own group, and a qualifying variant ("SMÍTH…" above "SMITH") can sit in any group — the run
     is exactly the entries whose truncation ties the probe at level 1, the ones GR17 c) and d) must examine at the lower
     levels, and reading it is the optimum for this tree (only a second index, written by every INSERT, REWRITE and DELETE
-    of every locale-keyed file, could beat it; `Cursor.Search` is the seam it would plug into). So the search is exact for
+    of every locale-keyed file, could beat it; `BTreeCursor.Search` is the seam it would plug into). So the search is exact for
     every table and every key, reads the depth for every full-length probe and for every partial probe that no entry
     ties at the primary level, and the depth plus the leaves of the run up to its answer for one that entries tie; no
     statement reads the whole file unless the whole file ties the probe's base letters. m = 0 (a probe within the
@@ -1225,8 +1157,7 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
 - **An INDEXED record is n + 1 entries, one per tree.** WRITE inserts the frame under the prime key and, for every alternate
   key whose value is not the key's SUPPRESS WHEN value (the §2023:12.4.5.6.4 GR6 suppression; §2023:14.9.30.4 GR21c: such a record *"is not
   considered to exist"* under that key), an entry (alternate key, ordinal) → prime key, every ordinal the one fresh mint value (§2023:14.9.51.4 GR40). REWRITE
-  replaces the prime entry's value and, for each alternate key whose value or suppression changed (`AltChanged`, the one
-  definition today), deletes the old composite entry and inserts the new one with a fresh ordinal — which is §2023:14.9.35.4 GR24
+  replaces the prime entry's value and, for each alternate key whose value or suppression changed, deletes the old composite entry and inserts the new one with a fresh ordinal — which is §2023:14.9.35.4 GR24
   a)/b) by construction: *"When the value of a specific alternate record key is not changed, the order of retrieval when that
   key is the key of reference remains unchanged"*, and a changed key's record is last among its duplicates because its ordinal
   is the largest. DELETE removes n + 1 entries. A sequential READ under an alternate key walks that tree and takes the record by
@@ -1234,20 +1165,20 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   a reload-time renumbering cannot exist because nothing is renumbered. The n + 1 entries change in ONE
   statement of the page layer (`KeyedStore.Change`: every tree edited in memory, one reservation sized to all of them, every
   root set, page 2 last), and the statement's ordinal is the one `PagedFile.ReleaseMint` names after the statement's entry,
-  which `PagedFile.Begin` then claims (in the tree: `IndexedConnector` over `IndexedStore`). The frame
+  which `PagedFile.Begin` then claims. The frame
   carries one ordinal per key the META PAGE records, and an alternate entry is a record's only while the record still
   carries the entry's ordinal under that key: the opt-out of DOC-A.1-129 (`WISEOWL_COBOL_KEYCHECK=OFF`) lets a description with a
   different key table drive the file's trees by key number, a tree it does not declare is not maintained by its statements,
   and such a tree's stale entry is passed over by every reader instead of naming a record that does not have it.
-- **A RELATIVE record is one entry.** The record number is the key; `Highest` (§2023:14.9.51.4 GR29a, *"one greater than the
+- **A RELATIVE record is one entry.** The record number is the key; the highest one (§2023:14.9.51.4 GR29a, *"one greater than the
   highest relative record number existing in the physical file"*) is the tree's last key; an empty slot costs nothing, so the
   sparse case (one record at a key in the billions) is one leaf. START relational operators are seeks;
   READ NEXT / PREVIOUS are cursor steps.
 - **A record larger than a leaf can hold inline goes to overflow pages**: a leaf entry keeps a value inline when the value is at
   most 1 016 bytes (a quarter of the body, Berkeley DB's `page_size / (minkeys × 2)` with two keys per page) AND the whole entry
   (6 + key + value bytes) is at most half a body, 2 032 bytes, and otherwise an overflow reference of 16 bytes; the frame is read
-  from the chain. The second condition is the measured correction: with the first alone a 1 016-byte key and a
-  1 016-byte value made a 2 038-byte entry, two of which do not share a page, so a split could not always make two pages; with
+  from the chain. The second condition is needed because with the first alone a 1 016-byte key and a
+  1 016-byte value make a 2 038-byte entry, two of which do not share a page, so a split could not always make two pages; with
   both, any two entries share a page and every split is a two-way split. So the maximum record size is the host's, not the
   page's. Keys are bounded by the leaf: a prime key longer than 1 016 bytes, or an ALTERNATE key longer than 1 008 (its tree's
   entry key is the key and then the 8-byte ordinal — a bound of 1 016 for every key would let a 1 009-byte alternate key reach the tree as its caller's defect), is refused at the OPEN with '39' as
@@ -1306,12 +1237,11 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   (max(generation + 4 097, `stamp mint` + 1), 0 when none does), so the new store never reissues a stamp the previous one
   wrote (R3) — written into the slot that does NOT hold the previous store's committed meta, and SYNCED (the commit point);
   then page 2 — synced before the next write when the file is longer than three pages, so an interruption leaves at most one
-  meta page unreadable (R6 step 1) — the other slot, `RandomAccess.SetLength` to three pages — the one truncation (the deleted whole-store `Persist`'s truncation,
-  moved) — and a sync. Until the commit write is handed over the previous file is whole; after it the empty store is the
+  meta page unreadable (R6 step 1) — the other slot, `RandomAccess.SetLength` to three pages — the one truncation — and a sync. Until the commit write is handed over the previous file is whole; after it the empty store is the
   committed meta. A REFUSAL at any point but the last sync is §2023:14.9.27.4 GR25's unsuccessful OPEN, *"the file is not
   affected"*: the meta pages written so far get their previous bytes back, newest first, a file shorter than three pages its
-  previous length TO THE BYTE (the medium's length is in bytes, `IPageMedium.Length`: a format-5 whole store or a foreign
-  file need not be a whole number of pages, and a length kept in whole pages cut its tail off), then
+  previous length TO THE BYTE (the medium's length is in bytes, `IPageMedium.Length`: a foreign
+  file need not be a whole number of pages, and a length kept in whole pages would cut its tail off), then
   one sync, and the OPEN answers '30'; a refused last sync follows the truncation, so nothing is left to
   undo and the medium's state is unknown, as at every refused sync (2.2.1.16). (The creation cases kill and refuse the creation at every write, sync and the truncation,
   over a previous store and over a file with none.)
@@ -1327,33 +1257,29 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   but the leaf fits a cache of a few hundred pages, which is why a READ is one page of I/O in the steady state and O(log n)
   only cold (2.2.1.11).
 
-**2.2.1.5 The code set and the character set.** The frame payload and the key bytes are the channel bytes of today's
+**2.2.1.5 The code set and the character set.** The frame payload and the key bytes are the channel bytes of
 `FileCharacterSet.ToChannel` + `Medium.GetBytes` (one byte per character position; a character with no byte image is refused at
 the WRITE with '91', DOC-A.1-110, before any page is touched), and a READ decodes them with `FromChannel` (§2023:13.18.13.4 GR6a:
 the frames come back in the native character set). The meta page, the page headers, the key lengths and the ordinals are the
-§2023:9.1.7.2 information *"the implementor may add to the record on the physical storage medium"* and are never converted (the same
-rule the whole-store codec applied to its length word and header). A declared COLLATING SEQUENCE orders the tree through the
+§2023:9.1.7.2 information *"the implementor may add to the record on the physical storage medium"* and are never converted. A declared COLLATING SEQUENCE orders the tree through the
 weighted key order; its fingerprint in the meta page is what makes a file created under one sequence refuse an OPEN under
 another ('39', §2023:14.9.27.4 GR10 — *"The implementor defines which of the fixed-file attributes are validated during the
-execution of the OPEN statement"*), exactly as today, because an index ordered under one sequence cannot be searched under
+execution of the OPEN statement"*), because an index ordered under one sequence cannot be searched under
 another.
 
 **2.2.1.6 Crash consistency: the generation ledger.** The whole scheme is six rules; each has crash scenarios (2.2.1.12), and
-2.2.1.15 tabulates every structure they write against every reader of it. The round-1 review found the first
-draft's R3 (a fresh page rewritten in place) and R5 (page 0 overwritten in place) broke the bar; the round-2 review (the same
-day) found the corrected promotion left the work slot on the old base, a rejected history's generations could be stamped
-again and an INPUT adopter's coherence contradicted its adoption. The rules below are the corrected ones; each
-finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2.1.7).
+2.2.1.15 tabulates every structure they write against every reader of it. The scenario that makes each rule necessary is
+under the rule (R1, R2, R3, R5, R6 and 2.2.1.7).
 
 - **R1 — a page that EITHER slot's tree references is never written.** The committed slot names a tree whose every page was
   synced to the medium at the promotion that wrote it; the work slot names the tree of the last COMPLETED statement. A
   statement that changes a page allocates another page, writes the new content there and re-points the parent, up to the root
-  (path copying; the root's new pointer goes into the WORK meta). This holds for every tree, the ledger included. *The first
-  draft rewrote in place a page allocated since the committed generation (its "R3") on the ground that the committed tree does
-  not reference it; the review's scenario is decisive: 3 000 sequential WRITEs with no promotion, then a death
+  (path copying; the root's new pointer goes into the WORK meta). This holds for every tree, the ledger included. *Rewriting
+  in place a page allocated since the committed generation, on the ground that the committed tree does
+  not reference it, fails in this scenario: 3 000 sequential WRITEs with no promotion, then a death
   during WRITE 3 001 after the rightmost leaf was rewritten in place and before the work meta — the work meta of statement
   3 000 names that leaf at generation 3 000, the page says 3 001, R6 rejects the work slot and adopts the committed one, and
-  3 000 WRITEs that answered '00' are gone. Writing in place anything the last completed statement references cannot meet the
+  3 000 WRITEs that answered '00' are lost. Writing in place anything the last completed statement references cannot meet the
   bar, so nothing referenced is ever written.* The price is one path copy per tree per statement (2.2.1.11): a sequential
   relative WRITE writes d + 3 pages instead of 3, 50 µs instead of 25 at the measured 8 µs a page.
 - **R2 — every page allocated since the committed generation is in the LEDGER with the generation of its last write and its
@@ -1385,14 +1311,14 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   this run unit's from the memory a refused attempt leaves raised, another's from page 2; every history
   begins at a promotion or at R6's FENCE, whose generation is above every stamp the history it supersedes could have issued
   (R2's ceiling, which bounds the claims); and the only pages written more than once — the three meta pages — are reached by
-  their fixed numbers, never through a stamped pointer. *The first correction lacked the fence: a work slot rejected at
-  generation G + k and a history restarted at G + 1 stamped the reclaimed pages with the generations the abandoned history
-  had given them, and a lost write over one such page passed R3 with the abandoned content (the review's scenario: page 700 at
-  generation 105 twice). The second correction closed that only across an OPEN: on a shared file the history
-  continues WITHOUT one — run unit A's WRITE reserved the lowest FREE page p, wrote it stamped g + 1 and was killed before
-  page 2; run unit B's next statement found page 2 at g, the generation it last saw, stamped g + 1 and reserved p too, so
-  (p, g + 1) was written twice, and a power loss that kept A's p and B's page 2 passed R3 with a record whose WRITE never
-  completed and without one whose WRITE answered '00'. The claim is what makes a dead attempt visible to a live continuer: B
+  their fixed numbers, never through a stamped pointer. *Without the fence, a work slot rejected at
+  generation G + k and a history restarted at G + 1 would stamp the reclaimed pages with the generations the abandoned history
+  gave them, and a lost write over one such page would pass R3 with the abandoned content (page 700 at
+  generation 105 twice). The fence closes that only across an OPEN: on a shared file the history
+  continues WITHOUT one — run unit A's WRITE reserves the lowest FREE page p, writes it stamped g + 1 and is killed before
+  page 2; were there no claim, run unit B's next statement would find page 2 at g, the generation it last saw, stamp g + 1 and
+  reserve p too, so (p, g + 1) would be written twice, and a power loss that kept A's p and B's page 2 would pass R3 with a
+  record whose WRITE never completed and without one whose WRITE answered '00'. The claim is what makes a dead attempt visible to a live continuer: B
   finds `stamp mint` = g + 1 above the g it last saw and claims g + 2.*
 - **R4 — a FREED page is not reused before the promotion that makes its freeing durable.** Until then the committed meta
   references it, and R1 forbids writing it. At promotion the ledger's `freed` and `released` pages move to the FREE tree and
@@ -1447,15 +1373,15 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   page would fail R3 inside the fence of a file whose committed tree is intact; R4's reading stands, and 2.2.1.15's LEDGER row
   says so.* Until page 2 lands, the work slot still names the promoted ledger on the OLD base; that state is R6's
   PROMOTION SOURCE, and a writable OPEN (R6) or the next coherent statement of a live run unit (2.2.1.7, the PROMOTING flag)
-  completes it. *The first correction's promotion never wrote page 2, so every OPEN after
-  a CLOSE found a work slot whose base was older than the committed meta's, rejected it and reclaimed "the abandoned ledger's
-  pages" — the committed tree's own leaves — into the FREE tree; the next WRITE then allocated a live leaf (the review's
-  ten-WRITE scenario). The state after a promotion now has a name and a rule.* Promotions happen for EVERY file, under commit
+  completes it. *A promotion that never wrote page 2 would leave every OPEN after
+  a CLOSE a work slot whose base is older than the committed meta's: rejecting it reclaims "the abandoned ledger's
+  pages" — the committed tree's own leaves — into the FREE tree, and the next WRITE allocates a live leaf. So the state
+  after a promotion has a name and a rule.* Promotions happen for EVERY file, under commit
   control or not: at CLOSE (which syncs once more after the retirement, so a closed file's OPEN verifies the retirement's few
   pages and nothing else), at the run unit's implicit CLOSE of every open file (`FileRegistry.CloseAll`), at COMMIT (2.2.1.10),
   as a CHECKPOINT at R2's generation ceiling or whenever the ledger holds more than 1 024 pages, and as R6's FENCE. A promotion
   never changes what a ROLLBACK restores, because the rollback target is the run unit's before-images (2.2.1.10), not the
-  committed slot — which is why no file needs the first draft's "no promotion under commit control" and its unbounded ledger.
+  committed slot — which is why no file needs a ban on promotion under commit control, and the unbounded ledger it would bring.
   The checkpoint bounds R6's verification at 4 MiB of reads (about 20 ms at the measured 12-15 µs a page) and costs, at the
   measured 3 ms per sync pair, under 2 µs per statement amortized.
 - **R6 — the ADOPTION RULE decides which meta is the file. It runs UNDER THE STORE MUTEX** (2.2.1.7: exclusive through a
@@ -1542,7 +1468,7 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   across a failed sync, and nothing less: the file is never torn. The one sync whose failure the run unit must ANSWER for
   is a COMMIT's second (its transaction's durability is the promise the answer makes), and 2.2.1.10's UNACKNOWLEDGED-COMMIT
   rule says how: reverse under the same mutex hold, or answer unknown.
-- **Why not a write-ahead log.** A log is a second file (a sidecar, refused by PB802) or a region inside this one that needs
+- **Why not a write-ahead log.** A log is a second file (a sidecar, which the owner decision above excludes) or a region inside this one that needs
   its own wrap-around, checkpointing and replay; shadow paging needs none of those, and its recovery reads only the pages the
   ledger names. The price is R4's growth between promotions, bounded by the checkpoint for every file — the price every
   shadow-paging store pays.
@@ -1575,7 +1501,7 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   writable sibling opened the store enters that writable store under its own SHARED hold (a read-only handle cannot hold
   the mutex exclusive), adopts page 2 as a writer does, and leaves the flag to the next exclusive entry or the CLOSE
   (`PagedFile.Enter(exclusive)`), since two run units' readers resolving it under shared holds would claim from the same
-  mints and write the same slot and page 2 interleaved, breaking R1. *Measured correction.*
+  mints and write the same slot and page 2 interleaved, breaking R1.
   Then a statement that CHANGES the file CLAIMS, in the
   store's memory first and then on page 2: it writes page 2 once more with `stamp mint` = its generation and `transaction
   mint` and `release mint` advanced past every id and ordinal it will mint (a first change under commit control has
@@ -1586,16 +1512,16 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   claim, a retirement — is written from that memory, mints included. The meta
   the store holds is R6's choice at OPEN — which, for an INPUT connector that opened a crashed file, is the COMMITTED meta
   while page 2 still holds the rejected or foreign slot — and page 2 only from the moment page 2's `generation` changes
-  (the first correction compared page 2's generation with the adopted meta's, so an INPUT reader of a crashed
-  file abandoned the committed tree at its first statement and walked the tree R6 had just rejected, down to the torn page
+  (comparing page 2's generation with the adopted meta's instead would make an INPUT reader of a crashed
+  file abandon the committed tree at its first statement and walk the tree R6 had just rejected, down to the torn page
   and a '30' on a file its OPEN had accepted); an INPUT connector ignores the mint and the flag, which concern writers only.
   **The DEAD-OWNER step** (2.2.1.10) runs at this entry too, through a writable handle: every transaction of the TRANSACTIONS
   tree whose liveness byte is free is rolled back before the statement proceeds; and the statement's own lock
-  tests read the HOLDINGS tree, where a holding whose owner died AFTER this entry's probe is rolled back at the test itself
- , so the entry's probe need not be the last word. The statement then reads the pages it touches: O(log n),
+  tests read the HOLDINGS tree, where a holding whose owner died AFTER this entry's probe is rolled back at the test itself,
+  so the entry's probe need not be the last word. The statement then reads the pages it touches: O(log n),
   the same count as an unshared statement plus the one meta read. The record statement's own page statement writes its
-  dirty pages and the work meta before the mutex is given back, so the statement is one step to every other run unit, as
-  before: each WRITE, REWRITE or DELETE is ONE statement of the page layer — the tree edited in memory, `PagedFile.Begin`
+  dirty pages and the work meta before the mutex is given back, so the statement is one step to every other run
+  unit: each WRITE, REWRITE or DELETE is ONE statement of the page layer — the tree edited in memory, `PagedFile.Begin`
   sized to exactly the pages the edit writes, the flush, page 2 last (`RelativeStore.Change`) — run inside
   the registry's statement and so inside the mutex, so the statement's end has nothing left to write (`StoreStatement`
   carries no completion step). *The verb knows its pages and its status ('24' for the boundary, '30' for a refusal) at the
@@ -1618,10 +1544,8 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   re-stamps the lowest FREE page the refused statement stamped with that generation, and a power loss that kept the
   retirement's page 2 and lost its write of that page would pass R3 with the refused statement's content. The page-2 write is kept for the
   modes with a reader.* Dirty pages are written at the end of each statement all the same (the bar: *the file is in the
-  state after its last completed statement*), and the cache is never dropped. The whole-store "loaded at OPEN, persisted
-  at CLOSE" branch is gone, so there is ONE statement path.
-- **Within a run unit** the table of OPEN STORES per physical file is `StoreTable` (the successor of the
-  whole-store model's `KeyedStoreTable`): one store — the handle's page I/O, the page cache, the ledger and the trees —
+  state after its last completed statement*), and the cache is never dropped. There is ONE statement path.
+- **Within a run unit** the table of OPEN STORES per physical file is `StoreTable`: one store — the handle's page I/O, the page cache, the ledger and the trees —
   attached by every connector of the run unit over that path (`Attach`, `AttachCreated` with its refusal, `Detach`
   on the last CLOSE), so a sibling's change is visible instantly because there is one cache and one set of trees.
   **A path names a physical file only at the instant it is asked.** Each entry also remembers the host's
@@ -1632,14 +1556,14 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   of its own: the path's entry becomes the new file's, the old store stays its connectors' alone, and `Detach` is by store, so
   their CLOSEs leave the new entry alone. COMMIT and ROLLBACK tell a file's transaction by its store, never its path
   (`TransactionCoordinator.TransactionHolders`), so both files' transactions are reached. Where either identity is unknown (a host this
-  binding was not written for, such as macOS; a file system with no file ids; a store opened with no file), the path decides,
-  as before. **The Table 19 arbitration and the record-lock table (`PhysicalFileTable`) are keyed by the physical file too**: a `State` knows the identity of the file it stands for (`State.Identity`, learned from the first connector handle opened
+  binding was not written for, such as macOS; a file system with no file ids; a store opened with no file), the path
+  decides. **The Table 19 arbitration and the record-lock table (`PhysicalFileTable`) are keyed by the physical file too**: a `State` knows the identity of the file it stands for (`State.Identity`, learned from the first connector handle opened
   on it, `PhysicalFileTable.Learn`) and `PhysicalFileTable.For(path, HostFile.IdentityAt(path))`, asked at the arbitration of every
   OPEN before the handle exists, finds the state BY THAT IDENTITY, whatever the file is named: a file made at the path after the
   first was removed or renamed away has a state of its own (none of the first file's Table 19 entries, file locks or record locks),
   and the first file reached under its new name meets them all. A path finds a state only while the file is absent (the state an
   OPEN OUTPUT or an OPTIONAL creation gets, which learns its file once the handle exists) or where the host cannot tell files
-  apart, as before. A host may give the number of a removed file to the next file made (Linux ext4 does, at once), so a state no
+  apart. A host may give the number of a removed file to the next file made (Linux ext4 does, at once), so a state no
   connector has open yields its identity when the OPEN that made a file learns the same one (`Learn`; a state a connector has
   open keeps it, its handle keeps its file alive): the connector that made the file and every later OPEN or DELETE FILE of the
   path then meet one state. A connector's record statements use the state its last OPEN arbitrated (`FileConnector.Physical`, never a path
@@ -1648,7 +1572,7 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   *As built:* the entry is a `KeyedStore` (`IO/KeyedStore.cs`), a `RelativeStore` or an
   `IndexedStore` — the run unit's page I/O (`Store.RunUnitPageMedium`: the attached connectors' own handles, each its §2023:9.1.15 file lock, a
   writable one used whenever one is attached, so no second handle is ever taken), one `PagedFile` (the pages, the page cache
-  `Store.PageCache`, the ledger, the counters) and the record-number tree; `PagedStore`'s role is those two together. A
+  `Store.PageCache`, the ledger, the counters) and the record trees. A
   store opened through no writable handle is opened again — and so FENCED — when a writable sibling attaches, and opened
   again as a reader's (R6 in memory) when its last writable connector detaches, so no reader's statement writes through
   a handle that cannot. A read refused in that re-adoption answers the detaching connector's CLOSE '30' (2.2.1.16's
@@ -1657,33 +1581,33 @@ finding's evidence is under the rule that answers it (R1, R2, R3, R5, R6 and 2.2
   writable OPEN opens the store again, and so fences, instead of taking it as a live writable store. *Witnessed (a CLOSE that answers '00' with the fence owed would let the next OPEN I-O skip it, so a run unit that died over the
   file in between would leave its torn page 2 to that writer's statements, '30';
   `StoreCoherenceTests.A_refused_re_adoption_at_the_writers_close_is_30_and_the_next_writable_open_fences`).*
-- **Published record locks** are unchanged (2.2.1.8).
+- **Published record locks**: 2.2.1.8.
 
-**2.2.1.8 Where the locks live.** Nowhere new but one region. The region map of `HostRegionLocks` — the five Table 19 column
+**2.2.1.8 Where the locks live.** In the region map of `HostRegionLocks` — the five Table 19 column
 bytes at 2^62, the store mutex at 2^62 + 0x100, the lock-presence byte at 2^62 + 0x101, a sequential file's entry mutex at
 2^62 + 0x102 (2.2.2.4; `HostRegionLocks.EntryMutexByte`, a byte of the mutex's own lock file), the hashed record region at 2^62 + 2^60
-— stays, held through the connector's own handle (`HandleRegionLocks`: Windows `LockFileEx`, Linux OFD locks) or the lock files
-of `SidecarRegionLocks` on every other host, and the reason the Windows locks are harmless changes from "beyond
-`RecordFraming.MaxStoreBytes`" to "beyond 2^44, the format's largest file" (`PagedFile.FormatPages` pages of 4 096 bytes, which the comment on
-`HostRegionLocks` cites). **Not added: a transaction's locks.** The records a transaction changed and the unique alternate key values its
+— held through the connector's own handle (`HandleRegionLocks`: Windows `LockFileEx`, Linux OFD locks) or the lock files
+of `SidecarRegionLocks` on every other host, and the Windows locks are harmless because every one lies beyond 2^44, the format's largest file
+(`PagedFile.FormatPages` pages of 4 096 bytes, which the comment on
+`HostRegionLocks` cites). **A transaction's locks are not in the region.** The records a transaction changed and the unique alternate key values its
 changes freed are its HOLDINGS, pages of the file (the HOLDINGS tree, 2.2.1.10), not bytes of the region: a region lock dies
-with its holder's handle, and a holding must outlive it. The region keeps exactly today's kinds — the record
-identity a READ locks (under commit control too, §2023:12.4.5.9.4 GR4) and the explicit postures' locks — and `PhysicalFileTable`
-tables only those. **Added: the TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte per transaction id (`OwnerLivenessByte`
+with its holder's handle, and a holding must outlive it. The region's record locks are the record
+identity a READ locks (under commit control too, §2023:12.4.5.9.4 GR4) and the explicit postures' locks, and `PhysicalFileTable`
+tables only those. **The TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte per transaction id (`OwnerLivenessByte`
 = base + (id mod 2^60)), held EXCLUSIVELY through the owner's writable handle for the life of the transaction** (2.2.1.10): the
 operating environment releases it with the handle when the owner dies, and the lock-file host already deletes a dead holder's
 file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this transaction's owner alive" is one test of one
-byte on every host, by the same primitive and with the same liveness the record locks have. **Added for Windows: the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
+byte on every host, by the same primitive and with the same liveness the record locks have. **On Windows, the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
 number × 2^32), and the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
-for writing, 2.2.1.10 As built (3)). **Added for the sequential organization (2.2.2.4): the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, of a lock file in the lock directory (`EntryMutex`)** — so it exists whether or not the physical file does, which a byte of the file's region does not (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
+for writing, 2.2.1.10 As built (3)). **For the sequential organization (2.2.2.4), the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, of a lock file in the lock directory (`EntryMutex`)** — so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
 discipline for a reader on Linux, `RetryAttempt.HolderOutsideRunUnit` and the wait outside the mutex (`WaitOutsideStatement`)
-keep their code and their witnesses (`StoreCoherenceTests` holds the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
+have their witnesses (`StoreCoherenceTests` holds the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
 `SHARING WITH READ ONLY` or `ALL OTHER` writer makes every page write of a statement, the tree pages and page 2, inside the
 mutex and gives it back when the host refuses one, on the machine's region host and on the lock-file host; the file helpers every one of these tests uses (all three organizations, and the temp host path `Tmp` and the best-effort `TryDelete`), and the store-mutex probe, are written once, in
 `FileHarness`, which lives in `tests/_shared` and so reaches every test project, the Conformance witnesses included; only the store-mutex probe, which needs the runtime's internals, is that class's Unit-project half). The
-§2023:9.1.15 file lock is still the handle the store travels through, and every page read and write goes through
+§2023:9.1.15 file lock is the handle the store travels through, and every page read and write goes through
 that handle positionally (`RandomAccess`), so no second handle is ever taken.
 
 **2.2.1.9 The size limit, and the DOC-A.1-107 text.** *"The boundary of a
@@ -1722,18 +1646,17 @@ pages), and one that writes one more answers '30' while `OPEN INPUT` still reads
 `FenceRefused` program cases). A retirement that must write a page past the format's last is refused
 whatever promotion it serves, and the store is then the previous statement's. Through statements that is met at the
 OPEN's fence (a never-closed store whose adopted state owes a ledger page the format has no room for), while a CLOSE
-behind statements completes: each statement leaves its retirement the pages it released, and the bound-sized
-reservation that refused it is gone (measured: `PagedFileBoundaryTests`' close cases, a CLOSE behind the one statement
+behind statements completes: each statement leaves its retirement the pages it released, and no bound-sized
+reservation refuses it (measured: `PagedFileBoundaryTests`' close cases, a CLOSE behind the one statement
 that fits at every headroom and a CLOSE after statements spent every FREE page; no headroom made a CLOSE answer '30').
 A CLOSE whose page write the host refuses answers '30' (`KeyedClosePermanentErrorWitnessTests`).
-`RelativeConnector.HighestRelativeRecordNumber` keeps its value: the
-tree would hold 2^63 keys, but the number is the §2023:12.4.5.13 key item's domain, a determination that need not change with the
-format. The constant `RecordFraming.MaxStoreBytes`, `KeyedConnector.StoreHolds`, `RelativeStore.FramedBytesAfterPut` and
-`IndexedStore.RecordBytes` are deleted with the model that needed them. The store header's bytes stay the file's §2023:9.1.6 fixed
+`RelativeConnector.HighestRelativeRecordNumber` is not the format's limit: the
+tree would hold 2^63 keys, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
+format. The meta page's kind and key descriptors are the file's §2023:9.1.6 fixed
 file attributes (*"A physical file has several attributes that apply to the file at the time it is created and cannot be changed
-throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`
-as today (the read of two pages, not of a variable-length header), and `SequentialConnector`'s "a keyed store opened through a
-sequential description is not a conflict" keeps its answer through the same reader.
+throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`,
+and `SequentialConnector` asks the same reader whether the file is a keyed store: an OPEN I-O or EXTEND of one through a
+sequential description is the conflict '39', an OPEN INPUT is not validated.
 
 **2.2.1.10 APPLY COMMIT, COMMIT and ROLLBACK: per-run-unit transactions on the ledger.** The facility is built on the
 engine: the runtime half and the compiler
@@ -1751,7 +1674,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   rollback, that record would then be inconsistent with what was used by the other run unit"* — the record this run unit
   changed, not the other run unit's work. A ROLLBACK that discarded another run unit's completed statements, or a COMMIT that
   made another run unit's uncommitted changes permanent so its later ROLLBACK could not restore them, would contradict all
-  three. Where the words leave latitude the precedence of CLAUDE.md rule 1 was applied from sources: GnuCOBOL 3.2's
+  three. Where the words leave latitude, the surveyed implementations were read: GnuCOBOL 3.2's
   `cob_commit` and `cob_rollback` (`libcob/fileio.c` 6861-6883) only call `cob_file_unlock` on every open file — no file state
   is committed or restored, so GnuCOBOL has nothing on scope; Micro Focus (Fileshare, "Database Integrity" and "The COMMIT
   Statement", microfocus.com/documentation/reuze/60d/{fsdbse,lhpdf808}.htm) scopes a transaction to the
@@ -1885,15 +1808,15 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   generation, atomic under 2.2.1.6) that walks the UNDO tree once and re-applies every R before-image — a frame is written
   back under its identity with its OLD ordinals (the alternate trees' composite entries are rebuilt from the frame's
   ordinal vector, so the duplicate order of §2023:14.9.35.4 GR24 is the one at the last COMMIT; the release mint only ever
-  grows), an ABSENT marker deletes the record — and removes from the HOLDINGS tree every key the walk met, R and V alike
- , and the transaction's entry; then the region's record locks (its READ locks) are
+  grows), an ABSENT marker deletes the record — and removes from the HOLDINGS tree every key the walk met, R and V alike,
+  and the transaction's entry; then the region's record locks (its READ locks) are
   released (§2023:9.1.16: *"A ROLLBACK statement releases all record locks for files subject to commit and rollback"*), the kept
   handles of connectors closed since the last COMMIT are released, and the §2023:9.1.15 last sentence's case (a file not open at
   the previous commit and opened since) releases its file lock. No other connector can have changed a record the rollback
   restores, or taken a unique key value it re-inserts: each is a holding in the file (the next two bullets), and a holding is
   passed by no writer while its owner lives ('51') and by none after the owner's death without this rollback having run
   first, at that writer's own lock test or at its entry (the lock-test bullet) — and an INPUT
-  connector cannot change one. `ApplyUndo` therefore runs no uniqueness check and no lock test of its own, and a momentary
+  connector cannot change one. The rollback (`KeyedStore.RollBack`) therefore runs no uniqueness check and no lock test of its own, and a momentary
   double entry under a unique key inside the one statement (K1 restored under X before the transaction's own K2 with X is
   removed) is invisible, since the statement is atomic. A ROLLBACK needs no promotion: if its
   statement is lost to a power loss, the committed state still carries the transaction and the next writable statement or
@@ -1941,11 +1864,11 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   another, that would insert X answers '51' at the same point of its order as the record holding above (RETRY applies); the
   transaction's own connector holds it and proceeds. Without it the rollback's re-insertion of X beside a record another run
   unit wrote with X would leave two records under a unique key, a state no statement can create and every later
-  alternate-key check answers wrongly against (the review's scenario). The value holding is §2023:9.1.16's *"circumstances other
+  alternate-key check answers wrongly against. The value holding is §2023:9.1.16's *"circumstances other
   than a locked logical record that result in the return of a locked record status"*, which the implementor may specify;
   DOC-A.1-152 names it and the deleted-identity holding. Keys WITH DUPLICATES need no holding.
 - **The lock TEST, for every writer and every reader not IGNORING LOCK**. READ, WRITE, REWRITE and DELETE test
-  the region as today (the READ locks and the explicit postures) and, when page 2's holdings root is not empty, look the
+  the region (the READ locks and the explicit postures) and, when page 2's holdings root is not empty, look the
   identity up in the HOLDINGS tree — one lookup, h pages, hot — and, for a WRITE or REWRITE, each unique alternate key
   value they would insert, at DOC-A.1-104's point of their order. No entry: the identity is nobody's, and no rollback will
   ever touch it, because a rollback touches holdings only. An entry of this run unit's own transaction, through a connector
@@ -1961,7 +1884,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   is not assumed, since the holding is a page and the byte is the one lock consulted. A READ IGNORING LOCK tests nothing
   (§2023:14.9.30.4 GR12: it ignores a LIVE owner's lock), but it reads the file after the dead-owner step of its statement's entry,
   which a reader owes as a writer does ("The dead owner's rollback is every reader's too", below). An INPUT
-  connector's READ tests the region and the holdings alike (a '51' for a record a live transaction changed, as today's region
+  connector's READ tests the region and the holdings alike (a '51' for a record a live transaction changed, as a region
   lock gives it).
 - **The lock ceilings do not apply to the implicit commit posture.** DOC-A.1-154 and DOC-A.1-155 (255 per run unit and 15
   per connector, `RecordLockTable.RunUnitLockMax`/`ConnectorLockMax`, the standard's minima) stay for every explicit
@@ -2068,8 +1991,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   is subject to an active APPLY COMMIT clause."*) — in a `KeptFile`, the kept state KEYED BY THE PHYSICAL
   FILE it was kept on (the connector holds it in `KeyedConnector._kept`). The next
   COMMIT or ROLLBACK gives them back, and so does the run unit's end, after its implicit CLOSEs (§2023:9.1.18.5: *"In both cases
-  all file and record locks are then released"*; `FileRegistry.CloseAll`). The connector's own re-OPEN CARRIES THEM ON
- : the attachment stays the connector's, so the run unit's store and its transaction on the file are the
+  all file and record locks are then released"*; `FileRegistry.CloseAll`). The connector's own re-OPEN CARRIES THEM
+  ON: the attachment stays the connector's, so the run unit's store and its transaction on the file are the
   re-OPEN's, never a fresh store with no transaction; a re-OPEN that would take the same handle (the same share mode and
   write access) ADOPTS the kept one, with no instant in which the liveness byte or the file lock is free; one that takes
   another handle beside it moves the byte to the new handle inside the attach's store-mutex hold
@@ -2085,16 +2008,15 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   that writable handle under an INPUT re-OPEN is an INPUT opener that still owes its transaction's writes, and a host
   share mode cannot say so: on a host whose share modes are mandatory (Windows) `FileShare.Read`, the base posture of
   SHARING WITH READ ONLY (`FileLockPosture.OfSharingMode`), refuses every writer, so another run unit's OPEN that Table 19
-  admits beside an INPUT opener (SHARING WITH READ ONLY on INPUT, I-O or EXTEND) was refused '61' where the table says
+  admits beside an INPUT opener (SHARING WITH READ ONLY on INPUT, I-O or EXTEND) would be refused '61' where the table says
   '00', until the COMMIT or ROLLBACK. The root is the posture, not the re-OPEN: the share mode of a SHARING WITH READ ONLY
-  connector over-restricts there, and the lock between run units is Table 19 itself, which Windows now carries as columns
+  connector over-restricts there, and the lock between run units is Table 19 itself, which Windows carries as columns
   (`HandleColumnLockHost`, 2.2.1.8's byte map). So `FileConnector.Open` makes a second attempt, with
   `FileLockPosture.WhenOwedWritesAreAdmitted` (`FileShare.ReadWrite`), exactly when the first was refused by the host
   with the request's column HELD (Table 19 admitted it against every Wise Owl COBOL run unit) and another run unit's
   connector OWES WRITES: the re-OPEN INPUT of this very paragraph publishes it with its column (`FileConnector.OwesWrites`, from `KeyedConnector.WillTakeWritableHandle`: the
   OPEN is INPUT and `HandleAccess` is writable, the one expression `Lock` opens the handle by; `RunUnitFileLock.Amend`'s
-  `owesWrites`), and the second attempt asks `RunUnitFileLock.AnotherOwesWrites` (it had asked whether any
-  INPUT opener held a column, a proxy an unrelated reader satisfied); every request the table refuses is still refused, by the
+  `owesWrites`), and the second attempt asks `RunUnitFileLock.AnotherOwesWrites`; every request the table refuses is still refused, by the
   columns, and a program outside the protocol that holds the file for writing still refuses the READ ONLY request, whether or
   not a reader that owes nothing is open beside it. The end-to-end witness:
   `CommitRollbackRuntimeTests.An_input_opener_that_owes_its_transactions_writes_admits_what_Table_19_admits` (both
@@ -2228,7 +2150,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   any changes made to the files specified in all the active APPLY COMMIT clauses"*) commits its transaction wherever it is now
   named, and the ROLLBACK restores it. The kept file's identity cannot pass to the new one meanwhile, because
   the kept handle, or the descriptor of the column lock kept with it, keeps the kept file alive; where the host has no identity to
-  give, the path decides as before. On a host whose column locks are published by PATH (the sidecar host, macOS), the retired state's
+  give, the path decides. On a host whose column locks are published by PATH (the sidecar host, macOS), the retired state's
   column file stays published until the COMMIT and the OPEN of the file at the path is arbitrated against it as against any holder
   (§2023:9.1.15 cannot tell the files apart there). The registry's `KeyedConnector.KeptIsOfAnotherPath` (the ASSIGN USING case) stays a
   comparison of paths. Witnesses: `CommitRollbackRuntimeFileVerbTests.A_reopen_of_a_file_replaced_outside_the_run_unit_retires_what_the_close_kept`
@@ -2274,8 +2196,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   one diagnostic, COBOL4709; SR6 for a factory or instance definition is `OoEnvironmentRules`'. A bare word is file-name-1
   only when the element's own FILE-CONTROL selects it; a word that resolves to no data item but IS a file of a containing
   element is SR11's (a GLOBAL file) or SR1's (any other) violation, and so is a container's GLOBAL record area, written bare
-  or with its file-report-qualifier (SR11), found by `ScreenEnclosingFileOperand` from the files
-  `InheritStep.Seed` records in `InheritedGlobals.Files` before the unit binds, never an undefined data-name), and the claimed
+  or with its file-report-qualifier (SR11), found by `ScreenEnclosingFileOperand` through the unit's
+  `InheritedGlobals`, which `InheritStep.Seed` gives it before it binds, never an undefined data-name), and the claimed
   clauses' antecedent family (LOCK MODE, SAME, OPEN sharing, READ/REWRITE lock phrases, UNLOCK) refuses its forbidden
   shapes in its own right (COBOL2974). The run unit's half of the statements is `TransactionControl`: each element
   instance's activated clause is a PARTICIPANT whose emitted `__CommitItems` answers WHERE its data items are (the
@@ -2301,9 +2223,9 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   ROLLBACK statement's general rules, so in a SORT input or output procedure it raises EC-FLOW-ROLLBACK (§2023:14.9.36.4 GR2;
   every input-output statement on a file under commit control declares the condition, `StatementRaiseDeclarations.NodeKindRaises`); its
   own refusal is not told to the program, and `TransactionControl.HasStatusItem` is a question that stores nothing (the
-  refusal recorded whether a FILE STATUS item was told). The statement's
+  refusal records whether a FILE STATUS item was told). The statement's
   node carries the files of its own element's clause under commit control (`BoundCommitRollback.Files`, read from
-  `ApplyCommitModel.CommitControlledFiles`, the one statement of "a declined SEQUENTIAL operand is absent"), and they are
+  `ApplyCommitModel.Files`: every file the clause names, of any organization), and they are
   its I-O files (`IoStatements.IoFilesOf`), so EC-I-O checking for one of them raises EC-I-O-PERMANENT-ERROR through
   `__IoCheckEc` exactly as at any input-output statement; a refused file of ANOTHER element has no file description
   here, so its condition is declared with no file and only a directive naming no file enables it
@@ -2337,7 +2259,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   ordinary statement's fatal status), the `pb3338_ec_flow_apply_commit_under_*` goldens (the
   activation latch through compiled CALLs) and the `pb3338_apply_commit_*` goldens. Sequential files under APPLY COMMIT (§2023:9.1.18.2 admits *"any type of file on a mass
   storage device"*) are the sequential journal's (2.2.2): the sequential organization has no ledger, and its commit facility is a separate design
-  that must give a sequential transaction the same scope — 2.2.2, the transaction journal.
+  that gives a sequential transaction the same scope — 2.2.2, the transaction journal.
 
 **2.2.1.11 Performance targets, and how a test measures them without a clock.** `PagedFile` counts its page reads, page
 writes and syncs (`PagedFile.Counters`, cumulative: a witness takes the difference across a statement), and every witness asserts COUNTS, because a wall-clock test is a flake
@@ -2388,7 +2310,7 @@ meeting another run unit's lock ('51', a RETRY of three attempts, and a RETRY th
 `src/WiseOwl.Cobol.Runtime/IO/Store/` is the ONLY code under
 `Runtime/IO` that calls `RandomAccess.Read`/`Write`/`GetLength`/`SetLength` on a keyed handle, it never reads or writes
 more than one page per call, and `ArrayPool<byte>.Shared.Rent` with a file-length argument appears nowhere under
-`Runtime/IO` (the shape the deleted `ReadImage` had); (e) **a transaction costs its own records only** — a run unit's ROLLBACK after
+`Runtime/IO`; (e) **a transaction costs its own records only** — a run unit's ROLLBACK after
 m changed records writes ≤ m × ((k + 1) × d) + the HOLDINGS pages its entries sit on + the statement's own bookkeeping
 (the ROLLBACK row above) and leaves every record of another run unit byte-identical; a COMMIT reads its UNDO tree once.
 Witnesses (a) to (c) are `tests/WiseOwl.Cobol.Tests.Unit/Store/
@@ -2396,9 +2318,9 @@ KeyedStorePerformanceWitnessTests.cs` (one class per file shape for the statemen
 an in-memory page array per physical file, so a load costs no host I/O and the counts are the same on every host); (e) needs
 the transaction runtime and is `KeyedStoreStatementWitnessTests.A_transaction_costs_its_own_records_only` (40 records rolled back write 30 pages at d = 2 with no alternate key and 104 under two, and the COMMIT after them reads
 its one-page UNDO tree once, 7 and 9 pages in all). For the
-record, the prototype's wall-clock arithmetic: a million-record sequential relative load is about 6 page writes a statement at
-8 µs, some 50 s of I/O before the tree's own work; the same load through today's `ALL OTHER` path is 10^6 × O(file) and does
-not finish.
+record, the wall-clock arithmetic: a million-record sequential relative load is about 6 page writes a statement at
+8 µs, some 50 s of I/O before the tree's own work; a store that rewrote the whole file at every statement would need
+10^6 × O(file) and not finish.
 
 **2.2.1.12 The format's invariants and the scenarios that exercise them.** `PagedFile` is written over an `IPageMedium` — the
 production medium is `RandomAccess` on the connector's `SafeFileHandle`; the test medium is an in-memory page array that
@@ -2479,9 +2401,10 @@ refusal scenario is deterministic and runs on every host without a VM:
   with the rejected ledger's pages in the FREE tree after the fence; '30' at the OPEN for both committed slots torn; for the
   INPUT-then-writable row, the reader's statements walk the committed tree until the writer's fence lands and page 2's tree
   from then on, never the rejected tree; and in the transaction column, after the adoption, every before-image
-  of the dead owner re-applied by the first writable statement — an OPEN's R6 step 5 or a live run unit's coherent entry,
+  of the dead owner re-applied by the first entry — an OPEN's R6 step 5, a live run unit's coherent entry, or a reader's
+  OPEN, which settles the dead owner through a writable handle of its own (2.2.1.10) —
   whichever comes first (the third-run-unit row: by the live holder's next statement if it comes before the OPEN, else by
-  the OPEN, with the live holder's own records untouched either way) — and left in place by an INPUT OPEN — with the file
+  the OPEN, with the live holder's own records untouched either way) — with the file
   reading back a consistent tree in every cell, and every writable-handle cell ending with the committed meta (the
   fence's slot) and page 2 naming the adopted state (the other committed slot holds the meta the fence superseded);
 - the statement's atomicity: a medium that refuses the n-th write of a statement leaves the file at the previous statement
@@ -2519,8 +2442,8 @@ refusal scenario is deterministic and runs on every host without a VM:
   commit control and live with the file open, WRITEs K5 → the entry rolls A back first, so K5 exists again with X and the
   WRITE answers '22'; B WRITEs K7 with X → '22'; B READs K5 → the record as at A's last COMMIT; the same with A's REWRITE of
   K1's unique key X → Y and B's WRITE of K2 with X ('22' after the rollback, not '00'); an INPUT connector of a third run unit
-  reading between A's death and B's statement finds K5 absent (the file as it stands) and after B's statement present; and
-  a WRITE of B's that found no dead transaction (A's byte held, A alive and idle) answers '51' as before;
+  entering between A's death and B's statement rolls A back first and finds K5 present; and
+  a WRITE of B's that found no dead transaction (A's byte held, A alive and idle) answers '51';
 - the holder's death at every point of another statement: the same A (DELETE K5, unique value X, idle) is
   killed, in turn, after B's entry probe found it alive, after B's region test, after B's holdings lookup, after B's claim,
   between two of B's page writes and after B's page 2 — the test lock host releasing A's byte at exactly that point — for
@@ -2528,62 +2451,45 @@ refusal scenario is deterministic and runs on every host without a VM:
   next entry rolls A back, and B's RETRY then answers '22'), never '00'; K5 reads back as at A's last COMMIT in every case;
   and no record B wrote is ever overwritten by A's rollback (B's WRITE K9, unrelated, in every window: '00' and present
   afterwards). A holds nothing in the region but its liveness byte (its K5 and X locks are holdings, 2.2.1.10), so the
-  region's release order plays no part (2.2.1.17's round-4 table);
+  region's release order plays no part (2.2.1.17's table of a holder's death);
 
-**2.2.1.13 What the design deletes and what it keeps (CLAUDE.md rule 4: no wrapper, no shim, no reader of the old format).**
-Deleted with their callers: `RecordFraming.ComposeStore`, `DecodeStore`, `DecodeHeader`/`WriteHeader`'s store-level form,
-`ReadHeader`'s stream walk (replaced by the meta-page reads), `GapTag`/`GapBytes`/`EncodeGap`, `ImageMedium`,
-`MaxStoreBytes`, `HeaderBytes`, `OrdinalSlots`, `FrameBytes(StoredFrame)` and the boundary arithmetic; `KeyedConnector.Load`,
-`Persist`, `PersistIfChanged`, `PersistIsReachable`, `ReadImage`, `ReadThroughAreas`, `WriteThroughAreas`, `ReadAt`,
-`ReadGeneration`, `Reload`, `Fill`, `PersistFrames`, `ReleaseMint`, `StoreHolds`, `_storeHeaderBytes`, `HostFaultObserver` and
-`HostFaultPoint`; `KeyedStore.Version`/`PersistedVersion`/`Generation`/`VersionAtEntry`; `RelativeStore` and `IndexedStore` as
-in-memory record maps (their names may survive as the two tree-handle views, their maps may not); `KeyedStoreTable` as the
-store of records; `KeyedConnector._coherent`'s derivation from `HostFile.AdmitsAnotherWriter` — the keyed connector
-asks `AdmitsAnotherRunUnit` (2.2.1.7), a new predicate beside the old one. `AdmitsAnotherWriter` itself STAYS:
-its four callers outside the keyed store — `HostFile.OpenConnectorWriteStream` (the unbuffered shared append stream),
-`EnsureReaderCoherent` (the reader's re-seek), `ReleaseRecord`'s ordinal (counted off the medium) and the
-EXTEND's mint seed — ask exactly "may another WRITER exist", the sequential organization's question.
+**2.2.1.13 The coherence predicate, the codecs and the page cache.** The keyed connector's coherence
+(`StoreHandle.Coherent`) asks `HostFile.AdmitsAnotherRunUnit` (2.2.1.7). `HostFile.AdmitsAnotherWriter` is the sequential
+organization's question, "may another WRITER exist": `HostFile.OpenConnectorWriteStream` (the unbuffered shared append stream),
+`EnsureReaderCoherent` (the reader's re-seek), `ReleaseRecord`'s ordinal (counted off the medium), the
+EXTEND's mint seed and the journal's lock tests (2.2.2.4) ask it.
 `SequentialConnector.ReleaseRecord`'s per-record flush is NOT among them: it asks `AdmitsAnotherRunUnit`, because the INPUT reader §2023:9.1.15 GR2 admits beside a `SHARING WITH READ ONLY`
 writer must find in the physical file every record a WRITE answered '00' for (§2023:14.9.51.4 GR12), exactly as it does beside
 a RELATIVE writer; a flush per record for such a writer is the price of that, and `SHARING WITH NO OTHER` keeps its
 buffered load. The rule is a
 property of the ENGINE, not of the posture: a per-statement-writing engine must serialize against any other run unit, a
 streaming writer only against another writer (its append position); so the predicate each connector asks follows the engine
-it drives, and the whole-store engine has no caller. The key descriptor codec moved from `RecordFraming` to
-`MetaPage`, the one format that records a key, and `StoreFormat` with it. Kept, unchanged in contract: the frame codec (`EncodeFrameHead`, `ReadFrame`,
-`ReadStreamFrame`, `CountFrames`, `StreamFramingParses`, `IFrameMedium`, `StoredFrame`, `FrameHead`, the extent-table codec —
-the sequential connector and `CobolSort` use them), `FixedFileAttributes` and its comparison, the region map and every lock
-class, `PhysicalFileTable`, `StoreStatement`'s shape (`BeginStatement`/`Dispose`), `FileRegistry`'s statement
-wrapping, every status the organizations answer and the order they answer it in (DOC-A.1-104). The input-output areas of
+it drives. The key descriptor codec is `MetaPage`'s, the one format that records a key, and so is `StoreFormat`. The frame codec
+(`EncodeFrameHead`, `ReadFrame`, `ReadStreamFrame`, `CountFrames`, `StreamFramingParses`, `IFrameMedium`, `StoredFrame`,
+`FrameHead`, the extent-table codec) is `RecordFraming`'s, shared with the sequential connector and `CobolSort`. The input-output areas of
 §2023:12.4.5.14.3 GR1 (*"If the RESERVE clause is specified, the number of input-output areas allocated is equal to the value of
-integer-1"*) become the page cache's floor: the cache for a physical file holds at least the attached connectors' areas (one
+integer-1"*) are the page cache's floor: the cache for a physical file holds at least the attached connectors' areas (one
 page each) and at least the engine's working set (d + 3 pages), with the run unit's default of 256 pages (1 MiB) above both; a
 RESERVE larger than the default enlarges the cache, and `IoAreaSizing.InputOutputAreaBuffer` sizes it in the one place it sizes
-today.
+every connector's areas.
 
-**2.2.1.14 Where the engine lives.** The page layer and the ledger over `IPageMedium`, with the
-crash matrix: `src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`, `MetaPage`, `PageHeader`, `PagePointer`,
-`Ledger`, `HandlePageMedium`, with the values its meta page records (`FixedFileAttributes`, `KeySegment`); it uses the host
-adapter `IO/Host/` and no type of `IO/` itself — and the simulator and its cases under `tests/WiseOwl.Cobol.Tests.Unit/Store/`. The B+ tree over it:
+**2.2.1.14 Where the engine lives.** The page layer and the ledger over `IPageMedium`:
+`src/WiseOwl.Cobol.Runtime/IO/Store/` — `PagedFile`, `MetaPage`, `PageHeader`, `PagePointer`,
+`Ledger`, `HandlePageMedium`, `PageCache`, `RunUnitPageMedium`, with the values its meta page records (`FixedFileAttributes`,
+`KeySegment`); it uses the host
+adapter `IO/Host/` and no type of `IO/` itself — with the simulator and its cases (the crash
+matrix) under `tests/WiseOwl.Cobol.Tests.Unit/Store/`. The B+ tree over it:
 `BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNodeCodec`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
-set the FREE tree, and its model, shape and crash cases beside the page layer's. RELATIVE on the engine (its connector, its tests, the
-relative halves of DOC-A.1-107 and of DOC-A.1-75, and the coherence
-condition of 2.2.1.7: `AdmitsAnotherRunUnit` with the mutex for every mode but NO OTHER, so a READ ONLY relative writer is never
-without a mutex beside the INPUT reader Table 19 admits): `RelativeConnector`
-over `RelativeStore` in `KeyedStore.cs`, `Store/PageCache`, `Store/RunUnitPageMedium`, `StoreStatus.Boundary`,
-`KeyedConnector.CoherentUnder`/`EnterStore`/`CompleteStore`/`InStoreMutex`, and the connector-level crash, refusal and interleaving cases in
-`tests/WiseOwl.Cobol.Tests.Unit/RelativeEngineTests.cs` over `PageMediumObserver`. INDEXED on the engine
-(the trees, the ordinals, the collations, the indexed half of DOC-A.1-107, and the
-keyed lifecycle written ONCE): `IndexedConnector` over `IndexedStore` in `KeyedStore.cs`, the
-engine handle `KeyedStore` both stores derive from, with `KeyedStore.Change` the one multi-tree statement and
-`PageMediumObserver` the one fault seam; `KeyedConnector.OpenCore`/`CloseCore`/`Attach`/`Detach`/`FormatHolds`; no connector reaches a
-whole-store model; the connector-level cases in `tests/WiseOwl.Cobol.Tests.Unit/IndexedEngineTests.cs`. Page-granular coherence:
-`StoreTable`, `IO/KeyedStore.cs`, a reader's entry through a shared
-mutex, `PagedFile.Enter(exclusive)`, and the reader's re-adoption under the mutex, `KeyedConnector.Detach`; the rest of
-DOC-A.1-75; the whole-store ban; the connector-level coherence cases in
-`tests/WiseOwl.Cobol.Tests.Unit/StoreCoherenceTests.cs`. The performance
-witnesses (a) to (d) of 2.2.1.11. The transactions, COMMIT and ROLLBACK in the runtime, with their locks and
-witness (e). The compiler's APPLY COMMIT.
+set the FREE tree, and its model, shape and crash cases beside the page layer's. The two organizations: `RelativeConnector`
+over `RelativeStore` and `IndexedConnector` over `IndexedStore`, both stores in `IO/KeyedStore.cs` over the
+engine handle `KeyedStore`, with `KeyedStore.Change` the one multi-tree statement and
+`PageMediumObserver` the one fault seam. The keyed lifecycle is written ONCE, in `KeyedConnector`
+(`OpenCore`/`CloseCore`/`Attach`/`Detach`/`BeginStatement`/`InStoreMutex`), over the handle's `StoreHandle.Coherent`. The connector-level
+crash, refusal and interleaving cases are
+`tests/WiseOwl.Cobol.Tests.Unit/RelativeEngineTests.cs` and `tests/WiseOwl.Cobol.Tests.Unit/IndexedEngineTests.cs`, over `PageMediumObserver`. Page-granular coherence:
+`StoreTable`, `KeyedStore`, a reader's entry through a shared
+mutex, `PagedFile.Enter(exclusive)`, and the reader's re-adoption under the mutex, `KeyedConnector.Detach`, with the connector-level coherence cases in
+`tests/WiseOwl.Cobol.Tests.Unit/StoreCoherenceTests.cs`.
 
 **2.2.1.15 Who writes what, who reads what.** Every persistent structure of the
 format and every in-memory state the rules depend on, its writers (the rule, the moment, the mutex) and its readers (and what
@@ -2597,7 +2503,7 @@ writer no reader expects, is a design defect.
 | **`generation`** (in page 2 and the slots) | Each completed statement: its claim; the fence: G + 4 097; a promotion copies it. | 2.2.1.7's comparison with the generation last seen; R6's classification; R3's stamps are drawn from it. Relies on: R2's ceiling (no history claims above its base + 4 096) and the fence (every history starts above the superseded one), so no (page, generation) pair repeats. |
 | **`stamp mint`** (page 2 only) | The claim of every changing statement under the mutex, before its first page write: one above the highest of the generation last seen, the mint and the store's own last claim (a NO OTHER connector's claim is the memory alone); the completion and every promotion copy the claimed value. | 2.2.1.7 at every coherent writer's entry (a mint above the generation last seen means a dead or refused attempt stamped pages under it; the next claim goes above). Relies on: the claim landing before any page carries its stamp (the write order within one statement, under the mutex), and the memory keeping a refused claim for the connector that made it. |
 | **PROMOTING** (page 2's flags bit 0) | Set by a promotion's claim; cleared by its retirement's page 2 (R5), by a COMMIT's reversal statement (which IS that COMMIT's retirement) or by an unwind (an unlanded COMMIT's claim). | 2.2.1.7 at every coherent writer's entry and R6 at OPEN (set under a free mutex = the promoter died or was refused: both slots are read; landed → completed, unlanded → run again or, for a COMMIT, unwound). Relies on: the promoter holding the mutex from the claim to the retirement's page 2 while it runs, so nobody else wrote page 2 in between; a promoter that answered '30' released it with the flag set, and the slots say what it had done — a COMMIT refused at its sync 2 reverses before it releases, so a flag beside a landed slot is never an unacknowledged COMMIT's. |
-| **`committing`** (page 2 and the slots; round 4's self-attack) | A COMMIT's claim sets it to the transaction's id; the slot write carries it; the fence's claim copies the adopted C's (0 for an adopted W); the retirement that removes the entry clears it; a reversal clears it; an unwind clears it; every other page 2 copies it as read (0 in the steady state). | R5's restart rule and R6 step 4 (an unlanded COMMIT's claim is unwound; a landed one's retirement removes the entry it names). Relies on: it is meaningful only in a committed slot — in page 2 it is a claim — and an entry whose owner is dead is rolled back unless the committed slot names it, which the restart resolves before the dead-owner step probes anything. |
+| **`committing`** (page 2 and the slots) | A COMMIT's claim sets it to the transaction's id; the slot write carries it; the fence's claim copies the adopted C's (0 for an adopted W); the retirement that removes the entry clears it; a reversal clears it; an unwind clears it; every other page 2 copies it as read (0 in the steady state). | R5's restart rule and R6 step 4 (an unlanded COMMIT's claim is unwound; a landed one's retirement removes the entry it names). Relies on: it is meaningful only in a committed slot — in page 2 it is a claim — and an entry whose owner is dead is rolled back unless the committed slot names it, which the restart resolves before the dead-owner step probes anything. |
 | **The UNACKNOWLEDGED mark** (in the run unit's memory, per physical file) | Set by a COMMIT whose sync 2 was refused and whose reversal was then refused too (a page write or its promotion's sync); cleared by the first promotion of this run unit on the file whose sync lands. | This run unit's ROLLBACK (item 8's, or the termination path's): the reversal again if page 2 still carries the entry under the flag, then a promotion of page 2, the answer by its sync; '30' when the entry is gone and this run unit did not remove it. Relies on: the operating environment holding the COMMIT's slot as C until a higher slot lands, so a successful sync of any descendant of the reversed state settles the medium on the rollback. |
 | **`committed generation`** (the base) | A promotion sets it to its generation in the slot; the retirement copies the promotion's generation into page 2; every later statement copies page 2's. | R6 (DESCENDANT = base equals G); the ledger's meaning (pages allocated since the base). |
 | **`release mint`, `transaction mint`** | The CLAIM of the statement that mints an ordinal or begins a transaction (in the store's memory; on page 2 under the mutex, before its first page write) and its completion; promotions copy them. | WRITE/REWRITE (the next ordinal), the first change under commit control (the next transaction id, DRAWN by taking its byte; a held byte is skipped). A rejected history's values are discarded with it: an ordinal re-minted orders only the live tree; a transaction id is never written without its byte having been taken first, so a stranger's held byte is skipped, never contended. |
@@ -2609,8 +2515,8 @@ writer no reader expects, is a design defect.
 | **The TRANSACTIONS tree and the UNDO trees** (an UNDO tree: (kind, identity) → R: the before-image; V: the entry alone) | The first WRITE/REWRITE/DELETE of a run unit under commit control on the file (the entry), each later such statement (the before-image under R unless present, a V entry per unique value freed, in the same statement as the change), COMMIT (its promotion's retirement walks the UNDO tree, removes the entry and the holdings the walk listed, and releases the UNDO pages, after the slot write that decided it; a reversal does the same but re-applies the images), ROLLBACK and the dead-owner rollback (the same walk: the R images re-applied, every key removed from the HOLDINGS tree, the entry removed) — all ordinary statements under R1-R3. | ROLLBACK, COMMIT's retirement and the dead-owner step at every writable connector's coherent entry and at R6 step 5 (which transactions exist, whose owner is dead by the liveness byte; read only when page 2's transactions root is not empty; the walk is the ONE enumeration of a transaction's holdings). Relies on: a before-image exists for every change that completed (same statement); every identity and unique value a rollback restores or frees is an entry here AND a holding in the file (the next row), so no writer passes it while the owner lives and none after its death without the rollback running first, and nothing is left in the HOLDINGS tree once the walk has run. |
 | **The HOLDINGS tree**: (kind R record identity / V unique key value, ordered by the file's key orders: `HoldingsKeyOrder`) → transaction id — the file's INDEX, by identity, of every open transaction's UNDO entries | The statement that changes a record under commit control (its identity and every unique value it frees, in the same statement as the change and the UNDO entries with the same keys); COMMIT's retirement, ROLLBACK, a reversal and the dead-owner rollback remove the keys their UNDO walk listed, in their statement. Path-copied like every tree; its root in the meta page. Invariant: its key set = the union of the UNDO trees' key sets after every statement. | The lock test of READ (not IGNORING LOCK), WRITE, REWRITE and DELETE of every connector, under the mutex, when page 2's holdings root is not empty: own transaction → proceed; another's → its owner's byte probed at the test ('51' held; free → rolled back there, then the test again). Never enumerated by transaction: it has no such index, and needs none. Relies on: a holding is written by the same statement as the change it protects and the UNDO entry that lists it, and is removed only by the walk that restores or commits it — so the set of identities a rollback touches IS the set the test refuses, whatever the operating environment did with the owner's handle, and a holding never outlives its transaction (the leak, and the endless rollback of an entry-less transaction it caused at the next lock test). |
 | **The transaction-liveness byte** (2^62 + 2^61 + id mod 2^60) | Taken exclusively through the owner's writable handle when the transaction is DRAWN — before its id is claimed and before the entry is written, in the same statement; kept with the handle a CLOSE under commit control keeps, and moved by the connector's re-OPEN to its own handle inside the attach's mutex hold (shared on a handle that cannot hold it exclusively; 2.2.1.10 As built (3)); a held byte is skipped and the next id tried; given back at COMMIT after the entry's removal and its promotion, at ROLLBACK after its statement, by a first change refused before its page 2 (no entry carries the id), and by the operating environment when the owner dies. | The dead-owner step (every writable coherent entry, R6 step 5), the lock test that meets another transaction's holding, the drawing of an id and `CloseAll` (held = alive; a run unit probes only other run units' transactions). Relies on: a transaction visible in the tree has its byte held by a live owner or by nobody, never by a stranger — the byte was taken before the id was claimed or written, and a held byte is never drawn. |
-| **The record-lock region** (2^62 + 2^60; a record identity) | READ under automatic locking (the commit posture's READ locks included); the explicit postures as today; released by UNLOCK/CLOSE for explicit postures and ONLY by COMMIT, ROLLBACK and termination for the commit posture; published through the holder's handle. A change under commit control publishes nothing here: its lock is its holding (the row above). | READ, REWRITE, DELETE and (new) WRITE of every other connector, at DOC-A.1-104's point of their order, beside the HOLDINGS lookup; `IGNORING LOCK` bypasses both for READ. No ceiling for the commit posture's READ locks (DOC-A.1-154/155). Relies on: nothing a rollback restores is protected here, so a lock lost with a dead handle protects nothing that outlives it. |
-| **The store mutex and the Table 19 column bytes** | Unchanged: taken for every statement and the OPEN of a coherent connector, exclusive through a writable handle and shared through a reader's. | The same. |
+| **The record-lock region** (2^62 + 2^60; a record identity) | READ under automatic locking (the commit posture's READ locks included); the explicit postures; released by UNLOCK/CLOSE for explicit postures and ONLY by COMMIT, ROLLBACK and termination for the commit posture; published through the holder's handle. A change under commit control publishes nothing here: its lock is its holding (the row above). | READ, REWRITE, DELETE and WRITE of every other connector, at DOC-A.1-104's point of their order, beside the HOLDINGS lookup; `IGNORING LOCK` bypasses both for READ. No ceiling for the commit posture's READ locks (DOC-A.1-154/155). Relies on: nothing a rollback restores is protected here, so a lock lost with a dead handle protects nothing that outlives it. |
+| **The store mutex and the Table 19 column bytes** | Taken for every statement and the OPEN of a coherent connector, exclusive through a writable handle and shared through a reader's. | The same. |
 | **The page cache, the generation last seen and the store's own last claim** (in memory, one `KeyedStore` per physical file per run unit) | The cache: filled by reads, DROPPED by 2.2.1.7 when page 2's `generation` changed; the generation and mints last seen: set at OPEN (page 2's, adopted or not) and at every adoption of page 2 and every own statement; the own last claim and the mints it advanced: recorded at the claim, whether or not the statement completes. | Every statement of every connector of the run unit on that file; every page 2 the store writes is written from this memory. Relies on: within the run unit there is one store, so a sibling's change is visible instantly, and a refused statement's claim is remembered by the store that made it until the store is detached — after which page 2, written from the memory by the CLOSE's promotion, carries it. |
 
 **2.2.1.16 Every crash point.** For each path that writes, a process death BEFORE and
@@ -2712,7 +2618,7 @@ unit exists. Two connectors of ONE run unit share one `KeyedStore` and are seria
 | B's COMMIT gives its byte back ∥ A's dead-owner step | B removes the entry (statement) and promotes before releasing the byte | A never sees an entry with a free byte for a live B |
 | A's writable OPEN ∥ B's writable OPEN (recovery ∥ recovery) | the exclusive mutex | the second R6 reads the slots and page 2 fresh under the mutex: C = the first's fence F, W = its retirement (a DESCENDANT); it adopts and fences again at F + 4 097 (harmless) |
 | A's writable OPEN ∥ B's INPUT OPEN of a crashed file | shared vs exclusive | B before A: B adopts C in memory and follows page 2 from A's fence claim (generation F = the same tree), never the rejected tree; A before B: B reads A's fenced state |
-| A's lock test (READ, WRITE, REWRITE, DELETE) ∥ B's lock publication | the record-lock region, publish-then-test (unchanged) | '51' with RETRY outside the statement, as today |
+| A's lock test (READ, WRITE, REWRITE, DELETE) ∥ B's lock publication | the record-lock region, publish-then-test | '51' with RETRY outside the statement |
 | Both run units' statements ∥ page 2's fields | the mutex | a `generation` change is a complete tree (adopt); a `stamp mint` change alone is a dead or refused attempt (claim above, keep the cache); PROMOTING is a dead or refused promotion (resolve it by the slots and `committing`: complete, run again or unwind); an INPUT connector acts on `generation` only |
 
 **A lock holder's death at every point of ANOTHER run unit's statement.** B owns a
@@ -2772,31 +2678,29 @@ any later crash — an answer the medium can later contradict is a defect.
 The one determination the tables surface that the standard does not settle (a COMMIT over several files, one refused) is
 written at the COMMIT bullet; the owner chose per file (kb/Work PB3454).
 
-**2.2.1.19 The engine has a second client: the message store, and the statement core both clients share (DESIGN-communication-facility.md §8).** The engine's one client was `KeyedStore`, behind a file connector. The message control
-system's store (`mcs.store`, DESIGN-communication-facility.md §6) is a second client with no connector, no record frames, no FD and no
-transactions, and it takes the engine whole (pages, ledger, shadow-paged statement, adoption rule R6) with five changes and no
-second path:
+**2.2.1.19 The engine has a second client: the message store, and the statement core both clients share (DESIGN-communication-facility.md §8).** The first client is `KeyedStore`, behind a file connector. The message control
+system's store (`mcs.store`, DESIGN-communication-facility.md §6) is the second, with no connector, no record frames, no FD and no
+transactions, and it takes the engine whole (pages, ledger, shadow-paged statement, adoption rule R6), with no
+second path. Five things serve both:
 - **The store KIND.** The meta page's organization byte (offset 40) is the store's `StoreKind`: `R` and `I` (a file of §2023:9.1.6's
   organizations, whose `FixedFileAttributes` the meta records) and `M`, the message store, which has none. `PagedFile.Create` takes a
   `StoreKind`; `MetaPage` carries it in place of the attributes. An `M` page writes `M`, record type `F`, the minimum (42) and maximum
   (46) record sizes 0 and the key count (50) 0, so it has no key descriptors and no alternate roots; `MetaPage.Decode` reads `M` with
-  any other value in those four fields as a slot that does not validate (null), as an unknown organization byte always was. The
+  any other value in those four fields as a slot that does not validate (null), as it reads an unknown organization byte. The
   work slot's classification (R6) treats a different kind as FOREIGN, as it treats conflicting attributes. `MetaPage.Describes`
   answers `StoreFormat.Message` for a committed `M` slot (a keyed OPEN reads it as a conflict, a sequential I-O or EXTEND OPEN as a paged store), so a RELATIVE or INDEXED OPEN of it other than OUTPUT, and a sequential OPEN I-O or EXTEND, answer '39' (§2023:14.9.27.4 GR10's conflict); a sequential
   OPEN INPUT reads bytes and OPEN OUTPUT replaces the file; `PagedFile.Open(..., messageStore:)` adopts only a store of its own family and answers '30', writing nothing, for the other
-  (a keyed file someone put at `mcs.store`; the MCS answers it 92 until `cobol mcs reset`). No format version change: a build before
-  this one decodes an `M` slot as no slot, finds the magic and answers '30' (`StoreFormat.Damaged`).
+  (a keyed file someone put at `mcs.store`; the MCS answers it 92 until `cobol mcs reset`).
 - **The statement core.** `Store/StatementLanding.Complete(file, trees, ordinals, drawnTransaction, addition)` is the
   transaction-free half of a changing statement: it sizes the statement
   (`StatementBound.Of`), begins it (`PagedFile.Begin`, the caller's entry already made), flushes every tree and sets its root,
   completes it with page 2 last, and discards every pending edit on any refusal; it answers `Ok` only when the statement landed.
   `TreeChange` and `Edit` live beside it. `KeyedStore.Change` keeps its transaction steps (the draw, the HOLDINGS addition, the
   give-back; the addition is an `IStatementAddition`, so the core knows no transaction) and calls the core for the rest: one sequence
-  for both clients. (The name is `StatementLanding`, not the `StoreStatement` the first draft of the message-store design gave it:
-  `StoreStatement` is already the connector's hold on the store mutex.)
+  for both clients. (`StoreStatement` is another thing: the connector's hold on the store mutex.)
 - **One medium seam.** `Store/PageMediumObserver` is the per-flow wrapper of the medium every client opens its store through
   (`Observe`, read by `KeyedStore`'s constructor and by the message store's), the one seam the fault-injecting media
-  (`DyingPageMedium`, `RefusingPageMedium`) reach both clients through; it replaced `KeyedStore.MediumObserver`, and no alias stays.
+  (`DyingPageMedium`, `RefusingPageMedium`) reach both clients through.
 - **The mutex's answer.** `HostRegionLocks.HoldStoreMutex` returns the `RegionLockResult`: a keyed connector reads anything but `Ok`
   as "no protection" (DOC-A.1-75), and the message store reads `Unavailable` as status 92. Still the one way the mutex is taken.
 - **A presence byte.** `HostRegionLocks.McsPresenceByte` (`RegionBase + 0x103`), held shared by every open message store session and
@@ -2863,7 +2767,7 @@ file and its locks and says nothing of the connector's open mode), and when a de
 (2.2.1.10's survey: at the first contending access, Micro Focus; retained until backout, IBM; GnuCOBOL has no commit control).
 
 **2.2.2.2 What a sequential file's changes are — the whole list, and the composition derived from their ORDER.** A
-sequential connector changes a physical file in exactly five ways, each a verb arm of `SequentialConnector` today: (a) a
+sequential connector changes a physical file in exactly five ways, each a verb arm of `SequentialConnector`: (a) a
 WRITE under OPEN OUTPUT or EXTEND APPENDS bytes at the end — a fixed-width block, a length-framed VARYING frame, a delimited
 line, or the print-control stream's record with its line ends, form feeds and LINAGE margins (`WriteRecord`,
 `WriteAdvancingRecord`, through `ReleaseRecord`); (b) a REWRITE under OPEN I-O OVERWRITES one record IN PLACE and at its own
@@ -2926,9 +2830,9 @@ which that L would not count, so a rollback truncating to it would cut the first
 first append, under the lock test that found no other live transaction, L is the committed length and nothing of anyone
 else's can lie at or past it; a transaction that never appends has no L and never truncates; the model's interleavings
 hold both cases (2.2.2.12). A READ not IGNORING LOCK of a held ordinal, and a
-REWRITE of one, answer '51' as today's region lock answers them. **(ALL):** a REPLACED transaction holds every byte: another
+REWRITE of one, answer '51' as a region lock answers them. **(ALL):** a REPLACED transaction holds every byte: another
 run unit's writable OPEN of the file answers '61' until the COMMIT or ROLLBACK, and an OPEN OUTPUT or a DELETE FILE by anyone
-also needs no other connector's handle on the file (Table 19's OUTPUT rows and DOC-A.1-75's exclusive request, as today),
+also needs no other connector's handle on the file (Table 19's OUTPUT rows and DOC-A.1-75's exclusive request),
 which is what lets a capture copy the file with no one writing it (invariant I4 of the model). The transaction's READ locks
 (the implicit AUTOMATIC posture's, §2023:12.4.5.9.4 GR4, on records a covered I-O connector READ) stay region locks as in 2.2.1.10,
 released by COMMIT, ROLLBACK and termination. **The lock test** of READ (not IGNORING LOCK), WRITE and REWRITE, at
@@ -2938,7 +2842,7 @@ the file's open journals (2.2.2.4): this run unit's own transaction through a co
 transaction's holdings — another run unit's, or this run unit's through an uncovered connector — are READ FROM ITS JOURNAL
 (the journal of a live transaction is readable; its holder is not) and its owner's HOLDER is probed AT THE TEST: held, '51'
 (RETRY applies); free, the owner died and the transaction is settled THERE (2.2.2.8), under the entry mutex the tester takes
-for it, before the tester's own change, and the statement's conditions are evaluated again. The reasoning is 2.2.1.10's, unchanged: no probe closes a window between itself and a test of a different lock, so the holding and the
+for it, before the tester's own change, and the statement's conditions are evaluated again. The reasoning is 2.2.1.10's: no probe closes a window between itself and a test of a different lock, so the holding and the
 liveness probe are read in the same step, and the holding is a durable record, never a region byte the operating environment
 releases with a dead handle. A WRITE's first change — the test, the drawing of the journal, the reading of L and its record
 — runs under the entry mutex as ONE step, so no other transaction begins on the file between the test and the header (the
@@ -2946,8 +2850,8 @@ model's interleavings at every operation boundary are what hold this). **So does
 names** under a posture that admits another writer: its
 lock test and its WRITE or REWRITE, through the RELEASE of the record to the operating environment, are one step under the
 entry mutex. Tested outside it, another run unit's covered WRITE could begin and read its L between the test and the write,
-so the uncovered record landed at or past L, outside every holding, and that transaction's ROLLBACK (or the settle after its
-death) cut it — a record GR19 and GR12 keep; under it a transaction begins either before the test, which meets its END
+so the uncovered record would land at or past L, outside every holding, and that transaction's ROLLBACK (or the settle after its
+death) would cut it — a record GR19 and GR12 keep; under it a transaction begins either before the test, which meets its END
 holding ('51'), or after the release, whose bytes its L counts (and its image of a rewritten record holds the uncovered
 bytes). Where this host cannot hold the mutex (a lock directory the process may not create), the uncovered statement
 proceeds without it, DOC-A.1-75's rule for a waiting hold; a covered first change there is refused '30', so no transaction
@@ -3107,9 +3011,8 @@ and the run unit cannot know which; the statement answers '30' (EC-I-O-PERMANENT
 and nothing more changes through the transaction: the rollback reads the record as the operating environment shows it (the
 handed-over `K` present: the before file holds what F still holds, since F was not yet truncated; the `R` present: the image
 is F's record, since the overwrite never ran; the `L` present or absent: the append never ran, so F is right either way), and
-a power loss that drops the handed-over record drops nothing F needed. The
-first text's capture deleted the before file on that refusal and left the cached `K` naming it, which the model found at its
-first run. Scenarios: R1 by a journal medium that dies before the header's sync at a first WRITE (F intact, no journal), R2
+a power loss that drops the handed-over record drops nothing F needed. So a capture so refused
+keeps its before file: deleting it would leave the cached `K` naming a file that is gone. Scenarios: R1 by a journal medium that dies before the header's sync at a first WRITE (F intact, no journal), R2
 by a death between the record's sync and the overwrite and between the overwrite and the next statement (both restore the
 image), R3 by one record and one sync on a transaction's first WRITE and no journal write on its later ones (the medium's
 write log) and by a death between the record's sync and the append (F at L), R4 by a death between the before
@@ -3142,7 +3045,7 @@ termination path's file-only rollback, each of which repeats the reversal under 
 sync succeeds; a later entry settles the medium's state (a `C` is completed, an open journal is rolled back), and the model's
 invariant for the row is that F then holds exactly one of the two states and never a third. A journal whose header the next
 entry finds torn is litter with nothing to undo (the header's CRC is checked before its decision is believed: a torn header
-preceded the first change, R1). **What the program is told** is 2.2.1.10's determination unchanged, and the per-file order
+preceded the first change, R1). **What the program is told** is 2.2.1.10's determination, and the per-file order
 of a multi-file COMMIT is its determination too: a COMMIT refused at file i leaves the files before i committed.
 
 **2.2.2.7 ROLLBACK — one idempotent sequence under the entry mutex, run by whoever settles the journal.** For every physical
@@ -3213,8 +3116,7 @@ determination of DOC-A.1-75 for a lock file applies): the statement's lock test 
 a dead run unit's rollback. A lock directory this process may not even LIST (on Linux, the directory of F at mode 000 hides
 it, and F with it) is no holder known to conflict: the entry step lacks the authority it needs, so a writable OPEN answers
 '37' (§2023:9.1.13.6 GR6b, *"insufficient authority exists to access the file"*) and a covered DELETE FILE '37' (§2023:14.9.10.4 GR16)
-— the answer the OPEN's own presence probe gives such a file (`Holdings.Unlistable`; measured by the Linux gate, whose
-`FileAuthorityPresenceTests` met the '61' first).
+— the answer the OPEN's own presence probe gives such a file (`Holdings.Unlistable`; `FileAuthorityPresenceTests`).
 
 **2.2.2.8 The entry step, and what a file not under APPLY COMMIT pays.** At every WRITABLE OPEN of a sequential file (OUTPUT,
 EXTEND, I-O; any posture, any run unit, covered or not), at every DELETE FILE, and at a covered connector's first change —
@@ -3237,7 +3139,7 @@ already pays per release; no mutex, no journal, no holder, no sync. A connector 
 and settles (§2023:9.1.18.5 rolls the changes back before it releases the dead run unit's locks, so a reader that
 opens after the death never meets them): the rollback writes through the entering run unit's own short-lived writable handle
 (2.2.2.7), never the reader's read-only one, and a live transaction's holdings refuse nothing at an OPEN INPUT. A lock directory
-the process cannot list is '37' there too. Its READ of a held ordinal not IGNORING LOCK answers '51' as today, and every READ of a
+the process cannot list is '37' there too. Its READ of a held ordinal not IGNORING LOCK answers '51', and every READ of a
 reader whose share mode admits another run unit's writer (`SHARING WITH ALL OTHER`) settles the dead transactions before it
 reads, IGNORING LOCK and ADVANCING ON LOCK included (`SequentialConnector.ReadHoldingsGate(previous)` before the retrieval, and
 `NextFrameNotHeld` settles again with the record's bytes in hand): the lock-ignoring phrases ignore a live owner's holdings
@@ -3248,7 +3150,7 @@ refusal is the authority the process lacks (§2023:14.9.27.4 GR3; the keyed read
 with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`FileJournal.Enter`).
 
 **2.2.2.9 CLOSE, re-OPEN, DELETE FILE and termination under commit control.** A covered connector's CLOSE releases its records
-(the writer's buffer flushed, an open print line ended, `CloseCore` as today), disposes its reader or writer, and KEEPS the host
+(the writer's buffer flushed, an open print line ended), disposes its reader or writer, and KEEPS the host
 handle with its region endpoint — the §2023:9.1.15 file lock and the transaction's READ locks — as a `KeptFile`
 does for the keyed organizations; the holder file is the REGISTRY's, held from the first change to the retirement
 whatever the connector does. A re-OPEN before the next COMMIT or ROLLBACK rebuilds the reader or writer over the kept handle
@@ -3281,8 +3183,8 @@ existing file or a DELETE FILE), and the COMMIT reduced to F's sync. What it los
 under an open transaction leaves its uncommitted appends and overwrites in F for ever (no entry can roll them back: nothing
 durable says what they were), other run units' lock tests cannot see a dead owner's holdings (they died with its memory),
 and the keyed organization's §2023:9.1.18.5 promise does not hold for the sequential one — a program's indexed file rolls back
-after a crash and its sequential file beside it does not; `docs/CONFORMANCE.md` would have recorded it under §2023:9.1.18.5 as a
-documented determination with the cause, and the crash rows for the kill and the power loss would have been witnesses
+after a crash and its sequential file beside it does not; `docs/CONFORMANCE.md` would record it under §2023:9.1.18.5 as a
+documented determination with the cause, and the crash rows for the kill and the power loss would be witnesses
 of that determination rather than of a restoration. The runtime's own abnormal-termination path (a fatal exception
 condition, §2023:14.6.12) still restores under it, since the process still runs it. It is cheaper by one directory listing per
 writable OPEN and one sync per covered REWRITE, and by every line of 2.2.2.4 to 2.2.2.8 that touches a file; the model of
@@ -3315,7 +3217,7 @@ the program was told success only in the second case; **I2** nothing another run
 run unit holds a lock on is never written by a rollback; **I3** no holder, record, before file or lock directory is left
 behind; **I4** a capture or a DELETE FILE never runs while another connector holds the file. A run sweeps the named
 rows below and every legal program of up to four statements over an absent and a present file, OPTIONAL and not — 333,000
-runs in about twenty seconds; a hand run (`--depth 5`) sweeps 684,000. **Its worth is proved in the same run**: the model applies each named MUTATION of the protocol — each earlier composition error put back (`J1`, an `R`
+runs in about twenty seconds; a hand run (`--depth 5`) sweeps 684,000. **Its worth is proved in the same run**: the model applies each named MUTATION of the protocol — each composition error put in (`J1`, an `R`
 record journaled after a capture; `J2`, a creation journaled as a truncation to nothing; `J3`, L read at the begin) and
 R1's, R3's and R4's write-ahead order broken — each naming the rows below that must catch it, its WITNESSES, and requires
 each witness RED under its mutation on its own (a RED from some other row proves nothing about the row named for the
@@ -3338,34 +3240,34 @@ with the second run unit at every boundary; the expected state in every row is I
 
 | row (the model's name) | the program | what it holds |
 |---|---|---|
-| J1 capture then REWRITE | F = C1 C2 C3; OPEN OUTPUT, WRITE X1 X2, CLOSE, OPEN I-O, READ, REWRITE Y1, ROLLBACK | nothing after the capture is journaled; F = C1 C2 C3 (the first text gave X1 C2 C3) |
+| J1 capture then REWRITE | F = C1 C2 C3; OPEN OUTPUT, WRITE X1 X2, CLOSE, OPEN I-O, READ, REWRITE Y1, ROLLBACK | nothing after the capture is journaled; F = C1 C2 C3 (the mutation `J1` gives X1 C2 C3) |
 | J1 append then capture | F = C1 C2; OPEN EXTEND, WRITE X1, CLOSE, OPEN OUTPUT, WRITE X2, ROLLBACK | the before file holds C1 C2 X1; truncated to L after the restore: C1 C2 |
 | REWRITE then capture | F = C1 C2; OPEN I-O, READ, REWRITE Y1, CLOSE, OPEN OUTPUT, WRITE X1, ROLLBACK | the base phase's image applies to the restored file: C1 C2 |
-| J2 OPTIONAL created by OPEN EXTEND | F absent, OPTIONAL; OPEN EXTEND ('05'), WRITE X1, ROLLBACK, CLOSE, OPEN INPUT | the file removed; the OPEN INPUT answers '05' (the first text left an empty file: '00') |
+| J2 OPTIONAL created by OPEN EXTEND | F absent, OPTIONAL; OPEN EXTEND ('05'), WRITE X1, ROLLBACK, CLOSE, OPEN INPUT | the file removed; the OPEN INPUT answers '05' (the mutation `J2` leaves an empty file: '00') |
 | J2 created by OPEN OUTPUT | F absent; OPEN OUTPUT, WRITE X1, ROLLBACK, CLOSE, OPEN INPUT | removed; '35' |
 | DELETE FILE then re-create then ROLLBACK | F = C1 C2; DELETE FILE, OPEN OUTPUT, WRITE X1, CLOSE, ROLLBACK, OPEN INPUT | the re-creation is REPLACED-phase and unjournaled; the before file restores C1 C2 |
 | DELETE FILE then COMMIT | F = C1 C2; DELETE FILE, COMMIT, OPEN INPUT | absent, durably (the directory synced before the decision); '35' |
 | create, DELETE FILE, re-create, COMMIT | F absent; OPEN OUTPUT, WRITE X1, CLOSE, DELETE FILE, OPEN OUTPUT, WRITE X2, COMMIT | X2; a refusal or death anywhere before the decision: absent |
 | first WRITE under EXTEND | F = C1 C2; OPEN EXTEND, WRITE X1, COMMIT | no journal and F intact / header torn: nothing to undo / F at L after the entry's rollback / committed only after the decision |
-| REWRITE twice, ROLLBACK | F = C1 C2; OPEN I-O, READ, REWRITE Y1, REWRITE Y2, ROLLBACK | one image (C1); the record torn → ignored and F's record as before |
+| REWRITE twice, ROLLBACK | F = C1 C2; OPEN I-O, READ, REWRITE Y1, REWRITE Y2, ROLLBACK | one image (C1); the record torn → ignored and F's record as it was |
 | COMMIT then more, ROLLBACK | F = C1; OPEN EXTEND, WRITE X1, COMMIT, WRITE X2, ROLLBACK | C1 X1: the second transaction's L is the first's committed length |
 | CLOSE under commit, then COMMIT | F = C1; OPEN EXTEND, WRITE X1, CLOSE, COMMIT | the handle kept through the CLOSE (another run unit's `NO OTHER` OPEN '61' until the COMMIT), released by the COMMIT |
-| J3 a transaction begun beside another's append, undone | F = C1 C2; the first: OPEN EXTEND, WRITE X1, CLOSE, ROLLBACK; the second, covered, at every point of the first: OPEN I-O, READ, REWRITE BY1, CLOSE, left open, and after the first's program ROLLBACK · dies · OPEN EXTEND, WRITE B2, ROLLBACK or COMMIT | the second's journal has no L until its own first append, so after the first's ROLLBACK its rollback restores C1 and truncates nothing — C1 C2, never C1 C2 and zero bytes (the first text's L = 3, read at a begin between the first's append and its ROLLBACK: the mutation `J3`'s first witness, a point only the statement boundary reaches); its own append after the first's ROLLBACK writes L = 2 and is undone to C1 C2, committed to BY1 C2 B2 |
-| J3 a transaction begun beside another's append, committed | F = C1 C2; the first: OPEN EXTEND, WRITE X1, CLOSE, COMMIT; the second as above | after the first's COMMIT the second's rollback cuts nothing of X1, even begun between the first's begin and its write (the first text's L = 2 would cut it: the in-flight twin, the mutation's second witness) — C1 C2 X1 after its rollback, BY1 C2 X1 after its commit |
+| J3 a transaction begun beside another's append, undone | F = C1 C2; the first: OPEN EXTEND, WRITE X1, CLOSE, ROLLBACK; the second, covered, at every point of the first: OPEN I-O, READ, REWRITE BY1, CLOSE, left open, and after the first's program ROLLBACK · dies · OPEN EXTEND, WRITE B2, ROLLBACK or COMMIT | the second's journal has no L until its own first append, so after the first's ROLLBACK its rollback restores C1 and truncates nothing — C1 C2, never C1 C2 and zero bytes (what an L = 3, read at a begin between the first's append and its ROLLBACK, would give: the mutation `J3`'s first witness, a point only the statement boundary reaches); its own append after the first's ROLLBACK writes L = 2 and is undone to C1 C2, committed to BY1 C2 B2 |
+| J3 a transaction begun beside another's append, committed | F = C1 C2; the first: OPEN EXTEND, WRITE X1, CLOSE, COMMIT; the second as above | after the first's COMMIT the second's rollback cuts nothing of X1, even begun between the first's begin and its write (an L = 2 read at the begin would cut it: the in-flight twin, the mutation's second witness) — C1 C2 X1 after its rollback, BY1 C2 X1 after its commit |
 | every row × the COMMIT's regions | F synced · directory synced · `D C` written · `D C` synced · the retirement's deletes | region 1: unsuccessful, F at the previous COMMIT after item 8's rollback; region 2: success, the retirement completed by the next entry or the holder's own; region 3: reversed and rolled back, or marked and settled by the next entry — never a third state |
 | every row × the second run unit | append · rewrite of ordinal 0 · rewrite of ordinal 1 · truncate · DELETE FILE · read; plain, and covered with COMMIT, with ROLLBACK, and left open across the rest of the first's program and then committed, rolled back, killed, or appending and then committed or rolled back; at every medium operation and every statement boundary of the first | '51' to a WRITE while any transaction lives; '51' to a REWRITE of a held ordinal and '00' to one below L the first did not touch, which the first's ROLLBACK leaves (I2); '61' to an OPEN OUTPUT, a DELETE FILE and every writable OPEN of a REPLACED file; a read sees F as it stands; the first run unit's death after the second's statement is settled before the second's next change |
 | a journal this process may not read | B's WRITE entry · B's OPEN EXTEND | '51' / '61', never a silent proceed (the `IHostMedium` rows; the model has no permissions) |
 | a lock directory this process may not list | a writable OPEN · a covered DELETE FILE | '37', F unchanged (`unit:SequentialCommitControlTests.A_lock_directory_this_process_may_not_list_is_the_authority_an_open_or_delete_file_lacks`) |
 | a lock directory the process may not create | the first covered change | '30' at that statement (R1 refused), F unchanged |
 
-**2.2.2.13 What the design deletes, keeps and measures.** Deleted: the refusal of the sequential operand of an APPLY COMMIT clause, COBOL1709 (retired, never reallocated), with `FileModel.IsCommitControlled` and `ApplyCommitModel.CommitControlledFiles`, which only narrowed the clause to its keyed files: every file the clause names is under commit control.
-Kept, unchanged in contract: every verb arm of `SequentialConnector`, `OverwriteInPlace` as the one in-place overwrite,
-`ReleaseRecord` as the one release, `SharedAppendStream`, the region map (one new byte kind, `EntryMutexByte`, in 2.2.1.8's
-map, expressed by `SidecarRegionLocks` on every host), `SidecarLockFiles`' holder, probe and retirement rules (the holder file
-is one of its holders). Added: the journal (`IO/Sharing/FileJournal.cs`: the three files, the drawing of the id, the
+**2.2.2.13 What the journal is made of, and what it costs.** Every file an APPLY COMMIT clause names is under commit control, whatever its organization.
+The verb arms are `SequentialConnector`'s own, with `OverwriteInPlace` the one in-place overwrite,
+`ReleaseRecord` the one release and `SharedAppendStream` beneath them; the entry mutex is `EntryMutexByte` of 2.2.1.8's
+map, expressed by `SidecarRegionLocks` on every host; the holder file follows `SidecarLockFiles`' holder, probe and retirement
+rules. The journal's own parts are `IO/Sharing/FileJournal.cs` (the three files, the drawing of the id, the
 five rules, the settle), the kept handle under commit control, the entry step, the lock test's journal arm, the `IHostMedium`
 seam and its simulator, and the model `scripts/models/sequential_journal_model.py`, which holds a row for every case the
-implementation adds. Measured without a clock, through the medium's
+implementation has. Measured without a clock, through the medium's
 operation log: a covered WRITE adds zero journal operations after the transaction's first, which adds one append and one
 sync (R3); a covered REWRITE in the base phase adds one append and one sync; a capture adds one copy of F, two syncs and one directory sync; a COMMIT adds one sync of F, one directory sync, one
 write and one sync of the record, and the retirement's three deletes and directory sync; a writable OPEN of an uncovered file
@@ -3383,14 +3285,13 @@ alone has nothing left to roll back); and a DELETE FILE after the CLOSE must not
 holder's, where the NOTE under §2023:14.9.10.4 GR15 says *"Such files can still be deleted, however if they are, then in the event of a
 rollback they will be restored to the state they were in at the last commit or, if none, the start of the run unit"* and GR15's
 own conflict is a file *"locked by another file connector"*, which the connector's own kept handle is not. **The NOTE settles
-the question put to the owner** (refuse, roll back and delete, or delete and keep the transaction): the delete
-proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. No owner decision is
-needed. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
+what the DELETE FILE does** (refuse, roll back and delete, or delete and keep the transaction): the delete
+proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
 begun (START `P`, `FileJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
 the OPEN OUTPUT's own read-write handle (`KeyedConnector.JournalCapture`), or, for a DELETE FILE, through a short-lived read
 handle once the kept one is given back (`DeleteFileStatement.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
-creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation as before (its handle, its
+creation (`Attach`, `Recreate`) runs or the file is removed. The kept state ends with the creation (its handle, its
 liveness byte, its locks), but its transaction does not: the before file holds the file AS IT STOOD, the run unit's
 uncommitted changes and their UNDO pages included. **ROLLBACK** (`TransactionCoordinator.RollbackKeyed`, under the entry mutex)
 restores the before file (2.2.2.7 step 1) through a writable handle the run unit already holds on the file (a host with
@@ -3468,13 +3369,13 @@ them: the COMMIT promotes it and no dead-owner step reads it as a dead one's (wi
 operation of the journal's medium refused), `A_delete_file_after_a_close_is_not_refused_by_the_kept_handle_and_holds_the_file_until_the_rollback`,
 `A_dead_run_units_keyed_capture_is_settled_by_the_next_entry` and `A_keyed_file_created_since_the_last_commit_is_removed_by_the_rollback`;
 a death and a power loss at every journal operation are `unit:SequentialJournalTests`' sweep of the same `Capture`, `Rollback`
-and `Settle`. The journal's types keep their first client's names (`FileJournal`, `FileJournals`). **One primitive the design assumes and the runtime lacks:** a
-DIRECTORY SYNC (2.2.2.5 R1 and R4, 2.2.2.6 (1) and (3), 2.2.2.7 (2)). .NET has no API for it: on Linux it is `open(dir,
-O_RDONLY)` and `fsync` (the two-argument `open` is safe to declare, since the mode argument is read only with `O_CREAT`), on
-macOS `fsync` does not reach the medium and `F_FULLFSYNC` goes through the variadic `fcntl` that `SidecarLockFiles` avoids for
-Apple's arm64 ABI, and on Windows a directory's entries are journaled by NTFS and a directory handle opened with
-`FILE_FLAG_BACKUP_SEMANTICS` can be flushed. The `IHostMedium` seam owns it, as one role with its determination per host
-recorded in docs/CONFORMANCE.md beside DOC-A.1-75.
+and `Settle`. The journal's types keep their first client's names (`FileJournal`, `FileJournals`). **The DIRECTORY SYNC** (2.2.2.5 R1 and R4, 2.2.2.6 (1) and (3), 2.2.2.7 (2)) is `HostFile.SyncDirectory`, one role of the
+`IHostMedium` seam, since .NET has no API for it: on Linux and macOS it is `open(dir,
+O_RDONLY)` and `fsync` (the two-argument `open` is safe to declare, since the mode argument is read only with `O_CREAT`; on
+macOS `fsync` orders the directory's metadata without forcing the drive's cache, because `F_FULLFSYNC` goes through the variadic
+`fcntl` that `SidecarLockFiles` avoids for Apple's arm64 ABI), and on Windows there is nothing to call: NTFS and ReFS journal every
+creation and removal of a name, and the next `FlushFileBuffers` of any file on the volume carries it. The determination per host is
+recorded in DOC-A.1-75.
 
 **2.2.2.15 The protocol between run units, one for every organization.** The two engines keep a transaction in different places, a
 sequential file and a captured keyed one in the journal beside the file, a keyed file in its own pages. What one run unit may conclude about
@@ -3533,22 +3434,20 @@ run unit, because on the statement's own thread it would wait for the mutex its 
 
 #### 2.2.3 The sequential frame index — bounded memory for the backward READ and a count that stores nothing
 
-⛔ **STATUS.** IMPLEMENTED in `IO/FrameIndex.cs`, `RecordFraming.CountFrames` and the RECORD VARYING record form's index (`VaryingRecordCodec`, `IO/RecordCodec.cs`). It replaces
-`RecordFraming.FrameStarts`' `List<long>` — one offset per frame of a RECORD VARYING file, kept for the life of the OPEN by
-`SequentialConnector._varyingStarts` and built in full only to be counted by `CountRecords` — with one walk that yields a
+⛔ **STATUS.** IMPLEMENTED in `IO/FrameIndex.cs`, `RecordFraming.CountFrames` and the RECORD VARYING record form's index (`VaryingRecordCodec`, `IO/RecordCodec.cs`). One walk of a RECORD VARYING file yields a
 COUNT and a SPARSE index, so no consumer holds O(records) memory. The members: `FrameIndex.Observe` (the forward walk feeds
 it), `Extend` (the counting walk, which is also the REVERSED count: `CountRecords(0, long.MaxValue, index)`) and `TryStartOf`
 (a start, from the checkpoints and the window).
 
-**The two consumers and the one walk.** `ReadStreamFrame` stays the one decoder and `StreamMedium` the one walk (its
-snapshot of the length, unchanged). (1) **The count** — `CountRecords`' VARYING arm, the OPEN EXTEND base and the
+**The two consumers and the one walk.** `ReadStreamFrame` is the one decoder and `StreamMedium` the one walk (over its
+snapshot of the length). (1) **The count** — `CountRecords`' VARYING arm, the OPEN EXTEND base and the
 REVERSED count — is `RecordFraming.CountFrames(stream, from, to)`: the same loop, returning the number of frames that start
 in [from, to) and storing none of them. (2) **The backward READ** (§2023:14.9.30.4 GR21 rule c)'s decreasing arm, and OPEN INPUT
 REVERSED's standing reversal) asks `SeekToOrdinal` for the START of ordinal n, and that start comes from a `FrameIndex` — a
 checkpoint list holding the start of every S-th frame (S = 4096; one `long` per 4096 records: 2 KB per million, under 2 MB
 per billion) and a WINDOW of the exact starts of the checkpoint span the connector is currently reading backward through (at
 most S longs, 32 KB, rebuilt by one forward walk of ≤ S frame heads from the span's checkpoint when the position leaves the
-span). `SeekToRecord` stays the ONE reposition; the index answers only WHERE a frame starts.
+span). `SeekToRecord` is the ONE reposition; the index answers only WHERE a frame starts.
 
 **How the index is built, and why it is never stale within an OPEN.** The forward walk the connector already makes
 (`NextFrame`) knows every frame's start as it passes it, so the index grows for free during forward reads: `Observe(start,
@@ -3557,8 +3456,7 @@ end)` takes a frame in when it begins exactly where the walked frames end (a BYT
 known), and every S-th such frame's start is appended to the checkpoint list. A backward read whose target lies beyond the
 frames walked so far — OPEN REVERSED's first READ, which targets the last record of a file nothing has read — extends the
 checkpoints by ONE counting walk from where the walked frames end (`FrameIndex.Extend`), the same call that measures the
-REVERSED count (`CountRecords(0, long.MaxValue, index)` returns both, so OPEN REVERSED pays one pass, where `CountRecords`
-plus `FrameStarts` paid two). The layout cannot change while the connector is open — §2023:14.9.35.4 GR16 makes a record
+REVERSED count (`CountRecords(0, long.MaxValue, index)` returns both, so OPEN REVERSED pays one pass). The layout cannot change while the connector is open — §2023:14.9.35.4 GR16 makes a record
 sequential REWRITE size-preserving, and a sibling's appends (ALL OTHER) lie past every indexed frame and are walked when a
 target reaches them — so one index per OPEN is right; `OpenCore` replaces it. **A host read that throws mid-walk leaves
 the index consistent:** `Extend` records a frame only after the decoder has returned it whole (the walk resumes at the last
@@ -3567,12 +3465,11 @@ whole frame), and `BuildWindow` invalidates the window (span −1, count 0) BEFO
 
 **Cost, stated so a witness can measure it without a clock.** A single backward read costs at most S frame-head reads (one
 window build) and then one seek; a whole-file backward pass — the COBOL-85 REVERSED read of every record — costs one window
-build per span, S heads each, so O(records) head reads in total, the same order as today's one full walk and the forward
+build per span, S heads each, so O(records) head reads in total, the same order as the forward
 read; memory is O(records / S + S). Rejected: a trailing length word after each payload (O(1) backward steps, but a FORMAT
 change — every reader of the stream framing, the sort store's and `CobolSort`'s included, changes with it, and a file written
 by the current format is misread by the new one; the framing is the interchange property of 2.2); walking from 0 at every
-backward step (O(1) memory, but a backward pass of a file is then quadratic in its records); keeping the whole index but
-building it lazily (what exists today; the memory is the defect).
+backward step (O(1) memory, but a backward pass of a file is then quadratic in its records); keeping the start of every frame, however lazily built (O(records) memory for the life of the OPEN).
 
 **The witnesses.** `FrameIndexTests` (Unit): over a generated file of 2^20 frames the count allocates no per-frame storage
 (the allocation delta of `CountFrames` is bounded by a constant), the index's checkpoint list holds ⌈frames / S⌉ entries and
@@ -3580,15 +3477,14 @@ the window at most S; every ordinal's start agrees with the file at strides 1 to
 a step inside a span costs no frame-head read and a step into another costs one window build (a stream that counts the
 payload seeks counts the heads read); frames a sibling appended after the walk are found when a target reaches them. The goldens, which
 cross the span boundary with a 4100-record RECORD VARYING file: `14.9.30-READ/pb3350_read_previous_varying_span` (GR21 c
-and e, the forward walk's checkpoints) and `_unassigned/pb3350_open_reversed_varying_span_85` (the counting walk's); the
-existing PREVIOUS and REVERSED cases stay byte-identical.
+and e, the forward walk's checkpoints) and `_unassigned/pb3350_open_reversed_varying_span_85` (the counting walk's).
 
 #### 2.2.4 The X3.23-1985 RERUN clause's integer-1 RECORDS form
 
 §1985:VII.2.12.4 GR2 requires the implementor to provide at least one of the clause's seven forms; the form provided is d, `RERUN ON implementor-name-1 EVERY integer-1
 RECORDS OF file-name-2`, because it applies to every organization and access and needs no reel device. The determination (the device, the line written, what "processed"
 counts, the failure status, the six forms not provided) is docs/CONFORMANCE.md section 3.11. The shape is RESERVE's: a property of the I-O-CONTROL paragraph told to the
-connector right after registration. `IoControlBinder.RecordRerunRecords` keeps the clause on `FileModel.RerunRecords`; `FileRegistrationEmitter.EmitAreaRegistrations`, the one
+connector right after registration. `IoControlBinder.RecordRerunRecords` keeps the clause on `FileModel.RerunRecords`; `FileRegistrationEmitter.AreaRegistrations`, the one
 call site every registering arm makes, emits `CobolFile.RegisterRerunRecords(file, every, device, file-name)`; the connector holds a `RerunRecordsPoint`. **One count, one
 writer:** `FileConnector.RecordProcessed(status)` is asked at the terminal of every READ (through `ReadSucceeded`, the one terminal of a successful read of every
 organization), WRITE, WRITE ADVANCING, REWRITE and DELETE (the public entries of the sequential connector, the success returns of the relative and indexed ones). A status of
@@ -3598,22 +3494,20 @@ clause: the cost of the feature is one null test per terminal.
 
 ### 2.3 Values — the value library (numeric + text + tables), role-grouped
 ```
-Values/                         namespace WiseOwl.Cobol.Runtime.Values
-  Numeric/  CobolNum, FixedPointStore, NumericImage, ZonedImage, NumericText, DeviceNumber, CobolDec, CobolFloat, CobolEdit, EditMask, FloatEdit, CobolRounding, CobolSizeError, NumProfile, Pow10, DecUnscaled, DecPower
-  Text/     CobolString, CobolBool, CobolClass
-  Tables/   CobolTable, CobolDynTable
+Values/                         namespace WiseOwl.Cobol.Runtime.Values (the principal types)
+  CobolVarGroup, CobolContiguousLayout, CobolDynStructure, OdoTail, RecordExtents (variable-length groups); CobolPosition, SetAmount, MoveValidity
+  Numeric/  CobolNum, FixedPointStore, NumericImage, ZonedImage, NumericText, DeviceNumber, CobolDec, CobolFloat, CobolEdit, EditMask, FloatEdit, CobolRounding, CobolSizeError, NumProfile, Pow10, DecUnscaled, DecPower, CobolExact, CobolWide, CobolBig, DecArithmetic
+  Text/     CobolString, CobolBool, CobolBits, CobolClass, CobolDynString, CobolCollation, NationalImage
+  Tables/   CobolTable, CobolDynTable, CobolIndex, Occurrence
 ```
-`Pow10` (NEW, `Values/Numeric/Pow10.cs`) — the ONE power-of-ten source:
+`Pow10` (`Values/Numeric/Pow10.cs`) — the ONE power-of-ten source:
 ```csharp
 internal static class Pow10 {
-    private static readonly Int128[] W = BuildWide();   // 10^0..10^38
-    private static readonly Int128[] F = BuildFive();   // 5^0..5^54 — 10^n's ODD COFACTOR
-    public static Int128 AsWide(int n) => W[n];
-    public static Int128 FiveAsWide(int n) => F[n];     // the exact binary64 expansion's multiplier
+    public static Int128 AsWide(int n);        // 10^0..10^38
+    public static Int128 FiveAsWide(int n);    // 5^0..5^54 — 10^n's ODD COFACTOR, the exact binary64 expansion's multiplier
 }
 ```
-`CobolNum.Pow10/Pow10Wide`, `CobolDec.Pow10`, `CobolDate.Pow10`, `CobolIntrinsics.Pow10I/Pow10D` all delegate to it,
-then are deleted. Pure win, no behavior change (identical values, table-driven).
+Both are switches over constants, and an exponent outside the table throws: a computed fallback would answer a plausible wrong power.
 
 `DecUnscaled` (`Values/Numeric/DecUnscaled.cs`) — the ONE home of the unscaled-decimal reductions over an
 `Int128` significand, beside `Pow10`: `DigitCount(UInt128)` reads the digit count off the `Pow10` table by comparison
@@ -3623,30 +3517,28 @@ SQRT, SIDI and quotient prescales, binary64 lift, integer tests) and `NumvalFunc
 magnitude (`UAbs`), the digit drops, the division by a power of ten and its rounding, the scaled quotient, the integer
 square root and the transfer of a 256-bit value into the carrier. The development of a power is `DecPower`.
 
-⛔ **There is deliberately NO `double` view.** The 10^n-as-double table existed for
-exactly one purpose — scaling a binary64 before landing it in a fixed-point receiver — and that multiply was the
-defect: past 2^53 the product is itself rounded, so the landing answered with a value the sender never held, and a
-negative scale fell out of the table into a loop that returns 1 (a trailing-P receiver stored 10^|scale| too much).
+⛔ **There is deliberately NO `double` view.** Its one use would be
+scaling a binary64 before landing it in a fixed-point receiver, and that multiply is a
+defect: past 2^53 the product is itself rounded, so the landing answers with a value the sender never held.
 `CobolFloat.TryExactScaled` lands the EXACT expansion using 5^scale and a shift, which is why there is a five table
 and no double one; a value landed by its shortest decimal (D-FLOAT-TO-FIXED) scales the digits. A future caller wanting 10^n as a double is either converting a
 scaled value — `CobolFloat.ScaledToDouble`, whose own exact-power table stops at 10^22 for the same reason — or
 reintroducing the rounded multiply.
 
-The numeric value types (`CobolNum` scaled long/Int128 kernel · `CobolDec` decimal128 · `CobolFloat` float/double ·
-`CobolEdit` PIC editing) are **coherent as-is** — keep the type set and their internal design; only the folder path and
-the `Pow10` dedup change. (The compiler-side "force everything through Int128 even when it fits in `long`" concern is a
-*NumericRenderer/emitter* issue, out of scope for this dimension.)
+The numeric value types are `CobolNum` (the scaled long/Int128 kernel), `CobolDec` (decimal128), `CobolFloat` (float/double) and
+`CobolEdit` (PIC editing). Which carrier an expression uses is the compiler's choice (`NumericRenderer`), not the runtime's.
 
-### 2.4 Verbs — the statement runtime (moved out of the mislabeled `Strings/`)
+### 2.4 Verbs — the statement runtime
 ```
 Verbs/                          namespace WiseOwl.Cobol.Runtime.Verbs
   CobolStringOps  (STRING / UNSTRING)
   CobolInspect    (INSPECT)
   VaryingCounters (the VARYING clause's counters)
+  UnstringExamination · SetIndexTableRange
 ```
-These implement *statements*, not elementary values — role-grouped away from the `Values/Text/` value types they were
-arbitrarily filed beside. (`CobolSort`/`ReportWriter` are verb-runtime too but stay in `IO/` because they are file/
-report-connector-bound; noted, not moved.)
+These implement *statements*, not elementary values, so they are apart from the `Values/Text/` value types.
+(`CobolSort`/`ReportWriter` are verb-runtime too but are in `IO/` because they are file/
+report-connector-bound.)
 
 ### 2.5 Control — run-unit + inter-program
 ```
@@ -3655,10 +3547,10 @@ Control/                        namespace WiseOwl.Cobol.Runtime.Control
   ManagedPointer / StorageCell / CellPointer · CobolArg / ICobolProgram / CobolArgAdapt
   CobolObject · CobolPtr · SwitchStore · CobolInvokeArg
   RuntimeAbi (the runtime version and call ABI a compiled module records and RegisterModule checks)
-  Signals/  StopRun · ProgramReturn · MethodReturn · ResumeSignal · NotImplemented
+  Signals/  StopRun · ProgramReturn · MethodReturn · ElementReturn · ResumeSignal · HandlerExitSignal · SortTerminationSignal · NotImplemented
 Repository/                     namespace WiseOwl.Cobol.Runtime.Repository
-  CobolRepositoryAttribute (a module's assembly record: schema, runtime version, call ABI, registrar) — the attribute
-  family of the external repository's schema (DESIGN-external-repository §6) grows here
+  CobolRepositoryAttribute (a module's assembly record: schema, runtime version, call ABI, registrar) · CobolUnitAttribute ·
+  CobolSignatureAttributes — the attribute family of the external repository's schema (DESIGN-external-repository §6)
 ```
 A module joins a run unit only through its `__CobolModule.EnsureRegistered()` → `ProgramTable.RegisterModule`, the one
 writer of the run unit's registration set (DESIGN-external-repository §11.2). The runtime's public surface is recorded
@@ -3693,11 +3585,11 @@ instances `RunUnit` owns here. The CALL-ABI types (`ManagedPointer`, `CobolArg`,
 ### 2.6 Exceptions — EC engine (instance-owned)
 ```
 Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
-  ExceptionEngine (on RunUnit) · LastExceptionStatus · ExceptionPropagation · DeclarativeActivations · PerformFrameStack · ArgumentExceptions (its parts) · ExceptionCatalog (static, immutable table) · EcFunctions
-  Signals moved to Control/Signals/ (CobolFatalException stays here — it is an EC condition carrier)
+  ExceptionEngine (on RunUnit) · LastExceptionStatus · ExceptionPropagation · DeclarativeActivations · PerformFrameStack · ArgumentExceptions (its parts) · ExceptionCatalog (static, immutable table)
+  CobolFatalException (an EC condition carrier; the control signals are Control/Signals/'s)
 ```
 `ExceptionEngine` holds the run unit's exception state; its `CheckingFlags` are the ambient gates. `ExceptionCatalog` is an immutable lookup
-table — legitimately static, kept. `EcFunctions` reads `RunUnit.Current.Exceptions`.
+table, so it is static. The EXCEPTION functions, `Intrinsics/EcFunctions`, read `RunUnit.Current.Exceptions`.
 
 ### 2.7 Intrinsics — one type per function family
 DESIGN-architecture-review §8.3 (3) names the types of `Intrinsics/` and what each holds. The function
@@ -3709,7 +3601,7 @@ Powers of ten are `Values/Numeric/Pow10`'s and the clock is `RunUnit.Current.Clo
 
 **The clock seam carries the offset (R21):** `IClock.Now()` returns **`DateTimeOffset`** — the local
 wall-clock reading WITH the local time differential factor CURRENT-DATE renders at positions 17–21 (§2023:15.21.3 RV1)
-and the §2023:15.3.3 offset format fields emit. EVERY now-reading in the greenfield tree goes through the seam —
+and the §2023:15.3.3 offset format fields emit. EVERY now-reading goes through the seam —
 the ACCEPT temporal sources, CURRENT-DATE, FORMATTED-CURRENT-DATE, SECONDS-PAST-MIDNIGHT and the §2023:15.100
 windowing execution-time defaults — so one run unit observes one clock and `WISEOWL_COBOL_CLOCK` pins all of them
 at once (a pin may carry an explicit offset, `2026-06-10T14:30:45.67+02:30`; without one the machine-local
@@ -3729,18 +3621,18 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
 - **TOTAL** — the definition constrains nothing but integer-ness, so the returned-value rule answers for every
   integer and §2023:15.3 AR14 has nothing to fire on. Putting the narrowing in front of such a body manufactures
   an exception condition the standard does not define: fatal under checking, and with checking off it
-  substitutes 0 *for the argument*, which is how `TEST-DATE-YYYYMMDD(1.0E19)` once answered "the date is
-  valid" (§2023:15.90.4 RV1d) and `FIND-STRING(… START AFTER 9999999999999999999)` once answered a match position
+  substitutes 0 *for the argument*, so `TEST-DATE-YYYYMMDD(1.0E19)` would answer "the date is
+  valid" (§2023:15.90.4 RV1d) and `FIND-STRING(… START AFTER 9999999999999999999)` a match position
   where §2023:15.37.4 RV3 requires zero. **The body's parameter is `Int128`, and the renderer's intake is the wide
-  one** (`FunctionNumericArguments.IntArgWide` / `ArgIntWide` → `AsIntWide`, which has no raise point). Members today:
+  one** (`FunctionNumericArguments.IntArgWide` → `FunctionIntegerIntake.AsIntWide`, which has no raise point). The members:
   BOOLEAN-OF-INTEGER argument-1 (§2023:15.13.3 AR1), TEST-DATE-YYYYMMDD and TEST-DAY-YYYYDDD argument-1 (§2023:15.90.3 AR1
   / §2023:15.91.3 AR1), FIND-STRING argument-3 (§2023:15.37.3 AR3) and RANDOM's seed (§2023:15.75.3 AR2). A `…Dec` body pairs
   with the arm of the same name minus the suffix.
   ⛔ **A TOTAL argument whose value rides the SDIDI takes NO native carrier at all:** ANNUITY's
   argument-2 (§2023:15.9.3 AR3 "a positive integer" — a sign rule). An SDIDI integer holds 34 significant digits at any
   exponent, so it reaches past `Int128` as well as `long`; the SDIDI arm keeps the position's unbounded SDIDI
-  integer (`DecArg` over `RawArg`) and `AnnuityDec(CobolRounding, CobolDec, CobolDec)` takes it as a `CobolDec`
-  (an `Int128` intake ended the run unit on `ANNUITY(0, 10 ** 40)`).
+  integer (`DecArg` over `RawArg`) and `AnnuityDec(DecArithmetic, CobolDec, CobolDec)` takes it as a `CobolDec`
+  (an `Int128` intake would end the run unit on `ANNUITY(0, 10 ** 40)`).
   At rate 0 the equivalent expression is `1 / argument-2` (§2023:15.9.4 RV1a), exact for every n; at a positive
   rate an enormous n leaves `(1 + rate) ** n` outside the decimal128 range, which is the EXPRESSION'S size condition
   (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2), the same at n = 10^6 and n = 10^20 — never an EC-ARGUMENT-FUNCTION that
@@ -3761,11 +3653,11 @@ takes it there, before a lane is chosen, on every carrier, keeping the VALUE or 
 STAYS on the SDIDI (`NumericArguments.IntegerArgUnboundedDec`: the integrality test, then `CobolDec.TruncateToInteger`),
 because an SDIDI holds 34 significant digits at any exponent and its integer reaches far past `Int128` —
 MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A are integers the SDIDI body evaluates,
-and landing them on `Int128` was EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the `Int128` its unscaled
+and landing them on `Int128` would be EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the `Int128` its unscaled
 value rides. A binary64 operand is the integer of its exact expansion on the run-time-scaled exact form
 (`NumericArguments.IntegerArgExact`), so 1.0E+39 and 1.0E+300 are the integers they are; an infinity or a NaN is no integer and is
 refused there. ⛔ The position intake never CLAMPS: a clamp
-answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
+answers for a different integer, so `MOD(1.0E39, 7)` would answer 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
 those arms alone take `FunctionNumericArguments.IntArgWideSaturating` (`NumericArguments.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the
 binary64 lane: the integer-only functions (MOD, FACTORIAL, the date family, the TEST- validators, the windowing
@@ -3777,10 +3669,9 @@ binary64 lane renders every argument through one `double` conversion, so it is e
 whole §2023:15.3 argument run is numeric (types 6 and 10): those are the functions whose `NumericProfile` declares a binary64 body
 (`CarrierColumns.Binary64`), which `FunctionCarrierLaw` asks. A function with a string, boolean or
 reference position renders on its own arm whatever its operands are, so `FindStringReal`, `OrdReal`,
-`TestNumvalReal` and `IntegerOfBooleanReal` must not be written; they were all four emitted, and all four failed
-Roslyn with CS0117, while the dispatch asked only whether SOME argument was floating.
-The old "'s' and 'b' reject a float at bind time" reasoning held under strict conformance only —
-`CheckArgumentClasses` warns and binds under `--permissive`, which is exactly the lane these bodies live in.
+`TestNumvalReal` and `IntegerOfBooleanReal` must not be written: a dispatch that asked only whether SOME argument is floating
+would emit calls to them. That a string or boolean position rejects a float at bind time is true under strict conformance only —
+`CheckArgumentClasses` warns and binds under `--permissive`, which is exactly the lane these bodies would live in.
 
 ### 2.8 Namespaces
 **A type's namespace is `WiseOwl.Cobol.Runtime` plus the folder its file is in**, for every folder, as in every other assembly
@@ -3802,12 +3693,6 @@ What each reader sees:
 
 ---
 
-## 3. What is not done
-
-Nothing of this design is open.
-
----
-
 ## 4. Risks
 
 - **`AsyncLocal` per-access cost.** Small but nonzero (§2.1 has the measurement). Arithmetic on native fields does not touch
@@ -3819,25 +3704,25 @@ Nothing of this design is open.
 
 ## 5. Concurrency
 
-One run unit per process is the supported contract. `RunUnit` and `AsyncLocal` carry run-unit state, but concurrency is
-not claimed: it is opt-in until every consumer of shared state is audited.
+Any number of run units run in one process, one after another or together, each in its own `RunUnit.Run` on its own thread or
+task: run-unit state is on the `RunUnit` object and nowhere else (docs/DESIGN.md states what the runtime keeps per process;
+`RunUnitScopeHostTests` runs run units together). One run unit executes one statement at a time: two calls at the same moment in
+one run unit are not supported.
 
 ---
 
-## 6. Formerly-open questions — RESOLVED (as executed by PHASE-08)
+## 6. Decisions
 
-1. **Concurrent in-process run units:** adopted for state-ownership HYGIENE; "one run unit per process" stays
-   the supported contract. The `RunUnit`/`AsyncLocal` design enables concurrency later (the harness-throughput
-   win), but it is opt-in/untested until every consumer is audited — no capability claim is made.
-2. **Ambient mechanism:** `AsyncLocal<RunUnit>` (the recommendation), with a LAZY `Current` so the unchanged
-   emitted driver (`RunUnit.Begin(); …`) establishes the ambient unit implicitly. Threading `RunUnit`
-   through the `ICobolProgram` ABI was rejected — it would change every generated entry point pre-G8.
-3. **Static facades — OWNER-RATIFIED:** retired; there is none (§2.1). The `AsyncLocal` read is not repeated where it is hot: a
+1. **Concurrent in-process run units:** supported (§5).
+2. **Ambient mechanism:** `AsyncLocal<RunUnit>`, with a LAZY `Current`, so a call made with no run unit begun
+   has one. Threading `RunUnit`
+   through the `ICobolProgram` ABI was rejected — it would put a parameter on every generated entry point.
+3. **Static facades (owner-ratified):** there is none (§2.1). The `AsyncLocal` read is not repeated where it is hot: a
    statement's checking scope holds the engine in a local. Elsewhere a call reads `RunUnit.Current` in place, and the
    unchecked arithmetic, MOVE and PERFORM paths make no such call.
 4. **Namespace granularity:** one namespace per folder (§2.8).
-5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
-6. **Sequential connector split:** line- and record-sequential stay in one `SequentialConnector` (the shared
+5. **`Values/` nesting:** `Values/{Numeric,Text,Tables}/`.
+6. **Sequential connector split:** line- and record-sequential are one `SequentialConnector` (the shared
    position/framing state); the LINAGE logical page is its own type, `LinageControl`, which the connector owns and which
    moves the device only through the connector's travel primitives, and the record forms of the read channel are
    `RecordCodec` (`IO/RecordCodec.cs`: a line, a RECORD VARYING frame, a fixed block, one class each, chosen from the

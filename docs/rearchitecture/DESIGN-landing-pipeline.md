@@ -5,8 +5,7 @@ plain git must merge right (section 5.4), and the lease on a linked worktree (se
 `DESIGN-test-build-ci.md`.
 
 The file keeps its name and its section numbers because code and tests cite them (`DESIGN-landing-pipeline.md section
-3.3`). The sections that described the local gate (`gate.py`: its verdict classes, preflight and drift stage, audits
-and settlers) and the retired landing lanes are deleted with what they described, and their numbers stay unused.
+3.3`). The section numbers missing here are unused.
 
 ## 3. The test harness
 
@@ -20,28 +19,23 @@ holds. The unit of observation is the child's tree.
 
 - **One launcher.** `tests/_shared/ChildTree.cs` starts every child a test runs, through the two instruments
   (`ProcessObserver` for a child that runs to its end, `LiveProcess` for one a test talks to). The one child .NET's start
-  cannot give, a Windows pseudoconsole's (`PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`), `WindowsPseudoConsole` starts with
+  cannot give, a Windows pseudoconsole's (`PROC_THREAD_ATTRIBUTE_PSEUDOCONSOLE`), `PseudoConsoleChild` starts with
   `CreateProcessW`, suspended, and `ChildTree.Adopt` makes it a tree before it runs: put in a job of its own, then
-  resumed. Its run returns once the whole tree has ended, so a process its script left running (`start /b`) has finished
+  resumed. `WindowsPseudoConsole.Run` returns once the whole tree has ended, so a process its script left running (`start /b`) has finished
   writing before the console-device tests read their capture (through `HeldFile`), and a run out of time reads the
   tree's time, processes and managed stacks, kills it, and raises the non-observation naming them, as the observer does.
-  The RepoDrift sweep `ProcessObservationDriftTests.NoTestSource_StartsAChildOutsideTheLauncher` reads every committed
-  C# source under `tests/` for a start by the runtime (`Process`'s and `SafeProcessHandle`'s starts, the start-arguments
-  types, a `Process` made to be started: `new Process` or `new System.Diagnostics.Process`, or a `StartInfo =` as a
-  target-typed `new()` takes it) or by the operating system's own call, called or bound (`CreateProcess*`,
-  `posix_spawn`, `fork`, `exec*`), and for `ChildTree.Start` or `ChildTree.Adopt`, and allows each only where it names
-  its reason: the launcher; `WindowsPseudoConsole`; the planted program of `HungChildStacksTests`, whose own starts run
-  inside its tree; the store's fork churn in `CommitRollbackRuntimeTests`, which must inherit every handle;
-  `CompileWorkerDriftTests`, whose cases quote starts as text; and, for a tree, the two instruments, the pseudoconsole
-  runner and the launcher's witnesses.
+  This is a rule for whoever writes a test; no check reads the test sources for it. The starts outside the launcher each
+  have a reason: the planted program of `HungChildStacksTests` and the host program of `WaitingRecordsHostTests`, whose own
+  starts run inside their trees; the store's fork churn in `CommitRollbackRuntimeTests`, which must inherit every handle;
+  and `ManagedDebugger`, whose program the debugger's own library (dbgshim) starts, and which ends it after one harness
+  unit. `ChildTree` is started directly only by the two instruments, by `PseudoConsoleChild` and by `PseudoTty` (a program
+  in a Linux pty).
 - **Windows: a job of the tree's own, from birth.** The child is started by .NET with
   `ProcessStartInfo.InheritedHandles = []` and `StartSuspended`, assigned to a job made with
   `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` and no breakaway, whose one handle is the host's, and then resumed. It runs no
   instruction outside the job, so a child that makes a job of its own at its start (node's libuv) is in the tree with
   everything it starts: its job nests under the tree's, and nothing breaks away past the tree's. A job assigned after the
-  child runs loses that race with `ERROR_ACCESS_DENIED` (the five reds of
-  `ArchReviewFleetDriftTests.TheWorkflow_DryRunDrivesEveryArm`; 25 refusals in 40 starts with the assignment held back
-  up to 100 ms). The host's death closes the job's last handle and the tree dies with it, so every child a test starts
+  child runs loses that race with `ERROR_ACCESS_DENIED` (25 refusals in 40 starts with the assignment held back up to 100 ms). The host's death closes the job's last handle and the tree dies with it, so every child a test starts
   dies with its host; a process the product itself starts inside a test host (`ServerActivation`'s servers) is its run
   unit's to end, and whatever outlives a host is ended by the job of the script that ran it (`scripts/process_job.py`). A birth that
   fails is undone (`ChildTree.Abandon`, in the order `ChildTree.Undo` keeps apart from any process so that a kill that
@@ -49,7 +43,7 @@ holds. The unit of observation is the child's tree.
   released, the job is released, and the caller reads the birth's own error; a kill that fails too is recorded in the
   observation log, never raised in its place. .NET's suspended start keeps the root's first thread in its
   `SafeProcessHandle`, resumes it there (`Resume`), and closes it when that handle is released (with the `Process`); the
-  pseudoconsole's `CreateProcessW` thread handle is `WindowsPseudoConsole`'s, closed when its run ends.
+  pseudoconsole's `CreateProcessW` thread handle is `PseudoConsoleChild`'s, closed once the child is resumed.
 - **Why .NET's start and not a `CreateProcessW` of the harness's with `PROC_THREAD_ATTRIBUTE_JOB_LIST`** (decision).
   The explicit handle list (`InheritedHandles`: the three standard handles and nothing else) is started under the shared
   side of .NET's process-start lock, and a start that inherits every inheritable handle (`ServerActivation`, run in a test
@@ -65,8 +59,8 @@ holds. The unit of observation is the child's tree.
   every job a member started: an id, `<pid>.<start>.<n>`, names the process that started the job), or its parent is a
   member. So a member that starts a session of its own (a process job's root, a daemon) stays in the tree at any depth,
   and a process job inside a test's tree and a test's tree inside a process job are each in the other's. The variable
-  and the id's format are one contract across the two languages, one function on each side for each part, which
-  RepoDrift's `ProcessObservationDriftTests.TheTreesMark_IsTheProcessJobsMark` holds equal. The members are read from
+  and the id's format are one contract across the two languages, one function on each side for each part; no test compares
+  the two sides, so a change to one is made to both. The members are read from
   `/proc/<id>/stat` and `/proc/<id>/environ`; a zombie holds nothing and runs no more. THE RESIDUE, a stated limit: a
   process outside the group whose environment names no job of the tree (replaced at an exec, as `env -i` and `sudo` do,
   or not the host's to read) and whose parent is no member (it exited) is outside the tree. Two consequences, by
@@ -132,39 +126,25 @@ holds. The unit of observation is the child's tree.
   the first ten; only a search that read every process and found no holder says the hold had ended.
 - **A tree a child leaves running is the child's.** A daemon the child starts and leaves (an MSBuild node kept for reuse,
   a compiler server) keeps the tree alive to the budget, so a test that runs such a tool turns the reuse off, as
-  `AnalyzerBuildsOnceDriftTests` does (`-nodeReuse:false`, `UseSharedCompilation=false`).
-- **The witnesses** are Unit's `ProcessObservationDriftTests`, each naming the class of section 1's recorded reds it
-  stands for and the record it replays: a grandchild that holds a file after its parent exits (file in use); a
-  file still held after the tree names its holder; an orphaned grandchild dies with its tree's kill while a kill by parent
-  misses it, and a shell whose child burns processor time reads the tree's (child-no-output); a child that makes a job
-  of its own at its start is in the tree with what it starts, every thread of it read suspended when it is put in the
-  job (`ChildTree.AtBirth`), which a child started running fails whether or not it wins the race (the five
-  `ArchReviewFleetDriftTests` reds); a tree released without a kill dies, as with its host; a process in a session of its
-  own is listed, keeps the tree's end waiting while it runs and dies with the tree's kill (on Linux by the mark it
-  inherited; a tree of the process group alone misses it all three ways). The mechanisms the tree's wait rests on have
-  theirs: a held process is seen alive while it runs and ended after the kill; a wait that runs out
-  names the processes alive then and not a child that ended before it; only `ERROR_INVALID_PARAMETER` reads as an end; a
-  birth that fails kills its root and raises its own error, and its undoing records a kill that fails and releases the
-  root and the job; a file held through a linked directory names its holder, and a holders report that could not read
-  every process never calls the hold ended; an output a process outside the tree holds is `OutputHeld` naming it, and a
-  live process's kill raises while its dispose records and returns (Linux: no other platform lets a descendant leave
-  the tree). Beside them, Unit's `HungChildStacksTests` captures an orphaned grandchild's stack with its root's
-  (child-no-output), and Conformance's `WindowsPseudoConsoleTests` (Windows: no other platform has
-  a pseudoconsole) reads a file that a process its script left running finishes writing after the script has ended (file
-  in use).
-- `TrackedTree` lists the tracked files once per test assembly (`git ls-files -z`, through the one observer), and every
-  test that reads the tree filters that one list.
+  `ModuleBesideAHostTests` does (`-nodeReuse:false`, `UseSharedCompilation=false`).
+- **The witnesses.** Unit's `HungChildStacksTests` captures an orphaned grandchild's stack with its root's, and observes a
+  child that outlives its budget as `TimedOut` or `SurvivedKill`, its detail naming the stack file. Unit's
+  `LiveProcessTests` holds the one retry of a live start whose first line does not come. Conformance's
+  `WindowsPseudoConsoleTests` (Windows: no other platform has a pseudoconsole) reads a file that a process its script
+  left running finishes writing after the script has ended. No test drives the undoing of a failed birth, the naming of a
+  file's or a pipe's holder, or `OutputHeld`.
+- `TrackedTree` lists the tracked files once per test assembly (`git ls-files -z`, through the one observer), for a test
+  that reads the tree by a `TreeScope`; no test reads it.
 
 ## 5. Pins
 
 ### 5.4 No scalar summary in a pin
 
 A count, a ceiling or a hash of the entries, stored beside the entries, is the one shape plain git merges wrongly:
-two branches each raise `135` to `136`, git sees one identical edit, and the true count is 137
-(`cite-resolve-baseline.json`'s `count`, a `walkUses` both branches lowered).
+two branches each raise `135` to `136`, git sees one identical edit, and the true count is 137.
 
 - A ceiling is the number of entries, computed where it is read. Each entry a change adds carries its decision in the
-  entry (a classification's or a baseline entry's `reason`, a tolerated row's `plan`, a recorded suite verdict), so two
+  entry (a classification's or a baseline entry's `reason`, a recorded suite verdict), so two
   branches that each add a decided entry merge into a file that is still right.
 - `scripts/semgrep/baseline.json` lists each finding of `scripts/semgrep/invariants.yml` in the product tree that
   stands, by its identity and with its `reason`, never a count per rule: two branches that each fix a different
@@ -185,14 +165,14 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   verify.py's self-test replays the two branches over a recorded scan (`scripts/semgrep/testdata/greenfield-scan.json`:
   its results and the text each matched; no self-test runs semgrep): the merge lists 15 `no-biginteger` findings and
   neither fixed one, and a new finding fails check 3, where the same merge of a count per rule reads 16 and passes it.
-- `cite-resolve-baseline.json`, once named in 3 of 13 landing conflicts, is one file per source file
-  under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry already
+- The baseline of `scripts/spec/audit_code_citations.py` is one file per source file
+  under `scripts/spec/data/cite-resolve-baseline/` with no `count`, the registry shape every shared registry
   has: two landings that touch different sources touch different files.
 - What an entry was measured from is the entry's own, never a shared file's: recomputed from the merged tree, it would
   call every entry current. `conformance-suite/wiseowl/points/<test id>.json` carries its test's
   text, catalog and reading digests beside its points (DESIGN-conformance-suite.md, the record), so two slices that record
-  different tests write different files, and a test recorded under an older catalog is refused by its own record; the
-  one shared map of those digests it replaces was named in 4 of the 22 landing conflicts of a 72-hour measurement.
+  different tests write different files, and a test recorded under an older catalog is refused by its own record; one
+  shared map of those digests would conflict whenever two slices record tests.
 - The suite's other records of the tests a slice adds are one file per test at each edition the same way: a compiler's
   baseline (`conformance-suite/baselines/<compiler>/<edition>/<test id>.json`) and measurement
   (`measurements/<compiler>/<edition>/<test id>.json`) and Wise Owl's status reads
@@ -201,7 +181,7 @@ two branches each raise `135` to `136`, git sees one identical edit, and the tru
   falling counts are `measurements/<compiler>/record.json`, which `measurements.py` rewrites only when one of them changes. Two slices
   that record different tests merge with plain git; one test's entry changed on both sides conflicts on its file alone.
 - A document keeps no figure a command prints about the tree; it names the command. The NIST crosswalk's step log
-  (DESIGN-conformance-suite.md, Stage 4), named in 3 of those 22, names each step by what it adjudicated, never by its
+  (DESIGN-conformance-suite.md, Stage 4) names each step by what it adjudicated, never by its
   place among the steps, and leaves the map's counts to `crosswalk.py`.
 
 ## 9. Worktrees
@@ -222,8 +202,10 @@ its pid.
 
 - **Exclusion is at the take.** `worktree_lease.take` is an atomic create and refuses a worktree that holds a live
   lease, naming the holder. `worktree_lease.py take <worktree> --why "<words>"` takes one by hand.
-- **Nesting.** A taker handed a lease's id, and one that finds a lock that is no lease (an agent harness's `(pid N)`
-  lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it back. An
+- **Nesting.** A taker handed a lease's id, and one whose kind runs inside another holder's work
+  (`worktree_lease.NESTING`) that finds a lock that is no lease (an agent harness's `(pid N)`
+  lock, an operator's hold), nests: its lease records the old reason in `under`, and its release writes it back. Any
+  other taker is refused over such a lock, with one exception. An
   implementer the harness gave a worktree of its own (`isolation: worktree`, locked `claude agent <agent id> (pid N)`)
   nests its lease over that lock (`worktree_lease.own_harness_lock`). The lock is the taker's own only when all three
   hold: its agent id is the worktree's git directory name, its pid is the taker's ancestor, and the taker works inside

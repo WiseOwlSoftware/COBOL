@@ -103,6 +103,7 @@ each by name:
 | an area-A item that does not start in area A of its fixed-form line (DECLARATIVES and END DECLARATIVES must also begin their line) | [COBOL3734](../diagnostics/cobol3734/) |
 | an arithmetic expression or function as a SOURCE operand (report group description) | [COBOL0900](../diagnostics/cobol0900/) |
 | an empty function argument list '( )' | [COBOL0900](../diagnostics/cobol0900/) |
+| an exception-name of the VALIDATE facility | [COBOL0900](../diagnostics/cobol0900/) |
 | an EXIT PROGRAM statement followed by another statement in its sequence | [COBOL0900](../diagnostics/cobol0900/) |
 | an extended letter in a COBOL word | [COBOL0900](../diagnostics/cobol0900/) |
 | an INITIALIZE REPLACING item naming more than one category | [COBOL0900](../diagnostics/cobol0900/) |
@@ -276,6 +277,7 @@ each by name:
 | a class condition on the content of a numeric item (FARTHEST-FROM-ZERO, NEAREST-TO-ZERO, IN-ARITHMETIC-RANGE and the FLOAT- tests) | [COBOL0900](../diagnostics/cobol0900/) |
 | a literal longer than 160 character positions | [COBOL0814](../diagnostics/cobol0814/) |
 | a PICTURE character-string longer than 50 characters | [COBOL2146](../diagnostics/cobol2146/) |
+| an exception-name of COBOL-2014 | [COBOL0878](../diagnostics/cobol0878/) |
 | ARITHMETIC IS STANDARD-BINARY | [COBOL0900](../diagnostics/cobol0900/) |
 | ARITHMETIC IS STANDARD-DECIMAL | [COBOL0900](../diagnostics/cobol0900/) |
 | DYNAMIC LENGTH elementary item | [COBOL0900](../diagnostics/cobol0900/) |
@@ -322,16 +324,25 @@ each by name:
 | &gt;&gt;PUSH directive | [COBOL0900](../diagnostics/cobol0900/) |
 | &gt;&gt;REF-MOD-ZERO-LENGTH directive | [COBOL0900](../diagnostics/cobol0900/) |
 | a boolean expression as the &gt;&gt;DEFINE operand | [COBOL0900](../diagnostics/cobol0900/) |
+| a character COBOL-2023 adds to the characters of a user-defined word | [COBOL2773](../diagnostics/cobol2773/) |
+| a special character of the older annexes as the first character of a user-defined word | [COBOL2773](../diagnostics/cobol2773/) |
 | a subscript on SEARCH identifier-1 | [COBOL0900](../diagnostics/cobol0900/) |
+| an exception-name of COBOL-2023 | [COBOL0878](../diagnostics/cobol0878/) |
 | an EXTERNAL type declaration | [COBOL0900](../diagnostics/cobol0900/) |
 | APPLY COMMIT clause (commit and rollback) | [COBOL0900](../diagnostics/cobol0900/) |
 | boolean shift operators B-SHIFT-L/R/LC/RC | [COBOL0900](../diagnostics/cobol0900/) |
 | COBOL word up to 63 characters | [COBOL1567](../diagnostics/cobol1567/) |
 | CONTINUE AFTER n SECONDS | [COBOL0900](../diagnostics/cobol0900/) |
 | DELETE FILE | [COBOL0900](../diagnostics/cobol0900/) |
+| FUNCTION BASECONVERT | [COBOL1502](../diagnostics/cobol1502/) |
+| FUNCTION CONCAT | [COBOL1502](../diagnostics/cobol1502/) |
+| FUNCTION CONVERT | [COBOL1502](../diagnostics/cobol1502/) |
 | FUNCTION EXCEPTION-FILE(file-connector-name) | [COBOL0900](../diagnostics/cobol0900/) |
 | FUNCTION EXCEPTION-FILE-N(file-connector-name) | [COBOL0900](../diagnostics/cobol0900/) |
+| FUNCTION FIND-STRING | [COBOL1502](../diagnostics/cobol1502/) |
+| FUNCTION MODULE-NAME | [COBOL1502](../diagnostics/cobol1502/) |
 | FUNCTION SMALLEST-ALGEBRAIC (PICTURE increment fold) | [COBOL1502](../diagnostics/cobol1502/) |
+| FUNCTION SUBSTITUTE | [COBOL1502](../diagnostics/cobol1502/) |
 | GOBACK WITH NORMAL/ERROR STATUS | [COBOL0900](../diagnostics/cobol0900/) |
 | INITIALIZE MESSAGE-TAG | [COBOL0900](../diagnostics/cobol0900/) |
 | INSPECT BACKWARD | [COBOL0845](../diagnostics/cobol0845/) |
@@ -343,6 +354,7 @@ each by name:
 | RECEIVE/SEND (asynchronous messaging) | [COBOL0900](../diagnostics/cobol0900/) |
 | SET [SIZE OF] dyn-length TO n | [COBOL0900](../diagnostics/cobol0900/) |
 | SYNCHRONIZED on a group item | [COBOL0900](../diagnostics/cobol0900/) |
+| the characters argument of FUNCTION TRIM | [COBOL1502](../diagnostics/cobol1502/) |
 | the COMMIT or ROLLBACK statement | [COBOL0900](../diagnostics/cobol0900/) |
 | the Format-3 (exception-checking) PERFORM | [COBOL0900](../diagnostics/cobol0900/) |
 | the logical XOR/EXCLUSIVE-OR operator | [COBOL0900](../diagnostics/cobol0900/) |
@@ -430,6 +442,7 @@ each by name:
 | a data description clause of the VALIDATE facility |  | COBOL 2023 |  |
 | a multi-character ALL literal associated with a numeric or numeric-edited item |  | COBOL-85 | COBOL 2002 |
 | a section-header segment-number |  | COBOL-85 | COBOL 2002 |
+| an exception-name of the VALIDATE facility |  | COBOL 2023 |  |
 | an identification comment paragraph (AUTHOR/INSTALLATION/DATE-WRITTEN/DATE-COMPILED/SECURITY) |  | COBOL-85 | COBOL 2002 |
 | an identifier COPY REPLACING operand (text-1 / text-2) | COBOL 2002 |  | COBOL 2023 |
 | ARITHMETIC IS STANDARD |  | COBOL 2014 | COBOL 2023 |

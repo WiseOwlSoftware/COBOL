@@ -65,30 +65,20 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         string name = function.Word;
         // Introduction gate: user-defined functions are COBOL-2002+ (§2023:9.4 / §2023:12.3.8; 0900 below 2002). It fires on
         // recognition: a below-2002 UDF reference is an edition violation independent of whether the function is
-        // defined (a locate miss is 1505 / EC-FUNCTION-NOT-FOUND). A bound-tree gate on the hoisted BoundCallProgram
+        // defined (a specifier that names none is COBOL5962). A bound-tree gate on the hoisted BoundCallProgram
         // would lose it when the reference errors before the hoist (UdfInvocationTests.BinderGate_0900_At85_CallerOnly), so it is
         // bind-time here.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition, Constructs.UserFunctionInvocation2002,
             $"FUNCTION {name.ToUpperInvariant()}");
 
         // A specifier refused where it is written, its AS literal-5 (§2023:12.3.8.3 SR2) or no provider answering it (REPO-1,
-        // §2023:12.3.8.3 SR10), registers no prototype and is on the refusal ledger; the reference is its cascade and adds no
-        // COBOL1505. Asked BEFORE the table: a refused specifier must not let the bare word resolve to a same-named function of
+        // §2023:12.3.8.3 SR10), registers no prototype and is on the refusal ledger; the reference is its cascade and adds
+        // nothing. Asked BEFORE the table: a refused specifier must not let the bare word resolve to a same-named function of
         // the group.
-        if (ctx.Edition.NoteCauseReportedAtEntry(function.Specifier))
+        if (ctx.Edition.NoteCauseReportedAtEntry(function.Specifier) || function.Signature is not { } fn)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
-        if (function.Signature is not { } fn)
-        {
-            ctx.Edition.Error(DiagnosticArms.UserFunctionPrototypeUnresolved.DefinitionFollowsElementNotSpecifiedPreviously,
-                name.ToUpperInvariant(), FunctionDetailsRule);
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
-        }
         return UdfActivate(name, fn, argCtxs, pointer: null);
     }
-
-    /// <summary>The rule that says where a function's details come from: a definition specified previously, then a prototype.</summary>
-    private string FunctionDetailsRule => ctx.Edition.Edition.CiteRuleFrom2002("§2002:12.2.7.3 GR11a / §2002:12.2.7.3 GR11b",
-        "§2023:12.3.8.4 GR11a / §2023:12.3.8.4 GR11b", y2014: "§2014:12.3.7.3 GR11a / §2014:12.3.7.3 GR11b");
 
     /// <summary>Bind one function-identifier written with FUNCTION-POINTER-NAME-1 (ISO §2023:8.4.3.2). §2023:8.4.3.2.4 GR4: "the function prototype specified in the TO
     /// phrase of the USAGE clause in the definition of function-pointer-name-1 is used to determine the
@@ -105,19 +95,12 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition, Constructs.UserFunctionInvocation2002,
             $"FUNCTION {name.ToUpperInvariant()}");
         // The mandatory `[TO] function-prototype-name-1` operand (§2023:13.18.60.2, unbracketed) is screened at the
-        // declaration (COBOL1958); an item missing it has already been reported, so there is no prototype to
-        // take GR4's characteristics from and nothing further to say here.
-        if (ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype)
+        // declaration (COBOL1958), and a specifier that names no function where it is written (COBOL5962): a pointer restricted to no
+        // function has no prototype to take GR4's characteristics from, its one report is made, and this is its cascade.
+        if (ctx.Edition.NoteCauseReportedAtEntry(pointer.Item)
+            || ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer.Item) is not { } prototype
+            || ctx.Edition.NoteCauseReportedAtEntry(prototype.Specifier) || prototype.Signature is not { } fn)
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
-        string proto = prototype.Word;
-        if (ctx.Edition.NoteCauseReportedAtEntry(prototype.Specifier))   // the same cascade
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
-        if (prototype.Signature is not { } fn)
-        {
-            ctx.Edition.Error(DiagnosticArms.UserFunctionPrototypeUnresolved.FunctionPointerRestrictedFunctionPrototypeCompilation,
-                name.ToUpperInvariant(), name, proto.ToUpperInvariant(), FunctionDetailsRule);
-            return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
-        }
         return UdfActivate(name, fn, argCtxs, new BoundFieldOperand(pointer));
     }
 

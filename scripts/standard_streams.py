@@ -109,8 +109,8 @@ def _is_call_to(node, name: str) -> bool:
 def _runs_at_import(node) -> bool:
     """Whether a module-level statement runs code when the file is imported or run, beyond binding names: a call, a
     loop, a with, an assert, a try that does more than import (a hook's `try: data = json.load(sys.stdin)`). Imports,
-    definitions, assignments, sys.path set-up, a docstring, an import fallback (`try: import yaml`) and a TYPE_CHECKING
-    or __main__ guard do not."""
+    definitions, assignments, sys.path set-up, a docstring, an import fallback (`try: import yaml`), a TYPE_CHECKING
+    or __main__ guard, and an `if` whose arms hold only such statements (a platform's own definitions) do not."""
     import ast
     if isinstance(node, (ast.Import, ast.ImportFrom, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef,
                          ast.Assign, ast.AnnAssign, ast.AugAssign, ast.TypeAlias, ast.Pass)):
@@ -121,7 +121,9 @@ def _runs_at_import(node) -> bool:
         func = node.value.func if isinstance(node.value, ast.Call) else None
         return not (isinstance(func, ast.Attribute) and ast.unparse(func.value) == "sys.path")
     if isinstance(node, ast.If):
-        return not (_is_main_guard(node) or "TYPE_CHECKING" in ast.unparse(node.test))
+        if _is_main_guard(node) or "TYPE_CHECKING" in ast.unparse(node.test):
+            return False
+        return any(_runs_at_import(n) for n in (*node.body, *node.orelse))
     if isinstance(node, ast.Try):
         return not all(isinstance(n, (ast.Import, ast.ImportFrom)) for n in node.body)
     return True
@@ -309,6 +311,11 @@ def self_test(repo) -> int:
         ("a module of definitions needs no call",
          "'''doc'''\nimport sys\ntry:\n    import yaml\nexcept ImportError:\n    yaml = None\nX: int = 1\n"
          "def f(): pass\nclass C: pass\n", []),
+        ("a platform's own definitions under an `if` need no call",
+         "import os\nif os.name == 'nt':\n    import ctypes\n    class C: pass\n    k = ctypes.WinDLL('k')\n"
+         "    k.f.restype = None\nelif os.name == 'posix':\n    def g(): pass\nelse:\n    k = None\n", []),
+        ("an `if` that runs a call in an arm runs code at import",
+         "import os, sys\nif os.name == 'nt':\n    X = 1\nelse:\n    sys.exit(1)\n", ["ENTRY"]),
     )
     for name, source, want in cases:
         expect(f"scan: {name} -> {want}", rules(source), want)

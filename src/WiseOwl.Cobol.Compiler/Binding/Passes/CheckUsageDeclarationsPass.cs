@@ -309,8 +309,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// (a TYPE spelling is judged there too).</summary>
     private static void ScreenSr14ElementaryPlacement(DataBinder binder, DataItem item, string name)
     {
-        // A refused description declares no usage this rule can place (a usage its edition gate refused).
-        if (item.Pic is { IsRecovery: true }) return;
+        // A description that gives no usage, or one its edition gate refused, declares none this rule can place. A function-pointer without its
+        // TO phrase (COBOL1958) is a function-pointer, and its placement is a second mistake.
+        if (item.Pic is { IsPlaceholder: true } or { RefusingGate: not null }) return;
         if (Sr14CopiedMember(item) || !IsMisplacedSr14Item(item)) return;
         string phrase = Sr14PhraseOf(item)!;
         // The phrase a group's own clause hands this item is that group's fault, which arm A reports at the clause (§2023:13.18.60.4 GR1).

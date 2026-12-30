@@ -49,7 +49,8 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
         var (code, flag) = availability switch
         {
             ConstructAvailability.NotYetIntroduced => (codes.NotYetIntroduced, (EditionFlag?)null),
-            ConstructAvailability.Removed => (codes.Removed, new EditionFlag(EditionFlagKind.Removed, construct, display, RemovedIn!.Value)),
+            ConstructAvailability.Removed => (codes.Removed ?? throw new System.Diagnostics.UnreachableException(
+                $"{display}: removed by an edition, in a catalog that states no code for a removed element"), new EditionFlag(EditionFlagKind.Removed, construct, display, RemovedIn!.Value)),
             ConstructAvailability.Obsolete => (EditionCodes.ObsoleteFlag, new EditionFlag(EditionFlagKind.Obsolete, construct, display, ObsoleteIn!.Value)),
             ConstructAvailability.Archaic => (EditionCodes.ObsoleteFlag, new EditionFlag(EditionFlagKind.Archaic, construct, display, ArchaicIn!.Value)),
             _ => throw new ArgumentOutOfRangeException(nameof(edition), availability, "an availability with no code"),
@@ -61,5 +62,6 @@ public readonly record struct EditionWindow(int IntroducedIn, int? RemovedIn = n
 /// <summary>The codes one catalog reports the verdicts of its <see cref="EditionWindow"/> under: the codes are the
 /// catalog's data, the verdict and its severity are the window's.</summary>
 /// <param name="NotYetIntroduced">The code of an element the edition has not introduced.</param>
-/// <param name="Removed">The code of an element the edition removed.</param>
-public readonly record struct EditionGateCodes(string NotYetIntroduced, string Removed);
+/// <param name="Removed">The code of an element the edition removed, or null for a catalog no edition has removed an element of (the
+/// intrinsic functions): the first such removal needs a code of its own.</param>
+public readonly record struct EditionGateCodes(string NotYetIntroduced, string? Removed = null);

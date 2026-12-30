@@ -1,9 +1,7 @@
 # Wise Owl COBOL — Report Writer (deep-dive design)
 
-> **Status: LIVE / authoritative subsystem design** for the Wise Owl COBOL rewrite (COBOL → idiomatic
-> typed-native C# via Roslyn; no byte substrate). This doc CLOSES the SSOT's "designed only to the seam"
-> scope flag for Report Writer (`docs/DESIGN.md` §15.5 and its §14 verb table): the subsystem is now
-> implemented. The locked invariants and cross-cutting consistency live in the SSOT; spec authority is
+> **Status: authoritative subsystem design**; the subsystem is implemented. The locked invariants and
+> cross-cutting consistency live in the SSOT (`docs/DESIGN.md`); spec authority is
 > `specs/ISO_COBOL_2023.md` (ISO/IEC 1989:2023) — every behavior below carries its § citation.
 
 ## Summary
@@ -13,28 +11,33 @@ clauses) and the INITIATE / GENERATE / TERMINATE / SUPPRESS verbs (§2023:14.9.2
 the per-report LINE-COUNTER / PAGE-COUNTER registers (§2023:8.4.3.15) and USE BEFORE REPORTING declaratives
 (§2023:14.9.49 Format 2).
 Validated by NIST RW101A–RW104A (byte-match) **plus a spec-derived conformance net for the report-file CONTENT
-the NIST goldens never compare** (`ReportWriterConformanceTests`) — load-bearing because the legacy engine's
-report-file content is demonstrably WRONG in two places (see §7); the spec, not the oracle, governs.
+the NIST goldens never compare** (`ReportWriterConformanceTests`): the spec, not a golden, governs the content.
 
-**Edition status:** RW is an optional module in COBOL-85 (the NIST RW suite runs `--std 85`) and an optional
-language element in 2023 (A.4.11). Its module-level 2002 status is NOT derivable from the 2023 spec text —
-flagged as a `VERSION_CHANGE_REFERENCE.md` follow-up row. The '85 clause surface is not edition-gated; the
-2002 RW additions ARE (the VersionConformancePass parse arm, 0900 below 2002): PRESENT WHEN (§2023:13.18.41 F1),
+**Edition status:** RW is an optional module in COBOL-85 (the NIST RW suite runs `--std 85`), a required part of
+COBOL-2002 (§2002:F.2 item 115: "it shall be implemented by a conforming implementation") and an optional language
+element in 2014 (§2014:A.4.10) and 2023 (§2023:A.4.11); Wise Owl COBOL provides it at every edition. The '85 clause
+surface is not edition-gated; the 2002 RW additions ARE (`ReportWriterConstructGate`, a gate of the
+VersionConformancePass, 0900 below 2002): PRESENT WHEN (§2023:13.18.41 F1),
 VARYING (§2023:13.18.64), the multiple/relative COLUMN forms + COL/COLS/COLUMNS/NUMBERS/ARE spellings (§2023:13.18.14 F1
 — the '85 form was exactly `COLUMN NUMBER IS integer-1`), and the multiple-LINE form + LINES/NUMBERS/ARE
 spellings (§2023:13.18.35 F1), and (VCR row 7.45, quoted from ISO/IEC 1989:2002 Annex F.2 items 53 and 115)
-the word FILLER as a report group entry's name (`VisitReportGroupEntry`), the `+` symbol for PLUS in a relative LINE or
-NEXT GROUP operand (`VisitReportRelativeSign`; COLUMN's relative form is gated whole by the COLUMN row) and a SOURCE
-operand that is not a bare identifier, or its ROUNDED phrase (`VisitReportSourceClause`). Matrix rows
+the word FILLER as a report group entry's name (`CheckReportGroupEntry`), the `+` symbol for PLUS in a relative LINE or
+NEXT GROUP operand (`CheckReportRelativeSign`; COLUMN's relative form is gated whole by the COLUMN row) and a SOURCE
+operand that is not a bare identifier, or its ROUNDED phrase (`CheckReportSourceClause`). Matrix rows
 `report-present-when-2002` / `report-varying-2002` / `report-multi-column-2002` / `report-multi-source-2002` /
 `report-multi-line-2002` / `report-filler-2002` / `report-plus-symbol-2002` / `report-source-expression-2002` /
 `report-source-rounded-2002`; and (VCR row 7.45 (f)) the word IS of the CODE clause
-(`VisitReportCodeClause`), the PAGE clause's width, omitted limit, LAST CONTROL HEADING, DE/CH abbreviations and IS before
-a phrase's integer (`VisitReportPageClause`, `VisitReportPageSubclause`), NEXT GROUP NEXT PAGE WITH RESET
-(`VisitReportNextGroupClause`), a LINE operand of NEXT PAGE with no integer (`VisitReportLineOperand`), SUM OF, the SUM
-clause's ROUNDED and a non-identifier addend (`VisitReportSumClause`, `VisitReportSumGroup`) and a report entry's VALUES
-spelling (`VisitValueClause`): rows `report-code-is-2002` / `report-page-forms-2002` / `report-next-page-reset-2002` /
-`report-line-next-page-2002` / `report-sum-forms-2002` / `report-value-forms-2002`. Because each is refused at COBOL-85,
+(`CheckReportCodeClause`), the PAGE clause's width, omitted limit, LAST CONTROL HEADING, DE/CH abbreviations and IS before
+a phrase's integer (`CheckReportPageClause`, `CheckReportPageSubclause`), NEXT GROUP NEXT PAGE WITH RESET
+(`CheckReportNextGroupClause`), a LINE operand of NEXT PAGE with no integer (`CheckReportLineOperand`), SUM OF, the SUM
+clause's ROUNDED and a non-identifier addend (`CheckReportSumClause`, `CheckReportSumGroup`) and a report entry's VALUES
+spelling (`DataConstructGate`): rows `report-code-is-2002` / `report-page-forms-2002` / `report-next-page-reset-2002` /
+`report-line-next-page-2002` / `report-sum-forms-2002` / `report-value-forms-2002`; and the OCCURS clause, the SIGN clause
+on a group entry or without SEPARATE, the 2002 operand forms of TYPE CONTROL HEADING/FOOTING (OR PAGE among them), a
+qualified or reference-modified control name and the CONTROL ARE / CONTROLS IS spellings: rows `report-occurs-2002` /
+`report-group-sign-2002` / `report-sign-without-separate-2002` / `report-control-operand-forms-2002` /
+`report-control-name-qualification-2002` / `report-control-reference-modification-2002` /
+`report-control-synonym-spellings-2002`. Because each is refused at COBOL-85,
 the 1985 page regions (`GroupLimits`) never meet OR PAGE or LAST CONTROL HEADING there and need no 1985 arm of their own.
 
 ## 1. Architecture (ONE mechanism — compose-at-presentation)
@@ -79,13 +82,11 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   This realizes §2023:13.18.53.4 GR1/GR3 (SOURCE is an implicit MOVE "executed before the associated report line
   is printed") and §2023:13.18.35.4 GR6 (LINE-COUNTER set FIRST, then the line printed) **by construction** — a
   `SOURCE IS LINE-COUNTER` item on any group prints that line's own number (the RW103A page-heading check).
-- The legacy split composition into TWO mechanisms (runtime-registered byte FieldPlans for auto groups vs
-  code-composed byte buffers for details) — a singular-pattern violation and the proven source of its two
-  §2023:13.18.53 content bugs. The greenfield has no registration kinds, no byte buffers, no storage offsets.
+- That composition is the only one, for every group type: no registration kinds, no byte buffers, no storage offsets.
 - **Printable items are SYNTHETIC `DataItem`s** (PicInfo + JUSTIFIED/BLANK WHEN ZERO flags, never added to
   the storage forest — report items are not accessed as ordinary storage, §2023:13.8.6.2.3). Numeric printable items
   are `StoreAsImage`, so every rendering path below yields the printable CHARACTER image directly; their
-  `NumProfile` statics are emitted by the RW emitter (`ReportWriterEmitter`) — the field emitter only walks the
+  `NumProfile` statics are emitted by the RW emitter (`ReportSectionEmitter`) — the field emitter only walks the
   storage forest.
 - ⛔ **TWO CLAUSES FILL A PRINTABLE ITEM AND THEY ARE NOT THE SAME RULE**. A **SOURCE** operand
   renders through the orchestrator's ONE MOVE conversion (`ElementaryMoveConverter.Convert`), so a numeric SOURCE
@@ -100,17 +101,16 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   takes place" — and GR8 (BLANK WHEN ZERO has no effect for an alphanumeric or national literal), and
   §2023:13.18.63.3 SR34 imports SR11 ("Editing characters in a picture character-string for an alphanumeric-edited
   or national-edited data item do not cause editing of the initial value"). Routing a VALUE through the MOVE
-  applied exactly those three excluded transforms: `PIC XXBXX VALUE "AB CD"` printed `AB  C`,
-  `PIC X(5) JUSTIFIED VALUE "AB"` printed `   AB`, `PIC ZZZ9 BLANK WHEN ZERO VALUE "0000"` printed spaces —
-  each while the IDENTICAL working-storage entry was right. The VALUE lane takes no MOVE.
+  would apply exactly those three excluded transforms: `PIC XXBXX VALUE "AB CD"` would print `AB  C`,
+  `PIC X(5) JUSTIFIED VALUE "AB"` would print `   AB`, `PIC ZZZ9 BLANK WHEN ZERO VALUE "0000"` would print spaces.
+  The VALUE lane takes no MOVE.
 - ⛔ **BUT THE FORMAT-4 LITERAL IS STILL GOVERNED BY §2023:13.18.63.3, AND ITS EDITION SCREEN IS THE DATA
   DIVISION'S**. SR6 — "literals in formats 1, 2, and **4** of the VALUE clause may be numeric" —
   NAMES this format, and Annex E.3.3 item 43 dates that permission as a COBOL-2023 addition, so a numeric
-  literal on a numeric-edited printable item is refused below 2023 exactly as its working-storage twin is. It
-  was not: a report entry's VALUE operands are collected by `ExtractValueOperandList` and stored as
-  `FieldValueSource`, passing through neither `ScreenValueLiteral` nor `ValidateValueCategory`, so
-  `03 COLUMN 1 PIC ZZ9.99 VALUE 10.` compiled clean at `--std 85` and PRINTED ` 10.00` while
-  `01 X PIC ZZ9.99 VALUE 10.` was refused there. The bind now asks the ONE screen,
+  literal on a numeric-edited printable item is refused below 2023 exactly as its working-storage twin is
+  (`03 COLUMN 1 PIC ZZ9.99 VALUE 10.` as `01 X PIC ZZ9.99 VALUE 10.`). A report entry's VALUE operands are collected by
+  `ExtractValueOperandList` and stored as `FieldValueSource`, passing through neither `ScreenValueLiteral` nor
+  `ValidateValueCategory`, so the bind asks the ONE screen,
   `ValueLiteralScreen.ScreenNumericEditedNumericLiteral`, once per operand and once the printable item's picture is
   settled (a multi-operand format-4 clause — SR35 — gates each of its literals).
 - **Physical output** goes through the report file's ordinary connector (`CobolFile.WriteReportLine`: the line
@@ -122,13 +122,13 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
   line above it blank, and each blank line is a record of its own (`PageAdvance.Write`, docs/conformance/7/DOC-A.1-159.md):
   `target − 1` of them while the page is still empty
   (`_physLine` null, at INITIATE and after the §2023:14.9.16.4 GR6b form feed) and `target − _physLine − 1` once a
-  line has been printed on it. Reading the empty page as a line to advance OFF put every line of every
-  report one line too low.
+  line has been printed on it. Reading the empty page as a line to advance OFF would put every line of
+  every report one line too low.
   ⛔ **LINE 0 IS A LINE, SO THE EMPTY PAGE IS NOT 0**: in a report not divided into pages a first
   LINE PLUS 0 computes line 0 (LINE-COUNTER 0 after INITIATE, §1985:XIII.3.10.8 GR4d, §2023:13.18.35.4 GR5c),
   and LINE-COUNTER takes that 0. The engine does not clamp it to 1. The empty page is `_physLine == null`. Line 0
   and line 1 both rest on the page's first physical line, and every later line travels by its difference from
-  the line before it, so only LINE-COUNTER changed and the file did not. (In a paged report a computed line 0 is
+  the line before it. (In a paged report a computed line 0 is
   above HEADING and the binder refuses it, COBOL2199.)
 
 ## 2. The engine (`CobolReport`) — spec-keyed behavior table
@@ -141,19 +141,19 @@ RD → ReportModel                 INITIATE/GENERATE/TERMINATE →        engine
 | page advance | §2023:14.9.16.4 GR6 in order: PF → physical advance (form feed) → CODE evaluation (`EvaluateCode`) → PC+1, or PC←1 after a NEXT GROUP NEXT PAGE WITH RESET (GR6d / §2023:13.18.37.4 GR6) → LC←0 → PH. The feed itself (b–e) is `PageFeed`, shared with the report heading that stands on a page by itself |
 | NEXT GROUP | §2023:13.18.37 — the bound clause is the runtime's own `ReportNextGroup` record on `ReportGroup.NextGroup`, applied by the ONE method `ApplyNextGroup` after a group's last line (GR2). RH (GR3): absolute LC←integer-1, relative LC+=integer-2, NEXT PAGE → the RH is alone on page 1 and `PageFeed` runs with no PF (§2023:13.18.57.4 GR6f 1) and PC←1 when WITH RESET (§2023:14.9.16.4 GR4a). Body (GR4): absolute LC←integer-1 when LC is below it, else integer-1 goes to the SAVE LOCATION with LC←FOOTING, and the next non-dummy body group takes the forced advance then GR4a 1 (absolute first line: LC←saved, fit re-applied) or GR4a 3 (relative: first line at saved+1 unless the group would pass its lower limit — then a second advance and FIRST DETAIL); a TERMINATE next discards the save and restores LC ("no effect at all" — from 2002; at `--std 85` the save stays for the first control footing TERMINATE produces, §1985:XIII.3.10.8 GR3, VCR row 7.58); relative adds integer-2 below FOOTING else LC←FOOTING (an unpaged report has no FOOTING — the distance is added); NEXT PAGE LC←FOOTING and arms the GR6 reset. CF (GR1): only the footing AT the break level applies its clause — at TERMINATE the most major one (§2023:14.9.46.4 GR3b). PF (GR5): absolute/relative move LC, which places a relative RF (§2023:13.18.35.4 GR5b.5). A dummy or SUPPRESSed group never reaches it (§2023:8.4.3.15.4 GR5, §2023:14.9.45.4 GR3). GR4a 2 (a next group opening with an absolute LINE … NEXT PAGE) IS GR4a 1: the advance it names is the one the save location already forces, never a second (docs/CONFORMANCE.md, the LINE NEXT PAGE block). The forced advance is the 2002 and later rule (`SavedNextGroupForcesPageAdvance`, VCR row 7.82): at `--std 85` `PresentBody` runs the ordinary fit test first (§1985:XIII.3.10.8 GR3b — a body group is already on the page) and only a group that fails it advances the page and meets the saved integer in `PlaceAfterSavedNextGroup`, so a LINE PLUS 0 control footing at LINE-COUNTER = FOOTING stays on the page; its presentation empties the save location, because GR3 reads only an integer that "was set when the final body group was presented on the preceding page", so the group that opens the next page starts at FIRST DETAIL. A group of relative lines finds the saved integer moved into LINE-COUNTER at `--std 85` only (§1985:XIII.3.10.8 GR3b, `RelativeGroupLeavesSavedNextGroupInPlace`, VCR row 7.160): the page footing of a second advance reads it. On an OR PAGE heading a page advance prints again the clause applies too, but does not fill the save location (docs/conformance/3/D-RW-OR-PAGE-REPEATED-HEADING.md) |
 | LINE NEXT PAGE | §2023:13.18.35.2 Format 1 — `integer-1 ON NEXT PAGE` and the bare `ON NEXT PAGE` operand. ⛔ **A FLAG, NOT A KIND**: `ReportLineModel.NextPage` / `ReportGroupLine.NextPage`, set by `ReportEntryBinder.RepeatedLine` on the group's FIRST report line only (SR7), on an Absolute line (integer-1) or a Relative one (the bare operand), so every phrase-less placement rule stays the one rule. The engine reads it on the group's first PRESENT line (GR4/GR5 — PRESENT WHEN decides which line is first): a body group declares the fit unsuccessful without a test (GR4a) — the chronologically first body group since INITIATE takes no fit test at all, so the phrase does not advance it — and then places by GR5a (integer-1) or GR5b3 (the bare form, the first body group on its page → FIRST DETAIL); a report footing is on a page by itself (GR5a) — `PresentHeadingFooting` takes the bare `PageFeed` (no PH before it, §2023:13.18.57.4 GR6b; no PF after it, GR6f 2) whatever the current page holds from 2002, and at `--std 85` only when some report group is already on the current page, since §1985:XIII.3.10.10 GR3c presents the footing "on a page on which no other report group has been presented" and an empty page is one (a choice: the next page is one too, `docs/conformance/4/LINE-NEXT-PAGE.md`; `DialectBehavior.ReportFootingNextPageAlwaysAdvances`, VCR row 7.140; the question is asked of `PageAdvance.AnyGroupOnThisPage`, the page's ONE record of the kinds of group presented on it, which `PresentLines` writes and which also answers `FirstBodyOnPage`, `ReportHeadingOnThisPage` and `PageFootingOnThisPage`) — and places at integer-1, or at the HEADING integer for the bare form (§2023:13.18.57.4 GR7f — a DETERMINATION). Syntax rules on COBOL2199, screened once per WRITTEN clause over the flat entry array by `ScreenReportLineClauses` (with SR3/SR5): SR3 (integer ≤ the page limit, or 9999 unpaged), SR5 (unpaged → relative only; the bare operand is not the relative form, as §2023:13.18.37.3 SR3 reads NEXT GROUP NEXT PAGE), SR7 (only the first LINE clause), SR8 (body group or report footing only). SR10a keeps the phrase to a multiple LINE clause's first operand. Pinned by `conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page` and four negatives |
-| line placement | §2023:13.18.35.4 GR5a (absolute → integer-1), GR5b1 RH (HEADING+n−1), GR5b2 PH (RH-on-page aware), **GR5b3 body (FIRST body group on page → FIRST DETAIL, relative value IGNORED; else LC+n)**, GR5b4 PF (FOOTING+n), GR5b5 RF (PF-on-page aware), **GR5c (a report NOT divided into pages: every relative first line, RH and RF included, → LC+n)** — the whole GR5 rule is ONE method, `FirstLineTarget`, asked by all four presentation paths, GR7 subsequent lines (with the GR12 STEP anchor) and the LINE-COUNTER a report heading's or page footing's NEXT GROUP leaves (§2023:13.18.37.4 GR3/GR5). ⛔ **The arithmetic itself is ONE pure helper, `WiseOwl.Cobol.Runtime.IO.ReportLinePlacement`** (`FirstLine`, `SubsequentLine`, `AnchorSeed`, `AfterHeadingOrFootingNextGroup`): the engine asks it with its live LINE-COUNTER and page state (`FirstLineTarget` passes the final LINE-COUNTER of the group GR5 places this one after — the report heading for a page heading, the page footing for a report footing, an earlier body group, any earlier group of an unpaged report), and the binder's compile-time walk `ReportPageGeometry.MinimumLastLine` asks the same functions with the LINE-COUNTER the description fixes, so the screens cannot drift from the run time (`ReportLinePlacementTests` pins both). Then GR6 LC-before-compose, GR8 final LC = last line printed. **GR3 overlap / GR7 a) order**: two lines overlap when they have ONE line number. A line above the line before it does not overlap it: §2023:13.18.35.3 SR6 states the order (a) and the overlap (b) as two rules, and GR3 names the overlap alone; it is printed at its own place, above, and LC names it. So `PageAdvance` keeps the page's lines by number and HOLDS a composed line back while a later line can still be printed on or above it: after each group it writes the lines above LINE-COUNTER and above the lowest line number any group of the report can return to (`ReportLinePlacement.LowestReturn`: an absolute line described after a greater absolute line or after a relative one), which in most reports leaves the last line alone. A relative line with integer-2 zero on the line printed last MERGES its non-space characters into it (one physical line, LC still names it — GR1, §2023:8.4.3.15.4 GR4); any other line on a number the page already holds sets EC-REPORT-LINE-OVERLAP — raised (checking on) it abandons that line and LC is untouched (§2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next line), unchecked it is printed over the other. The held lines belong to the FILE CONNECTOR (`FileConnector.HeldLineDrain`, one holder per connector, claimed through `CobolFile.HoldLine` before every write, drained by a page feed, the end of TERMINATE and every CLOSE path); a line whose place the device has passed because another holder drained them goes on the next physical line |
+| line placement | §2023:13.18.35.4 GR5a (absolute → integer-1), GR5b1 RH (HEADING+n−1), GR5b2 PH (RH-on-page aware), **GR5b3 body (FIRST body group on page → FIRST DETAIL, relative value IGNORED; else LC+n)**, GR5b4 PF (FOOTING+n), GR5b5 RF (PF-on-page aware), **GR5c (a report NOT divided into pages: every relative first line, RH and RF included, → LC+n)** — the whole GR5 rule is ONE method, `FirstLineTarget`, asked by all four presentation paths, GR7 subsequent lines (with the GR12 STEP anchor) and the LINE-COUNTER a report heading's or page footing's NEXT GROUP leaves (§2023:13.18.37.4 GR3/GR5). ⛔ **The arithmetic itself is ONE pure helper, `WiseOwl.Cobol.Runtime.IO.ReportLinePlacement`** (`FirstLine`, `SubsequentLine`, `AnchorSeed`, `AfterHeadingOrFootingNextGroup`): the engine asks it with its live LINE-COUNTER and page state (`FirstLineTarget` passes the final LINE-COUNTER of the group GR5 places this one after — the report heading for a page heading, the page footing for a report footing, an earlier body group, any earlier group of an unpaged report), and the binder's compile-time walk `ReportPageGeometry.MinimumLastLine` asks the same functions with the LINE-COUNTER the description fixes, so the screens cannot drift from the run time (`ReportLinePlacementTests` pins both). Then GR6 LC-before-compose, GR8 final LC = last line printed. **GR3 overlap / GR7 a) order**: two lines overlap when they have ONE line number. A line above the line before it does not overlap it: §2023:13.18.35.3 SR6 states the order (a) and the overlap (b) as two rules, and GR3 names the overlap alone; it is printed at its own place, above, and LC names it. So `PageAdvance` keeps the page's lines by number and HOLDS a composed line back while a later line can still be printed on or above it: after each group it writes the lines above LINE-COUNTER and above the lowest line number any group of the report can return to (`ReportLinePlacement.LowestReturn`: an absolute line described after a greater absolute line or after a relative one), which in most reports leaves the last line alone. A relative line with integer-2 zero on the line printed last MERGES its non-space characters into it (one physical line, LC still names it — GR1, §2023:8.4.3.15.4 GR4); any other line on a number the page already holds sets EC-REPORT-LINE-OVERLAP — raised (checking on) it abandons that line and LC is untouched (§2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume at the next line), unchecked it is printed over the other. The held lines belong to the REPORT (`PageAdvance`, an `IPrintLineHolder`), which claims the file connector through `CobolFile.ClaimPrintDevice` before it prints; a page feed, the end of TERMINATE and every CLOSE path (`FileConnector` drains each of its holders) write them all. A line whose record is written already goes on the next physical line |
 | `Terminate` | §2023:14.9.46.4 GR1 (inactive → **EC-REPORT-INACTIVE**, the statement is unsuccessful), **GR2 (no GENERATE ⇒ NO groups print — only →inactive)**, GR3a–d as ONE bracket: controls→prior (a), CFs minor→major (b), §2023:13.18.57.4 GR6f final-page PF ("immediately followed by" the RF) and the RF (c), and only THEN the restore (d) — so a PF/RF that SOURCEs a control item shows its prior value, GR6 (file NOT closed) |
 | controls | §2023:13.18.16.4 GR1 (operand order = hierarchy), GR2 (FINAL highest, never breaks mid-report), GR3 (first GENERATE saves priors; major→minor compare), GR4a (CF composes under restored prior values), GR5 (TERMINATE = most-major break). The SAVED prior = the item's CHARACTER IMAGE via generated get/set delegates (representation-faithful for every category; restore decodes via `ZonedImage.StoreDisplay` for native numeric leaves); the break TEST is the program's own equality comparison (§2023:12.3.6.4 GR11c names the CONTROL clause as an implicit user of the program collating sequence): the emitter passes `AddControl` the collated `CobolString.Compare` a relation condition over the item would render, and none when that IS code-unit equality (no sequence, or a numeric/boolean item). An INDEX data item (admitted at COBOL-85 only, §1985:XIII.3.7.4 GR3b, `EditionInfo.ControlOperandMayBeIndexDataItem`) has no digits, so it is saved and compared as its occurrence number (invariant-culture text), not through the character image. An IMAGE-CARRIED numeric control (zoned, packed, a REDEFINES view) is compared as two numeric operands, `CobolReport.NumericControlEqual` (§1985:XIII.3.7.4 GR3 a, §2023:8.8.4.2.4: zero is one value whatever its sign, so -0 against +0 is no break) |
 | SUM | §2023:13.18.54.4 GR1 (ONE counter per ENTRY OCCURRENCE — a repeating entry's counters are a table, `ReportSumFamily` — scale from the entry's PICTURE, and its IDENTITY is that occurrence's id, never GR5's data-name — two entries may legally share one name), GR2 (reset at the end of the group it prints in — EVERY presentation path, the page footing's page total and the report footing included, and also a group with no present line or a SUPPRESSed one (`BeginGroup`) — or, with RESET ON, at the end of its LEVEL's control-footing processing, `ProcessControlFootings`, whether or not a control footing is DECLARED for the level: "If no such control footing is defined, it is assumed to be present and to consist of a 01-level entry alone"; a RESET ON entry's own presence is not asked there — GR10 speaks of "the current instance of the report group" the entry is IN, which SR8 keeps from being that footing), GR10's other half (an occurrence an OCCURS … DEPENDING count excludes is neither printed nor reset — the counter's presence slot ANDs its PRESENT WHEN chain with its occurrence's `ReportSumModel.RepetitionGuards`), GR4 (the counter is the printable entry's source item — `ReportSumCounterPlace`, the ONE place a counter is read and written), GR7c1/c2 (accumulate per GENERATE / per the term's OWN UPON filter — a detail named n times in the phrase adds n times, `SumTerm.Fires` is a COUNT), GR9 (multi-addend). **GR1's SIZE ERROR INDICATOR**: the counter's capacity is the PICTURE's digit count (enforced by the store each addition ends in, through the counter's own `NumProfile`, and by `SumCounter.End` where the results of several addends are added together, for which `AddSum` states it), derived per category by `ReportOperandBinder.SumCounterDigits` — numeric: the 9s; numeric-edited: every DIGIT POSITION (`PicInfo.DigitPositions` — Z, *, floating insertion, not only the 9s: ZZ9 is three digits); alphanumeric / national (edited or not): each character position that is not a B / 0 / / insertion character. **The carrier is `Int128` end to end**: the content and every addition of a `SumTerm`, a `SumAddition` — ONE ADDEND and the sum it goes into, with the `Func<Int128, Int128>` that takes the sum's content and gives its content after the addend's ADD-consistent addition; the procedure division reads and writes the counter as its DISPLAY image (`SumImage` / `SetSumImage`; a store whose characters are not a numeric image keeps them in `SumCounter`'s image, and a reference to them is §2023:14.6.13.2 GR2's EC-DATA-INCOMPATIBLE), and `PicInfo.SumCounterItem` keeps GR1's digit count up to 38 (every numeric PICTURE, ≤ 31 digit positions by §2023:13.18.40.3 SR14; only an alphanumeric/national PICTURE of more than 38 positions is bounded by the carrier). **GR3's "consistent with the general rules of the ADD statement" is literal: each addend's addition is emitted by the ADD statement's own machinery** — GR9 has several addends "summed separately … and the results added together", so from 2002 each addend has a sum of its own (`SumCounter`), tested for size error and stored by itself: a PIC S9V99 counter of 1.000 and -0.005 is 1.00. **The sum of an addend is the counter that a clause of that addend alone would have in the same program**: it starts at the content a reset (GR2) or a store (GR12) set last, so `SUM A B` with B zero is `SUM A` whatever the program does to the counter. The counter holds the results added together after each event's additions (`AdditionPass`). A size error of an addend's sum sets the size error indicator until the reset; results that are past the counter's digits when added together are a size error of whoever uses the counter then — the printable item is spaces (GR4), and a reference raises EC-REPORT-SUM-SIZE from 2014 (`SumCounters.Read`; ambient for the statements of an element that can name a report, `StatementRaiseDeclarations`) — and leave the content as it was, but nothing is lost: `ResultTooLarge` is a state of the results and ends when they fit again (6 and 6, then -5 and -5, in a counter of one digit are 2). At `--std 85` ("adds each individual addend into the sum counter", §1985:XIII.3.19.4 GR9) every addend goes into one sum, which is the counter, as the one addend of a clause does (`DialectBehavior.SumAddendsAreTotalledSeparately`, VCR row 7.164). An addition is: `NumericRenderer.Sum` of the addend (the initial evaluation), `SumInto(counter content, "+", addend)`, or for an arithmetic expression the COMPUTE's operation (`NumericRenderer.Combine`), at the WIDER of the two scales in the unit's lane (the scaled `Int128`, or the SDIDI under a standard mode, §2023:11.9.5.2 GR1/GR3), and `StoreNode(…, raiseOnSizeError: true)` through the counter's profile with the clause's ROUNDED mode, so each sum is stored ONCE at the counter's scale. Aligning the addend to the counter's scale first would cut an addend finer than the counter before it is added: a 9V99 counter fed 1.000 then −0.005 would hold 1.00 where `ADD` gives 0.99. Any `CobolSizeError` / `OverflowException` from that evaluation (a sum past the capacity, an intermediate past the carrier, a PROHIBITED-inexact transfer) is the GR3 size error: the counter keeps its value and the indicator is set. An addition past the counter's capacity is the GR3 size error — the counter keeps its value (ADD ON SIZE ERROR, §2023:14.7.5 1)), the indicator is set, EC-REPORT-SUM-SIZE is raised (fatal, checking-gated); GR4 fills the printable item with SPACES while the indicator is set (unconditionally — the emitted compose asks `SumPresentable`, which also raises); INITIATE (§2023:14.9.21.4 GR1a) and every GR2 reset unset it. The counter carries a LIST of `SumTerm`s — one per `SUM … [UPON …]` group, because §2023:13.18.54.3 SR1 lets the SUM keyword "appear more than once" in one clause and GR7c2 attaches each UPON phrase to ITS group ⛔ The printable item's face of a counter whose size error indicator is set is filled with spaces from 2002 (§2023:13.18.54.4 GR4, `SumPresentable`); at `--std 85` the counter is MOVEd to the item (§1985:XIII.3.19.4 GR4, VCR row 7.57). SOURCE, SUM and VALUE are one brace: an entry writes one. The EC-REPORT-SUM-SIZE of the addition itself (GR3) is raised at the addition from 2014; at `--std 2002` the addition only sets the indicator and the condition is raised when the entry is presented (§2002:13.16.52.3 GR3/GR4, `RaiseSizeError`, `DialectBehavior.SumSizeErrorRaisedAtAddition`, VCR row 7.83). |
 | GROUP INDICATE | §2023:13.18.28.4 GR1 — "the same effect as a PRESENT WHEN clause" whose condition is true only on the first GENERATE issued for the current DETAIL group after an INITIATE (a), a page advance (b) or a control break (c). The condition is PER DETAIL GROUP (`ReportGroup.GroupIndicatePending`): `ArmGroupIndicate` sets it on every detail at each of the three events, and `GenerateCore` clears it on the GENERATEd detail AFTER its presentation (so the group's own page-fit advance re-arms what its lines read; a SUPPRESSed or all-absent presentation still consumes it (from 2002; at `--std 85` only a group that presented does, §1985:XIII.3.13.4 GR1, VCR row 7.59) — the GENERATE was issued). The entry the clause is written on (`IReportPresence.IndicatedBy`) has a presence slot like a PRESENT WHEN entry, marked by `ReportGroup.SetGroupIndicated`, and `ReportGroup.IsPresent` adds the condition to a marked slot — so an entry that is not indicated is ABSENT (§2023:13.18.41.4 GR2b): its item places nothing and moves no horizontal counter, and from 2002 its LINE takes no line and counts in no page fit test, and it is no addend (§2023:13.18.54.4 GR11). At `--std 85` the clause ignores "the SOURCE or VALUE clause" and supplies spaces (§1985:XIII.3.13.4 GR1), so only the item's slot is marked and the line stays (VCR row 7.104). A page advance the group itself takes makes the condition true between the page fit test and the lines: `PresentBody` asks for the first present line again after it, and the additions, which come before it, ask `IndicatedWhenPrinted`. GENERATE report-name uses the occasion up from 2002 (docs/conformance/3/D-RW-GROUP-INDICATE.md) |
-| USE BEFORE REPORTING | §2023:14.9.49 Format 2 GR8/SR9 — the declarative section binds to the named group (`BoundDeclarative.ReportGroup`). Each statement bound in it is asked two rules in `StatementBinder.BindStatement`: §2023:14.9.49.3 SR11 (it alters no control data item, `ReportWriterBinder.CheckControlDataStores`; the standard does not say whether a performed statement counts, so a store its PERFORMs reach is compiled with the warning COBOL9760 and claimed neither legal nor refused (docs/CONFORMANCE.md D-RW-PERFORMED-CONTROL-STORE), `ReportWriterBinder.WarnOfPerformedControlDataStores` over `ProcedureReach.PerformedBeforeReporting`) and, at COBOL-85, §1985:XIII.3.20.3 SR5's USE half (in a CF, PH, PF or RF procedure it references no control data the SOURCE half also bars, `ReportWriterBinder.CheckControlDataReferences` over `ReportGroupRules.ControlDataReferenceOf`, COBOL6825). The section runs (a `__RunUse` bounded dispatch) just before the group is produced, and AFTER the group's own sum additions — crossfoot and roll-forward (§1985:XIII.3.20.4 GR10 a)–c), §2023:14.9.49.4 GR9b; `BeginGroup`: `ApplyRolled` (with its own pre-hook presence snapshot) → hook → the printing snapshot, which keeps the declarative ahead of the printing presence). ⛔ **Which declarative runs is chosen per STATEMENT, not per group**: §2023:14.9.49.4 GR4 is headed FORMATS 1 AND 2 — a) the qualifying declarative of the source element containing the GENERATE / TERMINATE, else b) a GLOBAL one of the next containing element, repeated outward. So there is NO per-group hook: every unit that can see a report and has a qualifying declarative in its GR4 chain emits `__BeforeReporting_{uid}(int gi, bool globalOnly)` (a non-GLOBAL case runs only when `!globalOnly`; the tail is `__outer.__BeforeReporting_{uid}(gi, true)` while a container up to the declaring program has a GLOBAL one), and GENERATE / TERMINATE hand the engine that selector (`Generate(name, sel)` / `Terminate(sel)`; cached per instance in `__brSel_{uid}`). The engine keys it by `ReportGroup.Index`, assigned by `AddGroup` in report-description order. `ReportWriterEmitter.EmitBeforeReportingSelectors` / `ChainSelects` |
+| USE BEFORE REPORTING | §2023:14.9.49 Format 2 GR8/SR9 — the declarative section binds to the named group (`BoundDeclarative.ReportGroup`). Each statement bound in it is asked two rules in `StatementBinder.BindStatement`: §2023:14.9.49.3 SR11 (it alters no control data item, `ReportWriterBinder.CheckControlDataStores`; the standard does not say whether a performed statement counts, so a store its PERFORMs reach is compiled with the warning COBOL9760 and claimed neither legal nor refused (docs/CONFORMANCE.md D-RW-PERFORMED-CONTROL-STORE), `ReportWriterBinder.WarnOfPerformedControlDataStores` over `ProcedureReach.PerformedBeforeReporting`) and, at COBOL-85, §1985:XIII.3.20.3 SR5's USE half (in a CF, PH, PF or RF procedure it references no control data the SOURCE half also bars, `ReportWriterBinder.CheckControlDataReferences` over `ReportGroupRules.ControlDataReferenceOf`, COBOL6825). The section runs (a `__RunUse` bounded dispatch) just before the group is produced, and AFTER the group's own sum additions — crossfoot and roll-forward (§1985:XIII.3.20.4 GR10 a)–c), §2023:14.9.49.4 GR9b; `BeginGroup`: `ApplyRolled` (with its own pre-hook presence snapshot) → hook → the printing snapshot, which keeps the declarative ahead of the printing presence). ⛔ **Which declarative runs is chosen per STATEMENT, not per group**: §2023:14.9.49.4 GR4 is headed FORMATS 1 AND 2 — a) the qualifying declarative of the source element containing the GENERATE / TERMINATE, else b) a GLOBAL one of the next containing element, repeated outward. So there is NO per-group hook: every unit that can see a report and has a qualifying declarative in its GR4 chain emits `__BeforeReporting_{uid}(int gi, bool globalOnly)` (a non-GLOBAL case runs only when `!globalOnly`; the tail is `__outer.__BeforeReporting_{uid}(gi, true)` while a container up to the declaring program has a GLOBAL one), and GENERATE / TERMINATE hand the engine that selector (`Generate(name, sel)` / `Terminate(sel)`; cached per instance in `__brSel_{uid}`). The engine keys it by `ReportGroup.Index`, assigned by `AddGroup` in report-description order. `ReportWriterEmitter.EmitBeforeReportingSelectors` (a method's own: `EmitMethodBeforeReportingSelectors`) |
 | GLOBAL RD | §2023:13.18.27.3 SR1e / §2023:13.18.27.4 GR1–GR2 — `ReportModel.IsGlobal`; a container offers its GLOBAL reports under their names (`GlobalDeclarations.Reports`), and a contained program looks a word up from the nearest container outward (`ReportNames`; a nearer report-name hides only the farther report's NAME, never its groups or sum counters), with its groups and its sum counters (GR1: data-names subordinate to a global name are global). ⛔ Two lists: `ReportSectionBinder` is what a unit DECLARES (constructs, validates, binds the description of); `ReportScope.Visible` is what its procedure division can NAME — every report-name / group / counter / USE resolution reads it, pinned by `GlobalReportScopeTests.ProcedureBinding_ResolvesReportsOnlyThroughVisibleReports`. The report is ONE engine in the declaring program, reached through the `__outer` chain (`ReportScope.Depth` → `PlaceTree.ReportEngine(reportIndex, depth)`; the counter places carry the depth). A contained GENERATE / INITIATE / TERMINATE also requires the report's FD to be GLOBAL (§2023:14.9.16.3 SR3/SR4, §2023:14.9.21.3 SR2, §2023:14.9.46.3 SR2 → COBOL2392). SR4 (no GLOBAL in a class) → COBOL1520 |
 | the REPORT-GROUP REFERENCE | ⛔ **ONE funnel, `Binding/ReportGroupResolution.cs`** — THREE sites name a report group by name (`GENERATE data-name-1` §2023:14.9.16.3 SR1, `USE BEFORE REPORTING identifier-1` §2023:14.9.49.3 SR9, and the SUM clause's `UPON data-name-2` §2023:13.18.54.3 SR7 — the DATA-division one, resolved in `ResolveReports`). The two statement sites share the parse rule `reportGroupReference` (`cobolWord ((IN|OF) reportName)?` — §2023:8.4.2.2.2 Format 1's file-report-qualifier, the only qualifier a level-01 group has; §2023:8.4.2.2.3 SR3 makes IN ≡ OF) and the one resolver. It collects EVERY candidate (the groups, and the data items an unqualified name shares its spelling with) and hands the set to the ONE §2023:8.4.2.2.3 SR1 verdict, `ReferenceUniqueness.UniqueOrReportAmbiguous`, which reports **COBOL1920** when more than one survives and owns the `--permissive` disposition (a warning and the first report's group) and the edition's citation, as it does for a sum counter (**COBOL2145**, `CounterResolver.SumCounterFamilyFor`, `ReportItemReferences.SumCounterOperand85`) and a SUM clause's data-name-1 (**COBOL2730**, `ReportSumResolver.ScreenRolledAddend`); each supplies only its words (`AmbiguityWording`), and `QualifiedNameClasses` registers the four as verdict sites; returning on the FIRST match would silently bind the same 01-level name in two RDs to whichever report was written first. |
-| the BEFORE REPORTING RANGE | §2023:14.9.49.4 GR10 — a GENERATE, INITIATE or TERMINATE executed **within the range of** a USE BEFORE REPORTING declarative sets EC-FLOW-REPORT, is **unsuccessful**, and leaves **the state of the report unchanged**. `RunBeforeReporting` — the ONE funnel every presentation path uses — brackets the statement's GR4 selector with `RunUnit.ReportFlow.Enter()/Exit()` (a `finally`, so a fatal EC out of the declarative cannot latch the range), and the three verbs consult `InBeforeReporting` first. ⛔ **The range is the RUN UNIT's, not one report's and not one program's**: GR10 attaches no element qualifier where §2023:14.9.18.4 GR6 attaches one explicitly for EC-FLOW-GLOBAL-GOBACK ("… in the same program as the GOBACK statement"), and the standard's other flow rules read the same way (§2023:14.9.32.4 GR1's "within the range of an input procedure"). A per-`CobolReport` flag would pass `conformance:cases/14.9.49-USE/pb326_flow_report_cross_report` while being wrong. A DEPTH, not a bool — two different groups' declaratives nest. ⛔ **At COBOL-85 the same question is asked at COMPILE time** (§1985:XIII.4.9.3 SR3, second sentence: "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range."; COBOL7234): `VersionConformancePass.GateBeforeReportingPerformRange` reads the static range of each out-of-line PERFORM written in a USE BEFORE REPORTING section through `ProcedureReach.Closure` (§1985:VI.6.21.4 GR11) and reports a GENERATE, INITIATE or TERMINATE there, at the PERFORM, so the run-time rule above is unreachable at 85 |
+| the BEFORE REPORTING RANGE | §2023:14.9.49.4 GR10 — a GENERATE, INITIATE or TERMINATE executed **within the range of** a USE BEFORE REPORTING declarative sets EC-FLOW-REPORT, is **unsuccessful**, and leaves **the state of the report unchanged**. `RunBeforeReporting` — the ONE funnel every presentation path uses — brackets the statement's GR4 selector with `RunUnit.ReportFlow.Enter()/Exit()` (a `finally`, so a fatal EC out of the declarative cannot latch the range), and the three verbs consult `InBeforeReporting` first. ⛔ **The range is the RUN UNIT's, not one report's and not one program's**: GR10 attaches no element qualifier where §2023:14.9.18.4 GR6 attaches one explicitly for EC-FLOW-GLOBAL-GOBACK ("… in the same program as the GOBACK statement"), and the standard's other flow rules read the same way (§2023:14.9.32.4 GR1's "within the range of an input procedure"). A per-`CobolReport` flag would pass `conformance:cases/14.9.49-USE/pb326_flow_report_cross_report` while being wrong. A DEPTH, not a bool — two different groups' declaratives nest. ⛔ **At COBOL-85 the same question is asked at COMPILE time** (§1985:XIII.4.9.3 SR3, second sentence: "A PERFORM statement in a USE BEFORE REPORTING procedure must not have GENERATE, INITIATE, or TERMINATE statements in its range."; COBOL7234): `ProcedureRangeRules.GateBeforeReportingPerformRange` reads the static range of each out-of-line PERFORM written in a USE BEFORE REPORTING section through `ProcedureReach.Closure` (§1985:VI.6.21.4 GR11) and reports a GENERATE, INITIATE or TERMINATE there, at the PERFORM, so the run-time rule above is unreachable at 85 |
 | a RESUME in the declarative | §2002:14.8.45.3 GR9 makes the declarative "implicitly performed" by the GENERATE or TERMINATE, so a RESUME it executes ends that statement: AT NEXT STATEMENT continues after it (§2002:14.8.31.3 GR2), AT procedure-name is a GO TO (GR3), and a TERMINATE of several reports goes on with the next implicit TERMINATE (§2002:14.8.42.3 GR4). The selector answers a `DispatchResult` (`Func<int, int>`: `NoHandler` when no declarative qualified, else what `__RunUse` returned; `Normal` in a compilation with no EC model, where no RESUME exists), and `RunBeforeReporting` throws a RESUME action as `RaiseResumeSignal`, the one landing a runtime raise site's RESUME has. The statement's catch is its `BoundActivationSite`, which `ReportWriterBinder.Presenting` gives each presenting statement (each implicit TERMINATE, not the series) whose report has a USE BEFORE REPORTING declarative in the element, and `EcCheckingEmitter.EmitActivationSite` emits when the unit has a RESUME statement (`PresentsResumableDeclarative`). Nothing after the declarative is performed; the control items a break or TERMINATE swapped for their priors are restored in a `finally` (`GenerateCore`, `TerminateCore`), and the priors are not adopted. Determination D-RESUME-BEFORE-REPORTING (one behaviour at 2002, 2014 and 2023; the 2014/2023 reading and the abandonment policy) |
 | SUPPRESS | §2023:14.9.45 — `SUPPRESS PRINTING` names its GROUP (`BoundSuppress.Group`, `__RPT_n.SuppressPrinting(groupIndex)`), and the engine honours it only while THAT group's own BEFORE REPORTING hook runs (`RunBeforeReporting` scopes `_hookGroup`/`_hookSuppressed`: cleared on entry, restored on exit) — GR1 "only for the report group named in the USE procedure", GR2 current instance only; reached by a PERFORM from elsewhere (§2023:14.9.49.3 SR4) it has no effect. The target group is the lexically-enclosing USE BEFORE REPORTING group, resolved at bind from `BindCursor` ∈ the declarative's pc range (GR1); a SUPPRESS outside such a procedure is COBOL1581 (SR1). GR3 a–d inhibit printing / page advance / NEXT GROUP / LINE-COUNTER, but NOT sum accumulation (GR7, already done in Generate) nor the end-of-group sum reset (GR2) — so a suppressed control footing's totals stay correct (only PRESENT WHEN / ODO absence skips the reset, GR10). Body groups run `EndOfGroupSumReset` on the suppressed path; heading/footing groups (no reset) return after the hook |
-| PRESENT WHEN | §2023:13.18.41 Format 1 — ⛔ **ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION**. The emitter gives each report group with a conditioned entry a generated probe (`__RPT_P_{r}_{g}(bool[])`, `ReportPresenceEmitter.PresencePlan`) holding one slot per conditioned LINE (its chain AND its enclosing OCCURS … DEPENDING counts), per conditioned printable ITEM (its field-local chain AND its repetition guards) and per conditioned SUM entry the group prints (its full chain); the engine runs it ONCE per presentation (`BeginPresentation` → `ReportGroup.SnapshotPresence`), BEFORE any LINE processing (GR2; §2023:13.18.38.4 GR13 for DEPENDING) and AFTER the USE BEFORE REPORTING selection, and the placement, the page-fit trial, the compose (`__RPT_n.IsPresent(g, k)`) and the sum reset all read the same answers. An item's chain evaluated inside its compose would run after the page advance the group's own fit test had caused, where a page heading's declarative could change it, and a SUM entry's chain evaluated again at the end of the group could disagree with it. A GROUP INDICATE entry has a slot too, but its condition is not in the snapshot: it is engine state the group's own page advance re-arms (§2023:13.18.28.4 GR1), which `ReportGroup.IsPresent` adds to the slots `SetGroupIndicated` marked. ⛔ **A chain that names a VARYING counter is evaluated per occurrence** (§2023:13.18.64.3 SR2, §2023:13.18.38.4 GR11): the binder scopes each condition with the counters of the entry it is written on and of the entries enclosing that one (`ReportWriterBinder.BindPresentWhen`), records them on the line, item, SUM counter or unprintable item as `PresentCounters`, and the probe declares them (`EmitVaryingCounters`) in a block around that slot's test at the occurrence the slot stands for — one slot per placement of an item whose own multiple COLUMN entry declares the counter (`PresenceSlotCount`). ⛔ **That order is a DETERMINATION, not a reading**: §2023:14.9.49.4 GR9d performs the declarative "Before the processing of any LINE clauses defined for the report group" and GR2 evaluates condition-1 "before the processing of any LINE clauses for the report group" — the SAME boundary, with no rule ordering them, and both precede the page fit test (GR9 c); §2023:13.18.41.4 GR3d. It is settled this way because the reverse makes a declarative's execution depend on data the declarative exists to set: condition-1 is any condition (§2023:13.18.41.2), typically over the very items §2023:14.9.49.4 GR8 lets the procedure prepare ("just before the named report group is produced"), and a level-01 PRESENT WHEN would otherwise silently suppress the procedure that would have made the group present. Witnessed by `ReportWriterConformanceTests.UseBeforeReporting_PresentWhen_DeclarativeRunsBeforeTheConditionIsEvaluated`; an absent line is SKIPPED so the next relative line re-anchors on LINE-COUNTER (GR2b — the line collapse); the fit-test form, the trial sum, and the GR5 first-line placement key on the first PRESENT line (§2023:13.18.35.4 GR4/GR5; absent relative lines excluded from the trial, §2023:13.18.41.4 GR3d); no PRESENT line ⇒ no fit test, no printing, no counter movement and no NEXT GROUP (a dummy group, §2023:8.4.3.15.4 GR5) — but the group's processing still ENDS, so its end-of-group sum reset runs (`BeginGroup`): GR2b omits the ENTIRE group only for an absent LEVEL-01 entry, whose condition every counter of the group carries in its chain, so those counters are not reset anyway; an absent SUM entry is neither printed (the compose reads its slot) nor reset (`EndOfGroupSumReset` reads the same slot — GR3g/§2023:13.18.54.4 GR10); absent printable items place nothing and never advance the horizontal counter (GR3e/GR3f) |
-| VARYING | §2023:13.18.64 — per-repetition counters over the multiple-COLUMN repetition vehicle (SR1): compose-local `Int128`s (GR1 — "an independent temporary integer data item that shall be large enough to contain the maximum expected value"), first occurrence ← FROM (default 1, GR3a — re-evaluated per presentation), += BY per repetition (default 1, GR3b); each value persists through its occurrence (GR4 — `SOURCE IS counter` renders it, GR4 NOTE). FROM/BY land through `CobolReport.VaryingInteger` in their own lane (fixed point unscaled at its scale, binary64, or the standard-decimal intermediate); a noninteger value raises EC-REPORT-VARYING (GR5, fatal, bound to GENERATE/TERMINATE through `EcBinder`'s report-production names) and, with checking off, takes the value's integer part — GR5 leaves the print line undefined (§2023:A.2 item 63) |
+| PRESENT WHEN | §2023:13.18.41 Format 1 — ⛔ **ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION**. The emitter gives each report group with a conditioned entry a generated probe (`__RPT_P_{r}_{g}(bool[])`, `ReportPresenceEmitter.PresencePlan`) holding one slot per conditioned LINE (its chain AND its enclosing OCCURS … DEPENDING counts), per conditioned printable ITEM (its field-local chain AND its repetition guards) and per conditioned SUM entry the group prints (its full chain); the engine runs it ONCE per presentation (`BeginPresentation` → `ReportGroup.SnapshotPresence`), BEFORE any LINE processing (GR2; §2023:13.18.38.4 GR13 for DEPENDING) and AFTER the USE BEFORE REPORTING selection, and the placement, the page-fit trial, the compose (`__RPT_n.IsPresent(g, k)`) and the sum reset all read the same answers. An item's chain evaluated inside its compose would run after the page advance the group's own fit test had caused, where a page heading's declarative could change it, and a SUM entry's chain evaluated again at the end of the group could disagree with it. A GROUP INDICATE entry has a slot too, but its condition is not in the snapshot: it is engine state the group's own page advance re-arms (§2023:13.18.28.4 GR1), which `ReportGroup.IsPresent` adds to the slots `SetGroupIndicated` marked. ⛔ **A chain that names a VARYING counter is evaluated per occurrence** (§2023:13.18.64.3 SR2, §2023:13.18.38.4 GR11): the binder scopes each condition with the counters of the entry it is written on and of the entries enclosing that one (`ReportWriterBinder.BindPresentWhen`), records them on the line, item, SUM counter or unprintable item as `PresentCounters`, and the probe declares them (`ReportVaryingEmitter.VaryingCounters`) in a block around that slot's test at the occurrence the slot stands for — one slot per placement of an item whose own multiple COLUMN entry declares the counter (`PresenceSlotCount`). ⛔ **That order is a DETERMINATION, not a reading**: §2023:14.9.49.4 GR9d performs the declarative "Before the processing of any LINE clauses defined for the report group" and GR2 evaluates condition-1 "before the processing of any LINE clauses for the report group" — the SAME boundary, with no rule ordering them, and both precede the page fit test (GR9 c); §2023:13.18.41.4 GR3d. It is settled this way because the reverse makes a declarative's execution depend on data the declarative exists to set: condition-1 is any condition (§2023:13.18.41.2), typically over the very items §2023:14.9.49.4 GR8 lets the procedure prepare ("just before the named report group is produced"), and a level-01 PRESENT WHEN would otherwise silently suppress the procedure that would have made the group present. Witnessed by `ReportWriterConformanceTests.UseBeforeReporting_PresentWhen_DeclarativeRunsBeforeTheConditionIsEvaluated`; an absent line is SKIPPED so the next relative line re-anchors on LINE-COUNTER (GR2b — the line collapse); the fit-test form, the trial sum, and the GR5 first-line placement key on the first PRESENT line (§2023:13.18.35.4 GR4/GR5; absent relative lines excluded from the trial, §2023:13.18.41.4 GR3d); no PRESENT line ⇒ no fit test, no printing, no counter movement and no NEXT GROUP (a dummy group, §2023:8.4.3.15.4 GR5) — but the group's processing still ENDS, so its end-of-group sum reset runs (`BeginGroup`): GR2b omits the ENTIRE group only for an absent LEVEL-01 entry, whose condition every counter of the group carries in its chain, so those counters are not reset anyway; an absent SUM entry is neither printed (the compose reads its slot) nor reset (`EndOfGroupSumReset` reads the same slot — GR3g/§2023:13.18.54.4 GR10); absent printable items place nothing and never advance the horizontal counter (GR3e/GR3f) |
+| VARYING | §2023:13.18.64 — per-repetition counters over the entry's repetition, an OCCURS, a multiple LINE or a multiple COLUMN clause (SR1): compose-local `Int128`s (GR1 — "an independent temporary integer data item that shall be large enough to contain the maximum expected value"), first occurrence ← FROM (default 1, GR3a — re-evaluated per presentation), += BY per repetition (default 1, GR3b); each value persists through its occurrence (GR4 — `SOURCE IS counter` renders it, GR4 NOTE). FROM/BY land through `CobolReport.VaryingInteger` in their own lane (fixed point unscaled at its scale, binary64, or the standard-decimal intermediate); a noninteger value raises EC-REPORT-VARYING (GR5, fatal, bound to GENERATE/TERMINATE through `EcBinder`'s report-production names) and, with checking off, takes the value's integer part — GR5 leaves the print line undefined (§2023:A.2 item 63) |
 | multiple/relative COLUMN | §2023:13.18.14 F1 — a multiple COLUMN clause defines one printable item per operand (GR12); relative (PLUS) operands place at `horizontal counter + integer-2` (GR8) with the counter starting at 0 (GR7) and set to each placed item's rightmost column (GR9) |
 | the VALUE / SOURCE OPERAND LIST | ⛔ **ONE list, ONE cycling reader, ONE syntax screen**. ISO writes the same two rules twice, once per clause: §2023:13.18.63.3 SR35 = §2023:13.18.53.3 SR6 (a multi-operand clause requires a repeating entry — §2023:13.15.4 GR3 — and an operand count equal to its repetitions, or that number multiplied by the repetitions of successive higher repeating entries) and §2023:13.18.63.4 GR23 = §2023:13.18.53.4 GR4 ("successive operands are assigned to successive repeating printable items, horizontally and then vertically … If no further operands remain, assignment begins again from the first operand"). So `ReportFieldModel.Sources` is a LIST (a single-operand clause is a one-element list), `ReportFieldModel.SourceAt(rep)` is the only per-repetition reader — indexed by the repetition ORDINAL, which is what makes GR23's last sentence true by construction ("If any of the printable items are suppressed as a result of a PRESENT WHEN clause … operands are nevertheless assigned to them"), and `ReportOperandBinder.ScreenRepeatingOperandCount` is the ONE screen, fed by both clauses with its own diagnostic each (**COBOL2012** VALUE / **COBOL2013** SOURCE) and the repetition chain read off the entry scope stack. GR23's wrap-around sentence is REACHABLE because both repetition axes are — a repeating entry subordinate to another one has more placements than a conforming operand count, `conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition` lines 30–31 — and `ReportOperandListDriftTests` asserts it on the model |
 
@@ -178,7 +178,7 @@ report rather than past the whole verb (CONDITIONS_EXCEPTIONS_DESIGN D11, "The
 MULTI-OPERAND arm").
 
 **The GR4c trial-sum ambiguity (decided):** the 2023 wording "incremented by integer-2 for each *subsequent*
-LINE clause" is ambiguous for the FIRST relative line's integer-2. The NIST goldens + the legacy resolve it
+LINE clause" is ambiguous for the FIRST relative line's integer-2. The NIST goldens resolve it
 as **trial = LINE-COUNTER + Σ integer-2 over ALL relative lines** (RW103A overflows exactly at LC=25 with
 LAST DETAIL 25 and one `PLUS 1` line); GR5b3 then ignores the first line's relative value on the new page
 anyway. Encoded as Σ over all; the alternative reading prints one detail past LAST DETAIL and cascades
@@ -209,10 +209,10 @@ off-by-one through every later counter check.
   specifies a literal of the class and category of constant-name-1", so `LINE PLUS KL`, `COLUMN KC`, `COLUMN PLUS KR`,
   `NEXT GROUP PLUS KG`, every integer of the PAGE clause (LIMIT, the COLUMNS width, HEADING, FIRST DETAIL, LAST
   CONTROL HEADING, LAST DETAIL, FOOTING) and `OCCURS … STEP KS` are legal. The grammar spells each of them
-  `integerOperand : integerLiteral | cobolWord` (`CobolExpressions.g4`, beside `integerLiteral`) — the rule the OCCURS
-  bounds wrote privately as `occursBound` before — and no integer slot of the report-writer grammar (or any other)
-  spells a bare `integerLiteral`, so every such clause admits a constant. The binder reads every one through the ONE `IntegerOperandConstants.IntegerOperandValue` (the OCCURS reader,
-  generalised): the integer as written, or the integer constant's value, which §2023:13.10.4 GR1 makes "as if the literal
+  `integerOperand : integerLiteral | cobolWord` (`CobolExpressions.g4`, beside `integerLiteral`), the rule the OCCURS
+  bounds use too, and no integer slot of the report-writer grammar (or any other)
+  spells a bare `integerLiteral`, so every such clause admits a constant. The binder reads every one through the ONE `IntegerOperandConstants.IntegerOperandValue` (the OCCURS bounds'
+  reader too): the integer as written, or the integer constant's value, which §2023:13.10.4 GR1 makes "as if the literal
   were written" and therefore meets what the written literal meets — §2023:5.5 SR1's unsigned/nonzero default with each
   clause's own zero permission (`IntegerOperandRules.Slots`, classified by the CLAUSE that owns the operand, not by
   the carrier rule) and the host limit (COBOL2427). A constant that is not an integer is COBOL1547, a zero one
@@ -287,9 +287,9 @@ off-by-one through every later counter check.
     the lines between them belong to the intervening occurrences. The page fit test of §2023:13.18.35.4 GR4c places the
     present lines by the same rule (`ReportGroupPresentation.LowestLine`) and takes the lowest of them, "the expected position
     of the last line of the report group", so there is no second arithmetic to agree with. The engine's four group presentations share ONE subsequent-line rule, `SubsequentTarget`
-    (GR7 + GR12c/GR12d); before the vertical axis they were four copies of `LINE-COUNTER + integer-2`.
+    (GR7 + GR12c/GR12d).
   - **DEPENDING** (GR13) is a presence test composed into the SAME snapshot slot as the PRESENT WHEN chain —
-    per PLACEMENT horizontally (`EmitFieldPlacements`) and per report LINE vertically (`LinePresent`), read
+    per PLACEMENT horizontally and per report LINE vertically (`ReportPresenceEmitter.PresenceProbe`), read
     "just before the processing for the first LINE clause of the report group" (the group's presence probe), because a
     repetition the count excludes does not EXIST and on the vertical axis that is a whole absent line, not a
     blank one — so the two suppressors §2023:13.18.63.4 GR22 names cannot drift: repetition *n* appears iff
@@ -315,7 +315,7 @@ off-by-one through every later counter check.
     table (`SymbolTable.Identify`, `NameClass.ReportVarying`) with `ReferenceResolver.ReportSite` as the reference's site: the
     resolver of one entry's clause binding is constructed over the counters in scope there (`BinderContext.InVaryingScope`): a counter is no data item, so it is in
     no data-name table, and the SR2 walk over an RD's entries is the table's too (`ReportNames.VaryingCountersOf`).
-    **Emission.** Each placement runs in its own `{ }` block (`EmitVaryingCounters`) that declares every counter in
+    **Emission.** Each placement runs in its own `{ }` block (`ReportVaryingEmitter.VaryingCounters`) that declares every counter in
     scope as the one compose-local `__kv{Uid}` (the counter's `ReportVaryingCounter` `StatementLocal`, spelled by
     `LocalNames.Of`) at its occurrence's value, declaring entries outermost first because
     a FROM or BY may name the counters above it. Occurrence `n` of the declaring entry holds the closed form
@@ -329,7 +329,7 @@ off-by-one through every later counter check.
     COLUMN clause, or d) is subordinate to an entry with a LINE clause and has an entry with an absolute
     COLUMN clause subordinate to it." a) ∪ b) is one subtree scan; c) and d) are NOT — c) asks about the
     entry's own clause and d) adds GR12b's "being itself subordinate to an entry with a LINE clause". Reading
-    c/d as a single subtree scan refused `03 LINE PLUS 1 OCCURS 3 TIMES.` over a subordinate `05 COLUMN 1`,
+    c/d as a single subtree scan would refuse `03 LINE PLUS 1 OCCURS 3 TIMES.` over a subordinate `05 COLUMN 1`,
     which is GR10c and conforming source.
   - **SR26 is a rule over PLACED ITEMS, not a measured span.** The replay gives every line and every printable item the
     repetitions it lies in (`ReportRepetition`: the repeating entry, its clause, the ordinal), and the ARRANGEMENT screens below
@@ -337,8 +337,6 @@ off-by-one through every later counter check.
     on a line (STEP 1 over columns 1 and 10) and down the page (STEP 1 over LINE PLUS 1 and LINE PLUS 3), and is refused only
     where the two share a column or a line. The engine holds the lines of a group until the group has ended, so interleaved
     lines are written in the order of the page.
-  - **No residue on either axis.** `COBOL0899 report-occurs-in-group` and `report-multiple-line` are
-    RETIRED, never to be reallocated.
 - **A CONTROL-clause OPERAND is a written reference, and there is ONE of it** (`ReportControlRef` — name +
   IN/OF qualifiers + the reference modification, captured by the one helper `ControlOperandRef`). THREE clauses
   write such an operand and all three permit the ref-mod with the same integer-literal restriction: the CONTROL
@@ -392,7 +390,7 @@ off-by-one through every later counter check.
   once per written entry by `ScreenReportSubscripts` (§2023:8.4.2.3.3 SR8, COBOL2751): `SubscriptWordsOfReference` reads
   the words of a reference's subscript lists, and a report section item that is not a
   counter is the SUM expression's / SOURCE's own section rule (`ReportSectionNameIn`). `SUM OF` — the format's optional word, §2023:8.3.2.4.3 — parses.
-  ⛔ The SOURCE clause's identifier-1 (§2023:13.18.53) is the SAME mechanism's other arm and IS converted: it is kept as its written reference (`FieldReferenceSource`) and bound in the procedure phase by the ONE
+  ⛔ The SOURCE clause's identifier-1 (§2023:13.18.53) is the SAME mechanism's other arm: it is kept as its written reference (`FieldReferenceSource`) and bound in the procedure phase by the ONE
   operand binder a MOVE's sending operand takes (`OperandBinder.FieldOperand`), which is §2023:13.18.53.4 GR1's
   "sending operand of an implicit MOVE statement" said as code. That binder already knows every shape an
   identifier can take, so a subscript, a reference modification, a LINE-/PAGE-COUNTER of this or another report, a
@@ -425,11 +423,11 @@ off-by-one through every later counter check.
   as governing GR3's ACCUMULATION of each addend into the counter. The rejected reading — that it governs GR4's
   subsequent MOVE of the counter to the printable item — makes the phrase provably dead, because GR1 derives the
   counter's integral AND fractional digits from that item's own PICTURE, so that transfer is always
-  scale-identical. The mode reaches the accumulation through `NumericRenderer.Align`'s one optional parameter.
+  scale-identical. The mode reaches the accumulation through the store each addition ends in (`NumericRenderer.StoreNode`).
   ⛔ **The implicit COMPUTE's mode reaches EVERY printable-item category**:
   `ElementaryMoveConverter.Convert` threads it into the numeric store, the numeric-edited landing (a native sender whose
   fraction the item drops takes `NumericRenderer.EditedLandingNode` with the mode, because the formatter's own alignment
-  only truncates; `SOURCE IS WS-F ROUNDED` printed 1.55 as 1 into Z9) and the floating-point edited store
+  only truncates and would print `SOURCE IS WS-F ROUNDED` of 1.55 as 1 into Z9) and the floating-point edited store
   (`NumericMove.EditedFloat` with the mode, never the MOVE's truncation). **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3
   rule 7 — "the content of the resultant identifier is unchanged") is kept by the ONE rule-7 catch the arithmetic
   statements use (`SizeErrorScope.ProhibitedInexactKeep`, called from `ReportLineEmitter.FieldImage`): while
@@ -447,7 +445,7 @@ off-by-one through every later counter check.
   GENERATE or TERMINATE that presents the group, and that statement's EC-SIZE enablement decides them. One compose
   serves every presenting statement, so the state travels at run time, through the one checking scope a statement
   guard opens, as ONE FLAG PER SIZE CONDITION NAME (§2023:14.6.13.1.1 NOTE 3: a condition is set to exist
-  "only if checking for that condition is enabled" — a family flag raised EC-SIZE-OVERFLOW from a PRESENT WHEN under
+  "only if checking for that condition is enabled" — a family flag would raise EC-SIZE-OVERFLOW from a PRESENT WHEN under
   EC-SIZE-TRUNCATION checking alone): the run-time twins of `EcState.EnabledChecks`, one row of `EcState.SizeCheckRows`
   each — a GENERATE or TERMINATE whose line enables EC-SIZE-OVERFLOW sets `CheckedCondition.SizeOverflow`,
   EC-SIZE-UNDERFLOW `SizeUnderflow`, EC-SIZE-TRUNCATION `SizeTruncation`, around its engine call
@@ -458,7 +456,7 @@ off-by-one through every later counter check.
   rendered twice — as no statement's checking, and under `EcState.ComposeSizeChecking`, where every receiver-less
   render takes the checked operators exactly as inside a statement with EC-SIZE checking, but handing each the
   presenting statement's enablement AT RUN TIME (`NumericRenderer.RangeChecks` → `ExceptionEngine.SizeChecksEnabled`,
-  and `NumericRenderer.CheckedFlag` → `IsChecked(CheckedCondition.SizeTruncation)`) — and `ReportClauseEmitter.UnderPresentingChecking`
+  and `NumNodes.RuntimeTruncationChecking` → `IsChecked(CheckedCondition.SizeTruncation)`) — and `ReportClauseEmitter.UnderPresentingChecking`
   selects on `SizeChecksEnabled != SizeChecks.None`; two equal renders (nothing arithmetic in them) emit once. So an
   intermediate past its range raises EC-SIZE-OVERFLOW under EC-SIZE-OVERFLOW checking alone (not only under EC-SIZE-TRUNCATION) and ONLY there: a range condition whose checking the
   presenting statement does not enable takes the not-enabled disposition, the IEEE value (DOC-A.1-70, DOC-A.1-179).
@@ -479,7 +477,7 @@ off-by-one through every later counter check.
   EACH entry its own counter, so `ReportSumModel.Id` is the entry's ORDINAL in its report description and the
   engine holds the counters in a `List<SumEntry>` indexed by it; GR5's data-name rides alongside as
   `ReportSumModel.Name`. (Keyed by the name, two entries legally sharing a data-name would share one counter and the
-  second registration would destroy the first — `0022  0022` printed where the standard owes `0011  0022`.) GR5 also puts that name in the source element's name space, because
+  second registration would destroy the first — `0022  0022` where the standard owes `0011  0022`.) GR5 also puts that name in the source element's name space, because
   GR12 permits procedure division statements to "alter the content of sum counters" and altering presupposes
   referencing: the symbol table's sum counters (name → EVERY counter carrying it, a list because the collision is legal
   to DECLARE; `SymbolTable.IdentifySumCounter`, behind the `FilesResolved` watermark, docs/rearchitecture/
@@ -505,8 +503,8 @@ off-by-one through every later counter check.
 - **EVERY OTHER REPORT SECTION NAME IS A REFUSED REFERENCE, NOT AN UNDEFINED ONE**. §2023:13.8.6.2.3
   admits two accesses to a report item outside the report section — a sum counter in the procedure division, a DETAIL
   group by GENERATE — and §2023:13.15.3 SR7 closes the list for an entry's data-name ("shall not be referenced in any other
-  way"). A printable item, a group entry or a report group is in no name table the ordinary lookup reads, so a reference
-  to one fell to the "not defined" verdict, false about a name the report section declares. `ReportModel.NamedEntries`
+  way"). A printable item, a group entry or a report group is in no name table the ordinary lookup reads, and the
+  "not defined" verdict would be false about a name the report section declares. `ReportModel.NamedEntries`
   (every written entry with a data-name, its qualification innermost first, whether it holds a SUM clause) feeds
   the symbol table's `EntriesNamed` (answered as facts, `Declarations.ReportEntriesNamed`, reached as `SymbolTable.Declared`) — the visible reports
   (own and GLOBAL containers', nearest source element, §2023:8.4.6.2.1 GR3) under the ONE §2023:8.4.2.2.3 SR4 `QualifierChains.QualifierWalk`,
@@ -531,7 +529,7 @@ off-by-one through every later counter check.
   the report section) ask `ReportNames.SumCounterOperand85` (worded by `ReportItemReferences.SumCounterOperand85`) before the refusal: a reference that names one
   non-repeating sum counter resolves to the counter's register (`ReportSumFamily.Register`), whose place the ONE place
   builder answers as the counter's `ReportSumCounterPlace` (`IPlaceFacts.SumCounterPlaceOf`; the place table holds the
-  registers, `DataForests.SumCounterRegisters`), and the clause's own rules judge it — an ODO object is an integer, a LINAGE
+  registers, `DataForests.SumCounterRegistersOf`), and the clause's own rules judge it — an ODO object is an integer, a LINAGE
   or RECORD DEPENDING operand must be unsigned and the register is signed (`PicInfo.SumCounterItem`). The refusal of a
   non-counter entry cites SR10d at 85. The name is found by the ONE sum-counter lookup a procedure-division reference uses,
   the symbol table's `SumCountersNamed` (the qualifier walk, then the nearest declaring program, §1985:X.1.3.8.2 GR3a), so a nested
@@ -550,7 +548,7 @@ off-by-one through every later counter check.
   The callers then meet an unidentified reference, and `ReportEntryReferenceRefused` names the entry (COBOL5092). The
   data items an arm passes it are therefore already the ones that rank with the report entries, and several of them
   (`dataItems.Count > 1`) are the ambiguity (COBOL1639; in the procedure division its text counts the report entries of
-  the data items' source element, `ReportEntriesInTierOf`); this holds in all five arms (a contained program's own FILE
+  the data items' source element, `ReportEntriesInTier`); this holds in all five arms (a contained program's own FILE
   STATUS, ASSIGN USING, RECORD KEY and OCCURS DEPENDING ON reach a container's GLOBAL data items;
   `pb3766-contained-*-nearer-report-entry-hides-global-data-items`, `pb4196-contained-*`). A qualifier that reaches only
   the container's item (`PV OF G1`) and a nearer data item against a farther GLOBAL report entry keep their answers.
@@ -571,12 +569,12 @@ off-by-one through every later counter check.
   `SealSumCounters` sorts `ReportModel.Sums` into id order after the RD is bound and throws if a reserved id has no
   counter (a binder defect — every repetition is bound). A multiple COLUMN SUM entry binds one counter per operand
   and its printable field's `Sources` pair them with the repetitions through `SourceAt`, exactly as a multi-operand
-  SOURCE does — the single-register model this replaced shared ONE counter among the entry's printable items.
+  SOURCE does.
   **The reference side is the ordinary table machinery**: the family register carries a synthetic ancestor per
   enclosing repetition with `Occurs` = its extent (and its own `Occurs` = the COLUMN count), so
   `CounterResolver.SumCounterFor` reads the written subscripts through the ONE `ReadSubscripts` (§2023:8.4.2.3.3 SR3
   count, SR5 "Each table element reference shall be subscripted" — an unsubscripted `CF-U` of a multiple COLUMN
-  entry is now COBOL2270, SR4 index-name association) and the table(ALL) intrinsic argument reads the levels and
+  entry is COBOL2270, SR4 index-name association) and the table(ALL) intrinsic argument reads the levels and
   their counts off the family (`IntrinsicArgumentBinder.TryBindAllArgument` asks `SumCounterFamilyFor` first, in
   `Resolve`'s order; `CounterResolver.SumCounterOccurrenceCount` ranges a DEPENDING level over §2023:13.18.38.4 GR13's
   count — §2023:15.3: "the range of values is determined by the object of the OCCURS DEPENDING ON clause" — as
@@ -596,7 +594,7 @@ off-by-one through every later counter check.
   group's lines are printed, whether or not anything prints (a SUPPRESSed or dummy group is still processed:
   `BeginGroup` is the one prologue, §2023:14.9.45.4 — SUPPRESS "does not inhibit sum accumulation"). The ENTRY is therefore
   the unit: `ReportEntryFamily` (the written entry — name, qualification hierarchy, group, report and the repetition
-  geometry a sum counter always had; `ReportSumFamily` and the new `ReportSourceFamily` derive from it) with one
+  geometry; `ReportSumFamily` and `ReportSourceFamily` derive from it) with one
   `ReportItemOccurrence` per replay and per operand of its own multiple COLUMN clause, each carrying its coordinates,
   its SUM counter occurrence or its SOURCE/VALUE operand, and the FULL presence chain GR11 asks ("declared to be absent
   as a result of a PRESENT WHEN clause or an OCCURS clause with the DEPENDING phrase"). An UNPRINTABLE SOURCE entry
@@ -623,7 +621,7 @@ off-by-one through every later counter check.
   (`ReportSumEmitter.Addition` — GR3's ADD with ON SIZE ERROR), over a value bound once every report's
   operands are (`ReportWriterBinder.BindRolledValues`: the counter occurrence's content as a `ReportSumCounterPlace`
   read, or the SOURCE/VALUE operand as a number). Registrations are emitted after EVERY engine is constructed
-  (`RegisterCrossEngineAdditions`), in the edition's order (`DialectBehavior.SumAdditionsInDependencyOrder`, VCR row
+  (`ReportSumEmitter.CrossEngineAdditions`), in the edition's order (`DialectBehavior.SumAdditionsInDependencyOrder`, VCR row
   7.87). From 2002 the ones on one group are put in dependency order, because GR6 requires "the
   additions necessary to compute its value are completed before the adding of the operand". At 1985 a group crossfoots
   counter by counter in the order the counters are defined (§1985:XIII.3.19.4 GR9a), every addend read as it stands
@@ -647,7 +645,7 @@ off-by-one through every later counter check.
   is the record's size in ANY of the three RECORD formats (integer-1, integer-3, integer-5; §2023:13.18.43.4 GR6, GR7,
   GR18) and gives the line width (less the CODE); otherwise the width is the widest field
   extent (column + image width − 1) — the §2023:13.18.39.4 GR5 page-width default 999 is a maximum, not a record
-  length, and the legacy's hardcoded 132 was arbitrary. A column past the record is cut from the record (Annex
+  length. A column past the record is cut from the record (Annex
   A.1 159 latitude, CONFORMANCE.md DOC-A.1-159), but `ReportLineImage` keeps the column occupancy EC-REPORT-COLUMN-OVERLAP
   reads up to the PAGE width, so the cut never decides whether the exception is raised.
 - **Counters** (§2023:8.4.3.15): `ReportWriterBinder.CounterExpr` intercepts LINE-/PAGE-COUNTER in
@@ -662,9 +660,9 @@ off-by-one through every later counter check.
   for the counter tokens — LOAD-BEARING for the qualified form, where `cobolWord()` is the qualifier and
   would otherwise mis-resolve as a base data-name.
 - **Receiving guard**: ALL receiving resolution (MOVE targets, arithmetic resultants ×3, SET targets) goes
-  through ONE chokepoint, `ResolveReceiving` — a counter receiver is rejected at bind (LINE-COUNTER illegal
-  per §2023:8.4.3.15.3 SR3; PAGE-COUNTER legal-but-staged) instead of being silently dropped by
-  `.OfType<Place>()` (the silent-miscompile hazard).
+  through ONE chokepoint, `ResolveReceiving` — a LINE-COUNTER receiver is rejected at bind (illegal
+  per §2023:8.4.3.15.3 SR3, COBOL2197) and a PAGE-COUNTER receiver becomes a `ReportPageCounterPlace` (SR1), so neither
+  is silently dropped by `.OfType<Place>()` (the silent-miscompile hazard).
 - **PRESENT WHEN chains** (§2023:13.18.41 F1): conditions accumulate down a level-number stack while the flat entry
   list walks — §2023:13.18.41.4 GR2b makes an absent ancestor absent every subordinate "irrespective of any PRESENT
   WHEN clauses they may also contain", so presence = the AND of INDEPENDENT chain conditions. A LINE carries
@@ -698,8 +696,7 @@ off-by-one through every later counter check.
   read off the level hierarchy by `SubordinateToLineClause` (never off the line the build last opened — a COLUMN
   entry that is a sibling of a LINE subtree does not inherit it); **SR12** — a PICTURE in every
   elementary SOURCE or SUM entry, printable or not; and SR14's VALUE-only entry with no implied picture, in the
-  binder's PICTURE arm (the two former COBOL0899 descriptors `report-column-without-line` and
-  `report-item-missing-picture` are folded into this code). **§2023:13.15.4 GR2's BLANK WHEN ZERO and JUSTIFIED subject
+  binder's PICTURE arm. **§2023:13.15.4 GR2's BLANK WHEN ZERO and JUSTIFIED subject
   rules** (§2023:13.18.8.3 SR1/SR2, §2023:13.18.32.3 SR3) are the data division's `ClauseSubjectRules.BlankWhenZeroViolation` /
   `ClauseSubjectRules.JustifiedViolation` predicates (COBOL2405), asked of the printable item's analysed picture. The same screen carries
   **§2023:13.18.28.3 SR1 = COBOL2519** (`report-group-indicate-placement`): GROUP INDICATE only in a
@@ -733,8 +730,8 @@ COLUMN, SOURCE, VALUE), `ReportPresenceEmitter` (PRESENT WHEN, GROUP INDICATE, O
 `ReportClauseEmitter` is the one rule of a clause operand's evaluation: its steps, its missing value and the presenting statement's size checking.
 
 - Per report: `private CobolReport __RPT_n` + construction inside `__Activate`'s
-  `if (!__reportsConstructed)` block, over a new `ReportState` or the unit's static one, **after** `EmitFileRegistration` — the registration order is load-bearing (§7 hazard 1). Report FDs
-  with `Records.Count == 0` register in `EmitFileRegistration` with the report's line width (without this
+  `if (!__reportsConstructed)` block, over a new `ReportState` or the unit's static one, **after** `FileRegistrationEmitter.FileRegistration` — the registration order is load-bearing (§7 hazard 1). Report FDs
+  with `Records.Count == 0` register there with the report's line width (without this
   the OPEN falls into the keyed-organization else-branch and every report write silently no-ops).
 - Per line: `private string __RPT_C_{r}_{g}_{l}()` — a space-filled `ReportLineImage` of LineWidth
   (`__RPT_n.NewLine()`), each field placed at its COLUMN (`__RPT_n.Place`) with the image its own clause
@@ -744,7 +741,7 @@ COLUMN, SOURCE, VALUE), `ReportPresenceEmitter` (PRESENT WHEN, GROUP INDICATE, O
   the same one conversion as every other operand; SOURCE counters/sums/VARYING counters render through `NumericRenderer`
   (`BoundReportCounterRef` / the sum counter's place / `BoundVaryingCounterRef` — one case each; both relation
   conditions and MOVE sources route through the renderer).
-- Compose-side 2002 decoration (`EmitFieldPlacements`; the plain '85 shape — one absolute operand,
+- Compose-side 2002 decoration (`ReportLineEmitter.FieldPlacements`; the plain '85 shape — one absolute operand,
   unconditional, no VARYING, all-absolute line — keeps its exact single-statement emission): a field's PRESENT WHEN chain and its OCCURS … DEPENDING tests (§2023:13.18.38.4
   GR13 / §2023:13.18.63.4 GR22 — §3's replay) wrap its placements in `if (__RPT_n.IsPresent(g, k))` — its slot of
   the group's presence snapshot (§2023:13.18.41.4 GR2b/GR3f: an absent item places nothing and never
@@ -763,10 +760,10 @@ COLUMN, SOURCE, VALUE), `ReportPresenceEmitter` (PRESENT WHEN, GROUP INDICATE, O
   to its `ReportGroupLine`, and a conditioned SUM entry appends its slot to `AddSum` (the GR3g reset
   suppression, read from the same snapshot as its printable face). Both parameters are optional —
   unconditioned emission is byte-identical.
-- Verbs: `__RPT_n.Initiate()/.Generate("DETAIL-NAME" | null)/.Terminate()`; multi-name statements unroll in
+- Verbs: `__RPT_n.Initiate()/.Generate("DETAIL-NAME" | null, selector)/.Terminate(selector)` (§2, USE BEFORE REPORTING); multi-name statements unroll in
   written order (§2023:14.9.21.4 GR5 / §2023:14.9.46.4 GR4).
 - Multi-unit: engine fields are per-instance, the report's state is where its file connector is (§2); the engine's file name is the SAME emit-qualified
-  `"PROG::FILE"` name `EmitFileRegistration` registers (the IC114A connector precedent).
+  `"PROG::FILE"` name `FileRegistration` registers (the IC114A connector precedent).
 
 ## 5. The full §13/§14 RW surface
 
@@ -797,7 +794,7 @@ COL/COLS/COLUMNS/NUMBERS/ARE spellings and the GR7–GR9 horizontal counter); **
 (§2023:13.18.35.3 SR10, bound as §2023:13.18.35.4 GR9's simple OCCURS, SR4 and SR10 a/b/c/d screened on COBOL2199) —
 all three §2023:13.15.4 GR3 vehicles live, edition-gated 2002.
 
-**The RD CODE clause is LIVE (§2023:13.18.12).** `ReportModel.Code` (`ReportCodeModel`: literal-1's characters, or
+**The RD CODE clause (§2023:13.18.12).** `ReportModel.Code` (`ReportCodeModel`: literal-1's characters, or
 identifier-1 as the WRITTEN reference, kept the way the SOURCE clause keeps its identifier — a subscripted or
 reference-modified identifier is live, its value bound in the procedure phase through the one sending-operand
 resolution; a reference-modified one needs integer-literal bounds, CONFORMANCE.md §3) is registered on the engine with
@@ -808,11 +805,10 @@ code's length up, and a line wider than that is cut at it). The one evaluation i
 group, either during page advance processing … or whenever page advance processing is not performed"): from
 `AdvancePage` at §2023:14.9.16.4 GR6c — after the page footing, which is therefore written with the OLD value — from
 `PresentBody` for a body group that took no advance, and from the first GENERATE (whose report and page headings precede
-its first body group). literal-1 may be a figurative constant (§2023:8.3.3.6.3 SR1): `CodeFigurativeCharacters` reads it as the string it denotes (ALL literal-1 is literal-1, ZERO, SPACE, QUOTE, HIGH-VALUE and LOW-VALUE one fill character; ALL symbolic-character-1 the one character SPECIAL-NAMES binds) and `Screen85CodeLiteral` asks §1985:XIII.3.6.3 SR1's two characters of that value. SR1/SR2/SR3 are COBOL2713 (`ResolveReportCode`, `ScreenReportCodeAgreement`); the clause is not
-edition-gated, because the 2023 text does not say which edition introduced the identifier form and an unverified gate
-would reject legal source (docs/CONFORMANCE.md A.4.11).
+its first body group). literal-1 may be a figurative constant (§2023:8.3.3.6.3 SR1): `CodeFigurativeCharacters` reads it as the string it denotes (ALL literal-1 is literal-1, ZERO, SPACE, QUOTE, HIGH-VALUE and LOW-VALUE one fill character; ALL symbolic-character-1 the one character SPECIAL-NAMES binds) and `Screen85CodeLiteral` asks §1985:XIII.3.6.3 SR1's two characters of that value. SR1/SR2/SR3 are COBOL2713 (`ResolveReportCode`, `ScreenReportCodeAgreement`), and so is an identifier at COBOL-85, whose
+clause names a literal alone (§1985:XIII.3.6.2; the identifier form is COBOL-2002's, §2002:F.2 item 115).
 
-**SEVERAL REPORTS ON ONE FILE are LIVE (§2023:13.18.46).** An FD's `REPORTS ARE r1 r2 …` gives each report
+**SEVERAL REPORTS ON ONE FILE (§2023:13.18.46).** An FD's `REPORTS ARE r1 r2 …` gives each report
 its OWN `CobolReport` engine over the one file connector: each keeps its own LINE-COUNTER, page model, held-back lines and
 physical position, so its records are its own pages whatever another report prints between them. A report that is about to
 print claims the device (`CobolFile.ClaimPrintDevice`), at which the connector asks the other reports for the lines no later
@@ -891,7 +887,7 @@ without integer-1) is COBOL2709. The TYPE clause's control rows are `{CONTROL HE
 with `PresentOrPageHeadings` (§2023:13.18.57.4 GR6c: every OR PAGE heading, major → minor, as the first body group of the
 new page via `PresentBody(reprint: true)` — no page-fit test; its NEXT GROUP clause, USE procedure, sum additions and SUM
 reset take place as at its every other printing (§2023:13.18.37.4 GR2, §2023:13.18.54.4 GR2, docs/conformance/3/D-RW-OR-PAGE-REPEATED-HEADING.md, which
-also decides where the group goes when that clause leaves it no room, `_reprintedHeadingEnd`); the page advance of a control
+also decides where the group goes when that clause leaves it no room, `ReportState.ReprintedHeadingEnd`); the page advance of a control
 heading reprints only the headings above it, and that of a control footing at level j the headings at level j and
 above, not those below it: the proviso's "lower control level" is the HEADING's level, the reading GR7 d) 4. and
 IBM's Report Writer agree on). The GR7 d) upper limits are modelled as limits
@@ -963,11 +959,11 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
   a report footing carried past the page limit is refused on §1985:XIII.3.15.3 SR1 with §1985:XIII.3.10.10 GR2, and a
   page heading carried onto FIRST DETAIL on §1985:XIII.3.8.4 GR1c, both COBOL2199. From COBOL-2002 the preceding group is
   conditional and an over-long group is a run-time EC-REPORT-PAGE-LIMIT matter (§2023:13.18.35.4 GR2), so the walk
-  starts from the region as before.
+  starts from the region.
 - *The set of groups* — `ScreenReportGroupCensus` (COBOL2749), once every CH/CF has its control level:
   §2023:13.18.57.3 SR13 (RH/PH/PF/RF at most once), SR14 (one CH and one CF per control level, counted per RESOLVED level so
   an omitted operand and a written one collide) and SR15 (at least one body group). The run-time `AddGroup` holds one
-  slot per type and level, so an unscreened duplicate replaced the first group silently.
+  slot per type and level, so an unscreened duplicate would replace the first group silently.
 The run-time conditions the screens cannot decide stay EC-REPORT-COLUMN-OVERLAP/-LINE-OVERLAP/-PAGE-WIDTH/-PAGE-LIMIT
 (default-off). EC-REPORT-* checking is default-off
 (SSOT §18.16). The engine raises, each bound PRECISELY to GENERATE and TERMINATE (`EcBinder`'s report-production
@@ -987,19 +983,11 @@ group, whichever follows in logical order":
   carrying the counter; a declarative with RESUME AT NEXT STATEMENT continues after the unsuccessful statement,
   and with checking off the counter takes the value's integer part).
 
-## 6. Design authority (this doc + the cited GRs, not the legacy)
-
-The implementation follows THIS doc + the cited GRs rather than a §-by-§ port of the legacy (whose
-report-file content is wrong — §7). The SSOT (§15.5 and its §14 verb table) records RW's locked scope and its §0.5
-deep-dive table points here.
-
 ## 7. Hazards & oracle holes (validated)
 
-1. **The legacy report-file content is NOT a content reference.** Two proven bugs: RW102A's
-   `PIC 9(3) SOURCE IS WS-COUNTER` (a `PIC 9(6)` holding 1) printed `000` — a raw left-justified byte copy
-   truncated to 3 — where §2023:13.18.53.4 GR1's implicit MOVE yields `001`; and `SOURCE IS LINE-COUNTER` printed
-   blank. Only the CCVS print file is golden-compared; the conformance net checks the spec content.
-2. **Registration order** (§4): report FDs must register with the connectors, before any engine write.
+1. **Registration order** (§4): report FDs must register with the connectors, before any engine write.
+2. **The NIST goldens do not see report content**: only the CCVS print file is golden-compared; the conformance net (§8)
+   checks the report file's content.
 3. **GR6 ordering**: `PresentLine` is the single method that sets LINE-COUNTER before composing — do not
    per-group reorder.
 4. **First-GENERATE exemption** (§2023:13.18.35.4 GR4): no page-fit for the chronologically first body group —
@@ -1013,21 +1001,21 @@ deep-dive table points here.
 
 - NIST: RW101A, RW102A, RW103A, RW104A GREEN (byte-match, `--std 85 --nist`) — counters (INITIATE values,
   per-GENERATE LINE-COUNTER, page-advance PAGE-COUNTER/FIRST-DETAIL placement over 3-page runs).
-- `tests/WiseOwl.Cobol.Tests.Conformance/ReportWriterConformanceTests.cs` (15 spec-derived tests): INITIATE GR1;
-  GR5b3 first-body placement; GR4c trial-sum overflow; the §2023:13.18.53.4 GR1 content checks (the two legacy
-  bugs); PH composes its own line (GR6); RH-once/PH-per-page (GR4a/GR6f); PF at advance + final-page PF→RF
+- `tests/WiseOwl.Cobol.Tests.Conformance/ReportWriterConformanceTests.cs` (spec-derived tests): INITIATE GR1;
+  GR5b3 first-body placement; GR4c trial-sum overflow; the §2023:13.18.53.4 GR1 content checks (a numeric SOURCE edited
+  through the printable PICTURE, `SOURCE IS LINE-COUNTER`); PH composes its own line (GR6); RH-once/PH-per-page (GR4a/GR6f); PF at advance + final-page PF→RF
   (GR6a/GR6f/GR3c); TERMINATE-without-GENERATE (GR2); control-break prior/new values (GR4a); SUM
   accumulate/reset/UPON (GR2/GR7); USE BEFORE REPORTING (GR8); LINE-COUNTER receiving rejection (SR3);
   the §2023:13.18.41.4 GR3g absent-SUM neither-prints-nor-resets case.
-- **⛔ EVERY corpus golden and unit fact below that observes report CONTENT lives at `--std 2023`, and the reason
-  is not the Report Writer** (an 85 subsystem): the only way to read a report file back is a second SELECT with
-  `ORGANIZATION LINE SEQUENTIAL`, a COBOL-2023 introduction (§2023:12.4.5.10.3 GR2), and a Wise Owl COBOL
-  report file is host-newline-delimited text (CR LF on Windows, LF on Linux and macOS: DOC-A.1-159) whatever its own ORGANIZATION, so a record-sequential read-back of it is
-  misaligned. `ReportWriterConformanceTests` compiles whole at 2023 for that reason, and the nine 2002 goldens
-  moved to `tests/conformance/2023/`. `pb326_flow_report_unconditional` dropped its read-back instead (COBOL-85 refuses the program,
-  §1985:XIII.4.9.3 SR3, so it is accepted from 2002):
-  §2023:14.9.49.4 GR8/GR9d run the USE BEFORE REPORTING declarative once per PRESENTATION, so its `WS-N` already
-  counts the detail lines the read-back was re-counting.
+- **How a test observes report CONTENT decides the editions it runs at.** A Wise Owl COBOL report file is
+  host-newline-delimited text (CR LF on Windows, LF on Linux and macOS: DOC-A.1-159) whatever its own ORGANIZATION. A
+  second SELECT with `ORGANIZATION LINE SEQUENTIAL` reads it back line by line, and that organization is a COBOL-2023
+  introduction (§2023:12.4.5.10.3 GR2), so a test that uses it runs at 2023 only; `ReportWriterConformanceTests` compiles
+  whole at 2023 for that reason. Below 2023 a record-sequential read-back of a line-long record is misaligned, so a case
+  reads the file as records of one character and assembles the lines itself
+  (`conformance:cases/13.18.53-SOURCE/pb3990_report_source_rounded_edited`), or observes a counter instead:
+  `pb326_flow_report_unconditional` (accepted from 2002: COBOL-85 refuses the program, §1985:XIII.4.9.3 SR3) counts in
+  `WS-N`, since §2023:14.9.49.4 GR8/GR9d run the USE BEFORE REPORTING declarative once per PRESENTATION.
 - Corpus goldens for the four statement-precondition conditions, all byte-exact and verified by
   RUNNING: `pb326_flow_report_unconditional` (the §2023:14.9.49.4 GR10 *unsuccessful / state unchanged* half with no
   `>>TURN` at all, accepted from 2002 — the nested GENERATE produces nothing); `conformance:cases/14.9.49-USE/pb326_ec_flow_report` (its
@@ -1044,4 +1032,5 @@ deep-dive table points here.
   VARYING RV-IDX FROM WS-SEQ BY 2` with the counter as SOURCE (per-presentation FROM). Negatives:
   `present-when-at-85` (0900), `report-varying-no-repetition` (1559 §2023:13.18.64.3 SR1),
   `present-when-group-indicate` (1559 §2023:13.15.3 SR17). Matrix rows `report-present-when-2002` /
-  `report-varying-2002` / `report-multi-column-2002` ACTIVE (+ `report-multi-line-2002` pending).
+  `report-varying-2002` / `report-multi-column-2002` / `report-multi-line-2002` check that each clause is refused at
+  COBOL-85 and accepted from 2002.

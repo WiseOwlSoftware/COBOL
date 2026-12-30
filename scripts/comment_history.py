@@ -36,8 +36,7 @@ SUFFIXES = {".py", ".cs", ".ps1", ".psm1", ".js", ".sh", ".md"}
 PROSE_ROOTS = ("docs", "PROMPT.md", "CLAUDE.md", ".claude/skills", ".claude/agents")
 DEFAULT_ROOTS = ("scripts", "src", "tests", *PROSE_ROOTS)
 #: the owner-rules table (its Also column points at defect notes by design), recorded runs, scouting notes, findings and signed derivation records (the dates are their signature keys): dated by nature, never prose that describes the current compiler
-RECORD_DIRS = ("docs/rearchitecture/evidence", "docs/conformance/8", "docs/rearchitecture/PHASE-11-scout-notes.md",
-               "docs/rearchitecture/pb66-extfloat-design-draft-2026-08-09.md")
+RECORD_DIRS = ("docs/rearchitecture/evidence", "docs/conformance/8", "docs/rearchitecture/PHASE-11-scout-notes.md")
 RULE_KINDS = {"decision", "adjudication"}
 
 PATTERNS = (

@@ -1,0 +1,16 @@
+{
+ "id": "ec-validate-names-2002",
+ "status": "active",
+ "description": "The exception-names of the VALIDATE facility: EC-VALIDATE and the names under it (EC-VALIDATE-CONTENT, -FORMAT, -IMP, -RELATION, -VARYING). COBOL-2002 introduced them with the exception-name list (§2002:14.5.12.1.5) and every later edition keeps them. OBSOLETE in COBOL-2023: the note to Table 13 (§2023:14.6.13.1.6) says 'The level 2 EC-VALIDATE exception and all related level 3 exceptions of the VALIDATE facility are an obsolete feature', and §2023:F.2 item 5 lists the facility. §2023:4.2.13 requires support and a warning, so each place that writes one of the names (>>TURN, USE, RAISE, RAISING, WHEN) draws COBOL0903 at 2023 (EcNameResolution.Advise). COBOL-85 has no exception-name and refuses the construct that writes it (COBOL0900).",
+ "display": "an exception-name of the VALIDATE facility",
+ "diagnosticCode": "COBOL0900",
+ "citation": "ISO §2023:14.6.13.1.6 Table 13 and its note (obsolete); §2023:F.2 item 5",
+ "citation2002": "ISO §2002:14.5.12.1.5",
+ "citation2014": "ISO §2014:14.6.12.1.5",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "obsoleteIn": 2023,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "2002 introduction (§2002:14.5.12.1.5), obsolete 2023 (§2023:14.6.13.1.6; §2023:F.2 item 5)",
+ "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VMECVAL.\n       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY \"A\".\n       >>TURN EC-VALIDATE CHECKING ON\n           DISPLAY \"B\".\n           STOP RUN.\n"
+}

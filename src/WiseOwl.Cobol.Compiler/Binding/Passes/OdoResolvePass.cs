@@ -228,8 +228,11 @@ internal sealed class OdoResolvePass : IBindPass
             // nearest enclosing table (DYNAMIC included, an `Occurs is not null` test would let an ODO table nest under OCCURS
             // DYNAMIC) is the last of the parent's subscript levels.
             if (item.Parent is { SubscriptArity: > 0 } enclosing && !DeclarationFact(enclosing.SubscriptLevels()[^1]))
+            {
                 binder.Edition.Error(DiagnosticArms.OccursDependingTableNested.TablesMayNestedOnlyWhenDepending, subject,
                     enclosing.SubscriptLevels()[^1].DisplayName, via);
+                binder.Edition.NoteEntryRefusalReported(item);   // no extent for a group that holds the table
+            }
 
             // §2023:13.18.44 SR: neither the redefined item nor a redefinition may include an occurs-depending table.
             // (The FD multi-record shared AREA is §2023:9.1.2 record sharing, synthesized with no written REDEFINES
