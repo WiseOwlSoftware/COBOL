@@ -253,6 +253,7 @@ reserved word may still be a data-name.
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **D-DIRECTIVE-WORD-LIST** (determination): four option words of the FLAG directives may name a compilation variable
 - **D-EXPECT** (determination): a syntax error names what the parse expects at the token
 - **D-RW2** (determination): METHOD is reserved at COBOL-2002 and COBOL-2014 and is a user-defined word at COBOL-2023 ([§2023:4.2.8](../../../../standard/2023/clause-4/#4-2-8), [§2023:8.9](../../../../standard/2023/clause-8-9/#8-9))
 - **D-RW3** (determination): the COBOL-85, 2002 and 2014 reservation flags, and how they meet the removed-construct rows

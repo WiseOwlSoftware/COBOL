@@ -154,7 +154,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-EDITING-BETWEEN-DIGITS** (determination): Character-1 of the EDITING phrase between the digit positions of a numeric-edited item ([§2023:13.18.40.6](../../../../standard/2023/clause-13-18-40/#13-18-40-6), the sentence after Table 10; [§2023:13.18.40.5 GR3](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr3))
+- **D-EDITING-FOR-TABLE** (determination): the NEGATIVE text of an EDITING phrase is shown for a negative value
+- **D-EDITING-IS-INSERTION** (determination): the character of EDITING ... IS is a simple insertion symbol
 - **D-FLOAT-STRING-INSERTION** (determination): A floating string's landed text on a simple insertion symbol embedded in it ([§2023:13.18.40.5 GR6](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr6), 6 a); [§2023:13.18.40.4 GR14](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr14))
+- **D-FLOAT-USAGE-NO-PICTURE** (determination): FLOAT-BINARY and FLOAT-DECIMAL items have no PICTURE clause
 - **D-INH1** (determination): interface multiple inheritance: what SR5 asks of the inheriting interface, and what "the same interface-name" means in SR6
 - **D-INS5** (determination): a character that is not a digit, put by INSPECT REPLACING or CONVERTING into the position of a signed item that carries its over-punched sign ([§2023:14.9.22.4 GR4](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr4) d) and GR17, [§2014:14.9.21.3 GR4](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr4) d)…
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)

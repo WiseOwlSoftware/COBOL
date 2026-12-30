@@ -119,6 +119,7 @@ A report item that a repeating entry defines, or an entry subordinate to one, is
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **D-CONSTANT-REPORT-ITEM** (determination): a constant may take the length of a report item
 - **D-IMPLIED-PICTURE** (determination): the PICTURE implied when a report group entry's VALUE clause has several literals ([§2023:13.15.3 SR14](../../../../standard/2023/clause-13-15/#13-15-3-sr14); [§2002:13.13.2 SR14](../../../../standard/2002/clause-13-13/#13-13-2-sr14); [§2014:13.15.2 SR14](../../../../standard/2014/clause-13-15/#13-15-2-sr14))
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **A.4.11** (Annex A.4, optional module): Report Writer

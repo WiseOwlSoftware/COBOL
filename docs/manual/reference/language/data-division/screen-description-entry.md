@@ -239,6 +239,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-SCREEN-GROUP-POSITION** (determination): a LINE or COLUMN clause written on a group screen item ([§2023:13.18.35.4 GR10](../../../../standard/2023/clause-13-18-35/#13-18-35-4-gr10), [§2023:13.17.4 GR1](../../../../standard/2023/clause-13-17/#13-17-4-gr1))
 - **D-SCREEN-SET-ATTRIBUTE-GROUP** (determination): SET ATTRIBUTE on a group whose item writes the attribute ([§2023:14.9.39.4 GR11](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr11), [§2023:13.17.4 GR1](../../../../standard/2023/clause-13-17/#13-17-4-gr1))
+- **D-SCREEN-VALUE-LITERAL** (determination): the VALUE literal of a screen item follows the item's category unless USAGE is written
 - **A.4.2** (Annex A.4, optional module): ACCEPT/DISPLAY screen handling
 <!-- /generated:specifics -->
 

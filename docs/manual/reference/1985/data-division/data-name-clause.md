@@ -50,6 +50,7 @@ without one is unnamed.
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-CONSTANT-REPORT-ITEM** (determination): a constant may take the length of a report item
 - **D-CORRFILLER** (determination): an item under a FILLER group corresponds ([§2023:14.7.6](../../../../standard/2023/clause-14-7/#14-7-6) rules 1 and 5)
 - **SUM-CATEGORY** (determination): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
 - **A.4.11** (Annex A.4, optional module): Report Writer

@@ -193,6 +193,7 @@ implementation supports ([§1985:X.4.3.3 SR1](../../../../standard/1985/section-
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
+- **D-FLOAT-USAGE-NO-PICTURE** (determination): FLOAT-BINARY and FLOAT-DECIMAL items have no PICTURE clause
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1

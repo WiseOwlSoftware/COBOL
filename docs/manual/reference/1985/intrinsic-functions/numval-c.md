@@ -73,6 +73,10 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
 - **D-85-NUMVAL-C-CURRENCY-SPACES** (determination): the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85
+
+These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
+
+- **D-NUMVAL-C-DEFAULT-CURRENCY** (determination): without argument-2, NUMVAL-C takes the program's own currency string
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

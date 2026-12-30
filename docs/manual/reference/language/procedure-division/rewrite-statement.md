@@ -170,6 +170,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-FIXED-REWRITE-SIZE** (determination): a sequential REWRITE through a record description shorter than the file's fixed record size is unsuccessful, status '44', at every edition
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
+- **D-WRITE-FROM-BOOLEAN-FUNCTION** (determination): WRITE and RELEASE do not take a boolean function in the FROM phrase
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies

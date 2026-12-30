@@ -82,6 +82,7 @@ defined condition until a later DEFINE defines it again
 The conformance statement records these entries for this entry's rules:
 
 - **D-CE2** (determination): which division a comment-entry stands in when the logical conversion cannot know
+- **D-DIRECTIVE-WORD-LIST** (determination): four option words of the FLAG directives may name a compilation variable
 - **DOC-A.1-29** (Annex A.1, implementor-defined): Compile-time arithmetic — mode of arithmetic used and rules for intermediate data handling
 - **DOC-A.1-49** (Annex A.1, implementor-defined): DEFINE directive — mechanism for providing the value of a compilation-variable-name from the operating environment
 <!-- /generated:specifics -->

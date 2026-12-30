@@ -153,6 +153,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-IO-STATUS-37-AUTHORITY** (determination): I-O status '37' insufficient authority on OPEN/DELETE FILE ([§2023:9.1.13.6 GR6b](../../../../standard/2023/clause-9/#9-1-13-6-gr6); E.2 item 18)
 - **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 GR6a](../../../../standard/2023/clause-9/#9-1-13-6-gr6))
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
+- **D-WRITE-FROM-BOOLEAN-FUNCTION** (determination): WRITE and RELEASE do not take a boolean function in the FROM phrase
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live

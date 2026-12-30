@@ -322,6 +322,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-B3** (determination): the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
+- **D-CONCAT-ALPHABETIC** (determination): CONCAT of alphabetic arguments returns an alphabetic value
 - **D-CONVERT-TYPE1** (determination): CONVERT function — Table 21's Type1 argument cell ([§2023:15.6](../../../../standard/2023/clause-15/#15-6) vs [§2023:15.19](../../../../standard/2023/clause-15/#15-19), a standard-text inconsistency)
 - **D-FNUSE** (determination): a numeric, integer, index or boolean function-identifier is not "described … as usage display or national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer…
 - **D-FORMATTED-SECONDS** (determination): the fraction of a seconds argument that a time format cannot hold

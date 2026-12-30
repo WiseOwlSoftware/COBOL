@@ -228,6 +228,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-EDITED-VALUE-FORM** (determination): an alphanumeric or national VALUE of a numeric-edited item that is no edited form of its PICTURE (01 Z PIC ZZ9.99 VALUE "12".)
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RANGE-KNOWN** (determination): when "the runtime collating sequence is known" for a level-88 THROUGH range
+- **D-SCREEN-VALUE-LITERAL** (determination): the VALUE literal of a screen item follows the item's category unless USAGE is written
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **VALIDATE** (optional facility): facility
 - **DOC-A.1-116** (Annex A.1, implementor-defined): Linkage section — whether access to linkage items is guaranteed, and their initial value, when a non-COBOL runtime element activates the program

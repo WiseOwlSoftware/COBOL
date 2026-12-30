@@ -180,6 +180,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-IO-STATUS-39** (determination): I-O status '39' (fixed-file-attribute conflict, [§2023:9.1.13.6 GR7](../../../../standard/2023/clause-9/#9-1-13-6-gr7); E.3.3 item 35) — TWO STATEMENTS, TWO SETS OF ATTRIBUTES
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
+- **D-READ-RELATIVE-KEY-SIZE-STATUS** (determination): a relative record number too large for the RELATIVE KEY item gives the I-O status 14
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **A.4.3** (Annex A.4, optional module): Commit and rollback
 - **DOC-A.1-103** (Annex A.1, implementor-defined): I-O status — the action taken for a fatal exception condition
