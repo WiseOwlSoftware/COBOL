@@ -1,0 +1,14 @@
+{
+ "id": "user-word-characters-added-2023",
+ "status": "active",
+ "description": "A character COBOL-2023 adds to the characters permitted in user-defined words (§2023:E.3.3 item 5, about 120 scripts): the character is in Annex B.3 of 2023 and in neither Annex B of COBOL-2014 nor Annex C of COBOL-2002. The one per-edition table is CobolCharacterRepertoire (the unit tests AnnexBCDriftTests hold it to each edition's annex, and hold the 2014 list to the 2023 list less the additions of Annex E), and CobolCharacterRepertoire.Violation refuses the word at 2002 and 2014 (COBOL2773). At COBOL-85, which has no extended letter, the gate of user-word-extended-letter-2002 refuses it (COBOL0900). The source names an item with U+1E900 ADLAM CAPITAL LETTER ALIF.",
+ "display": "a character COBOL-2023 adds to the characters of a user-defined word",
+ "diagnosticCode": "COBOL2773",
+ "citation": "ISO §2023:B.3 item 1; §2023:E.3.3 item 5",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL2773",
+ "requires": "user-word-extended-letter-2002",
+ "vcr": "VCR row 48 (§2023:E.3.3 item 5)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMUWADD.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 𞤀 PIC X VALUE \"M\".\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY 𞤀.\n    STOP RUN.\n"
+}

@@ -291,13 +291,28 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
             return null;
         }
         if (RefusedAsNeither(operandRef!, site, wordWritten, "PROGRAM", DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule3)) return null;
-        // ── Arm 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a). A reference in error has the resolver's one report. ──
-        if (host.Operand.ResolveSending(operandRef!).PlaceOrReported(ctx.Edition) is not { } namePlace) return null;
-        if (!ScreenAddressName(namePlace, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten,
-                DiagnosticCatalog.ProgramAddressOperand, ProgramAddressRule1))
-            return null;
-        return new BoundProgramAddress(null, namePlace, null);
+        // ── Arm 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a). ──
+        return ProgramNameItem(operandRef!, $"{site} ADDRESS OF PROGRAM {wordWritten}", wordWritten, DiagnosticCatalog.ProgramAddressOperand)
+            is { } namePlace ? new BoundProgramAddress(null, namePlace, null) : null;
     }
+
+    /// <summary>The identifier of the vendor <c>SET … TO ENTRY identifier</c>, whose value names a program as identifier-1 of a
+    /// program-address-identifier does, so §2023:8.4.3.13.3 SR1 is asked of it here too. <paramref name="statement"/> is the
+    /// statement as written, which opens the message. Null having reported; <c>Literal</c> or <c>Place</c> is set, never both.</summary>
+    internal (string? Literal, Place? Place)? BindEntryName(Core.DataReferenceContext reference, string statement)
+    {
+        using var _ = ctx.Edition.At(reference);
+        string word = WrittenSource.Of(reference);
+        if (host.SendingId.Temporary(reference) is { } temporary)
+            return AddressNameOfTemporary(temporary, word, statement, DiagnosticCatalog.PointerOperandShape, ProgramAddressRule1);
+        return ProgramNameItem(reference, statement, word, DiagnosticCatalog.PointerOperandShape) is { } place ? (null, place) : null;
+    }
+
+    /// <summary>The data item whose value names a program: <paramref name="reference"/> resolved and asked §2023:8.4.3.13.3 SR1
+    /// (<see cref="ScreenAddressName"/>). Null having reported; a reference in error has the resolver's one report.</summary>
+    private Place? ProgramNameItem(Core.DataReferenceContext reference, string prefix, string word, DiagnosticDescriptor code) =>
+        host.Operand.ResolveSending(reference).PlaceOrReported(ctx.Edition) is { } place && ScreenAddressName(place, prefix, word, code, ProgramAddressRule1)
+            ? place : null;
 
     /// <summary>A word that names neither what the FORMAT of an address-identifier admits has one report, of both readings: a prototype specified in
     /// the REPOSITORY paragraph (<paramref name="prototypeRule"/>: §2023:8.4.3.12.3 SR2, §2023:8.4.3.13.3 SR3) or identifier-1 (SR1). The resolver
@@ -375,8 +390,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     /// <param name="name">The data item that holds the program's or function's name.</param>
     /// <param name="prefix">The statement as the message opens it, ending before the colon.</param>
     /// <param name="word">The operand as written.</param>
-    /// <param name="code">The diagnostic of the address-identifier's format.</param>
-    /// <param name="rule">SR1 of that format, as the message cites it.</param>
+    /// <param name="code">The diagnostic of the operand's format.</param>
+    /// <param name="rule">SR1 of the address-identifier's format, as the message cites it.</param>
     private bool ScreenAddressName(Place name, string prefix, string word, DiagnosticDescriptor code, string rule)
     {
         using var _ = ctx.Edition.On(name);

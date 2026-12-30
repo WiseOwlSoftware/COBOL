@@ -162,7 +162,7 @@ public static class EditionCitationNet
     public static IReadOnlyDictionary<string, IReadOnlyDictionary<string, RecordedReason>> Recorded => Data.Recorded;
 
     /// <summary>The codes whose message states no rule of the standard (the same file, <c>"no-rule"</c>): the parser's report of a token it
-    /// did not expect, where the message names the token and no one rule, and a form this compiler does not implement yet.</summary>
+    /// did not expect, where the message names the token and no one rule, a limit of this compiler, and a form it does not implement yet.</summary>
     public static IReadOnlyDictionary<string, NoRuleReason> NoRule => Data.NoRule;
 
     private static (Dictionary<string, IReadOnlySet<string>>, Dictionary<string, IReadOnlyDictionary<string, RecordedReason>>,

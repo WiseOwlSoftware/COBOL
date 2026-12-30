@@ -213,6 +213,35 @@ public sealed class RefusedOperandOneReportTests
         Assert.True(codes.TrueForAll(static c => c == "COBOL0900"), text);
     }
 
+    /// <summary>A table with the DEPENDING phrase inside another table is refused where it is written (§2023:13.18.38.3 SR1b), and the group that
+    /// holds it has no length to ask for: FUNCTION LENGTH and BYTE-LENGTH of the group add no report.</summary>
+    [Theory]
+    [InlineData("OCCURS 3")]
+    [InlineData("OCCURS DYNAMIC FROM 1 TO 5")]
+    [InlineData("OCCURS 1 TO 3 DEPENDING ON N")]
+    public void TheLengthOfAGroupWithARefusedTable(string table)
+    {
+        var codes = Codes(2023, $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. ONEREP.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 N PIC 9 VALUE 2.
+            01 M PIC 9(5).
+            01 G.
+               05 T {table}.
+                  10 D PIC X DYNAMIC LENGTH LIMIT 9.
+                  10 E OCCURS 1 TO 4 DEPENDING ON N PIC X.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                COMPUTE M = FUNCTION LENGTH(G)
+                COMPUTE M = FUNCTION BYTE-LENGTH(G)
+                STOP RUN.
+
+            """, out string text);
+        Assert.True(codes is ["COBOL0854"], text);
+    }
+
     /// <summary>LINAGE-COUNTER is an integer data item (§2023:8.4.3.14.4 GR1), so it is no object reference: the rule on identifier-1 is reported, and
     /// not a gap of the compiler.</summary>
     [Theory]

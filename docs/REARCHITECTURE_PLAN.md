@@ -260,8 +260,8 @@ descriptor has ≥1 negative-corpus case.
 
 ### STATUS
 
-`IN PROGRESS` — Steps 1, 4 and 12 are open. Step 0's inventories are at zero GAP (`python scripts/spec/edition_status.py --edition
-<1985|2002|2014|2023>` prints each edition's state); Steps 2, 3, 5 and 13 are checks that stay in force.
+`IN PROGRESS` — Steps 4 and 12 are open. Step 0's inventories are at zero GAP (`python scripts/spec/edition_status.py --edition
+<1985|2002|2014|2023>` prints each edition's state); Steps 1, 2, 3, 5 and 13 are checks that stay in force.
 
 ---
 
@@ -305,21 +305,15 @@ program that show it enforced, and each such program is a case of the negative c
 
 #### Step 1 — Drive the VCR to zero-TODO (green/GATED or written disposition)
 
+**State: met.** Every row of Tables 1 to 6 carries the anchor that settles it (the legend of `docs/VERSION_CHANGE_REFERENCE.md`), and
+`python scripts/doc_audits.py --check` refuses one with none, any row marked `todo`, and an anchor that names nothing.
+
 **Files:** `docs/VERSION_CHANGE_REFERENCE.md`; per-row, a `constructs/` row (`tests/version-matrix/constructs/`) + its `VersionConformancePass`
 check (the ONE gating mechanism — never a binder-embedded `Check`; see `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`);
 a `conformance-suite/wiseowl/diagnostics/<id>.json` refusal for each newly-gated row.
 
-For each `TODO` row, ONE of:
-- **Gate it** (the row names a real, in-scope gating obligation whose feature is implemented): add/confirm the `constructs/` row + its
-  `VersionConformancePass` check + a negative witness, then flip the status to `GATED` with the code and site.
-- **Disposition it** (the row is intentionally not gated — e.g. an Annex A.4 documented-non-support module per ratified decision #3, a
-  behavior with no observable edition delta, or a spec-undefined choice): replace `TODO` with `DISPOSITION: <one line + ISO § + reason>`.
-  Non-support dispositions trace to a `COMPLETION_ROADMAP_COUNCIL.md` §5 decision (screen/MCS/commit-rollback/locale/extended-letters/
-  A.4.8/A.4.13/VALIDATE) or the §2023:4.2 conformance document.
-
-Natural row families: Table 1 (2014→2023 E.2 substantive), Table 2/3 (new directives / reserved words), Table 5 (behavior rows), the
-archaic/obsolete flags (VCR 89/90/126/127), the 85→2002 interim rows. Each is derived from the edition's own text and cites the § in the row
-and (for a gate) in the code.
+A new row is gated (its `constructs/` row, its check and a negative witness) or carries `DISPOSITION: <one line + ISO § + reason>`; a
+disposition of an unsupported element traces to the §2023:4.2 conformance document.
 
 #### Step 2 — VCR status is derived from the matrix
 
@@ -336,10 +330,10 @@ version-gating bug: triage it against a VCR behavior row and fix the gate.
 
 #### Step 4 — Complete the negative corpus
 
-A refused program is a `conformance-suite/wiseowl/diagnostics/<id>.json` file (`refuse-at`, `expect`). No test asserts that every
-registered descriptor has one: `DiagnosticRegistryDriftTests` holds each descriptor to its row, unique id and unique code. The step is
-done when each code has a case, or an inline diagnostic-snapshot case for a code no whole-program `.cob` can trigger (internal
-guards), each allowlisted with a reason.
+A refused program is a `conformance-suite/wiseowl/diagnostics/<id>.json` file (`refuse-at`, `expect`); a warning is the same file's
+`warn-at`, or `beside` when it comes with a refusal. `DiagnosticCoverageDriftTests` holds the step: every code of the diagnostics
+reference is named by one of these expectations, or stands in its list `NoSuiteTest` with the reason no suite program draws it and the
+test class that does. `DiagnosticRegistryDriftTests` holds each descriptor to its row, unique id and unique code.
 
 #### Step 5 — INV-1 / INV-2 / INV-3 at every edition (strict + permissive)
 

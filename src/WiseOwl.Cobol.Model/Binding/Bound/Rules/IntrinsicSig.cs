@@ -87,15 +87,12 @@ public readonly record struct IntrinsicSig(
     public bool IsDefinedAt(int dialectLevel) => Window.IsInForceAt(dialectLevel);
 
     /// <summary>The function's edition window (<see cref="IntrinsicFunctionNames.WindowOf"/>, set where the catalog takes the row): the
-    /// availability and the verdict the binder's edition gate reports (COBOL1502 / COBOL1503, at the severity every windowed catalog
+    /// availability and the verdict the binder's edition gate reports (COBOL1502, at the severity every windowed catalog
     /// shares) are the window's, never a comparison written here.</summary>
     public EditionWindow Window { get; init; }
 
     /// <summary>The edition that introduced the function (85 = the 1989 Intrinsic Function Module amendment, part of the CCVS-85 corpus).</summary>
     public int IntroducedIn => Window.IntroducedIn;
-
-    /// <summary>The edition that removed the function, or null: no edition has removed one.</summary>
-    public int? RemovedIn => Window.RemovedIn;
 
     /// <summary>The row's argument-domain rule (<see cref="Domain"/>) as the run-time screen's message cites it at <paramref name="edition"/>,
     /// through the one citation path of an intrinsic argument rule (<see cref="IntrinsicCitations.DomainRule"/>). The

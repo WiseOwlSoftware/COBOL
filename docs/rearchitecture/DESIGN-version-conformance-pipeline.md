@@ -89,7 +89,8 @@ unless it is of one of these kinds:
 2. **Catalog-driven per-NAME windows** — version facts that live in their OWN tables, not the construct catalogue: the
    D8 intrinsic IntroducedIn/RemovedIn windows (`IntrinsicCatalog`, COBOL1502/1503, + the bespoke TRIM
    argument-2 window of `TrimBinder`), the `ExceptionCatalog` EC-name windows (COBOL0878 — EcBinder, the USE
-   F3 name loop, `>>TURN`), and the §2023:8.3.3.3.2 / §2023:13.18.40 digit caps (`EditionContext.CheckDigitCapacity`, 0801/0802 —
+   F3 name loop, `>>TURN`) with the obsolete designation of the VALIDATE facility's names (row ec-validate-names-2002, COBOL0903 at
+   2023), which `EcNameResolution.Advise` checks at the same name, and the §2023:8.3.3.3.2 / §2023:13.18.40 digit caps (`EditionContext.CheckDigitCapacity`, 0801/0802 —
    `EditionInfo.MaxDigits` is the table; §2023:8.3.3.3.2 caps fixed-point literals at 1–31 digits and §2023:13.18.40.3 SR14
    caps a numeric/fixed-point-numeric-edited item's PICTURE digit positions at 1–31).
 3. **A BEHAVIORAL edition read** (it selects semantics for a VALID program, or the form of a rule that every edition has): asked by name,

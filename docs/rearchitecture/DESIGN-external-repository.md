@@ -127,7 +127,7 @@ ISO §2023:8.13 says the external repository "contains all information required 
 methods and for checking conformance", and §2023:12.3.8 makes it the third source every REPOSITORY specifier may resolve
 against. Without one, `REPOSITORY. PROGRAM NOSUCHPG. FUNCTION NOSUCHFN. CLASS NOSUCHCL.` would compile clean (it is
 REPO-1, COBOL5962, at each specifier): each consumer
-would read the clause its own way (a program prototype with a null signature, COBOL1505 at a function's use,
+would read the clause its own way (a program prototype with a null signature, a refusal at a function's use,
 COBOL0813/0821/0859 at a class's use, a silent property). And a .NET program could reach a COBOL program only through
 the untyped `ProgramTable.CallProgram(name, callerPath, CobolArg[])`. This design gives the clause one reading and every program a typed
 .NET entry over the one boundary, and makes that entry the only host surface.

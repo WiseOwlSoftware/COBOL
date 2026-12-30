@@ -454,7 +454,7 @@ public static partial class DiagnosticArms
     public static class MethodRedefinesScope
     {
         public static readonly DiagnosticArm RedefinesTargetMethodDataItemNot = new(DiagnosticCatalog.MethodRedefinesScope,
-            "REDEFINES target '{0}' of method data item '{1}' is not a preceding item in the same method scope ({rule0} — a method "
+            "'{0}' REDEFINES '{1}': data-name-2 is not a preceding item in the same method scope ({rule0} — a method "
             + "item may not redefine object or program data)",
             new ArmCitation("§2023:13.18.44.3", "§2023:13.18.44.3", null, null));
     }

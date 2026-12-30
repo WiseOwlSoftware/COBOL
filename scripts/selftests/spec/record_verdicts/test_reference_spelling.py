@@ -14,7 +14,7 @@ def _tree():
     root = scratch_dir("record-verdicts-spelling-")
     case = root / "conformance-suite" / "cases" / "8.8.4.1.1@2002-RELATION-CONDITIONS"
     case.mkdir(parents=True)
-    (case / "t1.cob").write_text("x", encoding="utf-8")
+    (case / "t1.cob").write_text("x", encoding="utf-8", newline="\n")
     return root
 
 

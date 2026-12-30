@@ -1,0 +1,14 @@
+{
+ "id": "exception-names-2023",
+ "status": "active",
+ "description": "The exception-names COBOL-2023 adds: the families EC-CONTINUE, EC-EXTERNAL and EC-MCS, EC-FLOW-APPLY-COMMIT, EC-FLOW-COMMIT, EC-FLOW-ROLLBACK, EC-I-O-RECORD-CONTENT and EC-I-O-WARNING (§2023:E.3.2 item 3), and EC-BOUND-FUNC-RET-VALUE and EC-FUNCTION-IMP, which the annex does not list. §2023:14.6.13.1.6 Table 13 has each and the table of §2014:14.6.12.1.5 has none. ExceptionCatalog gives each name its introduction edition, and ExceptionNameRule.Window refuses a name the targeted edition does not list (COBOL0878) wherever one is written (>>TURN, USE, RAISE, RAISING, WHEN). At COBOL-85, which has no exception-name, the construct that writes the name is refused instead (COBOL0900). The source names EC-I-O-WARNING in a TURN directive.",
+ "display": "an exception-name of COBOL-2023",
+ "diagnosticCode": "COBOL0878",
+ "citation": "ISO §2023:14.6.13.1.6 Table 13; §2023:7.3.25.3 SR2; introduced by COBOL-2023 (§2023:E.3.2 item 3)",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0878",
+ "requires": "turn-directive-2002",
+ "vcr": "2023 introduction (§2023:E.3.2 item 3)",
+ "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VMECNAME.\n       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY \"A\".\n       >>TURN EC-I-O-WARNING CHECKING ON\n           DISPLAY \"B\".\n           STOP RUN.\n"
+}

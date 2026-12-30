@@ -235,8 +235,8 @@ internal sealed class RepositorySpecifierBinder(DataBinder data)
 
     /// <summary>Refuse an intrinsic-function-name-1 of the REPOSITORY paragraph that names no intrinsic function of this
     /// compilation, by its cause, in the words the function-identifier uses for the same cause
-    /// (<see cref="IntrinsicAvailability"/>): COBOL5776 for a function a &gt;&gt;COBOL-WORDS directive withdrew, COBOL1502 /
-    /// COBOL1503 for a function outside the edition's window (TRIM at COBOL-2002), and COBOL1501 for a word that names no
+    /// (<see cref="IntrinsicAvailability"/>): COBOL5776 for a function a &gt;&gt;COBOL-WORDS directive withdrew, COBOL1502
+    /// for a function the edition has not introduced (TRIM at COBOL-2002), and COBOL1501 for a word that names no
     /// intrinsic function of any edition.</summary>
     private void ScreenIntrinsicFunctionName(Core.FunctionNameContext inf)
     {

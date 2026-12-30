@@ -10,7 +10,7 @@
 # Input:
 #   tests/version-matrix/constructs/<id>.json — the canonical rows: id / display / introducedIn / removedIn / obsoleteIn / archaicIn /
 #                                           diagnosticCode / citation / citation2002 / citation2014 / rule1985 / rule2002 / rule2014 / directiveWords (+ description / vcr / source /
-#                                           status / expectDiagnostic used by the version-matrix tests, not the
+#                                           status / expectDiagnostic / requires used by the version-matrix tests, not the
 #                                           registry). directiveWords lists the ISO §2023:7.3 compiler-
 #                                           directive words the row gates; CompilerDirectiveCatalog inverts them into
 #                                           the word → row map the text-manipulation stage gates on, so a new

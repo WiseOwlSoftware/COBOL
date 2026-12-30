@@ -202,7 +202,6 @@ def self_test() -> list[str]:
 
 
 def main() -> int:
-    ensure_utf8()
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
@@ -226,4 +225,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     raise SystemExit(main())

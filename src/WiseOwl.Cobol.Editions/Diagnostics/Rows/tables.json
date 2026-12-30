@@ -302,6 +302,23 @@
       ]
     },
     {
+      "code": "COBOL1503",
+      "id": "intrinsic-function-removed",
+      "reason": [
+        "It refused an intrinsic function at an edition that removed it, and no edition has",
+        "removed one: §2023:E.2 item 21 lists the elements removed, and no intrinsic function is among them."
+      ]
+    },
+    {
+      "code": "COBOL1505",
+      "id": "user-function-prototype-unresolved",
+      "reason": [
+        "It refused the activation of a user-defined function whose REPOSITORY specifier, or whose function-pointer's TO phrase,",
+        "named no function. The specifier is refused where it is written (COBOL5962, §2023:12.3.8.3 SR10), the TO phrase at",
+        "its entry (COBOL1958), and a reference to a refused declaration reports nothing more."
+      ]
+    },
+    {
       "code": "COBOL1571",
       "id": "debug-sub-facility-staged",
       "reason": [

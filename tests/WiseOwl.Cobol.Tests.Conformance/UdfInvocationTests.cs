@@ -74,7 +74,7 @@ public sealed class UdfInvocationTests
 
     /// <summary>A REPOSITORY-declared function with NO in-group FUNCTION-ID definition and no prototype satisfies
     /// none of ISO §2023:12.3.8.3 SR10's alternatives: REPO-1 (COBOL5962) at the specifier, no assembly of the external
-    /// repository publishing it; the reference then names no function (COBOL1505).</summary>
+    /// repository publishing it. That is the one mistake, so the reference adds no report.</summary>
     [Fact]
     public void DeclaredButUndefined_IsRepo1()
     {
@@ -96,7 +96,33 @@ public sealed class UdfInvocationTests
             """;
         var (ok, errors, _) = EditionHarness.CompileFull(src, 2002);
         Assert.False(ok);
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL5962");
+        Assert.Equal("COBOL5962", Assert.Single(errors).Code);
+    }
+
+    /// <summary>A function-pointer's TO phrase is required (ISO §2023:13.18.60.2 prints it unbracketed) and names a function of the
+    /// scope (§2023:8.4.6.6). Its absence, or a name of no function, is refused at the entry (COBOL1958), and that is the one mistake: an
+    /// activation through the pointer adds no report.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData(" TO NOWHERE")]
+    public void AnActivationThroughAPointerRestrictedToNoFunction_AddsNoReport(string restriction)
+    {
+        string src = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. UDFT3P.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 FP USAGE FUNCTION-POINTER{restriction}.
+            01 WS-R PIC 9(4).
+            PROCEDURE DIVISION.
+            MAIN.
+                COMPUTE WS-R = FUNCTION FP(1).
+                STOP RUN.
+            END PROGRAM UDFT3P.
+            """;
+        var (ok, errors, _) = EditionHarness.CompileFull(src, 2023);
+        Assert.False(ok);
+        Assert.Equal("COBOL1958", Assert.Single(errors).Code);
     }
 
     /// <summary>§2023:14.8.2 positional correspondence: an argument-count mismatch is COBOL1506. (The
@@ -747,7 +773,7 @@ public sealed class UdfInvocationTests
 
     /// <summary>UDF-3: a prototype-declared function with NO in-group definition BINDS — the prototype supplies
     /// the §2023:8.4.3.2.4 GR1 signature and the definition is a separately-compiled target resolved at run time
-    /// (§2023:12.3.8.4 GR11b / §2023:8.4.3.2.4 GR6b). The former COBOL1505 "not implemented" gap is closed for the
+    /// (§2023:12.3.8.4 GR11b / §2023:8.4.3.2.4 GR6b). The former "not implemented" gap is closed for the
     /// prototyped case (the cross-assembly run is proven in InterProgramFileDifferentialTests).</summary>
     [Fact]
     public void PrototypeOnly_NoInGroupDefinition_Binds()

@@ -71,6 +71,8 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
             $"[{edition}/{id}] must be REFUSED by the front end or the binder at --std {edition}; the compile ended "
             + $"{result.Status}: {string.Join("\n", result.Diagnostics.Errors())}");
         EditionHarness.AssertHasDiagnostic(result.Diagnostics.Errors(), refusal.Expect);
+        if (refusal.Beside is { } beside)
+            EditionHarness.AssertHasDiagnostic(result.Diagnostics.Warnings(), beside);
         // ⛔ AND EVERY DIAGNOSTIC THE REFUSAL DREW NAMES ITS FILE AND LINE: the one net under every
         // producer of a diagnostic that sits outside a cursor-setting walker.
         EditionHarness.AssertEveryDiagnosticPositioned(result.Diagnostics, $"[{edition}/{id}]");

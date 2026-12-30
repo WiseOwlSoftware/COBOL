@@ -1,7 +1,9 @@
 """docchecks/vcr.py — docs/VERSION_CHANGE_REFERENCE.md against tests/version-matrix/constructs/ and the ISO text
 (was the Conformance test VcrDriftTests and scripts/gen-vcr.ps1, which ran it with an environment variable).
 
-Four rules: every `<!-- gate:CONSTRUCT-ID -->` anchor names a construct the catalogue holds (forward coverage); every
+Six rules: every `<!-- gate:CONSTRUCT-ID -->` anchor names a construct the catalogue holds (forward coverage); every
+`<!-- behavior:ID -->` names a row of `DialectBehaviors` and every `<!-- rule:Predicate -->` a boolean property of `EditionInfo`; every
+change row carries an anchor that settles it (`unsettled`: none is missing and none is `todo`); every
 `§2023:<clause>` and every `§2023:<clause> `quoted text`` the document writes resolves in specs/ISO_COBOL_2023.md (the standard's text is
 read HERE, never by a compiler test); the document cites no spec LINE number (it does not survive a spec edit); and the
 generated gating status index between the GEN:VCR-STATUS markers is what the anchors and the catalogue render.
@@ -25,6 +27,13 @@ GATE_ANCHOR = re.compile(r"<!--\s*((?:gate:[^\s>]+\s*)+)-->")
 # A citation and the clause regions it names are scripts/spec/citation.py's, the one citation parser; a
 # citation followed by a code span quotes that clause's text.
 QUOTED_CITATION = re.compile(citation.PATTERN + r"\s+`(?P<quote>[^`]+)`")
+BEHAVIOR_ANCHOR = re.compile(r"<!--\s*behavior:([^\s>]+)\s*-->")
+BEHAVIOR_ROW = re.compile(r'new\(DialectBehavior\.\w+,\s*"([^"]+)"')
+BEHAVIORS = "src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs"
+RULE_ANCHOR = re.compile(r"<!--\s*rule:([^\s>]+)\s*-->")
+RULE_PROPERTY = re.compile(r"^\s*public bool (\w+)\s*(?:=>|\{)", re.MULTILINE)
+RULES = "src/WiseOwl.Cobol.Editions"
+SETTLED = re.compile(r"<!--\s*(?:(?:gate|behavior|rule):[^\s>]+|pin-to-spec|ref-only)")
 LINE_REF = re.compile(r"@[0-9]{3,6}(\s*[-–]\s*[0-9]{3,6})?")
 
 
@@ -71,6 +80,28 @@ def load_constructs(root: Path) -> dict[str, dict]:
 def anchor_findings(vcr_lines: list[str], constructs: dict[str, dict]) -> list[str]:
     return [f"VCR row {row}: gate:{i} names a construct absent from the catalogue (forward coverage)"
             for row, ids in gate_anchors(vcr_lines) for i in ids if i not in constructs]
+
+
+def named_anchor_findings(vcr_lines: list[str], anchor: re.Pattern[str], names: set[str], kind: str, home: str) -> list[str]:
+    """Every anchor of one kind that names code (`behavior:`, `rule:`) names a member `home` declares."""
+    return [f"VCR row {rm.group(1)}: {kind}:{name} names nothing {home} declares"
+            for ln in vcr_lines if (rm := common.ROW_NUMBER.match(ln)) for name in anchor.findall(ln) if name not in names]
+
+
+def unsettled(vcr_lines: list[str]) -> list[str]:
+    """The numbers of the change rows no anchor settles: a row marked `todo`, or a row of a change table with no anchor. A change
+    table is one whose header has the column `Compiler gating action` (Tables 1 to 6)."""
+    out, in_change_table = [], False
+    for ln in vcr_lines:
+        if not ln.startswith("|"):
+            in_change_table = False
+            continue
+        if "Compiler gating action" in ln:
+            in_change_table = True
+        rm = common.ROW_NUMBER.match(ln)
+        if rm and ("<!-- todo -->" in ln or (in_change_table and not SETTLED.search(ln))):
+            out.append(rm.group(1))
+    return out
 
 
 def normalize(s: str) -> str:
@@ -142,6 +173,21 @@ def _anchors(root: Path) -> list[str]:
     return anchor_findings(common.lines(root, common.VCR), load_constructs(root))
 
 
+def _behaviors(root: Path) -> list[str]:
+    return named_anchor_findings(common.lines(root, common.VCR), BEHAVIOR_ANCHOR,
+                                 set(BEHAVIOR_ROW.findall(common.text(root, BEHAVIORS))), "behavior", BEHAVIORS)
+
+
+def _rules(root: Path) -> list[str]:
+    names = {n for p in (root / RULES).glob("EditionInfo*.cs") for n in RULE_PROPERTY.findall(p.read_text(encoding="utf-8"))}
+    return named_anchor_findings(common.lines(root, common.VCR), RULE_ANCHOR, names, "rule", f"{RULES}/EditionInfo*.cs")
+
+
+def _settled(root: Path) -> list[str]:
+    return [f"VCR row {r}: no anchor settles it (gate, behavior, rule, pin-to-spec or ref-only)"
+            for r in unsettled(common.lines(root, common.VCR))]
+
+
 def _citations(root: Path) -> list[str]:
     return citation_findings(common.lines(root, common.VCR), clause_regions(common.lines(root, SPEC)))
 
@@ -157,6 +203,9 @@ def _index(root: Path) -> list[str]:
 
 CHECKS = (
     Check("VCR GATE ANCHORS name real constructs", _anchors),
+    Check("VCR BEHAVIOR ANCHORS name rows of DialectBehaviors", _behaviors),
+    Check("VCR RULE ANCHORS name predicates of EditionInfo", _rules),
+    Check("VCR ROWS are each settled by an anchor", _settled),
     Check("VCR SPEC CITATIONS resolve in the standard", _citations),
     Check("VCR cites no spec line number", _line_numbers),
     Check("VCR GATING STATUS INDEX is in sync", _index),
@@ -174,6 +223,16 @@ def self_test() -> list[str]:
         ("both spellings of a multi-anchor row are read", gate_anchors(vcr), [("7.20", ["alpha", "beta"]), ("28", ["alpha", "beta"])]),
         ("an anchor naming no construct is a finding", len(anchor_findings(["| 3 | <!-- gate:ghost -->"], constructs)), 1),
         ("the legend's example is no anchor", anchor_findings(vcr, constructs), []),
+        ("a rule anchor names a predicate of the code",
+         named_anchor_findings(["| 8 | <!-- rule:A -->"], RULE_ANCHOR, set(RULE_PROPERTY.findall("    public bool A => Year >= 2023;")), "rule", "X"), []),
+        ("a rule anchor naming nothing is a finding", len(named_anchor_findings(["| 8 | <!-- rule:B -->"], RULE_ANCHOR, {"A"}, "rule", "X")), 1),
+        ("a behavior anchor names a row of the code",
+         named_anchor_findings(["| 9 | <!-- behavior:a-b -->"], BEHAVIOR_ANCHOR, set(BEHAVIOR_ROW.findall('new(DialectBehavior.AB, "a-b", 2023,')), "behavior", "X"), []),
+        ("a behavior anchor naming nothing is a finding",
+         len(named_anchor_findings(["| 9 | <!-- behavior:c -->"], BEHAVIOR_ANCHOR, {"a-b"}, "behavior", "X")), 1),
+        ("a todo row and a change row with no anchor are unsettled, the legend and the citation tables are not",
+         unsettled(["- `<!-- todo -->` in the legend", "| 9 | <!-- todo -->", "", "| Row | Compiler gating action |", "| 1 | x <!-- ref-only --> |",
+                    "| 2 | y |", "| 3 | <!-- gate:alpha --> |", "| 4 | <!-- rule:A --> |", "", "| Row | Clause |", "| 5 | z |"]), ["9", "2"]),
         ("the index lists rows numerically then by name",
          render_index(["| 100 | <!-- gate:alpha -->", "| 7.20 | <!-- gate:alpha -->", "| 28 | <!-- gate:alpha -->"], constructs).split("\n")[2].rsplit("| ", 1)[1],
          "7.20, 28, 100 |"),

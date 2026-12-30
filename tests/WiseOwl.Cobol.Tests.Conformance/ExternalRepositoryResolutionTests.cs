@@ -273,8 +273,7 @@ public sealed class ExternalRepositoryResolutionTests
     }
 
     /// <summary>A REFERENCE to a function whose <c>AS literal-3</c> is refused (§2014:12.3.7.2 SR2) is the cascade
-    /// of that refusal, which is reported where it is written: no COBOL1505 ("declared but no prototype") and no internal-error
-    /// COBOL2362 follows it, in the explicit-FUNCTION form, through a function-pointer restricted to the word, and in a
+    /// of that refusal, which is reported where it is written: no internal-error COBOL2362 follows it, in the explicit-FUNCTION form, through a function-pointer restricted to the word, and in a
     /// contained program that inherits the container's REPOSITORY.</summary>
     [Fact]
     public void AReferenceToAFunctionWhoseLiteralIsRefused_AddsNoCascade()
@@ -310,7 +309,6 @@ public sealed class ExternalRepositoryResolutionTests
             var r = Compile(dir, "R4822C", source);
             Assert.False(r.Success);
             Assert.Single(r.Diagnostics.Errors(), e => e.Code == "COBOL1761" && e.Message.Contains("literal-3", StringComparison.Ordinal));
-            Assert.DoesNotContain("COBOL1505", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL2362", Codes(r), StringComparison.Ordinal);
         });
     }

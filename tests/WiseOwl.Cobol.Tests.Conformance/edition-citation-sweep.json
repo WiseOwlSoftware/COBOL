@@ -60,10 +60,20 @@
       "edition": "2002",
       "witness": "2002-FMT-12_3_4_10_1"
     },
+    "COBOL0314": {
+      "reason": "The message says that the syntax errors after the first twenty are not shown; each shown one names its token.",
+      "edition": "85",
+      "witness": "syntax-errors-past-the-limit"
+    },
     "COBOL7345": {
       "reason": "The record description breaks no rule: the message warns that a line, which holds its record's characters alone, does not say where one item of varying size ends and the next begins.",
       "edition": "2014",
       "witness": "pb1563-line-sequential-dynamic-members-below-2023"
+    },
+    "COBOL9743": {
+      "reason": "The source breaks no rule: it passes a limit of this compiler, which the message states.",
+      "edition": "2023",
+      "witness": "expression-nested-past-the-limit"
     }
   }
 }

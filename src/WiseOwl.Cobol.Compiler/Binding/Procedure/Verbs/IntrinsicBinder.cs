@@ -731,7 +731,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {name}");
         }
 
-        // The edition window: a function is rejected, by name and edition, outside [IntroducedIn, RemovedIn).
+        // The edition window: a function is rejected, by name and edition, below the edition that introduced it.
         // The 42-function 1989 Intrinsic Function Module rows carry IntroducedIn 85: the amendment is part of
         // the CCVS-85 corpus, so --std 85 accepts them.
         // COBOL1502 states a fact about the standard ("was introduced by ISO/IEC 1989:{year}") and the year is

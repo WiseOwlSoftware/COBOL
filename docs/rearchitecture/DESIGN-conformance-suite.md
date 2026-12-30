@@ -389,7 +389,8 @@ declares a termination writes none.
 "expect": "..."}`: `refuse-at` is the refusal of a test Wise Owl does not accept, and `warn-at` the editions at which Wise Owl compiles
 the test (accepted or flagged there) and reports `expect` as a warning, which `warns` on the test's own manifest entry carries to the
 in-process runner. A flagged test needs the file for one of the two lists. A flagged test's site is its marked line, and the severity is
-the key; `expect` is a code or the words of a message.
+the key; `expect` is a code or the words of a message. A refusal may carry `beside`, a warning Wise Owl reports with it: a warning
+that explains a syntax error stands on no program that compiles, so `warn-at` cannot state it.
 
 ### 3.3 Expected output that is portable
 
@@ -875,6 +876,8 @@ the grammar-versus-printed-figure audit (`spec-grammar-conformance`), and a seco
   catalog are edited by most compiler changes, so such a digest would re-record on nearly every one and conflict whenever
   two of them merge. Instead `coverage.py --verify` re-parses every test with the built `cobol` and names each test
   whose credit differs from the record, writing nothing, and then proves each owed point a witness program (`reachable.prove`).
+  No audit and no workflow runs either: a new test would turn them red until it is recorded. `--record` is run on a built
+  tree before the status line of an edition with a point catalog is read (about 20 minutes for 2002).
 - **A test Wise Owl cannot parse credits no points**. The credit is Wise Owl's parse, so a test whose
   source Wise Owl refuses or crashes on has none to credit. `coverage.measure` raises on an accepted test that did not parse
   UNLESS Wise Owl's own failure record (§5) holds that test with a failure in translation (a bucket `refused-legal:`, `abend:` or

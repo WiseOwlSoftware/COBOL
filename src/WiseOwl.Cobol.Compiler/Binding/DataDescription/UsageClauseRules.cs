@@ -148,9 +148,10 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         : usage.Usage is Usage.ProgramPointer ? PicInfo.ProgramPointerItem(usage.RestrictedPrototypeName)   // §2023:13.18.60.4 GR24/GR25
             // USAGE FUNCTION-POINTER (§2023:13.18.60.4 GR26): the ProgramPointer twin. The
             // restriction operand is mandatory in the general format, so a null here is the already-diagnosed
-            // shape error; the recovery profile keeps the item in its own category, where a null description
-            // would let the failed compile classify it as alphanumeric.
-        : usage.Usage is Usage.FunctionPointer ? PicInfo.FunctionPointerItem(usage.RestrictedPrototypeName ?? "")
+            // shape error (COBOL1958): the refused description keeps the item in its own category, where a null
+            // description would let the failed compile classify it as alphanumeric, and each reference to it is silent.
+        : usage.Usage is Usage.FunctionPointer
+                ? usage.RestrictedPrototypeName is { } prototype ? PicInfo.FunctionPointerItem(prototype) : PicInfo.NotProvided(PicInfo.FunctionPointerItem(""))
             // USAGE MESSAGE-TAG (§2023:13.18.60.4 GR9): the PICTURE-less message-tag carrier, the
             // FunctionPointerItem pattern (§2023:13.16.3 SR8 exempts message-tag from a PICTURE).
         : usage.Usage is Usage.MessageTag ? PicInfo.MessageTagItem()

@@ -394,7 +394,11 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
         // only one layer would let a nested decoration fall into its `_ => null`. A type declaration has none.
         Place? inner = op?.Place.Undecorated;
         AccessPath? basePath = inner switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => null };
-        BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayName}': {what} ({EditionInfo.Designated(rules)})");
+        // A group with an entry that was refused (an OCCURS DEPENDING table inside a table) has no length the program declared:
+        // the refusal at the entry is the one diagnostic.
+        BoundExprError Stage(string what) => ctx.Edition.NoteCauseReportedAtEntry(RecordTree.SelfAndDescendantsOf(group))
+            ? BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayName}'")
+            : BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayName}': {what} ({EditionInfo.Designated(rules)})");
         // A table of variable-length elements (an OCCURS DEPENDING or dynamic-capacity table
         // whose occurrences each hold a runtime-length member) is a per-occurrence loop over run-time storage the
         // term-by-term sum below cannot write down. The group's own CurrentImage composes exactly that extent (A.1

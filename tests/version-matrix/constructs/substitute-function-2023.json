@@ -1,0 +1,13 @@
+{
+ "id": "substitute-function-2023",
+ "status": "active",
+ "description": "FUNCTION SUBSTITUTE (ISO §2023:15.87): argument-1 with occurrences of a string replaced. New in COBOL-2023: §2023:E.2 item 13 lists the name among the new intrinsic function names and §2023:E.3.3 item 30 describes the addition; §2014:8.11 lists no such function. The catalog's introduction edition (IntrinsicCatalog, tests/version-matrix/intrinsic-introductions.json) gates it: a reference below 2023 is refused by name and edition (COBOL1502).",
+ "display": "FUNCTION SUBSTITUTE",
+ "diagnosticCode": "COBOL1502",
+ "citation": "ISO §2023:15.87 SUBSTITUTE; introduced by COBOL-2023 (§2023:E.2 item 13; §2023:E.3.3 item 30)",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL1502",
+ "vcr": "2023 introduction (§2023:E.2 item 13; §2023:E.3.3 item 30)",
+ "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VMSUBST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 R PIC X(8).\n       PROCEDURE DIVISION.\n       MAIN-P.\n           MOVE FUNCTION SUBSTITUTE(\"ABAB\" \"A\" \"C\") TO R\n           DISPLAY R\n           STOP RUN.\n"
+}

@@ -137,11 +137,12 @@ internal sealed record SuiteServer(string Name, string File, string Output, IRea
 /// wiseowl manifest): the editions at which Wise Owl refuses the program, and the code or message substring it
 /// reports. An entry that only warns is no refusal: the generator carries it as <see cref="SuiteTest.Warns"/> on the
 /// test's own entry. <c>Build</c> is that of the test (<see cref="SuiteTest.Build"/>): what is refused is its own source, after the units
-/// before it are compiled.</summary>
+/// before it are compiled. <c>Beside</c> is the code or text of a WARNING the refusal comes with, one the compiler reports on no
+/// source it accepts; null when the entry states none.</summary>
 internal sealed record SuiteRefusal(
     string Id, string Source, string SourceFormat, IReadOnlyList<string> Files, IReadOnlyList<string> RefuseAt,
     string Expect, IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build = null,
-    IReadOnlyDictionary<string, string>? PlaceholdersIn = null) : ISuiteProgram;
+    IReadOnlyDictionary<string, string>? PlaceholdersIn = null, string? Beside = null) : ISuiteProgram;
 
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE'S <c>wiseowl</c> MANIFEST, AS EVERY TEST PROJECT READS IT (DESIGN-conformance-suite.md §4,
@@ -237,7 +238,8 @@ internal sealed record WiseOwlManifest(
             refusals[r.Name] = new SuiteRefusal(r.Name, r.Value.GetProperty("source").GetString()!,
                 r.Value.GetProperty("source-format").GetString()!, Strings(r.Value.GetProperty("files")),
                 Strings(r.Value.GetProperty("refuse-at")), r.Value.GetProperty("expect").GetString()!,
-                compilations?[^1].Options ?? Map(r.Value.GetProperty("options")), compilations, PlaceholdersIn(r.Value));
+                compilations?[^1].Options ?? Map(r.Value.GetProperty("options")), Build(r.Value) ?? compilations, PlaceholdersIn(r.Value),
+                r.Value.TryGetProperty("beside", out JsonElement beside) ? beside.GetString() : null);
         }
         return new WiseOwlManifest(editions, refusals);
     }
@@ -263,7 +265,7 @@ internal sealed record WiseOwlManifest(
             t.TryGetProperty("lines", out JsonElement lines) ? [.. lines.EnumerateArray().Select(l => l.GetInt32())] : [],
             accepted && !t.TryGetProperty("control", out _) ? null : t.GetProperty("control").GetString()!,
             t.GetProperty("in-suite").GetBoolean(), compilations?[^1].Options ?? Map(t.GetProperty("options")),
-            t.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : compilations,
+            Build(t) ?? compilations,
             t.TryGetProperty("servers", out JsonElement servers) ? [.. servers.EnumerateArray().Select(Server)] : null,
             t.TryGetProperty("stdin", out JsonElement stdin) ? stdin.GetString()! : null,
             t.TryGetProperty("output-file", out JsonElement outputFile)
@@ -298,6 +300,10 @@ internal sealed record WiseOwlManifest(
 
     private static SuiteBuildStep Step(JsonElement step) => new(
         step.GetProperty("file").GetString(), step.GetProperty("output").GetString(), Map(step.GetProperty("options")));
+
+    /// <summary>The <c>build</c> of a Wise Owl test's entry, or null for one without.</summary>
+    private static IReadOnlyList<SuiteBuildStep>? Build(JsonElement test) =>
+        test.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : null;
 
     /// <summary>The steps of a portable test's <c>compilations</c>, its own source last, or null for a test that is one compilation.</summary>
     private static IReadOnlyList<SuiteBuildStep>? Compilations(JsonElement test) =>

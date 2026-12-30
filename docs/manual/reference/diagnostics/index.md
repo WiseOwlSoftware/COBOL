@@ -128,9 +128,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0903](cobol0903/) | warning | An obsolete/archaic element is used (still conforming; flagged). |
 | [COBOL1501](cobol1501/) | error | FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier… |
 | [COBOL1502](cobol1502/) | error | An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the… |
-| [COBOL1503](cobol1503/) | error | An intrinsic function is used at an edition that removed it (ISO §15; Annex E). |
 | [COBOL1504](cobol1504/) | error | The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or… |
-| [COBOL1505](cobol1505/) | error | A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID… |
 | [COBOL1506](cobol1506/) | error | The number of arguments of a user-defined function activation differs from the number of its formal parameters, other… |
 | [COBOL1507](cobol1507/) | error | A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 SR3… |
 | [COBOL1508](cobol1508/) | error | A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two… |
