@@ -133,6 +133,7 @@ object-reference.
 The conformance statement records these entries for this entry's rules:
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
+- **D-FLOAT-USAGE-NO-PICTURE** (determination): FLOAT-BINARY and FLOAT-DECIMAL items have no PICTURE clause
 - **D-UN3** (determination): which side of UNSTRING's all-national rule a NUMERIC receiver stands on
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data

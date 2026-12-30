@@ -68,6 +68,7 @@ If more bytes are released than record-name-1 has, the content of the extra byte
 The conformance statement records these entries for this entry's rules:
 
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
+- **D-WRITE-FROM-BOOLEAN-FUNCTION** (determination): WRITE and RELEASE do not take a boolean function in the FROM phrase
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 <!-- /generated:specifics -->
 

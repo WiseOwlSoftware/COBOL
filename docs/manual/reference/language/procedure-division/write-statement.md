@@ -235,6 +235,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-DL3** (determination): the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the item's form in the record a file holds, and no physical-structure-name is supported
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
+- **D-WRITE-FROM-BOOLEAN-FUNCTION** (determination): WRITE and RELEASE do not take a boolean function in the FROM phrase
 - **D-WRITE-NO-END-OF-PAGE** (determination): WRITE with no END-OF-PAGE phrase ([§2023:14.9.51](../../../../standard/2023/clause-14-9-51/#14-9-51); E.2 item 30)
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **ADVANCING-PAGE-OVERFLOW** (determination): WRITE ADVANCING PAGE on a logical page is a page overflow

@@ -63,7 +63,9 @@ usage display, the value is alphabetic if every argument is of class alphabetic,
 ## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's rules:
+
+- **D-CONCAT-ALPHABETIC** (determination): CONCAT of alphabetic arguments returns an alphabetic value
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

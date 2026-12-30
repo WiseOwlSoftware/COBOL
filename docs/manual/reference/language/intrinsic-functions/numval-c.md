@@ -91,6 +91,7 @@ convention makes the value negative. Without it, CR, DB or a minus sign does ([Â
 The conformance statement records these entries for this entry's rules:
 
 - **D-85-NUMVAL-C-CURRENCY-SPACES** (determination): the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85
+- **D-NUMVAL-C-DEFAULT-CURRENCY** (determination): without argument-2, NUMVAL-C takes the program's own currency string
 - **D-TABLE-21-WIDER-ARGUMENTS** (determination): SMALLEST-ALGEBRAIC and TEST-NUMVAL-C take the arguments of their own rules, not the wider cells of the summary table
 - **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) â€” CLAIMED WHOLE
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image

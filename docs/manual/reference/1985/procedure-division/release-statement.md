@@ -71,6 +71,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SWK** (determination): the sort-merge file's storage: a memory limit and temporary run files ([§2023:13.4.6.1](../../../../standard/2023/clause-13-4/#13-4-6-1); [§2023:14.9.40.4 GR3](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr3), GR4, GR9; [§2023:14.9.24.4 GR4](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr4), GR6)
+- **D-WRITE-FROM-BOOLEAN-FUNCTION** (determination): WRITE and RELEASE do not take a boolean function in the FROM phrase
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live

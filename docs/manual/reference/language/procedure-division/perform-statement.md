@@ -260,6 +260,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-PERFORM-WHEN-OTHER** (determination): Exception-checking PERFORM — where control goes after WHEN OTHER's imperative-statement-3 ([§2023:14.9.28.4 GR18](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr18), a GENUINE STANDARD DEFECT: two consecutive sentences, two destinations)
 - **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
 - **D-SR8** (determination): what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase" reaches
+- **D-TURN-IN-EXCEPTION-PERFORM** (determination): a TURN directive inside an exception-checking PERFORM is reported and takes effect
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **D-VARYING-AFTER-ORDER** (determination): PERFORM VARYING … AFTER under TEST BEFORE — the reset/augment ORDER ([§2023:14.9.28.4 GR13e](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13) 2 from 2002; [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 at 1985 orders it the other way, per edition)
 - **DOC-A.1-139** (Annex A.1, implementor-defined): PERFORM statement — whether location information is available when the LOCATION phrase is not specified

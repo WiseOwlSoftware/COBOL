@@ -549,17 +549,11 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// "only as a sending operand in an INITIALIZE or a SET statement", in an argument, or in a relation condition,
     /// never in a VALUE clause. Reading GR5c1b as the whole premise would therefore leave this arm dead, and
     /// <c>INITIALIZE p ALL TO VALUE</c> would silently do nothing to a pointer.
-    /// <para>FUNCTION-POINTER is deliberately absent, and that is the printed standard, not a transcription
-    /// loss: GR4's SET-form list, GR6a1's sender list and GR6c's fill table all name function-pointer, and GR5c1a
-    /// alone does not, checked against the printed standard (§2023:14.9.20.4 GR5c.1.a, printed folio 639). A FUNCTION-POINTER
-    /// item is consequently not a receiving operand under the VALUE phrase alone (SR9 denies it GR5c1b and GR5c1c
-    /// too); it is still one under REPLACING (GR5c2), DEFAULT (GR5c3) and the bare form (GR5c4), where GR6c gives
-    /// it the predefined address NULL. Do not "even up" this list: the rule is quoted, not paraphrased.</para>
-    /// <para>MESSAGE-TAG is in the rule and a message-tag item reaches this test: <c>INITIALIZE m ALL TO
-    /// VALUE</c> sets it to the null content.</para></summary>
-    private static bool QualifiesCategorically(InitializeCategory cat) =>
-        cat is InitializeCategory.DataPointer or InitializeCategory.MessageTag
-            or InitializeCategory.ObjectReference or InitializeCategory.ProgramPointer;
+    /// <para>The printed list lacks function-pointer, as GR5a1's does, while GR6a1 names the sending-operand of a
+    /// function-pointer that qualifies "because of the VALUE phrase". The clause contradicts itself, and the categories
+    /// are treated alike: every category whose implicit statement is a SET (GR4) qualifies here
+    /// (docs/conformance, D-INITIALIZE-FUNCTION-POINTER).</para></summary>
+    private static bool QualifiesCategorically(InitializeCategory cat) => InitializeCategories.IsSetForm(cat);
 
     /// <summary>ISO §2023:14.9.20.4 GR6: "the sending-operand in each implicit MOVE and SET statement", whose three
     /// arms are keyed on why the item qualified, not on which phrases were written: GR6a "if the data item
