@@ -134,8 +134,11 @@
     </ItemGroup>
   </Target>
 
-  <!-- Build the images before this project copies its own content (the images are part of it). -->
-  <Target Name="CobolRuntimeReadyToRunImages" AfterTargets="CoreCompile" DependsOnTargets="_CobolReadyToRunPlatforms"
+  <!-- Build the images before this project copies its own content (the images are part of it). One build can ask for this project
+       twice at once: a pack of the solution packs it while the command that references it builds it. The second request finds
+       CoreCompile done and runs none of the targets after it, so the first of the copying targets names this one too, and the second
+       request waits there until the images are whole. -->
+  <Target Name="CobolRuntimeReadyToRunImages" AfterTargets="CoreCompile" BeforeTargets="_CopyFilesMarkedCopyLocal" DependsOnTargets="_CobolReadyToRunPlatforms"
           Condition="'$(RuntimeIdentifier)' == '' and '$(CobolRuntimeReadyToRun)' == 'true'">
     <ItemGroup>
       <_CobolReadyToRunPublish Include="$(MSBuildProjectFullPath)">

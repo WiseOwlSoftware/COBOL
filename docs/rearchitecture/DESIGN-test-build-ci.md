@@ -742,7 +742,8 @@ JIT compiling the runtime's methods was paid at every program start; a test-spee
   `CobolRuntimeReadyToRunImages` runs the SDK's ReadyToRun publish of the same project once per platform in
   `CobolRuntimeReadyToRunIdentifiers` (the root `Directory.Build.props`: `win-x64;linux-x64`, the operating systems
   CI runs on), in Release whatever the outer configuration, framework-dependent, into `bin/ReadyToRun/<rid>/`, the
-  platforms in parallel. Crossgen2 compiles each platform's image from any host (a Windows build produces the
+  platforms in parallel. The project's first copying target waits for it as well: a pack of the solution asks for the project twice at
+  once, and the request that finds the compile done runs none of the targets after it. Crossgen2 compiles each platform's image from any host (a Windows build produces the
   Linux image too). The images carry no source-control stamp, as Debug assemblies do not (§3.12): an image is a
   function of its sources, so a commit that does not touch the runtime leaves it byte-identical. Incremental through
   the SDK's own Inputs/Outputs, held to the completion records below: the compile and crossgen rerun exactly when the
