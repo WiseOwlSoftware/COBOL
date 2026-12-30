@@ -1,11 +1,11 @@
 # The legacy byte engine — archive pointer
 
-The CobolSharp byte engine is not on `main`. Owner decision R69 (`kb/Work/R69.md`) removed it from `main`. This page says where it is preserved and how to run it. History lives in `DEVLOG/`.
+The CobolSharp byte engine is not on `main`. Owner decision R69 (`kb/Work/R69.md`) removed it from `main`. This page says what is preserved and how to run it.
 
 ## Where it is
 
-The annotated git tag **`legacy-byte-engine-final`** is in the project's private archive repository,
-`WiseOwlSoftware/COBOL-archive`; this repository does not carry it. It marks the last commit there that contains the
+The annotated git tag **`legacy-byte-engine-final`** is kept in the project's archive, which
+is not public; this repository does not carry the tag. It marks the last commit there that contains the
 engine. At that tag the tree holds:
 
 | Path | What it is |
@@ -28,8 +28,7 @@ page that may (`scripts/rename_retired_names.py`, `EXCEPT`). Everywhere else the
 ## How to run it (WSL or Linux)
 
 ```bash
-git clone https://github.com/WiseOwlSoftware/COBOL-archive.git cobol-legacy
-cd cobol-legacy
+# in a clone of the archive
 git checkout legacy-byte-engine-final
 dotnet build CobolSharp.sln
 # compile: writes PROG.dll, its runtimeconfig and a copy of the runtime library beside it
