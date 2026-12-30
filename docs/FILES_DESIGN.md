@@ -2696,6 +2696,24 @@ EC-I-O-RECORD-CONTENT, which neither 2002 nor 2014 defines. `IoStatus2002Tests` 
 transcriptions and requires every `FileStatusCode` constant to be listed, a 9x, or projected to a listed value or a
 documented 9x of the same class and criticality.
 
+### D34. An input-output statement on a file that nobody else uses costs a fixed, small number of calls to the host, and never a name, a listing or an open
+
+What a statement owes other run units is paid where they are, and the statement of a file that is not shared asks only whether they are. The rule is
+the same for every organization and edition:
+
+- **One question, one call.** A statement asks the host at most: whether a transaction has begun since the connector last looked (the length of the entry mutex's lock file),
+  whether another run unit holds a record lock (one byte of the file's lock region), and, where it transfers bytes under a file lock
+  that admits another writer, one hold of the mutex (one lock, one unlock). The keyed organizations hold the store mutex, a byte of the file itself. Each is a call on a handle that is open. Nothing is
+  made, renamed, removed, listed or opened by a statement; that happens once per OPEN and CLOSE.
+- **A change is made safe by the hold, and what others did is found by a count.** A run unit that begins a transaction raises the count before it does anything else,
+  so everyone who remembers the older count looks again. `DESIGN-runtime-library.md` 2.2.2.3 has the protocol, the race that
+  each part answers, and what an earlier runtime on the same file sees.
+- **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask the first question and take no hold.
+  From COBOL-2002 a file that is shared in the mode it was opened in owes each record to the others at once (§2023:14.9.51.4 GR12), so its WRITE sends it and its
+  READ fills the areas again.
+- **The cost grows with the records and with nothing else.** `unit:EntryMutexTests.A_statement_on_a_file_nobody_shares_asks_for_no_name_no_listing_and_no_open`
+  holds this by structure, over every organization, through the host seam (`IHostMedium`) and the operating environment's own report of changed names.
+
 ## C# mapping
 
 > Backend neutrality (G4; SSOT §18 #23): everything semantic in this section — FILE STATUS capture, the AT END /

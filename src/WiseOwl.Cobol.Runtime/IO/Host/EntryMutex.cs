@@ -294,10 +294,12 @@ internal sealed class EntryMutex : IDisposable
             throw new IOException($"the entry mutex of '{_hostPath}' is held by a run unit this process cannot observe (DOC-A.1-75)");
     }
 
-    /// <summary>Give up the open file; its name stays.</summary>
+    /// <summary>Give up the open file; its name stays. What it holds is given back before it is closed: a process that another thread is starting has a copy of
+    /// the descriptor for a moment, and the locks with it (<see cref="OfdRegionLocks.Release"/>).</summary>
     private void Leave()
     {
         Unlock();
+        if (_file is not null && !_wholeFile) Free(_file, UseByte);
         _file?.Dispose();
         _turn?.Dispose();
         (_file, _turn, _count, _clearAt) = (null, null, Unknown, Unknown);
