@@ -26,6 +26,9 @@ from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape, quoteattr
 
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[2]
 SOURCE = REPO / "editors" / "vscode"
 #: The files of the extension, by their path in it. A file of SOURCE this list lacks is refused, not left out.
@@ -157,4 +160,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())

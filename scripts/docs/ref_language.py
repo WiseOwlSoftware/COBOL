@@ -594,7 +594,6 @@ def self_test() -> list[str]:
 
 
 def main() -> int:
-    ensure_utf8()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--write", nargs="*", metavar="PAGE", help="refresh the pages, and begin each PAGE (group/name)")
@@ -625,4 +624,5 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main())

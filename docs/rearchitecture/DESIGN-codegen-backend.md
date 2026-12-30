@@ -7,8 +7,7 @@ source-generated exhaustive bound-tree visitor; the typed runtime coupling. The 
 
 **Status:** current. The C# back end's lowering lives in `src/WiseOwl.Cobol.Lowering` (kb/Work PB6839) and its printer
 and Roslyn compile in `src/WiseOwl.Cobol.Backend.CSharp`; the IL back ends are `Backend.Cil`, `Backend.Cil.Srm` and
-`Backend.Cil.Cecil`. OUTSTANDING: the `Emit/`→`Roslyn/` folder consolidation and the `NumericRenderer`→
-`ExpressionRenderer` rename (P9).
+`Backend.Cil.Cecil`.
 
 **Upholds the four owner-locked invariants** (DESIGN §1.2): typed-native data only; native numerics;
 single PC dispatcher; idiomatic/readable C# where the construct allows. **Upholds the multi-back-end goal**
@@ -42,8 +41,8 @@ nodes and the lowering; a back end only prints or translates the tree.
 ## 1. The current shape
 
 ### 1.1 The seam
-`docs/DESIGN.md` §1.1 and §18 #23 promise `CodeGenBackend` with three back ends, each its own assembly
-(DESIGN-backend-abstraction §3). The contract is `Compiler/Backend/CodeGenBackend.cs`; the host constructs a back end
+`docs/DESIGN.md` §1.1 and §18 #23 state `CodeGenBackend` with three back ends, each its own assembly
+(DESIGN-backend-abstraction §3). The contract is `src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`; the host constructs a back end
 (`Backends.Create`). The compile path binds the whole compilation group to an immutable `BoundCompilation`
 (`CompilationGroupBinder.Bind`), lowers it once (`Lowerer.Lower` → `EmitModule`, through `TreePrinterBackend.Emit`), and hands the
 module to the chosen back end: `RoslynBackend` prints it (`CSharpPrinter.Print`) and compiles the text, a `CilBackend`
@@ -51,7 +50,7 @@ translates it. `Place` is structural, so nothing on that boundary carries C#.
 
 ### 1.2 Dispatch — source-generated and exhaustive
 The emit and analysis walks over the sealed bound hierarchy are a **source-generated exhaustive visitor**
-(`WiseOwl.Cobol.Compiler.SourceGen`'s `BoundVisitorGenerator` emits the `IBound*Visitor` interfaces + `Accept`):
+(`WiseOwl.Cobol.Compiler.SourceGen`'s `BoundVisitorGenerator` emits one visitor interface per root, `IBoundStatementVisitor<T>` and its siblings, + `Accept`):
 `StatementEmitter : IBoundStatementVisitor<Lowered>`, `NumericRenderer : IBoundExprVisitor<NumX>`/`IBoundOperandVisitor<NumX>`,
 and `ConditionRenderer : IBoundConditionVisitor<EmitExpr>` each implement their visitor once. **Adding a bound leaf
 without a visitor arm is a compile error**, not a runtime `LoudStmt` fall-through. The binder's statement dispatch
@@ -72,7 +71,7 @@ value (§2.5) — required on every public render entry and read from one privat
 assigns at entry — so a render can never run under a stale receiver: the H1 staleness class is closed by construction.
 
 ### 1.5 Literals and figuratives
-One literal boundary decodes a COBOL literal: `CobolLiteral` (`Frontend/Common/CobolLiteral.cs`: `DecodeCobolString`,
+One literal boundary decodes a COBOL literal: `CobolLiteral` (`Frontend/Common/CobolLiteral.cs`: `Decode`,
 `AllLiteralText`), which treats the quotation-mark and apostrophe delimiters as equal-standing (§2023:8.3.3.1: "may be either apostrophes or quotation marks").
 `FigurativeConstants` (`Binding/Model/FigurativeConstants.cs`) is the one figurative service (§2.5's table).
 
@@ -91,7 +90,7 @@ a LIBRARY: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no `runtimeconfig.j
 `library`), reached through its host entries and, from a COBOL CALL, through the sibling probe's `EnsureRegistered()`.
 `BackendArtifact.Library` / `CompilerDriver.Result.Library` carry it, and `cobol --run` refuses a library.
 
-**Deterministic PE (§2023:15.99.3 RV3):** `RoslynBackend.Compile` sets `deterministic: true` — the COFF `TimeDateStamp` is a content hash and the MVID is content-derived, so the generated object code provides NO compilation date and time and §2023:15.99.3 RV3's “if provided in … the generated object code” condition is not engaged (there is no listing facility either; the only compilation time a produced program carries is WHEN-COMPILED's own baked constant). Identical source + references → a byte-identical assembly (the module name embeds the output FILE name, so “identical” includes the output name). The WHEN-COMPILED stamp itself is COMPILATION-scoped, not process-scoped: `ProgramEmitter` captures it once per compilation through the injectable `CompilationInputs.CompileClock` seam and threads it via `EmitContext.WhenCompiledStamp`, so a container and its contained units bake the SAME constant (§2023:15.99.3 RV2) while each successive compilation in a long-lived process gets its own.
+**Deterministic PE (§2023:15.99.3 RV3):** `RoslynBackend.Compile` sets `deterministic: true` — the COFF `TimeDateStamp` is a content hash and the MVID is content-derived, so the generated object code provides NO compilation date and time and §2023:15.99.3 RV3's “if provided in … the generated object code” condition is not engaged; the only compilation time a produced program carries is WHEN-COMPILED's own baked constant, and the source listing's heading states the same instant (DESIGN-listing.md section 5). Identical source + references → a byte-identical assembly (the module name embeds the output FILE name, so “identical” includes the output name). The WHEN-COMPILED stamp itself is COMPILATION-scoped, not process-scoped: `ProgramEmitter` captures it once per compilation through the injectable `CompilationInputs.CompileClock` seam and threads it via `EmitContext.WhenCompiledStamp`, so a container and its contained units bake the SAME constant (§2023:15.99.3 RV2) while each successive compilation in a long-lived process gets its own.
 
 ---
 
@@ -102,8 +101,8 @@ a LIBRARY: `OutputKind.DynamicallyLinkedLibrary`, no `Main`, no `runtimeconfig.j
 ```
 Binding (backend-neutral, NO C# text)
   BoundCompilation ──────── the immutable SSOT the lowering consumes
-    ├─ BoundProgram/BoundClass/BoundInterface units
-    ├─ BoundStatement/BoundExpr/BoundCondition/BoundOperand  (sealed, [BoundNode] → generated visitor)
+    ├─ BoundUnit / OoClassUnit / OoInterfaceSymbol
+    ├─ BoundStatement/BoundExpr/BoundCondition/BoundOperand  (closed, [BoundNode] → generated visitor)
     └─ Place (STRUCTURAL: AccessPath segments + Position subscripts + ref-mod span)
 
 Lowering (WiseOwl.Cobol.Lowering, every back end)
@@ -152,15 +151,17 @@ public abstract class CodeGenBackend
     internal abstract BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }
 
-/// Auto (the default: chooses per program), C# through Roslyn, and CIL through System.Reflection.Metadata and through Cecil.
-public enum BackendId { Auto, CSharp, CilSrm, CilCecil }
+/// C# through Roslyn (the default, which the name `auto` also selects), and CIL through System.Reflection.Metadata and through Cecil.
+public enum BackendId { CSharp, CilSrm, CilCecil }
 
 public sealed record BackendOptions(
     string OutputPath, string AssemblyName /* the output file's base name */, EditionInfo Edition,
     bool EmitPdb = true /* a portable PDB, one sequence point per COBOL statement (DESIGN-listing.md section 6.9) */,
     CompilationInputs? Inputs = null,
     IReadOnlyList<string>? RepositoryReferences = null /* the external repository's assemblies the code names a type of */,
-    string? DocumentRoot = null /* the directory the PDB names its documents relative to: the main source's */);
+    string? DocumentRoot = null /* the directory the PDB names its documents relative to: the main source's */,
+    IReadOnlyList<AssemblyAttributeValue>? Attributes = null, IReadOnlyList<AssemblyResource>? Resources = null,
+    StrongName? StrongName = null /* what the assembly states of itself, the files it carries, its strong name */);
 
 /// A backend diagnostic is the front end's Diagnostic(Code, Severity, Message, SourceLocation? Location, Span): no Roslyn type
 /// crosses the seam (DESIGN-backend-abstraction §2.1), and one record serves every phase (DESIGN-listing.md section 6.3).
@@ -172,7 +173,7 @@ public sealed record BackendArtifact(
     string? GeneratedSourcePath,               // .g.cs for the C# back end (always written); null for a CIL one
     string? AssemblyPath,
     string? PdbPath,                           // the portable PDB the back end wrote, so the driver derives no name
-    IReadOnlyList<string> OutputFiles, bool Library);
+    IReadOnlyList<string> OutputFiles, bool Library);   // + Refused and BeyondLimit (DESIGN-backend-abstraction §2.1)
 ```
 
 - The driver takes the back end as an argument, `CompilerDriver.Compile(Options, CodeGenBackend)`: it is not an
@@ -192,7 +193,7 @@ public sealed record BackendArtifact(
   prototypes, classes and interfaces), and the bound compilation carries the results (`BoundUnit.Record`,
   `OoClassUnit.Record`, `BoundCompilation.InterfaceRecords`), beside `BoundCompilation.PublishesSignatures` and
   `EntryUnits`, the units that publish. No backend names the codec; the compiler's `RepositoryAttributes`
-  (`Compiler/Backend`) turns a record into `AttributeApplication` values (where every encoding rule lives) and the
+  (`WiseOwl.Cobol.Model/Backend`) turns a record into `AttributeApplication` values (where every encoding rule lives) and the
   lowering builds those as emit-tree attribute nodes (`RepositoryAttributeNodes`, called through `HostEntryEmitter` and
   the OO emitter), which the C# printer prints as attribute text and a `CilBackend` encodes as custom-attribute blobs
   (ECMA-335 II.23.3); `RepositoryReader` reads either back to an equal record (`RepositoryBackendIndependenceTests`,
@@ -214,7 +215,7 @@ binding**. The bind orchestration lives in the binder phase (`CompilationGroupBi
 ### 2.3 Decision C — backend-neutral `Place` (structural)
 
 **Invariant C-1 — THE ONE GROUP-IMAGE CHANNEL.** The character image of a group operand has exactly four arms,
-and they are stated once, in `PlaceTree`: a Tier-B / BASED string-canonical view's read ALREADY IS the
+and they are stated once, in `PlaceTree`: a Tier-B / BASED string-canonical view's read (a level-66 alias's and the DEBUG-ITEM register's too) ALREADY IS the
 image (§2023:13.18.44.4 GR1 — one storage area, so a second encoding would be a second storage); an `OdoGroupPlace`
 is unwrapped first, and sliced to §2023:13.18.38.4 GR8's CURRENT extent exactly when `UsesCurrentExtent(odo, dir)` says
 so — the direction law written once (GR8a and GR8b agree on the SENDING direction; only a depending-INSIDE group as a
@@ -226,7 +227,7 @@ table entry is not) stages the Tier-C loud; otherwise it is the struct's generat
 `SendingGroupImage` / `WriteGroupImage` / `WriteFullGroupImage` are those arms. **No consumer may build `AsImage` /
 `FromImage` for itself**, and each takes a `context` string so routing through the ONE reader costs no diagnostic quality.
 
-Note the trap the cluster was built out of: `DataItem.IsImageCapable` answers "does the
+Note the trap: `DataItem.IsImageCapable` answers "does the
 struct have a codec", NOT "is this Place already a string window" — a Tier-B group view is fully image-CAPABLE
 and is still a string window, so adding another capability check instead of routing through the ONE reader fixes nothing.
 See also DESIGN-data-model §2.3's Tier-B section: the window's "read IS the image" fact is what this protects.
@@ -255,17 +256,20 @@ refuses it (COBOL6001).
 
 ### 2.4 Decision D — generated exhaustive visitor
 
-The sealed roots are marked and `Compiler.SourceGen`'s `BoundVisitorGenerator` emits the exhaustive `Accept`:
+The closed roots are marked and `Compiler.SourceGen`'s `BoundVisitorGenerator` emits the exhaustive `Accept`:
 
 ```csharp
-[BoundNode] public abstract record BoundStatement;   // 70+ sealed leaves
+[BoundNode] public closed record BoundStatement;   // 100+ sealed leaves
 public interface IBoundStatementVisitor<out T> { T Visit(BoundMove n); T Visit(BoundIf n); /* …every leaf… */ }
 // generated: partial method  T BoundStatement.Accept<T>(IBoundStatementVisitor<T> v) => v switch { … exhaustive … };
 ```
 
 - The generator emits one `Visit(TLeaf)` per sealed leaf; **adding a leaf without a visitor arm is a compile error**.
-- Same treatment for `BoundExpr`, `BoundCondition`, `BoundOperand`.
-- The error families carry a common `IBoundError` marker, so the loud defaults collapse to one handled arm.
+- Same treatment for every other `[BoundNode]` root: `BoundExpr`, `BoundCondition`, `BoundOperand`, `BoundBoolExpr`,
+  `BoundPerformControl`, `BoundSetTarget`, `InitializeAction`, `ValidateStep`.
+- Each value channel's error node (`BoundExprError`, `BoundConditionError`, `BoundOperandError`, …) implements
+  `IBoundErrorNode<TSelf>` and wraps the one `BoundFailure`, which only `BoundFailure`'s factories make, so a refusal is always on the
+  statement funnel's ledger.
 - The lowering implements each visitor once, for every back end: `StatementEmitter : IBoundStatementVisitor<Lowered>`
   (the statements and whether control transfers unconditionally); `NumericRenderer : IBoundExprVisitor<NumX>`;
   `ConditionRenderer : IBoundConditionVisitor<EmitExpr>`; `PlaceTree` walks `AccessSegment`. `BoundStores.StoreKindOf`
@@ -313,7 +317,7 @@ public render entries save and restore, so the mid-render default-receiver call 
 | `ConditionRenderer` | `IBoundConditionVisitor<EmitExpr>` |
 | `IntrinsicRenderer` | §15 FUNCTION dispatch — single channel — to the renderer of the function's recipe (DESIGN-intrinsic-functions.md §5.6) |
 | `PlaceTree` | `Place`+`AccessSegment` → read and store nodes (§2.3) |
-| `FigurativeConstants` | ONE figurative service in `Binding/` (word/kind + PicCategory + collate → {runtime char, C# char literal, C# string literal}) — the string form is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime. It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a.3 sender), so the store and the test of ONE condition-name agree |
+| `FigurativeConstants` | ONE figurative service in `Model/Binding/Model/` (word → kind; kind + PicCategory + collate → the fill character, `FillChar`): the character is the SEED an ISO §2023:8.3.3.6.4 GR2 sizing repeats; it carries no width, because a figurative's width is the associated operand's and belongs to `CobolString.FigToWidth`/`CompareFig` at runtime. It is also the ONE OPERAND CLASSIFIER (`Classify` → `FigurativeOperand{Kind, AllLiteral}`): §2023:8.3.3.6.2's Formats 1–5, where the word `ALL` is OPTIONAL, versus Format 6 `ALL literal-1`, where it is required — in both the glued spelling `GetText()` produces and the spaced one. Every reader of a VALUE-clause / level-88 operand text asks it (the VALUE initializer, the group-VALUE slicer, the SET store, the condition test, the SR9 implied picture, the §2023:13.18.63.3 class validator, and `InitializeBinder.InitializeValueOperand`, the §2023:14.9.20.4 GR6a.3 sender), so the store and the test of ONE condition-name agree |
 | `RuntimeRefs` | the typed runtime catalogue (§3) |
 | `NameAllocator` | C#-identifier generation (SSOT §2) |
 | `GroupAtomTable` | the ONE place an ISO §2023:8.5.1.12 atom array enters the emitted module: one per run unit, on `EmitContext.Atoms`; each distinct array is a `static readonly` field of the module's `__GroupAtoms` class, every use names the field, and the runtime caches its pair plans on the arrays' references |

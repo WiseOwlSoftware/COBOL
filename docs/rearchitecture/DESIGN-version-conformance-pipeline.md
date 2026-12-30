@@ -1,10 +1,7 @@
-# DESIGN — Version-Conformance Pipeline (superset parse · edition-agnostic bind · one gating pass)
+# DESIGN — Version-Conformance Pipeline (superset parse · bind · one gating pass)
 
-> **STATUS: DESIGN — ✅ IMPLEMENTED (PHASE-03; completed by Exec Step E).** The two-arm
-> `VersionConformancePass` is the SOLE edition gate; the binder is edition-agnostic save the documented
-> exception ledger (§1.1 — the UDF Check, the catalog-driven per-name windows, the three behavioral reads, the
-> owner-disposition SYNC-on-group site). Exec Step E folded the last ~19 inline binder gates into the pass;
-> all 9 PHASE-03 exit criteria hold.
+> **STATUS: DESIGN — ✅ IMPLEMENTED.** The two-arm `VersionConformancePass` is the edition gate; the gates that
+> stand outside it, each through the same `ConstructRegistry.Check`, are the ledger of §1.1.
 > How Wise Owl COBOL enforces edition (85 / 2002 / 2014 / 2023) conformance. The gating pass runs **post-bind** as a
 > two-arm walk — one arm over the bound tree (semantic gates), one over the raw parse tree (syntactic gates + the
 > §2023:8.9 reserved-word funnel); version *identity* is recovered by the pass itself (bound-node type/attribute or
@@ -21,12 +18,10 @@
 > genuinely-semantic gates — MOVE-category, the USAGE/PICTURE-category and pointer-conditioned gates, and the
 > DATA/PICTURE/OO attribute gates over every source-declared item); (2) a **presence-based PARSE-tree arm**
 > (`ConformanceWalk`, over `GroupBindContext.Tree`, running AFTER bind so a construct's semantic errors also accumulate) for
-> the SYNTACTIC introduction/removal/phrase/expression/literal gates + the §2023:8.9 reserved-word funnel — it ABSORBED
-> the former `EditionValidator`. **WHY the split:** an INTRODUCTION/removal gate must fire on the construct's
+> the SYNTACTIC introduction/removal/phrase/expression/literal gates + the §2023:8.9 reserved-word funnel. **WHY the split:** an INTRODUCTION/removal gate must fire on the construct's
 > syntactic RECOGNITION, NOT its bound node — a bound-arm gate silently DROPS the 0900 whenever a below-edition
 > construct ALSO has a semantic error (it binds to `BoundUnsupported`/`BoundNop`, so the distinctive node is never
-> produced). The pipeline's end-state goals (superset parse · edition-agnostic bind · ONE pass · emit-if-clean · no
-> `ReservedWordEditionHints`) hold.
+> produced).
 
 ## 0. Design rationale
 
@@ -42,25 +37,25 @@ this design rules out, each a way version gating decays if it is *not* a single 
 | Gating discovered *during* code emission (bind and emit fused) | Codegen runs on an errored tree and the output is discarded — wasted work and a phase-boundary violation. |
 
 The single mechanism defined below — **superset parse + construct identity recovered by the pass +
-edition-agnostic bind + one two-arm `VersionConformancePass` (post-bind) + emit-if-clean** — is the direct answer to
+one two-arm `VersionConformancePass` (post-bind) + emit-if-clean** — is the direct answer to
 all four (`feedback_one_mechanism_per_job`: one canonical mechanism per job, with error-gated phase boundaries).
 
 ## 1. Target architecture
 
 ```
   superset parse        grammar recognizes the UNION of all editions; NO edition {isYYYY()}? gates
-        │               (a forward, identity-carrying lookahead survives ONLY where a construct is
-        │                genuinely ambiguous across editions — the 2 load-bearing cases in §4).
+        │               (a parse-time edition read survives ONLY where the edition decides how the words
+        │                read — §2.3).
         │               construct IDENTITY is recovered later, by the pass's parse-tree arm (§2.2).
         ▼
-     Bind               edition-AGNOSTIC (the §1.1 exception ledger is the complete remainder). Produces the
-        │               BoundProgram; ZERO ConstructRegistry.Check calls save the ONE documented UDF exception.
+     Bind               Produces the BoundProgram. Its edition gates and its edition-dependent reads are the
+        │               §1.1 ledger, and no other.
         │               NO bound node carries a `.Syntax`/parse back-reference (the BoundTree invariant).
         │               (No separate bind halt: the driver's ONE post-pass HasErrors gate covers both phases —
         │                bind + pass diagnostics ACCUMULATE, so a below-edition construct with a semantic error
         │                surfaces both.)
         ▼
-  VersionConformancePass   ONE dedicated post-bind pass, in TWO arms. The SINGLE owner of all edition gating:
+  VersionConformancePass   ONE dedicated post-bind pass, in TWO arms. The owner of edition gating outside the §1.1 ledger:
         │                  · syntactic gates → the parse-tree arm re-recognizes the construct → Check
         │                  · semantic gates  → inspect the resolved bound fact (is-group, operand-shape) → Check
         │                  strict: reject (COBOL0900/0902/0903).  permissive: accept-inert / warn.
@@ -73,56 +68,60 @@ all four (`feedback_one_mechanism_per_job`: one canonical mechanism per job, wit
 
 The pass is **table-driven** from `constructs/`/`ConstructRegistry` (already the single version table) and is trivially testable in isolation: feed it a bound tree + an `EditionInfo`, assert the diagnostics — no binder, no emitter.
 
-### 1.1 The gating-exception ledger (the COMPLETE list — everything else is pass-owned)
+### 1.1 The gating-exception ledger (what stands outside the pass)
 
-"Edition-agnostic bind" means: the binder makes NO hardcoded-year gating decision of its own. Exec Step E folded
-the last ~19 inline `DialectLevel` diagnostic gates into the pass (each now a `constructs/` row firing from
-the correct arm, entering the version matrix with its negative witness). What legitimately REMAINS binder-side
-is this closed, documented set:
+The binder makes NO hardcoded-year gating decision of its own, and every gate it asks goes through the one funnel,
+`ConstructRegistry.Check`, over a `constructs/` row with its negative witness in the version matrix. A gate belongs to the pass
+unless it is of one of these kinds:
 
-1. **The ONE bind-time `Check`** — `UdfBinder` (UserFunctionInvocation2002): an intrinsic FUNCTION and a
-   user-function call are syntactically identical, only the repository-resolved name set separates them, so the
-   gate fires at bind on recognition (§2.4).
+1. **A gate on a fact that the bind resolves and the bound tree does not carry on.** The parse has one shape for two constructs, and what
+   separates them is known where the binder resolves the operand:
+   - a user-defined function against an intrinsic one: only the repository-resolved name set separates them (`UdfBinder`), and it fires
+     on recognition, before operand binding;
+   - an argument form of one intrinsic function: `ExceptionFileBinder`, `LengthBinder`, `LocaleFunctionBinder`, `NumvalCBinder`,
+     `IntrinsicBinder` (a numeric function as an arithmetic operand);
+   - the screen format of ACCEPT, DISPLAY and SET against the device format: `AcceptDisplayBinder`, `SetBinder`;
+   - what an operand names: `CallArgumentSpellings`, `AddressIdentifierBinder`, `ClassConditionBinder`, `SetIndexBinder`,
+     `WhenPhraseBinder`, `SubscriptBinder`, `NameResolution` (a qualified index-name), `SpecialNamesBinder` (an alphabet's range);
+   - the data description: an implied PICTURE (`SynthesizeImpliedPicturesPass`), the SIGN clause of a report entry and of a group
+     (`DataBinder.SignClause`, `CheckSignClausesPass`), a numeric literal as the VALUE of a numeric-edited item (`ValueLiteralScreen`);
+   - a figurative constant associated with a receiving item (`FigurativeAssociation`, one body that the binder and the pass both ask).
 2. **Catalog-driven per-NAME windows** — version facts that live in their OWN tables, not the construct catalogue: the
    D8 intrinsic IntroducedIn/RemovedIn windows (`IntrinsicCatalog`, COBOL1502/1503, + the bespoke TRIM
-   argument-2 window riding BindTrim), the `ExceptionCatalog` EC-name windows (COBOL0878 — EcBinder, the USE
+   argument-2 window of `TrimBinder`), the `ExceptionCatalog` EC-name windows (COBOL0878 — EcBinder, the USE
    F3 name loop, `>>TURN`) with the obsolete designation of the VALIDATE facility's names (row ec-validate-names-2002, COBOL0903 at
-   2023), which `EcNameResolution.Advise` checks at the same name, the `PictureAnalyzer` picture-symbol rows (the ≥edition 0899 half of the W2 skeleton
-   gate), and the §2023:8.3.3.3.2 / §2023:13.18.40 digit caps (`EditionContext.CheckDigitCapacity`, 0801/0802 —
+   2023), which `EcNameResolution.Advise` checks at the same name, and the §2023:8.3.3.3.2 / §2023:13.18.40 digit caps (`EditionContext.CheckDigitCapacity`, 0801/0802 —
    `EditionInfo.MaxDigits` is the table; §2023:8.3.3.3.2 caps fixed-point literals at 1–31 digits and §2023:13.18.40.3 SR14
    caps a numeric/fixed-point-numeric-edited item's PICTURE digit positions at 1–31).
-3. **The three sanctioned BEHAVIORAL edition reads** (they select semantics for VALID programs, no diagnostic):
-   the <2002 keyword-omitted FUNCTION routing gate (`IntrinsicBinder` — §2023:8.4.3.2.3 SR2 routing is inert below
-   2002), its program twin, the <2002 program-prototype-name routing (`CallTargetResolver.ProgramPrototypeNamesExist`,
+3. **A BEHAVIORAL edition read** (it selects semantics for a VALID program, or the form of a rule that every edition has): asked by name,
+   `DialectBehaviors.IsActive` or a named property of `EditionInfo` (§2.4.3). Three decide how a name is routed: the <2002
+   keyword-omitted FUNCTION (`IntrinsicBinder` — §2023:8.4.3.2.3 SR2 routing is inert below
+   2002), the <2002 program-prototype-name (`CallTargetResolver.ProgramPrototypeNamesExist`,
    row program-prototype-name-2002: below 2002 a bare word after CALL or CANCEL is identifier-1, never §2023:14.9.4.2
    Format 2's bracket-omitted spelling, and the same read is what judges a CALL's argument spellings up front), and the ≥2002 MOVE CORRESPONDING pair-selection window (`CorrespondingBinder` — the
    Table-16 NE row).
 4. **The bind-time `Check` for SYNCHRONIZED on a group item** (`DataBinder.GateSynchronizedGroup`, row
    sync-on-group-2023; asked of every group entry that WROTE the clause, a TYPEDEF's included): a group/elementary distinction the parse tree does not carry — whether the entry HAS
    subordinates is known only once the hierarchy is resolved — so this introduction fires at bind, through the
-   canonical `ConstructRegistry.Check` funnel like every other. It is an ERROR ON BOTH AXES.
-   ⛔ It was, until CA14, a manual `Edition.Removed`-severity emission chosen for accept-inert
-   continuity; that made it the sole site contradicting `EditionSeverityPolicy.For(NotYetIntroduced) => Error`
-   and the `EditionContext.Permissive` contract. **There is no exception: there is no site where
-   an introduction is lenient.**
+   canonical `ConstructRegistry.Check` funnel like every other. It is an ERROR ON BOTH AXES: there is no site where an introduction is
+   lenient (`EditionSeverityPolicy.For(NotYetIntroduced) => Error`).
 
-No other introduction gate stands in `Binding/**`, and no comparison of the edition's year stands there at all (§2.4.3).
+The front end asks the same funnel for what the parser never sees as a tree: the directives (§2.4.2), COPY and REPLACE, the reference
+format, and the literal, word-character and operator screens it shares with the directive stage. No comparison of the edition's year
+stands in `Binding/**` at all (§2.4.3).
 
 **The introduction axis is tested, not documented-and-hoped.**
 `VersionMatrixTests.IntroducedConstruct_IsRejectedUnderPermissive` runs every active row × every edition below
-its `introducedIn` under `--permissive` and requires a rejection. Until CA14 the permissive axis was tested only
-for REMOVAL rows, which is why the exception above survived two phases — and why the same test immediately found
-two more: `receive-as-user-word` and `end-receive-as-user-word` at COBOL-85, where the §2023:8.9 reserved-word arm
-hard-coded a `Removed` verdict. That arm now COMPUTES the verdict from the word's own reservation interval
+its `introducedIn` under `--permissive` and requires a rejection. The §2023:8.9 reserved-word arm
+COMPUTES its verdict from the word's own reservation interval
 (`ReservedWordSet.UserWordVerdictAt`): a spelling an edition took away is the migration case, a spelling reserved
 at the target edition and at every edition before it never was a user word there.
 
 ## 2. Mechanisms
 
 ### 2.1 Superset parse
-Remove the edition `{isYYYY()}?` predicates so every construct parses at every `--std`. The per-construct feasibility
-analysis (§4) confirms **5 of 7** residue gates are *pure gating* (safe to remove outright); **2** are load-bearing for
-disambiguation and keep a predicate — but **forward** (§2.3), not a reverse guess. This is the standard multi-version
+Every construct parses at every `--std`: no grammar alternative is closed by an edition. A predicate reads the edition only where the
+edition decides how the words read (§2.3), never a reverse guess after a failed parse. This is the standard multi-version
 model (Roslyn `LanguageVersion`, Clang/GCC `-std=`): parse a permissive superset, enforce the language level in a
 later phase.
 
@@ -135,8 +134,8 @@ after parsing — never by a grammar action or a side table keyed on the parse n
   rule type and tokens) and routes it through the one `Check`. Superset parsing (§2.1) is what makes this reliable:
   with the alternative not edition-gated, the rule is matched **deterministically**, so the parse node is
   present exactly when the construct is genuinely present. No hoisted `{…}?` gating predicate is needed — such a
-  predicate is evaluated *speculatively* by ANTLR during failing prediction (the trap that killed the earlier
-  forward-stamp attempt); recognition here happens post-parse over a fully-built tree.
+  predicate is evaluated *speculatively* by ANTLR during failing prediction, as is a grammar action that would stamp the
+  identity; recognition here happens post-parse over a fully-built tree.
 - **The pass names the construct-ID, the table owns the version number.** A gate says only *"this node is
   `RaisingClause2002`"*; `constructs/`/`ConstructRegistry` remains the sole owner of *"that construct requires 2002 /
   was removed at 2023."* No version facts in two places → no drift. The parse (or bound) shape says *what*, the table
@@ -146,29 +145,26 @@ after parsing — never by a grammar action or a side table keyed on the parse n
   separates `SET × UP BY n`'s index form from its pointer form, the resolved category that re-routes a generic
   `SET a TO b` onto Format 5 or Format 16 — rather than mere presence, the bound-tree arm switches on the bound
   node instead.
-- **The test is "WHICH RESOLVED FACT?", and a self-identifying bound-node TYPE is NOT an answer.** The wording "a self-identifying type is an answer" puts five gates on the wrong arm: `BoundKeyedStart.Mode`,
+- **The test is "WHICH RESOLVED FACT?", and a self-identifying bound-node TYPE is NOT an answer.** `BoundKeyedStart.Mode`,
   `BoundKeyedStart.Length`, the READ nodes' `Kind` and `AdvancingOnLock`, and `BoundInvoke` are all
-  self-identifying, and all five are assigned from a PARSE fact and nothing else — so the bound-tree home bought
-  no precision and cost the diagnostic on every path that returned `BoundUnsupported`/`BoundNop` before the node
-  existed. `START NOSUCHF FIRST` at `--std 85` named COBOL1639 and no edition; so did `START SDF FIRST` on an
+  self-identifying, and all five are assigned from a PARSE fact and nothing else — so a bound-tree home would buy
+  no precision and would cost the diagnostic on every path that returns `BoundUnsupported`/`BoundNop` before the node
+  exists: `START NOSUCHF FIRST` at `--std 85` would name COBOL1639 and no edition; so would `START SDF FIRST` on an
   SD, `START IXF KEY = NOSUCHK WITH LENGTH 3`, `READ NOSUCHF PREVIOUS ADVANCING ON LOCK` (two phrases at once)
   and `INVOKE NOSUCHO "M1"`. A gate belongs on the bound arm only when NO parse rule identifies the construct;
-  everything else fires on recognition. Every bound-arm construct names the resolved fact it needs.
+  everything else fires on recognition. Every bound-arm construct names the resolved fact it needs
+  (`EditionGateArmDriftTests`).
 
 ### 2.3 Forward-detection (only where disambiguation is load-bearing)
-Two constructs cannot be ungated outright without mis-parsing a valid below-edition program (§4 #2, #4). They keep a
-grammar predicate, but generalized from a pure edition gate to an **identity-carrying forward detector**, following the
-existing `boolExprAhead()` precedent (`LookaheadPredicates`):
-
-```
-( {is<E>() || <construct>Ahead()}? <constructRule> )?
-```
-
-`<construct>Ahead()` returns true **at all editions** iff the tokens genuinely form the construct in operator/phrase
-position. When it fires below edition E, the construct is *recognized* (not mis-parsed as user names), so
+Two phrases cannot be parsed the same way at every edition without mis-parsing a valid below-edition program: the RETRY phrase of
+OPEN, which stands before the file-names, and the LOCATION phrase of the exception-checking PERFORM, where `PERFORM LOCATION` may name a
+procedure. Their predicates (`EditionWordPredicates`) are true where the edition has the phrase **and** below it where the program does not
+declare the word as a name of its own. The construct is then *recognized* (not mis-parsed as user names), so
 the **same** conformance pass emits the exact diagnostic. Forward-detection is not a parallel diagnostic path — it only
-steers the parse so the single pass can do the diagnosing. Contrast with the residue: the guesser infers identity
-*after* a failed parse; forward-detection *proves* identity *during* the parse, then defers the verdict to the one pass.
+steers the parse so the single pass can do the diagnosing. The other edition reads of the grammar's predicates decide a word's
+§2023:8.9 status: a word the edition does not reserve stays a user-defined word there. The remaining predicates
+(`boolExprAhead()`, `whenOperandAhead()` and their siblings in `LookaheadPredicates`) read tokens and no edition: `boolExprAhead()` is what
+keeps `IF B-AND = 5` with `01 B-AND PIC 9` a relation condition at `--std 85`.
 
 The OPEN site's predicate is `{retryPhraseHere()}?`: true where the edition has the phrase (the `retry-phrase-2002` construct row), and
 below 2002 where the program does not declare `RETRY`. Consequences:
@@ -176,8 +172,8 @@ below 2002 where the program does not declare `RETRY`. Consequences:
 - `OPEN INPUT RETRY N TIMES F.` and `OPEN INPUT RETRY FOREVER F.` in a program that declares no RETRY are the phrase, refused by its
   edition (COBOL0900): the name reading could only be an unresolvable reference.
 
-The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and are gated by the
-parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(RetryPhrase2002)`), no forward detect needed.
+The other RETRY sites name their file BEFORE the phrase, so they carry no ambiguity: the parse-tree arm gates every RETRY phrase on
+recognition (`IoConstructGate.CheckRetryPhrase` → `Check(RetryPhrase2002)`).
 
 ### 2.4 The VersionConformancePass
 - Input: the bound run unit (`GroupBindContext` — the bound programs + their raw parse `Tree`) + the target
@@ -187,13 +183,7 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
 - The parse-tree arm re-recognizes each syntactic construct and calls `ConstructRegistry.Check(edition, sink, id,
   where)`; the bound-tree arm computes the resolved fact from the bound node for the semantically-conditioned gates
   and Checks. Both funnel through the one `Check`.
-- Absorbs the former `EditionValidator` (its §2023:8.9 reserved-word funnel is the parse arm's `CobolWordGate.CheckCobolWord`, §3) and is
-  the SINGLE home for every edition `Check`: the binder is edition-agnostic (the former `DataBinder*` /
-  `StatementBinder*` / `OoClassTable` / `PicInfo` / `OdoModel` sites now fire from one of the pass's two arms), and the
-  former emission-time gate (the anti-pattern #4) is gone. The ONE surviving bind-time `Check` is the documented
-  UDF-invocation exception (`UdfBinder.cs`): an intrinsic FUNCTION and a user-function call are syntactically
-  identical — only the repository-resolved name set separates them — so it fires at bind, on recognition, before
-  operand binding.
+- The §2023:8.9 reserved-word funnel is the parse arm's `CobolWordGate.CheckCobolWord` (§3).
 
 - **The gate's message stands alone**. The binder binds a construct as the edition that has it does, so the rules of that edition are asked of it too. When every report of the group is
   made, `EditionContext.WithdrawReportsBehindAGate` withdraws an error that cites only rules of other editions (`EditionInfo.CitesOnlyOtherEditions`) and stands in the same entry, statement or
@@ -205,23 +195,23 @@ parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(
 
 `VersionConformancePass` owns **edition gating**, and its charter ("the two arms are disjoint: a `Check` for any one
 construct fires from EXACTLY one arm") describes construct edition checks. Sibling passes run in
-`CompilationGroupBinder`, each on an axis orthogonal to editions. None is a bolt-on, and the reason is the same every time:
+`ValidationSchedule` (`Screen` before the bind, `Run` after it), each on an axis orthogonal to editions. None is a bolt-on, and the reason is the same every time:
 folding an orthogonal rule into the edition pass silently widens a charter that other decisions depend on.
 
 | Pass | Axis | Severity | Keyed on | Runs |
 |---|---|---|---|---|
 | `FlagConformancePass` | migration flagging (§2023:7.3.14 FLAG-02 / §2023:7.3.15 FLAG-14) | always Warning | the user's `>>FLAG` directive state, regardless of `--std` | post-bind |
 | `ExpressionFormationPass` | non-edition SYNTAX-RULE conformance (§2023:8.8.1.2 Table 3, §2023:8.8.2 Table 4; the identifier's suffix order, §2023:8.4.2.3.2 / §2023:8.4.3.1.2 Format 3 — COBOL2776) | Error | the parse tree alone — no edition, no directive state | post-bind |
-| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `CompilationGroupBinder` runs it on the unit's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind: a statement-scoped version-pass arm would let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, DEFAULT-mode and SUBSCRIPT-mode twins alike, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
+| `LiteralScreen` (a frontend body, `Frontend/Parsing`; `ValidationSchedule` runs it on each text's tree, and the conditional-compilation stage's fragment funnels on each directive operand's tree — lexed apart from the unit — with the edition gates of a literal's format only in a compiled branch) | a LITERAL's own syntax rules (§2023:8.3.3.2.3 SR1/SR5/SR6, §2023:8.3.3.4.3 SR1/SR2/SR3, §2023:8.3.3.5.3 SR1/SR4/SR5 — length ≤ 8,191 positions of its class from COBOL-2014 and ≤ 160 below it — the edition-keyed bound `CobolLiteral.MaxPositions`, COBOL0814; content repertoire of the prefixed formats, COBOL2630; hexadecimal grouping, COBOL1635; and §2023:8.3.3.3.2 SR2, a numeric literal's sign abutting its digits, COBOL2155); and the edition gates of a literal's FORMAT (`GateFormat`, COBOL0900): `X"…"` (hex-alphanumeric-literal-2002), the national `N"…"`/`NX"…"` and boolean `B"…"`/`BX"…"` literals (national-data-2002, boolean-data-2002: position-blind: a statement-scoped version-pass arm would let a VALUE OF, level-88 or SPECIAL-NAMES literal through), the zero-length literal and the floating-point literal | Error | every literal TOKEN of the raw tree, and every `signedNumericLiteral` / `signedIntegerLiteral` node that carries a sign (a plain walk, not a visitor, so no override can hide a literal; `LiteralScreenDriftTests` derives the token set from the lexer) | post-bind |
 | `ClosedFormatPass` | a CLOSED general format's residue (§2023:4.2.2 — every error production, `unrecognizedClause` or `unrecognizedDataClause`, the grammar reached, COBOL1941/1970/1971, named by its format and § from `ClosedFormats.ByContext`) | Error | the parse tree alone, at every edition and strictness | post-bind; over the recovered tree where the front end reported an error (`FaultedSourceScreens`) |
 | `LevelNumberPass` | the level-number's own syntax rules (§2023:13.18.33.3 SR2/4/5/6, §2023:13.18.33.4 GR2, §2023:13.16.3 SR1/SR2) | Error | the parse tree alone — the entry's SECTION ancestry and its BODY | **pre-bind** |
 
 **`LevelNumberPass` is the one that runs FIRST, and deliberately.** The others consume the bound model or sit
 with the edition pass by convention; this one reads a token, the section the entry is in, and the shape of the
 entry body, and needs nothing binding produces. Screening before the binder matters because a level-number outside
-its permitted set makes the storage tree it heads meaningless: `78 K VALUE 5.` bound as a memberless GROUP nested
-under whatever entry preceded it, so every later reference mis-qualified and the real fault surfaced as a RUN-time
-`NotImplementedCobolFeatureException`. Running first replaces that cascade with one diagnostic at the entry, and
+its permitted set makes the storage tree it heads meaningless: `78 K VALUE 5.` would bind as a memberless GROUP nested
+under whatever entry preceded it, every later reference would mis-qualify and the real fault would surface as a RUN-time
+`NotImplementedCobolFeatureException`. Running first gives one diagnostic at the entry instead, and
 makes it impossible for a bind-time failure on the malformed structure to preempt the diagnostic that explains it.
 
 **The raw-tree screens share ONE walk.** A walk of the generated visitor costs a generic-virtual `Accept`, a base
@@ -237,7 +227,7 @@ screens only:
 | post-bind, every text of the group | `ExpressionFormationPass`, `ClosedFormatPass` | pure syntax rules over `GroupBindContext.Texts`, which exists only once the OO expansions have bound |
 
 **Diagnostic order is preserved, not assumed.** Interleaving the screens in one walk would reorder the log, so each screen reports into a
-lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `CompilationGroupBinder` replays the lanes
+lane of its own (`EditionContext.DeferTo`, with the cursor each diagnostic was reported at) and `ValidationSchedule` replays the lanes
 (`EditionContext.Replay`) at the place each separate walk would report, with the screens that are not rule walks (the literal and
 word-character token screens) between them.
 
@@ -259,13 +249,11 @@ user action differs: one says the level-number may not appear here at all, the o
 but the entry under it is not the format it requires. The FORMAT is read from the entry BODY and never from the
 level-number — deciding it from the level would make GR2b and GR2c vacuous — so the level-number selects which
 check runs and the body only answers it. `05 R RENAMES A THRU B.` is the case the format axis catches and the
-section axis cannot: its level is perfectly in range, and before the pass it reached the EMITTER and produced
-uncompilable C#.
+section axis cannot: its level is perfectly in range.
 
 **The arm list is DERIVED, not remembered.** Four grammar rules spell a `levelNumber` — `dataDescriptionEntry`,
 `reportGroupEntry`, the report section's `constantEntry`, `screenDescriptionEntry` — and they reach different
-binders. (A fifth, the non-ISO `linkageProcedureParameter`, reached none at all and its entries silently vanished;
-it is deleted.) A per-binder check would have been one copy of one rule per binder with the next
+binders. A per-binder check would be one copy of one rule per binder with the next
 site guaranteed to be forgotten. `LevelNumberRules.Classify` names every rule that spells a level-number and every section that hosts a data
 description entry.
 
@@ -277,7 +265,7 @@ no `Check` to make.
 natural one. The two-axes model gates LENIENCIES, but `--permissive` softens exactly one verdict:
 `EditionSeverityPolicy.For` maps `ConstructAvailability.Removed` to Warning and nothing else. An invalid symbol
 pair was never legal at any edition, so it is not a removed construct, and a `--permissive` arm here would be a
-flag nothing could ever set. Measured against `EditionSeverityPolicy` before the pass was written.
+flag nothing could ever set.
 
 The RULE itself lives in the frontend (`ArithmeticFormationRules`), not in the pass, because the compile-time
 expression evaluator applies the same rule during compiler-directive processing — before any compiler pass exists.
@@ -310,34 +298,21 @@ row's `directiveOperand` column, and `CompilerDirectiveCatalog.CheckOperand` is 
 **COBOL1911** for the whole family. The column is a TOTAL partition, enforced by the generator: `words` (a closed set from the printed general format — with the optional
 words, whether the choice may be omitted, whether a catalogued directive-name or a user-defined word is
 admissible), `text` (the content is not checked, and the citation says by WHOSE decision — §2023:7.3.19.3 SR2 for
-PAGE's comment-text-1, unbuilt residue for §2023:7.3.12.2's DISPLAY operand syntax, the removed clauses for the two
-FLAG windows), or `stage` (a named downstream stage parses it: TURN, the FLAG pair, COBOL-WORDS, and the
-conditional-compilation driver's own expression operands). ⛔ Whether the choice is omissible is read off the
+PAGE's comment-text-1), or `stage` (a named downstream stage parses it: TURN, the four FLAG directives, COBOL-WORDS, and the
+driver's own operands: DEFINE, EVALUATE and IF's expressions, DISPLAY's). ⛔ Whether the choice is omissible is read off the
 PRINTED UNDERLINING, never the braces: §2023:7.3.24.2 underlines FIXED and FREE so `>>SOURCE FORMAT` alone is
 malformed, while §2023:7.3.17.2/§2023:7.3.18.2/§2023:7.3.21.2/§2023:7.3.23.2 leave `ON` un-underlined, so a bare `>>LEAP-SECOND` is
-conforming (§2023:5.2.3). A rule written per stage (six stages, six codes, none for the seven
-directives the driver consumes) would let `>>SOURCE FORMAT UNKNOWN`, `>>LISTING GARBAGE` and `>>PUSH GARBAGE` compile
-in silence, so it is written once, in the driver. COBOL0883 and COBOL1576 do not exist; COBOL1650 keeps only
-§2023:7.3.17.3 SR1's placement rule.
+conforming (§2023:5.2.3). The rule is written once, in the driver: written per stage it would miss the directives the driver itself
+consumes, and `>>SOURCE FORMAT UNKNOWN`, `>>LISTING GARBAGE` and `>>PUSH GARBAGE` would compile in silence. WHERE a directive may stand
+is the row's `directivePlacement` column, judged by `DirectivePlacementPass` (COBOL2652).
 
 **And the directive LINE has one parse.** `CompilerDirectiveLine` (`WiseOwl.Cobol.Editions`) owns the indicator with
 its optional following space (§2023:7.3.3 SR5), the directive word, and the operand with a §2023:7.3.3 SR3/SR4 inline
-comment removed (quote-aware, so the `*>` inside `>>DISPLAY "a *> b"` is data). Every stage calls it. Seven
-hand-rolled copies of `trimmed[2..].TrimStart()` are gone, and with them a class of defect the copies all shared:
-`>>PROPAGATE ON *> on` was rejected as a malformed operand, and `>>SOURCE FORMAT FIXED *> switch` was not
-recognized at all — the following segment was then read in the WRONG reference format and the error surfaced on a
-line the user had not written wrong. ⛔ A trailing PERIOD is not tolerated on any directive: SR3/SR4 admit spaces
+comment removed (quote-aware, so the `*>` inside `>>DISPLAY "a *> b"` is data). Every stage calls it. ⛔ A trailing PERIOD is not tolerated on any directive: SR3/SR4 admit spaces
 and an inline comment and nothing else.
 
-**Why this had to be restructured rather than extended**: the same rule was written down THREE
-times — this funnel in five downstream stages, a hand-rolled `if (dialectLevel < 2002)` with a bespoke code in two
-more (`>>TURN`/COBOL0875, `>>PROPAGATE`/COBOL0883), and, for a flat `KnownIgnoredDirectives` name set with
-no edition column, nowhere at all. Eleven ISO directives compiled clean at `--std 85`, an edition that has no
-compiler directives whatsoever, and nothing could have failed, because a name set cannot be wrong about an edition
-it does not record. The consolidation has no bespoke gates (COBOL0875 and COBOL0883 do not exist), no duplicated `BagSink`
-copies, and no `dialectLevel`/`permissive` in stage signatures that do not ask an edition
-question. The PROPAGATE and REF-MOD-ZERO-LENGTH stages have no diagnostic channel
-and report nothing at all.
+No stage below the driver asks an edition question of a directive word, so none has a code of its own for it; the PROPAGATE and
+REF-MOD-ZERO-LENGTH stages have no diagnostic channel and report nothing at all.
 
 **`>>SOURCE FORMAT` is the documented exception, and there is exactly one — and it is gated by the driver like its
 siblings.** `LogicalLineConverter` consumes the line wherever the edition has compiler directives
@@ -379,62 +354,27 @@ pass is part of the verdict; only emit is skipped. `CheckOnly`, `check-batch` an
 include pass diagnostics in their verdicts (the strict edition band
 codes come from the pass, so a bind-only verdict would silently drop every edition diagnostic).
 
-## 3. What this deletes / keeps
+## 3. What is NOT an introduction gate
 
-**Deleted:** `ReservedWordEditionHints.cs` in full (all 7 reverse-signature arms + the heuristic helpers
-`PrecededByOperand` / `NextWithin` / `PrecededByAnyBeforeDot` / `InRule`). No positional or
-signature heuristic survives it in any form.
-
-**Deleted:** `EditionValidator` — absorbed into the `VersionConformancePass` (§2.4); its §2023:8.9 reserved-word funnel is
-the pass's parse-tree arm (`VisitCobolWord`).
-
-**Kept (orthogonal — NOT introduction gates):**
 - The **§2023:8.9 reserved-word funnel**: rejects a *genuine user-word* spelling at/above the edition where the word became
-  reserved (`COBOL0901`). Inverse gate (word→reserved), unchanged in behavior; it lives inside the
-  `VersionConformancePass` (the parse-tree arm's `VisitCobolWord`).
-- The **VALUE/PROPERTY boundary guards** (`CobolData.g4:382/389`): value-operand-loop disambiguation, not an edition gate.
+  reserved (`COBOL0901`). The inverse gate (word→reserved); it lives inside the
+  `VersionConformancePass` (the parse-tree arm's `CobolWordGate.CheckCobolWord`).
+- The **operand-loop boundary guard** (`keywordContinuesHere()`, on the VALUE clause's operands among others): it ends a list where a
+  keyword continues the entry, not an edition gate.
 - The **vendor JSON/XML `COBOL0313` disposition**: a dialect/vendor-extension disposition, not an ISO edition gate. It
-  lives in `CobolErrorStrategy` as a **token-keyed vendor hint** — a parse-error re-diagnosis of
-  hard-reserved tokens, not an ISO edition gate. No signature table is resurrected for it.
-
-## 4. Per-construct residue classification (feasibility analysis)
-
-| # | Construct (id) | Predicate role | Mechanism | Recognition / detect point | Risk |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `LogicalXorOperator2023` (XOR / EXCLUSIVE-OR) | gating-only | bind-time → pass | `XorOperatorContext` — the ONE `xorOperator` rule every tier (condition, EVALUATE partial expression, `>>IF` cce) spells the connective through; `LogicalOperatorGate`, shared with the directive stage | low |
-| 2 | `BooleanOperators2002` (B-AND/B-OR/B-XOR/B-NOT + condition ENTRY + COMPUTE F2) | **both** | hybrid: pass for operator tiers + COMPUTE F2; **forward-detect** `boolExprAhead()` for the condition ENTRY | `BindBoolExpr` (guard `HasBoolOp`) | medium |
-| 3 | `FileSharingClause2002` (SELECT + OPEN SHARING) | gating-only | bind-time → pass (both sites) | SELECT clause; OPEN phrase | medium (OPEN name-list collision) |
-| 4 | `RetryPhrase2002` (RETRY on OPEN/READ/WRITE/REWRITE/DELETE) | **both** | **6 predicate sites** (`openClause:232`, `readStatement:291`, `writeStatement:343`, `rewriteStatement:384`, `deleteStatement:407`, `deleteFileStatement:425` in `Core/CobolIO.g4`) — hybrid: bind-time → pass for the 5 statement sites; `retryPhraseHere()` (§2.3) for OPEN | `BindRetry` | medium |
-| 5 | `UnlockStatement2002` | gating-only | bind-time → pass | `BoundUnlockStatement` (own token) | low |
-| 6 | `ProcedureRaising2002` (PD … RAISING) | gating-only | bind-time → pass | PD linkage bind (`raisingClause() is not null`) | low |
-| 7 | `PropertyClause2002` (data-desc PROPERTY) | gating-only | bind-time → pass | data-description clause loop | low |
-
-No construct requires the guesser to survive. #2-ENTRY and #4-OPEN retain a *grammar* predicate, but forward and
-identity-carrying. Disambiguation counterexamples that make the two load-bearing: `IF B-AND = 5` with `01 B-AND PIC 9`
-at `--std 85` (#2); `OPEN INPUT RETRY FOREVER.` with files named RETRY and FOREVER at `--std 85` (#4 — stays a
-two-file-name list, because the program declares RETRY, §2.3).
+  lives in `ParseErrorDiagnoses` as a **token-keyed vendor hint** — a parse-error re-diagnosis of
+  hard-reserved tokens, not an ISO edition gate. No signature table stands behind it.
 
 ## 6. Risks
 
 - **ANTLR optional-block / DFA greediness** on the two OPEN name-list sites (SHARING, RETRY) and the shared comparison
   DFA (boolean ENTRY): the one place static reasoning cannot fully certify. Contained by the adversarial characterization
   fixtures for the OPEN name-list collision (`OPEN INPUT RETRY FOREVER.` with files so named stays a two-file-name list).
-  The OPEN RETRY site keeps its predicate `retryPhraseHere()` by design (§2.3/§4); pre-designed
-  fallback for the OPEN SHARING site: retain an analogous forward `openSharingAhead()` — a config flip, not a redesign.
 - **Parse-arm ↔ bound-arm assignment** must be correct for every version-gated construct: an introduction/removal or
   otherwise purely-syntactic gate belongs on the parse-tree arm (so it fires on recognition even when the construct
   also fails to bind), and only a genuinely-semantic gate (identity = a resolved bound attribute) belongs on the
   bound-tree arm. No `.Syntax`/parse back-reference is added to a bound node to bridge the two (the BoundTree
   invariant); a misassigned syntactic gate would silently drop its diagnostic on a semantic-error path.
-  **This risk MATERIALIZED for five gates.** Every BOUND-arm construct names the resolved fact that keeps it
+  Every BOUND-arm construct names the resolved fact that keeps it
   there, and no construct is gated from both arms. The edition diagnostic of every gated construct's own
   `constructs/` program outlives the bind when its procedure-division operands are broken.
-
-## 7. SSOT / doc impact
-
-- `docs/DESIGN.md` — records the pipeline as `parse → bind (edition-agnostic) → version-conformance pass →
-  emit`, and that edition gating is a single bound-tree pass.
-- `DESIGN-edition-framework.md` — add a pointer to this doc; note the pass is the single consumer of `ConstructRegistry`.
-- `DESIGN-frontend-grammar.md` — the superset-parse + construct-id-annotation convention (action-not-predicate).
-- `DESIGN-binder-bound-tree.md` — the binder is edition-agnostic; no bound node carries a `.Syntax`/parse back-reference.
-- `DOC_INDEX.md` — indexes this doc.

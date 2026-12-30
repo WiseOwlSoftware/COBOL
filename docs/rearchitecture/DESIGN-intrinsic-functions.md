@@ -1,9 +1,12 @@
 # DESIGN: the intrinsic functions
 
 Scope: how the compiler knows what an intrinsic function is, from the edition tables through binding, the bound tree
-and lowering to the runtime bodies. This document states the structure to build, the measurements it rests on, and the
-steps that reach it. Steps 1 to 3 of §7 are built: the carrier law and the numeric profile (§5.4), the identity (§5.1)
-and the recipe table (§5.6). Nothing else in it is.
+and lowering to the runtime bodies. Built: the identity (§5.1), the numeric profile and the carrier law (§5.4), one binder
+per question and per format (§5.5), and the recipe table with one renderer per kind of recipe (§5.6). Not built: the
+definition row in `WiseOwl.Cobol.Editions` (§5.2), its edition elements and typed citations (§5.3), the format binding of a
+call and the row's name and description positions (§5.5), and the integer intake chosen from the position (§5.6). In their
+place stand the catalog row `IntrinsicSig`, which carries the argument rule, and the homes §2.3 lists; §7 has the steps
+that would build them.
 
 ## 1. Recommendation
 
@@ -12,78 +15,40 @@ rest code that the C# compiler checks for completeness:
 
 1. **One definition row per function, in `WiseOwl.Cobol.Editions`**, for what the standard states: the name, the
    editions, the general format (positions, classes, predicates, keywords), the type rule, the length of the returned
-   value, the value domain, what fixes the value, and the rule numbers of each edition. Four tables become one.
+   value, the value domain, what fixes the value, and the rule numbers of each edition (not built, §5.2).
 2. **One numeric profile row per numeric function, in `compiler.bound`**, for what the implementor determines: the
-   carriers the function has a body on and the shape of its value. It took the place of thirteen name sets and one dictionary (built, §5.4).
+   carriers the function has a body on and the shape of its value (built, §5.4).
 3. **One carrier law**: the decision "which carrier does this call's value arrive on" is written once, as a pure
    function in `compiler.bound`. The bind-time prediction and the renderer both call it (built, §5.4).
 4. **A function identity that is an `enum`**, and per-function code written as total `switch` expressions over it, so
-   that a new function fails the build in every layer until each has said what it does with it.
+   that a new function fails the build in every layer until each has said what it does with it (built, §5.1).
 5. **Binding procedures, emission recipes and runtime bodies stay code.** The irregular formats (12 functions) keep a
    binder each, selected by a closed format type; 69 functions keep emission code of their own.
 
-Step 1 of §7, the carrier law, stands alone. §7 also says where to stop.
 
 The strongest argument against the whole design is in §4.4: about half of the recent intrinsic defects are errors
 inside one body or one rule, which no arrangement of tables prevents.
 
-## 2. What exists, measured
-
-The tree measured is `4744e3ce04`, before steps 1 to 3. The counting scripts match string literals that equal one of the 94 function
-names, so the counts are lower bounds: a test such as `Name.StartsWith("EXCEPTION-")` is not counted.
-
-### 2.1 Size
-
-| Part | Files | Lines |
-|---|---|---|
-| Edition names (`Editions/IntrinsicFunctionNames.cs`) | 1 | 67 |
-| Binding tables and rules (`IntrinsicCatalog`, `IntrinsicArgumentRules` and its `TypeSix` part, `IntrinsicResultType`, `IntrinsicCitations`, `IntrinsicCitationConcordance`, `IntrinsicAvailability`, `Model/IntrinsicCarrierFacts`) | 8 | 4,380 |
-| Binder (`Procedure/Verbs/IntrinsicBinder.cs`) | 1 | 3,652 |
-| Bound layer (`IntrinsicCarrierRules`, `FunctionValueLane`, `NumericLaneOf`, whose call arm is the intrinsic part) | 3 | 1,079 |
-| Lowering (`IntrinsicRenderer` and its `Nodes` part, `IntrinsicCarrierBodies`, `IntrinsicBodies`, `IntrinsicNodes`, `FunctionDeviceText`) | 6 | 3,628 |
-| Runtime (`Runtime/Intrinsics/`) | 20 | 6,705 |
-| Drift tests (17 classes) | 17 | 2,800 |
-
-### 2.2 Where a function's name decided something
-
-Step 2 removed every site this section counts; the counts are the measure of what it replaced. Outside the runtime, ten files
-branched on a function's name or keyed a table by it:
-
-| Kind of site | Count |
-|---|---|
-| `case "NAME":` labels | 34 |
-| switch-expression arms on a name | 67 |
-| predicates (`Name is "X" or "Y"`, `Name == "X"`) | 60 |
-| dictionary keys, in 5 dictionaries | 171 |
-| name sets (`FrozenSet<string>`) | 10, with 101 members |
-
-By file: `IntrinsicRenderer` 119 sites (31 labels, 35 arms, 19 predicates, the 34 keys of `Binary64Bodies`);
-`IntrinsicCarrierRules` 127 (10 sets, the 16 keys of `WideWorkRules`, 10 arms and predicates); `IntrinsicArgumentRules`
-94 keys; `IntrinsicBinder` 59 (25 arms, 32 predicates, 2 labels) in 18 members; `IntrinsicCarrierBodies` 27 keys; and
-one to three each in `BoundExpr.cs` (`CurrentLocaleCategory`), `Flag85Rules`, `BooleanExpressionBinder`,
-`OperandOrder`, `NumericRenderer` and `FunctionDeviceText`. Besides these, `IntrinsicCatalog` has 94 rows,
-`IntrinsicFunctionNames` 94 names, `IntrinsicCitationConcordance` 113 rows that name a function, and
-`IntrinsicCitations` two tables of rule renumberings covering 14 and 6 functions.
-
-With the runtime's messages the name literals number 1,027 in 46 files.
+## 2. What exists
 
 ### 2.3 Every kind of per-function fact, and where it is stated
 
 | Fact | Stated in | Form |
 |---|---|---|
-| The name is a function of an edition | `IntrinsicFunctionNames` (four lists) | data |
+| The name is a function of an edition | `IntrinsicFunctionNames` (one row per function: its name and the edition that introduced it) | data |
 | Type, arity, fold or runtime, domain, device form, length, value source | `IntrinsicCatalog` (`IntrinsicSig`) | data |
 | Argument classes, predicates, cross rule | `IntrinsicCatalog` (`IntrinsicSig.Arguments`: an `ArgSchema`, or `Unscreened` with its reason) | data |
 | Type rule of an argument-dependent function | `IntrinsicSig.Result`, `IntrinsicResultType.Resolve`, and `BindConvert` for CONVERT | data and code |
-| Keyword phrases, name arguments, folds | 12 bespoke binders in `IntrinsicBinder`, entered by name tests in `BindFunctionResult` | code |
+| Keyword phrases, name arguments, folds | 11 format binders, selected by `IntrinsicCallBinder` (`BindByItsOwnFormat`; the ALGEBRAIC functions by their fold) | code |
+| The phrase words no lexer token spells | `FunctionPhraseWords`, and the format binder that reads them | data and code |
 | What a phrase or a rule left on the call | 24 init-only properties of `BoundIntrinsicCall` (`TrimMode`, `FindLast`, `SubstituteModes`, `LengthInBytes`, …) | fields any call can carry |
-| Edition differences inside a function | `ConstructRegistry` rows, `DialectBehaviors`, `ArgPredicate.Since`, `IntrinsicSig.ArgumentsIntroducedBy`, and direct comparisons of the dialect level in the binder | five mechanisms |
+| Edition differences inside a function | `ConstructRegistry` rows, `DialectBehaviors`, `ArgPredicate.Since`, `IntrinsicSig.ArgumentsIntroducedBy`, and `EditionInfo.TrimNamesItsCharacters` | five mechanisms |
 | The rule number at each edition | a 2023 citation in a string, translated by a regular expression through `IntrinsicCitationConcordance` and the two renumbering tables | data and text |
 | Which carriers a function has, and its value's shape | `NumericProfile` (§5.4) | data, one row |
 | Which carrier a call takes | `FunctionCarrierLaw.Decide` (§5.4) | code, once |
 | The body on each carrier, and the body of a function of characters | `FunctionRecipe` (§5.6) | one table |
-| The runtime member | `IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody` (224 `nameof` constants) | checked by the build |
-| The DISPLAY form of the value | `IntrinsicSig.DeviceForm`, and `FunctionDeviceText` (MEAN by name) | data and code |
+| The runtime member | `IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody` (`nameof` constants) | checked by the build |
+| The DISPLAY form of the value | `IntrinsicSig.DeviceForm`, and `FunctionDeviceText` (MEAN and MEDIAN by their `IntrinsicFunction`) | data and code |
 
 ### 2.4 Facts stated in more than one place, and what forces agreement
 
@@ -95,15 +60,15 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 | The carriers a function has a body on | `NumericProfile.Columns`; the bodies of its `NumericRecipe` | `FunctionRecipe.Checked`, when the recipe table is built |
 | "A binary64 argument makes the call a binary64" | `CarrierColumns.Binary64` | `IntrinsicFloatLaneArgumentRunDriftTests`: only a function whose every argument position is numeric declares the column |
 | An argument position is an integer position | the schema; `IntrinsicCarrierFacts.IntegerPositions`; the choice of `IntArg`, `IntArgWide` or `IntArgWideSaturating` in each emission arm | nothing for the third |
-| The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory` | nothing |
-| A phrase a function accepts | the bespoke binder; the message of a refused word | nothing |
-| Which operand forms a position admits | the binder's screen; the renderer's intake for that position | nothing; the renderer has 8 run-time "loud" backstops for a form it has no arm for |
+| The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory`, both from one `IntrinsicType` | `IntrinsicResultTypeTableTests` |
+| A phrase a function accepts | the format binder; `FunctionPhraseWords` | nothing |
+| Which operand forms a position admits | the binder's screen; the renderer's intake for that position | nothing; the renderer has run-time "loud" backstops for a form it has no arm for |
 | The receiver's context | `ReceiverContext` (lowering) and `LaneContext` (bound) | `AssertLane` |
 
-Of the 17 drift tests, 8 hold a table to the text of the standard and 9 hold one part of the compiler to another.
+Some of the intrinsic drift tests hold a table to the text of the standard, others hold one part of the compiler to another.
 The first kind is the specification check and stays. The second kind exists because a fact has two homes.
 
-## 3. Twelve defects, by structural cause
+## 3. Thirteen defects, by structural cause
 
 "Impossible" means the defect cannot be written. "Build" means the C# build or the compiler's type initialization
 fails. "Test" means a test this design makes cheap to write would fail. "Not affected" means the design changes
@@ -112,9 +77,9 @@ nothing about it.
 | Note | Structural cause | Under this design |
 |---|---|---|
 | PB7997: a refused phrase word was told the function takes no phrase, and the clause named was a placeholder | The phrases of a function exist only as code in its binder, so the shared message had no data to read | Impossible: the format row lists the keywords and the format's clause, and the message reads them |
-| PB4125 (open): CONVERT's call has type Alphanumeric beside category National | Two type fields on one node, filled by two resolvers | Impossible: one resolved type; the category is derived from it |
+| PB4125: CONVERT's call had type Alphanumeric beside category National | Two type fields on one node, filled by two resolvers | Impossible: one resolved type; the category is derived from it |
 | PB8142, the argument half: MOD, REM, MAX, MIN, ORD-MAX of an unsigned 16-byte item ended the run | For an argument the Int128 carrier cannot hold, the cascade fell through to the arm that narrows it | Test: the law's unit test gives every profile every argument carrier, the unsigned 16-byte one among them, and requires a column that holds it (§5.4) |
-| FACTORIAL in the merge of this week: two branches changed its intake and its exact body | Its facts are in five files, so two correct changes did not meet in text | Build or merge: the row and the recipe are each one place |
+| FACTORIAL: two branches changed its intake and its exact body, and the merge of them was wrong | Its facts were in five files, so two correct changes did not meet in text | Build or merge: the row and the recipe are each one place |
 | PB7986, second half: a numeric literal as CONVERT's argument-1 compiled and ended the run | The binder admitted an operand form the renderer's arm had no intake for | Test: the format row states the forms a position admits, so one sweep compiles every function with every admitted form on three back ends |
 | PB7918: an integer argument past 64 bits was read as 0 | Each emission arm chooses its integer intake by hand | Test: the intake follows from the position's declared domain, and the same sweep sends a value past each width |
 | PB7988: `CONCAT (SPACE N)` was alphanumeric | The type rule read argument-1 where the rule reads the list (§2023:15.18.3 AR2); the renderer decided separately how a figurative constant reads beside a national argument | The first half is not affected (a rule misread in one place). The second is impossible: the call carries the resolved class of its argument list and the renderer reads it |
@@ -122,7 +87,7 @@ nothing about it.
 | PB7955: FACTORIAL under standard-decimal arithmetic multiplied upward | An error inside one runtime body | Not affected |
 | PB7989: a pointer argument drew two messages | An error in the order of two screens in one type | Not affected |
 | PB7996: `LENGTH (ALL "abc")` refused when FUNCTION is omitted | The list after a name was parsed as subscripts | Not affected (front end) |
-| PB8006: MOVE of a function to a floating-point receiver stored another value than COMPUTE | The MOVE's sender context did not say its receiver is floating-point, nor did the context of a set of resultants with a floating-point one in it; the bound twin of the context says the same | Not affected. The two context types are outside this design (§8, risk 3) |
+| PB8006: MOVE of a function to a floating-point receiver stored another value than COMPUTE | The MOVE's sender context did not say its receiver is floating-point, nor did the context of a set of resultants with a floating-point one in it; the bound twin of the context says the same | Not affected. The two context types are outside this design (§8, the two contexts) |
 | PB8001 and PB8143: a value evaluated once lost digits | The value was held in an item with a PICTURE; two branches built two mechanisms for it | Not affected. `BoundHeldValue` is the one mechanism |
 
 Totals over the 13 rows: impossible 2, build or merge 1, test 3, half-and-half 1, not affected 6.
@@ -150,21 +115,21 @@ arm. It leaves:
   conditions;
 - membership of a set, which no compiler checks (`FrozenSet<IntrinsicFunction>` is as silent as `FrozenSet<string>`);
 - five ways to state an edition difference;
-- the 9 drift tests that hold one part of the compiler to another.
+- the drift tests that hold one part of the compiler to another.
 
 ### 4.3 The recommendation, restated against the two
 
 Take all of §4.2, merge the tables that are data (§5.2, §5.3), write the cascade once (§5.4), and take from §4.1 only
 the part that is declarative in the standard itself: the format row.
 
-### 4.4 The case against doing more than the first step
+### 4.4 The case against the steps not built
 
 Six of the thirteen defects of §3 are unaffected, and those six are the usual kind in this subsystem: the value of
 one function on one carrier in one arithmetic mode. Their cost is in `NumericRenderer`, the runtime and the receiver
 contexts. The existing drift tests already catch most disagreements between tables before a user does. Steps 4 to 7
-of §7 move about 5,000 lines in the most defect-dense binder for a gain that is mainly in the cost of the next
+of §7 rewrite the most defect-dense binders for a gain that is mainly in the cost of the next
 function and the next edition, and the standard adds functions about once a decade. If the measure is wrong answers
-fixed this quarter, steps 1 to 3 pay and the rest waits.
+fixed, what is built pays and the rest waits.
 
 ## 5. Target
 
@@ -205,7 +170,7 @@ The per-function code takes one of three forms:
   a total switch here would repeat it.
 - **A predicate** names members of the enum.
 
-### 5.2 The definition: what the standard states
+### 5.2 The definition: what the standard states (not built)
 
 ```csharp
 namespace WiseOwl.Cobol.Editions.Intrinsics;
@@ -262,9 +227,9 @@ no binding knowledge and names no type of the compiler, which is why it can stan
 `ArgClass`, `ArgPredicate`, `CrossArgRule`, `IntrinsicType`, `IntrinsicResultLength`, `IntrinsicValueSource` and
 `IntrinsicDomain` move with it unchanged. The operand-class law (`ClassOf`, `CandidateClasses`, `SameClass`, the
 type 6 classifier) serves every statement binder; it is `OperandClass`, `OperandUsage` and `TypeSixClassifier`, not part of
-this design, and stays in binding.
+this design, and stays in `compiler.bound` (`Binding/Bound/Rules`).
 
-### 5.3 Edition differences and citations
+### 5.3 Edition differences and citations (not built)
 
 A function is the same row at every edition. What differs is an element of the row, and each such element names the
 entry of the edition framework that governs it:
@@ -344,8 +309,8 @@ choice inside the exact family alone, so a reader with no statement (the type 6 
 An infinity is not a carrier: it is a value of the exact form and of the SDIDI (`CobolExact`, `CobolDec`), and
 the law does not read it.
 
-`FunctionCarrierLawTests` checks these properties over every numeric function of the catalog, every combination of 15 argument
-states up to three arguments (the unsigned 16-byte item among them) and four receivers, without compiling a program:
+`FunctionCarrierLawTests` checks these properties over every numeric function of the catalog, every combination of its argument
+states up to three arguments (the unsigned 16-byte item among them), without compiling a program:
 
 - the invariant, and the agreement on binary64;
 - `Decide` returns only a column the function declares, and each declared column is returned for some arguments;
@@ -382,6 +347,8 @@ text and follows from no shape.
 
 ### 5.5 Binding
 
+What a function's phrases left on the call, as a closed type (not built):
+
 ```csharp
 /// <summary>What a function's phrases and names left on the call. Closed, one leaf per format that has any.</summary>
 public closed record FormatBinding;
@@ -403,15 +370,16 @@ public sealed record BoundIntrinsicCall(
 The 24 optional properties of today's node become leaves of `FormatBinding`, so a TRIM mode cannot be set on a call
 of SUM and the TRIM recipe receives a `TrimBinding`.
 
-The binder is one type per question (built; `DESIGN-architecture-review.md` §8.3 (5) lists them):
+The binder is one type per question (built; `DESIGN-architecture-review.md` §8.3 (5) lists them), and not one per family of
+functions: a function's format, not its family, decides how it binds.
 
 - `IntrinsicBinder`: what a function-identifier is (the keyword-omitted routing, the argument list of
   §2023:8.4.3.2.3, reference modification of the value, the window refusal, user functions and function pointers);
 - `IntrinsicArgumentBinder` and `IntrinsicCallTail`: how one written argument becomes an operand, and what every call ends in
   (arity, class screen, predicates, cross rule, type, node);
 - `IntrinsicCallBinder`: binds any function whose format is a list of operands from its row, and gives any other to its format
-  binder. The target is that it reads each position's `Evaluation` (a value, a description, or a name of the stated name class);
-- one format binder for each function whose format is `Phrased` or whose value is folded (§6.10), which reads the
+  binder. Not built: that it reads each position's `Evaluation` (a value, a description, or a name of the stated name class);
+- one format binder for each format that has phrase words or names, or whose value is folded (§6.10), which reads the
   words and hands its operands to the same tail; `LengthBinder` holds the length of a description, which LENGTH and
   BYTE-LENGTH share with the width of an operand (`OperandWidth`).
 
@@ -427,7 +395,7 @@ internal delegate EmitExpr TextBody(TextFunctionRenderer renderer, BoundIntrinsi
 internal closed record FunctionRecipe;
 /// <summary>A numeric function: one body per carrier its profile declares.</summary>
 internal sealed record NumericRecipe : FunctionRecipe
-{   ScaledBody? Scaled; string? Wide; string? WholeAligned; string? ExactUnary; SdidiBody? NativeSdidi; SdidiBody? StandardSdidi;
+{   ScaledBody? Scaled; RuntimeBody? Wide; RuntimeBody? WholeAligned; RuntimeBody? ExactUnary; SdidiBody? NativeSdidi; SdidiBody? StandardSdidi;
     ExpressionBody? StandardExpression; Binary64Body? Binary64; TextBody? OfCharacters; }
 internal sealed record CharacterRecipe(TextBody Value) : FunctionRecipe;
 internal sealed record FoldedRecipe : FunctionRecipe;    // the binder folds every call; nothing reaches lowering
@@ -441,6 +409,7 @@ bodies are not the columns of the function's profile, when the table is built. A
 not touched.
 
 **The renderers (built).** `IntrinsicRenderer` dispatches and renders no function itself: the recipe and the `CarrierChoice` name the renderer.
+There is one per kind of recipe, not one per family of functions.
 
 | Type | Owns |
 |---|---|
@@ -456,8 +425,8 @@ not touched.
 A renderer takes the ones it needs by constructor; none holds `IntrinsicRenderer`. A function argument that is itself a function of characters renders
 through `NumericRenderer.Intrinsics`, the one dispatch of the unit.
 
-The integer intake of a position (`IntArg`, `IntArgWide`, `IntArgWideSaturating`) is chosen from `Position.Integer`
-by one function, not in each arm.
+Not built: one function that chooses the integer intake of a position (`IntArg`, `IntArgWide`, `IntArgWideSaturating`) from
+`Position.Integer`. Each arm names its own.
 
 ### 5.7 Layers and dependency direction
 
@@ -469,8 +438,9 @@ by one function, not in each arm.
 | `lowering` | `FunctionRecipe` and its table, the renderers of §5.6, `FunctionDeviceText`, the `nameof` body constants | the definition, the profile, the law |
 | `runtime` | the bodies | nothing of the compiler |
 
-Each layer reads only layers above it in this table. `IntrinsicCarrierFacts` exists today because the bound layer may
-not read the binder's catalog; with the definition in `Editions` it is deleted and the bound layer reads the row.
+Each layer reads only layers above it in this table. The definition, `RuleRef` and `FormatBinding` are not built: the catalog row
+(`IntrinsicSig`), its argument rules and its citations are in `compiler.bound` (`Binding/Bound/Rules`). With the definition in
+`Editions`, `IntrinsicCarrierFacts` is deleted and the bound layer reads the row.
 
 ### 5.8 Written by hand, derived, generated
 
@@ -480,7 +450,7 @@ binder serves. Generated by a build step: nothing. The row is C# because its par
 checks (`Constructs.…`, closed records, `nameof`); a JSON source would need a schema and a generator to give the same
 rows with weaker checks, and there is no reader of it outside C#.
 
-### 5.9 What is deleted
+### 5.9 What the steps not built delete
 
 `IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, the 24 properties of the call node, the citation regular
 expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Each goes in the step that
@@ -489,20 +459,9 @@ removes the second home of the fact it guards. Three that carry "drift" in their
 `IntrinsicFloatLaneArgumentRunDriftTests` compiles a program per function, and `FunctionValueLaneDriftTests` holds the work bound's values at the
 77-digit boundary. The tests that read the standard's text stay.
 
-### 5.10 Earlier decisions
-
-| Decision | In | This design |
-|---|---|---|
-| The catalog becomes `intrinsics.json` generating `IntrinsicCatalog.g.cs`; the argument schema joins the JSON row | `DESIGN-architecture-review.md` §8.3 (5) and the `IntrinsicArgumentRules` row of its table | Replaced: one hand-written C# row (§5.8), which carries the argument schema already; it moves to `Editions`. The content of the row is as decided there: arity, domain, windows, argument schema |
-| One binder per family (`DateTimeIntrinsicBinder`, …) behind `IIntrinsicFamilyBinder` | the same, (5) | Replaced: one positional binder and one binder per irregular format (§5.5, built). A family is not what decides how a function binds; its format is |
-| One renderer per family behind `IIntrinsicFamilyRenderer` | the same, the `IntrinsicRenderer` row | Replaced: one renderer per kind of recipe (§5.6) |
-| The row names no runtime member; lowering names bodies through `nameof` constants | the same, (5) | Kept |
-| Runtime types per family, both arms of a function adjacent | the same, (3); `DESIGN-runtime-library.md` §2.7 | Kept, not designed further here |
-| The closed carrier's cases are the bound layer's `NumericLane`; `FunctionValueLane` has no second walk | the same, §8.5 | Extended: the function-level decision also has one statement (§5.4) |
-| The rule families an emitter reads move to `compiler.bound` | the register | Narrowed for intrinsics: the definition moves to `Editions`, the profile and the law are in `compiler.bound`; nothing of the intrinsic family is left for PB2405 to move |
-| The edition window of a function is the registry's kind of window | `DESIGN-edition-framework.md` §2.5 | Kept and extended to elements of a function (§5.3) |
-
 ## 6. The hard functions, worked
+
+The definition rows below are those of §5.2, which are not built. The profile rows are the code's (`NumericProfiles`).
 
 ### 6.1 MAX: a selecting function
 
@@ -554,7 +513,7 @@ IntrinsicFunction.Length => new(Length, "LENGTH", Since1989,
 ```
 
 `Evaluation.Description` is what the operand-order pass, the type 6 classifier and the held-value mechanism ask
-before they evaluate an argument; today each knows LENGTH by name or by the device form. The value is the length of
+before they evaluate an argument; today each knows LENGTH by its `IntrinsicFunction` or by the device form. The value is the length of
 the description, or, for an item with OCCURS DEPENDING, a length computed at run time "in accordance with the rules
 of the OCCURS clause for a sending data item" (§2023:15.50.4 RV4b). LENGTH and BYTE-LENGTH share one format binder,
 which folds or builds a `LengthBinding`. They use the hatch.
@@ -583,8 +542,8 @@ Its facts are these two rows, one recipe and the bodies.
 
 "In each case, subsequent references without specifying argument-1 return the next number in the current sequence"
 (§2023:15.75.3 AR5). The row is `Positional` with one optional integer position and `ValueSource.RunUnitState`. That
-column is what the type 6 classifier (`SameTerm`) and the operand-order pass read, so `OperandOrder`'s test of the name
-RANDOM becomes a read of the column. The state itself is the run unit's (`RandomSequence`), a runtime matter.
+column (`IntrinsicSig.ValueSource`) is what the type 6 classifier (`SameTerm`) reads; `BoundIntrinsicCall.HasEffect`, by which a
+statement evaluates the call once, names RANDOM itself. The state is the run unit's (`RandomSequence`), a runtime matter.
 
 ### 6.6 INTEGER-OF-DATE: a domain that depends on the edition
 
@@ -597,8 +556,8 @@ new(ArgClass.Integer, Ar(IntegerOfDate, 1),
 ```
 
 `definition.At(edition)` resolves the behavior to a `bool`; the binder puts no flag on the node, and the recipe
-passes the resolved domain to the body. The compiler in the tree gives 3067672 for `INTEGER-OF-DATE (100000101)` at
-`--std 85` and 0 at 2002 and 2023, on all three back ends, which is what the two texts require.
+passes the resolved domain to the body; today the binder sets `BoundIntrinsicCall.IntegerDateFormUnbounded` from the same behavior.
+The compiler gives 3067672 for `INTEGER-OF-DATE (100000101)` at `--std 85` and 0 at 2002 and 2023, which is what the two texts require.
 
 ### 6.7 LOCALE-COMPARE: a locale
 
@@ -635,7 +594,7 @@ IntrinsicFunction.Trim => new(Trim, "TRIM", Since2014,
 ```
 
 At `--std 2014` the row in force has no repeated position, so argument-2 is refused by the registry with the
-construct's message; the binder's comparison of the dialect level with 2023 is deleted. `Ar(Trim, 2, in2014: Absent)`
+construct's message; today `TrimBinder` asks `EditionInfo.TrimNamesItsCharacters`. `Ar(Trim, 2, in2014: Absent)`
 is the renumbering table's entry for TRIM, in the row.
 
 ### 6.10 The escape hatch, counted
@@ -647,34 +606,27 @@ name position (the four LOCALE functions, STANDARD-COMPARE, EXCEPTION-FILE and E
 locale phrase (UPPER-CASE and LOWER-CASE). Whether those two bind from a row with one phrase word is the first thing
 step 5 has to show.
 
-Emission code of its own (a `ValueBody` or a `NumberBody` in the recipe): 69 functions, the 31 that return characters or bits and the 38 with
+Emission code of its own (a `ScaledBody` or a `TextBody` in the recipe): 69 functions, the 31 that return characters or bits and the 38 with
 an Int128 body, several of which call a method they share (`PairScaled`, `SelectionScaled`, `AlignedScaled`, `TestDate`, …). The bodies of the
 other 22 numeric functions are named in the row (E, PI, EXP and EXP10 have a standard-mode expression besides). 3 functions are folded in
 every call.
 
-## 7. Migration
+## 7. The steps not built
 
-Each step is one pull request on the branch of this chunk. "Neutral" means `python scripts/arch/compare_oracle.py`
-reports no difference in the emitted trees and diagnostics of the conformance population, and the changed cases pass
-on the C#, cecil and srm back ends in Debug and Release. Sizes are lines touched, counted from the files of §2.
+"Neutral" means `python scripts/arch/compare_oracle.py` reports no difference in the emitted trees and diagnostics of the
+conformance population, and the changed cases pass on the C#, cecil and srm back ends in Debug and Release.
 
-| # | Step | Behavior | Files | Lines | Model |
-|---|---|---|---|---|---|
-| 1 | **The carrier law. Built** (§5.4). `FunctionValueLane.Of` and `IntrinsicRenderer.CarrierOf` call it; the name sets feed it | Neutral, and fixes PB8310, PB8311 and PB8312 | 9 | 1,100 | Opus |
-| 2 | **The identity. Built** (§5.1). Every set, dictionary, label, arm and predicate of §2.2 is keyed by `IntrinsicFunction` | Neutral | 27 | 2,000 | Opus |
-| 3 | **The profile and the recipe table. Built** (§5.4, §5.6). The derivation of every name set from its row was compared with the set before the set was deleted | Neutral | 30 | 3,000 | Opus |
-| 4 | **The definition row.** Add `FunctionDefinition` in `Editions`; move the catalog rows, the names and the argument schemas into it, proved row by row equal to the old tables before they are deleted. One resolved type on the call. Delete `IntrinsicCarrierFacts` | Neutral, and fixes PB4125 | 18 | 2,300 | Opus for the types and ten rows, Sonnet for the other 84 |
-| 5 | **Binding from the format.** `Evaluation` and name positions in the positional binder; `FormatBinding` in place of the node's properties; the binder split of §5.5; edition elements through the registry (TRIM's argument-2 gets a construct row). The sweep test of §3 (every function, every admitted operand form, three back ends) | Neutral in output; the wording of a refusal changes only where its note says so (PB7997's message reads the row) | 14 | 3,200 | Opus |
-| 6 | **Typed citations.** `RuleRef` at the 99 call sites of `IntrinsicCitations`; delete the regular expressions and the renumbering tables | Neutral (the diagnostics of the oracle are the proof) | 6 | 900 | Sonnet |
-| 7 | **The renderer split. Built** (§5.6): one renderer per kind of recipe. The integer intake chosen from the position is not: an arm still names `IntArg`, `IntArgWide` or `IntArgWideSaturating` | Neutral | 12 | 2,500 moved | Opus |
+| # | Step | Behavior |
+|---|---|---|
+| 4 | **The definition row.** Add `FunctionDefinition` in `Editions`; move the catalog rows, the names and the argument schemas into it, proved row by row equal to the old tables before they are deleted. Delete `IntrinsicCarrierFacts` | Neutral |
+| 5 | **Binding from the format.** `Evaluation` and name positions in `IntrinsicCallBinder`; `FormatBinding` in place of the node's properties; edition elements through the registry (TRIM's argument-2 gets a construct row). The sweep test of §3 (every function, every admitted operand form, three back ends) | Neutral |
+| 6 | **Typed citations.** `RuleRef` at the call sites of `IntrinsicCitations`; delete the regular expressions and the renumbering tables | Neutral (the diagnostics of the oracle are the proof) |
+| 7 | **The integer intake** chosen from the position's domain (§5.6) | Neutral |
 
-Order: 1, 2, 3, then 4, then 5; 6 and 7 are independent of each other and follow 4 and 3.
+Order: 4, then 5; 6 and 7 are independent of each other and follow 4.
 
-**Step 1 stands alone.** It removed the one duplication that was behavior and not data, and it is the place the open lane
-defects are debugged.
-
-**Stop after step 3** if the aim is the carrier class of defects only: after it, a numeric function's carriers are
-one row, one recipe and one law, checked when the tables are built.
+**The structure stands without them**: a numeric function's carriers are one row, one recipe and one law, checked when the
+tables are built.
 
 **Stop after step 4** if step 5's first slice shows that more than about 15 functions need a format binder, or that
 the positional binder needs a callback per function to stay neutral. The definition row is then still the single
@@ -684,32 +636,21 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
 
 ## 8. Risks, and what would show the design wrong
 
-1. **The law may not be pure.** Settled by step 1: every arm is decided from the profile, the arguments' carriers, the
-   arithmetic mode and the receiver's headroom.
-2. **Prediction and rendering may differ beyond the exact family.** Settled by step 1: the family is decided from
-   `ArgumentCarrier.Lane`, which both callers hold.
-3. **The two contexts.** `ReceiverContext` and `LaneContext` stay two types that must say the same thing.
-   This design does not unify them; it belongs to the numeric lanes. If most lane defects after step 1 are context
+1. **The two contexts.** `ReceiverContext` and `LaneContext` stay two types that must say the same thing.
+   This design does not unify them; it belongs to the numeric lanes. If most lane defects are context
    disagreements, the next design to write is that one, not steps 4 to 7 of this.
-4. **A derivation may not equal its set.** Settled by step 3: every name set is a function of `Shape` and `Columns` but one, the
-   functions whose argument ARITHMETIC IS STANDARD does not round, which is the column `StandardArgument`.
-5. **`Editions` grows.** The definition table brings about 600 lines and eight small types into the lowest assembly.
+2. **`Editions` grows.** The definition table brings about 600 lines and eight small types into the lowest assembly.
    If a row needs a type of the compiler (a `PicCategory`, a bound node), it has been given binding knowledge and the
    fact belongs in a binder.
-6. **Step 5 is the largest and the least certain.** It rewrites the entry of a 3,652-line binder. Its neutrality
+3. **Step 5 is the largest and the least certain.** It rewrites every format binder. Its neutrality
    rests on the oracle's diagnostics, so a refusal the conformance population never provokes is unguarded; the sweep
    test of that step is written first.
-7. **Evidence against the whole design.** Classify the next twenty intrinsic defects as §3 does. If fewer than five
+4. **Evidence against the steps not built.** Classify the next twenty intrinsic defects as §3 does. If fewer than five
    fall under "impossible", "build" or "test", the structure was not the cause and the remaining steps should not be
    done.
 
 ## 9. Not checked
 
-- Steps 4 to 7 were not prototyped.
-- The counts of §2.2 come from pattern matching on string literals, not from the compiler's syntax trees.
-- The split of the drift tests into 8 and 9 is from which files each test reads, not from reading each test.
-- The 12 functions that keep a format binder were counted from the present binders;
-  no row was written out for the other 82 functions.
-- `DESIGN-locale-facility.md`, `docs/INTRINSICS_DESIGN.md` and the runtime bodies were not read for this design.
-- Three probe programs were run (a 48-digit FACTORIAL through 18 functions; index arguments at `--std 85`; the integer
-  date form at three editions and three back ends). They found no wrong answer and no illegal acceptance.
+- Steps 4 to 7 are not prototyped.
+- The 12 functions that keep a format binder are counted from the present binders;
+  no definition row is written out for the other 82 functions.

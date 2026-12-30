@@ -814,15 +814,15 @@ def self_test() -> int:
                 return None
 
         expect("a tree with no release has no compiler, whatever else it holds", found() is None)
-        (tree / "release" / "Debug" / "latest").write_text("release/Debug/b\n", encoding="utf-8")
+        (tree / "release" / "Debug" / "latest").write_text("release/Debug/b\n", encoding="utf-8", newline="\n")
         expect("the compiler is the one `latest` names", found() == tree / "release" / "Debug" / "b" / "cobol")
-        (tree / "release" / "Debug" / "latest").write_text("release/Debug/c\n", encoding="utf-8")
+        (tree / "release" / "Debug" / "latest").write_text("release/Debug/c\n", encoding="utf-8", newline="\n")
         expect("a `latest` that names no release is refused, never another release taken", found() is None)
         output = tree / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug" / "net11.0" / "cobol"
         expect("the compiler in the output of a tree that releases elsewhere may not be started", build_output_problem(str(output)) is not None)
         expect("a released compiler, and a command on PATH, may be started",
                build_output_problem(str(tree / "release" / "Debug" / "b" / "cobol")) is None and build_output_problem("cobol") is None)
-        (tree / "release" / "Debug" / "latest").write_text("src/WiseOwl.Cobol.Cli/bin/Debug/net11.0\n", encoding="utf-8")
+        (tree / "release" / "Debug" / "latest").write_text("src/WiseOwl.Cobol.Cli/bin/Debug/net11.0\n", encoding="utf-8", newline="\n")
         expect("the output may be started where it is itself the release (a CI job, which builds once)", build_output_problem(str(output)) is None)
     images = {"CI_LINUX_IMAGE": "ubuntu-26.04", "CI_WINDOWS_IMAGE": "windows-2025-vs2026"}
     good = "\n".join([BEGIN, *(f"{t.key}=1.2.3" for t in TOOLS), *(f"{k}=x" for k in OTHER_KEYS), END]) + "\n"

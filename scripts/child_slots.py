@@ -451,7 +451,6 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
-    ensure_utf8()
     if argv[:1] == ["--self-test"]:
         return self_test()
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -467,4 +466,5 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    ensure_utf8()
     sys.exit(main(sys.argv[1:]))
