@@ -88,18 +88,6 @@ public static partial class DiagnosticCatalog
         "ISO §2023:11.10.3 SR4",
         Rule1985: "§1985:X.3.1.3 SR3");
 
-    /// <summary>COBOL1505: a REPOSITORY function with no earlier definition or prototype in the compilation group (§2023:12.3.8.4 GR11).</summary>
-    public static readonly DiagnosticDescriptor UserFunctionPrototypeUnresolved = new(
-        "COBOL1505", "user-function-prototype-unresolved", DiagnosticSeverity.Error,
-        "A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a "
-        + "FUNCTION-ID definition specified before the source element nor a function prototype for it (§2023:12.3.8.4 GR11), so "
-        + "the activation has no signature to bind to.",
-        "ISO §2023:11.5 / §2023:12.3.8.3 SR10 / §2023:8.4.3.2.4 GR4"
-        + " / §2023:12.3.8.4 GR11",
-        No1985Rule: "User-defined functions (FUNCTION-ID, a function prototype, a REPOSITORY function-specifier) are not in ANSI "
-        + "X3.23-1985, whose FUNCTION reference is to an intrinsic function alone, so there is no 1985 rule to cite "
-        + "(the facility begins in COBOL-2002).");
-
     // The OPTIONS INITIALIZE clause's one syntax rule. "hexadecimal-alphanumeric literal" is a
     // defined term, not loose wording for "alphanumeric or hex": §2023:8.3.3.2.2 gives the alphanumeric literal exactly
     // two formats, format 1 `"…"` / `'…'` and format 2 `X"…"` / `X'…'`, and "hexadecimal-alphanumeric" names

@@ -99,13 +99,6 @@ public static partial class DiagnosticCatalog
         "ISO §2023:4.2.12/§2023:4.2.13, ann. §2023:F.2; §2023:8.8.1.4; §2023:11.9.5",
         Rule1985: "§1985:I.1.5.2.3");
 
-    /// <summary>COBOL1503: intrinsic function removed.</summary>
-    public static readonly DiagnosticDescriptor IntrinsicFunctionRemoved = new(
-        "COBOL1503", "intrinsic-function-removed", DiagnosticSeverity.Error,
-        "An intrinsic function is used at an edition that removed it (ISO §15; Annex E). The function is available at the "
-        + "earlier editions and under --permissive.",
-        "ISO §15; Annex E");
-
     /// <summary>COBOL1504: intrinsic function form invalid.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionFormInvalid = new(
         "COBOL1504", "intrinsic-function-form-invalid", DiagnosticSeverity.Error,

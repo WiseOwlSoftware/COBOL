@@ -184,9 +184,10 @@ row's `IntroducedIn`/`RemovedIn`/`ObsoleteIn`/`ArchaicIn` columns are its `Editi
 whose `StatusAt` is the one availability rule and whose `VerdictAt(edition, codes, construct, display)` is the one report
 verdict: the availability, the severity `EditionSeverityPolicy.For` dictates, the code the catalog passes for that
 availability (`EditionGateCodes`), and the edition flag. `ConstructRegistry.VerdictAt` passes the row's codes; the
-intrinsic-function catalog (`IntrinsicSig.Window`, the D8 window, codes COBOL1502/COBOL1503) and the exception-name catalog
-(`EcInfo.IntroducedIn`, COBOL0878, through `ExceptionNameRule.Window`) pass theirs. So a removed intrinsic function is an error
-strict and a warning under `--permissive`, as a removed construct is, and a fourth windowed catalog writes no fourth
+intrinsic-function catalog (`IntrinsicSig.Window`, the D8 window, code COBOL1502) and the exception-name catalog
+(`EcInfo.IntroducedIn`, COBOL0878, through `ExceptionNameRule.Window`) pass theirs, and a catalog no edition has removed an
+element of states no code for one. So a removed element is an error
+strict and a warning under `--permissive`, whichever catalog holds it, and a fourth windowed catalog writes no fourth
 comparison.
 
 ### 2.6 Generate the registry FROM `constructs/` (fixes P7 — one source, auto-checked)
