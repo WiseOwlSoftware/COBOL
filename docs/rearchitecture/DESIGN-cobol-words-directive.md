@@ -1,12 +1,11 @@
 # DESIGN — the `>>COBOL-WORDS` directive (ISO/IEC 1989:2023 §2023:7.3.10)
 
-> **STATUS: IMPLEMENTED (all four increments A–D landed).** Subsystem deep-dive for the
+> **STATUS: IMPLEMENTED.** Subsystem deep-dive for the
 > `>>COBOL-WORDS` compiler directive (ISO §2023:7.3.10; Annex D.12; Annex E.3.3 item 12). Design SSOT for this
-> subsystem; the plan (`REARCHITECTURE_PLAN.md` §0) points here. All four options (EQUATE/UNDEFINE/SUBSTITUTE/RESERVE) are fully
-> supported for reserved, context-sensitive, AND intrinsic-function words, with SR1–SR5 enforced; the token
-> rewriter + composed `ReservedWordSet` + the map-aware lexer + the binder intrinsic-synonym resolution are all
-> in place. The keyword-omitted intrinsic-synonym `name(args)` form (§6 hazard 2) is the one documented narrow
-> advisory (the `FUNCTION synonym(args)` form is the faithful path).
+> subsystem. All four options (EQUATE/UNDEFINE/SUBSTITUTE/RESERVE) are fully
+> supported for reserved, context-sensitive, AND intrinsic-function words, with SR1–SR5 enforced, through the token
+> rewriter + composed `ReservedWordSet` + the map-aware lexer + the binder intrinsic-synonym resolution. An
+> intrinsic synonym is accepted in both forms, `FUNCTION synonym(args)` and the keyword-omitted `synonym(args)`.
 
 ## §1 What `>>COBOL-WORDS` is
 
@@ -56,21 +55,18 @@ of **at most one** `>>COBOL-WORDS` directive in the group (SR5).
 
 The compiler uses a **static, generated ANTLR lexer**: reserved and context-sensitive words are fixed token
 types (`MOVE : 'MOVE'`, `caseInsensitive=true`), and intrinsic-function-names reach the parser as `IDENTIFIER`
-after `FUNCTION` (except nine reserved-word collisions listed explicitly in the `functionName` rule). Two prior
-scouts concluded EQUATE was doable as pre-lex text substitution but SUBSTITUTE / general UNDEFINE were "not
-faithfully implementable on the static lexer" and proposed a not-supported warning.
+after `FUNCTION` (except nine reserved-word collisions listed explicitly in the `intrinsicKeywordName` rule).
 
-**The owner superseded that (plan §0): "ONE runtime override layer = `CobolWordsMap` → token retype +
+**Owner decision: "ONE runtime override layer = `CobolWordsMap` → token retype +
 composed `ReservedWordSet`; never regen the grammar per group."** A token retype is **strictly more capable** than
 text substitution and faithfully realizes all four options **without** per-group grammar regeneration.
 
 ⛔ **The retype is applied BY THE LEXER, to each token as it is emitted, not by a pass over the
-filled stream.** It started life as a post-lex pass (the `ZeroTokenRewriter` pattern), and that could reach none of
+filled stream.** A post-lex pass (the `ZeroTokenRewriter` pattern) can reach none of
 the decisions the lexer takes from a keyword and freezes at lex time: PIC's switch to PICMODE, the FUNCTION
-argument region, the SUBSCRIPT trigger. A synonym of PIC/PICTURE never entered PICMODE; a synonym of FUNCTION never
-opened an argument region; a de-reserved PICTURE still swallowed the next word as a picture string; and every
-later reader of the filled stream (`DebuggingLineRewriter`'s source-unit boundaries) saw the words
-the DIRECTIVE had changed. `CobolLexer.NextToken` now applies `CobolWordsRewriter.Plan` (one per group, built from
+argument region, the reference parenthesis. A synonym of PIC/PICTURE would never enter PICMODE; a synonym of FUNCTION
+would never open an argument region; and a de-reserved PICTURE would still swallow the next word as a picture string.
+`CobolLexer.NextToken` applies `CobolWordsRewriter.Plan` (one per group, built from
 the map, memoized) FIRST, then records the EFFECTIVE type as the previous token and acts on it (PIC pushes PICMODE
 there, not as a rule command). Nothing is retyped a second time downstream.
 
@@ -92,14 +88,14 @@ names exactly one.
 
 ⛔ **A word with no keyword token type is NOT simply skipped by the rewriter and left to the Compiler layer.** The
 premise that the only words without a keyword token type are intrinsic names is false, and a silent defect follows
-from it. **Measured against ISO
-§2023:8.9 ∪ §2023:8.10 (552 words): 447 are keyword tokens the rewriter can reach; 17 more ARE lexed but publish no ANTLR
-literal NAME (a multi-spelling rule), so the token map built from those names could not see them; and 88 are no
+from it. **Of the words of ISO
+§2023:8.9 ∪ §2023:8.10 most are keyword tokens the rewriter can reach; PIC and PICTURE ARE lexed but publish no ANTLR
+literal NAME (a multi-spelling rule), so a token map built from those names alone cannot see them; and some fifty are no
 token at all** — ANYCASE, LOCALE, HEX, NAT, ANUM, BYTE, CURRENT, ACTIVATING, NESTED, STACK, TOP-LEVEL, the LC_
 categories, UCS-4/UTF-8/UTF-16 and the rest, deliberately left as bare `IDENTIFIER`s so the §15 phrase words
-parse as ordinary space-separated arguments. For every one of those the retype is a **silent no-op in both
-directions**: an EQUATEd synonym never became the keyword (legal source rejected) and an UNDEFINE'd word was
-still read as one (a wrong answer with no diagnostic).
+parse as ordinary space-separated arguments. For every one of those the retype alone is a **silent no-op in both
+directions**: an EQUATEd synonym would never become the keyword (legal source rejected) and an UNDEFINE'd word would
+still be read as one (a wrong answer with no diagnostic).
 
 The design is therefore **two mechanisms over one rule**:
 
@@ -126,9 +122,8 @@ The binder's intrinsic-function-name sites hold the answer in ONE value, `Functi
 canonical word, null when the directive removed it), made only by `FunctionWord.OfToken` (a word read off a token,
 through `CanonicalWordOf`) or `FunctionWord.OfWrittenWord` (source text no lexer token carries, and the user-defined word `DeclareUserWord` asks about: the Annex C fold applies no pair from an extended letter to a basic one, kb/Work PB4420, so the word's fold and its basic letters give one answer); `DefinitionPermitsArguments`,
 `BindIntrinsicCore`, `UserWordDeclarations.TryIntrinsicOfThisCompilation` and `IsRepositoryIntrinsic` take it, so none can
-resolve a name twice (`SUBSTITUTE "SUM" BY "TOTAL"` made `FUNCTION TOTAL(1 2 3)` — and the
-REPOSITORY specifier and the keyword-omitted `TOTAL(1 2 3)` — "not an intrinsic function", because the second
-resolution read the canonical literal-4 as removed). A name the directive REMOVED is refused with COBOL5776, which
+resolve a name twice (under `SUBSTITUTE "SUM" BY "TOTAL"` a second resolution of `FUNCTION TOTAL(1 2 3)`, of the
+REPOSITORY specifier or of the keyword-omitted `TOTAL(1 2 3)` would read the canonical literal-4 as removed). A name the directive REMOVED is refused with COBOL5776, which
 names the UNDEFINE or SUBSTITUTE (`CobolWordsMap.RemovedBy` — the directive itself, not only the fact; `CobolWordsOp.At`
 supplies the line, through the line map) and, for SUBSTITUTE, the literal-5 that now denotes the function;
 COBOL1501 ("not an intrinsic function of ISO/IEC 1989") stays for a name that is no intrinsic function at all.
@@ -141,10 +136,9 @@ the margin-R note (COBOL5788) names a cut beside the error it may explain.
 ⛔ **THE PARSER'S RESERVATION READS (`reservedHere`, `userWordHere`, `IsKeywordReadingHere`) AND THE FUNNEL'S (`CobolWordGate.FlagReservedUserWord`)
 ASK A KEYWORD TOKEN ABOUT ITS OWN WORD, not about the group's overlay.** The word of a non-`IDENTIFIER`
 token is its original's spelling (above), and the original of a SUBSTITUTE synonym is exactly the word GR4 frees, so the
-overlay (`Canonical`, `ReservedWordSet.Compose`) answered "no keyword, no reservation" for the synonym that stands in its
-place: `SUBSTITUTE "RECEIVE" BY "RCV"` then `01 RCV PIC X.` was accepted, the reservation gate retyped RCV a user word, and
-`CMT.` after `SUBSTITUTE "COMMIT" BY "CMT"` was no COMMIT statement (`DISPLAY "A" CMT.` named the item COMMIT as its
-operand). The parser asks a keyword token of the generated table (`ReservedWords.Find`, `ReservedWordSet.Default`), where
+overlay (`Canonical`, `ReservedWordSet.Compose`) would answer "no keyword, no reservation" for the synonym that stands
+in its place: `SUBSTITUTE "RECEIVE" BY "RCV"` then `01 RCV PIC X.` would be accepted, and
+`CMT.` after `SUBSTITUTE "COMMIT" BY "CMT"` would be no COMMIT statement. The parser asks a keyword token of the generated table (`ReservedWords.Find`, `ReservedWordSet.Default`), where
 its original is reserved exactly where §2023:8.9 reserves it (GR4, §2023:8.3.2.1 SR1). The funnel asks it of
 `ReservedWordSet.KeywordToken`, the overlay without its de-reservations: that keeps the RESERVE layer (GR5), which names
 words the lexer may have a token for (REMARKS, PACKED) and the generated table does not know. An `IDENTIFIER` is asked of
@@ -156,10 +150,10 @@ predicate tests by TEXT (`Word`, `PrintsKeyword`).
 `IntrinsicArgumentBinder.KeywordWordOf` — the single funnel every §15 phrase word is read through, so TRIM, FIND-STRING,
 SUBSTITUTE, CONVERT, MODULE-NAME, LENGTH and NUMVAL-C/TEST-NUMVAL-C are covered by one call;
 `WordPredicates.Word` — the single text comparison behind every parser predicate (LOCALE, ORDER,
-CLASSIFICATION, ATTRIBUTE, the LC_ categories); `SetBinder` (SET LOCALE categories and USER-DEFAULT/
+CLASSIFICATION, ATTRIBUTE, NESTED, the LC_ categories); `SetLocaleBinder` (SET LOCALE categories and USER-DEFAULT/
 SYSTEM-DEFAULT); `SpecialNamesBinder` (the SPECIAL-NAMES LOCALE clause, the ALPHABET LOCALE phrase and the
 UCS-4/UTF-8/UTF-16 coded-set names, the `DECIMAL-POINT IS COMMA` word and the CURRENCY clause's `PICTURE SYMBOL` word);
-`CallBinder` and `VersionConformancePass` (`CALL … AS NESTED`, both arms, and the funnel's EXCEPTION-OBJECT exemption);
+`CobolWordGate` (the funnel's EXCEPTION-OBJECT exemption);
 `ReferenceResolver.IsExceptionObjectRegister` (the predefined register, through `PredefinedObjectRules.OoIsExceptionObject(word, map)`, the one
 spelling test of that name). A new site that writes its own `string.Equals(text, "KEYWORD")` re-opens the defect.
 
@@ -177,25 +171,25 @@ like `FlagState`/`OnOffDirectiveState`.
   `cobol-words-directive-2023` (introducedIn 2023, COBOL0900). Malformed/SR descriptor
   `CobolWordsDirectiveInvalid` = **COBOL1623**.
 - **`WiseOwl.Cobol.Frontend`** — `CobolWordsDirectiveProcessor` (text stage): parse the four options into a
-  `CobolWordsMap`, validate SR1/SR2/SR5, edition-gate (0900 via `ConstructRegistry.Check`), blank the directive
+  `CobolWordsMap`, validate SR2/SR5 and find the SR1 boundary (§5), blank the directive
   lines (line-count preserving, the H3 discipline). `CobolWordsRewriter.Plan` (applied by the lexer's `NextToken`,
   primed by `TokenRetypes.PrimeLexer`): retype tokens using `CobolLexer.DefaultVocabulary` (the reverse word→type
   map) as they are emitted, so every lexer decision keyed on a keyword — PIC's mode switch, the FUNCTION argument
-  region, the SUBSCRIPT trigger — reads the word the directive made of it (resolves the frozen-lex hazards, §6).
+  region, the reference parenthesis — reads the word the directive made of it (resolves the frozen-lex hazards, §6).
   `Frontend` exposes `CobolWordsMap` and primes every lexer of the group (the main parse and every fragment
   re-parse) with it.
 - **`WiseOwl.Cobol.Compiler`** — `CompilationGroupBinder.Bind` receives the map; `VersionConformancePass` consults a
-  **composed** `ReservedWordSet` (replacing the hard-coded `ReservedWordSet.Default` at `CobolWordGate._reservedWords`)
-  so RESERVE rejects (COBOL0901) and UNDEFINE/SUBSTITUTE-lit4 do not reject. `VersionConformancePass.Run`
-  also runs the **SR3/SR4 semantic validation** of the map (needs all three registries — `ReservedWords`
+  **composed** `ReservedWordSet` (`CobolWordGate._reservedWords`)
+  so RESERVE rejects (COBOL0901) and UNDEFINE/SUBSTITUTE-lit4 do not reject. `CobolWordsCategoryPass`
+  runs the **SR3/SR4 semantic validation** of the map (§5; it needs all three registries — `ReservedWords`
   [Editions, §2023:8.9], `ContextSensitiveWords` [Editions, §2023:8.10], `IntrinsicCatalog` [Compiler, §2023:8.11]).
   `IntrinsicBinder` consults the map to resolve function-name synonyms / removals before `IntrinsicCatalog.TryGet`.
 
-**Greenfield/legacy split:** `COBOL-WORDS` is a recognized directive of the ONE roster
-(`CompilerDirectiveCatalog`, from the `cobol-words-directive-2023` row's `directiveWords`, the registry-derived catalog), so
-legacy callers still blank it; `TextStages.LeftDirectives` lets the greenfield pipeline's emitting-branch directive
+**Recognition:** `COBOL-WORDS` is a recognized directive of the ONE roster
+(`CompilerDirectiveCatalog`, from the `cobol-words-directive-2023` row's `directiveWords`, the registry-derived catalog);
+`TextStages.LeftDirectives` lets an emitting-branch directive
 survive to the stage below. ⛔ The 2023 introduction gate is NOT emitted by
-that stage any more: it fires once, at the directive-recognition point, like every other directive's.
+that stage: it fires once, at the directive-recognition point, like every other directive's.
 
 ## §4 The four options — realization detail
 
@@ -205,21 +199,21 @@ is the user-word token type.
 
 - **EQUATE lit1 WITH lit2.** If `lit1∈W→T` (reserved/context word): every `IDENTIFIER` token whose upper text
   == lit2 is retyped to `T(lit1)` (text preserved for source fidelity). If lit1 is instead an intrinsic-name
-  (no token type): the map records `equateFn[lit2]=lit1`; the binder resolves.
+  (no token type): the map's `Synonyms` records lit2 → lit1; the binder resolves.
 - **UNDEFINE lit3.** If `lit3∈W→T`: every token of type `T(lit3)` is retyped to `IDENTIFIER`, AND lit3 is added
-  to the ReservedWordSet suppress set (so a base-reserved lit3 used as a user word is not COBOL0901-rejected)
-  AND to the lexer's map-aware data-name set. If lit3 is intrinsic-only: the map records `undefFn+=lit3`.
-- **SUBSTITUTE lit4 BY lit5.** If `lit4∈W→T`: tokens of type `T(lit4)` → `IDENTIFIER` (lit4 suppressed +
-  data-name-aware, as UNDEFINE); `IDENTIFIER("lit5")` → `T(lit4)`. If lit4 intrinsic-only: `substFn[lit5]=lit4`,
-  `undefFn+=lit4`.
+  to the ReservedWordSet suppress set (so a base-reserved lit3 used as a user word is not COBOL0901-rejected).
+  If lit3 is intrinsic-only: the map's `DeReserved` set records it.
+- **SUBSTITUTE lit4 BY lit5.** If `lit4∈W→T`: tokens of type `T(lit4)` → `IDENTIFIER` (lit4 suppressed,
+  as UNDEFINE); `IDENTIFIER("lit5")` → `T(lit4)`. If lit4 intrinsic-only: `Synonyms` records lit5 → lit4 and
+  `DeReserved` records lit4.
 - **RESERVE lit6.** lit6 added to the ReservedWordSet reserve overlay (high-confidence, reserved at the target
   edition) ⇒ `VisitCobolWord`→`RejectsAt`→COBOL0901 at every user-word occurrence. A system-name position
   (`CobolWordGate.IsSystemNamePosition`, the one list of them) takes the word: GR5 bars it from the user-defined words
   alone. A word §2023:8.9 reserves and a synonym of one are refused there (§2023:8.3.2.1 SR1).
 - **A synonym of a reserved word is reserved** (GR2, GR4 with §2023:8.3.2.1 SR1). The retype above makes a
   synonym its original's keyword token only where the original HAS a token; the §2023:8.9 words with none (COPY, REPLACE,
-  LOCALE, NESTED, ANYCASE, SYSTEM-DEFAULT, USER-DEFAULT, EXCEPTION-OBJECT, COMMA, MINUS) left their synonym a plain
-  `IDENTIFIER`, which `01 CPY PIC X.` then declared. `CobolWordsMap.ReservedSynonyms` maps every EQUATE literal-2 and
+  LOCALE, NESTED, ANYCASE, SYSTEM-DEFAULT, USER-DEFAULT, EXCEPTION-OBJECT, COMMA, MINUS) leave their synonym a plain
+  `IDENTIFIER`, which `01 CPY PIC X.` could declare. `CobolWordsMap.ReservedSynonyms` maps every EQUATE literal-2 and
   SUBSTITUTE literal-5 whose original §2023:8.9 reserves at `DirectiveEdition` to that original, and `ReservedWordSet.Compose`
   reserves them exactly as RESERVE's literal-6 (verdict `Removed`: the program's own directive made the word reserved), so
   the funnel's COBOL0901 names the synonym and its original. A synonym of a
@@ -277,12 +271,12 @@ is the user-word token type.
   decision; docs/CONFORMANCE.md D-RW1). None ⇒ COBOL1623 (SR3). A synonym of such a word used as a
   user-defined word draws the parser's COBOL0313, whose sentence names the directive that wrote the synonym
   (`CobolWordsMap.SynonymBy`): EQUATE keeps the original reserved beside it (GR2), SUBSTITUTE frees the original and the new
-  word replaces it (GR4). ⛔ The lexer vocabulary (`CobolKeywordTokens.TryTokenType`) is NOT a population of the standard and no
-  longer answers either rule (SR3 accepted `UNDEFINE "AUTHOR"` because the lexer tokenizes it, and SR4
-  refused `RESERVE "AUTHOR"` for the same reason).
+  word replaces it (GR4). ⛔ The lexer vocabulary (`CobolKeywordTokens.TryTokenType`) is NOT a population of the standard and
+  answers neither rule (by it SR3 would accept `UNDEFINE "AUTHOR"`, which the lexer tokenizes, and SR4
+  would refuse `RESERVE "AUTHOR"` for the same reason).
   ⛔ "Context via `DefaultVocabulary` (a keyword token exists)" answers a DIFFERENT
   question — the vocabulary knows only the context words this compiler happens to tokenize, so SR3 would reject
-  every legal directive naming one of the 31 that it does not (HEX, CURRENT, LC_ALL, ANUM, BYTE, ACTIVATING,
+  every legal directive naming one that it does not (HEX, CURRENT, LC_ALL, ANUM, BYTE, ACTIVATING,
   STACK, TOP-LEVEL, UCS-4, UTF-8, UTF-16, …) and no directive could name them at all. §2023:8.10's
   own NOTE points the other way: "Words can be added or deleted from this list for a specific compilation
   group by use of the COBOL-WORDS directive." The §2023:8.10 table is generated from the spec section by
@@ -300,8 +294,8 @@ is the user-word token type.
   each extended character) — asked here because a fresh word no statement uses never reaches the tree funnel.
 - **Where SR3 and SR4 run.** `CobolWordsCategoryPass.Run`, called by `CompilerDriver.Compile` on the
   directive stage's map BEFORE the frontend gate, on the compilation's edition sink: the verdict needs no parse tree, so a
-  program that also fails to parse reports COBOL1623 (at the directive's line and column) beside its parse errors. It used
-  to run inside `VersionConformancePass`, the terminal bind pass, which a failed parse never reaches.
+  program that also fails to parse reports COBOL1623 (at the directive's line and column) beside its parse errors
+  (`VersionConformancePass`, the terminal bind pass, is never reached after a failed parse).
 
 **Omitted conditional-compilation branches (§2023:7.2.1).** The directive in the false path of a `>>IF` is part
 of the text that shall be "syntactically correct", but the conditional-compilation driver consumes that line and the stage
@@ -319,10 +313,10 @@ DEFINE lookup belong to the directive that is compiled). The check-only entry re
 The lexer freezes three decisions at lex time; because the retype is applied by the lexer itself (§2), each reads
 the EFFECTIVE word:
 
-1. **The reference paren** (`_dataNameTokens` at `(`, REF_LPAREN). The previous token's type is
+1. **The reference paren** (`CobolLexerWordSet.DataNameTokens` at `(`, REF_LPAREN). The previous token's type is
    its EFFECTIVE type: a de-reserved keyword (UNDEFINE lit3 / SUBSTITUTE lit4) is an `IDENTIFIER` by the time `(` is
    lexed, so a later `lit3(sub)` opens a reference paren; a synonym is the keyword's type, so `lit2 (` follows the keyword's own rule. (No separate set of de-reserved types is consulted by the lexer: the retype makes it redundant.)
-2. **PIC / FUNCTION** (`PicMode` push, `PreviousIsFunctionName`). A synonym of PIC/PICTURE enters PICMODE and a
+2. **PIC / FUNCTION** (the PICMODE push, `PreviousIsFunctionName`). A synonym of PIC/PICTURE enters PICMODE and a
    synonym of FUNCTION opens the argument region, because the token IS the keyword when the lexer acts on it; a
    de-reserved PICTURE/PIC/FUNCTION is a data-name and does neither.
 3. **Token boundaries / maximal munch.** SR2 forbids spaces in a literal, so lit2/lit5 lex as a single
@@ -341,31 +335,19 @@ the EFFECTIVE word:
 
 `DirectiveResults.CobolWordsMap` (built in `Preprocess`, applied in `LexAndParse`, exposed as
 `FrontendResult.Directives`, the one directive-output record) → `CompilerDriver` →
-`CompilationGroupBinder.Bind(..., directives)` → the bind session's `CobolWords`, which `VersionConformancePass.Run` reads (the
-composed set + SR3/SR4 validation) and `IntrinsicBinder` reads. Empty map ⇒ every consumer is
+`CobolWordsCategoryPass.Run` (SR3/SR4) and `CompilationGroupBinder.Bind(..., directives)` → the bind session's
+`CobolWords`, which `VersionConformancePass.Run` reads (the composed set) and `IntrinsicBinder` reads. Empty map ⇒ every consumer is
 a no-op and output is byte-identical (the zero-overhead invariant).
-
-## §9 Increment plan
-
-- **Incr A — recognition + parse + gate (no behavior).** `CobolWordsMap` + `CobolWordsDirectiveProcessor`
-  (parse 4 options, SR1/SR2/SR5, `>>COBOL-WORDS` edition gate 0900), pipeline wiring + `leaveCobolWordsDirectives`,
-  `constructs/` row + regen, COBOL1623 descriptor. Unit tests (parser) + below-2023 negative golden.
-- **Incr B — RESERVE + UNDEFINE (reserved-word semantics).** `ReservedWordSet` overlay + thread into
-  `VersionConformancePass`; SR3/SR4 semantic validation. RESERVE (0901) + UNDEFINE goldens.
-- **Incr C — token retype (EQUATE / UNDEFINE / SUBSTITUTE).** `CobolWordsRewriter.Plan` applied by the lexer
-  data-name set. EQUATE + SUBSTITUTE goldens (observable stdout).
-- **Incr D — intrinsic-function-name synonyms.** `IntrinsicBinder` map consultation. Intrinsic EQUATE/SUBSTITUTE
-  goldens.
 
 ## §10 Tests
 
 - **Unit** `tests/WiseOwl.Cobol.Tests.Unit/CobolWordsDirectiveTests.cs` — the directive parser (each option,
   malformed, SR1/2/5), the `CobolWordsMap` composition, `ReservedWordSet` overlay, and end-to-end via
   `CompilerDriver` (RESERVE→0901, EQUATE→resolves).
-- **Conformance positive** `conformance:cases/*/cobol_words_*` (+ `.out`) — EQUATE (SHOW→DISPLAY prints
-  `HI`), SUBSTITUTE, UNDEFINE, intrinsic-synonym — listed in `2023/manifest.json`.
-- **Conformance negative** `conformance:cases/*/cobol_words_*` (+ `.err`) — below-2023 (0900),
-  RESERVE-used-as-user-word (0901), SR violations (1623) — listed in `negative/manifest.json`.
+- **Conformance positive** `conformance-suite/cases/7.3.10-COBOL-WORDS/cobol_words_*.cob` (+ `.out`) — EQUATE (SHOW→DISPLAY prints
+  its literal), SUBSTITUTE, UNDEFINE, intrinsic-synonym.
+- **Conformance negative** `conformance-suite/cases/7.3.10-COBOL-WORDS/cobol-words-*.cob` — below-2023 (0900),
+  RESERVE-used-as-user-word (0901), SR violations (1623); the codes are in `conformance-suite/wiseowl/diagnostics/`.
 - **Version matrix** — the `cobol-words-directive-2023` row drives `VersionMatrixTests`.
 - **Conformance, the name-level half** `conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_equate and conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_undefine`
   (a §15 phrase word the lexer does not tokenize, both directions),
@@ -374,5 +356,5 @@ a no-op and output is byte-identical (the zero-overhead invariant).
   syntax is not available).
 
 > **Not conflated:** `tests/version-matrix/cobol-words.json` + `scripts/gen-cobol-words.ps1` are the STATIC
-> context-sensitive word-set single-source (the `cobolWord` rule + `_dataNameTokens`); they are unrelated to
+> context-sensitive word-set single-source (the `cobolWord` rule + `CobolLexerWordSet.DataNameTokens`); they are unrelated to
 > this §2023:7.3.10 SOURCE directive. Do not edit them for this feature.

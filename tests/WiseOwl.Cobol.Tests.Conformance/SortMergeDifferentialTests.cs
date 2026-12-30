@@ -469,7 +469,7 @@ public sealed class SortMergeDifferentialTests
 
     /// <summary>The version-matrix invariant (feedback_version_test_matrix): a construct is REJECTED below its
     /// introduction edition with a SPECIFIC diagnostic. Table SORT (Format 2) is absent from ANSI X3.23-1985 —
-    /// COBOL-85 SORT operates on sort-merge files only (M2 catalog, docs/ISO2023_CONFORMANCE_PLAN.md).</summary>
+    /// COBOL-85 SORT operates on sort-merge files only.</summary>
     [Fact]
     public void TableSort_RejectedAt85_WithEditionDiagnostic()
     {
