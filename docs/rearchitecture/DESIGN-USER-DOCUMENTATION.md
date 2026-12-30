@@ -1,7 +1,7 @@
 # DESIGN — User documentation, publication and distribution
 
-> **Status:** design, owner decisions recorded in `kb/Work/R50.md` and `kb/Work/R70.md`. The work that implements this doc
-> is tracked ONLY in `kb/Work/` — this doc never carries a worklist.
+> The design as it is built; the owner's decisions are recorded in `kb/Work/R50.md` and `kb/Work/R70.md`. Open work is
+> tracked ONLY in `kb/Work/` — this doc never carries a worklist.
 
 ## §1 The obligation
 
@@ -13,13 +13,14 @@ met by reference to other documents.
 | Clause | Subject | Current source of truth |
 |---|---|---|
 | §2023:4.2.3 | Interaction with non-COBOL runtime modules | .NET interop: `INTERPROGRAM_DESIGN.md`, R48 (STOP RUN under a .NET host) |
-| §2023:4.2.4 | Interaction between COBOL implementations | not yet written as user text (migration chapter) |
-| §2023:4.2.5 | Implementor-defined language elements | `docs/CONFORMANCE.md` §7 (Annex A.1 register, 182/182) + §3 determinations |
+| §2023:4.2.4 | Interaction between COBOL implementations | the migration chapter, `docs/manual/migrating.md` (§4.6) |
+| §2023:4.2.5 | Implementor-defined language elements | `docs/CONFORMANCE.md` §7 (Annex A.1 register, a row for each item) + §3 determinations |
 | §2023:4.2.6 | Processor-dependent language elements | `docs/CONFORMANCE.md` §2 (Annex A.3) + §4 documented non-support |
 | §2023:4.2.10 | Nonstandard extensions | `docs/CONFORMANCE.md`, `GnuCOBOL extensions.md`, dialect gating |
 | §2023:4.2.12 / §2023:4.2.13 | Archaic / obsolete elements | `constructs/` + `VERSION_CHANGE_REFERENCE.md` (edition matrix) |
 
-The facts exist; what is missing is a USER-facing presentation, versioned with the compiler.
+The manual (`docs/manual/`, §4) presents these facts to the user, versioned with the compiler, and its first page says where
+each clause is answered.
 
 ## §2 Decisions (R50, R70)
 
@@ -27,14 +28,14 @@ The facts exist; what is missing is a USER-facing presentation, versioned with t
    reviewed and built with the code (the rustc book / Reference, CPython `Doc/`, GnuCOBOL's Texinfo manual,
    dotnet/docs all do this). A wiki is unversioned, unreviewed and cannot be generated.
 2. **Astro Starlight**, hosted on **wiseowlsoftware.com** (the existing Astro site, which carries Demeanor's docs).
-3. **The home page bifurcates** into two products; **Demeanor remains primary**.
+3. **The site's home page is Demeanor's**, with a banner that leads to Wise Owl COBOL's own home page, `/cobol/`.
 4. **NuGet distribution under the `WiseOwl.` prefix**, as Demeanor ships (`WiseOwl.Demeanor`, `WiseOwl.Demeanor.MSBuild`).
 5. **Seven parts, the language reference first** (R70): getting started and a tutorial, the programming guide, the
    language reference, the diagnostics reference, the runtime reference, conformance and editions, migrating (§4.1).
    The language reference is built first, 1985 first; the later editions annotate the same entries, so there is one
    book and never one per edition.
 6. **The four spec transcriptions are published** as appendices, each with its acknowledgment paragraphs in full and
-   first (R70; §4.3).
+   first (R70; §3).
 7. **Public now, as a preview** at `/cobol/docs/next/` (R70; §3).
 8. **`cobol --explain <code>`** prints a diagnostic's page, and every diagnostic line carries its page's address (R70;
    §4.5).
@@ -43,8 +44,9 @@ The facts exist; what is missing is a USER-facing presentation, versioned with t
 
 **What a reader sees:** ordinary web pages at `https://www.wiseowlsoftware.com/cobol/docs/` — browse, search and link
 like any documentation site, nothing to download or install. The preview of `main` is public at
-`/cobol/docs/next/`, and every diagnostic links its page there. Once releases exist a version picker switches between
-them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbing that readers never see.
+`/cobol/docs/next/`, and every diagnostic links its page there. The site carries that one version, and `/cobol/docs/` and
+`/cobol/docs/latest/` lead to it; the manual of a release has an address of its own, `/cobol/docs/<version>/`, once the site
+carries it, and `latest` then names the newest. Everything below is BUILD plumbing that readers never see.
 
 - **Source:** `docs/manual/` in THIS repo, Starlight-compatible Markdown (frontmatter `title`, `description`,
   `sidebar.order`). Hand-written pages live there. The language and diagnostics references (`docs/manual/reference/`)
@@ -57,20 +59,23 @@ them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbi
 - **The conformance statement** (`docs/manual/conformance/`) is rendered from `docs/conformance/` by
   `scripts/docs/ref_statement.py --write`: a page per section, a page per determination, an anchor per table row. `--link`
   turns every mention of an entry in an exported manual into a link to it. Neither result is committed.
-- **Bundle (a build input, never a user download):** `scripts/docs/bundle.py` makes `docs-bundle-<version>.zip` (the
+- **Bundle:** `scripts/docs/bundle.py` makes `docs-bundle-<version>.zip` (the
   pages, the rendered appendices, the conformance statement and an `index.json` with version and commit), and the publishing workflow (§6) attaches it to the
-  release. `main` has no bundle of its own: a rolling one would need a release that changes under its name, and the site
-  makes `next` from a checkout of `main`.
-- **Site:** the wiseowlsoftware.com repo mounts Starlight at `/cobol/docs/` and its build puts each release's bundle into
-  `src/content/docs/cobol/<version>/`, beside `next`; `/cobol/docs/latest/` aliases the newest release. The site repo owns theme,
-  navigation and the bifurcated home page; this repo owns the content. Neither copies the other's files by hand.
-- **Why a bundle, not a submodule or a copy:** the site builds any number of versions without checking out old
-  compiler trees, and the conformance statement a user reads is byte-for-byte the one that shipped with their version.
+  release: the manual as it shipped with that version. `main` has no bundle of its own: a rolling one would need a release that
+  changes under its name.
+- **Site:** the wiseowlsoftware.com repo mounts Starlight at `/cobol/docs/`. Its script `scripts/sync-cobol-docs.mjs` exports
+  the manual's sources from one commit of this repo (`main` for `next`, a release's tag for a version), renders the
+  appendices and the statement with the scripts above, and writes the pages into `src/content/docs/cobol/docs/<version>/`,
+  where they are committed; `src/cobol-docs/versions.json` lists the versions, each with its commit, and names the one
+  `latest` stands for. The site repo owns theme, navigation and the home pages; this repo owns the content. Neither copies the
+  other's files by hand.
+- **Why an export of a commit, not a submodule:** the site builds any number of versions without checking out old
+  compiler trees, and the conformance statement a user reads is the one that shipped with their version.
 
 Every link between pages is relative and ends in a slash (`../editions/`), so a bundle mounted at any version prefix
 keeps its links; no page links a file outside `docs/manual/`, and no page sends the reader to a path of the source
 repository (`docs/…`, `tests/…`): the manual describes the installed product, whose user has no checkout. A page names the
-document it means (the conformance statement) and, once the manual carries it, links that chapter.
+document it means (the conformance statement), and the published pages link its entries (`ref_statement.py --link`).
 
 ## §4 Content map
 
@@ -79,14 +84,15 @@ document it means (the conformance statement) and, once the manual carries it, l
 | Part | Where | State |
 |---|---|---|
 | 1. Getting started and a tutorial | `install.md`, `getting-started.md`, `tutorial/` | hand-written |
-| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md`, `deployment.md` | hand-written (§4.6) |
+| 2. Programming guide | `user-guide/`, `msbuild.md`, `dotnet-interop.md`, `separately-compiled-units.md`, `deployment.md` | hand-written (§4.6) |
 | 3. Language reference | `reference/language/`, `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
 | 5. Runtime reference | `reference/exception-conditions.md`, `reference/run-time-messages.md`; the I-O status values in `user-guide/file-types.md`; `user-guide/environment-variables.md` | §4.4 |
 | 6. Conformance and editions | the conformance statement, `reference/editions.md`, `reference/command-line.md`, `user-guide/editions.md` | §4.4 |
 | 7. Migrating | `migrating.md` | hand-written (§4.6) |
 
-The appendices of §4.3 are the standard's own text, which every part links.
+Beside the parts stand `release-notes.md` and `report-a-problem.md`. The appendices (`standard/<edition>/`, §3) are the
+standard's own text, which every part links.
 
 ### §4.2 The language reference
 
@@ -197,25 +203,24 @@ descriptor's maintainer prose (a sentence that names a register note or a compil
 `cobol --explain <code>` prints the page (`src/WiseOwl.Cobol.Cli/DiagnosticHelp.cs`). The pages are resources of the
 CLI assembly, embedded from `docs/manual/reference/diagnostics/` at build time, so the command prints the page of the
 build that reported the code, with no install path to probe and no network; a code with no page is a usage error,
-exit status 64. Every diagnostic line the command prints ends with its page's address,
+exit status 64. Every diagnostic line the command prints, when its code has a page, ends with the page's address,
 `https://www.wiseowlsoftware.com/cobol/docs/next/reference/diagnostics/<code>/` (`DiagnosticHelp.BaseUrl`, the one base).
 The address is presentation: the CLI appends it to a line that is a diagnostic record's rendering, and the `Diagnostic`
 record, the listing and every other reader of a diagnostic see the code and message alone.
 
 ### §4.6 Hand-written pages
 
-- *Install* (`install.md`) — prerequisites, verifying the install and what a compile deploys. Until the packages of §6 are
-  published it says that the compiler is not released yet, and gives no install command that does not work today. Its text for
-  the first release stands beside today's in the same page (and so in `release-notes.md`):
-  `python scripts/release/may_publish.py --write-first-release` switches the pages, and the publishing workflow refuses to publish
-  while a page has not been switched.
+- *Install* (`install.md`) — prerequisites, installing, updating and removing the tool (`dotnet tool install --global
+  WiseOwl.COBOL --prerelease`: every release so far is a preview), verifying the install and what a compile deploys.
 - *Getting started* (`getting-started.md`) — hello world; compile, run, the produced assembly, reading a diagnostic.
 - *User guide* (`user-guide/`, one page each) — `command-line.md`: the `cobol` command, options, `--explain`, output
   files, exit statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings,
   `--flag-extensions`; `source-format.md`: reference format (fixed / free / `>>SOURCE`), COPY libraries and search;
   `run-units.md`: run units and STOP RUN under a .NET host (R48); `locale-and-collation.md` (A.4.9); `exceptions.md`;
-  `files.md`: the basics of file handling (the *File types* chapter below is the full account). `command-line.md` holds
+  `files.md`: the basics of file handling (the *File types* chapter below is the full account); `environment-variables.md`;
+  `listing.md`; `debugging.md`; `screens.md`; `communication.md`; `floating-point.md`; `limits.md`. `command-line.md` holds
   the concepts and links the generated command-line reference for the options.
+- *Building with MSBuild* (`msbuild.md`) — `.cobproj` projects, the templates and the `Cobol…` properties (§6.1).
 - *File types* (owner decision) — the implementation and support of each file kind, per
   organization: sequential, line sequential, relative, indexed, sort-merge and report files. For each it gives the
   access modes and statements per edition, the on-disk format, the limits (DOC-A.1-107 and the other DOC-A.1 rows),
@@ -228,8 +233,8 @@ record, the listing and every other reader of a diagnostic see the code and mess
 - *Migrating* (§2023:4.2.4, `migrating.md`) — from IBM Enterprise COBOL, Micro Focus and GnuCOBOL: what is standard, what is a
   dialect extension, what Wise Owl COBOL rejects and why; it carries the §2023:4.2.4 statement that no interaction with other
   COBOL implementations' runtime elements is supported.
-- *Release notes* (`release-notes.md`) — per version, derived from the DEVLOG entries between release tags (edited, not
-  dumped); the page states the convention until a release exists.
+- *Release notes* (`release-notes.md`) — a section per version, newest first, and what the headings of a section mean. A
+  version without its section is not published (§6).
 
 Every behavioral statement on a hand-written page was run on the compiler it describes and cites its clause
 (`cite.py --check`) or its CONFORMANCE.md determination.
@@ -276,7 +281,7 @@ Each generator writes its chapter from the source it names, so a generated regio
   "Diagnostics pages").
 
 `python scripts/doc_audits.py --reference-coverage` counts the TODO markers each reference page still carries: a report,
-and a failure only with `--strict`, which the documentation's first release turns on.
+and a failure only with `--strict`, which no workflow uses.
 
 Where a hand-written page states behavior only a run can show, the run is a conformance test that also reads the page's
 data: the exit status examples of `run-units.md` are
@@ -300,16 +305,17 @@ The decisions and their reasons are in kb/Work PB9982.
 and the order of the push read it there.
 
 **One version.** `VersionPrefix` and `VersionSuffix` in the root `Directory.Build.props` are the version of every package, of
-`cobol --version` and of the documentation. The number by which a run unit refuses a module that was compiled against another
+`cobol --version` and of the documentation. They name the version the next release will have: a published version is never used
+again, so the change that follows a release raises them. The number by which a run unit refuses a module that was compiled against another
 interface (`RuntimeAbi.Version`) is not it: that is the runtime project's `AssemblyVersion`, which `scripts/abi_pin.py` raises.
 
 **The publishing workflow** (`.github/workflows/publish.yml`) gets the packages to nuget.org by the mechanism of WiseOwl.Casc and
 Demeanor (owner decision). The owner publishes a GitHub release `v<version>`, which is its only trigger that publishes. It first
 refuses a release that may not be published (`scripts/release/may_publish.py`): the tag is not the version, its commit is not on
-main, the license is not decided (kb/Work PB3159) or a package does not carry it, a page that a user reads still says that no release exists, or the environment
+main, the license is not decided (kb/Work PB3159) or a package does not carry it, the release notes have no section of the version, a page that a user reads says that no release exists, or the environment
 `nuget` does not ask for an approval. Then it packs the packages, makes the docs bundle, and proves them on Linux and on Windows with `scripts/release/prove_release.py`: the
 tool installed from the packages compiles and runs programs, a C# program uses the runtime package, and COBOL projects are built (§6.1). The conformance
-suite is private and no release carries it (DESIGN-conformance-suite.md §7). The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
+suite is private, though this repository is public, and no release carries it (DESIGN-conformance-suite.md §7). The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
 files that were made and proven, by their digest. nuget.org gives it a key that is valid for an hour through Trusted
 Publishing, so the repository holds none. The docs bundle is then attached to the release (`scripts/release/attach.py`),
 which replaces no file. A version is made of one commit: when nuget.org holds a package of it from another, the release is refused, and
@@ -348,7 +354,7 @@ it moved into a folder named for the build.
   taken, `publisher` in `editors/vscode/package.json` and `VsCodeCommand.ExtensionId` change together. Open VSX, which VSCodium reads, has an account of its own.
 
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
-The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
+Each package that holds the compiler (`WiseOwl.COBOL.win-x64`, `WiseOwl.COBOL.linux-x64`, `WiseOwl.COBOL.any`) is the CLI's publish output, and that output carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,
 `linux-x64`), the same images the test programs run. The `cobol` command deploys the one for the platform it runs
 on beside every compiled program, and the portable runtime on any other platform. The CLI's publish fails if any

@@ -3,8 +3,8 @@
 > **Status: BUILT and CLAIMED.** The module is claimed whole at 2002, 2014 and 2023 (`docs/conformance/5/A.4.2.md`; section 11, row
 > 2002-DOC-B.3-1, and section 14 of the conformance statement). The choices of section 2.14 are the determinations of
 > `docs/conformance/7/` (rows I1 to I11, I13) and `docs/conformance/3/` and `3.1/` (`D-SCREEN-…`, rows I12 and U1 to U10), and the
-> user manual's chapter is `docs/manual/user-guide/screens.md`. Sections 7 and 8 say what the claim obliged and the order the
-> module was built in. Section 9 lists the decisions that are the owner's; every other choice here is the codebase's (CLAUDE.md,
+> user manual's chapter is `docs/manual/user-guide/screens.md`. Section 7 says what the claim obliges and section 8 holds the
+> risks. Section 9 lists the decisions that are the owner's; every other choice here is the codebase's (CLAUDE.md,
 > Ownership). Every quotation of a standard in this document passed `python scripts/spec/cite.py --check`. Section 11 separates
 > what was measured from what is not.
 
@@ -26,8 +26,8 @@ clause by clause; each edition is implemented by its own text and cited by its o
 14.8.10, 14.8.35; 2014: 13.9, 13.17, 13.18.n, 14.9.1, 14.9.10, 14.9.35; 2023: 13.9, 13.17, 13.18.n, 14.9.1, 14.9.11, 14.9.39). This
 document cites 2023 unless an edition differs.
 
-**The design claims the whole module at 2002, 2014 and 2023 in one step and nothing before it** (section 8): at 2002 a subset is no
-claim ("that subset shall be identified as a standard extension", §2002:3.1.5), and A.4.1 admits an element's syntax only when its functionality is provided, so a half-built module stays declined.
+**The module is claimed whole at 2002, 2014 and 2023** (section 7): at 2002 a subset is no
+claim ("that subset shall be identified as a standard extension", §2002:3.1.5), and A.4.1 admits an element's syntax only when its functionality is provided.
 
 **Not in scope.** No extension: no `ACCEPT identifier AT …` or `DISPLAY identifier AT …` on a data item, no `WITH` phrases, no `COLOR`,
 `PROMPT`, `SIZE`, `NO-ECHO`, `UPDATE`, `TIME-OUT`, `CONTROL` or `AT yyxx`, no mouse, no windows. Section 9 puts the extension question to the owner.
@@ -316,7 +316,7 @@ Found by comparing the sections of the three transcriptions rule by rule; every 
 
 ### 2.13 Compile-time warnings the rules justify
 
-These are new diagnostics of the facility, each a warning because the program is legal and its run-time result is the standard's:
+These are diagnostics of the facility, each a warning because the program is legal and its run-time result is the standard's:
 
 - **Overlap known at compile time.** The condition belongs to a statement: "If two or more of these elementary screen items overlap, the
   EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items the DISPLAY or ACCEPT references, those subordinate to
@@ -333,11 +333,11 @@ These are new diagnostics of the facility, each a warning because the program is
 
 ### 2.14 Implementor-defined and undefined elements
 
-Annex A.1 "apply for all supported optional language elements" (§2023:A.4.1), so each **I** row becomes a row of `docs/conformance/7/`
-when the module is claimed. **U** rows are elements the text leaves undefined or does not state. "GnuCOBOL" and "Micro Focus" columns are
-practice recalled, not measured for this design, unless a GnuCOBOL record is named; phase 0 of section 8 measures them before a choice is fixed.
+Annex A.1 "apply for all supported optional language elements" (§2023:A.4.1), so each **I** row but I12 (not in A.1) is a row of `docs/conformance/7/`.
+**U** rows are elements the text leaves undefined or does not state. What the last column says of GnuCOBOL is practice recalled, not
+measured for this design, unless a GnuCOBOL record is named.
 
-| # | Element | Source | Proposed choice | Why; practice considered |
+| # | Element | Source | Choice | Why; practice considered |
 |---|---|---|---|---|
 | I1 | Result of the transfer when input items overlap | §2023:A.1 item 3; §2023:14.9.1.4 GR22 | Each field keeps its own content; every participating input field is transferred, in declaration order. The screen shows the later field over the earlier. | Fields are separate buffers in the model, so no content is lost. GnuCOBOL raises no condition at all (conformance-suite/gnucobol PB9085). |
 | I2 | When entered data is verified | §2023:A.1 item 4; §2023:14.9.1.4 GR20 | When the cursor is about to leave the field, and at a terminator or function key. | The earliest point at which a partial entry (`-`, `1.`) is complete. |
@@ -413,7 +413,7 @@ statements those binders make.
 
 | Resolved by the binder | Left to run time |
 |---|---|
-| The screen-name table, qualification, GLOBAL scope (`DataNames`, which already declares screen-names) | |
+| The screen-name table, qualification, GLOBAL scope (`DataNames`, which declares screen-names) | |
 | Every syntax rule of sections 2.2, 2.3, 2.6, 2.7, each with a diagnostic naming the edition's own rule | |
 | The clause hierarchy: for each elementary item, the attribute set, the behavior flags, the color operands, input or output | Color identifiers' values; SET ATTRIBUTE settings |
 | The field list: elementary items in declaration order, OCCURS expanded to a count per dimension | |
@@ -425,13 +425,14 @@ statements those binders make.
 
 ### 3.3 The model
 
-`ScreenModel` (new, `Binding/ScreenSection/`, beside `ReportModel`) is the binder's result for one screen record:
+`ScreenModel` (`Binding/Bound/Screens/` of `WiseOwl.Cobol.Model`) is the binder's result for one screen record: its entries in declaration
+order, groups included, and its identifier operands of LINE, COLUMN and the color clauses (`ScreenOperandRead`).
 
-- `ScreenItemModel`: the entry's tree. A group holds its children; an elementary item holds its `Fact`s after the hierarchy is resolved:
-  position recipe, attribute set, behavior flags (AUTO, FULL, REQUIRED, SECURE), color operands, OCCURS chain (at most two counts),
-  category and size, the conceptual item, the device item of a numeric item, the bound load (`BoundMove`s or a literal recipe) and the
-  bound store (`BoundMove`, or `BoundCompute` over the field's characters, and for the COMPUTE its form under EC-SIZE-TRUNCATION checking,
-  `ScreenStore.Checked`, row U13).
+- `ScreenItemModel`: one entry. Its `Spec` is the entry of the engine's layout (`ScreenFieldSpec`, section 3.4): the parent entry, the
+  position operands, the attributes, the behavior flags (AUTO, FULL, REQUIRED, SECURE), the color operands, the OCCURS integer, the category
+  and the size. An elementary item also has the bound load (`ScreenLoad`: the statements that fill the conceptual item and the device form)
+  and, when it is an input item, the bound store (`ScreenStore`: the MOVE, or the COMPUTE over the field's characters, and for the COMPUTE
+  its form under EC-SIZE-TRUNCATION checking, `ScreenStore.Checked`, row U13).
 - A statement on a screen-name acts on that entry and every entry subordinate to it: `ScreenItems.Covered(item)` reads them from the
   record's entries in declaration order, so no range is stored.
 - An OCCURS item's transfers are bound once, against two occurrence-number temporaries that subscript the FROM, TO or USING operand
@@ -441,7 +442,7 @@ Bound statements (`Binding/Bound/BoundScreen.cs`), each one node with operands a
 
 - `BoundAcceptScreen(ScreenModel Record, ScreenItemModel Item, BoundOperand? Line, BoundOperand? Column, OnException, NotOnException)`
 - `BoundDisplayScreen(…same…)`
-- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`, one change per attribute in the
+- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, IReadOnlyList<ScreenAttributeChange> Changes)`, one change per attribute in the
   order written, each with its ON or OFF setting.
 
 The exception phrases, the EC-SCREEN raise sites and the CRT status and cursor stores are not fields of these nodes' own invention: the
@@ -453,8 +454,8 @@ container's instance, and the outer level of a class keeps none (§2023:12.3.7.3
 generated walks of the bound tree do not enter it: `UsageCollectionPass` reads each declared record's operands and transfers once, and
 `BoundStores` answers for a statement from the transfers of the entries it covers.
 
-`AcceptDisplayBinder.ScreenFormatOf` already tells the screen format from the device format (the operand is a screen-name, or the
-positioning phrase proves it). It stops reporting and starts returning the bound node. `SetBinder` does the same for format 6.
+`AcceptDisplayBinder.ScreenFormatOf` tells the screen format from the device format (the operand is a screen-name, or the
+positioning phrase proves it), and `ScreenStatementBinder` binds the node; `SetBinder` hands it format 6 in the same way.
 
 **Rejected: a record struct per screen record**, with a string field per item. It would give SET ATTRIBUTE and the engine somewhere to keep
 state, but it invents storage the standard denies (section 2.1), makes a screen item addressable by code paths that must then be closed one
@@ -466,7 +467,7 @@ order no bind-time series knows, and two statements would then own two models of
 
 ### 3.4 Lowering: one engine per screen record, shared by the three back ends
 
-The report writer is the precedent, and its emit family `EmitFamily.ReportScreenCommunicationSections` already names this section.
+The report writer is the precedent, and the two share the emit family `EmitFamily.ReportScreenCommunicationSections`.
 `ReportSectionEmitter` gives each report an engine field (`__RPT_n`, a `CobolReport`) built in `__Activate`, with compose methods the engine
 calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSectionEmitter.cs` and `ScreenStatementEmitter.cs`:
 
@@ -882,10 +883,10 @@ character of such a text has a position of its own, so the cursor stands one cel
 
 ### 5.7 Trimming and Native AOT
 
-The layer uses `System.Console`, two `LibraryImport` P/Invokes on Windows, a static table and no reflection, so it adds nothing to the
+The layer uses `System.Console`, three `LibraryImport` P/Invokes on Windows, a static table and no reflection, so it adds nothing to the
 runtime's one feature-switched reflection (`RuntimeFeatures.DynamicProbe`). The process entry names `ProcessTerminal`, so a trimmed program
 with no SCREEN SECTION keeps the device layer (the terminals, the writer, the key decoder) and none of the engine, the editor and the
-placement, which only generated code of a screen names. Not tested for this design: a Native AOT publish of a program that uses a screen (phase 3 does).
+placement, which only generated code of a screen names. A Native AOT publish of a program that uses a screen is not tested.
 
 ## 6. Testing
 
@@ -907,7 +908,7 @@ The interpreter used for `VtWriter` is the same one the real-terminal tests use 
 
 ### 6.2 The conformance suite, on Wise Owl COBOL and on GnuCOBOL
 
-The suite already has what a screen test needs (DESIGN-conformance-suite.md section 3.3): a `stdin` file per test, the
+The suite has what a screen test needs (DESIGN-conformance-suite.md section 3.3): a `stdin` file per test, the
 `result-lines` comparison for a program that holds a screen statement, and the one-operand result line after `DISPLAY RESULT-GAP`.
 
 - **Input.** A test's `stdin` file is the operator. Both compilers read printable characters and a line end as typing and Enter (GnuCOBOL
@@ -916,8 +917,8 @@ The suite already has what a screen test needs (DESIGN-conformance-suite.md sect
   `result-lines` both are judged on the result lines alone. No change to the comparison.
 - **Terminal size.** A portable test may rely only on sizes every terminal has or lacks: line 1 and column 1 exist, line 0 and column 0
   do not, line 999 does not exist. It may not rely on line 25 or column 81.
-- **The profile.** `conformance-suite/adapters/wiseowl.json` claims the module in phase 7 and not before; until then the suite's screen
-  tests are not applicable to Wise Owl, as today. Tests of the implementor's choices (function keys, the key table, the dump) are
+- **The profile.** `conformance-suite/profiles/wiseowl.json` claims the module (`modules`, A.4.2), so the suite's screen tests, each of
+  which states `requires: [A.4.2]`, run on Wise Owl. Tests of the implementor's choices (function keys, the key table, the dump) are
   implementor-only cases under `conformance-suite/wiseowl/cases/`.
 
 ### 6.3 What a portable test can and cannot observe
@@ -931,10 +932,10 @@ The suite already has what a screen test needs (DESIGN-conformance-suite.md sect
 | AUTO through values (`ABCDE` into AUTO fields of 3 and 2 gives `ABC` and `DE`) | FULL and REQUIRED refusing a key (the refusal has no result; only that the ACCEPT did not end) |
 | Every syntax rule (a refused program) | Function keys, context-dependent keys, the cursor keys (implementor-defined) |
 
-So the 57 general rules of PB9017 divide into three witness kinds: **shown through the program** (left column; a portable test whose
-result line carries the value), **shown on the implementor's screen** (right column; an implementor-only test that reads the dump, counted
-for Wise Owl and for no other compiler), and **not observable** (BELL's sound, BLINK's blinking: no test, the row says so). The suite's
-obligation table gains the second and third kinds; a row is never counted as shown by a test that only compiles.
+So the module's general rules divide into three witness kinds: **shown through the program** (left column; a portable test whose
+result line carries the value), **shown on the implementor's screen** (right column; a test that reads the dump, counted
+for Wise Owl and for no other compiler), and **not observable** (BELL's sound, BLINK's blinking: the dump shows only that the program
+asked for them). A row is never counted as shown by a test that only compiles.
 
 ### 6.4 Real-terminal tests, a small set per platform
 
@@ -982,86 +983,58 @@ conditions and the Annex A.1 items ("The requirements of A.1, Implementor-define
 language elements"), and a statement of the claim ("An implementor's user documentation shall identify optional language elements for which
 support is claimed"). At 2002: "all associated syntax and functionality required for that language element shall be implemented", and "the
 implementor shall document the processor-dependent language elements for which the implementation claims support" (§2002:3.1.5). There is
-no partial claim in either text, so phase 7 claims everything of section 2 or nothing.
+no partial claim in either text, so the claim is everything of section 2.
 
-**No diagnostic of the refusal remains.** The compiler has no code that says the module is unsupported: the ids COBOL1560 and COBOL1707
-are retired and never reused, and the names of EC-SCREEN resolve like any standard exception-name.
+**No diagnostic says that the module is unsupported.** The names of EC-SCREEN resolve like any standard exception-name.
 
-**Diagnostics at `--std 85`.** The section and the three statement formats are refused by the version gate of the construct catalogue,
-COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002` and `set-screen-attribute-2002`, each accepted at
-2002 and refused below it. The binders stand down where a gate refuses (`EditionContext.GateRefuses`), so the section's one report answers
-for its entries and for every reference to a screen-name. The CURSOR and CRT STATUS clauses have no row: COBOL-85 reserves neither word,
-so `CURSOR IS name` is an implementor-name entry there and `CRT STATUS` is no clause of the paragraph (COBOL1970). The §2023:8.10
+**Diagnostics at `--std 85`.** The section, the three statement formats and the two SPECIAL-NAMES clauses are refused by the version gate
+of the construct catalogue, COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002`,
+`set-screen-attribute-2002` and `screen-special-names-2002`, each accepted at 2002 and refused below it. The binders stand down where a gate refuses (`EditionContext.GateRefuses`), so the section's one report answers
+for its entries and for every reference to a screen-name. The §2023:8.10
 context-sensitive words and the words reserved from 2002 are legal user words where the edition leaves them free
 (`pb301_screen_words_*`). `INITIALIZE … SCREEN` is gated below 2023 with its clause (`options-initialize-2023`).
 
-**Diagnostics that appear.** One per syntax rule of sections 2.2, 2.3, 2.6, 2.7, 2.8 and SET format 6, each citing the edition's own rule;
-the three warnings of section 2.13. The grammar's screen rules lose the over-admissions the declined status excused (the comments in
-`CobolScreen.g4` name them) and are re-read against the printed formats of each edition.
+**Diagnostics of the module's rules.** One per syntax rule of sections 2.2, 2.3, 2.6, 2.7, 2.8 and SET format 6, each citing the edition's
+own rule, and the warnings of section 2.13.
 
 **Documentation.**
-- `docs/conformance/5/A.4.2.md`: claimed. `docs/conformance/11/2002-DOC-B.3-1.md` and the 26 rows `docs/conformance/14/2014-DOC-A.4.1-n.md`:
-  claimed. `docs/conformance/4/SCREEN.md`: deleted, since the facility is no longer a documented non-support.
+- `docs/conformance/5/A.4.2.md`, `docs/conformance/11/2002-DOC-B.3-1.md` and the 26 rows `docs/conformance/14/2014-DOC-A.4.1-n.md` state
+  the claim.
 - `docs/conformance/7/`: determinations for `DOC-A.1-3`, `-4`, `-11`, `-27`, `-41`, `-45`, `-83`, `-91`, `-172`, `-199` (rows I1 to I11),
-  and the screen halves of `DOC-A.1-1` and `DOC-A.1-59` (rows I4, I13). Rows I12 and U1 to U12 are section 3 determinations (`D-<KEY>`).
-- The user manual: a chapter on screens with the key table, the CRT status values, the three environment variables, the behavior with
+  and the screen halves of `DOC-A.1-1` and `DOC-A.1-59` (rows I4, I13). Rows I12 and U1 to U10 are determinations of
+  `docs/conformance/3/` and `3.1/` (`D-SCREEN-…`).
+- The user manual's chapter on screens has the key table, the CRT status values, the three environment variables, the behavior with
   redirected streams, and how a numeric item appears and is keyed (section 2.8, row I4).
-- `docs/DESIGN.md` and `docs/DATA_MODEL_DESIGN.md`: the SCREEN SECTION stops being "the one data-division section that is deliberately
-  not modelled"; they point here.
-- The traceability inventory: the module's rows at each edition move from documented non-support to their tests, by the kinds of 6.3.
 
-**The witnesses of a refusal.** `a42-screen-section-at-85` and the two `pb4890-…-at-85` programs show the gate of the section at
-COBOL-85. Each syntax rule of the module has a refused program that expects the rule's own diagnostic (`scr-sr-*` and the older
-refusals under `conformance-suite/`). The programs that showed the refusal of the unclaimed module are retired, each with its reason
-in the inventory rows it stood for; `python scripts/spec/audit_witness_loss.py --check` accounts for every one.
+**The witnesses of a refusal.** `a42-screen-section-at-85` and `pb4890-screen-entry-named-by-a-free-word-at-85` show the gate of the
+section at COBOL-85. Each syntax rule of the module has a refused program that expects the rule's own diagnostic (`scr-sr-*` and others
+under `conformance-suite/`).
 
-**Work notes.** PB9017 closes by section 6.3. The GnuCOBOL records PB9066, PB9067, PB9076, PB9084, PB9085 keep their GnuCOBOL findings; their
-"Our compiler" paragraphs change from "does not claim" to the test that passes.
+## 8. Risks
 
-## 8. Implementation phases
-
-The module was built in these phases. Through phase 6 the compiler held one construction switch, an internal member read by the funnel
-that refused the module; phase 7 deleted both, and the compiler has no switch for the module.
-
-| Phase | Content | Lands with |
-|---|---|---|
-| 0 Measure | Each row of section 2.14 and row U1 on GnuCOBOL 3.2, 3.3-dev and trunk under a pty; function keys through a pipe; Micro Focus and IBM documentation for the same rows. Findings go into section 2.14 and, where GnuCOBOL is wrong by the clause, the GnuCOBOL register. | the updated table; no code |
-| 1 Screen core | `VirtualScreen`, `ScreenFieldSpec`, `ScreenPlacement`, the attribute model, the width table and its generator | unit tests of sections 2.4, 2.6 |
-| 2 Editor and engine | `TerminalKey`, `FieldEditor`, `CobolScreen` (`Display`, `Accept`, `SetAttribute`), `ScreenOutcome`, `ITerminal`, `NoTerminal`, the scripted terminal | unit tests of sections 2.8, 2.9, 4.4 |
-| 3 Terminal layer | `VtWriter`, `KeyStreamDecoder`, `ConsoleTerminal`, `StreamTerminal`, screen mode for `Console.Out` and `Console.In`, leaving screen mode, `RunUnit.Terminal`, the environment settings, the ECMA-48 interpreter and the pseudo-terminal harness, tests 1 and 4 to 7 of 6.4 through a hand-written C# driver of the engine, a Native AOT publish of that driver | those tests on Windows and Linux |
-| 4 Binder | The construction switch; `ScreenSectionBinder` and `ScreenModel`; every syntax rule with its diagnostic at each edition; the SPECIAL-NAMES clauses; the warnings of 2.13; the grammar re-read against the printed formats | negative tests per rule and edition (switch on); the declined witnesses unchanged (switch off) |
-| 5 Statements and lowering | The three bound nodes; `ScreenSectionEmitter`, `ScreenStatementEmitter`; CRT status and cursor stores; EC-SCREEN raise sites and phrase selection per edition; OPTIONS INITIALIZE SCREEN; GLOBAL across contained programs; OO definitions | in-process compiled-program tests on csharp, cecil and srm, Debug and Release |
-| 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile |
-| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on Wise Owl |
-
-The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtime/Screens/` and `Binding/Bound/Screens/ScreenModel.cs`;
-5 is complete when 2 and 4 are, 6 when 3 and 5 are, and 7 is last.
-
-**Risks.**
-
-| Risk | Where it shows | Containment |
-|---|---|---|
-| The device layer misbehaves on a terminal nobody tested (a classic Windows console host, the macOS Terminal, a serial console, `screen`, `tmux`) | phase 3 | Only ECMA-48 sequences every such terminal implements; absolute positioning; the 6.4 set on each platform; `WISEOWL_COBOL_TERMINAL=none` as the user's way out. |
-| Replacing `Console.Out` and `Console.In` in screen mode disturbs a host or a library that also writes to the console | phase 3 | Only a process entry installs `ConsoleTerminal` (5.2); the replacement is undone on leaving; a host chooses its own terminal. |
-| `System.Console`'s key reading differs between .NET releases or platforms | phase 3, every .NET upgrade | Test 2 and 3 of 6.4 run on each platform at each upgrade; `ITerminal` confines the dependency to one class. |
-| The device form of a numeric item (row I4) differs from another compiler's, or its asterisks surprise users (section 11, L2) | phase 0, phase 5, user reports | The form is one row of the implementor-defined table and one derived PICTURE; changing it changes no other layer. The compile-time warning of 2.13; the manual. |
-| Row U1 (a group's LINE and COLUMN) is read differently by existing programs | phase 0, phase 1 | Measured before `ScreenPlacement` is written; the choice is one function. |
-| The suite's implementor-only screen tests assert our choices as if they were rules | phase 6 | Each such case cites its row of 2.14 and is filed as implementor-only, never as a conformance rule's test. |
+| Risk | Containment |
+|---|---|
+| The device layer misbehaves on a terminal nobody tested (a classic Windows console host, the macOS Terminal, a serial console, `screen`, `tmux`) | Only ECMA-48 sequences every such terminal implements; absolute positioning; the 6.4 set on Windows and Linux; `WISEOWL_COBOL_TERMINAL=none` as the user's way out. |
+| Replacing `Console.Out` and `Console.In` in screen mode disturbs a host or a library that also writes to the console | Only a process entry installs `ConsoleTerminal` (5.2); the replacement is undone on leaving; a host chooses its own terminal. |
+| `System.Console`'s key reading differs between .NET releases or platforms | Tests 2 and 3 of 6.4 run on Windows and Linux; `ITerminal` confines the dependency to one class. |
+| The device form of a numeric item (row I4) differs from another compiler's, or its asterisks surprise users (section 11, L2) | The form is one row of the implementor-defined table and one derived PICTURE; changing it changes no other layer. The compile-time warning of 2.13; the manual. |
+| Row U1 (a group's LINE and COLUMN) is read differently by existing programs | GnuCOBOL 3.2.0 places the items the same way (`docs/conformance/3/D-SCREEN-GROUP-POSITION.md`); the choice is one function. |
+| The suite's tests of our choices assert them as if they were rules | Such a test is a case under `conformance-suite/wiseowl/cases/`, never a portable test of the rule. |
 
 ## 9. Decisions that are the owner's
 
-Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, with the design's recommendation.
+Items 1 and 4 are decided. Items 2 and 3 are open, one bare question each, with the design's recommendation.
 
 1. **Dependency.** Decided: the terminal layer is entirely our own code, with no third-party package in `WiseOwl.Cobol.Runtime`
    (section 5.1).
 2. **Extensions.** Shall Wise Owl COBOL add the non-standard field forms (`ACCEPT identifier AT …`, `DISPLAY identifier AT …`, the `WITH`
-   phrases, `COLOR`, `PROMPT`, `TIME-OUT`) that Micro Focus and GnuCOBOL programs use? Recommendation: not with this module. Claim the
-   standard module first; decide each extension afterwards on evidence of a program that needs it, as a registered nonstandard extension.
+   phrases, `COLOR`, `PROMPT`, `TIME-OUT`) that Micro Focus and GnuCOBOL programs use? The compiler refuses the
+   screen format of a data item (COBOL9815). Recommendation: decide each extension on evidence of a program that needs it, as a registered
+   nonstandard extension.
 3. **macOS.** Shall screen handling be claimed on macOS only once the real-terminal set of section 6.4 runs on a macOS CI runner (a
-   recurring CI cost)? Recommendation: yes; without a runner, document macOS as untested for screens.
-4. **The public claim.** Decided: when phase 7 is green, the conformance statement and the published documentation claim screen handling at
+   recurring CI cost)? CI has none. Recommendation: yes; without a runner, document macOS as untested for screens.
+4. **The public claim.** Decided: the conformance statement and the published documentation claim screen handling at
    2002, 2014 and 2023.
-5. **Spend.** Decided: the owner approved the implementation.
 
 ## 10. Rejected alternatives, in one place
 
@@ -1083,7 +1056,6 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
 | Routing device DISPLAY through a new runtime entry at compile time | Modules compiled without screens would bypass it; replacing the console's writer in screen mode covers every writer | 5.4 |
 | Control sequences into a redirected standard output by default | A captured output would hold device bytes; `WISEOWL_COBOL_TERMINAL=vt` asks for them | 5.2 |
 | CRT status 8001 for an input that ended | 8001 is inconsistent data; the condition is the implementor's, 9001 | 2.14 I7 |
-| A user-reachable switch to try the module early | Accepting the syntax of an unclaimed module | 8 |
 
 ## 11. Measured, and not
 
@@ -1123,7 +1095,7 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
   SIGTERM and SIGHUP with no `ProcessExit`, and the terminal keeps `-echo -icanon`; at SIGINT and SIGQUIT, which `System.Console` watches, it
   is restored. With a `PosixSignalRegistration` for the signal it is restored at all four, and the status is 128 and the signal's number. A
   SIGHUP that the process was started to ignore stayed ignored, and the handler did not run.
-- **M11.** In a Linux pty: `stty -F` on the pty from outside changed `Console.WindowHeight` and `Console.WindowWidth` between two keys;
+- **M13.** In a Linux pty: `stty -F` on the pty from outside changed `Console.WindowHeight` and `Console.WindowWidth` between two keys;
   the character U+0003 written to the pty ran `Console.CancelKeyPress`; `ESC O R` and `ESC [ 6 ~` were read as F3 and Page Down, as in
   the Windows pseudoconsole; and with `Console.Out`, `Console.Error` and `Console.In` replaced in screen mode a line was written, read
   with Backspace and written again as in M9. This is L3's point, on Linux.
@@ -1132,22 +1104,20 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
 
 **Not measured, and marked as such where used:** macOS; a Native AOT publish; a classic Windows console host without virtual terminal
 processing; `tmux`, `screen` and serial consoles; GnuCOBOL's and Micro Focus's behavior for the rows of section 2.14 other than those a
-kb/Work note names (the numbers 2001, 2002 and 2005 and the handling of a numeric field are recalled, not measured); the licences of the
-libraries of section 5.1; whether the Linux leg of CI has the `script` command (it is in the essential package `bsdutils` of Ubuntu).
+GnuCOBOL record or a determination names (the numbers 2001, 2002 and 2005 and the handling of a numeric field are recalled, not measured); the licences of the
+libraries of section 5.1.
 
 **Least sure.**
 
 - **L1. A group's LINE and COLUMN (row U1).** The text says a LINE clause "establishes the starting coordinates for a screen item" (§2023:13.18.35.4 GR10), groups included, and gives one hierarchy rule, and the two readings
-  place items differently. The design takes the reading under which `01 G LINE 5.` is usable; phase 0 measures what existing compilers do.
+  place items differently. The design takes the reading under which `01 G LINE 5.` is usable; GnuCOBOL 3.2.0 places the items the same way.
 - **L2. How a numeric item appears (row I4).** The transfer itself is settled by the text (section 2.8). The device form is the
   implementor's, and this one is chosen, not measured: no other compiler's form was looked at. It has two costs: a `9(3)V99` item shows
   `12.50` where its stored digits are `01250`, on DISPLAY as well as ACCEPT, and a value that fills the integer positions shows asterisks.
   The alternatives are digits alone (then an edited field is read without its scale) and a wider field (then the layout is not the
-  PICTURE's). Phase 0 measures GnuCOBOL and Micro Focus on this point before phase 4 fixes the form. Two points here are not checked
+  PICTURE's). Two points here are not checked
   against the text: that a numeric-edited PICTURE can hold characters NUMVAL-C refuses (which is why its unchanged field is transferred
   from the de-edited value), and that NUMVAL-C reads every form the device item writes, in each of the three editions.
 - **L3. Replacing the console's writer and reader in screen mode (section 5.4).** It keeps one rule for device output, but it is the part
-  with the most interaction with code we do not own. The pseudo-terminal tests exercise it on Windows and on Linux (M9, M11); macOS is
+  with the most interaction with code we do not own. The pseudo-terminal tests exercise it on Windows and on Linux (M9, M13); macOS is
   not measured.
-- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness for each system, new test
-  infrastructure that this module and the console runs of the conformance tests use. It exists for Windows and Linux (section 6.4).

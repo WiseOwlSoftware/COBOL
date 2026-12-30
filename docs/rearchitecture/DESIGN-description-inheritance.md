@@ -1,11 +1,12 @@
 # DESIGN — How a data description gets what it does not write itself
 
-Status: steps 1 and 2 of §8 are implemented; the rest is design. Scope: the clauses and attributes that reach a data item from somewhere other than
+Status: the code has `WrittenEntry` (§4.1), `DescriptionRuleSet` and `DescriptionCopier` (§4.2, §3.4); the rest of §4 and the steps
+of §8 are a proposal, not built. Scope: the clauses and attributes that reach a data item from somewhere other than
 its own entry (USAGE, GROUP-USAGE, SIGN, the implied PICTURE, VALUE, SYNCHRONIZED and ALIGNED, JUSTIFIED, BLANK WHEN
 ZERO, BASED, ANY LENGTH, DYNAMIC LENGTH, EXTERNAL, GLOBAL, the type identity), through an enclosing group, a TYPE
 clause, a SAME AS clause, an implication rule or a description the compiler makes.
 
-Relation to the other designs:
+Relation of the proposal to the other designs:
 
 - It **replaces** `DESIGN-data-model.md` §2.4's placement of `Pic`, `OwnSign`, `OwnUsage` and `RawValue` in a "declared
   core" of `DataItem`, §2.5 steps 0 to 3 (the order of `SynthesizeImpliedPictures`, `ExpandTypesPass`,
@@ -36,9 +37,9 @@ function that takes the origins of the clauses in the fault and decides where it
 Full unification of `DataItem` is **not** recommended. OCCURS, REDEFINES, RENAMES, names, condition-names and the storage
 facts stay where they are: they are structure, they are not inherited, and their defects (§5) have other causes.
 
-The smallest part worth doing alone is steps 1 and 2 of §8 (the written entry as a type, and one closed list of clause
-kinds that the compiler checks). The part that removes the defect class is steps 3 and 4. Steps 5 and 6 are optional
-and are judged again after step 4.
+The written entry as a type, and the one closed list of clause kinds that the compiler checks, are in the code and stand
+alone. The part that removes the defect class is steps 3 and 4 of §8. Steps 5 and 6 are optional and are judged again
+after step 4.
 
 ## 2. The rules this subsystem implements
 
@@ -83,19 +84,20 @@ must be described where it is placed, and usually gets the description it has in
 
 ## 3. Measurement of the code as it is
 
-All counts are of `src/` at the head this branch was cut from, comment lines left out.
+The counts are of `src/`, comment lines left out, by text search. They show proportions; an exact count is taken from the code.
 
 ### 3.1 Sizes
 
 | What | Size |
 |---|---|
-| `Binding/DataBinder.cs` and its 14 partials | 6,605 lines (`DataBinder.cs` 4,662) |
-| `Binding/Model/DataItem.cs` | 1,131 lines, 82 stored properties |
-| `Binding/Model/PicInfo.cs`, `Binding/PictureAnalyzer.cs` | 1,388 and 1,642 lines |
-| `Binding/TypeExpansion.cs`, `DescriptionInheritance.cs`, `DescriptionDemand.cs`, `CompilerTemps.cs` | 868, 531, 488, 250 lines |
-| `Binding/Passes/` | 47 files, 7,847 lines; 37 passes per unit and 5 for the group |
-| References to `.Pic` | 480 in 167 files (313 in the compiler, 167 in lowering, none in a back end) |
-| `new DataItem` | 39 sites in 16 files |
+| `Binding/DataBinder.cs` and its 10 partials | 2,256 lines (`DataBinder.cs` 706) |
+| `Binding/DataDescription/` (the binders of one entry) | 21 files, 3,915 lines |
+| `DataItem.cs` (`WiseOwl.Cobol.Model`) | 1,139 lines, 82 settable properties |
+| `PicInfo.cs` (`WiseOwl.Cobol.Model`), `Binding/PictureAnalyzer.cs` | 1,430 and 533 lines |
+| `Binding/TypeExpansion.cs`, `DescriptionInheritance.cs`, `DescriptionDemand.cs`, `CompilerTemps.cs` | 860, 584, 599, 387 lines |
+| `Binding/Passes/` | 51 files, 7,868 lines; 38 passes per unit and 5 for the group |
+| References to `.Pic` | 576 in 204 files (389 in the compiler and the model, 187 in lowering, none in a back end) |
+| `new DataItem` | 41 sites in 20 files |
 
 ### 3.2 One field, two meanings
 
@@ -103,7 +105,7 @@ All counts are of `src/` at the head this branch was cut from, comment lines lef
 
 | Field | Holds at entry bind | Holds later | Rewritten after entry bind at |
 |---|---|---|---|
-| `Pic` | the PICTURE analyzed with the entry's own USAGE; on a group, a profile "synthesized" for a picture-less usage | the effective profile | 21 statements in 8 files (11 in `DescriptionInheritance.cs`) |
+| `Pic` | the PICTURE analyzed with the entry's own USAGE; on a group, a profile "synthesized" for a picture-less usage | the effective profile | 24 statements in 8 files (11 in `DescriptionInheritance.cs`) |
 | `OwnUsage` | the written USAGE | also a copied one (`DescriptionCopier`) and one taken from another entry's group (`TypeExpansion.cs`, SAME AS GR3) | 2 |
 | `OwnSign` | the written SIGN | also a copied or transferred one, or null after a refusal (`CheckSignClausesPass`) | 3 |
 | `Synchronized` | the written clause | the group's, on each leaf (`InheritSynchronized`), or null after a refusal | 3 |
@@ -114,17 +116,17 @@ Because the field cannot say which it holds, the code keeps the answer elsewhere
 
 | Device | Count | What it records |
 |---|---|---|
-| `PicIsUsageSynthesized`, `PicIsValueImplied`, `Pending` (`PicPending`) | 15, 8 and about 20 references | whether `Pic` was written, implied by USAGE, implied by VALUE, or is still owed |
-| `ValueCopiedFrom`, `ExternalFromType` | 7 and 20 references | that a clause came through a copy |
+| `PicIsUsageSynthesized`, `PicIsValueImplied`, `Pending` (`PicPending`) | 15, 11 and about 24 references | whether `Pic` was written, implied by USAGE, implied by VALUE, or is still owed |
+| `ValueCopiedFrom`, `ExternalFromType` | 8 and 16 references | that a clause came through a copy |
 | `DescriptionDemand.PictureAsWritten`, `_picAsWrittenAhead`, `_completedAhead` | 1 snapshot type, 2 tables | what `Pic` was before the usage walk, for a subtree that was completed early |
-| `ClonedFrom`, `ReferenceSite`, `IsCopiedUnder`, `EditionContext.Muted` | 27, 30, 9 and 5 uses | whether a fault belongs to the declaration or to the place of the copy, decided at each rule |
-| Five forest walks (`ConformanceForest`, `CompositionForest`, `DeclaredForest`, `ClauseResolutionForest`, `AllItems`) | 45 calls | whether a rule's subject is the written entry or the composed one, decided by the choice of walk |
+| `ClonedFrom`, `ReferenceSite`, `IsCopiedUnder`, `EditionContext.Muted` | 33, 33, 9 and 9 uses | whether a fault belongs to the declaration or to the place of the copy, decided at each rule |
+| Five forest walks (`ConformanceForest`, `CompositionForest`, `DeclaredForest`, `ClauseResolutionForest`, `AllItems`) | 47 calls | whether a rule's subject is the written entry or the composed one, decided by the choice of walk |
 
 Which clauses the entry itself writes needs no such device: it is `DataItem.Written` (§4.1), which nothing copies and nothing
 changes.
 
 Eight readers ask both fields because neither is the usage of an item: `d.Pic?.Usage ?? d.OwnUsage` and its variants
-in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `ResolveRedefinesPass`,
+in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `RenamesRecord`,
 `ItemCategory` (twice), `FileKeyMatching`, `SymbolTableFinish` and `ObsoleteFdClauseBinder`.
 
 ### 3.3 Who writes and who reads each inherited attribute
@@ -133,34 +135,34 @@ in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `
 
 | Attribute | Sources | Written by | Read by | Readers want |
 |---|---|---|---|---|
-| USAGE | own; group; GROUP-USAGE implies it; type; SAME AS and its GR3; default DISPLAY; a temporary's model | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `UsageInheritanceWalk` (into `Pic`) | 24 references to `OwnUsage` in 12 files; `Pic.Usage` everywhere | W: `Level85Forbidden`. The clause in force, own or copied: the "same usage in both entries" rule, the SR5 and SR9 screens of TYPE and SAME AS, the edition gate, the implied PICTURE. E: every other reader |
-| WITH NO SIGN | part of the USAGE clause | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `ApplyEffectiveNoSign` | 5 references | E |
-| GROUP-USAGE | own; the enclosing GROUP-USAGE group; type; SAME AS GR4 | `BindEntry`; `DescriptionCopier`; `ImplyGroupUsage`; the elementary refusal | 55 references in 27 files | W: 2 rules of the clause. E: class, category, length, MOVE, comparison |
-| SIGN | own; group; type; SAME AS and its GR5 | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `CheckSignClausesPass`; `InheritSignWalk` (into `Pic`) | 18 references to `OwnSign` in 9 files; `Pic.SignKind` | W: `CheckSignClausesPass`. E: the rest |
-| PICTURE | own; implied by VALUE; implied by a picture-less USAGE; type; SAME AS | `BindEntry`; `SynthesizeImpliedPicturesPass`; `DescriptionCopier`; the usage walk; `CheckPictureRequiredPass` | `Pic` (480), `PictureText` (9) | W: "PICTURE shall not be specified" (§2023:13.16.3 SR8), the size rules of a written string. E: the rest |
-| VALUE | own; type; SAME AS; a group VALUE above | `BindEntry`; `DescriptionCopier`; the usage walk and `ExpandType` (dropped after a refusal) | `RawValue` 22 references in 15 files, `TableValues` 20 in 11 | W: placement rules of the clause. E: initial values, the literal screens |
-| SYNCHRONIZED, ALIGNED | own; group (2023); type members; SAME AS; not onto a TYPE subject | `BindEntry`; `DescriptionCopier`; `CompleteSynchronized`, `InheritSynchronizedFromGroups`; `CheckClauseSubjectsPass` | 26 and 14 references | W: the group gate, the subject rules. E: layout |
-| JUSTIFIED, BLANK WHEN ZERO | own; type; SAME AS | `BindEntry`; `DescriptionCopier` | 40 and 43 references | E (W in the entry's own rules) |
-| BASED, ANY LENGTH, DYNAMIC LENGTH | own; type; SAME AS | `BindEntry`; `DescriptionCopier`; placement sweeps that clear the flag | 28, 46 and 69 references | E |
-| EXTERNAL | own; file; type (GR3); SAME AS of an item whose type is external | `BindEntry`; `AcquireExternalFromType`; the importer (`IsImportedExternal`) | `Writes(External)` 7, `ExternalFromType` 20 | W: the rules of the clause's own entry. E: is the record external |
+| USAGE | own; group; GROUP-USAGE implies it; type; SAME AS and its GR3; default DISPLAY; a temporary's model | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `UsageInheritanceWalk` (into `Pic`) | 31 references to `OwnUsage` in 12 files; `Pic.Usage` everywhere | W: `Level85Forbidden`. The clause in force, own or copied: the "same usage in both entries" rule, the SR5 and SR9 screens of TYPE and SAME AS, the edition gate, the implied PICTURE. E: every other reader |
+| WITH NO SIGN | part of the USAGE clause | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `ApplyEffectiveNoSign` | 7 references | E |
+| GROUP-USAGE | own; the enclosing GROUP-USAGE group; type; SAME AS GR4 | `BindEntry`; `DescriptionCopier`; `ImplyGroupUsage`; the elementary refusal | 83 references in 33 files | W: 2 rules of the clause. E: class, category, length, MOVE, comparison |
+| SIGN | own; group; type; SAME AS and its GR5 | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `CheckSignClausesPass`; `InheritSignWalk` (into `Pic`) | 23 references to `OwnSign` in 10 files; `Pic.SignKind` | W: `CheckSignClausesPass`. E: the rest |
+| PICTURE | own; implied by VALUE; implied by a picture-less USAGE; type; SAME AS | `BindEntry`; `SynthesizeImpliedPicturesPass`; `DescriptionCopier`; the usage walk; `CheckPictureRequiredPass` | `Pic` (576), `PictureText` (28) | W: "PICTURE shall not be specified" (§2023:13.16.3 SR8), the size rules of a written string. E: the rest |
+| VALUE | own; type; SAME AS; a group VALUE above | `BindEntry`; `DescriptionCopier`; the usage walk and `ExpandType` (dropped after a refusal) | `RawValue` 30 references in 15 files, `TableValues` 23 in 13 | W: placement rules of the clause. E: initial values, the literal screens |
+| SYNCHRONIZED, ALIGNED | own; group (2023); type members; SAME AS; not onto a TYPE subject | `BindEntry`; `DescriptionCopier`; `CompleteSynchronized`, `InheritSynchronizedFromGroups`; `CheckClauseSubjectsPass` | 41 and 20 references | W: the group gate, the subject rules. E: layout |
+| JUSTIFIED, BLANK WHEN ZERO | own; type; SAME AS | `BindEntry`; `DescriptionCopier` | 51 and 53 references | E (W in the entry's own rules) |
+| BASED, ANY LENGTH, DYNAMIC LENGTH | own; type; SAME AS | `BindEntry`; `DescriptionCopier`; placement sweeps that clear the flag | 34, 65 and 100 references | E |
+| EXTERNAL | own; file; type (GR3); SAME AS of an item whose type is external | `BindEntry`; `AcquireExternalFromType`; the importer (`IsImportedExternal`) | `Writes(External)` 7, `ExternalFromType` 16 | W: the rules of the clause's own entry. E: is the record external |
 | GLOBAL | own; the record above; the file | `BindEntry`; `CallBindExternalAndGlobalPass` | `Writes(Global)` 5 | W and E |
-| Type identity (`TypeName`, `TypeDeclaration`, `StrongType`) | TYPE; SAME AS of a typed item | `ExpandType`; `DescriptionCopier` | 49, 13 and 19 references | E |
+| Type identity (`TypeName`, `TypeDeclaration`, `StrongType`) | TYPE; SAME AS of a typed item | `ExpandType`; `DescriptionCopier` | 53, 19 and 27 references | E |
 
 ### 3.4 The copiers
 
-There is one clause copier, `DescriptionCopier`, driven by the rule set of §4.2 (27 fields, named clause by clause), reached
+There is one clause copier, `DescriptionCopier`, driven by the rule set of §4.2 (28 fields, named clause by clause, and the validation-clauses), reached
 from five places: the TYPE subject, the SAME AS subject, `TypeExpansion.CloneItem` (a reproduced subordinate),
 `CompilerTemps.Create` and `CompilerTemps.CloneNode`. Beside it:
 
 | Other place that lists description fields | Fields | What forces it to agree with the copier |
 |---|---|---|
 | `DescriptionCopier.NewMember` (level, names, OCCURS), with what `CloneItem` adds (REDEFINES, index names); `CloneRenamesOnto` | 7 to 9 | nothing |
-| `DataBinder.CloneOccursSpec` | 10 | nothing |
+| `DataBinder.CloneOccursSpec` | 13 | nothing |
 | `Condition88.CopyOnto` | the whole level 88 state | a unit test (`Condition88CloneDriftTests`) |
 | `RepositoryCodec` with `DescriptionRecord` (an imported formal, returning item or type) | 26 | a unit test of the schema (`RepositorySchemaDriftTests`); the record has no `OwnUsage`, `OwnSign` or VALUE, so an imported item is effective only |
 | `StrongTypeModel` and `DescriptionClauses` (the §2023:8.5.3.1 comparison), the activation clause key | the clause list of the rule | `PicInfo`'s record equality for PICTURE, SIGN and USAGE; nothing for the rest |
-| `ReportItemDescription` (the report section's own description of an entry, with `InheritedUsage` and `InheritedSign`) | 10 | it shares `WithInheritedSign` and `PictureAnalyzer.Analyze` with the data division; nothing else |
-| 39 `new DataItem` sites | each sets what it thinks of | nothing: a field left out takes its default |
+| `ReportItemDescription` (the report section's own description of an entry, with `InheritedUsage` and `InheritedSign`) | 11 | it shares `WithInheritedSign` and `PictureAnalyzer.Analyze` with the data division; nothing else |
+| 41 `new DataItem` sites | each sets what it thinks of | nothing: a field left out takes its default |
 
 ### 3.5 Order
 
@@ -183,6 +185,8 @@ division what that function does for report entries.
 
 ## 4. The target
 
+`WrittenClause`, `WrittenEntry` and `DescriptionRuleSet` are in the code; every other type of this section is proposed.
+
 ### 4.1 Types
 
 In `WiseOwl.Cobol.Compiler.Binding.Model`:
@@ -190,8 +194,9 @@ In `WiseOwl.Cobol.Compiler.Binding.Model`:
 ```csharp
 /// One clause as the programmer wrote it. Immutable. A clause whose operand a rule reads as written is a derived record.
 public record WrittenClause(DataClauseKind Kind, DiagnosticCursor At);
-public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor At) : WrittenClause(DataClauseKind.Usage, At);
-public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
+public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor RestrictionAt, DiagnosticCursor At) : WrittenClause(DataClauseKind.Usage, At);
+public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor TypeNameAt, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
+public sealed record WrittenRedefinesClause(DiagnosticCursor DataName2At, DiagnosticCursor At) : WrittenClause(DataClauseKind.Redefines, At);
 
 /// The clauses one entry writes. Immutable.
 public sealed class WrittenEntry
@@ -199,6 +204,7 @@ public sealed class WrittenEntry
     public ImmutableArray<WrittenClause> Clauses { get; }
     public DataClauseKind Kinds { get; }
     public bool Writes(DataClauseKind kind);
+    public DiagnosticCursor At(DataClauseKind kind);
     public T? Get<T>() where T : WrittenClause;
 }
 ```
@@ -302,7 +308,7 @@ public sealed record GroupDescription : EffectiveDescription
 ```
 
 `DataItem` gains `Source` (an `EntrySource`, set at construction) and `Effective`. `DataItem.Pic` stays as the
-read-only projection `(Effective as ElementaryDescription)?.Profile`, so the 480 readers of the profile do not change.
+read-only projection `(Effective as ElementaryDescription)?.Profile`, so the readers of the profile do not change.
 The stored fields of §3.2 and §3.3 become read-only projections of `Effective`, or go (§4.7).
 
 ### 4.2 The rule set, checked by the compiler
@@ -565,14 +571,14 @@ is the description of the span. Today the profile is copied from `A` by a pass t
 
 ## 7. The alternative: keep the passes, add phase types and one exhaustive copier
 
-This is a real option, and steps 1 and 2 of §8 are close to it.
+This is a real option, and the code as it is comes close to it.
 
 What it is: `DataItem` keeps its mutable fields and the passes keep their order. Each pass receives a view type
 (`AsWritten`, `Composed`, `Described`) that exposes only the fields valid in its phase. The copier iterates
-`DataClauseKind` through the exhaustive switches of §4.2, and the attributes go.
+`DataClauseKind` through the exhaustive switches of §4.2, as `DescriptionCopier` does.
 
-What it gives: a new clause is one compiler-checked change (the same as §4.2). The copier class is
-closed. A pass cannot read `Pic` before the usage walk through its view.
+What it gives: a new clause is one compiler-checked change (the same as §4.2). A pass cannot read `Pic` before the usage
+walk through its view.
 
 What it does not give:
 
@@ -588,8 +594,8 @@ What it does not give:
 Against the twelve defects of §5 it covers two. It costs about a third of the full plan.
 
 The recommendation is the full plan through step 4, because the cause of most of the twelve is the field with two
-meanings, and only a second type removes that. If the owner wants the cheapest change that stops the next forgotten
-clause and nothing more, steps 1 and 2 are that change and stand alone.
+meanings, and only a second type removes that. `WrittenEntry`, `DescriptionRuleSet` and `DescriptionCopier` stop the next
+forgotten clause and nothing more, and they stand alone.
 
 ## 8. Migration
 
@@ -600,8 +606,6 @@ to fix or a defect to name in the step.
 
 | Step | What | Size | Model | Changes behavior |
 |---|---|---|---|---|
-| 1 (done) | `WrittenClause`, `WrittenEntry`. `BindEntry` builds the entry beside the fields. Readers that mean "written" read it: SIGN, VALUE, SAME AS, EXTERNAL, GLOBAL and TYPE as written, and the one written reader of `OwnUsage`. The readers of `OwnUsage`, `OwnSign` and `PictureText` that mean the clause in force wait for step 4 | 1 new file, 18 changed, about 200 lines | Opus | no |
-| 2 (done) | `DescriptionRuleSet` with the exhaustive switches, and `DescriptionCopier`, which it drives: one copier for each clause. The two structure cloners share `NewMember` | 2 new files, 13 changed, about 400 lines | Opus | no |
 | 3 | `EntrySource` and `ClauseOrigin` on the item; `DescriptionDiagnostics.Report`. `ClonedFrom`, `IsCompilerTemp`, `IsImported`, `ValueCopiedFrom` and `ExternalFromType` become projections of `Source` and of origins. The copy tests of §4.5 move to the one function | 3 new files, about 25 changed, 800 to 1,000 lines | Opus | only where a copy's diagnostic is reported twice or at the wrong entry; each such case is named |
 | 4a | `GroupContext`, `EffectiveDescription`, the `Describer` for USAGE, GROUP-USAGE, SIGN and PICTURE, computed beside the passes. A checking build compares, for every elementary item of the population, the `Describer`'s `Profile` with the `Pic` the passes left, and the set of diagnostics | 8 new files, about 1,500 new lines, 5 changed | Opus | no (the comparison is the proof) |
 | 4b | Readers move to `Effective`. `Pic` becomes a projection. The three completion passes, `DescriptionInheritance.cs`, the bringing-up-to-date functions, `PicPending`, the two `PicIs...` flags and the completion half of `DescriptionDemand` go. Entry bind stops analyzing | about 40 changed, 2,000 to 2,500 lines, net shorter | Opus | no |
@@ -611,11 +615,8 @@ to fix or a defect to name in the step.
 | 5d | JUSTIFIED, BLANK WHEN ZERO, the length clauses, the type identity, PROPERTY, validation. Composition stops copying; `DescriptionCopier` goes; a temporary is `Model.Effective.ForTemporary()` | about 30 changed, 900 lines | Sonnet | no |
 | 6 | The repository record, the §2023:8.5.3.1 comparison and the activation clause key are written from `EffectiveDescription`. A behavior test exports and imports every formal, returning item and type of the suites and requires the two descriptions equal. The report section's description uses `Effective<T>` | about 15 changed, 900 lines | Opus for the comparison, Sonnet for the rest | no |
 
-Order: 1, 2, 3, 4a, 4b, then 5a to 5d in any order, then 6. Each row is one landable change. Rows 1 to 4b are one
+Order: 3, 4a, 4b, then 5a to 5d in any order, then 6. Each row is one landable change. Rows 3 to 4b are one
 chunk on one integration branch; 5 and 6 are a second chunk.
-
-**The smallest prefix worth doing alone: steps 1 and 2.** They give the written entry as a type and the
-compiler-checked clause list, and they are the alternative of §7 in substance.
 
 **Where the defect class ends: after 4b.** The four clause families with the most defects are then computed once.
 
@@ -623,16 +624,16 @@ compiler-checked clause list, and they are the alternative of §7 in substance.
 5b and 5d are tidying: do them only if a defect appears there, or when the last use of the copier
 is worth deleting. Step 6 is worth doing when the next field is added to the repository record.
 
-Total through 4b: about 6,000 to 7,000 changed lines. Through 6: about 10,000. The line count of the subsystem stays
+Total through 4b: about 4,300 to 5,000 changed lines. Through 6: about 8,000. The line count of the subsystem stays
 about the same; what changes is the kind of code.
 
 ## 9. Risks, and what would show the design wrong
 
 - **The code gives right answers today.** Every hard case of §6 was run on the pinned compiler and is right. The
   design buys a lower rate of new defects and cheaper changes, not a fix for standing wrong answers: no note of these
-  kinds is open. (Steps 1 and 2 found PB8430 to PB8433 by asking what each receiver does with each clause.) This is the strongest argument against it: step 4 moves about forty diagnostics and the whole
+  kinds is open. This is the strongest argument against it: step 4 moves about forty diagnostics and the whole
   representation of four finished editions for no visible change. If the notes of the next months show no new defect
-  of the kinds in §5's "impossible" rows, stop after step 2.
+  of the kinds in §5's "impossible" rows, do not start step 3.
 - **Step 4a's comparison may show differences that are not defects of the passes.** A few are expected (an order of
   two diagnostics on one entry). If many items need a profile that depends on when a clause arrived, the function of
   §4.3 is not a function and the design is wrong. One known place to watch: BLANK WHEN ZERO changes a numeric item's

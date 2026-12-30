@@ -1,6 +1,6 @@
 # DESIGN — Compile-time expression evaluation (§2023:7.3.6 / §2023:7.3.7 / §2023:7.3.8)
 
-> **Status: IMPLEMENTED (P13 Wave D, ledger C2).** Canonical deep-dive for the ONE shared compile-time
+> **Status: IMPLEMENTED.** Canonical deep-dive for the ONE shared compile-time
 > expression evaluator (frontend conditional-compilation stage + CONSTANT-entry binder), the ONE boolean
 > precedence resolver (compile-time + runtime), and the ANTLR grammar that parses every compiler-directive
 > expression. Keep CURRENT
@@ -26,7 +26,7 @@ evaluator enforces (COBOL1619) — and the reason the shared arithmetic core is 
   `ALL B"…"`) are barred here, and `BitString` carries no positionless (figurative) case.
 * **No concatenation expression.**
 
-## 1. Scope and the defect being closed
+## 1. Scope
 
 A *compile-time expression* is an arithmetic (§2023:7.3.6), boolean (§2023:7.3.7), or constant-conditional (§2023:7.3.8)
 expression evaluated by the compiler, never at run time. Admitted in:
@@ -39,15 +39,14 @@ expression evaluated by the compiler, never at run time. Admitted in:
 | `>>DISPLAY …` | §2023:7.3.12 | arithmetic-expr, boolean-expr, literal, PARAMETER, repeated, then UPON (§8a) |
 | `01 c CONSTANT AS arithmetic-expr` | §2023:13.10.4 GR4 | arithmetic-expr (numeric only) |
 
-**The shape (ledger C2).** Every consumer in the table above reaches ONE §2023:7.3.6 arithmetic evaluator,
+**The shape.** Every consumer in the table above reaches ONE §2023:7.3.6 arithmetic evaluator,
 `CompileTimeExpressionEvaluator` (frontend). A directive operand is never resolved by a single token:
 `>>DEFINE X AS 1 + 2` binds `X = 3`, boolean operands are evaluated, and an operand the evaluator cannot
 represent is a diagnostic, never a silent mis-binding.
 
-**Mandate.** ONE compile-time expression evaluator shared by both consumers (the C2 verifier correction: "*lift/
-reuse that evaluator rather than build a new one*"). ONE parser — ANTLR — for all directive-expression syntax.
+**Mandate.** ONE compile-time expression evaluator shared by both consumers. ONE parser — ANTLR — for all directive-expression syntax.
 ONE boolean precedence resolver shared by the compile-time and runtime paths. No operand silently mis-bound;
-anything unrepresentable is rejected **loudly**. No deferrals.
+anything unrepresentable is rejected **loudly**.
 
 ## 2. Two jobs, cleanly separated
 
@@ -55,7 +54,7 @@ The conditional-compilation stage (§2023:7.2 text-manipulation) has two differe
 
 1. **Line selection (NOT parsing).** Walking `>>IF/>>ELSE/>>END-IF/>>EVALUATE/>>WHEN` nesting to decide which
    physical lines survive. "text-1/text-2" may be any source lines — including un-expanded `COPY` and, in omitted
-   branches, non-COBOL — so it MUST be a pre-parse text stage (§2023:7.2); the main grammar cannot own it. Stays a
+   branches, non-COBOL — so it MUST be a pre-parse text stage (§2023:7.2); the main grammar cannot own it. It is a
    small line-inclusion state machine, `LineSelection`.
 2. **Expression / condition parsing + evaluation (100% ANTLR).** Every `>>DEFINE` operand, `>>IF` cce, and
    `>>EVALUATE`/`>>WHEN` operand is **fragment-parsed by ANTLR** and **evaluated by the ONE shared evaluator**
@@ -92,7 +91,7 @@ compiled branch only, because an omitted branch's `Q` need not be a compilation 
 
 **The rules of an omitted operand's written form.** The rules of §2023:7.3.3 SR10, §2023:7.3.6.2, §2023:7.3.7.2, §2023:7.3.8.2,
 §2023:7.3.13.3 SR11 and SR12 and §2023:7.3.12.2 are of the initial source text, so the evaluator that reports them for a compiled operand
-walks an omitted one too: `Run._omittedEvaluator`, the evaluator with `ReadsNoNames`. A name there is unread: it has no value
+walks an omitted one too: `DirectiveEvaluator._omittedEvaluator`, the evaluator with `ReadsNoNames`. A name there is unread: it has no value
 (`CtValue.HasValue`) and, alone or in parentheses, the category `CtCategory.Unread`; an arithmetic expression that holds one is numeric and
 a boolean expression boolean, with no value. The walk goes on past it, so `ZZ / 0`, `ZZ + 2 ** 2`, `ZZ + 1 = "A"` and `ZZ > "A"` are
 refused whatever ZZ stands for, and a rule that a value or a category of ZZ would decide is silent. An EVALUATE whose subject is
@@ -107,7 +106,7 @@ manipulation processing are to the structured compilation group", which does not
 general format only from COBOL-2023 (§2023:7.3.11.2); §2002:7.2.9.1 and §2014:7.3.9.1 print arithmetic-expression-1, literal-1,
 PARAMETER and OFF, though a compile-time boolean expression stays admitted in an EVALUATE directive and a constant
 conditional expression (§2002:7.2.6). The gate is the construct row `define-boolean-expression-2023`, asked at the DEFINE operand
-alone by `DirectiveDiag.GateDefineBooleanExpression` (in every branch; what a name in parentheses stands for is
+alone by `DirectiveFragmentScreen.GateDefineBooleanExpression` (in every branch; what a name in parentheses stands for is
 known only in a compiled one); a refused operand is a refused DEFINE. A boolean LITERAL is literal-1 in every edition. (2) "Shall not be the same as a compiler-directive word"
 asks the targeted edition's own clause-8.12 table (`CompilerDirectiveWords.IsReserved(word, edition)`): §2002:8.12, §2014:8.12 and
 §2023:8.12 are three lists, each word carrying the window of editions that print it.
@@ -137,7 +136,7 @@ literals; the funnel hands the fragment to `LiteralScreen`, the body the unit wa
 codes the same literal draws in the program text — COBOL0814 (length), COBOL1635 (hexadecimal grouping),
 COBOL2630 (repertoire) — in a compiled branch and an omitted one alike (§2023:7.2.1). The edition gates of a literal's
 FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) and of the operators
-(`BooleanOperatorGate`, `LogicalOperatorGate`, `RelationalOperatorGate`) are asked in the same place, `DirectiveDiag.ScreenFragment`,
+(`BooleanOperatorGate`, `LogicalOperatorGate`, `RelationalOperatorGate`) are asked in the same place, `DirectiveFragmentScreen.ScreenFragment`,
 in both kinds of branch: an element the edition lacks is no part of its directive's syntax. At COBOL-85, which has no compiler
 directives, an omitted branch is not judged. The FLAG-14 flag and the
 digit capacity, a limit of this compiler, belong to a compiled branch. A fragment holding an unsound literal is never evaluated, so
@@ -145,23 +144,19 @@ the evaluator's decoders (which answer "" for such a literal) can never supply a
 `COBOL-WORDS`) go another way: their stage runs on the FINAL text and never sees an omitted line, so the driver asks the
 stage's check-only entry there (`StageOperandChecks`).
 
-## 3. Assembly layering (done)
+## 3. Assembly layering
 
-The evaluator must live in **Frontend** so both callers reach it (`Editions ← Frontend ← Compiler`; Frontend
-cannot reference Compiler). Its lexical dependencies were relocated down accordingly — the singular lexical
-utilities, now reachable by both layers:
+The evaluator must live in **Frontend** so both callers reach it (`Runtime ← Editions ← Frontend ← Model ← Compiler`; Frontend
+cannot reference Compiler). Its lexical dependencies live there too — the singular lexical
+utilities, reachable by both layers:
 
-* **`CobolLiteral`** (the ONE literal codec) relocated Compiler → `Frontend/Common` (namespace `WiseOwl.Cobol.Frontend.Common`
-  unchanged; all Compiler `using`s still resolve). **Done, build-verified.**
-* **`NumericLiteral.Normalize`** — the §2023:12.3.7.4 GR14a numeric-literal normalizer extracted to `Frontend/Common`;
-  `SpecialNamesBinder.NormalizeNumericLiteral` delegates to it and keeps emitting COBOL0895 byte-identically. **Done,
-  build-verified.**
+* **`CobolLiteral`** (the ONE literal codec), in `Frontend/Common` (namespace `WiseOwl.Cobol.Frontend.Common`).
+* **`NumericLiteral.Normalize`** — the §2023:12.3.7.4 GR14a numeric-literal normalizer, in `Frontend/Common`;
+  `SpecialNamesBinder.NormalizeNumericLiteral` delegates to it and reports COBOL0895.
 
-`PicCategory` stays in Compiler — the evaluator uses its own `CtCategory`; the binder adapts at the call boundary.
+`PicCategory` belongs to the binder's model (`WiseOwl.Cobol.Model`) — the evaluator uses its own `CtCategory`; the binder adapts at the call boundary.
 
-**Frontend → Runtime.** The documented layering is `Runtime → Frontend → Compiler → Cli`
-(DESIGN-edition-framework; the runtime references nothing in the solution), and the Frontend now takes that edge:
-the evaluator carries every numeric value in the runtime's `CobolDec` (the SDIDI) and selects its arithmetic mode
+**Frontend → Runtime.** The runtime references nothing in the solution, and the Frontend references it: the evaluator carries every numeric value in the runtime's `CobolDec` (the SDIDI) and selects its arithmetic mode
 through the runtime's `DialectBehaviors` register. The standard's own per-edition rule demands it — standard
 arithmetic at 2002/2014 (§5.1) is the SDIDI engine, and a second copy of that engine in the Frontend would be two
 implementations of one rule.
@@ -169,15 +164,15 @@ implementations of one rule.
 ## 4. The ANTLR grammar (one source of truth for syntax)
 
 Isolated fragment entry rules, reachable only from the frontend fragment-parse (referenced by nothing in
-`compilationUnit` — zero blast radius, the `functionArgListFragment` precedent). They reuse existing operand
+`compilationUnit` — zero blast radius). They reuse existing operand
 sub-rules — no duplicated expression grammar:
 
 ```antlr
 compileTimeOperandFragment : compileTimeOperand EOF ;
 compileTimeOperand
-    : {boolExprAhead()}? booleanExpression      // a genuine boolean expression (B-operator/BOOLLIT present)
+    : {boolExprAhead()}? booleanExpression      // a genuine boolean expression (a B-operator, or a parenthesized boolean literal)
     | arithmeticExpression                       // numeric operand (single numeric literal too — GR5 in eval)
-    | nonNumericLiteral                          // string / national / hex literal operand
+    | nonNumericLiteral                          // string / national / boolean / hex literal operand
     ;
 constantConditionalExpressionFragment : constantConditionalExpression EOF ;
 constantConditionalExpression : cceOr ;
@@ -207,8 +202,8 @@ cceRelationOrBoolean
   The evaluator
   dispatches on **which operand sub-node parsed**, not a token guess — necessary because `booleanExpression →
   valueOperand` would otherwise match every arithmetic/non-numeric operand.
-* **`DEFINED`** is not reserved in the source language — a token only inside the fragment via a primed lexer flag
-  `PrimeDirectiveExpr()` (`DEFINED : {_primeDirectiveExpr}? 'DEFINED' ;`), the `PrimeFunctionArgs()` pattern.
+* **`DEFINED`** is not reserved in the source language — a token only inside the fragment: a virtual token
+  to which IDENTIFIER's lexer action retypes the word when `PrimeDirectiveExpr()` has primed the lexer.
   Zero global blast radius.
 * **Relops** reuse `comparisonOperator` as it stands — the printed §2023:8.8.4.2.2 Format 1 set, each NOT part of its
   alternative (a free `IS? NOT?` before the operator would be a second, unscreened NOT that lets
@@ -217,22 +212,23 @@ cceRelationOrBoolean
 
 ### 4.1 Fragment-parse mechanics (identical lexing to the main parse)
 
-* **DEFAULT lexer mode** — NOT `PrimeFunctionArgs`: §2023:7.3.6 has no argument-juxtaposition, so `1 - 2` is
+* **DEFAULT lexer mode**, with no function-argument region: §2023:7.3.6 has no argument-juxtaposition, so `1 - 2` is
   subtraction.
-* **`PrimeDirectiveExpr()`** — a lexer flag (the `PrimeFunctionArgs()` pattern) with two effects specific to the
+* **`PrimeDirectiveExpr()`** — a lexer flag with two effects specific to the
   directive-expression context: it makes `DEFINED` a token (context-sensitive — reserved nowhere else), and it
   makes every `(` a grouping `LPAREN` (never a REF_LPAREN reference paren). The second is required: the subscript-vs-
   grouping lexer decision treats a `(` after any word that *could* be a data-name as a subscript, and the boolean
-  operators (`B-AND` etc.) are legal data-names below 2023 — so without this flag `A B-AND (…)` mis-lexes the
-  parenthesized group as a reference paren (confirmed by token dump). Directive operands never subscript, so every
-  `(` is unambiguously a group. (The same latent subscript-vs-grouping ambiguity affects `(` after a boolean
-  operator in the *main* parse — a pre-existing runtime `COMPUTE` Format-2 limitation, tracked separately.)
+  operators (`B-SHIFT-L` etc.) are data-names in an edition that does not reserve them — so without this flag `A B-AND (…)`
+  could mis-lex the parenthesized group as a reference paren. Directive operands never subscript, so every
+  `(` is unambiguously a group. (In the program text `COMPUTE D = A B-AND (B B-OR C)` groups too, in every edition that
+  has the boolean operators.)
 * **`ZeroTokenRewriter`** applied to the fragment stream (as `GroupParse.LexAndParse`), so figurative `ZERO` in an
   arithmetic operand becomes `ZERO_ARITH`.
-* **Edition** `EditionInfo.Of(EditionInfo.Latest)` (not literal 2023) — the operand parses at the newest edition
-  (the whole-`>>`-facility introduction gate below 2002 is ledger C15). Recorded coupling: `Latest` also relaxes
-  fixed-point digit capacity (§2023:8.3.3.3.2), closed with C15 when the real edition is threaded.
-* An error-flag listener (the `FunctionArgFragment.SyntaxErrorFlag` pattern) turns any syntax error into a loud
+* **Edition** `EditionInfo.Latest` (not literal 2023) — the operand parses at the newest edition. What the targeted
+  edition decides is asked of the targeted edition: the directive word (COBOL0900 below 2002), the format and operator
+  gates and the digit capacity of a literal (§2023:8.3.3.3.2; `LiteralScreen`), and the words §2023:8.9 leaves free for a
+  compilation-variable-name (`FragmentParse.Parse`'s `wordsFreeAt`).
+* An error-flag listener (`SyntaxErrorFlag`) turns any syntax error into a loud
   `COBOL1619`; a partial parse is never evaluated.
 
 ## 5. The shared evaluator API — GR5/GR3 owned at the public boundary
@@ -240,7 +236,7 @@ cceRelationOrBoolean
 ```csharp
 public sealed class CompileTimeExpressionEvaluator(
     EditionInfo edition,                     // selects the §2023:7.3.6.3 GR2 mode (§5.1) + the §2023:8.3.3.3.2 literal capacity
-    Func<string, CtValue?> resolveName,     // a name → its bound value, or null if undefined
+    Func<Core.CobolWordContext, CtValue?> resolveName, // a name → its bound value, or null if undefined
     ICtDiagnostics diag,                     // CODE-preserving sink (§5.2) — not a bare Action<string>
     CtOperandVocabulary vocab,               // per-consumer operand-source clause / noun (§5.2)
     bool decimalPointIsComma,                // §2023:12.3.7.4 GR14a normalization (binder: real; frontend: false, §5.3)
@@ -248,9 +244,12 @@ public sealed class CompileTimeExpressionEvaluator(
 {
     // Public operand boundary — applies §2023:7.3.11.4 GR5 reclassification + §2023:7.3.6.3 GR3 truncation ITSELF.
     public CtNumber? EvaluateArithmeticOperand(CobolParserCore.ArithmeticExpressionContext e, string where);
-    // A boolean operand → its bit string (via BooleanExpressionResolver, §6). A shift count is one integer
-    // literal or numeric-variable name (Table 4 shape screened first), held to the integer-literal FORM (§6).
-    public BitString? EvaluateBoolean(CobolParserCore.BooleanExpressionContext e, string where);
+    // A directive operand of any category. A boolean one folds to its bit string (via BooleanExpressionResolver, §6); a shift
+    // count is one integer literal or numeric-variable name (Table 4 shape screened first), held to the integer-literal FORM (§6).
+    public CtValue? EvaluateOperand(CobolParserCore.CompileTimeOperandContext op, string where);
+    // A constant-conditional-expression (§7).
+    public bool? EvaluateCce(CobolParserCore.ConstantConditionalExpressionContext cce, string where);
+    public bool ReadsNoNames { get; init; }  // the evaluator of an omitted branch's operands (§2)
 }
 public readonly record struct CtNumber(CobolDec Value, string Literal, bool IsInteger);   // GR3-truncated unless a single literal
 ```
@@ -298,14 +297,13 @@ through the same `decimal` parse a literal always used.
 
 ### 5.2 Diagnostics — code-preserving, per-consumer citations
 
-`ICtDiagnostics.Report(CtDiagCode code, string message)` preserves the diagnostic CODE (a bare `Action<string>`
+`ICtDiagnostics.Report(CtDiagCode code, string message, string about = "")` preserves the diagnostic CODE (a bare `Action<string>`
 sink would drop it): the binder maps each `CtDiagCode` to its `DiagnosticCatalog` descriptor (COBOL0895 GR14a,
-the `ConstantEntryRule` messages) → byte-identical binder codes; the frontend maps to **COBOL1619**
-(directive-expression violation). `CtOperandVocabulary` supplies the per-consumer noun + governing citation so no
+the `ConstantEntryRule` messages); the frontend maps to **COBOL1619**
+(directive-expression violation), and a compiler-directive word used as a name to COBOL2650. `CtOperandVocabulary` supplies the per-consumer noun + governing citation so no
 message mis-cites: the evaluator's shared text cites only the shared §2023:7.3.6.2 SR1a/b/c and §2023:8.8.2; the operand-
 source clause ("previously defined numeric **constant-name**, §2023:13.10.3 SR2/GR1" for the binder; "previously
-defined numeric **compilation variable**, §2023:7.3.11.4 GR1" for the frontend) is injected. The binder's rejection
-text may differ by that one clause from today (CONSTANT goldens updated same commit); the code is unchanged.
+defined numeric **compilation variable**, §2023:7.3.11.4 GR1" for the frontend) is injected.
 
 ### 5.3 Numeric-literal normalization
 
@@ -334,19 +332,14 @@ mechanism.** A CFG cannot express context-dependent precedence, so `BooleanExpre
   `(A B-OR B) B-SHIFT-L 2`; `A B-SHIFT-L 2 B-AND C` → `(A B-SHIFT-L 2) B-AND C`. **Negation is an operation in
   that ladder (rule 7b 1st)**, so a `B-NOT` operand makes the following shift take negation's precedence:
   `A B-AND B-NOT B B-SHIFT-R 1` → `A B-AND ((B-NOT B) B-SHIFT-R 1)`, never a shift of `(A B-AND B-NOT B)` (a resolver
-  that tracks only binary operators would shift that). Pinned by `BooleanExpressionFormationTests` and
-  `conformance/2023/boolean_expression_formation` (both lanes).
+  that tracks only binary operators would shift that). Pinned by `BooleanExpressionFormationTests` and the suite program
+  `boolean_expression_formation`.
 * `Resolve<T>` is **generic over the combine operations** (leaf / not / binary / shift callbacks), so the SAME
   grouping serves the compile-time evaluator (`T = BitString`, folds) and the runtime `COMPUTE` Format-2 boolean
-  binder (`T = BoundBoolExpr`, builds). This is the singular fix.
+  binder (`BooleanExpressionBinder.BindBoolExpr`: `T = BoundBoolExpr`, builds). A shift mixed with a binary operator
+needs no parentheses: it is evaluated per rule 7b on both paths.
 
-**This removes the prior `COBOL1569` reject** in `ConditionBinder` (`ShiftMixedWithBinary`), which refused the
-legal mixed shift-with-binary form and told the user to parenthesize — a conformance gap that rejected valid
-source. `ConditionBinder`'s tier-walk (`BindBoolExpr/Xor/And/Shift`) is refactored onto `Resolve<T>`; the mixed
-form is now accepted and evaluated per rule 7b. Existing COBOL1569 tests flip from reject to accept-and-verify.
-
-`BitString`'s fold mirrors the runtime `CobolBool` kernel EXACTLY (the proven §2023:8.8.2 implementation; the algorithm
-— not the code — is shared: it was written before the Frontend → Runtime reference of §3 existed). Operator/operand semantics
+`BitString`'s fold operators are the runtime's own (`CobolBool`, the one §2023:8.8.2 kernel). Operator/operand semantics
 (§2023:8.8.2):
 
 * **`B-NOT`** — complement, length preserved.
@@ -366,13 +359,13 @@ form is now accepted and evaluated per rule 7b. Existing COBOL1569 tests flip fr
   negative count is rejected loudly (COBOL1619). Logical (zero-fill) vs circular (wrap); result length = first
   operand; `count ≥ length` degenerates correctly.
 * **Rules 4/5 ALL-adjacency are moot for the compile-time fold** — §2023:7.3.3 SR10 rejects any figurative operand at
-  the leaf UPSTREAM, so no `ALL literal` operand ever reaches a binary/shift combine. (The runtime `ConditionBinder`
-  keeps its COBOL1511 rule-4/5 checks — it DOES admit the §2023:8.8.2 figuratives; only the frontend fold does not.)
+  the leaf UPSTREAM, so no `ALL literal` operand ever reaches a binary/shift combine. (The runtime `BooleanExpressionBinder`
+  has its COBOL1511 rule-4/5 checks — it DOES admit the §2023:8.8.2 figuratives; only the frontend fold does not.)
 
 The **`boolExprAhead()` predicate** (`BooleanExpressionLookahead`) reads one operand, so in `>>DISPLAY "a" B"1" B-OR B"0"`
 the B-OR belongs to the second operand (§2023:7.3.12.2). It also detects the four shift operators
 `B-SHIFT-L/R/LC/RC` (never legal user words), so a shift-only boolean expression (`A B-SHIFT-L 2`) is recognized —
-both in the directive fragment (`compileTimeOperand`) and, as a latent-gap fix, in the main-parse `primaryCondition`.
+both in the directive fragment (`compileTimeOperand`) and in the main-parse `primaryCondition`.
 
 ## 7. The constant-conditional-expression (§2023:7.3.8) — evaluated over the ANTLR tree
 
@@ -383,10 +376,8 @@ both in the directive fragment (`compileTimeOperand`) and, as a latent-gap fix, 
   per §2023:7.3.8, regardless of branch truth). §2023:7.3.8.2 SR1d makes the operand "A complex condition as
   specified in 8.8.4.9", so these tiers are the runtime condition tiers' connectives over a compile-time leaf:
   ANTLR has no parameterized rules, so they are a second spelling, and each cce tier's connective shape
-  (operand rule names masked) equals its runtime tier's. The copy had drifted —
-  no XOR tier and a self-recursive NOT, so `>>IF 1 = 2 XOR 1 = 1` was COBOL1619 and `>>IF NOT NOT 1 = 1`
-  compiled. The XOR connective's 2023 introduction gate is `LogicalOperatorGate`, asked per
-  fragment by `EvaluateCceText` (the `BooleanOperatorGate` precedent), so below 2023 it is COBOL0900. No
+  (operand rule names masked) equals its runtime tier's (`ConditionTierConnectiveDriftTests`). The XOR connective's 2023 introduction gate is `LogicalOperatorGate`, asked per
+  fragment by `DirectiveFragmentScreen.ScreenFragment` (as `BooleanOperatorGate` is), so below 2023 it is COBOL0900. No
   abbreviated relation: SR1 d) — "Abbreviated combined relation conditions shall not be specified".
 * **`definedCondition`** — `IS [NOT] DEFINED` per §2023:7.3.8.4.4.
 * **Relation** (§2023:8.8.4.2 / §2023:7.3.8.2 SR1a) — evaluate both operands to `CtValue`s: **SR1a.1** reject a
@@ -415,8 +406,8 @@ accordance with 7.3.6 / 7.3.7") and §2023:7.3.3 SR10 are the evaluator's, not a
 ONE environment lookup the DEFINE PARAMETER phrase uses (`ParameterText`, DOC-A.1-49 / DOC-A.1-55), resolves the UPON words,
 and **transfers** (GR1): `DiagnosticBag.Transfer(stream, line)`, one line per destination — the images of the operands joined
 by one space (DOC-A.1-53) — which `CompilerDriver.Result.CompileOutput` hands to the CLI, which writes each line to the compiler
-stream it names, before the diagnostics. UPON (GR5, GR6; DOC-A.1-54): no phrase is as if UPON LISTING; LISTING and the
-output device-names CONSOLE and SYSOUT are the compiler's standard output, SYSERR its standard error; a device-name is a row of
+stream it names, before the diagnostics. UPON (GR5, GR6; DOC-A.1-54): no phrase is as if UPON LISTING; LISTING is the source
+listing when one is produced and otherwise the compiler's standard output; the output device-names CONSOLE and SYSOUT are its standard output, SYSERR its standard error; a device-name is a row of
 the ONE `ImplementorNames` table (which therefore lives in `WiseOwl.Cobol.Editions`, beside the directive catalog, where the
 front end and the binder both read it); §2023:5.2.6.4's choice indicators — the device group and LISTING each at most once, in any
 order — are checked once per phrase (COBOL2698). A PARAMETER value that the environment does not supply makes the whole
@@ -427,7 +418,7 @@ Presence of an operand is the catalog's (`directiveOperand.operandRequired`, COB
 ## 9. Compilation-variable value model
 
 ```csharp
-enum CtCategory { Numeric, Alphanumeric, National, Boolean }
+enum CtCategory { Numeric, Alphanumeric, National, Boolean, Unread }   // Unread: §2
 sealed record CtValue(CtCategory Category, CobolDec Number, string Text, BitString? Bits)   // Number: the CtNumeric carrier
 { string? WrittenLiteral { get; init; } }   // the literal as written, when the operand was ONE nonnumeric literal token
 ```
@@ -438,11 +429,11 @@ were written" (§2023:13.10.4 GR1), so a rule asking that literal's form (OPTION
 fill, §2023:11.9.10.3 SR1; CURRENCY SIGN's no-hexadecimal operand, §2023:12.3.7.3 SR26) reads it through
 `ConstantDef.WrittenLiteral`. Equality never reads it.
 
-Member-wise record equality is **replaced by a hand-written `Equals`** dispatching on `Category` (Numeric →
+Equality is a **hand-written `Equals`**, not the record's member-wise one, dispatching on `Category` (Numeric →
 `Number` by VALUE — `CobolDec.Compare`, with `CtNumeric.ValueHash` for the hash, never the carrier's member-wise
 `(Sig, Exp)` — so `AS 1` / `AS 01` / `AS 1.0` are the same value and SR2 does not fire on spelling;
-Alnum/National → `Text`; Boolean → `Bits` value-equality). `AS PARAMETER` (GR4, landed) and the SR2/COBOL1618
-redefinition check (landed) use this model.
+Alnum/National → `Text`; Boolean → `Bits` value-equality). `AS PARAMETER` (GR4) and the SR2/COBOL1618
+redefinition check use this model.
 
 **`AS PARAMETER` classifies the environment value syntactically (DOC-A.1-49).** The form of the value is
 the implementor's (GR4), so GnuCOBOL 3.2 decides, and `DefineParameterValue.Classify` is the ONE rule: no value (absent,
@@ -466,21 +457,19 @@ and `CobolLexer.g4`'s `NAME_TAIL` admits the underscore.
 ## 11. Tests
 
 * **Unit — `BooleanExpressionResolver`**: rule-7b groupings (`A B-AND B B-SHIFT-L 2`, `A B-OR B B-SHIFT-L 2`,
-  `A B-SHIFT-L 2 B-AND C`, isolated shift, consecutive shifts) via both the BitString and BoundBoolExpr
-  instantiations.
-* **Unit — shared evaluator** (`CompileTimeBooleanCceTests`): arithmetic (`2+3*4`, `(2+3)*4-6/2`, unary sign,
+  `A B-SHIFT-L 2 B-AND C`, isolated shift, consecutive shifts), through an instantiation that renders the grouping as text.
+* **Unit — shared evaluator** (`CompileTimeExpressionEvaluatorTests`, `CompileTimeArithmeticModeTests`,
+  `CompileTimeBooleanCceTests`, `BooleanExpressionFormationTests`): arithmetic (`2+3*4`, `(2+3)*4-6/2`, unary sign,
   div-by-0, `**` reject, non-literal reject, GR5 `0.25` no-truncation, GR3 truncation); boolean
   (`B-AND`/`B-OR`/`B-XOR` bit results, unequal-length extension, `B-NOT`, shift logical + circular L/R,
   `count==0`/`count≥length`, fractional/negative-count reject, rule-7b context-inherited shift precedence,
   §2023:7.3.3 SR10 figurative/float reject, non-literal reject); cce (numeric/alnum length-sensitive/boolean relations,
   AND/OR/NOT, grouping, defined-condition, name substitution of any category, SR1a.1/SR1a.2 rejects, bare-boolean
   SR1, formation-error-in-short-circuited-branch).
-* **Unit — frontend directive** (extend `ConditionalCompilationDefineTests`): `>>DEFINE X AS 1 + 2` ⇒ 3;
-  `>>EVALUATE 1 + 1` selects `WHEN 2`; `>>IF A + 1 = B`; boolean DEFINE + `>>IF`; `>>IF NAME = "ABC"`;
-  `A IS NOT = 1`; `((A = 1))`; category-mismatch reject; THRU-non-numeric reject; loud COBOL1619; the
-  PARAMETER/OFF/OVERRIDE/SR2-1618 cases.
-* **Runtime COMPUTE-F2** — the mixed shift-with-binary forms accepted and evaluated per rule 7b; goldens for the grouping.
+* **Unit — frontend directive** (`ConditionalCompilationDefineTests`): an arithmetic, a boolean and a fractional DEFINE
+  operand read by `>>IF`; the floating-point, division-by-zero and category-mismatch rejects (COBOL1619); a refused DEFINE
+  reported once; the PARAMETER/OFF/OVERRIDE/SR2-1618 cases.
+* **Runtime COMPUTE-F2** — the mixed shift-with-binary forms accepted and evaluated per rule 7b; the suite programs prove the grouping.
 * **Conformance** — a 2002 `>>DEFINE`/`>>IF`/`>>EVALUATE` program (arithmetic + boolean literal operands), `.out` golden; the
   boolean-expression DEFINE operand is 2023 (`pb5601_define_boolean_expression`, refused below).
-* **Regression** — CONSTANT-entry goldens (`constant_entry.cob`) for the operand-source-clause wording;
-  characterization.
+* **The CONSTANT entry** — the suite program `constant_entry.cob`.

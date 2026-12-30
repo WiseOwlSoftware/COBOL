@@ -1,10 +1,8 @@
-# DESIGN — The kept tools of the retired orchestrator loop
+# DESIGN — The account, quota and coordination tools, and the scripts' structure
 
-Scope: the designs of the tools that outlived the orchestrator loop (retired 2026-12-15): the two accounts, the id
-allocator, the closed-rows ratchet, the budget estimator, the agent watcher, the session mailbox, and the structure of
-the pipeline scripts (the self-test case layout, the gate's modules, the conformance statement's reader, the public-API
-baselines, the import DAG and the lanes' classification). The loop itself is deleted; git history holds its design.
-Section numbers are the original ones, because the scripts cite them. A change lands through a pull request and GitHub's
+Scope: the coordination directory and the two accounts, the shared-log opener, the budget estimator, and the structure of
+the scripts (the self-test case layout, the conformance statement's reader and the public-API baselines).
+The section numbers have gaps, because the scripts cite them. A change lands through a pull request and GitHub's
 merge queue (`gh pr create`, then `gh pr merge <n> --auto`).
 
 ## 2. The coordination directory
@@ -12,8 +10,8 @@ merge queue (`gh pr create`, then `gh pr merge <n> --auto`).
 `coord.coord_dir` is the one directory the sessions share, OUTSIDE every git worktree: `--coord DIR`, else
 `COBOL_COORD_DIR`, else `E:\COBOL-coord`. It must be absolute on the host (the default is a Windows path, which on Linux
 would name a private directory inside a checkout), and `coord_path` gives the path without creating it, for a reader
-that stays read-only. It holds the allocator's reservations and lock (section 6), the meter readings and the owner's
-grants (section 8) and the mailbox (section 15). `coord.locked` is its one short mutex (section 6).
+that stays read-only. It holds the meter readings and the owner's grants (section 8). `coord.locked` is its one short
+mutex, held for the read-modify-write of one JSON file, never across a wait.
 
 ### 2.1 Two Claude accounts
 
@@ -43,11 +41,9 @@ the MYTHOS session (the default config dir, account 1). Every coordination tool 
   an exporter's connection open between exports, so the host holds one connection per exporting process, never a
   connect and a TIME_WAIT entry per export.
 - **Coordination state is per account where it belongs to the account**: a meter reading carries its `account` field
-  (section 8). The two sessions pass work through `<coord>\mailbox` with `mailbox.py` (section 15).
-- **A session's lane is its account's**: `operator` or `mythos` (`mailbox.account_lane`: the config dir
-  `operator-session.json` names is `operator`, any other is `mythos`).
+  (section 8).
 
-### 4.9 Two pieces of the retired landing lane that stay: the shared-log opener and the merge queue's facts
+### 4.9 The shared-log opener
 
 **One opener of a file more than one writer appends to.** The C runtime's own append on Windows (`open(path, "a")`,
 `os.O_APPEND`) is a seek to the end and then a write, two calls that are atomic neither across processes nor across
@@ -57,14 +53,15 @@ that more than one process or thread appends to is opened through `host_os.open_
 `host_os.open_shared_text` (the same handle under a UTF-8 writer that translates nothing): the operating system's own
 append, on Windows a handle whose only write access is `FILE_APPEND_DATA`, on POSIX `O_APPEND`, so every handle to the
 file, inherited or not, writes at its end. A record is handed over in ONE `write` call, so it lands whole; two writers'
-records can still interleave between writes. Its users today include the child-slot wait ledger (`child_slots.py`), the
-worktree lease journal (`worktree_lease.py`), `run_probe.py`'s `stderr.txt`, the R2 collector's records, the fuzz
-tools' result files and the telemetry sink's day file.
+records can still interleave between writes. Its users are the child-slot wait ledger (`child_slots.py`),
+`run_probe.py`'s `stderr.txt` and the telemetry sink's day file.
 
 ## 8. The budget estimator (`budget.py`)
 
 `python scripts/orchestrator/budget.py [--json] [--now ISO] [--account NAME] [--coord DIR]` and
-`python scripts/orchestrator/budget.py --record --weekly W --session S --session-reset ISO` (appends a reading).
+`python scripts/orchestrator/budget.py --record --weekly W --session S --session-reset ISO` (appends a reading);
+`--grant --account NAME --days N --expires ISO --by WHO --owner-words TEXT` records the owner's grant, and
+`--grant --account NAME --end --by WHO` ends it.
 
 - **One account.** Every estimate is one account's (section 2.1): the account `account.py` resolves from
   `CLAUDE_CONFIG_DIR`, or `--account NAME`. Its week starts at ITS weekly reset, the row's `weekly_reset` in
@@ -93,8 +90,8 @@ tools' result files and the telemetry sink's day file.
   account's weekly reset), capped at the weekly cap (`weekly_cap_pct`, 97 by the owner's instruction, kb/Work R69 §6).
   The plan's line is borrow 0 (kb/Work PB5357: an account above its day line holds until the line passes its
   reading, and spends its remainder by the late evening before its own reset). The owner's grant, recorded with an
-  expiry in `<coord>/quota-grants.json` (`budget.record_grant`, which no command line calls since the landing driver
-  was retired), is the one statement of borrowed days (`budget.grant_in_force`): no argument of any tool carries any. The output names the grant in force, or the expired newest one, or what is
+  expiry in `<coord>/quota-grants.json` (`budget.record_grant`, which `--grant` runs), is the one statement of borrowed
+  days (`budget.grant_in_force`): no estimate takes them as an argument. The output names the grant in force, or the expired newest one, or what is
   wrong with the grants file, and the plan's line beside the allowance in force (`plan_allowance_pct`).
 - **The quota in force** is `Account.quota_at(now)`: the shared quota, the account row's `quota` keys, then each of
   the row's `quota_overrides` whose window holds `now` (`from` <= now < `until`). An override is the owner's dated
@@ -119,49 +116,6 @@ overcount about four-fold. Opus counts 1.6 M tokens per point, ratios between fa
 rate; `session_pct_per_weekly_pct` is 4.0. `test_budget.py` section 8 pins the fit to two readings, a thin fit because
 the meter shows whole percents.
 
-## 13. Watching agents
-
-Watching an agent work is a read-only view of its transcript: it spends no tokens and starts and stops without
-touching the agent.
-
-### 13.1 The view (built)
-
-- `watch_agent.py <agent-*.jsonl> [--once]` follows one subagent transcript (Workflow transcripts live under
-  `<config dir>/projects/<repo key>/<session>/subagents/workflows/wf_*/`, the session's account's config dir,
-  `account.py` `project_dir`). Per line: local time, the running count of model calls (one per message id), the latest
-  call's context size, and each tool use's name with a 120-character summary of its input, or the first 200
-  characters of assistant text. It reads only complete lines; a partial last line waits for its newline, and a missing
-  file waits to appear. `--once` renders what is there and exits.
-
-## 15. The session mailbox (`mailbox.py`)
-
-The two attended sessions (section 2.1) pass work to each other through the mailbox. `<coord>\mailbox\README.md`
-describes the protocol (kinds, processing, the wake-up watcher, the doorbell); this tool checks its message shape, which hand-built JSON gets wrong (a `\b` escape turns a path in `refs` into a
-backspace, and unescaped backslashes make invalid JSON).
-- `send` writes one whole message atomically into `to-<recipient>\` as `<yyyyMMdd-HHmmss>-<from>-<kind>-<slug>.json`;
-  it refuses an unknown kind, a body over 900 characters, empty `refs`, a path ref that does not exist, any control
-  character, and a `task` or a Mythos `dispatch` without the owner's approval quote or `--needs-owner`.
-  `--unless-pending` sends nothing while the same kind and subject is open.
-- `list`, `take` (prints the message; a malformed one is declined into `done\` with the reason, never acted on), `done`
-  (adds `result` and MOVES the file, so an inbox is the open set), `watch` (returns when the inbox holds a message:
-  the background watcher's body), `session` (reads or updates `operator-session.json` with the account from `account.py`).
-- `from` is `mythos` or `operator` (`mailbox.PARTIES`, section 2.1).
-- A message carries pointers (`refs`); the work register is `kb/Work/`.
-- **Whether a watcher is armed is shown.** A watcher is a session's own background `mailbox.py watch --inbox <lane>`
-  task, whose exit re-invokes that session; no hook starts one. `status` prints one line: this session's lane
-  (`operator` under the config dir `operator-session.json` names; otherwise `mythos`), its open messages (count,
-  oldest, any question, approval, task or needs_owner), and whether a `mailbox.py watch --inbox <lane>` process is
-  descended from THIS session's Claude Code process (`coord.process_table`, one kernel snapshot on Windows, about 0.1 s;
-  a watcher another session armed wakes that session, so it does not count). With none, the line names the command to
-  arm one. `session_probe.py` prints the line at every session start, resume, clear and compaction, and so do `list` and,
-  when no watcher is armed, `done`. A firing `watch` prints the re-arm command as it exits.
-- **A watcher fires once per new message.** It exits each time it fires. `watch` fires only on messages new to its
-  session: it records the ones it returned in `mailbox/delivered-<lane>-<session pid>.json`, keyed by the watching
-  session's Claude Code process and pruned to the open messages. So a watcher stays armed beside a message the session
-  has seen and cannot close yet, and a second session watching the same inbox is still woken by every message. A watch
-  deletes the records of sessions whose process has ended. `send` warns when the recipient's inbox already holds
-  messages open over 30 minutes (`mailbox.stale`).
-
 ## 16. The pipeline-scripts structure (kb/Work PB3726)
 
 **Why.** Parallel branches that edit the same scripts meet where their hunks meet: an in-file self-test, a god class,
@@ -182,28 +136,30 @@ of that rule; no table maps a test to its subject. A test whose subject is no fi
 `selftest_cases.subject(__file__)` loads the script under test by the path rule, and `scratch_repo` is the one fixture
 for a git repository a case builds. A case file runs by hand, `PYTHONPATH=scripts python <case file>`; a script that
 still handles `--self-test` runs as `python <script> --self-test`. No gate or CI job runs them: they are the tools' own
-tests, run when a tool changes.
+tests, run when a tool changes. The one exception is the conformance suite's harness: `HarnessSelfTestDriftTests` (Unit)
+runs `generate.py --self-test`, which runs every case file of `conformance-suite/harness/selftests/`.
 
 ### 16.8 `docs/CONFORMANCE.md`: one file per entry, one reader, a rendered whole
 
 `docs/CONFORMANCE.md` is the conformance statement, the documentation §2023:4.2.16 requires of the implementor-defined
-choices. It was one large tracked file that 123 of 792 landings in 14 days edited, most of them as a whole. It is now a
-rendered view of one source file per entry under `docs/conformance/`, with one reader and one renderer, built in four
-steps (A, B1, B2, C), all landed.
+choices. It is a rendered view of one source file per entry under `docs/conformance/`, with one reader and one renderer,
+because one tracked file that many branches edit is a collision between them. The scripts cite the parts below by their
+letters (steps A, B1, B2 and C).
 
 **The reader (step A).** `scripts/spec/conformance_source.py` is the one module that opens the statement's storage.
 `load(root) -> Conformance` renders the sources (`read_sources`) and parses the result; `Conformance` answers
 `.section(number)` (heading, preamble, entries, epilogue), `.rows(number)`, `.text`, `.keys`, `.determinations()`
 (sections 3 and 3.1), `.a1_determinations()`, `.a1_rows()`, `.a1_rows_at()` and `.derivation_rows(number)`. Its readers:
-`docchecks/register.py`, `docchecks/facts.py`, `docchecks/design.py`, `docchecks/inventory.py`, `audit_annex_a1.py`,
-`audit_batch.py`, `audit_code_citations.py`, `inventory_view.py`, `phase_b_batch.py`, `conformance_1985.py`,
-`conformance_doc.py` and `differential_fuzz.py`. `inventory_schema.py` reads the registers' extract
+`docchecks/register.py`, `docchecks/facts.py`, `docchecks/design.py`, `docchecks/inventory.py`, `docchecks/customer.py`,
+`audit_annex_a1.py`, `audit_batch.py`, `audit_code_citations.py`, `inventory_view.py`, `phase_b_batch.py`,
+`conformance_1985.py`, `conformance_doc.py` and `scripts/docs/ref_statement.py`. `inventory_schema.py` reads the registers' extract
 (`tests/version-matrix/conformance-register.json`, written by `doc_audits.py --write-register`), never the Markdown, and
 so does `conformance-suite/harness/generate.py` through `Schema.register_items`; `conformance_source.py` is in no
 compiler test's import closure, and no compiler test reads the statement.
 
 **The regular shape (step B1).** Every section has one kind (`conformance_source.KINDS`): BULLETS (3, 3.1: each entry
-`- **D-<KEY>`), TABLE (2, 3.2, 5, 7, 8, 9.1: a row keyed by its first cell, backticks stripped) or BLOCKS (4: `#### <key>`
+`- **D-<KEY>`), TABLE (2, 3.2, 5, 7, 8, 9.1 and the older editions' annexes, `OLDER_ANNEXES`: a row keyed by its first
+cell, backticks stripped) or BLOCKS (4: `#### <key>`
 blocks in written order); every other numbered section is PROSE, its whole text a preamble, a table in it included.
 A section's text is its preamble, its entries in natural key order (`natural_key`: `DOC-A.1-9` before `DOC-A.1-10`),
 for a table section the bodies of rows with extended prose under `#### <key>`, then an optional epilogue after the
@@ -221,7 +177,7 @@ as `28-30.md`, so every tracked path is ASCII). A determination's file is the bu
 a row's file holds `cells:` and, for a row with extended prose, that prose as its body; a section 4 block carries
 `order:`. The text before section 1 is `docs/conformance/head.md`. Two changes that edit different entries touch
 different files and plain git merges them (kb/Work PB5110: no custom merge driver). Two that add the same new numbered
-section fail `conformance_doc.py --check` in the merge group.
+section fail `conformance_doc.py --check`, whose findings `doc_audits.py` reports before a push (`docchecks/register.py`).
 
 A section may be partly COMPUTED: an index whose frontmatter names a generator of `conformance_source.GENERATORS`
 (`generated:`) has the generator's text appended to its preamble in the rendered whole, and the generator's findings are
@@ -246,10 +202,10 @@ merely stale (its sources changed, its body untouched) is not RED; the next rend
 considered and not taken: every determination's change would carry the whole file again, and two renders that git
 merges line by line differ from the render of the merged sources (rendered_views rule (a), DESIGN-test-build-ci.md
 section 3.17.4). Markdown LINKS name `docs/conformance/`, whose static `README.md` GitHub shows as the directory's page.
-The 62 product strings that name `docs/CONFORMANCE.md` name the published statement, which is the rendered view in every
-checkout and in every package (step C).
+A product text that names `docs/CONFORMANCE.md` names the published statement, which is the rendered view in every
+checkout and in every package that carries it (step C).
 
-**Citations name sections and anchors, and are checked.** About 4,200 mentions name the statement by section and
+**Citations name sections and anchors, and are checked.** The sources name the statement by section and
 anchor (`docs/CONFORMANCE.md §3 D-SWK`, `docs/CONFORMANCE.md#DRV-GR-14.9.5.4-11`); the renderer keeps the section
 numbers and makes every key an anchor, so each names one place. The CITATIONS audit's conformance arm
 (`audit_code_citations.conformance_findings`, kind `CONFORMANCE`, against `conformance_sections` and `Conformance.keys`)
@@ -261,15 +217,16 @@ arm's.
 
 **The published statement (step C).** `CobolPackConformanceStatement` in `Directory.Build.props`, joined to NuGet's
 `TargetsForTfmSpecificContentInPackage`, runs only inside a pack: it renders the statement UNSTAMPED (the stamp's
-remedy names a checkout's command) and packs it at `docs/CONFORMANCE.md` as a `TfmSpecificPackageFile` in every packable
-project, beside `LICENSE`. A malformed entry file fails the pack with `conformance_doc.py`'s refusal (MSB3073).
+remedy names a checkout's command) and packs it at `docs/CONFORMANCE.md` as a `TfmSpecificPackageFile`, beside `LICENSE`,
+in every packable project but the SDK's and the templates' (`CobolPackageCarriesConformanceStatement=false`), whose
+`PACKAGE.md` links to it. A malformed entry file fails the pack with `conformance_doc.py`'s refusal (MSB3073).
 What a package carries is the CUSTOMER'S READING (`conformance_doc.py --customer`, `conformance_source.customer_text`):
 the same headings, entries and rows without what is written for the maintainers, which the sources hold in two places
 only, a comment `<!-- maintainers: ... -->` (the tests that hold an entry, a code site, a note) and the columns
 `MAINTAINER_COLUMNS` (`Pinned by`; section 8's argument and signatures). The register readers above read the sources, so
 they see both. `docchecks/customer.py` refuses a work note, a repository path, a test's name or an account of earlier
 work in the customer's reading, in the customer's part of `docs/conformance/README.md` and in the user manual.
-`docs/manual/` is hand-written Markdown that nothing builds; its index says the packages carry the statement.
+`docs/manual/index.md` says that the packages of the compiler and of the runtime library carry the statement.
 Publishing a package is the owner's (CLAUDE.md, Ownership).
 
 ### 16.9 `PublicAPI.Unshipped.txt`: one order, one module, no driver
@@ -278,7 +235,8 @@ The public-API baselines have no custom merge driver (kb/Work PB5110): the files
 `scripts/public_api_baselines.py` is the one module of the baselines' rules: `SYMBOL_BASELINE`, `is_symbol_baseline`,
 `baseline_texts`, `baseline_duplicates`, `baseline_stops` (the duplicate rule over a branch's tree) and
 `order_problems`, with `--check` (the tree's baselines: no duplicate, every Unshipped in order) and `--write` (puts each
-Unshipped baseline in order). `--check` runs by hand; it is no gate audit and no CI step. Its cases are under
+Unshipped baseline in order). `doc_audits.py --check` runs `--check` as one of its gate audits
+(`docchecks/gates.py`). Its cases are under
 `scripts/selftests/public_api_baselines/`.
 
 - **No symbol twice.** Plain git keeps a symbol twice when two branches add it at different places, and RS0025 fails

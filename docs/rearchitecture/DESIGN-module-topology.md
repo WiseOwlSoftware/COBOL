@@ -1,543 +1,161 @@
-# DESIGN — Target Module / Folder / File Topology (Rearchitecture)
+# DESIGN — Module / Folder / File Topology
 
-> Status: DESIGN (rearchitecture wave). Dimension owner deliverable.
-> SSOT alignment: `docs/DESIGN.md` (§16 G0–G8 order, §17 emitter decomposition, §18 settled decisions).
-> Sibling design dimensions this depends on / feeds: **pass-pipeline** (Bind phase extraction), **bound-tree dispatch**
-> (visitor), **diagnostics registry**, **edition framework**, **data-model / StorageForm**. This document decides ONLY
-> the physical topology — *where every type lives, what it is named, and which assembly owns it*. It defers the internal
-> algorithm of each extracted class to those sibling dimensions, but it fixes the class **boundaries and signatures**
-> firmly enough that they can be executed mechanically.
+> Which assembly owns each kind of type, and the class boundaries that keep one job in one place. The project set and the
+> folder tree in full are `docs/PROJECT_ORG_DESIGN.md` §1; the file, namespace and naming rules are
+> `DESIGN-architecture-review.md` §8.2. This document holds the reasons for the split. The internal algorithm of each part is its own
+> design's: the emit tree (`DESIGN-emit-tree.md`), the edition gate (`DESIGN-version-conformance-pipeline.md`), the back ends
+> (`DESIGN-backend-abstraction.md`), the runtime (`DESIGN-runtime-library.md`).
 
 ---
 
-## 1. The current problem (grounded in the survey + critique)
+## 2. The design
 
-The greenfield tree `src/WiseOwl.Cobol.*` (~40k LOC, ~153 files, 4 projects) is functionally strong but its **topology has
-drifted** in five concrete, survey-confirmed ways:
+### 2.1 Project / assembly split
 
-1. **God classes hidden behind partial-file slicing.** Two types dominate and each is ONE `sealed partial class`
-   shattered across many files that share full private state:
-   - `StatementBinder` — **23 files, ~9.4k LOC** (`Binding/Bound/StatementBinder*.cs`). Does five fused jobs:
-     procedure-table build, statement dispatch, expression/condition binding, the relation checkpoint, and inline
-     SR/edition validation.
-   - `DataBinder` — **7 files, ~3.9k LOC** (`Binding/DataBinder*.cs`). Declaration + a 15-pass resolution pipeline +
-     per-feature semantics (files, special-names, reports, linkage, external/global, pointers, OO, typedef) + ~30 public
-     mutable collections that are the module's entire API surface.
-
-   Partial files are a **naming-convention firewall, not real encapsulation** — every partial has full private access,
-   so "how binding works" requires opening 21 files and cross-partial coupling is invisible to the compiler.
-
-2. **Side-channels break phase ownership.** `ReferenceResolver` mutates `WholeGroupReferenced` mid-resolve.
-
-3. **The edition/version subsystem is fragmented across 3 namespaces / 2 assemblies with no home** — `EditionContext`,
-   `ConstructRegistry`, `ReservedWords` live in `WiseOwl.Cobol.Compiler`; `ReservedWordEditionHints` lives in the *legacy*
-   `legacy-root.Parsing` namespace inside `WiseOwl.Cobol.Frontend`; the preprocessor re-implements the strict/
-   permissive severity policy twice. Because the canonical registry sits in Compiler (which Frontend cannot reference),
-   the metadata is duplicated in the frontend — a topology defect, not a logic one.
-
-4. **Namespace/assembly split — resolved (PHASE 01).** The tree once emitted into the legacy root namespace while the assemblies
-   were already renamed `WiseOwl.Cobol.*`; it now declares `WiseOwl.Cobol.*`, the ANTLR package is `WiseOwl.Cobol.Frontend.Parsing` (an MSBuild
-   property) and `Frontend.cs` is self-contained. Every consumer still aliases `using Core = CobolParserCore`.
-
-5. **Dead / mislabeled files in the tree.** Five top-level grammars (`CobolParserJsonXml.g4`, `CobolParserGenerics.g4`,
-   `CobolParserOO.g4`, `CobolDialect.g4`, `CobolPreprocessor.g4`) are neither generated nor referenced. JSON/XML lives in
-   a LIVE imported fragment (`Core/CobolExtensionsJsonXml.g4`) though it is non-ISO (0 spec occurrences). `FieldEmitter`
-   (a 484-LOC DATA DIVISION emitter) is miscategorized under `Lowering/Emit/` (value renderers). The `Accept` partials
-   are the ACCEPT *verb*, not a visitor `Accept` — an actively-misleading name. Committed `.antlr`/`obj/antlr-lib`
-   caches sit in the source tree.
-
-The rearchitecture's topology job is to convert **partial-file slicing into real class boundaries**, give every drifted
-subsystem **one owning folder/assembly**, kill the cross-layer channels by relocating their producers/consumers into a
-**real Bind phase**, and complete the **namespace rename** so `WiseOwl.Cobol.*` is true top to bottom.
-
----
-
-## 2. Target design
-
-### 2.1 Project / assembly split — KEEP 4, ADD 1 (`WiseOwl.Cobol.Editions`)
-
-The current four-project split (`Frontend` / `Compiler` / `Runtime` / `Cli`) is **correct and retained**. The one
-structural change is extracting a new **lowest-layer** assembly so the edition catalogue has a single home both Frontend
-and Compiler can reference (root cause of defect #3 above).
-
-| Assembly | Depends on | Role (unchanged unless noted) |
+| Assembly | Depends on | Role |
 |---|---|---|
-| **`WiseOwl.Cobol.Editions`** *(NEW)* | *(nothing — leaf)* | The construct/reserved-word catalogue + edition-severity policy + `EditionInfo` value + diagnostic-code registry. Referenced by BOTH Frontend and Compiler. |
-| **`WiseOwl.Cobol.Frontend`** | Editions | Preprocessor + ANTLR lexer/parser + parse tree + frontend diagnostics. |
 | **`WiseOwl.Cobol.Runtime`** | *(nothing)* | Typed-native runtime kernel emitted programs bind against. |
+| **`WiseOwl.Cobol.Editions`** | Runtime | The construct/reserved-word catalogue + edition-severity policy + `EditionInfo` value + diagnostic catalogue. Referenced by BOTH Frontend and Compiler. |
+| **`WiseOwl.Cobol.Frontend`** | Editions, Runtime | Preprocessor + ANTLR lexer/parser + parse tree + frontend diagnostics. |
 | **`WiseOwl.Cobol.Model`** | Editions, Frontend, Runtime | What the binder hands to a back end: the model (`Binding/Model/`), the bound tree (`Binding/Bound/`) and the back-end contract (`Backend/`: `CodeGenBackend`, `AssemblyPackager`, `OutputFileProtocol`). No Roslyn. |
-| **`WiseOwl.Cobol.Compiler`** | Model, Editions, Frontend, Runtime (compile-time ref for the emitted-API contract only) | Binder + Bind pipeline + driver. No Roslyn, no back end (kb/Work PB6832). |
-| **`WiseOwl.Cobol.Backend.CSharp`** *(built, kb/Work PB6832)* | Model, Lowering (internals by `InternalsVisibleTo`), Microsoft.CodeAnalysis | The C# back end: every emitter (the `Backend.CSharp/` tree of §2.3 below), `RoslynBackend` and the Roslyn compile. |
-| **`WiseOwl.Cobol.Cli`** | Compiler, Backend.CSharp | Thin System.CommandLine shell and the host that composes a back end (`Backends.Create`). |
+| **`WiseOwl.Cobol.Listing`** | *(nothing)* | The source listing's document model and its writers. |
+| **`WiseOwl.Cobol.Compiler`** | Model, Editions, Frontend, Listing, Runtime | Binder + bind pipeline + validation + driver. No Roslyn, no back end (kb/Work PB6832). |
+| **`WiseOwl.Cobol.Lowering`** | Model | Bound tree → the one emit tree (`DESIGN-emit-tree.md`). No Roslyn. |
+| **`WiseOwl.Cobol.Backend.CSharp`** | Model, Lowering, Microsoft.CodeAnalysis | The C# back end: `CSharpPrinter` prints the emit tree, `RoslynBackend` compiles it. |
+| **`WiseOwl.Cobol.Backend.Cil`** | Model, Lowering | The IL emitter: the emit tree to an IL module. |
+| **`WiseOwl.Cobol.Backend.Cil.Cecil`**, **`WiseOwl.Cobol.Backend.Cil.Srm`** | Backend.Cil | The two writers of the IL module (`DESIGN-backend-abstraction.md` §3). |
+| **`WiseOwl.Cobol.Cli`** | Compiler, Lowering, Backend.CSharp, Backend.Cil.Srm, Backend.Cil.Cecil | Thin System.CommandLine shell and the host that composes a back end (`Backends.Create`). |
 
-The two CIL back ends (`Backend.Cil`, `Backend.Cil.Srm`, `Backend.Cil.Cecil`) are designed in `DESIGN-backend-abstraction.md`
-§3 and NOT YET BUILT; each would be an assembly of its own beside `Backend.CSharp`.
-
-Rationale for a **new assembly, not a folder**: Frontend cannot reference Compiler (would cycle), so the *only* way
-Frontend and Compiler can share ONE `ConstructRegistry` + `EditionSeverityPolicy` is a common lower layer. This deletes
-the parse-layer metadata copy and the two preprocessor severity copies in one move. `WiseOwl.Cobol.Editions` holds pure data
-+ policy, no ANTLR, no Roslyn — it is genuinely leaf.
+`WiseOwl.Cobol.Editions` is an **assembly, not a folder**: Frontend cannot reference Compiler (would cycle), so the *only* way
+Frontend and Compiler can share ONE `ConstructRegistry` + `EditionSeverityPolicy` is a common lower layer. It holds data
++ policy, no ANTLR, no Roslyn. The `VersionConformancePass` needs the bound tree and so stands in Compiler.
 
 > The bound tree is in `WiseOwl.Cobol.Model`, not in the compiler. Its consumers outside the compiler are the lowering
-> (`WiseOwl.Cobol.Lowering`, which turns it into the emit tree) and the three back ends (`WiseOwl.Cobol.Backend.CSharp`,
+> (`WiseOwl.Cobol.Lowering`, which turns it into the emit tree) and the back ends (`WiseOwl.Cobol.Backend.CSharp`,
 > `.Backend.Cil` with its Cecil and SRM writers; DESIGN-backend-abstraction §3), each in its own assembly; none of them
-> references the compiler. The lowering and the back ends that read the tree reach it through `InternalsVisibleTo` until a
-> public surface is designed (kb/Work PB6832).
+> references the compiler. The lowering and the back ends that read the tree reach it through `InternalsVisibleTo`: the tree has no
+> public surface.
 
-### 2.2 Namespace policy — complete the rename NOW (do not wait for G8)
+### 2.2 Namespace policy
 
-> **Owner decision:** every root is its project's name
-> (`WiseOwl.Cobol.Editions`, `WiseOwl.Cobol.Frontend`, `WiseOwl.Cobol.Runtime` at P15 Cut 3, `WiseOwl.Cobol.Compiler`, `WiseOwl.Cobol.Cli`);
-> the flips are `DESIGN-architecture-review.md` §8.2's waves. The table
-> below is the current state: each root is its csproj's `RootNamespace`, and each folder adds its name (`DESIGN-architecture-review.md` §8.2 rule 1).
-
-**Decision: adopt `WiseOwl.Cobol.*` as the real namespace root across the greenfield tree as the FIRST mechanical step of the
-rearchitecture, decoupled from the G8 legacy retirement.** The G8 "big-bang namespace rename" premise assumed the legacy
-oracle shared the namespace; but the rearchitecture is a clean-slate reimplementation of the greenfield tree, so the
-rename can and should happen up front — it is a pure `sed`-grade change and removes the `using Core = CobolParserCore`
-alias noise from every file. Namespace roots:
-
-| Assembly | Namespace root |
-|---|---|
-| `WiseOwl.Cobol.Editions` | `WiseOwl.Cobol.Editions` |
-| `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` (generated parser: `WiseOwl.Cobol.Frontend.Parsing`) |
-| `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` with sub-namespaces per folder (DESIGN-runtime-library §2.8) |
-| `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` with sub-namespaces per folder (below) |
-| `WiseOwl.Cobol.Model` | `WiseOwl.Cobol.Compiler` too: its folders are `Binding/Model`, `Binding/Bound` and `Backend` |
-| `WiseOwl.Cobol.Cli` | `WiseOwl.Cobol.Cli` |
+Each namespace root is its csproj's `RootNamespace`, and each folder adds its name (`DESIGN-architecture-review.md` §8.2 rule 1). The
+root is the project's name, with one exception: `WiseOwl.Cobol.Model` is rooted at `WiseOwl.Cobol.Compiler`, because the model is the
+lower half of the compiler's namespace.
 
 The ANTLR package name is single-sourced in the MSBuild property
 `<AntlrNamespace>WiseOwl.Cobol.Frontend.Parsing</AntlrNamespace>` of the Frontend csproj, which passes it to the generator
 (`Invoke-Antlr4CSharp.ps1 -PackageName`, a mandatory parameter with no default) and into the generation's up-to-date
 stamp.
 
-### 2.3 `WiseOwl.Cobol.Compiler` — target folder structure and sub-namespaces
+### 2.3 Folders
 
-```
-WiseOwl.Cobol.Compiler/
-├─ CompilerDriver.cs                         WiseOwl.Cobol.Compiler          (thin phase orchestrator — unchanged role)
-├─ Pipeline/                                 WiseOwl.Cobol.Compiler.Pipeline (NEW — the explicit phase pipeline)
-│    ├─ CompilationContext.cs                   (mutable carry: source→tree→bound→csharp→diagnostics)
-│    ├─ IPass.cs / PassManifest.cs              (named passes, Requires/Produces, startup graph assert)
-│    ├─ BindPhase.cs                            (runs the binder passes; produces BoundCompilation)
-│    ├─ VersionConformancePass.cs               (the ONE edition-gating funnel over the bound tree; on errors, emit is unreachable)
-│    ├─ EmitPhase.cs                            (BoundCompilation → C# text)
-│    └─ RoslynPhase.cs                          (C# → dll; see Backend/)
-│
-├─ Model/                                    WiseOwl.Cobol.Compiler.Model    (NEW — the pure data model, was Binding/*)
-│    ├─ DataItem.cs                             (slim core: level, name, Pic, Children, Parent, Occurs)
-│    ├─ PicInfo.cs                              (pure value record; scanner extracted → PictureAnalyzer)
-│    ├─ PictureAnalyzer.cs                      (NEW — the ~230-line Analyze scanner, split out of PicInfo)
-│    ├─ StorageForm.cs                          (NEW — sealed discriminator; §2.7)
-│    ├─ StrongTypeModel.cs                      (NEW — TYPEDEF/strong-typing side-table off DataItem)
-│    ├─ RedefinesClass.cs / RedefinesModel.cs   (tiers A/B/C/D membership)
-│    ├─ OccursSpec.cs / OdoModel.cs             (OCCURS/ODO/DYNAMIC geometry)
-│    ├─ RenamesInfo.cs / Condition88.cs
-│    ├─ FileModel.cs / CollatingModel.cs / OptionsModel.cs
-│    ├─ RecordLayout.cs                         (NEW — the ONE offset/width/key-index service; §2.6)
-│    └─ Place/                                  (the lvalue hierarchy — Place.cs + subtypes, OdoGroupPlace folded in)
-│
-├─ Binding/                                  WiseOwl.Cobol.Compiler.Binding  (the binders — real classes, not partials)
-│    ├─ DataDivision/
-│    │    ├─ DataBinder.cs                       (THIN orchestrator over the feature binders below)
-│    │    ├─ EntryTreeBuilder.cs                 (BindEntries/BindEntry level-stack builder + clause decode)
-│    │    ├─ FileControlBinder.cs                (FILE-CONTROL/SELECT; FileSectionBinder: FD/SD; IoControlBinder, ApplyCommitBinder: I-O-CONTROL; FileResolver: ResolveFiles)
-│    │    ├─ SpecialNamesBinder.cs               (switches/alphabets/classes/currency/decimal-point — ENV concern)
-│    │    ├─ ReportSectionBinder.cs              (RD/report groups)
-│    │    ├─ LinkageBinder.cs / PointerBinder.cs
-│    │    ├─ TypedefExpander.cs                  (ExpandTypes/CloneItem/ExpandType)
-│    │    └─ Passes/                             (the ~15 resolution passes as named IPass — §2.5)
-│    ├─ Procedure/
-│    │    ├─ StatementBinder.cs                  (THIN dispatch table + shared BinderContext; §2.4)
-│    │    ├─ BinderContext.cs                    (NEW — the injected shared context, replaces shared partial state)
-│    │    ├─ ProcedureTableBuilder.cs            (paragraphs/sections/declaratives/pc + ResolveProcedure)
-│    │    ├─ ArithmeticExpressionBinder.cs       (BindExpr chain; the operand binders beside it)
-│    │    ├─ ConditionBinder.cs                  (BindCondition + AbbrevCarry + CheckedRelational)
-│    │    └─ Verbs/                              (one real class per verb-family; §2.4)
-│    │         ├─ MoveBinder.cs   ArithmeticBinder.cs  IfEvaluateBinder.cs
-│    │         ├─ SequentialIoBinder.cs  KeyedIoBinder.cs  FileLockBinder.cs  SortBinder.cs
-│    │         ├─ StringBinder.cs  InspectBinder.cs  InitializeBinder.cs
-│    │         ├─ CallBinder.cs  CallTargetResolver.cs  CallArgumentBinder.cs  CancelBinder.cs  GobackBinder.cs  IntrinsicBinder.cs  UdfBinder.cs  ReportWriterBinder.cs
-│    │         └─ AcceptDisplayBinder.cs  SetAlterBinder.cs  ExceptionBinder.cs
-│    ├─ Bound/                                WiseOwl.Cobol.Compiler.Binding.Bound
-│    │    ├─ Bound*.cs                           (the record hierarchy — SSOT: one file per root and per verb family)
-│    │    ├─ BoundNode.Visitor.cs                (NEW — IBoundVisitor<T> + source-gen'd exhaustive Accept; §2.8)
-│    │    ├─ IBoundError.cs                      (NEW — marker over the 5 error-node families)
-│    │    └─ BoundStoreAnalysis.cs               (renamed from BoundStores)
-│    ├─ ReferenceResolver.cs                     (THIN funnel; sub-parsers extracted — §2.9)
-│    ├─ NameResolver.cs                          (NEW — ResolveUnqualified/Qualified/FindDescendant, OO-scope aware)
-│    ├─ SubscriptTokenParser.cs                  (NEW — subscript/refmod token machinery, out of ReferenceResolver)
-│    └─ ScopeResolver.cs                         (NEW — the ONE scoped lookup, folds OO method shadowing; §2.9)
-│
-├─ Oo/                                       WiseOwl.Cobol.Compiler.Oo       (NEW — the OO subsystem, one home; §2.10)
-│    ├─ OoClassTable.cs                          (PURE symbol table: Find/rosters/closures/Build)
-│    ├─ OoConformance.cs                         (NEW — override/implements validation, split out)
-│    ├─ OoMethodSymbol.cs / OoClassSymbol.cs / OoInterfaceSymbol.cs
-│    ├─ OoMethodBinding.cs                       (NEW — bound signature, attached after data-bind; §2.10)
-│    ├─ OoMethodDataBinder.cs                    (was DataBinder.Oo — method-scope data binding)
-│    ├─ OoStatementBinder.cs                     (was StatementBinder.Oo — INVOKE/SET-objref/method-scope)
-│    ├─ OoDriver.cs                              (the OO bind orchestration, sequenced by CompilationGroupBinder.Bind)
-│    ├─ OoClassLayout.cs                         (NEW — emit-side facts, moved OUT of DataBinder)
-│    └─ NamingConvention.cs                      (NEW — the ONE place for __GET_/__FACTORY/::INST:: names)
-│
-├─ Editions/  →  MOVED OUT to the WiseOwl.Cobol.Editions assembly (see §2.11)
-│
-├─ Binding/StatementRules/                   WiseOwl.Cobol.Compiler.Binding.StatementRules
-│    └─ *Rules.cs                                (the SR checks a verb binder applies, one type per verb or rule family; §2.4.
-│                                                 Edition legality is NOT here — Pipeline/VersionConformancePass is the sole gate)
-│
-├─ Backend.CSharp/        →  its OWN assembly, src/WiseOwl.Cobol.Backend.CSharp/, namespace WiseOwl.Cobol.Backend.CSharp
-│    ├─ CSharpPrinter.cs  CSharpDirectiveWriter.cs  RoslynBackend.cs   (the C# printer and the Roslyn compile)
-│    └─ Printing/                                (CSharpExprPrinter, CSharpStmtPrinter, CSharpDeclPrinter, CallStyle)
-│
-├─ Lowering/              →  its OWN assembly, src/WiseOwl.Cobol.Lowering/ (the emitters of the bound tree; DESIGN-emit-tree.md)
-│    ├─ ProgramEmitter.cs  StatementEmitter.cs   (one unit's lowering; the statement visitor)
-│    ├─ Verbs/                                   (one emitter per verb family: MoveEmitter, ArithmeticEmitter, ControlFlowEmitter, …)
-│    ├─ Emit/                                    (EmitContext in EmitCore.cs; NumericRenderer, ConditionRenderer, BooleanRenderer,
-│    │                                            IntrinsicRenderer, OperandCharacters)
-│    ├─ Roslyn/                                  (PlaceTree, PlaceFacts, ConstantFold)
-│    ├─ DataDivision/                            (RecordStructEmitter, GroupImageCodec, BitImageCodec, ImageInitializer,
-│    │                                            GroupValueSlicer, ValueInitializer)
-│    └─ Tree/                                    (the emit tree, EmitBuilder, the checker)
-│
-├─ Backend/                                  WiseOwl.Cobol.Compiler.Backend  (the contract; in the assembly `WiseOwl.Cobol.Model`)
-│    ├─ CodeGenBackend.cs                        (CodeGenBackend, BackendId, BackendOptions, BackendArtifact)
-│    ├─ AssemblyPackager.cs                      (runtimeconfig + runtime-dll deploy, shared by every back end)
-│    └─ OutputFileProtocol.cs
-│
-└─ Diagnostics/  →  the registry moves to WiseOwl.Cobol.Editions (§2.11); thin sink stays if needed
-```
+The folder tree of every project is `docs/PROJECT_ORG_DESIGN.md` §1.2.
 
-### 2.4 God-class breakup #1 — `StatementBinder` → dispatch + collaborators
+### 2.4 The statement binder: a dispatch table and one class per verb family
 
-`StatementBinder` becomes a **thin core** holding only: `BindStatementCore` (the dispatch table), the shared
-`BinderContext`, and the per-program-unit lifetime. Every verb family becomes a **real class** constructed over
-`BinderContext` (ctor injection, no shared private state). Concrete decomposition:
+`Binding/Procedure/StatementBinder.cs` holds the statement dispatch. The state its collaborators share is `BinderContext`, passed to
+their constructors; no binder reads another's private state. The procedure table (`ProcedureTableBuilder`), the operands
+(`OperandBinder`, `LiteralOperandBinder`, `ReceivingOperandBinder`, `ArithmeticReceiverBinder`, `ArithmeticOperandScreen`) and the
+expressions (`ArithmeticExpressionBinder`) stand beside it, and `Binding/Procedure/Verbs/` has one class per verb family or
+operand kind (`MoveBinder`, `ControlFlowBinder`, `EvaluateBinder`, `SequentialIoBinder`, `KeyedIoBinder`, `ConditionBinder`, …).
 
-| New class | Absorbs (current partials) | Public surface (illustrative) |
-|---|---|---|
-| `StatementBinder` (core) | `StatementBinder.cs` dispatch only | `BoundStatement BindStatement(StatementContext)` |
-| `BinderContext` | the shared fields (`data`, `refs`, `Edition`, per-unit caches) | injected; read-only where possible |
-| `ProcedureTableBuilder` | `.cs` collect + `.Declaratives` | `ProcedureTable Build(...)`, `int ResolveProcedure(name)` |
-| `ArithmeticExpressionBinder`, `ArithmeticOperandScreen`, `LiteralOperandBinder`, `OperandBinder`, `ReceivingOperandBinder`, `ArithmeticReceiverBinder` | BindExpr chain and operands in `.cs` | `BoundExpr BindExpr(tree)`, `BoundOperand FieldOperand(DataReferenceContext)`, `Place? ResolveReceiving(DataReferenceContext)` |
-| `ConditionBinder` | BindCondition/AbbrevCarry/CheckedRelational | `BoundCondition Bind(ConditionContext)` |
-| `MoveBinder` | `.MoveFigurative` + BindMove | `BoundStatement Bind(MoveContext)` — resolves `MoveKind` |
-| `ArithmeticBinder` | ADD/SUBTRACT/MULTIPLY/DIVIDE/COMPUTE in `.cs` | |
-| `IfEvaluateBinder` | BindIf + `.Evaluate` | enforces EVALUATE WHEN-OTHER-last as a real diagnostic |
-| `SequentialIoBinder` | OPEN/CLOSE/READ/WRITE/REWRITE in `.cs` | (was in the 1833-line core) |
-| `KeyedIoBinder` | `.KeyedIo` | |
-| `FileLockBinder` | `.FileLock` | |
-| `SortBinder` | `.Sort` | consumes `RecordLayout` (not its own geometry) |
-| `StringBinder` | `.StringUnstring` | |
-| `InspectBinder` | `.Inspect` | |
-| `InitializeBinder` | `.Initialize` | cursors yield structured `Place`, not C# strings |
-| `CallBinder`, `CallTargetResolver`, `CallArgumentBinder`, `CallArgumentSpellings`, `CallOperandScreens`, `CallConformanceScreen`; `CancelBinder`; `GobackBinder` | `.Call` | |
-| `IntrinsicBinder` | `.Intrinsics` | hand-rolled arg parser deleted (§2.9) |
-| `UdfBinder` | `.Udf` | |
-| `ReportWriterBinder` | `.ReportWriter` | |
-| `AcceptDisplayBinder` | `.Accept` (RENAME — this is the ACCEPT verb) | |
-| `SetAlterBinder` | `.AlterSwitches` | |
-| `ExceptionBinder` | `.Exceptions` + `.Boolean` | |
-| `Binding/StatementRules/*Rules` | the inline `data.Edition.Error(...)` SR checks | non-edition statement legality only — "what is legal at which edition" is the `Pipeline/VersionConformancePass`; the binder is edition-agnostic (zero `ConstructRegistry.Check` calls) |
+The syntax-rule checks a verb binder applies are the pure rule types of `Binding/StatementRules/`, one per verb or rule family. They
+hold statement legality only: "what is legal at which edition" is the `VersionConformancePass`'s, outside the ledger of
+`DESIGN-version-conformance-pipeline.md` §1.1.
 
-A shared `PhraseBlocks.BuildPair(StatementBlockContext[], bool notFirst)` helper (in `Binding/Procedure/`) replaces the
-~8 duplicated ON/NOT-ON extractors.
+One helper, `Binding/Procedure/PhraseBlocks.cs`, binds every statement's (positive, NOT) conditional-phrase pair.
 
-### 2.5 God-class breakup #2 — `DataBinder` → thin orchestrator + named passes
+### 2.5 The data binder: a thin orchestrator and named passes
 
-`DataBinder.cs` keeps `Bind(program)` as a **thin two-phase driver** but delegates: `BindDeclarations` fans out to the
-feature binders (`FileControlBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `LinkageBinder`, `PointerBinder`,
-`EntryTreeBuilder`), and `BindResolve`'s 15 comment-ordered method calls become an **explicit `PassManifest`** — an
-ordered list of named `IPass` objects each declaring `Requires`/`Produces`, asserted as a DAG at startup (owned by the
-**pass-pipeline** sibling dimension; this doc only fixes *where the passes live*: `Binding/DataDivision/Passes/`). The
-~30 public mutable collections are replaced by a read-only `DataModel` result object returned by `Bind()`.
+`Binding/DataBinder.cs` orchestrates the data half of one source element: it builds the state, runs the pass pipeline and returns the
+result (`DataBindResult`, what every later reader and back end takes). Each concern that is no pass has its binder
+(`FileControlBinder`, `FileSectionBinder`, `SpecialNamesBinder`, `ReportSectionBinder`, `LinkageBinder`, `ConstantEntryBinder`,
+`OoDataBinder`, and the types of `Binding/DataDescription/`).
 
-Passes (names fixed here for the manifest): `ExpandTypesPass`, `ResolveUsageMarkersPass` (was `ResolveIndexItems` +
-`InheritUsageClauses`), `InheritSignPass`, `ResolveRedefinesPass`, `ClassifyRedefinesPass`, `CheckStrongTypesPass`,
-`OoRouteMethodRedefinesPass`, `OdoResolvePass`, `DynamicResolvePass`, `ResolveFilesPass`, `GateNationalPass`,
-`ResolveReportsPass`, `ExternalGlobalPass`, `PointerBindPass`, `StorageFormPass` (NEW — §2.7), `UsageCollectionPass`
-(NEW — collects `WholeGroupReferenced` *after* procedure binding, so the binder gains no facts from downstream).
+The resolution passes are named `IBindPass` classes in `Binding/Passes/`, listed in order by `BindPipeline.Build` (one source element)
+and `BindPipeline.GroupTail` (the whole group). Each declares the phase it `Requires` and the phase it `Produces`, and
+`BindPipeline.ValidateDag` asserts the chain when it is first used, so a pass moved before its prerequisite stops the compiler at
+startup. The facts about how an item is used (`WholeGroupReferenced` and its siblings) are collected by
+`UsageCollectionPass` *after* procedure binding, so the binder gains no facts from downstream.
 
-### 2.6 One canonical mechanism per job (topology of the de-duplication)
+### 2.6 One canonical mechanism per job
 
-The critique's duplication findings each resolve to a **single owning file** in the target tree:
+| Job | ONE owner |
+|---|---|
+| Decoding a COBOL literal | `Frontend/Common/CobolLiteral.cs` |
+| Writing a C# literal | `Lowering/CSharpLiteral.cs` |
+| Figurative fill and figurative-operand classification | `Model/Binding/Model/FigurativeConstants.cs` (in `WiseOwl.Cobol.Model`, so the binder and the lowering ask one service) |
+| Record offset/width/key geometry | `Model/Binding/Model/RecordLayout.cs` |
+| Phrase-pair (ON/NOT-ON) | `Compiler/Binding/Procedure/PhraseBlocks.cs` |
+| Storage-form decision | `Model/Binding/Model/StorageForm.cs` + `Compiler/Binding/Passes/StorageFormPass.cs` |
+| Powers of ten | `Pow10` in `Runtime/Values/Numeric/` |
+| Synthesized C# names | `Model/Binding/Model/NamingConvention.cs` |
 
-| Job | ONE owner (target path) | Deletes |
-|---|---|---|
-| Literal decode/encode | `Lowering/Emit/CsLiteralCodec.cs` | 3 `DecodeCobolString` copies + hard-coded `'"'` delimiter tests |
-| Figurative fill and figurative-operand classification | `Model/Binding/Model/FigurativeConstants.cs` (in `WiseOwl.Cobol.Model`, so the binder and the lowering ask one service) | `FigurativeFill`/`FillCharFor`/`FigurativeFillChar`/`FigFill` |
-| Record offset/width/key geometry | `Model/RecordLayout.cs` | the duplicate geometry of the SORT and keyed-file emitters |
-| Phrase-pair (ON/NOT-ON) | `Binding/Procedure/PhraseBlocks.cs` | ~8 inline copies |
-| Tree root walk | `DataItem.Root` (+ scoped variant on `ScopeResolver`) | 4 `RootOf` copies |
-| Storage-form decision | `Model/StorageForm.cs` + `StorageFormPass` | `MarkStoreAsImage` + 7 `StoreAsImage` write sites |
-| Powers of ten | one `Pow10` in Runtime `Numeric/` | 4 duplicate loops |
+### 2.7 `StorageForm`
 
-> The **apostrophe-delimited VALUE literal silent-miscompile** (latent-bugs HIGH) is fixed *by construction* once
-> `CsLiteralCodec` is the only literal boundary — `AllLiteralText`, `GroupValueText`, and the Report Writer SOURCE path
-> all route through it. This is a topology-enforced correctness fix.
+How an item is stored is ONE `closed` record, `StorageForm` (`NativeInt`, `NativeFloat`, `CharImage`, `TierBWindow`, `DynamicTable`,
+`DynamicString`, `ObjectRef`, the pointer forms, `MessageTagRef`, `IndexCell`). `StorageFormPass` computes it **once**, after
+`UsageCollectionPass`, so whole-group use is known; `DataItem.StoreAsImage` is a projection of it. The lowering reads it and cannot
+mutate it.
 
-### 2.7 `StorageForm` — the topology of the StoreAsImage fix
+### 2.8 Bound-tree dispatch
 
-Replace the scattered `(Pic, StoreAsImage, Class.Tier, IsDynamicTable)` inference with ONE sealed discriminator
-`Model/StorageForm.cs`: `NativeLong | Int128 | Float | Double | StringImage | TierBWindow | TierCByte | DynTable |
-ObjectRef | Pointer`. It is computed **once** in `StorageFormPass` (after `UsageCollectionPass` so whole-group use is
-known) and stored **init-only** on `DataItem`. The lowering reads it and cannot mutate it. `DataItem`'s recursive computed properties
-(`IsCharacterImage`/`ImageWidth`/`StrongRoot`) become init-only fields set by this bottom-up O(n) pass (also the
-efficiency MEDIUM fix).
+A consumer of the bound statements implements `IBoundStatementVisitor<T>`, whose dispatch `Compiler.SourceGen` generates from the
+`[BoundNode]` roots, so a missing arm is a **compile error** (`StatementEmitter`, `UsageCollectionPass`).
 
-### 2.8 Bound-tree dispatch topology
+### 2.9 `ReferenceResolver`
 
-`BoundStatement`/`BoundExpr`/`BoundOperand`/`BoundCondition` gain `Accept(IBoundVisitor<T>)` (source-generated
-exhaustive dispatch — owned by the **bound-tree-dispatch** sibling dimension; this doc fixes the file home:
-`Binding/Bound/BoundNode.Visitor.cs`). The two hand-maintained god-switches (`BindStatementCore`, `EmitStatement`) and
-the renderer switches route through it so a missing arm is a **compile error**. The five error-node families get one
-`IBoundError` marker (`Binding/Bound/IBoundError.cs`).
+`ReferenceResolver` is the one funnel a written reference resolves through, over collaborators of its own: `NameResolution`,
+`SubscriptBinder`, `RefModBinder`, `PositionBinder`, `CounterResolver` and `ObjectPropertyResolver`. FUNCTION arguments parse as the
+grammar's own expressions and bind through `ArithmeticExpressionBinder`: there is no second expression parser.
 
-### 2.9 `ReferenceResolver` decomposition
+### 2.10 OO
 
-`ReferenceResolver` becomes a thin orchestrator; three collaborators are extracted into `Binding/`:
-`SubscriptTokenParser` (Split/Render/Interpret/CollectLeaf), `NameResolver` (unqualified/qualified/descendant/
-file-qualifier), and `ScopeResolver` (the ONE scoped lookup that understands OO method shadowing — collapses the
-`LookupData`/`LookupDataInScopeOf`/`TryGetVisibleIndexField`/`IndexFieldFor` quadruple). OO property binding
-(`ObjectPropertyResolver.ResolveObjectProperty`) moves to `Oo/OoStatementBinder.cs`. The hand-rolled intrinsic-arg expression parser is
-deleted — FUNCTION args parse as real grammar `arithmeticExpression` (edition-gated) and bind through
-`ArithmeticExpressionBinder` (removes the 3rd parallel numeric evaluator).
-
-### 2.10 OO — from cross-layer sprawl to one `Oo/` folder + `WiseOwl.Cobol.Compiler.Oo`
-
-All four OO slices move under `Oo/`. `OoClassTable` splits into a pure symbol table + `OoConformance` (validation).
-`OoDriver` owns the OO bind orchestration, sequenced by `CompilationGroupBinder.Bind`, so no OO pass ordering lives in code
-generation. Emit-form facts leave `DataBinder.Oo` for `OoClassLayout` (emit-side). The ambient mutable binder flags
-(`ActiveMethodScope`/`OoInFactory`/`OoCurrentClass`/`OoIsClassUnit`) become a scoped push/pop on `BinderContext`
-(using-disposable that guarantees reset). All OO C# name conventions centralize in `NamingConvention`.
+`Oo/` holds the class table (`OoClassTable`, built by `OoClassTableBuilder`), the rules over it (`OoConformance`,
+`OverrideResolver`) and the bind orchestration (`OoDriver`), which `CompilationGroupBinder.Bind` sequences, so no OO pass ordering lives in code
+generation. The symbols (`OoClassSymbol`, `OoInterfaceSymbol`, `OoMethodSymbol`, `OoMethodBinding`) are in the model. The method in
+whose scope a name resolves is entered and left as a scope (`ProcedureBindState.ActiveMethodScope.Enter`), never set as a flag. All OO C#
+names are in `NamingConvention`.
 
 ### 2.11 Edition framework → `WiseOwl.Cobol.Editions`
 
-Move to the new leaf assembly (namespace `WiseOwl.Cobol.Editions`): `ConstructRegistry`/`ConstructDialectStatus`,
-`ReservedWords`(+`.Table`), `EditionCodes`, the diagnostic-code **`DiagnosticDescriptors` registry** (NEW — the ONE
-home for the 163 codes, generated consts + ISO §/severity/message-template/suppress-key), and a single
-`EditionSeverityPolicy.Removed(...)`. There is NO reverse-signature recogniser in this topology — hard-reserved
-constructs gate at bind time through the `VersionConformancePass`, and the vendor JSON/XML COBOL0313 disposition lives
-in `CobolErrorStrategy` as a token-keyed vendor hint (a parse-error re-diagnosis, not an ISO edition gate).
-`EditionContext` **splits**: an immutable `EditionInfo` (DialectLevel/Permissive/MaxDigits) stays in Editions; the
-diagnostic-sink half becomes `DiagnosticSink` (in `Frontend/Common` or Editions, `IReadOnlyList` views) — the 290
-`data.Edition.Error(...)` sites retarget to the sink. `constructs/`/`reserved-words.json` remain the canonical
-catalogue.
+`ConstructRegistry`, `ReservedWords`, `EditionCodes`, the diagnostic catalogue (`Diagnostics/`, generated from its rows) and
+`EditionSeverityPolicy` have their one home here, and so has `EditionInfo`, the immutable edition value. `EditionContext`, the compiler's
+diagnostic sink of one compilation, takes an `EditionInfo` and stands in `Compiler/Binding/`.
+`constructs/`/`reserved-words.json` are the canonical catalogue.
+There is NO reverse-signature recogniser: hard-reserved
+constructs gate through the `VersionConformancePass`, and a word reserved for a vendor's extension (the JSON and XML statements) is
+named by COBOL0313 where the parse fails, a token-keyed hint (a parse-error re-diagnosis, not an ISO edition gate).
 
 ### 2.12 CodeGen ↔ Runtime coupling
 
 A lowering names a Runtime member only through `RuntimeRefs`, the typed catalogue `Compiler.SourceGen`'s
 `RuntimeMembersGenerator` writes into the Lowering compilation from the runtime's `[GeneratedCodeCallable]` members
 (DESIGN-emit-tree.md section 4), so a Runtime rename or re-shape stops the Lowering build instead of failing at
-generated-compile time. `EmissionContext` renames
-to `EmitContext` (ends the cross-tree name collision with the legacy tree) and its four public mutable fields
-(`TargetScale`/`TargetReal`/`TargetRounding`/`InSizeErrorContext`) become a scoped `ReceiverContext` passed into
-`Render`/`AsNum` (or a `using ctx.WithReceiver(...)` disposable) — closing the H1 write-before-read hazard by
-construction.
+generated-compile time. The receiver a numeric expression is rendered for travels as a `ReceiverContext` parameter; `EmitContext` holds
+no receiver state, so a render cannot read a stale one.
 
-### 2.13 Lowering/Emit hygiene
+### 2.13 Lowering hygiene
 
-`FieldEmitter` moves out of `Lowering/Emit/` (value renderers) into `Lowering/DataDivision/` and splits into
-`RecordStructEmitter` / `GroupImageCodec` / `GroupValueSlicer` / `ValueInitializer`. `OperandText` merges into
-`OperandRenderer` (one operand channel). `RoslynBackend` splits into `Backend/RoslynCompiler` (pure, cached reference
-set — the efficiency HIGH fix) + `Backend/AssemblyPackager` (deploy/runtimeconfig).
+`Lowering/Emit/` holds value renderers only; what emits the DATA DIVISION is `Lowering/DataDivision/` (`RecordStructEmitter`,
+`GroupImageCodec`, `GroupValueSlicer`, `ValueInitializer`). `RoslynBackend` compiles; what every back end shares, the runtime deploy and
+the `runtimeconfig.json`, is `AssemblyPackager` in the model.
 
-### 2.14 Frontend cleanup
+### 2.14 Frontend
 
-Delete the five dead top-level grammars. Quarantine JSON/XML: strip `jsonStatement`/`xmlStatement` from
-`Core/CobolExtensionsJsonXml.g4` and their `{is2014()}?` wiring; move `inlineMethodInvocationStatement` into
-`Core/CobolOO.g4`; delete the now-empty fragment. Remove committed `.antlr` / `obj/antlr-lib` caches from source control
-(gitignore). Fix the stale `Frontend.cs` "reuses the legacy compiler assembly" banner. Rename the generated
-package to `WiseOwl.Cobol.Frontend.Parsing` via the MSBuild property.
+The grammar is `CobolParserCore.g4` and the fragments of `Grammar/Core/`. JSON and XML statements are not ISO COBOL and have no grammar
+rule. The generated parser is build output and is not tracked.
 
-### 2.15 Naming & partial-file convention (the rule going forward)
+### 2.15 Naming & partial-file convention
 
-1. **Partial files are ALLOWED only for source-generated halves** (e.g. `*.Visitor.g.cs`, ANTLR `Generated/`). A logical
+1. **Partial files are ALLOWED only for source-generated halves** (e.g. ANTLR `Generated/`). A logical
    unit that a human maintains is **one class in one file**, OR a set of **real collaborator classes** — never a
-   `sealed partial class X` split for size.
+   `sealed partial class X` split for size: every partial has full private access, so the split is a naming convention and not
+   encapsulation. This is the end state: `DataBinder`, `PlaceTree`, `SpecialNamesBinder` and `NumericRenderer` are hand-maintained types
+   that are still split by concern (`DESIGN-architecture-review.md` §8.2 rule 4).
 2. **File name = the single public type it contains.** `KeyedIoBinder.cs` contains `KeyedIoBinder`.
 3. **Folder = sub-namespace.** `Binding/Procedure/Verbs/KeyedIoBinder.cs` → `WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs`.
-4. **No verb named `Accept` unless it is the ACCEPT verb** — resolved (`AcceptDisplayBinder`); `Accept(IBoundVisitor)` is
-   the only visitor Accept.
+4. **No type named `Accept` unless it is the ACCEPT verb** (`AcceptDisplayBinder`); the visitor's `Accept` is
+   the only other one.
 5. Each subsystem file carries a short header block: *owns / requires-passes / produces* (preserving the strong
    §-citation comment culture).
-
----
-
-## 3. Current → target module_changes table
-
-Legend: **S**=split, **M**=move, **R**=rename, **X**=delete, **C**=create, **F**=merge.
-
-### Projects / assemblies
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 1 | C | — | `src/WiseOwl.Cobol.Editions/` | Leaf assembly Frontend+Compiler both reference; kills edition metadata dup |
-| 2 | R (ns) | `namespace legacy-root.*` | `namespace WiseOwl.Cobol.Compiler.*` (per §2.3 sub-ns) | Complete the deferred rename up front |
-| 3 | R (ns) | `legacy-root.Generated` | `WiseOwl.Cobol.Frontend.Parsing` | Remove `using Core=` alias; MSBuild property |
-
-### Frontend
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 4 | X | `Grammar/CobolParserJsonXml.g4`, `CobolParserGenerics.g4`, `CobolParserOO.g4`, `CobolDialect.g4`, `CobolPreprocessor.g4` | — | Dead: not generated, not referenced |
-| 5 | S/X | `Grammar/Core/CobolExtensionsJsonXml.g4` | JSON/XML stripped; `inlineMethodInvocationStatement`→`Core/CobolOO.g4`; file deleted | JSON/XML non-ISO (0 spec occ) |
-| 6 | X | `Grammar/.antlr`, `obj/antlr-lib/*.g4` caches | — (gitignore) | Build output in source tree |
-| 7 | X | `ReservedWordEditionHints.cs` (ns `legacy-root.Parsing`) | — (vendor JSON/XML COBOL0313 hint → `CobolErrorStrategy`, token-keyed) | No reverse-signature recogniser; the `VersionConformancePass` is the sole edition gate |
-| 8 | edit | `Pipeline/FrontendDriver.cs` stale banner | corrected banner | Understandability |
-
-### DataBinder god-class → binders + model + passes
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 9 | S | `Binding/DataBinder.cs` (1723) | `Binding/DataDivision/DataBinder.cs` (thin) + `EntryTreeBuilder.cs` + `Passes/*Pass.cs` | Orchestrator vs builder vs passes |
-| 10 | S/M | `Binding/DataBinder.Switches.cs` | `Binding/SpecialNamesBinder*.cs` (landed; flat in `Binding/`, one partial per clause family) | ENV-division concern, not DATA |
-| 11 | S/M | `DataBinder.Reports.cs` | `Binding/ReportSectionBinder.cs` + `Binding/Bound/Reports/ReportScope.cs` + `Binding/Bound/Reports/ReportModel.cs` (the binders sit flat in `Binding/`, as `InheritStep.cs` and `DataBindState.cs` do) | Self-contained |
-| 12 | S/M | (`DataBinder.Linkage.cs`, done) | `Binding/LinkageBinder.cs` (the folder move waits for the namespace-layout wave) | |
-| 13 | S/M | `DataBinder.Ptr.cs` | `Binding/DataDivision/PointerBinder.cs` | |
-| 14 | S/M | `DataBinder.Oo.cs` | `Oo/OoMethodDataBinder.cs` | One OO home |
-| 15 | C | (FILE-CONTROL/FD/I-O-CONTROL logic in DataBinder.cs) | `Binding/FileControlBinder.cs`, `FileSectionBinder.cs`, `ObsoleteFdClauseBinder.cs`, `PaddingClauseBinder.cs`, `FileCollatingResolver.cs`, `FileResolver.cs`, `IoControlBinder.cs`, `ApplyCommitBinder.cs` (landed; flat in `Binding/`) | Extract file concern |
-| 16 | C | (ResolveRedefines/Classify/Tier logic) | `Binding/DataDivision/Passes/ResolveRedefinesPass.cs` + `ClassifyRedefinesPass.cs` | Named passes |
-| 17 | C | (ExpandTypes/CloneItem) | `Binding/DataDivision/TypedefExpander.cs` | |
-| 18 | C | (implicit BindResolve order) | `Pipeline/PassManifest.cs` + `IPass.cs` | Explicit DAG-asserted ordering |
-
-### Data model → `Model/`
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 19 | M/S | `Binding/DataItem.cs` | `Model/DataItem.cs` (slim) + `Model/StrongTypeModel.cs` | Immutable core; strong-typing side-table |
-| 20 | M/S | `Binding/PicInfo.cs` | `Model/PicInfo.cs` (value) + `Model/PictureAnalyzer.cs` | Split scanner from value record |
-| 21 | M | `Binding/{RedefinesModel,OdoModel,FileModel,CollatingModel,OptionsModel,Condition88,RoundingModes}.cs` | `Model/` | Pure model home |
-| 22 | M/S | `Binding/Place.cs` (+ OdoGroupPlace) | `Model/Place/` (folded, PlaceDecorator base) | Consolidate lvalue |
-| 23 | C | (offset/width/key geometry, Sort+KeyedIo+Field+Odo) | `Model/RecordLayout.cs` | ONE layout service |
-| 24 | C | (StoreAsImage inference, 7 sites) | `Model/StorageForm.cs` + `Passes/StorageFormPass.cs` | ONE derived discriminator, init-only |
-
-### StatementBinder god-class → dispatch + verb classes
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 25 | S | `Binding/Bound/StatementBinder.cs` (1833) | `Binding/Procedure/StatementBinder.cs` (thin) + `BinderContext.cs` + `ProcedureTableBuilder.cs` + `ArithmeticExpressionBinder.cs` + `ConditionBinder.cs` + `Verbs/{Move,Arithmetic,IfEvaluate,SequentialIo,SetAlter}Binder.cs` | Real classes over injected context |
-| 26 | M/R | `StatementBinder.{KeyedIo,FileLock,Sort,StringUnstring,Inspect,Initialize,Call,Intrinsics,Udf,ReportWriter}.cs` | `Binding/Procedure/Verbs/{KeyedIo,FileLock,Sort,String,Inspect,Initialize,Call,Intrinsic,Udf,ReportWriter}Binder.cs` | One class per verb family |
-| 27 | R | `StatementBinder.Accept.cs` | `Binding/Procedure/Verbs/AcceptDisplayBinder.cs` | Kill misleading "Accept" name |
-| 28 | M | `StatementBinder.{Oo,MoveFigurative→Move,Evaluate→IfEvaluate,Corresponding,Boolean+Exceptions→Exception,AlterSwitches→SetAlter}.cs` | per §2.4 rows | Cohesion |
-| 29 | C | (inline `data.Edition.Error` SR checks) | `Binding/StatementRules/*Rules.cs` (edition legality → `Pipeline/VersionConformancePass.cs`) | Validation layer, binder stays "no-IR" and edition-agnostic |
-| 30 | C | (8 ON/NOT-ON extractors) | `Binding/Procedure/PhraseBlocks.cs` | ONE phrase-pair helper |
-| 31 | R | `Binding/Bound/BoundStores.cs` | `Binding/Bound/BoundStoreAnalysis.cs` | It is an analysis, not storage |
-| 32 | C | (BoundTree dispatch) | `Binding/Bound/BoundNode.Visitor.cs` + `IBoundError.cs` | Exhaustive compile-checked dispatch |
-
-### ReferenceResolver
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 33 | S | `Binding/ReferenceResolver.cs` (685) | thin `ReferenceResolver.cs` + `NameResolver.cs` + `SubscriptTokenParser.cs` + `ScopeResolver.cs` | Single-responsibility; ONE scoped lookup |
-
-### OO → `Oo/`
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 34 | S/M | `Binding/OoClassTable.cs` | `Oo/OoClassTable.cs` (pure) + `Oo/OoConformance.cs` | Symbol table vs validator |
-| 35 | M | Oo{Method,Class,Interface}Symbol (in OoClassTable) | `Oo/OoMethodSymbol.cs` etc. + `Oo/OoMethodBinding.cs` (NEW) | Phase-explicit; too-early read = type error |
-| 36 | M | `Binding/Bound/StatementBinder.Oo.cs` | `Oo/OoStatementBinder.cs` | One home |
-| 37 | C/M | the OO bind steps | `Oo/OoDriver.cs`, sequenced by `CompilationGroupBinder.Bind` | OO orchestration out of code generation |
-| 38 | C | emit-form facts in `DataBinder.Oo` | `Oo/OoClassLayout.cs` + `Oo/NamingConvention.cs` | Emit facts leave Binding |
-
-### Code generation → the lowering and the C# printer
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 39 | S | the binder passes | `CompilationGroupBinder.Bind`, which returns the `BoundCompilation` every back end consumes | Real Bind phase; the lowering renders only |
-| 40 | R/M | the statement lowering | `Lowering/Verbs/` (`EvaluateEmitter`, `AcceptDisplayEmitter`, `CorrespondingEmitter`, `InspectEmitter`, `AlterSwitchEmitter`, `SortEmitter`, `ReportWriterEmitter`, `KeyedIoEmitter`, `PtrEmitter`, `InvokeEmitter`, `InitializeEmitter`, …) | Match binder decomposition |
-| 41 | M/S | `Lowering/Emit/FieldEmitter.cs` | `Lowering/DataDivision/{RecordStructEmitter,GroupImageCodec,GroupValueSlicer,ValueInitializer}.cs` | Miscategorized; 4 concerns |
-| 42 | F | `Lowering/Emit/OperandText.cs` | merged into `Lowering/Emit/OperandRenderer.cs` | ONE operand channel |
-| 43 | R/refactor | `Lowering/Emit/EmitCore.cs` (`EmissionContext`, `EmitText`) | `Emit/EmitContext.cs` + `CsLiteralCodec.cs` + `LoudGuards.cs` (the figurative service is `Model/Binding/Model/FigurativeConstants.cs`) | Rename + split grab-bag; scoped ReceiverContext |
-| 44 | C | (bare Runtime member strings) | `RuntimeRefs` (generated by `Compiler.SourceGen/RuntimeMembersGenerator.cs`) | Typed catalogue; rename-safe |
-| 45 | S | `Backend.CSharp/RoslynBackend.cs` | `Backend/RoslynCompiler.cs` + `Backend/AssemblyPackager.cs` | Pure compile vs deploy; cache refs |
-
-### Editions → new assembly
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 46 | M/S | `Binding/EditionContext.cs` | `WiseOwl.Cobol.Editions/EditionInfo.cs` (immutable) + `DiagnosticSink.cs` | Split "edition" from "diagnostic sink" |
-| 47 | M | `Validation/{ReservedWords,ReservedWords.Table,EditionCodes}.cs`, `Validation/ConstructDialectStatus.cs` | `WiseOwl.Cobol.Editions/` | ONE catalogue home |
-| 48 | C | (163 bare code literals) | `WiseOwl.Cobol.Editions/DiagnosticDescriptors.cs` (+ `docs/DIAGNOSTICS.md` generated) | Central registry; matrix/--suppress targets |
-| 49 | S/X | `Validation/EditionValidator.cs` | absorbed by `Pipeline/VersionConformancePass.cs` (its §2023:8.9 reserved-word funnel moves into the pass) | ONE edition-gating funnel over the bound tree |
-
-### CompilerDriver / Cli
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 50 | refactor | `CompilerDriver.cs` | phase-delegate list over `Pipeline/CompilationContext`; top-level try/catch → `Outcome.InternalError` | Explicit ordered abortable pipeline: bind → `VersionConformancePass` → HALT on errors → emit; CheckOnly stops after the pass (verdicts include pass diagnostics) |
-| 51 | F | `Cli/CliOptions.cs` + `CompilerDriver.Options` | one `Options` | No silently-dropped field |
-
-### Runtime (topology-light — mostly stays)
-| # | Action | From | To | Why |
-|---|---|---|---|---|
-| 52 | F | `CobolNum.Pow10Wide` (+3 dup loops) | one internal `Pow10` table | De-dup (efficiency MEDIUM) |
-| — | keep | all `Runtime/{Numeric,Strings,Text,Tables,IO,Control,Exceptions,Intrinsics}/` folders | already cohesive | Runtime topology is sound |
-
----
-
-## 4. Migration notes
-
-Sequence the topology work as **behavior-preserving mechanical steps**:
-
-1. **Wave 0 — namespace rename (mechanical, zero behavior).** `sed` the greenfield tree `legacy-root.* →
-   WiseOwl.Cobol.Compiler.*`; set `<AntlrNamespace>` MSBuild property; drop the `using Core=` aliases. Update
-   `InternalsVisibleTo` and test project references, in one commit. **Do this first** — every later move is a
-   file relocation within a stable namespace scheme.
-2. **Wave 1 — dead-file deletion + Frontend hygiene** (changes 4–6, 8). No live code references them. JSON/XML strip (change 5) is behavior-affecting only if a test exercises it — confirm 0 conformance tests
-   use JSON/XML first (dossier says 0 spec occurrences), then delete.
-3. **Wave 2 — `WiseOwl.Cobol.Editions` extraction** (changes 1, 7, 46–48). Move types with namespace-forwarding: keep the
-   old namespaces as `[Obsolete]` type-forwarders or global-usings during the move so the 290 call sites compile
-   unchanged, then retarget in a follow-up. The `DiagnosticDescriptors` registry can be introduced **additively** (codes
-   still strings) and call sites migrated incrementally.
-4. **Wave 3 — data model to `Model/`** (changes 19–24). Pure relocation first, THEN introduce `StorageForm` +
-   `StorageFormPass` behind the existing `StoreAsImage` (compute both, assert equal in a debug guard, flip readers over,
-   delete the mutable flag last). This is the riskiest correctness step.
-5. **Wave 4 — pass manifest** (changes 9, 16–18). Wrap the existing 15 `BindResolve` calls in named `IPass` objects with
-   the *current* order; assert the DAG matches; only then reorder/insert `UsageCollectionPass`/`StorageFormPass`.
-6. **Wave 5 — the Bind phase** (change 39). `CompilationGroupBinder.Bind` returns the `BoundCompilation`; the lowering consumes it.
-7. **Wave 6 — StatementBinder class breakups and the lowering's verb emitters** (changes 25–32, 40–43). Per verb family, in ~20 small
-   commits: extract the binder class + its renderer class + wire through `BinderContext`/`EmitContext`.
-   The `BoundNode.Visitor` (change 32) lands early in this wave so each extracted renderer registers a compile-checked
-   arm. **One verb at a time.**
-8. **Wave 7 — OO to `Oo/`** (changes 34–38) and **ReferenceResolver split** (change 33). OO last among the binders
-   because `OoDriver` depends on the Bind phase already existing.
-9. **Wave 8 — Backend split + de-dup helpers** (changes 44–45, 52, 23, 30) and the driver pipeline (changes 50–51).
-10. **Legacy retirement (G8, out of this dimension's critical path).** Once the greenfield tree is fully `WiseOwl.Cobol.*`,
-    delete `src/Legacy.*`. The namespace rename done in Wave 0 makes G8
-    *just a deletion*, not a rename big-bang.
-
----
-
-## 5. Risks
-
-1. **StorageForm cutover (Wave 3) is the correctness hot-spot.** `StoreAsImage` is mutated by 7 sites incl. the emitter;
-   a subtly-different derived rule silently mis-scales/mis-images data. *Mitigation:* compute-both-and-assert-equal
-   behind a debug guard across the whole conformance corpus before deleting the mutable flag.
-2. **Namespace rename touching the ANTLR generated package.** The generator hard-codes the package; if the MSBuild
-   property isn't threaded correctly the regen fails the build on fresh checkout.
-   *Mitigation:* verify regen on both Windows and WSL (feedback_generated_parser_is_a_build_output) in Wave 0.
-3. **Cross-partial hidden coupling surfaces as compile errors during Wave 6.** Real class boundaries will expose
-   currently-implicit shared-state reads. *Mitigation:* `BinderContext`/`EmitContext` carry the genuinely-shared state
-   explicitly; anything else that surfaces is a latent coupling bug to fix, not to re-hide.
-4. **`WiseOwl.Cobol.Editions` reference direction.** If any edition type accidentally depends on a Frontend or Compiler type,
-   the leaf assembly won't build. *Mitigation:* the split is data+policy only; the `VersionConformancePass` (needs the
-   bound tree) deliberately stays in Compiler.
-5. **Volume of mechanical renames** across ~150 files risks reference-drift in test projects and `InternalsVisibleTo`.
-   *Mitigation:* Wave 0 is a single scripted commit; CI is the backstop.
-6. **Scope creep into sibling dimensions.** This doc fixes *topology*; the pass-DAG algorithm, the visitor codegen, and
-   the diagnostic-registry schema belong to sibling dimensions. *Mitigation:* the table cites file homes, not internal
-   algorithms.
-
----
-
-## 6. Open questions for the owner
-
-1. **Namespace rename timing (§2.2).** This doc recommends doing the `legacy-root.* → WiseOwl.Cobol.*` rename **now**
-   (Wave 0), decoupled from G8, because the rearchitecture is a clean-slate greenfield reimplementation and the rename is
-   mechanical. The current SSOT (§1.4 / csproj banner) defers it to a G8 big-bang. **Confirm we may pull the rename
-   forward.**
-2. **New `WiseOwl.Cobol.Editions` assembly vs a shared folder link.** Recommended: a real assembly (clean leaf, no cycle).
-   Acceptable alternative: keep the registry in Compiler and give Frontend a *generated* copy from `constructs/` at
-   build time. Assembly is cleaner; confirm the extra project is acceptable.
-3. **JSON/XML deletion vs quarantine (§2.14).** Delete outright (recommended — non-ISO, 0 spec occurrences) or keep
-   behind a `--enable-json-xml` off-by-default flag for any downstream user? Confirm outright deletion.
-4. **`WiseOwl.Cobol.BoundTree` as its own assembly** — deferred here (single consumer). Revisit only if the second backend
-   (CIL) is actually scheduled. Answered: yes, two CIL back ends in assemblies of their own (DESIGN-backend-abstraction §3; kb/Work PB6832).
-5. **Depth of the `Verbs/` folder split.** ~18 verb-binder classes is a real decomposition but a lot of files. Acceptable,
-   or prefer coarser grouping (e.g. one `FileIoBinder` for Sequential+Keyed+Lock+Sort)? Recommendation: keep them
-   separate (cohesion > file count) but group Sequential+Keyed if the owner prefers fewer files.
-6. **`Tier-C ByteCanonical`** — the one sanctioned `byte[]` boundary of the typed-native invariant is declared but
-   unimplemented. Topology reserves `Model/StorageForm.TierCByte` + a `GroupImageCodec` home for it. Implement during
-   rearchitecture, or keep as a single documented rejection? (Correctness-completeness call — see iso-pending.)
