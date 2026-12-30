@@ -1381,8 +1381,9 @@ public sealed record PicInfo(
     public static PicInfo RefusedByGate(PicInfo analysed, string construct) =>
         analysed with { IsRecovery = true, RefusingGate = construct };
 
-    /// <summary>The profile of a description whose usage this implementation does not provide (<see cref="UsageFamilies.IsNotProvided"/>):
-    /// marked refused, naming no gate, because COBOL1564 at the USAGE clause is its one report.</summary>
+    /// <summary>The profile of a description refused at its USAGE clause that still says what the item is: a usage this implementation does not
+    /// provide (<see cref="UsageFamilies.IsNotProvided"/>, COBOL1564), or a function-pointer without its TO phrase (COBOL1958). Marked refused,
+    /// naming no gate, because the report at the clause is the description's one report.</summary>
     public static PicInfo NotProvided(PicInfo analysed) => analysed with { IsRecovery = true };
 
     /// <summary>The <see cref="Recovery"/> shape for a description its edition gate refuses before any profile could be
