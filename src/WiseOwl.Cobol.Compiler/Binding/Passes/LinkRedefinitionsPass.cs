@@ -86,7 +86,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
         // A method 01 REDEFINES whose target isn't in the method's own roots is a scope error (never a silent cross-scope bind
         // to an object/program item), §2023:11.7.4 GR5 (COBOL1577).
         if (item.Parent is null && binder.Oo.RootOwner.ContainsKey(item.Root))
-            binder.Edition.Error(DiagnosticArms.MethodRedefinesScope.RedefinesTargetMethodDataItemNot, tname, item.DisplayName);
+            binder.Edition.Error(DiagnosticArms.MethodRedefinesScope.RedefinesTargetMethodDataItemNot, item.DisplayName, tname);
         else if (SeparatedTargetOf(binder, item) is { } separated)
             binder.Edition.Error(DiagnosticArms.RedefinesTargetUnresolved.EntryLevelNumberNumericallyLowerThan, item.DisplayName, tname,
                 $"{separated.Level:00}");
