@@ -7,30 +7,26 @@
 
 ## Summary
 
-Wise Owl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 1234; PIC X(4)→a 4-char string). REDEFINES (ISO 13.18.44) and RENAMES/level-66 (13.18.45) are byte-image REINTERPRETATION: a second, differently-typed VIEW over the same storage. Value model and byte image coincide only for trivial same-USAGE/same-layout puns; every hard case is hard because they diverge (a PIC 9(4) COMP punned as PIC XX is the two binary bytes, unrelated to the long's value; PIC X(20) punned as -9(9).9(9) reinterprets 20 char positions under an edit template). With NO shared byte[], two typed reps cannot both be live, stored, and coherent. THE ONE CORRECT COHERENCE ANSWER: they do not both exist. A "redefines class" (entries sharing a storage area) has exactly ONE stored backing — the canonical — and EVERY other view is a computed accessor over it (backend-neutral; the primary Roslyn backend renders it as a C# property, a CIL backend as get/set method pairs). Never two stored fields per storage area (the incoherence trap; violates feedback_one_mechanism_per_job). IMPLEMENTED MODEL = 3 tiers, one per class, priority cascade D>B>A: A-Alias (every member elementary with the SAME CLR storage type AND image width: identical PIC+USAGE, or numeric-over-numeric of equal width where each view reinterprets the shared unscaled value via its own scale/NumProfile; plus RENAMES-without-THRU): one typed field, other names are pass-through accessors. B-StringCanonical (the whole class has a BYTE IMAGE — every leaf's storage is a pinned NumericByteForm or a character string): canonical = ONE string of class-max width under the char==byte convention; each view = a typed (offset,width) accessor over it. The window holds the leaf's TRUE BYTES, not its digits (V59): zoned characters for DISPLAY, radix-2 for BINARY/COMP-5/BINARY-*, BCD for PACKED-DECIMAL, big-endian IEEE for the float family, the 8-byte occurrence number for INDEX — §2023:13.18.60.4 GR4/GR11/GR13-GR15 leave each representation to the implementor and CONFORMANCE.md items 205-215 pin ours. Since the Step D arm-1 dissolution this is not merely the dominant case, it is EVERY non-alias, non-rejected case, mixed-USAGE puns included. C-ByteCanonical: DELETED (Step D) — there is no such tier and no RedefCodec. It was reserved for mixed-USAGE puns over usages thought to have "no character storage image"; once every numeric usage had a pinned NumericByteForm, those puns became ordinary Tier-B byte windows over the one string backing, so the separate class-scoped byte[] was never needed. D-Reject loud (spec-forbidden/unmodelable: object/pointer/message-tag/strongly-typed rules 12/14; OCCURS DEPENDING ON / variable-length / dynamic-length rules 5/17): a diagnostic, which is conformant since these are already illegal. RENAMES folds into the same tiers as a COMPOSED view over EXISTING fields (it adds no storage; GR1 no-THRU = attribute inheritance = Tier A; GR2 THRU = alphanumeric group view = Tier B composition over the spanned leaves' display images). The THRU alias's CARRIER is one composed string, but the DATA ITEM is a GROUP item for every rule worded "group item": `ItemCategory.GroupKindsOf` answers Alphanumeric for it and `ItemCategory.IsGroupItem` is the category predicate (never the structural `DataItem.IsGroup`, which a level-66 entry fails for want of subordinates), and `VariableLengthCompatibility.AliasAtoms` gives it its §2023:8.5.1.12 layout from `RenamesInfo.Span`. Tier classification reuses the legacy RecordClassificationPass closure shape (byte propagates across the REDEFINES class + to all subordinates, monotone, terminating), re-verdicted to the lattice A⊑B⊑D (join=max tier). Status (IMPLEMENTED): the model is live — `src/WiseOwl.Cobol.Model/Binding/Model/RedefinesModel.cs` (RenamesInfo / RedefinesTier / RedefinesClass) + `DataItem` (RedefinesTargetName / RedefinesTarget / Renames / Class / IsCanonical / Renames66); `DataBinder` binds level 66, resolves targets post-build, and classifies via `ComputeTier` — Tiers A+B emit and Tier D rejects loud. The owner fork recorded at `DESIGN.md` §18 #1 (whether Tier C's persistent class-scoped byte[] was the accepted "bytes only at a boundary" realization) is MOOT: the tier dissolved into B rather than being built or collapsed into D, so Tiers A/B stay 100% typed and no byte[] canonical exists anywhere.
+Wise Owl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 1234; PIC X(4)→a 4-char string). REDEFINES (ISO 13.18.44) and RENAMES/level-66 (13.18.45) are byte-image REINTERPRETATION: a second, differently-typed VIEW over the same storage. Value model and byte image coincide only for trivial same-USAGE/same-layout puns; every hard case is hard because they diverge (a PIC 9(4) COMP punned as PIC XX is the two binary bytes, unrelated to the long's value; PIC X(20) punned as -9(9).9(9) reinterprets 20 char positions under an edit template). With NO shared byte[], two typed reps cannot both be live, stored, and coherent. THE ONE CORRECT COHERENCE ANSWER: they do not both exist. A "redefines class" (entries sharing a storage area) has exactly ONE stored backing — the canonical — and EVERY other view is computed over it: each reference to a view reads or stores its window of the backing (a `Place`, backend-neutral, so the three back ends render the same access). Never two stored fields per storage area (the incoherence trap; violates feedback_one_mechanism_per_job). IMPLEMENTED MODEL = 3 tiers, one per class, priority cascade D>B>A: A-Alias (every member elementary with the SAME CLR storage type AND image width: identical PIC+USAGE, or numeric-over-numeric of equal width where each view reinterprets the shared unscaled value via its own scale/NumProfile; plus RENAMES-without-THRU): one typed field, other names are pass-through accessors. B-StringCanonical (the whole class has a BYTE IMAGE — every leaf's storage is a pinned NumericByteForm or a character string): canonical = ONE `CharacterArea` of class-max width under the char==byte convention; each view = a typed (offset,width) accessor over it. The window holds the leaf's TRUE BYTES, not its digits: zoned characters for DISPLAY, radix-2 for BINARY/COMP-5/BINARY-*, BCD for PACKED-DECIMAL, big-endian IEEE for the float family, the 8-byte occurrence number for INDEX — §2023:13.18.60.4 GR4/GR11/GR13-GR15 leave each representation to the implementor and CONFORMANCE.md items 205-215 pin ours. Tier B is EVERY non-alias, non-rejected case, mixed-USAGE puns included: every numeric usage has a pinned NumericByteForm, so such a pun is an ordinary byte window and there is no separate byte[] tier. D-Reject loud (spec-forbidden/unmodelable: object/pointer/message-tag/strongly-typed rules 12/14; OCCURS DEPENDING ON / variable-length / dynamic-length rules 5/17): a diagnostic, which is conformant since these are already illegal. RENAMES folds into the same tiers as a COMPOSED view over EXISTING fields (it adds no storage; GR1 no-THRU = attribute inheritance = Tier A; GR2 THRU = alphanumeric group view = Tier B composition over the spanned leaves' display images). The THRU alias's CARRIER is one composed string, but the DATA ITEM is a GROUP item for every rule worded "group item": `ItemCategory.GroupKindsOf` answers Alphanumeric for it and `ItemCategory.IsGroupItem` is the category predicate (never the structural `DataItem.IsGroup`, which a level-66 entry fails for want of subordinates), and `VariableLengthCompatibility.AliasAtoms` gives it its §2023:8.5.1.12 layout from `RenamesInfo.Span`. Tier classification is a direct scan of the class's leaves over the lattice A⊑B⊑D (join=max tier). The model is `src/WiseOwl.Cobol.Model/Binding/Model/RedefinesModel.cs` (RenamesInfo / RedefinesTier / RedefinesClass) + `DataItem` (RedefinesTargetName / RedefinesTarget / Renames / Class / IsCanonical / Renames66); `RenamesEntryBinder` binds level 66, `ResolveRedefinesPass` resolves targets post-build, and `ClassifyRedefinesClassesPass.ComputeTier` classifies — Tiers A+B emit and Tier D rejects loud.
 
-> **Tier-B/Tier-C boundary — the character-image rule (see D10).** Tier B (StringCanonical) admits **only usages
-> whose storage image IS a character string** — USAGE DISPLAY alphanumeric/DISPLAY-numeric/edited/alphabetic. A
+> **A window is the leaf's bytes, never a digit image (see D10).** A
 > **fixed-point BINARY (COMP/COMP-4)** leaf is held in **radix 2** (ISO §2023:13.18.60 USAGE GR4 — "a radix of 2 is used
 > to represent a numeric item"; the implementor fixes only alignment, byte width, and sign encoding WITHIN that
 > radix, never a radix-10 character image), and a **PACKED-DECIMAL (COMP-3)** leaf in **packed BCD** (§2023:13.18.60
 > GR11 — "a radix of 10 is used … each digit position shall occupy the minimum possible configuration in computer
-> storage", two digits per byte). Neither is a character image, so a class in which such a leaf's bytes are
-> reinterpreted by a differently-represented view is **Tier C**, alongside **float (COMP-1/2), COMP-5 (BinaryCapacity
-> stores values beyond the PICTURE digit count), and INDEX** — all interim loud-rejected pending the RedefCodec.
-> Rationale: a character view over a BINARY/PACKED leaf must read that leaf's TRUE bytes (radix-2 / packed BCD),
+> storage", two digits per byte). A character view over a BINARY/PACKED leaf reads that leaf's TRUE bytes (radix-2 / packed BCD),
 > exactly as any conforming implementation and the external GnuCOBOL differential produce them; storing the leaf as
 > a radix-10 zoned character image would collapse USAGE BINARY/PACKED into USAGE DISPLAY (the distinct per-usage
-> radix mandates forbid it) and yield the wrong storage width and the wrong reinterpreted bytes. The byte[] canonical
-> is the ONE true representation for such a class — not a second one (no §2023:4.1 incoherence trap).
+> radix mandates forbid it) and yield the wrong storage width and the wrong reinterpreted bytes. Each byte stands in the
+> class's one area as the character the storage-byte law gives it (`StorageByte`).
 
 ## Decisions
 
-### D1. One canonical stored backing per redefines class + every other view is a computed C# accessor (property) over it — the spine.
+### D1. One canonical stored backing per redefines class + every other view is computed over it — the spine.
 
-**Rationale.** The only way two typed reps over one storage stay coherent WITHOUT a shared byte[] is for one to be stored and the others derived on access. This is the direct fix for the bug that triggered the greenfield pivot: typed writes were invisible through another view.
+**Rationale.** The only way two typed reps over one storage stay coherent WITHOUT a shared byte[] is for one to be stored and the others derived on access. A typed write through one name is therefore visible through every other.
 
-**Rejected alternatives.** Materialize-on-demand for BOTH views (no single owner of truth → ambiguous which write wins). Keep a byte[] per RECORD (the legacy engine — the rejected substrate).
+**Rejected alternatives.** Materialize-on-demand for BOTH views (no single owner of truth → ambiguous which write wins). Keep a byte[] per RECORD (the rejected byte substrate).
 
 ### D2. Never emit two stored fields for one redefines class.
 
@@ -44,49 +40,35 @@ Wise Owl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 1
 
 **Rejected alternatives.** Use FieldOffset for the rare all-blittable-same-width class — not worth a second mechanism for a case Tier A handles.
 
-### D4. Tier B canonical is a string (not char[]/byte[]).
+### D4. Tier B canonical is a `CharacterArea` (one area of characters under the storage-byte law), not a string field or a byte[].
 
-**Rationale.** A DISPLAY item's external image IS its characters; the runtime (CobolString) is string-based; views compose with Substring/format.
+**Rationale.** A DISPLAY item's external image IS its characters, and every other usage's pinned bytes have a character each. The area is windowed in place: a view's read copies its own positions and its store writes them where they stand, so a loop over a redefined table is linear in the table. The area's image as one string is composed when a statement takes the whole area and is kept until the next store. `StorageCell` wraps the same struct, so every window rule is written once.
 
-**Rejected alternatives.** char[] (no value semantics, fights CobolString). byte[] (forces encode/decode on every DISPLAY access — Tier C's cost — for no benefit when content is already characters).
+**Rejected alternatives.** A string field (each store through a view rebuilds the whole area). byte[] (forces encode/decode on every DISPLAY access for no benefit when content is already characters).
 
-### D5. Tier C confines the byte image to the CLASS, never the record; the byte[] is the PERSISTENT canonical (not materialize-on-demand).
-
-**Rationale.** Honors "bytes only at a boundary" by making the boundary the rare mixed-USAGE class, codec-mediated. It is the ONLY storage for such a class so there is nothing to materialize FROM — distinct from the transient materialize-on-demand used by whole-group-alphanumeric (a different subsystem).
-
-**Rejected alternatives.** Demote the whole 01 record to bytes (the legacy island — far wider blast radius).
-
-### D6. RENAMES folds into the same A/B/C tiers as a COMPOSED view over existing fields.
+### D6. RENAMES folds into the same A/B tiers as a COMPOSED view over existing fields.
 
 **Rationale.** RENAMES adds no storage (GR1/GR2); the spanned items already have canonical backings; the rename is an accessor that composes them via each leaf's existing read/write so heterogeneous (numeric-in-span) cases work generally.
 
 **Rejected alternatives.** Give RENAMES its own backing — would duplicate storage and need syncing (the two-stored-fields trap again).
 
-### D7. Tier selection reuses the legacy RecordClassificationPass transitive-closure shape, re-verdicted to the lattice A⊑B⊑C⊑D (join = max tier).
+### D7. Tier selection is a direct leaf-scan over the class members, on the lattice A⊑B⊑D (join = max tier).
 
-> **Implementation note (`ClassifyRedefinesClassesPass.ComputeTier`):** the classifier is a direct leaf-scan over the class members — sufficient for the Tier-A/B + interim-reject cases. The legacy closure's subordinate-propagation shape becomes load-bearing when Tier C and deeper nested-REDEFINES chains are implemented; either port it then per this decision, or record here why the leaf-scan provably suffices.
+**Rationale.** `ClassifyRedefinesClassesPass` groups every redefining entry with the non-redefining anchor it ultimately overlays, dissolves a class whose anchor lies inside another class's subtree into the outer class (one shared area per overlay nest), and `ComputeTier` then scans the leaves of all members. Nothing has to propagate: a leaf's verdict depends only on the leaf and on the class's carrier, and the outer class's subtree walk assigns every nested item its window.
 
-**Rationale.** That fixpoint (byte propagates across the REDEFINES class + to all subordinates; monotone; terminating) IS the class-membership + tier-propagation algorithm; do not re-derive (feedback_one_mechanism_per_job, feedback_north_star_commercial_quality).
-
-**Rejected alternatives.** Write a fresh ad-hoc classifier (risks re-introducing the subtle propagation bugs the legacy pass already solved + corpus-tested).
-
-### D8. SYNC-aware Tier C offsets come from a ported StorageLayoutComputer, not re-derived.
-
-**Rationale.** SYNCHRONIZED inserts alignment slack that shifts offsets in the shared image; the proven computer already does this correctly.
-
-**Rejected alternatives.** Recompute alignment by hand (error-prone; SYNC offset math is exactly what the legacy already proved).
+**Rejected alternatives.** A transitive-closure fixpoint over the record forest (it carries a per-item "is bytes" fact between classes, which no tier needs).
 
 ### D9. A view suppresses only its stored VALUE field; a numeric view STILL emits its NumProfile and carries its PICTURE's natural C# surface type.
 
-**Rationale.** EmitArithAssign emits `<ClrName> = FixedPointStore.Store(value, scale, _P_<ClrName>)`; if a numeric view is an arithmetic target and ALL its emit were suppressed, _P_<view> would not exist and generated C# would not compile. Keeping the NumProfile + natural type lets the existing FieldNum/ReadAsString/Store/Compare paths operate on a view unchanged.
+**Rationale.** A store into a numeric view passes the view's own profile field (`_P_<n>`) to `FixedPointStore.Store` and `NumericImage.FormatImage`, and a read passes it to `NumericImage.ParseImage`; if ALL of a view's emit were suppressed, generated code would name a field that does not exist. Keeping the NumProfile + natural type lets the ordinary read/store/compare paths operate on a view unchanged.
 
 **Rejected alternatives.** "Views emit nothing" (too absolute — breaks the emitter contract on the first numeric view targeted by arithmetic).
 
-### D10. A fixed-point BINARY/PACKED leaf that shares a storage area with a differently-represented view forces the class to Tier C (ByteCanonical), not Tier B — its true machine image is not a character image.
+### D10. A fixed-point BINARY/PACKED leaf that shares a storage area with a differently-represented view stands in the Tier-B area as its true bytes, never as a digit image.
 
-**Rationale.** USAGE BINARY is held in **radix 2** (§2023:13.18.60.4 GR4 — "a radix of 2 is used to represent a numeric item"; the implementor fixes only alignment, byte width, and sign encoding WITHIN that radix, not the radix itself), and USAGE PACKED-DECIMAL in **packed BCD** (§2023:13.18.60.4 GR11 — "a radix of 10 is used … each digit position shall occupy the minimum possible configuration in computer storage", two digits per byte). Neither is a character string, so a class in which such a leaf's bytes are reinterpreted by a character (DISPLAY/edited/alphanumeric) view — or by any view of a different representation — is a genuine mixed-USAGE pun: Tier C. `ClassifyRedefinesClassesPass.ComputeTier` routes it (with float/COMP-5/INDEX) to the interim Tier-C loud-reject pending the RedefCodec, whose `GetBinary/PutBinary` (radix-2, width + endian) and `GetPacked/PutPacked` (BCD nibbles + sign) render each leaf's TRUE representation; a character view then reads the actual bytes exactly as any conforming implementation and the external GnuCOBOL differential produce them. A COMP/COMP-4 leaf occupies the picture-implied binary width (e.g. PIC S9(4) COMP → 2 bytes), a COMP-3 leaf its packed width (⌈(digits+1)/2⌉ bytes) — NOT a `Pic.Digits`-wide character window.
+**Rationale.** USAGE BINARY is held in **radix 2** (§2023:13.18.60.4 GR4 — "a radix of 2 is used to represent a numeric item"; the implementor fixes only alignment, byte width, and sign encoding WITHIN that radix, not the radix itself), and USAGE PACKED-DECIMAL in **packed BCD** (§2023:13.18.60.4 GR11 — "a radix of 10 is used … each digit position shall occupy the minimum possible configuration in computer storage", two digits per byte). The leaf's window holds those bytes, through the one codec `NumericImage.FormatImage`/`ParseImage` with the leaf's own profile (`NumericByteForm`: radix-2 two's complement, BCD nibbles + sign, and likewise big-endian IEEE for a float leaf); a character view then reads the actual bytes exactly as any conforming implementation and the external GnuCOBOL differential produce them. A COMP/COMP-4 leaf occupies the picture-implied binary width (e.g. PIC S9(4) COMP → 2 bytes), a COMP-3 leaf its packed width (⌈(digits+1)/2⌉ bytes) — NOT a `Pic.Digits`-wide character window.
 
-**Rejected alternatives.** Store the BINARY/PACKED leaf as a radix-10 zoned digit image so the class collapses to Tier B — spec-wrong: it substitutes a character image for the mandated radix-2 / packed-BCD representation, collapsing USAGE BINARY/PACKED into USAGE DISPLAY (which the distinct per-usage radix mandates forbid), over-allocates the width (PIC S9(4) COMP would occupy 4 zoned characters, not 2 binary bytes), and yields the wrong bytes through every REDEFINES/RENAMES/group-move/file/SAME-RECORD-AREA view. A parallel "image profile" field beside `Pic` (two profiles for one storage — the byte[] canonical already carries the one true representation).
+**Rejected alternatives.** Store the BINARY/PACKED leaf as a radix-10 zoned digit image — spec-wrong: it substitutes a character image for the mandated radix-2 / packed-BCD representation, collapsing USAGE BINARY/PACKED into USAGE DISPLAY (which the distinct per-usage radix mandates forbid), over-allocates the width (PIC S9(4) COMP would occupy 4 zoned characters, not 2 binary bytes), and yields the wrong bytes through every REDEFINES/RENAMES/group-move/file/SAME-RECORD-AREA view. A parallel "image profile" field beside `Pic` (two profiles for one storage — the area already carries the one true representation). A separate class-scoped byte[] canonical for mixed-USAGE classes (a second kind of backing for what the one area holds).
 
 ## C# mapping (the Roslyn backend's rendering)
 
@@ -95,36 +77,40 @@ Wise Owl COBOL stores a datum as its VALUE (PIC 9(4)→a long holding unscaled 1
 > back end prints the same structured emit tree with its OWN private structure→branch lowering — NO shared
 > branch-level IR (kb/Work PB6838); ALL COBOL semantics live in the binder/bound tree, and the lowering makes every
 > code-generation decision once, in the emit tree (SSOT §18 #23). For this subsystem: the tier classification,
-> `RedefinesClass`, and the one-canonical + computed-accessor-view semantics live in the backend-neutral
-> binder/data model (`RedefinesModel.cs`) — "computed accessor" is the backend-neutral concept. This section shows
-> how the PRIMARY Roslyn backend renders it as C# properties; the CIL back ends print the
-> emit tree lowered from the SAME model as IL (get/set method pairs over the same canonical). No REDEFINES semantics
+> `RedefinesClass`, and the one-canonical + computed-view semantics live in the backend-neutral
+> binder/data model (`RedefinesModel.cs`, and `PlaceBuilder`, which builds the `Place` of every reference to a view). This section shows
+> the C# the PRIMARY Roslyn backend prints; the CIL back ends print the
+> emit tree lowered from the SAME model as IL. A view has no member of its own: each reference to it is the access to the canonical field
+> or to its window. No REDEFINES semantics
 > may exist only in the rendered C#; `BackingClrName` and friends are CLR names the model allocates once for every backend (DESIGN-backend-abstraction §2.4), not semantics.
 
 TIER A (alias): 01 WS-COUNTER PIC 9(4). / 01 WS-COUNT-ALIAS REDEFINES WS-COUNTER PIC 9(4). →
-  private static long WS_COUNTER = 0L; private static readonly NumProfile _P_WS_COUNTER = ...;
-  private static long WS_COUNT_ALIAS { get => WS_COUNTER; set => WS_COUNTER = value; }   // pass-through property, ONE stored field.
-RENAMES no-THRU (GR1) → a property forwarding to the renamed item's field.
+  private long WS_COUNTER = 0L;   // the ONE stored field; the alias has no member, only its own NumProfile
+  ADD 1 TO WS-COUNT-ALIAS → WS_COUNTER = (long)(FixedPointStore.Store(((Int128)(WS_COUNTER)) + ((Int128)(1L)), 0, _P_1));
+RENAMES no-THRU (GR1) → data-name-2's own place.
 
 TIER B (string canonical — IC101A CCVS pattern): 03 COMPUTED-A PIC X(20) VALUE SPACE. / 03 COMPUTED-N REDEFINES COMPUTED-A PIC -9(9).9(9). / 03 CM-18V0 REDEFINES COMPUTED-A. / 04 COMPUTED-18V0 PIC -9(18). →
-  // ONE stored backing, class width = max over views = 20; ONLY the original's VALUE inits it (rule 9).
-  private static string _redef_COMPUTED_A = new string(' ', 20);
+  // ONE stored backing, class width = max over views = 20; ONLY the original's VALUE inits it (rule 9). It is a member of the
+  // canonical's containing record struct (a field of the program class for a level-01 canonical).
+  public CharacterArea _redef_COMPUTED_A;
   // The ORIGINAL is itself a VIEW over the backing (so exactly one stored member):
-  private static string COMPUTED_A { get => _redef_COMPUTED_A; set => _redef_COMPUTED_A = CobolString.Store(value, 20); }
-  // Alphanumeric/edited view (off,len): get=backing.Substring(off,len); set=StorePunch(backing, off, len, CobolString.Store(value,len)).
-  // DISPLAY-numeric view (off,len,scale,signed): get-as-number = ZonedImage.ParseDisplay(backing.Substring(off,len), _P_view) → scaled long;
-  //   set-from-number = StorePunch(backing, off, len, ZonedImage.FormatDisplaySigned(value, scale, _P_view)).
-  // IMPORTANT: a view SUPPRESSES only its stored VALUE field; a NUMERIC view STILL EMITS its NumProfile (_P_<view>) —
-  //   the accessor needs it, and EmitArithAssign already references _P_<ClrName>. Each view's C# surface type = its PICTURE's natural type
-  //   (numeric→long, Int128 above 18 digits, alphanumeric/edited→string) so the existing FieldNum/ReadAsString/Store/Compare paths work unchanged.
-  private static readonly NumProfile _P_COMPUTED_18V0 = new NumProfile { Digits=18, FractionDigits=0, Signed=true, ... };
+  DISPLAY COMPUTED-A → R1._redef_COMPUTED_A.Window(0 + 1, 20)
+  // Alphanumeric view (off,len): read = Window(off + 1, len); store = StoreWindow(off + 1, len, …).
+  // Numeric view: read = NumericImage.ParseImage…(Window(off + 1, len), _P_view); store = StoreWindow(off + 1, len, NumericImage.FormatImage(value, _P_view)).
+  //   A USAGE BIT view uses BitWindow/StoreBitWindow and a national one NationalWindow/StoreNationalWindow.
+  MOVE 5 TO COMPUTED-18V0 → R1._redef_COMPUTED_A.StoreWindow(0 + 1, 19, CobolEdit.Format((Int128)(5L), 0, …))
+  // IMPORTANT: a view SUPPRESSES only its stored VALUE field; a NUMERIC view STILL EMITS its NumProfile, which every read and
+  //   store of it names. Each view's C# surface type = its PICTURE's natural type (numeric→long, Int128 above 18 digits,
+  //   alphanumeric/edited→string) so the ordinary read/store/compare paths work unchanged.
+A MIXED-USAGE PUN IS THE SAME: 01 PUN. / 05 AS-TEXT PIC X(4). / 05 AS-NUM REDEFINES AS-TEXT PIC 9(8) COMP-5. →
+  public CharacterArea _redef_AS_TEXT;   // class width 4
+  DISPLAY AS-NUM → NumericImage.ParseImageSending(PUN._redef_AS_TEXT.Window(0 + 1, 4), _P_9)   // the four bytes, radix 2
 
-RENAMES THRU (GR2 — NC252A: 66 RENAME1 RENAMES NAME1 THRU NAME3): composed accessor over EXISTING fields, NOT a new backing.
-  Express composition via each leaf's existing read/write (so HETEROGENEOUS spans work):
-  private static string RENAME1 {
-    get => ReadImage(NAME1A) + ReadImage(NAME1B) + ReadImage(NAME2) + ReadImage(NAME3A) + ReadImage(NAME3B); // each leaf's DISPLAY image
-    set { /* distribute value left-to-right back into the spanned fields by width via each leaf's MOVE-into path */ } }
-  (all-PIC X span → plain string concat; a numeric leaf in the span → ZonedImage.FormatDisplay on get, the numeric MOVE path on set.)
+RENAMES THRU (GR2 — NC252A: 66 RENAME1 RENAMES NAME1 THRU NAME3): composed over EXISTING fields, NOT a new backing.
+  Each leaf enters as its cell's storage image (so HETEROGENEOUS spans work), and the alias has no member of its own:
+  read  → image(NAME1A) + image(NAME1B) + image(NAME2) + image(NAME3A) + image(NAME3B)
+  store → the value at the span's width in a local (`__ren`), each leaf taking its slice left to right (`PlaceTree.WriteRenames`)
+  (an alphanumeric leaf is its field; a numeric leaf is NumericImage.FormatImage(field, _P_leaf), zoned digits or bytes by its USAGE.)
   ⛔ THE THROUGH ALIAS IS AN ALPHANUMERIC **GROUP ITEM**, not one composed elementary item, and statements whose rules turn on
   that distinction must read it that way. §2023:13.18.45.4 GR2: "When the THROUGH phrase is specified, data-name-1 defines an
   alphanumeric group item that includes all elementary items starting with data-name-2 …" — so in a MOVE it is NOT an
@@ -141,24 +127,17 @@ RENAMES THRU (GR2 — NC252A: 66 RENAME1 RENAMES NAME1 THRU NAME3): composed acc
   raises EC-BOUND-REF-MOD unless REF-MOD-ZERO-LENGTH is on (§2023:7.3.23.3 GR1). The by-item entries (`ResolveItem`,
   `ResolveItemRefMod`, `ResolveByName`) reach it the same way.
 
-TIER C (scoped byte[] — mixed-USAGE pun): 01 PUN. / 05 AS-TEXT PIC X(4). / 05 AS-NUM REDEFINES AS-TEXT PIC 9(8) COMP-5. →
-  private static byte[] _redef_AS_TEXT = new byte[4];   // ONE stored backing, class width 4 (persistent, NOT materialize-on-demand).
-  private static string AS_TEXT { get => RedefCodec.GetText(_redef_AS_TEXT,0,4); set => RedefCodec.PutText(_redef_AS_TEXT,0,4,value); }
-  private static long AS_NUM { get => RedefCodec.GetBinary(_redef_AS_TEXT,0,4,signed:false); set => RedefCodec.PutBinary(_redef_AS_TEXT,0,4,value,signed:false); }
-  RedefCodec (the ONLY byte surface this subsystem adds): GetText/PutText (Latin-1 lossless), GetBinary/PutBinary (COMP/COMP-5 width+endian+wrap),
-  GetPacked/PutPacked (COMP-3 nibbles+sign), GetDisplay/PutDisplay (DISPLAY digits incl. overpunch) — mine legacy PicRuntime/PicDescriptor/PackedDecimal.
-
-MODEL (IMPLEMENTED — `src/WiseOwl.Cobol.Model/Binding/Model/RedefinesModel.cs` + `src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs`): DataItem carries string? RedefinesTargetName; DataItem? RedefinesTarget; RenamesInfo? Renames; RedefinesClass? Class; bool IsCanonical; and List<DataItem> Renames66 on the owning record.
-  class RenamesInfo { required string FromName; string? ThruName; DataItem? From; DataItem? Thru; List<DataItem> SpanLeaves; bool IsAlias => ThruName is null; }
-  enum RedefinesTier { Alias, StringCanonical, Rejected }   // ByteCanonical DELETED — Step D
+MODEL (`src/WiseOwl.Cobol.Model/Binding/Model/RedefinesModel.cs` + `src/WiseOwl.Cobol.Model/Binding/Model/DataItem.cs`): DataItem carries string? RedefinesTargetName; DataItem? RedefinesTarget; RenamesInfo? Renames; RedefinesClass? Class; bool IsCanonical; and List<DataItem> Renames66 on the owning record.
+  class RenamesInfo { required WrittenDataName FromOperand; WrittenDataName? ThruOperand; DataItem? From; DataItem? Thru; List<RenamesSpanPart> Span; bool IsAlias => ThruOperand is null; }
+  enum RedefinesTier { Alias, StringCanonical, Rejected }
   class RedefinesClass { required DataItem Canonical; List<DataItem> Members; RedefinesTier Tier; int Width; string BackingClrName => "_redef_"+Canonical.ClrName; string? RejectReason; }
   DataBinder: binds the REDEFINES clause to RedefinesTargetName (resolved after the forest is built) through RedefinesDataName2, which
   screens the WRITTEN operand first — §2023:13.18.44.3 SR6 no qualifier (COBOL2915), SR5 no subscript and §2023:8.4.3.3.3 no reference-modifier
   (the one data-name-n screen, COBOL2024) — and keeps only the base data-name, never the reference's glued text;
-  binds level 66 via BindRenames —
+  binds level 66 via `RenamesEntryBinder.BindRenames` —
   attached to the owning record's Renames66 list, NOT the storage tree; a post-build pass resolves REDEFINES/RENAMES targets, groups overlaid
   entries into RedefinesClasses, and runs ComputeTier (cascade D > B > A; a mixed-USAGE pun is an ordinary Tier-B byte-window class;
-  the Tier-D rejects are the 2-byte national overlay, the §2023:13.18.44.3 SR5 sentence-1
+  a national member is a window of two bytes per position, `Place.NationalWindow`; the `Rejected` shapes, beside SR12/SR14 and SR17, are the §2023:13.18.44.3 SR5 sentence-1
   OCCURS-bearing OBJECT (COBOL1701, every OCCURS format), and the dynamic-table SUBJECT that §2023:13.18.44.4 GR1 /
   §2023:8.5.1.9.1 decide against (COBOL1525)).
 
@@ -166,76 +145,76 @@ MODEL (IMPLEMENTED — `src/WiseOwl.Cobol.Model/Binding/Model/RedefinesModel.cs`
 
 ### Two differently-typed C# reps over one storage must stay coherent with NO shared byte[].
 
-They do not both exist: ONE canonical stored backing per redefines class; every other view is a computed accessor (C# property) over it. Tier picks the canonical (typed field / string / class-scoped byte[]).
+They do not both exist: ONE canonical stored backing per redefines class; every other view is computed over it. Tier picks the canonical (typed field / `CharacterArea`).
 
 ### Init rule (REDEFINES SR9): no view (redefiner) may carry VALUE; only the original's VALUE inits the canonical.
 
-Emitter checks item.IsCanonical: a view emits NO stored value field and NO initializer (only the canonical original initializes the backing). Prevents the naive per-field init from clobbering the original.
+A view (`DataItem.IsCanonical` false) emits NO stored value field and NO initializer (only the canonical original initializes the backing). Prevents the naive per-field init from clobbering the original.
 
 ### A level-01 non-EXTERNAL original may be redefined by something LARGER (SR8 exception) — sizing from the original loses bytes.
 
-Class width = MAX storage width across all views (RedefinesClass.Width); the canonical backing (string/byte[]) is sized to the max, not the original.
+Class width = MAX storage width across all views (RedefinesClass.Width); the backing is sized to the max, not the original.
 
 ### Partial cross-field overlap — a view can span field-1 + half of field-2 (offsets need not align to leaf boundaries).
 
-Model every leaf as a window (offset,length[,usage]) over the concatenated image — the Tier B/C accessor model. A naive field↔field map cannot express it; offset/length accessors can.
+Model every leaf as a window (offset,length[,usage]) over the concatenated image — the Tier B window model. A naive field↔field map cannot express it; offset/length windows can.
 
-### Mixed-USAGE pun (PIC X over COMP/COMP-3/COMP-5/float) — no character string can represent a binary or packed field's bytes.
+### Mixed-USAGE pun (PIC X over COMP/COMP-3/COMP-5/float) — a digit image cannot represent a binary or packed field's bytes.
 
-Tier C: ONE class-scoped byte[] canonical; each leaf is a typed accessor over (offset,length,usage) via RedefCodec (Latin-1 text, binary endian/width, packed nibbles, DISPLAY+overpunch) — mined from legacy PicRuntime/PackedDecimal. Confined to the class, never persisted further.
+The one `CharacterArea` holds the bytes, one character each under the storage-byte law; each leaf is a window over (offset,length) decoded by its own `NumericByteForm` (binary endian/width, packed nibbles, IEEE, DISPLAY+overpunch).
 
 ### Numeric view as an arithmetic target needs its NumProfile, but a view's stored field is suppressed.
 
-Suppress only the stored VALUE field; STILL emit the view's NumProfile (_P_<view>) and give the view its PICTURE's natural surface type so EmitArithAssign / FieldNum / Store work unchanged on a view.
+Suppress only the stored VALUE field; STILL emit the view's NumProfile and give the view its PICTURE's natural surface type so arithmetic, reads and stores work unchanged on a view.
 
 ### RENAMES THRU over a heterogeneous span (a numeric leaf inside an alphanumeric group view).
 
-Compose via each leaf's EXISTING read/write: get = concat each leaf's DISPLAY image (ZonedImage.FormatDisplay for a numeric leaf, the field for an alphanumeric one); set = distribute the value left-to-right back into each leaf by width via its MOVE-into path. Not raw `+` on a long.
+Compose via each leaf's EXISTING read/write: read = concat each leaf's storage image (NumericImage.FormatImage for a numeric leaf, the field for an alphanumeric one); store = distribute the value left-to-right back into each leaf by its storage width. Not raw `+` on a long.
 
 ### Signed-DISPLAY overpunch: the byte image of S9(n) carries the sign as an overpunch on a digit, so a numeric view's encode/decode is not plain ASCII digits.
 
-A numeric view's encode/decode is not plain ASCII digits — the sign rides as an overpunch on a digit. `CobolNum` provides `FormatDisplaySigned` (overpunch + leading/trailing separate + binary-minus) and `ParseDisplay` (its full inverse incl. overpunch decode), so Tier-B numeric-view accessors are exact. (A Tier-B numeric view rides the `StoreAsImage` path: its `Read()` is the character window, decoded by `ZonedImage.ParseDisplay` in the numeric pipeline.)
+A numeric view's encode/decode is not plain ASCII digits — the sign rides as an overpunch on a digit. `ZonedImage` provides `FormatDisplaySigned` (overpunch + leading/trailing separate + binary-minus) and `ParseDisplay` (its full inverse incl. overpunch decode), so Tier-B numeric views are exact.
 
 ### Lossless byte↔char carrier for alphanumeric content that holds binary (0x00–0xFF).
 
-Latin-1 / ISO-8859-1 (Encoding.Latin1): byte b ↔ (char)b, lossless round-trip. CROSS-CUTTING: identical convention needed by whole-group-alphanumeric and file I/O — settle ONCE as a WiseOwl.Cobol.Runtime codepage constant (feedback_one_mechanism_per_job), not a REDEFINES-local convention.
+The storage-byte law (`WiseOwl.Cobol.Runtime.Values.Text.StorageByte`): byte 0xFF ↔ U+FFFF (HIGH-VALUE), every other byte b ↔ (char)b. CROSS-CUTTING: it is the one convention of REDEFINES, whole-group-alphanumeric and file I/O (`DESIGN.md` §14.9).
 
-### SYNCHRONIZED inserts alignment slack that shifts offsets in the shared image.
+### SYNCHRONIZED and alignment in the shared image.
 
-SYNC inside a class can break char-boundary alignment of views → classifier raises the class to Tier C (any doubt → bytes), where a ported StorageLayoutComputer supplies SYNC-aware offsets; SR15 alignment-mismatch → WISEOWL_COBOL_REDEF_ALIGN diagnostic, not silent.
+Every byte is a natural boundary (DOC-A.1-195, DOC-A.1-197), so SYNCHRONIZED inserts no slack before an item of whole bytes; a USAGE BIT item takes bytes of its own. `BitLayout.ChildStarts`, the one placement walk, gives every window its offset in bits. A subject that needs a byte boundary over a data-name-2 that begins inside a byte breaks SR15 and draws COBOL2739.
 
 ### REDEFINES inside an OCCURS table element (SR5 forbids OCCURS on the subject/target but allows a redefine inside an element).
 
-The overlay is PER ELEMENT: the array element type (the record struct for the OCCURS group) carries the canonical+accessors, indexed by subscript. ODO anywhere in the class → Tier D.
+The overlay is PER ELEMENT: the array element type (the record struct for the OCCURS group) carries the backing, reached through the subscripted path. ODO anywhere in the class → Tier D.
 
 ## Edge cases
 
 - Init only from the original (SR9): suppress initializers + stored value field on every non-canonical class member.
 - Larger level-01 redefiner (SR8 exception): class width = max across views, not the original's width.
 - Partial cross-field overlap: leaves are (offset,length) windows over the concatenated image.
-- REDEFINES inside OCCURS (SR5): overlay is per array element; element type carries canonical+accessors.
+- REDEFINES inside OCCURS (SR5): overlay is per array element; the element type carries the backing.
 - Signed-DISPLAY overpunch (SR-numeric): numeric view encode/decode is not plain ASCII digits; handled by `ZonedImage.FormatDisplaySigned`/`ParseDisplay`.
-- Alphanumeric view over binary content: needs a lossless 8-bit (Latin-1) carrier — shared with whole-group-alphanumeric + file I/O.
-- Multiple redefinitions of one area (SR7): all redefiners name the original → one class, one canonical, anchored via RedefinesTarget closure.
+- Alphanumeric view over binary content: rides the storage-byte law — shared with whole-group-alphanumeric + file I/O.
+- Multiple redefinitions of one area (SR7): all redefiners name the original → one class, one canonical, anchored by following RedefinesTarget.
 - Group redefiner over an elementary target and vice-versa: width/offsets over leaves; tier decided by the union of all leaves' usages.
 - Nested REDEFINES (SR11: data-name-2 may be subordinate to an entry that contains a REDEFINES clause; SR7: every redefinition names the original definer): follow RedefinesTarget transitively to the true non-redefining anchor; one canonical.
 - RENAMES single-group (NC252A RENAME3 RENAMES NAME2) → Tier A forwarding to the group's composite read.
 - RENAMES sub-span (RENAME2 RENAMES NAME1A THRU NAME1B) → Tier B composition over just the spanned leaves; data-name-3 not subordinate to / not before data-name-2 (SR11) — binder validates a forward sibling range.
 - RENAMES must immediately follow the record's last entry (SR2), qualified only by 01/FD/SD (SR3): attach 66 entries to the owning record, not into the storage tree.
-- Group MOVE/compare of a redefines original: read = the canonical (field/string/materialized byte image), write normalizes through the canonical's set; a group comparison/CORR lowers field-wise and never RAISES the tier.
-- EXTERNAL/GLOBAL with REDEFINES (GLOBAL GR3: only the subject is global): cross-program identity deferred to the LINKAGE/EXTERNAL subsystem; the redefines canonical = the externalized member.
+- Group MOVE/compare of a redefines original: read = the canonical (field or area image), write normalizes through the canonical; a group comparison/CORR lowers field-wise and never RAISES the tier.
+- EXTERNAL/GLOBAL with REDEFINES (GLOBAL GR3: only the subject is global): an EXTERNAL class is cell-backed (`RedefinesClass.IsCellBacked`): its storage is the run unit's one cell for the external record (`ExternalTable`), and every view windows that cell.
 - Numeric view wider than 18 digits: parses to Int128 (the numeric subsystem's escape hatch), not long.
-- Reference modification of a view: composes with the accessor's own offset (Tier B = substring of substring; Tier C numeric = ref-mod over the materialized image, shared with whole-group-alphanumeric).
+- Reference modification of a view: composes with the window's own offset (`CharacterArea.Slice`/`StoreSlice`).
 - Tier D loud-reject classes, one screen per rule (§2023:13.18.44.3 SR5 has four sentences, so each screen names the sentence it enforces):
   - object/pointer/message-tag/strongly-typed — §2023:13.18.44.3 SR12/SR14, per written entry (COBOL1697). ⛔ SR14's "an item subordinate to a strongly-typed group item" has NO same-root exemption: a subject and its data-name-2 are siblings and so share one strong root, which made the disjunct vacuous, and the one way to meet it is a REDEFINES written inside a STRONG typedef template — §2023:13.18.58.4 GR3 makes it part of every TYPE subject, so it is rejected once per instance (COBOL1697; the RENAMES twin, §2023:13.18.57.3 SR3, was always unexempted). A REDEFINES inside a WEAK template stays legal, and so does one inside an UNUSED STRONG template: the template's level-1 entry carries TYPEDEF, not a TYPE clause, so nothing in it is strongly typed (§2023:8.5.3.1) until a TYPE subject assumes it. An EXTERNAL redefinition of a strong item (`01 P TYPE STRONG-T. 01 Q REDEFINES P …`, the subject outside data-name-2's strong subtree) breaks SR14 and §2023:13.18.57.3 SR4 alike; it is reported once, as SR4's COBOL5991 (CheckStrongTypeDeclarations, which also covers the implicit redefinitions), and the SR14 strong arms stand aside.
-  - **Templates are screened as written.** A type declaration has no storage (§2023:13.18.58.4 GR2), but the §2023:13.18.44.3 rules hold of the source as written (§2023:4.3), used or not. `ResolveRedefines` resolves data-name-2 over `AllItems()` AND `TemplateItems()` (a template's subordinate members and the TYPE clones `ExpandTypes` composed inside it), so SR2-SR4/SR7/SR8/SR10's unresolved target, SR13, SR15 and SR16 reach a template; `ScreenRedefinesClause` (SR5 sentence 1, SR12, SR14, SR17) is asked of both populations by `ClassifyRedefinesClasses`, which builds a storage class only for the storage items; `CheckStrongTypeDeclarations`' explicit SR4 arm walks both. A clone screened in its template and in a TYPE subject reports one diagnostic when the text is the same (`EditionContext.AddOnce`).
+  - **Templates are screened as written.** A type declaration has no storage (§2023:13.18.58.4 GR2), but the §2023:13.18.44.3 rules hold of the source as written (§2023:4.3), used or not. `ResolveRedefines` resolves data-name-2 over `AllItems()` AND `TemplateItems()` (a template's subordinate members and the TYPE clones `ExpandTypes` composed inside it), so SR2-SR4/SR7/SR8/SR10's unresolved target, SR13, SR15 and SR16 reach a template; `ScreenRedefinesClause` (SR5 sentence 1, SR12, SR14, SR17) is asked of both populations by `ClassifyRedefinesClasses`, which builds a storage class only for the storage items; `CheckStrongTypeDeclarations`' explicit SR4 arm walks both. A clone screened in its template and in a TYPE subject reports one diagnostic when the text is the same (`EditionContext.RecordErrorOnce`).
   - data-name-2's own entry carries an OCCURS clause, ANY format — §2023:13.18.44.3 SR5 **sentence 1** (COBOL1701). Sentence 2 expressly permits data-name-2 to be SUBORDINATE to such an item, so the test is on its own entry.
   - an occurs-depending table in either definition — §2023:13.18.44.3 SR5 **sentence 4** (COBOL0855), whose population is wider than sentence 1's and owns the overlap.
   - either side a variable-length group (§2023:8.5.1.12.1) or a dynamic-length elementary item — §2023:13.18.44.3 SR17 (COBOL1698).
   - the SUBJECT that IS a dynamic-capacity table — no syntax rule names it; §2023:13.18.44.4 GR1's fixed association area against §2023:8.5.1.9.1 (COBOL1525).
   These are already illegal, so a diagnostic is conformant.
-- **The NESTED pointer/object leaf and its backstop.** `ComputeTier` keeps a Tier-D arm for a pointer/object-class LEAF nested inside a member — which is NOT §2023:13.18.44.3 SR12/SR14's letter (those name the ENTRY-level items, per the drafting contrast with SR9's "nor any entry subordinate to it"). That leaf's real defect is in its own DECLARATION: **§2023:13.18.60.3 SR14** confines the five pointer/object usage phrases to an elementary item at level 1 (or 77) or one subordinate to a STRONG type declaration, so a nested pointer leaf under an ordinary group is nonconforming before REDEFINES is reached. That screen is `CheckUsageDeclarations` (`CheckUsageDeclarationsPass.cs`, COBOL1724), a declared bind pass running well ahead of `ClassifyRedefinesClasses` — and the backstop is therefore unreachable-by-construction on conforming source. ⛔ **It is KEPT, not deleted:** it remains the loud guard for the recovery paths, and without it such a leaf reaches the byte-window machinery as a silent zero-width Tier-B alias, which is the exact outcome the tier model exists to prevent. `PointerObjectClass` is THE ONE class predicate shared by both screens (pinned by `UsageDeclarationPlacementDriftTests`), so the REDEFINES rule's class list ("class object, message-tag, or pointer") and the USAGE rule's phrase list cannot drift apart as MESSAGE-TAG and FUNCTION-POINTER gain models — and it is the STORAGE predicate too, `SlotWindow.CarriedBySlot` ("does this member ride the area's managed slots rather than its bytes?"), which is the same population for the same reason.
-  ⛔ **The arm's reason, stated precisely.** A pointer-class leaf is not refused by the shared byte-window carriage gate `RedefinesClassLayout.ByteWindowResidueOf` — it RIDES a shared storage area, on that area's MANAGED SLOTS (D-SLOT in `DATA_MODEL_DESIGN.md`). What a REDEFINES class lacks is the CARRIER: the slots live on a `StorageCell`, which the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) have and a REDEFINES class's plain stored `string` backing does not. That is a property of the carrier, not of the leaf, so it is asked HERE, once, rather than in the shared gate, which would split the one carriage rule into two diverging arms. `RedefinesClass.IsCellBacked`, set by the ONE forcer `ForceStringCanonical`, is the test.
+- **The NESTED pointer/object leaf and its backstop.** `ComputeTier` keeps a Tier-D arm for a pointer/object-class LEAF nested inside a member — which is NOT §2023:13.18.44.3 SR12/SR14's letter (those name the ENTRY-level items, per the drafting contrast with SR9's "nor any entry subordinate to it"). That leaf's real defect is in its own DECLARATION: **§2023:13.18.60.3 SR14** confines the five pointer/object usage phrases to an elementary item at level 1 (or 77) or one subordinate to a STRONG type declaration, so a nested pointer leaf under an ordinary group is nonconforming before REDEFINES is reached. That screen is `CheckUsageDeclarations` (`CheckUsageDeclarationsPass.cs`, COBOL1724), a declared bind pass running well ahead of `ClassifyRedefinesClasses` — and the backstop is therefore unreachable-by-construction on conforming source. ⛔ **It is KEPT, not deleted:** it remains the loud guard for the recovery paths, and without it such a leaf reaches the byte-window machinery as a silent zero-width Tier-B alias, which is the exact outcome the tier model exists to prevent. `PointerObjectClass` is THE ONE class predicate shared by both screens (pinned by `UsageDeclarationPlacementDriftTests`), so the REDEFINES rule's class list ("class object, message-tag, or pointer") and the USAGE rule's phrase list cannot drift apart — and it is the STORAGE predicate too, `SlotWindow.CarriedBySlot` ("does this member ride the area's managed slots rather than its bytes?"), which is the same population for the same reason.
+  ⛔ **The arm's reason, stated precisely.** A pointer-class leaf is not refused by the shared byte-window carriage gate `RedefinesClassLayout.ByteWindowResidueOf` — it RIDES a shared storage area, on that area's MANAGED SLOTS (D-SLOT in `DATA_MODEL_DESIGN.md`). What a REDEFINES class lacks is the CARRIER: the slots live on a `StorageCell`, which the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) have and a REDEFINES class's plain stored `CharacterArea` does not. That is a property of the carrier, not of the leaf, so it is asked HERE, once, rather than in the shared gate, which would split the one carriage rule into two diverging arms. `RedefinesClass.IsCellBacked`, set by the ONE forcer `ForceStringCanonical`, is the test.
 - **SR14 decides what a group with a pointer leaf can even BE.** A consequence worth stating here because it bounds this subsystem's input: on conforming source the ONLY way to write a group containing a pointer/object-class leaf is inside a `TYPEDEF STRONG` template. Every other spelling is rejected at the declaration.
 
 ## ISO citations
@@ -271,13 +250,4 @@ The overlay is PER ELEMENT: the array element type (the record struct for the OC
 
 ## Per-edition behavior (G1 — four compilers in one executable)
 
-Every edition-varying construct carries TWO co-equal obligations: (1) the complete per-edition ISO-spec behavior in every edition that HAS it; (2) the correct DIAGNOSTIC in every edition that LACKS it (not-yet-introduced or removed). Tests (NIST etc.) only VERIFY; they never SCOPE. REDEFINES (§2023:13.18.44) and level-66 RENAMES (§2023:13.18.45) exist in ALL four supported editions (ISO COBOL 1985 / 2002 / 2014 / 2023); the storage-overlay core and the 4-tier model are edition-stable, so this design applies unchanged at every `--std`. The edition-VARYING surface enters only through item categories the 2023 syntax rules reference that earlier editions lack: SR12/SR14 (class object / pointer / strongly-typed — 2002+; message-tag — later, verify intro edition against the spec's substantive-changes annex), SR17 (dynamic-length elementary items — 2023), GR3 of §2023:13.18.44 (VALIDATE / PRESENT WHEN — 2002+). Under a `--std` lacking the category, the item is rejected at its DECLARATION by the owning subsystem's edition gate (per `VERSION_CHANGE_REFERENCE.md`, the 130-row edition-change checklist — 2002→2023 deltas ONLY; it has NO 85→2002 rows, so derive 85↔2002 gating from the 2002 standard), so this subsystem's Tier-D reject never fires there; where it does fire, the diagnostic must cite the rule as it exists in the TARGET edition, not blindly the 2023 SR number. MATRIX WORK (TODO): `VERSION_CHANGE_REFERENCE.md` carries no REDEFINES/RENAMES rows today — verify per edition that the core rules really are edition-stable (in particular whether SR8's larger-level-01-redefiner exception holds in COBOL-85) and either record the verified "edition-stable" verdict or add the changed rows; add (construct × edition) cases for REDEFINES/RENAMES plus the Tier-D categories to the version test matrix (`VERSION_TEST_MATRIX_DESIGN.md` — the (construct × edition) matrix; Phase 0 done).
-
-## Open questions (resolved in `DESIGN.md` §18)
-
-- OWNER FORK — RESOLVED (`DESIGN.md` §18 #1): Tier C's PERSISTENT class-scoped byte[] canonical IS the accepted realization of "bytes only at a boundary" (Tiers A/B stay 100% typed incl. the entire near-term DISPLAY-homogeneous NIST path). The alternative (collapse C into D for zero-byte purity) remains owner-VETOABLE per §18 #1 but is not the plan. Implementation status: the RedefCodec is not yet built — `ComputeTier` interim-rejects would-be Tier-C classes loudly.
-- Latin-1 lossless 8-bit carrier: **SETTLED** (`DESIGN.md` §14.9 + §18 #13) — `Encoding.Latin1` is the ONE byte↔char boundary codepage constant in `WiseOwl.Cobol.Runtime`, shared by file serialization, REDEFINES Tier-C, and the whole-group image.
-- Signed-DISPLAY overpunch: **SETTLED** — `ZonedImage.FormatDisplaySigned`/`ParseDisplay` (overpunch + leading/trailing separate sign) implement the exact encode/decode; Tier-B numeric-view accessors are exact.
-- EXTERNAL/GLOBAL redefines identity: defer cross-program canonical-member selection to the LINKAGE/EXTERNAL subsystem.
-- Int128 views (>18 digits): align numeric-view parsing with the numeric subsystem's Int128 escape hatch.
-- Tier C distinction from materialize-on-demand: **SETTLED** (`DESIGN.md` §14.4) — they ARE separate mechanisms: Tier C's byte[] is PERSISTENT (the only storage for a mixed-usage class); the whole-group `AsImage()`/`FromImage()` image is transient, built on demand, never persisted.
+Every edition-varying construct carries TWO co-equal obligations: (1) the complete per-edition ISO-spec behavior in every edition that HAS it; (2) the correct DIAGNOSTIC in every edition that LACKS it (not-yet-introduced or removed). Tests (NIST etc.) only VERIFY; they never SCOPE. REDEFINES (§2023:13.18.44) and level-66 RENAMES (§2023:13.18.45) exist in ALL four supported editions (ISO COBOL 1985 / 2002 / 2014 / 2023); the storage-overlay core and the 3-tier model are edition-stable, so this design applies unchanged at every `--std`. The edition-VARYING surface enters only through item categories the 2023 syntax rules reference that earlier editions lack: SR12/SR14 (class object / pointer / strongly-typed — 2002+; message-tag — 2023), SR17 (dynamic-length elementary items — 2014+), GR3 of §2023:13.18.44 (VALIDATE / PRESENT WHEN — 2002+). Under a `--std` lacking the category, the item is rejected at its DECLARATION by the owning subsystem's edition gate (per `VERSION_CHANGE_REFERENCE.md`), so this subsystem's `Rejected` verdict never fires there; where it does fire, the diagnostic must cite the rule as it exists in the TARGET edition, not blindly the 2023 SR number. The core rules, SR8's larger level-01 redefiner included, hold at COBOL-85 too (§1985:VI.5.10.3 SR6): one screen serves every edition, each diagnostic citing the target edition's own rule, and the conformance suite carries cases of both clauses under each edition's section.

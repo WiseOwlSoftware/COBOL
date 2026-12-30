@@ -4,8 +4,6 @@ area: modernization
 status: draft
 last_updated: 2026-07-23
 related_files:
-  - docs/rearchitecture/CODE-SPEC-AUDIT.md
-  - docs/rearchitecture/DESIGN-SPEC-RECONCILIATION.md
   - docs/rearchitecture/PHASE-13-plan-vs-spec-review.md
   - docs/rearchitecture/CONFORMANCE-FIX-QUEUE.md
   - create-agents.ps1
@@ -20,7 +18,7 @@ tags:
 Two complementary spec-conformance audits feed one prioritized fix queue
 ([[kb/Modernization/Tasks]]).
 
-## Code ↔ Spec audit — `CODE-SPEC-AUDIT.md` (CA1–CA38)
+## Code ↔ Spec audit (CA1–CA38)
 14 agents (one per behavioral area — accept/display, arithmetic, conditions, exceptions & checking, files-io,
 intrinsics, move-convert, perform-flow, picture-usage, tables-refmod, inspect-string, editions-gating, interprogram,
 oo) adversarially checking the *implementation* against ISO. **38 findings, 24 blocker/major.** Each is a three-part
@@ -29,7 +27,7 @@ vs actual output). Example CA31/CA32 (blockers): a multi-level inline `PERFORM V
 loops, so a bare `break` for `EXIT PERFORM` exited only the innermost loop and `continue` for `EXIT PERFORM CYCLE`
 skipped the induction augment — fixed with `goto`-to-label machinery.
 
-## Design ↔ Spec reconciliation — `DESIGN-SPEC-RECONCILIATION.md`
+## Design ↔ Spec reconciliation
 15 agents (one per behavior-bearing design doc). **54 findings across 13 of 15 docs**, categorized (spec-wrong,
 mis-cited, incomplete-to-spec, legacy-port-unverified). The 6 findings tagged **CODE-BUG?** (design is spec-wrong AND
 the code implements it) become the **V54–V59** entries in the fix queue. Findings are fixed by *rewriting the design

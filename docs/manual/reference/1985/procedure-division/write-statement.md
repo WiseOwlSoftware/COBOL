@@ -244,6 +244,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-PERFORM-WHEN-FILE-ENABLES** (determination): what a WHEN phrase that names a file or an open mode enables ([§2023:14.9.28.4 GR14](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr14), GR17)
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
+- **D-WRITE-NO-END-OF-PAGE** (determination): WRITE with no END-OF-PAGE phrase ([§2023:14.9.51](../../../../standard/2023/clause-14-9-51/#14-9-51); E.2 item 30)
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live

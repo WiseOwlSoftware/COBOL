@@ -79,13 +79,13 @@ class Projects:
     def __init__(self, work: Path, packages: Path, version: str, environment: dict[str, str], compiler: Path | None):
         self.work, self.packages, self.version, self.environment, self.compiler = work, packages, version, environment, compiler
         work.mkdir(parents=True, exist_ok=True)
-        (work / "nuget.config").write_text(nuget_config(packages), encoding="utf-8")
+        (work / "nuget.config").write_text(nuget_config(packages), encoding="utf-8", newline="\n")
         # MSBuild and NuGet look for these files up the tree, so nothing above the projects takes part.
         for name in ("Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props"):
-            (work / name).write_text("<Project />\n", encoding="utf-8")
+            (work / name).write_text("<Project />\n", encoding="utf-8", newline="\n")
         if compiler:
             (work / "Directory.Build.props").write_text(
-                f"<Project><PropertyGroup><CobolCompilerPath>{compiler}</CobolCompilerPath></PropertyGroup></Project>\n", encoding="utf-8")
+                f"<Project><PropertyGroup><CobolCompilerPath>{compiler}</CobolCompilerPath></PropertyGroup></Project>\n", encoding="utf-8", newline="\n")
 
     def write(self, files: dict[str, str]) -> None:
         for name, text in files.items():
@@ -224,7 +224,7 @@ def main_program(p: Projects) -> None:
     expect("a source that is not there", diagnostics(p.dotnet(empty, "build", "-p:Gone=true", fails=True), empty), [("error", "COBOLSDK01", "empty.cobproj", 0, 0)])
     # An Exe with no program fails the build and the publication, whatever the first build left, and has no output.
     (empty / "empty.cob").write_text("identification division.\nfunction-id. f1.\ndata division.\nlinkage section.\n01 r pic 9.\nprocedure division returning r.\nmove 7 to r.\nend function f1.\n",
-                                     encoding="utf-8")
+                                     encoding="utf-8", newline="\n")
     for command in ("build", "publish"):
         expect(f"{command} of an Exe with no program", diagnostics(p.dotnet(empty, command, fails=True), empty), [("error", "COBOLSDK03", "empty.cobproj", 0, 0)])
     expect("and its output", {f for f in files(empty) if f.endswith(("empty.dll", "empty.exe", ".pdb", "/empty"))}, set())
@@ -323,7 +323,7 @@ def statement(p: Projects) -> None:
     made = report(at).stat().st_mtime_ns
     p.dotnet(at, "build")
     expect("nothing changed: compiled", report(at).stat().st_mtime_ns != made, False)
-    (at / "rates.dat").write_text("9 %", encoding="utf-8")
+    (at / "rates.dat").write_text("9 %", encoding="utf-8", newline="\n")
     p.dotnet(at, "build")
     expect("a resource changed: compiled", report(at).stat().st_mtime_ns != made, True)
     unsigned = p.dotnet(at, "build", "-p:AssemblyOriginatorKeyFile=", fails=True)
@@ -446,7 +446,7 @@ def errors_and_warnings(p: Projects) -> None:
     said = p.dotnet(at, "build", "-bl:faulty.binlog", fails=True)
     expect("a build with a fault in a copybook", sorted(diagnostics(said, at)), [error, warning])
     expect("the next build says it again", sorted(diagnostics(p.dotnet(at, "build", fails=True), at)), [error, warning])
-    (at / "@books/body.cpy").write_text("continue.\n", encoding="utf-8")
+    (at / "@books/body.cpy").write_text("continue.\n", encoding="utf-8", newline="\n")
     said = p.dotnet(at, "build")
     expect("a warning alone", diagnostics(said, at), [warning])
     if "SAID BY THE SOURCE" not in said:
@@ -499,7 +499,7 @@ def repository(p: Projects) -> None:
         return lines(p.dotnet(at, "run", "--no-build"))
 
     expect("the function's one digit", printed(), ["7"])
-    (made / "f1.cob").write_text(function("9(4)"), encoding="utf-8")
+    (made / "f1.cob").write_text(function("9(4)"), encoding="utf-8", newline="\n")
     # The new assembly is compared with the one it replaces, once.
     expect("another signature", [d[:3] for d in diagnostics(p.dotnet(made, "build"), made)], [("warning", "COBOL5969", "f1.cob")])
     compiles(p, made, "the new signature unchanged", False)
@@ -567,7 +567,7 @@ def listing(p: Projects) -> None:
     p.dotnet(books, "build", "-p:CobolListingOutput=lists/item")
     expect("the copybook, read", (books / "books/item.lst").read_text(encoding="utf-8"), "continue.\n")
     p.dotnet(at, "build", "-p:CobolListingOutput=mine")
-    (at / "mine.lst").write_text("mine", encoding="utf-8")
+    (at / "mine.lst").write_text("mine", encoding="utf-8", newline="\n")
     p.dotnet(at, "clean")
     expect("a file of the user in the listing's place, after clean", ((at / "mine.lst").read_text(encoding="utf-8"), made.exists()), ("mine", True))
     p.dotnet(at, "clean", "-c", "Release")
@@ -612,18 +612,18 @@ def up_to_date(p: Projects) -> None:
     (at / "first").mkdir()
     compiles(p, at, "the first build", True)
     compiles(p, at, "nothing changed", False)
-    (at / "second/item.cpy").write_text("01 n pic 99.\n", encoding="utf-8")
+    (at / "second/item.cpy").write_text("01 n pic 99.\n", encoding="utf-8", newline="\n")
     compiles(p, at, "a copybook changed", True)
-    (at / "first/item.cpy").write_text("01 n pic 999.\n", encoding="utf-8")
+    (at / "first/item.cpy").write_text("01 n pic 999.\n", encoding="utf-8", newline="\n")
     compiles(p, at, "a copybook that now comes first", True)
     compiles(p, at, "another option", True, "-p:CobolNumericDisplay=digits")
     compiles(p, at, "the option gone and a variable the source reads", True, environment={"PROOF-VALUE": "7"})
     compiles(p, at, "the variable gone", True)
     compiles(p, at, "nothing changed at the end", False)
-    (at / "more.rsp").write_text("--numeric-display decimal", encoding="utf-8")
+    (at / "more.rsp").write_text("--numeric-display decimal", encoding="utf-8", newline="\n")
     compiles(p, at, "a response file", True, "-p:CobolAdditionalOptions=@more.rsp")
     compiles(p, at, "the response file unchanged", False, "-p:CobolAdditionalOptions=@more.rsp")
-    (at / "more.rsp").write_text("--numeric-display digits", encoding="utf-8")
+    (at / "more.rsp").write_text("--numeric-display digits", encoding="utf-8", newline="\n")
     compiles(p, at, "the response file changed", True, "-p:CobolAdditionalOptions=@more.rsp")
 
 
@@ -632,11 +632,11 @@ def project_changes(p: Projects) -> None:
     p.cobol("base1", FREE, files={"base1.cob": program("base1", "display \"B\".")})
     at = p.cobol("above", FREE, "<ProjectReference Include=\"../base1/base1.cobproj\" />", {"above.cob": program("above1", "continue.")})
     compiles(p, at, "the first build", True)
-    (at / "more.cob").write_text(program("more1", "continue."), encoding="utf-8")
+    (at / "more.cob").write_text(program("more1", "continue."), encoding="utf-8", newline="\n")
     compiles(p, at, "a further source", True)
     (at / "more.cob").unlink()
     compiles(p, at, "the source gone", True)
-    (p.work / "base1/base1.cob").write_text(program("base1", "display \"C\"."), encoding="utf-8")
+    (p.work / "base1/base1.cob").write_text(program("base1", "display \"C\"."), encoding="utf-8", newline="\n")
     compiles(p, at, "a referenced project changed", True)
     p.dotnet(at, "clean")
     compiles(p, at, "after a clean", True)
@@ -655,7 +655,7 @@ def design_time(p: Projects) -> None:
     expect("the project's sources", [i["Identity"] for i in asked["Items"]["Compile"]], ["edited.cob"])
     expect("its language", asked["Properties"]["Language"], "COBOL")
     expect("a design-time build writes", {f for f in files(at) - before if not f.endswith(".cache")}, set())
-    (at / "edited.cob").write_text(FIXED_HELLO, encoding="utf-8")
+    (at / "edited.cob").write_text(FIXED_HELLO, encoding="utf-8", newline="\n")
     expect("and the project runs", lines(p.dotnet(at, "run")), ["Hello from COBOL"])
 
 

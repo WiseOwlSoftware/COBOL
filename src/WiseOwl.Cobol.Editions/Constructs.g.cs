@@ -31,6 +31,7 @@ public static class Constructs
     public const string AssignUsing2002 = "assign-using-2002";
     public const string AsyncMessaging2023 = "async-messaging-2023";
     public const string BareGotoRemoved2002 = "bare-goto-removed-2002";
+    public const string BaseconvertFunction2023 = "baseconvert-function-2023";
     public const string BasedClause2002 = "based-clause-2002";
     public const string BooleanData2002 = "boolean-data-2002";
     public const string BooleanLiteral2002 = "boolean-literal-2002";
@@ -61,12 +62,14 @@ public static class Constructs
     public const string CommunicationFacilityRemoved2014 = "communication-facility-removed-2014";
     public const string CommunicationKeyPhraseRemoved2002 = "communication-key-phrase-removed-2002";
     public const string ComputerNameOptional2002 = "computer-name-optional-2002";
+    public const string ConcatFunction2023 = "concat-function-2023";
     public const string ConcatOperator2002 = "concat-operator-2002";
     public const string ConditionalPhrasesAnyOrder2002 = "conditional-phrases-any-order-2002";
     public const string ConfigurationParagraphLonePeriod2002 = "configuration-paragraph-lone-period-2002";
     public const string ConstantEntry2002 = "constant-entry-2002";
     public const string ConstantRecord2014 = "constant-record-2014";
     public const string ContinueAfter2023 = "continue-after-2023";
+    public const string ConvertFunction2023 = "convert-function-2023";
     public const string CopyLiteralName2002 = "copy-literal-name-2002";
     public const string CopyNestedLibraryText2002 = "copy-nested-library-text-2002";
     public const string CopyReplacingIdentifierArchaic2002 = "copy-replacing-identifier-archaic-2002";
@@ -86,6 +89,7 @@ public static class Constructs
     public const string DisplayScreen2002 = "display-screen-2002";
     public const string DynamicLengthItem2014 = "dynamic-length-item-2014";
     public const string DynamicLengthStructure2014 = "dynamic-length-structure-2014";
+    public const string EcValidateNames2002 = "ec-validate-names-2002";
     public const string EndAccept2002 = "end-accept-2002";
     public const string EndDisplay2002 = "end-display-2002";
     public const string EndReceiveAsUserWord = "end-receive-as-user-word";
@@ -95,6 +99,8 @@ public static class Constructs
     public const string ExceptionFileArgument2023 = "exception-file-argument-2023";
     public const string ExceptionFileN2002 = "exception-file-n-2002";
     public const string ExceptionFileNArgument2023 = "exception-file-n-argument-2023";
+    public const string ExceptionNames2014 = "exception-names-2014";
+    public const string ExceptionNames2023 = "exception-names-2023";
     public const string ExitFunctionWindow = "exit-function-window";
     public const string ExitMethodWindow = "exit-method-window";
     public const string ExitParagraph2002 = "exit-paragraph-2002";
@@ -110,6 +116,7 @@ public static class Constructs
     public const string FileOrganizationLineSequential2023 = "file-organization-line-sequential-2023";
     public const string FileOrganizationRecordSequential2023 = "file-organization-record-sequential-2023";
     public const string FileSharingClause2002 = "file-sharing-clause-2002";
+    public const string FindStringFunction2023 = "find-string-function-2023";
     public const string FixedFormAreaAItemOutsideAreaA2002 = "fixed-form-area-a-item-outside-area-a-2002";
     public const string FixedFormNumericOrPictureContinuationRemoved2023 = "fixed-form-numeric-or-picture-continuation-removed-2023";
     public const string FixedFormTextInAreaA2002 = "fixed-form-text-in-area-a-2002";
@@ -168,6 +175,7 @@ public static class Constructs
     public const string MemorySizeRemoved2002 = "memory-size-removed-2002";
     public const string MergeInSortMergeProcRemoved2023 = "merge-in-sort-merge-proc-removed-2023";
     public const string MethodPropertySelector2002 = "method-property-selector-2002";
+    public const string ModuleNameFunction2023 = "module-name-function-2023";
     public const string MoveAllDigitIntegerObsolete2023 = "move-all-digit-integer-obsolete-2023";
     public const string MoveAlphanumericFigurativeRemoved2023 = "move-alphanumeric-figurative-removed-2023";
     public const string MoveFigurativeNumericEditedRemoved2023 = "move-figurative-numeric-edited-removed-2023";
@@ -303,9 +311,11 @@ public static class Constructs
     public const string StopRunStatus2002 = "stop-run-status-2002";
     public const string StringDelimitedOmitted2002 = "string-delimited-omitted-2002";
     public const string SubscriptArithmeticExpression2002 = "subscript-arithmetic-expression-2002";
+    public const string SubstituteFunction2023 = "substitute-function-2023";
     public const string SyncOnGroup2023 = "sync-on-group-2023";
     public const string TableSort2002 = "table-sort-2002";
     public const string TestNumval2002 = "test-numval-2002";
+    public const string TrimCharactersArgument2023 = "trim-characters-argument-2023";
     public const string TurnDirective2002 = "turn-directive-2002";
     public const string TypeClause2002 = "type-clause-2002";
     public const string TypedefDef2002 = "typedef-def-2002";
@@ -339,11 +349,13 @@ public static class Constructs
     public const string UserWordAs2002 = "user-word-as-2002";
     public const string UserWordBAnd2002 = "user-word-b-and-2002";
     public const string UserWordCharacterRemoved2023 = "user-word-character-removed-2023";
+    public const string UserWordCharactersAdded2023 = "user-word-characters-added-2023";
     public const string UserWordCommit2023 = "user-word-commit-2023";
     public const string UserWordConstant2002 = "user-word-constant-2002";
     public const string UserWordEditing2023 = "user-word-editing-2023";
     public const string UserWordExclusiveOr2023 = "user-word-exclusive-or-2023";
     public const string UserWordExtendedLetter2002 = "user-word-extended-letter-2002";
+    public const string UserWordFirstCharacter2023 = "user-word-first-character-2023";
     public const string UserWordFunctionPointer2014 = "user-word-function-pointer-2014";
     public const string UserWordLocation2023 = "user-word-location-2023";
     public const string UserWordPadding2014 = "user-word-padding-2014";

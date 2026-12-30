@@ -114,7 +114,7 @@ class Proof:
             if found := private_texts(package):
                 raise NotProven(f"{package.name} holds {len(found)} private text(s): {'; '.join(found[:5])}")
         # The run's own directories stand under this file, so the packages come from DIR alone whatever the user's configuration says.
-        (self.work / "nuget.config").write_text(nuget_config(self.packages), encoding="utf-8")
+        (self.work / "nuget.config").write_text(nuget_config(self.packages), encoding="utf-8", newline="\n")
         tools = self.work / "tools"
         self.run("dotnet", "tool", "install", TOOL, "--version", version, "--tool-path", tools,
                  "--configfile", self.work / "nuget.config", cwd=self.work)

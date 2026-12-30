@@ -1,0 +1,13 @@
+{
+ "id": "concat-function-2023",
+ "status": "active",
+ "description": "FUNCTION CONCAT (ISO §2023:15.18): the concatenation of its arguments. New in COBOL-2023: §2023:E.2 item 13 lists the name among the new intrinsic function names and §2023:E.3.3 item 23 describes the addition; §2014:8.11 lists no such function. The catalog's introduction edition (IntrinsicCatalog, tests/version-matrix/intrinsic-introductions.json) gates it: a reference below 2023 is refused by name and edition (COBOL1502).",
+ "display": "FUNCTION CONCAT",
+ "diagnosticCode": "COBOL1502",
+ "citation": "ISO §2023:15.18 CONCAT; introduced by COBOL-2023 (§2023:E.2 item 13; §2023:E.3.3 item 23)",
+ "introducedIn": 2023,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL1502",
+ "vcr": "2023 introduction (§2023:E.2 item 13; §2023:E.3.3 item 23)",
+ "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VMCONCAT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 R PIC X(8).\n       PROCEDURE DIVISION.\n       MAIN-P.\n           MOVE FUNCTION CONCAT(\"AB\" \"CD\") TO R\n           DISPLAY R\n           STOP RUN.\n"
+}

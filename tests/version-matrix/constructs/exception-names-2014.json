@@ -1,0 +1,15 @@
+{
+ "id": "exception-names-2014",
+ "status": "active",
+ "description": "The exception-names COBOL-2014 adds: the family EC-FUNCTION (EC-FUNCTION-ARG-OMITTED, EC-FUNCTION-NOT-FOUND, EC-FUNCTION-PTR-INVALID, EC-FUNCTION-PTR-NULL), EC-OO-ARG-OMITTED, EC-BOUND-OVERFLOW, EC-BOUND-SET, EC-BOUND-TABLE-LIMIT, EC-DATA-NOT-FINITE, EC-DATA-OVERFLOW and EC-FLOW-SEARCH. The table of §2014:14.6.12.1.5 has each and the table of §2002:14.5.12.1.5 has none. Three of them rename conditions COBOL-2002 has (§2014:E.2 item 18): EC-FUNCTION-NOT-FOUND was EC-PROGRAM-NOT-FOUND, and EC-FUNCTION-ARG-OMITTED and EC-OO-ARG-OMITTED were EC-PROGRAM-ARG-OMITTED; ExceptionNameRule.NameInEdition gives a raise the name of the targeted edition. ExceptionCatalog gives each name its introduction edition, and ExceptionNameRule.Window refuses a later name at 2002 (COBOL0878). At COBOL-85, which has no exception-name, the construct that writes the name is refused instead (COBOL0900). The source names EC-FUNCTION-NOT-FOUND in a TURN directive.",
+ "display": "an exception-name of COBOL-2014",
+ "diagnosticCode": "COBOL0878",
+ "citation": "ISO §2023:14.6.13.1.6 Table 13; §2023:7.3.25.3 SR2; introduced by COBOL-2014 (§2014:14.6.12.1.5; §2014:E.2 item 18)",
+ "citation2014": "ISO §2014:14.6.12.1.5; §2014:E.2 item 18",
+ "introducedIn": 2014,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0878",
+ "requires": "turn-directive-2002",
+ "vcr": "2014 introduction (§2014:14.6.12.1.5; §2014:E.2 item 18)",
+ "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. VMECN14.\n       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY \"A\".\n       >>TURN EC-FUNCTION-NOT-FOUND CHECKING ON\n           DISPLAY \"B\".\n           STOP RUN.\n"
+}

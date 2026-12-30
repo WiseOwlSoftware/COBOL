@@ -99,7 +99,7 @@ def case_04_a_record_meets_the_registers_bar(expect):
     for n, (new, request) in enumerate((({**NEW}, False), ({**NEW, "class": "feature-missing"}, True),
                                         ({**NEW, "v33dev": "compiles", "in_v33dev": False, "class": "crash", "refuted_by": "read again"}, False),
                                         ({**NEW, "v33dev": "not tried", "title": 'THING "x": y'}, False)), FIRST):
-        (at / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, {("2002", "t1"), (AT, "t2")}, f"from here, key k{n}", request, "2026-01-01"), encoding="utf-8")
+        (at / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, {("2002", "t1"), (AT, "t2")}, f"from here, key k{n}", request, "2026-01-01"), encoding="utf-8", newline="\n")
     notes = V.work.load(at)
     expect.equal("four notes", len(notes), 4)
     for note in notes:
@@ -120,15 +120,15 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
     held = suite / "measurements" / "gnucobol"
     for made in (held / AT, ours, notes, judge / "verdicts"):
         made.mkdir(parents=True)
-    (held / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {AT: 3}}), encoding="utf-8")
+    (held / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {AT: 3}}), encoding="utf-8", newline="\n")
     for test in ("a", "b", "c"):
-        (held / AT / f"{test}.json").write_text(json.dumps({"verdict": "FAIL", "bucket": "compile: x", "cause": "unclassified"}), encoding="utf-8")
-    (notes / f"PB{FIRST}.md").write_text(V.record_text(f"PB{FIRST}", NEW, {(AT, "z")}, "by hand", False, "2026-01-01"), encoding="utf-8")
-    (ours / f"PB{FIRST + 5}.md").write_text("a note of our own", encoding="utf-8")
-    (judge / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": t} for t in "abc"]}]}), encoding="utf-8")
+        (held / AT / f"{test}.json").write_text(json.dumps({"verdict": "FAIL", "bucket": "compile: x", "cause": "unclassified"}), encoding="utf-8", newline="\n")
+    (notes / f"PB{FIRST}.md").write_text(V.record_text(f"PB{FIRST}", NEW, {(AT, "z")}, "by hand", False, "2026-01-01"), encoding="utf-8", newline="\n")
+    (ours / f"PB{FIRST + 5}.md").write_text("a note of our own", encoding="utf-8", newline="\n")
+    (judge / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": t} for t in "abc"]}]}), encoding="utf-8", newline="\n")
     runs = [_run("a", "new", key="thing-refused"), _run("b", "known", note=f"PB{FIRST}", citation="§2023:8.1"), _run("c", "undecided")]
     verdicts = judge / "verdicts" / "slice-01.json"
-    verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [{**NEW, "edition": "2023", "class": "feature-missing"}]}), encoding="utf-8")
+    verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [{**NEW, "edition": "2023", "class": "feature-missing"}]}), encoding="utf-8", newline="\n")
 
     def apply(*options):
         kept, said = (V.gnucobol_register.SUITE, V.work.WORK, V.work.GNUCOBOL_RECORDS, V.suite_rules), io.StringIO()
@@ -157,7 +157,7 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
     expect("a second application changes nothing", code == 0 and "0 new record(s), 0 measurement(s) changed" in said
            and after == {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}, said)
     runs[1]["note"] = "PB1"
-    verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [NEW]}), encoding="utf-8")
+    verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [NEW]}), encoding="utf-8", newline="\n")
     code, said = apply()
     expect("a note that is no record of the compiler refuses the whole set", code == 1 and "PB1 is no record of gnucobol" in said
            and "nothing written" in said, said)
@@ -181,11 +181,11 @@ def case_06_a_run_that_is_no_failure_any_more_is_left_out(expect):
 def case_07_an_entry_no_run_shows_gets_its_record_too(expect):
     root = scratch_dir("upstream-verdicts-extra-")
     (root / "verdicts").mkdir()
-    (root / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": "a"}]}]}), encoding="utf-8")
-    (root / "verdicts" / "slice-01.json").write_text(json.dumps({"runs": [_run("a", "known", note="PB1")], "new": []}), encoding="utf-8")
+    (root / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": "a"}]}]}), encoding="utf-8", newline="\n")
+    (root / "verdicts" / "slice-01.json").write_text(json.dumps({"runs": [_run("a", "known", note="PB1")], "new": []}), encoding="utf-8", newline="\n")
     only = {**NEW, "key": "dev-only", "v320": "prints 1, as expected", "v33dev": "Different: prints 5", "in_v33dev": "different"}
     fixed = {**NEW, "key": "mended", "v33dev": "right", "in_v33dev": "fixed"}
-    (root / V.EXTRA).write_text(json.dumps([only, fixed]), encoding="utf-8")
+    (root / V.EXTRA).write_text(json.dumps([only, fixed]), encoding="utf-8", newline="\n")
     verdicts, slices = V.read(root)
     expect.equal("an entry of the extra file needs no run", V.problems_of(verdicts, slices, quotes=False), [])
     expect("but it needs its fields", "no program" in str(V.problems_of({V.EXTRA: {"new": [{**only, "program": ""}]}}, {V.EXTRA: set()}, quotes=False)))
@@ -194,7 +194,7 @@ def case_07_an_entry_no_run_shows_gets_its_record_too(expect):
     expect.equal("it stays when no run fails", ([n["key"] for n in kept[V.EXTRA]["new"]], left), (["dev-only", "mended"], []))
     notes = scratch_dir("upstream-verdicts-extra-notes-")
     for n, new in enumerate((only, fixed), FIRST):
-        (notes / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, set(), f"x, key {new['key']}", False, "2026-01-01"), encoding="utf-8")
+        (notes / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, set(), f"x, key {new['key']}", False, "2026-01-01"), encoding="utf-8", newline="\n")
     dev, mended = V.work.load(notes)
     expect.equal("both records meet the bar", [V.gnucobol_register.record_problems(n) for n in (dev, mended)], [[], []])
     expect.equal("a defect of the development build alone", (dev["upstream_version"], dev["upstream_in"], dev["upstream_not_in"]),
