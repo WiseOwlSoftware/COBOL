@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>One comment-entry candidate a run of the text stages proved to be program text: the physical line that opens the

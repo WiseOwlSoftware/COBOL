@@ -10,7 +10,7 @@ sidebar:
 
 Wise Owl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
 public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
-build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for. [Building with MSBuild](../msbuild/) says how to
+build the compiler and run it from the build. It is open source under the Apache License 2.0, free to use for any purpose. [Building with MSBuild](../msbuild/) says how to
 make the packages from the source and build COBOL projects with them.
 
 ## What you need
@@ -78,5 +78,6 @@ portable runtime. The set of files is everything a machine of the same platform 
 ([another platform](../getting-started/#what-the-compiler-produced) needs its own copy of the runtime library); the `.pdb` and
 `.g.cs` files are for you, and the program runs without them.
 
-The runtime library contains tables derived from Unicode data, whose license requires its notice with every copy. When you
-give a compiled program to others, include `THIRD-PARTY-NOTICES.txt` from the compiler's directory.
+The programs you compile are yours: the compiler's license makes no claim on them. The runtime library is under the Apache License
+2.0, and it contains tables derived from Unicode data, whose license requires its notice with every copy. When you give a compiled
+program to others, include `LICENSE`, `NOTICE` and `THIRD-PARTY-NOTICES.txt` from the compiler's directory.

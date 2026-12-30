@@ -4,7 +4,7 @@
   "description": "Syntax coloring for standard COBOL (ISO/IEC 1989: 1985, 2002, 2014 and 2023), in fixed and free form.",
   "version": "0.0.0",
   "publisher": "wiseowlsoftware",
-  "license": "SEE LICENSE IN LICENSE.txt",
+  "license": "Apache-2.0",
   "homepage": "https://www.wiseowlsoftware.com/cobol/docs/next/",
   "repository": {
     "type": "git",

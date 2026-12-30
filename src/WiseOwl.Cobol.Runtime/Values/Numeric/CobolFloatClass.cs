@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>The questions ISO/IEC 1989:2023 §2023:8.8.4.4.4 GR3 asks of the CONTENT of a floating-point carrier.</summary>

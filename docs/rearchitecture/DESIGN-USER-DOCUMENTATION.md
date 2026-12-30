@@ -356,10 +356,8 @@ image is missing (`CobolAssertReadyToRunRuntimePublished`), so the tool pack nee
 them; a further platform is one entry in that property, added when CI tests it. `WiseOwl.COBOL.Runtime`, for programs referenced from a .csproj, is a portable
 library package; a project that publishes with `PublishReadyToRun` precompiles it for its own platform.
 
-License metadata (settled): `PackageLicenseFile` `LICENSE`, set once in `Directory.Build.props`, which
-also packs the repository's `LICENSE` at the root of every package whose project is packable. Not a
-`PackageLicenseExpression`: nuget.org accepts an expression only for an OSI- or FSF-approved license, and the SPDX id
-`BUSL-1.1` would drop the license's parameters (the Additional Use Grant, the Change Date and the Change License).
+License metadata: `PackageLicenseExpression` `Apache-2.0`, set once in `Directory.Build.props`, which also packs the
+repository's `LICENSE`, `NOTICE` and `THIRD-PARTY-NOTICES.txt` at the root of every package whose project is packable.
 Each package's README is the `PACKAGE.md` of its project: what it is, how to install it and where the manual is.
 
 ### §6.1 The MSBuild SDK

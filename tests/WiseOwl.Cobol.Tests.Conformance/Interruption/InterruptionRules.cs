@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Tests.Conformance.Interruption;
 
 /// <summary>One rule that the interpreter or a form's step list applies, as each edition's own text states it: a citation and the words quoted from it. An edition whose text has no

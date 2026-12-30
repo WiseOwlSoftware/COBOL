@@ -18,7 +18,7 @@ not need the compiler.
 | the assembly of every other COBOL program, function or class the program uses | yes; see [Separately compiled units](../separately-compiled-units/) |
 | `orders.pdb` | no, but the report of an abnormal end names the source line only when the file is there |
 | `orders.g.cs` | no |
-| `THIRD-PARTY-NOTICES.txt` from the compiler's directory | yes, when you give the program to others |
+| `LICENSE`, `NOTICE` and `THIRD-PARTY-NOTICES.txt` from the compiler's directory | yes, when you give the program to others: they are the runtime library's, and make no claim on your program |
 
 **The platform.** The compiler puts the runtime library for its own platform beside the program. The program's assembly runs on every
 platform; the runtime library does not. To compile on Windows and run on Linux, replace `WiseOwl.Cobol.Runtime.dll` by the file of that

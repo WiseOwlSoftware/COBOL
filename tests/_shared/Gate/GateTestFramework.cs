@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 //
 // THE TEST FRAMEWORK of every test host: xunit's own, with the gate's executor and assembly runner, which order every
 // run (GateOrderer.cs; docs/rearchitecture/DESIGN-test-build-ci.md section 3.14.3) and run CI's shard

@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>The relation of a <see cref="BTree.Seek"/>: START's relational operators (items c) to e) of §2023:14.9.41.4 GR17) and READ's

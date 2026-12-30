@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Brent Rector. All rights reserved.
-# Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+# Copyright (c) 2026 Brent Rector.
+# Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 #
 # gen-reserved-words.ps1 — generate the per-edition reserved-word tables (VERSION_TEST_MATRIX_DESIGN
 # "Phase-2 implementation plan" P2.4; derivation: no hand-authored

@@ -1,6 +1,6 @@
 # Wise Owl COBOL Individual Contributor License Agreement
 
-*Version 1.2*
+*Version 1.3*
 
 Thank you for contributing to Wise Owl COBOL (the "Project"), a project of Brent Rector (the "Licensor"). This agreement
 records the license you grant for your contributions. It does not transfer ownership: you keep the copyright in your
@@ -21,8 +21,7 @@ through a pull request, patch, issue or any other channel the Project uses, excl
 You grant the Licensor, and recipients of software distributed by the Licensor, a perpetual, worldwide,
 non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare derivative works of,
 publicly display, publicly perform, **sublicense**, and distribute Your Contributions and such derivative works,
-**under any license terms**, including the Business Source License, the Change License named in it, and commercial
-licenses the Licensor offers.
+**under any license terms**, including the Apache License, Version 2.0, under which the Project is distributed.
 
 ## 3. Patent license
 
@@ -57,5 +56,4 @@ expected to provide support for them.
 ---
 
 *This agreement is modeled on the Apache Software Foundation's Individual Contributor License Agreement, with the
-license grant extended to allow distribution under the Project's Business Source License, its Change License, and
-commercial licenses.*
+license grant extended to allow distribution under any license terms.*

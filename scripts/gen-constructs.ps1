@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Brent Rector. All rights reserved.
-# Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+# Copyright (c) 2026 Brent Rector.
+# Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 #
 # gen-constructs.ps1 — generate the construct registry from THE canonical catalogue
 # (rearchitecture PHASE 02, P2.5). tests/version-matrix/constructs/ (one JSON file per construct, kb/Work PB5110) is the SINGLE hand-authored source;

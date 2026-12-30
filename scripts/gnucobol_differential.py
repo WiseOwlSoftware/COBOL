@@ -4,7 +4,7 @@
 Plan §11 A4 / PHASE-14 Step 13 — the EXTERNAL DIFFERENTIAL CORPUS.
 
 ⚖ LICENSING: the corpus is GPL-3.0 and lives ONLY in the git-ignored `tests/external/gnucobol/`; this repo is
-BSL 1.1. This script is ours. The line (owner decision): their COBOL test SOURCE and their EXPECTED
+under the Apache License 2.0. This script is ours. The line (owner decision): their COBOL test SOURCE and their EXPECTED
 OUTPUT/diagnostic text are the substantial expressive content and are NEVER committed or reproduced. Short
 factual group TITLES and KEYWORDS are citable identification — the nominative use any article describing the
 suite would make — so this report carries them alongside our own verdicts, codes, and counts.

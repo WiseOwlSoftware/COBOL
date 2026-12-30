@@ -42,9 +42,8 @@ are recorded in the conformance statement (`docs/conformance/`).
 
 ## Contributor License Agreement
 
-Wise Owl COBOL is distributed under the [Business Source License 1.1](LICENSE), and the licensor also offers commercial
-licenses. So that every contribution can be distributed under all of those terms, **each contributor signs the
-[Contributor License Agreement](CLA.md) once**, before their first pull request can be merged. You keep the
+Wise Owl COBOL is open source under the [Apache License 2.0](LICENSE). So that every contribution can be distributed
+under it, **each contributor signs the [Contributor License Agreement](CLA.md) once**, before their first pull request can be merged. You keep the
 copyright in your contribution; the agreement grants the project the licenses it needs to ship it.
 
 A bot comments on your first pull request with a link to sign. It takes a minute, and it covers every future pull

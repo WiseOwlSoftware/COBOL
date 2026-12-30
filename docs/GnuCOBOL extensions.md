@@ -7,7 +7,7 @@
 > 1989:2023 conformance across four editions (owner decision D13), and every row below is *outside* that
 > target. Revisit after the compiler work completes.
 >
-> ⚖ **Licensing.** GnuCOBOL and its testsuite are GPL-3.0; this repository is BSL 1.1. Their test SOURCE and
+> ⚖ **Licensing.** GnuCOBOL and its testsuite are GPL-3.0; this repository is under the Apache License 2.0. Their test SOURCE and
 > EXPECTED OUTPUT are never reproduced here. Short factual group titles/keywords and case IDs are citable
 > identification (owner decision). Descriptions below are our own words.
 >

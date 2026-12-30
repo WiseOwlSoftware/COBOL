@@ -37,26 +37,26 @@ def _tree(status: str = "landed", notes: str = "# Notes\n\n## 2.0.0-preview.1 (a
     return root
 
 
-def _nuspec(commit: str = COMMIT, license_: str = '<license type="file">LICENSE</license>') -> bytes:
+def _nuspec(commit: str = COMMIT, license_: str = '<license type="expression">Apache-2.0</license>') -> bytes:
     return (f'<?xml version="1.0"?><package xmlns="http://example.org/n.xsd"><metadata><id>x</id>{license_}'
             f'<repository type="git" commit="{commit}" /></metadata></package>').encode()
 
 
 class _Decided:
-    """The compiler's license decided to be `text` (None: not yet) while a case runs."""
+    """The license's text is `text` while a case runs."""
 
-    def __init__(self, text: bytes | None = LICENSE):
-        self.license = packages.License(sha256=None if text is None else packages.text_digest(text))
+    def __init__(self, text: bytes = LICENSE):
+        self.digest = packages.text_digest(text)
 
     def __enter__(self):
-        self.was = packages.COMPILER
-        packages.COMPILER = self.license
+        self.was = packages.TEXT
+        packages.TEXT = self.digest
 
     def __exit__(self, *_):
-        packages.COMPILER = self.was
+        packages.TEXT = self.was
 
 
-def _why(root: Path | None = None, tag: str = TAG, decided: bytes | None = LICENSE, nuget=lambda package, version: None,
+def _why(root: Path | None = None, tag: str = TAG, decided: bytes = LICENSE, nuget=lambda package, version: None,
          github_tag: dict | None = None, **github) -> list[str]:
     if github_tag is not None:
         github["tag"] = github_tag
@@ -71,7 +71,7 @@ def case_01_a_release_that_is_ready(expect):
 def case_02_the_license_note(expect):
     for status in ("owner", "open", "half", "retired"):
         why = _why(_tree(status))
-        expect(f"PB3159 at `{status}` keeps it back, whatever its text says", len(why) == 1 and "license" in why[0] and status in why[0], str(why))
+        expect(f"PB3159 at `{status}` keeps it back, whatever its text says", len(why) == 1 and "decided to publish" in why[0] and status in why[0], str(why))
 
 
 def case_03_the_environment(expect):
@@ -145,25 +145,18 @@ def case_09_a_version_is_of_one_commit(expect):
 
 
 def case_10_the_license_text(expect):
-    why = _why(decided=None)
-    expect("while no text is approved, no text will do", len(why) == 1 and "no license text is approved" in why[0], str(why))
     why = _why(_tree(license_=b"Another text.\n"))
-    expect("a text that is not the approved one is refused", len(why) == 1 and "not the approved text" in why[0], str(why))
+    expect("another text is refused", len(why) == 1 and "not the text" in why[0], str(why))
     expect("line ends do not matter", packages.text_digest(b"a\r\nb\r\n") == packages.text_digest(b"a\nb\n"))
-    today = (mp.REPO / "LICENSE").read_bytes()
-    if packages.text_digest(today) == packages.REPLACED:   # until the license is decided
-        with _Decided(today):
-            expect("the text the owner decided to replace is refused, even when it is entered as the approved one",
-                   "decided to replace" in (packages.undecided(today) or ""))
+    expect.equal("the repository's own LICENSE is the text", packages.wrong_text((mp.REPO / "LICENSE").read_bytes()), None)
 
 
 def case_11_the_license_of_a_package(expect):
     root = scratch_dir("license-")
-    compiler = packages.Package("Compiler", packages.License(sha256=packages.text_digest(LICENSE)))
-    runtime = packages.Package("Runtime", packages.License(expression="Apache-2.0"))
+    package = packages.Package("One")
     apache, file = '<license type="expression">Apache-2.0</license>', '<license type="file">LICENSE</license>'
 
-    def wrong(package, license_: str, text: bytes | None) -> str | None:
+    def wrong(license_: str, text: bytes | None) -> str | None:
         at = root / f"{package.id}.nupkg"
         with zipfile.ZipFile(at, "w") as z:
             z.writestr(f"{package.id}.nuspec", _nuspec(license_=license_))
@@ -171,13 +164,10 @@ def case_11_the_license_of_a_package(expect):
                 z.writestr("LICENSE", text)
         with _Decided():
             return packages.wrong_license(package, at)
-    expect.equal("the compiler under the approved text", wrong(compiler, file, LICENSE), None)
-    expect.equal("the runtime under Apache-2.0", wrong(runtime, apache, None), None)
-    expect("the compiler under another text", "not the approved" in (wrong(compiler, file, b"x") or ""))
-    expect("the compiler without its text", "not the file" in (wrong(compiler, file, None) or ""))
-    expect("the compiler under Apache-2.0", "not the file" in (wrong(compiler, apache, LICENSE) or ""))
-    expect("the runtime under the compiler's file", "not the expression" in (wrong(runtime, file, LICENSE) or ""))
-    expect("the runtime under Apache-2.0 with the compiler's text beside it", "compiler's license" in (wrong(runtime, apache, LICENSE) or ""))
+    expect.equal("the expression with the text", wrong(apache, LICENSE), None)
+    expect("the expression with another text", "not the text" in (wrong(apache, b"x") or ""))
+    expect("the expression without the text", "holds no LICENSE" in (wrong(apache, None) or ""))
+    expect("the file and no expression", "not the expression" in (wrong(file, LICENSE) or ""))
     expect.equal("a package that was not made", len(mp.wrong_packages(root / "none", "1.0.0")), len(packages.PACKAGES))
 
 

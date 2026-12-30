@@ -3,7 +3,7 @@
 
 Plan §11 A4 / PHASE-14 Step 13 — the EXTERNAL DIFFERENTIAL CORPUS.
 
-⚖ LICENSING (load-bearing — do not deviate): GnuCOBOL and its testsuite are GPL-3.0; this repo is BSL 1.1.
+⚖ LICENSING (load-bearing — do not deviate): GnuCOBOL and its testsuite are GPL-3.0; this repo is under the Apache License 2.0.
 This script is OURS and is committed; the corpus it reads is NOT and lives in the git-ignored
 `tests/external/gnucobol/`. Extracted case text is written ONLY under that ignored tree (or held in memory).
 
