@@ -181,11 +181,15 @@ public sealed class WriteWithLockCompetitionTests
                 int left = step, recordQuestions = 0;
                 FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend, medium: new FaultHostMedium
                     {
-                        EntryMutexThrough = inner => new WatchedMutex(inner, before: () => { if (haltedWithTheMutex) goOn.Set(); }),
+                        OnEntryMutexMoment = moment => { if (moment == EntryMutex.Moment.Asked && haltedWithTheMutex) goOn.Set(); },
                     }),
                     reader = Sequential(host, lines, FileOpenMode.Input, medium: new FaultHostMedium
                     {
-                        EntryMutexThrough = inner => new WatchedMutex(inner, Step, () => { holdsTheMutex = true; Step(); }, () => { holdsTheMutex = false; Step(); }),
+                        OnEntryMutexMoment = moment =>
+                        {
+                            holdsTheMutex = moment == EntryMutex.Moment.Granted;
+                            Step();
+                        },
                     }),
                     third = Sequential(host, lines, FileOpenMode.Input);
                 Assert.Equal("00", Read(reader, FileRecordLock.None, out _));
@@ -228,30 +232,6 @@ public sealed class WriteWithLockCompetitionTests
             finally { FileHarness.TryDelete(host); }
         }
         Assert.True(haltsOutsideTheMutex > 1 && halts > haltsOutsideTheMutex, $"the READ was halted {halts} times, {haltsOutsideTheMutex} of them without the entry mutex");
-    }
-
-    /// <summary>An entry mutex endpoint that tells before each hold, after a hold that was granted and after each release.</summary>
-    private sealed class WatchedMutex(RegionLocks inner, Action before, Action? granted = null, Action? released = null) : RegionLocks(inner.Writable)
-    {
-        internal override bool ExclusiveNeedsWritableHandle => inner.ExclusiveNeedsWritableHandle;
-
-        internal override RegionLockResult Hold(long offset, bool exclusive, bool wait)
-        {
-            before();
-            var answer = inner.Hold(offset, exclusive, wait);
-            if (answer == RegionLockResult.Ok) granted?.Invoke();
-            return answer;
-        }
-
-        internal override RegionLockResult HeldByAnother(long offset) => inner.HeldByAnother(offset);
-
-        internal override void Release(long offset)
-        {
-            inner.Release(offset);
-            released?.Invoke();
-        }
-
-        public override void Dispose() => inner.Dispose();
     }
 
     [Theory]

@@ -688,6 +688,7 @@ internal sealed class FileJournal
         var ids = new SortedSet<long>();
         foreach (string name in names)
             if (IdOf(name) is long id && id != ownId) ids.Add(id);
+        if (mutex is null && names.Contains(EntryMutex.FenceName)) EntryMutex.RetireUnused(medium.EntryMutex(hostPath));
         if (ids.Count == 0)
         {
             mutex?.NoteNoTransaction();

@@ -352,7 +352,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// transaction. Null for an uncovered change, which keeps the mutex to its release.</summary>
     private RetryAttempt? RecordHeldMeanwhile(long anchor) =>
         CommitControlled && HostFile.AdmitsAnotherWriter(HostShare)
-            ? FileJournal.Enter(Medium, HostPath, Journal?.Id, AttendedEntry()).Conflict(h => h.HoldsRecord(_readOrdinal, anchor), Transactions.Of(HostPath)?.Id) : null;
+            ? FileJournal.Enter(Medium, HostPath, Journal?.Id, _entry).Conflict(h => h.HoldsRecord(_readOrdinal, anchor), Transactions.Of(HostPath)?.Id) : null;
 
     /// <summary>The image of the record the overwrite replaces: in the base phase of a covered connector's transaction
     /// the record's current <paramref name="length"/> bytes at <paramref name="anchor"/> are journaled and synced before they are
@@ -571,7 +571,8 @@ internal sealed partial class SequentialConnector : IJournalData
     /// <summary>How one attempt of the journal lock test holds the entry mutex.</summary>
     private enum EntryMutexUse
     {
-        /// <summary>Not at all: a covered connector whose own transaction stands (no other can begin beside it), or a READ.</summary>
+        /// <summary>For the attempt's listing at most, and then shared: a covered connector whose own transaction stands (no other can begin beside it), or a WRITE
+        /// that changes nothing in the file.</summary>
         None,
 
         /// <summary>For the attempt and the first change it runs, then given back (a covered connector's first change).</summary>
@@ -620,7 +621,7 @@ internal sealed partial class SequentialConnector : IJournalData
             {
                 case EntryMutexUse.ForTheAttempt: lease = mutex = Transactions.HoldEntryMutex(HostPath); break;
                 case EntryMutexUse.UntilTheRelease: (lease, mutex) = (TryHoldEntry(exclusive: true), _entry); break;
-                default: (lease, mutex) = (null, AttendedEntry()); break;
+                default: (lease, mutex) = (TryHoldEntry(exclusive: false), _entry); break;   // for the listing alone: what it finds is remembered (EntryMutex.NoteNoTransaction)
             }
             try
             {
@@ -662,14 +663,6 @@ internal sealed partial class SequentialConnector : IJournalData
     {
         _entry ??= Medium.EntryMutex(HostPath);
         return _entry.Hold(exclusive) == RegionLockResult.Ok ? _entryLease ??= new EntryMutexLease(_entry) : null;
-    }
-
-    /// <summary><see cref="_entry"/> for a statement that holds nothing and only asks whether a transaction has begun.</summary>
-    private EntryMutex AttendedEntry()
-    {
-        _entry ??= Medium.EntryMutex(HostPath);
-        _entry.Attend();
-        return _entry;
     }
 
     /// <summary>Close <see cref="_entry"/>: the CLOSE of a connector, or the abandonment of its OPEN.</summary>

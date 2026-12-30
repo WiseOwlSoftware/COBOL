@@ -170,13 +170,19 @@ internal sealed class EntryMutex : IDisposable
     internal bool KnewNone => _clearAt != Unknown;
 
     /// <summary>The lock directory, listed after the last <see cref="Hold"/> or <see cref="NoTransactionSince"/>, holds no transaction that the endpoint's
-    /// owner would meet.</summary>
-    internal void NoteNoTransaction() => _clearAt = _count;
-
-    /// <summary>Open the lock file without holding the mutex, so that there is a count to compare.</summary>
-    internal void Attend()
+    /// owner would meet. It is remembered only when the endpoint holds the mutex: outside a hold a transaction may have been counted whose files are not
+    /// there yet.</summary>
+    internal void NoteNoTransaction()
     {
-        if (_file is null && Take(exclusive: false, wait: true) == RegionLockResult.Ok) Unlock();
+        if (_held) _clearAt = _count;
+    }
+
+    /// <summary>Take the lock file away when nobody uses it: what a killed run unit leaves. Asked by an entry step that finds the file in the
+    /// directory it lists and has no endpoint of its own.</summary>
+    internal static void RetireUnused(EntryMutex mutex)
+    {
+        using (mutex)
+            if (mutex.Take(exclusive: false, wait: false) == RegionLockResult.Ok) mutex.Unlock();
     }
 
     /// <summary>A transaction is about to begin: every endpoint lists the lock directory again. The caller holds the mutex exclusively. Throws when the
@@ -188,7 +194,7 @@ internal sealed class EntryMutex : IDisposable
         RandomAccess.SetLength(_file!, _count);
     }
 
-    /// <summary>Read the count without a hold. A file that is retired is left, for the next hold or <see cref="Attend"/> to open its successor.</summary>
+    /// <summary>Read the count without a hold. A file that is retired is left, for the next hold to open its successor.</summary>
     private void Look()
     {
         if (_file is null) return;
