@@ -435,7 +435,8 @@ declares a termination writes none.
 "expect": "..."}`: `refuse-at` is the refusal of a test Wise Owl does not accept, and `warn-at` the editions at which Wise Owl compiles
 the test (accepted or flagged there) and reports `expect` as a warning, which `warns` on the test's own manifest entry carries to the
 in-process runner. A flagged test needs the file for one of the two lists. A flagged test's site is its marked line, and the severity is
-the key; `expect` is a code or the words of a message.
+the key; `expect` is a code or the words of a message. A refusal may carry `beside`, a warning Wise Owl reports with it: a warning
+that explains a syntax error stands on no program that compiles, so `warn-at` cannot state it.
 
 ### 3.3 Expected output that is portable
 

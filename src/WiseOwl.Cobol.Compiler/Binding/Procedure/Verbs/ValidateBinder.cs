@@ -1078,8 +1078,12 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBindContext hos
         return true;
     }
 
-    private void Unbuilt(string written, string why) =>
-        ctx.Edition.Error(DiagnosticArms.ValidateOperandUnbuilt.WiseOwlCobolDoesNotYetValidate, written, why);
+    private void Unbuilt(string written, string why) => Unbuilt(ctx.Edition, written, why);
+
+    /// <summary>The refusal of an operand this binder cannot validate whole: an error, because a validation of part of the operand
+    /// would report as valid a record the standard calls invalid (§2023:14.9.50.4 GR7).</summary>
+    internal static void Unbuilt(EditionContext edition, string written, string why) =>
+        edition.Error(DiagnosticArms.ValidateOperandUnbuilt.WiseOwlCobolDoesNotYetValidate, written, why);
 
     /// <summary>One identifier-1 of VALIDATE against §2023:14.9.50.3. The reference-modifier (SR1) is read off the written
     /// reference, before resolution, so a numeric item's reference modification (a shape the resolver defers) is

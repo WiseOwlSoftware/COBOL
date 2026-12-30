@@ -132,16 +132,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // compile fails anyway, and announcing a gap in Wise Owl COBOL on top of it (`INSPECT A(1) …` on a non-table
         // item would draw COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
-        {
-            ctx.Edition.Warning(DiagnosticArms.StatementNotImplemented.NotImplementedReachingStatementAbortsRun, gap);
-            // And the statement is the deferral, so what the warning says is what runs. An unbuilt operand leaves an
-            // error node inside the verb's bound node, and a verb emitter has no character image, place or value for it:
-            // lowering the verb crashed the compiler (INSPECT … FOR ALL LINAGE-COUNTER). The statement
-            // is replaced here, once, by the statement-level deferral the emitter renders as the run-time refusal, so no
-            // verb emitter has to know about unbuilt operands.
-            if (core is not BoundUnsupported)
-                core = new BoundUnsupported(gap) { At = core.At, DebugLine = core.DebugLine };
-        }
+            core = Deferral(ctx.Edition, core, gap);
         // THROUGH Rewrap, not around: a multi-operand CLOSE/FREE/INITIALIZE/INITIATE/OPEN/TERMINATE/VALIDATE
         // binds to a BoundImplicitSeries, N separate statements per the seven identically-worded general rules
         // (ISO §2023:14.9.20.4 GR3 and siblings), and EcWrap distributes the checked wrapper over its members to give
@@ -371,6 +362,16 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         _ when s.freeStatement() is { } fr => host.Ptr.BindFree(fr),              // dynamic storage (ISO §2023:14.9.15)
         _ => new BoundUnsupported($"statement '{FirstToken(s)}'"),
     };
+
+    /// <summary>The deferral of a statement Wise Owl COBOL has not built, announced as COBOL1756, so what the warning says is what runs.
+    /// An unbuilt operand leaves an error node inside the verb's bound node, and a verb emitter has no character image, place or value for
+    /// it. The statement is replaced here, once, by the statement-level deferral the emitter renders as the run-time refusal, so no verb
+    /// emitter has to know about unbuilt operands.</summary>
+    internal static BoundUnsupported Deferral(EditionContext edition, BoundStatement statement, string gap)
+    {
+        edition.Warning(DiagnosticArms.StatementNotImplemented.NotImplementedReachingStatementAbortsRun, gap);
+        return statement as BoundUnsupported ?? new BoundUnsupported(gap) { At = statement.At, DebugLine = statement.DebugLine };
+    }
 
     internal List<BoundStatement> BindBlocks(IEnumerable<Core.StatementBlockContext> blocks) =>
         blocks.SelectMany(b => b.statement()).Select(BindStatement).ToList();

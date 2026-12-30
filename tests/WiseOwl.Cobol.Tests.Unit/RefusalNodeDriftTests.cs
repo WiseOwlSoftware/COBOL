@@ -27,6 +27,10 @@ public sealed class RefusalNodeDriftTests
         BoundFailure.Refused<BoundOperandError>(refused, "probe operand");
         Assert.Contains(refused.Diagnostics, d => d.Contains("COBOL2362", StringComparison.Ordinal));
 
+        var condition = new EditionContext(EditionInfo.Of(2023));
+        BoundFailure.Refused<BoundConditionError>(condition, "probe condition");
+        Assert.Contains(condition.Diagnostics, d => d.Contains("COBOL2319", StringComparison.Ordinal));
+
         var unbuilt = new EditionContext(EditionInfo.Of(2023));
         BoundFailure.Unbuilt<BoundExprError>(unbuilt, "probe shape");
         Assert.Empty(unbuilt.Diagnostics);

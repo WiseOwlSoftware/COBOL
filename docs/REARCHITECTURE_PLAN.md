@@ -537,10 +537,10 @@ version-gating bug: triage it against a VCR behavior row and fix the gate (decis
 
 #### Step 4 — Complete the negative corpus
 
-A refused program is a `conformance-suite/wiseowl/diagnostics/<id>.json` file (`refuse-at`, `expect`). No test asserts that every
-registered descriptor has one: `DiagnosticRegistryDriftTests` holds each descriptor to its row, unique id and unique code. The step is
-done when each code has a case, or an inline diagnostic-snapshot case for a code no whole-program `.cob` can trigger (internal
-guards), each allowlisted with a reason.
+A refused program is a `conformance-suite/wiseowl/diagnostics/<id>.json` file (`refuse-at`, `expect`); a warning is the same file's
+`warn-at`, or `beside` when it comes with a refusal. `DiagnosticCoverageDriftTests` holds the step: every code of the diagnostics
+reference is named by one of these expectations, or stands in its list `NoSuiteTest` with the reason no suite program draws it and the
+test class that does. `DiagnosticRegistryDriftTests` holds each descriptor to its row, unique id and unique code.
 
 #### Step 5 — INV-1 / INV-2 / INV-3 at every edition (strict + permissive)
 
