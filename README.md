@@ -210,14 +210,8 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   `--repository-definitions on`, COBOL9467) and
   multiple interface inheritance are supported.
 
-<!-- before the first release -->
-No package of the compiler is published: build it from the source as [above](#get-the-code-and-build-it). The manual of the current source
-is at https://www.wiseowlsoftware.com/cobol/docs/next/.
-<!-- end -->
-<!-- from the first release
 The compiler is on NuGet as the .NET tool `WiseOwl.COBOL`, which installs the `cobol` command:
 `dotnet tool install --global WiseOwl.COBOL --prerelease`. The manual is at https://www.wiseowlsoftware.com/cobol/docs/next/.
--->
 
 ## What it covers
 

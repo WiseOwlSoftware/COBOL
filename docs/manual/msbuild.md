@@ -11,29 +11,6 @@ projects. The build fetches the compiler and the runtime library from NuGet, so 
 
 You need the .NET 11 SDK, on Windows or Linux.
 
-<!-- before the first release -->
-## Get the packages
-
-Wise Owl COBOL is not released yet, so its packages are not on nuget.org. Build them from the source tree, in a folder of your choice:
-
-```bash
-dotnet pack WiseOwl.Cobol.sln -c Release -o /path/to/packages
-```
-
-Tell NuGet where they are with a file `nuget.config` in the folder that holds your projects:
-
-```xml
-<configuration>
-  <packageSources>
-    <add key="wiseowl-cobol" value="/path/to/packages" />
-  </packageSources>
-</configuration>
-```
-
-NuGet keeps every package version it has fetched. When you build the packages again at the same version, delete the folders
-`wiseowl.cobol*` from the package cache (`dotnet nuget locals global-packages --list` prints its place).
-
-<!-- end -->
 ## A first project
 
 Save this as `hello.cobproj` in a folder of its own:

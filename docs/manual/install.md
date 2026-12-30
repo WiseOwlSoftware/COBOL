@@ -5,22 +5,6 @@ sidebar:
   order: 1
 ---
 
-<!-- before the first release -->
-## Not released yet
-
-Wise Owl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
-public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
-build the compiler and run it from the build. It is open source under the Apache License 2.0, free to use for any purpose. [Building with MSBuild](../msbuild/) says how to
-make the packages from the source and build COBOL projects with them.
-
-## What you need
-
-To compile and run COBOL programs you need the .NET 11 runtime on the machine, on Windows or Linux. The compiler
-and every program it produces run on .NET 11, and `cobol --run` starts the program through the `dotnet` command, so
-`dotnet` has to be on your `PATH`. The .NET 11 SDK includes the runtime.
-
-<!-- end -->
-<!-- from the first release
 ## What you need
 
 Install the [.NET 11 SDK](https://dotnet.microsoft.com/download), on Windows or Linux. It installs the compiler, and it includes the
@@ -53,7 +37,6 @@ To give one project its own version of the compiler, install it as a local tool,
 A project that `dotnet build` builds needs no installed compiler: its project file names the version, and the build fetches it
 ([Building with MSBuild](../msbuild/)).
 
--->
 ## Check the install
 
 Once the `cobol` command is installed, run:
