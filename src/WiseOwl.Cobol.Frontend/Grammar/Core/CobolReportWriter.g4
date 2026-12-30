@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
 // REPORT SECTION rules (ISO 1989:2023 §2023:13.14 report description entry / §2023:13.15 report group description
 // entry; clauses §2023:13.18.12 CODE, .14 COLUMN, .16 CONTROL, .28 GROUP INDICATE, .35 LINE, .37 NEXT GROUP,

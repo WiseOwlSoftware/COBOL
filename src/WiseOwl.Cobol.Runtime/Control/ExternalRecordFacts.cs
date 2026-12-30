@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The facts two descriptions of one external data record are compared in (<see cref="ExternalRecordDescriptor.Disagreement"/>). Every edition compares the <see cref="Size"/> (§1985:X.4.5.4 GR2); from COBOL-2002 the record name's

@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The enclosing method's parameter at <paramref name="Index"/> (counted from 0, <c>this</c> not counted), declared <paramref name="Name"/>, read or written by the body of

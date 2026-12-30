@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Lowering.Tree;
 
 /// <summary>The array of a list that has no limit of length, whose elements are structures. Built in one expression, all of them are in the frame of the method at once, some 500 bytes for an argument, and 2,000 overflow

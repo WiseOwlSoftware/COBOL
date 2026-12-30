@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>What tells a data item from every other item of the compilation group, and with it the class that declares the item's types where other classes name them.</summary>

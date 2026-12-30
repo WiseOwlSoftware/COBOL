@@ -74,7 +74,7 @@ src/*/Generated/
 *.prt
 
 # ── EXTERNAL DIFFERENTIAL CORPUS (plan §11 A4 / P14 Step 13) ────────────────────────────────────────────
-# ⚖ LICENSING (load-bearing — do NOT relax): GnuCOBOL and its testsuite are GPL-3.0; this repo is BSL 1.1.
+# ⚖ LICENSING (load-bearing — do NOT relax): GnuCOBOL and its testsuite are GPL-3.0; this repo is under the Apache License 2.0.
 # Their test TEXT is NEVER committed here. It is fetched on demand by scripts/fetch-gnucobol-tests.ps1 into
 # this ignored tree. What we DO commit is ours alone: the retrieval script, the .at extractor, the adapter
 # test project, and tests/external/gnucobol-expectations.json (independently-authored FACTS about cases —

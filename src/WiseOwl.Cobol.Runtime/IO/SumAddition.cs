@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>One addition of a SUM clause's addend (ISO §2023:13.18.54.4 GR3), as the compiled program states it: the ADD, or for an arithmetic

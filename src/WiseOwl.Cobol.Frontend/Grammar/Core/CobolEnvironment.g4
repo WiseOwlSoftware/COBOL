@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
 // The ENVIRONMENT DIVISION (§2023:12.1: "This division allows specification of the configuration of the compiling
 // computer and the object computer"): its header and the configuration section, whose paragraphs are

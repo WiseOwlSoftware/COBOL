@@ -563,7 +563,7 @@ claims); any architecture-relevant surprise is an owner decision (the benchmark 
 syntax `syn_*.at` + runtime `run_*.at`, ~1000+ groups) through Wise Owl COBOL, and fold every divergence into the traceability inventory /
 the conformance dispositions. External corpora find what every in-house instrument is blind to.
 
-**⚖ LICENSING POSTURE (load-bearing — do not deviate):** GnuCOBOL and its testsuite are GPL-licensed; this repo is BSL 1.1. Therefore:
+**⚖ LICENSING POSTURE (load-bearing — do not deviate):** GnuCOBOL and its testsuite are GPL-licensed; this repo is under the Apache License 2.0. Therefore:
 **NEVER commit GnuCOBOL test text into this repo.** The committed artifacts are OURS only: (a) the retrieval script
 (`scripts/fetch-gnucobol-tests.ps1` — pinned release tarball from the official GNU mirror, checksum-verified, extracted into the git-ignored
 `tests/external/gnucobol/`); (b) the `.at`-format EXTRACTOR (parses autotest groups into (source, expected-stdout | expected-diagnostic)

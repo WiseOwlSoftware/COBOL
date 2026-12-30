@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>The two outcomes Table 19 (§2023:14.9.27.4) prints in its cells. A cell is a single value, not a set

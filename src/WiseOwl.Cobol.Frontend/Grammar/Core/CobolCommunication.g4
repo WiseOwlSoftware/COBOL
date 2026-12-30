@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
 // The communication facility (ISO/IEC 1989:2002 Annex A; COBOL-85's communication module; deleted at 2014): the
 // communication section, its communication description entries and the statements over them.

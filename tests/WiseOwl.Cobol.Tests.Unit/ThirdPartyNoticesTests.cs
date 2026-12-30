@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -30,7 +30,9 @@ public sealed class ThirdPartyNoticesTests
     public void TheUnicodeLicense_IsWhole()
         => Assert.Contains(File.ReadAllText(TestRepo.At("data", "unicode", "LICENSE-UNICODE.txt")).ReplaceLineEndings("\n").Trim(), Notices, StringComparison.Ordinal);
 
-    [Fact]
-    public void TheCompilersOwnLicense_StandsBesideTheCommand()
-        => Assert.True(File.Exists(Path.Combine(Output, "LICENSE")));
+    [Theory]
+    [InlineData("LICENSE")]
+    [InlineData("NOTICE")]
+    public void TheCompilersOwnLicenseAndNotice_StandBesideTheCommand(string file)
+        => Assert.Equal(File.ReadAllText(TestRepo.At(file)), File.ReadAllText(Path.Combine(Output, file)));
 }

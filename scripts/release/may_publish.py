@@ -14,8 +14,8 @@ nuget.org, and changes nothing there. It refuses
   * a commit that is not on main;
   * a version that nuget.org holds a package of from another commit: a version is made of one commit, and a second attempt only
     completes what the first one of the same commit began;
-  * while the license is not decided: kb/Work/PB3159.md, the owner's decision, is not closed, or the file LICENSE is not the
-    approved text (packages.py holds the decision); and, with --packages, a package that does not carry the license decided for it;
+  * while the owner has not decided to publish: kb/Work/PB3159.md is not closed; while the file LICENSE is not the Apache License
+    2.0 (packages.py holds the owner's decision); and, with --packages, a package that does not carry that license;
   * while a page says that no release exists: it holds a `before the first release` block;
   * while docs/manual/release-notes.md has no section of the version;
   * unless GitHub's environment `nuget` asks a person to approve each run and lets only the tags `v*` in. GitHub makes an
@@ -55,12 +55,12 @@ from typing import Any, Callable
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
-from packages import LICENSE_FILE, PACKAGES, nuspec, undecided, wrong_license  # noqa: E402
+from packages import LICENSE_FILE, PACKAGES, nuspec, wrong_license, wrong_text  # noqa: E402
 from release_files import REPO, product_version  # noqa: E402
 from standard_streams import ensure_utf8  # noqa: E402
 
 ENVIRONMENT, TAGS = "nuget", "v*"
-LICENSE_NOTE = "kb/Work/PB3159.md"
+OWNER_NOTE = "kb/Work/PB3159.md"
 MANUAL, NOTES = "docs/manual", "docs/manual/release-notes.md"
 _STATUS = re.compile(r"\A---\n.*?^status: (?P<status>\S+)$.*?^---$", re.S | re.M)
 _BEFORE = re.compile(r"<!-- before the first release -->\n.*?<!-- end -->\n", re.S)
@@ -134,10 +134,10 @@ def refusals(repo: Path, tag: str, commit: str, github: GitHub, nuget: Callable[
     if github.against_main.get("status") not in ("behind", "identical"):
         why.append("the release's commit is not on main")
     why += moved(repo, tag, commit, github, nuget)
-    status = _STATUS.search((repo / LICENSE_NOTE).read_text(encoding="utf-8"))
+    status = _STATUS.search((repo / OWNER_NOTE).read_text(encoding="utf-8"))
     if status is None or status["status"] != "landed":
-        why.append(f"the license is not decided: {LICENSE_NOTE} is {status['status'] if status else 'without a status'}, not landed")
-    if reason := undecided((repo / LICENSE_FILE).read_bytes()):
+        why.append(f"the owner has not decided to publish: {OWNER_NOTE} is {status['status'] if status else 'without a status'}, not landed")
+    if reason := wrong_text((repo / LICENSE_FILE).read_bytes()):
         why.append(f"the file {LICENSE_FILE} is not the license to publish under: {reason}")
     for page in pages(repo):
         text = page.read_text(encoding="utf-8")
@@ -157,7 +157,7 @@ def refusals(repo: Path, tag: str, commit: str, github: GitHub, nuget: Callable[
 
 
 def wrong_packages(folder: Path, version: str) -> list[str]:
-    """Why the packages in `folder` may not be published under the licenses the owner decided."""
+    """Why the packages in `folder` may not be published under the license the owner decided."""
     why = []
     for package in PACKAGES:
         file = folder / f"{package.id}.{version}.nupkg"

@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
 // ----------------------------------------------------------------------------------------------------------
 // The VALIDATE facility's data division syntax (Annex A.4.14; ISO/IEC 1989:2002 §14.8.46 and §13.16, a required

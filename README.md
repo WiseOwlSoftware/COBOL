@@ -239,6 +239,18 @@ The compiler is on NuGet as the .NET tool `WiseOwl.COBOL`, which installs the `c
 
 ## License
 
-Business Source License 1.1 — Copyright (c) 2026 Brent Rector. Non-commercial use is permitted; each version
-converts to the Apache License 2.0 four years after release; commercial licenses are available. See
-[LICENSE](LICENSE).
+Wise Owl COBOL is open source under the [Apache License 2.0](LICENSE): free to use, change and distribute, for any
+purpose. Copyright (c) 2026 Brent Rector.
+
+**Your programs are yours.** We claim no rights in a program you compile, or in the C# the compiler generates for it. A
+compiled program runs with the runtime library, so when you give the program to others, include `LICENSE`, `NOTICE` and
+`THIRD-PARTY-NOTICES.txt`.
+
+The repository also holds material of others. It stays under its own terms, not under our Apache License:
+
+- the text of the COBOL standards in [specs/](specs/README.md), and the passages quoted from it;
+- the NIST COBOL 85 test suite in [tests/nist/](tests/nist/NOTICE.md);
+- the Unicode and CLDR data in `data/unicode/` ([license](data/unicode/LICENSE-UNICODE.txt)), and the runtime's tables made from it;
+- the ANTLR tool ([license](src/WiseOwl.Cobol.Frontend/ANTLR4/LICENSE-ANTLR.txt)), and our build of its runtime in `nuget-feed/`;
+- the railroad diagram generator in `tools/rr/` ([license](tools/rr/LICENSE/LICENSE.txt), [its parts](tools/rr/LICENSE/THIRD-PARTY-NOTICES.txt)); the
+  source of its part Saxon-HE, which is under the Mozilla Public License 2.0, is at https://github.com/Saxonica/Saxon-HE.

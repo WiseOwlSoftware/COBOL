@@ -8,7 +8,7 @@
     `scripts/corpus_sweep.py`, whose self-test is the population gate) and plan §9 (corpus mechanics).
 
     ⚖ LICENSING POSTURE (load-bearing — do NOT deviate):
-    GnuCOBOL and its testsuite are GPL-3.0; this repository is BSL 1.1. Their test TEXT is therefore
+    GnuCOBOL and its testsuite are GPL-3.0; this repository is under the Apache License 2.0. Their test TEXT is therefore
     NEVER committed here. It is fetched ON DEMAND by this script into `tests/external/gnucobol/`, which
     is git-ignored. The artifacts this repo DOES own and commit are:
         * this retrieval script

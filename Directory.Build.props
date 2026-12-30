@@ -12,10 +12,8 @@
     <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
     <Copyright>Copyright (c) 2026 Brent Rector</Copyright>
     <Authors>Brent Rector</Authors>
-    <!-- kb/Work PB3146: every package carries the repository's LICENSE (the Business Source License 1.1 with its
-         parameters) as a file. nuget.org takes a license EXPRESSION only for an OSI- or FSF-approved license, and a
-         bare SPDX id would drop the parameters (the Additional Use Grant, the Change Date and the Change License). -->
-    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <!-- The license of every package, as nuget.org shows it; its text is packed below. -->
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <!-- THE PRODUCT VERSION, written here and nowhere else (kb/Work PB1613): the version of every package, which are always
          released together, of the manual's bundle, and what the command's version
          option prints. A version once published is never used again: the change that follows a release raises VersionSuffix
@@ -47,10 +45,11 @@
   <ItemGroup>
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)WiseOwl.Cobol.globalconfig" />
   </ItemGroup>
-  <!-- The LICENSE file PackageLicenseFile names, packed at the package root. Items are evaluated after every property,
+  <!-- The license's text and the NOTICE that every copy keeps, packed at the package root. Items are evaluated after every property,
        so the project's own IsPackable (false in every test and tool project) is already set here. -->
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
     <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)NOTICE" Pack="true" PackagePath="" Visible="false" />
     <!-- The notices the owners of the Unicode data and of the bundled libraries require with every copy (kb/Work PB8010). -->
     <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="" Visible="false" />
   </ItemGroup>

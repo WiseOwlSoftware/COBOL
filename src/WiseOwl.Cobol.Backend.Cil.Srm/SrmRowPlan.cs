@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using WiseOwl.Cobol.Backend.Cil.Model;

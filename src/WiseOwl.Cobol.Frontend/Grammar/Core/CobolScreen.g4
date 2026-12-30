@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 
 // SCREEN SECTION, the clauses of the screen description entry, and the three screen statement formats
 // (ACCEPT format 3, DISPLAY format 2, SET format 6): the screen module, ISO/IEC 1989:2023 Annex A.4.2.

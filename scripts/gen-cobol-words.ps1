@@ -1,5 +1,5 @@
-# Copyright (c) 2026 Brent Rector. All rights reserved.
-# Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+# Copyright (c) 2026 Brent Rector.
+# Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 #
 # gen-cobol-words.ps1 — single-source the CONTEXT-SENSITIVE WORD SET (rearchitecture PHASE 04, Group A;
 # docs/rearchitecture/PHASE-04-frontend-consolidation-cst-facade.md §Step A2; DESIGN-frontend-grammar.md D2).

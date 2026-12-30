@@ -1,5 +1,5 @@
-// Copyright (c) 2026 Brent Rector. All rights reserved.
-// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
@@ -57,7 +57,7 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         Assert.Equal(VsCodeCommand.ExtensionId, $"{package.GetProperty("publisher").GetString()}.{package.GetProperty("name").GetString()}");
         Assert.False(package.TryGetProperty("main", out _) || package.TryGetProperty("browser", out _), "the extension is declarative");
         Assert.Contains($"Id=\"wiseowl-cobol\" Version=\"{version}\" Publisher=\"wiseowlsoftware\"", Package["extension.vsixmanifest"], StringComparison.Ordinal);
-        Assert.Contains("Business Source License 1.1", Package["extension/LICENSE.txt"], StringComparison.Ordinal);
+        Assert.Contains("Apache License", Package["extension/LICENSE.txt"], StringComparison.Ordinal);
 
         // Every file package.json names is in the package, and the language it declares is the one the grammar is for.
         var contributes = package.GetProperty("contributes");
