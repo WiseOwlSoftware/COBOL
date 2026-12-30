@@ -22,7 +22,15 @@ Wise Owl COBOL is the .NET tool `WiseOwl.COBOL` on NuGet. The releases so far ar
 dotnet tool install --global WiseOwl.COBOL --prerelease
 ```
 
-This puts the command `cobol` on your `PATH`. If the shell does not find it, open a new one.
+On Windows this puts the command `cobol` on your `PATH`; if the shell does not find it, open a new one.
+
+On Linux, the folder of the .NET tools may not be on your `PATH`, and the shell then answers `cobol: command not found`. Add it:
+
+```bash
+export PATH="$PATH:$HOME/.dotnet/tools"
+```
+
+That lasts until you close the shell. To keep it, put the same line in your shell's startup file, such as `~/.bashrc`.
 
 To install a newer version later, or to remove the compiler:
 

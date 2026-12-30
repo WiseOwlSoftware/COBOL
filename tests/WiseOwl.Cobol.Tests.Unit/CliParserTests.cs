@@ -455,6 +455,7 @@ public sealed class CliParserTests
         Assert.Contains("WiseOwl.Cobol.Tests.Unit.CliParserTests", text);   // the pass: the innermost compiler type that threw
         Assert.Contains("InvalidOperationException: the pass fell over", text);
         Assert.Contains(" at ", text);   // the stack is printed, not hidden
+        Assert.Contains("https://github.com/WiseOwlSoftware/COBOL/issues/new/choose", text);   // where to report it
     }
 
     /// <summary>The batch verbs run their entries in a parallel loop, which wraps a throw in an

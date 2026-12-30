@@ -13,7 +13,8 @@ This guide covers how to report a problem and how to propose a change. By partic
 - **Report a compiler crash.** Any unhandled exception, stack trace or hang in the `cobol` command is a bug, whatever
   the input. Use the *Compiler crash* form.
 - **Report a conformance finding.** The compiler rejects source the standard allows, accepts source it forbids, or
-  gates a construct to the wrong edition. Use the *Conformance finding* form and cite the clause.
+  gates a construct to the wrong edition. Use the *Valid program refused, or invalid program accepted* form,
+  and cite the clause if you know it.
 - **Improve the documentation**, including the conformance statement (`docs/conformance/`), the implementor-defined
   determinations.
 - **Send a pull request** — see below.

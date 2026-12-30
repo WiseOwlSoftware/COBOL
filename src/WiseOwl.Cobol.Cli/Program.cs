@@ -62,6 +62,9 @@ internal static class Program
     /// refusal of the C# this compiler generated. Both say the compiler is wrong, never the program: a refusal of the source is 65.</summary>
     internal const int InternalErrorExitCode = 70;
 
+    /// <summary>Where a user reports a problem: the page that offers the repository's issue forms.</summary>
+    internal const string ProblemReportUrl = "https://github.com/WiseOwlSoftware/COBOL/issues/new/choose";
+
     /// <summary>The exit status of a command the host had no memory for: POSIX sysexits EX_OSERR, a fault of the operating system. Nothing
     /// is said of the source: the same command given again, with memory free, answers.</summary>
     internal const int OutOfMemoryExitCode = 71;
@@ -105,7 +108,7 @@ internal static class Program
         catch (Exception e)
         {
             error.WriteLine($"internal compiler error: {FaultingPass(e)} threw {e.GetType().Name} while running `cobol {string.Join(' ', args)}`."
-                + " This is a defect in the compiler, not in the COBOL source; please report it with the source and this text.");
+                + $" This is a defect in the compiler, not in the COBOL source; please report it, with the source and this text, at {ProblemReportUrl}");
             error.WriteLine(e.ToString());
             return InternalErrorExitCode;
         }
@@ -148,7 +151,7 @@ internal static class Program
         string text = OutOfMemoryText;
         try
         {
-            text += $" (The compiler held {Environment.WorkingSet / (1024 * 1024)} MB, in {FaultingPass(e)}; if the system had memory to spare, please report it with the source.)";
+            text += $" (The compiler held {Environment.WorkingSet / (1024 * 1024)} MB, in {FaultingPass(e)}; if the system had memory to spare, please report it, with the source, at {ProblemReportUrl})";
         }
         catch (Exception again) when (OutOfMemory(again)) { }   // the constant text says it
         error.WriteLine(text);
