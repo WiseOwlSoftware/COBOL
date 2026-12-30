@@ -140,7 +140,7 @@ def case_08_a_file_computed_from_other_content_credits_nothing(expect):
         (root / "text.md").write_text("The rule.\n", encoding="utf-8", newline="\n")
         digest = T.lineage.content_digest(root / "text.md")
         pairs = root / "pairs.json"
-        pairs.write_text(json.dumps({"read-from": {"text.md": digest}, "continued": {"n-1": "o-1"}}), encoding="utf-8")
+        pairs.write_text(json.dumps({"read-from": {"text.md": digest}, "continued": {"n-1": "o-1"}}), encoding="utf-8", newline="\n")
         expect.equal("the pairs of the texts the tree holds", T.lineage.edge_continued_by(pairs, root), {"n-1": "o-1"})
         (root / "text.md").write_text("The rule.\r\n", encoding="utf-8", newline="")
         expect.equal("line ends are no content", T.lineage.edge_continued_by(pairs, root), {"n-1": "o-1"})

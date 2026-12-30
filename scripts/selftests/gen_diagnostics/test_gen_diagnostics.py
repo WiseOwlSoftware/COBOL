@@ -44,10 +44,10 @@ def _planted(catalog, front=(), codes=()):
     for cls, rows in ((G.CATALOG, catalog), (G.FRONTEND, front), (G.CODES, codes)):
         (base / cls).mkdir(parents=True)
         for row in rows:
-            (base / cls / f"{row['name']}.json").write_text(json.dumps(row), encoding="utf-8")
-    (base / "tables.json").write_text(json.dumps(TABLES), encoding="utf-8")
+            (base / cls / f"{row['name']}.json").write_text(json.dumps(row), encoding="utf-8", newline="\n")
+    (base / "tables.json").write_text(json.dumps(TABLES), encoding="utf-8", newline="\n")
     (root / G.EDITIONS / "Lists.cs").write_text(
-        'public const string Index =\n    "an \\"index\\" "\n    + "item";\n', encoding="utf-8")
+        'public const string Index =\n    "an \\"index\\" "\n    + "item";\n', encoding="utf-8", newline="\n")
     return root
 
 
@@ -156,8 +156,8 @@ def case_the_output_is_what_the_rows_yield(expect) -> None:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_text(text, encoding="utf-8", newline="\n")
     expect.equal("the written files are current", G.stale(root, files), [])
-    (root / G.EDITIONS / "Diagnostics" / f"{G.CATALOG}.Old.g.cs").write_text("x", encoding="utf-8")
-    (root / G.EDITIONS / f"{G.CODES}.g.cs").write_text("edited", encoding="utf-8")
+    (root / G.EDITIONS / "Diagnostics" / f"{G.CATALOG}.Old.g.cs").write_text("x", encoding="utf-8", newline="\n")
+    (root / G.EDITIONS / f"{G.CODES}.g.cs").write_text("edited", encoding="utf-8", newline="\n")
     expect.equal("an edited file and one no row yields are stale", len(G.stale(root, files)), 2)
 
 

@@ -129,7 +129,7 @@ def main() -> int:
                 print(f"BLIND     GitHub has not answered for 5 polls: {error}", flush=True)
                 spoke = True
         if spoke and args.state:
-            args.state.write_text("\n".join(sorted(reported)) + "\n", encoding="utf-8")
+            args.state.write_text("\n".join(sorted(reported)) + "\n", encoding="utf-8", newline="\n")
         if args.until_red and spoke:
             return 0
         if args.once:

@@ -83,8 +83,8 @@ CHECKS = tuple(_check(name, command) for name, command in AUDITS)
 def self_test() -> list[str]:
     from scratch_repo import scratch_dir  # noqa: PLC0415  (scripts/: the one scratch fixture)
     root = scratch_dir("docchecks-gates-")
-    (root / "true.py").write_text("print('fine')\n", encoding="utf-8")
-    (root / "drift.py").write_text("import sys\nprint('\\n'.join(f'line {n}' for n in range(40)))\nprint('RED §1')\nsys.exit(1)\n", encoding="utf-8")
+    (root / "true.py").write_text("print('fine')\n", encoding="utf-8", newline="\n")
+    (root / "drift.py").write_text("import sys\nprint('\\n'.join(f'line {n}' for n in range(40)))\nprint('RED §1')\nsys.exit(1)\n", encoding="utf-8", newline="\n")
     drift = "".join(run(root, ("drift.py", "--check")))
     return common.self_test_arms([
         ("an audit that exits 0 has no finding", run(root, ("true.py",)), []),

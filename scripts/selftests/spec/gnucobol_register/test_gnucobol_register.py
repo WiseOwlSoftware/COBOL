@@ -26,10 +26,10 @@ def _measured(*failures, version="cobc (GnuCOBOL) 3.2.0"):
     root = scratch_dir("gnucobol-register-") / "suite"
     at = root / "measurements" / "gnucobol"
     (at / "2023").mkdir(parents=True)
-    (at / "record.json").write_text(json.dumps({"version": version, "complete": [], "owed": {"2023": 9}}), encoding="utf-8")
+    (at / "record.json").write_text(json.dumps({"version": version, "complete": [], "owed": {"2023": 9}}), encoding="utf-8", newline="\n")
     for name, failure in zip("abcdefgh", failures):
         entry = {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§2023:8.1", **failure}
-        (at / "2023" / f"{name}.json").write_text(json.dumps({k: v for k, v in entry.items() if v is not None}), encoding="utf-8")
+        (at / "2023" / f"{name}.json").write_text(json.dumps({k: v for k, v in entry.items() if v is not None}), encoding="utf-8", newline="\n")
     measured, bad = U.measured_failures(root)
     assert not bad, bad
     return measured
@@ -120,12 +120,12 @@ def case_06_each_version_measured_is_answered_for_by_itself(expect):
     at = root / "measurements" / "gnucobol"
     (at / "2023").mkdir(parents=True)
     (at / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {"2023": 0},
-                                                "versions": {trunk: {"complete": [], "owed": {"2023": 1}}}}), encoding="utf-8")
+                                                "versions": {trunk: {"complete": [], "owed": {"2023": 1}}}}), encoding="utf-8", newline="\n")
     for name, own, there, judged in (("still", "x", "x", {}), ("fixed", "x", None, {}), ("other", "x", "y", {"y": {"cause": "unclassified"}})):
         note = {"still": "PB1", "fixed": "PB2", "other": "PB3"}[name]
         entry = {"verdict": "FAIL", "bucket": own, **fails, "defects": [note],
                  "versions": {trunk: {"verdict": "FAIL", "bucket": there} if there else {"verdict": "PASS"}}}
-        (at / "2023" / f"{name}.json").write_text(json.dumps({**entry, **({"judged": judged} if judged else {})}), encoding="utf-8")
+        (at / "2023" / f"{name}.json").write_text(json.dumps({**entry, **({"judged": judged} if judged else {})}), encoding="utf-8", newline="\n")
     measured, bad = U.measured_failures(root)
     assert not bad, bad
     notes = [_note("PB1", upstream_in=["3.2.0"]), _note("PB2", upstream_in=["3.2.0"]), _note("PB3", upstream_in=["3.2.0"]),
@@ -152,10 +152,10 @@ def case_07_a_test_diagnosed_away_from_the_mark_shows_no_defect_gone(expect):
     at = root / "measurements" / "gnucobol"
     (at / "2023").mkdir(parents=True)
     (at / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {"2023": 0},
-                                                "versions": {trunk: {"complete": [], "owed": {"2023": 0}}}}), encoding="utf-8")
+                                                "versions": {trunk: {"complete": [], "owed": {"2023": 0}}}}), encoding="utf-8", newline="\n")
     (at / "2023" / "a.json").write_text(json.dumps(
         {"verdict": "FAIL", "bucket": "x", "cause": "gnucobol-nonconformance", "citation": "§2023:8.1", "defects": ["PB1"],
-         "versions": {trunk: {"verdict": "UNLOCATED", "diagnostics": words}}}), encoding="utf-8")
+         "versions": {trunk: {"verdict": "UNLOCATED", "diagnostics": words}}}), encoding="utf-8", newline="\n")
     measured, bad = U.measured_failures(root)
     assert not bad, bad
     [s] = U.summary([_note("PB1", upstream_in=["3.2.0"])], measured)
