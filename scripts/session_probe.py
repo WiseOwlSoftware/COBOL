@@ -169,7 +169,9 @@ def diag() -> list[str]:
 # ── the VCR todo count ──
 def vcr() -> list[str]:
     text = (REPO / "docs" / "VERSION_CHANGE_REFERENCE.md").read_text(encoding="utf-8", errors="replace")
-    return [f"VCR    : {text.count('<!-- todo -->')} todo anchors remaining (P14 Step 1 drives to zero)"]
+    # Table rows alone: a row starts `| <number> |`, and prose may show the anchor as an example.
+    rows = [ln for ln in text.splitlines() if ln.startswith("|") and "<!-- todo -->" in ln]
+    return [f"VCR    : {len(rows)} todo anchors remaining (P14 Step 1 drives to zero)"]
 
 
 # ── conformance suite counts: the tests of the clause folders and Wise Owl's refusals ──

@@ -506,6 +506,9 @@ class-/interface-specifier `AS literal` is not yet parsed. CONFORMANCE-BLOCKING 
 
 #### Step 1 — Drive the VCR to zero-TODO (green/GATED or written disposition)
 
+**State: met.** Every row of Tables 1 to 6 carries the anchor that settles it (the legend of `docs/VERSION_CHANGE_REFERENCE.md`), and
+`python scripts/doc_audits.py --check` refuses one with none, any row marked `todo`, and an anchor that names nothing.
+
 **Files:** `docs/VERSION_CHANGE_REFERENCE.md`; per-row, a `constructs/` row (`tests/version-matrix/constructs/`) + its `VersionConformancePass`
 check (the ONE gating mechanism — never a binder-embedded `Check`; see `docs/rearchitecture/DESIGN-version-conformance-pipeline.md`);
 a `conformance-suite/wiseowl/diagnostics/<id>.json` refusal for each newly-gated row.
