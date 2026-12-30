@@ -114,9 +114,12 @@ internal sealed class EntryMutex : IDisposable
             while (true)
             {
                 if (_file is null && Join(exclusive, wait) is var joined and not RegionLockResult.Ok) return joined;
-                if (exclusive && !_writable) return RegionLockResult.Unavailable;
-                if (Lock(exclusive, wait) is var taken and not RegionLockResult.Ok) return taken;
-                (_held, _exclusive) = (true, exclusive);
+                if (!_held)
+                {
+                    if (exclusive && !_writable) return RegionLockResult.Unavailable;
+                    if (Lock(exclusive, wait) is var taken and not RegionLockResult.Ok) return taken;
+                    (_held, _exclusive) = (true, exclusive);
+                }
                 if ((_count = Count()) != Unknown) return RegionLockResult.Ok;
                 Leave();   // the last endpoint to close took the file away: open the one that stands now
             }
@@ -215,7 +218,8 @@ internal sealed class EntryMutex : IDisposable
 
     // ── The life of the lock file ───────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Open the lock file, made if it is not there, and prove that it carries the mutex; nothing is held at the return. A try that lost its race
+    /// <summary>Open the lock file, made if it is not there, and prove that it carries the mutex. The hold it proves this with is the one the
+    /// caller asked for, and it is kept: a change that has waited for its turn does not give it up to a retrieval that came later. A try that lost its race
     /// to an endpoint that was closing is made again, paced as a publication is (<see cref="SidecarLockFiles.RetryPauseCeiling"/>).</summary>
     private RegionLockResult Join(bool exclusive, bool wait)
     {
@@ -238,7 +242,6 @@ internal sealed class EntryMutex : IDisposable
                 if (IsTheNamedFile(path) && IsInUse(wait))
                 {
                     AwaitOlderHolders();
-                    Unlock();
                     return RegionLockResult.Ok;
                 }
             }

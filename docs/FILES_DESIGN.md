@@ -2702,7 +2702,8 @@ What a statement owes other run units is paid where they are, and the statement 
 the same for every organization and edition:
 
 - **One question, one call.** A statement asks the host at most: whether a transaction has begun since the connector last looked (the length of the entry mutex's lock file),
-  whether another run unit holds a record lock (one byte of the file's lock region), and, where it transfers bytes under a file lock
+  whether another run unit holds a record lock (one byte of the file's lock region, asked once by a READ, before the retrieval; a second time after it
+  only under ADVANCING ON LOCK, which tests the record it has read), and, where it transfers bytes under a file lock
   that admits another writer, one hold of the mutex (one lock, one unlock). The keyed organizations hold the store mutex, a byte of the file itself. Each is a call on a handle that is open. Nothing is
   made, renamed, removed, listed or opened by a statement; that happens once per OPEN and CLOSE.
 - **A change is made safe by the hold, and what others did is found by a count.** A run unit that begins a transaction raises the count before it does anything else,
@@ -2713,6 +2714,7 @@ the same for every organization and edition:
   READ fills the areas again.
 - **The cost grows with the records and with nothing else.** `unit:EntryMutexTests.A_statement_on_a_file_nobody_shares_asks_for_no_name_no_listing_and_no_open`
   holds this by structure, over every organization, through the host seam (`IHostMedium`) and the operating environment's own report of changed names.
+  `unit:EntryMutexTests.A_read_asks_once_whether_another_run_unit_holds_record_locks` holds the one question of a READ.
 
 ## C# mapping
 
