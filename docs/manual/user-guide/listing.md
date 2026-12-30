@@ -70,7 +70,7 @@ source                  specified  prog.cob
 --listing-sections      default    standard
 ...
 --backend               default    csharp
-compiler                host       1.0.0-preview.1
+compiler                host       1.0.0-preview.2
 .NET                    host       .NET 11.0.0
 ```
 
@@ -336,7 +336,7 @@ The document opens with the schema it follows:
 {
   "$schema": "urn:wiseowl:cobol:listing:v1",
   "schemaVersion": "1.0",
-  "header": { "compilerVersion": "1.0.0-preview.1", "edition": 85, "editionName": "ANSI X3.23-1985", ... },
+  "header": { "compilerVersion": "1.0.0-preview.2", "edition": 85, "editionName": "ANSI X3.23-1985", ... },
   "files": [ { "id": 1, "path": "prog.cob", "role": "Source", "sha256": "..." } ],
   "lines": [ { "number": 1, "file": 1, "fileLine": 1, "depth": 0, "form": "Fixed", "kind": "Source", "text": "...", ... } ],
   ...

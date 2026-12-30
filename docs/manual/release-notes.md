@@ -7,6 +7,13 @@ sidebar:
 
 Each release adds a section to this page, newest first, headed with the version and its date.
 
+## 1.0.0-preview.2 (2026-12-29)
+
+### Added
+
+- Every package has an icon, and so has the extension for Visual Studio Code. The compiler and the runtime library are those of
+  1.0.0-preview.1.
+
 ## 1.0.0-preview.1 (2026-12-29)
 
 The first public version. It is a preview: a later one may change an option, a diagnostic or the interface between a compiled
