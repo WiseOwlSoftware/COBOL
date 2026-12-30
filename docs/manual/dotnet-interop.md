@@ -224,7 +224,7 @@ which `cobol --version` prints up to its `+`:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="WiseOwl.COBOL.Runtime" Version="1.0.0-preview.1" />
+  <PackageReference Include="WiseOwl.COBOL.Runtime" Version="1.0.0-preview.2" />
 </ItemGroup>
 ```
 

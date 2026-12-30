@@ -5,6 +5,7 @@
   "version": "0.0.0",
   "publisher": "wiseowlsoftware",
   "license": "Apache-2.0",
+  "icon": "icon.png",
   "homepage": "https://www.wiseowlsoftware.com/cobol/docs/next/",
   "repository": {
     "type": "git",

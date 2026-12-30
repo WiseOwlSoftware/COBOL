@@ -77,7 +77,7 @@
   <ItemGroup>
     <_CobolVsCodeExtension Include="$(MSBuildProjectDirectory)/obj/vscode/$(Version)/wiseowl-cobol.vsix" />
     <None Include="@(_CobolVsCodeExtension)" Link="vscode\wiseowl-cobol.vsix" CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" />
-    <_CobolVsCodeSource Include="..\..\editors\vscode\**;..\..\scripts\vscode\package.py;..\..\LICENSE;..\..\Directory.Build.props" />
+    <_CobolVsCodeSource Include="..\..\editors\vscode\**;..\..\scripts\vscode\package.py;..\..\LICENSE;..\..\assets\icon.png;..\..\Directory.Build.props" />
   </ItemGroup>
   <Target Name="CobolVsCodeExtension" BeforeTargets="AssignTargetPaths" Inputs="@(_CobolVsCodeSource)" Outputs="@(_CobolVsCodeExtension)">
     <Exec Command="python &quot;$(MSBuildThisFileDirectory)../../scripts/vscode/package.py&quot; --version $(Version) --out &quot;@(_CobolVsCodeExtension)&quot;"

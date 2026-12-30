@@ -33,6 +33,7 @@ FILES = {
     "package.json": SOURCE / "package.json",
     "README.md": SOURCE / "README.md",
     "LICENSE.txt": REPO / "LICENSE",
+    "icon.png": REPO / "assets" / "icon.png",
     "language-configuration.json": SOURCE / "language-configuration.json",
     "syntaxes/cobol.tmLanguage.json": SOURCE / "syntaxes" / "cobol.tmLanguage.json",
 }
@@ -41,7 +42,7 @@ TIME = (1980, 1, 1, 0, 0, 0)
 
 CONTENT_TYPES = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/>\
-<Default Extension=".md" ContentType="text/markdown"/><Default Extension=".txt" ContentType="text/plain"/>\
+<Default Extension=".md" ContentType="text/markdown"/><Default Extension=".png" ContentType="image/png"/><Default Extension=".txt" ContentType="text/plain"/>\
 <Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>
 """
 
@@ -85,6 +86,7 @@ def manifest(package: dict[str, Any], preview: bool) -> str:
 {listed}
     </Properties>
     <License>extension/LICENSE.txt</License>
+    <Icon>extension/{package['icon']}</Icon>
   </Metadata>
   <Installation>
     <InstallationTarget Id="Microsoft.VisualStudio.Code"/>
@@ -94,6 +96,7 @@ def manifest(package: dict[str, Any], preview: bool) -> str:
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true" />
     <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/{package['icon']}" Addressable="true" />
   </Assets>
 </PackageManifest>
 """
@@ -106,18 +109,18 @@ def write(out: Path, product: str) -> None:
         raise SystemExit(f"package.py: FILES does not list {', '.join(sorted(p.relative_to(SOURCE).as_posix() for p in unlisted))}")
     package = json.loads(FILES["package.json"].read_text(encoding="utf-8"))
     package["version"] = version
-    entries = {"extension.vsixmanifest": manifest(package, preview), "[Content_Types].xml": CONTENT_TYPES}
+    entries = {"extension.vsixmanifest": manifest(package, preview).encode("utf-8"), "[Content_Types].xml": CONTENT_TYPES.encode("utf-8")}
     for name, path in FILES.items():
-        entries[f"extension/{name}"] = path.read_text(encoding="utf-8")
-    entries["extension/package.json"] = json.dumps(package, indent=2, ensure_ascii=False) + "\n"
+        entries[f"extension/{name}"] = path.read_bytes()
+    entries["extension/package.json"] = (json.dumps(package, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
     packed = io.BytesIO()
     with zipfile.ZipFile(packed, "w", compression=zipfile.ZIP_STORED) as z:
-        for name, text in entries.items():
+        for name, data in entries.items():
             info = zipfile.ZipInfo(name, date_time=TIME)
             info.create_system = 3   # the platform the script runs on otherwise
             info.external_attr = 0o100644 << 16
-            z.writestr(info, text.encode("utf-8"))
+            z.writestr(info, data)
     put(out, packed.getvalue())
 
 

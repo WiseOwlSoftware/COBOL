@@ -42,8 +42,8 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
     [Fact]
     public void ThePackage_HoldsTheExtension_OfTheCompilersVersion_AndNoProgram()
     {
-        Assert.Equal(["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.txt", "extension/README.md", "extension/language-configuration.json",
-            "extension/package.json", GrammarPath], Package.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["[Content_Types].xml", "extension.vsixmanifest", "extension/LICENSE.txt", "extension/README.md", "extension/icon.png",
+            "extension/language-configuration.json", "extension/package.json", GrammarPath], Package.Keys.Order(StringComparer.Ordinal));
         var package = JsonDocument.Parse(Package["extension/package.json"]).RootElement;
         string version = package.GetProperty("version").GetString()!;
         string compiler = System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(VsCodeCommand).Assembly.Location).ProductVersion!;
@@ -58,6 +58,7 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         Assert.False(package.TryGetProperty("main", out _) || package.TryGetProperty("browser", out _), "the extension is declarative");
         Assert.Contains($"Id=\"wiseowl-cobol\" Version=\"{version}\" Publisher=\"wiseowlsoftware\"", Package["extension.vsixmanifest"], StringComparison.Ordinal);
         Assert.Contains("Apache License", Package["extension/LICENSE.txt"], StringComparison.Ordinal);
+        Assert.Contains("extension/" + package.GetProperty("icon").GetString(), Package.Keys);
 
         // Every file package.json names is in the package, and the language it declares is the one the grammar is for.
         var contributes = package.GetProperty("contributes");
