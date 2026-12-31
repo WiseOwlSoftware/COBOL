@@ -81,5 +81,8 @@ internal sealed class RunUnitPageMedium : IPageMedium
     public void Sync() => Through.Sync();
 
     /// <inheritdoc/>
+    public void SyncName() => Through.SyncName();
+
+    /// <inheritdoc/>
     public void SetLength(long bytes) => Through.SetLength(bytes);
 }

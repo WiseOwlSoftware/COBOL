@@ -89,7 +89,7 @@ internal sealed record McsMeta(byte[] Identity, ulong NextSerial, byte[] Definit
 /// and each tag is one table. Keys are big-endian, names are UTF-8, a queue path is its level names each followed by the byte 0x01, and a serial is the 8-byte big-endian
 /// value of <see cref="Meta"/>'s next serial. A node's own messages (path, 0x00, serial) sort before its children's (path, a name, 0x01, ...), children sort by name and
 /// serials first in, first out, so the next message of a designated structure is the first <c>QueueMessages</c> key at or after the structure's prefix: one seek
-/// (E.5.5.3 and E.5.5.4 are the tree's own order). The tree is edited in memory for one statement; <see cref="StatementLanding.Complete"/> lands it.
+/// (E.5.5.3 and E.5.5.4 are the tree's own order). The rows one statement changes are kept here and read before the tree's; <see cref="AddTo"/> hands them over as the statement's edits.
 /// Every read or write the store refuses is an <see cref="McsRefusalException"/>.
 /// </summary>
 internal sealed class McsTables(BTree tree)
@@ -101,8 +101,25 @@ internal sealed class McsTables(BTree tree)
     private McsMeta? _meta;
     private bool _metaLoaded, _metaChanged;
 
-    /// <summary>The tree this statement edits.</summary>
-    internal BTree Tree => tree;
+    /// <summary>A row this statement changed; no value: it goes.</summary>
+    private readonly record struct Row(byte[] Key, byte[]? Value);
+
+    private readonly SortedSet<Row> _changed = new(Comparer<Row>.Create(static (x, y) => x.Key.AsSpan().SequenceCompareTo(y.Key)));
+
+    /// <summary>Whether this statement changed a row.</summary>
+    internal bool HasPendingChanges => _changed.Count > 0;
+
+    /// <summary>The rows this statement changed, as edits of the store.</summary>
+    internal void AddTo(StatementEdits edits)
+    {
+        foreach (var (key, value) in _changed)
+            if (value is not null) edits.Put(TreeId.Prime, key, value);
+            else
+            {
+                Check(tree.Holds(key, out bool there));
+                if (there) edits.Delete(TreeId.Prime, key);
+            }
+    }
 
     /// <summary>The run units whose bells this statement owes a ring: those that wait on a queue or terminal it gave a message, or deleted.</summary>
     internal IReadOnlyList<McsWait> Rung => _rung;
@@ -145,25 +162,44 @@ internal sealed class McsTables(BTree tree)
 
     private byte[]? Get(byte[] key)
     {
+        if (_changed.TryGetValue(new Row(key, null), out var row)) return row.Value;
         Check(tree.TryGet(key, out var value));
         return value;
     }
 
-    private void Put(byte[] key, byte[] value) => Check(tree.Put(key, value));
+    private void Put(byte[] key, byte[] value) => Change(new Row(key, value));
 
-    private void Delete(byte[] key) => Check(tree.Delete(key, out _));
+    private void Delete(byte[] key) => Change(new Row(key, null));
+
+    private void Change(Row row)
+    {
+        _changed.Remove(row);   // the comparison is the key's
+        _changed.Add(row);
+    }
 
     /// <summary>Every row whose key starts with <paramref name="prefix"/>, in key order, read before the caller changes any.</summary>
     private List<(byte[] Key, byte[] Value)> Scan(byte[] prefix, int limit = int.MaxValue)
     {
         var rows = new List<(byte[], byte[])>();
         Check(tree.Seek(prefix, SeekRelation.GreaterOrEqual, out var cursor));
-        while (rows.Count < limit && cursor.HasCurrent && cursor.Key.AsSpan().StartsWith(prefix))
+        byte[] end = [.. prefix];
+        end[^1]++;   // no prefix ends in 0xFF: it ends in a tag, a path's end or a name's UTF-8
+        using var changed = _changed.GetViewBetween(new Row(prefix, null), new Row(end, null)).GetEnumerator();
+        bool more = changed.MoveNext();
+        while (rows.Count < limit)
         {
-            byte[] key = cursor.Key;
-            Check(cursor.ReadValue(out var value));
-            rows.Add((key, value));
-            Check(cursor.Next());
+            bool stored = cursor.HasCurrent && cursor.Key.AsSpan().StartsWith(prefix);
+            more = more && changed.Current.Key.AsSpan().StartsWith(prefix);
+            if (!stored && !more) break;
+            int order = !stored ? 1 : !more ? -1 : cursor.Key.AsSpan().SequenceCompareTo(changed.Current.Key);
+            if (order < 0)
+            {
+                Check(cursor.ReadValue(out var value));
+                rows.Add((cursor.Key, value));
+            }
+            else if (changed.Current.Value is { } value) rows.Add((changed.Current.Key, value));
+            if (order <= 0) Check(cursor.Next());
+            if (order >= 0) more = changed.MoveNext();
         }
         return rows;
     }

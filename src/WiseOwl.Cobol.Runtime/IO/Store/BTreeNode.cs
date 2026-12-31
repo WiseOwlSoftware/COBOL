@@ -12,11 +12,11 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="OverflowReferenceBytes"/> bytes: the chain's head POINTER and the value's total length. The entries are packed
 /// and the bytes after the last are zero.</para>
 /// <para><b>An entry is never taken out of the page.</b> A read of a page finds where the entries start and copies nothing, an
-/// edit moves the bytes after the entry it changes, and a flush adds the header: a statement that changes one entry
-/// of a node costs a copy of one page, and not an array for every key and value in it.</para>
-/// <para>A node that carries a page is never changed again. A node read from a page or flushed carries that page; an edit
-/// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the flush writes
-/// it (<see cref="Dirty"/>). So one node can serve every walk that reads its page and generation (the page cache's
+/// edit moves the bytes after the entry it changes, and a checkpoint adds the header: the first change of a node since
+/// a checkpoint costs a copy of one page, and not an array for every key and value in it.</para>
+/// <para>A node that carries a page is never changed again. A node read from a page or written by a checkpoint carries that page; an edit
+/// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the next checkpoint
+/// is made (<see cref="Dirty"/>). So one node can serve every walk that reads its page and generation (the page cache's
 /// decoded form), and its bytes stay inside the store: a read hands its caller a copy (<see cref="BTree.TryGet(ReadOnlySpan{byte}, out byte[])"/>,
 /// <see cref="BTreeCursor.Key"/>, <see cref="BTreeCursor.ReadValue"/>).</para></summary>
 internal sealed class BTreeNode
@@ -70,13 +70,13 @@ internal sealed class BTreeNode
     /// <summary>How many children an internal node has.</summary>
     public int ChildCount => Count + 1;
 
-    /// <summary>The page this node was read from or flushed to; <see cref="PagePointer.None"/> while the edit owns it.</summary>
-    public PagePointer Page;
+    /// <summary>The page this node was read from or a checkpoint wrote it to; <see cref="PagePointer.None"/> while edits own it.</summary>
+    public PagePointer Page { get; private set; }
 
     /// <summary>The tree's high-water marks when this node is the root; zeros on every other node.</summary>
     public TreeMarks Marks;
 
-    /// <summary>Whether the pending edit created or copied this node (it has no page yet, and only the edit changes it).</summary>
+    /// <summary>Whether an edit made or copied this node since the last checkpoint: it has no page, and edits change it in place.</summary>
     public bool Dirty => Page.IsNone;
 
     /// <summary>The bytes the node's entries take in a page body.</summary>
@@ -135,7 +135,7 @@ internal sealed class BTreeNode
         {
             if (at + LeafEntryHeaderBytes > PageHeader.PageSize) return null;
             int keyLength = node.KeyLength(at);
-            if (keyLength > BTree.MaxKeyBytes) return null;
+            if (keyLength > BTree.MaxStoredKeyBytes) return null;
             if (leaf)
             {
                 uint word = BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(at + 2));
@@ -162,9 +162,6 @@ internal sealed class BTreeNode
             Marks = Marks, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
         };
     }
-
-    /// <summary>This node, on its page, with every child in memory (<see cref="ResidentTree"/>).</summary>
-    public BTreeNode WithChildren(BTreeNode[] children) => new(IsLeaf, _page, _starts, Count) { Marks = Marks, Page = Page, _nodes = children };
 
     /// <summary>Add <paramref name="key"/> with <paramref name="value"/> as leaf entry <paramref name="index"/>.</summary>
     public void InsertEntry(int index, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value)
@@ -205,12 +202,12 @@ internal sealed class BTreeNode
     /// <summary>Whether a value of the leaf waits for its overflow chain.</summary>
     public bool HasPending => _pending is not null;
 
-    /// <summary>The chain the flush wrote for the pending value of leaf entry <paramref name="index"/>.</summary>
-    public void SetOverflow(int index, PagePointer head)
-    {
-        head.Write(_page.AsSpan(ValueAt(index)));
-        _pending![index] = null;
-    }
+    /// <summary>The chain a checkpoint makes for the pending value of leaf entry <paramref name="index"/> starts at <paramref name="head"/>. The value is still pending until the
+    /// checkpoint is made.</summary>
+    public void SetOverflow(int index, PagePointer head) => head.Write(_page.AsSpan(ValueAt(index)));
+
+    /// <summary>The page a checkpoint gives child <paramref name="index"/>, which is still in memory until the checkpoint is made.</summary>
+    public void SetPointer(int index, PagePointer page) => page.Write(_page.AsSpan(PointerAt(index)));
 
     /// <summary>Whether a child of the internal node is in memory.</summary>
     public bool HasNodes => _nodes is not null;
@@ -328,15 +325,19 @@ internal sealed class BTreeNode
         if (right is not null) Array.Copy(right, 0, beside, own, count);
     }
 
-    /// <summary>The page the flush writes, everything in place but the header. The node is not changed after this.</summary>
+    /// <summary>The page a checkpoint writes, everything in place but the header.</summary>
     public byte[] PageToWrite()
     {
         if (End > PageHeader.PageSize) throw new InvalidOperationException($"a page body holds {PageHeader.BodyBytes} bytes, not {Bytes}");
         if (_page.Length > PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
-        _pending = null;
         return _page;
     }
 
-    /// <summary>Let go of the children in memory: the tree reads them from their pages again.</summary>
-    public void ForgetChildren() => _nodes = null;
+    /// <summary>The checkpoint that wrote this node to <paramref name="page"/> is made: the node is that page from now on and is not changed again. Its children and its values
+    /// are read from their pages.</summary>
+    public void Settle(PagePointer page)
+    {
+        Page = page;
+        (_nodes, _pending) = (null, null);
+    }
 }

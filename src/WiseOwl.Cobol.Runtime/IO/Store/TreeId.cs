@@ -20,6 +20,9 @@ internal static class TreeId
     /// <summary>What the open transactions hold.</summary>
     public const byte Holdings = 252;
 
+    /// <summary>One more than the highest number.</summary>
+    public const int Count = Holdings + 1;
+
     /// <summary>The tree of alternate key <paramref name="index"/> (0: the first).</summary>
     public static byte Alternate(int index) => checked((byte)(index + 1));
 }

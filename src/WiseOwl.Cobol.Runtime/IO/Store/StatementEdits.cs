@@ -54,8 +54,8 @@ internal sealed class StatementEdits
 
     private Span<byte> Add(byte tree, byte operation, ReadOnlySpan<byte> key, int valueBytes)
     {
-        if (key.Length > BTree.MaxKeyBytes)
-            throw new ArgumentException($"a key holds at most {BTree.MaxKeyBytes} bytes, not {key.Length}; the OPEN refuses the declaration first", nameof(key));
+        if (key.Length > BTree.MaxStoredKeyBytes)
+            throw new ArgumentException($"a key holds at most {BTree.MaxStoredKeyBytes} bytes, not {key.Length}; the OPEN refuses the declaration first", nameof(key));
         int end = checked(_end + EditHeaderBytes + key.Length + valueBytes);
         Grow(end);
         var at = _bytes.AsSpan(_end);

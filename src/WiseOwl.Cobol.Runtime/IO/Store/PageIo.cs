@@ -10,18 +10,14 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal sealed class PageIo(IPageMedium medium, int cachePages)
 {
     private readonly PageCache _cache = new(cachePages);
-    private long _reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths;
-    private int _cacheEpoch;
+    private long _reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls;
 
     /// <summary>What the last refused write answers at a changing statement: the boundary when the host said the file
     /// cannot grow further, else '30'.</summary>
     public StoreStatus LastRefusal { get; private set; } = StoreStatus.PermanentError;
 
     /// <summary>The page I/O performed so far.</summary>
-    public IoCounters Counters => new(_reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths);
-
-    /// <summary>One more each time the store adopted page 2 from another run unit and dropped its page cache.</summary>
-    public int CacheEpoch => _cacheEpoch;
+    public IoCounters Counters => new(_reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls);
 
     /// <summary>A refusal of the medium: what every operation of the store answers as '30' (or the boundary) rather than
     /// letting it escape.</summary>
@@ -66,22 +62,17 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         catch (Exception e) when (IsRefusal(e)) { return false; }
     }
 
-    /// <summary>Write page <paramref name="page"/>; false when the medium refused, <see cref="LastRefusal"/> then saying how.
-    /// A page past the meta pages this store wrote is the page it reads, so it enters the cache.</summary>
+    /// <summary>Write page <paramref name="page"/>, a meta; false when the medium refused, <see cref="LastRefusal"/> then saying how.</summary>
     public bool TryWrite(uint page, byte[] bytes)
     {
         try
         {
             medium.Write(page, bytes);
             _writes++;
-            if (page >= MetaPage.MetaPages) _cache.Put(page, bytes);   // a page this store wrote is the page it reads
+            _writeCalls++;
             return true;
         }
-        catch (Exception e) when (IsRefusal(e))
-        {
-            LastRefusal = e is MediumSizeLimitException ? StoreStatus.Boundary : StoreStatus.PermanentError;
-            return false;
-        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
     }
 
     /// <summary>Say that a changing statement is refused with <paramref name="status"/> (<see cref="LastRefusal"/>); false.</summary>
@@ -136,36 +127,50 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     /// <summary>Count <paramref name="bytes"/> stored through a view.</summary>
     public void CountStored(int bytes) => _logBytes += bytes;
 
-    /// <summary>Page 2 as this store last read or wrote it, and what it says. Another run unit may have written it since, so it is only what the bytes
-    /// of the next read are compared with (<see cref="TryReadWork"/>).</summary>
-    private byte[] _workPage = [];
-    private MetaPage? _work;
-
-    /// <summary>The page the next read of page 2 is made into.</summary>
-    private byte[] _workBuffer = new byte[PageHeader.PageSize];
-
-    /// <summary>Read page 2 from the medium into <paramref name="work"/> (null: it does not validate); false when the medium refused. Page 2 is read at
-    /// every statement's entry and is mostly what this store wrote there last. The bytes that are the same say the same, so they are not decoded again.</summary>
-    public bool TryReadWork(out MetaPage? work)
+    /// <summary>Read the meta pages and how long the file is, with one read; false when the medium refused.</summary>
+    public bool TryReadMetas(out MetaSlots slots)
     {
-        work = null;
-        if (!TryReadRaw(MetaPage.WorkSlot, _workBuffer)) return false;
-        if (!_workBuffer.AsSpan().SequenceEqual(_workPage))
+        slots = null!;
+        if (!TryLength(out long length)) return false;
+        var pages = new byte[MetaSlots.PagesRead * PageHeader.PageSize];
+        try
         {
-            _work = MetaPage.Decode(_workBuffer, MetaPage.WorkSlot);
-            (_workPage, _workBuffer) = (_workBuffer, new byte[PageHeader.PageSize]);
+            medium.ReadAt(0, pages);
+            _reads++;
         }
-        work = _work;
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+        slots = MetaSlots.Of(pages, length);
         return true;
     }
 
-    /// <summary>Write <paramref name="work"/> as page 2; false when the medium refused (<see cref="TryWrite"/>).</summary>
-    public bool TryWriteWork(MetaPage work)
+    /// <summary>Write <paramref name="pages"/>, neighbours from <paramref name="first"/> on, with one call; false when the medium refused.</summary>
+    public bool TryWriteRun(uint first, IReadOnlyList<byte[]> pages)
     {
-        var page = work.Encode(MetaPage.WorkSlot);
-        if (!TryWrite(MetaPage.WorkSlot, page)) return false;
-        (_workPage, _work) = (page, work);
-        return true;
+        try
+        {
+            medium.WriteRun(first, pages);
+            _writes += pages.Count;
+            _writeCalls++;
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+    }
+
+    /// <summary>Hold <paramref name="page"/>, which a checkpoint of this store wrote, in the cache, as the node <paramref name="node"/> when it is one.</summary>
+    public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.Put(number, page).Node = node;
+
+    /// <summary>The most pages the cache holds.</summary>
+    public int CachePages => _cache.Capacity;
+
+    /// <summary>Make the file's name durable (<see cref="IPageMedium.SyncName"/>); false when the host refused.</summary>
+    public bool TrySyncName()
+    {
+        try
+        {
+            medium.SyncName();
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
     }
 
     /// <summary>Sync the medium; false when it refused.</summary>
@@ -199,6 +204,10 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         return check;
     }
 
+    /// <summary>What <see cref="Read"/> answers for a page read once, around the cache.</summary>
+    public PageCheck ReadAround(PagePointer pointer, Span<byte> page) =>
+        TryReadRaw(pointer.Page, page) ? PageHeader.Check(page, pointer.Page, pointer.Generation) : PageCheck.Unreadable;
+
     /// <summary>Read a tree node through a stamped pointer: what <see cref="Read"/> would
     /// answer, and on <see cref="PageCheck.Whole"/> the node the page decodes to (<see cref="BTreeNode.Decode"/>; null
     /// for a body that is not a node: damage). The node is decoded once per cached page and generation and served from the
@@ -227,32 +236,10 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         _cache.Get(pointer.Page) is { } cached && PageHeader.Decode(cached.Bytes) is var head
             && head.Self == pointer.Page && head.Generation == pointer.Generation ? cached : null;
 
-    /// <summary>Forget every cached page (when page 2 is adopted from another run unit; also the cold-cache
-    /// seam of the performance witnesses).</summary>
-    public void DropCache()
-    {
-        _cache.Clear();
-        _cacheEpoch++;
-    }
+    /// <summary>Forget every cached page: the cold-cache seam of the performance witnesses.</summary>
+    public void DropCache() => _cache.Clear();
 
     /// <summary>Raise the page cache's capacity to at least <paramref name="pages"/>: the input-output areas of a
     /// connector attached with a RESERVE clause (§2023:12.4.5.14.3 GR1).</summary>
     public void ReserveCache(int pages) => _cache.Reserve(pages);
-
-    /// <summary><see cref="MetaSlots.HoldsWorkAbove"/> of this medium; true when it refuses to say how long it is.</summary>
-    public bool HoldsWorkAbove(ulong generation) =>
-        !TryLength(out long length) || MetaSlots.HoldsWorkAbove(generation, length, TryReadRaw);
-
-    /// <summary>Read both committed meta slots (decoded; null for a slot that does not validate); false when the medium
-    /// refused a read.</summary>
-    public bool TryReadSlots(out MetaPage? a, out MetaPage? b)
-    {
-        a = b = null;
-        var page = new byte[PageHeader.PageSize];
-        if (!TryReadRaw(MetaPage.SlotA, page)) return false;
-        a = MetaPage.Decode(page, MetaPage.SlotA);
-        if (!TryReadRaw(MetaPage.SlotB, page)) return false;
-        b = MetaPage.Decode(page, MetaPage.SlotB);
-        return true;
-    }
 }

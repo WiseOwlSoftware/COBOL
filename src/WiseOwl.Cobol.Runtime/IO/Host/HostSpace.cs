@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Interop;
 
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
-/// <summary>What the host is asked about the place of an open file: room for more of it, what a store through a mapping of it can meet, its sync, and the start of the machine.</summary>
+/// <summary>What the host is asked about the place of an open file: room for more of it, what a store through a mapping of it can meet, and its sync.</summary>
 internal static class HostSpace
 {
     /// <summary>Make <paramref name="file"/> <paramref name="length"/> bytes long with every byte's room taken on the disk, so that no later write inside the length
@@ -65,7 +65,9 @@ internal static class HostSpace
         SafeOnceWritten,
     }
 
-    /// <summary>What a store through a mapping of <paramref name="file"/> can meet. The file systems it is safe on are listed; one that is not is unsafe.</summary>
+    /// <summary>What a store through a mapping of <paramref name="file"/> can meet. The file systems it is safe on are listed, each tried with a second
+    /// process on the file; one that is not is unsafe. A mount of another machine's files is not among them for another reason too: there a mapping can stay as it was
+    /// while another process writes, and a run unit that read the log through one would miss the other's records and write over them.</summary>
     public static MappedWrites WritesThroughMapping(SafeFileHandle file) =>
         OperatingSystem.IsWindows() ? OnWindows(file) : HostAbi.IsLinux64 ? OnLinux(file) : MappedWrites.Unsafe;
 
@@ -105,6 +107,7 @@ internal static class HostSpace
     {
         0x0000EF53 => MappedWrites.Safe,              // EXT4_SUPER_MAGIC, and ext2 and ext3
         0x01021994 => MappedWrites.Safe,              // TMPFS_MAGIC
+        0xF2F52010 => MappedWrites.Safe,              // F2FS_SUPER_MAGIC
         0x58465342 => MappedWrites.SafeOnceWritten,   // XFS_SUPER_MAGIC
         _ => MappedWrites.Unsafe,
     };
@@ -132,35 +135,14 @@ internal static class HostSpace
         finally { if (added) file.DangerousRelease(); }
     }
 
+    /// <summary>Make the entry of <paramref name="file"/> in its directory durable (<see cref="HostFile.SyncDirectory"/>); nothing where the sync of the file does it.</summary>
+    public static void SyncName(SafeFileHandle file)
+    {
+        if (!HostAbi.IsLinux64) return;
+        if (Path.GetDirectoryName(File.ResolveLinkTarget($"/proc/self/fd/{file.DangerousGetHandle()}", returnFinalTarget: false)?.FullName) is { Length: > 0 } directory)
+            HostFile.SyncDirectory(directory);
+    }
+
     private const int EROFS = 30;
     private const int ENOTSUP = EOPNOTSUPP;
-
-    /// <summary>A value that is another one after every start of this machine and the same until then: what was handed to the operating environment since is still
-    /// there, written to the disk or not. All zero when the host does not say.</summary>
-    public static Guid Boot { get; } = ReadBoot();
-
-    private static Guid ReadBoot()
-    {
-        try
-        {
-            if (OperatingSystem.IsLinux()) return Guid.TryParse(File.ReadAllText("/proc/sys/kernel/random/boot_id").AsSpan().Trim(), out var id) ? id : Guid.Empty;
-            if (!OperatingSystem.IsWindows()) return Guid.Empty;
-            // The time of the start moves when the clock is set, by what the bias then holds.
-            if (NtDll.NtQuerySystemInformation(NtDll.SystemTimeOfDayInformation, out var time, Unsafe.SizeOf<NtDll.TimeOfDayInformation>(), out _) != 0 || time.BootTime == 0)
-                return Guid.Empty;
-            Span<byte> bytes = stackalloc byte[16];
-            BitConverter.TryWriteBytes(bytes, time.BootTime - (long)time.BootTimeBias);
-            BitConverter.TryWriteBytes(bytes[8..], Machine());
-            return new Guid(bytes);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or DllNotFoundException or EntryPointNotFoundException) { return Guid.Empty; }
-    }
-
-    /// <summary>This machine, as a number: two machines can have started at the same time.</summary>
-    private static ulong Machine()
-    {
-        ulong hash = 14695981039346656037;
-        foreach (char c in Environment.MachineName) hash = (hash ^ c) * 1099511628211;
-        return hash;
-    }
 }

@@ -40,11 +40,14 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
         }
     }
 
-    /// <summary>Whether the statements through this handle must be serialized against another run unit's, every one of them
-    /// coherent, inside the store mutex, starting from the file as it is now: every share mode that admits any other run unit's
-    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>), since the engine writes at every statement and the INPUT reader §2023:9.1.15 GR2 admits
-    /// beside a READ ONLY writer would otherwise meet a half-written path. Only SHARING WITH NO OTHER runs without the mutex.</summary>
+    /// <summary>Whether what is done through this handle with the file as a whole, an OPEN, a CLOSE, a COMMIT, is done under the store mutex: every share mode that admits any other run unit's
+    /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>).</summary>
     internal bool Coherent => HostFile.AdmitsAnotherRunUnit(Share);
+
+    /// <summary>Whether a statement through this handle runs under the store mutex and begins with what other run units wrote. One that may change the file does whenever another run unit can have it
+    /// open (<see cref="Coherent"/>): the INPUT reader §2023:9.1.15 GR2 admits beside a READ ONLY writer would otherwise meet half a statement. One that only reads
+    /// does when another run unit can write (<see cref="HostFile.AdmitsAnotherWriter"/>): a file nobody writes is as the OPEN found it.</summary>
+    internal bool EntersStatements => Regions.Writable ? Coherent : HostFile.AdmitsAnotherWriter(Share);
 
     /// <summary>Give the handle up: the region endpoint first, every byte it holds unlocked while the handle is still open,
     /// then the handle, closed whatever the endpoint's disposal throws.</summary>

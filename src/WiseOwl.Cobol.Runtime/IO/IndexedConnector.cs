@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the prime tree (the prime key's channel bytes → the record's frame) and one composite
 /// tree per alternate key ((the key's bytes, the record's release ordinal under it) → the prime key), each under the key
 /// order its collating sequence selects (<see cref="IndexedKeyOrders"/>), in <see cref="IndexedStore"/>. A record is n +
-/// 1 entries; every statement reads the pages it touches and writes the pages it changes, then page 2, so a READ by key
+/// 1 entries; every statement that changes one is one record of the file's statement log, so a READ by key
 /// is a seek, READ NEXT a cursor step and START a seek under the partial key, with no per-call sort or whole-file scan.
 /// The statuses and their order are this connector's (docs/conformance DOC-A.1-104).</para>
 /// <para>The duplicate order is each key's release ordinal (§2023:14.9.30.4 GR26, §2023:14.9.51.4 GR40, §2023:14.9.35.4 GR24):
@@ -66,10 +66,10 @@ internal sealed class IndexedConnector : KeyedConnector
     private byte[]?[] _suppress = [];
 
     /// <summary>The key-index spelling of the prime record KEY: <c>_alts</c> is indexed from 0, so the prime key
-    /// is the one index below it, the same value as <see cref="TreeChange.PrimeRoot"/>, the prime tree's.
+    /// is the one index below it, the same value as <see cref="PrimeKey"/>, the prime tree's.
     /// Every key-index parameter on this connector reads it, and it is what §2023:14.9.27.4 GR14 and §2023:14.9.41.4 GR18/GR19
     /// mean by "the prime record key" / "the primary key".</summary>
-    private const int PrimeKey = TreeChange.PrimeRoot;
+    private const int PrimeKey = IndexedStore.PrimeKey;
 
     private int _refKey = PrimeKey;      // key of reference: PrimeKey, or i = i-th alternate (§2023:14.9.30.4 GR30/GR31)
     private byte[] _fpiKey = [];         // The file position indicator: a key value (§2023:14.9.41.4 GR17e.1; §2023:9.1.11)
@@ -98,7 +98,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // collating sequence's, so the key a statement names the record by may be another image of the same key), the one
         // a READ locked it under (FindRandom); no record by that key (or a torn page, which the statement's own body then
         // answers '30') names the record by the statement's own image.
-        return KeyBytes(named) is { } key && _st.Get(_orders, key, out var stored, out _) == StoreStatus.Ok && stored is not null
+        return KeyBytes(named) is { } key && _st.Get(key, out var stored, out _) == StoreStatus.Ok && stored is not null
             ? Identity(stored)
             : named;
     }
@@ -298,10 +298,10 @@ internal sealed class IndexedConnector : KeyedConnector
     /// the file they restore (<see cref="IndexedStore.Restoring"/>), because a CLOSE under commit control hands this factory to the
     /// state it keeps (<c>KeptFile.Restoring</c>), and a ROLLBACK of that state runs after the connector has been displaced or
     /// associated with another file.</remarks>
-    private protected override RestoringTreesFactory Restoring => IndexedStore.Restoring(_orders, AlternateEntries);
+    private protected override RestoreRecord Restoring => IndexedStore.Restoring(AlternateEntries);
 
     /// <inheritdoc/>
-    private protected override IKeyOrder HoldingsOrder => new HoldingsKeyOrder(_orders.Prime, _orders.Alternates);
+    private protected override StoreOrders Orders => new(_orders.Prime, _orders.Trees, new HoldingsKeyOrder(_orders.Prime, _orders.Alternates));
 
     /// <inheritdoc/>
     private protected override byte[]? IdentityOf(string recordId) => recordId.Length == 0 ? null : KeyBytes(recordId);
@@ -373,7 +373,7 @@ internal sealed class IndexedConnector : KeyedConnector
     private protected override string? Opened(FileOpenMode mode)
     {
         if (mode is not FileOpenMode.Extend) return null;
-        if (_st.Edge(PrimeKey, _orders, last: true, out var cursor) != StoreStatus.Ok) return FileStatusCode.PermanentError;
+        if (_st.Edge(PrimeKey, last: true, out var cursor) != StoreStatus.Ok) return FileStatusCode.PermanentError;
         if (cursor is { HasCurrent: true }) _lastWrittenPrime = cursor.Key;   // §2023:14.9.51.4 GR38: highest existing
         return null;
     }
@@ -443,7 +443,7 @@ internal sealed class IndexedConnector : KeyedConnector
             if (status != StoreStatus.Ok) return status;
             byte[] prime = keyIndex < 0 ? entry : value;
             byte[]? frame = value;
-            if (keyIndex >= 0 && (status = _st.Get(_orders, prime, out frame)) != StoreStatus.Ok) return status;
+            if (keyIndex >= 0 && (status = _st.Get(prime, out frame)) != StoreStatus.Ok) return status;
             if (frame is not null)
             {
                 if (Decoded(frame) is not { } record) return StoreStatus.PermanentError;
@@ -515,20 +515,20 @@ internal sealed class IndexedConnector : KeyedConnector
             // §2023:14.9.27.4 GR14: OPEN INPUT/I-O positions the FPI at the lowest record in the key of reference's
             // collating sequence, so the first READ NEXT yields it. The tree's first entry is the lowest under its
             // order, whatever weight the sequence gives the pad SPACE.
-            status = _st.Edge(_refKey, _orders, last: false, out cursor);
+            status = _st.Edge(_refKey, last: false, out cursor);
         else if (afterOpenPrevious)
         {
             // §2002:14.8.29.3 GR18c.2 with §2002:14.8.26.3 GR12: the FPI is the lowest-ordinal key, and PREVIOUS
             // selects the last record whose key is less than or equal to it. A value holding a character with no byte
             // image has no stored key to equal, so no record qualifies.
             if (LowestKey() is not { } lowest) return StoreStatus.Ok;
-            status = _st.Seek(_refKey, _orders, lowest, SeekRelation.LessOrEqual, prefix: false, out cursor);
+            status = _st.Seek(_refKey, lowest, SeekRelation.LessOrEqual, prefix: false, out cursor);
         }
         else if (_positioner != 'R')
-            status = _st.Seek(_refKey, _orders, _fpiKey, previous ? SeekRelation.LessOrEqual : SeekRelation.GreaterOrEqual,
+            status = _st.Seek(_refKey, _fpiKey, previous ? SeekRelation.LessOrEqual : SeekRelation.GreaterOrEqual,
                 prefix: composite, out cursor);
         else
-            status = _st.Seek(_refKey, _orders, composite ? CompositeKeyOrder.Compose(_fpiKey, _readOrdinal) : _fpiKey,
+            status = _st.Seek(_refKey, composite ? CompositeKeyOrder.Compose(_fpiKey, _readOrdinal) : _fpiKey,
                 previous ? SeekRelation.LessThan : SeekRelation.GreaterThan, prefix: false, out cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
         if ((status = Resolve(cursor, _refKey, forward, null, out found)) != StoreStatus.Ok || found is not { } f
@@ -587,7 +587,7 @@ internal sealed class IndexedConnector : KeyedConnector
         if (value is null) return StoreStatus.Ok;
         if (keyIndex < 0)
         {
-            var status = _st.Get(_orders, value, out var stored, out var frame);
+            var status = _st.Get(value, out var stored, out var frame);
             if (status != StoreStatus.Ok || frame is null) return status;
             if (Decoded(frame) is not { } record) return StoreStatus.PermanentError;
             // The record is named by the spelling its prime tree holds, never the one the READ asked for it by: this key is
@@ -595,7 +595,7 @@ internal sealed class IndexedConnector : KeyedConnector
             found = new Found(stored!, record, stored!, OrdinalOf(record, PrimeKey));
             return StoreStatus.Ok;
         }
-        var seek = _st.Seek(keyIndex, _orders, value, SeekRelation.Equal, prefix: true, out var cursor);
+        var seek = _st.Seek(keyIndex, value, SeekRelation.Equal, prefix: true, out var cursor);
         if (seek != StoreStatus.Ok || cursor is null) return seek;
         var order = OrderOf(keyIndex);
         return Resolve(cursor, keyIndex, forward: true, part => order.Compare(part, value) == 0, out found);
@@ -669,7 +669,7 @@ internal sealed class IndexedConnector : KeyedConnector
     private StoreStatus NextRecordDuplicatesKey(int keyIndex, Found found, out bool duplicateFollows)
     {
         duplicateFollows = false;
-        var status = _st.Seek(keyIndex, _orders, CompositeKeyOrder.Compose(found.KeyPart, found.Ordinal),
+        var status = _st.Seek(keyIndex, CompositeKeyOrder.Compose(found.KeyPart, found.Ordinal),
             SeekRelation.GreaterThan, prefix: false, out var cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
         var order = OrderOf(keyIndex);
@@ -687,7 +687,7 @@ internal sealed class IndexedConnector : KeyedConnector
     private StoreStatus Duplicates(int keyIndex, byte[] value, byte[]? self, out bool exists)
     {
         exists = false;
-        var status = _st.Seek(keyIndex, _orders, value, SeekRelation.Equal, prefix: true, out var cursor);
+        var status = _st.Seek(keyIndex, value, SeekRelation.Equal, prefix: true, out var cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
         var order = OrderOf(keyIndex);
         while (true)
@@ -757,7 +757,7 @@ internal sealed class IndexedConnector : KeyedConnector
         if (KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         if (sequentialRelease && _lastWrittenPrime is { } lastPrime && _orders.Prime.Compare(prime, lastPrime) <= 0)
             return Status = FileStatusCode.SequenceError;                  // '21' GR38/GR42a
-        if (_st.Get(_orders, prime, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
+        if (_st.Get(prime, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (present is not null) return Status = FileStatusCode.DuplicateKey;   // '22' GR36/GR42b
         bool duplicateAlt = false;
         var alternates = new byte[]?[_alts.Count];
@@ -780,7 +780,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // §2023:14.9.51.4 GR40: the WRITE releases the record, so it is positioned last in the duplicate set of
         // every key at once: one fresh ordinal stamped into every slot (the prime slot doubles as the record's
         // release order in the physical file).
-        var released = _st.Release(Entered, _orders, prime,
+        var released = _st.Release(Entered, prime,
             ordinal => FrameOf(framed, ReleaseOrdinals(ordinal)), alternates, out bool done,
             TransactionFor(prime, beforeImage: null));
         if (RecordWriteFailed(released) is { } refused) return Status = refused;   // '24' §2023:14.9.51.4 GR42d / '30' §2023:9.1.13.6 GR1
@@ -829,7 +829,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // equality is collating-sequence-based per §2023:12.4.5.12.4 GR1 (the prime key's order), not ordinal.
         if (sequential && (_lastReadPrime is not { } lastPrime || _orders.Prime.Compare(prime, lastPrime) != 0))
             return Status = FileStatusCode.SequenceError;
-        if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
+        if (_st.Get(prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;                       // '23' GR23
         prime = storedPrime!;   // the record's identity is the spelling its prime tree holds (IndexedStore.Get)
         if (Decoded(frame) is not { } target) return Status = FileStatusCode.PermanentError;
@@ -869,7 +869,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // retrieval when that key is the key of reference remains unchanged") so only the keys this REWRITE
         // actually changed are re-stamped and moved; b) puts the record "last within the set of duplicate records" of
         // each of those, which one ordinal off the monotone mint does for all of them at once.
-        var replaced = _st.Replace(Entered, _orders, prime, ordinal =>
+        var replaced = _st.Replace(Entered, prime, ordinal =>
         {
             long[] ordinals = target.Ordinals is { } o ? (long[])o.Clone() : new long[_st.FrameSlots];
             foreach (var (key, _, _) in moves)
@@ -897,7 +897,7 @@ internal sealed class IndexedConnector : KeyedConnector
             : KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
         if (prime is null) return Status = FileStatusCode.RecordNotFound;
         if (Access != FileAccessMode.Sequential && KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
-        if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
+        if (_st.Get(prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
         prime = storedPrime!;   // the record's identity is the spelling its prime tree holds (IndexedStore.Get)
         if (AlternateEntries(_st.FrameSlots, frame) is not { } entries) return Status = FileStatusCode.PermanentError;
@@ -905,7 +905,7 @@ internal sealed class IndexedConnector : KeyedConnector
         // control the DELETE holds the identity (it stays held after the record is gone) and every unique value it frees.
         if (MutationGate(() => [TransactionKeys.Record(prime)], () => Delete(keyedRecordImage, areaExtents), record: () => Identity(prime)) is { } ended)
             return ended;   // '51'
-        var removed = _st.Remove(Entered, _orders, prime, entries, out bool done, TransactionFor(prime, frame,
+        var removed = _st.Remove(Entered, prime, entries, out bool done, TransactionFor(prime, frame,
             () => [.. entries.Select(e => UniqueValueHolding(e.Key, IndexedStore.Split(e.Entry).KeyPart)).OfType<byte[]>()]));
         if (Failed(removed) is { } refused) return Status = refused;       // '30' §2023:9.1.13.6 GR1, the boundary too
         return RecordProcessed(Status = done ? FileStatusCode.Success : FileStatusCode.RecordNotFound);
@@ -956,7 +956,7 @@ internal sealed class IndexedConnector : KeyedConnector
         };
         // §2023:14.9.41.4 GR17e: the comparison is the file's collating sequence over operands of equal length: the key's
         // order over the leading compareLength positions of each entry's key part.
-        if (_st.Seek(keyIndex, _orders, value, relation, prefix: true, out var cursor) != StoreStatus.Ok)
+        if (_st.Seek(keyIndex, value, relation, prefix: true, out var cursor) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);           // a torn page: '30' §2023:9.1.13.6 GR1
         if (cursor is null) return StartFail();                           // '23' - no tree, no record satisfies it
         bool forward = relation is SeekRelation.Equal or SeekRelation.GreaterThan or SeekRelation.GreaterOrEqual;
@@ -1007,7 +1007,7 @@ internal sealed class IndexedConnector : KeyedConnector
         if (StartOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);   // '47' §2023:14.9.41.4 GR1 + GR7
         if (OptionalAbsent) return StartFail();
         // GR18/GR19: "in the physical file": the prime tree, not the inherited key of reference's
-        if (_st.Edge(PrimeKey, _orders, last, out var cursor) != StoreStatus.Ok)
+        if (_st.Edge(PrimeKey, last, out var cursor) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);           // a torn page: '30' §2023:9.1.13.6 GR1
         return cursor is { HasCurrent: true } ? StartSucceeded(PrimeKey, cursor.Key) : StartFail();
     }

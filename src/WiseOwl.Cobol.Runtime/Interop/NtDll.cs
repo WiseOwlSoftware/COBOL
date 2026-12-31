@@ -59,25 +59,4 @@ internal static partial class NtDll
     [LibraryImport(Library, EntryPoint = "NtQueryVolumeInformationFile")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int NtQueryVolumeDevice(SafeFileHandle file, out IoStatusBlock status, out FsDeviceInformation information, int length, int informationClass);
-
-    /// <summary>The information class <c>SystemTimeOfDayInformation</c>.</summary>
-    internal const int SystemTimeOfDayInformation = 3;
-
-    /// <summary>SYSTEM_TIMEOFDAY_INFORMATION.</summary>
-    [StructLayout(LayoutKind.Sequential)]
-    internal struct TimeOfDayInformation
-    {
-        public long BootTime;
-        public long CurrentTime;
-        public long TimeZoneBias;
-        public uint TimeZoneId;
-        public uint Reserved;
-        public ulong BootTimeBias;
-        public ulong SleepTimeBias;
-    }
-
-    /// <summary><c>NtQuerySystemInformation</c> for the <see cref="SystemTimeOfDayInformation"/> class: zero on success.</summary>
-    [LibraryImport(Library)]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    internal static partial int NtQuerySystemInformation(int informationClass, out TimeOfDayInformation information, int length, out int returned);
 }

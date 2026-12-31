@@ -28,15 +28,15 @@ internal static class DeadOwnerSettle
     /// (<paramref name="newStore"/>, made after the handle and held by no table and no connector) adopted through it as every
     /// writable OPEN adopts, with <paramref name="cachePages"/> as its page cache's floor, under the
     /// exclusive store mutex taken through it; its dead-owner step runs with the connector's <paramref name="declared"/>
-    /// attributes, <paramref name="holdingsOrder"/> and trees (<paramref name="restoring"/>), and its promotion lands (the store's
-    /// CLOSE) so that a reader's next adoption of the committed state finds no dead transaction either. The run
-    /// unit's own store is not touched: its next coherent entry reads page 2 and adopts what the settle wrote. The handle is
+    /// attributes, <paramref name="orders"/> and trees (<paramref name="restoring"/>), and the store's
+    /// CLOSE makes the end of those transactions durable. The run
+    /// unit's own store is not touched: its next coherent entry finds what the settle wrote in the statement log. The handle is
     /// given up with the settle (<see cref="StoreHandle.Close"/>). A host that refuses it (the file is read-only to this process,
     /// or a handle with an incompatible share mode is open) throws what an OPEN's host open throws, for the caller's status. The
     /// mutex wait is the mutex's: a live writer's statement is one step and ends.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
     internal static void Settle(string hostPath, Func<KeyedStore> newStore, int cachePages, FixedFileAttributes declared,
-        IKeyOrder holdingsOrder, RestoringTreesFactory restoring)
+        StoreOrders orders, RestoreRecord restoring)
     {
         var settling = StoreHandle.Take(hostPath, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling);
         StoreStatus status;
@@ -47,9 +47,10 @@ internal static class DeadOwnerSettle
             scratch.AttachHandle(settling.Handle, writable: true, cachePages);
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {
-                var settled = scratch.Open(writable: true, coherent: true, declared, holdingsOrder);
+                var settled = scratch.Open(writable: true, coherent: true, declared, orders);
                 if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring);
                 if (settled == StoreStatus.Ok && scratch.File is { Writable: true } file) settled = file.Close();
+                scratch.DetachHandle(settling.Handle);
                 return settled;
             });
         }
