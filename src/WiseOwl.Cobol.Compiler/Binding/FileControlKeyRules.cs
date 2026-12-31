@@ -366,7 +366,7 @@ internal static class FileControlKeyRules
             (f, op) => DiagnosticArms.FileControlFormatOnSortMerge.FileDescribedSortMergeFileDescriptionEntryFile.With(f.DisplayName,
         SequentialFormatMarker(f)),
             DiagnosticCatalog.FileControlFormatOnSortMerge)
-        { Window = From2002 },
+        { Window = From2002, Relaxed = RelaxedRules.SequentialFormatOfSortFile },
 
         new("SR-12.4.5.2-11", "12.4.5.2", "ISO §2023:12.4.5.2 SR11",
             "Format 3 shall be specified only for a sequential file or a report file",

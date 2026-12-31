@@ -32,9 +32,10 @@ internal static class RelaxedTextReading
                 switch (tokens[i].Type)
                 {
                     case CobolLexer.LABEL or CobolLexer.DATA: ReadRecordsVerb(i); break;
-                    case CobolLexer.COMMA: if (SeparatesDigits(i)) tokens.RemoveAt(i--); break;
+                    case CobolLexer.COMMA: if (SeparatesOperands(i)) tokens.RemoveAt(i--); break;
                     case CobolLexer.CALL: ReadLiteralsByReference(i); break;
                     case CobolLexer.ALTERNATE: ReadAlternateKey(i); break;
+                    case CobolLexer.IDENTIFICATION when Is(i + 1, CobolLexer.DIVISION): PassToProgramId(i + 2); break;
                     case CobolLexer.PROGRAM_ID: ReadProgramName(Is(i + 1, CobolLexer.DOT) ? i + 2 : i + 1, isHeader: true); break;
                     case CobolLexer.PROGRAM when Is(i - 1, CobolLexer.END): ReadProgramName(i + 1, isHeader: false); break;
                     case CobolLexer.DOT: if (IgnoresPeriod(i)) tokens.RemoveAt(i--); break;
@@ -75,6 +76,22 @@ internal static class RelaxedTextReading
             InsertBefore(tokens[alternate + 1], CobolLexer.RECORD, "RECORD");
         }
 
+        /// <summary>The comment-entry paragraphs between the division header and the PROGRAM-ID paragraph leave the default channel.</summary>
+        private void PassToProgramId(int at)
+        {
+            if (Is(at, CobolLexer.DOT)) at++;
+            if (at >= tokens.Count || !HoldsACommentEntry(tokens[at].Type) || !edition.Relaxes(RelaxedRules.ParagraphBeforeProgramId)) return;
+            int end = tokens.FindIndex(at, static t => t.Type is CobolLexer.PROGRAM_ID or CobolLexer.DIVISION);
+            if (!Is(end, CobolLexer.PROGRAM_ID)) return;
+            Report(RelaxedRules.ParagraphBeforeProgramId, tokens[at], $"the {tokens[at].Text} paragraph stands before the PROGRAM-ID paragraph, which is the first "
+                + "paragraph of the identification division (§1985:VI.3.2)");
+            foreach (var token in tokens[at..end]) ((IWritableToken)token).Channel = TokenConstants.HiddenChannel;
+            tokens.RemoveRange(at, end - at);
+        }
+
+        private static bool HoldsACommentEntry(int type) => type is CobolLexer.AUTHOR or CobolLexer.INSTALLATION or CobolLexer.DATE_WRITTEN
+            or CobolLexer.DATE_COMPILED or CobolLexer.SECURITY or CobolLexer.REMARKS;
+
         /// <summary>A name is a word. A literal whose characters make a word stands for it; any other gives the program a word made of its letters
         /// and digits, and its characters are the external name, as in the AS phrase. A reserved word is a name here, where only a name can
         /// stand.</summary>
@@ -110,19 +127,21 @@ internal static class RelaxedTextReading
             return made.Any(char.IsAsciiLetter) ? made : "P" + made;
         }
 
-        /// <summary>Whether the comma at <paramref name="comma"/>, which touches an operand before it and a digit after it, is the separator and not a decimal
-        /// comma: no program of the source has a DECIMAL-POINT IS COMMA clause. The comma then leaves the default channel. <see cref="SeparatorRule"/> reports the
-        /// missing space except after a digit, where it takes the comma for a decimal point. In a list in parentheses every reader takes it for the separator already.</summary>
-        private bool SeparatesDigits(int comma)
+        /// <summary>Whether the comma at <paramref name="comma"/>, which no space follows, is the separator and not a decimal comma: what follows it begins with no
+        /// digit, or no program of the source has a DECIMAL-POINT IS COMMA clause. The comma then leaves the default channel. <see cref="SeparatorRule"/> reports
+        /// the missing space, except between two digits, where it takes the comma for a decimal point.</summary>
+        private bool SeparatesOperands(int comma)
         {
-            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || comma == 0 || !EndsAnOperand(tokens[comma - 1].Type)
-                || comma + 1 >= tokens.Count || tokens[comma + 1].Type is not (CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT)
-                || tokens[comma - 1].StopIndex + 1 != tokens[comma].StartIndex || tokens[comma].StopIndex + 1 != tokens[comma + 1].StartIndex
-                || (_hasDecimalComma ??= tokens.Exists(static t => t.Type == CobolLexer.DECIMAL_POINT)))
+            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || comma == 0 || comma + 1 >= tokens.Count || !EndsAnOperand(tokens[comma - 1].Type)
+                || tokens[comma - 1].StopIndex + 1 != tokens[comma].StartIndex || tokens[comma].StopIndex + 1 != tokens[comma + 1].StartIndex)
                 return false;
-            if (char.IsAsciiDigit(tokens[comma - 1].Text[^1]))
-                Report(RelaxedRules.SeparatorSpaceAfterComma, tokens[comma], $"the comma between {tokens[comma - 1].Text} and {tokens[comma + 1].Text} has no space after it, "
-                    + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
+            if (char.IsAsciiDigit(tokens[comma + 1].Text[0]))
+            {
+                if (_hasDecimalComma ??= tokens.Exists(static t => t.Type == CobolLexer.DECIMAL_POINT)) return false;
+                if (char.IsAsciiDigit(tokens[comma - 1].Text[^1]))
+                    Report(RelaxedRules.SeparatorSpaceAfterComma, tokens[comma], $"the comma between {tokens[comma - 1].Text} and {tokens[comma + 1].Text} has no space after it, "
+                        + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
+            }
             ((IWritableToken)tokens[comma]).Channel = TokenConstants.HiddenChannel;
             return true;
         }
@@ -171,8 +190,7 @@ internal static class RelaxedTextReading
 
         /// <summary>The words whose own period a second period may follow, because the first ends the paragraph header and the second its empty entry.</summary>
         private static bool HeadsAnEntryWithItsOwnPeriod(IToken word) => word.Type is CobolLexer.SPECIAL_NAMES or CobolLexer.SOURCE_COMPUTER
-            or CobolLexer.OBJECT_COMPUTER or CobolLexer.OPTIONS or CobolLexer.I_O_CONTROL or CobolLexer.REPOSITORY or CobolLexer.AUTHOR
-            or CobolLexer.INSTALLATION or CobolLexer.DATE_WRITTEN or CobolLexer.DATE_COMPILED or CobolLexer.SECURITY or CobolLexer.REMARKS;
+            or CobolLexer.OBJECT_COMPUTER or CobolLexer.OPTIONS or CobolLexer.I_O_CONTROL or CobolLexer.REPOSITORY || HoldsACommentEntry(word.Type);
 
         private void ReadEmptyPerform(int end)
         {

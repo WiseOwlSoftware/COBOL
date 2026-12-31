@@ -226,9 +226,10 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>§2023:6.2.3.2 SR2: "The floating comment indicator of an inline comment shall be preceded by a
     /// separator space": COBOL2495. The text from the indicator on is still taken as the comment.</summary>
     public void OnUnseparatedFloatingComment(string file, int line, int column)
-        => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingCommentNotSeparated.Code,
+        => diagnostics.Report(Editions.Diagnostics.DiagnosticCatalog.FloatingCommentNotSeparated.Code,
+            EditionSeverityPolicy.For(RelaxedRules.CommentWithoutSpace, Edition), EditionSeverityPolicy.Words(RelaxedRules.CommentWithoutSpace, Edition,
             $"the floating comment indicator *> shall be preceded by a separator space ({Floating("SR2")}); write a "
-            + "space before it", At(file, line, column), default);
+            + "space before it"), At(file, line, column), default);
 
     /// <summary>§1985:IV.2.1.6: "The separator period, when used in the formats, has the status of a required word": COBOL7166,
     /// for a fixed-form comment-entry paragraph header (AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY) with no

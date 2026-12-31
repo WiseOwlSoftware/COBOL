@@ -43,7 +43,7 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule SeparatorSpaceAfterComma = Gnu("separator-space-after-comma", "§2023:8.3.5 SR2",
         [DiagnosticCatalog.SeparatorCommaWithoutSpace.Code, "COBOL5506"],
-        "A comma or semicolon with no space after it: `ADD A,B TO C`, and `ADD 1,2 TO C` in a source with no DECIMAL-POINT IS COMMA clause.",
+        "A comma or semicolon with no space after it: `ADD A,B TO C`, `T(1,I)`, and `ADD 1,2 TO C` in a source with no DECIMAL-POINT IS COMMA clause.",
         "the comma or semicolon separates the operands.",
         "A space after the comma or semicolon.");
 
@@ -191,6 +191,36 @@ public static class RelaxedRules
         "the loop runs with no statement in it: the operands of VARYING change and the condition is tested.",
         "CONTINUE between PERFORM and END-PERFORM.");
 
+    public static readonly RelaxedRule DependingWithoutTo = Gnu("occurs-depending-without-to", "§2023:13.18.38.2",
+        [DiagnosticCatalog.OccursFormatNotPrinted.Code],
+        "DEPENDING ON without integer-1 TO: `OCCURS 5 DEPENDING ON N`.",
+        "the table has as many elements as the item says, up to the number written.",
+        "`OCCURS 1 TO 5 TIMES DEPENDING ON N`.");
+
+    public static readonly RelaxedRule SignedRecordDepending = Gnu("record-depending-on-signed-item", "§2023:13.18.43.3 SR6",
+        [DiagnosticCatalog.RecordDependingOperand.Code],
+        "A signed integer item in the DEPENDING ON phrase of the RECORD clause: `PIC S9(4) COMP`.",
+        "the item holds the length of the record, as an unsigned one does.",
+        "An unsigned integer item, such as `PIC 9(4) COMP`.");
+
+    public static readonly RelaxedRule SequentialFormatOfSortFile = Gnu("sort-file-organization", "§2023:12.4.5.2 SR11",
+        [DiagnosticCatalog.FileControlFormatOnSortMerge.Code],
+        "ORGANIZATION IS LINE SEQUENTIAL or RECORD DELIMITER in the file control entry of a sort or merge file.",
+        "the clause has no effect.",
+        "A file control entry with SELECT and ASSIGN only.");
+
+    public static readonly RelaxedRule CommentWithoutSpace = Gnu("comment-without-space", "§2023:6.2.3.2 SR2",
+        [DiagnosticCatalog.FloatingCommentNotSeparated.Code],
+        "A comment that touches the text before it: `PIC 9.*> count`.",
+        "the comment begins at `*>`.",
+        "A space before `*>`.");
+
+    public static readonly RelaxedRule ParagraphBeforeProgramId = Gnu("paragraph-before-program-id", "§1985:VI.3.2",
+        ["COBOL5506"],
+        "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY before the PROGRAM-ID paragraph.",
+        "the paragraph is a comment.",
+        "The PROGRAM-ID paragraph first; from COBOL 2002 a comment line for the others.");
+
     public static readonly RelaxedRule CommentEntryHeaderWithoutPeriod = Gnu("comment-entry-header-without-period", "§1985:IV.2.1.6",
         [DiagnosticCatalog.CommentEntryHeaderWithoutPeriod.Code],
         "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY with no period after the word.",
@@ -201,7 +231,9 @@ public static class RelaxedRules
     public static IReadOnlyList<RelaxedRule> All { get; } =
     [
         SeparatorSpaceAtLiteral, SeparatorSpaceAtOperator, SeparatorSpaceAfterComma, SeparatorSpaceAfterPeriod, RedundantPeriod,
-        LabelRecordAre, ProgramNameLiteral, ProgramNameReservedWord, AlternateKeyWithoutRecord, CommentEntryHeaderWithoutPeriod, KeyCategory, FileStatusCategory,
+        LabelRecordAre, ProgramNameLiteral, ProgramNameReservedWord, AlternateKeyWithoutRecord, CommentWithoutSpace,
+        ParagraphBeforeProgramId, CommentEntryHeaderWithoutPeriod, SequentialFormatOfSortFile, SignedRecordDepending, DependingWithoutTo,
+        KeyCategory, FileStatusCategory,
         LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, AnyLengthArgument, ProgramNameReused, CallArgumentForm,
         IndexNameAsOperand, ConfigurationOrder, RecordLargerThanRecordClause, ValueLongerThanItem, ExitNotAlone,
         StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,

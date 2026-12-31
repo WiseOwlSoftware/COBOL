@@ -242,10 +242,19 @@ internal static class RecordClauseRules
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "elementary unsigned integer",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
-            (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false } d && d.Pic is not ({ IsIntegerDescription: true, Signed: false }),
+            (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false } d && d.Pic is not { IsIntegerDescription: true },
             (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingNotUnsignedInteger.With(f.EntryFace,
         f.DisplayName, s.Depending?.DisplayName, rule))
             { Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
+
+        // The same obligation where the item is an integer with a sign: a row of its own, because a compatibility mode relaxes it.
+        new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
+            "elementary unsigned integer",
+            RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
+            (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false, Pic: { IsIntegerDescription: true, Signed: true } },
+            (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingNotUnsignedInteger.With(f.EntryFace,
+        f.DisplayName, s.Depending?.DisplayName, rule))
+            { Relaxed = RelaxedRules.SignedRecordDepending, Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
 
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "in the working-storage, local-storage, or linkage section",
@@ -308,7 +317,7 @@ internal static class RecordClauseRules
             if (!rule.AppliesAt(clause, edition, RecordRuleSubject.Clause)) continue;
             var subject = default(RecordClauseSubject);
             if (!rule.Violated(clause, subject)) continue;
-            edition.Error(rule.Render(file, clause, subject, edition));
+            Refuse(rule, subject);
             file.RecordClauseRefused = true;
         }
         ScreenFormat3Bounds1985(file, clause, edition);
@@ -321,7 +330,7 @@ internal static class RecordClauseRules
             foreach (var rule in Rules)
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.DependingOperand)) continue;
-                if (rule.Violated(clause, subject)) edition.Error(rule.Render(file, clause, subject, edition));
+                if (rule.Violated(clause, subject)) Refuse(rule, subject);
             }
         }
         if (file.RecordClauseRefused || !Rules.Any(r => r.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription))) return;
@@ -341,9 +350,14 @@ internal static class RecordClauseRules
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription)) continue;
                 if (!rule.Violated(clause, subject)) continue;
-                var refusal = rule.Render(file, clause, subject, edition);
-                if (rule.Relaxed is { } relaxed) edition.Relaxed(relaxed, refusal); else edition.Error(refusal);
+                Refuse(rule, subject);
             }
+        }
+
+        void Refuse(RecordClauseRule rule, RecordClauseSubject subject)
+        {
+            var refusal = rule.Render(file, clause, subject, edition);
+            if (rule.Relaxed is { } relaxed) edition.Relaxed(relaxed, refusal); else edition.Error(refusal);
         }
     }
 }

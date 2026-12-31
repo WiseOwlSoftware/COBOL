@@ -86,6 +86,7 @@ elements in Standard COBOL "because they are to be deleted from the next revisio
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CE1** (determination): where a FREE-form comment-entry ends
+- **paragraph-before-program-id** (COBOL-85 statement): [§1985:VI.3.2](../../../../standard/1985/section-vi-3/#vi-3-2)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
