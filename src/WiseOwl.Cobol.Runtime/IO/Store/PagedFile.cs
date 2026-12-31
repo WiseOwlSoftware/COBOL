@@ -625,6 +625,7 @@ internal sealed class PagedFile
     /// its record says so (<see cref="ExtentTaken"/>), and spare until then. Asked once for a statement, inside the store mutex; false when the medium refused.</summary>
     internal bool TryTakeExtents(uint pages, Span<uint> first)
     {
+        if (_spare.Count < first.Length && !_checkpointUnanswered) _free.TakePieces(first.Length - _spare.Count, pages, _spare);
         if (_spare.Count < first.Length && !MakeExtents(first.Length - _spare.Count, pages)) return false;
         for (int i = 0; i < first.Length; i++) first[i] = _spare[i];
         return true;
@@ -648,8 +649,9 @@ internal sealed class PagedFile
     {
         _extentsTaken++;
         if (_spare.Remove(run.First)) return;
+        // After a death the pages this store knows can end within the extent: the rest of it is found with the growth.
         if (run.First < _pageCount) _free.Remove([run]);
-        else _takenAhead.Add(run);
+        if (run.End > _pageCount) _takenAhead.Add(run);
     }
 
     /// <summary>The table of the extents does not lead to <paramref name="run"/> any more. A meta on the medium may.</summary>

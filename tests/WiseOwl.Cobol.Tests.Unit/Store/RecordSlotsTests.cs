@@ -298,25 +298,54 @@ public sealed class RecordSlotsTests
         }
     }
 
+    /// <summary>A file that is used as a queue: a record is added at the end of the numbers and the oldest one is deleted, so extents are emptied all the time. The new ones get the pages of those, and the
+    /// file is as long after many of them as after few. No slot of an extent that lay there before is taken for a record.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(100)]
+    [InlineData(5000)]
+    public void Records_that_move_through_the_numbers_do_not_make_the_file_longer(int step)
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        int statements = Math.Max(2000, 200 * Kind().Slots!.Value.SlotsPerExtent / step);
+        long length = 0;
+        for (int n = 1; n <= statements; n++)
+        {
+            Assert.Equal(StoreStatus.Ok, Change(store, ((long)n * step, BitConverter.GetBytes(n))));
+            if (n > 50) Assert.Equal(StoreStatus.Ok, Change(store, ((long)(n - 50) * step, null)));
+            if (n % 100 == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+            if (n == statements / 4) length = medium.Length;
+        }
+        Assert.Equal(length, medium.Length);
+        store.Account();
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var left = All(Opened(medium.Open("B")));
+        Assert.Equal(Enumerable.Range(statements - 49, 50).Select(n => (long)n * step), left.Keys);
+        Assert.Equal(Enumerable.Range(statements - 49, 50), left.Values.Select(static f => BitConverter.ToInt32(f)));
+    }
+
     /// <summary>What became of the medium after the statements ended: the process died and the host has everything, or the power failed and of what no sync had made durable that many of a hundred writes are left.</summary>
     private const int ProcessDied = -1;
 
     /// <summary>The process dies at any operation of the medium: every statement answered before is there, and every record can be read. The power fails there: the file is the state after some completed
     /// statement, and at least that of the last CLOSE. With a cache of one page a checkpoint begins with nearly every statement that adds or takes a record; <paramref name="held"/>: the host answers its
-    /// sync some statements later.</summary>
+    /// sync some statements later. <paramref name="moves"/>: the records move through the numbers, so extents are emptied and made again in the same pages.</summary>
     [Theory]
-    [InlineData(11, false, false, false)]
-    [InlineData(12, false, true, true)]
-    [InlineData(13, true, false, true)]
-    [InlineData(14, true, true, false)]
-    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter)
+    [InlineData(11, false, false, false, false)]
+    [InlineData(12, false, true, true, false)]
+    [InlineData(13, true, false, true, false)]
+    [InlineData(14, true, true, false, false)]
+    [InlineData(15, false, false, true, true)]
+    [InlineData(16, true, true, false, true)]
+    public void A_death_and_a_power_failure_at_every_operation(int seed, bool maps, bool held, bool diesAfter, bool moves)
     {
         foreach (int fate in (int[])[ProcessDied, 0, 50, 100])
-            for (int at = 1; Dies(seed, maps, held, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
+            for (int at = 1; Dies(seed, maps, held, moves, diesAfter ? MemoryPageMedium.Fault.DeathAfter : MemoryPageMedium.Fault.Death, at, fate); at++) { }
     }
 
     /// <summary>Run the statements up to operation <paramref name="at"/> and judge what is left; false when they ended before it.</summary>
-    private static bool Dies(int seed, bool maps, bool held, MemoryPageMedium.Fault fault, int at, int fate)
+    private static bool Dies(int seed, bool maps, bool held, bool moves, MemoryPageMedium.Fault fault, int at, int fate)
     {
         string where = $"seed {seed}, operation {at}, fate {fate}";
         var random = new Random(seed);
@@ -338,6 +367,11 @@ public sealed class RecordSlotsTests
             {
                 long number = random.Next(3) == 0 ? 1 + random.Next(4) * 1000 : random.Next(1, 25);
                 byte[]? frame = random.Next(4) == 0 ? null : Frame(random, i % 10 == 0 ? 200 : 60);
+                if (moves)
+                {
+                    number = i % 2 == 0 || model.Count < 2 ? 1 + i / 4 * 700L + random.Next(3) : model.First().Key;
+                    frame = i % 2 == 0 || model.Count < 2 ? Frame(random, 60) : null;
+                }
                 if (frame is null) model.Remove(number);
                 else model[number] = frame;
                 states.Add(Show(model));
