@@ -134,6 +134,10 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     internal bool callStaticHere() =>
         parser.Words.wordAhead("STATIC") && TokenStream.LA(2) == CobolLexer.STRINGLIT;
 
+    /// <summary>The left edge of FOREVER in <c>PERFORM FOREVER</c>, Micro Focus' and GnuCOBOL's loop: the word where the program declares no item and no procedure of the name.</summary>
+    internal bool foreverHere() =>
+        TokenStream.LA(1) == CobolLexer.FOREVER && !parser.Declared.Contains("FOREVER") && !parser.Declared.NamesAProcedure("FOREVER");
+
     /// <summary>The left edge of NOTHING in <c>CALL ... RETURNING NOTHING</c>, GnuCOBOL's spelling of RETURNING OMITTED: the word where the program declares no data item of
     /// the name.</summary>
     internal bool returningNothingHere() => parser.Words.wordAhead("NOTHING") && !parser.Declared.Contains("NOTHING");

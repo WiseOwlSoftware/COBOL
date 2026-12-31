@@ -97,7 +97,7 @@ public sealed class PositionedScreen
         return outcome;
     }
 
-    /// <summary>The characters to transfer to the receiving item after <see cref="Accept"/>, or null when nothing is transferred: the operator could not enter them, or
+    /// <summary>The characters to transfer to the receiving item after <see cref="Accept"/>, or null when nothing is transferred: no key ended the statement, or
     /// they are no number and the item is numeric.</summary>
     [GeneratedCodeCallable]
     public string? Entered { get; private set; }
@@ -140,6 +140,8 @@ public sealed class PositionedScreen
             Entered = category is ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited && string.IsNullOrWhiteSpace(text) ? "0" : text;
             return ScreenConditions.None;
         }, IsNumber, unchanged).Accept(0, 1, 1, cursorLocator);
+        // No key ended the statement (CRT status 9xxx: no keyboard, or the end of its input), so the operator answered nothing and the item keeps its value.
+        if (outcome.CrtStatus[0] == '9') Entered = null;
         LeaveCursor(line, column);
         return outcome;
 
