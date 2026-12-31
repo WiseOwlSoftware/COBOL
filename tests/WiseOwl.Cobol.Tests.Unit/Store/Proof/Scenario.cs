@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
 
@@ -61,13 +62,29 @@ internal sealed class ReferenceSide
         _strict = strict;
         _scenario = scenario;
         File = new ReferenceFile(scenario.Shape);
-        Connectors = [.. scenario.Connectors.Select((d, i) => new ReferenceConnector($"C{i}", File, d))];
-        foreach (var c in Connectors) _atCommit[c] = c.Save();   // "or the start of the run unit if no COMMIT statements had previously been executed"
+        Connect();
     }
 
     public ReferenceFile File { get; }
 
-    public ReferenceConnector[] Connectors { get; }
+    public ReferenceConnector[] Connectors { get; private set; }
+
+    /// <summary>Every run unit has ended and the file holds <paramref name="records"/>: new connectors, all closed.</summary>
+    public void Restart(IEnumerable<ReferenceRecord> records)
+    {
+        File.Records = [.. records];
+        File.Openers.Clear();
+        _before = null;
+        Connect();
+    }
+
+    [MemberNotNull(nameof(Connectors))]
+    private void Connect()
+    {
+        Connectors = [.. _scenario.Connectors.Select((d, i) => new ReferenceConnector($"C{i}", File, d))];
+        _atCommit.Clear();
+        foreach (var c in Connectors) _atCommit[c] = c.Save();   // "or the start of the run unit if no COMMIT statements had previously been executed"
+    }
 
     /// <summary>The records a run unit that dies now leaves: those of the last COMMIT where a connector under commit control has executed a statement since.</summary>
     public IReadOnlyList<ReferenceRecord> Committed => _before?.Records ?? File.Records;
@@ -91,6 +108,8 @@ internal sealed class ReferenceSide
     {
         var c = Connectors[step.Connector];
         if (_before is not null && !c.Declared.CommitControlled) return false;
+        // the text does not say what a ROLLBACK opens again when the optional file has come into being since the COMMIT
+        if (step.Verb is Verb.Rollback && Covered(step).Any(each => each.WouldFindItsFile(_atCommit[each]))) return false;
         if (_strict) return true;
         return step.Verb switch
         {

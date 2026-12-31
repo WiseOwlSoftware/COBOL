@@ -104,9 +104,13 @@ internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPage
 
     private int LengthOf(Step step) => scenario.Shape.Varying ? step.Area.Length : -1;
 
-    /// <summary>The run units are gone without an end: nothing of theirs is given back by a statement. Their handles are closed as the host closes a
-    /// dead process's.</summary>
-    public void Forget() => _units.Clear();
+    /// <summary>The run units are gone without an end, over media that take nothing from them any more: what is left to do is what the host does for a dead
+    /// process, to close its handles.</summary>
+    public void Forget()
+    {
+        foreach (var registry in _units.Values) registry.CloseAll();
+        _units.Clear();
+    }
 
     /// <summary>Close what a scenario left open, so that the file can be deleted.</summary>
     public void Dispose()

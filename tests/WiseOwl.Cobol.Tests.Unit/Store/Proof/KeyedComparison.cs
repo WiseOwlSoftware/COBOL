@@ -39,6 +39,15 @@ internal static class KeyedComparison
         foreach (var step in ReadAll(s.Shape, audit, reference.File)) yield return step;
     }
 
+    /// <summary>The START that finds the first record by a key, or with <paramref name="back"/> the last: for an alternate key a comparison every value of it satisfies.</summary>
+    public static Step ToTheEdge(ReferenceShape shape, int connector, int key, bool back)
+    {
+        if (key == 0) return new Step(back ? Verb.StartLast : Verb.StartFirst, connector);
+        var by = shape.Keys[key];
+        var characters = Enumerable.Range(0, 128).Select(c => (char)c).OrderBy(c => by.Order is null ? c : by.Order[c]).ToArray();
+        return new Step(Verb.Start, connector, Key: key, Op: back ? "<=" : ">=", Area: new string(back ? characters[^1] : characters[0], shape.Maximum), Length: 1);
+    }
+
     /// <summary>OPEN INPUT, every record by every key in both directions, CLOSE.</summary>
     public static IEnumerable<Step> ReadAll(ReferenceShape shape, int connector, ReferenceFile file)
     {
@@ -48,13 +57,7 @@ internal static class KeyedComparison
             int records = file.InOrder(key).Length;
             foreach (bool back in (bool[])[false, true])
             {
-                if (key == 0) yield return new Step(back ? Verb.StartLast : Verb.StartFirst, connector);
-                else
-                {
-                    var by = shape.Keys[key];
-                    var characters = Enumerable.Range(0, 128).Select(c => (char)c).OrderBy(c => by.Order is null ? c : by.Order[c]).ToArray();
-                    yield return new Step(Verb.Start, connector, Key: key, Op: back ? "<=" : ">=", Area: new string(back ? characters[^1] : characters[0], shape.Maximum), Length: 1);
-                }
+                yield return ToTheEdge(shape, connector, key, back);
                 if (records > 0)
                     for (int i = 0; i <= records; i++) yield return new Step(back ? Verb.ReadPrevious : Verb.ReadNext, connector);   // the last one is at the end: '10'
             }
@@ -62,7 +65,7 @@ internal static class KeyedComparison
         yield return new Step(Verb.Close, connector);
     }
 
-    /// <summary>Execute <paramref name="steps"/> of <paramref name="scenario"/> (one <see cref="WithAudit"/> made), then read the file. Null when both sides agree.
+    /// <summary>Execute <paramref name="steps"/> of <paramref name="scenario"/>, then read the file. Null when both sides agree.
     /// The file is a real one; unless <paramref name="synced"/>, a sync is not passed on, for what it promises shows only after a power failure. <paramref name="engineShape"/> gives the runtime
     /// another file than the reference, for the test of the comparison itself.</summary>
     public static Difference? Run(Scenario scenario, IReadOnlyList<Step> steps, bool synced = false, bool strict = false,
@@ -94,7 +97,7 @@ internal static class KeyedComparison
     /// <summary>The scenario of <paramref name="seed"/>, compared; a difference comes back with the fewest steps found that show one of its kind.</summary>
     public static Difference? Compare(int seed, ScenarioKind kind, int steps, bool synced = false, bool strict = false)
     {
-        var scenario = WithAudit(ScenarioGenerator.Make(seed, kind, steps));
+        var scenario = ScenarioGenerator.Make(seed, kind, steps);
         return Run(scenario, scenario.Steps, synced, strict) is { } found ? Shrink(found, strict) : null;
     }
 
@@ -142,6 +145,16 @@ internal sealed class UnsyncedMedium(IPageMedium inner) : IPageMedium
     public void Read(uint page, Span<byte> destination) => inner.Read(page, destination);
 
     public void Write(uint page, ReadOnlySpan<byte> source) => inner.Write(page, source);
+
+    public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => inner.WriteRun(first, pages);
+
+    public void ReadAt(long offset, Span<byte> destination) => inner.ReadAt(offset, destination);
+
+    public void WriteAt(long offset, ReadOnlySpan<byte> source) => inner.WriteAt(offset, source);
+
+    public void Allocate(long length) => inner.Allocate(length);
+
+    public ILogView? Map(long offset, int length, int from) => inner.Map(offset, length, from);
 
     public void Sync() { }
 

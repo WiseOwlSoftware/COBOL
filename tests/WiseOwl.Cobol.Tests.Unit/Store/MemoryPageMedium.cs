@@ -393,7 +393,8 @@ internal sealed class MemoryPageMedium
             public void Dispose() => handle.ViewsOut--;
         }
 
-        private MemoryPageMedium Medium => medium;
+        /// <summary>The medium itself, past every fault.</summary>
+        public MemoryPageMedium Medium => medium;
 
         private int _storeCountdown = -1;
         private Fault _storeFault;

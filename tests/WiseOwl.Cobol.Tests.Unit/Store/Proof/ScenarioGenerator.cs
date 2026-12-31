@@ -38,32 +38,39 @@ internal sealed class ScenarioGenerator
     private readonly ReferenceShape _shape;
     private readonly Declaration[] _connectors;
     private readonly int[] _runUnits;
-    private readonly List<Step> _steps = [];
     private readonly ReferenceSide _reference;
     private readonly int _numbers;
     private int _ascending;
 
-    private ScenarioGenerator(int seed, ScenarioKind kind, int count)
+    /// <summary>A generator that <see cref="Next"/> is asked step by step, by a proof that executes each on <see cref="Reference"/> before it asks for the next and
+    /// can change the reference's state in between.</summary>
+    public ScenarioGenerator(int seed, ScenarioKind kind)
     {
         _random = new Random(seed);
         _kind = kind;
         _shape = OneIn(3) ? Relative() : Indexed();
         _numbers = OneIn(4) ? 300 : 40;
         (_connectors, _runUnits) = Declare();
-        var empty = new Scenario(seed, _shape, _connectors, _runUnits, []);
-        _reference = new ReferenceSide(empty);
-        while (_steps.Count < count) Add(Next());
-        Scenario = empty with { Steps = _steps };
+        Scenario = KeyedComparison.WithAudit(new Scenario(seed, _shape, _connectors, _runUnits, []));
+        _reference = new ReferenceSide(Scenario);
     }
 
-    private Scenario Scenario { get; }
+    /// <summary>The scenario without its steps, with the audit's connector (<see cref="KeyedComparison.WithAudit"/>).</summary>
+    public Scenario Scenario { get; }
 
-    public static Scenario Make(int seed, ScenarioKind kind, int count) => new ScenarioGenerator(seed, kind, count).Scenario;
+    public ReferenceSide Reference => _reference;
 
-    private void Add(Step step)
+    /// <summary>The scenario of a seed with its first <paramref name="count"/> steps.</summary>
+    public static Scenario Make(int seed, ScenarioKind kind, int count)
     {
-        _reference.Run(step);
-        _steps.Add(step);
+        var generator = new ScenarioGenerator(seed, kind);
+        var steps = new List<Step>();
+        while (steps.Count < count)
+        {
+            steps.Add(generator.Next());
+            generator._reference.Run(steps[^1]);
+        }
+        return generator.Scenario with { Steps = steps };
     }
 
     private bool OneIn(int n) => _random.Next(n) == 0;
@@ -133,14 +140,16 @@ internal sealed class ScenarioGenerator
 
     // ── The statements ──────────────────────────────────────────────────────────────────────────────────────────
 
-    private Step Next()
+    public Step Next()
     {
         int at = _random.Next(_connectors.Length);
         var c = _reference.Connectors[at];
         if (!_reference.Judges(new Step(Verb.ReadNext, at))) return new Step(OneIn(3) ? Verb.Rollback : Verb.Commit, 0);
         if (c.Declared.CommitControlled && OneIn(8)) return new Step(OneIn(2) ? Verb.Rollback : Verb.Commit, at);
         if (c.Mode is null) return OneIn(12) ? Statement(at, c) : new Step(Verb.Open, at, ModeToOpen(c));
-        if (OneIn(30)) return new Step(Verb.Close, at);
+        // a connector that can add no record to an empty file has nothing to do
+        bool idle = _reference.File.Records.Count == 0 && (c.Mode is FileOpenMode.Input || c.Mode is FileOpenMode.IO && c.Declared.Access is FileAccessMode.Sequential);
+        if (OneIn(idle ? 3 : 30)) return new Step(Verb.Close, at);
         if (OneIn(60)) return new Step(Verb.Open, at, ModeToOpen(c));   // '41'
         return Statement(at, c);
     }
@@ -161,7 +170,7 @@ internal sealed class ScenarioGenerator
             FileOpenMode.Output or FileOpenMode.Extend => [Verb.Write],
             FileOpenMode.Input => sequential ? [Verb.ReadNext, Verb.ReadPrevious, Verb.Start] : random ? [Verb.ReadKey]
                 : [Verb.ReadNext, Verb.ReadPrevious, Verb.ReadKey, Verb.Start, Verb.StartFirst],
-            _ => sequential ? [Verb.ReadNext, Verb.ReadNext, Verb.Rewrite, Verb.Rewrite, Verb.Delete, Verb.Start]
+            _ => sequential ? c.JustRead is null ? [Verb.ReadNext, Verb.ReadNext, Verb.ReadNext, Verb.ReadPrevious, Verb.Start, Verb.Rewrite, Verb.Delete] : [Verb.Rewrite, Verb.Rewrite, Verb.Rewrite, Verb.Delete, Verb.ReadNext]
                 : random ? [Verb.ReadKey, Verb.Write, Verb.Write, Verb.Rewrite, Verb.Delete]
                 : [Verb.Write, Verb.Write, Verb.Write, Verb.ReadNext, Verb.ReadNext, Verb.ReadPrevious, Verb.ReadKey, Verb.Start, Verb.Rewrite, Verb.Delete],
         };

@@ -78,6 +78,10 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         if (_s.Mode is not null && _s.At != Position.OptionalFileNotPresent) file.Openers.Add(this);
     }
 
+    /// <summary>Whether a ROLLBACK to <paramref name="state"/> opens the connector again on an optional file that was not present then and is now.</summary>
+    public bool WouldFindItsFile(object state) =>
+        (State)state is { At: Position.OptionalFileNotPresent } then && file.Present && !(_s.Mode is not null && _s.Opening == then.Opening);
+
     public void ReleaseLocks() => _locks = [];
 
     private Answer End(Answer answer)
@@ -140,7 +144,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         if (_s.At is Position.NoNextOrPrevious) return Failed("10", Position.NoNextOrPrevious);
         var found = file.Shape.Indexed ? NextIndexed(previous) : NextRelative(previous);
         if (found is null) return Failed("10", Position.NoNextOrPrevious);                                // GR24
-        if (LockedByAnother(found) && !ignoringLock) return Conflict();                                   // '51' before '14': DOC-A.1-104
+        if (Conflicts(found, phrase, ignoringLock) is { } conflict) return Conflict(conflict);            // before '14': DOC-A.1-104
         if (!file.Shape.Indexed && TooLargeForItsKey(found.Number)) return Failed("14", Position.NoNextOrPrevious);   // GR21, relative d)
         return MadeAvailable(found, _s.KeyOfReference, phrase, ignoringLock, sequential: true, previous);
     }
@@ -182,7 +186,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
             found = file.First(key, r => file.Shape.Keys[key].Compare(file.ValueOf(key, r), value) == 0);   // GR32: the first that was released
         }
         if (found is null) return Failed("23");
-        if (LockedByAnother(found) && !ignoringLock) return Conflict();
+        if (Conflicts(found, phrase, ignoringLock) is { } conflict) return Conflict(conflict);
         return MadeAvailable(found, key, phrase, ignoringLock, sequential: false, previous: false);
     }
 
@@ -206,15 +210,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
                 && (previous ? r.Arrivals[key] < arrival : r.Arrivals[key] > arrival)) is not null;
         }
         if (Locking && phrase is FileRecordLock.WithNoLock) _locks.Remove(Identity(found));               // GR11 b)
-        else if (Locking && !ignoringLock && (declared.LockMode is FileLockMode.Automatic || phrase is FileRecordLock.WithLock))   // GR11 c), d)
-        {
-            if (LockLimitReached(Identity(found)))                                                        // GR10: '54' is one of §2023:9.1.13.8
-            {
-                _s = _s with { RefusedAtLockLimit = true };
-                return Conflict();
-            }
-            _locks.Add(Identity(found));
-        }
+        else if (TakesLock(phrase, ignoringLock)) _locks.Add(Identity(found));                            // GR11 c), d)
         _s = _s with
         {
             At = Position.AfterRead, KeyOfReference = key, Value = value, Arrival = arrival, Number = found.Number,   // GR21 g), relative f), GR29, GR32
@@ -233,7 +229,19 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
     }
 
     /// <summary>GR10: the file position indicator and the key of reference are unchanged, so the statement can be executed again.</summary>
-    private Answer Conflict() => EndOther("51");
+    private Answer Conflict(string status)
+    {
+        _s = _s with { RefusedAtLockLimit = _s.RefusedAtLockLimit || status == "54" };
+        return EndOther(status);
+    }
+
+    /// <summary>The record operation conflict (§2023:9.1.13.8) a READ of <paramref name="found"/> meets. The text gives no order for a record that another
+    /// connector has locked when this one also has no lock left to give; the runtime names its own limit first.</summary>
+    private string? Conflicts(ReferenceRecord found, FileRecordLock phrase, bool ignoringLock) =>
+        TakesLock(phrase, ignoringLock) && LockLimitReached(Identity(found)) ? "54" : LockedByAnother(found) && !ignoringLock ? "51" : null;
+
+    private bool TakesLock(FileRecordLock phrase, bool ignoringLock) =>
+        Locking && !ignoringLock && (declared.LockMode is FileLockMode.Automatic ? phrase is not FileRecordLock.WithNoLock : phrase is FileRecordLock.WithLock);
 
     private bool TooLargeForItsKey(long number) =>
         declared.RelativeKeyDigits > 0 && number.ToString(CultureInfo.InvariantCulture).Length > declared.RelativeKeyDigits;

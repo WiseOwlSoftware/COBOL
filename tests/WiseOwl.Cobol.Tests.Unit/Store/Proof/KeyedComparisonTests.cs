@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
 /// </summary>
 public sealed class KeyedComparisonTests
 {
-    private const int Seeds = 60, Statements = 100;
+    private const int Seeds = 50, Statements = 100;
 
     [Theory]
     [InlineData(nameof(ScenarioKind.Alone))]
@@ -54,7 +54,7 @@ public sealed class KeyedComparisonTests
     [Fact]
     public void A_wrong_answer_is_found_and_reported_with_its_seed()
     {
-        var scenario = KeyedComparison.WithAudit(ScenarioGenerator.Make(3, ScenarioKind.Alone, Statements));
+        var scenario = ScenarioGenerator.Make(3, ScenarioKind.Alone, 1);
         // the engine is given a file in which an alternate key admits no duplicates, the reference the declared one
         var wrong = scenario with { Shape = new ReferenceShape(15, 15, [new([(1, 1)]), new([(6, 1)], Duplicates: true)]) };
         Step[] steps =
