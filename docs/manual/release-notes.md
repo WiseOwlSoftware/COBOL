@@ -12,8 +12,8 @@ Each release adds a section to this page, newest first, headed with the version 
 ### Changed
 
 - Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other
-  programs unless it says otherwise, so this is where it shows most: a test program that writes and reads back a large file takes 2.6
-  seconds on Windows, where it took 22, and 1.8 seconds on Linux, where it took 16. Compile your programs again to get it.
+  programs unless it says otherwise, so this is where it shows most: a test program that writes and reads back a large file takes 2.7
+  seconds on Windows, where it took 23, and 1.8 seconds on Linux, where it took 16. Compile your programs again to get it.
 - A program compiled with an earlier preview is refused a sequential file while a program compiled with this version has it open for
   sharing. The [files page](../user-guide/files/) has the I-O statuses. Compile the programs that share a file with one version.
 - At COBOL-2023, a TURN directive or a USE statement that names an exception of the VALIDATE statement (EC-VALIDATE and the names below
@@ -24,6 +24,11 @@ Each release adds a section to this page, newest first, headed with the version 
 
 ### Fixed
 
+- Two COBOL-85 programs that added records to one sequential file and closed it at the same moment could write at the same place, and
+  records that had been written with the I-O status '00' were lost. Both earlier previews have this fault. If your programs share a file
+  in this way, install this version and compile them again.
+- `OPEN EXTEND` of a file that another program is adding records to no longer answers '39' when it meets a record that is only half
+  written.
 - `INITIALIZE ... ALL TO VALUE` and `INITIALIZE ... FUNCTION-POINTER TO VALUE` set a function-pointer to NULL, as they do every other
   pointer. They left its old address.
 - `SET pointer TO ENTRY identifier` refuses an item that cannot hold a program-name, COBOL0869. It accepted numeric, floating-point and
@@ -40,6 +45,8 @@ Each release adds a section to this page, newest first, headed with the version 
 - A record that a COBOL-85 program writes to a shared sequential file can be lost when another connection to the file has a transaction
   open at the program's CLOSE (APPLY COMMIT, COBOL-2023) and then rolls it back. Do not let a COBOL-85 program write to a file that is under
   commit control elsewhere at the same time.
+- A program that may write a shared sequential file but may not make files in its directory can add an empty line to a line sequential file,
+  or leave binary zeros beside a transaction that rolls back, when another program writes at the same moment.
 - File sharing has not been tried on macOS or on a network file system.
 
 ## 1.0.0-preview.2 (2026-12-29)
