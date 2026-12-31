@@ -1092,5 +1092,6 @@ public static partial class DiagnosticCatalog
         CompilerOptionsIgnored,
         ListingControlReadAsParagraph,
         SourceFormatDetected,
+        PositionedScreenOperand,
     ];
 }

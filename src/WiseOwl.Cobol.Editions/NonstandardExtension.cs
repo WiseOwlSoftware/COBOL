@@ -115,6 +115,8 @@ public static class ExtensionIds
     public const string InspectTrailing = "inspect-trailing";
     public const string RelationEquals = "relation-equals";
     public const string SetEnvironment = "set-environment";
+    public const string PositionedDisplay = "positioned-display";
+    public const string PositionedAccept = "positioned-accept";
 }
 
 /// <summary>
@@ -313,6 +315,16 @@ public static class NonstandardExtensionRegister
             Standard1985: "none: the standard has no access to the environment (§1985:VI.6.23.2)",
             Standard2002: "none: the standard has no access to the environment (ISO §2002:14.8.35.1)",
             Standard2014: "none: the standard has no access to the environment (ISO §2014:14.9.35.1)"),
+        new(ExtensionIds.PositionedDisplay, "DISPLAY of a literal or a data item at a screen position, with attributes", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2023:14.9.11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no screens (§1985:VI.6.10.2)",
+            Standard2002: "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2002:14.8.10.1)",
+            Standard2014: "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2014:14.9.10.1)"),
+        new(ExtensionIds.PositionedAccept, "ACCEPT of a data item at a screen position, with options", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "none: ACCEPT at a position reads a screen item of the SCREEN SECTION (ISO §2023:14.9.1.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no screens (§1985:VI.6.5.2)",
+            Standard2002: "none: ACCEPT at a position reads a screen item of the SCREEN SECTION (ISO §2002:14.8.1.1)",
+            Standard2014: "none: ACCEPT at a position reads a screen item of the SCREEN SECTION (ISO §2014:14.9.1.1)"),
         new(ExtensionIds.VendorStatementWords, "ENTRY, JSON GENERATE/PARSE, XML GENERATE/PARSE (words reserved, constructs refused)",
             ExtensionSupport.RefusedByName, MainframeAndMicroFocusAndGnu,
             "no standard construct: each statement is refused by name and no support is claimed",

@@ -1762,4 +1762,10 @@ public static partial class DiagnosticCatalog
         + "a paragraph where a statement follows it, and is read as one.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
+
+    /// <summary>COBOL9851: a position, a color or a receiver of ACCEPT or DISPLAY at a screen position, a nonstandard extension.</summary>
+    public static readonly DiagnosticDescriptor PositionedScreenOperand = new(
+        "COBOL9851", "positioned-screen-operand", DiagnosticSeverity.Error,
+        "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.",
+        "ISO §2023:4.2.10");
 }

@@ -113,6 +113,7 @@ internal sealed class StatementBindContext(DataBinder data)
     internal SetBinder Set => field ??= new SetBinder(Ctx, this);
 
     /// <summary>The binder of ACCEPT format 3, DISPLAY format 2 and SET format 6.</summary>
+    internal PositionedStatementBinder Positioned => field ??= new PositionedStatementBinder(Ctx, this);
     internal ScreenStatementBinder Screen => field ??= new ScreenStatementBinder(Ctx, this);
 
     internal SearchBinder Search => field ??= new SearchBinder(Ctx, this);

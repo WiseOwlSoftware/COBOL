@@ -203,7 +203,7 @@ internal sealed class UnitEmitters
             new ReportLineEmitter(Ctx, Converter, ecState, reportClauses, reportVarying, reportPresence), ReportControls,
             new ReportSumEmitter(Ctx, Num, ecState, reportClauses, reportVarying, reportPresence));
         ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
-        ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Raises, CheckingScopes, ecState, Statements);
+        ScreenStatements = new ScreenStatementEmitter(Ctx, Num, Cond, NumericStore, Raises, CheckingScopes, ecState, Statements);
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class
         if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;
         ClassRefs = new ProgramClassRefs(dispatchState);

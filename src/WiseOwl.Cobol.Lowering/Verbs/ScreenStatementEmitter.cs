@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Screens;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -30,7 +31,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// </list>
 /// A GLOBAL screen record named in a contained program is the engine of the program that declares it (<c>ScreenScope.Depth</c>, §2023:13.18.27.4 GR2).
 /// </summary>
-internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, ConditionRaiseEmitter raises, CheckingScopeEmitter scopes, EcState ecState, IStatementSink statements)
+internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer num, ConditionRenderer cond, NumericStoreEmitter numericStore, ConditionRaiseEmitter raises, CheckingScopeEmitter scopes, EcState ecState, IStatementSink statements)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Long = new(Primitive.Int64);
@@ -79,18 +80,9 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
     {
         var b = Tree.Builder;
         using var family = b.Family(EmitFamily.ScreenStatements);
-        var places = Tree.Places;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var outcome = b.NewLocal(ctx.Names.Next(NameStems.ScreenOutcome), RuntimeRefs.Types.ScreenOutcome);
-        EmitExpr Read() => b.Load(b.LocalAt(outcome));
-        // GR18 b): "the initial cursor position is that represented by the value of the cursor locator at the beginning of the execution of the ACCEPT screen statement"
-        var locator = n.SpecialNames.Cursor switch
-        {
-            null => b.Constant(Long, 0L),
-            { Item.IsGroup: true } group => b.Call(RuntimeRefs.ScreenStatement.CursorLocatorOf, null, places.GroupImage(group, transfer: true, "the cursor locator of ACCEPT screen,")),
-            { } item => NumericRenderer.HostInt64Node(num.AsNum(new BoundFieldOperand(item), ReceiverContext.None)),
-        };
-        var accept = b.Call(RuntimeRefs.CobolScreen.Accept, Engine(n.Record), b.Constant(Int, n.Item.Index), At(n.Line), At(n.Column), locator);
+        var accept = b.Call(RuntimeRefs.CobolScreen.Accept, Engine(n.Record), b.Constant(Int, n.Item.Index), At(n.Line), At(n.Column), Locator(n.SpecialNames));
         if (ecState.Active && ecState.Checks(SizeTruncation))
         {
             // GR22 a and b: the COMPUTE of a numeric field's transfer runs in the record's store, which is compiled outside every statement, as part of this statement;
@@ -100,14 +92,34 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
         }
         else
             body.Add(b.LocalDecl(outcome, accept));
-        // GR23 and §2023:9.2.3: the CRT status and the cursor locator are stored before any imperative statement of the two phrases runs
-        if (n.SpecialNames.CrtStatus is { } status)
+        body.AddRange(StoreSpecialNames(n.SpecialNames, outcome));
+        body.AddRange(Outcome(b, outcome, AcceptConditions, n.OnException, n.NotOnException));
+        return body.ToImmutable();
+    }
+
+    /// <summary>The cursor locator before an ACCEPT, or 0 when the program has none: "the initial cursor position is that represented by the value of the cursor locator at the
+    /// beginning of the execution of the ACCEPT screen statement" (§2023:14.9.1.4 GR18 b).</summary>
+    private EmitExpr Locator(ScreenSpecialNames names) => names.Cursor switch
+    {
+        null => Tree.Builder.Constant(Long, 0L),
+        { Item.IsGroup: true } group => Tree.Builder.Call(RuntimeRefs.ScreenStatement.CursorLocatorOf, null, Tree.Places.GroupImage(group, transfer: true, "the cursor locator of ACCEPT screen,")),
+        { } item => NumericRenderer.HostInt64Node(num.AsNum(new BoundFieldOperand(item), ReceiverContext.None)),
+    };
+
+    /// <summary>The stores of the CRT status and the cursor locator after an ACCEPT, before any imperative statement of its two phrases runs (§2023:14.9.1.4 GR23, §2023:9.2.3).</summary>
+    private ImmutableArray<EmitStmt> StoreSpecialNames(ScreenSpecialNames names, Local outcome)
+    {
+        var b = Tree.Builder;
+        var places = Tree.Places;
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        EmitExpr Read() => b.Load(b.LocalAt(outcome));
+        if (names.CrtStatus is { } status)
         {
             var value = b.Call(RuntimeRefs.ScreenOutcome.get_CrtStatus, Read());
             body.Add(b.Commented(status.Item.IsGroup ? places.WriteGroupValue(status, value, "the CRT status of ACCEPT screen into") : places.Write(status, value),
                 "the CRT status (§2023:9.2.3)"));
         }
-        if (n.SpecialNames.Cursor is { } cursor)
+        if (names.Cursor is { } cursor)
         {
             ImmutableArray<EmitStmt> store = cursor.Item.IsGroup
                 ? [places.WriteGroupValue(cursor, b.Call(RuntimeRefs.ScreenStatement.CursorLocatorText, null, Read()), "the cursor locator of ACCEPT screen into")]
@@ -115,8 +127,82 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
             body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ScreenStatement.StoresCursor, null, Read()), b.Block(store)),
                 "the cursor locator: the line and column of the cursor when the ACCEPT terminates (§2023:14.9.1.4 GR23)"));
         }
-        body.AddRange(Outcome(b, outcome, AcceptConditions, n.OnException, n.NotOnException));
         return body.ToImmutable();
+    }
+
+    /// <summary>The vendors' DISPLAY at a screen position (docs/conformance §3.2): each operand's place and characters in the order written, then the one call of the engine
+    /// (<c>PositionedScreen</c>). The characters are those the DISPLAY without a position shows.</summary>
+    public ImmutableArray<EmitStmt> Emit(BoundPositionedDisplay n)
+    {
+        var b = Tree.Builder;
+        using var family = b.Family(EmitFamily.ScreenStatements);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        var screen = Positioned(body);
+        var show = RuntimeRefs.PositionedScreen.Show;
+        var characters = new OperandCharacters(num);
+        foreach (var (operand, placing) in n.Operands)
+        {
+            body.AddRange(Place(screen, placing));
+            body.Add(b.Do(b.Call(show, b.Load(b.LocalAt(screen)),
+                operand is null ? b.Constant(show.ParameterTypes[0], "") : characters.DeviceImage(operand, ctx.NumericDisplay, "DISPLAY of"),
+                b.Constant(show.ParameterTypes[1], (int)placing.Attributes), b.Constant(show.ParameterTypes[2], (int)placing.Behavior))));
+        }
+        var outcome = b.NewLocal(ctx.Names.Next(NameStems.ScreenOutcome), RuntimeRefs.Types.ScreenOutcome);
+        body.Add(b.LocalDecl(outcome, b.Call(RuntimeRefs.PositionedScreen.Display, b.Load(b.LocalAt(screen)))));
+        body.AddRange(Outcome(b, outcome, DisplayConditions, n.OnException, n.NotOnException));
+        return body.ToImmutable();
+    }
+
+    /// <summary>The vendors' ACCEPT at a screen position (docs/conformance §3.2): the field's place and, under UPDATE, its value, the one call of the engine, the CRT status and the
+    /// cursor locator, and the transfer of what the operator left.</summary>
+    public ImmutableArray<EmitStmt> Emit(BoundPositionedAccept n)
+    {
+        var b = Tree.Builder;
+        using var family = b.Family(EmitFamily.ScreenStatements);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        var screen = Positioned(body);
+        body.AddRange(Place(screen, n.Placing));
+        if (n.Load is { } load) body.AddRange(cond.Steps(load.Steps));
+        var accept = RuntimeRefs.PositionedScreen.Accept;
+        EmitExpr Characters(Place? place) =>
+            place is null ? b.Constant(accept.ParameterTypes[0], "") : new OperandCharacters(num).AsString(new BoundFieldOperand(place));
+        var outcome = b.NewLocal(ctx.Names.Next(NameStems.ScreenOutcome), RuntimeRefs.Types.ScreenOutcome);
+        body.Add(b.LocalDecl(outcome, b.Call(accept, b.Load(b.LocalAt(screen)), Characters(n.Load?.DeviceForm), Characters(n.Load?.NumericForm ?? n.Load?.DeviceForm),
+            b.Constant(Int, n.Size), b.Constant(accept.ParameterTypes[3], (int)n.Category), b.Constant(Int, n.FullDigits), b.Constant(accept.ParameterTypes[5], (int)n.Placing.Attributes),
+            b.Constant(accept.ParameterTypes[6], (int)n.Placing.Behavior), Locator(n.SpecialNames))));
+        body.AddRange(StoreSpecialNames(n.SpecialNames, outcome));
+        var entered = b.Call(RuntimeRefs.PositionedScreen.get_Entered, b.Load(b.LocalAt(screen)));
+        body.Add(b.If(b.Call(RuntimeRefs.PositionedScreen.get_Transfers, b.Load(b.LocalAt(screen))), b.Block(
+        [
+            Tree.Places.Write(n.Store.Text, b.Call(RuntimeRefs.ScreenStatement.Characters, null, entered, ReceivingStore.CharacterPositions(b, Tree.Places, n.Store.Text))),
+            .. cond.Steps(n.Store.Steps),
+        ])));
+        body.AddRange(Outcome(b, outcome, [.. AcceptConditions.Where(static condition => condition.Ec != SizeTruncation)], n.OnException, n.NotOnException));
+        return body.ToImmutable();
+    }
+
+    /// <summary>The object that runs a statement at a screen position, declared in <paramref name="body"/>.</summary>
+    private Local Positioned(ImmutableArray<EmitStmt>.Builder body)
+    {
+        var b = Tree.Builder;
+        var screen = b.NewLocal(ctx.Names.Next(NameStems.PositionedScreen), RuntimeRefs.Types.PositionedScreen);
+        body.Add(b.LocalDecl(screen, b.New(RuntimeRefs.PositionedScreen.New, b.Constant(Bool, ctx.Data.Configuration.DecimalPointIsComma),
+            b.Constant(new PrimitiveType(Primitive.String), ctx.Data.Configuration.CurrencyStrings))));
+        return screen;
+    }
+
+    /// <summary>The statements that give <paramref name="screen"/> the place and the colors of its next operand.</summary>
+    private IEnumerable<EmitStmt> Place(Local screen, ScreenPlacing placing)
+    {
+        var b = Tree.Builder;
+        EmitExpr Value(BoundOperand? operand) =>
+            operand is null ? b.Constant(Long, PositionedScreen.Unwritten) : NumericRenderer.HostInt64Node(num.AsNum(operand, ReceiverContext.None));
+        if (placing.Cell is not null)
+            yield return b.Do(b.Call(RuntimeRefs.PositionedScreen.AtCell, b.Load(b.LocalAt(screen)), Value(placing.Cell), b.Constant(Int, placing.CellColumns)));
+        else if (placing.Line is not null || placing.Column is not null)
+            yield return b.Do(b.Call(RuntimeRefs.PositionedScreen.At, b.Load(b.LocalAt(screen)), Value(placing.Line), Value(placing.Column)));
+        if (placing.Foreground is not null || placing.Background is not null)
+            yield return b.Do(b.Call(RuntimeRefs.PositionedScreen.Colors, b.Load(b.LocalAt(screen)), Value(placing.Foreground), Value(placing.Background)));
     }
 
     /// <summary>SET screen-name ATTRIBUTE (§2023:14.9.39.4 GR11): one call for each attribute phrase, in the order written.</summary>

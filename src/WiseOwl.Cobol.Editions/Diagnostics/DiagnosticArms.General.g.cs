@@ -1191,4 +1191,11 @@ public static partial class DiagnosticArms
             + "write {0} without the period (a nonstandard extension, {rule0}).",
             new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
     }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PositionedScreenOperand"/>.</summary>
+    public static class PositionedScreenOperand
+    {
+        public static readonly DiagnosticArm OperandOfStatementAtScreenPosition = new(DiagnosticCatalog.PositionedScreenOperand,
+            "{0} at a screen position: the {1} '{2}' {3}");
+    }
 }

@@ -325,6 +325,12 @@ public static class BoundStores
             : Hit(n.SpecialNames.CrtStatus) ? StoreKind.Write
             : Steps(ScreenItems.LoadSteps(n.Item), ScreenItems.StoreSteps(n.Item)) is not StoreKind.None and var kind ? kind
             : Kids(n.OnException, n.NotOnException);
+        public StoreKind Visit(BoundPositionedDisplay n) => Kids(n.OnException, n.NotOnException);
+        public StoreKind Visit(BoundPositionedAccept n) =>
+            Hit(n.SpecialNames.Cursor) ? StoreKind.ReadWrite
+            : Hit(n.SpecialNames.CrtStatus) || Hit(n.Target) ? StoreKind.Write
+            : Steps(n.Load?.Steps ?? [], n.Store.Steps) is not StoreKind.None and var kind ? kind
+            : Kids(n.OnException, n.NotOnException);
         public StoreKind Visit(BoundSetScreenAttribute n) => StoreKind.None;   // an attribute is no data item (§2023:14.9.39.4 GR11)
         // The communication facility's statements read and write the CD's whole area, and RECEIVE keeps the receiving item's unfilled positions.
         public StoreKind Visit(BoundCommunicationStatement n) => StoreOrKids(Hit(n.Area) || Hit(n.Into), StoreKind.ReadWrite, n.NoData, n.WithData);

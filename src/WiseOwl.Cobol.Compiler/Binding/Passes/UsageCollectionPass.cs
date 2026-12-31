@@ -191,6 +191,18 @@ internal static class UsageCollectionPass
         // transfers are the record's, bound once (ScreenItemModel).
         public bool Visit(BoundAcceptScreen n) { Op(n.Line); Op(n.Column); P(n.SpecialNames.CrtStatus); P(n.SpecialNames.Cursor); return false; }
         public bool Visit(BoundDisplayScreen n) { Op(n.Line); Op(n.Column); return false; }
+        public bool Visit(BoundPositionedDisplay n)
+        {
+            foreach (var shown in n.Operands) { Op(shown.Operand); Placing(shown.Placing); }
+            return false;
+        }
+        public bool Visit(BoundPositionedAccept n)
+        {
+            P(n.Target); Placing(n.Placing); P(n.SpecialNames.CrtStatus); P(n.SpecialNames.Cursor);
+            foreach (var step in (n.Load?.Steps ?? []).Concat(n.Store.Steps)) Walk(step);
+            return false;
+        }
+        private void Placing(ScreenPlacing placing) { Op(placing.Cell); Op(placing.Line); Op(placing.Column); Op(placing.Foreground); Op(placing.Background); }
         public bool Visit(BoundSetScreenAttribute n) => false;
         public bool Visit(BoundCommunicationStatement n)   // the record-area image round trip
         {

@@ -23,6 +23,7 @@ public closed class CobolParserCoreBase : Parser
         ContextWords = new(this);
         Readings = new(this);
         ProcedureNames = new(this);
+        ScreenStatements = new(this);
     }
 
     /// <summary>Predict with <see cref="CobolPrediction"/> in place of the generated parser's simulator, through the same DFA.</summary>
@@ -54,6 +55,9 @@ public closed class CobolParserCoreBase : Parser
 
     /// <summary>The reserved words that stand for procedure-names.</summary>
     internal ProcedureNameReadings ProcedureNames { get; }
+
+    /// <summary>The vendors' ACCEPT and DISPLAY at a screen position.</summary>
+    internal ScreenStatementPredicates ScreenStatements { get; }
 
     /// <summary>What the walks after a fault have cost.</summary>
     internal WalkWork WalkWork { get; } = new();
@@ -98,6 +102,9 @@ public closed class CobolParserCoreBase : Parser
             case CobolParserCore.ScreenDescriptionEntryContext screen: _screenNames.Declare(screen); break;
             case CobolParserCore.ConstantEntryContext constant: _screenNames.Declare(constant); break;
             case CobolParserCore.ImplementorSwitchEntryContext mnemonic: _screenNames.Declare(mnemonic); break;
+            case CobolParserCore.SymbolicCharacterEntryContext symbolic:
+                foreach (var name in symbolic.cobolWord()) Declared.declareName(name.Start);
+                break;
             default: if (ScreenNameScopes.IsSourceElement(rule)) _screenNames.Exit(); break;
         }
     }

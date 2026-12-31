@@ -84,7 +84,7 @@ public static class EmitFamilies
             [typeof(BoundCommunicationStatement), typeof(BoundSendToServer), typeof(BoundSendResponse), typeof(BoundReceiveMessage), typeof(BoundSetMessageTag),
              typeof(BoundCommitRollback)]),
         Row(EmitFamily.Locale, [typeof(BoundSetLocale), typeof(BoundSaveLocale)]),
-        Row(EmitFamily.ScreenStatements, [typeof(BoundAcceptScreen), typeof(BoundDisplayScreen), typeof(BoundSetScreenAttribute)]),
+        Row(EmitFamily.ScreenStatements, [typeof(BoundAcceptScreen), typeof(BoundDisplayScreen), typeof(BoundPositionedAccept), typeof(BoundPositionedDisplay), typeof(BoundSetScreenAttribute)]),
         Row(EmitFamily.BinderResidue, [typeof(BoundUnsupported), typeof(BoundDeferredToExpansion), typeof(BoundRejected)]),
 
         Unit(EmitFamily.Conditions),

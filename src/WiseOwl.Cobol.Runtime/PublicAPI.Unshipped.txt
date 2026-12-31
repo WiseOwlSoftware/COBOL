@@ -2695,6 +2695,16 @@ WiseOwl.Cobol.Runtime.Screens.PlacedField.PlacedField() -> void
 WiseOwl.Cobol.Runtime.Screens.PlacedField.PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength, bool Participates, WiseOwl.Cobol.Runtime.Screens.ScreenConditions Conditions) -> void
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.get -> int
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.init -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Accept(string! initial, string! unchanged, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, int fullDigits, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, long cursorLocator) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.At(long line, long column) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtCell(long position, int columns) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Colors(long foreground, long background) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Display() -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Entered.get -> string?
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.PositionedScreen(bool decimalPointIsComma, string! currencySigns) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Show(string! text, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Transfers.get -> bool
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings.ScreenAttributeSettings() -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
@@ -3114,6 +3124,7 @@ const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.Return
 const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 8 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
+const WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Unwritten = -1 -> long
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientGuardDigits = 14 -> int

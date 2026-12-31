@@ -277,6 +277,11 @@ public static class ConditionalPhraseAssociation
         AlsoPrinted = static (e, facts) => !facts.ScreenNames.NamesHostDevice(((Core.DisplayUponContext)e).cobolWord().GetText()),
     };
 
+    // The vendors' ACCEPT and DISPLAY at a screen position (a nonstandard extension; ExtensionIds.PositionedAccept, PositionedDisplay) take the exception phrases of the
+    // screen format.
+    private static readonly Selector PositionedAccept = new(Core.RULE_positionedAccept, "a screen position");
+    private static readonly Selector PositionedDisplay = new(Core.RULE_positionedDisplay, "a screen position");
+
     /// <summary>The DISPLAY statement's operands (identifier-1 / literal-1 …). A loop over the children: it runs at
     /// phrase-keyword lookahead, so it allocates nothing.</summary>
     private static int OperandCount(Core.DisplayStatementContext display)
@@ -324,6 +329,7 @@ public static class ConditionalPhraseAssociation
         [
             Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [AcceptFrom], ProvedBy = [ScreenName, ScreenPosition] },
             Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [ScreenPosition], ProvedBy = [AcceptFromHost] },
+            Pair(ConditionalPhraseFamily.Exception) with { ProvedBy = [PositionedAccept] },
         ],
         [Core.RULE_displayStatement] =
         [
@@ -333,6 +339,7 @@ public static class ConditionalPhraseAssociation
                 ProvedBy = [ScreenName, ScreenPosition],
             },
             Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [ScreenPosition], ProvedBy = [DisplayUponHost] },
+            Pair(ConditionalPhraseFamily.Exception) with { ProvedBy = [PositionedDisplay] },
         ],
         // §2023:14.9.30.2: Format 1 (sequential) { NEXT | PREVIOUS } … [ ADVANCING ON LOCK | … ] [| AT END | NOT AT END |];
         // Format 2 (random) … [ KEY IS … ] [| INVALID KEY | NOT INVALID KEY |]. NEXT is the default alternative of
