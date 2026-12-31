@@ -15,6 +15,9 @@
 name: Upload results
 description: Upload a job's test results as an artifact, retried; a lost upload warns and never fails the job.
 inputs:
+  retention-days:
+    description: How long GitHub keeps the files. Short, since the storage of a private repository counts against the account.
+    default: '3'
   name:
     description: The artifact's name.
     required: true
@@ -34,7 +37,7 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         if-no-files-found: ignore
-        retention-days: 3
+        retention-days: ${{ inputs.retention-days }}
     - if: ${{ always() && steps.attempt1.outcome == 'failure' }}
       shell: bash
       env:
@@ -48,7 +51,7 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         if-no-files-found: ignore
-        retention-days: 3
+        retention-days: ${{ inputs.retention-days }}
         overwrite: true
     - if: ${{ always() && steps.attempt2.outcome == 'failure' }}
       shell: bash
@@ -63,7 +66,7 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         if-no-files-found: ignore
-        retention-days: 3
+        retention-days: ${{ inputs.retention-days }}
         overwrite: true
     - if: ${{ always() && steps.attempt3.outcome == 'failure' }}
       shell: bash
