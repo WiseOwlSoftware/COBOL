@@ -9,30 +9,28 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ A COHERENT STATEMENT'S ENTRY HAS ONLY I-O STATUSES AS OUTCOMES — never an escaping exception.
-/// For both keyed organizations the entry is the keyed store engine's read of page 2
-/// (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.7): a page 2 that does not validate
-/// under a live store is answered '30' by a writer, which cannot know what another run unit completed. ISO §2023:9.1.13.6 GR1:
+/// For both keyed organizations the entry is the keyed store engine's look at the log of the store, for what other run units
+/// wrote: a read the host refuses leaves a run unit that cannot know what another one completed. ISO §2023:9.1.13.6 GR1:
 /// <i>"A permanent error exists and no further information is available"</i> is I-O status '30'. A keyed connector whose
-/// file another run unit may write (every sharing mode but <c>SHARING WITH NO OTHER</c>) reads page 2 at the start of a
-/// statement (<c>KeyedConnector.BeginStatement</c>), and a page 2 torn under it is not an escaping exception's
+/// file another run unit may write (every sharing mode but <c>SHARING WITH NO OTHER</c>) looks at the log at the start of a
+/// statement (<c>KeyedConnector.BeginStatement</c>), and what the host answers there is not an escaping exception's
 /// shape: the refusal is a permanent error (§2023:9.1.13.1: <i>"The permanent error condition remains in effect for all
 /// subsequent input-output operations on the file"</i>), so the statement runs its ordinary permanent-error replay —
-/// position invalidation for READ and START included — and touches no record; a CLOSE ends the condition. A page write
+/// position invalidation for READ and START included — and touches no record; a CLOSE ends the condition. A write
 /// or a sync the host refuses is the statement's (or the CLOSE's) own '30' in both organizations, never deferred.
 /// </summary>
 public sealed class KeyedStoreReloadFailureDriftTests
 {
     public enum Verb { ReadNext, ReadRandom, Write, Rewrite, Delete, StartFirstLast, StartKey, PlainReadNext, PlainWrite }
 
-    /// <summary>Make the next coherent entry of a writer unable to read the file: page 2 torn (its checksum fails,
-    /// docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.6 R3) — the keyed store engine's one entry read, for both
-    /// organizations.</summary>
-    private static void MakeTheEntryUnreadable(string host)
+    /// <summary>Open <paramref name="name"/> I-O over a medium that refuses every read of the file while <paramref name="refusing"/> says so: the next statement's look at the log
+    /// is the first of them.</summary>
+    private static void OpenRefusingReads(FileRegistry reg, string name, Func<bool> refusing)
     {
-        using var page2 = File.OpenHandle(host, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-        var torn = new byte[WiseOwl.Cobol.Runtime.IO.Store.PageHeader.PageSize];
-        Array.Fill(torn, (byte)0xAB);
-        RandomAccess.Write(page2, torn, 2L * torn.Length);
+        WiseOwl.Cobol.Runtime.IO.Store.PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(
+            inner, read: _ => refusing() ? new IOException("refused by the host") : null);
+        try { reg.OpenStatic(name, FileOpenMode.IO); }
+        finally { WiseOwl.Cobol.Runtime.IO.Store.PageMediumObserver.Value = null; }
     }
 
     private static string Run(FileRegistry reg, Verb verb, FileOrg org, out string image)
@@ -87,6 +85,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
     {
         using var forced = RegionHostSeam.Use(regionHost);
         string host = Tmp($"{org}-{verb}");
+        bool refusing = false;
         try
         {
             Seed(host, org, ["AAAA", "BBBB"]);
@@ -94,14 +93,14 @@ public sealed class KeyedStoreReloadFailureDriftTests
             var b = new FileRegistry();
             Register(a, "A", host, org);
             Register(b, "B", host, org);
-            a.OpenStatic("A", FileOpenMode.IO);
+            OpenRefusingReads(a, "A", () => refusing);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", a.Status("A"));
             Assert.Equal("00", b.Status("B"));
 
-            // Another run unit moves the file's generation, then the file becomes one the entry cannot read.
+            // Another run unit writes a record, then the host lets this one read nothing of the file.
             Assert.Equal("00", Write(b, "B", org, 3, "CCCC"));
-            MakeTheEntryUnreadable(host);
+            refusing = true;
 
             string status = Run(a, verb, org, out string image);
             Assert.Equal("30", status);
@@ -118,6 +117,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
             a.Close("A");
             Assert.Equal("00", a.Status("A"));
             b.Close("B");
+            AssertFileHoldsThreeRecords(host, org);
         }
         finally { TryDelete(host); }
     }
@@ -132,6 +132,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         string host = Tmp($"retry-{org}");
+        bool refusing = false;
         try
         {
             Seed(host, org, ["AAAA", "BBBB"]);
@@ -140,15 +141,15 @@ public sealed class KeyedStoreReloadFailureDriftTests
             Register(a, "A", host, org);
             Register(b, "B", host, org);
             a.OpenStatic("A", FileOpenMode.IO);
-            b.OpenStatic("B", FileOpenMode.IO);
+            OpenRefusingReads(b, "B", () => refusing);
             if (org == FileOrg.Relative) a.SetRelativeKey("A", 1);
             Assert.Equal("00", a.ReadKeyedShared("A", -1, TransferRecord.Undivided(Rec(1, "    ")), FileRecordLock.WithLock,
                 ignoringLock: false, FileRetryKind.None, 0, out _));
 
             RetryDiscipline.PauseObserver.Value = _ =>
             {
-                Assert.Equal("00", Write(a, "A", org, 3, "CCCC"));   // moves the generation
-                MakeTheEntryUnreadable(host);
+                Assert.Equal("00", Write(a, "A", org, 3, "CCCC"));
+                refusing = true;
                 a.Unlock("A", records: true);                          // the conflict is over
             };
             try
@@ -210,14 +211,14 @@ public sealed class KeyedStoreReloadFailureDriftTests
     }
 
     /// <summary>⛔ THE ENGINE WRITES AT EVERY STATEMENT, SO A WRITE THE HOST REFUSES IS THE STATEMENT'S '30', WHATEVER ITS
-    /// SHARING MODE (docs/rearchitecture/DESIGN-runtime-library.md sections 2.2.1.3 (decision 6) and 2.2.1.9): §2023:9.1.13.6 GR1's
+    /// SHARING MODE: §2023:9.1.13.6 GR1's
     /// permanent error at the WRITE, REWRITE or DELETE that met it, never deferred to a CLOSE, and in effect until the
     /// CLOSE (§2023:9.1.13.1). The file is as the previous statement left it: the next OPEN reads the seeded records
-    /// unchanged. A refused SYNC at the CLOSE's promotion is the CLOSE's '30', and the records the statements wrote
-    /// survive it (page 2 already named them).</summary>
+    /// unchanged. A refused SYNC at the CLOSE's checkpoint is the CLOSE's '30', and the records the statements wrote
+    /// survive it (the log has them).</summary>
     [Theory]
     [MemberData(nameof(RefusedStatements))]
-    public void APageWriteTheHostRefuses_Is30_AtTheStatement(FileOrg org, Verb verb, FileSharing? sharing)
+    public void AWriteTheHostRefuses_Is30_AtTheStatement(FileOrg org, Verb verb, FileSharing? sharing)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         string host = Tmp($"engine-write-{org}-{verb}-{sharing}");
@@ -248,7 +249,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
 
     [Theory]
     [MemberData(nameof(RefusedCloses))]
-    public void ACloseWhosePromotionTheHostRefuses_Is30_AndKeepsTheRecords(FileOrg org, FileSharing? sharing)
+    public void ACloseWhoseSyncTheHostRefuses_Is30_AndKeepsTheRecords(FileOrg org, FileSharing? sharing)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         string host = Tmp($"engine-close-{org}-{sharing}");
@@ -281,26 +282,22 @@ public sealed class KeyedStoreReloadFailureDriftTests
         return data;
     }
 
-    /// <summary>⛔ A CLOSE THAT OWES NO PROMOTION STILL SYNCS, AND A SYNC THE HOST REFUSES IS THE CLOSE'S '30', NEVER '00'
-    /// (docs/rearchitecture/DESIGN-runtime-library.md section 2.2.1.7): a connector that changed
-    /// nothing since its OPEN's fence (it did nothing, or it only READ) writes no page at its CLOSE, but §2023:9.1.13.6 GR1's
-    /// permanent error ("A permanent error exists and no further information is available concerning the input-output
-    /// operation") is the refused sync's status, and the program must not believe the file durable when the host refused.
-    /// The records the file held are untouched, and the connector is closed either way.</summary>
+    /// <summary>A CLOSE of a connector that changed nothing (it did nothing, or it only READ) promises nothing that is not so already: it writes nothing and asks for no sync, so a host that would
+    /// refuse both is not met and the CLOSE is '00'. What another run unit wrote is durable by that one's own CLOSE. The records the file held are untouched.</summary>
     [Theory]
     [MemberData(nameof(RefusedUnchangedCloses))]
-    public void ACloseOfAConnectorThatChangedNothingWhoseSyncTheHostRefuses_Is30_AndKeepsTheRecords(
+    public void ACloseOfAConnectorThatChangedNothing_AsksTheHostForNothing(
         FileOrg org, FileSharing? sharing, bool afterARead)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         string host = Tmp($"engine-close-unchanged-{org}-{sharing}-{afterARead}");
         bool refusing = false;
-        int writes = 0;   // every medium the connector opens counts here (a CLOSE may re-adopt through a new one)
+        int operations = 0;   // every medium the connector opens counts here (a CLOSE may re-adopt through a new one)
         try
         {
             Seed(host, org, ["AAAA", "BBBB"]);
             WiseOwl.Cobol.Runtime.IO.Store.PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(
-                inner, write: _ => { writes++; return null; }, sync: () => refusing ? new IOException("refused by the host") : null);
+                inner, write: _ => Refuse(), sync: Refuse);
             var a = new FileRegistry();
             Register(a, "A", host, org, sharing);
             a.OpenStatic("A", FileOpenMode.IO);
@@ -311,13 +308,19 @@ public sealed class KeyedStoreReloadFailureDriftTests
                 Assert.StartsWith(Rec(1, ""), image);
             }
             refusing = true;
-            int writesBefore = writes;
+            operations = 0;
             a.Close("A");
-            Assert.Equal("30", a.Status("A"));
-            Assert.Equal(writesBefore, writes);   // the CLOSE owed no promotion: it wrote no page
+            Assert.Equal("00", a.Status("A"));
+            Assert.Equal(0, operations);
         }
         finally { WiseOwl.Cobol.Runtime.IO.Store.PageMediumObserver.Value = null; }
         try { AssertFileHoldsRecords(host, org, 2); }
         finally { TryDelete(host); }
+
+        IOException? Refuse()
+        {
+            operations++;
+            return refusing ? new IOException("refused by the host") : null;
+        }
     }
 }

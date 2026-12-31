@@ -12,6 +12,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="Holdings">The order of the HOLDINGS tree, and behind the transaction's id of the UNDO tree.</param>
 internal sealed record StoreOrders(IKeyOrder Prime, IReadOnlyList<IKeyOrder> Alternates, IKeyOrder Holdings)
 {
+    /// <summary>Makes what a store with slots keeps beside its trees; null for a store that has none.</summary>
+    public Func<PagedFile, SlotLayout, ISlots>? MakeSlots { get; init; }
+
     /// <summary>The orders of a relative file: record numbers.</summary>
     public static StoreOrders RecordNumbers { get; } = new(KeyOrders.Ordinal, [], HoldingsKeyOrder.RecordNumbers);
 

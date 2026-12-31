@@ -17,6 +17,17 @@ internal sealed class TreePath
     /// <summary>The step <paramref name="level"/> levels below the root.</summary>
     public TreeStep this[int level] => _steps[level];
 
+    /// <summary>Whether a node of the path is no node any more (<see cref="BTreeNode.IsGone"/>).</summary>
+    public bool HasGone
+    {
+        get
+        {
+            foreach (ref readonly var step in _steps.AsSpan(0, Count))
+                if (step.Node.IsGone) return true;
+            return false;
+        }
+    }
+
     /// <summary>The last step: the leaf, once the path is walked.</summary>
     public TreeStep Last => _steps[Count - 1];
 
@@ -27,6 +38,15 @@ internal sealed class TreePath
         if (Count > BTree.MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
         if (Count == _steps.Length) Array.Resize(ref _steps, 2 * Count);
         _steps[Count++] = new TreeStep(node, index, node.Bytes);
+    }
+
+    /// <summary>Be the path <paramref name="other"/> is, with a life of its own.</summary>
+    public void Take(TreePath other)
+    {
+        Clear();
+        if (_steps.Length < other.Count) _steps = new TreeStep[other._steps.Length];
+        other._steps.AsSpan(0, other.Count).CopyTo(_steps);
+        Count = other.Count;
     }
 
     /// <summary>Take <paramref name="index"/> in the last node.</summary>

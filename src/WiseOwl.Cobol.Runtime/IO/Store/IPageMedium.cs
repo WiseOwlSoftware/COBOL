@@ -58,9 +58,11 @@ internal interface IPageMedium
     void Sync();
 
     /// <summary>Begin what <see cref="Sync"/> does, for every write handed over so far, and do not wait: the task ends when the host has answered, with its refusal when it refused. The medium is read
-    /// and written meanwhile. A medium that has its answer at once gives it at once.</summary>
-    Task BeginSync()
+    /// and written meanwhile. A medium that has its answer at once gives it at once. <paramref name="before"/> is done first, where the waiting is done, and is part of what is synced; what it throws is
+    /// the answer.</summary>
+    Task BeginSync(Action? before)
     {
+        before?.Invoke();
         Sync();
         return Task.CompletedTask;
     }
