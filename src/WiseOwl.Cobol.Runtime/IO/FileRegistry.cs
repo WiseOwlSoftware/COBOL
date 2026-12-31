@@ -343,6 +343,7 @@ internal sealed class FileRegistry
         // file locks a CLOSE under commit control kept, the implicit CLOSEs' just above included. A
         // transaction whose rollback the medium refused is left as a death leaves it, for the dead-owner step.
         Transactions.ReleaseAllKept(ref failures, atRunUnitEnd: true);
+        Transactions.LeaveToTheEntryStep();
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
             throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "

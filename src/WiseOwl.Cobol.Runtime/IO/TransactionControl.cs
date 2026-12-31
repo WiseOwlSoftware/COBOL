@@ -132,7 +132,8 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// GR1: with no active clause the statement is CONTINUE, the registry has no transaction and there is nothing to
     /// save. GR3: the files' changes are made permanent and their record locks released (the registry's half), and the
     /// clauses of exited initial programs and canceled elements are deactivated; GR5: the remaining clauses' data items
-    /// are saved. A refused COMMIT saves nothing and deactivates nothing: §2023:14.6.13.1.3 GR8's ROLLBACK follows it.</summary>
+    /// are saved. A refused COMMIT saves nothing and deactivates nothing: §2023:14.6.13.1.3 GR8's ROLLBACK follows it.
+    /// One that is decided and not yet in every file is refused for its file and committed all the same, so the ROLLBACK that follows has nothing to take back.</summary>
     public string? Commit()
     {
         if (!AnyActive) return null;   // GR1: CONTINUE, before GR2 is asked
@@ -141,9 +142,9 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             exceptions.RaiseIfEnabled(CheckedCondition.FlowCommit, $"COMMIT executed {why} (ISO §2023:14.9.7.4 GR2)");
             return null;
         }
-        if (files.Transactions.Commit() is { } refused) return Refused(refused);
-        SaveData();
-        return null;
+        var (refused, isDecided) = files.Transactions.Commit();
+        if (isDecided) SaveData();
+        return refused is null ? null : Refused(refused);
     }
 
     /// <summary>The ROLLBACK statement (§2023:14.9.36.4). The files first (the registry's half, GR3: every change of the run
