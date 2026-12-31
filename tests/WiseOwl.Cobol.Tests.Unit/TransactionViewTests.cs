@@ -69,6 +69,10 @@ public sealed class TransactionViewTests
 
         internal string Delete(string name) => _files.DeleteFile(name);
 
+        internal void Commit() => Assert.Null(_files.Transactions.Commit());
+
+        internal void Rollback() => Assert.Null(_files.Transactions.Rollback());
+
         internal string Open(string name, FileOpenMode mode)
         {
             _files.OpenStatic(name, mode);
@@ -396,5 +400,109 @@ public sealed class TransactionViewTests
         Assert.Equal("00", own.Write("F", "NEW1"));
         Assert.Equal("NEW1", own.Again("F"));
         Assert.Equal(before, Content(host));
+    });
+
+    // ── COMMIT and ROLLBACK, and what the statements do after them ──
+
+    /// <summary>§2023:14.9.7.4 GR3 makes the new content permanent and closes nothing: the connector goes on in the file. For a relative file that is another store than the one it wrote to
+    /// before.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Relative)]
+    public void An_output_file_is_written_on_after_each_commit(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var own = new RunUnit(host, form).With("W", FileOpenMode.Output);
+        Assert.Equal("00", own.Write("W", "NEW1"));
+        own.Commit();
+        var other = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
+        Assert.Equal("NEW1", other.Rest("R"));
+        Assert.Equal("00", other.Close("R"));
+        Assert.Equal("00", own.Write("W", "NEW2"));
+        own.Commit();
+        Assert.Equal("00", own.Write("W", "LOST"));
+        own.Rollback();
+        Assert.Equal("00", own.Write("W", "NEW3"));
+        Assert.Equal("00", own.Close("W"));
+        own.Commit();
+        Assert.Equal("NEW1 NEW2 NEW3", other.Again("R", isOpen: false));
+    });
+
+    /// <summary>§2023:14.9.36.4 GR3: the file has the bytes it had, and the connector, which was not open at the last COMMIT, is closed.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Relative)]
+    public void A_rollback_drops_the_new_content_and_closes_the_connector(Form form) => OnAFileOfTwo(form, (host, before) =>
+    {
+        var own = new RunUnit(host, form).With("W", FileOpenMode.Output);
+        Assert.Equal("00", own.Write("W", "NEW1"));
+        own.Rollback();
+        Assert.Equal("48", own.Write("W", "NEW2"));
+        Assert.Equal(before, Content(host));
+        Assert.Equal("AAAA BBBB", own.Again("W", isOpen: false));
+    });
+
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Relative)]
+    public void A_deleted_file_is_absent_after_the_commit_and_whole_after_the_rollback(Form form) => OnAFileOfTwo(form, (host, before) =>
+    {
+        var own = new RunUnit(host, form).With("F", FileOpenMode.Input);
+        Assert.Equal("00", own.Close("F"));
+        Assert.Equal("00", own.Delete("F"));
+        own.Rollback();
+        Assert.Equal(before, Content(host));
+        Assert.Equal("AAAA BBBB", own.Again("F", isOpen: false));
+        Assert.Equal("00", own.Close("F"));
+        Assert.Equal("00", own.Delete("F"));
+        own.Commit();
+        Assert.False(File.Exists(host));
+        Assert.Equal("35", own.Open("F", FileOpenMode.Input));
+        Assert.Empty(Directory.GetFileSystemEntries(Path.GetDirectoryName(host)!));
+    });
+
+    /// <summary>A COMMIT is not among the statements that change the file position indicator (§2023:9.1.11). The reader stands in the records that waited for the COMMIT, which come into the file
+    /// behind the ones that another run unit added meanwhile, and its next record is the one behind the last it read.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    public void A_reader_goes_on_behind_its_last_record_after_the_commit(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var own = new RunUnit(host, form).With("W", FileOpenMode.Extend).With("R", FileOpenMode.Input);
+        foreach (string record in new[] { "NEW1", "NEW2", "NEW3" }) Assert.Equal("00", own.Write("W", record));
+        foreach (string expected in new[] { "AAAA", "BBBB", "NEW1", "NEW2" })
+        {
+            Assert.Equal("00", own.Read("R", out string record));
+            Assert.Equal(expected, record);
+        }
+        var other = new RunUnit(host, form).With("O", FileOpenMode.Extend, covered: false);
+        Assert.Equal("00", other.Write("O", "OTHR"));
+        own.Commit();
+        Assert.Equal(Bytes(form, "AAAA", "BBBB", "OTHR", "NEW1", "NEW2", "NEW3"), Content(host));
+        Assert.Equal("00", own.Write("W", "NEW4"));
+        Assert.Equal("NEW3 NEW4", own.Rest("R"));
+    });
+
+    /// <summary>§2023:14.9.36.4 GR3: a connector that was open at the last COMMIT stays open, and the records the ROLLBACK took back are not there for it.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    public void A_writer_that_was_open_at_the_commit_adds_behind_the_committed_records_after_a_rollback(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var own = new RunUnit(host, form).With("W", FileOpenMode.Extend);
+        Assert.Equal("00", own.Write("W", "NEW1"));
+        own.Commit();
+        Assert.Equal("00", own.Write("W", "LOST"));
+        own.Rollback();
+        Assert.Equal("00", own.Write("W", "NEW2"));
+        own.Commit();
+        Assert.Equal(Bytes(form, "AAAA", "BBBB", "NEW1", "NEW2"), Content(host));
     });
 }
