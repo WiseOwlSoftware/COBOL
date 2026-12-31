@@ -83,7 +83,7 @@ internal sealed class McsStore : IDisposable
         new(root, HostFile.OpenConnectorStore(Path.Combine(root, MessageStore.StoreFile), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite), devices);
 
     /// <summary>The engine's medium over the session's handle, through the one fault seam of the engine's media (<see cref="PageMediumObserver"/>).</summary>
-    private IPageMedium Medium() => PageMediumObserver.Observe(new HandlePageMedium(_handle));
+    private IPageMedium Medium() => PageMediumObserver.Observe(new HandlePageMedium(_handle, othersToo: true));
 
     /// <summary>One statement's transaction. Returns the action's status key, or the 9x this store reports instead of acting: 92 (no action) and 93 (the outcome is not known).
     /// <paramref name="rings"/> takes the run units the caller rings now that the mutex is released: a statement that did not land may add some too, because a ring decides nothing.</summary>

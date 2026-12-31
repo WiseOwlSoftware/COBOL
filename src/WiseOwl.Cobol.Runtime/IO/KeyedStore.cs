@@ -66,6 +66,7 @@ internal closed class KeyedStore
     public StoreStatus Open(bool writable, bool coherent, FixedFileAttributes attributes, StoreOrders orders)
     {
         _coherent |= coherent;   // one connector that lets others in is enough for all of the run unit
+        if (_coherent) _handles.LetOthersIn();
         if (File is { IsLost: false } live)
         {
             live.Coherent = _coherent;
@@ -105,6 +106,7 @@ internal closed class KeyedStore
     public StoreStatus Create(FixedFileAttributes attributes, bool coherent, StoreOrders orders)
     {
         _coherent = coherent;
+        if (coherent) _handles.LetOthersIn();
         File?.BecomeReader();
         File = null;
         var status = PagedFile.Create(_medium, StoreKind.Of(attributes), coherent, orders, out var created, out bool replaced, _cachePages);
