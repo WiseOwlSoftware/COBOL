@@ -1064,7 +1064,7 @@ internal abstract class FileConnector
     /// that creates the file (<c>OPEN OUTPUT</c> of an absent file, <c>OPEN I-O</c> or <c>EXTEND</c> of an absent OPTIONAL one,
     /// §2023:14.9.27.4 GR17, GR18) decides on the one presence probe and then takes a handle opened <see cref="FileMode.CreateNew"/>, which
     /// refuses a file made since (<see cref="HostFile.IsAlreadyExists"/>): a creation never replaces, adopts or journals as its own
-    /// the file of a run unit whose OPEN takes no entry mutex. The refused attempt is an unsuccessful OPEN (§2023:14.9.27.4 GR25: the file
+    /// the file of another run unit. The refused attempt is an unsuccessful OPEN (§2023:14.9.27.4 GR25: the file
     /// is not affected, the journal it began withdrawn) and the OPEN is made again from its entry step, so its probe finds the file
     /// that stands and it is the OPEN of an existing file, the order in which the two run units' OPENs would have run one after the
     /// other. At most <see cref="MaxPathChangedRetries"/> times, so a path that is created and removed over and over answers the

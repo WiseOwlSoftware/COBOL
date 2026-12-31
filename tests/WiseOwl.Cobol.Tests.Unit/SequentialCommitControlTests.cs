@@ -389,7 +389,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
 
     /// <summary>A medium that makes <paramref name="f"/> with <paramref name="content"/> once, just before the first
     /// <paramref name="operation"/> (a <c>kind name</c> log entry): another run unit's
-    /// OPEN OUTPUT (which takes no entry mutex) landing between this run unit's presence probe and the handle that creates the file.</summary>
+    /// OPEN OUTPUT landing between this run unit's presence probe and the handle that creates the file.</summary>
     private static FaultHostMedium MakingTheFile(string f, string content, string operation)
     {
         bool made = false;
@@ -406,7 +406,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
 
     /// <summary>⛔ AN OPEN THAT CREATES THE FILE TAKES A HANDLE THAT REFUSES A FILE MADE SINCE ITS PRESENCE PROBE, AND IS MADE AGAIN OVER
     /// THE FILE THAT STANDS (<c>FileConnector.Open</c>). Another run unit's OPEN
-    /// OUTPUT takes no entry mutex, so a file can appear between the probe and the handle. The OPEN of the absent OPTIONAL file
+    /// OUTPUT asks nobody, so a file can appear between the probe and the handle. The OPEN of the absent OPTIONAL file
     /// (§2023:14.9.27.4 GR17) then meets an existing one: it is the OPEN of an existing file — '00', not '05' — and neither truncates the
     /// other run unit's records (I-O) nor adopts them as its own creation (EXTEND), which a covered run unit's ROLLBACK would remove
     /// with the file (§2023:14.9.36.4 GR3 restores only this run unit's own changes). Both ends of the order are checked: the records
