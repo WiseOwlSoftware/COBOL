@@ -178,6 +178,7 @@ internal sealed class BTreeCursor
             node = _tree.Load(node.Child(child));
         }
         _path.Add(node, KeySearch.Bound(node, probe, leafOrEqual));
+        _tree.CountSearches(_path.Count);
         Settle(forward: true);
     }
 

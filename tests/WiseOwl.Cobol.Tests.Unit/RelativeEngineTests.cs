@@ -390,7 +390,7 @@ public sealed class RelativeEngineTests
             }
             Assert.Equal("00", w.Close());
             byte[] file = File.ReadAllBytes(host);
-            Assert.True(file.Length <= 16 * PageHeader.PageSize, $"{file.Length} bytes for three records");
+            Assert.True(file.Length <= 18 * PageHeader.PageSize, $"{file.Length} bytes for three records");
             Assert.True(Contains(file, [0xC1, 0xC2, 0xC3, 0xC4]), "the payload is in the CODE-SET (CCSID 37 'ABCD')");
             Assert.False(Contains(file, "ABCDEFGHIJ"u8.ToArray()), "no native image of the record reaches the medium");
 
@@ -418,8 +418,8 @@ public sealed class RelativeEngineTests
     /// information required by the operating environment"</i> — and the calculation docs/CONFORMANCE.md DOC-A.1-146 (d) states
     /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages, and an
     /// 80-byte record is ONE leaf entry of 6 + 8 + (4 + 80) = 98 bytes, so a full leaf holds ⌊4,064 / 98⌋ = 41 of them and
-    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 16 pages,
-    /// 65,536 bytes — is the measured value this pins.</summary>
+    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 18 pages,
+    /// 73,728 bytes — is the measured value this pins.</summary>
     [Fact]
     public void A_relative_records_size_on_the_medium_is_the_documented_leaf_entry_in_a_file_of_whole_pages()
     {
@@ -439,7 +439,7 @@ public sealed class RelativeEngineTests
             Assert.Equal(98, entryBytes);
             byte[] file = File.ReadAllBytes(host);
             Assert.Equal(0, file.Length % PageHeader.PageSize);
-            Assert.Equal(16 * PageHeader.PageSize, file.Length);
+            Assert.Equal(18 * PageHeader.PageSize, file.Length);
             int fullestLeaf = 0;
             for (int at = 0; at < file.Length; at += PageHeader.PageSize)
                 if (file[at] == (byte)PageKind.Leaf)
@@ -661,7 +661,7 @@ public sealed class RelativeEngineTests
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int openOps = OpenOperations(mode, sharing);
         Assert.True(mode == FileOpenMode.Output ? openOps >= 2 : openOps == 0, $"a creation over a file writes its meta and syncs, and an OPEN of a file that was closed writes nothing ({openOps})");
-        for (int k = 0; k < openOps; k++)
+        for (int k = 0; k < openOps - 1; k++)   // the last write is for other run units only: the OPEN does without it
         {
             string host = FileHarness.Tmp($"refuse-open-{mode}-{sharing}-{k}");
             int refuseAt = k, seen = 0;

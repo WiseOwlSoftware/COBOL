@@ -154,7 +154,7 @@ internal sealed class UnsyncedMedium(IPageMedium inner) : IPageMedium
 
     public void Allocate(long length) => inner.Allocate(length);
 
-    public ILogView? Map(long offset, int length, int from) => inner.Map(offset, length, from);
+    public ILogView? Map(long offset, int length, int? storedFrom) => inner.Map(offset, length, storedFrom);
 
     public void Sync() { }
 

@@ -48,10 +48,10 @@ internal interface IPageMedium
 
     /// <summary>A view of <paramref name="length"/> bytes at <paramref name="offset"/> that the operating environment shares with every reader of the file: what
     /// is stored through it is in the file at once, for this process and any other, and survives the death of the process as a write does. Null where the medium
-    /// has none (a file on another machine, or on a file system whose every write takes new room): the log is then written with <see cref="WriteAt"/>. The bytes from
-    /// <paramref name="from"/> on are going to be stored: where the file can share them with a copy of it, they are given room of their own first; where the medium
-    /// is too full for that there is no view.</summary>
-    ILogView? Map(long offset, int length, int from);
+    /// has none (a file on another machine, or on a file system whose every write takes new room): the log is then read and written with calls. The bytes from
+    /// <paramref name="storedFrom"/> on are going to be stored: where the file can share them with a copy of it, they are given room of their own first; where the medium
+    /// is too full for that there is no view. Null for a view that is only looked through.</summary>
+    ILogView? Map(long offset, int length, int? storedFrom);
 
     /// <summary>Make every write handed over so far durable (<c>FlushFileBuffers</c> / <c>fsync</c>). What was stored through a view goes with it: a view of this process
     /// once it was flushed (<see cref="ILogView.Flush"/>), and one of another process.</summary>

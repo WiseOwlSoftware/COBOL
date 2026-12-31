@@ -596,6 +596,9 @@ internal abstract class KeyedConnector : FileConnector
             return status;
         });
         if (create) _openChangedFile |= store.FileReplaced;
+        // '30' as any other, by the one mapping of FileConnector.Open; its text says what helps.
+        if (opened == StoreStatus.UnfinishedTransaction)
+            throw new IOException($"'{HostPath}' was written by an earlier version of the runtime and a transaction is open in it, which only that version can roll back: open the file once with it");
         return Failed(opened);
     }
 

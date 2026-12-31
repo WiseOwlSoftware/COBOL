@@ -32,7 +32,7 @@ internal sealed class PagedFile
     private const long LeastLogBytes = 4L << 20, MostLogBytes = 64L << 20;
 
     /// <summary>How many pages a file grows by: half of what it has, between these.</summary>
-    private const ulong LeastGrowth = 10, MostGrowth = 256;
+    private const ulong LeastGrowth = 12, MostGrowth = 256;
 
     private readonly StatementLog _log;
     private readonly BTree?[] _trees = new BTree?[TreeId.Count];
@@ -156,33 +156,40 @@ internal sealed class PagedFile
         var made = new PagedFile(io, writable: true, coherent, orders);
         if (!io.TryReadMetas(out var before)) return StoreStatus.PermanentError;
         var segment = new LogSegment(MetaPage.MetaPages, StatementLog.FirstPages);
-        const long MetaBytes = MetaPage.MetaPages * PageHeader.PageSize;
         var storeId = Guid.NewGuid();
         made._log.Create(segment, storeId);
         uint slot = before.Newest is null ? MetaPage.SlotA : before.OtherSlot;
         var none = PagePointer.None;
         var meta = new MetaPage(kind, storeId, before.Highest + 1, segment.End, 0, 1, none, none, none, none, none, none, none,
             made._log.StateFrom(segment, []), Enumerable.Repeat(none, kind.AlternateKeyCount).ToArray());
-        if (!before.WasNeverMade)
+        long bytes = (long)segment.End * PageHeader.PageSize;
+        if (before.WasNeverMade)
         {
+            // What a power failure left of a store that was never synced goes: its pages would be nobody's, and its log would be read as this one's first segment.
+            if (before.Length > 0 && !io.TrySetLength(0)) return StoreStatus.PermanentError;
+            if (!io.TryAllocate(bytes) || !io.TryWriteRun(0, [meta.Encode(MetaPage.SlotA), new byte[PageHeader.PageSize]]))
+            {
+                replaced = !io.TrySetLength(before.Length);
+                return StoreStatus.PermanentError;
+            }
+        }
+        else
+        {
+            // At no moment does the new meta count pages the file has not. The log's pages keep what the previous file had there: no record of it follows from the new store's number.
+            if (!io.TryAllocate(bytes)) return StoreStatus.PermanentError;
             if (!io.TryWrite(slot, meta.Encode(slot)) || !io.TrySync())
             {
                 // Whether the page arrived or not, the previous bytes go back. Refused too, the file is another one only if the page is there.
                 replaced = !io.TryWrite(slot, before.Page(slot).ToArray()) && !(io.TryReadMetas(out var after) && after.Page(slot).SequenceEqual(before.Page(slot)))
-                    || before.Length < MetaBytes && !io.TrySetLength(before.Length);
+                    || before.Length < bytes && !io.TrySetLength(before.Length);
                 io.TrySync();
                 return StoreStatus.PermanentError;
             }
             replaced = true;
-            // The meta of the previous store is below the new one's number; its pages go with the length, and the log's come back zero.
-            if (!io.TrySetLength(MetaBytes)) return StoreStatus.PermanentError;
-        }
-        // What a power failure left of a store that was never synced goes: its pages would be nobody's, and its log would be read as this one's first segment.
-        else if (before.Length > 0 && !io.TrySetLength(0)) return StoreStatus.PermanentError;
-        if (!io.TryAllocate((long)segment.End * PageHeader.PageSize) || before.WasNeverMade && !io.TryWriteRun(0, [meta.Encode(MetaPage.SlotA), new byte[PageHeader.PageSize]]))
-        {
-            replaced = replaced || !io.TrySetLength(before.Length);
-            return StoreStatus.PermanentError;
+            // The meta of the previous store is below the new one's number; its pages go with the length.
+            if (!io.TrySetLength(bytes)) return StoreStatus.PermanentError;
+            // For the run units that share the file, which look at it at every statement. Refused, they look at the metas too, and the next OPEN writes it.
+            made._log.WriteHeader();
         }
         replaced = true;
         made.StandOn(meta, slot);
@@ -422,8 +429,8 @@ internal sealed class PagedFile
     }
 
     /// <summary>Make sure that a checkpoint made now, with <paramref name="more"/> pages more than there are to write, finds a free page for each: the file grows when it does not
-    /// (rule 5). False when the medium refused, or the format has no more pages.</summary>
-    private bool HaveRoom(int more)
+    /// (rule 5), and by more than is missing when statements are to follow (<paramref name="ahead"/>). False when the medium refused, or the format has no more pages.</summary>
+    private bool HaveRoom(int more, bool ahead = true)
     {
         // Beside the nodes: the two lists and the head facts.
         long needed = (long)_dirty + more + FreeList.PagesFor(_given.Count + _lists.Count + 1) + FreeList.PagesFor(_free.Runs + _wait.Runs + StatementLog.MaxSegments) + 1;
@@ -433,10 +440,11 @@ internal sealed class PagedFile
         if (_free.Count >= needed) return true;
         ulong missing = (ulong)(needed - _free.Count);
         if (_pageCount + missing > FormatPages) return Pages.Refuse(StoreStatus.Boundary);
-        ulong step = Math.Min(Math.Max(missing, Math.Clamp(_pageCount / 2, LeastGrowth, MostGrowth)), FormatPages - _pageCount);
+        ulong step = ahead ? Math.Min(Math.Max(missing, Math.Clamp(_pageCount / 2, LeastGrowth, MostGrowth)), FormatPages - _pageCount) : missing;
         if (!Pages.TryAllocate((long)(_pageCount + step) * PageHeader.PageSize) && (step == missing || !Pages.TryAllocate((long)(_pageCount + missing) * PageHeader.PageSize)))
             return false;
-        return SeeGrowth();
+        // The medium is asked, not believed: a page nobody made room for is not written.
+        return SeeGrowth() && (_free.Count >= needed || Pages.Refuse(StoreStatus.PermanentError));
     }
 
     /// <summary>Count the pages behind the last one known as free, but for the log's: another run unit made the file longer, or this one. False when the medium will not say how
@@ -497,7 +505,11 @@ internal sealed class PagedFile
     internal void CountDirty(int pages) => _dirty += pages;
 
     /// <summary>The trees are not on <paramref name="page"/> any more. A meta on the medium may be: it is written again after the second checkpoint from here.</summary>
-    internal void GiveUp(PagePointer page) => _given.Add(page.Page);
+    internal void GiveUp(PagePointer page)
+    {
+        _given.Add(page.Page);
+        Pages.Forget(page.Page);
+    }
 
     // ── Head facts ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -579,7 +591,8 @@ internal sealed class PagedFile
             var started = Start(slots);
             if (started != StoreStatus.Ok) return started;
         }
-        if (!SeeGrowth()) return StoreStatus.PermanentError;
+        // A statement found the room before it was done; what a recovery applied did not.
+        if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         var given = new PageSet();
         given.Add(_given);
         given.Add(_lists.ConvertAll(static page => page.Page));

@@ -221,6 +221,9 @@ internal sealed class BTree
     /// a run of rising keys goes on (-1: in the middle).</summary>
     private readonly record struct SplitHint(bool AtEdge, int Behind);
 
+    /// <inheritdoc cref="PageIo.CountSearches"/>
+    internal void CountSearches(int nodes) => _file.Pages.CountSearches(nodes);
+
     private void CountPending(BTreeSlot slot, int sign)
     {
         if (slot.Pending is { } value) _file.CountDirty(sign * OverflowChain.PagesFor(value.Length));
@@ -262,6 +265,7 @@ internal sealed class BTree
         int at = KeySearch.Bound(node, probe, orEqual: false);
         found = at < node.Count && probe.Against(node.Key(at)) == 0;
         _path.Add(node, at);
+        CountSearches(_path.Count);
         if (key.Length > _pathKey.Length) _pathKey = new byte[Math.Max(key.Length, 2 * _pathKey.Length)];
         key.CopyTo(_pathKey);
         (_pathKeyBytes, _pathFound, _pathVersion) = (key.Length, found, Version);

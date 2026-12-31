@@ -75,7 +75,7 @@ internal sealed class RunUnitPageMedium : IPageMedium
     /// <inheritdoc/>
     /// <remarks>A view keeps the open file it was made through: the store gives it back before the connector detaches its handle
     /// (<c>KeyedStore.DetachHandle</c>), so that the file lock goes with the handle and the file can be replaced.</remarks>
-    public ILogView? Map(long offset, int length, int from) => Through.Map(offset, length, from);
+    public ILogView? Map(long offset, int length, int? storedFrom) => Through.Map(offset, length, storedFrom);
 
     /// <inheritdoc/>
     public void Sync() => Through.Sync();

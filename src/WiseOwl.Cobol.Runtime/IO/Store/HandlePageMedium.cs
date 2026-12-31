@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.IO.MemoryMappedFiles;
 using Microsoft.Win32.SafeHandles;
 using System.Buffers;
 using WiseOwl.Cobol.Runtime.IO.Host;
@@ -94,11 +95,11 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     /// <inheritdoc/>
     /// <remarks>The one place the form is chosen. When the disk is too full to give the file blocks of its own, the log is written: a write answers a full disk with a
     /// status.</remarks>
-    public ILogView? Map(long offset, int length, int from)
+    public ILogView? Map(long offset, int length, int? storedFrom)
     {
         _mapped ??= string.Equals(Environment.GetEnvironmentVariable(LogFormVariable), "WRITTEN", StringComparison.OrdinalIgnoreCase)
             ? HostSpace.MappedWrites.Unsafe : HostSpace.WritesThroughMapping(handle);
-        if (_mapped == HostSpace.MappedWrites.SafeOnceWritten && from < length)
+        if (_mapped == HostSpace.MappedWrites.SafeOnceWritten && storedFrom is { } from && from < length)
             try
             {
                 var bytes = new byte[length - from];
@@ -106,7 +107,7 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
                 WriteAt(offset + from, bytes);
             }
             catch (IOException) { _mapped = HostSpace.MappedWrites.Unsafe; }
-        return _mapped == HostSpace.MappedWrites.Unsafe ? null : SharedLogView.Of(handle, offset, length);
+        return _mapped == HostSpace.MappedWrites.Unsafe ? null : SharedLogView.Of(handle, offset, length, storedFrom is null ? MemoryMappedFileAccess.Read : MemoryMappedFileAccess.ReadWrite);
     }
 
     /// <summary>What this medium hands the page layer for the host's refusal <paramref name="host"/> of a page write: the

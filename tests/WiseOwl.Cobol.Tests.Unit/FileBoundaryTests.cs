@@ -32,8 +32,6 @@ public sealed class FileBoundaryTests : IDisposable
 
     private string Host(string name) => Path.Combine(_dir, name);
 
-    /// <summary>Whether a write of <paramref name="page"/> grows the file: the page at or past the medium's end in bytes —
-    /// the writes a full medium and a file at its maximum size refuse.</summary>
     /// <summary>Do <paramref name="statement"/> for one number after the other, from <paramref name="first"/> on, until the host's refusal to make the file longer meets one: a statement finds the
     /// pages its checkpoint will write before it is done, and there may be some. Its number, and what it <paramref name="answered"/>.</summary>
     private static int UntilRefused(Func<int, string> statement, int first, int step, out string answered)
@@ -392,7 +390,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(FileStatusCode.PermanentBoundary, c.Write("ABCD"));
         Assert.Equal(FileStatusCode.Success, c.Close());
         // Three meta pages and a handful of tree and bookkeeping pages: the key's size costs nothing.
-        Assert.True(new FileInfo(host).Length <= 16 * WiseOwl.Cobol.Runtime.IO.Store.PageHeader.PageSize, $"{new FileInfo(host).Length} bytes");
+        Assert.True(new FileInfo(host).Length <= 18 * WiseOwl.Cobol.Runtime.IO.Store.PageHeader.PageSize, $"{new FileInfo(host).Length} bytes");
         Assert.Equal(["5=K005", "536870888=K888", "2147483647=K647"], Records(host));
     }
 

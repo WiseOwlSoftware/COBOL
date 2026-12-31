@@ -39,6 +39,18 @@ internal sealed class LargestFile : IDisposable
         }
     }
 
+    /// <summary>Makes the file at <paramref name="path"/> as long as the file system lets it be, up to one page of 4,096 bytes less than 16 TiB, with no space for the new bytes; how many such pages it
+    /// has then. NTFS with clusters of 4 KB stops 15 pages before that.</summary>
+    public static ulong Lengthen(string path)
+    {
+        const long Page = 4096, Most = (1L << 44) - Page;
+        using var file = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite);
+        if (OperatingSystem.IsWindows() && !DeviceIoControl(file, SetSparse, 0, 0, 0, 0, out _, 0)) throw new Win32Exception(Marshal.GetLastPInvokeError());
+        try { RandomAccess.SetLength(file, Most); }
+        catch (Exception e) when (e is IOException or ArgumentException) { RandomAccess.SetLength(file, Bytes); }
+        return (ulong)(RandomAccess.GetLength(file) / Page);
+    }
+
     /// <summary>The path of the file.</summary>
     public string Path => System.IO.Path.Combine(_directory, "f.dat");
 

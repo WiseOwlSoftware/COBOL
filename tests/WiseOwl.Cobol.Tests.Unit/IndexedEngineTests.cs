@@ -898,7 +898,7 @@ public sealed class IndexedEngineTests
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int openOps = OpenOperations(mode, sharing);
         Assert.True(mode == FileOpenMode.Output ? openOps >= 2 : openOps == 0, $"a creation over a file writes its meta and syncs, and an OPEN of a file that was closed writes nothing ({openOps})");
-        for (int k = 0; k < openOps; k++)
+        for (int k = 0; k < openOps - 1; k++)   // the last write is for other run units only: the OPEN does without it
         {
             string host = Tmp($"refuse-open-{mode}-{sharing}-{k}");
             int refuseAt = k, seen = 0;
