@@ -75,6 +75,8 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
             }
             var file = create();
             changes.Log.Created(HostFile.IdentityOf(file.SafeFileHandle));
+            // What the transaction had to do to a file that is not there any more is not to be done to this one.
+            if (!isNew) changes.Log.Replaced(new(organization, ContentSignature.Of(file), NewContentName: null));
             return file;
         }
         catch when (isNew)

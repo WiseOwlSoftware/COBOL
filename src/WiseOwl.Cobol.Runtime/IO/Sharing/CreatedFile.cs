@@ -19,6 +19,7 @@ internal static class CreatedFile
             if (new FileInfo(hostPath).Length > 0 || HostFile.IsWrittenOrExcludedByAnother(hostPath)) return;
             if (!OperatingSystem.IsWindows()) medium.DeleteFile(hostPath);
         }
+        catch (FileNotFoundException) { return; }   // another program removed it
         finally { held?.Dispose(); }
         try { if (OperatingSystem.IsWindows()) medium.DeleteFile(hostPath); }   // the lock is a handle there, which refuses the removal
         catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return; }   // opened in between

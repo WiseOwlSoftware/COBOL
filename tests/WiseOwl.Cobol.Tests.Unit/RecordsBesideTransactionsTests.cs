@@ -40,7 +40,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Ok(killed.Read(out _));
         Ok(killed.Rewrite("ZZ"));
         medium.Kill();
-        Assert.StartsWith("ZZ", Content(f));
+        Assert.StartsWith("C1", Content(f));   // the change waited for a COMMIT
     }
 
     /// <summary>What is in the file now, read beside the connectors that have it open.</summary>
@@ -52,13 +52,13 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
 
     // ── A transaction whose owner was killed ────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The WRITE of every kind of connector meets the dead transaction and goes on: it takes the change of the killed run unit back and its record is in the file. A
-    /// connector under commit control has a transaction of its own by then, one of COBOL-85 leaves the record in its areas. Nobody else is kept out afterwards.</summary>
+    /// <summary>What a killed run unit did under commit control never reached the file (§2023:9.1.18.5), and its locks went with it: the statements of every kind of connector that is open go on, find
+    /// the records of the last COMMIT, and keep nobody out. A connector under commit control has a transaction of its own by then.</summary>
     [Theory]
     [InlineData(true, 2023)]
     [InlineData(false, 2023)]
     [InlineData(false, 85)]
-    public void A_write_that_meets_a_killed_run_units_transaction_takes_it_back_and_goes_on(bool covered, int edition) => OnAFile("C1C2", f =>
+    public void A_write_goes_on_beside_a_run_unit_that_is_killed_in_its_transaction(bool covered, int edition) => OnAFile("C1C2", f =>
     {
         var u = new Unit(f, covered, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
         Ok(u.Open(FileOpenMode.Extend));
@@ -81,7 +81,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
     [InlineData(true, 2023)]
     [InlineData(false, 2023)]
     [InlineData(false, 85)]
-    public void A_rewrite_and_a_read_that_meet_a_killed_run_units_transaction_take_it_back_and_go_on(bool covered, int edition) => OnAFile("C1C2C3C4", f =>
+    public void A_rewrite_and_a_read_go_on_beside_a_run_unit_that_is_killed_in_its_transaction(bool covered, int edition) => OnAFile("C1C2C3C4", f =>
     {
         var u = new Unit(f, covered, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
         Ok(u.Open(FileOpenMode.IO));
@@ -92,14 +92,18 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Ok(u.Read(out _));
         KilledAfterARewriteOfRecordOne(f);
         Ok(u.Rewrite("U3"));
-        Assert.Equal("C1U2U3C4", Content(f));
+        string inTheFile = covered ? "C1C2C3C4" : "C1U2U3C4";   // what waits for this run unit's own COMMIT is not in it
+        Assert.Equal(inTheFile, Content(f));
         KilledAfterARewriteOfRecordOne(f);
         Ok(u.Read(out string image));
         Assert.Equal("C4", image);
-        Assert.Equal("C1U2U3C4", Content(f));
+        Assert.Equal(inTheFile, Content(f));
         Ok(u.Close());
         if (covered) OkCommit(u);
         Assert.Equal("C1U2U3C4", Content(f));
+        var next = new Unit(f, covered: false);   // whoever comes next removes the killed run units' logs
+        Ok(next.Open(FileOpenMode.Input));
+        Ok(next.Close());
         AssertNoLitter(f);
     });
 
