@@ -187,8 +187,8 @@ internal static class SidecarLockFiles
         throw new IOException($"every try to make a transaction's log in '{directory}' lost its race to another program");
     }
 
-    /// <summary>The pause before try <paramref name="attempt"/> (0 is the first, which waits for nothing) of a publication, or of the making of an entry
-    /// mutex's lock file, which loses its races to the same closing siblings (<see cref="EntryMutex"/>).</summary>
+    /// <summary>The pause before try <paramref name="attempt"/> (0 is the first, which waits for nothing) of a publication, or of
+    /// another step that loses its races to other programs.</summary>
     internal static void PauseBeforeRetry(int attempt)
     {
         if (attempt > 0) Pause(attempt);
@@ -285,8 +285,8 @@ internal static class SidecarLockFiles
         DeleteRetiredDirectory(retired);
     }
 
-    /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: an endpoint that was joining made the fence, or the lock file, between the look
-    /// at the directory and its new name, and makes both again under the old one; and the retired name of a fence, whose own remover no longer finds it. The host gives no new name to
+    /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: a holder that was publishing made its file between the look
+    /// at the directory and its new name, and publishes again under the old one. The host gives no new name to
     /// a directory in which a file is open, so what is there is nobody's. A name of any other kind stays, and the directory with it.</summary>
     private static void DeleteRetiredDirectory(string retired)
     {
@@ -296,8 +296,8 @@ internal static class SidecarLockFiles
             foreach (string entry in Directory.EnumerateFileSystemEntries(retired))
             {
                 string name = Path.GetFileName(entry);
-                if (name == EntryMutex.FenceName || IsRetiredDirectory(name)) DeleteRetiredDirectory(entry);
-                else if (name == EntryMutex.FileName || IsRetired(name) || IsPending(name)) TryDelete(entry);
+                if (IsRetiredDirectory(name)) DeleteRetiredDirectory(entry);
+                else if (IsRetired(name) || IsPending(name)) TryDelete(entry);
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // gone meanwhile

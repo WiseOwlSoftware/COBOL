@@ -240,9 +240,6 @@ internal static class HostFile
         /// <summary>No handle holds the lock: the probe opened the file freely, so its holder was killed (or never
         /// finished publishing it). The caller may delete it.</summary>
         Dead,
-        /// <summary>The holder is alive and holds nothing at this moment (<see cref="ToggleLockFile"/>): it conflicts with no request, and its file is
-        /// not swept.</summary>
-        Idle,
         /// <summary>The file is gone: its holder closed, or another tester swept it, since the caller listed it.</summary>
         Gone,
         /// <summary>This process cannot tell: the file belongs to a user who gave it no read access to this one, it is
@@ -296,76 +293,6 @@ internal static class HostFile
         catch (IOException) { }
     }
 
-    /// <summary>Open the lock file of an entry mutex (<see cref="EntryMutex"/>) at <paramref name="path"/> for reading and writing, made when it is not
-    /// there and <paramref name="create"/>; for reading alone (<paramref name="writable"/> false) where this process may not write it. Every endpoint opens
-    /// the one file, so no share mode refuses another endpoint, and the handle holds no lock: on Unix it is made by <c>open(2)</c>, because .NET would take
-    /// a <c>flock</c> on it. Windows refuses its removal while it is open. <paramref name="isPatient"/>: a file this process may not write is asked for again after a
-    /// pause, because its maker gives it its mode a moment after it is made. Throws <see cref="FileNotFoundException"/> or
-    /// <see cref="DirectoryNotFoundException"/> when a closing endpoint took the file or its directory away, and <see cref="IOException"/> when the name is a
-    /// pipe's or a device's.</summary>
-    internal static SafeFileHandle OpenMutexFile(string path, bool create, bool isPatient, out bool writable)
-    {
-        writable = true;
-        if (OperatingSystem.IsWindows())
-        {
-            try { return File.OpenHandle(path, create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite); }
-            catch (UnauthorizedAccessException) when (File.Exists(path))
-            {
-                writable = false;
-                return File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            }
-        }
-        for (int attempt = 0; ; attempt++)
-        {
-            try { return OpenLockFile(path, writable: true); }
-            catch (FileNotFoundException) when (create && attempt < SidecarLockFiles.PublishAttempts)
-            {
-                try
-                {
-                    using var made = File.OpenHandle(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
-                    GiveTheDirectorysMode(made, path);
-                }
-                catch (IOException e) when (HostFaultClassifier.IsExistsRefusal(e)) { }   // another endpoint made it
-            }
-            catch (UnauthorizedAccessException)
-            {
-                if (!isPatient || attempt >= 3) break;
-                SidecarLockFiles.PauseBeforeRetry(attempt + 1);
-            }
-        }
-        writable = false;
-        return OpenLockFile(path, writable: false);
-    }
-
-    private static SafeFileHandle OpenLockFile(string path, bool writable)
-    {
-        var file = OpenWithoutALock(path, writable);
-        if (file.Type == FileHandleType.RegularFile) return file;
-        file.Dispose();
-        throw new IOException($"'{path}' is no regular file: it carries no lock.");
-    }
-
-    /// <summary>The directory an entry mutex's lock file is in, opened to be locked: the turn of a host that locks whole files
-    /// (<see cref="WholeFileLock"/>).</summary>
-    internal static SafeFileHandle OpenMutexTurn(string directory) => OpenWithoutALock(directory, writable: false);
-
-    /// <summary><c>open(2)</c> of a name that exists. No child process inherits the descriptor, and a pipe is not waited for.</summary>
-    private static SafeFileHandle OpenWithoutALock(string path, bool writable)
-    {
-        const int O_RDWR = 2, ENOENT = 2, EPERM = 1, EACCES = 13, EROFS = 30;   // the same on every Unix
-        int closeOnExec = OperatingSystem.IsLinux() ? 0x80000 : OperatingSystem.IsFreeBSD() ? 0x100000 : 0x1000000;
-        int doNotWait = OperatingSystem.IsLinux() ? 0x800 : 0x4;
-        int fd = LibC.Open(path, (writable ? O_RDWR : LibC.O_RDONLY) | closeOnExec | doNotWait);
-        if (fd >= 0) return new SafeFileHandle(fd, ownsHandle: true);
-        int errno = Marshal.GetLastPInvokeError();
-        throw errno switch
-        {
-            ENOENT => new FileNotFoundException("The lock file is not there.", path),
-            EPERM or EACCES or EROFS => new UnauthorizedAccessException($"'{path}' may not be opened by this process."),
-            _ => new IOException($"'{path}' cannot be opened: errno {errno}.", errno),
-        };
-    }
-
     /// <summary>Is the holder of the lock file at <paramref name="lockFilePath"/> alive? Asked by requesting the file
     /// for READ under a share mode that admits every other reader and writer, which only a holder's
     /// <see cref="OpenLockHolder"/>'s exclusive share mode refuses, so the question never excludes another asker, and a file nobody holds
@@ -380,11 +307,8 @@ internal static class HostFile
     {
         try
         {
-            // Unbuffered: ToggleLockFile reads one byte at a time.
-            using var stream = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
-            // A holder's share mode refused the open above. A file that opened freely is dead, unless it is of the older kind whose life and hold are
-            // byte ranges that the open does not meet.
-            return OperatingSystem.IsWindows() ? ToggleLockFile.Read(stream) : LockFileState.Dead;
+            using var _ = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
+            return LockFileState.Dead;   // a holder's share mode would have refused the open
         }
         catch (FileNotFoundException) { return LockFileState.Gone; }
         catch (DirectoryNotFoundException) { return LockFileState.Gone; }

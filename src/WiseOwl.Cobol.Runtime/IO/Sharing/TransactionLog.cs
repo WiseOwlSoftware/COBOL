@@ -146,12 +146,14 @@ internal sealed class TransactionLog : ITransactionLogBytes
         Append(Unit.AppendAgain, head, record);
     }
 
-    /// <summary>The bytes at <paramref name="offset"/> of the file, <paramref name="before"/>, are rewritten to <paramref name="after"/>, which has as many.</summary>
-    internal void Rewritten(long offset, ReadOnlySpan<byte> before, ReadOnlySpan<byte> after)
+    /// <summary>The bytes at <paramref name="offset"/> of the file, <paramref name="before"/>, in the record with number <paramref name="ordinal"/>, are rewritten to
+    /// <paramref name="after"/>, which has as many.</summary>
+    internal void Rewritten(long offset, long ordinal, ReadOnlySpan<byte> before, ReadOnlySpan<byte> after)
     {
         Span<byte> head = stackalloc byte[LoggedChanges.RewriteHeadBytes];
         BinaryPrimitives.WriteInt64LittleEndian(head, offset);
-        BinaryPrimitives.WriteInt32LittleEndian(head[8..], before.Length);
+        BinaryPrimitives.WriteInt64LittleEndian(head[8..], ordinal);
+        BinaryPrimitives.WriteInt32LittleEndian(head[16..], before.Length);
         Append(Unit.Rewrite, head, before, after);
     }
 
