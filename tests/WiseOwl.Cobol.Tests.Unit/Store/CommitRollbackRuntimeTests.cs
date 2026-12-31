@@ -2663,16 +2663,12 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host1); TryDelete(host2); }
     }
 
-    /// <summary>⛔ A COMMIT TAKES THE RUN UNIT'S FILES IN THE ORDER OF ITS OPEN STORES, a retired state's file at its own place
-    /// (DESIGN-runtime-library.md 2.2.1.10, <i>"Files are committed one at a time, in the order of the run unit's open
-    /// stores"</i>), and a refused COMMIT of a state its connector was
-    /// associated away from is told through the file-name (§2023:9.1.13.1): G opens host 3 and then F host 1, both under commit
-    /// control, and each changes record 7; F is CLOSEd and an ASSIGN USING OPEN associates it with host 2. The COMMIT, with host
-    /// 1 refusing every write and sync, commits host 3 first and stops at host 1: F's status is '30' and its name returned. The
-    /// ROLLBACK that §2023:14.6.13.1.3 GR8 then executes restores host 1 and finds host 3 committed. Before the fix every
-    /// retired state came first, so the COMMIT stopped at host 1 before host 3 and the ROLLBACK undid host 3's change.</summary>
+    /// <summary>A COMMIT of several files is all or nothing (kb/Work PB3454), the file of a state its connector was associated away from included, and its refusal is told through the
+    /// file-name (§2023:9.1.13.1): G opens host 3 and then F host 1, both under commit control, and each changes record 7; F is CLOSEd and an ASSIGN USING OPEN associates it with host 2.
+    /// The COMMIT, with host 1 refusing every write and sync, commits neither: F's status is '30' and its name returned. The ROLLBACK that §2023:14.6.13.1.3 GR8 then executes restores
+    /// both (§2023:14.9.36.4 GR3).</summary>
     [Fact]
-    public void A_commit_takes_a_retired_files_transaction_at_its_place_in_the_order_of_the_open_stores()
+    public void A_commit_that_one_file_refuses_commits_none_of_them()
     {
         const FileOrg org = FileOrg.Relative;
         string host1 = Tmp("pb3494-order-first");
@@ -2705,9 +2701,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             refuse = false;
             Assert.Null(a.Transactions.Rollback());
             a.CloseAll();
-            var committed = Seeded();
-            committed[7] = Rec(7, "G007");
-            Assert.Equal(committed, Settled(host3, org));
+            Assert.Equal(Seeded(), Settled(host3, org));
             Assert.Equal(Seeded(), Settled(host1, org));
         }
         finally { TryDelete(host1); TryDelete(host2); TryDelete(host3); }

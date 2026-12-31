@@ -191,7 +191,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     }
 
     /// <summary>The holders of this run unit's open transactions (one per physical file) in the order of the run unit's
-    /// open stores (files are committed one at a time in that order): the
+    /// open stores: the
     /// place <see cref="StoreTable"/> stamped on each file's store (<see cref="KeyedStore.OpenOrder"/>), whoever holds the
     /// transaction now, so a state a CLOSE kept and the registry retired (<see cref="_retired"/>: its connector displaced, or
     /// associated with another file and perhaps holding a later file's transaction open) keeps the place of its file. Neither
