@@ -87,6 +87,9 @@ public static class ExtensionIds
     public const string UsageComp3 = "usage-comp-3";
     public const string UsageComp4 = "usage-comp-4";
     public const string UsageComp5 = "usage-comp-5";
+    public const string UsageCompX = "usage-comp-x";
+    public const string UsageCInteger = "usage-c-integer";
+    public const string UsageProcedurePointer = "usage-procedure-pointer";
     public const string GobackReturning = "goback-returning";
     public const string ExitProgramReturning = "exit-program-returning";
     public const string ReturnCode = "return-code";
@@ -102,6 +105,12 @@ public static class ExtensionIds
     public const string BlockContainsZero = "block-contains-zero";
     public const string Level78Constant = "level-78-constant";
     public const string IdDivision = "id-division";
+    public const string BritishSpelling = "british-spelling";
+    public const string FunctionConcatenate = "function-concatenate";
+    public const string FunctionHex = "function-hex";
+    public const string FunctionModule = "function-module";
+    public const string FunctionStoredCharLength = "function-stored-char-length";
+    public const string FunctionSubstituteCase = "function-substitute-case";
     public const string ListingControlLine = "listing-control-line";
     public const string CompilerOptionLine = "compiler-option-line";
     public const string AssignDynamic = "assign-dynamic";
@@ -161,6 +170,25 @@ public static class NonstandardExtensionRegister
             + "(ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2014:13.18.60.3)"),
+        new(ExtensionIds.UsageCompX, "USAGE COMP-X / COMPUTATIONAL-X (binary of as many bytes as the PICTURE says)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE UNSIGNED (ISO §2023:13.18.60.4 GR12)", Distinguishable: true,
+            Spellings: ["COMP-X", "COMPUTATIONAL-X"], ReservedWords: [],
+            Standard1985: "USAGE BINARY with a numeric PICTURE (§1985:VI.5.14.4)",
+            Standard2002: "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE UNSIGNED (ISO §2002:13.16.58.3 GR11)",
+            Standard2014: "USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE UNSIGNED (ISO §2014:13.18.60.3 GR11)"),
+        new(ExtensionIds.UsageCInteger,
+            "USAGE SIGNED-SHORT, UNSIGNED-SHORT, SIGNED-INT, UNSIGNED-INT, SIGNED-LONG, UNSIGNED-LONG, BINARY-INT, BINARY-LONG-LONG, BINARY-C-LONG (integers of the C language)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "USAGE BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, SIGNED or UNSIGNED (ISO §2023:13.18.60.4 GR12)",
+            Distinguishable: true,
+            Spellings: ["SIGNED-SHORT", "UNSIGNED-SHORT", "SIGNED-INT", "UNSIGNED-INT", "SIGNED-LONG", "UNSIGNED-LONG", "BINARY-INT", "BINARY-LONG-LONG", "BINARY-C-LONG"],
+            ReservedWords: [],
+            Standard1985: "USAGE BINARY with a numeric PICTURE (§1985:VI.5.14.4)",
+            Standard2002: "USAGE BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, SIGNED or UNSIGNED (ISO §2002:13.16.58.3 GR11)",
+            Standard2014: "USAGE BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE, SIGNED or UNSIGNED (ISO §2014:13.18.60.3 GR11)"),
+        new(ExtensionIds.UsageProcedurePointer, "USAGE PROCEDURE-POINTER", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "USAGE PROGRAM-POINTER (ISO §2023:13.18.60.4 GR24)", Distinguishable: true, Spellings: ["PROCEDURE-POINTER"], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds USAGE PROGRAM-POINTER (ISO §2002:13.16.58.3 GR16)",
+            Standard2002: "USAGE PROGRAM-POINTER (ISO §2002:13.16.58.3 GR16)", Standard2014: "USAGE PROGRAM-POINTER (ISO §2014:13.18.60.3 GR23)"),
         new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING value", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
@@ -254,6 +282,36 @@ public static class NonstandardExtensionRegister
             "write IDENTIFICATION DIVISION (ISO §2023:11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
             Standard1985: "write IDENTIFICATION DIVISION (§1985:VI.3.1)", Standard2002: "write IDENTIFICATION DIVISION (ISO §2002:11.1)",
             Standard2014: "write IDENTIFICATION DIVISION (ISO §2014:11.2)"),
+        new(ExtensionIds.BritishSpelling, "ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR (British spellings)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "write ORGANIZATION, INITIALIZE, INITIALIZED, SYNCHRONIZED, FOREGROUND-COLOR, BACKGROUND-COLOR (ISO §2023:8.9)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "write ORGANIZATION, INITIALIZE, SYNCHRONIZED (§1985:IV.8)",
+            Standard2002: "write ORGANIZATION, INITIALIZE, INITIALIZED, SYNCHRONIZED, FOREGROUND-COLOR, BACKGROUND-COLOR (ISO §2002:8.9)",
+            Standard2014: "write ORGANIZATION, INITIALIZE, INITIALIZED, SYNCHRONIZED, FOREGROUND-COLOR, BACKGROUND-COLOR (ISO §2014:8.9)"),
+        new(ExtensionIds.FunctionConcatenate, "FUNCTION CONCATENATE (the arguments one after another)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "FUNCTION CONCAT (ISO §2023:15.18)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; the STRING statement writes the values into an item (§1985:VI.6.25)",
+            Standard2002: "none in COBOL-2002; the STRING statement writes the values into an item (ISO §2002:14.8.39)",
+            Standard2014: "none in COBOL-2014; the STRING statement writes the values into an item (ISO §2014:14.9.39)"),
+        new(ExtensionIds.FunctionHex, "FUNCTION HEX-OF, FUNCTION HEX-TO-CHAR (hexadecimal digits of characters, characters of hexadecimal digits)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "FUNCTION CONVERT with ANY ANUM HEX, and with HEX ANUM (ISO §2023:15.19)", Distinguishable: true, Spellings: [],
+            ReservedWords: [], Standard1985: "none in COBOL-85; COBOL-2023 adds FUNCTION CONVERT", Standard2002: "none in COBOL-2002; COBOL-2023 adds FUNCTION CONVERT",
+            Standard2014: "none in COBOL-2014; COBOL-2023 adds FUNCTION CONVERT"),
+        new(ExtensionIds.FunctionModule,
+            "FUNCTION MODULE-ID, MODULE-CALLER-ID, MODULE-SOURCE, MODULE-DATE, MODULE-TIME, MODULE-FORMATTED-DATE (facts of the running program)",
+            ExtensionSupport.Accepted, "GnuCOBOL", "FUNCTION MODULE-NAME (ISO §2023:15.65) for the names; FUNCTION WHEN-COMPILED (ISO §2023:15.99) for the date and time",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none for the names in COBOL-85; FUNCTION WHEN-COMPILED (§1989:A.2.46) for the date and time",
+            Standard2002: "none for the names in COBOL-2002; FUNCTION WHEN-COMPILED (ISO §2002:15.80) for the date and time",
+            Standard2014: "none for the names in COBOL-2014; FUNCTION WHEN-COMPILED (ISO §2014:15.92) for the date and time"),
+        new(ExtensionIds.FunctionStoredCharLength, "FUNCTION STORED-CHAR-LENGTH (the length without the trailing spaces)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "FUNCTION LENGTH (FUNCTION TRIM (argument TRAILING)) (ISO §2023:15.50, §2023:15.96)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2014 adds FUNCTION TRIM", Standard2002: "none in COBOL-2002; COBOL-2014 adds FUNCTION TRIM",
+            Standard2014: "FUNCTION LENGTH (FUNCTION TRIM (argument TRAILING)) (ISO §2014:15.46, §2014:15.89)"),
+        new(ExtensionIds.FunctionSubstituteCase, "FUNCTION SUBSTITUTE-CASE (SUBSTITUTE that takes a letter's two cases as one)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "FUNCTION SUBSTITUTE with ANYCASE before each pair (ISO §2023:15.87)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2023 adds FUNCTION SUBSTITUTE", Standard2002: "none in COBOL-2002; COBOL-2023 adds FUNCTION SUBSTITUTE",
+            Standard2014: "none in COBOL-2014; COBOL-2023 adds FUNCTION SUBSTITUTE"),
         new(ExtensionIds.ListingControlLine, "a listing-control line (EJECT, SKIP1, SKIP2, SKIP3, TITLE literal)", ExtensionSupport.Accepted,
             MainframeAndMicroFocus, "the >>PAGE and >>LISTING directives (ISO §2023:7.3.19, §2023:7.3.18); no directive writes a title or blank rows",
             Distinguishable: true, Spellings: [], ReservedWords: [],
@@ -287,6 +345,11 @@ public static class NonstandardExtensionRegister
         (_byId ??= Entries.ToDictionary(e => e.Id, StringComparer.Ordinal)) is var map && map.TryGetValue(id, out var row)
             ? row
             : throw new ArgumentException($"no nonstandard-extension row '{id}' (NonstandardExtensionRegister.Entries)", nameof(id));
+
+    /// <summary>The usage spellings no reserved word stands for: a word of the program's own unless it is written where a usage is
+    /// (<c>VendorWordRewriter</c>).</summary>
+    public static IReadOnlyList<string> ContextualUsages { get; } =
+        [.. Entries.Where(e => e.Support == ExtensionSupport.Accepted).SelectMany(e => e.Spellings.Except(e.ReservedWords))];
 
     /// <summary>The accepted usage row whose <see cref="NonstandardExtension.Spellings"/> include
     /// <paramref name="usageWord"/> (compared by the Annex C fold, <see cref="CobolNames.Comparer"/>), or null: the

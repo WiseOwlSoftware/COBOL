@@ -425,6 +425,10 @@ public sealed record PicInfo(
     /// (<see cref="RefusingGate"/>); both bind this one profile.</summary>
     public bool IsRecovery { get; init; }
 
+    /// <summary>The usage was written with a word no edition defines (<c>UNSIGNED-INT</c>, <c>PROCEDURE-POINTER</c>): an extension of every edition, not a
+    /// construct of the edition that introduced the standard's word for it.</summary>
+    public bool NonstandardUsage { get; init; }
+
     /// <summary>The refused description tells nothing about the item: its PICTURE, TYPE or SAME AS clause gave no usable
     /// description, so the category, usage and length of this profile are placeholders (<see cref="Recovery"/>). A description refused
     /// only by its edition gate, or only because the usage is not provided, is not one: the program said what the item is

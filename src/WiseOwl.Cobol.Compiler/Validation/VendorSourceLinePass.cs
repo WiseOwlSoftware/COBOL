@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// Names, under <c>--flag-extensions</c>, the accepted extensions no node of the tree stands for, each settled by the front end before the parse: the CBL
-/// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>) and the header ID
-/// DIVISION (<see cref="IdDivisionRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
+/// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>), the header ID
+/// DIVISION (<see cref="IdDivisionRewriter"/>) and a British spelling (<see cref="VendorWordRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
 /// (<see cref="ListingControlLine.ReadAsParagraph"/>). It runs pre-bind beside <see cref="CommentLinePlacementPass"/>, which asks the same record of the
 /// physical lines.
 /// </summary>
@@ -36,10 +36,12 @@ internal static class VendorSourceLinePass
                 edition.Extension(ExtensionIds.CompilerOptionLine, "a compiler option line");
             }
         foreach (var node in ParseTreeWalk.Descendants(tree))
-            if (node is ITerminalNode { Symbol: { } token } && IdDivisionRewriter.IsAbbreviation(token))
+            if (node is ITerminalNode { Symbol: { } token })
             {
                 using var _ = edition.At(token);
-                edition.Extension(ExtensionIds.IdDivision, "ID DIVISION");
+                if (IdDivisionRewriter.IsAbbreviation(token)) edition.Extension(ExtensionIds.IdDivision, "ID DIVISION");
+                else if (VendorWordRewriter.StandardSpellingOf(token) is { } standard)
+                    edition.Extension(ExtensionIds.BritishSpelling, $"{token.Text.ToUpperInvariant()} for {standard}");
             }
     }
 }

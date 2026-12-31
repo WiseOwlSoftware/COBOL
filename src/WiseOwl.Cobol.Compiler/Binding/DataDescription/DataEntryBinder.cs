@@ -67,6 +67,7 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
         bool pictureRefused = false;
         if (clauses.PictureText is not null && Symbols.Constants.UnitHasConstants)
             clauses.PictureText = _d.IntegerOperands.ExpandPicConstants(clauses.PictureToken!, clauses.Where, out pictureRefused);
+        usage = _d.UsageClauses.SizeCompX(clauses, usage);
         // The written character-string, kept for the rules that cannot run until the forest is complete
         // (§2023:13.18.60.4 GR1's inherited usage, DataItem.PictureText), before the SR8 recovery clears it.
         string? writtenPicture = clauses.PictureText;
@@ -85,6 +86,8 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
 
         var pic = clauses.PictureText is null ? _d.UsageClauses.PictureOfUsage(usage)
             : pictureRefused ? PicInfo.Recovery() : AnalyzePicture(clauses, usage, usageOfGroup);
+        _d.UsageClauses.CompXDigits(clauses, usage, pic);
+        if (pic is not null && UsageKeywords.IsNonstandard(usage.Keyword)) pic = pic with { NonstandardUsage = true };
         var pending = _d.UsageClauses.PendingOf(clauses, usage, pic);
         pic = ScreenPicture(clauses, usage, pic);
         // The VALUE clause literal screen: one funnel, every format (see ScreenValueLiteral). The format-2

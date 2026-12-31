@@ -32,7 +32,7 @@ internal static class DataDescriptionGates
     /// <param name="ownUsage">The usage written for the entry, which a group header keeps when it sheds its profile
     /// (<c>DescriptionInheritance.UsageInheritanceWalk</c>).</param>
     internal static string? Of(PicInfo? pic, Usage? ownUsage) =>
-        pic?.ConstructId() ?? OfUsage(pic?.Category, pic?.Usage, ownUsage);
+        pic?.ConstructId() ?? (pic is { NonstandardUsage: true } ? null : OfUsage(pic?.Category, pic?.Usage, ownUsage));
 
     /// <summary>The introduction construct of a usage, or null when the usage is version-invariant.</summary>
     internal static string? OfUsage(Usage usage) => OfUsage(null, usage, null);

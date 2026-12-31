@@ -98,6 +98,12 @@ public static partial class DiagnosticArms
             "{0}: PICTURE may not be specified with USAGE MESSAGE-TAG — a message-tag item is picture-less ({rule0}; {cite1}){1}",
             new ArmCitation("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", null, null),
             new ArmCitation("§2023:13.18.60.4 GR9", "§2023:13.18.60.4 GR9", null, null));
+
+        public static readonly DiagnosticArm CompXWithoutPicture = new(DiagnosticCatalog.UsageClauseCompatibility,
+            "{0}: USAGE {1} takes its size from a PICTURE clause of the same entry, and this entry has none — write USAGE {1} in the entry of each item (Wise Owl COBOL's conformance statement, section 3.2)");
+
+        public static readonly DiagnosticArm CompXOfOtherSize = new(DiagnosticCatalog.UsageClauseCompatibility,
+            "{0}: USAGE {1} with PICTURE {2} describes a binary item of {3} bytes, and Wise Owl COBOL provides one, two, four and eight — write X, X(2), X(4) or X(8), or a numeric PICTURE of 1 to 4, 8, 9, 17 or 18 digits (Wise Owl COBOL's conformance statement, section 3.2)");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.OoDataDivisionPlacement"/>.</summary>

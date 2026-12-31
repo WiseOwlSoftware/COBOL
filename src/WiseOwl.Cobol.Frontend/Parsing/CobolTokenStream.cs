@@ -107,6 +107,8 @@ public static class CobolTokenStream
         ExitPerformRewriter.Rewrite(tokens);
         IdDivisionRewriter.Rewrite(tokens);
         if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
+        // Only the whole text shows whether such a word is the program's own; a slice holds operands, never one of those keywords.
+        if (retype == Retype.WholeText) VendorWordRewriter.Rewrite(tokens);
         if (retype == Retype.WholeText) retypes.Rewrite(tokens);
         else retypes.RewriteSlice(tokens);
         IReadingObserver.Current.Value?.Prepared(tokens, (CobolLexer)tokens.TokenSource);
