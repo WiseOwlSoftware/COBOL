@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
 /// What a connector says about the end of a sequential file to every other connector on that file, by whatever name it was opened: that it has unsent records, or that its run
-/// unit's transaction has the end of the file (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.15). The entry mutex and the files of a transaction are in a directory that belongs
+/// unit's transaction has the end of the file (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.3). The entry mutex and the files of a transaction are in a directory that belongs
 /// to the file's NAME. A connector that came through a hard link has another one, and one that may not make files there has none. A lock on the file itself is met by all of them.
 /// <para>A claim is one byte of a range, chosen at random and held exclusively, as a Windows column is (<see cref="HostRegionLocks.ColumnRegionBase"/>): many connectors make the same
 /// claim, and a shared lock would need a handle open for reading, which a connector that only writes has not. It goes with the handle, so a killed run unit claims nothing.</para>

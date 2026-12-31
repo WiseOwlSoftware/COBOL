@@ -1604,7 +1604,7 @@ tables only those. **The TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte pe
 operating environment releases it with the handle when the owner dies, and the lock-file host already deletes a dead holder's
 file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this transaction's owner alive" is one test of one
 byte on every host, by the same primitive and with the same liveness the record locks have. **On Windows, the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
-number × 2^32), and the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`),** each published as one random exclusive byte of
+number × 2^32), the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`), a range that nothing takes at base + 6 × 2^32 (`UnusedRangeStart`), and the two ranges of the claims on the end of a sequential file from base + 7 × 2^32 (`EndClaimsStart`, 2.2.2.3),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
 for writing, 2.2.1.10 As built (3)). **For the sequential organization (2.2.2.4), the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, of a lock file in the lock directory (`EntryMutex`)** — so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
@@ -2897,9 +2897,19 @@ holds the unsent byte finds the sign with no further call to the host (`EntryMut
 its areas and each WRITE sends its record under the mutex. A transaction that waits under its RETRY phrase asks ten times in that time. A program without the phrase may ask again later than that: a sign that comes after a rest begins
 one of twice the time since the last rest began, at most a minute, so a program that asks at least once a minute is let in at its third try at the latest. The rest ends by itself, so a refused run unit that was killed leaves nothing to
 clear, and the areas are then used as before. Several writers each find the sign, and several refused transactions each leave one.
-*What this does not reach* is a run unit that leaves a record in its areas and then executes no statement of the file and none that waits: it computes, or a program in another language that it called
-waits. Nobody in its process looks at the count, and no other thread sends for it: the byte and the endpoint belong to the run unit's thread (PB11868). A covered program is then refused, or waits under RETRY, until the
-next such statement, the CLOSE or the end of that run unit.
+*A program that computes lets a refused transaction in* as well, though it executes no statement that would find the sign. While a connector of the run unit has unsent records a timer (`FileJournals.NoteUnsent`) looks at the
+count of its lock file once in a RETRY interval, and where a transaction was refused it sends the areas and gives the byte back, as the next WRITE would have (`SequentialConnector.SendIfAwaited`). It does so only between two
+statements: each statement that can find or leave records in the areas (WRITE, CLOSE, an OPEN that is abandoned, one that sends them) holds the connector's own lock, the timer's thread takes that lock only when it is free, and it does not wait
+for the mutex, so it is in no cycle. With no refused transaction it sends nothing, and with no unsent records it does not run.
+*A file has more than one name.* The lock directory belongs to the file's name, so a connector that came through a hard link has another mutex, and one whose user may make no file in the directory has none. What the two sides
+of a ROLLBACK have to know of each other is therefore said on the data file too, by a CLAIM (`EndClaim`): a byte of a range of the region map, chosen at random and held exclusively on the connector's own handle, as a Windows column is.
+There are two. A connector claims that it has UNSENT RECORDS while it holds the unsent byte. A transaction claims the END OF THE FILE from its first append, or from the OPEN that created or replaced the file, until its COMMIT is
+done or its ROLLBACK has cut the file; it claims through the connector's kept handle, so a CLOSE leaves the claim, and a handle that an OPEN takes in its place claims again (`ClaimWhatTheTransactionHas`). Each side asks for the other's
+claim under the end of the file (`AppendByte`) and keeps that until its own claim is made or its record is written: a WRITE that sends (`AddAtTheEnd`), the first record that is to wait (`FirstRecordInTheAreas`), and a transaction before
+it reads L (`TakeTheEnd`). A claim that stands is the conflict '51', and the RETRY phrase applies. A run unit that has the file by two names does not wait for itself: its own transaction is told by the identity of the
+physical file (`FileJournals.ClaimsTheEndOf`), and its own unsent records are sent first.
+*What a claim does not reach.* It goes with its handle, so a transaction whose run unit was killed claims nothing until somebody who has the first name settles it, and records that are added by another name meanwhile lie behind its L (PB11869). The
+sign of a refusal is in the lock file, so a connector by another name does not find it: a transaction it keeps out waits for its next statement. A host without byte-range locks (macOS) has no claims.
 *The open line of a print file* is in the file already; only its end is not, and it can stay open for as long as the file does, so it keeps nobody out. Who appends a record behind a line that
 another connector left open ends that line first (`EndTheLineTheFileEndsIn`), a transaction before it reads L, so the line stays ended after a ROLLBACK; the first line of the
 appending WRITE's own advance is then behind it. The CLOSE ends the line only while the file still ends in it (`EndIsMine`), in one step under the mutex. A connector under commit control
