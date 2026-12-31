@@ -54,7 +54,7 @@ internal static class HostFaultClassifier
     };
 
     /// <summary><c>EWOULDBLOCK</c> (= <c>EAGAIN</c>) on this Unix host: 11 on Linux, 35 on the BSD family.</summary>
-    private static readonly int UnixWouldBlock = OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ? 11 : 35;
+    internal static readonly int UnixWouldBlock = OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ? 11 : 35;
 
     /// <summary><c>EEXIST</c> on every Unix host (17 on Linux and on the BSD family alike) which .NET surfaces as the
     /// raw errno in <see cref="Exception.HResult"/>.</summary>

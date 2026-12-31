@@ -69,11 +69,7 @@ internal interface IHostMedium
     /// <summary><see cref="SidecarLockFiles.RetireDirectory"/>: the lock directory removed once it is empty.</summary>
     void RetireDirectory(string directory);
 
-    /// <summary><see cref="HostRegionLocks.EntryMutex"/>: the endpoint a sequential file's entry mutex is held through.</summary>
-    RegionLocks EntryMutex(string hostPath);
-
-    /// <summary><see cref="HostRegionLocks.KeptEntryMutex"/>: the endpoint the entry mutex is held through once per statement for the
-    /// life of a connector, which parks the byte each statement gives back. Its owner disposes it at the connector's
-    /// CLOSE.</summary>
-    RegionLocks KeptEntryMutex(string hostPath);
+    /// <summary><see cref="Host.EntryMutex.For"/>: an endpoint on the entry mutex of the physical file at <paramref name="hostPath"/>. Its owner disposes it: a
+    /// connector at its CLOSE, a step that stands alone at its end.</summary>
+    EntryMutex EntryMutex(string hostPath);
 }

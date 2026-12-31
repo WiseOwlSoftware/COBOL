@@ -93,12 +93,35 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fcntl(int fd, int command, ref Flock request);
 
+    /// <summary><see cref="Fcntl"/> with no <c>errno</c>: for a question that is asked per input-output statement and seldom fails. A caller that is answered
+    /// -1 asks <see cref="Fcntl"/> for the reason.</summary>
+    [LibraryImport(Library, EntryPoint = "fcntl")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int FcntlWithoutErrno(int fd, int command, ref Flock request);
+
     /// <summary><c>statx(2)</c> into <paramref name="buffer"/> (at least <c>sizeof(struct statx)</c>, 256 bytes; the struct's
     /// layout is the same on every architecture). Linux only, and glibc 2.28 or later: an older libc answers
     /// <see cref="EntryPointNotFoundException"/>.</summary>
     [LibraryImport(Library, EntryPoint = "statx", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Statx(int dirfd, string path, int flags, uint mask, Span<byte> buffer);
+
+    /// <summary><see cref="Statx(int, string, int, uint, Span{byte})"/> of a path given as its bytes with their terminating NUL, with no <c>errno</c>: for a question
+    /// that is asked per input-output statement.</summary>
+    [LibraryImport(Library, EntryPoint = "statx")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int StatxWithoutErrno(int dirfd, ReadOnlySpan<byte> path, int flags, uint mask, Span<byte> buffer);
+
+    /// <summary><c>fstat(2)</c> into <paramref name="buffer"/> (at least <c>sizeof(struct stat)</c>, 144 bytes). Apple's arm64 only: its one form of the call has the
+    /// 64-bit inode.</summary>
+    [LibraryImport(Library, EntryPoint = "fstat", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int AppleArmFstat(int fd, Span<byte> buffer);
+
+    /// <summary><see cref="AppleArmFstat"/> of Apple's x86-64, where the form with the 64-bit inode has a name of its own.</summary>
+    [LibraryImport(Library, EntryPoint = "fstat$INODE64", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int AppleIntelFstat(int fd, Span<byte> buffer);
 
     /// <summary><c>geteuid(2)</c>: the effective user id. It cannot fail.</summary>
     [LibraryImport(Library, EntryPoint = "geteuid")]

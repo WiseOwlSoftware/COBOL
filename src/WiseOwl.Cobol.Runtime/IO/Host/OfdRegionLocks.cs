@@ -152,6 +152,8 @@ internal static class OfdRegionLocks
         try
         {
             handle.DangerousAddRef(ref added);
+            // Asked once more for its errno only when it fails: a question that is answered costs one transition to the host.
+            if (command == F_OFD_GETLK && LibC.FcntlWithoutErrno((int)handle.DangerousGetHandle(), command, ref request) >= 0) return 0;
             return LibC.Fcntl((int)handle.DangerousGetHandle(), command, ref request) >= 0 ? 0 : Marshal.GetLastPInvokeError();
         }
         finally { if (added) handle.DangerousRelease(); }

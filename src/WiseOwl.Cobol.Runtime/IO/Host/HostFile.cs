@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.Interop;
 
@@ -239,8 +240,8 @@ internal static class HostFile
         /// <summary>No handle holds the lock: the probe opened the file freely, so its holder was killed (or never
         /// finished publishing it). The caller may delete it.</summary>
         Dead,
-        /// <summary>A toggling holder (<see cref="ToggleLockFile"/>) is alive and holds nothing at this moment: it keeps
-        /// its file and takes its hold again without a rename. It conflicts with no request, and its file is not swept.</summary>
+        /// <summary>The holder is alive and holds nothing at this moment (<see cref="ToggleLockFile"/>): it conflicts with no request, and its file is
+        /// not swept.</summary>
         Idle,
         /// <summary>The file is gone: its holder closed, or another tester swept it, since the caller listed it.</summary>
         Gone,
@@ -272,41 +273,97 @@ internal static class HostFile
     {
         var stream = new FileStream(lockFilePath, FileMode.CreateNew, FileAccess.ReadWrite,
             ShareModesAreMandatory ? FileShare.Delete : FileShare.None, bufferSize: 1, FileOptions.None);
-        if (!OperatingSystem.IsWindows())
-        {
-            try
-            {
-                const UnixFileMode readWrite = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead
-                    | UnixFileMode.GroupWrite | UnixFileMode.OtherRead | UnixFileMode.OtherWrite;
-                File.SetUnixFileMode(stream.SafeFileHandle, (File.GetUnixFileMode(Path.GetDirectoryName(lockFilePath)!) & readWrite)
-                    | UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            }
-            // A file system with no Unix modes (FAT, exFAT, an SMB share) refuses the change; its files carry the
-            // mount's permissions for every user, which is the sharing the change exists to give. The lock itself is
-            // unaffected, so the holder is kept: only the cross-user alignment is best effort.
-            catch (UnauthorizedAccessException) { }
-            catch (IOException) { }
-        }
+        if (!OperatingSystem.IsWindows()) GiveTheDirectorysMode(stream.SafeFileHandle, lockFilePath);
         return stream;
     }
 
-    /// <summary>Create the lock file of one toggling holder (<see cref="ToggleLockFile"/>) at <paramref name="lockFilePath"/>, Windows
-    /// only: opened with every share mode, because its liveness and its hold are byte ranges of the open file that a prober reads, and not
-    /// the share mode <see cref="OpenLockHolder"/> refuses probers with. Throws what a <see cref="FileStream"/> throws.</summary>
-    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    internal static FileStream OpenToggleLockHolder(string lockFilePath)
+    /// <summary>Give a new lock file the read and write bits of the directory it is in, and always its owner's own, whatever the process's umask left it
+    /// (<see cref="OpenLockHolder"/>).</summary>
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    private static void GiveTheDirectorysMode(SafeFileHandle lockFile, string lockFilePath)
     {
-        var stream = new FileStream(lockFilePath, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
         try
         {
-            ToggleLockFile.Establish(stream);
-            return stream;
+            const UnixFileMode readWrite = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead
+                | UnixFileMode.GroupWrite | UnixFileMode.OtherRead | UnixFileMode.OtherWrite;
+            File.SetUnixFileMode(lockFile, (File.GetUnixFileMode(Path.GetDirectoryName(lockFilePath)!) & readWrite)
+                | UnixFileMode.UserRead | UnixFileMode.UserWrite);
         }
-        catch
+        // A file system with no Unix modes (FAT, exFAT, an SMB share) refuses the change; its files carry the
+        // mount's permissions for every user, which is the sharing the change exists to give. The lock itself is
+        // unaffected, so the holder is kept: only the cross-user alignment is best effort.
+        catch (UnauthorizedAccessException) { }
+        catch (IOException) { }
+    }
+
+    /// <summary>Open the lock file of an entry mutex (<see cref="EntryMutex"/>) at <paramref name="path"/> for reading and writing, made when it is not
+    /// there and <paramref name="create"/>; for reading alone (<paramref name="writable"/> false) where this process may not write it. Every endpoint opens
+    /// the one file, so no share mode refuses another endpoint, and the handle holds no lock: on Unix it is made by <c>open(2)</c>, because .NET would take
+    /// a <c>flock</c> on it. Windows refuses its removal while it is open. <paramref name="isPatient"/>: a file this process may not write is asked for again after a
+    /// pause, because its maker gives it its mode a moment after it is made. Throws <see cref="FileNotFoundException"/> or
+    /// <see cref="DirectoryNotFoundException"/> when a closing endpoint took the file or its directory away, and <see cref="IOException"/> when the name is a
+    /// pipe's or a device's.</summary>
+    internal static SafeFileHandle OpenMutexFile(string path, bool create, bool isPatient, out bool writable)
+    {
+        writable = true;
+        if (OperatingSystem.IsWindows())
         {
-            stream.Dispose();
-            throw;
+            try { return File.OpenHandle(path, create ? FileMode.OpenOrCreate : FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite); }
+            catch (UnauthorizedAccessException) when (File.Exists(path))
+            {
+                writable = false;
+                return File.OpenHandle(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            }
         }
+        for (int attempt = 0; ; attempt++)
+        {
+            try { return OpenLockFile(path, writable: true); }
+            catch (FileNotFoundException) when (create && attempt < SidecarLockFiles.PublishAttempts)
+            {
+                try
+                {
+                    using var made = File.OpenHandle(path, FileMode.CreateNew, FileAccess.Write, FileShare.ReadWrite);
+                    GiveTheDirectorysMode(made, path);
+                }
+                catch (IOException e) when (HostFaultClassifier.IsExistsRefusal(e)) { }   // another endpoint made it
+            }
+            catch (UnauthorizedAccessException)
+            {
+                if (!isPatient || attempt >= 3) break;
+                SidecarLockFiles.PauseBeforeRetry(attempt + 1);
+            }
+        }
+        writable = false;
+        return OpenLockFile(path, writable: false);
+    }
+
+    private static SafeFileHandle OpenLockFile(string path, bool writable)
+    {
+        var file = OpenWithoutALock(path, writable);
+        if (file.Type == FileHandleType.RegularFile) return file;
+        file.Dispose();
+        throw new IOException($"'{path}' is no regular file: it carries no lock.");
+    }
+
+    /// <summary>The directory an entry mutex's lock file is in, opened to be locked: the turn of a host that locks whole files
+    /// (<see cref="WholeFileLock"/>).</summary>
+    internal static SafeFileHandle OpenMutexTurn(string directory) => OpenWithoutALock(directory, writable: false);
+
+    /// <summary><c>open(2)</c> of a name that exists. No child process inherits the descriptor, and a pipe is not waited for.</summary>
+    private static SafeFileHandle OpenWithoutALock(string path, bool writable)
+    {
+        const int O_RDWR = 2, ENOENT = 2, EPERM = 1, EACCES = 13, EROFS = 30;   // the same on every Unix
+        int closeOnExec = OperatingSystem.IsLinux() ? 0x80000 : OperatingSystem.IsFreeBSD() ? 0x100000 : 0x1000000;
+        int doNotWait = OperatingSystem.IsLinux() ? 0x800 : 0x4;
+        int fd = LibC.Open(path, (writable ? O_RDWR : LibC.O_RDONLY) | closeOnExec | doNotWait);
+        if (fd >= 0) return new SafeFileHandle(fd, ownsHandle: true);
+        int errno = Marshal.GetLastPInvokeError();
+        throw errno switch
+        {
+            ENOENT => new FileNotFoundException("The lock file is not there.", path),
+            EPERM or EACCES or EROFS => new UnauthorizedAccessException($"'{path}' may not be opened by this process."),
+            _ => new IOException($"'{path}' cannot be opened: errno {errno}.", errno),
+        };
     }
 
     /// <summary>Is the holder of the lock file at <paramref name="lockFilePath"/> alive? Asked by requesting the file
@@ -323,10 +380,10 @@ internal static class HostFile
     {
         try
         {
-            // Unbuffered: a toggling holder's two bytes are read one at a time (ToggleLockFile.Read).
+            // Unbuffered: ToggleLockFile reads one byte at a time.
             using var stream = new FileStream(lockFilePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 0);
-            // A plain holder's share mode refused the open above. A file that opened freely is dead, unless it is a toggling
-            // holder's, whose liveness and hold are byte ranges the open does not meet (ToggleLockFile).
+            // A holder's share mode refused the open above. A file that opened freely is dead, unless it is of the older kind whose life and hold are
+            // byte ranges that the open does not meet.
             return OperatingSystem.IsWindows() ? ToggleLockFile.Read(stream) : LockFileState.Dead;
         }
         catch (FileNotFoundException) { return LockFileState.Gone; }

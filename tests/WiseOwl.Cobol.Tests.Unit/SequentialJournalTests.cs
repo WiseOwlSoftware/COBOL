@@ -43,20 +43,22 @@ public sealed class SequentialJournalTests
         }
 
         /// <summary>Run <paramref name="body"/> under the entry mutex, after the entry step.</summary>
-        internal void InMutex(Action body)
+        internal void InMutex(Action body) => InMutex(_ => body());
+
+        private void InMutex(Action<EntryMutex> body)
         {
             var mutex = medium.EntryMutex(hostPath);
             try
             {
-                Assert.Equal(RegionLockResult.Ok, mutex.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true));
+                Assert.Equal(RegionLockResult.Ok, mutex.Hold(exclusive: true));
                 _ = FileJournal.Enter(medium, hostPath, Journal?.Id, mutex);
-                body();
+                body(mutex);
             }
             finally { mutex.Dispose(); }
         }
 
         internal void Begin(FileJournal.StartState start) =>
-            InMutex(() => Journal ??= FileJournal.Begin(medium, hostPath, start));
+            InMutex(mutex => Journal ??= FileJournal.Begin(medium, hostPath, start, mutex));
 
         internal void Append(string record)
         {

@@ -118,11 +118,11 @@ internal sealed partial class SequentialConnector : IJournalData
         if (exists)
         {
             if (mode is not FileOpenMode.Output) return;
-            journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present);
+            journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present, EntryMutex);
             journal.Capture(FileJournal.CaptureVerb.OpenOutput, HeldStream(FileMode.Open));
         }
         else if (mode is FileOpenMode.Output || IsOptional && mode is FileOpenMode.Extend or FileOpenMode.IO)
-            journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent);
+            journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent, EntryMutex);
     }
 
     // ── The kept handle ─────────────────────────────────────────────────────────────────────────────────────────
@@ -261,59 +261,218 @@ internal sealed partial class SequentialConnector : IJournalData
     /// the committed length (<see cref="BeginAppending"/>); one whose transaction stands writes <c>L</c> at its first append and
     /// nothing after. A connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>) meets every other live transaction's END holding: '51'. Every lock test
-    /// is <see cref="JournalLockTest(long?, Func{FileJournal.Holding, bool}, bool, Func{string})"/>'s, the statement's RETRY phrase applying. Returns the failing status, or null; throws on
+    /// is <see cref="JournalLockTest(long?, Func{FileJournal.Holding, bool}, bool, Func{EntryMutex, RetryAttempt?})"/>'s, the statement's RETRY phrase applying. Returns the failing status, or null; throws on
     /// a refusal of the journal write (the statement answers '30'). <paramref name="release"/> is what the caller holds until its record is released to the operating
     /// environment (<see cref="UncoveredChangeGuard"/>), null when nothing is.</summary>
     private string? JournalAppend(out IDisposable? release)
     {
         release = null;
         bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
-        if (!CommitControlled) return sharing ? UncoveredChangeGuard(EveryHolding, out release) : null;
+        _staysInTheAreas = false;
+        if (!CommitControlled)
+        {
+            if (!sharing) return null;
+            _staysInTheAreas = !OtherConnectorsMayShare && !_rest.IsOn && !_lineEndOwed && !_writer!.WouldSend(_recordBytes);
+            if (_staysInTheAreas && EnterTheAreas(out var refused))
+            {
+                release = _areasEntered ??= new AreasEntered(this);
+                return refused;
+            }
+            _staysInTheAreas = false;
+            return UncoveredChangeGuard(EveryHolding, out release);
+        }
         var journal = Journal;
+        if (journal is not { Replaced: true } and not { CommittedLength: not null }) Transactions.SendUnsent(HostPath);   // before L is read, and before the mutex is held, which a send needs
         if (journal is null) return JournalLockTest(null, EveryHolding, underMutex: true, BeginAppending);
-        if (sharing && JournalLockTest(journal.Id, EveryHolding, underMutex: false) is { } held) return held;
         if (!journal.Replaced && journal.CommittedLength is null)
         {
-            _writer!.Flush();
-            journal.NoteFirstAppend(_held!.Length);
+            if (sharing) return JournalLockTest(journal.Id, EveryHolding, underMutex: true, mutex => UnsentKeepsTheEnd(mutex!) ?? TakeTheEnd(journal));
+            TakeTheEnd(journal);
+            return null;
         }
+        return sharing ? JournalLockTest(journal.Id, EveryHolding, underMutex: false) : null;
+    }
+
+    // ── Records that wait in the areas ────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Whether this connector's areas keep a transaction from the end of the file (<see cref="Host.EntryMutex.HoldUnsent"/>). While they do, they may be sent at any
+    /// moment and with no question: no transaction that would take the records back can have begun.</summary>
+    private bool HasUnsent => _entry is { HoldsUnsent: true };
+
+    /// <summary>The time in which nothing stays in the areas, because what was there kept a transaction out.</summary>
+    private UnsentRest _rest;
+
+    /// <summary>The WRITE whose record is to stay in the areas asks whether a transaction holds the end of the file, and the first record in empty areas takes the byte
+    /// that keeps the next transaction from it, under the same hold of the mutex. False when the record may not wait: the host does not give the byte, or a transaction was refused
+    /// because of the records that wait (<see cref="Host.EntryMutex.UnsentIsAwaited"/>).
+    /// <paramref name="refused"/> is the status of a conflict, or null. Records that wait go out when this WRITE meets a transaction: it may be waiting for
+    /// them.</summary>
+    private bool EnterTheAreas(out string? refused)
+    {
+        bool has = HasUnsent;
+        refused = has ? JournalLockTest(null, EveryHolding, underMutex: false)
+            : AttemptJournalLockTest(null, EveryHolding, EntryMutexUse.None, _ => { has = TakeUnsent(); return null; }, out _);
+        if (refused is null) return has && _entry is not { UnsentIsAwaited: true };
+        SendWaitingRecords();
+        return true;
+    }
+
+    /// <summary>Whether what is in the areas may wait there: the connector has the byte, or takes it under the hold its endpoint has, and no transaction was refused because of it
+    /// (<see cref="UnsentRest"/>). A record for a device waits without it: no transaction could take it back.</summary>
+    private bool TakeUnsent()
+    {
+        if (_writer!.BaseStream is SharedAppendStream { IsOnADevice: true }) return true;
+        if (HasUnsent) return !_entry!.UnsentIsAwaited;
+        if (_rest.IsOn || _entry is not { IsHeld: true } entry || !entry.HoldUnsent()) return false;
+        Transactions.NoteUnsent(this, has: true);
+        return true;
+    }
+
+    /// <summary>Give the byte back when nothing waits any more.</summary>
+    private void GiveUnsentBack()
+    {
+        if (!HasUnsent || _writer is { IsEmpty: false }) return;
+        ForgetUnsent();
+        _entry!.ReleaseUnsent();
+    }
+
+    /// <summary>The byte is about to go. A transaction it kept out is to find the connector at rest.</summary>
+    private void ForgetUnsent()
+    {
+        if (_entry!.UnsentIsAwaited) _rest.Begin();
+        Transactions.NoteUnsent(this, has: false);
+    }
+
+    /// <summary>Send the whole records in this connector's input-output areas to the operating environment (<c>FileRegistry.ReleaseWaitingRecords</c>,
+    /// <see cref="FileJournals.SendUnsent"/>); a refusal leaves them there.</summary>
+    internal void SendWaitingRecords()
+    {
+        using (HoldToSend()) _writer?.TrySendWholeRecords();
+        GiveUnsentBack();
+    }
+
+    /// <summary>Hold the entry mutex to send what waits in the areas of a connector outside commit control, beside which another writer can be, as the WRITE that sends them
+    /// does: a READ of another run unit then finds all of it or nothing, and no transaction begins while it goes out. The hold lasts as long as the write and asks for nothing else, no
+    /// transaction either. Null when nothing waits or nobody else can write, and where the mutex cannot be had: the records go out all the same, because no two
+    /// connectors add at one place without it either (<see cref="Host.SharedAppendStream"/>).</summary>
+    private EntryMutexLease? HoldToSend() =>
+        SendsBesideAnotherWriter && (_writer is { IsEmpty: false } || DeviceOnOpenLine) ? TryHoldEntry(exclusive: true) : null;
+
+    private bool SendsBesideAnotherWriter => !CommitControlled && HostPath.Length != 0 && HostFile.AdmitsAnotherWriter(HostShare);
+
+    /// <summary><see cref="HoldToSend"/> at the end of a process that closes no file (<see cref="RecordWriter.ReleaseAll"/>), on another thread than the run
+    /// unit's: through an endpoint of its own, because the connector's is the run unit's thread's, and with a bounded number of tries, because the process has been told to
+    /// end.</summary>
+    private IDisposable? HoldToSendAtTheEnd()
+    {
+        if (!SendsBesideAnotherWriter) return null;
+        var mutex = Medium.EntryMutex(HostPath);
+        for (int attempt = 1; mutex.Hold(exclusive: true, wait: false) == RegionLockResult.Held && attempt <= SidecarLockFiles.PublishAttempts; attempt++)
+            SidecarLockFiles.PauseBeforeRetry(attempt);
+        return _sendersMutex = mutex;
+    }
+
+    /// <summary>The endpoint of <see cref="HoldToSendAtTheEnd"/>.</summary>
+    private volatile EntryMutex? _sendersMutex;
+
+    /// <summary>What a WRITE whose record stays in the areas holds to its end: a statement that then leaves nothing in them gives the byte back.</summary>
+    private AreasEntered? _areasEntered;
+
+    private sealed class AreasEntered(SequentialConnector connector) : IDisposable
+    {
+        public void Dispose() => connector.GiveUnsentBack();
+    }
+
+    /// <summary>The question of a transaction that is about to take the end of the file, under the entry mutex it holds in <paramref name="mutex"/>: the unsent records of
+    /// another run unit are a conflict (§2023:9.1.13.8 GR1), because a ROLLBACK would cut off records whose WRITE was successful (§2023:14.9.51.4 GR12). Those of this run unit have
+    /// gone out before (<see cref="JournalAppend"/>), so L counts them; one that the host refused to take is a conflict that no wait releases. A refusal leaves a sign for
+    /// the other run unit (<see cref="UnsentRest"/>).</summary>
+    private RetryAttempt? UnsentKeepsTheEnd(EntryMutex mutex)
+    {
+        if (Transactions.HasUnsent(HostPath)) return RetryAttempt.InRunUnit(FileStatusCode.RecordLocked);
+        switch (mutex.UnsentElsewhere())
+        {
+            case RegionLockResult.Ok: return null;
+            case RegionLockResult.Held:
+                if (_rest.SignIsDue()) mutex.AnnounceRefusal();
+                return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
+            default: throw new IOException($"the host does not say whether another run unit has unsent records for '{HostPath}' (DOC-A.1-75)");
+        }
+    }
+
+    /// <summary>The run unit's transaction takes the end of the file: its <c>L</c> is what the file holds now. A line that another connector left open is
+    /// ended before L, so that it stays ended when the transaction is taken back. Beside another writer L is read under the hold of the end of the file: the host may show a part of a write
+    /// in progress, and a ROLLBACK would leave that part. Always null.</summary>
+    private RetryAttempt? TakeTheEnd(FileJournal journal)
+    {
+        _writer!.Flush();
+        long committed;
+        bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
+        using (sharing ? ((SharedAppendStream)_writer.BaseStream).HoldTheEnd() : null)
+        {
+            if (sharing) EndTheLineTheFileEndsIn()?.Dispose();
+            committed = _held!.Length;
+        }
+        journal.NoteFirstAppend(committed);
         return null;
     }
+
+    /// <summary>Whether the WRITE in progress leaves its record in the connector's areas, so that nothing of it reaches the file: it asks whether a transaction holds the
+    /// end of the file, and needs no hold on the entry mutex, which a WRITE that sends the areas takes for all that is in them
+    /// (<see cref="ReleaseRecord"/>). Only where no other connector is owed the record at once (<see cref="FileConnector.OtherConnectorsMayShare"/>), and only while the areas
+    /// keep a transaction from the end of the file (<see cref="HasUnsent"/>).</summary>
+    private bool _staysInTheAreas;
+
+    /// <summary>About how many bytes the WRITE in progress adds to the areas: what decides whether it sends them (<see cref="_staysInTheAreas"/>).</summary>
+    private int _recordBytes;
 
     /// <summary>Every live transaction holds the end of the file, so every holding meets a WRITE.</summary>
     private static readonly Func<FileJournal.Holding, bool> EveryHolding = static _ => true;
 
     /// <summary>The covered WRITE's first change, under the entry mutex its lock test holds (<see cref="JournalAppend"/>): the
-    /// transaction begins and its <c>L</c> is read at this first append. Always null (no I-O status of its own); throws on a
+    /// transaction begins and its <c>L</c> is read at this first append. Null, or the conflict with unsent records (<see cref="UnsentKeepsTheEnd"/>); throws on a
     /// refusal of the journal write (the statement answers '30').</summary>
-    private string? BeginAppending()
-    {
-        var journal = Transactions.Begin(HostPath, FileJournal.StartState.Present);
-        _writer!.Flush();
-        journal.NoteFirstAppend(_held!.Length);
-        return null;
-    }
+    private RetryAttempt? BeginAppending(EntryMutex? mutex) =>
+        UnsentKeepsTheEnd(mutex!) ?? TakeTheEnd(Transactions.Begin(HostPath, FileJournal.StartState.Present, mutex));
 
     /// <summary>The line END a CLOSE writes is a change to the file like a WRITE's (<see cref="CloseCore"/>): a line the last COMMIT left
     /// open ends here, so a ROLLBACK that opens the file again finds the line as the COMMIT left it (§2023:14.9.36.4 GR3) and the
-    /// next record does not end it twice. Its journal step is the WRITE's (<see cref="JournalAppend"/>); one that is refused writes
-    /// nothing, and the CLOSE answers '30'.</summary>
+    /// next record does not end it twice. Its journal step is the WRITE's (<see cref="JournalAppend"/>).
+    /// <para>Beside another writer the line is ended only while the file still ends in it (<see cref="EndIsMine"/>): the connector whose record followed it has
+    /// ended it already (<see cref="EndTheLineTheFileEndsIn"/>), and a line end written behind that record would be a line of its own. The question and the line end are
+    /// one step under the hold of the end of the file, and under the entry mutex as well where it can be had, so the CLOSE never waits for a transaction and has no conflict to report: a transaction that has taken the end of the file ended this line
+    /// before its L, and one that has not will count the line end. So a covered CLOSE that meets a conflict ends the line of the last COMMIT outside any
+    /// transaction. Areas that keep a transaction from the end of the file need neither.</para></summary>
     private void EndTheOpenLine(RecordWriter writer)
     {
-        if (CommitControlled)
+        if (HasUnsent || !HostFile.AdmitsAnotherWriter(HostShare))   // HasUnsent: the line is in the areas, or what is there follows it
         {
-            string? refused = JournalAppend(out var release);
-            release?.Dispose();   // a covered connector is handed none: its transaction holds the end of the file
-            if (refused is not null) throw new IOException($"the CLOSE of '{HostPath}' could not end its open line: status '{refused}'");
+            if (CommitControlled && JournalAppend(out _) is { } refused) throw new IOException($"the CLOSE of '{HostPath}' could not end its open line: status '{refused}'");
+            writer.Write(_lineEnd);
+            return;
         }
+        if (!EndIsMine) return;   // no transaction begins for nothing
+        bool conflict = CommitControlled && JournalAppend(out _) is not null;
+        using var held = conflict ? TryHoldEntry(exclusive: true) : null;   // else CloseCore's own hold (HoldToSend), or the transaction's
+        using var end = ((SharedAppendStream)writer.BaseStream).HoldTheEnd();
+        if (!EndIsMine) return;
         writer.Write(_lineEnd);
+        writer.Flush();
+        _closeEndedTheCommittedLine = conflict;
     }
+
+    /// <summary>A CLOSE has ended the line of the last COMMIT outside any transaction (<see cref="EndTheOpenLine"/>): a ROLLBACK that opens the file again finds it ended, and
+    /// the next record's advance has its first line behind it.</summary>
+    private bool _closeEndedTheCommittedLine;
+
+    /// <summary>Whether the file ends where this connector's last release ended, so that the line it left open is the file's last.</summary>
+    private bool EndIsMine => HostFile.FileOf(_writer!.BaseStream) is { } file && (!file.CanSeek || file.Length == file.Position);
 
     /// <summary>The overwrite's journal step, before <see cref="OverwriteInPlace(Stream, long, ReadOnlySpan{byte}, string, bool)"/>
     /// writes the record at <paramref name="anchor"/>: a covered connector whose run unit has no
     /// transaction begins one under the entry mutex (another live transaction holding the record: '51'). A
     /// connector whose file lock admits another run unit's writer meets every other live transaction's holding of the record:
-    /// '51'. Every lock test is <see cref="JournalLockTest(long?, Func{FileJournal.Holding, bool}, bool, Func{string})"/>'s, the statement's RETRY phrase applying. Returns the failing
+    /// '51'. Every lock test is <see cref="JournalLockTest(long?, Func{FileJournal.Holding, bool}, bool, Func{EntryMutex, RetryAttempt?})"/>'s, the statement's RETRY phrase applying. Returns the failing
     /// status, or null; throws on a refusal of the journal write (the statement answers '30'). <paramref name="release"/> is <see cref="JournalAppend"/>'s.</summary>
     private string? JournalTestOfRecord(long anchor, out IDisposable? release)
     {
@@ -324,9 +483,9 @@ internal sealed partial class SequentialConnector : IJournalData
         var journal = Journal;
         if (journal is null)
         {
-            return JournalLockTest(null, HoldsTheRecord, underMutex: true, () =>
+            return JournalLockTest(null, HoldsTheRecord, underMutex: true, mutex =>
             {
-                Transactions.Begin(HostPath, FileJournal.StartState.Present);
+                Transactions.Begin(HostPath, FileJournal.StartState.Present, mutex);   // it takes the end of the file at its first append
                 return null;
             });
         }
@@ -338,7 +497,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// transaction. Null for an uncovered change, which keeps the mutex to its release.</summary>
     private RetryAttempt? RecordHeldMeanwhile(long anchor) =>
         CommitControlled && HostFile.AdmitsAnotherWriter(HostShare)
-            ? FileJournal.Enter(Medium, HostPath, Journal?.Id, mutex: null).Conflict(h => h.HoldsRecord(_readOrdinal, anchor), Transactions.Of(HostPath)?.Id) : null;
+            ? FileJournal.Enter(Medium, HostPath, Journal?.Id, _entry).Conflict(h => h.HoldsRecord(_readOrdinal, anchor), Transactions.Of(HostPath)?.Id) : null;
 
     /// <summary>The image of the record the overwrite replaces: in the base phase of a covered connector's transaction
     /// the record's current <paramref name="length"/> bytes at <paramref name="anchor"/> are journaled and synced before they are
@@ -384,22 +543,14 @@ internal sealed partial class SequentialConnector : IJournalData
                 return null;
             }
             bool there = false;
-            long? runUnitsOwn = Transactions.Of(HostPath)?.Id;
             string status = RetryDiscipline.RetryLoop(() =>
             {
-                while (true)
+                using (TryHoldEntry(exclusive: false))
                 {
-                    using (TryHoldReadEntry())
-                    {
-                        var live = FileJournal.Look(Medium, HostPath, Journal?.Id, out var dead);
-                        if (dead is null)
-                        {
-                            if (!ignoringLock && live.Conflict(h => h.HoldsRecord(ordinal, start), runUnitsOwn) is { } conflict) return conflict;
-                            there = HasDataAt(start);
-                            return RetryAttempt.InRunUnit(FileStatusCode.Success);
-                        }
-                    }
-                    FileJournal.Enter(Medium, HostPath, Journal?.Id, mutex: null);   // settles the dead one, which needs the mutex exclusively
+                    var live = FileJournal.Enter(Medium, HostPath, Journal?.Id, _entry);
+                    if (!ignoringLock && live.Any && live.Conflict(h => h.HoldsRecord(ordinal, start), Transactions.Of(HostPath)?.Id) is { } conflict) return conflict;
+                    there = HasDataAt(start);
+                    return RetryAttempt.InRunUnit(FileStatusCode.Success);
                 }
             }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
             recordIsThere = there;
@@ -447,65 +598,91 @@ internal sealed partial class SequentialConnector : IJournalData
     /// begins, is rolled back or is settled between them (each takes the mutex exclusively), and readers do not wait for each other. A transaction that
     /// was there at the first look can still rewrite or append while the record is read, so its holdings are read again after the bytes:
     /// its journal names a record before the record changes (R2, R3), hence bytes it changed are never delivered as committed ones. One
-    /// that commits in between makes them so. A dead owner is settled outside the hold, which a settle needs exclusively, and the record is
-    /// read again. Where this host cannot hold the mutex the two looks alone protect the READ (DOC-A.1-75).</para></summary>
+    /// that commits in between makes them so. A dead owner is settled by the first look, and one that died after it by the first look of another turn, which reads the
+    /// record again. Where this host cannot hold the mutex the two looks alone protect the READ (DOC-A.1-75).</para>
+    /// <para>A record that is in the connector's areas already needs no hold, for nothing is read from the file (<see cref="FrameInTheAreas"/>).</para></summary>
     private string? NextFrameNotHeld(out RecordExtents? extents)
     {
         if (!MeetsAnotherRunUnitsTransactions) return NextFrame(out _, out extents);
+        if (FrameInTheAreas(out extents) is { } inTheAreas) return inTheAreas;
         while (true)
         {
             long start = _codec.ReadPosition;
-            using (var entry = TryHoldReadEntry())
+            using (var entry = TryHoldEntry(exclusive: false))
             {
-                var live = FileJournal.Look(Medium, HostPath, Journal?.Id, out var dead);
-                if (dead is null)
+                FileJournal.Holdings live;
+                try { live = FileJournal.Enter(Medium, HostPath, Journal?.Id, _entry); }
+                catch (UnauthorizedAccessException refused) { throw new IOException(refused.Message, refused); }   // the settle's host failure is the READ's '30'
+                var settled = live.Settled;
+                if (settled.Count > 0) SeekToRecord(start, _readOrdinal);   // what the reader had taken from the file ahead of this record may hold what the settle took back
+                string? frame;
+                bool ownerDied = false;
+                try { frame = NextFrame(out _, out extents); }
+                catch (TornRecordException) when (OwnerDied()) { (frame, extents, ownerDied) = (null, null, true); }
+                if (!ownerDied && (live.Any || entry is null)) ownerDied = OwnerDied();
+                if (!ownerDied)
                 {
-                    string? frame;
-                    try { frame = NextFrame(out _, out extents); }
-                    catch (TornRecordException) when (OwnerDied()) { (frame, extents, dead) = (null, null, []); }
-                    if (dead is null && (live.Any || entry is null)) live = FileJournal.Look(Medium, HostPath, Journal?.Id, out dead);
-                    if (dead is null)
+                    if (frame is not null && NoRecordWasThere)
                     {
-                        if (frame is not null && NoRecordWasThere)
-                        {
-                            MetAHeldRecord = true;
-                            extents = null;
-                            return null;
-                        }
-                        long ordinal = _readOrdinal + 1;
-                        if (OnHeldRecord is HeldRecordRule.Deliver
-                            || !live.Live.Any(h => frame is null ? h.Whole : h.HoldsRecord(ordinal, start))) return frame;
-                        MetAHeldRecord = OnHeldRecord is HeldRecordRule.Refuse || frame is not null;   // nothing to pass over at the end
-                        if (frame is not null) _readOrdinal = ordinal;
+                        MetAHeldRecord = true;
                         extents = null;
                         return null;
                     }
+                    _areasMetATransaction = live.Any;
+                    long ordinal = _readOrdinal + 1;
+                    if (OnHeldRecord is HeldRecordRule.Deliver
+                        || !live.Live.Any(h => frame is null ? h.Whole : h.HoldsRecord(ordinal, start))) return frame;
+                    MetAHeldRecord = OnHeldRecord is HeldRecordRule.Refuse || frame is not null;   // nothing to pass over at the end
+                    if (frame is not null) _readOrdinal = ordinal;
+                    extents = null;
+                    return null;
+                }
+
+                bool OwnerDied()
+                {
+                    live = FileJournal.Look(Medium, HostPath, Journal?.Id, _entry, out var died);
+                    return died is not null && died.Exists(id => !settled.Contains(id));
                 }
             }
             SeekToRecord(start, _readOrdinal);
-            try { FileJournal.Enter(Medium, HostPath, Journal?.Id, mutex: null); }
-            catch (UnauthorizedAccessException refused) { throw new IOException(refused.Message, refused); }   // the settle's host failure is the READ's '30'
-        }
-
-        bool OwnerDied()
-        {
-            FileJournal.Look(Medium, HostPath, Journal?.Id, out var died);
-            return died is not null;
         }
     }
 
-    /// <summary>The entry mutex held shared for one record's retrieval, through an endpoint kept for the connector's life as the changes'
-    /// is (<see cref="TryHoldKeptEntryMutex"/>); null where this host cannot hold it.</summary>
-    private EntryMutexLease? TryHoldReadEntry()
+    /// <summary>Whether the connector's areas were filled while a transaction lived on the file. What it changed in them may since have been taken back
+    /// (§2023:14.9.36.4 GR3), so the next READ fills them again.</summary>
+    private bool _areasMetATransaction;
+
+    /// <summary>The next record when it is whole in the connector's areas and no transaction has begun on the file since they were filled; null, with the reader as it
+    /// was, when it is not known to be. The areas were filled under a hold that met no transaction, so what they hold is committed, and the question whether
+    /// one has begun since is asked after the record is taken from them. A connector that owes its reader the file as it stands now has no record in its areas
+    /// (<see cref="EnsureReaderCoherent"/>).</summary>
+    private string? FrameInTheAreas(out RecordExtents? extents)
     {
-        var endpoint = _keptReadEntry ??= Medium.KeptEntryMutex(HostPath);
-        return endpoint.Hold(HostRegionLocks.EntryMutexByte, exclusive: false, wait: true) == RegionLockResult.Ok
-            ? _readEntryLease ??= new EntryMutexLease(endpoint) : null;
-    }
+        extents = null;
+        if (_areasMetATransaction)
+        {
+            _areasMetATransaction = false;
+            FillAgainFrom(_codec.ReadPosition);
+        }
+        if (AnotherRunUnitMayWrite || NoRecordWasThere || _entry is not { KnewNone: true } entry || _reader is not { BaseStream: { CanSeek: true } medium }) return null;
+        long filledTo = medium.Position, start = _codec.ReadPosition;
+        if (start >= filledTo) return null;
+        string? frame;
+        try { frame = NextFrame(out _, out extents); }
+        catch (TornRecordException) { frame = null; }
+        // A record that ends before the end of the areas was taken from them alone.
+        if (frame is not null && medium.Position == filledTo && _codec.ReadPosition < filledTo && entry.NoTransactionSince()) return frame;
+        FillAgainFrom(start);
+        extents = null;
+        return null;
 
-    /// <summary>The endpoint <see cref="TryHoldReadEntry"/> keeps, and the lease that gives its byte back.</summary>
-    private RegionLocks? _keptReadEntry;
-    private EntryMutexLease? _readEntryLease;
+        void FillAgainFrom(long position)
+        {
+            bool afterStart = _startEstablished;
+            SeekToRecord(position, _readOrdinal);
+            _startEstablished = afterStart;
+        }
+    }
 
     /// <summary>Whether another run unit's transaction can begin, and die, beside this reader while it is open: its file lock admits
     /// another run unit's writer, and it has a file to read (<c>SHARING WITH ALL OTHER</c>). Under any other posture
@@ -525,13 +702,14 @@ internal sealed partial class SequentialConnector : IJournalData
     /// FOREVER's '52' for the run unit's own holding), the status <paramref name="proceed"/> answered when the first change was
     /// refused (no conflict, so no RETRY), or null when the statement proceeds; throws on
     /// a refusal of the journal write (the statement answers '30').</summary>
-    private string? JournalLockTest(long? ownId, Func<FileJournal.Holding, bool> held, bool underMutex, Func<string?>? proceed = null) =>
+    private string? JournalLockTest(long? ownId, Func<FileJournal.Holding, bool> held, bool underMutex, Func<EntryMutex?, RetryAttempt?>? proceed = null) =>
         JournalLockTest(ownId, held, underMutex ? EntryMutexUse.ForTheAttempt : EntryMutexUse.None, proceed, out _);
 
     /// <summary>How one attempt of the journal lock test holds the entry mutex.</summary>
     private enum EntryMutexUse
     {
-        /// <summary>Not at all: a covered connector whose own transaction stands (no other can begin beside it), or a READ.</summary>
+        /// <summary>For the attempt's listing at most, and then shared: a covered connector whose own transaction stands (no other can begin beside it), or a WRITE
+        /// that changes nothing in the file.</summary>
         None,
 
         /// <summary>For the attempt and the first change it runs, then given back (a covered connector's first change).</summary>
@@ -542,26 +720,50 @@ internal sealed partial class SequentialConnector : IJournalData
         UntilTheRelease,
     }
 
-    private string? JournalLockTest(long? ownId, Func<FileJournal.Holding, bool> held, EntryMutexUse use, Func<string?>? proceed,
+    private string? JournalLockTest(long? ownId, Func<FileJournal.Holding, bool> held, EntryMutexUse use, Func<EntryMutex?, RetryAttempt?>? proceed,
+        out IDisposable? kept)
+    {
+        kept = null;
+        // The common case, a file on which no transaction has begun, is decided here and allocates nothing: one question for a change that needs no hold, a
+        // hold and its count for one that does.
+        if (use != EntryMutexUse.ForTheAttempt && _entry is { KnewNone: true } known)
+        {
+            if (use == EntryMutexUse.None)
+            {
+                if (known.NoTransactionSince()) return null;
+            }
+            else if (TryHoldEntry(exclusive: true) is { } granted)
+            {
+                if (known.NoTransactionSince())
+                {
+                    kept = granted;
+                    return null;
+                }
+                granted.Dispose();
+            }
+        }
+        return AttemptJournalLockTest(ownId, held, use, proceed, out kept);
+    }
+
+    private string? AttemptJournalLockTest(long? ownId, Func<FileJournal.Holding, bool> held, EntryMutexUse use, Func<EntryMutex?, RetryAttempt?>? proceed,
         out IDisposable? kept)
     {
         long? runUnitsOwn = Transactions.Of(HostPath)?.Id;
         IDisposable? keep = null;
         string status = RetryDiscipline.RetryLoop(() =>
         {
-            var mutex = use switch
+            EntryMutex? mutex;
+            IDisposable? lease;   // what gives the mutex back: the connector's own endpoint stays open for the next statement
+            switch (use)
             {
-                EntryMutexUse.ForTheAttempt => Transactions.HoldEntryMutex(HostPath),
-                EntryMutexUse.UntilTheRelease => TryHoldKeptEntryMutex(),
-                _ => null,
-            };
-            // What gives the mutex back: the endpoint itself, or (for the kept endpoint, which the connector owns for its life)
-            // the lease that parks the byte (EntryMutexLease).
-            IDisposable? lease = use == EntryMutexUse.UntilTheRelease && mutex is not null ? _entryLease : mutex;
+                case EntryMutexUse.ForTheAttempt: lease = mutex = Transactions.HoldEntryMutex(HostPath); break;
+                case EntryMutexUse.UntilTheRelease: (lease, mutex) = (TryHoldEntry(exclusive: true), _entry); break;
+                default: (lease, mutex) = (TryHoldEntry(exclusive: false), _entry); break;   // for the listing alone: what it finds is remembered (EntryMutex.NoteNoTransaction)
+            }
             try
             {
                 if (FileJournal.Enter(Medium, HostPath, ownId, mutex).Conflict(held, runUnitsOwn) is { } conflict) return conflict;
-                if (proceed?.Invoke() is { } refused) return RetryAttempt.InRunUnit(refused);   // a refusal that is no conflict: the statement's own status
+                if (proceed?.Invoke(mutex) is { } refused) return refused;
                 if (use == EntryMutexUse.UntilTheRelease) (keep, lease) = (lease, null);
                 return RetryAttempt.InRunUnit(FileStatusCode.Success);
             }
@@ -584,43 +786,35 @@ internal sealed partial class SequentialConnector : IJournalData
     private string? UncoveredChangeGuard(Func<FileJournal.Holding, bool> held, out IDisposable? release) =>
         JournalLockTest(null, held, EntryMutexUse.UntilTheRelease, proceed: null, out release);
 
-    /// <summary>The entry mutex of an uncovered change, through the endpoint this connector keeps for its life.
-    /// An uncovered sharing writer takes the mutex around every record, and publishing and
-    /// retiring a lock file and its lock directory for each record would cost about ten metadata operations. The endpoint (<see cref="HostRegionLocks.KeptEntryMutex"/>) parks the byte each
-    /// statement gives back, so the next hold is a rename and a listing; the guarantee is the same one (the byte is held
-    /// exclusively from the lock test through the release of the record, and a parked byte is held by no one) and the CLOSE retires
-    /// the parked file and the lock directory (<see cref="GiveUpEntryMutex"/>). Returns the endpoint with the byte held, or null
-    /// where this host cannot hold it (a lock directory the process may not create): the statement proceeds without it, DOC-A.1-75's
-    /// rule for a waiting hold, and the next statement asks again.</summary>
-    private RegionLocks? TryHoldKeptEntryMutex()
-    {
-        var endpoint = _keptEntryMutex ??= Medium.KeptEntryMutex(HostPath);
-        if (endpoint.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true) != RegionLockResult.Ok) return null;
-        _entryLease ??= new EntryMutexLease(endpoint);
-        return endpoint;
-    }
+    /// <summary>The connector's endpoint on the entry mutex, kept from the first statement that needs it to the CLOSE (<see cref="GiveUpEntryMutex"/>): it holds the mutex
+    /// exclusively for a change and shared for a retrieval, and remembers whether a transaction has begun on the file since the lock directory was last
+    /// listed (<see cref="Host.EntryMutex"/>).</summary>
+    private EntryMutex? _entry;
 
-    /// <summary>The endpoint <see cref="TryHoldKeptEntryMutex"/> keeps, created at the first uncovered change of a sharing writer.</summary>
-    private RegionLocks? _keptEntryMutex;
-
-    /// <summary>The lease that gives <see cref="_keptEntryMutex"/>'s byte back (parks it) when disposed.</summary>
+    /// <summary>What gives <see cref="_entry"/>'s hold back.</summary>
     private EntryMutexLease? _entryLease;
 
-    /// <summary>Close the endpoints kept for the uncovered changes and the reads, with their parked files and the lock directory beside the file
-    /// (<see cref="TryHoldKeptEntryMutex"/>, <see cref="TryHoldReadEntry"/>): the CLOSE of a connector, or the abandonment of its OPEN.</summary>
-    private void GiveUpEntryMutex()
+    /// <summary>Hold the entry mutex through <see cref="_entry"/>; null where this host cannot hold it (a lock directory the process may not create): the statement
+    /// proceeds without it, DOC-A.1-75's rule for a waiting hold, and the next statement asks again.</summary>
+    private EntryMutexLease? TryHoldEntry(bool exclusive)
     {
-        var (changes, reads) = (_keptEntryMutex, _keptReadEntry);
-        (_keptEntryMutex, _entryLease, _keptReadEntry, _readEntryLease) = (null, null, null, null);
-        changes?.Dispose();
-        reads?.Dispose();
+        _entry ??= Medium.EntryMutex(HostPath);
+        return _entry.Hold(exclusive) == RegionLockResult.Ok ? _entryLease ??= new EntryMutexLease(_entry) : null;
     }
 
-    /// <summary>Gives the entry mutex's byte back to its kept endpoint, which parks it; disposing it again, or with the byte not
-    /// held, does nothing.</summary>
-    private sealed class EntryMutexLease(RegionLocks endpoint) : IDisposable
+    /// <summary>Close <see cref="_entry"/>: the CLOSE of a connector, or the abandonment of its OPEN.</summary>
+    private void GiveUpEntryMutex()
     {
-        public void Dispose() => endpoint.Release(HostRegionLocks.EntryMutexByte);
+        if (HasUnsent) ForgetUnsent();
+        var entry = _entry;
+        (_entry, _entryLease) = (null, null);
+        entry?.Dispose();
+    }
+
+    /// <summary>Gives the entry mutex back to the other run units; disposing it again, or with the mutex not held, does nothing.</summary>
+    private sealed class EntryMutexLease(EntryMutex endpoint) : IDisposable
+    {
+        public void Dispose() => endpoint.Release();
     }
 
     // ── What the registry's COMMIT and ROLLBACK ask of the connector ──────────────────────────────────────────────
@@ -731,7 +925,11 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <summary>The COMMIT made the file's state the one a later ROLLBACK restores, the logical page's included.</summary>
-    internal void AfterCommit() => TakePageSnapshot();
+    internal void AfterCommit()
+    {
+        _closeEndedTheCommittedLine = false;
+        TakePageSnapshot();
+    }
 
     // ── The logical page's snapshot ──────────────────────────────────────────────────────────────────────────────
 
@@ -750,6 +948,7 @@ internal sealed partial class SequentialConnector : IJournalData
     {
         Linage.Restore(_pageSnapshot.Page);
         (_device, _printControl, _lineEndOwed) = (_pageSnapshot.Device, _pageSnapshot.PrintControl, _pageSnapshot.LineEndOwed);
+        if (_closeEndedTheCommittedLine && DeviceOnOpenLine) (_device, _lineEndedAhead) = (DeviceLine.Fresh, true);
     }
 }
 

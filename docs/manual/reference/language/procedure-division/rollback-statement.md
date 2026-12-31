@@ -67,6 +67,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **COMMIT-AND-ROLLBACK** (optional facility): Commit and rollback
 - **A.4.3** (Annex A.4, optional module): Commit and rollback
+- **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

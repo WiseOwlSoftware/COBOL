@@ -117,12 +117,12 @@ internal static class SidecarLockFiles
     /// one of them refuses is refused (<see cref="Sharing.SidecarColumnLockHost"/>, <see cref="SidecarRegionLocks.Hold"/>);
     /// the same vocabulary as <see cref="HandleColumnLockHost"/>'s publication loop. <paramref name="holder"/> is null
     /// unless <c>Ok</c>.</para></summary>
-    internal static RegionLockResult Publish(string directory, Func<Guid, string> finalName, out LockFileHolder? holder, bool toggling = false)
+    internal static RegionLockResult Publish(string directory, Func<Guid, string> finalName, out LockFileHolder? holder)
     {
         holder = null;
         for (int attempt = 0; attempt < PublishAttempts; attempt++)
         {
-            if (attempt > 0) Pause(attempt);
+            PauseBeforeRetry(attempt);
             try { HostFile.CreateLockDirectory(directory); }
             catch (DirectoryNotFoundException) when (!HostFile.ContainingDirectoryExists(directory))
             {
@@ -134,7 +134,7 @@ internal static class SidecarLockFiles
             FileStream? stream = null;
             try
             {
-                stream = toggling && OperatingSystem.IsWindows() ? HostFile.OpenToggleLockHolder(pending) : HostFile.OpenLockHolder(pending);
+                stream = HostFile.OpenLockHolder(pending);
                 string published = Path.Combine(directory, finalName(id));
                 File.Move(pending, published);   // a pending file a tester reaped before it was locked is not there to rename: a lost race
                 if (HostFile.ProbeLockFile(published) != HostFile.LockFileState.Live)
@@ -145,7 +145,7 @@ internal static class SidecarLockFiles
                     RetireDirectory(directory);
                     return RegionLockResult.Unavailable;
                 }
-                holder = new LockFileHolder(stream, published, directory, toggling && OperatingSystem.IsWindows());
+                holder = new LockFileHolder(stream, published, directory);
                 return RegionLockResult.Ok;
             }
             catch (DirectoryNotFoundException) { Abandon(stream, pending); }   // a closing sibling removed the empty directory
@@ -153,6 +153,13 @@ internal static class SidecarLockFiles
             catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { Abandon(stream, pending); }   // a tester held it as we locked or renamed it
         }
         return RegionLockResult.Held;   // every try lost its race: not a host that takes no lock (the remarks)
+    }
+
+    /// <summary>The pause before try <paramref name="attempt"/> (0 is the first, which waits for nothing) of a publication, or of the making of an entry
+    /// mutex's lock file, which loses its races to the same closing siblings (<see cref="EntryMutex"/>).</summary>
+    internal static void PauseBeforeRetry(int attempt)
+    {
+        if (attempt > 0) Pause(attempt);
     }
 
     /// <summary>The pause before retry <paramref name="retry"/> of <see cref="Publish"/>, on <see cref="RetryPauseCeiling"/>'s
@@ -222,47 +229,85 @@ internal static class SidecarLockFiles
     /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
     /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
     /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
-    /// deleted, an unlink being atomic. A directory with any entry is another holder's and is left standing, and so is
+    /// deleted, an unlink being atomic. A retired name in it is what a process that was killed between a rename and the deletion left, and a pending file whose lock
+    /// nobody holds what one left that was killed as it published; both are deleted first. A
+    /// directory with any other entry is another holder's and is left standing, and so is
     /// one the host will not rename (a holder published into it in the meantime, which the host refuses to move while the
     /// holder's file is open): the next holder's CLOSE removes it. A publisher that resolved the old name before the
     /// rename finds it gone and publishes again (<see cref="Publish"/>).</summary>
     internal static void RetireDirectory(string directory)
     {
-        if (!HostFile.ShareModesAreMandatory) { TryDeleteDirectory(directory); return; }
+        if (!HostFile.ShareModesAreMandatory)
+        {
+            if (!TryDeleteDirectory(directory) && RemovesWhatTheKilledLeft(directory)) TryDeleteDirectory(directory);
+            return;
+        }
         string retired = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix + Guid.NewGuid().ToString("N"));
         try
         {
-            if (Directory.EnumerateFileSystemEntries(directory).Any()) return;   // another holder's files
+            if (!RemovesWhatTheKilledLeft(directory)) return;
             Directory.Move(directory, retired);
         }
         catch (IOException) { return; }                    // gone already (a sibling's CLOSE won), or a holder is publishing into it
         catch (UnauthorizedAccessException) { return; }    // not ours to rename: left for the last holder's CLOSE
-        TryDeleteDirectory(retired);                       // delete-pending while a handle lives, under a name nobody enters
+        DeleteRetiredDirectory(retired);
     }
 
-    private static void TryDeleteDirectory(string directory)
+    /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: an endpoint that was joining made the fence, or the lock file, between the look
+    /// at the directory and its new name, and makes both again under the old one; and the retired name of a fence, whose own remover no longer finds it. The host gives no new name to
+    /// a directory in which a file is open, so what is there is nobody's. A name of any other kind stays, and the directory with it.</summary>
+    private static void DeleteRetiredDirectory(string retired)
+    {
+        if (TryDeleteDirectory(retired)) return;
+        try
+        {
+            foreach (string entry in Directory.EnumerateFileSystemEntries(retired))
+            {
+                string name = Path.GetFileName(entry);
+                if (name == EntryMutex.FenceName || IsRetiredDirectory(name)) DeleteRetiredDirectory(entry);
+                else if (name == EntryMutex.FileName || IsRetired(name) || IsPending(name)) TryDelete(entry);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // gone meanwhile
+        TryDeleteDirectory(retired);
+    }
+
+    private static bool IsRetiredDirectory(string name) => name.StartsWith(DirectoryPrefix + RetiredPrefix, StringComparison.Ordinal);
+
+    /// <summary>Delete what killed processes left in <paramref name="directory"/>. False at the first entry that is somebody's: the directory stays, and is not read further, so
+    /// a CLOSE beside many holders does not pay for each.</summary>
+    private static bool RemovesWhatTheKilledLeft(string directory)
+    {
+        try
+        {
+            foreach (string entry in Directory.EnumerateFileSystemEntries(directory))
+            {
+                string name = Path.GetFileName(entry);
+                if (IsRetiredDirectory(name))
+                {
+                    DeleteRetiredDirectory(entry);   // whoever retired it may be deleting it at this moment: nobody enters it, so it keeps nothing here
+                    continue;
+                }
+                bool gone = IsRetired(name) ? TryDelete(entry)
+                    : IsPending(name) && Observe(entry) is HostFile.LockFileState.Dead or HostFile.LockFileState.Gone;
+                if (!gone) return false;
+            }
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }   // the directory is gone, or not this user's to list
+    }
+
+    private static bool TryDeleteDirectory(string directory)
     {
         try { Directory.Delete(directory); }
-        catch (IOException) { }                  // not empty: another holder's files, or a sibling's CLOSE won the race
-        catch (UnauthorizedAccessException) { }
+        catch (IOException) { return false; }                  // not empty: another holder's files, or a sibling's CLOSE won the race
+        catch (UnauthorizedAccessException) { return false; }
+        return true;
     }
 
     /// <summary>The published holder: closing it deletes the holder's file and, if it was the last, the directory.</summary>
-    internal sealed class LockFileHolder(FileStream stream, string path, string directory, bool toggles = false) : IDisposable
+    internal sealed class LockFileHolder(FileStream stream, string path, string directory) : IDisposable
     {
-        /// <summary>Whether this holder gives its hold back by unlocking a byte of its open file (<see cref="Idle"/>) and not by
-        /// a rename (<see cref="ToggleLockFile"/>).</summary>
-        internal bool Toggles { get; } = toggles;
-
-        /// <summary>Give the hold back without touching the file's name or metadata (a toggling holder): one byte-range
-        /// unlock on the open handle, after which a prober reads the file as <see cref="HostFile.LockFileState.Idle"/>. False
-        /// for a holder that does not toggle or is closed.</summary>
-        internal bool Idle() => OperatingSystem.IsWindows() && Toggles && _stream is { } held && ToggleLockFile.Release(held.SafeFileHandle);
-
-        /// <summary>Take the hold again after <see cref="Idle"/>: one byte-range lock on the open handle. Only this handle ever
-        /// locks the byte, so false means the host cannot carry the lock.</summary>
-        internal bool Reclaim() => OperatingSystem.IsWindows() && Toggles && _stream is { } held && ToggleLockFile.Hold(held.SafeFileHandle);
-
         private FileStream? _stream = stream;
 
         /// <summary>The file's current full path: <see cref="Rename"/> moves it.</summary>
@@ -273,7 +318,7 @@ internal static class SidecarLockFiles
 
         /// <summary>Rename the holder's file in place, keeping its lock: a rename keeps the open file description,
         /// hence the lock, exactly as <see cref="Publish"/>'s own publication does, so a holder that is to be named a holder again and
-        /// again (<see cref="SidecarRegionLocks"/>'s parked entry mutex) costs one rename each way, not a publication and a
+        /// again (<see cref="SidecarRegionLocks"/>'s parked store mutex) costs one rename each way, not a publication and a
         /// retirement each time. False, the holder unchanged in name, when the host refused the rename or the file is gone (a
         /// tester retired it, or the directory went): the caller disposes the holder and publishes a new one.</summary>
         internal bool Rename(string newName)

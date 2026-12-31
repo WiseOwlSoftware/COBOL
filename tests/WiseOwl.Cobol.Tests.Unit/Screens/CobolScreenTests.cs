@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -443,6 +444,45 @@ public sealed class CobolScreenTests
         Assert.Equal((2, 3, true), (before.CursorLine, before.CursorColumn, before.CursorVisible));
         Assert.Equal(["NAME:", "  AB", "  xyfore", ""], Enumerable.Range(1, 4).Select(terminal.Last.Line));
         Assert.Equal(0, terminal.KeysLeft);
+    }
+
+    // §2023:14.9.51.4 GR12: a successful WRITE "releases a logical record to the operating environment". The records that wait in
+    // the areas of a sequential file go out before the run unit waits for its operator (docs/conformance/7/DOC-A.1-164.md): they
+    // are in the file when the ACCEPT asks for its first key.
+    [Fact]
+    public void TheRecordsThatWaitAreInTheFileWhenTheOperatorIsAsked()
+    {
+        string directory = ScratchDirectory.Create("screen-accept-");
+        try
+        {
+            string file = Path.Combine(directory, "F.DAT");
+            var program = new Program(Group(), Item(1, 1, 3, Input));
+            var keys = new Operator(() => new FileInfo(file).Length);
+            ScreenOutcome outcome = Run(new StreamTerminal(keys, output: null, new TerminalSize(4, 20)), () =>
+            {
+                FileRegistry files = RunUnit.Current.Files;
+                files.Registration.Register("F", file, recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 85);
+                files.OpenStatic("F", FileOpenMode.Output);
+                Assert.Equal("00", files.WriteShared("F", TransferRecord.Undivided("R1"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                Assert.Equal(0, new FileInfo(file).Length);   // the record waits: the case is the one the test is about
+                return program.Engine.Accept(0, 1, 1, 0);
+            });
+            Assert.Equal("0000", outcome.CrtStatus);
+            Assert.Equal(2, keys.AtTheFirstKey);
+        }
+        finally { ScratchDirectory.Remove(directory); }
+    }
+
+    /// <summary>An operator who presses Enter, and what <paramref name="look"/> answered when the first key was asked for.</summary>
+    private sealed class Operator(Func<long> look) : StringReader("\r")
+    {
+        public long? AtTheFirstKey { get; private set; }
+
+        public override int Read()
+        {
+            AtTheFirstKey ??= look();
+            return base.Read();
+        }
     }
 
     // §2023:9.2.3 item 2 a: a function key gives 1xxx; §2023:14.9.1.4 GR22: the transfer occurs after "a terminator key or a

@@ -29,6 +29,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         // the registration-default `<file-name>.txt` the program never named. GR13's '41' is not skipped by
         // ordering: an unassociated connector cannot be open, because Open associates before it opens.
         if (c.HostPath.Length == 0) { c.SetStatus(FileStatusCode.OptionalFileNotFound); return FileStatusCode.OptionalFileNotFound; }
+        registry.ReleaseWaitingRecords();   // as before an OPEN: the run unit may wait here for one that waits for these records
         string status;
         // '41' GR13: but a permanent error in effect on the open connector (§2023:9.1.13.1) answers first.
         if (c.Modes.Transition(FileOperation.DeleteFile) is { } alreadyOpen) status = c.PermanentErrorInEffect ?? alreadyOpen;
@@ -130,7 +131,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     private string DeleteCovered(FileConnector covered)
     {
         string path = Path.GetFullPath(covered.HostPath);
-        RegionLocks? mutex = null;
+        EntryMutex? mutex = null;
         KeptHandleGiveBack? givenBack = null;
         try
         {
@@ -168,7 +169,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
                 case FilePresence.Unauthorized: return FileStatusCode.PermissionDenied;   // '37' GR16
             }
             var journal = registry.Transactions.Journals.Of(path)
-                ?? registry.Transactions.Journals.Begin(path, FileJournal.StartState.Present, ofKeyedFile: covered is KeyedConnector);
+                ?? registry.Transactions.Journals.Begin(path, FileJournal.StartState.Present, mutex, ofKeyedFile: covered is KeyedConnector);
             givenBack?.SuspendFileLock();   // a column published through a handle on the file blocks the removal; the journal's holding is the lock now
             if (!journal.Replaced)
                 using (var copy = registry.Medium.OpenAuxiliary(path, FileMode.Open, FileAccess.Read))

@@ -134,7 +134,9 @@ internal readonly struct GovernedStatement : IDisposable
             if (held) continue;                             // GR22: passed over; else asked again before the next retrieval, with RETRY
             if (!Succeeded(status)) return status;          // at end (GR24), invalid key (§2023:9.1.14), a mode failure
             if (advancingOnLock && !ignoringLock && c is KeyedConnector keyed && keyed.HeldByATransaction(recId)) continue;   // GR22
-            if (!RecordLocksGovern) return status;          // no lock on the file and none to set
+            // Nothing of this run unit's own is left to do for a READ that sets no lock on a file on which it holds none, and a lock of another run
+            // unit is asked for after the retrieval by the skip-scan alone: the host is not asked a second time for any other READ.
+            if (advancingOnLock ? !RecordLocksGovern : !LocksEffective && _file.Locks.Count == 0) return status;
             if (recId.Length == 0) return status;           // no record identity to govern
             // §2023:14.9.30.4 GR22: the one ADVANCING on lock skip-scan, reached by all three organizations. The
             // locked record has been read, so the file position indicator has advanced, which is exactly what

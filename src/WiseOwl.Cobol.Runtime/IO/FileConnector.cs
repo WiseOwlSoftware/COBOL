@@ -1250,7 +1250,7 @@ internal abstract class FileConnector
     private protected FileJournal? Journal => CommitControlled ? Transactions.Of(HostPath) : null;
 
     /// <summary>The entry mutex a covered OPEN holds from its entry step to its end (<see cref="EnterPhysicalFile"/>).</summary>
-    private protected RegionLocks? EntryMutex { get; private set; }
+    private protected EntryMutex? EntryMutex { get; private set; }
 
     /// <summary>The run unit's transaction journal on the file, when this OPEN began it (a creation's START <c>A</c>, an OPEN OUTPUT's
     /// capture), until the OPEN ends: an unsuccessful OPEN that did not affect the file withdraws it

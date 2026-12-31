@@ -59,11 +59,15 @@ program creates only `notes.txt`. A data file never has a catalog or attribute f
 validates when a file is opened are those its own bytes record (Annex A.1 item 129).
 
 While a file is in use there may be a directory beside it whose name is `.wolk-` and 16 hexadecimal digits. It holds the locks
-of the run units that share the file, where the operating system needs a file for them, and the commit journal of a sequential
+of the run units that share the file, or could share it, where they need a file of their own, and the commit journal of a sequential
 file under APPLY COMMIT. It goes away when the last program closes the file. A program that was killed can leave it behind; the
 next program that opens the file rolls the unfinished transaction back from the journal and removes the directory. Never delete
 or move it yourself, and copy or back up a file only when no such directory is beside it: without its journal, a file whose
 program was killed keeps the records of the unfinished transaction.
+
+Programs compiled with 1.0.0-preview.1 or 1.0.0-preview.2 do not run on one sequential file together with programs compiled with a later version:
+while a later one uses the file, their statements are refused with the I-O status `51`, `61` or `62`. After a later one was killed they are refused until a program of
+the later version has opened the file. Compile the programs that share a file with one version.
 
 ## How text is encoded
 
@@ -84,6 +88,13 @@ at each COMMIT. A sequential file that no one shares, which is the default, keep
 (`RESERVE n AREAS` makes it n times that). The buffer goes to the file when it is full, at CLOSE, when the program opens another
 file or waits in an ACCEPT or a CONTINUE AFTER, and when the program ends, also when a runtime error or Ctrl+C ends it.
 A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
+
+A COBOL-85 program can add records to a file that another program has under APPLY COMMIT. While records of the COBOL-85 program
+are in the buffer, the first WRITE of the other program's transaction gets the I-O status `51`. Give that WRITE a RETRY phrase, or
+repeat it: the next WRITE of the COBOL-85 program sends its buffer, and for at least one second its records go to the file at once,
+so the transaction can begin. A COBOL-85 program that writes a record and then computes for a long time without another WRITE keeps
+the transaction out until its next WRITE, its CLOSE or its end. With `RETRY FOREVER` the other program waits for as long; with
+`RETRY FOR n SECONDS` it can go on with something else.
 
 To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
 WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. Surviving a power failure takes APPLY COMMIT and a COMMIT, which wait for the

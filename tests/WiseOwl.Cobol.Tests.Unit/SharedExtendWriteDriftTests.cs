@@ -171,6 +171,31 @@ public sealed class SharedExtendWriteDriftTests
         finally { FileHarness.TryDelete(host); }
     }
 
+    /// <summary>The look for the end of the file and the write are one step to every other writer, in the stream itself: writes of different lengths through handles of their own land behind
+    /// each other, whatever their callers hold.</summary>
+    [Fact]
+    public async Task WritesThroughSeveralHandlesLandBehindEachOther()
+    {
+        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // a host with no byte locks keeps the writers apart by the entry mutex alone
+        const int Writers = 4, Times = 3000;
+        string host = FileHarness.Tmp("at-the-end");
+        try
+        {
+            File.WriteAllBytes(host, []);
+            await Task.WhenAll(Enumerable.Range(0, Writers).Select(w => Task.Factory.StartNew(() =>
+            {
+                using var stream = HostFile.OpenConnectorWriteStream(host, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+                for (int i = 0; i < Times; i++) stream.Write(System.Text.Encoding.Latin1.GetBytes($"{(char)('A' + w)}{i:D5}{new string('x', i * 7 % 51)}\n"));
+            }, TaskCreationOptions.LongRunning)));
+
+            string[] written = File.ReadAllLines(host);
+            for (int w = 0; w < Writers; w++)
+                Assert.Equal(Enumerable.Range(0, Times).Select(i => $"{(char)('A' + w)}{i:D5}{new string('x', i * 7 % 51)}"), written.Where(line => line.Length > 0 && line[0] == 'A' + w));
+            Assert.Equal(Writers * Times, written.Length);
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
     /// <summary>The CONTROL: one connector, exclusive, two writes. §2023:14.9.51.4 GR19's antecedent is absent, so
     /// nothing about the append discipline may have changed for it — the two records are still consecutive and
     /// in order, over the plain <c>FileMode.Append</c> handle it keeps.</summary>

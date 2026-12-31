@@ -164,6 +164,7 @@ public sealed class CobolScreen
         statement.TestOverlap(_layout, ScreenBehavior.Input);
 
         if (!statement.HasKeyboard) return statement.End(NoKeyboard, cursor: false);
+        RunUnit.Current.Files.ReleaseWaitingRecords();   // the run unit waits here for as long as its operator does (AcceptSource.NextLine)
 
         var fields = new EditorField[inputs.Count];
         for (int i = 0; i < fields.Length; i++)
