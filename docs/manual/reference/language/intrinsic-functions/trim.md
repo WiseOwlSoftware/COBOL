@@ -55,7 +55,9 @@ type follows argument-1: alphanumeric for an alphabetic argument ([§2023:15.96.
 ## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's rules:
+
+- **function-stored-char-length** (nonstandard extension): FUNCTION STORED-CHAR-LENGTH: the length of an argument without its trailing spaces
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

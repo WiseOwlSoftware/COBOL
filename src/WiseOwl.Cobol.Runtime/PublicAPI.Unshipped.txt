@@ -3128,6 +3128,7 @@ const WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Unwritten = -1 -> long
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientGuardDigits = 14 -> int
+const WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.MaxWideSendingCharacterPositions = 38 -> int
 const WiseOwl.Cobol.Runtime.Values.Text.NationalImage.BytesPerNational = 2 -> int
 const WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.Positions = 65536 -> int
 const WiseOwl.Cobol.Runtime.Verbs.CobolInspect.ReplaceTrailing = 4 -> int
@@ -4011,6 +4012,8 @@ static WiseOwl.Cobol.Runtime.Values.Numeric.NumericImage.SelectedImage(string! i
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FormatExactFunctionText(WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact value, bool deSign = false, bool commaMode = false) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FormatWideFunctionText(WiseOwl.Cobol.Runtime.Values.Numeric.CobolWide value, int scale, bool deSign = false, bool commaMode = false) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericSendingText(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText image) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericSendingWide(string! image) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericSendingWideText(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText image) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericText(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText image) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.GroupDigits(string! text) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.SignedDigits(string! text, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding encoding) -> string!

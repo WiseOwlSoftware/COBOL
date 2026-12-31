@@ -47,7 +47,7 @@ regenerate with `--write-baseline` and attribute every changed row in that commi
 
 | # | Construct / family | What it is | Our behaviour | Why it is not ISO |
 |---|---|---|---|---|
-| 1 | `USAGE BINARY-INT`, `COMP-6` | A GnuCOBOL spelling of a 32-bit binary; an unsigned packed decimal with no sign nibble. | **COBOL5506** at `BINARY-INT`; **COBOL1941** at `COMP-6` | §2023:13.18.60.4 enumerates the standard usages; these are not among them |
+| 1 | `USAGE COMP-6` | An unsigned packed decimal with no sign nibble. | **COBOL1941** at `COMP-6` | §2023:13.18.60.4 enumerates the standard usages; these are not among them |
 | 2 | `ASSIGN EXTERNAL name` / `ASSIGN DYNAMIC name` in the file-control entry | GnuCOBOL file-assignment forms binding a file to an external/environment-supplied name | **COBOL5506** at the word | The ASSIGN clause of §2023:12.4.5 has `TO`/`USING` forms only |
 | 3 | `EXTFH` external file handler callbacks | Third-party ISAM/file-handler interface (Micro Focus EXTFH ABI) | Not provided | An interop ABI, not a language feature |
 | 4 | `CBL_*` system routines (`CBL_ERROR_PROC`, directory/file routines, …) | GnuCOBOL's built-in callable runtime library, reached by `CALL "CBL_…"` | The CALL compiles; the program is not found at run time, so ON EXCEPTION runs | A library its implementor supplies |
@@ -55,7 +55,7 @@ regenerate with `--write-baseline` and attribute every changed row in that commi
 | 6 | `ACCEPT OMITTED` | Accept with no receiving item (screen/keyboard wait) | **COBOL5506** at `OMITTED` | No format of §2023:14.9.1 has the word, the screen format (A.4.2) included |
 | 7 | `LOCK MODE IS EXCLUSIVE` | A third lock mode beyond the ISO pair | **COBOL5506** at `EXCLUSIVE` | §2023:12.4.5.9 admits exactly `MANUAL` / `AUTOMATIC` |
 | 8 | `DISPLAY … UPON ENVIRONMENT-NAME`, `ACCEPT … FROM ENVIRONMENT` | Read/write process environment variables | **COBOL0817** (UPON); **COBOL5506** (FROM) | Neither §2023:14.9.1 nor §2023:14.9.11 has the word; UPON takes a mnemonic-name (§2023:14.9.11.3 SR2) |
-| 9 | Intrinsic functions outside clause 15 (`CONTENT-LENGTH`, `CURRENCY-SYMBOL`, `CONCATENATE`, …) | GnuCOBOL-supplied intrinsics. ISO's own function is `CONCAT`. | **COBOL1501**, which names the function | Absent from §2023:15.6 |
+| 9 | Intrinsic functions outside clause 15 (`CONTENT-LENGTH`, `CURRENCY-SYMBOL`, `BIT-OF`, `MODULE-PATH`, …) | GnuCOBOL-supplied intrinsics. The ones accepted are the rows `function-…` of `docs/CONFORMANCE.md` §3.2. | **COBOL1501**, which names the function | Absent from §2023:15.6 |
 | 10 | `JSON GENERATE` / `JSON PARSE`, `XML GENERATE` / `XML PARSE` | Document-format serialization statements (IBM-originated) | **COBOL0313**, which names the word as one reserved for a nonstandard extension | In no edition of ISO/IEC 1989 |
 | 11 | OSVS/IBM special registers: `CURRENT-DATE`, `TIME-OF-DAY`, `WHEN-COMPILED`, `LIN`, `COL` | Vendor special registers, gated in GnuCOBOL by `-std=ibm/osvs/mf` | **COBOL1543** for a name that is also an intrinsic function, **COBOL0901** for `COL` (an ISO reserved word), **COBOL1639** for the others | GnuCOBOL itself gates them behind a non-ISO `-std` |
 | 12 | `CALL … BY VALUE literal SIZE IS n` | Explicit operand size on a BY VALUE argument | **COBOL5506** | No format of §2023:14.9.4 has a SIZE phrase on an argument |

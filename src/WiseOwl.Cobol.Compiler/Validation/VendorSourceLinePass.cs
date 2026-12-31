@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// <summary>
 /// Names, under <c>--flag-extensions</c>, the accepted extensions no node of the tree stands for, each settled by the front end before the parse: the CBL
 /// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), Micro Focus' $SET lines (<see cref="PhysicalLineKind.SetOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>), the header ID
-/// DIVISION (<see cref="IdDivisionRewriter"/>) and the operator EQUALS (<see cref="EqualsRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
+/// DIVISION (<see cref="IdDivisionRewriter"/>), a British spelling (<see cref="VendorWordRewriter"/>) and the operator EQUALS (<see cref="EqualsRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
 /// (<see cref="ListingControlLine.ReadAsParagraph"/>). It runs pre-bind beside <see cref="CommentLinePlacementPass"/>, which asks the same record of the
 /// physical lines.
 /// </summary>
@@ -44,6 +44,8 @@ internal static class VendorSourceLinePass
             using var _ = edition.At(token);
             if (IdDivisionRewriter.IsAbbreviation(token)) edition.Extension(ExtensionIds.IdDivision, "ID DIVISION");
             else if (EqualsRewriter.IsOperator(token)) edition.Extension(ExtensionIds.RelationEquals, "EQUALS");
+            else if (VendorWordRewriter.StandardSpellingOf(token) is { } standard)
+                edition.Extension(ExtensionIds.BritishSpelling, $"{token.Text.ToUpperInvariant()} for {standard}");
         }
     }
 }

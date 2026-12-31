@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -107,9 +108,9 @@ internal sealed class ArithmeticCompositeRule(DataBinder data)
         int composite = maxInt + maxFrac;
         int cap = data.Edition.MaxDigits;
         if (composite <= cap) return true;
-        data.Edition.Error(leftOut
+        // Relaxed, a composite has no limit of its own: each operand is inside the limit of an item, and the arithmetic is exact whatever the composite is.
+        return data.Edition.Relaxed(data.Edition.Edition.DigitLimitCanBeRelaxed ? RelaxedRules.MoreThan31Digits : null, (leftOut
             ? DiagnosticArms.ArithmeticCompositeTooWide.CompositeOperandsSpansDigitsIntegerFraction
-            : DiagnosticArms.ArithmeticCompositeTooWide.CompositeOperandsSpansDigitsIntegerFraction2, verb, composite, maxInt, maxFrac);
-        return false;
+            : DiagnosticArms.ArithmeticCompositeTooWide.CompositeOperandsSpansDigitsIntegerFraction2).With(verb, composite, maxInt, maxFrac));
     }
 }

@@ -38,6 +38,10 @@ public readonly record struct IntrinsicSig(
     /// <summary>The function the row is of, set where the catalog takes the row.</summary>
     public IntrinsicFunction Id { get; init; }
 
+    /// <summary>The nonstandard function the row is of (§2023:4.2.10), whose value <see cref="Id"/>'s call gives, or null for a function of the
+    /// standard. A reader of the bound call asks <see cref="Id"/>; a reader of the written name asks here first.</summary>
+    public VendorFunctionRow? Vendor { get; init; }
+
     /// <summary>The function's argument schema, or <see langword="null"/> for a function whose argument rule is no class rule at all
     /// (<see cref="ArgumentRule.Unscreened"/>).</summary>
     public ArgSchema? Schema => (Arguments as ArgumentRule.Screened)?.Schema;
@@ -69,7 +73,7 @@ public readonly record struct IntrinsicSig(
     internal bool IsOfTheBinary64Family => NumericProfiles.Of(Id)?.Family is NativeFamily.Binary64;
 
     /// <summary>The function's name as the standard spells it, for a message.</summary>
-    public string Name => IntrinsicFunctionNames.NameOf(Id);
+    public string Name => Vendor?.Name ?? IntrinsicFunctionNames.NameOf(Id);
 
     /// <summary>Does the function's definition at <paramref name="edition"/> permit arguments: the precondition of
     /// §2023:8.4.3.2.3 SR6 (§2002:8.4.2.2.2 SR4, §2014:8.4.2.2.2 SR6), under which the '(' after the name is always the argument

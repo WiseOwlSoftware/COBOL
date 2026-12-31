@@ -79,6 +79,7 @@ rules for synchronizing the records of a file
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **british-spelling** (nonstandard extension): British spellings: ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR
 - **DOC-A.1-195** (Annex A.1, implementor-defined): SYNCHRONIZED clause — effect on elementary items and containing records or groups; implicit filler generation
 - **DOC-A.1-196** (Annex A.1, implementor-defined): SYNCHRONIZED clause — how the records of a file are handled
 - **DOC-A.1-197** (Annex A.1, implementor-defined): SYNCHRONIZED clause — positioning when neither RIGHT nor LEFT is specified

@@ -748,6 +748,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     && (ItemCategory.GroupKindsOf(p) & (GroupKinds.Alphanumeric | GroupKinds.StronglyTyped)) != 0)
                 {
                     item.OwnUsage = au;
+                    item.OwnUsageIsNonstandard = p.OwnUsageIsNonstandard;
                     // The usage walk hands the source the same clause and judges the same description by it, or refuses a GROUP-USAGE clause between
                     // the two (DescriptionInheritance.ScreenGroupUsageUnderGroupUsageClause), so the subject says nothing.
                     using var answered = data.Edition.Muted(true);

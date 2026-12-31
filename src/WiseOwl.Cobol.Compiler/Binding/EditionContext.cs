@@ -867,7 +867,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
         }
         if (Edition.DigitCapacityExcess(digits) is not { } excess) return false;
         if (excess == DiagnosticCatalog.DigitCapacityOver31)
-            Error(DiagnosticArms.DigitCapacityOver31.DigitPositions.For(excess), what, digits);
+            return !Relaxed(Edition.DigitCapacityRelaxation(digits), DiagnosticArms.DigitCapacityOver31.DigitPositions.For(excess).With(what, digits));
         else
             Error(DiagnosticArms.DigitCapacityOver31.DigitPositionsCobol85LimitsFixed.For(excess), what, digits, DialectLevel);
         return true;

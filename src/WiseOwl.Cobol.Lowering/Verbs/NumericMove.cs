@@ -44,7 +44,6 @@ internal static class NumericMove
     private static readonly MethodRef DigitMagnitude = RuntimeRefs.NumericText.DigitMagnitude_String;
     private static readonly MethodRef StoreUnsigned = RuntimeRefs.FixedPointStore.StoreU;
     private static readonly PrimitiveType Text = new(Primitive.String);
-    private static readonly MethodRef FromAlphanumericSending = RuntimeRefs.NumericText.FromAlphanumericSending;
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
     private static readonly PrimitiveType Double = new(Primitive.Double);
@@ -517,11 +516,11 @@ internal static class NumericMove
                 when field.Place.Item is { IsGroup: false, StoreAsImage: false, Pic: { Category: PicCategory.NumericEdited, IsFloatEdited: false } }:
                 return DeEdited(ctx, b, places, field.Place);
             case BoundStringLiteral { Category: PicCategory.Alphanumeric or PicCategory.National } text:
-                return AsUnsignedInteger(b, b.Constant(Text, text.Value));
+                return AsUnsignedInteger(b, b.Constant(Text, text.Value), target);
             case BoundFieldOperand { Place: MemberPlace or DynTablePlace } field
                 when field.Place.Item is { IsGroup: false, StoreAsImage: false, Pic.Category: PicCategory.Alphanumeric or PicCategory.National }:
                 return places.TryRead(field.Place, out var characters) && characters.Type is PrimitiveType { Kind: Primitive.String }
-                    ? AsUnsignedInteger(b, characters)
+                    ? AsUnsignedInteger(b, characters, target)
                     : null;
             default:
                 return null;
@@ -587,8 +586,8 @@ internal static class NumericMove
     /// <summary>An alphanumeric or national sender's characters "treated as if it were an unsigned integer of category numeric" over its rightmost 31 positions, checked for
     /// a MOVE's sending operand (§2023:14.9.25.4 GR6d.3, GR6d.1's EC-DATA-INCOMPATIBLE): <c>NumericText.FromAlphanumericSending</c> at scale 0, <c>NumericRenderer.AlnumNum</c>'s
     /// value under <c>SendingRef.MoveToNumeric</c>, as nodes.</summary>
-    private static NumValue AsUnsignedInteger(EmitBuilder b, EmitExpr characters) =>
-        new(b.Call(FromAlphanumericSending, null, characters), 0);
+    private static NumValue AsUnsignedInteger(EmitBuilder b, EmitExpr characters, DataItem target) =>
+        new(new NumNodes(b).FromAlphanumeric(characters, sending: true, wide: SendingRefRules.MoveTo(target.Pic) is SendingRef.MoveToWideNumeric), 0);
 
     /// <summary>The text of a sender that is a numeric literal: one the source wrote, or a value the binder computed and holds as a literal, an operand wrapping a
     /// <see cref="BoundNumLiteral"/> with no floating-point carrier (the extreme a SET CONTENT stores, §2023:14.9.39.4 GR32 and GR36, which <c>SetContentBinder</c> binds as

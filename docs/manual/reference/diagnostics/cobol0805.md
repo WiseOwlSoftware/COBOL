@@ -39,6 +39,8 @@ enough alone: `PIC 9(10)` and `PIC V9(10)` superimpose to 20 digits.
 To fix it, narrow the operands so that the integer digits of the widest and the fraction digits of the widest fit the
 limit together; or compute the result with COMPUTE, whose arithmetic expression the composite rule does not restrict;
 or compile at `--std 2002` or later when the span is at most 31 digits.
+
+`--compat gnucobol` accepts a wider composite at COBOL-2002 and later, with this code as a warning; the arithmetic is exact.
 <!-- /hand:cause -->
 
 ## Example

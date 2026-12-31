@@ -194,7 +194,7 @@ PACKED-DECIMAL` (ISO section 13.18.60.4). The option is off by default, a compil
 that never had the option, and it never changes whether a program compiles or what it does. It works with any `--std` and with
 `--permissive`.
 
-Besides the vendor usages (`COMP-1` to `COMP-5`), these features of IBM Enterprise COBOL, Micro Focus and GnuCOBOL are accepted. None reserves a
+Besides the vendor usages `COMP-1` to `COMP-5`, these features of IBM Enterprise COBOL, Micro Focus and GnuCOBOL are accepted. None reserves a
 word: a name a program declares itself is what the name means in it.
 
 | Feature | What it does |
@@ -212,6 +212,14 @@ word: a name a program declares itself is what the name means in it.
 | `DISPLAY X AT 0510`, `ACCEPT X LINE 5 COLUMN 10 WITH UPDATE` | shows or reads at a position of the screen; see [Screens](../screens/#display-and-accept-at-a-position) |
 | `$SET SOURCEFORMAT"FREE"` and other `$SET` lines | the reference format of the lines that follow; the other options are ignored with a warning; see [Source format](../source-format/) |
 | `DISPLAY X UPON SYSERR`, `ACCEPT X FROM CONSOLE` | a device-name used without a SPECIAL-NAMES entry |
+| `TALLY` | a count of five digits, 0 at the start, that a program and the programs it contains share |
+| `ORGANISATION`, `INITIALISE`, `INITIALISED`, `SYNCHRONISED`, `FOREGROUND-COLOUR`, `BACKGROUND-COLOUR` | the standard's words in British spelling |
+| `FUNCTION CONCATENATE`, `SUBSTITUTE-CASE`, `STORED-CHAR-LENGTH` | joins its arguments; `SUBSTITUTE` that takes the two cases of a letter as one; the length without trailing spaces, 0 for all spaces |
+| `FUNCTION HEX-OF`, `HEX-TO-CHAR` | the hexadecimal digits of the bytes of an item, and the characters of such digits |
+| `FUNCTION MODULE-ID`, `MODULE-CALLER-ID`, `MODULE-SOURCE`, `MODULE-DATE`, `MODULE-TIME`, `MODULE-FORMATTED-DATE` | the name of the program, of its caller and of its source file, and when it was compiled |
+| `USAGE COMP-X` | with `PIC X`, `X(2)`, `X(4)` or `X(8)`, a binary number without a sign of 1, 2, 4 or 8 bytes; with a numeric PICTURE, `BINARY` |
+| `USAGE SIGNED-SHORT`, `UNSIGNED-SHORT`, `SIGNED-INT`, `UNSIGNED-INT`, `SIGNED-LONG`, `UNSIGNED-LONG`, `BINARY-INT`, `BINARY-LONG-LONG`, `BINARY-C-LONG` | binary integers of 2 bytes (short), 4 (int) and 8 (long) |
+| `USAGE PROCEDURE-POINTER` | `USAGE PROGRAM-POINTER` |
 | `ACCEPT X FROM ENVIRONMENT name`, `ACCEPT X FROM COMMAND-LINE` and the argument and environment devices | reads the environment and the command line; see [Run units](../run-units/#the-environment-and-the-command-line) |
 
 Constructs the compiler recognizes only to refuse them, such as `JSON GENERATE` or `ENTRY`, are errors, not

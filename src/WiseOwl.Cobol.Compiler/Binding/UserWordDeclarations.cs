@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -43,7 +44,9 @@ internal sealed class UserWordDeclarations(DataBinder data)
         CheckOneTypePerWord(word, kind);
         CheckLetter(word, kind);
         if (UserWordKinds.DeclaredUnqualifiable.Contains(kind)) CheckUnqualifiableDeclaration(word, kind);
-        if (RepositoryIntrinsicSpecifier(FunctionWord.OfWrittenWord(word, data.CobolWords)) is not { } specifier) return false;
+        var function = FunctionWord.OfWrittenWord(word, data.CobolWords);
+        if (VendorFunctions.Named(function.Name) is not null) return false;   // no name of §2023:8.11: the program may use it, and its declaration wins
+        if (RepositoryIntrinsicSpecifier(function) is not { } specifier) return false;
         bool named = specifier != AllIntrinsics;   // SR12 (a named specifier) or SR13 (ALL)
         if (data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.RepositoryIntrinsic, word))
             data.Edition.Error(DiagnosticArms.RepositoryIntrinsicNameAsUserWord.IntrinsicFunctionNameIdentifiedFunctionSpecifier,
@@ -207,7 +210,11 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// intrinsic-function-name there (Annex E.2 item 13: BASECONVERT, CONCAT, … are prohibited under ALL only from
     /// 2023).</item>
     /// </list></summary>
-    internal bool IsRepositoryIntrinsic(FunctionWord word) => RepositoryIntrinsicSpecifier(word) is not null;
+    /// <remarks>A nonstandard function (<see cref="VendorFunctions"/>) follows the REPOSITORY paragraph as the others do, unless the program gives the word a
+    /// meaning of its own where <paramref name="at"/> stands: no edition reserves it.</remarks>
+    internal bool IsRepositoryIntrinsic(FunctionWord word, Antlr4.Runtime.RuleContext? at = null) =>
+        RepositoryIntrinsicSpecifier(word) is not null
+        && (VendorFunctions.Named(word.Name) is null || !data.Symbols.Declared.GivesMeaning(word.Name, data.ActiveScope, at));
 
     private const string AllIntrinsics = "ALL";
 

@@ -287,10 +287,35 @@ public static class NumericText
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSendingText(ExaminedText image)
     {
+        CheckSending(image);
+        return FromAlphanumericText(image);
+    }
+
+    /// <summary><see cref="FromAlphanumericSending"/> for a receiver of more than <see cref="MaxSendingCharacterPositions"/> digits, which a compatibility mode
+    /// accepts (<c>RelaxedRules.MoreThan31Digits</c>): the rightmost <see cref="MaxWideSendingCharacterPositions"/> positions are used, so no digit such a
+    /// receiver has room for is lost.</summary>
+    /// <param name="image">The characters of the sending operand.</param>
+    [GeneratedCodeCallable]
+    public static Int128 FromAlphanumericSendingWide(string image) => FromAlphanumericSendingWideText(image);
+
+    /// <summary><see cref="FromAlphanumericSendingWide"/> of an operand examined where it stands.</summary>
+    /// <param name="image">The characters of the sending operand.</param>
+    [GeneratedCodeCallable]
+    public static Int128 FromAlphanumericSendingWideText(ExaminedText image)
+    {
+        CheckSending(image);
+        int positions = Math.Min(image.Length, MaxWideSendingCharacterPositions);
+        return DigitMagnitude(new TextCursor(image).Span(image.Length - positions, positions));
+    }
+
+    /// <summary>The positions of a sending operand a receiver of more than 31 digits sees: the digits an <see cref="Int128"/> always holds.</summary>
+    public const int MaxWideSendingCharacterPositions = 38;
+
+    private static void CheckSending(ExaminedText image)
+    {
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumericText(image))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of an alphanumeric or national sending operand is not numeric "
                 + "(ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)");
-        return FromAlphanumericText(image);
     }
 }

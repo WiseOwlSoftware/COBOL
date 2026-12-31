@@ -677,7 +677,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────
     public NumX Visit(BoundNumericLiteral n) =>   // the same rendering as the expression arm
-        n.Carrier is { } carrier ? CarrierLiteral(n.Text, carrier, n.FunctionValue) : LiteralNum(n.Text, moved: _sending == SendingRef.MoveToNumeric);
+        n.Carrier is { } carrier ? CarrierLiteral(n.Text, carrier, n.FunctionValue) : LiteralNum(n.Text, moved: _sending.IsMoveToNumeric());
     public NumX Visit(BoundFieldOperand n) => ItemOnce(n, n.Place);
     public NumX Visit(BoundComputedOperand n)
     {
@@ -879,7 +879,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private static NumX AlnumNum(EmitExpr image, SendingRef sending)
     {
         using var scope = Numeric();
-        return new(K.FromAlphanumeric(image, sending.AlphanumericChecked()), 0);
+        return new(K.FromAlphanumeric(image, sending.AlphanumericChecked(), wide: sending is SendingRef.MoveToWideNumeric), 0);
     }
 
     /// <summary>A float item's content on its own carrier (<c>float</c> for binary32, <c>double</c> for

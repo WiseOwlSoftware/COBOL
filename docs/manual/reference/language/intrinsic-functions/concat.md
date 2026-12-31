@@ -66,6 +66,7 @@ usage display, the value is alphabetic if every argument is of class alphabetic,
 The conformance statement records these entries for this entry's rules:
 
 - **D-CONCAT-ALPHABETIC** (determination): CONCAT of alphabetic arguments returns an alphabetic value
+- **function-concatenate** (nonstandard extension): FUNCTION CONCATENATE: the arguments one after another
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

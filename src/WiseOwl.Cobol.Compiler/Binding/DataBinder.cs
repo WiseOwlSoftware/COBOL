@@ -509,6 +509,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         if (program.dataDivision()?.workingStorageSection() is { } ws)
             State.Forest.AddWorkingStorageRoots(DataEntries.BindEntries(ws.dataDescriptionEntry(), _rootNames));
+        BindTallyRegister(program);
 
         // LOCAL-STORAGE SECTION (ISO §2023:13.6, automatic data, legal in a program or function definition per
         // §2023:13.6.3 SR1; the method leg binds in Oo.BindMethodData): the SAME BindEntries path as WS, so VALUE
@@ -530,6 +531,25 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
         // The index-name declaration-uniqueness rule (the GLOBAL data-name one is CheckGlobalNameUniquenessPass, on the composed forest), once this unit's own names are all declared.
         ScreenIndexNameUniqueness();
+    }
+
+    /// <summary>The special register TALLY (the nonstandard extension <c>ExtensionIds.Tally</c>), when this outermost program or one it contains refers to it and none
+    /// declares the word (<see cref="TallyWords"/>). The vendors describe it as the record <c>01 TALLY GLOBAL PICTURE 9(5) USAGE BINARY VALUE ZERO</c>, so it is that
+    /// record of the working-storage section, and every statement and every contained program takes it as it takes a record the program wrote.</summary>
+    private void BindTallyRegister(Core.ProgramUnitContext program)
+    {
+        if (UnitIsContained || TallyWords.ReferencesIn(program) is not [var first, ..] references) return;
+        foreach (var reference in references)
+        {
+            using var _ = Edition.At(reference);
+            Edition.Extension(ExtensionIds.Tally, NonstandardExtensionRegister.TallyRegister);
+        }
+        var entry = FragmentParse.Parse($"01 {NonstandardExtensionRegister.TallyRegister} GLOBAL PICTURE 9(5) USAGE BINARY VALUE 0.", Edition.Edition, TokenRetypes.None,
+            prime: null, rewriteZero: false, static p => p.dataDescriptionEntry())
+            ?? throw new InvalidOperationException("the implicit description of TALLY does not parse");
+        foreach (var node in ParseTreeWalk.Descendants(entry))
+            if (node is Antlr4.Runtime.Tree.ITerminalNode { Symbol: Antlr4.Runtime.IWritableToken token }) token.Line = first.Line;   // its first reference stands for the entry
+        State.Forest.AddWorkingStorageRoots(DataEntries.BindEntries([entry], _rootNames));
     }
 
     /// <summary>The C#-field-name scope at the class level, shared by FILE SECTION records, WORKING-STORAGE
