@@ -257,6 +257,17 @@ internal abstract class FileConnector
     /// lock test and its change and the statement sets no lock. Set and cleared by the registry around the statement.</summary>
     internal IRecordHold? RecordHold { get; set; }
 
+    /// <summary>The record no other file connector has locked and, until the governed statement now executing waits or ends, none can lock
+    /// (<see cref="IsAloneInStatement"/>), or <see cref="EveryRecord"/>; null when that is not known. The statement changes such a record without a hold of its own.</summary>
+    internal string? FoundUnlocked { get; set; }
+
+    /// <summary><see cref="FoundUnlocked"/> when no record of the file is locked. No record's identity is empty.</summary>
+    internal const string EveryRecord = "";
+
+    /// <summary>Whether no statement of another run unit is executed on the physical file while this connector's is, so that no other run unit can lock a record meanwhile. False for
+    /// every organization without a store.</summary>
+    internal virtual bool IsAloneInStatement => false;
+
     /// <summary>The status that refuses the statement the hold on <paramref name="recordId"/> once its RETRY phrase is spent, or null
     /// when the record is held or needs no hold. <paramref name="waited"/>: the statement waited for another run unit, so what it
     /// read of the file before may be stale.</summary>
