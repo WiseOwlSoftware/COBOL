@@ -350,20 +350,23 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
         bool refused = _refuseSync && Armed && !Fired;
         if (refused) Fired = Owed = true;
         Held = false;
+        bool fired = Fired;
         handle.Answer(refused);
+        Owed |= Fired && !fired && !Dead;   // what is written before the sync can be refused too
     }
 
-    public Task BeginSync()
+    public Task BeginSync(Action? before)
     {
         if (Dead) return Task.CompletedTask;
         if (!Holds)
         {
+            before?.Invoke();
             Do(handle.Sync);
             return Task.CompletedTask;
         }
         Held = true;
         handle.HoldSyncs = true;
-        try { return handle.BeginSync(); }
+        try { return handle.BeginSync(before); }
         finally { handle.HoldSyncs = false; }
     }
 
