@@ -16,8 +16,8 @@ name: Upload results
 description: Upload a job's test results as an artifact, retried; a lost upload warns and never fails the job.
 inputs:
   retention-days:
-    description: How long GitHub keeps the files. Short, since the storage of a private repository counts against the account.
-    default: '3'
+    description: Days until GitHub deletes the files. keep-last.yml deletes them sooner, by the number of runs.
+    default: '14'
   name:
     description: The artifact's name.
     required: true
