@@ -133,6 +133,8 @@ internal sealed class FaultProof
                 _told.AppendLine($"    -- {_kind} is on its way");
             }
             if (Execute(step) is { } wrong) return wrong;
+            // A run unit waits for the checkpoint of a shared file after the statement has its answer: the next one says that it was refused.
+            if (_medium is { Fired: true } met && Store is { IsLost: true }) met.OweTheRefusal();
             if (_medium is { Armed: true, Fired: false } or { Owed: true }) continue;
             _medium?.Heal();
             if (i >= next) next = i + _random.Next(1, 12);
@@ -198,8 +200,10 @@ internal sealed class FaultProof
         _told.AppendLine($"    -- the host answers a sync{(waiting.Owed ? ": refused" : "")}");
     }
 
+    private PagedFile? Store => _engine.Unit(_scenario.RunUnits[0]).PagedStoreOf(EngineSide.NameOf(0));
+
     /// <summary>The pages that wait for the next checkpoint.</summary>
-    private int Changed => _engine.Unit(_scenario.RunUnits[0]).PagedStoreOf(EngineSide.NameOf(0))?.Dirty ?? 0;
+    private int Changed => Store?.Dirty ?? 0;
 
     /// <summary>Whether an answer says that the host refused something.</summary>
     private static bool Refused(Step step, Answer got) => step.Verb is Verb.Commit or Verb.Rollback ? got.Status.Length > 0 : got.Status[0] == '3' || got.Status == "24";
@@ -343,6 +347,9 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
 
     /// <summary>Whether it was refused, and no statement has said so yet.</summary>
     public bool Owed { get; private set; }
+
+    /// <summary>The store met the refusal, and no statement has said so yet.</summary>
+    public void OweTheRefusal() => Owed = true;
 
     /// <summary>The host answers the sync, with a refusal where that is the fault that waits.</summary>
     public void AnswerSync()
