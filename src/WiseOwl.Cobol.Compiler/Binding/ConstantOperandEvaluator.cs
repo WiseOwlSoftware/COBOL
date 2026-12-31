@@ -99,13 +99,20 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     internal ConstantDef? BindConstantStringLiteral(
         string name, bool isGlobal, string spec, Core.NonNumericLiteralContext nn, string where, bool isLevel78)
     {
-        // A level-number 78 entry (an extension) may name a figurative constant: the one character it stands for, and ZERO the number.
-        if (isLevel78 && nn.figurativeConstant() is { } figurative
-            && ConcatFolder.FigurativeChar(figurative, PicCategory.Alphanumeric, owner.LiteralEnv) is { } character)
+        // A level-number 78 entry (an extension) may name a figurative constant, and is that figurative constant wherever it stands.
+        if (isLevel78 && nn.figurativeConstant() is { } written)
         {
-            bool isZero = figurative.zeroWord() is not null;
-            string text = character.ToString();
-            return new ConstantDef(name, isZero ? PicCategory.Numeric : PicCategory.Alphanumeric, text, isZero ? text : null, isGlobal, text, spec, WrittenLiteral: null);
+            var figurative = owner.LiteralEnv.FigurativeOf(written);
+            if (ConcatFolder.FoldAllLiteral(figurative, owner.LiteralEnv, owner.Edition) is { } literal1)
+                return new ConstantDef(name, literal1.Category, literal1.Value, null, isGlobal, "ALL" + literal1.RawText, spec, WrittenLiteral: null)
+                    { NoValue = literal1.NoValue, Figurative = figurative };
+            if (ConcatFolder.FigurativeChar(figurative, PicCategory.Alphanumeric, owner.LiteralEnv) is { } character)
+            {
+                bool isZero = figurative.zeroWord() is not null;
+                string text = character.ToString();
+                return new ConstantDef(name, isZero ? PicCategory.Numeric : PicCategory.Alphanumeric, text, isZero ? text : null, isGlobal,
+                    figurative.GetText(), spec, WrittenLiteral: null) { Figurative = figurative };
+            }
         }
         if (nn.concatenationExpression() is { } ce)
         {

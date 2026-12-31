@@ -46,6 +46,9 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
             : op.nonNumericLiteral()?.figurativeConstant() is { } allFig
               && ConcatFolder.FoldAllLiteral(allFig, _d.LiteralEnv, Edition) is { } literal1
             ? "ALL" + literal1.RawText
+            // ALL and the constant-name of a figurative constant (level-number 78) is that figurative constant.
+            : op.nonNumericLiteral()?.figurativeConstant() is { } named && _d.LiteralEnv.FigurativeOf(named) is var figurative && figurative != named
+            ? figurative.GetText()
             // [ALL] symbolic-character-1 (§2023:8.3.3.6.2 Format 7; §2023:12.3.7.4 GR11): the figurative's one
             // character as an ALL literal of its class, GR2's fill in a VALUE association, exactly like ALL "c".
             : op.nonNumericLiteral()?.figurativeConstant()?.cobolWord() is { } symAll && SymbolicRaw(_d.SpecialNames.SymbolicOf(symAll)) is { } rawAll

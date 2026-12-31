@@ -477,7 +477,9 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
 
     private (BoundOperand Op, bool Figurative) InspectCharOperandOf(Core.SendingOperandContext c, bool literal5)
     {
-        var fig = c.literal()?.nonNumericLiteral()?.figurativeConstant();
+        // A constant-name that is a figurative constant (level-number 78) reads as the written one.
+        var fig = c.literal()?.nonNumericLiteral()?.figurativeConstant()
+            ?? (c.sendingIdentifier()?.dataReference() is { } word ? host.Literal.LiteralAliasOf(word)?.Figurative : null);
         if (fig is not null)
         {
             // SR3: "Literal-1, literal-2, literal-3, and literal-4 shall not be a figurative constant that begins

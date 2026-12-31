@@ -89,7 +89,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 ```
 
 - The value is a literal, a figurative constant, `LENGTH OF` an item, or an arithmetic expression of literals and
-  constant-names. A figurative constant is one character, and `ZERO` is the number 0.
+  constant-names.
+- The name of a figurative constant, `ALL "text"` included, is that figurative constant wherever you write it. With
+  `78 END-KEY VALUE HIGH-VALUES`, `MOVE END-KEY TO K` fills all of K, and `IF K = END-KEY` compares all of it.
 - **An expression is worked out from left to right.** No operator comes before another, and each quotient is cut to an
   integer: `5 + 2 * 3` is 21. Parentheses group.
 - `78 name IS GLOBAL VALUE value` makes the constant-name global. The forms with `NEXT` and `START OF` are not accepted.

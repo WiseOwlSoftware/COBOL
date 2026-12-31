@@ -230,6 +230,10 @@ public sealed class NonstandardExtensionWarningTests
     [InlineData("       78 K VALUE NEXT.\n", "           DISPLAY K.\n")]
     [InlineData("       78 K VALUE \"A\".\n       01 X PIC X(K).\n", "           DISPLAY X.\n")]
     [InlineData("       78 K VALUE 5.\n", "           ADD 1 TO K.\n")]
+    [InlineData("       78 K VALUE HIGH-VALUES.\n", "           MOVE 1 TO K.\n")]
+    [InlineData("       78 K VALUE HIGH-VALUES.\n       01 N PIC 9.\n", "           ADD K TO N.\n")]
+    [InlineData("       78 K VALUE ALL \"A\".\n       01 X PIC X.\n", "           INSPECT X REPLACING ALL \"B\" BY K.\n")]
+    [InlineData("       78 K VALUE ALL 5.\n", "           DISPLAY K.\n")]
     [InlineData("       78 K VALUE LENGTH OF NOSUCH.\n", "           DISPLAY K.\n")]
     public void AFaultOfALevel78Entry_IsRefusedByARuleOfTheEditionInForce(string data, string procedure)
     {

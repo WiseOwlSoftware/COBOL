@@ -91,14 +91,14 @@ internal static class AssignTargetRule
                     rule1985)));
             return "";
         }
-        if (t.nonNumericLiteral() is not { } nn) return WordText(edition, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
+        if (t.nonNumericLiteral() is not { } nn) return WordText(edition, file, env, t.cobolWord(), CobolWordRule.WrittenText(t.cobolWord()));
         // NULL is a reserved word only where the edition reserves it. The grammar parses the token as the
         // predefined NULL at every edition, but where it is free (COBOL-85: §1985:IV.4.2.2.1, reserved words and system-names
         // form disjoint sets, and NULL is not in the 1985 reserved-word list) it is implementor-name-1, a system-name whose
         // allowable content the implementor defines (§1985:VII.2.3.3 SR3), the word reads as any other, so NULL names the
         // file as NULLS does.
         if (nn.predefinedNull() is not null && UnreservedKeywordReference.IsFreeAt("NULL", edition))
-            return WordText(edition, env, nn, CobolWordRule.WrittenText(nn));
+            return WordText(edition, file, env, nn, CobolWordRule.WrittenText(nn));
         string value;
         if (nn.concatenationExpression() is { } ce)
         {
@@ -118,12 +118,7 @@ internal static class AssignTargetRule
         }
         else if (nn.figurativeConstant() is not null)
         {
-            // §2023:12.4.5.2 SR4's figurative-constant arm is a rule of the entry's FORMAT, and the 1985 sort-merge entry
-            // carries none (§1985:XI.2.3.3): the file's kind is not known until its SD is read, so Screen decides.
-            using (edition.At(nn))
-                file.EntryShapeFindings.Add(new(edition.Cursor, rule1985 => DiagnosticArms.AssignLiteralShape.Literal1NotFigurativeConstant.With(WrittenSource.Of(nn),
-                    rule1985)));
-            return "";
+            return RefuseFigurative(edition, file, nn);
         }
         else
         {
@@ -140,6 +135,17 @@ internal static class AssignTargetRule
         return value;
     }
 
+    /// <summary>Literal-1 is a figurative constant, written or named by a level-number 78 entry. §2023:12.4.5.2 SR4's figurative-constant arm is a rule
+    /// of the entry's FORMAT, and the 1985 sort-merge entry carries none (§1985:XI.2.3.3): the file's kind is not known until its SD is read, so
+    /// Screen decides.</summary>
+    private static string RefuseFigurative(EditionContext edition, FileModel file, Antlr4.Runtime.ParserRuleContext written)
+    {
+        using var _ = edition.At(written);
+        file.EntryShapeFindings.Add(new(edition.Cursor, rule1985 => DiagnosticArms.AssignLiteralShape.Literal1NotFigurativeConstant.With(WrittenSource.Of(written),
+            rule1985)));
+        return "";
+    }
+
     /// <summary>One word, two admissible readings. A word at an ASSIGN operand is device-name-1 (a
     /// system-name) and is ALSO literal-1 when it names a constant entry (§2023:13.10.3 SR2: "constant-name-1 may be used
     /// anywhere that a format specifies a literal of the class and category of constant-name-1"). §2023:8.3.2.1 SR4 lets one
@@ -150,10 +156,10 @@ internal static class AssignTargetRule
     /// SPECIAL-NAMES positions that admit both readings already give (the LOCALE clause's external-locale-name-1,
     /// <c>SpecialNamesBinder.LocaleBind</c>; the ALPHABET clause's code-name, <c>SpecialNamesBinder.AlphabetCodeName</c>). A word that
     /// names no constant entry is device-name-1: its own spelling. The constant is "as if literal-1 … were written"
-    /// (§2023:13.10.4 GR1), so it meets §2023:12.4.5.2 SR4 as a written literal does: alphanumeric, not zero-length (a constant
-    /// never stands for a figurative constant: §2023:13.10.3 SR6 refuses that at the entry). A constant whose own entry was
+    /// (§2023:13.10.4 GR1), so it meets §2023:12.4.5.2 SR4 as a written literal does: alphanumeric, not zero-length, and no
+    /// figurative constant (which only a level-number 78 entry can name: §2023:13.10.3 SR6). A constant whose own entry was
     /// refused reported there, so the operand recovers silently.</para></summary>
-    private static string WordText(EditionContext edition, LiteralEnvironment env, Antlr4.Runtime.ParserRuleContext word,
+    private static string WordText(EditionContext edition, FileModel file, LiteralEnvironment env, Antlr4.Runtime.ParserRuleContext word,
         string spelling)
     {
         var reading = env.ReadConstant(word);
@@ -162,6 +168,7 @@ internal static class AssignTargetRule
             case ConstantReadingKind.NotAConstant: ScreenDeviceName(edition, word, spelling); return spelling;
             case ConstantReadingKind.Refused: return "";
         }
+        if (reading.IsFigurative) return RefuseFigurative(edition, file, word);
         string? fault = reading.Value.Category is not PicCategory.Alphanumeric
             ? $"shall be an alphanumeric literal; the constant-name '{spelling}' stands for a "
                 + $"{ItemCategory.CategoryName(reading.Value.Category)} literal"

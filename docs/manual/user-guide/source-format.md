@@ -72,7 +72,8 @@ Two kinds of source line that IBM Enterprise COBOL defines are accepted at every
 **Lines that control the listing.** A line that holds `EJECT`, `SKIP1`, `SKIP2`, `SKIP3` or `TITLE "text"` and nothing
 else, with or without a period, acts on the source listing and has no effect on the program; see
 [The source listing](../listing/#eject-skip-and-title-lines). A program that uses one of the words as a name of its own keeps it: a line that
-belongs to a statement or an entry is a control line only if the program writes the word nowhere else.
+belongs to a statement or an entry is a control line only if the program writes the word nowhere else
+and declares no paragraph (in the same Procedure Division) or index-name with it.
 `EJECT.` with a period, directly before a statement, is the header of a paragraph and is read so, with a warning
 ([COBOL9843](../../reference/diagnostics/cobol9843/)): the paragraph before it ends there.
 

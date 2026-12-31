@@ -167,6 +167,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// for a reader that is not the constant's reporting site (<see cref="PeekNonNumericLiteralOperand"/>).</summary>
     private BoundOperand? FigurativeOperand(Core.FigurativeConstantContext fig, EditionContext? report)
     {
+        fig = ctx.Data.LiteralEnv.FigurativeOf(fig);
         // One path for every kind of literal-1: §2023:8.3.3.6.3 SR2 admits an alphanumeric (plain or
         // hexadecimal), boolean or national literal-1, and the category follows the literal's class through
         // ConcatFolder.AllLiteral. Literal-1 in every written shape (a quoted literal, a §2023:8.8.3 concatenation
@@ -248,6 +249,9 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
         /// never numeric, §2023:8.3.3.6.3 SR1a admits only ZERO where a literal is restricted to numeric).</summary>
         public bool IsNumeric => Constant is { Category: PicCategory.Numeric };
 
+        /// <summary>The figurative constant a level-number 78 entry gives the word, null for every other alias.</summary>
+        public Core.FigurativeConstantContext? Figurative => Constant?.Figurative;
+
         /// <summary>The alias named for a diagnostic, with the rule that makes it a literal.</summary>
         public string Described => Constant is not null
             ? $"constant-name '{Word}', which substitutes the literal {Constant.RawText} (ISO §2023:13.10.4 GR1)"
@@ -287,7 +291,8 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// whose digit capacity the constant entry and the evaluator ask, not this site) and a
     /// symbolic-character as <see cref="SymbolicOperand"/>, the bare figurative.</summary>
     internal BoundOperand AliasOperand(LiteralAlias alias) =>
-        alias.Constant is { } k
+        alias.Figurative is { } figurative ? FigurativeOperand(figurative)
+        : alias.Constant is { } k
             ? k.Category switch
             {
                 PicCategory.Numeric => NumericLiteralOperand(k.Text),

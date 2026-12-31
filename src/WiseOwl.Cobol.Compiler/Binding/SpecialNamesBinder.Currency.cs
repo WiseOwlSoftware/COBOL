@@ -136,13 +136,14 @@ public sealed partial class SpecialNamesBinder
             }
             if (_host.SpecialNamesConstant(word, DiagnosticCatalog.CurrencySignClauseForm, $"CURRENCY SIGN {WrittenSource.Of(word)}", op.NameAt(Edition.Edition)) is not { } k)
                 return null;
-            // A constant's literal-1 is never a figurative constant (§2023:13.10.3 SR6), so its class and its form remain;
+            // Only a level-number 78 entry's value is a figurative constant (§2023:13.10.3 SR6); else its class and its form remain;
             // the form is literal-1 as written (ConstantDef.WrittenLiteral: through a constant-name written AS another,
             // or a FROM compilation variable, §2023:13.10.4 GR1), never the entry's specification, which for AS KX is
             // the word KX.
             bool hex = k.WrittenLiteral is { } written && CobolLiteral.IsHexadecimalFormat(written);
             what = k.Category switch
             {
+                _ when k.Figurative is not null => "a figurative constant",
                 PicCategory.Numeric => "a numeric literal",
                 PicCategory.Boolean => "a boolean literal",
                 _ when refuseHexadecimal && hex => "a hexadecimal literal",
