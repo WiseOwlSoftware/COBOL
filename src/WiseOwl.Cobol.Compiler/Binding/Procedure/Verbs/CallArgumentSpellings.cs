@@ -33,8 +33,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
             var reduced = ActivationArguments.Reduce(a.expressionArgument());
             if (Format2OnlySpellingOf(a, reduced) is { } spelling)
             {
-                Format1Narrowing(spelling);
-                refused.Add(a);
+                if (!Format1Narrowing(spelling)) refused.Add(a);
             }
             // §1985:X.5.2.3 SR4 (Amendment 1): "Identifier-2 must not be a function-identifier.", the operand of
             // both USING phrases, so BY CONTENT as well as the keyword-less argument. The later editions take one in their
@@ -62,7 +61,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
     /// (<c>CALL USING BY VALUE N</c>), and <paramref name="Construct"/> the construct row of the edition that introduced the
     /// spelling: below it (COBOL-85, which has one CALL format and neither the AS phrase nor program prototypes) the spelling
     /// is not a Format-2 spelling in the wrong format but a construct the edition lacks.</summary>
-    internal readonly record struct Format2OnlySpelling(string Written, DiagnosticMessage Refusal, string Construct);
+    internal readonly record struct Format2OnlySpelling(string Written, DiagnosticMessage Refusal, string Construct, bool IsExpression = false);
 
     /// <summary>The predefined NULL an argument writes as its operand, in any of the four places the grammar lets an
     /// argument carry one: BY REFERENCE <c>NULL</c>, and the operand ActivationArguments.Reduce reduces BY CONTENT,
@@ -110,7 +109,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
         if (a.callByValue() is { } byValue)
             return new($"CALL USING {WrittenSource.Of(byValue)}",
                 DiagnosticArms.CallContentOperandFormat.CallUsingCallNamesNoPrototype.With(WrittenSource.Of(byValue), shared),
-                Constructs.CallByValue2002);
+                Constructs.CallByValue2002, IsExpression: IsNoPlainLiteral(null, ActivationArguments.Reduce(byValue.literal(), null, null, byValue.arithmeticExpression()).Arith));
         if (a.callByReference() is { } byRef)
             return byRef.OMITTED() is not null ? OmittedSpelling("BY REFERENCE OMITTED") : null;
         if (a.callByContent() is { } byContent)
@@ -123,7 +122,8 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
             return expressionOperand
                 ? new($"CALL USING {WrittenSource.Of(byContent)}",
                       DiagnosticArms.CallContentOperandFormat.ExpressionOperandContentPhraseCallNames.With(WrittenSource.Of(byContent),
-                shared), Constructs.CallLiteralExpressionArgument2002)
+                shared), Constructs.CallLiteralExpressionArgument2002,
+                      IsExpression: IsNoPlainLiteral(cBool, cArith))
                 : null;
         }
         if (a.expressionArgument()?.addressIdentifier() is not null || bare.Reference is not null || IsUndeclaredNullWord(a, bare)) return null;
@@ -133,8 +133,15 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
             || (bare.Arith is { } arith && !CallArgumentBinder.IsSoleIdentifierExpression(arith));
         return bareNonIdentifier
             ? new($"CALL USING {WrittenSource.Of(a)}",
-                  DiagnosticArms.CallContentOperandFormat.KeywordLessLiteralExpressionArgumentBare.With(WrittenSource.Of(a), shared), Constructs.CallLiteralExpressionArgument2002)
+                  DiagnosticArms.CallContentOperandFormat.KeywordLessLiteralExpressionArgumentBare.With(WrittenSource.Of(a), shared), Constructs.CallLiteralExpressionArgument2002,
+                  IsExpression: IsNoPlainLiteral(bare.Bool, bare.Arith))
             : null;
+
+        // An expression, and a numeric literal that no 32-bit integer holds: no compatibility mode has a reading of them.
+        static bool IsNoPlainLiteral(Core.BooleanExpressionContext? boolean, Core.ArithmeticExpressionContext? arithmetic) =>
+            boolean is not null || arithmetic is not null && !CallArgumentBinder.IsSoleIdentifierExpression(arithmetic)
+            && !(SoleOperand.FormOf(arithmetic) is SoleOperandForm.NumericLiteral number && int.TryParse(number.Text, System.Globalization.NumberStyles.AllowLeadingSign,
+                System.Globalization.CultureInfo.InvariantCulture, out _));
 
         Format2OnlySpelling OmittedSpelling(string spelling) =>
             new($"CALL USING {spelling}", DiagnosticArms.CallContentOperandFormat.OmittedPhraseUsingPhraseCallNames.With(spelling, shared), Constructs.OmittedArguments2002);
@@ -155,14 +162,20 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
     }
 
     /// <summary>The one framing of §2023:14.9.4.2 Format 1's narrowing, for every spelling <see cref="Format2OnlySpellingOf"/> names, at
-    /// every edition: the edition-conformance pass gates no CALL argument spelling. An error, under <c>--permissive</c> too
+    /// every edition: the edition-conformance pass gates no CALL argument spelling. An error unless a compatibility mode accepts it, under <c>--permissive</c> too
     /// (docs/conformance D-CALLV). Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no
     /// program-prototype CALL to point to, so the report is the construct the edition lacks, COBOL0900 through its row.</summary>
-    internal void Format1Narrowing(Format2OnlySpelling spelling)
+    /// <returns>Whether the spelling is accepted, which only a compatibility mode does (<see cref="RelaxedRules.CallArgumentForm"/>): the argument
+    /// then binds as it does in the program-prototype CALL.</returns>
+    internal bool Format1Narrowing(Format2OnlySpelling spelling)
     {
         if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, spelling.Construct))
+        {
+            if (!spelling.IsExpression) return ctx.Edition.Relaxed(RelaxedRules.CallArgumentForm, spelling.Refusal);
             ctx.Edition.Error(spelling.Refusal);
-        else
-            ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, spelling.Construct, spelling.Written);
+            return false;
+        }
+        ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, spelling.Construct, spelling.Written);
+        return false;
     }
 }

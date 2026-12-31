@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// respects the same as if it were a class that is not a parameterized class").
 /// A parameterized definition published to the external repository is expanded by a compilation that was not the one
 /// it was written for, so the expansion is made under this state, not the expanding compilation's: the importer re-lexes the
-/// recorded source at <see cref="Edition"/> and <see cref="Permissive"/> with the recorded <see cref="CobolWordsMap"/>, and the
+/// recorded source at <see cref="Target"/> with the recorded <see cref="CobolWordsMap"/>, and the
 /// expansion's own assembly is compiled with the directive lines the three text members state. The text members are directive
 /// lines (free-form source), so the one directive processor that read them the first time reads them again; a state with none is
 /// the empty string. These records live in the model layer because the emitter writes them and may read only the model.
@@ -20,6 +21,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// </summary>
 /// <param name="Edition">The year of <c>CompilerDriver.Options.Edition</c>.</param>
 /// <param name="Permissive">The strict/permissive axis of <c>CompilerDriver.Options.Edition</c>.</param>
+/// <param name="Compatibility">The compatibility mode of <c>CompilerDriver.Options.Edition</c>.</param>
 /// <param name="SignEncoding"><c>Options.SignEncoding</c> (the over-punch convention is baked into every emitted profile).</param>
 /// <param name="FlagExtensions"><c>Options.FlagExtensions</c> (it only adds warnings, but a skeleton states every option the
 /// expanding compile could read, so the key and the separate compile agree on it).</param>
@@ -29,9 +31,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the definition's first line, as the directive lines that state that fold.</param>
 /// <param name="CompilationVariables"><c>BindSession.CompilationVariables</c> as of the definition, as <c>&gt;&gt;DEFINE</c>
 /// lines (a constant's FROM reads one).</param>
-internal sealed record CompileState(int Edition, bool Permissive, SignEncoding SignEncoding, bool FlagExtensions,
+internal sealed record CompileState(int Edition, bool Permissive, CompatibilityMode Compatibility, SignEncoding SignEncoding, bool FlagExtensions,
     RepositoryNumericDisplay NumericDisplay, string CobolWordsMap, string DirectiveFolds, string CompilationVariables)
 {
+    /// <summary>The edition the source is read at, with its two axes.</summary>
+    public EditionInfo Target => EditionInfo.Of(Edition, Permissive, Compatibility);
+
+    /// <summary>The compatibility mode as the repository records it: the command line's spelling, null for none.</summary>
+    public string? CompatibilitySpelling =>
+        Compatibility == CompatibilityMode.None ? null : ClosedSetOption<CompatibilityMode>.SpellingOf(Compatibility);
+
     /// <summary>Does <paramref name="other"/> bind a source the way this state does? Every member but <see cref="FlagExtensions"/>, which
     /// only adds warnings. The one answer for both questions that need it: whether an expansion of a skeleton read from the repository may
     /// be compiled in a group's own assembly (<c>ExpansionPlacementPass</c>), and whether the group's screens of that text say what the
@@ -57,7 +66,7 @@ internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRec
 {
     /// <summary>The digest a copy of the class is made from (<see cref="CopiedDefinition.Digest"/>), which the copy verifies the deployed class
     /// still carries.</summary>
-    public string Digest => CopiedDefinition.Digest(Source, State.Edition, State.Permissive, State.SignEncoding, State.NumericDisplay,
+    public string Digest => CopiedDefinition.Digest(Source, State.Edition, State.Permissive, State.CompatibilitySpelling, State.SignEncoding, State.NumericDisplay,
         State.CobolWordsMap, State.DirectiveFolds, State.CompilationVariables, [.. Resolutions.Select(r => r.Word)],
         [.. Resolutions.Select(r => r.IsInterface)], [.. Resolutions.Select(r => r.Identity)]);
 }

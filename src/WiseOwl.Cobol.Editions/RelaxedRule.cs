@@ -1,0 +1,181 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Diagnostics;
+
+namespace WiseOwl.Cobol.Editions;
+
+/// <summary>
+/// One rule of the standard that a compatibility mode does not enforce: a row of <see cref="RelaxedRules"/>. §2023:4.2.2 lets an
+/// implementation accept a compilation group that violates a rule when it has a warning mechanism that says so; here the warning is not
+/// optional: every use of a row is reported, a rule the binder or a screen checks under the refusal's own code with <see cref="Effect"/>
+/// added to its text, and a form the grammar does not read under COBOL3147.
+/// <para>The strict reading always wins. A row is asked only where the compiler has found the violation, so a program the standard accepts
+/// draws no such warning and means what the standard says, with the mode or without it.</para>
+/// </summary>
+/// <param name="Mode">The mode that accepts what the rule refuses.</param>
+/// <param name="Id">The stable kebab-case id.</param>
+/// <param name="Rule">The clause the program violates, of the 2023 text unless only an earlier edition has it.</param>
+/// <param name="Refusals">The codes of the diagnostics that report the violation without the mode.</param>
+/// <param name="Accepted">The source form the mode accepts.</param>
+/// <param name="Effect">What the program then does, the sentence the warning ends with.</param>
+/// <param name="StandardForm">What the standard writes for the same thing.</param>
+public sealed record RelaxedRule(
+    CompatibilityMode Mode, string Id, string Rule, IReadOnlyList<string> Refusals, string Accepted, string Effect, string StandardForm);
+
+/// <summary>
+/// The register of the relaxed rules, one row each. A row is reported through <see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>
+/// and nowhere else; <c>docs/conformance</c> §3.14 documents each, held equal to this register by <c>RelaxedRuleRegisterDriftTests</c>, which
+/// also refuses a row that no compiler source names. The effect of each row is what GnuCOBOL 3.2 was observed to do.
+/// </summary>
+public static class RelaxedRules
+{
+    public static readonly RelaxedRule SeparatorSpaceAtLiteral = Gnu("separator-space-at-literal", "§2023:8.3.5 SR5",
+        [DiagnosticCatalog.SeparatorLiteralDelimiter.Code],
+        "A literal that touches the word before or after it: `DISPLAY\"A\"N`.",
+        "the literal and the word beside it are read as if a space stood between them.",
+        "A space before the literal and after it.");
+
+    public static readonly RelaxedRule SeparatorSpaceAtOperator = Gnu("separator-space-at-operator", "§2023:8.7.1",
+        [DiagnosticCatalog.SeparatorOperatorSpacing.Code, DiagnosticCatalog.SeparatorConditionOperatorSpacing.Code],
+        "An operator with no space beside it: `COMPUTE N = A+B`, `IF A=B`. A hyphen between two words stays part of one word.",
+        "the operator is read as if a space stood on each side of it.",
+        "A space before the operator and after it.");
+
+    public static readonly RelaxedRule SeparatorSpaceAfterComma = Gnu("separator-space-after-comma", "§2023:8.3.5 SR2",
+        [DiagnosticCatalog.SeparatorCommaWithoutSpace.Code],
+        "A comma or semicolon with no space after it: `ADD A,B TO C`.",
+        "the comma or semicolon separates the operands.",
+        "A space after the comma or semicolon.");
+
+    public static readonly RelaxedRule SeparatorSpaceAfterPeriod = Gnu("separator-space-after-period", "§2023:8.3.5 SR3",
+        [DiagnosticCatalog.SeparatorPeriodWithoutSpace.Code],
+        "A period with no space after it: `DISPLAY A.DISPLAY B.`.",
+        "the period ends the sentence.",
+        "A space after the period.");
+
+    public static readonly RelaxedRule KeyCategory = Gnu("record-key-category", "§2023:12.4.5.12.3 SR2",
+        [DiagnosticCatalog.FileKeyClauseRule.Code],
+        "A RECORD KEY or ALTERNATE RECORD KEY that is a numeric or an edited item.",
+        "the bytes of the key are compared as they are stored: unsigned DISPLAY, COMP and COMP-3 keys order by value, keys with a sign do not.",
+        "A key of category alphanumeric or national; redefine a numeric item as one.");
+
+    public static readonly RelaxedRule CallArgumentForm = Gnu("call-argument-form", "§2023:14.9.4.2",
+        [DiagnosticCatalog.CallContentOperandFormat.Code, DiagnosticCatalog.CallOperandSection.Code],
+        "A literal, BY VALUE, OMITTED or a function-identifier in the USING phrase of a CALL that names no program-prototype. An expression stays refused, and so does a numeric literal that no 32-bit integer holds.",
+        "the value is passed in storage of its own, an integer literal as a 32-bit binary integer, and the called program must describe its parameter to match.",
+        "CALL ... AS NESTED, a program-prototype-name, or a data item that holds the value.");
+
+    public static readonly RelaxedRule ProgramNameReused = Gnu("program-name-reused", "§2023:8.3.2.2",
+        [DiagnosticCatalog.UserWordTypeConflict.Code],
+        "The program-name used as a data-name, paragraph-name, section-name or file-name of the same program.",
+        "the word names the program in PROGRAM-ID and END PROGRAM and the other thing everywhere else.",
+        "Two different words.");
+
+    public static readonly RelaxedRule ExitNotAlone = Gnu("exit-not-alone", "§2023:14.9.14.3 SR1",
+        [DiagnosticCatalog.ExitNotAlone.Code],
+        "An EXIT statement among other statements, or in a paragraph that has other sentences.",
+        "EXIT does nothing and control goes on with the next statement; it does not leave the paragraph.",
+        "CONTINUE for a statement that does nothing, EXIT PARAGRAPH to leave the paragraph.");
+
+    public static readonly RelaxedRule StatementAfterTransfer = Gnu("statement-after-transfer", "§2023:14.9.17.3 SR2",
+        [DiagnosticCatalog.GoToNotLast.Code, DiagnosticCatalog.StopNotLast.Code],
+        "A statement after GO TO or STOP RUN in the same sequence of statements.",
+        "the statements after it are never executed.",
+        "GO TO or STOP RUN as the last statement of the sequence.");
+
+    public static readonly RelaxedRule OccursAtRecordLevel = Gnu("occurs-at-record-level", "§2023:13.18.38.3 SR1",
+        [DiagnosticCatalog.DataClausePlacement.Code],
+        "An OCCURS clause in a data description entry of level 01 or 77.",
+        "the entry describes a table, as an entry of level 02 does.",
+        "A group of level 01 that holds the table at level 02.");
+
+    public static readonly RelaxedRule ConditionalAsImperative = Gnu("conditional-as-imperative", "§2023:14.5.1",
+        [DiagnosticCatalog.ConditionalStatementAsImperative.Code],
+        "A statement with a conditional phrase and no scope terminator where an imperative statement is required: an IF without END-IF in an inline PERFORM.",
+        "the statement ends where the phrase or the statement that holds it ends.",
+        "The scope terminator of the statement: END-IF, END-READ and so on.");
+
+    public static readonly RelaxedRule ParagraphOutsideSection = Gnu("paragraph-outside-section", "§2023:14.4.1",
+        [DiagnosticCatalog.ProcedureDivisionFormatMixed.Code],
+        "Sentences and paragraphs before the first section header of a procedure division that has sections.",
+        "they are executed in the order written, before the sections, and PERFORM and GO TO reach the paragraphs.",
+        "A section header before the first sentence or paragraph.");
+
+    public static readonly RelaxedRule FileStatusCategory = Gnu("file-status-category", "§2023:12.4.5.8.3 SR2",
+        [DiagnosticCatalog.FileStatusItemRule.Code],
+        "A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`.",
+        "the two digits of the I-O status are stored in it.",
+        "A two-character item of category alphanumeric: `PIC XX`.");
+
+    public static readonly RelaxedRule NextSentenceWithEndIf = Gnu("next-sentence-with-end-if", "§2023:14.9.19.2",
+        [DiagnosticCatalog.NextSentenceWithEndIf.Code],
+        "NEXT SENTENCE in an IF statement that ends with END-IF.",
+        "control goes past the next period, not to the statement after END-IF, and leaves every loop it stands in.",
+        "CONTINUE to go on after END-IF, or a period in place of END-IF.");
+
+    public static readonly RelaxedRule LineSequentialRecordContains = Gnu("line-sequential-record-contains", "§2023:13.4.5.3 SR4",
+        [DiagnosticCatalog.LineSequentialBlockOrRecordContains.Code],
+        "BLOCK CONTAINS or RECORD CONTAINS in the file description entry of a line sequential file.",
+        "the clause has no effect; the record descriptions give the size of a line.",
+        "The entry without the clause.");
+
+    public static readonly RelaxedRule AnyLengthInOutermostProgram = Gnu("any-length-in-outermost-program", "§2023:13.18.2.3 SR2",
+        [DiagnosticCatalog.AnyLengthPlacement.Code],
+        "ANY LENGTH for a formal parameter of an outermost program.",
+        "the item has the length of the argument the caller passes.",
+        "A function or a contained program, or a parameter of a fixed length.");
+
+    public static readonly RelaxedRule LabelRecordAre = Gnu("label-record-are", "§1985:VII.3.6.2",
+        ["COBOL5506"],
+        "LABEL RECORD ARE or LABEL RECORDS IS in a file description entry.",
+        "the clause has no effect, as LABEL RECORDS ARE has none.",
+        "LABEL RECORD IS or LABEL RECORDS ARE at COBOL-85; no LABEL RECORDS clause at a later edition.");
+
+    public static readonly RelaxedRule ProgramNameLiteral = Gnu("program-name-literal", "§2023:11.8.2",
+        ["COBOL5506"],
+        "A literal as the program-name in PROGRAM-ID and END PROGRAM: `PROGRAM-ID. \"MY-PROG\".`.",
+        "the characters of the literal are the name of the program, and CALL finds the program by them.",
+        "A word as the program-name, with AS \"literal\" when the external name differs.");
+
+    public static readonly RelaxedRule ProgramNameReservedWord = Gnu("program-name-reserved-word", "§2023:8.3.2.1",
+        ["COBOL5506"],
+        "A reserved word as the program-name: `PROGRAM-ID. TEST.`.",
+        "the word is the name of the program, and stays reserved everywhere else.",
+        "A user-defined word.");
+
+    public static readonly RelaxedRule AlternateKeyWithoutRecord = Gnu("alternate-key-without-record", "§2023:12.4.5.6.2",
+        ["COBOL5506"],
+        "ALTERNATE KEY without the word RECORD.",
+        "it is the ALTERNATE RECORD KEY clause.",
+        "ALTERNATE RECORD KEY.");
+
+    public static readonly RelaxedRule RedundantPeriod = Gnu("redundant-period", "§2023:14.4.2",
+        ["COBOL9641"],
+        "A period that ends no statement or entry: a second period, or a period alone.",
+        "the period is ignored.",
+        "One period after the sentence or entry.");
+
+    public static readonly RelaxedRule EmptyPerform = Gnu("empty-perform", "§2023:14.9.28.2",
+        ["COBOL2072"],
+        "An inline PERFORM with no statement before END-PERFORM.",
+        "the loop runs with no statement in it: the operands of VARYING change and the condition is tested.",
+        "CONTINUE between PERFORM and END-PERFORM.");
+
+    public static readonly RelaxedRule CommentEntryHeaderWithoutPeriod = Gnu("comment-entry-header-without-period", "§1985:IV.2.1.6",
+        [DiagnosticCatalog.CommentEntryHeaderWithoutPeriod.Code],
+        "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY with no period after the word.",
+        "the rest of the line is the comment-entry.",
+        "A period after the word at COBOL-85; a comment line at a later edition.");
+
+    /// <summary>Every row, in the order the documentation lists them.</summary>
+    public static IReadOnlyList<RelaxedRule> All { get; } =
+    [
+        SeparatorSpaceAtLiteral, SeparatorSpaceAtOperator, SeparatorSpaceAfterComma, SeparatorSpaceAfterPeriod, RedundantPeriod,
+        LabelRecordAre, ProgramNameLiteral, ProgramNameReservedWord, AlternateKeyWithoutRecord, CommentEntryHeaderWithoutPeriod, KeyCategory, FileStatusCategory,
+        LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, ProgramNameReused, CallArgumentForm, ExitNotAlone,
+        StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
+    ];
+
+    private static RelaxedRule Gnu(string id, string rule, string[] refusals, string accepted, string effect, string standardForm) =>
+        new(CompatibilityMode.GnuCobol, id, rule, refusals, accepted, effect, standardForm);
+}

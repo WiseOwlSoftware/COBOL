@@ -853,6 +853,7 @@ public static partial class DiagnosticCatalog
         EarlySeparatorPeriod,
         MissingLevelNumber,
         RelationOperandsAllLiteral,
+        RelaxedSourceForm,
         ConditionNameReferenceModified,
         ClassConditionSubjectNotIdentifier,
         ParagraphInteriorPeriod,

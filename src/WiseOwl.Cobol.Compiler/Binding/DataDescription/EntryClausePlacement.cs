@@ -77,9 +77,14 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
             }
             if (rule.Fault(written, level ?? 1, isFiller, section) is not { } why) continue;
             bool one = (subject & (subject - 1)) == 0;
-            Edition.Error(DiagnosticArms.DataClausePlacement.ClauseNotAdmittedHere.For(rule.Code), entryWhere,
+            var refusal = DiagnosticArms.DataClausePlacement.ClauseNotAdmittedHere.For(rule.Code).With(entryWhere,
                 DataClauseKinds.Name(subject), one ? " is" : "s are", why, rule.SentenceIn(Edition.Edition),
                 EditionInfo.Designated(rule.RuleIn(Edition.Edition)));
+            if (rule.Relaxed is { } relaxed)
+            {
+                if (Edition.Relaxed(relaxed, refusal)) continue;
+            }
+            else Edition.Error(refusal);
             refused |= subject;
         }
         return refused;

@@ -21,7 +21,7 @@ public static class CompilerDriver
     /// <param name="NistTestName">When set, enables NIST CCVS placeholder preprocessing for that test.</param>
     /// <param name="Edition">The validated edition the compilation targets, with its strict/permissive severity axis
     /// (<see cref="Editions.EditionInfo"/>). Required: the driver has no default edition of its own. The
-    /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool)"/> from <c>--std</c> (defaulting to
+    /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> from <c>--std</c> (defaulting to
     /// <see cref="Editions.EditionInfo.Latest"/>) and
     /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
     /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. Permissive accepts constructs the targeted edition removed, emitting a warning and the
@@ -136,10 +136,10 @@ public static class CompilerDriver
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
-        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool)"/> re-reads its year.</summary>
+        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> re-reads its year.</summary>
         public Editions.EditionInfo Edition { get; init => field = Named(value); } = Named(Edition);
 
-        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive);
+        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive, edition.Compatibility);
 
         /// <summary>The identity this compilation's one class or interface publishes as an expansion of a parameterized definition: set by
         /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>), whose source

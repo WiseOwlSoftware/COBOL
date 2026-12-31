@@ -188,7 +188,7 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
                                 TwoFormats + "§2023:14.9.19.2).", TwoFormats + "§2002:14.8.18.1).", TwoFormats + "§2014:14.9.18.1).")
                             + " Write CONTINUE in place of NEXT SENTENCE, or remove END-IF and end the sentence with a period.",
                             "NEXT SENTENCE",
-                            DiagnosticCatalog.NextSentenceWithEndIf.IsoSection));
+                            DiagnosticCatalog.NextSentenceWithEndIf.IsoSection).Under(RelaxedRules.NextSentenceWithEndIf, Edition));
                     }
     }
 

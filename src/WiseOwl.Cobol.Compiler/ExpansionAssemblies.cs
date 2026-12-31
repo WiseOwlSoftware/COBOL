@@ -71,7 +71,7 @@ internal static class ExpansionAssemblies
                 string target = placement.HoldingFile!;
                 string name = Path.GetFileNameWithoutExtension(target);
                 var result = CompilerDriver.Compile(new CompilerDriver.Options(
-                    temp, EditionInfo.Of(state.Edition, state.Permissive), target, NistTestName: null, CopyPaths: null,
+                    temp, state.Target, target, NistTestName: null, CopyPaths: null,
                     CheckOnly: false, SignEncoding: state.SignEncoding, SourceFormat: Frontend.Preprocessor.InitialReferenceFormat.Free,
                     FlagExtensions: state.FlagExtensions, NumericDisplay: RepositoryVocabulary.FromPersisted(state.NumericDisplay),
                     RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryDirectories(),

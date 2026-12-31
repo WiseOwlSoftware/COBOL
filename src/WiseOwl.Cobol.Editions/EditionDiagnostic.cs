@@ -28,4 +28,10 @@ public readonly record struct EditionDiagnostic(
     string Message,
     string Where,
     string Citation,
-    EditionFlag? Flag = null);
+    EditionFlag? Flag = null)
+{
+    /// <summary>This refusal as <paramref name="rule"/> has it reported at <paramref name="edition"/>: itself, or in the compatibility mode
+    /// that accepts what it refuses a warning that says what the program does (<see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>).</summary>
+    public EditionDiagnostic Under(RelaxedRule? rule, EditionInfo edition) =>
+        this with { Severity = EditionSeverityPolicy.For(rule, edition), Message = EditionSeverityPolicy.Words(rule, edition, Message) };
+}

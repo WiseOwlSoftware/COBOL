@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Cli;
 /// WiseOwl.Cobol.Compiler library (so it is testable without an exe).
 /// </summary>
 /// <remarks>
-/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--permissive]
+/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--permissive] [--compat none|gnucobol]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
 /// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
@@ -285,6 +285,11 @@ internal static class Program
             Description = "Accept constructs the targeted edition removed, warning instead of rejecting (the "
                 + "migration mode; orthogonal to --std/--nist).",
         };
+        // Whose programs are accepted, each breach of a rule with a warning (RelaxedRules). Orthogonal to --std and --permissive.
+        var compatOption = ClosedSet<CompatibilityMode>("--compat",
+            "Accept the source forms another compiler accepts and the standard does not, each with a warning: none (default) or "
+                + "gnucobol (what GnuCOBOL 3.2 accepts by default, such as a literal with no space beside it; section 3.14 of the "
+                + "conformance statement lists the forms).");
         var copyOption = new Option<string[]>("--copy")
         {
             Description = "A COPY library-text search directory (repeatable), searched in order after the current "
@@ -546,7 +551,7 @@ internal static class Program
             + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page. "
             + $"`cobol {McsCommand.Name} status` and `cobol {McsCommand.Name} reset` show and empty the message control system (`cobol {McsCommand.Name} --help`).")
         {
-            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
+            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, compatOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, warningAsErrorOption, warningNotAsErrorOption,
             assemblyAttributeOption, resourceOption, keyFileOption, publicSignOption, delaySignOption,
             conformanceCheckingOption, timingsOption, buildReportOption, repositoryUpdateOption,
@@ -613,7 +618,9 @@ internal static class Program
             int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear
                 : nistEnabled ? NistEdition : EditionInfo.Latest.Year;
             // The composition root's one construction of the edition: validated here, carried as a value from here on.
-            var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption));
+            // An absent --compat is the mode None, the standard's rules.
+            _ = ClosedSetOption<CompatibilityMode>.TryParse(parse.GetValue(compatOption), out var compatibility);
+            var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption), compatibility);
 
             // The validator above has already refused any unparseable value, so a false here can only be the
             // absent option: the documented IBM default.

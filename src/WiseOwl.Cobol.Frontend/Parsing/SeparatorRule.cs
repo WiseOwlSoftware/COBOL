@@ -82,24 +82,37 @@ public static class SeparatorRule
             {
                 case CobolLexer.AMPERSAND or CobolLexer.COLONCOLON:
                     if (OperatorSpacingMessage(text, t, edition) is { } message)
-                        yield return new(t, DiagnosticCatalog.SeparatorOperatorSpacing, message);
+                        yield return Violation(t, DiagnosticCatalog.SeparatorOperatorSpacing, message);
                     break;
                 case CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.DOT:
                     if (UnspacedSeparatorCharacter(text, t.StartIndex, edition) is { } unspaced)
-                        yield return new(t, unspaced.Descriptor, unspaced.Message);
+                        yield return Violation(t, unspaced.Descriptor, unspaced.Message);
                     break;
                 default:
                     if (!LiteralTokens.Types.Contains(t.Type)) break;
                     if (!IsOperatorTouching(tokens, i - 1, t.StartIndex - 1)
                         && OpeningDelimiterMessage(text, t.StartIndex, t.Text, edition) is { } opening)
-                        yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter, opening);
+                        yield return Violation(t, DiagnosticCatalog.SeparatorLiteralDelimiter, opening);
                     if (!IsOperatorTouching(tokens, i + 1, t.StopIndex + 1)
                         && ClosingDelimiterMessage(text, t.StopIndex, t.Text, edition) is { } closing)
-                        yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter, closing);
+                        yield return Violation(t, DiagnosticCatalog.SeparatorLiteralDelimiter, closing);
                     break;
             }
         }
     }
+
+    private static ScreenViolation Violation(IToken at, DiagnosticDescriptor descriptor, string message) =>
+        new(at, descriptor, message, RelaxedBy(descriptor));
+
+    /// <summary>The register row that describes a separator <paramref name="descriptor"/> reports as missing. The tokens are the same with the
+    /// separator and without it, so the relaxed reading is the parse as it stands.</summary>
+    internal static RelaxedRule? RelaxedBy(DiagnosticDescriptor descriptor) =>
+        descriptor == DiagnosticCatalog.SeparatorLiteralDelimiter ? RelaxedRules.SeparatorSpaceAtLiteral
+        : descriptor == DiagnosticCatalog.SeparatorOperatorSpacing || descriptor == DiagnosticCatalog.SeparatorConditionOperatorSpacing
+            ? RelaxedRules.SeparatorSpaceAtOperator
+        : descriptor == DiagnosticCatalog.SeparatorCommaWithoutSpace ? RelaxedRules.SeparatorSpaceAfterComma
+        : descriptor == DiagnosticCatalog.SeparatorPeriodWithoutSpace ? RelaxedRules.SeparatorSpaceAfterPeriod
+        : null;
 
     /// <summary>The separators one literal breaks in a text no lexer has read: characters <paramref name="start"/> through
     /// <paramref name="stop"/> of <paramref name="text"/>, a closed literal the text-word scanner delimited. "Alphanumeric, boolean,
@@ -264,7 +277,7 @@ public static class SeparatorRule
             if (op is null || op.StartIndex < 0) return;   // a missing token of an error-recovered parse has no characters
             if (OperatorSpacingMessage(text, op, name, edition.Cite("§1985:VI.6.2.2", "§2023:8.7.1", y2002: "§2002:8.7.1", y2014: "§2014:8.7.1"),
                     parenthesisBefore: unary, parenthesisAfter: unary && edition.UnaryOperatorMayTouchParenthesis) is { } message)
-                (found ??= []).Add(new(op, DiagnosticCatalog.SeparatorOperatorSpacing, message));
+                (found ??= []).Add(Violation(op, DiagnosticCatalog.SeparatorOperatorSpacing, message));
         }
 
         var pending = new Stack<IParseTree>();
@@ -352,7 +365,7 @@ public static class SeparatorRule
             // refused it already reported the cause, and judging it as an operator would cascade a spurious COBOL7672 onto
             // the next word, e.g. END-IF after a refused NOT NOT.
             if (OperatorSpacingMessage(text, op, name, clause, parenthesisBefore: parenBefore, parenthesisAfter: false) is { } message)
-                (found ??= []).Add(new(op, DiagnosticCatalog.SeparatorConditionOperatorSpacing, message));
+                (found ??= []).Add(Violation(op, DiagnosticCatalog.SeparatorConditionOperatorSpacing, message));
         }
 
         var pending = new Stack<IParseTree>();

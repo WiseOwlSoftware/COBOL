@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
@@ -179,10 +180,17 @@ internal static class RepositoryReader
         List(Parallel(d.Texts(nameof(CobolDefinitionAttribute.ResolutionWord)), d.Flags(nameof(CobolDefinitionAttribute.ResolutionIsInterface)),
             d.Texts(nameof(CobolDefinitionAttribute.ResolutionIdentity)), "resolution", (word, iface, identity) => new ResolutionRecord(word, iface, identity))),
         new CompileState(d.Number(nameof(CobolDefinitionAttribute.Edition)), d.Flag(nameof(CobolDefinitionAttribute.Permissive)),
+            Compatibility(d.Text(nameof(CobolDefinitionAttribute.Compatibility))),
             d.Kind<SignEncoding>(nameof(CobolDefinitionAttribute.SignEncoding)), d.Flag(nameof(CobolDefinitionAttribute.FlagExtensions)),
             d.Kind<RepositoryNumericDisplay>(nameof(CobolDefinitionAttribute.NumericDisplay)),
             d.Text(nameof(CobolDefinitionAttribute.CobolWordsMap)) ?? "", d.Text(nameof(CobolDefinitionAttribute.DirectiveFolds)) ?? "",
             d.Text(nameof(CobolDefinitionAttribute.CompilationVariables)) ?? ""));
+
+    /// <summary>The compatibility mode an entry spells; a spelling this compiler does not have is a malformed entry.</summary>
+    private static CompatibilityMode Compatibility(string? spelling) =>
+        string.IsNullOrEmpty(spelling) ? CompatibilityMode.None
+        : ClosedSetOption<CompatibilityMode>.TryParse(spelling, out var mode) ? mode
+        : throw new MalformedEntry($"the compatibility mode '{spelling}' is none of this compiler's");
 
     /// <summary>The identity an expansion's unit states: the definition, the actuals, the key and the placement.</summary>
     private static ExpansionIdentity Expansion(Fields unit, string unitName) => new(

@@ -139,6 +139,8 @@ internal sealed class GroupParse(FrontendOptions options)
         // entry kind. Reported through the listener's typed screen entry so it is located
         // exactly like a parse error; the parse itself still runs, so every other diagnostic of the unit is reported too.
         var screens = new CobolErrorListener(diagnostics, sourcePath, areas.LineMap, areas, edition);
+        // The token forms a compatibility mode accepts become the standard's before anything reads the stream as COBOL.
+        RelaxedTextReading.Rewrite(tokens, edition, screens.Report);
         // ISO §2023:6.3.5 SR1 / §2023:6.4.2, a literal its line ends inside, comes first: it is why whatever else its line
         // and the next draw is drawn, and a parse it breaks never reaches the bind-time literal walk.
         ReportTokenScreens(text, tokens.GetTokens(), edition, screens.Report);

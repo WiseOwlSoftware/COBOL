@@ -309,9 +309,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
         if (file.LineSequentialPhraseWritten
             && (clause.blockContainsClause() is not null || clause.recordClause() is { } rc && rc.VARYING() is null))
         {
-            Edition.Error(DiagnosticArms.LineSequentialBlockOrRecordContains.IfLineSequentialPhraseOrganizationClause, fdName,
-                WrittenSource.Of(clause));
-            return false;
+            return Edition.Relaxed(RelaxedRules.LineSequentialRecordContains,
+                DiagnosticArms.LineSequentialBlockOrRecordContains.IfLineSequentialPhraseOrganizationClause.With(fdName, WrittenSource.Of(clause)));
         }
         return true;
     }

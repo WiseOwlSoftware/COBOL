@@ -457,6 +457,9 @@ public sealed class CobolDefinitionAttribute(string source) : Attribute
     /// <summary><c>--permissive</c>.</summary>
     public bool Permissive { get; set; }
 
+    /// <summary>The compatibility mode (<c>--compat</c>) as the command line spells it; null for none.</summary>
+    public string? Compatibility { get; set; }
+
     /// <summary>The over-punch convention (<c>--sign-encoding</c>).</summary>
     public SignEncoding SignEncoding { get; set; }
 

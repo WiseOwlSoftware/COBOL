@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -132,7 +133,8 @@ internal static class ClausePlacementRules
             DiagnosticCatalog.DataClausePlacement, "§2002:13.16.36.2 SR1 a)", "§2014:13.18.38.2 SR1 a)",
             Levels: [1, 66, 77, 88],
             Rule1985: "§1985:VI.5.8.3 SR1",   // the quotation is SR1's lead-in with its item a
-            Sentence1985: "The OCCURS clause must not be specified in a data description entry that: a. Has a level-number of 01, 66, 77, or 88"),
+            Sentence1985: "The OCCURS clause must not be specified in a data description entry that: a. Has a level-number of 01, 66, 77, or 88",
+            Relaxed: RelaxedRules.OccursAtRecordLevel),
         // §2023:13.16.3 SR7. The FD-record half is ScreenFileRecordEntryNames.
         new(DataClauseKind.External | DataClauseKind.Global, ClausePlacementKind.DataNameRequired, "§2023:13.16.3 SR7",
             "The data-name format of the entry-name clause shall be specified for any entry containing the GLOBAL "

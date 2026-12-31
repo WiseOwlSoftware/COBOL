@@ -127,7 +127,7 @@ internal static partial class PlacementRules
     private sealed record SequenceRule(
         DiagnosticDescriptor Descriptor, string Cite, string Shall, Func<StatementPosition, string?> Violation,
         EditionRuleText? At2002, EditionRuleText? At2014,
-        string? Construct = null, string? Cite1985 = null, string? Shall1985 = null)
+        string? Construct = null, string? Cite1985 = null, string? Shall1985 = null, RelaxedRule? Relaxed = null)
     {
         /// <summary>The rule's citation in the edition in force: each edition's own. A null
         /// <see cref="At2002"/> or <see cref="At2014"/> is a row whose rule that edition does not have (the 1985-only row).</summary>
@@ -171,7 +171,8 @@ internal static partial class PlacementRules
         At2002: new("ISO §2002:14.8.13.2 SR1", ExitAlone2002),
         At2014: new("ISO §2014:14.9.13.2 SR1", ExitAlone2002),
         Cite1985: "§1985:VI.6.14.3 SR1",
-        Shall1985: "The EXIT statement must appear only in a sentence by itself and comprise the only sentence in the paragraph");
+        Shall1985: "The EXIT statement must appear only in a sentence by itself and comprise the only sentence in the paragraph",
+        Relaxed: RelaxedRules.ExitNotAlone);
 
     /// <summary>§2023:14.9.17.3 SR2: a Format 1 GO TO ends its consecutive sequence of imperative statements.</summary>
     private static readonly SequenceRule GoToLast = new(
@@ -182,7 +183,8 @@ internal static partial class PlacementRules
         At2002: new("ISO §2002:14.8.16.2 SR2", GoToLast2002),
         At2014: new("ISO §2014:14.9.16.2 SR2", GoToLast2002),
         Cite1985: "§1985:VI.6.15.3 SR4",
-        Shall1985: "If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
+        Shall1985: "If a GO TO statement represented by format 1 appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence",
+        Relaxed: RelaxedRules.StatementAfterTransfer);
 
     /// <summary>§2023:14.9.42.3 SR1: STOP ends its block of code (read as the same imperative run; D-SEQ).</summary>
     private static readonly SequenceRule StopLast = new(
@@ -192,7 +194,8 @@ internal static partial class PlacementRules
         At2002: new("ISO §2002:14.8.38.2 SR1", StopLast2002),
         At2014: new("ISO §2014:14.9.38.2 SR1", StopLast2002),
         Cite1985: "§1985:VI.6.24.3 SR2",
-        Shall1985: "If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence");
+        Shall1985: "If a STOP RUN statement appears in a consecutive sequence of imperative statements within a sentence, it must appear as the last statement in that sequence",
+        Relaxed: RelaxedRules.StatementAfterTransfer);
 
     /// <summary>§1985:VI.6.15.3 SR3: the X3.23-1985 target-less GO TO is the whole of its paragraph. The
     /// statement exists at 85 only (row <c>bare-goto-removed-2002</c>), so the rule is asked there.</summary>
@@ -244,8 +247,9 @@ internal static partial class PlacementRules
         if (SequenceRuleOf(s) is not { } rule
             || (rule.Construct is { } construct && !ConstructRegistry.IsAvailable(ctx.Edition.Edition, construct))
             || rule.Violation(StatementPosition.Of(s)) is not { } why) return false;
-        ctx.Edition.Error(DiagnosticArms.ExitNotAlone.One.For(rule.Descriptor), rule.ShallIn(ctx.Edition.Edition),
-            rule.CiteIn(ctx.Edition.Edition), why);
+        var refusal = DiagnosticArms.ExitNotAlone.One.For(rule.Descriptor).With(rule.ShallIn(ctx.Edition.Edition), rule.CiteIn(ctx.Edition.Edition), why);
+        if (rule.Relaxed is { } relaxed) return !ctx.Edition.Relaxed(relaxed, refusal);
+        ctx.Edition.Error(refusal);
         return true;
     }
 }

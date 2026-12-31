@@ -36,13 +36,13 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// permissive). The driver surfaces it on every <see cref="CompilerDriver.Result"/>, success or not.</item>
 /// <item><see cref="Removed"/> is the one severity decision for removed-construct gating: error when strict,
 /// warning when permissive, one policy, several emit sites. The layer-neutral twin
-/// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report(in EditionDiagnostic)"/> bridges back onto these channels.</item>
+/// is <see cref="Editions.EditionSeverityPolicy"/>, which also decides a relaxed rule (<see cref="Relaxed"/>) and which <see cref="Report(in EditionDiagnostic)"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
 public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefusalLedger
 {
     /// <summary>The immutable edition value: the single source of the dialect year + the permissive axis.
-    /// It is one of <see cref="Editions.EditionInfo.All"/>'s: <see cref="Editions.EditionInfo.Of(int, bool)"/> makes no other.</summary>
+    /// It is one of <see cref="Editions.EditionInfo.All"/>'s: <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> makes no other.</summary>
     public EditionInfo Edition { get; } = edition;
 
     /// <summary>This context AS the structured report channel handed to
@@ -695,6 +695,18 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// its citations are the catalog's.</summary>
     public void Error(DiagnosticMessage message) =>
         AddError(Record(DiagnosticSeverity.Error, message.Descriptor.Code, message.In(Edition)) with { Descriptor = message.Descriptor });
+
+    /// <summary>The binder's seam for a relaxed rule: report that <paramref name="rule"/> refuses what is written, an error, or in the
+    /// compatibility mode that accepts it a warning that says what the program does (<see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>).
+    /// True when it is accepted: the caller then binds the relaxed reading; false when the refusal stands, and the caller recovers as from any
+    /// other error.</summary>
+    internal bool Relaxed(RelaxedRule rule, DiagnosticMessage refusal)
+    {
+        var severity = EditionSeverityPolicy.For(rule, Edition);
+        var record = Record(severity, refusal.Descriptor.Code, EditionSeverityPolicy.Words(rule, Edition, refusal.In(Edition))) with { Descriptor = refusal.Descriptor };
+        if (severity == DiagnosticSeverity.Error) AddError(record); else AddWarningOnce(record);
+        return severity != DiagnosticSeverity.Error;
+    }
 
     /// <summary><see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> for a facility Wise Owl COBOL does not provide
     /// (<see cref="Diagnostic.StatesNotProvided"/>).</summary>

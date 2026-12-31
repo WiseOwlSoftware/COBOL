@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -173,8 +174,11 @@ internal static class ProcedureHeaderBinder
                 edition.Error(DiagnosticArms.AnyLengthPlacement.SubjectAnyLengthClauseElementaryEntry, where);
             else if (owner == ProcedureHeaderOwner.ClassData)
                 edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMaySpecifiedOnlyLinkage, where);
-            else if (owner == ProcedureHeaderOwner.OutermostProgram)
-                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecified, where);
+            else if (owner == ProcedureHeaderOwner.OutermostProgram
+                && !edition.Relaxed(RelaxedRules.AnyLengthInOutermostProgram, DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecified.With(where)))
+            {
+                // Reported. Where the mode accepts it, the item is judged below as a contained program's is.
+            }
             else if (owner == ProcedureHeaderOwner.PropertyMethod)
                 edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecifiedProperty, where);
             else
