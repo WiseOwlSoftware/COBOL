@@ -84,7 +84,7 @@ public sealed class RunUnitCommitTests
                 }
                 var file = _transaction.Begin(path, LoggedOrganization.Plain, HostFile.IdentityAt(path));
                 Record(file.Log, _changes[i], path);
-                parts.Add(new LoggedCommitPart(Medium, file, () => null, () => { }));
+                parts.Add(new LoggedCommitPart(Medium, file, () => null, () => null, () => { }));
             }
             return parts;
         }
