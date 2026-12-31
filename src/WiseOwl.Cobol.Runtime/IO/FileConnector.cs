@@ -261,6 +261,9 @@ internal abstract class FileConnector
     /// (<see cref="IsAloneInStatement"/>), or <see cref="EveryRecord"/>; null when that is not known. The statement changes such a record without a hold of its own.</summary>
     internal string? FoundUnlocked { get; set; }
 
+    /// <summary>The statement ends, or it waited and others may have changed the file meanwhile: what it found so far says nothing any more.</summary>
+    internal virtual void ForgetFound() => FoundUnlocked = null;
+
     /// <summary><see cref="FoundUnlocked"/> when no record of the file is locked. No record's identity is empty.</summary>
     internal const string EveryRecord = "";
 

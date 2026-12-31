@@ -1076,6 +1076,12 @@ internal abstract class KeyedConnector : FileConnector
     internal string? ReadHoldingsGate(string recordId, out bool reevaluate)
     {
         reevaluate = false;
+        return HoldingsMayExist ? HoldingsGateOf(recordId, out reevaluate) : null;
+    }
+
+    private string? HoldingsGateOf(string recordId, out bool reevaluate)
+    {
+        reevaluate = false;
         return IdentityOf(recordId) is { } identity ? HoldingsGate(() => [TransactionKeys.Record(identity)], out reevaluate) : null;
     }
 
@@ -1227,7 +1233,7 @@ internal abstract class KeyedConnector : FileConnector
     /// being retried: every conflict check precedes its operation.</summary>
     internal override void WaitOutsideStatement(Action wait)
     {
-        FoundUnlocked = null;   // another run unit may lock the record during the wait
+        ForgetFound();
         var store = AttachedStore;
         var statement = store.Statement;
         if (!statement.Inside || !statement.Held) { wait(); return; }

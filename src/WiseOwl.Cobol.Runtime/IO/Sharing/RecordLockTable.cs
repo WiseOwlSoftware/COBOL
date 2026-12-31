@@ -29,6 +29,9 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// grant, their release at the beginning of a statement) does not walk those of every other.</summary>
     private readonly Dictionary<string, HashSet<string>> _heldBy = new(CobolNames.Comparer);
 
+    /// <summary>The records <see cref="ReleaseAll"/> goes through; empty between its calls.</summary>
+    private readonly List<string> _releasing = [];
+
     /// <summary>A lock that other run units see: the endpoint that holds it, and the record's byte (<see cref="HostRegionLocks.RecordLockByte"/>, a hash that is not worked out again to give
     /// the byte back).</summary>
     private readonly record struct Publication(RegionLocks Endpoint, long Byte);
@@ -204,9 +207,11 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
     /// rules.</summary>
     public void ReleaseAll(string name, string? keepId = null)
     {
-        if (!_heldBy.TryGetValue(name, out var held)) return;   // no list for a connector that holds none: every CLOSE of every file asks
-        foreach (var recId in held.ToList())
+        if (!_heldBy.TryGetValue(name, out var held) || held.Count == 0) return;   // no list for a connector that holds none: every CLOSE of every file asks
+        _releasing.AddRange(held);
+        foreach (var recId in _releasing)
             if (recId != keepId) Unlock(recId);
+        _releasing.Clear();
     }
 
     /// <summary>The RELEASE of every record lock published through <paramref name="endpoint"/> (out of this run unit's
@@ -294,9 +299,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         if (_owners.Remove(recId, out var owner))
         {
             if (owner.Counted) CountedLocks--;
-            var held = _heldBy[owner.Connector];
-            held.Remove(recId);
-            if (held.Count == 0) _heldBy.Remove(owner.Connector);
+            _heldBy[owner.Connector].Remove(recId);
         }
         if (!_published.Remove(recId, out var published)) return;
         published.Endpoint.Release(published.Byte);
