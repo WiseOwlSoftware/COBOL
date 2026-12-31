@@ -20,7 +20,7 @@ public sealed class NonstandardExtensionWarningTests
     private const string Code = "COBOL2894";
 
     private static string Prog(string data, string procedure) =>
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSX" + Guid.NewGuid().ToString("N")[..8] + ".\n"
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSXPROG.\n"
         + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n" + data
         + "       PROCEDURE DIVISION.\n       MAIN-P.\n" + procedure + "           STOP RUN.\n";
 
@@ -129,7 +129,7 @@ public sealed class NonstandardExtensionWarningTests
     }
 
     private static string ProgWithNames(string procedure) =>
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSV" + Guid.NewGuid().ToString("N")[..8] + ".\n"
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSVPROG.\n"
         + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
         + "           SYSERR IS OWN-ERROR ARGUMENT-NUMBER IS OWN-COUNT\n           CONSOLE IS SYSOUT.\n"
         + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 X PIC X(4).\n       01 N PIC 9(4).\n"
@@ -153,7 +153,7 @@ public sealed class NonstandardExtensionWarningTests
     }
 
     private static string FileProg(string assign, string clauses) =>
-        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSX" + Guid.NewGuid().ToString("N")[..8] + ".\n"
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSXPROG.\n"
         + "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT F ASSIGN TO " + assign + ".\n"
         + "       DATA DIVISION.\n       FILE SECTION.\n       FD  F" + clauses + ".\n       01  R PIC X(4).\n"
         + "       WORKING-STORAGE SECTION.\n       01  N PIC X(8) VALUE \"x.dat\".\n"
