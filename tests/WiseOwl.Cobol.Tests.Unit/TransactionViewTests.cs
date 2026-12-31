@@ -510,20 +510,45 @@ public sealed class TransactionViewTests
 
     // ── A connector that stands in the content that another run unit's COMMIT replaces ──
 
-    /// <summary>What a COMMIT does to the file after an OPEN OUTPUT: it counts the replacement, cuts the file and writes the new records, with <see cref="HostRegionLocks.AppendByte"/> held.</summary>
-    private static void Replace(string host, byte[] content)
+    /// <summary>What an OPEN OUTPUT under commit control leaves beside the file until the COMMIT. Returns the note's path.</summary>
+    private static string NewContentWaits(string host)
     {
-        string directory = SidecarLockFiles.LockDirectoryOf(host);
+        string directory = SidecarLockFiles.LockDirectoryOf(host), note = ReplacementNote.PathOf(directory, TransactionId.Draw());
         Directory.CreateDirectory(directory);
+        ReplacementNote.Create(HostMedium.Production, note);
+        return note;
+    }
+
+    /// <summary>What the COMMIT then does: it cuts the file, writes the new records and tells the note, with <see cref="HostRegionLocks.AppendByte"/> held; and the note goes.</summary>
+    private static void Replace(string host, string note, byte[] content)
+    {
         using var file = new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         using var end = HostRegionLocks.OpenTheEnd(file, writable: true);
         if (end is not null) Assert.Equal(RegionLockResult.Ok, HostRegionLocks.HoldTheEnd(end, () => end.Hold(HostRegionLocks.AppendByte, exclusive: true, wait: false)));
-        ContentReplacements.Note(HostMedium.Production, directory);
         file.SetLength(0);
         file.Write(content);
         file.Flush();
+        ReplacementNote.Tell(HostMedium.Production, note);
         end?.Release(HostRegionLocks.AppendByte);
+        HostMedium.Production.RetireName(note);
+        Assert.False(File.Exists(note));
     }
+
+    /// <summary>A ROLLBACK takes the note away and the content stays: the reader goes on in it.</summary>
+    [Theory]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Fixed)]
+    public void A_reader_goes_on_in_the_content_that_a_rollback_kept(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        string note = NewContentWaits(host);
+        var reader = new RunUnit(host, form).With("R", FileOpenMode.IO, covered: false);
+        Assert.Equal("00", reader.Read("R", out string _));
+        HostMedium.Production.RetireName(note);
+        Assert.Equal("00", reader.Rewrite("R", "XXXX"));
+        Assert.Equal("BBBB", reader.Rest("R"));
+        Assert.Equal(Bytes(form, "XXXX", "BBBB"), Content(host));
+    });
 
     /// <summary>§2023:9.1.11: the file position indicator of a sequential file is the number of the current record, and no COMMIT changes it. §2023:14.9.30.4 GR21: a sequential READ makes the
     /// first existing record available whose number is greater. The records of the new content have other lengths, so the byte where the connector stood is inside one of them.</summary>
@@ -533,11 +558,12 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_reader_goes_on_with_the_next_record_number_of_the_new_content(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
+        string note = NewContentWaits(host);
         var reader = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
         Assert.Equal("00", reader.Read("R", out string first));
         Assert.Equal("AAAA", first);
         string[] records = form is Form.Fixed ? ["NEW1", "NEW2", "NEW3"] : ["N1", "N", "NEW3"];
-        Replace(host, Bytes(form, records));
+        Replace(host, note, Bytes(form, records));
         Assert.Equal($"{records[1]} {records[2]}", reader.Rest("R"));
         Assert.Equal("46", reader.Read("R", out string _));   // §2023:9.1.13.7 GR6 b): the READ before was unsuccessful
     });
@@ -549,9 +575,10 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_reader_behind_the_last_record_number_of_the_new_content_is_at_end(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
+        string note = NewContentWaits(host);
         var reader = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
         Assert.Equal("00", reader.Read("R", out string _));
-        Replace(host, Bytes(form, "NEW1"));
+        Replace(host, note, Bytes(form, "NEW1"));
         Assert.Equal("10", reader.Read("R", out string _));
     });
 
@@ -563,10 +590,11 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_rewrite_of_a_record_whose_content_was_replaced_changes_nothing(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
+        string note = NewContentWaits(host);
         var updater = new RunUnit(host, form).With("U", FileOpenMode.IO, covered: false);
         Assert.Equal("00", updater.Read("U", out string _));
         byte[] content = Bytes(form, "NEW1", "NEW2");
-        Replace(host, content);
+        Replace(host, note, content);
         Assert.Equal("00", updater.Rewrite("U", "XXXX"));
         Assert.Equal(content, Content(host));
         Assert.Equal("NEW2", updater.Rest("U"));   // the file position indicator is still the record number of the READ

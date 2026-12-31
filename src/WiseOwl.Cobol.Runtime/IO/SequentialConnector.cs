@@ -2199,8 +2199,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         byte[] whole = framing.Length == 0 ? bytes : [.. framing, .. bytes];   // one write: a reader beside this connector never meets a part of it
         // The record that the last READ made available (§2023:14.9.35.4 GR5) went with the old content when a COMMIT of another run unit replaced it, and so did every REWRITE that came before
         // that COMMIT. This one is as if it had come before it too: successful, and nothing is written, for what stands at the place now is another record.
-        if (AnotherRunUnitMayWrite && stream.IsOfReplacedContent) return Status = FileStatusCode.Success;
-        stream.Rewrite(anchor, _readOrdinal, whole);
+        if (!stream.Rewrite(anchor, _readOrdinal, whole)) return Status = FileStatusCode.Success;
         NoteRelease();                  // …and announced, so no sibling reader serves the superseded image
         return Status = FileStatusCode.Success;
     }

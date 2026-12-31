@@ -371,7 +371,9 @@ internal sealed partial class SequentialConnector
         _held = null;
         if (_reader is { } reader)
         {
-            _reader = new StreamReader(ViewOf(held), Encoding.Latin1, detectEncodingFromByteOrderMarks: false, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas));
+            var view = ViewOf(held);
+            view.GoOnFrom((FileViewStream)reader.BaseStream);
+            _reader = new StreamReader(view, Encoding.Latin1, detectEncodingFromByteOrderMarks: false, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas));
             reader.Dispose();
             FillAgain();
         }
