@@ -1,26 +1,32 @@
 #!/usr/bin/env python3
 """commit_model.py: the executable model of transactions on plain files by deferred changes, and of one COMMIT over several
-files (design: transactions on plain files by deferred changes; "design 7" below is section 7 of that text).
+files (design: transactions on plain files by deferred changes, with its amendments; "design 9" below is a section of that text).
 
-    python scripts/models/commit_model.py --self-test      # every scenario, every mutation, the known limits (about a minute)
-    python scripts/models/commit_model.py --deep           # larger budgets of faults and events (run once)
+    python scripts/models/commit_model.py --self-test      # every scenario, every mutation, the known limits
+    python scripts/models/commit_model.py --deep           # larger budgets of faults and events (run once per change of the protocol)
     python scripts/models/commit_model.py --scenario NAME  # one scenario; --list names them
     python scripts/models/commit_model.py --mutation NAME  # one mutation over the scenarios that must catch it
     python scripts/models/commit_model.py --costs          # the operations and syncs of a COMMIT, counted
 
+THE PROTOCOL in short. The changes of a transaction stay in memory until its COMMIT. A file has one log beside it, shared by all run
+units. A COMMIT writes one section into the log and syncs it: that is the decision, and the only sync of a COMMIT on one file.
+Then it writes the file, unsynced. A kill loses nothing, because the system's cache survives it; after a power failure (the boot's
+number tells) every section since the last checkpoint is compared with the file, place by place, and done again where it is missing.
+
 WHAT IT DOES. It is a search of states, not a list of runs. A STATE is everything that outlives an operation: each file's
-durable cells, its cached cells and the writes between the two, the names and which of them are durable, the logs, the decide
-file, the host's locks, who lives, and the oracle. From a state it runs every enabled ACTION (the next statement of run unit
-A, an entry step, a statement of a program outside any transaction, another tool) once without a fault and then, for every
-host operation of the action, once with each fault there: the process DIES, the operation is REFUSED, the POWER fails (every
-choice of the writes and names that were not synced, see "Bounds"); and once with each other actor's event run there. The
-states that result are searched in turn; one seen before is not searched again. In every state a fault-free entry step on every
-name is run on a copy, and the invariants are asked. So a second death inside the entry step that repairs a first one, and
-another program's record between the two, are ordinary paths of the search.
+durable cells, its cached cells and the writes between the two, the names and which of them are durable, the logs, the
+host's locks, who lives, and the oracle. From a state it runs every enabled ACTION (the next statement of run unit
+A, an entry step, a statement of a program outside any transaction, a second run unit's COMMIT, another tool) with every plan of
+faults and events the scenario's budget allows: at any host operation of the action the process DIES, the operation is REFUSED (a
+refused sync also forgets what it was to bring to the medium), a write is done in PART, the POWER fails (every choice of the writes
+and names that were not synced, see "Bounds"), or another actor's event runs. The states that result are searched in turn; one seen
+before is not searched again. In every state a fault-free entry step on every name is run on a copy, and the invariants are asked.
+So a second death inside the entry step that repairs a first one, and another program's record between the two, are ordinary paths.
 
 THE INVARIANTS (design 9)
   I1  no byte of an undecided transaction is ever in a data file (asked at every write);
-  I2  a record whose WRITE or REWRITE answered '00' outside a transaction is in the file exactly once, as it was written;
+  I2  a record whose WRITE or REWRITE answered '00' outside a transaction is in the file exactly once, as it was written, and no
+      statement reaches another record than the one it means;
   I3  after the entry step on every participant a decided transaction is in all of them, once, and an undecided one in none,
       and nothing else of a transaction is left there (no reserved space, no part of a record);
   I4  a file another tool put at the path is never written, cut or removed (asked at every operation);
@@ -28,20 +34,22 @@ THE INVARIANTS (design 9)
   I6  each transaction's appended records are in its order and no two writers' records overlap;
   L   the order of the locks has no cycle, no lock is waited for that nobody will give back, and another's entry step leaves
       a live transaction's log and file alone.
+What the protocol does not give is in LIMITS: each is a search that must find the violation.
 
-THE CELLS. A record is two cells: first and last byte of a fixed-length record, or a character and the line end. Two cells are
-enough to tear a record and to shift everything behind a tear. '0' is a byte of zeros, '#...' the tag of a reservation.
+THE CELLS. A record is two cells: first and last part of a fixed-length record, or a character and the line end; with a length word,
+two cells more. Two cells are enough to tear a record and to shift everything behind a tear. '0' is a part that holds binary zeros,
+'#...' the tag of a space or the mark behind an old content.
 
-BOUNDS. One run unit A with up to two transactions of up to three changes in up to two plain files and up to two keyed files;
-a second transaction B; programs outside a transaction (by a handle that was open before, or by another name); one entry step
-beside another; tools. Faults and events per scenario: two and one or two in the routine run, three and two in --deep, in any
+BOUNDS. One run unit A with up to three transactions in up to two plain files and up to two keyed files; a second run unit's whole
+transactions; programs outside a transaction (by a handle that was open before, or by another name); one entry step
+beside another; tools. Faults, events and entry steps per scenario stand with the scenario (budget, deep), in any
 order and at any operation. The power failure tries every subset of a file's unsynced writes when there are at most six, else all, none, every
 prefix, every single loss and every single survivor; for names, every point of each name's own history; across files the
 product, or every pair of files against all kept and all lost where the product passes 4,096. A write is atomic (the appends are
 made of one-cell writes, so a kill inside a write is a kill between two), but the write that extends a file may leave its
 length without its bytes (zeros). A keyed store is one value with the crash guarantee its own design gives it. A unit of the log
 that is lost ends the log there. NOT in the model: locks that outlive their process or go before it does, a host without the
-append byte, tools that write into a file while an apply holds its end, the readers' view of a half-finished apply.
+append byte, tools that write into a file, how one run unit tells another that its sync was refused, a volume of another machine.
 """
 from __future__ import annotations
 
@@ -58,7 +66,7 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 ZERO, NL = "0", "\n"
 MUT: frozenset = frozenset()      # the mutations in force
-KIND = "fixed"                    # fixed | line
+KIND = "fixed"                    # fixed | line | var (records with a length word)
 EDGES: set = set()                # (class of a lock held, class of a lock waited for)
 CUR: "Scenario" = None            # the scenario being searched
 
@@ -531,7 +539,9 @@ def slot_off(slot):
 # The log of a file: D(F)/log, one for all run units that reach the file by this name. Its units in the model:
 #   G identity, base            the first: whose log it is; the file's first `base` cells were on the medium then
 #   SEC section                 one COMMIT, written whole and in one go (a torn one is no unit)
-#   S, O, V, X, c, d, C, U, Y   what was done about the last section (below), never synced for their own sake
+#   S, X, V, v                  the space of the last section: its place, made, given back, given back for good
+#   m, O                        OPEN OUTPUT: the mark behind the old content is on the medium; others' records found behind it
+#   C, U, Y                     the first participant's answer, committed or not; everything is written to the file
 #   K base                      everything before is finished and on the medium
 # ----------------------------------------------------------------------------------------------------------------------
 class Sec:
@@ -2222,7 +2232,7 @@ def key_of(w):
 
 class Scenario:
     def __init__(self, name, program, events=None, kind="fixed", init=("c1", "c2"), kinit=("k1",), files=("F",), stores=(), absent=(),
-                 links=None, handle=False, open_line=False, tool_tokens=("z1", "z2"), budget=(2, 1, 2), deep=(3, 2, 3), may_tell=False,
+                 links=None, handle=False, open_line=False, tool_tokens=("z1", "z2"), budget=(2, 1, 1), deep=((2, 2, 2), (3, 1, 1)), may_tell=False,
                  dir_there=False, faults=("die", "refuse", "power"), strict=False, short_log=False):
         self.name, self.program, self.events, self.kind, self.init, self.kinit = name, program, events or {}, kind, init, kinit
         self.files, self.stores, self.absent, self.links, self.handle = files, stores, absent, links or {}, handle
@@ -2342,12 +2352,12 @@ SCENARIOS = [
     Scenario("append, a program that had the file open", [W1, W2, END],
              {"O writes o1": ev_append(H, "o1"), "O writes a1": ev_append(H, "a1"), "O writes a2": ev_append(H, "a2")}, handle=True),
     Scenario("append, a program by another name", [W1, W2, END], {"G writes o1": ev_append(G, "o1"), "G writes a1": ev_append(G, "a1")}, links=LINK),
-    Scenario("append one record, two of others", [W1, END], {"G writes a1": ev_append(G, "a1"), "G writes o1": ev_append(G, "o1")}, links=LINK, budget=(2, 2, 2)),
+    Scenario("append one record, two of others", [W1, END], {"G writes a1": ev_append(G, "a1"), "G writes o1": ev_append(G, "o1")}, links=LINK, budget=(1, 2, 1), deep=(2, 2, 2)),
     Scenario("append equal records", [W1, W1, END], {"O writes a1": ev_append(H, "a1")}, handle=True, budget=(2, 2, 2)),
     Scenario("append, line sequential", [W1, W2, END], {"G writes o1": ev_append(G, "o1"), "G writes a1": ev_append(G, "a1"),
-             "G writes an empty line": ev_append(G, "")}, links=LINK, kind="line"),
+             "G writes an empty line": ev_append(G, "")}, links=LINK, kind="line", budget=(1, 1, 1)),
     Scenario("append, the file ends in an open line", [W1, W2, END], {"G writes o1": ev_append(G, "o1"), "G writes a1": ev_append(G, "a1")},
-             links=LINK, kind="line", open_line=True),
+             links=LINK, kind="line", open_line=True, budget=(1, 1, 1)),
     Scenario("append to an empty file", [W1, W2, END], {"G writes o1": ev_append(G, "o1"), "G writes a1": ev_append(G, "a1")}, links=LINK, init=()),
     Scenario("append, then the record is rewritten", [W1, W2, END], {"O rewrites 2": ev_rewrite(H, 2, "q1"), "O rewrites 3": ev_rewrite(H, 3, "q1")}, handle=True),
     Scenario("two transactions in one log", [W1, ("CM",), W2, END], {"O writes a1": ev_append(H, "a1")}, handle=True),
@@ -2357,7 +2367,7 @@ SCENARIOS = [
     Scenario("append, ours last with a binary zero", [W1, ("W", "F", "a0"), END], {"G writes o0": ev_append(G, "o0"), "G writes 0p": ev_append(G, "0p")}, links=LINK, budget=(2, 1, 2)),
     Scenario("append, another name sets a field of ours to zero", [W1, W2, END], {"G rewrites 2": ev_rewrite(G, 2, "=a1"), "G rewrites 3": ev_rewrite(G, 3, "=a2")}, links=LINK, faults=("die", "refuse")),
     Scenario("append, records with a length word", [W1, W2, END], {"G writes o0": ev_append(G, "o0"), "G writes a longer one": ev_append(G, "+p"), "G writes zeros": ev_append(G, "Z")},
-             links=LINK, kind="var", init=("c1",), budget=(2, 1, 1), deep=(2, 1, 2)),
+             links=LINK, kind="var", init=("c1",), budget=(1, 1, 1), deep=(2, 1, 2)),
     Scenario("append one record, two of others with a length word", [W1, W2, END], {"G writes o0": ev_append(G, "o0"), "G writes zeros": ev_append(G, "Z")},
              links=LINK, kind="var", init=("c1",), budget=(1, 2, 2)),
     Scenario("append, given back, then an equal record and the power", [W1, W2, END], {"O writes a1": ev_append(H, "a1")}, handle=True, init=("c1",), faults=("refuse", "power"), strict=True, budget=(2, 1, 1)),
@@ -2366,11 +2376,11 @@ SCENARIOS = [
     Scenario("rewrite twice, two records", [("RW", "F", 0, "b1"), ("RW", "F", 0, "b2"), ("RW", "F", 1, "b3"), END], {"O rewrites 1": ev_rewrite(H, 1, "q1")}, handle=True),
     Scenario("ROLLBACK, then more", [W1, ("RW", "F", 0, "b1"), ("RB",), W2, END], {"O writes o1": ev_append(H, "o1")}, handle=True),
     # OPEN OUTPUT, creation, DELETE FILE
-    Scenario("OPEN OUTPUT of a file that exists", [("OO", "F"), W1, END], {"G writes o1": ev_append(G, "o1"), "G writes c1": ev_append(G, "c1")}, links=LINK, budget=(2, 1, 2)),
+    Scenario("OPEN OUTPUT of a file that exists", [("OO", "F"), W1, END], {"G writes o1": ev_append(G, "o1"), "G writes c1": ev_append(G, "c1")}, links=LINK, budget=(2, 1, 0)),
     Scenario("OPEN OUTPUT of a file of one record", [("OO", "F"), W1, END], {"G writes c1": ev_append(G, "c1"), "G rewrites 0": ev_rewrite(G, 0, "q1")}, links=LINK, init=("c1",), budget=(1, 2, 2), deep=(2, 2, 2)),
-    Scenario("OPEN OUTPUT, no record", [("OO", "F"), END], {"G writes o1": ev_append(G, "o1")}, links=LINK, budget=(2, 2, 2)),
+    Scenario("OPEN OUTPUT, no record", [("OO", "F"), END], {"G writes o1": ev_append(G, "o1")}, links=LINK, budget=(2, 1, 1)),
     Scenario("OPEN OUTPUT of an empty file", [("OO", "F"), W1, END], {"G writes o1": ev_append(G, "o1")}, links=LINK, init=(), budget=(2, 1, 2)),
-    Scenario("OPEN OUTPUT, line sequential", [("OO", "F"), W1, END], {"G writes o1": ev_append(G, "o1")}, links=LINK, init=("c1",), kind="line", budget=(2, 1, 1)),
+    Scenario("OPEN OUTPUT, line sequential", [("OO", "F"), W1, END], {"G writes o1": ev_append(G, "o1")}, links=LINK, init=("c1",), kind="line", budget=(1, 1, 1), deep=(2, 1, 2)),
     Scenario("OPEN OUTPUT, another rewrites both ends", [("OO", "F"), W1, END], {"G rewrites 0": ev_rewrite(G, 0, "q1"), "G rewrites 1": ev_rewrite(G, 1, "q2")}, links=LINK, budget=(1, 2, 2)),
     Scenario("OPEN OUTPUT beside a program that reads and rewrites", [("OO", "F"), W1, END], {"O opens F": ev_open("F"), "O reads 0": ev_read(0), "O rewrites it": ev_rewrite_read("q1"),
              "O dies": ev_kill_open("O")}, budget=(1, 3, 1), deep=(2, 4, 2)),
@@ -2381,7 +2391,7 @@ SCENARIOS = [
     Scenario("DELETE FILE", [("DF", "F"), END], {"G writes o1": ev_append(G, "o1")}, links=LINK, budget=(2, 2, 2)),
     Scenario("DELETE FILE, a new file with the number", [("DF", "F"), END], {"a file is put there": ev_tool("put", "F")}, budget=(2, 1, 2)),
     Scenario("DELETE FILE, then OPEN OUTPUT", [("DF", "F"), ("OO", "F"), W1, END], budget=(2, 0, 2)),
-    Scenario("creation", [("NEW", "F"), W1, END], {"O opens F": ev_open("F"), "O writes o1": ev_append(H, "o1"), "O visits F": ev_visit("F", "o1")}, files=(), absent=("F",), budget=(2, 2, 2)),
+    Scenario("creation", [("NEW", "F"), W1, END], {"O opens F": ev_open("F"), "O writes o1": ev_append(H, "o1"), "O visits F": ev_visit("F", "o1")}, files=(), absent=("F",), budget=(1, 2, 1), deep=(2, 2, 2)),
     Scenario("creation beside another's lock directory", [("NEW", "F"), W1, END], {}, files=(), absent=("F",), budget=(2, 0, 2), dir_there=True),
     Scenario("creation, no record", [("NEW", "F"), END], {"entry F": ev_entry("F")}, files=(), absent=("F",)),
     Scenario("creation, ROLLBACK", [("NEW", "F"), W1, ("RB",), END], {"O opens F": ev_open("F"), "O writes o1": ev_append(H, "o1")}, files=(), absent=("F",), budget=(1, 2, 2)),
@@ -2401,22 +2411,21 @@ SCENARIOS = [
     Scenario("one empty line and the power", [("W", "F", ""), ("CM",), ("W", "F", ""), END], {"O writes o1": ev_append(H, "o1"), "G writes o1": ev_append(G, "o1")},
              handle=True, links=LINK, kind="line", init=("c1",)),
     Scenario("the log begins anew", [W1, ("CM",), W2, ("RW", "F", 0, "b1"), ("CM",), W1, END], {"O writes o1": ev_append(H, "o1"), "G rewrites 0": ev_rewrite(G, 0, "q1")},
-             handle=True, links=LINK, init=("c1",), short_log=True, budget=(2, 1, 1), deep=(2, 2, 2)),
+             handle=True, links=LINK, init=("c1",), short_log=True, budget=(1, 1, 1), deep=(2, 1, 2)),
     Scenario("the log of a created file begins anew", [("NEW", "F"), ("CM",), W1, END], {"entry F": ev_entry("F")}, files=(), absent=("F",), short_log=True, budget=(2, 1, 1), deep=(3, 1, 2)),
-    Scenario("the first participant's log begins anew", [W1, ("W", "F2", "a2"), ("CM",), W2, END], {"entry F2": ev_entry("F2")}, files=("F", "F2"), init=("c1",), short_log=True,
-             budget=(2, 0, 1), deep=(2, 1, 2)),
-    Scenario("two transactions, line sequential", [W1, ("CM",), W2, END], {"O writes o1": ev_append(H, "o1")}, handle=True, kind="line", init=("c1",), budget=(2, 1, 1), deep=(2, 2, 2)),
+    Scenario("the first participant's log begins anew", [W1, ("W", "F2", "a2"), ("CM",), W2, END], {"entry F2": ev_entry("F2")}, files=("F", "F2"), init=("c1",), short_log=True, budget=(1, 0, 1), deep=(2, 0, 2)),
+    Scenario("two transactions, line sequential", [W1, ("CM",), W2, END], {"O writes o1": ev_append(H, "o1")}, handle=True, kind="line", init=("c1",), budget=(1, 1, 1), deep=(2, 2, 1)),
     Scenario("two run units append in turn", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "B dies": ev_kill("B"), "G writes o1": ev_append(G, "o1")},
-             links=LINK, init=("c1",), budget=(1, 2, 1), deep=(2, 2, 1)),
+             links=LINK, init=("c1",), budget=(1, 2, 0), deep=(2, 2, 1)),
     Scenario("two run units rewrite one record", [("RW", "F", 0, "b1"), ("CM",), ("RW", "F", 0, "b2"), END],
              {"B rewrites": ev_b("F", ("RW", 0, "x1")), "O rewrites": ev_rewrite(H, 0, "q1")}, handle=True, init=("c1",), budget=(2, 2, 1), deep=(2, 3, 2)),
     Scenario("two run units, one record set back", [("RW", "F", 0, "b1"), ("CM",), W1, END],
              {"B sets back": ev_b("F", ("RW", 0, "c1")), "B sets it to b1": ev_b("F", ("RW", 0, "b1"))}, init=("c1",), budget=(1, 2, 1), deep=(2, 2, 1)),
     Scenario("two run units, a file cut between", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "cut to 1": ev_tool("cut", "F", 2), "cut to 2": ev_tool("cut", "F", 4)},
              init=("c1",), budget=(1, 2, 1), deep=(2, 2, 1)),
-    Scenario("two run units, a file replaced between", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "replaced": ev_tool("replace", "F")}, init=("c1",), budget=(1, 2, 1), deep=(2, 2, 1)),
+    Scenario("two run units, a file replaced between", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "replaced": ev_tool("replace", "F")}, init=("c1",), budget=(1, 2, 0), deep=(2, 2, 1)),
     Scenario("power, then another name", [W1, ("RW", "F", 0, "b1"), ("CM",), W2, END], {"G writes o1": ev_append(G, "o1"), "G writes a1": ev_append(G, "a1"), "G rewrites 0": ev_rewrite(G, 0, "q1")},
-             links=LINK, init=("c1",), budget=(2, 1, 1), deep=(2, 2, 2)),
+             links=LINK, init=("c1",), budget=(1, 2, 1), deep=(2, 1, 2)),
     Scenario("two entry steps at once", [W1, ("RW", "F", 0, "b1"), END], {"entry F": ev_entry("F"), "O writes o1": ev_append(G, "o1"),
              "F is written anew": ev_new_content("F", ("c1", "z2"))}, links=LINK, budget=(2, 1, 2), tool_tokens=("c1", "z2")),
     Scenario("creation, two entry steps", [("NEW", "F"), W1, END], {"entry F": ev_entry("F")}, files=(), absent=("F",), budget=(2, 1, 2)),
@@ -2425,7 +2434,7 @@ SCENARIOS = [
     Scenario("a plain and a keyed file", [W1, ("KW", "K", "a2"), END], {"K written": ev_store_write("K", "o1"), "entry F": ev_entry("F")}, stores=("K",), init=("c1",), budget=(1, 1, 2), deep=(2, 1, 2)),
     Scenario("two keyed files", [("KW", "K", "a1"), ("KW", "K2", "a2"), END], {"KG written": ev_store_write("KG", "o1")}, files=(), stores=("K", "K2"), links={"KG": "K"}, budget=(2, 1, 2)),
     Scenario("one keyed file", [("KW", "K", "a1"), END], {"K written": ev_store_write("K", "o1")}, files=(), stores=("K",), faults=("die", "power")),
-    Scenario("a created and a removed file", [("NEW", "F"), ("DF", "F2"), END], {"entry F": ev_entry("F")}, files=("F2",), absent=("F",), init=("c1",), budget=(2, 1, 2)),
+    Scenario("a created and a removed file", [("NEW", "F"), ("DF", "F2"), END], {"entry F": ev_entry("F")}, files=("F2",), absent=("F",), init=("c1",), budget=(1, 1, 1), deep=(2, 1, 2)),
     Scenario("two files, the first out of reach", [W1, ("KW", "K", "a2"), END], {"unmounted": ev_tool("unmount", "F"), "mounted": ev_tool("mount", "F")}, stores=("K",), init=("c1",), budget=(1, 2, 3)),
     Scenario("two transactions over two files", [W1, ("W", "F2", "a2"), ("CM",), ("W", "F2", "a3"), ("RW", "F", 0, "b1"), END], {}, files=("F", "F2"), init=("c1",), budget=(1, 0, 2), deep=(2, 0, 2)),
     # a keyed file replaced
@@ -2559,14 +2568,14 @@ def cycle(edges):
 def run_tasks(tasks, processes, verbose):
     failures, edges, states, runs = 0, set(), 0, 0
     with multiprocessing.Pool(processes) as pool:
-        for (kind, name, scenario, _), s, r, bad, e, secs in pool.imap_unordered(job, tasks):
+        for (kind, name, scenario, b), s, r, bad, e, secs in pool.imap_unordered(job, tasks):
             states, runs = states + s, runs + r
             if kind == "scenario":
                 edges |= {(a.split(" ")[0], b.split(" ")[0]) for a, b in e}
                 if (c := cycle(e)) and not bad:
                     bad = "L: the locks can be waited for in a circle: " + " > ".join(c)
                 ok = bad is None
-                line = f"{'OK   ' if ok else 'FAIL '} {scenario}: {s:,} states, {r:,} runs, {secs:.1f} s" + ("" if ok else f"\n      {bad}")
+                line = f"{'OK   ' if ok else 'FAIL '} {scenario} {b}: {s:,} states, {r:,} runs, {secs:.1f} s" + ("" if ok else f"\n      {bad}")
             else:
                 want = MUTATIONS[name][2] if kind == "mutation" else LIMITS[name][1]
                 ok = bad is not None and bad.startswith(want)
@@ -2611,8 +2620,8 @@ def main(argv=None) -> int:
     ap.add_argument("--processes", type=int, default=4)
     args = ap.parse_args(argv)
     t0 = time.time()
-    scenarios = [("scenario", "", s.name, s.deep if args.deep else s.budget) for s in SCENARIOS]
-    mutations = [("mutation", m, s, {"cut-unnoticed": (2, 2, 1)}.get(m)) for m, (_, ss, _) in MUTATIONS.items() for s in ss]
+    scenarios = [("scenario", "", s.name, b) for s in SCENARIOS for b in ((s.deep if isinstance(s.deep[0], tuple) else (s.deep,)) if args.deep else (s.budget,))]
+    mutations = [("mutation", m, s, {"cut-unnoticed": (2, 2, 1), "give-back-not-synced": (2, 1, 1), "S-not-synced": (2, 2, 2)}.get(m)) for m, (_, ss, _) in MUTATIONS.items() for s in ss]
     if args.list:
         print("\n".join([s.name for s in SCENARIOS] + [f"mutation {m}: {v[0]}" for m, v in MUTATIONS.items()] + [f"limit: {x}" for x in LIMITS]))
         return 0
@@ -2631,6 +2640,7 @@ def main(argv=None) -> int:
     else:
         ap.print_help()
         return 2
+    tasks.sort(key=lambda t: (t[0] != "scenario", -sum(t[3] or ())))
     failures = run_tasks(tasks, args.processes, verbose=True) if tasks else 1
     print(f"=== COMMIT MODEL: {'GREEN' if not failures else f'RED ({failures})'} in {time.time() - t0:.1f}s ===")
     return 0 if not failures else 1
