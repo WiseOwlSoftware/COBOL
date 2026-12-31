@@ -40,7 +40,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Ok(killed.Read(out _));
         Ok(killed.Rewrite("ZZ"));
         medium.Kill();
-        Assert.StartsWith("ZZ", Content(f));
+        Assert.StartsWith("C1", Content(f));   // the change waited for a COMMIT
     }
 
     /// <summary>What is in the file now, read beside the connectors that have it open.</summary>
@@ -52,13 +52,13 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
 
     // ── A transaction whose owner was killed ────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The WRITE of every kind of connector meets the dead transaction and goes on: it takes the change of the killed run unit back and its record is in the file. A
-    /// connector under commit control has a transaction of its own by then, one of COBOL-85 leaves the record in its areas. Nobody else is kept out afterwards.</summary>
+    /// <summary>What a killed run unit did under commit control never reached the file (§2023:9.1.18.5), and its locks went with it: the statements of every kind of connector that is open go on, find
+    /// the records of the last COMMIT, and keep nobody out. A connector under commit control has a transaction of its own by then.</summary>
     [Theory]
     [InlineData(true, 2023)]
     [InlineData(false, 2023)]
     [InlineData(false, 85)]
-    public void A_write_that_meets_a_killed_run_units_transaction_takes_it_back_and_goes_on(bool covered, int edition) => OnAFile("C1C2", f =>
+    public void A_write_goes_on_beside_a_run_unit_that_is_killed_in_its_transaction(bool covered, int edition) => OnAFile("C1C2", f =>
     {
         var u = new Unit(f, covered, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
         Ok(u.Open(FileOpenMode.Extend));
@@ -81,7 +81,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
     [InlineData(true, 2023)]
     [InlineData(false, 2023)]
     [InlineData(false, 85)]
-    public void A_rewrite_and_a_read_that_meet_a_killed_run_units_transaction_take_it_back_and_go_on(bool covered, int edition) => OnAFile("C1C2C3C4", f =>
+    public void A_rewrite_and_a_read_go_on_beside_a_run_unit_that_is_killed_in_its_transaction(bool covered, int edition) => OnAFile("C1C2C3C4", f =>
     {
         var u = new Unit(f, covered, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
         Ok(u.Open(FileOpenMode.IO));
@@ -92,14 +92,18 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Ok(u.Read(out _));
         KilledAfterARewriteOfRecordOne(f);
         Ok(u.Rewrite("U3"));
-        Assert.Equal("C1U2U3C4", Content(f));
+        string inTheFile = covered ? "C1C2C3C4" : "C1U2U3C4";   // what waits for this run unit's own COMMIT is not in it
+        Assert.Equal(inTheFile, Content(f));
         KilledAfterARewriteOfRecordOne(f);
         Ok(u.Read(out string image));
         Assert.Equal("C4", image);
-        Assert.Equal("C1U2U3C4", Content(f));
+        Assert.Equal(inTheFile, Content(f));
         Ok(u.Close());
         if (covered) OkCommit(u);
         Assert.Equal("C1U2U3C4", Content(f));
+        var next = new Unit(f, covered: false);   // whoever comes next removes the killed run units' logs
+        Ok(next.Open(FileOpenMode.Input));
+        Ok(next.Close());
         AssertNoLitter(f);
     });
 
@@ -140,57 +144,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Assert.Equal("C1C2X1", File.ReadAllText(f, Encoding.Latin1));
     });
 
-    /// <summary>In a directory where this process may make no name, the entry mutex cannot be held and the statements go on without it. The first hold makes sure of the denial;
-    /// from then on a hold asks the host for the lock file once and never waits. The first statement after the denial is lifted holds the mutex again, with the connector
-    /// open all the time.</summary>
-    [Theory]
-    [InlineData(FileOpenMode.Input)]
-    [InlineData(FileOpenMode.Extend)]
-    public void In_a_directory_that_may_not_be_written_a_statement_asks_once_for_the_lock_file_and_never_pauses_until_it_may(FileOpenMode mode) =>
-        OnAFile(string.Concat(Enumerable.Range(0, 51).Select(i => $"{i:D2}")), f =>
-        {
-            if (Environment.IsPrivilegedProcess && !OperatingSystem.IsWindows()) return;   // no mode stops this user
-            string dir = Path.GetDirectoryName(f)!;
-            int pauses = 0, holds = 0, granted = 0;
-            var medium = new FaultHostMedium
-            {
-                OnEntryMutexMoment = m =>
-                {
-                    if (m == EntryMutex.Moment.Asked) holds++;
-                    if (m == EntryMutex.Moment.Granted) granted++;
-                },
-            };
-            var u = new Unit(f, covered: false, medium, sharing: FileSharing.AllOther);
-            SidecarLockFiles.PauseObserver.Value = _ => pauses++;
-            using (ThatRefusesNewNames(dir))
-            {
-                Assert.Throws<UnauthorizedAccessException>(() => File.WriteAllText(Path.Combine(dir, "x"), ""));
-                Ok(u.Open(mode));
-                Ok(Statement(0));
-                (pauses, holds) = (0, 0);
-                int tries = medium.MutexTries;
-                for (int i = 1; i < 50; i++) Ok(Statement(i));
-                Assert.Equal(0, pauses);
-                Assert.InRange(holds, 49, 2 * 49);
-                Assert.Equal(holds, medium.MutexTries - tries);
-                Assert.Equal(0, granted);
-            }
-            SidecarLockFiles.PauseObserver.Value = null;
-            Ok(Statement(50));
-            Assert.InRange(granted, 1, 2);
-            Ok(u.Close());
-            Assert.Equal(mode == FileOpenMode.Extend ? 204 : 102, new FileInfo(f).Length);
-            Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(f)));
-
-            string Statement(int i)
-            {
-                if (mode == FileOpenMode.Extend) return u.Write($"{i:D2}");
-                string status = u.Read(out string image);
-                Assert.Equal($"{i:D2}", image);
-                return status;
-            }
-        }, "rbt-denied-");
-
+    /// <summary>The denial of new names in <paramref name="dir"/> to this process, until the answer is disposed.</summary>
     internal static IDisposable ThatRefusesNewNames(string dir)
     {
         if (OperatingSystem.IsWindows()) return new DeniedByAccessList(dir);
@@ -225,5 +179,59 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
             acl.RemoveAccessRuleSpecific(_rule);
             _directory.SetAccessControl(acl);
         }
+    }
+
+    /// <summary>A COMMIT that was decided is permanent <i>"even in the event of subsequent abnormal termination"</i> (§2023:9.1.18.3). A program that has the file open while the run unit dies in the
+    /// middle of it finds the committed records at the next fill of its input areas, at COBOL-85 too, and never a part of them.</summary>
+    [Theory]
+    [InlineData(2023)]
+    [InlineData(85)]
+    public void A_program_that_has_the_file_open_reads_the_content_of_a_commit_whose_run_unit_died_in_it(int edition)
+    {
+        string content = string.Concat(Enumerable.Range(0, 6000).Select(i => (i % 90 + 10).ToString(System.Globalization.CultureInfo.InvariantCulture)));   // more than two fills
+        int decided = 0, total = 0;
+        OnAFile(content, f => (decided, total) = CommitThatDiesAt(f, 0));
+        Assert.InRange(decided, 1, total - 1);
+        for (int n = decided + 1; n <= total; n++)
+            OnAFile(content, f =>
+            {
+                var reader = new Unit(f, covered: false, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
+                Ok(reader.Open(FileOpenMode.Input));
+                Ok(reader.Read(out string record));
+                CommitThatDiesAt(f, n);
+                var last = new List<string>();
+                while (reader.Read(out record) is var status)
+                {
+                    if (status == "10") break;
+                    Ok(status);
+                    last.Add(record);
+                }
+                Assert.Equal(6000, last.Count);
+                Assert.Equal(["ZZ", "X1"], last[^2..]);
+                Ok(reader.Close());
+            });
+    }
+
+    /// <summary>A run unit under commit control rewrites the last record, adds one and executes COMMIT, and dies at operation <paramref name="at"/> of its medium (0: it lives). Returns how many
+    /// operations made the COMMIT decided, and all of them.</summary>
+    private static (int Decided, int Total) CommitThatDiesAt(string f, int at)
+    {
+        var medium = at == 0 ? new FaultHostMedium() : new FaultHostMedium(FaultHostMedium.Fault.Die, at);
+        using var columns = medium.OwnColumnLocks();
+        var u = new Unit(f, covered: true, medium, sharing: FileSharing.AllOther);
+        try
+        {
+            Ok(u.Open(FileOpenMode.IO));
+            for (int i = 0; i < 6000; i++) Ok(u.Read(out _));
+            Ok(u.Rewrite("ZZ"));
+            Ok(u.Close());
+            Ok(u.Open(FileOpenMode.Extend));
+            Ok(u.Write("X1"));
+            OkCommit(u);
+            u.Reg.CloseAll();
+        }
+        catch (Exception) when (medium.Fired) { }
+        medium.Kill();
+        return (u.Named, medium.Operations);
     }
 }

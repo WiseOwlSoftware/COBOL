@@ -40,7 +40,7 @@ internal static class WindowsFileSizeLimit
     {
         Span<char> name = stackalloc char[261];   // MAX_PATH and its terminator, the size the function's documentation asks for
         if (!Kernel32.GetVolumeInformationByHandle(file, [], 0, 0, 0, 0, name, name.Length)) return null;
-        if (NtDll.NtQueryVolumeInformationFile(file, out _, out var size, NtDll.FsSizeInformationBytes, NtDll.FileFsSizeInformation) != 0) return null;
+        if (NtDll.NtQueryVolumeInformationFile(file, out _, out NtDll.FsSizeInformation size, NtDll.FsSizeInformationBytes, NtDll.FileFsSizeInformation) != 0) return null;
         return (new string(name[..name.IndexOf('\0')]), (long)size.SectorsPerAllocationUnit * size.BytesPerSector);
     }
 }
