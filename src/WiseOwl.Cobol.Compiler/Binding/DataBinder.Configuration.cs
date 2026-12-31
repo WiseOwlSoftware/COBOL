@@ -89,7 +89,7 @@ public sealed partial class DataBinder
             var message = DiagnosticArms.UndefinedReference.EachNonUniqueUserDefinedName.With(reference.Text,
                 dataItems == 1 ? "a data item" : $"{dataItems} data items");
             if (Edition.Permissive)
-                Edition.Warning(DiagnosticArms.UndefinedReference.PermissiveResolvesConstant, message.In(Edition.Edition));
+                Edition.Tolerated(DiagnosticArms.UndefinedReference.PermissiveResolvesConstant, message.In(Edition.Edition));
             else
                 Edition.Error(message);
         }

@@ -172,7 +172,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
     {
         const string text = "       >>SOURCE FORMAT IS FREE\n       IDENTIFICATION DIVISION.\n";   // fixed form: in the program-text area
         var kept = new DiagnosticBag();
-        string normalized = FreeFormText.Of(text, new ReferenceFormatDiagnostics(85, false, kept), "t.cob");
+        string normalized = FreeFormText.Of(text, new ReferenceFormatDiagnostics(EditionInfo.Of(85), kept), "t.cob");
         Assert.Contains(">>SOURCE", normalized);
         Assert.DoesNotContain(kept.Diagnostics, d => d.Code == "COBOL0900");
 
@@ -181,7 +181,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.Contains(gated.Diagnostics, d => d.Code == "COBOL0900");
 
         var ok = new DiagnosticBag();
-        string consumed = FreeFormText.Of(text, new ReferenceFormatDiagnostics(2002, false, ok), "t.cob");
+        string consumed = FreeFormText.Of(text, new ReferenceFormatDiagnostics(EditionInfo.Of(2002), ok), "t.cob");
         Assert.DoesNotContain(">>SOURCE", consumed);
         Assert.DoesNotContain(ok.Diagnostics, d => d.Code == "COBOL0900");
     }
@@ -437,7 +437,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         // stage: the directive is RECOGNIZED with a comment on it, and the following segment switches.
         var bag = new DiagnosticBag();
         string free = FreeFormText.Of(
-            ">>SOURCE FORMAT IS FREE *> switch\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob");
+            ">>SOURCE FORMAT IS FREE *> switch\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), bag), "t.cob");
         Assert.DoesNotContain(bag.Diagnostics, d => d.Code == "COBOL1911");
         Assert.DoesNotContain(">>SOURCE", free);   // consumed, so the parser never sees it
 
@@ -461,7 +461,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
         {
             var bag = new DiagnosticBag();
             string outp = FreeFormText.Of(
-                $">>SOURCE FORMAT {operand}\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(2023, false, bag), "t.cob");
+                $">>SOURCE FORMAT {operand}\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), bag), "t.cob");
             Assert.Contains(bag.Diagnostics, d => d.Code == "COBOL1911");
             Assert.DoesNotContain(">>SOURCE", outp);
         }
@@ -481,7 +481,7 @@ public sealed class CompilerDirectiveCatalogDriftTests
             line = (word == "SOURCE" ? ">>SOURCE FORMAT IS FREE\n" : "") + $">>IF 1 = 2\n{line}\n>>END-IF";
         if (word == "SOURCE")
             FreeFormText.Of(
-                line + "\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(edition, false, bag), "t.cob");
+                line + "\nIDENTIFICATION DIVISION.\n", new ReferenceFormatDiagnostics(EditionInfo.Of(edition), bag), "t.cob");
         else
             ManipulatedText.Of(
                 line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",

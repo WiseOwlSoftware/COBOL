@@ -209,7 +209,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
                 edition.Error(DiagnosticArms.RelationIndexPair.IndexNameIndexDataItemCompared);
                 break;
             case RelationComparabilityBreach.NumericAgainstCharacter when edition.Permissive:
-                edition.Warning(DiagnosticArms.RelationNumericNotInteger.NumericOperandNotIntegerLiteralInteger);
+                edition.Tolerated(DiagnosticArms.RelationNumericNotInteger.NumericOperandNotIntegerLiteralInteger);
                 break;
             case RelationComparabilityBreach.NumericAgainstCharacter:
                 // At COBOL-85 the words are the rule's own (quoted beside its citation below), never 2023's in quotation marks.

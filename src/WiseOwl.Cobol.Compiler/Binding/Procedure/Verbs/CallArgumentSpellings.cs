@@ -144,9 +144,9 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
                   LiteralReading(bare))
             : null;
 
-        // A literal, whose numeric form is a 32-bit integer: no compatibility mode has a reading of a larger number or of an expression.
+        // A literal: an expression has no relaxed reading.
         static RelaxedRule? LiteralReading(ActivationArguments.ArgumentOperand operand) =>
-            NumericLiteralText(operand) is { } number ? IsBinaryInteger(number) ? RelaxedRules.CallArgumentLiteral : null
+            NumericLiteralText(operand) is not null ? RelaxedRules.CallArgumentLiteral
             : operand.Bool is not null || operand is { Reference: null, Arith: { } arithmetic } && !CallArgumentBinder.IsSoleIdentifierExpression(arithmetic) ? null
             : RelaxedRules.CallArgumentLiteral;
 

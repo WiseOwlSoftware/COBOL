@@ -68,6 +68,7 @@ internal static class DiagnosticSectionBuilder
         EditionFlagKind.Archaic => ListingFlagKind.Archaic,
         EditionFlagKind.Removed => ListingFlagKind.Removed,
         EditionFlagKind.Extension => ListingFlagKind.Extension,
+        EditionFlagKind.Relaxed => ListingFlagKind.Relaxed,
         _ => throw new ArgumentOutOfRangeException(nameof(flag), flag.Kind, "an edition flag kind with no listing kind"),
     }, flag.Construct, flag.Description, flag.Edition);
 

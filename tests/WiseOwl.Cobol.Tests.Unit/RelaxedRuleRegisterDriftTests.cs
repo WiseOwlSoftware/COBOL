@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The register of the rules a compatibility mode relaxes (<see cref="RelaxedRules"/>) is one table that the compiler, the warning and the
+/// The register of the rules a compilation need not enforce (<see cref="RelaxedRules"/>) is one table that the compiler, the warning and the
 /// documentation read. Section 3.14 of the conformance statement is compared with it by <c>scripts/doc_audits.py</c>, through the facts file
 /// (<see cref="DocumentedFactsDriftTests"/>).
 /// </summary>
@@ -32,7 +32,6 @@ public sealed class RelaxedRuleRegisterDriftTests
         Assert.All(RelaxedRules.All, r =>
         {
             Assert.Matches("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", r.Id);
-            Assert.NotEqual(CompatibilityMode.None, r.Mode);
             Assert.NotEmpty(r.Refusals);
             Assert.EndsWith(".", r.Accepted);
             Assert.EndsWith(".", r.Effect);
@@ -52,23 +51,30 @@ public sealed class RelaxedRuleRegisterDriftTests
         Assert.Equal([], Fields.Select(f => f.Name).Except(named, StringComparer.Ordinal));
     }
 
-    /// <summary>The one severity decision: an error without the mode, also under <c>--permissive</c>, and a warning that states the effect
-    /// with it.</summary>
+    /// <summary>The one severity decision, for each row and each option (§2023:4.2.2 asks for a mechanism that indicates the violation, so a use that is
+    /// accepted always has its warning).</summary>
     [Fact]
-    public void ARelaxedRuleIsAnErrorInEveryModeButItsOwn()
+    public void TheSeverityOfARow_IsItsClassAndTheOptions()
     {
-        var strict = EditionInfo.Of(2023);
-        var permissive = EditionInfo.Of(2023, permissive: true);
-        var compatible = EditionInfo.Of(2023, compatibility: CompatibilityMode.GnuCobol);
-        Assert.True(compatible.Permissive);
         Assert.All(RelaxedRules.All, r =>
         {
-            Assert.Equal(DiagnosticSeverity.Error, EditionSeverityPolicy.For(r, strict));
-            Assert.Equal(DiagnosticSeverity.Error, EditionSeverityPolicy.For(r, permissive));
-            Assert.Equal(DiagnosticSeverity.Warning, EditionSeverityPolicy.For(r, compatible));
-            Assert.Equal("Refused.", EditionSeverityPolicy.Words(r, permissive, "Refused."));
-            Assert.Equal("Refused. Accepted under --compat gnucobol: " + r.Effect, EditionSeverityPolicy.Words(r, compatible, "Refused."));
+            bool clear = r.Class == RelaxedRuleClass.Clear;
+            string accepted = clear ? "Refused. Accepted: " : "Refused. Accepted under --permissive: ";
+            var flag = EditionFlag.Of(r, 2023);
+            (DiagnosticSeverity, string, EditionFlag?) error = (DiagnosticSeverity.Error, "Refused.", flag), warning = (DiagnosticSeverity.Warning, accepted + r.Effect, flag);
+            Assert.Equal(clear ? warning : error, EditionSeverityPolicy.Judge(r, EditionInfo.Of(2023), "Refused."));
+            Assert.Equal(error, EditionSeverityPolicy.Judge(r, EditionInfo.Of(2023, Acceptance.Strict), "Refused."));
+            Assert.Equal(warning, EditionSeverityPolicy.Judge(r, EditionInfo.Of(2023, Acceptance.Permissive), "Refused."));
+            Assert.Equal(warning, EditionSeverityPolicy.Judge(r, EditionInfo.Of(2023, compatibility: CompatibilityMode.GnuCobol), "Refused."));
         });
-        Assert.Equal(DiagnosticSeverity.Error, EditionSeverityPolicy.For((RelaxedRule?)null, compatible));
+        Assert.Equal((DiagnosticSeverity.Error, "Refused.", null), EditionSeverityPolicy.Judge(null, EditionInfo.Of(2023, compatibility: CompatibilityMode.GnuCobol), "Refused."));
+    }
+
+    /// <summary>A mode accepts what <c>--permissive</c> does, and what a mode accepts a strict compilation refuses.</summary>
+    [Fact]
+    public void AModeIsPermissive_AndNeverStrict()
+    {
+        Assert.Equal(Acceptance.Permissive, EditionInfo.Of(2023, compatibility: CompatibilityMode.GnuCobol).Acceptance);
+        Assert.Throws<ArgumentException>(() => EditionInfo.Of(2023, Acceptance.Strict, CompatibilityMode.GnuCobol));
     }
 }

@@ -579,7 +579,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
             string others = (switchCompetes ? " and a SPECIAL-NAMES switch condition-name" : "")
                 + (dataRivals == 0 ? "" : $" and {dataRivals} data item{(dataRivals == 1 ? "" : "s")} (§1985:IV.4.2.2.1.1: one disjoint set)");
             if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticArms.UndefinedReference.ConditionNameMatchesLevel88Declarations, WrittenSource.Of(dref),
+                ctx.Edition.Tolerated(DiagnosticArms.UndefinedReference.ConditionNameMatchesLevel88Declarations, WrittenSource.Of(dref),
                     matches.Count, others);
             else
             {

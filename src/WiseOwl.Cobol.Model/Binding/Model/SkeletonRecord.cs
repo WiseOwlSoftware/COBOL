@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// reason. A new option that the test does not know is red before it can be silently dropped from a skeleton.</para>
 /// </summary>
 /// <param name="Edition">The year of <c>CompilerDriver.Options.Edition</c>.</param>
-/// <param name="Permissive">The strict/permissive axis of <c>CompilerDriver.Options.Edition</c>.</param>
+/// <param name="Acceptance">What <c>CompilerDriver.Options.Edition</c> accepts beyond the standard.</param>
 /// <param name="Compatibility">The compatibility mode of <c>CompilerDriver.Options.Edition</c>.</param>
 /// <param name="SignEncoding"><c>Options.SignEncoding</c> (the over-punch convention is baked into every emitted profile).</param>
 /// <param name="FlagExtensions"><c>Options.FlagExtensions</c> (it only adds warnings, but a skeleton states every option the
@@ -31,11 +31,14 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the definition's first line, as the directive lines that state that fold.</param>
 /// <param name="CompilationVariables"><c>BindSession.CompilationVariables</c> as of the definition, as <c>&gt;&gt;DEFINE</c>
 /// lines (a constant's FROM reads one).</param>
-internal sealed record CompileState(int Edition, bool Permissive, CompatibilityMode Compatibility, SignEncoding SignEncoding, bool FlagExtensions,
+internal sealed record CompileState(int Edition, Acceptance Acceptance, CompatibilityMode Compatibility, SignEncoding SignEncoding, bool FlagExtensions,
     RepositoryNumericDisplay NumericDisplay, string CobolWordsMap, string DirectiveFolds, string CompilationVariables)
 {
-    /// <summary>The edition the source is read at, with its two axes.</summary>
-    public EditionInfo Target => EditionInfo.Of(Edition, Permissive, Compatibility);
+    /// <summary>The edition the source is read at, with what is accepted beyond it.</summary>
+    public EditionInfo Target => EditionInfo.Of(Edition, Acceptance, Compatibility);
+
+    /// <summary>The step of acceptance as the repository records it: the option's name without its hyphens, null for a compilation with neither.</summary>
+    public string? AcceptanceSpelling => Acceptance == Acceptance.Default ? null : ClosedSetOption<Acceptance>.SpellingOf(Acceptance);
 
     /// <summary>The compatibility mode as the repository records it: the command line's spelling, null for none.</summary>
     public string? CompatibilitySpelling =>
@@ -66,7 +69,7 @@ internal sealed record CarriedDefinition(string Source, RecordList<ResolutionRec
 {
     /// <summary>The digest a copy of the class is made from (<see cref="CopiedDefinition.Digest"/>), which the copy verifies the deployed class
     /// still carries.</summary>
-    public string Digest => CopiedDefinition.Digest(Source, State.Edition, State.Permissive, State.CompatibilitySpelling, State.SignEncoding, State.NumericDisplay,
+    public string Digest => CopiedDefinition.Digest(Source, State.Edition, State.AcceptanceSpelling, State.CompatibilitySpelling, State.SignEncoding, State.NumericDisplay,
         State.CobolWordsMap, State.DirectiveFolds, State.CompilationVariables, [.. Resolutions.Select(r => r.Word)],
         [.. Resolutions.Select(r => r.IsInterface)], [.. Resolutions.Select(r => r.Identity)]);
 }

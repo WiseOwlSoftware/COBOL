@@ -10,9 +10,9 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary>What <c>--compat gnucobol</c> reports: each fault once, by the message that is true of it (docs/conformance/3.14). What an accepted program does is
-/// the conformance suite's, in the cases <c>compat-*</c>.</summary>
-public sealed class CompatibilityModeDiagnosticsTests
+/// <summary>What a compilation that accepts every relaxed rule (<c>--permissive</c>) reports: each fault once, by the message that is true of it
+/// (docs/conformance/3.14). What an accepted program does is the conformance suite's, in the cases <c>compat-*</c>.</summary>
+public sealed class RelaxedRuleDiagnosticsTests
 {
     private const string Files = """
         identification division.
@@ -34,14 +34,14 @@ public sealed class CompatibilityModeDiagnosticsTests
             stop run.
         """;
 
-    private static List<string> Codes(string source, CompatibilityMode mode = CompatibilityMode.GnuCobol)
+    private static List<string> Codes(string source)
     {
         string dir = ScratchDirectory.Create("cobol-compat-");
         try
         {
             string path = Path.Combine(dir, "p.cob");
             File.WriteAllText(path, source);
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023, compatibility: mode), Path.Combine(dir, "p.dll"),
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023, Acceptance.Permissive), Path.Combine(dir, "p.dll"),
                 SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Free), new RoslynBackend());
             return [.. result.Diagnostics.Select(d => $"{(d.IsError ? 'E' : 'W')} {d.Code}")];
         }
@@ -79,7 +79,7 @@ public sealed class CompatibilityModeDiagnosticsTests
         Assert.Equal([diagnosis], Codes("identification division.\nprogram-id. cmd2.\ndata division.\nworking-storage section.\n01 x pic x.\n01 n pic 9.\n"
             + $"procedure division.\nmain-p.\n    call \"sub\" using by value {argument}\n    stop run.\n"));
 
-    /// <summary>The mode reads no statement into an empty PERFORM, so a fault of the statement names what the program has.</summary>
+    /// <summary>The compiler reads no statement into an empty PERFORM, so a fault of the statement names what the program has.</summary>
     [Fact]
     public void AFaultInAnEmptyPerform_NamesNoWordTheProgramDoesNotHave()
     {
@@ -88,7 +88,7 @@ public sealed class CompatibilityModeDiagnosticsTests
         {
             string path = Path.Combine(dir, "p.cob");
             File.WriteAllText(path, "identification division.\nprogram-id. cmd3.\nprocedure division.\nmain-p.\n    perform with test after end-perform\n    stop run.\n");
-            var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023, compatibility: CompatibilityMode.GnuCobol), Path.Combine(dir, "p.dll"),
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023, Acceptance.Permissive), Path.Combine(dir, "p.dll"),
                 SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Free), new RoslynBackend());
             Assert.NotEmpty(result.Diagnostics.Errors());
             Assert.All(result.Diagnostics, d => Assert.DoesNotContain("continue", d.Message, StringComparison.OrdinalIgnoreCase));

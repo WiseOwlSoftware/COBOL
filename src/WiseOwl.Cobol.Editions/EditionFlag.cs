@@ -18,6 +18,9 @@ public enum EditionFlagKind
     /// <summary>The construct is a nonstandard extension this compiler accepts (COBOL2894 under <c>--flag-extensions</c>; ISO
     /// §2023:4.2.10).</summary>
     Extension,
+    /// <summary>A rule of the edition in force is broken in a way a row of <see cref="RelaxedRules"/> describes: a warning where the compilation
+    /// accepts it, otherwise an error (ISO §2023:4.2.2).</summary>
+    Relaxed,
 }
 
 /// <summary>
@@ -27,19 +30,27 @@ public enum EditionFlagKind
 /// groups the flags (the listing's table of flagged constructs by edition) reads this record, never the code or the message, so
 /// a construct added to either register is flagged and grouped by construction.
 /// </summary>
-/// <param name="Kind">Archaic, obsolete, removed or extension.</param>
-/// <param name="Construct">The id of the register row that names the construct (<see cref="ConstructDialectStatus.Id"/> or
-/// <see cref="NonstandardExtension.Id"/>).</param>
+/// <param name="Kind">Archaic, obsolete, removed, extension or relaxed.</param>
+/// <param name="Construct">The id of the register row that names the construct (<see cref="ConstructDialectStatus.Id"/>,
+/// <see cref="NonstandardExtension.Id"/> or <see cref="RelaxedRule.Id"/>).</param>
 /// <param name="Description">The construct as a user would name it (the row's <c>Display</c>).</param>
 /// <param name="Edition">The edition, as <c>--std</c> spells its year, whose rule makes the construct what <paramref name="Kind"/>
-/// says: the edition that made it obsolete, the edition that removed it, or, for an extension, the edition in force, whose
-/// standard does not define it.</param>
+/// says: the edition that made it obsolete, the edition that removed it, or, for an extension and a relaxed rule, the edition in force, whose
+/// standard does not define the construct or states the rule.</param>
 public sealed record EditionFlag(EditionFlagKind Kind, string Construct, string Description, int Edition)
 {
     /// <summary>The flag of extension register row <paramref name="row"/>, used in a compilation of the edition whose year
     /// <c>--std</c> spells as <paramref name="edition"/>.</summary>
     public static EditionFlag Of(NonstandardExtension row, int edition) =>
         new(EditionFlagKind.Extension, row.Id, row.Display, edition);
+
+    /// <summary>The flag of <paramref name="rule"/>, broken in a compilation of the edition whose year <c>--std</c> spells as
+    /// <paramref name="edition"/>.</summary>
+    public static EditionFlag Of(RelaxedRule rule, int edition) =>
+        new(EditionFlagKind.Relaxed, rule.Id, rule.Accepted[..rule.Accepted.IndexOfAny([':', '.'])], edition);
+
+    /// <summary>Is the construct one <c>--strict</c> refuses? An archaic or obsolete element is standard COBOL.</summary>
+    public bool IsNonstandard => Kind is EditionFlagKind.Removed or EditionFlagKind.Extension or EditionFlagKind.Relaxed;
 }
 
 /// <summary>The construct registry's answer for one construct at one edition, when it reports anything

@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Cli;
 /// WiseOwl.Cobol.Compiler library (so it is testable without an exe).
 /// </summary>
 /// <remarks>
-/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--permissive] [--compat none|gnucobol]
+/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--strict | --permissive] [--compat none|gnucobol]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
 /// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
@@ -282,14 +282,19 @@ internal static class Program
         });
         var permissiveOption = new Option<bool>("--permissive")
         {
-            Description = "Accept constructs the targeted edition removed, warning instead of rejecting (the "
-                + "migration mode; orthogonal to --std/--nist).",
+            Description = "Accept, with a warning at each use, what the compiler refuses without an option: constructs the edition removed, and "
+                + "breaches of a rule that can hide a mistake. Section 3.14 of the conformance statement lists the rules.",
         };
-        // Whose programs are accepted, each breach of a rule with a warning (RelaxedRules). Orthogonal to --std and --permissive.
+        // The other end of the scale (Acceptance).
+        var strictOption = new Option<bool>("--strict")
+        {
+            Description = "Refuse every nonstandard use: vendor features (section 3.2 of the conformance statement), breaches of a rule that the compiler "
+                + "otherwise warns of (section 3.14), and constructs the edition removed.",
+        };
+        // Whose data the program reads and writes: the mode sets a representation, and accepts what --permissive does.
         var compatOption = ClosedSet<CompatibilityMode>("--compat",
-            "Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a "
-                + "warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes "
-                + "--permissive and makes ascii the default of --sign-encoding. Section 3.14 of the conformance statement lists the rules.");
+            "Compile a program written for another compiler: none (default) or gnucobol. gnucobol is --permissive, and makes ascii the default "
+                + "of --sign-encoding, so that the program reads the data files GnuCOBOL wrote.");
         var copyOption = new Option<string[]>("--copy")
         {
             Description = "A COPY library-text search directory (repeatable), searched in order after the current "
@@ -552,7 +557,7 @@ internal static class Program
             + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page. "
             + $"`cobol {McsCommand.Name} status` and `cobol {McsCommand.Name} reset` show and empty the message control system (`cobol {McsCommand.Name} --help`).")
         {
-            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, compatOption, copyOption, runOption,
+            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, strictOption, permissiveOption, compatOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, warningAsErrorOption, warningNotAsErrorOption,
             assemblyAttributeOption, resourceOption, keyFileOption, publicSignOption, delaySignOption,
             conformanceCheckingOption, timingsOption, buildReportOption, repositoryUpdateOption,
@@ -566,6 +571,13 @@ internal static class Program
         {
             if (result.Children.OfType<OptionResult>().All(o => o.Tokens.Count >= o.Option.Arity.MinimumNumberOfValues && o.Tokens.Count <= o.Option.Arity.MaximumNumberOfValues))
                 rule(result);
+        });
+        TogetherRule(result =>
+        {
+            if (!result.GetValue(strictOption)) return;
+            bool compatible = ClosedSetOption<CompatibilityMode>.TryParse(result.GetValue(compatOption), out var mode) && mode != CompatibilityMode.None;
+            if (result.GetValue(permissiveOption) || compatible)
+                result.AddError($"--strict refuses what {(compatible ? "--compat" : "--permissive")} accepts: give one of them.");
         });
         TogetherRule(result =>
         {
@@ -619,9 +631,10 @@ internal static class Program
             int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear
                 : nistEnabled ? NistEdition : EditionInfo.Latest.Year;
             // The composition root's one construction of the edition: validated here, carried as a value from here on.
-            // An absent --compat is the mode None, the standard's rules.
+            // An absent --compat is the mode None.
             _ = ClosedSetOption<CompatibilityMode>.TryParse(parse.GetValue(compatOption), out var compatibility);
-            var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption), compatibility);
+            var edition = EditionInfo.Of(std, parse.GetValue(strictOption) ? Acceptance.Strict : parse.GetValue(permissiveOption) ? Acceptance.Permissive : Acceptance.Default,
+                compatibility);
 
             // The validator above has already refused any unparseable value, so a false here can only be the
             // absent option, whose default the driver knows (CompilerDriver.Options.SignEncodingInForce).

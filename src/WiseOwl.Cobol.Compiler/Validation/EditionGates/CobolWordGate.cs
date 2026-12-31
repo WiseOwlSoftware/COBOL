@@ -425,9 +425,9 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     private static void ReportReservedWord(EditionInfo edition, IDiagnosticSink sink, ReservedWordSet reserved, string word, string message,
         RelaxedRule? relaxed = null)
     {
-        var refusal = new EditionDiagnostic(EditionCodes.ReservedWord,
-            EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, edition.Year), edition),
-            "edition-reserved-word", message, "", edition.ReservedWordProhibitionRule);
+        var severity = EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, edition.Year), edition);
+        var refusal = new EditionDiagnostic(EditionCodes.ReservedWord, severity, "edition-reserved-word", message, "", edition.ReservedWordProhibitionRule)
+            { ToleratedByPermissive = severity == DiagnosticSeverity.Warning };
         sink.Report(relaxed is null ? refusal : refusal.Under(relaxed, edition));
     }
 }

@@ -222,49 +222,22 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             _args.Add(new BoundCallArg(CobolPassMode.Content, cp, null));
         }
         else if (cLit is { } clit)
-            AddValueArg(host.Literal.NullAdmittingOperand(clit), CobolPassMode.Content, WrittenSource.Of(clit));
+            _args.Add(OperandArg(host.Literal.NullAdmittingOperand(clit), CobolPassMode.Content));
         else if (cBareLit is { } cbl && host.Literal.NullAdmittingOperand(cbl) is { } cblOp)
             _args.Add(new BoundCallArg(CobolPassMode.Content, null, cblOp));
         else if (cArith is { } cax)
         {
             // Format-2 arithmetic-expression-1, or a sole function-identifier, method invocation, object-view or SELF (GR8), which
             // in Format 1 is identifier-2 and owes SR3: bind through the one expression path and pass its value.
-            if (!target.FormatTwo && SoleOperand.FunctionCall(cax)?.lengthOfPhrase() is { } lengthOf)
-            {
-                if (LengthArg(lengthOf) is { } length) _args.Add(length);
-                else RefusedArgument(BoundRejected.Reported(ctx.Edition));
-                return null;
-            }
-            if (!target.FormatTwo && (IsSoleIdentifierExpression(cax) || (cDref is not null && host.Intrinsic.IsKeywordOmittedFunction(cDref))))
+            if (!target.FormatTwo && SoleOperand.FunctionCall(cax)?.lengthOfPhrase() is null && (IsSoleIdentifierExpression(cax) || (cDref is not null && host.Intrinsic.IsKeywordOmittedFunction(cDref))))
                 screens.ScreenSoleIdentifier(cax);
-            AddValueArg(ExpressionOperand(cax), CobolPassMode.Content, WrittenSource.Of(cax));
+            _args.Add(OperandArg(ExpressionOperand(cax), CobolPassMode.Content));
         }
         else if (cBool is { } cbx)
             _args.Add(BooleanContentArg(cbx));
         else
             return BoundRejected.Reported(ctx.Edition);
         return null;
-    }
-
-    /// <summary><c>BY CONTENT LENGTH OF identifier</c> of a CALL that names no prototype (the nonstandard extension <c>ExtensionIds.LengthOf</c>): the called program describes
-    /// the parameter as the four-byte binary integer its vendors document, and no formal parameter is known here to convert to, so an item of that
-    /// description holds the length and crosses as every item does.</summary>
-    private BoundCallArg? LengthArg(Core.LengthOfPhraseContext phrase) =>
-        BinaryIntegerArg(IntrinsicBinder.OperandOf(host.Intrinsic.LengthOf(phrase), functionValue: true), WrittenSource.Of(phrase));
-
-    /// <summary>An integer value passed in a four-byte binary item of its own. The item is set each time the CALL is executed, so what the called program
-    /// stores in it is not passed again.</summary>
-    private BoundCallArg? BinaryIntegerArg(BoundOperand value, string written) =>
-        host.Move.InItem(value, ctx.Data.Temps.ForBinaryArgument(written)) is { } item ? new BoundCallArg(CobolPassMode.Content, item, null) : null;
-
-    /// <summary>Add the value of an argument that is no item of storage. In a CALL that names no prototype, which a compatibility mode admits
-    /// (<see cref="RelaxedRules.CallArgumentLiteral"/>), nothing says how the called program describes a numeric literal, so it crosses as GnuCOBOL passes it, a
-    /// four-byte binary integer; BY VALUE converts it to the parameter.</summary>
-    private void AddValueArg(BoundOperand operand, CobolPassMode mode, string written)
-    {
-        if (target.FormatTwo || mode is CobolPassMode.Value || operand is not BoundNumericLiteral) _args.Add(OperandArg(operand, mode));
-        else if (BinaryIntegerArg(operand, written) is { } integer) _args.Add(integer);
-        else RefusedArgument(BoundRejected.Reported(ctx.Edition));
     }
 
     private BoundStatement? BindByValue(Core.CallByValueContext byValue)
@@ -466,7 +439,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             // §2023:14.9.4.3 SR23's second subject ("or its corresponding formal parameter is specified with
             // the BY VALUE phrase").
             if (bLitMode is CobolPassMode.Value) screens.Sr23LiteralIsNumeric(bLit, "a BY VALUE formal parameter");
-            AddValueArg(host.Literal.NullAdmittingOperand(bLit), bLitMode, WrittenSource.Of(bLit));
+            _args.Add(OperandArg(host.Literal.NullAdmittingOperand(bLit), bLitMode));
         }
         else if (bareArg.Bool is { } bBool)
         {
@@ -487,7 +460,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         }
         else if (bareArg.SoleNumericLiteral is { } nNum)
         {
-            AddValueArg(host.Literal.NumericLiteralOperand(nNum), NonIdentifierMode(), nNum);
+            _args.Add(OperandArg(host.Literal.NumericLiteralOperand(nNum), NonIdentifierMode()));
         }
         else if (bareArg.Arith is { } bArith)
         {
@@ -504,14 +477,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
                     _ = host.Receiving.RefuseNonReceivable(ooForm, oo);
                     return BoundRejected.Reported(ctx.Edition);
                 }
-                if (!target.FormatTwo && SoleOperand.FunctionCall(bArith)?.lengthOfPhrase() is { } lengthOf)
-                {
-                    if (AdmitsTemporary(WrittenSource.Of(bArith)) && LengthArg(lengthOf) is { } length) _args.Add(length);
-                    else RefusedArgument(BoundRejected.Reported(ctx.Edition));
-                    return null;
-                }
                 // A function-identifier is identifier-2 (§2023:14.9.4.4 GR8), not an expression.
-                if (!target.FormatTwo && _mode is CobolPassMode.Content) screens.ScreenSoleIdentifier(bArith);
+                if (!target.FormatTwo && _mode is CobolPassMode.Content && SoleOperand.FunctionCall(bArith)?.lengthOfPhrase() is null) screens.ScreenSoleIdentifier(bArith);
                 if (AddBareTemporaryArg(ExpressionOperand(bArith), WrittenSource.Of(bArith)) is { } refusal) return refusal;
                 return null;
             }
@@ -600,10 +567,14 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
 
     // A temporary (a user function's or an invocation's result) is a place; an intrinsic function's value, a folded
     // constant and an expression are operands (CallArgumentRenderer's two lanes).
-    private static BoundCallArg OperandArg(BoundOperand operand, CobolPassMode argMode) =>
-        operand is BoundFieldOperand { Place: { } temp }
-            ? new BoundCallArg(argMode, temp, null)
-            : new BoundCallArg(argMode, null, operand);
+    // In a CALL that names no prototype a number that is no item of storage has no description the called program could be written to match, so a
+    // literal is the value a function's is, which the activation converts to the parameter (RelaxedRules.CallArgumentLiteral).
+    private BoundCallArg OperandArg(BoundOperand operand, CobolPassMode argMode) => operand switch
+    {
+        BoundFieldOperand { Place: { } temp } => new BoundCallArg(argMode, temp, null),
+        BoundNumericLiteral { Carrier: null } number when !target.FormatTwo => new BoundCallArg(argMode, null, new BoundComputedOperand(new BoundNumLiteral(number.Text))),
+        _ => new BoundCallArg(argMode, null, operand),
+    };
 
     // §2023:14.9.4.4 GR9 for the keyword-less argument at the next position that is not an identifier of storage:
     // the one rule's answer (CallArgumentModes.KeywordLessValue) over the corresponding formal.

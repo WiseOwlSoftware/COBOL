@@ -3,15 +3,16 @@
 namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
-/// Whose programs a compilation accepts beyond the standard's rules (the CLI's <c>--compat</c>, spelled by <see cref="ClosedSetOption{TEnum}"/>).
-/// A mode turns each refusal that a row of <see cref="RelaxedRules"/> names into a warning; it adds no word, changes no meaning of a program the
-/// standard accepts, and is independent of the edition and of <c>--permissive</c>, which is about what a later edition removed.
+/// Whose programs a compilation is for (the CLI's <c>--compat</c>, spelled by <see cref="ClosedSetOption{TEnum}"/>). A mode accepts what
+/// <see cref="Acceptance.Permissive"/> does and sets how data is stored where the standard leaves that to the implementor, which is why it is an
+/// option of its own: the data files of the other compiler are read as it wrote them.
 /// </summary>
 public enum CompatibilityMode
 {
-    /// <summary>The standard's rules, each one enforced. The default.</summary>
+    /// <summary>Wise Owl COBOL's own representation of data. The default.</summary>
     None,
 
-    /// <summary>The rules GnuCOBOL's default mode does not enforce are warnings, and the program does what GnuCOBOL 3.2 makes of it.</summary>
+    /// <summary>GnuCOBOL: the sign of a signed item of usage DISPLAY is stored as GnuCOBOL 3.2 stores it (<c>--sign-encoding ascii</c>) unless the
+    /// option says otherwise.</summary>
     GnuCobol,
 }

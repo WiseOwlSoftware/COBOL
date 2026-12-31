@@ -499,7 +499,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             + $"{ed.ReferenceModificationContext()} — {EditionInfo.Designated(ed.ReferenceModificationBounds())} makes both bounds "
             + "arithmetic expressions";
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
+            data.Edition.Tolerated(DiagnosticArms.IndexNameContext.AcceptedUnderPermissiveComputingOccurrenceNumber, what);
         else
             data.Edition.Error(DiagnosticArms.IndexNameContext.SetDataItemIndexFirstSet, what, name);
     }
@@ -561,7 +561,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
         // dialect-gated): --permissive keeps the CobolPosition.Digits(string) digit decode, which is the leniency
         // already implemented by that overload, and the emitted text is unchanged either way.
         if (data.Edition.Permissive)
-            data.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAdmitsOnlyIdentifier, what, where);
+            data.Edition.Tolerated(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAdmitsOnlyIdentifier, what, where);
         else
             data.Edition.Error(DiagnosticArms.ArithmeticOperandNotNumeric.AdmitsOnlyIdentifierReferencingNumericData, what, where);
     }

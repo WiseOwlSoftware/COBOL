@@ -19,14 +19,13 @@ public static class CompilerDriver
     /// <param name="SourcePath">Path to the COBOL source file.</param>
     /// <param name="OutputPath">Output assembly path; defaults to the source path with a <c>.dll</c> extension.</param>
     /// <param name="NistTestName">When set, enables NIST CCVS placeholder preprocessing for that test.</param>
-    /// <param name="Edition">The validated edition the compilation targets, with its strict/permissive severity axis
+    /// <param name="Edition">The validated edition the compilation targets, with what it accepts beyond the standard
     /// (<see cref="Editions.EditionInfo"/>). Required: the driver has no default edition of its own. The
-    /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> from <c>--std</c> (defaulting to
-    /// <see cref="Editions.EditionInfo.Latest"/>) and
-    /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
-    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. Permissive accepts constructs the targeted edition removed, emitting a warning and the
-    /// pre-removal semantics (the migration mode); strict (the default for every
-    /// named <c>--std</c>) rejects them. Introduction gating is unaffected.</param>
+    /// command line builds it with <see cref="Editions.EditionInfo.Of(int, Editions.Acceptance, Editions.CompatibilityMode)"/> from <c>--std</c> (defaulting to
+    /// <see cref="Editions.EditionInfo.Latest"/>),
+    /// <c>--strict</c>, <c>--permissive</c> and <c>--compat</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
+    /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. A construct newer than the edition is refused
+    /// whatever is accepted.</param>
     /// <param name="CopyPaths">Directories searched for COPY copybooks, in order.</param>
     /// <param name="CheckOnly">Parse + bind + the version-conformance pass only: do not run the
     /// back end and write no <c>.dll</c>/<c>.g.cs</c>. Every edition-gating diagnostic (the "does this compile at
@@ -135,10 +134,10 @@ public static class CompilerDriver
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
-        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> re-reads its year.</summary>
+        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, Editions.Acceptance, Editions.CompatibilityMode)"/> re-reads its year.</summary>
         public Editions.EditionInfo Edition { get; init => field = Named(value); } = Named(Edition);
 
-        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive, edition.Compatibility);
+        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Acceptance, edition.Compatibility);
 
         /// <summary>The identity this compilation's one class or interface publishes as an expansion of a parameterized definition: set by
         /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>), whose source
@@ -311,7 +310,17 @@ public static class CompilerDriver
 
         /// <summary>This result with each warning the options treat as an error as the error it is, so that every reader of it, the listing too, says the same.</summary>
         internal Result Promoted(Options options) =>
-            this with { Diagnostics = WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors).Applied(Diagnostics) };
+            this with { Diagnostics = WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors, options.Edition).Applied(Diagnostics) };
+
+        /// <summary>The vendor features the program uses that the options ask no report of. With the diagnostics that name one
+        /// (<see cref="Diagnostic.NonstandardUse"/>) they are all that <c>--strict</c> would refuse of this program, known without a second compilation
+        /// (<see cref="NonstandardUses"/>).</summary>
+        public IReadOnlyList<Editions.EditionFlag> UnreportedExtensions { get; init; } = [];
+
+        /// <summary>The name of each nonstandard use of an accepted program, what <c>--strict</c> would refuse of it, in ordinal order.</summary>
+        public IReadOnlyList<string> NonstandardUses() =>
+            [.. Diagnostics.Select(d => d.NonstandardUse).OfType<string>().Concat(UnreportedExtensions.Select(f => f.Construct))
+                .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)];
 
         /// <summary>An output of the compilation is a file it reads, or two of them are one file (<see cref="CompilationFiles"/>), so nothing was
         /// written, the listing included, and the host writes no report (<see cref="Options.BuildReportPath"/>).</summary>
@@ -604,7 +613,7 @@ public static class CompilerDriver
                      parsed.Listed.ReferenceFormats, parsed.Areas, diagnostics.Diagnostics))
             diagnostics.ReportWarning(dropped.Code, dropped.Message, dropped.Location!.Value, dropped.Span);
         // A warning the compilation treats as an error refuses it here, before anything is written, as an error does.
-        if (Reported().Any(WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors).Promotes))
+        if (Reported().Any(WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors, options.Edition).Promotes))
             return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
 
@@ -615,7 +624,7 @@ public static class CompilerDriver
         // CLI `check-batch`).
         if (options.CheckOnly)
             return new Result(Outcome.Success, "", null)
-                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
+                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported(), UnreportedExtensions = [.. edition.UnreportedExtensions] };
 
         foreach (string assembly in bound.Expansions.All.Where(e => e.Where is Binding.Model.ExpansionWhere.Imported).Select(e => e.HoldingFile!))
             files.Reads("the assembly of the external repository", assembly);
@@ -666,7 +675,7 @@ public static class CompilerDriver
             return new Result(Outcome.Success, outputDll, artifact.GeneratedSourcePath)
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
-                Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
+                Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics), UnreportedExtensions = [.. edition.UnreportedExtensions],
                 Backend = backend.Id,
             };
         }

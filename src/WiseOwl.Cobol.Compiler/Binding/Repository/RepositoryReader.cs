@@ -179,18 +179,19 @@ internal static class RepositoryReader
     private static CarriedDefinition Definition(Fields d) => new(d.Fixed<string>(nameof(CobolDefinitionAttribute.Source)),
         List(Parallel(d.Texts(nameof(CobolDefinitionAttribute.ResolutionWord)), d.Flags(nameof(CobolDefinitionAttribute.ResolutionIsInterface)),
             d.Texts(nameof(CobolDefinitionAttribute.ResolutionIdentity)), "resolution", (word, iface, identity) => new ResolutionRecord(word, iface, identity))),
-        new CompileState(d.Number(nameof(CobolDefinitionAttribute.Edition)), d.Flag(nameof(CobolDefinitionAttribute.Permissive)),
-            Compatibility(d.Text(nameof(CobolDefinitionAttribute.Compatibility))),
+        new CompileState(d.Number(nameof(CobolDefinitionAttribute.Edition)), Spelled<Acceptance>(d.Text(nameof(CobolDefinitionAttribute.Acceptance)), "the acceptance"),
+            Spelled<CompatibilityMode>(d.Text(nameof(CobolDefinitionAttribute.Compatibility)), "the compatibility mode"),
             d.Kind<SignEncoding>(nameof(CobolDefinitionAttribute.SignEncoding)), d.Flag(nameof(CobolDefinitionAttribute.FlagExtensions)),
             d.Kind<RepositoryNumericDisplay>(nameof(CobolDefinitionAttribute.NumericDisplay)),
             d.Text(nameof(CobolDefinitionAttribute.CobolWordsMap)) ?? "", d.Text(nameof(CobolDefinitionAttribute.DirectiveFolds)) ?? "",
             d.Text(nameof(CobolDefinitionAttribute.CompilationVariables)) ?? ""));
 
-    /// <summary>The compatibility mode an entry spells; a spelling this compiler does not have is a malformed entry.</summary>
-    private static CompatibilityMode Compatibility(string? spelling) =>
-        string.IsNullOrEmpty(spelling) ? CompatibilityMode.None
-        : ClosedSetOption<CompatibilityMode>.TryParse(spelling, out var mode) ? mode
-        : throw new MalformedEntry($"the compatibility mode '{spelling}' is none of this compiler's");
+    /// <summary>The value of an option an entry spells, the option's default when it spells none; a spelling this compiler does not have is a malformed
+    /// entry, which <paramref name="what"/> names.</summary>
+    private static TEnum Spelled<TEnum>(string? spelling, string what) where TEnum : struct, Enum =>
+        string.IsNullOrEmpty(spelling) ? default
+        : ClosedSetOption<TEnum>.TryParse(spelling, out var value) ? value
+        : throw new MalformedEntry($"{what} '{spelling}' is none of this compiler's");
 
     /// <summary>The identity an expansion's unit states: the definition, the actuals, the key and the placement.</summary>
     private static ExpansionIdentity Expansion(Fields unit, string unitName) => new(

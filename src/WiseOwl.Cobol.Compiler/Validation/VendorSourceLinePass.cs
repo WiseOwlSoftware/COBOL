@@ -27,7 +27,6 @@ internal static class VendorSourceLinePass
             if (line.ReadAsParagraph) edition.Warning(DiagnosticArms.ListingControlReadAsParagraph.HeaderBeforeAStatement, line.Written);
             else edition.Extension(ExtensionIds.ListingControlLine, line.Written);
         }
-        if (!edition.FlagExtensions) return;
         if (edition is { LineMap: { } map, Areas: { } areas })
             for (int resultant = 1; resultant <= map.Count; resultant++)
             {

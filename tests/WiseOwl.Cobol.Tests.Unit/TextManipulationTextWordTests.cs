@@ -38,7 +38,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     /// "before the application of replacing and conditional compilation actions" (here in free form, where the floating comment
     /// indicator is the one comment). The text-word scanner reads no comment of its own.</summary>
     private static string LogicallyConverted(string freeFormText)
-        => FreeFormText.Mapped(freeFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Free).Text;
+        => FreeFormText.Mapped(freeFormText, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob", InitialReferenceFormat.Free).Text;
 
     private static string Codes(DiagnosticBag bag) => string.Join(",", bag.Diagnostics.Select(d => d.Code));
 
@@ -136,7 +136,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     public void FixedFormDebuggingLine_TextWordsTakePartInMatching()
     {
         var free = FreeFormText.Mapped(
-            "000100     DISPLAY\n000200D    KK.\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed).Text;
+            "000100     DISPLAY\n000200D    KK.\n", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob", InitialReferenceFormat.Fixed).Text;
         Assert.Contains(TextCarrier.DebugLine.Text + "    KK.", free);
         var (text, bag) = Run("REPLACE ==DISPLAY KK== BY ==DISPLAY W1==.\n" + free);
         Clean(bag);

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -67,7 +68,7 @@ public sealed class ExpansionFreeFormTests
             // The reference-format stage joins a continued literal; it reports a continued or continuation line with no content
             // (COBOL2690, §2023:6.4.2) and a continuation line that does not open with the matching quotation symbol (COBOL2684).
             var bag = new DiagnosticBag();
-            string joined = FreeFormText.Of(lines + "\n", new ReferenceFormatDiagnostics(2023, false, bag),
+            string joined = FreeFormText.Of(lines + "\n", new ReferenceFormatDiagnostics(EditionInfo.Of(2023), bag),
                 "expansion.cob", InitialReferenceFormat.Free);
             Assert.True(bag.Diagnostics.Count == 0, $"{where}: {string.Join("; ", bag.Diagnostics)}");
 

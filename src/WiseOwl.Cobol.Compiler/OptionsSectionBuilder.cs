@@ -40,15 +40,19 @@ internal static class OptionsSectionBuilder
     /// <summary>A row of the listing request: the property of <see cref="ListingRequest"/> it reads.</summary>
     internal sealed record RequestRow(string Property, string Name, Func<ListingRequest, string> Value);
 
-    /// <summary>The options a command line that names only its source compiles under: the latest edition, strict (the CLI's
+    /// <summary>The options a command line that names only its source compiles under: the latest edition (the CLI's
     /// <c>--std</c> default, <see cref="Editions.EditionInfo.Latest"/>), and every other option at its library default.</summary>
     private static readonly CompilerDriver.Options Defaults = new("", Editions.EditionInfo.Latest);
 
     private static readonly ListingRequest RequestDefaults = new();
 
-    /// <summary>The three command-line options <see cref="CompilerDriver.Options.Edition"/> carries, each a row of its own: the
-    /// year (<c>--std</c>), the severity axis (<c>--permissive</c>) and the compatibility mode (<c>--compat</c>), named as the property path that reads them.</summary>
+    /// <summary>The command-line options <see cref="CompilerDriver.Options.Edition"/> carries, each a row of its own: the
+    /// year (<c>--std</c>), what is accepted beyond the standard (<c>--strict</c>, <c>--permissive</c>) and the compatibility mode (<c>--compat</c>), named as
+    /// the property path that reads them.</summary>
     internal const string EditionYear = nameof(CompilerDriver.Options.Edition) + "." + nameof(Editions.EditionInfo.Year);
+
+    /// <inheritdoc cref="EditionYear"/>
+    internal const string EditionStrict = nameof(CompilerDriver.Options.Edition) + "." + nameof(Editions.EditionInfo.Strict);
 
     /// <inheritdoc cref="EditionYear"/>
     internal const string EditionPermissive = nameof(CompilerDriver.Options.Edition) + "." + nameof(Editions.EditionInfo.Permissive);
@@ -68,6 +72,7 @@ internal static class OptionsSectionBuilder
         new(nameof(CompilerDriver.Options.NistTestName), "--nist", o => o.NistTestName ?? "off"),
         new(EditionYear, "--std", o => string.Create(CultureInfo.InvariantCulture,
             $"{o.Edition.Year} ({o.Edition.StandardName})")),
+        new(EditionStrict, "--strict", o => OnOff(o.Edition.Strict)),
         // A compatibility mode includes --permissive, so the row follows it.
         new(EditionPermissive, "--permissive", o => OnOff(o.Edition.Permissive),
             o => !o.Edition.Permissive || o.Edition.Compatibility != Editions.CompatibilityMode.None, EditionCompatibility),

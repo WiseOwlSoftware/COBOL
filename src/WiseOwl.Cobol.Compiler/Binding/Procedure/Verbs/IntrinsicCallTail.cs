@@ -110,7 +110,7 @@ internal sealed class IntrinsicCallTail(BinderContext ctx)
             if (!coercible)
                 ctx.Edition.Error(where);
             else if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticArms.IntrinsicArgumentClass.AcceptedUnderPermissiveExistingCoercion, where.In(ctx.Edition.Edition));
+                ctx.Edition.Tolerated(DiagnosticArms.IntrinsicArgumentClass.AcceptedUnderPermissiveExistingCoercion, where.In(ctx.Edition.Edition));
             else if (accepted)
                 ctx.Edition.Error(DiagnosticArms.IntrinsicArgumentClass.PermissiveAcceptsCoercionExtension, where.In(ctx.Edition.Edition));
             else

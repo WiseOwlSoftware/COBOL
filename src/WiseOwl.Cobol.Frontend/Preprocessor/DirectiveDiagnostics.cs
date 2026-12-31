@@ -51,7 +51,7 @@ internal sealed class DirectiveDiagnostics(DiagnosticBag bag, string? sourcePath
         bag.Report(EditionCodes.ReservedWord, severity,
             ReservedWordSet.UserWordViolationMessage(name, CobolWordsMap.Empty, edition.Year) + $": {where} writes it as a "
             + "compilation-variable-name, which is a user-defined word ("
-            + edition.CiteRuleFrom2002("§2002:8.3.1.1.1.5", "§2023:8.3.2.2.3", y2014: "§2014:8.3.1.1.1.4") + ")", OperandAt(name), default);
+            + edition.CiteRuleFrom2002("§2002:8.3.1.1.1.5", "§2023:8.3.2.2.3", y2014: "§2014:8.3.1.1.1.4") + ")", OperandAt(name), default, toleratedByPermissive: severity == DiagnosticSeverity.Warning);
         return severity == DiagnosticSeverity.Error;
     }
 

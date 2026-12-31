@@ -46,7 +46,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
         if (context.Rules().IndexNameScreen)
         {
             if (ctx.Edition.Permissive)
-                ctx.Edition.Warning(DiagnosticArms.IndexNameContext.IndexNameUsedArithmeticOperandSubscript, written,
+                ctx.Edition.Tolerated(DiagnosticArms.IndexNameContext.IndexNameUsedArithmeticOperandSubscript, written,
                     ctx.Edition.Edition.AdmitsIndexNameOnly());
             else
             {
@@ -92,7 +92,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
             string what = NonNumericOperandKind(p, ctx.Edition.Edition);
             bool decodable = OperandClass.IsDigitDecodable(new BoundFieldOperand(p));
             if (ctx.Edition.Permissive && decodable)
-                ctx.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAcceptedUnderPermissive, what,
+                ctx.Edition.Tolerated(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAcceptedUnderPermissive, what,
                     OperandCitation(statement));
             else
             {
@@ -364,7 +364,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
         bool decodable = OperandClass.IsDigitDecodable(operand);
         if (ctx.Edition.Permissive && decodable)
         {
-            ctx.Edition.Warning(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAcceptedUnderPermissive, what,
+            ctx.Edition.Tolerated(DiagnosticArms.ArithmeticOperandNotNumeric.NotNumericOperandAcceptedUnderPermissive, what,
                 OperandCitation(statement));
             return bound;
         }

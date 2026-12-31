@@ -154,7 +154,7 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         if (copybook is not null) File.WriteAllText(Path.Combine(_dir, "cb2.cpy"), copybook);
         var bag = new DiagnosticBag();
         var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
-        var converted = LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", true, out var formats);
+        var converted = LogicalLineConverter.NormalizeToFreeFormMapped(fixedFormText, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob", true, out var formats);
         copy.RegisterReferenceFormat("t.cob", formats);
         var text = ManipulatedText.Mapped(converted, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", 2023).Text;

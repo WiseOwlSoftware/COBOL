@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -15,7 +16,7 @@ public sealed class LibraryTextReferenceFormatTests
 {
     private static ReferenceFormatMap MapOf(string text, bool? initialFixed = null)
     {
-        LogicalLineConverter.NormalizeToFreeFormMapped(text, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
+        LogicalLineConverter.NormalizeToFreeFormMapped(text, new ReferenceFormatDiagnostics(EditionInfo.Of(2023), new DiagnosticBag()), "t.cob",
             initialFixed, out var formats);
         return formats;
     }

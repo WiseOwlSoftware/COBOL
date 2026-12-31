@@ -43,7 +43,7 @@ public sealed class CompileStateDriftTests
         var before = inputs.At(3);   // a directive governs the text that FOLLOWS it (ISO §2023:7.3.4 GR5)
         var after = inputs.At(10);
 
-        Assert.Equal(new CompileState(2014, true, CompatibilityMode.GnuCobol, SignEncoding.Ascii, true, RepositoryNumericDisplay.Digits,
+        Assert.Equal(new CompileState(2014, Acceptance.Permissive, CompatibilityMode.GnuCobol, SignEncoding.Ascii, true, RepositoryNumericDisplay.Digits,
             ">>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n>>COBOL-WORDS RESERVE \"FIDDLE\"\n", "", ""), before);
         Assert.Equal(">>PROPAGATE ON\n>>REF-MOD-ZERO-LENGTH OFF\n>>LEAP-SECOND ON\n", after.DirectiveFolds);
         Assert.Equal(before with { DirectiveFolds = after.DirectiveFolds }, after);

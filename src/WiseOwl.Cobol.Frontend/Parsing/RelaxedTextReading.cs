@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The relaxed rules of a compatibility mode that are about which tokens a format has (<see cref="RelaxedRules"/>): a form the grammar does not
+/// The relaxed rules that are about which tokens a format has (<see cref="RelaxedRules"/>): a form the grammar does not
 /// read becomes the form it reads, in the token stream and before any parse, so the grammar holds the standard's formats alone and every
-/// reader of the stream and of the tree sees one program. Nothing is done without a mode. Each form is a sequence of tokens no format of
+/// reader of the stream and of the tree sees one program. A form is read only where the compilation accepts its rule's breach. Each form is a sequence of tokens no format of
 /// any edition has, so a program the standard accepts is read as it stands; each is reported where it is written (COBOL3147).
 /// </summary>
 internal static class RelaxedTextReading
@@ -17,7 +17,6 @@ internal static class RelaxedTextReading
     /// <summary>Rewrite <paramref name="stream"/>, a filled stream no parse has consumed, and report each form to <paramref name="report"/>.</summary>
     internal static void Rewrite(CommonTokenStream stream, EditionInfo edition, Action<ScreenViolation> report)
     {
-        if (edition.Compatibility == CompatibilityMode.None) return;
         var reading = new Reading(edition, report, [.. stream.GetTokens().Where(static t => t.Channel == TokenConstants.DefaultChannel || t.Type == CobolLexer.SEMICOLON)]);
         reading.SeparateListItems();
         reading.Run(stream);

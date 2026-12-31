@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -125,7 +126,7 @@ public sealed class CharacterPositionsTests
     private static (string[] Lines, DiagnosticBag Bag) Normalize(string source, InitialReferenceFormat format, int std = 2023)
     {
         var bag = new DiagnosticBag();
-        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(std, false, bag), "t.cob",
+        var m = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(EditionInfo.Of(std), bag), "t.cob",
             format.InitialFixed(), out _);
         return (m.Text.Split('\n'), bag);
     }

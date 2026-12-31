@@ -34,6 +34,14 @@ public sealed record Diagnostic(
     /// is part of the record, never of its line: <see cref="Render"/> prints the code and the message alone.</summary>
     public EditionFlag? Flag { get; init; }
 
+    /// <summary>Is this a warning only because the compilation is <c>--permissive</c>, of something no <see cref="Flag"/> names? Part of the record, never of
+    /// its line.</summary>
+    public bool ToleratedByPermissive { get; init; }
+
+    /// <summary>The name of the nonstandard use this diagnostic reports, which <c>--strict</c> refuses: the construct of its <see cref="Flag"/>, or the code of
+    /// one that only <c>--permissive</c> accepts. Null for a diagnostic of any other matter.</summary>
+    public string? NonstandardUse => Flag is { IsNonstandard: true } flag ? flag.Construct : ToleratedByPermissive ? Code : null;
+
     /// <summary>Is this the edition gate's refusal of a construct the targeted edition lacks or removed
     /// (<see cref="Editions.ConstructRegistry.Check"/>), whatever code the construct's row gives it? Part of the record, never of its line.</summary>
     public bool RefusedByGate { get; init; }

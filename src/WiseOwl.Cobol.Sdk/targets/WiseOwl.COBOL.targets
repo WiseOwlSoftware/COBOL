@@ -19,6 +19,7 @@
   -->
   <ItemGroup>
     <_CobolOption Include="--std" Kind="Value" Value="$(CobolStd)" />
+    <_CobolOption Include="--strict" Kind="Flag" Value="$(CobolStrict)" />
     <_CobolOption Include="--permissive" Kind="Flag" Value="$(CobolPermissive)" />
     <_CobolOption Include="--compat" Kind="Value" Value="$(CobolCompat)" />
     <_CobolOption Include="--copy" Kind="List" Value="$(CobolCopy)" />

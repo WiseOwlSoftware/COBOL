@@ -36,11 +36,11 @@ using Core = CobolParserCore;
 /// </summary>
 internal static class CommentLinePlacementPass
 {
-    /// <summary>Name, under <c>--flag-extensions</c>, the comment lines written before each program's IDENTIFICATION DIVISION
+    /// <summary>Name the comment lines written before each program's IDENTIFICATION DIVISION
     /// header of <paramref name="tree"/>, where the edition's text does not allow them there.</summary>
     internal static void Run(Core.CompilationGroupContext tree, EditionContext edition)
     {
-        if (!edition.FlagExtensions || edition.Areas is not { } areas
+        if (edition.Areas is not { } areas
             || !NonstandardExtensionRegister.Get(ExtensionIds.CommentLineBeforeIdentificationHeader).IsExtensionAt(edition.DialectLevel))
             return;
         int after = 0;   // the last source line of the previous unit of the compilation group

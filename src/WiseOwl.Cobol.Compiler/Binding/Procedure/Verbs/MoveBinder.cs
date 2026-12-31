@@ -231,7 +231,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
     internal Place? InItem(BoundOperand value, DataItem holder)
     {
         if (ctx.Refs.Places.ResolveItem(holder) is not { } item) return null;
-        ctx.Data.Procedure.PendingPreOps.Add(BindMoveOf(value, [item], ImplicitMovePhrase.LengthArgument));
+        ctx.Data.Procedure.PendingPreOps.Add(BindMoveOf(value, [item], ImplicitMovePhrase.IndexOccurrence));
         return item;
     }
 
@@ -881,7 +881,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
             && MoveValidity.Table16Refusal(Table16Operand.Lenient(senderPos, senderIsFunction, senderIsView).Heading,
                 Table16Operand.Lenient(receiverPos, false, receiverIsView).Heading,
                 MoveTable16.CitationsOf(ctx.Edition.Edition)) is null)   // only the verdict is read: no reason is shown
-            ctx.Edition.Warning(senderIsFunction
+            ctx.Edition.Tolerated(senderIsFunction
                 ? DiagnosticArms.MoveShapeInvalid.AcceptedUnderPermissiveFunctionLiteralText
                 : DiagnosticArms.MoveShapeInvalid.AcceptedUnderPermissiveReadingReferenceModified, where, refusal);
         else
