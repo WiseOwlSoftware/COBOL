@@ -34,9 +34,9 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
     /// (<see cref="KeyedStore.AdoptRestored"/>) through <paramref name="through"/>, the handle the journal restored it through:
     /// the kept one, or (a DELETE FILE gave that back to remove the file) one opened for the restore.</summary>
-    internal StoreStatus AdoptRestored(FileStream through) =>
+    internal StoreStatus AdoptRestored(FileStream through, IHostMedium host) =>
         Store.AdoptRestored(through.SafeFileHandle, ReferenceEquals(Handle?.Stream, through) ? Handle!.Regions : null, HostPath,
-            Restoring, HoldingsOrder);
+            Restoring, HoldingsOrder, host);
 
     /// <summary>The kept handle's stream when it is writable: the handle a capture's ROLLBACK restores the file through.</summary>
     internal FileStream? WritableStream => Handle?.Stream is { CanWrite: true } stream ? stream : null;
@@ -68,6 +68,14 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3), under the store mutex through
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
     internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Restoring, HoldingsOrder));
+
+    /// <summary>Prepare the run unit's transaction on this file for a COMMIT over several files, reached as <see cref="CommitTransaction"/>
+    /// reaches it.</summary>
+    internal StoreStatus PrepareTransaction(PreparedCommit commit) =>
+        HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Prepare(commit, HoldingsOrder));
+
+    /// <summary>COMMIT the prepared transaction, which is decided.</summary>
+    internal StoreStatus CommitDecidedTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.CommitDecided(HoldingsOrder));
 
     /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3), under the store mutex through
     /// the kept endpoint.</summary>

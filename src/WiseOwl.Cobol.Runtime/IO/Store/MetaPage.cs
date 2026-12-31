@@ -64,6 +64,9 @@ internal sealed record MetaPage(
     PagePointer HoldingsRoot,
     IReadOnlyList<PagePointer> AlternateRoots)
 {
+    /// <summary>The transaction whose COMMIT put this store in the place of the file's content before it; empty when none did.</summary>
+    public Guid MadeBy { get; init; }
+
     /// <summary>The first committed slot.</summary>
     public const uint SlotA = 0;
 
@@ -77,9 +80,14 @@ internal sealed record MetaPage(
     public const uint MetaPages = 3;
 
     /// <summary>The paged format's version, the byte after the magic. Versions 1 to 5 belong to a whole-store image format
-    /// (its magic at offset 0, where a paged store has its page header), which this build does not read: a paged store is
-    /// version 6, and a whole-store file is <see cref="StoreFormat.Foreign"/>.</summary>
-    public const byte FormatVersion = 6;
+    /// (its magic at offset 0, where a paged store has its page header), which this build does not read: a whole-store file is
+    /// <see cref="StoreFormat.Foreign"/>. Version 7 is version 6 with transactions that can be prepared
+    /// (<see cref="TransactionKeys.Prepared"/>), so that a build that knows only 6 does not take a prepared one for an abandoned one. Both
+    /// are read; every meta page written is 7, which a writable OPEN's fence does first.</summary>
+    public const byte FormatVersion = 7;
+
+    /// <summary>The older version that is read as well: its transactions are all open.</summary>
+    private const byte UnpreparedVersion = 6;
 
     /// <summary>The most segments a key descriptor may declare: the decoder's bound on a count it reads before trusting
     /// it. A key's segments are data-name-2 operands of one clause, each at least one byte of a record, so no declarable
@@ -114,6 +122,9 @@ internal sealed record MetaPage(
     /// <summary>Where the per-key descriptors begin.</summary>
     public const int KeysOffset = 169;
 
+    /// <summary>Where <see cref="MadeBy"/> is, the page's last bytes: zeros in a page of version 6.</summary>
+    private const int MadeByOffset = PageHeader.PageSize - 16;
+
     /// <summary>The flags byte's PROMOTING bit (set while a promotion is under way).</summary>
     private const byte PromotingFlag = 0x01;
 
@@ -132,7 +143,7 @@ internal sealed record MetaPage(
 
     /// <summary>Whether the attributes' key descriptors fit the meta page. A declaration past the page's capacity is
     /// refused at the OPEN with '39' (DOC-A.1-129).</summary>
-    public static bool Fits(FixedFileAttributes attributes) => KeyBytes(attributes) <= PageHeader.PageSize - KeysOffset;
+    public static bool Fits(FixedFileAttributes attributes) => KeyBytes(attributes) <= MadeByOffset - KeysOffset;
 
     /// <summary>The page this meta is written as at slot <paramref name="self"/>, sealed.</summary>
     public byte[] Encode(uint self)
@@ -166,7 +177,8 @@ internal sealed record MetaPage(
         s[FlagsOffset] = Promoting ? PromotingFlag : (byte)0;
         BinaryPrimitives.WriteUInt64LittleEndian(s[CommittingOffset..], Committing);
         HoldingsRoot.Write(s[HoldingsRootOffset..]);
-        using (var keys = new MemoryStream(page, KeysOffset, PageHeader.PageSize - KeysOffset, writable: true))
+        MadeBy.TryWriteBytes(s[MadeByOffset..], bigEndian: true, out _);
+        using (var keys = new MemoryStream(page, KeysOffset, MadeByOffset - KeysOffset, writable: true))
         {
             Span<byte> pointer = stackalloc byte[PagePointer.Bytes];
             for (int k = 0; k < (attributes?.Keys.Count ?? 0); k++)
@@ -207,7 +219,7 @@ internal sealed record MetaPage(
         if (page[FlagsOffset] is not (0 or PromotingFlag)) return null;
         var keys = new List<FixedFileAttributes.KeyDescriptor>(keyCount);
         var alternates = new List<PagePointer>(Math.Max(0, keyCount - 1));
-        using (var stream = new MemoryStream(page[KeysOffset..PageHeader.PageSize].ToArray(), writable: false))
+        using (var stream = new MemoryStream(page[KeysOffset..MadeByOffset].ToArray(), writable: false))
         {
             var pointer = new byte[PagePointer.Bytes];
             for (int k = 0; k < keyCount; k++)
@@ -235,7 +247,10 @@ internal sealed record MetaPage(
             Promoting: page[FlagsOffset] == PromotingFlag,
             Committing: BinaryPrimitives.ReadUInt64LittleEndian(page[CommittingOffset..]),
             HoldingsRoot: PagePointer.Read(page[HoldingsRootOffset..]),
-            AlternateRoots: alternates);
+            AlternateRoots: alternates)
+        {
+            MadeBy = new Guid(page[MadeByOffset..PageHeader.PageSize], bigEndian: true),
+        };
     }
 
     /// <summary>Whether <paramref name="page"/> carries this format's magic and version at the meta offset, whether or
@@ -243,7 +258,7 @@ internal sealed record MetaPage(
     public static bool CarriesMagic(ReadOnlySpan<byte> page) =>
         page.Length >= MagicOffset + Magic.Length + 1
         && page.Slice(MagicOffset, Magic.Length).SequenceEqual(Magic)
-        && page[MagicOffset + Magic.Length] == FormatVersion;
+        && page[MagicOffset + Magic.Length] is FormatVersion or UnpreparedVersion;
 
     /// <summary>The committed meta among the decoded slots <paramref name="a"/> (page 0) and <paramref name="b"/>
     /// (page 1): the valid slot with the higher generation, page 0 on a tie (creation writes both

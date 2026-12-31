@@ -296,7 +296,7 @@ internal closed class KeyedStore
     private void EndTransaction()
     {
         GiveBack(_liveness, Transaction);
-        (Transaction, _liveness, Unacknowledged) = (0, null, false);
+        (Transaction, _liveness, Unacknowledged, CommitOwed) = (0, null, false, false);
     }
 
     /// <summary>The run unit's transaction lived in a file that is gone: an
@@ -319,7 +319,7 @@ internal closed class KeyedStore
     /// OPEN's dead-owner step reads it). <paramref name="through"/> is attached for the adoption alone when no connector of the
     /// run unit holds the file (a DELETE FILE removed it), and <paramref name="prober"/> is then made over it.</summary>
     internal StoreStatus AdoptRestored(SafeFileHandle through, RegionLocks? prober, string hostPath, RestoringTreesFactory restoring,
-        IKeyOrder holdingsOrder)
+        IKeyOrder holdingsOrder, IHostMedium host)
     {
         bool attachedHere = !_handles.Holds(through);
         if (attachedHere) _handles.Attach(through, writable: true);
@@ -335,7 +335,7 @@ internal closed class KeyedStore
                 var status = PagedFile.Open(_medium, writable: true, _coherent, holdingsOrder, out var adopted, _cachePages);
                 if (status != StoreStatus.Ok) return status;
                 File = adopted;
-                return RollBackDeadOwners(probing, restoring);
+                return RollBackDeadOwners(probing, restoring, host);
             });
         }
         finally
@@ -425,19 +425,43 @@ internal closed class KeyedStore
         return flushed != StoreStatus.Ok ? StoreStatus.PermanentError : completed;
     }
 
+    /// <summary>Settle transaction <paramref name="id"/>, whose run unit has died: roll it back, unless it was prepared for a COMMIT over several
+    /// files that was decided (§2023:9.1.18.3: the changes <i>"will remain in that state even in the event of subsequent abnormal
+    /// termination"</i>); then commit it. Where the
+    /// decide file cannot be read, nobody here can know, and the transaction stays as it is: '30', and standard error
+    /// says why (<see cref="Sharing.DecideFile.Look"/>). A prepared transaction's end is promoted, because the file that decides it may be
+    /// removed then: the committed slot must not need it any more. The caller's entry ran.</summary>
+    internal StoreStatus SettleDeadOwner(ulong id, RestoringTreesFactory restoring, IHostMedium host)
+    {
+        var file = File ?? throw new InvalidOperationException("a keyed store with no file settles nothing");
+        var status = file.PreparedFor(id, out var commit);
+        if (status != StoreStatus.Ok) return status;
+        if (commit is null) return RollBack(id, restoring);
+        status = Sharing.DecideFile.Look(host, commit.DecidePath) switch
+        {
+            CommitDecision.Committed => file.CommitDecided(id),
+            CommitDecision.NotCommitted => RollBack(id, restoring) == StoreStatus.Ok ? file.Promote() : StoreStatus.PermanentError,
+            _ => StoreStatus.PermanentError,
+        };
+        if (status == StoreStatus.Ok) Sharing.DecideFile.NoteSettled(host, commit);
+        return status;
+    }
+
     /// <summary>The dead-owner step (§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since
     /// the previous commit or, if none, the beginning of the run unit are rolled back for all files for which there are
     /// active APPLY COMMIT clauses."</i>): at the coherent entry of every statement through a
     /// writable handle and at a writable OPEN, under the mutex, once a PROMOTING flag has been resolved, when
     /// page 2's transactions root is not empty, every transaction of another run unit whose liveness byte is free is
-    /// rolled back before the entering statement proceeds; one whose byte is held is left exactly as it stands.</summary>
-    internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoringTreesFactory restoring)
+    /// settled (<see cref="SettleDeadOwner"/>) before the entering statement proceeds; one whose byte is held is left exactly as it stands.
+    /// So is a COMMIT of this run unit that was decided and not carried out (<see cref="CommitOwed"/>): it is tried again first.</summary>
+    internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoringTreesFactory restoring, IHostMedium host)
     {
         if (File is not { Writable: true } file || file.Meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
+        if (CommitOwed && CommitDecided(file.HoldingsOrder) != StoreStatus.Ok) return StoreStatus.PermanentError;
         var status = TransactionIds(file, out var ids);
         if (status != StoreStatus.Ok) return status;
         foreach (ulong id in ids)
-            if (id != Transaction && MayRollBack(prober, id) && (status = RollBack(id, restoring)) != StoreStatus.Ok)
+            if (id != Transaction && MayRollBack(prober, id) && (status = SettleDeadOwner(id, restoring, host)) != StoreStatus.Ok)
                 return status;
         return StoreStatus.Ok;
     }
@@ -461,6 +485,7 @@ internal closed class KeyedStore
     private static StoreStatus TransactionIds(PagedFile file, out List<ulong> ids)
     {
         ids = [];
+        if (file.Meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
         var status = new PagedTree(file, KeyOrders.Ordinal, file.Meta.TransactionsRoot).First(out var cursor);
         while (status == StoreStatus.Ok && cursor.HasCurrent)
         {
@@ -489,6 +514,30 @@ internal closed class KeyedStore
         return outcome;
     }
 
+    /// <summary>The COMMIT of this run unit's transaction was decided by a decide file and the medium has refused to carry it out here. The
+    /// transaction is committed: it is never rolled back, and every entry tries again.</summary>
+    internal bool CommitOwed { get; private set; }
+
+    /// <summary>Prepare this run unit's transaction for <paramref name="commit"/>, a COMMIT over several files
+    /// (<see cref="PagedFile.Prepare"/>). The caller holds the mutex.</summary>
+    internal StoreStatus Prepare(PreparedCommit commit, IKeyOrder holdingsOrder)
+    {
+        if (AdoptAgainForTransaction(holdingsOrder) != StoreStatus.Ok || File is not { Writable: true } file) return StoreStatus.PermanentError;
+        return file.Prepare(Transaction, commit);
+    }
+
+    /// <summary>COMMIT this run unit's transaction, which was prepared and is decided (<see cref="PagedFile.CommitDecided"/>). A refusal
+    /// leaves it owed (<see cref="CommitOwed"/>). The caller holds the mutex.</summary>
+    internal StoreStatus CommitDecided(IKeyOrder holdingsOrder)
+    {
+        if (Transaction == 0) return StoreStatus.Ok;
+        CommitOwed = true;
+        if (AdoptAgainForTransaction(holdingsOrder) != StoreStatus.Ok || File is not { Writable: true } file) return StoreStatus.PermanentError;
+        var status = file.CommitDecided(Transaction);
+        if (status == StoreStatus.Ok) EndTransaction();
+        return status;
+    }
+
     /// <summary>ROLLBACK this run unit's transaction on the file (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at
     /// the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been
     /// executed"</i>): the ROLLBACK statement, or on a file marked unacknowledged the reversal again and a
@@ -499,6 +548,7 @@ internal closed class KeyedStore
     internal StoreStatus Rollback(RestoringTreesFactory restoring, IKeyOrder holdingsOrder)
     {
         if (Transaction == 0) return StoreStatus.Ok;
+        if (CommitOwed) throw new InvalidOperationException("a transaction whose COMMIT was decided is never rolled back");
         var adopted = AdoptAgainForTransaction(holdingsOrder);
         var status = adopted != StoreStatus.Ok ? adopted
             : File is not { Writable: true } file ? StoreStatus.PermanentError   // no writable handle left: refused

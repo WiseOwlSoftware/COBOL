@@ -31,8 +31,9 @@ internal sealed record LoggedReplacement(LoggedOrganization Organization, Conten
 internal sealed record LoggedRequest(string? DecisionPath);
 
 /// <summary>A place in the file that a transaction rewrote: <paramref name="Length"/> bytes at <paramref name="Offset"/>. The bytes the file holds there are in the log at
-/// <paramref name="At"/>, and the ones that replace them behind those.</summary>
-internal readonly record struct LoggedRewrite(long Offset, long At, int Length)
+/// <paramref name="At"/>, and the ones that replace them behind those. <paramref name="Ordinal"/> is the number of the record in the file, from 1, by which it is locked
+/// (<see cref="HostRegionLocks.RecordLockByte"/>).</summary>
+internal readonly record struct LoggedRewrite(long Offset, long Ordinal, long At, int Length)
 {
     internal long End => Offset + Length;
     internal long BeforeAt => At;
@@ -45,8 +46,9 @@ internal readonly record struct LoggedRewrite(long Offset, long At, int Length)
 /// <param name="Length">The bytes of the lead and of all records.</param>
 /// <param name="Random">What marks the space as this transaction's (<see cref="LoggedSpace.RandomBytes"/>).</param>
 /// <param name="Lead">What ends the line the file ended in; empty when it ended in none.</param>
-/// <param name="IsDurable">A <see cref="TransactionLogFormat.Unit.SpaceDurable"/> follows it.</param>
-/// <param name="IsGivenBack">A <see cref="TransactionLogFormat.Unit.SpaceGivenBack"/> follows it.</param>
+/// <param name="IsDurable">A <see cref="TransactionLogFormat.Unit.SpaceDurable"/> follows it, and nothing
+/// says since that it was given back.</param>
+/// <param name="IsGivenBack">A <see cref="TransactionLogFormat.Unit.SpaceGivenBack"/> follows it, and nothing says since that it is durable (the cut can be refused, and then the space stays).</param>
 internal sealed record LoggedSpace(long Offset, long Length, byte[] Random, byte[] Lead, bool IsDurable = false, bool IsGivenBack = false)
 {
     /// <summary>A WIRE VALUE: how many random bytes a space has.</summary>
@@ -183,6 +185,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
 
     internal delegate void SpanAction(ReadOnlySpan<byte> piece);
 
+    /// <summary>Fill <paramref name="into"/> from byte <paramref name="from"/> of <paramref name="others"/> on.</summary>
+    internal void ReadOthers(LoggedOthers others, int from, Span<byte> into) => log.Read(others.At + from, into);
+
     /// <summary>The bytes the file held at <paramref name="rewrite"/>.</summary>
     internal byte[] BytesBefore(LoggedRewrite rewrite) => Bytes(rewrite.BeforeAt, rewrite.Length);
 
@@ -249,9 +254,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
                 && AppendedExtent((int)number).Length == payload.Length - 8:
                 _appended[(int)number] = _appended[(int)number] with { At = at + 8 };
                 return true;
-            case Unit.Rewrite when payload.Length >= RewriteHeadBytes && BinaryPrimitives.ReadInt32LittleEndian(payload[8..]) is > 0 and var length
+            case Unit.Rewrite when payload.Length >= RewriteHeadBytes && BinaryPrimitives.ReadInt32LittleEndian(payload[16..]) is > 0 and var length
                 && payload.Length - RewriteHeadBytes == 2L * length && BinaryPrimitives.ReadInt64LittleEndian(payload) is >= 0 and var offset:
-                _rewrites.Put(new(offset, at + RewriteHeadBytes, length));
+                _rewrites.Put(new(offset, BinaryPrimitives.ReadInt64LittleEndian(payload[8..]), at + RewriteHeadBytes, length));
                 return true;
             case Unit.Asked when payload.Length >= 8 && BinaryPrimitives.ReadInt64LittleEndian(payload) == Units:
                 Asked = new(payload.Length == 8 ? null : Encoding.UTF8.GetString(payload[8..]));
@@ -261,10 +266,10 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
                     payload.Slice(16, LoggedSpace.RandomBytes).ToArray(), payload[SpaceHeadBytes..].ToArray());
                 return true;
             case Unit.SpaceDurable when payload.IsEmpty && Space is not null:
-                Space = Space with { IsDurable = true };
+                Space = Space with { IsDurable = true, IsGivenBack = false };
                 return true;
             case Unit.SpaceGivenBack when payload.IsEmpty && Space is not null:
-                Space = Space with { IsGivenBack = true };
+                Space = Space with { IsDurable = false, IsGivenBack = true };
                 return true;
             case Unit.Others when payload.Length >= 8:
                 _others.Add(new(BinaryPrimitives.ReadInt64LittleEndian(payload), at + 8, payload.Length - 8));
@@ -278,7 +283,7 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
     }
 
     /// <summary>WIRE VALUES: the bytes before the records of a <see cref="Unit.Rewrite"/>, and before the lead of a <see cref="Unit.Space"/>.</summary>
-    internal const int RewriteHeadBytes = 8 + 4, SpaceHeadBytes = 8 + 8 + LoggedSpace.RandomBytes;
+    internal const int RewriteHeadBytes = 8 + 8 + 4, SpaceHeadBytes = 8 + 8 + LoggedSpace.RandomBytes;
 
     /// <summary>The last unit was the request to commit, and it is taken back (<see cref="TransactionLog.Withdraw"/>).</summary>
     internal void WithdrawTheRequest()

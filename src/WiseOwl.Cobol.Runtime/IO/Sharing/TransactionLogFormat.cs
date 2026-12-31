@@ -18,7 +18,7 @@ internal static class TransactionLogFormat
     internal const string LogPrefix = "log-";
 
     private const string NewContentPrefix = "new-";
-    private const string DecisionPrefix = "decide-";
+    internal const string DecisionPrefix = "decide-";
 
     internal static ReadOnlySpan<byte> Magic => "WOLT"u8;
     internal const ushort Version = 1;
@@ -49,7 +49,7 @@ internal static class TransactionLogFormat
         /// <summary>What ends the line F ends in before the first appended record follows it (<see cref="LineEndRule"/>).</summary>
         LineEnd = (byte)'L',
 
-        /// <summary>A rewrite in place: offset (8), length (4), the bytes F holds there, the bytes that replace them. It voids every earlier one whose bytes it overlaps.</summary>
+        /// <summary>A rewrite in place: offset (8), the record's number in F from 1 (8), length (4), the bytes F holds there, the bytes that replace them. It voids every earlier one whose bytes it overlaps.</summary>
         Rewrite = (byte)'W',
 
         /// <summary>F is removed: its identity. Every change of the content before it is void.</summary>

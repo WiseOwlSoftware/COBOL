@@ -70,15 +70,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     // A sequential record's lock identity is its 1-based ordinal position in the physical file: two connectors
     // reading the same physical file agree on ordinals, and the successor relationship (§2023:14.9.51.4 GR17) makes the
     // ordinal stable. Reads count from OPEN (INPUT/I-O always position at the start).
-    // Writes do not count from anywhere on this connector. The ordinal of a released record
-    // is a property of the PHYSICAL FILE (§2023:14.9.51.4 GR19 says the records added by two sharing connectors
-    // "follow the records present in the physical file", which is every connector's releases and not this
-    // one's) so it is minted from the shared PhysicalFileTable.State.ReleasedOrdinal at the moment of the
-    // release (ReleaseRecord). A per-connector base plus a per-connector count would have two connectors give
-    // their first appended records the same ordinal. Unshared connectors have no shared state and no observable
-    // identity: _writeOrdinal stays 0 and LastWrittenRecordId is empty.
+    // A record this connector adds has an identity only for the lock of a WRITE WITH LOCK, which is taken before the record
+    // is there (NextRecordId).
     private long _readOrdinal;        // ordinal of the record most recently made available by Read
-    private long _writeOrdinal;       // ordinal of the record most recently released BY this connector; 0 = none
 
     // The physical file's release generation (PhysicalFileTable.State.ReleaseGeneration) this connector's
     // read-ahead is coherent with. Set wherever the reader's buffer is known to agree with the
@@ -187,98 +181,26 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <inheritdoc/>  (a sequential REWRITE replaces the record obtained by the last successful READ, §2023:14.9.35)
     protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents) => SequentialMutationTarget;
 
-    /// <inheritdoc/>
-    public override string LastWrittenRecordId => _writeOrdinal > 0
-        ? _writeOrdinal.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
-
-    /// <summary>The RELEASE of a logical record to the operating environment (ISO §2023:14.9.51.4 GR12,
-    /// <i>"The successful execution of a WRITE statement releases a logical record to the operating
-    /// environment"</i>) and the one place a sequential release happens. Every successful WRITE arm ends here.
-    /// <para>For a §2023:9.1.15 participant the release is literal: the writer is flushed, so the record is IN the
-    /// physical file before the WRITE statement returns. It has to be. The physical file is the medium two
-    /// sharing connectors share (the keyed organizations share an in-memory store instead), so a record still
-    /// sitting in this connector's buffer is a record the other connector cannot see, cannot count, and (with
-    /// <see cref="SharedAppendStream"/> positioning each write at the end as it stands) would be written
-    /// straight over. The ordinal is minted from the same shared state, so it names the record's real place in
-    /// the file (§2023:9.1.16: <i>"While locked by a given file connector, a record is not accessible to another
-    /// file connector"</i>, the lock is only as good as the identity).</para>
-    /// <para>A connector whose file lock admits no other connector at all (<c>SHARING WITH NO OTHER</c>: Table
-    /// 19 refuses every opener) fills its input-output areas and flushes at CLOSE: nothing can
-    /// observe the record, and a flush per record is a syscall per record for an answer nobody reads. A
-    /// <c>SHARING WITH READ ONLY</c> writer is not that connector: §2023:9.1.15 GR2 admits the INPUT
-    /// connector beside it, whose READ selects <i>"the first existing record in the physical file"</i> (§2023:14.9.30.4
-    /// GR21), and GR12's record was released to the operating environment at the WRITE, so it is in the physical
-    /// file before the statement returns. A flush owed only to an ALL OTHER writer would let the reader meet AT END
-    /// ('10') on a file whose writer had answered '00' for every record still in the 4,096-byte area: the
-    /// RELATIVE organization, which writes at every statement, answers the same program the other way.</para>
-    /// <para>The two halves have different antecedents, so they are separate statements. The
-    /// flush is owed whenever any other connector may be on the physical file, a reader or a writer
-    /// (<see cref="HostFile.AdmitsAnotherRunUnit"/>: every mode but <c>NO OTHER</c>). The ordinal is counted
-    /// off the medium only where another writer may be on it (<c>SHARING WITH ALL OTHER</c> is the only mode Table 19
-    /// admits a writing sibling beside) and a connector that is the only writer mints it. The ordinal is the §2023:9.1.16 record-lock identity, and a connector
-    /// that cannot SET record locks has none to identify (<c>ConnectorShare.RecordLocksSetUnder</c>): a
-    /// SHARING clause or an OPEN SHARING phrase without a LOCK MODE clause sets none (§2023:12.4.5.9.4 GR1 a), b) 1.), and
-    /// GR3 voids the LOCK MODE clause under SHARING WITH NO OTHER. §2023:12.4.5.9.4 GR1b.2) leaves the no-clause case to the implementor (<i>"the type of record locking for that opening … is
-    /// defined by the implementor … or specify that the default is no record locking"</i>) and this compiler's
-    /// determination is no record locking (<see cref="FileLockMode.None"/>), so the ordinal is minted only
-    /// where the physical file's shared state exists to mint it from. Gating the flush on the ordinal's
-    /// antecedent would leave
-    /// a clause-less pair sharing a physical file writing through two buffers, where a mid-record flush of one
-    /// buffer can split a record around the other's.</para>
-    /// <para>Where another writer may be on the file, the ordinal is counted off the medium, not minted.
-    /// The mint is one run unit's: a writer in another run unit appends records this run unit
-    /// never counted, so after its first append the minted ordinal names a different record than every other run
-    /// unit's READ calls by that number, and a record lock published under it (§2023:9.1.16, <i>"in the same or a
-    /// different run unit"</i>) would guard the wrong record. A connector whose file lock admits another writer
-    /// has just flushed, so the record's place is known exactly
-    /// (<see cref="SharedAppendStream.ReleaseStart"/>): its ordinal is one more than the records that start before
-    /// it (<see cref="PhysicalOrdinalOfRelease"/>). A connector whose lock admits no other writer is the only
-    /// writer there is, so the mint and the medium agree and the mint costs nothing. On a print stream the
-    /// release's first byte may be a travel or a top margin rather than the record (a LINAGE or ADVANCING file),
-    /// and an ordinal of a print line is no record identity in either arm.</para></summary>
+    /// <summary>The RELEASE of a logical record to the operating environment (§2023:14.9.51.4 GR12, <i>"The successful execution of a WRITE statement releases a logical record to the
+    /// operating environment"</i>), the end of every successful WRITE.
+    /// <para>Where another connector may be on the file, a reader or a writer (§2023:9.1.15 GR2, GR3), the record is in the file before the WRITE returns: its READ selects <i>"the first
+    /// existing record in the physical file"</i> (§2023:14.9.30.4 GR21). Where none may be, nobody can observe the record, and it waits in the input-output areas with the others until they
+    /// are full, the CLOSE, or a point where the run unit waits.</para></summary>
     private void ReleaseRecord()
     {
-        bool anotherWriter = HostFile.AdmitsAnotherWriter(HostShare);
-        bool released = OtherConnectorsMayShare;   // a reader or a writer may be open beside this one
-        bool unsentKeeps = anotherWriter && !CommitControlled;   // what stays in the areas keeps a transaction from the end of the file, or may not stay
-        if (released || unsentKeeps && !TakeUnsent()) _writer!.Flush();   // GR12: released, not merely buffered
-        else _writer!.EndRecord(mayBeSent: !_staysInTheAreas);   // whole: it leaves the areas with the records before it, never in part
-        GiveUnsentBack();
-        _lineEndedAhead = false;
-        _lineEndWritten = false;
-        if (released)
+        if (OtherConnectorsMayShare)
         {
-            NoteRelease();                         // …and now visible, so no sibling's read-ahead may hide it
+            _writer!.Flush();
+            NoteRelease();
         }
-        if (SharedPhysical is not { } shared) return;
-        // …and a writer the host denied READ (OpenWriter's write-only OUTPUT fallback) cannot count
-        // the medium: a count it could not make would refuse, AFTER the flush above, a record that is in the file.
-        _writeOrdinal = anotherWriter && released && FileLock!.CanRead
-            ? PhysicalOrdinalOfRelease((SharedAppendStream)_writer!.BaseStream)   // §2023:9.1.16 identity, off the medium
-            : ++shared.ReleasedOrdinal;                                           // …or the only writer's mint
+        else _writer!.EndRecord();
+        _lineEndedAhead = _lineEndWritten = false;
+        if (SharedPhysical is { } shared) shared.ReleasedOrdinal++;
     }
 
-    /// <summary>The records counted so far of the physical file a sharing writer appends to: the ones that START
-    /// before <see cref="_countedTo"/>, which is always a record boundary (the start of this connector's previous
-    /// release, or 0). Reset by every OPEN.</summary>
+    /// <summary>The records counted so far of the physical file a sharing writer adds to: those that start before <see cref="_countedTo"/>, which is a record boundary
+    /// (<see cref="NextRecordId"/>). Reset by every OPEN.</summary>
     private long _countedTo, _recordsBefore;
-
-    /// <summary>The ordinal of the record <paramref name="appended"/> has just released: one more than the records
-    /// that start before its first byte, counting only the bytes appended since the last release this connector
-    /// counted (by this connector, by its siblings, or by another run unit), one pass over each byte for the
-    /// life of the OPEN.</summary>
-    private long PhysicalOrdinalOfRelease(SharedAppendStream appended)
-    {
-        long start = appended.ReleaseStart;
-        appended.NextRelease();
-        // Every release writes at least its record's delimiter or frame head, so a release that reached no byte of
-        // the medium is a broken invariant; it is numbered after the records already counted and moves no checkpoint
-        // (a negative offset is not a record boundary to count from).
-        if (start < 0) return _recordsBefore + 1;
-        _recordsBefore += CountRecords(_countedTo, start);
-        _countedTo = start;
-        return _recordsBefore + 1;
-    }
 
     /// <summary>The one place a RELEASE that has reached the physical FILE is announced to the connectors
     /// reading it, the read-side half of the release rule, and it is one rule for both verbs
@@ -411,19 +333,18 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // so it has no records to read, and §2023:14.9.27.4 GR3's '37' is "insufficient authority … to open the file" for
         // the mode, the write this open asked for is the one the host grants. The connector then holds a write-only
         // handle: it cannot count records off the medium nor announce a presence the host refuses (EBADF is no
-        // conflict, OfdRegionLocks), so ReleaseRecord numbers its records by the run unit's mint. EXTEND does not
+        // conflict, OfdRegionLocks), so NextRecordId numbers its records by the run unit's mint. EXTEND does not
         // take this arm: it numbers the records already in the file, which it cannot do without reading them.
         catch (UnauthorizedAccessException) when (Modes.Mode is FileOpenMode.Output && access != FileLockPosture.AccessOf(Modes.Mode))
         {
             access = FileLockPosture.AccessOf(Modes.Mode);
             stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare);
         }
-        if (stream is SharedAppendStream shared) shared.HoldsApart = () => CommitControlled || _entry is { IsHeld: true } || _sendersMutex is { IsHeld: true };
         RecordWriter w;
         try
         {
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
-                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled, holdAtTheEnd: HoldToSendAtTheEnd);
+                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
         }
         catch
         {
@@ -431,7 +352,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             throw;
         }
         TakeRegions(HostFile.FileOf(stream));
-        if (CommitControlled) ClaimWhatTheTransactionHas();   // an OPEN OUTPUT has replaced the file by now
         return w;
     }
 
@@ -464,7 +384,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         {
             _regions = null;
             _regionsOn = null;
-            GiveUpEntryMutex();
         }
     }
 
@@ -479,7 +398,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <remarks>The sequential arm of the record-lock rule. §2023:9.1.16, <i>"While locked by a given file
     /// connector, a record is not accessible to another file connector in the same or a different run unit"</i>,
     /// is a rule of every organization, and a sequential record's lock identity is its ordinal, which every run
-    /// unit computes alike (<see cref="LastReadRecordId"/>; <see cref="ReleaseRecord"/> for a released one).</remarks>
+    /// unit computes alike (<see cref="LastReadRecordId"/>; <see cref="NextRecordId"/> for one a WRITE adds).</remarks>
     internal override RegionLocks? RecordLocks => _regions;
 
     /// <inheritdoc/>
@@ -522,8 +441,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// run unit holding the same physical file under §2023:9.1.15 sharing cannot refuse it either.</para>
     /// <para>one count, bounded: the records whose frames START in [<paramref name="from"/>,
     /// <paramref name="to"/>), <paramref name="from"/> being a record boundary. The whole file
-    /// (<c>0</c>, <see cref="long.MaxValue"/>) is the OPEN's count above; a sharing writer's release counts only the
-    /// bytes appended since its previous one (<see cref="PhysicalOrdinalOfRelease"/>), with the same framing, so
+    /// (<c>0</c>, <see cref="long.MaxValue"/>) is the OPEN's count above; a sharing writer that locks the record it adds counts only the
+    /// bytes added since its previous count (<see cref="NextRecordId"/>), with the same framing, so
     /// the two can never disagree about what a record is.</para>
     /// <para>The framing is the record form's (<see cref="RecordCodec.CountRecords"/>): a line sequential file counts
     /// its lines, a RECORD VARYING file walks its frames, a fixed-length one divides its length. <paramref name="indexWholeFile"/>
@@ -882,24 +801,16 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // §2023:9.1.16 record-lock identity: this connector has released nothing yet. The mint lives on the shared
         // physical-file state, and only the OUTPUT and EXTEND arms below touch it: INPUT and
         // I-O release no records through this connector and shall not disturb another connector's numbering.
-        _writeOrdinal = 0;
         _countedTo = 0;      // …and a sharing writer has counted nothing of the medium yet
         _recordsBefore = 0;
         // Table 18's "file is available" / "file is unavailable" axis. The base has already answered
         // §2023:14.9.27.4 GR3, so on every mode that consults this an Unauthorized probe has become '37' and can
         // never be read here as "unavailable".
         bool exists = presence is FilePresence.Present;
-        // A creation decided on an absent probe takes a handle that refuses a file made since: another run unit's
-        // OPEN OUTPUT takes no entry mutex, so a file can appear between the one presence probe and the handle, and a creation that
-        // replaced or adopted it would lose or journal as its own a file that is not this OPEN's. The refusal makes the OPEN again
+        // A creation decided on an absent probe takes a handle that refuses a file made since, so it never replaces one that is not this OPEN's; the OPEN is then made again
         // over the file that stands (FileConnector.Open). Not for an OUTPUT whose presence the host could not tell (Unauthorized, an
         // unlistable directory): the file may be there, and OUTPUT replaces it.
         bool absent = presence is FilePresence.Absent;
-        (_begunByOpen, _openChangedFile) = (null, false);
-        // Under COMMIT control an OPEN OUTPUT of an existing file captures it and a creation begins its transaction,
-        // under the entry mutex the entry step took, before the host
-        // truncates or creates anything.
-        if (CommitControlled) BeginCoveredOpen(mode, exists);
         {
             switch (mode)
             {
@@ -955,7 +866,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                     // What it seeds is the PHYSICAL FILE's mint, not a base of this connector's own: a second connector extending the same file measures the same physical file and
                     // writes the same number, and from then on the two share one ascending sequence. A file
                     // that is not there holds no records, so the mint is 0. A connector whose file lock admits
-                    // another writer counts its ordinals off the medium instead (PhysicalOrdinalOfRelease), and every writer Table 19 admits beside it does the same, so no
+                    // another writer counts its ordinals off the medium instead (NextRecordId), and every writer Table 19 admits beside it does the same, so no
                     // mint is read and none is measured.
                     if (SharedPhysical is { } extShared && !HostFile.AdmitsAnotherWriter(HostShare))
                         extShared.ReleasedOrdinal = exists ? CountRecords(0, long.MaxValue) : 0;
@@ -1010,11 +921,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// refusal while a REVERSED open counts the records, say) reaches this.</remarks>
     protected override void AbandonOpen()
     {
-        lock (_statement) AbandonTheOpen();
-    }
-
-    private void AbandonTheOpen()
-    {
         // Both handles go whatever either disposal throws: a writer whose final flush is refused would otherwise
         // leave the reader held, a file lock no COBOL statement can remove (the reason for this
         // member), and FileConnector.Open reports the refusal as nothing more than the OPEN's own status. The region
@@ -1033,9 +939,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             {
                 _reader = null;
                 _writer = null;
-                // The journal this OPEN began goes with its handle when the OPEN did not affect the file (§2023:14.9.27.4 GR25): a refused creation leaves no transaction, and a retried OPEN begins its own.
-                try { AbandonHeld(); }
-                finally { WithdrawWhatTheOpenBegan(); }
+                AbandonHeld();
             }
             return;
         }
@@ -1094,14 +998,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// CLOSE. The not-open guard lives on <see cref="FileConnector.Close"/>.</summary>
     protected override string CloseCore()
     {
-        lock (_statement) return CloseTheFile();
-    }
-
-    private string CloseTheFile()
-    {
         try
         {
-            using var hold = HoldToSend();
             // An unterminated line (an AFTER write's record) is ended here; a line some travel already ended
             // gets nothing.
             if (_device != DeviceLine.Fresh)
@@ -1326,12 +1224,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
-        lock (_statement)
-        {
-            _deviceBefore = _device;
-            try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
-            catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30'
-        }
+        _deviceBefore = _device;
+        try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30'
     }
 
     /// <summary>A WRITE the host refused: the record is withdrawn from the input-output areas, the records before it, whose WRITE was
@@ -1340,7 +1235,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         string status = StatusOfRefusedWrite(refused);
         if (_writer is null || !_writer.Withdraw()) return status;
-        GiveUnsentBack();
         _device = _deviceBefore;
         if (_lineEndWritten) (_lineEndOwed, _lineEndWritten) = (true, false);
         return status;
@@ -1377,8 +1271,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // sequential file's AFTER write. A line sequential file takes the same path.
         if (SupportsVerticalPositioning(page))
             return WriteAdvancingRecord(image, length, 1, before: false, page, national, extents);
-        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: false) is { } refused) return refused;
-        using var releaseStep = appendStep;   // an uncovered sharing writer's entry mutex, held through the release (UncoveredChangeGuard)
+        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var recordHeld, advancesPage: false) is { } refused) return refused;
+        using var held = recordHeld;
         using var end = EndTheLineTheFileEndsIn();
         // A LINE SEQUENTIAL record goes out as its characters alone: a line is plain text (§2023:12.4.5.10.3 GR2), so
         // `extents` has nowhere to live and is deliberately not consulted by either line arm below, the READ splits
@@ -1407,12 +1301,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// the statement-level refusals first, then the record's translation and its length, the size rule ahead of the content
     /// rules, and the lock request last. Every refusal has set <see cref="FileConnector.Status"/> and is
     /// returned; <see langword="null"/> admits the record at <paramref name="len"/> bytes, with
-    /// <paramref name="releaseStep"/> the journal's append step the caller holds through the release.</summary>
+    /// <paramref name="recordHeld"/> what the caller holds through the release, or null (<see cref="HoldTheRecord"/>).</summary>
     private string? AdmitWrite(ref string image, ref int length, ref bool national, ref RecordExtents? extents, out int len,
-        out IDisposable? releaseStep, bool advancesPage)
+        out IDisposable? recordHeld, bool advancesPage)
     {
         len = 0;
-        releaseStep = null;
+        recordHeld = null;
         Linage.ClearEndOfPage();   // an end-of-page condition is the CURRENT write's or none (§2023:14.9.51.4 GR27)
         if (WriteOpenModeGuard(sequentialAccess: true) is { } notOpen) return Status = notOpen;   // §2023:9.1.13.1, then '48' §2023:9.1.13.7 8) a)
         if (_writer is null) return Status = FileStatusCode.WriteNotOpenForOutput;
@@ -1446,82 +1340,64 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (!_lineSequential && RecordDataHasCharacterWithoutByteImage(image.AsSpan(0, Math.Min(image.Length, len)), national))
             return Status = FileStatusCode.CharacterWithoutByteImage;   // '91' §2023:9.1.13.11 (DOC-A.1-110)
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53': the lock request is the last check
-        // '51': another transaction holds the end of the file (the print stream is covered too), or another file
-        // connector holds the record's lock
-        _recordBytes = image.Length;
-        if (EnterChange(_append ??= JournalAppend, _nextRecordId ??= NextRecordId, out releaseStep) is { } held) return Status = held;
-        return null;
+        return HoldTheRecord(_nextRecordId ??= NextRecordId, isAdded: true, out recordHeld) is { } locked ? Status = locked : null;
     }
 
-    /// <summary>The journal's step of a change (<see cref="JournalAppend"/>, <see cref="JournalTestOfRecord"/>): the status that refuses it, or null
-    /// with what the change holds until its record is released.</summary>
-    private delegate string? ChangeStep(out IDisposable? release);
-
-    /// <summary>A WRITE's <see cref="JournalAppend"/> and <see cref="NextRecordId"/>, made once.</summary>
-    private ChangeStep? _append;
-
+    /// <summary>A WRITE's <see cref="NextRecordId"/>, made once.</summary>
     private Func<string>? _nextRecordId;
 
-    /// <summary>The step of a change and, under it, the hold on the record it changes (<see cref="FileConnector.RecordHold"/>), one way for
-    /// WRITE and REWRITE. The step keeps every other run unit's sharing writer out until the release, so the place of a record a
-    /// WRITE appends is known before the record is there, and two writers of one record wait for each other and do not refuse each
-    /// other. A refused hold gives the step back before its RETRY waits: the record's holder may need the entry mutex to go on, so nobody waits for a record with the mutex
-    /// in hand (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.15, rule 7).
-    /// <para><paramref name="heldMeanwhile"/> asks again, with the record held, whether another transaction changed it since the step's test: it is
-    /// needed where the step keeps nothing (a covered REWRITE), and from here on no one else can change the record before its image is journaled.</para>
-    /// <para>A WRITE names a record that is not there yet, and nobody asks for the lock of such a record, or whether it is locked
-    /// (<see cref="ReadHoldingsGate"/>), so nothing refuses the hold on it.</para></summary>
-    private string? EnterChange(ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile = null)
+    /// <summary>The hold on the record that a statement changes (<see cref="FileConnector.RecordHold"/>), the last step before the change, one way for WRITE and REWRITE:
+    /// <paramref name="held"/> is given back when the change is in the file. A record that is added (<paramref name="isAdded"/>) has the place at the end of the file, so the end is held with it, and
+    /// no other writer takes the place meanwhile. What is held goes back before a RETRY waits. Null, or the status of the conflict (§2023:9.1.13.8 GR1). A statement that holds no record
+    /// asks for nothing here.
+    /// <para>A record that is not there yet is never locked: a READ asks for the lock of a record only when it is there (<see cref="RecordIsThere"/>).</para></summary>
+    private string? HoldTheRecord(Func<string> recordId, bool isAdded, out IDisposable? held)
     {
-        // A statement that holds no record allocates nothing here: the attempts of one that does are a method of their own.
-        return RecordHold is { } hold ? EnterHolding(hold, enter, recordId, out releaseStep, heldMeanwhile) : enter(out releaseStep);
+        held = null;
+        return RecordHold is { } hold ? HoldTheRecord(hold, recordId, isAdded, out held) : null;
     }
 
-    private string? EnterHolding(IRecordHold hold, ChangeStep enter, Func<string> recordId, out IDisposable? releaseStep, Func<RetryAttempt?>? heldMeanwhile)
+    private string? HoldTheRecord(IRecordHold hold, Func<string> recordId, bool isAdded, out IDisposable? held)
     {
-        string? refused = null;
         IDisposable? kept = null;
         string status = RetryDiscipline.RetryLoop(() =>
         {
-            if ((refused = enter(out var step)) is not null) return RetryAttempt.InRunUnit(FileStatusCode.Success);   // its RETRY is spent
-            bool taken = false;
+            IDisposable? end = isAdded && _writer!.BaseStream is SharedAppendStream shared ? shared.HoldTheEnd() : null;
             try
             {
                 var answer = hold.Attempt(recordId());
-                taken = answer.Status == FileStatusCode.Success;
-                if (taken && heldMeanwhile?.Invoke() is { } conflict)
-                {
-                    taken = false;
-                    hold.Dispose();
-                    return conflict;
-                }
+                if (answer.Status == FileStatusCode.Success) (kept, end) = (new HeldRecord(hold, end), null);
                 return answer;
             }
-            finally { if (taken) kept = new HeldChange(hold, step); else step?.Dispose(); }
+            finally { end?.Dispose(); }
         }, StatementRetry.Kind, StatementRetry.Amount, waiter: this);
-        releaseStep = kept;
-        return refused ?? (status == FileStatusCode.Success ? null : status);
+        held = kept;
+        return status == FileStatusCode.Success ? null : status;
     }
 
-    /// <summary>A change under its step with its record held: the record goes back before the step, so the next writer the step lets
-    /// in does not meet this statement's hold.</summary>
-    private sealed class HeldChange(IRecordHold hold, IDisposable? step) : IDisposable
+    /// <summary>A record held for a change, and the end of the file when the record is added there.</summary>
+    private sealed class HeldRecord(IRecordHold hold, IDisposable? end) : IDisposable
     {
         public void Dispose()
         {
             try { hold.ChangeMade(); }
-            finally { step?.Dispose(); }
+            finally { end?.Dispose(); }
         }
     }
 
-    /// <summary>The §2023:9.1.16 identity of the record the WRITE in its append step will release: the ordinal
-    /// <see cref="ReleaseRecord"/> will give it, from the same count.</summary>
-    private string NextRecordId()
+    /// <summary>The §2023:9.1.16 identity of the record that the WRITE in progress adds, asked with the end of the file held: one more than the records that are there. Beside a writer of
+    /// another run unit they are counted on the medium, from where the last count ended; a connector that is the only writer has their number from the run unit's count
+    /// (<see cref="PhysicalFileTable.State.ReleasedOrdinal"/>), and so has one whose handle the host lets write only.</summary>
+    internal string NextRecordId()
     {
         if (SharedPhysical is not { } shared) return "";
-        long ordinal = HostFile.AdmitsAnotherWriter(HostShare) && OtherConnectorsMayShare && FileLock is { CanRead: true } file
-            ? _recordsBefore + CountRecords(_countedTo, file.Length) + 1
-            : shared.ReleasedOrdinal + 1;
+        long ordinal = shared.ReleasedOrdinal + 1;
+        if (HostFile.AdmitsAnotherWriter(HostShare) && FileLock is { CanRead: true } file)
+        {
+            long end = file.Length, added = CountRecords(_countedTo, end);
+            ordinal = _recordsBefore + added + 1;
+            if (!_lineSequential || !WithCountingStream(EndsInAnOpenLine)) (_countedTo, _recordsBefore) = (end, _recordsBefore + added);
+        }
         return ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
@@ -1542,23 +1418,22 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// §2023:14.9.51.4 GR18 the first record written its successor, so without the delimiter two records would become one. Written by
     /// the first WRITE and not by the OPEN: an OPEN EXTEND and CLOSE leave the file as it was.</summary>
     /// <returns>Beside another writer, the hold of the end of the file under which the question was asked: the caller keeps it until its record is written, so that no line is left
-    /// open there meanwhile. Else null.</returns>
-    private IDisposable? EndTheLineTheFileEndsIn()
+    /// open there meanwhile.</returns>
+    private SharedAppendStream.EndHeld EndTheLineTheFileEndsIn()
     {
         if (!HostFile.AdmitsAnotherWriter(HostShare))
         {
-            if (!_lineEndOwed) return null;
+            if (!_lineEndOwed) return default;
             _writer!.Write(_lineEnd);
             (_lineEndOwed, _lineEndWritten) = (false, true);
-            return null;
+            return default;
         }
-        if (!_lineSequential || _staysInTheAreas) return null;
-        var shared = (SharedAppendStream)_writer!.BaseStream;
-        var end = shared.HoldTheEnd();
+        bool owed = _lineEndOwed;
+        if (!_lineSequential || !owed && !_writer!.IsEmpty) return default;
+        var end = ((SharedAppendStream)_writer!.BaseStream).HoldTheEnd();
         try
         {
-            bool owed = _lineEndOwed;
-            if (!owed && (!_writer.IsEmpty || EndIsMine)) return end;
+            if (!owed && EndIsMine) return end;
             _lineEndOwed = false;
             if (DeviceOnOpenLine) (_device, _lineEndedAhead) = (DeviceLine.Fresh, true);   // the record that followed the line this connector left open has ended it
             if (!WithCountingStream(EndsInAnOpenLine)) return end;   // another connector's WRITE ended it since the OPEN
@@ -1567,7 +1442,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             _writer.Flush();
             _lineEndWritten = false;
             _lineEndedAhead = !owed;
-            shared.NextRelease();   // the record's place is counted from its own first byte (PhysicalOrdinalOfRelease), which the delimiter is not
             return end;
         }
         catch
@@ -1576,6 +1450,24 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             throw;
         }
     }
+
+    /// <summary>A CLOSE ends the line that this connector left open, unless the connector whose record followed it has ended it already (<see cref="EndTheLineTheFileEndsIn"/>): a line end
+    /// behind that record would be a line of its own.</summary>
+    private void EndTheOpenLine(RecordWriter writer)
+    {
+        if (!HostFile.AdmitsAnotherWriter(HostShare) || !writer.IsEmpty)   // what waits in the areas ends with the open line
+        {
+            writer.Write(_lineEnd);
+            return;
+        }
+        using var end = ((SharedAppendStream)writer.BaseStream).HoldTheEnd();
+        if (!EndIsMine) return;
+        writer.Write(_lineEnd);
+        writer.Flush();
+    }
+
+    /// <summary>Whether the file ends where this connector's last release ended, so that the line it left open is the file's last.</summary>
+    private bool EndIsMine => HostFile.FileOf(_writer!.BaseStream) is { } file && (!file.CanSeek || file.Length == file.Position);
 
     /// <summary>Whether the last byte of <paramref name="file"/> is part of a line: neither a delimiter's nor, on a file with print
     /// controls, the form feed an ADVANCING PAGE left the device after.</summary>
@@ -1634,12 +1526,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     public string WriteAdvancing(string image, int lines, bool before, Func<LinagePage>? page, int length = -1, bool nationalRecord = false,
         RecordExtents? extents = null)
     {
-        lock (_statement)
-        {
-            _deviceBefore = _device;
-            try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
-            catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
-        }
+        _deviceBefore = _device;
+        try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
     }
 
     /// <summary>Write a print line of a report as a record on a line of its own, after <paramref name="blankLines"/> records that
@@ -1648,16 +1537,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// and a device at the start of a line needs none. One write: the records are released, or refused, together.</summary>
     internal string WriteReportLine(string line, int blankLines, string blankLine)
     {
-        lock (_statement)
+        _deviceBefore = _device;
+        try
         {
-            _deviceBefore = _device;
-            try
-            {
-                return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
-                    extents: null, blankLines, blankLine), records: blankLines + 1);
-            }
-            catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
+            return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
+                extents: null, blankLines, blankLine), records: blankLines + 1);
         }
+        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
     }
 
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch, and the one
@@ -1667,8 +1553,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private string WriteAdvancingRecord(string image, int length, int lines, bool before, Func<LinagePage>? page, bool national,
         RecordExtents? extents, int blankLines = 0, string blankLine = "")
     {
-        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: lines < 0 && page is not null) is { } refused) return refused;
-        using var releaseStep = appendStep;   // as WriteRecord
+        if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var recordHeld, advancesPage: lines < 0 && page is not null) is { } refused) return refused;
+        using var held = recordHeld;
         using var end = EndTheLineTheFileEndsIn();
         _printControl = true;
         // The record's form on the medium, by the stream's shape (docs/conformance DOC-A.1-146 (c′)).
@@ -1853,7 +1739,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } guard) return ReadUnsuccessful(guard);   // '47'/'46'/'10': FileConnector
         if (_reader is null) return ReadUnsuccessful(FileStatusCode.ReadNotOpenForInput);   // '47'
-        MetAHeldRecord = false;
+        MetAnUnaskedRecord = false;
         var before = new ReadIndicator(_codec.ReadPosition, _readOrdinal, _startEstablished);
 
         // §2023:14.9.30.4 GR21, "When the file is a sequential file": the direction selects the record NUMBER, so a
@@ -1891,8 +1777,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about that text, not the record area's
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
-            else if (NextFrameNotHeld(out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
-            else return MetAHeldRecord ? HeldByATransaction(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
+            else if (NextAskedFrame(out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
+            else return MetAnUnaskedRecord ? AskFirst(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
             // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
             // integer-3 exceeds every description, which sizes the file's records (RecordArea.RecordMax).
@@ -1935,7 +1821,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > Area.Width ? delivered : image, Area.National && Format is null);
             }
         }
-        else if (NextFrameNotHeld(out RecordExtents? extents) is { } physicalRecord)
+        else if (NextAskedFrame(out RecordExtents? extents) is { } physicalRecord)
         {
             // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3). The RECORD clause bounds the record on the medium
             // (§2023:14.9.51.4 GR14), so a longer one is truncated on the right (GR14) before its items are restored.
@@ -1955,12 +1841,56 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // OPEN.
             shortLong = Area.RecordLengthConflicts(physicalRecord.Length);
         }
-        else return MetAHeldRecord ? HeldByATransaction(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
+        else return MetAnUnaskedRecord ? AskFirst(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
         _readOrdinal++;   // the record just made available is ordinal N+1 (§2023:9.1.16 lock identity)
         ReadSucceeded(lineBadChar ? FileStatusCode.LineRecordInvalidCharRead   // '09' §2023:14.9.30.4 GR16: stated after GR15, so it wins over '06'
             : lineTooLong ? FileStatusCode.LineRecordTooLong
             : shortLong ? FileStatusCode.RecordLengthShortLong : FileStatusCode.Success);
         return true;
+    }
+
+    /// <summary>Whether the record a READ would make available is there, asked before its lock is: a record that is not there has none (§2023:9.1.16 locks records), and a READ at the end of
+    /// the file that locked one would refuse the WRITE that brings it. A host that does not say leaves the answer to the retrieval.</summary>
+    internal bool RecordIsThere(bool previous)
+    {
+        try
+        {
+            long start = _codec.ReadPosition;
+            if (MovesBackward(previous) && !(TargetReadOrdinal(previous) is > 0 and var ordinal && _reader is { BaseStream: { CanSeek: true } stream }
+                && _codec.TryStartOf(stream, ordinal, out start))) return false;
+            // In every record form any byte behind the last record is part of one. The unread rest of a line is part of a record that is there, and a device that has no length
+            // (a FIFO) is asked by reading it.
+            return _codec is LineRecordCodec { Remainder: not null } || _reader?.BaseStream is not { CanSeek: true } data || start < data.Length;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    /// <summary>The READ in progress found no record there (<see cref="RecordIsThere"/>) and asked for no lock.</summary>
+    internal bool NoRecordWasThere { private get; set; }
+
+    /// <summary>The last READ step met a record that has come since <see cref="NoRecordWasThere"/>, and made it not available: the statement runs again and asks for its lock.</summary>
+    internal bool MetAnUnaskedRecord { get; private set; }
+
+    /// <summary>The next physical record as the READ may make it available.</summary>
+    private string? NextAskedFrame(out RecordExtents? extents)
+    {
+        string? frame = NextFrame(out _, out extents);
+        if (frame is null || !NoRecordWasThere) return frame;
+        MetAnUnaskedRecord = true;
+        extents = null;
+        return null;
+    }
+
+    /// <summary>The file position indicator a READ found: the next record's place, the ordinal before it and whether a START set it.</summary>
+    private readonly record struct ReadIndicator(long Position, long Ordinal, bool StartEstablished);
+
+    /// <summary>The end of a READ step that met a record without having asked for its lock (<see cref="MetAnUnaskedRecord"/>): the file position indicator is as the READ found it.</summary>
+    private bool AskFirst(ReadIndicator before)
+    {
+        SeekToRecord(before.Position, before.Ordinal);
+        _startEstablished = before.StartEstablished;
+        Status = FileStatusCode.RecordLocked;
+        return false;
     }
 
     /// <summary>Position the reader at the first character of record <paramref name="ordinal"/> (1-based) so the
@@ -2239,16 +2169,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // `content` is the record's data in the NATIVE character set, and what goes on the medium is the file's
         // coded character set. Being the one in-place overwrite makes this the one place either arm converts.
         byte[] bytes = FileCharacterSet.Medium.GetBytes(MediumData(content, national));
-        // '51' when another transaction holds the record, or another connector locked it after the statement's own test:
-        // the record is held from here through the release, and an uncovered sharing writer's entry mutex too (UncoveredChangeGuard).
-        if (EnterChange((out IDisposable? step) => JournalTestOfRecord(anchor, out step), () => LastReadRecordId, out var imageStep, () => RecordHeldMeanwhile(anchor)) is { } held)
-            return Status = held;
-        using var releaseStep = imageStep;
-        JournalImage(stream, anchor, framing.Length + bytes.Length);   // Journaled, and synced, before the overwrite
+        if (HoldTheRecord(() => LastReadRecordId, isAdded: false, out var recordHeld) is { } locked) return Status = locked;   // '51': another connector locked it after the statement's own test
+        using var held = recordHeld;
+        byte[] whole = framing.Length == 0 ? bytes : [.. framing, .. bytes];   // one write: a reader beside this connector never meets a part of it
         long resume = stream.Position;
         stream.Seek(anchor, SeekOrigin.Begin);
-        stream.Write(framing);
-        stream.Write(bytes, 0, bytes.Length);
+        stream.Write(whole, 0, whole.Length);
         stream.Flush();                 // §2023:14.9.35.4 GR4: released to the operating environment
         stream.Seek(resume, SeekOrigin.Begin);
         NoteRelease();                  // …and announced, so no sibling reader serves the superseded image

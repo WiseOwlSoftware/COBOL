@@ -1130,40 +1130,37 @@ internal abstract class FileConnector
     {
         again = OpenAgain.No;
         if (Modes.Transition(FileOperation.Open) is { } alreadyOpen) return Status = PermanentErrorReplay() ?? alreadyOpen;   // §2023:9.1.13.1 before '41'
-        // The entry step runs before the presence probe: settling a dead
-        // run unit's transaction can create or remove the physical file (a creation rolled back removes it, a DELETE FILE rolled
-        // back restores it), so the presence every rule below reads is the presence after it. An entry refused by a live
-        // transaction's holdings is §2023:9.1.13.9 GR1's '61', with the file unaffected (§2023:14.9.27.4 GR25).
-        string? entered;
-        try { entered = EnterPhysicalFile(mode); }
-        // The settle's writable handle (or the lock directory) refused for the authority this process lacks: §2023:9.1.13.6 GR6b's '37',
-        // as the OPEN's own host open answers it below and as a keyed reader's settle does; any other host failure
-        // is item 1's '30'.
-        catch (UnauthorizedAccessException) { entered = FileStatusCode.PermissionDenied; }
-        catch (IOException) { entered = FileStatusCode.PermanentError; }
-        if (entered is not null)
-        {
-            LeaveEntry();
-            return Status = entered;
-        }
+        if (EnterPhysicalFile() is { } refused) return Status = refused;
         try { return OpenOnceEntered(mode, ownedWritesAdmitted, out again); }
-        finally { LeaveEntry(); }
+        finally { OpenEnded(); }
     }
 
-    // ── Commit control: the run unit's transaction journals ──
+    /// <summary>The entry step (<see cref="PendingCommits"/>), before the presence probe: what a run unit that died left to do can create, fill or remove the physical file, so the presence
+    /// that every rule reads is the presence after it. One question for a file no transaction has been on. Null to go on; '61' (§2023:9.1.13.9 GR1), or '30' where the edition has no
+    /// sharing facility, while another program holds what is needed for it; '30' (§2023:9.1.13.6 GR1) when this process cannot finish a COMMIT that was decided. The file is unaffected
+    /// (§2023:14.9.27.4 GR25).</summary>
+    private string? EnterPhysicalFile() => HostPath.Length == 0 ? null : PendingCommits.Enter(Medium, HostPath) switch
+    {
+        PendingCommit.None => null,
+        PendingCommit.Held when SharingFacilityInEffect => FileStatusCode.FileSharingConflict,
+        _ => FileStatusCode.PermanentError,
+    };
+
+    /// <summary>The OPEN has ended, successfully or not.</summary>
+    private protected virtual void OpenEnded() { }
+
+    // ── Commit control ──
 
     /// <summary>Whether an active APPLY COMMIT clause names this connector (§2023:12.4.6.3.4; set by
-    /// <c>TransactionCoordinator.RegisterCommitControl</c>, cleared by <c>ReleaseCommitControl</c>). A keyed connector's WRITE, REWRITE and
-    /// DELETE then keep the record's before-image in the run unit's transaction in the file; a sequential connector's
-    /// changes are its run unit's transaction journal; and the verbs that replace or remove the whole physical file of
-    /// either organization (an OPEN OUTPUT of an existing file, a DELETE FILE) and a creation are journaled there too.</summary>
+    /// <c>TransactionCoordinator.RegisterCommitControl</c>, cleared by <c>ReleaseCommitControl</c>). A relative or indexed file keeps the changes of a WRITE, REWRITE and
+    /// DELETE in its own pages. The changes to a plain file, and those that replace, create or remove a file of any organization, wait in <see cref="Changes"/>.</summary>
     internal bool CommitControlled { get; set; }
 
-    /// <summary>The run unit's transaction journals and host medium (<see cref="FileRegistry"/>'s, given at registration).</summary>
-    internal FileJournals Transactions { get; init; } = FileJournals.Standalone();
+    /// <summary>The run unit's changes to its files (<see cref="FileRegistry"/>'s, given at registration).</summary>
+    internal RunUnitChanges RunUnitChanges { get; init; } = RunUnitChanges.Standalone();
 
-    /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every handle the journal opens is the medium's.</summary>
-    private protected IHostMedium Medium => Transactions.Medium;
+    /// <summary>The run unit's host medium (<see cref="IHostMedium"/>).</summary>
+    private protected IHostMedium Medium => RunUnitChanges.Medium;
 
     // ── The open state a ROLLBACK restores ──
 
@@ -1246,67 +1243,8 @@ internal abstract class FileConnector
 
     private bool _outsideTheProgram;
 
-    /// <summary>The run unit's open transaction journal on this connector's physical file, while it is under commit control.</summary>
-    private protected FileJournal? Journal => CommitControlled ? Transactions.Of(HostPath) : null;
-
-    /// <summary>The entry mutex a covered OPEN holds from its entry step to its end (<see cref="EnterPhysicalFile"/>).</summary>
-    private protected EntryMutex? EntryMutex { get; private set; }
-
-    /// <summary>The run unit's transaction journal on the file, when this OPEN began it (a creation's START <c>A</c>, an OPEN OUTPUT's
-    /// capture), until the OPEN ends: an unsuccessful OPEN that did not affect the file withdraws it
-    /// (<see cref="WithdrawWhatTheOpenBegan"/>, §2023:14.9.27.4 GR25).</summary>
-    private protected FileJournal? _begunByOpen;
-
-    /// <summary>Whether this OPEN changed the physical file: its handle created it, or its creation or truncation replaced what it
-    /// held. An unsuccessful OPEN that did is not withdrawn: its journal stands, and item 8's ROLLBACK (§2023:14.6.13.1.3 GR8), the
-    /// statement's '30' being fatal) restores the file from it.</summary>
-    private protected bool _openChangedFile;
-
-    /// <summary>An unsuccessful OPEN withdraws the journal it began when it did not affect the FILE (§2023:14.9.27.4 GR25, <i>"If the
-    /// execution of the OPEN statement is unsuccessful, the file is not affected"</i>): no
-    /// transaction began on it, and a transaction that stood before the OPEN stands as it was. One rule in one place for both
-    /// organizations. Clears what the OPEN recorded of its journal.</summary>
-    private protected void WithdrawWhatTheOpenBegan()
-    {
-        if (_begunByOpen is { } begun && !_openChangedFile) Transactions.Withdraw(begun);
-        (_begunByOpen, _openChangedFile) = (null, false);
-    }
-
-    /// <summary>The entry step at every OPEN of a file of any organization,
-    /// run before the presence probe (<see cref="OpenOnce"/>): the lock directory is listed for transaction journals, a
-    /// live transaction's holdings refuse a writable OPEN ('61' to an OPEN OUTPUT while any lives, to any writable OPEN while a
-    /// replaced one lives) and a dead one is settled (rolled back, or retired) first, so a keyed file a dead run unit captured is
-    /// restored before the store's own dead-owner step reads it. A covered OPEN takes the entry mutex for it and keeps it through its
-    /// host open, creation or capture (<see cref="LeaveEntry"/> gives it back); an uncovered one pays one listing and takes the mutex
-    /// only to settle.
-    /// <para>An OPEN INPUT settles too, and refuses nothing (§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes
-    /// made since the previous commit or, if none, the beginning of the run unit are rolled back"</i>, and only then <i>"all file and
-    /// record locks are then released"</i>): once the dead run unit's locks are gone its change is not in the file, so a reader
-    /// that opens after the death never meets it. The settle writes through its own short-lived writable handle
-    /// (<see cref="FileJournal.AuxiliaryData"/>), never the reader's, so an INPUT connector can run it; a live transaction's
-    /// holdings are not the reader's OPEN to refuse (the Table 19 arbiter answers for the file lock, the READ's lock test for the
-    /// record). The keyed engine's own dead owners are <c>KeyedConnector.SettleDeadOwnersBeside</c>'s. A lock directory this process
-    /// may not list is the authority the OPEN lacks: '37' (§2023:9.1.13.6 GR6b): <i>"insufficient authority exists to access the
-    /// file"</i>), the file unaffected, never the '61' of a sharing conflict no holder is known to cause. Returns the failing I-O
-    /// status, or null to proceed.</para></summary>
-    private string? EnterPhysicalFile(FileOpenMode mode)
-    {
-        if (HostPath.Length == 0) return null;
-        bool reading = mode is FileOpenMode.Input;
-        // A file whose directory is not there has no lock directory beside it: nothing to settle and no one to exclude, and the
-        // OPEN's own creation answers for the directory (§2023:9.1.13.6 GR1), after what the CLOSE kept of another file has retired.
-        if (!reading && CommitControlled && HostFile.ContainingDirectoryExists(HostPath)) EntryMutex = Transactions.HoldEntryMutex(HostPath);
-        var holdings = FileJournal.Enter(Medium, HostPath, Journal?.Id, EntryMutex);
-        if (holdings.Unlistable) return FileStatusCode.PermissionDenied;
-        return reading ? null : holdings.RefusesOpen(exclusive: mode is FileOpenMode.Output);
-    }
-
-    /// <summary>The OPEN that <see cref="EnterPhysicalFile"/> entered has ended, successfully or not: the entry mutex given back.</summary>
-    private protected virtual void LeaveEntry()
-    {
-        EntryMutex?.Dispose();
-        EntryMutex = null;
-    }
+    /// <summary>What the run unit's transaction has changed on this connector's physical file, while it is under commit control; null when nothing.</summary>
+    private protected FileChanges? Changes => CommitControlled ? RunUnitChanges.Of(HostPath) : null;
 
     /// <summary>A DELETE FILE's GR15 question under commit control (<c>DeleteFileStatement.DeleteCovered</c>): is the file held by another
     /// handle than this connector's own? Asked once the kept handle is given back for the removal (<see cref="GiveBackForRemoval"/>),

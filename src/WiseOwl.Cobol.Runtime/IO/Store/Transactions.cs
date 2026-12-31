@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
+using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
@@ -86,6 +87,43 @@ internal static class TransactionKeys
     /// <summary>The UNDO tree a TRANSACTIONS value names.</summary>
     public static PagePointer PointerOf(ReadOnlySpan<byte> value) => PagePointer.Read(value);
 
+    /// <summary>State 1 is an open transaction's, which is never written.</summary>
+    private const byte PreparedState = 2;
+    private const int StateOffset = PagePointer.Bytes;
+    private const int CommitOffset = StateOffset + 1;
+    private const int IndexOffset = CommitOffset + 16;
+    private const int PathLengthOffset = IndexOffset + sizeof(int);
+    private const int PathOffset = PathLengthOffset + sizeof(ushort);
+
+    /// <summary>The TRANSACTIONS value of a transaction that is prepared to commit: the POINTER to its UNDO tree, the state (2), the 16 bytes
+    /// of the COMMIT's id, this file's number in the decide file (4), and the decide file's path with its length (2) in front. An open transaction's value is the pointer alone
+    /// (<see cref="Pointer"/>).</summary>
+    public static byte[] Prepared(PagePointer undo, PreparedCommit commit)
+    {
+        byte[] path = Encoding.UTF8.GetBytes(commit.DecidePath);
+        var bytes = new byte[PathOffset + path.Length];
+        undo.Write(bytes);
+        bytes[StateOffset] = PreparedState;
+        commit.Id.TryWriteBytes(bytes.AsSpan(CommitOffset), bigEndian: true, out _);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(IndexOffset), commit.Index);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(PathLengthOffset), checked((ushort)path.Length));
+        path.CopyTo(bytes, PathOffset);
+        return bytes;
+    }
+
+    /// <summary>What a TRANSACTIONS value says of a COMMIT: <paramref name="commit"/> is null for an open transaction. False for a value of a
+    /// form this build does not know, about which nothing may be done.</summary>
+    public static bool TryReadPrepared(ReadOnlySpan<byte> value, out PreparedCommit? commit)
+    {
+        commit = null;
+        if (value.Length == PagePointer.Bytes) return true;
+        if (value.Length < PathOffset || value[StateOffset] != PreparedState) return false;
+        if (value.Length != PathOffset + BinaryPrimitives.ReadUInt16LittleEndian(value[PathLengthOffset..])) return false;
+        commit = new(new Guid(value.Slice(CommitOffset, 16), bigEndian: true), Encoding.UTF8.GetString(value[PathOffset..]),
+            BinaryPrimitives.ReadInt32LittleEndian(value[IndexOffset..]));
+        return true;
+    }
+
     /// <summary>An UNDO value of a record holding: the before-image <paramref name="frame"/>, or the absent marker
     /// (null: the transaction created the record).</summary>
     public static byte[] BeforeImage(byte[]? frame)
@@ -99,6 +137,40 @@ internal static class TransactionKeys
 
     /// <summary>The before-image an UNDO value holds: the frame, or null for the absent marker.</summary>
     public static byte[]? ImageOf(byte[] value) => value.Length > 0 && value[0] == Present ? value[1..] : null;
+}
+
+/// <summary>The COMMIT over several files that a keyed store's transaction is prepared for (§2023:14.9.7.4 GR3): its id, the same in every
+/// file of the COMMIT, the absolute path of the decide file, which says how the COMMIT went, and this file's number in it.</summary>
+internal sealed record PreparedCommit(Guid Id, string DecidePath, int Index);
+
+/// <summary>What is known of a <see cref="PreparedCommit"/> whose run unit has died.</summary>
+internal enum CommitDecision
+{
+    /// <summary>The decide file says so: every file of the COMMIT is committed.</summary>
+    Committed,
+
+    /// <summary>The decide file is there and says nothing: the COMMIT was never decided, and no file of it is committed.</summary>
+    NotCommitted,
+
+    /// <summary>The decide file is not there or cannot be read. A volume that is not mounted looks like an empty directory, so its absence says
+    /// nothing, and nobody here can know.</summary>
+    Unknown,
+}
+
+/// <summary>The rewrite of a transaction's TRANSACTIONS entry that prepares it (<see cref="StorePromotion.Prepare"/>).</summary>
+internal sealed class TransactionPreparation(BTree transactions) : IStatementAddition
+{
+    public BTree[] Trees => [transactions];
+
+    public StoreStatus Flush(PageStatement statement)
+    {
+        var status = transactions.Flush(statement, out var root);
+        if (status == StoreStatus.Ok) statement.SetTransactionsRoot(root);
+        else Discard();
+        return status;
+    }
+
+    public void Discard() => transactions.Discard();
 }
 
 /// <summary>The order of the UNDO and HOLDINGS trees' keys: a

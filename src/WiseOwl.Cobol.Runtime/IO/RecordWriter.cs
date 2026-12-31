@@ -31,7 +31,6 @@ internal sealed class RecordWriter : IDisposable
     private readonly int _areas;
     private readonly bool _leaveOpen;
     private readonly bool _alone;
-    private readonly Func<IDisposable?> _holdAtTheEnd;
     private byte[] _buffer;
 
     /// <summary>The first byte not yet handed to the host; the end of the last whole record; the end of the bytes appended.</summary>
@@ -43,18 +42,14 @@ internal sealed class RecordWriter : IDisposable
     /// <param name="areaBytes">The size of the connector's input-output areas.</param>
     /// <param name="alone">No other writer can be on the file, so the end of the file is this writer's own.</param>
     /// <param name="leaveOpen">The stream outlives the writer (a CLOSE under commit control keeps the handle).</param>
-    /// <param name="holdAtTheEnd">Holds what the connector holds when it sends its areas (null: nothing), for <see cref="ReleaseAll"/>, on the thread that ends the
-    /// process.</param>
-    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen, Func<IDisposable?> holdAtTheEnd)
+    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen)
     {
         BaseStream = stream;
         _encoding = encoding;
         _areas = areaBytes;
         _alone = alone;
         _leaveOpen = leaveOpen;
-        _holdAtTheEnd = holdAtTheEnd;
         _buffer = new byte[areaBytes];
-        if (stream is SharedAppendStream shared) shared.OwesRecords = () => HasWholeRecords;
         Live.Add(this, null);
         UnwoundlessEnds.Watch();
     }
@@ -75,19 +70,10 @@ internal sealed class RecordWriter : IDisposable
     /// <inheritdoc cref="Write(ReadOnlySpan{char})"/>
     public void Write(char character) => Write(new ReadOnlySpan<char>(in character));
 
-    /// <summary>Whether a record of about <paramref name="bytes"/> bytes would send the areas to the host (<see cref="EndRecord"/>).</summary>
-    public bool WouldSend(int bytes) => (long)_end - _start + bytes >= _areas;
-
     /// <summary>Whether nothing waits in the areas.</summary>
     public bool IsEmpty
     {
         get { lock (_gate) return _end == _start; }
-    }
-
-    /// <summary>Whether a record whose WRITE was successful waits in the areas. The record of the WRITE in progress is not whole before it is sent.</summary>
-    private bool HasWholeRecords
-    {
-        get { lock (_gate) return _whole > _start; }
     }
 
     /// <summary>The process has been told to end (<see cref="ReleaseAll"/>). The run unit's thread executes statements until it does, and no other thread sends what they
@@ -97,24 +83,12 @@ internal sealed class RecordWriter : IDisposable
     private volatile bool _isEnding;
     private static volatile bool s_isEnding;
 
-    /// <summary>The record is whole: it may go out, and it does when the areas are full or the process is ending. Not <paramref name="mayBeSent"/>: it stays in them, and what is in
-    /// them goes out with the next record that may be sent.</summary>
-    public void EndRecord(bool mayBeSent = true)
+    /// <summary>The record is whole: it may go out, and it does when the areas are full or the process is ending.</summary>
+    public void EndRecord()
     {
         lock (_gate)
         {
-            if (IsEnding)
-            {
-                Send(_end);
-                _whole = _end;
-                Compact();
-                return;
-            }
-            if (!mayBeSent)
-            {
-                _whole = _end;
-                return;
-            }
+            if (IsEnding) Send(_end);
             if (_end - _start > _areas && _whole > _start) Send(_whole);   // the records before it, in one write
             if (_end - _start >= _areas) Send(_end);                       // a record as large as the areas, alone
             _whole = _end;
@@ -226,7 +200,7 @@ internal sealed class RecordWriter : IDisposable
         try
         {
             if (IsEmpty) return true;
-            using (_holdAtTheEnd()) return TrySendWholeRecords();
+            return TrySendWholeRecords();
         }
         finally { if (shared is not null) shared.IsEnding = false; }
     }

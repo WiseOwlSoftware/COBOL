@@ -36,7 +36,7 @@ internal static class DeadOwnerSettle
     /// mutex wait is the mutex's: a live writer's statement is one step and ends.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
     internal static void Settle(string hostPath, Func<KeyedStore> newStore, int cachePages, FixedFileAttributes declared,
-        IKeyOrder holdingsOrder, RestoringTreesFactory restoring)
+        IKeyOrder holdingsOrder, RestoringTreesFactory restoring, IHostMedium host)
     {
         var settling = StoreHandle.Take(hostPath, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling);
         StoreStatus status;
@@ -48,7 +48,7 @@ internal static class DeadOwnerSettle
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {
                 var settled = scratch.Open(writable: true, coherent: true, declared, holdingsOrder);
-                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring);
+                if (settled == StoreStatus.Ok) settled = scratch.RollBackDeadOwners(regions, restoring, host);
                 if (settled == StoreStatus.Ok && scratch.File is { Writable: true } file) settled = file.Close();
                 return settled;
             });
