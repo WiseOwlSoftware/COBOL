@@ -9,6 +9,7 @@
     "lists the forms (section 3.14)."
   ],
   "citation": "ISO §2023:4.2.2",
+  "no1985Reason": "No1985Warning",
   "doc": [
     "COBOL3147: a form of <see cref=\"RelaxedRules\"/> that the grammar does not read and <c>RelaxedTextReading</c> turns into the standard's.",
     "A rule the compiler checks after the parse keeps the code of its refusal in the mode, as a warning; these have a code of their own, because",

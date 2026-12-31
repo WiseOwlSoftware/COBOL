@@ -778,7 +778,8 @@ public static partial class DiagnosticCatalog
         "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message "
         + "names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement "
         + "lists the forms (section 3.14).",
-        "ISO §2023:4.2.2");
+        "ISO §2023:4.2.2",
+        No1985Rule: No1985Warning);
 
     /// <summary>COBOL3407: an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph has a separator period its general format does not
     /// print, either one that splits the paragraph between two entries or one that closes no entry.

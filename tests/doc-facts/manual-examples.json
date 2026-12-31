@@ -66,6 +66,21 @@
    ]
   },
   {
+   "section": "migrating.md#programs-written-for-gnucobol",
+   "files": [],
+   "programs": [
+    {
+     "file": "miggnu.cob",
+     "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TEST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 T PIC 9 OCCURS 3 VALUE 2.\n       01 N PIC 9(3).\n       PROCEDURE DIVISION.\n       MAIN.\n           COMPUTE N = T(1)+T(2).\n           DISPLAY\"N IS \"N.\n           STOP RUN.\n",
+     "edition": 2023,
+     "format": "fixed",
+     "expect": [
+      "COBOL2633"
+     ]
+    }
+   ]
+  },
+  {
    "section": "migrating.md#what-is-refused-and-what-to-write-instead",
    "files": [],
    "programs": [
@@ -561,6 +576,10 @@
   {
    "page": "migrating.md",
    "command": "cobol program.cob --std 85 --flag-extensions"
+  },
+  {
+   "page": "migrating.md",
+   "command": "cobol program.cob --compat gnucobol"
   },
   {
    "page": "separately-compiled-units.md",

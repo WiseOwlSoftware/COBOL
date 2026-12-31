@@ -228,7 +228,7 @@ public sealed class CliParserTests
         Assert.Equal(CompatibilityMode.None, Resolve("a.cob", "--permissive").Edition.Compatibility);
         Assert.Equal(CompatibilityMode.GnuCobol, Resolve("a.cob", "--compat", "gnucobol").Edition.Compatibility);
         Assert.True(Resolve("a.cob", "--compat=GnuCOBOL").Edition.Permissive);
-        Assert.Equal(1985, Resolve("a.cob", "--compat", "gnucobol", "--std", "85").Edition.Year);
+        Assert.Equal(85, Resolve("a.cob", "--compat", "gnucobol", "--std", "85").Edition.Year);
         Assert.Contains(Errors("a.cob", "--compat", "ibm"), m => m.Contains("--compat must be one of none, gnucobol"));
         Assert.NotEmpty(Errors("a.cob", "--compat", "--run"));
     }

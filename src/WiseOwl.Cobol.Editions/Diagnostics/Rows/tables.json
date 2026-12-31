@@ -247,6 +247,10 @@
       "reason": "ANSI X3.23-1985 names no source-file encoding and no byte-order mark: its character set is the implementor-defined representation of the COBOL character set, so the 1985 text has no rule of how source bytes are decoded."
     },
     {
+      "name": "No1985Warning",
+      "reason": "ANSI X3.23-1985 asks for no warning mechanism for violations of its formats and rules. The message names the 1985 rule the source breaks."
+    },
+    {
       "name": "NoScreenSectionIn1985",
       "reason": [
         "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to ",
