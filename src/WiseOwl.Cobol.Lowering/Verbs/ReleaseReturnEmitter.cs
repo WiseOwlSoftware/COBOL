@@ -10,8 +10,7 @@ using WiseOwl.Cobol.Runtime.Values.Numeric;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The RELEASE (ISO §2023:14.9.32) and RETURN (§2023:14.9.34) statements over the in-memory image store of the sort-merge file (<c>WiseOwl.Cobol.Runtime.IO.CobolSort</c>), as
-/// emit-tree nodes. The implicit RELEASE and RETURN of a USING or GIVING phrase ask the same two questions of the sort-merge record: <see cref="HoldsSlots"/> and
-/// <see cref="RecordRange"/>.</summary>
+/// emit-tree nodes. The implicit RELEASE and RETURN of a USING or GIVING phrase ask the same record range (<see cref="RecordRange"/>).</summary>
 internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter seqIo, MoveEmitter move, NumericStoreEmitter numericStore, IStatementSink statements, DebugTriggerEmitter debug)
 {
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -37,16 +36,10 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (rl.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // GR4 a): the bound implicit MOVE
         if (seqIo.Released.AreaCountTest(rl.File, rl.Record) is { } test) body.Add(test);
-        // a record holding managed slots (a message tag, object reference or pointer) has no character
-        // image that reads back, so it is sent as its one-way transfer image (the positions the keys are windows over, the
-        // slots' reserved placeholders in their places) beside its leaf vector, which carries the slots themselves.
-        bool carriesSlots = HoldsSlots(rl.Record.Item);
-        var sent = carriesSlots
-            ? RecordAreaImage.Undivided(b, Tree.Places.StorageImage(rl.Record, transfer: true))
-            : seqIo.Released.SentRecord(rl.File, rl.Record);   // The one record-area channel (D-WRT1)
+        // The one record-area channel (D-WRT1): a pointer or message-tag leaf is in the record as its token, as in a file's record (D-FRA).
+        var sent = seqIo.Released.SentRecord(rl.File, rl.Record);
         var statement = RuntimeRefs.CobolSort.ReleaseStatement;
         var types = statement.Definition.ParameterTypes;
-        var slots = carriesSlots ? Tree.Places.GroupLeaves(rl.Record) : b.Omitted(statement, 5);
         // §2023:13.18.43.4 GR14b / GR19 b): a size outside the record range is EC-SORT-MERGE-RELEASE and the RELEASE
         // is unsuccessful, the runtime's test, before the release; at COBOL-85 it is unsuccessful with
         // no checking to raise anything (§1985:VII.3.8.4 GR10, BoundRelease.RangeFailsStatement).
@@ -64,7 +57,7 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
             length = () => b.Convert(Tree.Places.LongOf(Tree.Places.CountRead(dep)), Int, ConversionKind.NumericNarrowUnchecked);
             size = b.New(RuntimeRefs.Nullable_1.New.On(Int), length());
         }
-        else if (!carriesSlots && SequentialIoEmitter.FloorLength(Tree, rl.File, rl.Record) is not null)
+        else if (SequentialIoEmitter.FloorLength(Tree, rl.File, rl.Record) is not null)
         {
             // At --std 85 a format 3 SD's record is released no shorter than x of §1985:XI.4.4.3 SR4f (FileModel.ReleaseFloor),
             // so every sort key the rule admitted is inside it; the record is the record area's, cut to that length like the DEPENDING arm's.
@@ -78,22 +71,14 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
             length = () => b.Constant(Int, -1);
             size = b.Omitted(statement, 4);
         }
-        var call = b.Call(statement, null, Key(rl.File), sent, b.Constant(Int, min), b.Constant(Int, max), size, slots,
-            rl.RangeFailsStatement ? b.Constant(types[6], true) : b.Omitted(statement, 6));
+        var call = b.Call(statement, null, Key(rl.File), sent, b.Constant(Int, min), b.Constant(Int, max), size,
+            rl.RangeFailsStatement ? b.Constant(types[5], true) : b.Omitted(statement, 5));
         if (released is null) { body.Add(b.Do(call)); return body.ToImmutable(); }
         // The statement's own success (it returns whether the record reached the sort file) gates the store.
         body.Add(b.If(call, b.Block(
             seqIo.Released.EmitReleasedRecordAlsoAvailable(rl.File, rl.Record, ReleasedRecordEmitter.ReleasedRecord(b, released, length())))));
         return body.ToImmutable();
     }
-
-    /// <summary>Does this SD record GROUP hold a managed-slot leaf (<see cref="SlotWindow.MembersOf"/>): the question that
-    /// sends a record through the store as its transfer image beside its leaf vector? Asked of the slot
-    /// leaves and never of <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>, so a group whose image reads back (such as through a message-tag
-    /// image) still carries its slots rather than lose them through a FromImage that skips
-    /// their positions. A variable-length group is no case: its
-    /// contiguous image holds each pointer as its token, which the record area reads back as it does from a file (D-FRA (iii)). An elementary pointer-class record is out of line and has no image at all (D-FRA), so it is no case.</summary>
-    public static bool HoldsSlots(DataItem record) => record.IsGroup && !RecordLayout.IsVariableLengthRecord(record) && SlotWindow.MembersOf(record).Any();
 
     /// <summary>The record range the EC-SORT-MERGE-RELEASE tests use: a variable-length
     /// sort-merge file's smallest and largest record (§2023:13.18.43.4 GR14 / GR19, integer-2..integer-3 or
@@ -122,11 +107,7 @@ internal sealed class ReleaseReturnEmitter(EmitContext ctx, SequentialIoEmitter 
         {
             var arm = ImmutableArray.CreateBuilder<EmitStmt>();
             // GR3: made available in the record area: the returned record is the current record, at its own length.
-            // A record holding managed slots has no character image to distribute: the leaf vector it was released with
-            // (RELEASE above) is the record, the tmp image is its one-way placeholder and is not read.
-            if (rt.RecordArea is { } area && HoldsSlots(area.Item))
-                arm.Add(Tree.Places.WriteGroupLeaves(area, b.Call(RuntimeRefs.CobolSort.LastReturnedSlots, null, Key(rt.File))));
-            else arm.AddRange(seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, RecordAreaImage.ImageOf(b, b.Load(b.LocalAt(tmp))), b.Load(b.LocalAt(tmp))));
+            arm.AddRange(seqIo.EmitRecordAreaStore(rt.File, rt.RecordArea, RecordAreaImage.ImageOf(b, b.Load(b.LocalAt(tmp))), b.Load(b.LocalAt(tmp))));
             if (rt.Varying is { Depending: { } dep })   // §2023:13.18.43.4 GR15: the length restored into DEPENDING
                 arm.AddRange(numericStore.StoreArith(dep, new NumX(b.Call(RuntimeRefs.CobolSort.LastReturnedLength, null, Key(rt.File)), 0), CobolRounding.Truncation));
             // GR5 b), RETURN then MOVE THE CURRENT RECORD → identifier-1, the move bound by
