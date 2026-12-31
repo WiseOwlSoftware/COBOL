@@ -213,7 +213,7 @@ internal static class StoreKit
         if (page is null) return null;
         var h = PageHeader.Decode(page);
         Assert.True(h.Kind is PageKind.Internal or PageKind.Leaf, $"page {pointer.Page} is a {h.Kind} page, not a tree node");
-        Assert.Equal(0u, h.Next);   // no sibling pointers
+        Assert.InRange(h.Next, 0u, h.Kind == PageKind.Leaf ? h.Entries : 0u);   // no sibling pointers: a leaf says where its run of rising keys goes on
         var body = page.AsSpan(PageHeader.Bytes);
         var node = new RawNode(pointer.Page, h.Kind, [], [], [], 0, h.Marks);
         int at = 0;

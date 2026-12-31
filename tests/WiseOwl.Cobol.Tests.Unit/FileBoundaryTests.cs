@@ -34,7 +34,18 @@ public sealed class FileBoundaryTests : IDisposable
 
     /// <summary>Whether a write of <paramref name="page"/> grows the file: the page at or past the medium's end in bytes —
     /// the writes a full medium and a file at its maximum size refuse.</summary>
-    private static bool Grows(IPageMedium medium, uint page) => (long)page * PageHeader.PageSize >= medium.Length;
+    /// <summary>Do <paramref name="statement"/> for one number after the other, from <paramref name="first"/> on, until the host's refusal to make the file longer meets one: a statement finds the
+    /// pages its checkpoint will write before it is done, and there may be some. Its number, and what it <paramref name="answered"/>.</summary>
+    private static int UntilRefused(Func<int, string> statement, int first, int step, out string answered)
+    {
+        for (int n = first; ; n += step)
+        {
+            Assert.InRange(n, first, 9_999);
+            if ((answered = statement(n)) != FileStatusCode.Success) return n;
+        }
+    }
+
+    private static string Four(int n) => n.ToString("0000", System.Globalization.CultureInfo.InvariantCulture);
 
     private static readonly char Euro = (char)0x20AC;
     private static readonly char EAcute = (char)0x00E9;
@@ -141,32 +152,33 @@ public sealed class FileBoundaryTests : IDisposable
         var atTheLimit = new HandlePageMedium(handle);
         string host = Host($"largest-{indexed}.dat");
         bool refusing = false;
+        List<string> expected = [];
         PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
-            write: page => refusing && Grows(inner, page)
-                ? Record.Exception(() => atTheLimit.Write((uint)(LargestFile.Bytes / PageHeader.PageSize), new byte[PageHeader.PageSize]))
-                : null);
+            grow: () => refusing ? Record.Exception(() => atTheLimit.Allocate(LargestFile.Bytes + PageHeader.PageSize)) : null);
         try
         {
             KeyedConnector c = indexed
                 ? new IndexedConnector(host, 4, FileAccessMode.Dynamic, [new(0, 1)]) { Edition = edition }
                 : new RelativeConnector(host, 4, FileAccessMode.Random, 4) { Edition = edition };
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            Assert.Equal(FileStatusCode.Success, Write(1, "AAAA"));
+            Assert.Equal(FileStatusCode.Success, Write(1));
             refusing = true;
-            Assert.Equal("24", Write(2, "BBBB"));
+            int refused = UntilRefused(Write, first: 2, step: 1, out string answered);
+            Assert.Equal("24", answered);
             refusing = false;
-            Assert.Equal(FileStatusCode.Success, Write(3, "CCCC"));
+            Assert.Equal(FileStatusCode.Success, Write(refused + 1));
+            expected = [.. Enumerable.Range(1, refused + 1).Where(n => n != refused).Select(n => $"{n}={Four(n)}")];
             Assert.Equal(FileStatusCode.Success, c.Close());
 
-            string Write(int number, string record)
+            string Write(int number)
             {
-                if (c is not RelativeConnector relative) return ((IndexedConnector)c).Write(record);
+                if (c is not RelativeConnector relative) return ((IndexedConnector)c).Write(Four(number));
                 relative.SetPendingKey(number);
-                return relative.Write(record);
+                return relative.Write(Four(number));
             }
         }
         finally { PageMediumObserver.Value = null; }
-        if (!indexed) Assert.Equal(["1=AAAA", "3=CCCC"], Records(host));
+        if (!indexed) Assert.Equal(expected, Records(host));
     }
 
     /// <summary>The largest file by file system and cluster size, as measured (<see cref="WindowsFileSizeLimit"/>); a file system that is not known gives no answer.</summary>
@@ -311,16 +323,18 @@ public sealed class FileBoundaryTests : IDisposable
         int hresult = tooLarge
             ? OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : 27     // ERROR_FILE_TOO_LARGE / EFBIG
             : OperatingSystem.IsWindows() ? unchecked((int)0x80070070) : 28;    // ERROR_DISK_FULL / ENOSPC
+        int refused = 0;
         bool refusing = false;
         PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
-            write: page => refusing && Grows(inner, page) ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
+            grow: () => refusing ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
         try
         {
             var c = Indexed(host, edition);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success, c.Write("K001AAAA"));
             refusing = true;
-            Assert.Equal(tooLarge ? "24" : "30", c.Write("K002BBBB"));
+            refused = UntilRefused(n => c.Write(Four(n) + Four(n)), first: 1, step: 1, out string answered);
+            Assert.Equal(tooLarge ? "24" : "30", answered);
             Assert.Equal(tooLarge ? "24" : "30", c.Status);
             refusing = false;
             // '24' is the invalid key condition and the connector goes on; '30' is a permanent error in effect.
@@ -330,8 +344,9 @@ public sealed class FileBoundaryTests : IDisposable
         finally { PageMediumObserver.Value = null; }
         var r = Indexed(host, edition);
         Assert.Equal(FileStatusCode.Success, r.Open(FileOpenMode.Input));
-        Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(0, "    BBBB", out _));   // not released under key 1
-        Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(-1, "K002    ", out _));   // nor under the prime key
+        Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(0, "    " + Four(refused), out _));   // not released under key 1
+        Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(-1, Four(refused) + "    ", out _));   // nor under the prime key
+        Assert.Equal(FileStatusCode.Success, r.ReadRandom(0, "    " + Four(refused - 1), out _));      // the statement before it was
         Assert.Equal(tooLarge ? FileStatusCode.Success : FileStatusCode.RecordNotFound, r.ReadRandom(0, "    CCCC", out _));
         Assert.Equal(FileStatusCode.Success, r.ReadRandom(-1, "K001    ", out string first));
         Assert.Equal("K001AAAA", first);
@@ -426,37 +441,47 @@ public sealed class FileBoundaryTests : IDisposable
         int hresult = tooLarge
             ? OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : 27     // ERROR_FILE_TOO_LARGE / EFBIG
             : OperatingSystem.IsWindows() ? unchecked((int)0x80070070) : 28;    // ERROR_DISK_FULL / ENOSPC
+        int written = 0, refusedAt = 0;
         bool refusing = false;
-        // The host refuses to GROW the file — a write at or past its end — as a full medium and a file at its maximum
-        // size both do; the pages already in the file (page 2 among them) are written as ever.
+        // The host refuses to GROW the file, as a full medium and a file at its maximum
+        // size both do; the pages already in the file are written as ever.
         PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
-            write: page => refusing && Grows(inner, page) ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
+            grow: () => refusing ? HandlePageMedium.Refusal(new IOException("refused by the host", hresult)) : null);
         try
         {
             var c = new RelativeConnector(host, 4, FileAccessMode.Random, 4) { Edition = edition };
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            c.SetPendingKey(1);
-            Assert.Equal(FileStatusCode.Success, c.Write("AAAA"));
+            string Change(int n)
+            {
+                c.SetPendingKey(n);
+                return rewrite ? c.Rewrite("BBBB") : c.Write(Four(n));
+            }
+            for (written = 1; written < (rewrite ? 4_000 : 1); written++)
+            {
+                c.SetPendingKey(written);
+                Assert.Equal(FileStatusCode.Success, c.Write(Four(written)));
+            }
             if (rewrite)
             {
                 Assert.Equal(FileStatusCode.Success, c.Close());
                 Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));
             }
             refusing = true;
-            // The statement's copy-on-write pages need growth: a WRITE's new record, or a REWRITE's new leaf; refused,
+            // The pages the next checkpoint will write need growth: a WRITE's, or one more leaf for a REWRITE; refused,
             // the record is not written or rewritten and the file is unchanged (2.2.1.9).
-            c.SetPendingKey(rewrite ? 1 : 2);
-            var refused = rewrite ? c.Rewrite("BBBB") : c.Write("BBBB");
-            Assert.Equal(tooLarge ? "24" : "30", refused);
+            refusedAt = UntilRefused(Change, first: 1, step: rewrite ? 100 : 1, out string answered);
+            Assert.Equal(tooLarge ? "24" : "30", answered);
             Assert.Equal(tooLarge ? "24" : "30", c.Status);
             refusing = false;
-            c.SetPendingKey(3);
+            c.SetPendingKey(9_000);
             // '24' is the invalid key condition and the connector goes on; '30' is a permanent error in effect.
             Assert.Equal(tooLarge ? FileStatusCode.Success : FileStatusCode.PermanentError, c.Write("CCCC"));
             Assert.Equal(FileStatusCode.Success, c.Close());
         }
         finally { PageMediumObserver.Value = null; }
-        Assert.Equal(tooLarge ? ["1=AAAA", "3=CCCC"] : ["1=AAAA"], Records(host));
+        var expected = Enumerable.Range(1, rewrite ? written - 1 : refusedAt - 1).Select(n => $"{n}={(rewrite && n < refusedAt && n % 100 == 1 ? "BBBB" : Four(n))}").ToList();
+        if (tooLarge) expected.Add("9000=CCCC");
+        Assert.Equal(expected, Records(host));
     }
 
     /// <summary>⛔ THE BOUNDARY'S '24' IS A RECORD WRITE'S ALONE. §2023:9.1.13.5 GR4's
@@ -472,11 +497,11 @@ public sealed class FileBoundaryTests : IDisposable
         string host = Host("refuse-delete.dat");
         int tooLarge = OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : 27;   // ERROR_FILE_TOO_LARGE / EFBIG
         bool refusing = false;
-        int refused = 0;
+        int refused = 0, kept = 0;
         PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
-            write: page =>
+            grow: () =>
             {
-                if (!refusing || !Grows(inner, page)) return null;
+                if (!refusing) return null;
                 refused++;
                 return HandlePageMedium.Refusal(new IOException("refused by the host", tooLarge));
             });
@@ -484,13 +509,20 @@ public sealed class FileBoundaryTests : IDisposable
         {
             var c = new RelativeConnector(host, 4, FileAccessMode.Random, 4);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            c.SetPendingKey(1);
-            Assert.Equal(FileStatusCode.Success, c.Write("AAAA"));
+            for (int n = 1; n <= 4_000; n++)
+            {
+                c.SetPendingKey(n);
+                Assert.Equal(FileStatusCode.Success, c.Write(Four(n)));
+            }
             Assert.Equal(FileStatusCode.Success, c.Close());
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));   // §2023:14.9.10.4 GR1: DELETE needs the I-O mode
             refusing = true;
-            c.SetPendingKey(1);
-            Assert.Equal(FileStatusCode.PermanentError, c.Delete());
+            kept = UntilRefused(n =>
+            {
+                c.SetPendingKey(n);
+                return c.Delete();
+            }, first: 1, step: 100, out string answered);
+            Assert.Equal(FileStatusCode.PermanentError, answered);
             Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
             refusing = false;
             Assert.Equal(FileStatusCode.PermanentError, c.Delete());   // §2023:9.1.13.1: the permanent error stays in effect
@@ -505,7 +537,7 @@ public sealed class FileBoundaryTests : IDisposable
             refusing = false;
         }
         finally { PageMediumObserver.Value = null; }
-        Assert.Equal(["1=AAAA"], Records(host));
+        Assert.Equal(Enumerable.Range(1, 4_000).Where(n => n >= kept || n % 100 != 1).Select(n => $"{n}={Four(n)}"), Records(host));
     }
 
     /// <summary>⛔ THE INDEXED SIBLING OF THE RELATIVE CASE ABOVE: the boundary's
@@ -522,11 +554,11 @@ public sealed class FileBoundaryTests : IDisposable
         string host = Host("ix-refuse-delete.dat");
         int tooLarge = OperatingSystem.IsWindows() ? unchecked((int)0x800700DF) : 27;   // ERROR_FILE_TOO_LARGE / EFBIG
         bool refusing = false;
-        int refused = 0;
+        int refused = 0, kept = 0;
         PageMediumObserver.Value = inner => new WiseOwl.Cobol.Tests.Unit.Store.RefusingPageMedium(inner,
-            write: page =>
+            grow: () =>
             {
-                if (!refusing || !Grows(inner, page)) return null;
+                if (!refusing) return null;
                 refused++;
                 return HandlePageMedium.Refusal(new IOException("refused by the host", tooLarge));
             });
@@ -534,15 +566,15 @@ public sealed class FileBoundaryTests : IDisposable
         {
             var c = Indexed(host);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            Assert.Equal(FileStatusCode.Success, c.Write("K001AAAA"));
-            Assert.Equal(FileStatusCode.Success, c.Write("K002BBBB"));
+            for (int n = 1; n <= 4_000; n++) Assert.Equal(FileStatusCode.Success, c.Write(Four(n) + Four(n)));
             Assert.Equal(FileStatusCode.Success, c.Close());
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));   // §2023:14.9.10.4 GR1: DELETE needs the I-O mode
             refusing = true;
-            Assert.Equal(FileStatusCode.PermanentError, c.Delete("K001    "));
+            kept = UntilRefused(n => c.Delete(Four(n) + "    "), first: 1, step: 100, out string answered);
+            Assert.Equal(FileStatusCode.PermanentError, answered);
             Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
             refusing = false;
-            Assert.Equal(FileStatusCode.PermanentError, c.Delete("K002    "));   // §2023:9.1.13.1: the permanent error stays in effect
+            Assert.Equal(FileStatusCode.PermanentError, c.Delete(Four(kept + 1) + "    "));   // §2023:9.1.13.1: the permanent error stays in effect
             Assert.Equal(FileStatusCode.Success, c.Close());
 
             var o = Indexed(Host("ix-refuse-create.dat"));
@@ -555,11 +587,11 @@ public sealed class FileBoundaryTests : IDisposable
         finally { PageMediumObserver.Value = null; }
         var r = Indexed(host);
         Assert.Equal(FileStatusCode.Success, r.Open(FileOpenMode.Input));
-        Assert.Equal(FileStatusCode.Success, r.ReadRandom(-1, "K001    ", out string byPrime));
-        Assert.Equal("K001AAAA", byPrime);
-        Assert.Equal(FileStatusCode.Success, r.ReadRandom(0, "    AAAA", out string byAlternate));
-        Assert.Equal("K001AAAA", byAlternate);
-        Assert.Equal(FileStatusCode.Success, r.ReadRandom(-1, "K002    ", out _));
+        Assert.Equal(FileStatusCode.Success, r.ReadRandom(-1, Four(kept) + "    ", out string byPrime));
+        Assert.Equal(Four(kept) + Four(kept), byPrime);
+        Assert.Equal(FileStatusCode.Success, r.ReadRandom(0, "    " + Four(kept), out string byAlternate));
+        Assert.Equal(Four(kept) + Four(kept), byAlternate);
+        Assert.Equal(FileStatusCode.Success, r.ReadRandom(-1, Four(kept + 1) + "    ", out _));
         Assert.Equal(FileStatusCode.Success, r.Close());
 
         static IndexedConnector Indexed(string host)

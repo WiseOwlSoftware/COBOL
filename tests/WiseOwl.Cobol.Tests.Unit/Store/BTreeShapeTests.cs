@@ -1,10 +1,12 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using WiseOwl.Cobol.Runtime.Values.Text;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
@@ -16,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// and the key orders, a START under a locale sequence and the key limit follow their rules.
 /// </summary>
 [Collection("process-globals")]
-public sealed class BTreeShapeTests
+public sealed class BTreeShapeTests(ITestOutputHelper output)
 {
     [Fact]
     public void A_page_served_at_an_older_version_under_a_stamped_pointer_is_refused_as_torn_at_the_read()
@@ -344,6 +346,46 @@ public sealed class BTreeShapeTests
     }
 
     /// <summary>The frame of relative record <paramref name="record"/> in these tests.</summary>
+    /// <summary>Runs of rising keys fill the leaves they leave behind, wherever they are in the tree and however many go on beside each other: an alternate key WITH DUPLICATES has a run for every value,
+    /// its release ordinals, and a load meets the values in any order. Every page is dropped from memory now and then, so what a leaf knows of its run is what its page says.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(40)]
+    public void Runs_of_rising_keys_side_by_side_fill_their_leaves(int runs)
+    {
+        const int records = 40_000, others = 200;
+        var (medium, _, store) = StoreKit.NewStore();
+        byte[] Key(int run, long at)
+        {
+            byte[] key = new byte[10];
+            BinaryPrimitives.WriteUInt16BigEndian(key, (ushort)run);
+            BinaryPrimitives.WriteInt64BigEndian(key.AsSpan(2), at);
+            return key;
+        }
+        for (int run = 0; run <= runs; run++)
+            for (int i = 0; i < others / runs; i++) Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Key(run, (long)i - others), []));   // so no run is at the end of the tree
+        var random = new Random(7);
+        for (int i = 0; i < records; i++)
+        {
+            Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Key(random.Next(runs), i), []));
+            if (i % 700 != 699) continue;
+            Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+            store.DropCache();
+        }
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        int leaves = 0;
+        long bytes = 0;
+        foreach (uint page in StoreKit.Reached(medium, store.Meta, long.MaxValue, out _))
+            if (BTreeNode.Decode(medium.Snapshot(page), new PagePointer(page, 1)) is { IsLeaf: true } leaf)
+            {
+                leaves++;
+                bytes += leaf.Bytes;
+            }
+        double fill = (double)bytes / leaves / PageHeader.BodyBytes;
+        output.WriteLine($"{runs} runs: {leaves} leaves, {fill:P0} full");
+        Assert.InRange(fill, 0.85, 1);
+    }
+
     private static byte[] Frame(long record) => KeyOrders.RecordNumberKey((ulong)record * 7);
 
     /// <summary>The prime tree's node count per level, root first, read from the raw medium.</summary>

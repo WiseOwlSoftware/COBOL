@@ -83,20 +83,22 @@ public class DamagedMetaPageTests
         }
     }
 
-    /// <summary>Both metas damaged is '30' while a byte still says it is a store, and the file is not touched: nothing says what of it is whole. Both zeroed say nothing, and the
-    /// file is no store this build can interpret (§2023:9.1.13.6 GR7's '39', DOC-A.1-129).</summary>
+    /// <summary>Both metas damaged is '30' while a byte still says it is a store, and the file is not touched: nothing says what of it is whole. Both zeroed, it is
+    /// what a power failure leaves of a store that was never durable: in a file of whole pages an empty file (<see cref="MetaSlots.WasNeverMade"/>), in any other no store
+    /// (§2023:14.9.27.4 GR10's '39').</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
-    public void Two_damaged_meta_pages_are_30_and_two_zeroed_are_no_store(int closes)
+    public void Two_damaged_meta_pages_are_30_and_two_zeroed_are_a_store_never_made(int closes)
     {
         var (bytes, _) = Closed(closes);
         for (uint p = 0; p < MetaPage.MetaPages; p++) bytes[p * Page + 100] ^= 0x10;
         Assert.Equal("30", Opened(bytes, writable: false));
         Assert.Equal("30", Opened(bytes, writable: true));
         bytes.AsSpan(0, (int)(MetaPage.MetaPages * Page)).Clear();
-        Assert.Equal(StoreFormat.Foreign, MetaPage.Describes(new MemoryStream(bytes), out _));
+        Assert.Equal(StoreFormat.Empty, MetaPage.Describes(new MemoryStream(bytes), out _));
+        Assert.Equal(StoreFormat.Foreign, MetaPage.Describes(new MemoryStream([.. bytes, 1]), out _));
         Assert.Equal(StoreStatus.PermanentError, StoreKit.OpenAs(MemoryPageMedium.Holding(bytes), "X").Status);
     }
 

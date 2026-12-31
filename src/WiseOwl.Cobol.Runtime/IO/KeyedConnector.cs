@@ -1011,7 +1011,7 @@ internal abstract class KeyedConnector : FileConnector
     {
         reevaluate = false;
         var store = AttachedStore;
-        if (store.File is not { } file || file.Meta.HoldingsRoot.IsNone || _storeHandle?.Regions is not { } regions) return null;
+        if (!store.HoldingsMayExist || _storeHandle?.Regions is not { } regions) return null;
         var keys = holdingKeys();
         int attempts = 0;
         bool rolledBack = false;
@@ -1031,7 +1031,7 @@ internal abstract class KeyedConnector : FileConnector
                     // statement. Its holding stands until the rollback (§2023:9.1.18.5 releases the locks only after it), so the
                     // reader is refused as by any holding, '51' (§2023:9.1.16's implementor-specified circumstance, DOC-A.1-152) and
                     // the RETRY phrase's wait lets go of the mutex; the attempt after it re-enters and settles.
-                    if (!file.Writable) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
+                    if (store.File is not { Writable: true }) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
                     if (store.RollBack(owner, Restoring) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
                     rolledBack = true;
                 }
@@ -1085,7 +1085,7 @@ internal abstract class KeyedConnector : FileConnector
         && owner != 0 && !(owner == store.Transaction && CommitControlled);
 
     /// <inheritdoc/>
-    internal override bool HoldingsMayExist => AttachedStore.File is { } file && !file.Meta.HoldingsRoot.IsNone;
+    internal override bool HoldingsMayExist => AttachedStore.HoldingsMayExist;
 
     /// <summary>The run unit's transaction on this connector's physical file, if this connector is attached to its store.</summary>
     internal ulong OpenTransaction => TransactionStore?.Transaction ?? 0;

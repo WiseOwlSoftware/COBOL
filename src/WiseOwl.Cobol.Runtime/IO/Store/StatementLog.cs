@@ -22,6 +22,20 @@ internal readonly record struct LogSegment(uint First, uint Pages)
 /// whose checksum is <see cref="Chain"/>.</summary>
 internal readonly record struct LogPosition(int Segment, int Offset, ulong Next, uint Chain);
 
+/// <summary>Why <see cref="StatementLog.TryNext"/> handed out no record.</summary>
+internal enum LogEnd
+{
+    /// <summary>Nothing whole is at the position: the log ends there.</summary>
+    Here,
+
+    /// <summary>A whole record leads into a segment whose header does not say so. In a file nobody has open a power failure took the header, and the log ends before the record. In one that is open the
+    /// segment was used again since, and the position is of a time the metas know nothing of any more.</summary>
+    SegmentGone,
+
+    /// <summary>The medium refused a read.</summary>
+    Refused,
+}
+
 /// <summary>What the statement log answered to a reservation (<see cref="StatementLog.Reserve"/>).</summary>
 internal enum LogRoom
 {
@@ -177,6 +191,29 @@ internal sealed class StatementLog
         return _io.TryWriteAt(_segments[_at.Segment].Offset, head);
     }
 
+    /// <summary>Hand every byte of the log from the place <paramref name="from"/> says to the position to the medium again, headers included. A host that refused a sync can take pages for written that it
+    /// lost, and only a write makes it write them. False when the medium refused, or has them no more.</summary>
+    public bool WriteAgain(LogState from)
+    {
+        var walk = new StatementLog(_io);
+        walk.Start(from.Segments, from.Held, from.Start, from.Lead);
+        var part = new byte[MostAhead];
+        while (true)
+        {
+            var (segment, at) = (walk._segments[walk._at.Segment], walk._at);
+            while (walk._at.Segment == at.Segment && walk._segments[walk._at.Segment] == segment && walk._at.Next < _at.Next)
+                if (!walk.TryNext(out _, out _, out _)) return false;
+            bool last = walk._segments[walk._at.Segment] == segment;
+            int end = last ? walk._at.Offset : segment.Bytes;
+            for (int done = 0; done < end; done += part.Length)
+            {
+                var share = part.AsSpan(0, Math.Min(part.Length, end - done));
+                if (!_io.TryReadAt(segment.Offset + done, share) || !_io.TryWriteAt(segment.Offset + done, share)) return false;
+            }
+            if (last) return walk._at.Next == _at.Next && walk._at.Chain == _at.Chain;
+        }
+    }
+
     private static void WriteSegmentHeader(Span<byte> head, uint lead)
     {
         head[..SegmentHeaderBytes].Clear();
@@ -190,12 +227,14 @@ internal sealed class StatementLog
     /// <summary>Forget what was read ahead: the file may have more now.</summary>
     public void ForgetAhead() => _aheadBytes = 0;
 
-    /// <summary>Whether the segment the position is in is still the one this store knows, by its header. A run unit that slept while others made checkpoints can
-    /// find another one there.</summary>
-    public bool StandsInItsSegment()
+    /// <summary>Whether the segment the position is in <paramref name="stands"/> still as the one this store knows, by its header. A run unit that slept while others made checkpoints can
+    /// find another one there. False when the medium refused the read, which is no answer.</summary>
+    public bool TryAskItsSegment(out bool stands)
     {
         Span<byte> head = stackalloc byte[SegmentHeaderBytes];
-        return Fetch(_segments[_at.Segment], 0, head) && HeaderIs(head, _lead);
+        bool read = Fetch(_segments[_at.Segment], 0, head);
+        stands = read && HeaderIs(head, _lead);
+        return read;
     }
 
     /// <summary>The first segment of a store has no header: a creation writes its meta and nothing else, so nothing else of it can be lost.</summary>
@@ -203,9 +242,8 @@ internal sealed class StatementLog
         BinaryPrimitives.ReadUInt32LittleEndian(head) == SegmentMagic && BinaryPrimitives.ReadUInt32LittleEndian(head[4..]) == lead
         || lead == 0 && !head.ContainsAnyExcept((byte)0);
 
-    /// <summary>The record at the position, and go behind it. False at the end of the log, where the position stays, or when the medium
-    /// <paramref name="refused"/> the read. A record that leads to the next segment is followed and not handed out. The payload is good until the next call.</summary>
-    public bool TryNext(out LogKind kind, out ReadOnlySpan<byte> payload, out bool refused)
+    /// <summary>The record at the position, and go behind it. False when there is none, and <paramref name="end"/> says why; the position stays. A record that leads to the next segment is followed and not handed out. The payload is good until the next call.</summary>
+    public bool TryNext(out LogKind kind, out ReadOnlySpan<byte> payload, out LogEnd end)
     {
         Span<byte> head = stackalloc byte[SegmentHeaderBytes];
         while (true)
@@ -214,12 +252,17 @@ internal sealed class StatementLog
             payload = default;
             var segment = _segments[_at.Segment];
             int room = segment.Bytes - _at.Offset;
-            refused = !Ahead(segment, Math.Min(LogRecord.HeaderBytes, room));
-            if (refused) return false;
+            end = LogEnd.Refused;
+            if (!Ahead(segment, Math.Min(LogRecord.HeaderBytes, room))) return false;
             int length = LogRecord.ClaimedLength(AheadOfPosition(), room);
+            end = LogEnd.Here;
             if (length == 0 || BinaryPrimitives.ReadUInt64LittleEndian(AheadOfPosition()[8..]) != _at.Next) return false;
-            refused = !Ahead(segment, length);
-            if (refused || !LogRecord.TryRead(AheadOfPosition()[..length], _at.Next, _at.Chain, out kind, out payload, out uint checksum)) return false;
+            if (!Ahead(segment, length))
+            {
+                end = LogEnd.Refused;
+                return false;
+            }
+            if (!LogRecord.TryRead(AheadOfPosition()[..length], _at.Next, _at.Chain, out kind, out payload, out uint checksum)) return false;
             var behind = new LogPosition(_at.Segment, _at.Offset + LogRecord.Room(length), _at.Next + 1, checksum);
             if (kind != LogKind.Segment)
             {
@@ -228,9 +271,17 @@ internal sealed class StatementLog
                 return true;
             }
             var next = new LogSegment(BinaryPrimitives.ReadUInt32LittleEndian(payload), BinaryPrimitives.ReadUInt32LittleEndian(payload[4..]));
-            if (!_io.TryLength(out long bytes)) refused = true;
-            else if (next.Pages != 0 && next.End * PageHeader.PageSize <= (ulong)bytes) refused = !_io.TryReadAt(next.Offset, head);
-            if (refused || !HeaderIs(head, checksum)) return false;
+            head.Clear();
+            if (!_io.TryLength(out long bytes) || next.Pages != 0 && next.End * PageHeader.PageSize <= (ulong)bytes && !_io.TryReadAt(next.Offset, head))
+            {
+                end = LogEnd.Refused;
+                return false;
+            }
+            if (!HeaderIs(head, checksum))
+            {
+                end = LogEnd.SegmentGone;
+                return false;
+            }
             GoTo(next, behind.Next, checksum);
         }
     }

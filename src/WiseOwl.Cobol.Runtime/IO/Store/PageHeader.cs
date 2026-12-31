@@ -51,7 +51,7 @@ internal enum PageCheck
 
 /// <summary>The 32-byte header every page of a keyed store carries: kind, flags, entries, the CRC-32C checksum
 /// of every other byte of the page, bytes 0..3 and 8..4095 (the one torn-page detector), the generation that last wrote
-/// the page, the page's own number and the next page of its chain. The checksum covers the kind, flags and entry count:
+/// the page, the page's own number and the next page of its chain, which on a leaf is where its run of rising keys goes on (<see cref="BTreeNode.RunGoesTo"/>). The checksum covers the kind, flags and entry count:
 /// without that a flipped bit in a leaf's entry count would pass the check and mis-size the page. The layout golden test
 /// flips every bit of every page kind. One encoder (<see cref="Encode"/> + <see cref="Seal"/>) and one decoder (<see cref="Decode"/>
 /// + <see cref="Check"/>). A tree page's <see cref="Marks"/> (bytes 24..27) are its tree's high-water marks on the tree's

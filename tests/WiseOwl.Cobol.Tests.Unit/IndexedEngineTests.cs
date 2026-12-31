@@ -126,11 +126,11 @@ public sealed class IndexedEngineTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.16's crash points of a changing statement and of the CLOSE's promotion, through the INDEXED connector:
+    /// <summary>2.2.1.16's crash points of a changing statement and of the CLOSE's checkpoint, through the INDEXED connector:
     /// a death after each write <c>i</c> leaves the previous statement's file — in BOTH trees — until the statement's LAST
-    /// write, its page 2, lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps
+    /// write, its record of the log, lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps
     /// the statement. For a coherent connector a second run unit B, open beside the dying A, then runs its own WRITE: '00'
-    /// (claiming above whatever A claimed and minting a release ordinal above every one A drew — 2.2.1.3 decision 4), and
+    /// (minting a release ordinal above every one A drew — 2.2.1.3 decision 4), and
     /// B's record is in both trees beside A's completed ones (2.2.1.17, "A's statement dies mid-way").</summary>
     [Theory]
     [MemberData(nameof(Statements))]
@@ -138,7 +138,7 @@ public sealed class IndexedEngineTests
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int writes = WritesOf(change, sharing, out int closeWrites);
-        Assert.True(writes >= 3, $"a changing statement writes two trees' pages and then page 2 ({writes})");
+        Assert.InRange(writes, 1, 3);                        // its record, and the way into the log's next segment
         for (int i = 0; i <= writes + closeWrites; i++)
         {
             string host = Tmp($"die-{change}-{sharing}-{i}");
@@ -180,7 +180,7 @@ public sealed class IndexedEngineTests
                     }
                     else
                     {
-                        // The INPUT reader beside a READ ONLY writer follows page 2 and reads the completed file.
+                        // The INPUT reader beside a READ ONLY writer follows the log and reads the completed file.
                         Assert.Equal(completed && change == Change.Delete ? "23" : "00", ReadKey(b, "B", -1, Rec(1, "    "), out _));
                     }
                     b.Close("B");
@@ -726,7 +726,7 @@ public sealed class IndexedEngineTests
             Assert.True(TearPagesCarrying(host, Encoding.ASCII.GetBytes(new string('Y', 64))) > 0);
             byte[] after = File.ReadAllBytes(host);
             int page = IoAreaSizing.InputOutputAreaBytes;
-            Assert.All(Enumerable.Range(0, before.Length / page).Where(p => before.AsSpan(p * page, page)
+            Assert.All(Enumerable.Range(0, before.Length / page).Where(p => before[p * page] == (byte)PageKind.Leaf && before.AsSpan(p * page, page)   // the log has both
                     .IndexOf(Encoding.ASCII.GetBytes(new string('X', 64))) >= 0),
                 p => Assert.True(before.AsSpan(p * page, page).SequenceEqual(after.AsSpan(p * page, page)),
                     $"page {p} carries the FIRST record and must stay intact"));
@@ -772,19 +772,19 @@ public sealed class IndexedEngineTests
     public static TheoryData<FileSharing> Sharings() => [FileSharing.AllOther, FileSharing.ReadOnly, FileSharing.NoOther];
 
     /// <summary>2.2.1.16's refused table, "A promotion (CLOSE ...)" before and after the slot write, through the INDEXED
-    /// connector: a host refusal of EVERY write and sync of the CLOSE that follows a completed WRITE — its claim, its slot
-    /// write, its retirement and their syncs — answers the CLOSE '30' (§2023:9.1.13.6 GR1: <i>"A permanent error exists and
+    /// connector: a host refusal of EVERY write and sync of the CLOSE that follows a completed WRITE — its pages, the sync and its meta — answers the CLOSE '30' (§2023:9.1.13.6 GR1: <i>"A permanent error exists and
     /// no further information is available concerning the input-output operation"</i>) and leaves the connector closed: its
-    /// next OPEN succeeds ('00'). The WRITE's record is in the file under the prime key AND the alternate key, since page 2
-    /// already named both trees (2.2.1.6). Under ALL OTHER another run unit open beside it runs its next WRITE ('00'), whose
-    /// entry runs the promotion again (R5's restart rule).</summary>
+    /// next OPEN succeeds ('00'). The WRITE's record is in the file under the prime key AND the alternate key, since the log
+    /// has it. Under ALL OTHER another run unit open beside it runs its next WRITE ('00'), which makes what is owed durable at its CLOSE.</summary>
     [Theory]
     [MemberData(nameof(Sharings))]
     public void A_refusal_at_every_write_and_sync_of_the_CLOSE_is_30_and_keeps_the_completed_statement(FileSharing sharing)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int closeOps = CloseOperationsAfterAWrite(sharing);
-        Assert.True(closeOps >= 3, $"a promotion writes its claim and its slot and syncs ({closeOps})");
+        Assert.True(closeOps >= 3, $"a checkpoint writes its pages, syncs and writes its meta ({closeOps})");
+        // Where another run unit can have the file open, the last write tells it of the checkpoint, which is made by then: refused, the CLOSE is successful.
+        bool tells = sharing != FileSharing.NoOther;
         for (int k = 0; k < closeOps; k++)
         {
             string host = Tmp($"refuse-close-{sharing}-{k}");
@@ -812,7 +812,7 @@ public sealed class IndexedEngineTests
                 Assert.Equal("00", Write(a, "A", FileOrg.Indexed, 3, "CCCC"));
                 refuseAt = seen + k;
                 a.Close("A");
-                Assert.Equal("30", a.Status("A"));
+                Assert.Equal(tells && k == closeOps - 1 ? "00" : "30", a.Status("A"));
                 refuseAt = int.MaxValue;
                 var expectedPrime = new List<string> { "0001AAAA", "0002BBBB", "0003CCCC" };
                 var expectedAlternate = new List<string> { "0001AAAA", "0002BBBB", "0003CCCC" };
@@ -890,15 +890,14 @@ public sealed class IndexedEngineTests
     /// the INDEXED connector: a host refusal of EVERY write and sync of the OPEN answers the OPEN '30' (§2023:9.1.13.6 GR1)
     /// and leaves the connector closed (<see cref="FileConnector.AbandonOpen"/>), so the SAME connector's next OPEN
     /// succeeds; another run unit's OPEN succeeds too. A fence changes no record; a refused creation is §2023:14.9.27.4 GR25's
-    /// unsuccessful OPEN, <i>"the file is not affected"</i>, so the seeded records survive in both trees — only a refused
-    /// FINAL sync, after the truncation and nothing left to undo, leaves the created store, which holds no records.</summary>
+    /// unsuccessful OPEN, <i>"the file is not affected"</i>, so the seeded records survive in both trees.</summary>
     [Theory]
     [MemberData(nameof(Opens))]
     public void A_refusal_at_every_write_and_sync_of_the_OPEN_is_30_and_leaves_the_connector_closed(FileOpenMode mode, FileSharing sharing)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int openOps = OpenOperations(mode, sharing);
-        Assert.True(openOps >= 2, $"an OPEN through a writable handle writes and syncs ({openOps})");
+        Assert.True(mode == FileOpenMode.Output ? openOps >= 2 : openOps == 0, $"a creation over a file writes its meta and syncs, and an OPEN of a file that was closed writes nothing ({openOps})");
         for (int k = 0; k < openOps; k++)
         {
             string host = Tmp($"refuse-open-{mode}-{sharing}-{k}");
@@ -914,7 +913,7 @@ public sealed class IndexedEngineTests
                     Assert.Equal("30", a.Status("A"));
                 }
                 finally { PageMediumObserver.Value = null; }
-                var (byPrime, byAlternate) = NoRecordsOr(mode == FileOpenMode.Output && k == openOps - 1);
+                var (byPrime, byAlternate) = Before;
                 var expectedPrime = byPrime.ToList();
                 var expectedAlternate = byAlternate.ToList();
                 if (sharing == FileSharing.AllOther)

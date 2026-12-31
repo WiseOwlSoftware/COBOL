@@ -76,6 +76,10 @@ internal sealed class BTreeNode
     /// <summary>The tree's high-water marks when this node is the root; zeros on every other node.</summary>
     public TreeMarks Marks;
 
+    /// <summary>A leaf's entry behind the one that was put into it last, where the next key of a run of rising keys goes; 0 when nothing says. It is in the leaf's page, so a run is known
+    /// however many others go on beside it (an alternate key WITH DUPLICATES has one for every value) and however long ago its leaf was in memory.</summary>
+    public int RunGoesTo { get; private set; }
+
     /// <summary>Whether an edit made or copied this node since the last checkpoint: it has no page, and edits change it in place.</summary>
     public bool Dirty => Page.IsNone;
 
@@ -129,7 +133,10 @@ internal sealed class BTreeNode
         if (header.Kind is not (PageKind.Leaf or PageKind.Internal)) return null;
         bool leaf = header.Kind == PageKind.Leaf;
         var starts = new int[header.Entries + 1];
-        var node = new BTreeNode(leaf, page, starts, header.Entries) { Marks = header.Marks, Page = pointer };
+        var node = new BTreeNode(leaf, page, starts, header.Entries) 
+        {
+            Marks = header.Marks, Page = pointer, RunGoesTo = leaf && header.Next <= header.Entries ? (int)header.Next : 0,
+        };
         int at = starts[0] = node.FirstEntry;
         for (int i = 0; i < header.Entries; i++)
         {
@@ -159,7 +166,7 @@ internal sealed class BTreeNode
         Array.Copy(_starts, starts, Count + 1);
         return new BTreeNode(IsLeaf, _page.AsSpan().ToArray(), starts, Count)
         {
-            Marks = Marks, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
+            Marks = Marks, RunGoesTo = RunGoesTo, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
         };
     }
 
@@ -171,6 +178,7 @@ internal sealed class BTreeNode
         BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(_starts[index]), (ushort)key.Length);
         key.CopyTo(_page.AsSpan(_starts[index] + LeafEntryHeaderBytes));
         WriteValue(index, value, isInline);
+        RunGoesTo = index + 1;
     }
 
     /// <summary>Give leaf entry <paramref name="index"/> the value <paramref name="value"/>. The entry keeps the key it is stored under;
@@ -197,7 +205,11 @@ internal sealed class BTreeNode
     }
 
     /// <summary>Remove leaf entry <paramref name="index"/>.</summary>
-    public void RemoveEntry(int index) => Resize(index, 1, 0, 0);
+    public void RemoveEntry(int index)
+    {
+        Resize(index, 1, 0, 0);
+        if (index < RunGoesTo) RunGoesTo--;
+    }
 
     /// <summary>Whether a value of the leaf waits for its overflow chain.</summary>
     public bool HasPending => _pending is not null;
@@ -275,7 +287,8 @@ internal sealed class BTreeNode
         _page.AsSpan(from, End - from).CopyTo(page.AsSpan(PageHeader.Bytes));
         var starts = new int[count + 3];
         for (int i = 0; i <= count; i++) starts[i] = _starts[first + i] - from + PageHeader.Bytes;
-        var right = new BTreeNode(IsLeaf, page, starts, count);
+        var right = new BTreeNode(IsLeaf, page, starts, count) { RunGoesTo = Math.Max(0, RunGoesTo - kept) };
+        if (RunGoesTo > kept) RunGoesTo = 0;
         if (_pending is not null) right._pending = Part(_pending, first, count, starts.Length);
         if (_nodes is not null) right._nodes = Part(_nodes, first, count + 1, starts.Length);
         Truncate(kept);
