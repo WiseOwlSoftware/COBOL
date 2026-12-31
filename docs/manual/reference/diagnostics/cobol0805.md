@@ -40,7 +40,7 @@ To fix it, narrow the operands so that the integer digits of the widest and the 
 limit together; or compute the result with COMPUTE, whose arithmetic expression the composite rule does not restrict;
 or compile at `--std 2002` or later when the span is at most 31 digits.
 
-`--compat gnucobol` accepts a wider composite at COBOL-2002 and later, with this code as a warning; the arithmetic is exact.
+At COBOL-2002 and later a wider composite is accepted, with this code as a warning, and the arithmetic is exact. With `--strict` it is an error.
 <!-- /hand:cause -->
 
 ## Example

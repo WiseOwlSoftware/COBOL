@@ -231,9 +231,9 @@ def main_program(p: Projects) -> None:
     expect("and its output", {f for f in files(empty) if f.endswith(("empty.dll", "empty.exe", ".pdb", "/empty"))}, set())
 
 
-#: Each option's property with a value, and the arguments the compiler is given for it.
+#: Each option's property with a value, and the arguments the compiler is given for it. CobolStrict cannot be true beside CobolPermissive: `compatibility` proves it.
 OPTIONS = {
-    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolCompat": ("gnucobol", ["--compat", "gnucobol"]), "CobolCopy": ("a;b%3Bc", ["--copy", "a", "--copy", "b;c"]),
+    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolStrict": ("false", None), "CobolCompat": ("gnucobol", ["--compat", "gnucobol"]), "CobolCopy": ("a;b%3Bc", ["--copy", "a", "--copy", "b;c"]),
     "CobolSourceFormat": ("free", ["--source-format", "free"]), "CobolSignEncoding": ("ascii", ["--sign-encoding", "ascii"]),
     "CobolNumericDisplay": ("digits", ["--numeric-display", "digits"]), "CobolBackend": ("srm", ["--backend", "srm"]),
     "CobolEmitCSharp": ("false", None), "CobolFlagExtensions": ("true", ["--flag-extensions"]),
@@ -299,13 +299,15 @@ RESX = "<root><resheader name=\"resmimetype\"><value>text/microsoft-resx</value>
 
 
 def compatibility(p: Projects) -> None:
-    """CobolCompat accepts a program that breaks rules GnuCOBOL does not enforce, with warnings, and sets the default of CobolSignEncoding."""
+    """A program that breaks a rule whose meaning is clear compiles with a warning, CobolStrict refuses it, and CobolCompat sets the default of CobolSignEncoding."""
     at = p.cobol("compatibility", EXE + FREE, files={"compatibility.cob": program(
         "compat1", "display\"SIGN \"x.", data="data division.\nworking-storage section.\n01 n pic s9(3) value -123.\n01 x redefines n pic x(3).")})
-    expect("without the property", {d[:2] for d in diagnostics(p.dotnet(at, "build", fails=True), at)}, {("error", "COBOL2633")})
+    expect("with CobolStrict", {d[:2] for d in diagnostics(p.dotnet(at, "build", "-p:CobolStrict=true", fails=True), at)}, {("error", "COBOL2633")})
+    expect("without a property", {d[:2] for d in diagnostics(p.dotnet(at, "build"), at)}, {("warning", "COBOL2633")})
+    expect("the program prints", lines(p.dotnet(at, "run", "--no-build")), ["SIGN 12L"])
     mode = "-p:CobolCompat=gnucobol"
-    expect("with it", {d[:2] for d in diagnostics(p.dotnet(at, "build", mode), at)}, {("warning", "COBOL2633")})
-    expect("the program prints", lines(p.dotnet(at, "run", "--no-build")), ["SIGN 12s"])
+    p.dotnet(at, "build", mode)
+    expect("with CobolCompat it prints", lines(p.dotnet(at, "run", "--no-build")), ["SIGN 12s"])
     p.dotnet(at, "build", mode, "-p:CobolSignEncoding=ibm")
     expect("and with CobolSignEncoding", lines(p.dotnet(at, "run", "--no-build")), ["SIGN 12L"])
 

@@ -132,13 +132,13 @@ internal static partial class ConformanceSuiteRunner
     /// staged in <paramref name="work"/> (the one compile <see cref="Judge"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options AcceptOptions(SuiteTest test, string edition, string work) =>
         Options(Stage(test, work), Path.Combine(work, test.Id + ".dll"), edition,
-            test.SourceFormat, flag: false, test.Options);
+            test.SourceFormat, strict: false, test.Options);
 
-    /// <summary>A flagged test's compile at <paramref name="edition"/> with the warning mechanism invoked, staged in
-    /// <paramref name="work"/> (its control compiles as an accepted test, in a directory inside it).</summary>
+    /// <summary>A flagged test's compile at <paramref name="edition"/> with the warning mechanism invoked (<c>--strict</c>: each nonstandard use is an
+    /// error), staged in <paramref name="work"/> (its control compiles as an accepted test, in a directory inside it).</summary>
     internal static CompilerDriver.Options FlagOptions(SuiteTest test, string edition, string work) =>
         Options(Stage(test, work), Path.Combine(work, test.Id + ".dll"), edition,
-            test.SourceFormat, flag: true, test.Options);
+            test.SourceFormat, strict: true, test.Options);
 
     /// <summary>The compile of one declared unit (<paramref name="file"/>) of <paramref name="program"/>, a test of several: the unit
     /// staged beside the declared files, its assembly <c>&lt;output&gt;.dll</c> in
@@ -151,14 +151,14 @@ internal static partial class ConformanceSuiteRunner
         Directory.CreateDirectory(compileDir);
         string staged = CompiledProgramCache.StageSource(Path.Combine(compileDir, Path.GetFileName(file)),
             Named(program, file, p => SuiteSource.Text(program, p)), companions);
-        return Options(staged, Path.Combine(work, output + ".dll"), edition, program.SourceFormat, flag: false, unitOptions);
+        return Options(staged, Path.Combine(work, output + ".dll"), edition, program.SourceFormat, strict: false, unitOptions);
     }
 
-    /// <summary>The ordinary compile of a refused program at <paramref name="edition"/>, staged in
+    /// <summary>The compile of a refused program at <paramref name="edition"/> under <c>--strict</c>, staged in
     /// <paramref name="work"/> (the one compile <see cref="CompileRefusal"/> and <see cref="ArchOracle"/> make).</summary>
     internal static CompilerDriver.Options RefusalOptions(SuiteRefusal refusal, string edition, string work) =>
         Options(Stage(refusal, work), Path.Combine(work, refusal.Id + ".dll"), edition,
-            refusal.SourceFormat, flag: false, refusal.Options);
+            refusal.SourceFormat, strict: true, refusal.Options);
 
     private static SuiteResult Accept(string edition, SuiteTest test, string work, SuiteObservation seen)
     {
@@ -167,7 +167,8 @@ internal static partial class ConformanceSuiteRunner
         // A test that is flagged where it is accepted (design §3.2): its control is judged first, as every flagged test's.
         IReadOnlySet<DiagnosticKind> unflagged = NoKinds;
         if (test.Control is not null && ControlVerdict(edition, test, work, seen, out unflagged) is { } settled) return settled;
-        if (Units(test, OwnStep, edition, work, seen) is { } unbuilt) return unbuilt;
+        var uses = new SortedSet<string>(StringComparer.Ordinal);
+        if (Units(test, OwnStep, edition, work, seen, uses) is { } unbuilt) return unbuilt;
         var (own, ownCrash) = Compile(options, seen, "compile", test.Id);
         if (own is null) return new(NoVerdict, $"the compiler crashed on it: {ownCrash}", FailureKind.Abend);
         if (!own.Success) return new(Fail, $"it did not translate ({own.Status}): {FirstLines(own.Diagnostics.Errors())}", FailureKind.RefusedLegal);
@@ -179,13 +180,16 @@ internal static partial class ConformanceSuiteRunner
         }
         if (WarnsVerdict(own, test, sited: test.Control is not null) is { } unwarned)
             return unwarned;
-        if (Units(test, LaterSteps, edition, work, seen) is { } unbuiltLater) return unbuiltLater;
+        uses.UnionWith(own.NonstandardUses());
+        if (Units(test, LaterSteps, edition, work, seen, uses) is { } unbuiltLater) return unbuiltLater;
         foreach (SuiteServer server in test.Servers ?? [])
         {
             var (result, crash) = Compile(UnitOptions(test, server.File, server.Output, server.Options, edition, work), null, "", "");
             if (result is null) return new(NoVerdict, $"the compiler crashed on server {server.Name}, {Path.GetFileName(server.File)}: {crash}", FailureKind.Abend);
             if (!result.Success) return new(Fail, $"server {server.Name}, {Path.GetFileName(server.File)}, did not translate ({result.Status}): {FirstLines(result.Diagnostics.Errors())}", FailureKind.RefusedLegal);
+            uses.UnionWith(result.NonstandardUses());
         }
+        if (NonstandardVerdict(edition, test.Nonstandard, uses) is { } nonstandard) return nonstandard;
 
         // The servers run beside the test and end with it (DESIGN-message-control.md §0 Q9); the exit status is judged where the test declares its termination.
         using var servers = RunningServers.Start(test.Servers ?? [], work);
@@ -246,8 +250,9 @@ internal static partial class ConformanceSuiteRunner
 
     /// <summary>Compile the units of a multi-unit test that come before its own source (<see cref="OwnStep"/>) or after it
     /// (<see cref="LaterSteps"/>), in order, each into <paramref name="work"/>; the verdict one of them settles, or null, as <c>run.py</c>'s
-    /// <c>units</c>. Each compile of a portable test's unit is recorded as that of <c>&lt;test id&gt;/&lt;file&gt;</c>.</summary>
-    private static SuiteResult? Units(SuiteTest test, bool before, string edition, string work, SuiteObservation seen)
+    /// <c>units</c>. Each compile of a portable test's unit is recorded as that of <c>&lt;test id&gt;/&lt;file&gt;</c>, and
+    /// <paramref name="uses"/> receives its nonstandard uses.</summary>
+    private static SuiteResult? Units(SuiteTest test, bool before, string edition, string work, SuiteObservation seen, ISet<string>? uses = null)
     {
         IEnumerable<SuiteBuildStep> steps = test.Build ?? [];
         foreach (SuiteBuildStep step in before ? steps.TakeWhile(s => s.File is not null) : steps.SkipWhile(s => s.File is not null).Skip(1))
@@ -256,6 +261,7 @@ internal static partial class ConformanceSuiteRunner
             var (result, crash) = Compile(UnitOptions(test, step.File!, step.Output!, step.Options, edition, work), seen, "compile", $"{test.Id}/{unit}");
             if (result is null) return new(NoVerdict, $"the compiler crashed on its unit {unit}: {crash}", FailureKind.Abend);
             if (!result.Success) return new(Fail, $"its unit {unit} did not translate ({result.Status}): {FirstLines(result.Diagnostics.Errors())}", FailureKind.RefusedLegal);
+            uses?.UnionWith(result.NonstandardUses());
         }
         return null;
     }
@@ -337,14 +343,32 @@ internal static partial class ConformanceSuiteRunner
 
     private static string SiteName(SuiteTest test) => string.Join(" or ", test.Site.Select(p => PlaceName(p.File, p.Line)));
 
+    /// <summary>The nonstandard use every test has at COBOL-85, whose text has no comment line before the Identification Division header: the
+    /// block that describes the test stands there.</summary>
+    private const string CaseHeader = ExtensionIds.CommentLineBeforeIdentificationHeader;
+
+    /// <summary>The verdict on the nonstandard <paramref name="uses"/> of a test's program at <paramref name="edition"/>, what <c>--strict</c> would refuse of
+    /// it: null when they are the ones its expectation names (<c>wiseowl/nonstandard/</c>). So the one compile without an option also shows that a program of the
+    /// standard is accepted under <c>--strict</c>, and a use on purpose is named, never exempt.</summary>
+    internal static SuiteResult? NonstandardVerdict(string edition, IReadOnlyList<string>? named, IEnumerable<string> uses)
+    {
+        var expected = (named ?? []).ToHashSet(StringComparer.Ordinal);
+        if (edition == "85") expected.Add(CaseHeader);
+        string[] unnamed = [.. uses.Except(expected)], undrawn = [.. expected.Except(uses)];
+        return unnamed.Length > 0 ? new(Fail, $"--strict would refuse it for {string.Join(", ", unnamed)}, which its expectation does not name", FailureKind.RefusedLegal)
+            : undrawn.Length > 0 ? new(Fail, $"its expectation names the nonstandard use {string.Join(", ", undrawn)}, which the compiler does not find in it", FailureKind.AcceptedMustReject)
+            : null;
+    }
+
     /// <summary>The verdict on a test's Wise Owl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
     /// test pins none or the compile of the program REPORTED it as a warning (at a line of the test's site when it is
-    /// <paramref name="sited"/>), otherwise the failure. The program must have compiled: a warning pins what
+    /// <paramref name="sited"/>), otherwise the failure. The program must have compiled, or in a flagged test's strict compile drawn no
+    /// error but for its nonstandard uses: a warning pins what
     /// Wise Owl accepts and reports, never a refusal (that is <c>refuse-at</c>).</summary>
     private static SuiteResult? WarnsVerdict(CompilerDriver.Result result, SuiteTest test, bool sited)
     {
         if (test.Warns is not { } warns) return null;
-        if (!result.Success)
+        if (!result.Success && result.Diagnostics.Errors().Any(e => e.NonstandardUse is null))
             return new(Fail, $"Wise Owl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Diagnostics.Errors())}");
         string[] warnings = [.. result.Diagnostics.Warnings().SelectMany(w => w.ToString().ReplaceLineEndings("\n").Split('\n'))];
         bool reported = warnings.Any(w => w.Contains(warns, StringComparison.OrdinalIgnoreCase)
@@ -401,11 +425,12 @@ internal static partial class ConformanceSuiteRunner
         }
     }
 
-    /// <summary>The compile of <paramref name="source"/> the adapter's <c>compile</c> (or, with <paramref name="flag"/>,
-    /// its <c>flag</c>: the §2023:4.2.10 warning mechanism invoked) makes: the edition, the test's reference format, the
-    /// source's own directory as the copy library, and a Wise Owl test's Wise Owl compile options.</summary>
+    /// <summary>The compile of <paramref name="source"/> the adapter's <c>compile</c> (or, with <paramref name="strict"/>,
+    /// its <c>flag</c>: the warning mechanism of §2023:4.2.2 and §2023:4.2.10 invoked) makes: the edition, the test's reference format, the
+    /// source's own directory as the copy library, and a Wise Owl test's Wise Owl compile options. A test whose options say what is accepted or
+    /// flagged is compiled as they say.</summary>
     private static CompilerDriver.Options Options(string source, string dll, string edition, string sourceFormat,
-        bool flag, IReadOnlyDictionary<string, string> wiseOwlOptions)
+        bool strict, IReadOnlyDictionary<string, string> wiseOwlOptions)
     {
         if (!ClosedSetOption<InitialReferenceFormat>.TryParse(sourceFormat, out InitialReferenceFormat format))
             throw new SuiteHarnessException($"source-format '{sourceFormat}' is not one of fixed, free");
@@ -413,8 +438,9 @@ internal static partial class ConformanceSuiteRunner
         // compile clock, and a compilation that reads the clock is never stored (CompiledProgramCache.Cacheability), so the default listing
         // would make every 85 compile of every gate cold, and no verdict reads it. The runner-drift replay has the COMMAND make each such
         // compile instead (RunnerReplay.CommandCompiles), so the listing path is still compiled and judged for every test.
-        return WithWiseOwlOptions(new CompilerDriver.Options(source, EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture)), dll, CopyPaths: [Path.GetDirectoryName(source)!],
-            SourceFormat: format, FlagExtensions: flag), wiseOwlOptions);
+        var acceptance = strict && !AcceptanceOptions.Any(wiseOwlOptions.ContainsKey) ? Acceptance.Strict : Acceptance.Default;
+        return WithWiseOwlOptions(new CompilerDriver.Options(source, EditionInfo.Of(int.Parse(edition, CultureInfo.InvariantCulture), acceptance), dll, CopyPaths: [Path.GetDirectoryName(source)!],
+            SourceFormat: format), wiseOwlOptions);
     }
 
     /// <summary>Compile through the cache. A thrown exception is the compiler's crash, returned as text with its stack,
@@ -442,8 +468,11 @@ internal static partial class ConformanceSuiteRunner
         return result.Status == CompilerDriver.Outcome.BackendError ? (null, FirstLines(result.Diagnostics.Errors())) : (result, null);
     }
 
+    /// <summary>The Wise Owl compile options that say what is made of a nonstandard use.</summary>
+    private static readonly string[] AcceptanceOptions = ["compat", "permissive", "flag-extensions"];
+
     /// <summary>A Wise Owl test's Wise Owl compile options (<c>wiseowl/options/</c>, which the generator validates),
-    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--repository-check</c>, <c>--repository-definitions</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
+    /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--permissive</c>, <c>--compat</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--repository-check</c>, <c>--repository-definitions</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
     /// apply them.</summary>
     private static CompilerDriver.Options WithWiseOwlOptions(CompilerDriver.Options options,
         IReadOnlyDictionary<string, string> wiseOwlOptions)
@@ -461,9 +490,10 @@ internal static partial class ConformanceSuiteRunner
                     : throw new SuiteHarnessException($"numeric-display '{value}' is not one of "
                         + string.Join(", ", ClosedSetOption<WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm>.Spellings)),
                 "compat" => ClosedSetOption<CompatibilityMode>.TryParse(value, out var mode)
-                    ? options with { Edition = EditionInfo.Of(options.Edition.Year, options.Edition.Permissive, mode) }
+                    ? options with { Edition = EditionInfo.Of(options.Edition.Year, options.Edition.Acceptance, mode) }
                     : throw new SuiteHarnessException($"compat '{value}' is not one of " + string.Join(", ", ClosedSetOption<CompatibilityMode>.Spellings)),
-                "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
+                "permissive" => value == "on" ? options with { Edition = EditionInfo.Of(options.Edition.Year, Acceptance.Permissive, options.Edition.Compatibility) } : options,
+                "flag-extensions" => options with { FlagExtensions = value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
                 "repository-check" => options with { RepositoryCheck = value == "on" },
                 "repository-definitions" => options with { RepositoryDefinitions = value == "on" },
@@ -471,7 +501,7 @@ internal static partial class ConformanceSuiteRunner
                 // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
                 // directory, where the program may read it (kb/Work PB5926)
                 "listing" => options with { Listing = value == "on" ? new WiseOwl.Cobol.Listing.ListingRequest() : null },
-                "std" => options with { Edition = EditionInfo.Of(int.Parse(value, CultureInfo.InvariantCulture), options.Edition.Permissive, options.Edition.Compatibility) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
+                "std" => options with { Edition = EditionInfo.Of(int.Parse(value, CultureInfo.InvariantCulture), options.Edition.Acceptance, options.Edition.Compatibility) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
                 _ => throw new SuiteHarnessException($"'{key}' is not a Wise Owl compile option"),
             };
         }

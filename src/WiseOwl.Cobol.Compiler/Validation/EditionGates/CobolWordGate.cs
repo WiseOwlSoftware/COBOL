@@ -183,7 +183,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         FlagReservedUserWord(word, ctx.Start, namesProgram);
     }
 
-    /// <summary>The program-name of PROGRAM-ID or END PROGRAM, the one name a compatibility mode takes from the reserved words
+    /// <summary>The program-name of PROGRAM-ID or END PROGRAM, the one name a relaxed rule takes from the reserved words
     /// (<see cref="RelaxedRules.ProgramNameReservedWord"/>): nothing else can stand there, so the word has one reading.</summary>
     private static bool NamesProgram(CobolParserCore.ProgramNameContext name) =>
         name.Parent is CobolParserCore.ProgramIdParagraphContext || name.Parent is Antlr4.Runtime.ParserRuleContext end && end.GetToken(CobolLexer.PROGRAM, 0) is not null;

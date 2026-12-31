@@ -130,8 +130,8 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         return true;
     }
 
-    /// <summary>An index-name written as the operand of DISPLAY or MOVE, once <see cref="ScreenIndexNameOperand"/>'s rule has been asked: refused, or in a
-    /// compatibility mode (<see cref="RelaxedRules.IndexNameAsOperand"/>) the occurrence number the index holds, in a signed binary item of its own. Null
+    /// <summary>An index-name written as the operand of DISPLAY or MOVE, once <see cref="ScreenIndexNameOperand"/>'s rule has been asked: refused, or by the
+    /// relaxed rule (<see cref="RelaxedRules.IndexNameAsOperand"/>) the occurrence number the index holds, in a signed binary item of its own. Null
     /// when the operand is no index-name.</summary>
     internal BoundOperand? IndexNameOperand(BoundOperand op, string sourceText, string where)
     {

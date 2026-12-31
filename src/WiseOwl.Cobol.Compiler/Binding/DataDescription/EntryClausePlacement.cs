@@ -64,7 +64,7 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     /// admitted.</param>
     /// <param name="entryWhere">The entry as the message names it.</param>
     /// <param name="headerNames">Whether the procedure division header names the entry. A header passes one item and has no subscript, so no
-    /// compatibility mode accepts a table there.</param>
+    /// relaxed rule accepts a table there.</param>
     private DataClauseKind ScreenClausePlacement(DataClauseKind written, int? level, bool isFiller,
         EntrySection section, string entryWhere, Func<bool> headerNames)
     {

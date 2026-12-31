@@ -191,10 +191,10 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
     }
 
     /// <summary>The one framing of §2023:14.9.4.2 Format 1's narrowing, for every spelling <see cref="Format2OnlySpellingOf"/> names, at
-    /// every edition: the edition-conformance pass gates no CALL argument spelling. An error unless a compatibility mode accepts it, under <c>--permissive</c> too
+    /// every edition: the edition-conformance pass gates no CALL argument spelling. An error unless a relaxed rule accepts it
     /// (docs/conformance D-CALLV). Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no
     /// program-prototype CALL to point to, so the report is the construct the edition lacks, COBOL0900 through its row.</summary>
-    /// <returns>Whether the spelling is accepted, which only a compatibility mode does (<see cref="Format2OnlySpelling.Relaxed"/>): the argument
+    /// <returns>Whether the spelling is accepted, which only a relaxed rule does (<see cref="Format2OnlySpelling.Relaxed"/>): the argument
     /// then binds as it does in the program-prototype CALL.</returns>
     internal bool Format1Narrowing(Format2OnlySpelling spelling)
     {

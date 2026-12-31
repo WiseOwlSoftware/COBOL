@@ -18,7 +18,7 @@ public sealed class RelaxedRuleRegisterDriftTests
 {
     /// <summary>The row as section 3.14 prints it.</summary>
     internal static string DocumentedRow(RelaxedRule rule) =>
-        $"| `{rule.Id}` | {rule.Rule} | {rule.Accepted} | {char.ToUpperInvariant(rule.Effect[0])}{rule.Effect[1..]} | {rule.StandardForm} |";
+        $"| `{rule.Id}` | {rule.Rule} | {(rule.Class == RelaxedRuleClass.Clear ? "No option" : "`--permissive`")} | {rule.Accepted} | {char.ToUpperInvariant(rule.Effect[0])}{rule.Effect[1..]} | {rule.StandardForm} |";
 
     private static IEnumerable<System.Reflection.FieldInfo> Fields =>
         typeof(RelaxedRules).GetFields().Where(f => f.FieldType == typeof(RelaxedRule));

@@ -11,10 +11,15 @@ Each release adds a section to this page, newest first, headed with the version 
 
 ### Added
 
-- `--compat gnucobol` compiles programs written for GnuCOBOL that break rules of the standard which GnuCOBOL does not enforce: no space around a literal or
-  an operator, `LABEL RECORD ARE`, a literal as the program-name, a numeric record key, a literal as an argument of CALL, and more. Each place draws a
-  warning that says what the program does. The option also makes `ascii` the default of `--sign-encoding`, so that the program reads the signed numbers in
-  the data files that GnuCOBOL wrote. Without the option nothing changes. The project property is `CobolCompat`. See
+- Source that breaks a rule of the standard compiles where its meaning is clear: no space around a literal or an operator, `LABEL RECORD ARE`, a second
+  period, a literal as the program-name or as an argument of CALL, a number of 32 to 38 digits, and more. Each place draws a warning that names the rule and says what the
+  program does. See [Source outside the standard](../user-guide/editions/#source-outside-the-standard).
+- `--permissive` also accepts eight forms that have a meaning but can hide a mistake, such as a statement after `GO TO` or a VALUE literal longer than its
+  item. Without it they are errors.
+- `--strict` refuses every use of something the standard does not have: a vendor extension, a broken rule, a removed construct. A program of the standard
+  compiles under it. The project property is `CobolStrict`.
+- `--compat gnucobol` is for programs whose data files GnuCOBOL wrote. It is `--permissive` with `ascii` as the default of `--sign-encoding`, so that the program reads the
+  signed numbers in those files. The project property is `CobolCompat`. See
   [Programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol).
 
 - More statements of Micro Focus, IBM Enterprise COBOL and GnuCOBOL compile, at every edition: DISPLAY and ACCEPT at a screen position
@@ -24,6 +29,8 @@ Each release adds a section to this page, newest first, headed with the version 
 
 ### Changed
 
+- `CALL "P" USING BY CONTENT LENGTH OF X` passes the number converted to the description of the parameter, so a parameter `PIC 9(4)` receives it as one of
+  `PIC S9(9) COMP-5` does.
 - Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other
   programs unless it says otherwise, so this is where it shows most: a test program that writes and reads back a large file takes 2
   seconds on Windows, where it took 23, and 0.8 seconds on Linux, where it took 16. Compile your programs again to get it.

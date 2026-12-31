@@ -392,6 +392,12 @@ in-process runner. A flagged test needs the file for one of the two lists. A fla
 the key; `expect` is a code or the words of a message. A refusal may carry `beside`, a warning Wise Owl reports with it: a warning
 that explains a syntax error stands on no program that compiles, so `warn-at` cannot state it.
 
+**What the standard does not have.** `wiseowl/nonstandard/<id>.json`, `{"<name>": [<editions>]}`, names what an accepted test uses on purpose that the standard does not
+have, by the ids of the compiler's registers (`DESIGN-edition-framework.md` §2.12). The compiler finds every such use in every compilation
+(`CompilerDriver.Result.NonstandardUses()`), and the in-process runner holds the uses it finds equal to the names the test's manifest entry carries as `nonstandard`. One
+compile with no option therefore proves both that the program is accepted by default and that `--strict` accepts it but for the uses named; the suite is never
+compiled a second time for it. A refusal and a flagged test compile under `--strict`, which finds the same and reports it as an error.
+
 ### 3.3 Expected output that is portable
 
 The device form of DISPLAYed data is the implementor's: §2023:14.9.11.4 GR 1 "Any conversion of data required between
@@ -1186,6 +1192,7 @@ conformance-suite/
   wiseowl/diagnostics/<test id>.json  Wise Owl's diagnosis of one test (§3.2)
   wiseowl/points/<test id>.json points Wise Owl's parse credits, per test and accepted edition, as catalog point numbers, with
                                 what they were measured from: the test's text, the catalog, the reading of the parse (§3.4); generated
+  wiseowl/nonstandard/<test id>.json  what one accepted test uses that the standard does not have, by name (§3.2)
   wiseowl/options/<test id>.json  Wise Owl compile options of one test (and of its build steps)
   wiseowl/status-reads/<edition>/<test id>.json  whether a portable test goes on past a critical I-O status (§3.3); recorded
   wiseowl/cases/<clause>/       Wise Owl-only tests: documented non-support, no normative rule, not portable
@@ -1199,7 +1206,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
 - **A submodule**, so a commit of this repository names the tests it is proved by, and the suite can be published apart (§7).
 - **Filed by clause**, because edition is metadata: an inherited rule's test is written once.
 - **ONE FILE PER TEST.** Every record a change writes for the tests it adds holds each test's entry in a file of its own,
-  `<test id>.json`, one line of JSON: the refusals and options (`wiseowl/diagnostics/`, `wiseowl/options/`), the points
+  `<test id>.json`, one line of JSON: the refusals, the nonstandard uses and options (`wiseowl/diagnostics/`, `wiseowl/nonstandard/`, `wiseowl/options/`), the points
   (`wiseowl/points/`), and, under a directory per edition, the baselines, the measurements and the status reads. Two
   branches that record neighbouring tests add two files, which plain git merges, locally and in the merge queue; only two
   branches that change one test's entry at one edition conflict, on that file alone, which is a real conflict. The rule

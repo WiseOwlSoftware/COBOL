@@ -1,9 +1,8 @@
-**What the mode does not accept.** These forms stay errors, because they hide a mistake or have no meaning a reader could rely on:
+**What no option accepts.** These forms are errors under every option, because they have no meaning a reader could rely on:
 
 - A literal with no closing quotation mark.
 - A missing period that would change which statements a paragraph or a sentence holds, such as the one after the program-name.
-- An arithmetic or boolean expression as an argument of a CALL that names no program-prototype, and a numeric literal with a fraction or
-  beyond 32 bits. GnuCOBOL refuses the expression and passes other digits than the program wrote for the literal.
+- An arithmetic or boolean expression as an argument of a CALL that names no program-prototype. GnuCOBOL refuses it too.
 - BY VALUE before a nonnumeric literal, an alphanumeric item or a group.
 - A table of level 01 that the procedure division header names. GnuCOBOL refuses it too.
 - A record of a file that is a table. In GnuCOBOL the record has the size of one element, so READ leaves the others without
@@ -23,8 +22,9 @@
 - `COMPUTE N = A+1` means A plus 1. GnuCOBOL reads `+1` as a signed literal and refuses the statement.
 - A key of `USAGE COMP-5`, `COMP-1` or `COMP-2` is stored with its most significant byte first, so keys of zero and above are in the order of their
   values. GnuCOBOL orders such a key by the bytes of the processor.
-- An integer literal passed to a program is a 32-bit binary integer in both, with the most significant byte first here (Annex A.1 item 205). A
-  parameter described `PIC S9(9) COMP-5` or `BINARY-LONG` receives the same value.
+- A numeric literal or `LENGTH OF` passed to a program is converted to the description of the parameter, as MOVE converts it, so `PIC 9(4)`,
+  `PIC S9(9) COMP-5` and `PIC 9(3)V99` each receive its value. GnuCOBOL passes a 32-bit binary integer, which only a parameter of that form reads
+  as the number, and it passes other digits than the program wrote for a literal with a fraction.
 - A figurative constant passed to a program is one character, or the literal of ALL once, with spaces after it to the end of the parameter. GnuCOBOL
   passes the same characters, and what follows them in storage is not defined.
 - A literal passed to a program is passed again as it is written by the next CALL, whatever the called program stored in it.

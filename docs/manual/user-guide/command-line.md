@@ -24,8 +24,8 @@ the form `--output=out.dll`.
 ## Options
 
 The [command-line reference](../../reference/command-line/) lists every option with its help text; `cobol --help` prints
-the same. The options that change what a compiled program means are `--std` and `--permissive` (see
-[Editions](../editions/)), `--compat` (see [Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol)), `--source-format` and `--copy` (see [Source format and COPY libraries](../source-format/)),
+the same. The options that decide which source is accepted are `--std`, `--permissive` and `--strict` (see
+[Editions](../editions/#source-outside-the-standard)). Those that change what a compiled program means are `--std`, `--compat` (see [Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol)), `--source-format` and `--copy` (see [Source format and COPY libraries](../source-format/)),
 and the two representation options below.
 
 ### Choosing a back end

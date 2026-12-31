@@ -18,7 +18,7 @@ user manual name its sections and its entries, such as "§7, DOC-A.1-56" or "D-S
 | The same for COBOL-2002 and COBOL-2014 | Sections [10](10/index.md) and [11](11/index.md), and [12](12/index.md) to [14](14/index.md) |
 | How is a rule read that can be read in two ways? | [Section 3](3/), one entry for each decision |
 | Which extensions are there? | [Section 3.2](3.2/index.md) |
-| What does `--compat gnucobol` accept? | [Section 3.14](3.14/index.md) |
+| Which source is accepted although it breaks a rule of the standard, and what do `--permissive`, `--compat` and `--strict` do? | [Section 3.14](3.14/index.md) |
 | What does the compiler claim for COBOL-85? | [Section 9](9/index.md), and sections 3.3 to 3.13 |
 
 A reference such as §2023:14.9.25.4 GR6 names an edition of the standard, a clause of it and a rule of the clause: here
@@ -56,7 +56,7 @@ the rendered whole, and its findings are the sources' findings (section 9's, com
 | `3.1/` | the Annex A.2 undefined cases | determination: `D-<KEY>.md` |
 | `3.2/` | the nonstandard extensions (§2023:4.2.10) | extension id: `cells:` |
 | `3.3/` to `3.13/`, `3.7.1/` | the COBOL-85 determinations | (prose only) |
-| `3.14/` | the relaxed rules of the compatibility mode (§2023:4.2.2) | rule id: `cells:` |
+| `3.14/` | the relaxed rules (§2023:4.2.2) | rule id: `cells:` |
 | `4/` | the documented non-support facilities and their determinations | block: `order:` (the place it stands), the block as written |
 | `5/` | Annex A.4, the optional modules | A.4 module: `cells:` |
 | `6/` | maintenance | (prose only) |

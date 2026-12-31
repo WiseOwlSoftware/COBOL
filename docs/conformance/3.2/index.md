@@ -11,7 +11,7 @@ by the one binder seam `EditionContext.Extension`; `NonstandardExtensionRegister
 register, the reserved-word table (D-RW1) and the grammar's `usageKeyword` equal, and refuses an accepted extension that
 no binder site names. -->
 
-**The warning mechanism is `cobol --flag-extensions`.** It is off by default and changes nothing in a compile that does not ask for it. On, every use of an extension below that the compiler ACCEPTS draws **COBOL2894** (at the
+**The warning mechanism is `cobol --flag-extensions`.** `--strict` makes an error of each use it finds. It is off by default and changes nothing in a compile that does not ask for it. On, every use of an extension below that the compiler ACCEPTS draws **COBOL2894** (at the
 editions where it is one: a row a later edition makes standard says so, and is silent there), a
 warning that names the construct, its origin and the standard form to write instead; it is orthogonal to `--std` and to
 `--permissive`, and it never changes whether the program compiles. A row marked *not flagged* is documented and never

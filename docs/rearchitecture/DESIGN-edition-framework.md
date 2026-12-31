@@ -43,7 +43,7 @@ edition value sit *below* the frontend, so every layer consumes the *same* metad
 WiseOwl.Cobol.Editions           (bottom of the compiler stack, above the runtime)
   EditionInfo.cs             immutable edition value + capacity (and its files by area: .Source, .DataDivision, .Files, .Procedure)
   EditionWindow.cs           the availability window of a construct, a function, an exception-name
-  EditionSeverityPolicy.cs   the ONE strict/permissive/compatibility decision
+  EditionSeverityPolicy.cs   the ONE severity decision, from `Acceptance`
   EditionDiagnostic.cs       structured diagnostic record
   IDiagnosticSink.cs         report channel (frontend + compiler both implement/consume)
   EditionCodes.g.cs          (generated) the edition-gate codes
@@ -53,8 +53,9 @@ WiseOwl.Cobol.Editions           (bottom of the compiler stack, above the runtim
   ConstructRegistry.cs       hand-written Find + VerdictAt + the Check() gating funnel (partial)
   ReservedWords*.cs, ContextSensitiveWords*.cs   the word tables (generated) and their questions
   NonstandardExtension.cs    the nonstandard-extension register (§2.11)
-  CompatibilityMode.cs       whose programs are accepted (`--compat`)
-  RelaxedRule.cs             the register of the rules a compatibility mode does not enforce (§2.12)
+  Acceptance.cs              what is accepted beyond the standard (`--strict`, `--permissive`; §2.12)
+  CompatibilityMode.cs       whose data and programs are read (`--compat`)
+  RelaxedRule.cs             the register of the rules that need not be enforced (§2.12)
   Diagnostics/               the severity, the descriptors and the messages, generated from Diagnostics/Rows/
 ```
 
@@ -63,16 +64,17 @@ WiseOwl.Cobol.Editions           (bottom of the compiler stack, above the runtim
 ```csharp
 namespace WiseOwl.Cobol.Editions;
 
-/// The targeted ISO edition + strict/permissive axis + compatibility mode. Immutable value — threaded, never a global.
+/// The targeted ISO edition + what is accepted beyond it + compatibility mode. Immutable value — threaded, never a global.
 public readonly partial record struct EditionInfo
 {
-    private EditionInfo(int year, bool permissive, CompatibilityMode compatibility) { … }   // refuses a year that All does not hold
+    private EditionInfo(int year, Acceptance acceptance, CompatibilityMode compatibility) { … }   // refuses a year that All does not hold
     public int Year { get; }                                 // throws on default(EditionInfo)
-    public bool Permissive { get; }                          // true in a compatibility mode too
+    public Acceptance Acceptance { get; }                    // Permissive in a compatibility mode
+    public bool Permissive => …; public bool Strict => …;
     public CompatibilityMode Compatibility { get; }          // None is the standard's rules
     public bool Relaxes(RelaxedRule rule) => …               // §2.12
-    public static readonly EditionInfo Latest = new(2023, permissive: false);
-    public static EditionInfo Of(int year, bool permissive = false, CompatibilityMode compatibility = None) => …;
+    public static readonly EditionInfo Latest = new(2023, Acceptance.Default, None);
+    public static EditionInfo Of(int year, Acceptance acceptance = Default, CompatibilityMode compatibility = None) => …;
 
     /// Fixed-point digit capacity: 18 at '85, 31 at 2002+ (ISO §2023:8.3.3.3.2 / §2023:14.7 / §2023:13.18.40).
     public int MaxDigits => Year < 2002 ? 18 : 31;
@@ -94,7 +96,7 @@ compiler driver carries it into the `VersionConformancePass`. No component owns 
 // The policy below produces only Error and Warning; the sinks record the severity as given, with no bridge.
 public enum DiagnosticSeverity { Info, Warning, Error }
 
-/// The single strict/permissive policy. Every removed/reserved/obsolete emit site
+/// The single severity policy. Every site that reports a removed construct, a relaxed rule or an extension
 /// asks HERE — never a local `if (permissive)`.
 public static class EditionSeverityPolicy
 {
@@ -106,9 +108,9 @@ public static class EditionSeverityPolicy
         _                                      => DiagnosticSeverity.Warning,
     };
 
-    // A rule of the standard: an error, or in the mode that relaxes it a warning (§2.12).
-    public static DiagnosticSeverity For(RelaxedRule? rule, EditionInfo ed) =>
-        rule is not null && ed.Relaxes(rule) ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error;
+    // A rule of the standard, by its row's class (§2.12); a refusal no row describes is an error.
+    public static DiagnosticSeverity For(RelaxedRule? rule, EditionInfo ed) => …;
+    public static DiagnosticSeverity? ForExtension(EditionInfo ed, bool flagged) => …;   // null: found, not printed
 }
 ```
 
@@ -168,8 +170,8 @@ verdict: the availability, the severity `EditionSeverityPolicy.For` dictates, th
 availability (`EditionGateCodes`), and the edition flag. `ConstructRegistry.VerdictAt` passes the row's codes; the
 intrinsic-function catalog (`IntrinsicSig.Window`, the D8 window, code COBOL1502) and the exception-name catalog
 (`EcInfo.IntroducedIn`, COBOL0878, through `ExceptionNameRule.Window`) pass theirs, and a catalog no edition has removed an
-element of states no code for one. So a removed element is an error
-strict and a warning under `--permissive`, whichever catalog holds it, and a fourth windowed catalog writes no fourth
+element of states no code for one. So a removed element is an error,
+and a warning under `--permissive`, whichever catalog holds it, and a fourth windowed catalog writes no fourth
 comparison.
 
 ### 2.6 The registry is generated FROM `constructs/`
@@ -248,40 +250,58 @@ spellings, reserved words). It is hand-authored C# and not generated JSON becaus
 tests reads it; `docs/CONFORMANCE.md` §3.2 is the documentation half. The table joins to `cobol-words.json` `extensionReserved`, to the
 grammar's `usageKeyword` and to the binder sites. The warning is
 `cobol --flag-extensions` → `CompilerDriver.Options.FlagExtensions` → `EditionContext.FlagExtensions` (the
-`--sign-encoding` thread), emitted ONLY through `EditionContext.Extension` as COBOL2894. A usage spelling is found by
+`--sign-encoding` thread), emitted ONLY through `EditionContext.Extension` as COBOL2894; `--strict` makes it an error, and a use that is not printed is kept in
+`EditionContext.UnreportedExtensions` (§2.12). A usage spelling is found by
 row in the one usage funnel; a statement or phrase is one `Extension(ExtensionIds.X, …)` call at the one place its
 binder accepts it. Not rows: constructs `--permissive` accepts (a violation of a standard rule, flagged
-unconditionally through `EditionContext.Removed`), the rules a compatibility mode relaxes (§2.12) and implementor latitude (`--sign-encoding`).
+unconditionally through `EditionContext.Removed`), the relaxed rules (§2.12) and implementor latitude (`--sign-encoding`).
 
-### 2.12 The relaxed rules of a compatibility mode (ISO §2023:4.2.2)
+### 2.12 What is accepted beyond the standard: `Acceptance` and the relaxed rules (ISO §2023:4.2.2)
 
-`--compat gnucobol` accepts source that breaks a rule of the standard where GnuCOBOL's default mode does not enforce the rule. §2023:4.2.2 permits
-that with a warning mechanism for violations; the warning is unconditional here. It is a third question beside the other two: not "at which edition
+A rule of the standard that Wise Owl COBOL need not enforce is a **relaxed rule**. §2023:4.2.2 asks for a warning mechanism that indicates violations, not
+for a refusal; here the warning is unconditional. It is a third question beside the other two: not "at which edition
 does the construct exist" (the construct catalogue) and not "is this construct outside every edition" (§2.11), but "is this rule enforced".
 
-- **The value.** `CompatibilityMode` is part of `EditionInfo`, so every stage that knows the edition knows the mode and no stage has a second
-  setting. A mode includes `Permissive`: the compiler it stands for has the elements later editions removed. What `--permissive` alone accepts
-  does not depend on the mode. `EditionInfo.Of` is the one way to a value and no property is settable, so a mode without what it includes cannot exist. The mode is part of `CompileState`, so an external repository and a copied definition remember it as they
-  remember the edition.
-- **The register.** `RelaxedRules` has one row per rule: id, clause, the codes that refuse it without the mode, what is accepted, what the
+- **The value.** `Acceptance` (`Default`, `Strict`, `Permissive`) is part of `EditionInfo`, so every stage that knows the edition knows it and no stage has a second
+  setting. `CompatibilityMode` stands beside it: a mode is `Permissive` and chooses the default of an option the standard leaves to the implementor
+  (`--compat gnucobol`: `--sign-encoding ascii`, `CompilerDriver.Options.SignEncodingInForce`; an explicit option wins). `EditionInfo.Of` is the one way to a value and
+  refuses a strict mode. The value is part of `CompileState`, so an external repository and a copied definition remember it as they remember the edition.
+- **The register.** `RelaxedRules` has one row per rule: its class, id, clause, the codes that refuse it, what is accepted, what the
   program then does, and the standard form. `docs/conformance/3.14` is its documentation, and `RelaxedRuleRegisterDriftTests` holds the two equal
   and refuses a row no compiler source names.
-- **The seam.** `EditionSeverityPolicy.For(RelaxedRule, EditionInfo)` answers error or warning, and `EditionSeverityPolicy.Words` adds the effect
-  to the refusal's own text. The binder asks it through `EditionContext.Relaxed(rule, refusal)`, which reports and returns whether the source
+- **The class.** `Clear`: a reader has one reading of the source, the program does exactly that, and nobody is likely to have written it by mistake with a wrong
+  result the warning would not make plain. `MayHideMistake`: everything else that has a meaning.
+- **One decision.** `EditionSeverityPolicy` turns a class and an `Acceptance` into a severity: for a relaxed rule (`For(RelaxedRule)`), for an extension (`ForExtension`)
+  and for a removed construct (`For(ConstructAvailability)`). No other code tests an option to choose a severity.
+
+  | | relaxed, clear | relaxed, may hide a mistake | extension | removed construct |
+  |---|---|---|---|---|
+  | `Default` | warning | error | found, not printed; a warning with `--flag-extensions` | error |
+  | `Permissive` | warning | warning | as above | warning |
+  | `Strict` | error | error | error | error |
+
+- **An option changes the severity, never what is found.** Every use of something the standard does not have is found in every compilation and has a name:
+  the row of the relaxed rule, the extension or the construct, or the code of a refusal that `--permissive` tolerates. `CompilerDriver.Result.NonstandardUses()`
+  lists them, those that were not printed too, so one compilation without an option answers what `--strict` would refuse. The conformance suite and the NIST run rest on
+  it: they compile each accepted program once, and fail one with a use its expectation does not name. `NonstandardUseTests` compiles a sample of every row
+  of both registers under every `Acceptance` and requires the same names from each.
+- **The seam.** `EditionSeverityPolicy.Judge(rule, edition, refusal)` gives the severity, the message (a warning adds the effect to the refusal's own text) and the flag. The
+  binder asks it through `EditionContext.Relaxed(rule, refusal)`, which reports and returns whether the source
   is accepted; a screen that reports a record uses `EditionDiagnostic.Under(rule, edition)`; the parse layer's `ScreenViolation` carries the
   rule. A rule table (`FileControlKeyRules`, `ClausePlacementRules`, `RecordClauseRules`, `StatementPosition`) names the relaxed rule in the row it
-  relaxes. A site never tests the mode to choose a severity. The rule a site passes is null where the relaxation does not describe the source.
+  relaxes. The rule a site passes is null where the relaxation does not describe the source.
+- **`--strict` and extensions.** `EditionContext.Extension` records the use, and `WarningPromotion` makes the errors of a strict compilation when the last stage has
+  reported: a stage in the middle never stops for one. `--suppress` and `--warning-not-as-error` do not weaken `--strict`.
 - **One cause, one row.** A diagnostic can have several causes (COBOL2455: the item is numeric, it stands in a table, it is BASED), and a row relaxes the one
   whose meaning was established. The site tells the causes apart before it asks.
-- **Implementor latitude.** A mode may choose another default for an option the standard leaves to the implementor. `--compat gnucobol` does so for
-  `--sign-encoding` (`CompilerDriver.Options.SignEncodingInForce`), and an explicit option wins.
 - **Forms the grammar does not read** (`LABEL RECORD ARE`, a literal program-name, `ALTERNATE KEY`, a second period, an empty inline PERFORM,
   `1,2` as two operands) are rewritten to the standard's form in the token stream, before the first parse, by `RelaxedTextReading`, and
   reported as COBOL3147. The grammar holds the standard's formats alone, and binder and lowering see one program.
 - **The strict reading wins.** A row is asked only after the violation is found, and `RelaxedTextReading` matches only sequences that no format of
-  any edition has. So the mode never changes what a conforming program means.
-- **Adding a rule.** Establish what GnuCOBOL does by running it. Add the row and its page, call the seam at the one place the rule is checked, and
-  add a suite case with the option `compat` that is accepted with the warning and one that is refused without it.
+  any edition has. So no option changes what a conforming program means.
+- **Adding a rule.** Establish what GnuCOBOL does by running it. Choose the class by the definition above. Add the row and its page, a sample to `NonstandardUseTests`, call the seam at
+  the one place the rule is checked, and add two suite cases: one accepted with the warning (with the option `permissive` when the row may hide a mistake), its use named in
+  `wiseowl/nonstandard/`, and one refused, which the suite compiles under `--strict`.
 
 ---
 

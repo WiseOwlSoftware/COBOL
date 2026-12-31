@@ -67,6 +67,7 @@ source                  specified  prog.cob
 --std                   specified  85 (ANSI X3.23-1985)
 --permissive            default    off
 --compat                default    none
+--strict                default    off
 ...
 --listing-sections      default    standard
 ...
@@ -307,8 +308,8 @@ edition being compiled, as on standard error.
 
 When any diagnostic is an edition flag, the summary ends with a table of the flagged constructs by edition: a construct the
 edition being compiled calls archaic or obsolete (`COBOL0903`; the kind says which), one it removed (`COBOL0902`, an error, or a warning under
-`--permissive`), and, with `--flag-extensions`, a nonstandard extension in use (`COBOL2894`). Each row gives the edition whose
-rule flags the construct (the edition that made it archaic or obsolete or removed it; for an extension, the edition being compiled), the
+`--permissive`), a rule of the standard the source breaks where the compiler accepts it (relaxed), and, with `--flag-extensions` or `--strict`, a nonstandard extension in use (`COBOL2894`). Each row gives the edition whose
+rule flags the construct (the edition that made it archaic or obsolete or removed it; for an extension or a relaxed rule, the edition being compiled), the
 kind, how many diagnostics flag it, the construct with its identifier, and the listing line of each of those diagnostics. A
 program compiled with `--std 2023 --permissive --flag-extensions` that writes a debugging line, a continued word, CLOSE WITH LOCK,
 two EXIT PROGRAM statements and USAGE COMP-3:

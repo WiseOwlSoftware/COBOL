@@ -52,7 +52,7 @@ internal sealed class UserWordCensus
         : DiagnosticArms.UserWordTypeConflict.NamesTwoTypesUserDefinedWord).With(word,
         first.Spelling(edition), second.Spelling(edition));
 
-    /// <summary>Report the conflict: an error, or where one of the two types is the program-name and the compatibility mode accepts that, a
+    /// <summary>Report the conflict: an error, or where one of the two types is the program-name and the relaxed rule accepts that, a
     /// warning. The program-name is no operand of a statement, so the two never meet where a reference is resolved.</summary>
     public static void Report(EditionContext edition, string word, UserWordKind first, UserWordKind second)
     {

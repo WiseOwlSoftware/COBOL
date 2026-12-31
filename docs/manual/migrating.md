@@ -5,9 +5,9 @@ sidebar:
   order: 7
 ---
 
-Wise Owl COBOL implements the standard. It accepts what the chosen ISO edition defines, plus a short, documented list of vendor
-extensions, and refuses the rest by name. For programs written for GnuCOBOL there is also a
-[compatibility mode](#programs-written-for-gnucobol). There is no IBM or Micro Focus mode. A program
+Wise Owl COBOL implements the standard. It accepts what the chosen ISO edition defines, a documented list of vendor
+extensions, and source that breaks a rule of the standard where its meaning is clear, with a warning. It refuses the rest by name. For programs
+[written for GnuCOBOL](#programs-written-for-gnucobol) there are two options more. There is no IBM or Micro Focus mode. A program
 written for another compiler therefore moves in three kinds of steps: switch on the options that match the source's
 era and data, replace what is refused, and check the data the program shares with its old environment.
 
@@ -32,16 +32,19 @@ cobol program.cob --std 85 --flag-extensions
 
 ## Programs written for GnuCOBOL
 
-GnuCOBOL's default mode does not enforce every rule of the standard. A program that it compiles can therefore be refused here with errors about
+GnuCOBOL's default mode does not enforce every rule of the standard. A program that it compiles can therefore draw warnings and errors here about
 spaces, periods or file entries that never troubled you. Compile it with `--compat gnucobol`:
 
 ```bash
 cobol program.cob --compat gnucobol
 ```
 
-The rules in the table below are then not enforced. Each place that breaks one draws a warning that names the rule and says what the program does, so the
-warnings are the list of what to change before you compile without the option. In a project file the property is
-`<CobolCompat>gnucobol</CobolCompat>`.
+In a project file the property is `<CobolCompat>gnucobol</CobolCompat>`. The option does two things: it accepts the forms of both tables below, and it stores
+the sign of a number as GnuCOBOL does. If the program reads no data file with signed DISPLAY numbers, `--permissive` accepts the same source.
+
+Each place that breaks a rule draws a warning that names the rule and says what the program does, so the warnings are the list of what to change.
+
+**Accepted without an option.** The meaning of these forms is clear. `--strict` makes errors of them.
 
 | Accepted | What the program does |
 |---|---|
@@ -55,9 +58,8 @@ warnings are the list of what to change before you compile without the option. I
 | `PROGRAM-ID. TEST.` | The word is the name of the program, and stays reserved everywhere else |
 | a data item or paragraph named like its program | The word names the program in PROGRAM-ID and END PROGRAM and the other thing everywhere else |
 | `ALTERNATE KEY IS K` | It is the ALTERNATE RECORD KEY clause |
-| a numeric RECORD KEY | The records are ordered by the bytes of the key as it is stored. Keys of zero and above are in the order of their values, and negative keys are not |
 | `FILE STATUS` with a `PIC 99` item | The two digits of the I-O status are stored in it |
-| `CALL "P" USING 5 "text"` | The literal is passed in storage of its own, an integer as a 32-bit binary integer and any other literal as its characters, and the called program must describe its parameter to match |
+| `CALL "P" USING 5 "text"` | The number is converted to the parameter, and any other literal is passed as its characters. What the called program stores in it is lost |
 | `CALL "P" USING BY VALUE N` | The value is converted to the parameter, which the called program must describe with BY VALUE |
 | `CALL "P" USING FUNCTION TRIM(A)` | The value of the function is passed in storage of its own, and what the called program stores in it is lost |
 | `DISPLAY IX`, `MOVE IX TO N` | The operand is the occurrence number the index holds, a signed integer of nine digits |
@@ -65,21 +67,33 @@ warnings are the list of what to change before you compile without the option. I
 | `01 T PIC 9 OCCURS 5.` | The entry describes a table, as an entry of level 02 does |
 | `PIC 9(38)`, an item or literal of 32 to 38 digits, from COBOL-2002 | Every digit is kept and arithmetic is exact |
 | `05 P USAGE POINTER` in a group | The group holds the pointer: a MOVE of the group copies it, and a MOVE of LOW-VALUES to the group makes it NULL |
-| `EXIT` among other statements | EXIT does nothing and control goes on with the next statement; it does not leave the paragraph |
-| a statement after `GO TO` or `STOP RUN` | The statements after it are never executed |
-| an `IF` with no `END-IF` inside an inline `PERFORM` | The statement ends where the phrase or the statement that holds it ends |
-| `NEXT SENTENCE` in an `IF` with `END-IF` | Control goes past the next period, not to the statement after END-IF, and leaves every loop it stands in |
 | paragraphs before the first section | They are executed in the order written, before the sections, and PERFORM and GO TO reach the paragraphs |
+| `STRING A DELIMITED BY SIZE INTO B(3:4)` | The characters go into that part of the item alone |
+| an inline `PERFORM` with no statement in it | The loop runs: the operands of VARYING change and the condition is tested |
+
+**Accepted with `--permissive` or `--compat gnucobol`.** These forms have a meaning, but they can hide a mistake, so without the option they are errors. Look at each
+place: the program may do something else than its author meant.
+
+| Accepted | What the program does |
+|---|---|
+| a statement after `GO TO` or `STOP RUN` | The statements after it are never executed |
+| `EXIT` among other statements | EXIT does nothing and control goes on with the next statement; it does not leave the paragraph |
+| `NEXT SENTENCE` in an `IF` with `END-IF` | Control goes past the next period, not to the statement after END-IF, and leaves every loop it stands in |
+| an `IF` with no `END-IF` inside an inline `PERFORM` | The statement ends where the phrase or the statement that holds it ends |
+| `PIC X(3) VALUE "ABCDE"` | The characters beyond the size of the item are left out |
+| `STRING` of a `PIC 9(3)V99` item | Its digits are sent and no decimal point |
+| a numeric or edited RECORD KEY | The records are ordered by the bytes of the key as it is stored. Keys of zero and above are in the order of their values, and negative keys are not |
+| a record larger than its RECORD CONTAINS clause | The records of the file have the size of the largest record description |
 
 Section 3.14 of the conformance statement has the whole list, with the rule and the standard form for each. Three things to know:
 
-- **A program that keeps the rules means the same** with the option and without it. One default differs: how the sign of a signed DISPLAY number is
+- **A program that keeps the rules means the same** under every option. `--compat gnucobol` changes one default: how the sign of a signed DISPLAY number is
   stored (see below).
-- **The option includes `--permissive`.** GnuCOBOL still has `LABEL RECORDS`, `AUTHOR` and other elements that later editions removed. They compile with a
+- **Both options accept what later editions removed.** GnuCOBOL still has `LABEL RECORDS`, `AUTHOR` and other such elements. They compile with a
   warning.
 - **Elements newer than `--std` stay refused.** GnuCOBOL mixes the editions. Compile with the default edition, COBOL 2023, unless you have a reason not to.
 
-This program breaks four rules. Without the option it is refused:
+This program breaks four rules whose meaning is clear. It compiles with warnings:
 
 ```cobol title="miggnu.cob" edition=2023 format=fixed expect=COBOL2633,COBOL2993,COBOL5506
        IDENTIFICATION DIVISION.
@@ -95,16 +109,18 @@ This program breaks four rules. Without the option it is refused:
            STOP RUN.
 ```
 
-With `--compat gnucobol` it compiles with warnings and displays `N IS 004`.
+```text title="Output"
+N IS 004
+```
 
-**Some forms stay refused,** because they hide a mistake: a literal with no closing quotation mark, a missing period that changes which statements belong
+**Some forms are errors under every option,** because no reader could rely on a meaning: a literal with no closing quotation mark, a missing period that changes which statements belong
 together, an expression as an argument of `CALL "P" USING`, a table of level 01 as a parameter or as the record of a file, and one word for a data
 item and a condition-name.
 
 **Check the data too.** GnuCOBOL on a PC stores the sign of a signed DISPLAY number as `--sign-encoding ascii` does, so `--compat gnucobol` makes `ascii`
 the default, and a sequential file goes from one compiler's program to the other's unchanged. An explicit `--sign-encoding ibm` wins. Two things follow:
 
-- Programs that call each other must store signs alike. A program compiled with the mode and one compiled without it that both have signed DISPLAY items
+- Programs that call each other must store signs alike. A program compiled with `--compat gnucobol` and one compiled without it that both have signed DISPLAY items
   do not run together: the CALL fails and says why. Give both the same `--sign-encoding`.
 - So must programs that share a data file, and there nothing checks it: a number whose sign was stored the other way is not numeric.
 

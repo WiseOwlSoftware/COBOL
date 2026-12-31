@@ -37,8 +37,8 @@ COBOL-85's limit is 18 digits ([§1985:VI.5.9.4 GR3a](../../../standard/1985/sec
 To fix it, describe the item with at most 31 digit positions (18 at COBOL-85). A value that needs more digits can be
 held in a floating-point item at COBOL-2002 and later, or split across two items.
 
-`--compat gnucobol` accepts 32 to 38 digits at COBOL-2002 and later, with this code as a warning; 39 digits and more stay an
-error.
+At COBOL-2002 and later 32 to 38 digits are accepted, with this code as a warning, and every digit is kept. With `--strict` they are an error, and 39 digits and
+more always are.
 <!-- /hand:cause -->
 
 ## Example

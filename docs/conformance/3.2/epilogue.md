@@ -1,8 +1,8 @@
 **What is not a row, and why.** (1) Behaviours that the standard leaves to the implementor and that have a standard
 default and a selector — `--sign-encoding ibm|ascii` (§2023:13.18.52.4 GR4/GR5, Annex A.1 items 177/178) — are implementor
-latitude, not an extension; they are documented where the latitude is (§7). (2) Constructs `--permissive` accepts — a
+latitude, not an extension; they are documented where the latitude is (§7). (2) Constructs that are accepted, by default or under `--permissive`, against a rule — a
 removed ISO construct, or a violation of a syntax rule the user opts into (COBOL0844, COBOL0819,
-COBOL2326, …) — are flagged unconditionally, by their own named warning, which IS the §2023:4.2.10 warning mechanism for them; they are never accepted in silence, so they need no second warning. <!-- maintainers: `EditionContext.Removed`. --> (3)
+COBOL2326, …), or one of the relaxed rules (section 3.14) — are flagged unconditionally, by their own named warning, which IS the §2023:4.2.10 warning mechanism for them; they are never accepted in silence, so they need no second warning. <!-- maintainers: `EditionContext.Removed`. --> (3)
 Extensions of **class 3** (§2023:4.2.10: a required element with different functionality, "provided that standard-conforming
 behavior is also implemented and that an implementor-defined mechanism exists for selection of the nonstandard behavior")
 are the options themselves: `--source-format` selects its nonstandard auto mode, and the standard behavior is the default.

@@ -24,16 +24,51 @@ A source form that the standard does not have is accepted because of the compati
 ## Cause and fix
 
 <!-- hand:cause -->
-You compiled with `--compat gnucobol`, and the source has a form that GnuCOBOL accepts and the standard does not, such as
+The source has a form that the standard does not have and whose meaning is clear, such as
 `LABEL RECORD ARE STANDARD`, a second period at the end of a sentence, or an inline PERFORM with nothing in it. The program compiles; the
 message names the rule it breaks and says what the program does.
 
-To be rid of the warning, write the standard form. Without `--compat` the same source is refused.
-[Programs written for GnuCOBOL](../../../migrating/#programs-written-for-gnucobol) lists the forms.
+To be rid of the warning, write the standard form. With `--strict` the same source is refused.
+[Source outside the standard](../../../user-guide/editions/#source-outside-the-standard) says which other forms are accepted.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: it takes the option --compat gnucobol, and an example block states no option -->
+The inline PERFORM has no statement:
+
+```cobol edition=2023 format=fixed expect=COBOL3147
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTUP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5
+           END-PERFORM
+           DISPLAY N
+           STOP RUN.
+```
+
+`CONTINUE` is the statement that does nothing:
+
+```cobol edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COUNTUP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5
+               CONTINUE
+           END-PERFORM
+           DISPLAY N
+           STOP RUN.
+```
+
+```text title="Output"
+05
+```
 <!-- /hand:example -->

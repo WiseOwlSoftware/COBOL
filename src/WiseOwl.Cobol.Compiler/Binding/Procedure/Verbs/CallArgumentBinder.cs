@@ -559,7 +559,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         return null;
     }
 
-    // Whether the prevailing phrase admits an argument without storage: in Format 1 a prevailing BY REFERENCE does not, except in a compatibility mode.
+    // Whether the prevailing phrase admits an argument without storage: in Format 1 a prevailing BY REFERENCE does not, except where a relaxed rule admits the argument.
     private bool AdmitsTemporary(string text) =>
         target.FormatTwo || _mode is CobolPassMode.Content
         || ctx.Edition.Relaxed(RelaxedRules.CallArgumentFunction, DiagnosticArms.CallOperandSection.FunctionIdentifierInlineMethodInvocationReferences.With(

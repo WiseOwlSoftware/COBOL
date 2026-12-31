@@ -158,7 +158,7 @@ public static class CompilerDriver
 
         /// <summary>The over-punch convention of this compilation: the one <see cref="SignEncoding"/> asks for, else
         /// <see cref="Runtime.Values.Numeric.SignEncoding.Ibm"/> (IBM and Micro Focus store a sign so), and
-        /// <see cref="Runtime.Values.Numeric.SignEncoding.Ascii"/> in the GnuCOBOL compatibility mode, whose programs come with data files that GnuCOBOL wrote.</summary>
+        /// <see cref="Runtime.Values.Numeric.SignEncoding.Ascii"/> under <c>--compat gnucobol</c>, whose programs come with data files that GnuCOBOL wrote.</summary>
         public SignEncoding SignEncodingInForce() => SignEncoding
             ?? (Edition.Compatibility == Editions.CompatibilityMode.GnuCobol ? Runtime.Values.Numeric.SignEncoding.Ascii : Runtime.Values.Numeric.SignEncoding.Ibm);
 

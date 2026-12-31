@@ -414,8 +414,8 @@ content-validation half is answered by the same conjunction: a content-validatio
 > The wide selector is the DERIVED property `PicInfo.IsWide`
 > (`Numeric && !IsFloat && Digits > 18`) driving `Carrier`/`InitialState` — not a stored flag (`Digits` is
 > already on PicInfo; a parallel flag could drift from it). Literals wider than long emit through `EmitCore.IntLiteral` (C# has no Int128 literal form); the store boundary narrows via the width-aware
-> `NumValue.Narrowed`. The SURFACE cap is per-edition (18 at `--std 85`, 31 at 2002+, >31 rejected everywhere —
-> `EditionContext.CheckDigitCapacity`, COBOL0801/0802); Int128's 38 digits are substrate headroom only.
+> `NumValue.Narrowed`. The SURFACE cap is per-edition (18 at `--std 85`, 31 at 2002+, 32 to 38 there a relaxed rule accepted with a warning, `more-than-31-digits`, >38 rejected everywhere —
+> `EditionContext.CheckDigitCapacity`, COBOL0801/0802); Int128's 38 digits are the limit of the relaxed rule.
 
 **Rationale.** Owner-locked: hardware-native, exact, DISPLAY image falls out for free; Int128 is a fixed-size value type far cheaper than BigInteger.
 
@@ -2450,7 +2450,7 @@ An index-name is a C# `long` holding a 1-BASED OCCURRENCE NUMBER, not a displace
 - SET cond-name TO TRUE picks the FIRST value of a THRU range (the low bound) or the first literal (ISO §2023:14.9.39.4 GR6); SET TO FALSE places `Condition88.FalseValue` — literal-4 of the `WHEN SET TO FALSE` phrase (ISO §2023:14.9.39.4 GR7 / §2023:13.18.63.4 GR20) — through the SAME store, selected by `BoundSetConditions.ToTrue`; §2023:14.9.39.3 SR7 refuses the arm when the phrase is absent (COBOL2049).
 - JUSTIFIED RIGHT interacts with ref-mod and with numeric MOVE: JUST only applies to alphanumeric/alphabetic receivers (ISO §2023:13.18.32); the clause on a numeric item is refused (COBOL2405, SR3).
 - COMP-5 / BINARY-* with no PIC: width-bounded native int with TWO'S-COMPLEMENT WRAP on overflow (not digit truncation) — PicInfo.StorageWidth picks the byte width. `FixedPointStore.Store` WRAPs and `TryStore` range-checks by `NumProfile.StorageLength` (`WrapBinary`/`InBinaryRange`, branching signed vs unsigned; §2023:14.9.25.4 GR6d.2.b magnitude for unsigned). The BINARY-CHAR family synthesizes via `PicInfo.BinaryItem` (PICTURE-less, §2023:13.16.3 SR8 prohibits a picture → COBOL0870).
-- 19-38 digit pictures overflow `long` (max 18 digits) → Int128. `PicInfo.Carrier` makes the choice. A picture of more than 31 digits is refused (COBOL0801), so no wider carrier is needed.
+- 19-38 digit pictures overflow `long` (max 18 digits) → Int128. `PicInfo.Carrier` makes the choice. A picture of more than 38 digits is refused (COBOL0801), so no wider carrier is needed.
 - REDEFINES of a table or by a table; REDEFINES chains (A redefines B redefines C): resolve the ultimate base; the whole chain is ONE redefines class with ONE canonical backing (`Alias` / `StringCanonical` / `Rejected` — `REDEFINES_DESIGN.md`); never independent stored fields per view.
 - Qualification of an index-name or a LINAGE-COUNTER by file/report name (grammar dataReference alts): index-name qualification is by table name (ISO §2023:8.4.2.2 rule 6) — resolve via the owning table; LINAGE-COUNTER/LINE-COUNTER/PAGE-COUNTER are special registers, not data items — they have Places of their own.
 
@@ -2498,7 +2498,7 @@ checklist; the 85→2002 and 2002→2014 deltas are its Table 7) + `docs/VERSION
   • Table dimensions: NOT edition-varying. Every edition caps a reference at seven subscripts, so a deeper table is
     COBOL2646 at all four (§1985:VI.1.3.4; §2023:13.18.38.3 SR10).
   • Numeric size: COBOL-85 caps fixed-point at 18 digits; 2002+ raises the cap to 31. PIC 9(19+) at `--std 85`
-    ⇒ COBOL0802; >31 digits ⇒ COBOL0801 at every edition (Int128's 38-digit headroom is substrate, not surface).
+    ⇒ COBOL0802; >31 digits ⇒ COBOL0801 at every edition, a warning from 2002 up to the 38 digits of Int128 (`RelaxedRules.MoreThan31Digits`).
   • Boolean data (PICTURE symbol `1`, USAGE BIT): 2002 introduction (§2002:F.2 item 8: "The capability of defining
     bit strings and setting or testing boolean values is added") — diagnose
     at `--std 85`.

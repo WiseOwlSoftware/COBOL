@@ -60,7 +60,7 @@ internal enum SendingRef
     /// third dash); it is unreachable for a fixed-point sender, which never takes this path.</summary>
     SameUsageMove,
 
-    /// <summary><see cref="MoveToNumeric"/> into a receiver of more than 31 digits, which a compatibility mode accepts: an alphanumeric operand is read over 38
+    /// <summary><see cref="MoveToNumeric"/> into a receiver of more than 31 digits, which a relaxed rule accepts: an alphanumeric operand is read over 38
     /// character positions and not 31, and every other rule is <see cref="MoveToNumeric"/>'s (<see cref="SendingRefRules.MoveTo"/>).</summary>
     MoveToWideNumeric,
 

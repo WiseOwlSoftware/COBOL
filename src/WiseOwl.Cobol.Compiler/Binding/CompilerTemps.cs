@@ -122,7 +122,7 @@ internal sealed class CompilerTemps(DataBinder data)
         return Create(model, cobolPrefix, csPrefix, description.Name ?? "UNIVERSAL", written);
     }
 
-    /// <summary>Synthesize the item that holds the occurrence number of an index-name written as an operand, where a compatibility mode admits one
+    /// <summary>Synthesize the item that holds the occurrence number of an index-name written as an operand, where the relaxed rule admits one
     /// (<see cref="Editions.RelaxedRules.IndexNameAsOperand"/>): a signed integer of nine digits, the size GnuCOBOL gives an index.</summary>
     internal DataItem ForIndexOccurrence(string written) =>
         Create(new DataItem { Level = 1, CobolName = "__OCCURRENCE", ClrName = "__occurrence",
