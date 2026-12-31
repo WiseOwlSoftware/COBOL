@@ -50,7 +50,6 @@ REPORT_EFFECT = {
     "ReportClose": "Exit status 1, unless the program ended with a status of its own.",
     "ReportCommit": "Exit status 1, unless the program ended with a status of its own.",
     "ReportUnsent": "The process is already ending, and its exit status is the one the system gives it.",
-    "ReportOlderState": "The OPEN succeeds, the program goes on and its exit status is unchanged.",
     "Report": "The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged.",
     "ReportFailedEnd": "Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report.",
     "ReportFault": "The message control system goes on with the other links, and the exit status is unchanged.",

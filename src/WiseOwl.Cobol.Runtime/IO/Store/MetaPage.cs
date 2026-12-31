@@ -44,13 +44,25 @@ internal sealed record LogState(IReadOnlyList<LogSegment> Segments, int Held, Lo
     public static LogState None { get; } = new([], 0, default, 0);
 }
 
+/// <summary>What the meta of a store with slots says beside the rest. A slot is written by the checkpoint after the one that proved its record in the log, so the log has two places: from
+/// <paramref name="From"/> on its records are needed for the slots, from <see cref="LogState.Start"/> on for the trees. In the first part only edits of slots count.</summary>
+/// <param name="LongFrames">The root of the tree of the records that fit no slot.</param>
+/// <param name="From">Where the records begin that the slots do not have for certain; its segment is one of <see cref="LogState.Segments"/>.</param>
+/// <param name="Lead">What the header of the segment of <paramref name="From"/> says led to it.</param>
+/// <param name="SpareExtents">The first pages of extents nobody uses.</param>
+internal sealed record SlotState(PagePointer LongFrames, LogPosition From, uint Lead, IReadOnlyList<uint> SpareExtents)
+{
+    /// <summary>The most spare extents a meta names.</summary>
+    public const int MostSpare = 256;
+}
+
 /// <summary>A meta page of a store: what one checkpoint left. Pages 0 and 1 are written in turn, each after a sync of everything it leads to. One encoder (<see cref="Encode"/>)
 /// and one decoder (<see cref="Decode"/>); <see cref="Describes"/> is the §2023:14.9.27.4 GR10 read of the attributes the file records.
 /// <para>The layout after the 32-byte page header: the magic <c>CBNFSTR</c> and the format version, the store's <see cref="StoreKind"/> (the organization byte
 /// <c>R</c>, <c>I</c> or <c>M</c>, then a file's §2023:9.1.6 attributes: record type, minimum and maximum record size, key count; the message store writes <c>F</c>, 0, 0
 /// and 0 there), the fields of the record in their order, the statement log's state with room for <see cref="StatementLog.MaxSegments"/> segments, and from
 /// <see cref="KeysOffset"/> each key's descriptor (<see cref="WriteKeyDescriptor"/>, the one key codec), an alternate key's descriptor followed by the POINTER to its
-/// tree.</para></summary>
+/// tree. A relative file has no keys; there its slots are described: the bytes of a slot (4; 0: it has none) and the slots of an extent (4), then the <see cref="SlotState"/>.</para></summary>
 /// <param name="Kind">What the store is.</param>
 /// <param name="StoreId">The store's own number, drawn at its creation: pages and records of another store in the same place are not this one's.</param>
 /// <param name="Generation">The number of the checkpoint: one more than the last one's.</param>
@@ -66,6 +78,7 @@ internal sealed record LogState(IReadOnlyList<LogSegment> Segments, int Held, Lo
 /// <param name="HeadFacts">The page of the head facts, or none.</param>
 /// <param name="Log">The statement log behind the checkpoint.</param>
 /// <param name="AlternateRoots">The roots of the alternate trees.</param>
+/// <param name="Slots">What it says of the slots; null when the store has none.</param>
 internal sealed record MetaPage(
     StoreKind Kind,
     Guid StoreId,
@@ -81,8 +94,12 @@ internal sealed record MetaPage(
     PagePointer PendingList,
     PagePointer HeadFacts,
     LogState Log,
-    IReadOnlyList<PagePointer> AlternateRoots)
+    IReadOnlyList<PagePointer> AlternateRoots,
+    SlotState? Slots = null)
 {
+    /// <summary>The segment the oldest record is in that a store standing on this meta needs.</summary>
+    public LogSegment OldestSegment => Log.Segments[(Slots?.From ?? Log.Start).Segment];
+
     /// <summary>The first slot.</summary>
     public const uint SlotA = 0;
 
@@ -186,6 +203,7 @@ internal sealed record MetaPage(
             BinaryPrimitives.WriteUInt32LittleEndian(s[(SegmentsOffset + i * SegmentBytes)..], Log.Segments[i].First);
             BinaryPrimitives.WriteUInt32LittleEndian(s[(SegmentsOffset + i * SegmentBytes + 4)..], Log.Segments[i].Pages);
         }
+        if (Slots is { } slots) EncodeSlots(s[KeysOffset..], Kind.Slots!.Value, slots);
         using (var keys = new MemoryStream(page, KeysOffset, PageHeader.PageSize - KeysOffset, writable: true))
         {
             Span<byte> pointer = stackalloc byte[PagePointer.Bytes];
@@ -216,6 +234,8 @@ internal sealed record MetaPage(
         for (int i = 0; i < segments; i++)
             table[i] = new LogSegment(BinaryPrimitives.ReadUInt32LittleEndian(page[(SegmentsOffset + i * SegmentBytes)..]),
                 BinaryPrimitives.ReadUInt32LittleEndian(page[(SegmentsOffset + i * SegmentBytes + 4)..]));
+        SlotState? slots = null;
+        if (kind.File?.Organization == FixedFileAttributes.Relative && !TryDecodeSlots(page[KeysOffset..], held, ref kind, out slots)) return null;
         return new MetaPage(
             kind,
             StoreId: new Guid(page.Slice(StoreIdOffset, 16)),
@@ -233,7 +253,41 @@ internal sealed record MetaPage(
             Log: new LogState(table, held, new LogPosition(start, BinaryPrimitives.ReadInt32LittleEndian(page[StartOffset..]),
                 BinaryPrimitives.ReadUInt64LittleEndian(page[NextSequenceOffset..]), BinaryPrimitives.ReadUInt32LittleEndian(page[ChainOffset..])),
                 BinaryPrimitives.ReadUInt32LittleEndian(page[LeadOffset..])),
-            AlternateRoots: alternates);
+            AlternateRoots: alternates,
+            Slots: slots);
+    }
+
+    private const int SlotsPerExtentOffset = 4, LongFramesOffset = 8, FromSegmentOffset = 20, SpareCountOffset = 22, FromOffset = 24, FromNextOffset = 28, FromChainOffset = 36,
+        FromLeadOffset = 40, SparesOffset = 44;
+
+    private static void EncodeSlots(Span<byte> at, SlotLayout layout, SlotState slots)
+    {
+        BinaryPrimitives.WriteInt32LittleEndian(at, layout.SlotBytes);
+        BinaryPrimitives.WriteInt32LittleEndian(at[SlotsPerExtentOffset..], layout.SlotsPerExtent);
+        slots.LongFrames.Write(at[LongFramesOffset..]);
+        BinaryPrimitives.WriteUInt16LittleEndian(at[FromSegmentOffset..], checked((ushort)slots.From.Segment));
+        BinaryPrimitives.WriteUInt16LittleEndian(at[SpareCountOffset..], checked((ushort)slots.SpareExtents.Count));
+        BinaryPrimitives.WriteInt32LittleEndian(at[FromOffset..], slots.From.Offset);
+        BinaryPrimitives.WriteUInt64LittleEndian(at[FromNextOffset..], slots.From.Next);
+        BinaryPrimitives.WriteUInt32LittleEndian(at[FromChainOffset..], slots.From.Chain);
+        BinaryPrimitives.WriteUInt32LittleEndian(at[FromLeadOffset..], slots.Lead);
+        for (int i = 0; i < slots.SpareExtents.Count; i++) BinaryPrimitives.WriteUInt32LittleEndian(at[(SparesOffset + i * sizeof(uint))..], slots.SpareExtents[i]);
+    }
+
+    private static bool TryDecodeSlots(ReadOnlySpan<byte> at, int held, ref StoreKind kind, out SlotState? slots)
+    {
+        slots = null;
+        var layout = new SlotLayout(BinaryPrimitives.ReadInt32LittleEndian(at), BinaryPrimitives.ReadInt32LittleEndian(at[SlotsPerExtentOffset..]));
+        if (layout.SlotBytes == 0) return true;
+        int segment = BinaryPrimitives.ReadUInt16LittleEndian(at[FromSegmentOffset..]), spares = BinaryPrimitives.ReadUInt16LittleEndian(at[SpareCountOffset..]);
+        if (!layout.IsValid || segment >= held || spares > SlotState.MostSpare) return false;
+        var spare = new uint[spares];
+        for (int i = 0; i < spares; i++) spare[i] = BinaryPrimitives.ReadUInt32LittleEndian(at[(SparesOffset + i * sizeof(uint))..]);
+        kind = kind with { Slots = layout };
+        slots = new SlotState(PagePointer.Read(at[LongFramesOffset..]), new LogPosition(segment, BinaryPrimitives.ReadInt32LittleEndian(at[FromOffset..]),
+            BinaryPrimitives.ReadUInt64LittleEndian(at[FromNextOffset..]), BinaryPrimitives.ReadUInt32LittleEndian(at[FromChainOffset..])),
+            BinaryPrimitives.ReadUInt32LittleEndian(at[FromLeadOffset..]), spare);
+        return true;
     }
 
     /// <summary>What the store of <paramref name="page"/> is, and the roots of its alternate trees: the part of the layout every version of the paged format has at the same

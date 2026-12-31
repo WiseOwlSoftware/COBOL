@@ -38,6 +38,22 @@ internal sealed class PageSet
         return lowest.First;
     }
 
+    /// <summary>Take up to <paramref name="count"/> pieces of <paramref name="pages"/> neighbouring pages out, the lowest there are, and append the first page of each to <paramref name="first"/>.</summary>
+    public void TakePieces(int count, uint pages, List<uint> first)
+    {
+        for (int i = _runs.Count - 1; i >= 0 && count > 0; i--)
+        {
+            var run = _runs[i];
+            uint pieces = Math.Min((uint)count, run.Pages / pages), taken = pieces * pages;
+            if (pieces == 0) continue;
+            for (uint p = 0; p < pieces; p++) first.Add(run.First + p * pages);
+            if (taken == run.Pages) _runs.RemoveAt(i);
+            else _runs[i] = new PageRun(run.First + taken, run.Pages - taken);
+            Count -= taken;
+            count -= (int)pieces;
+        }
+    }
+
     /// <summary>Add the pages of <paramref name="runs"/>, none of which is in the set.</summary>
     public void Add(IEnumerable<PageRun> runs)
     {
@@ -68,7 +84,7 @@ internal sealed class PageSet
     }
 
     /// <summary>Add the pages from <paramref name="first"/> to before <paramref name="end"/> that are in none of <paramref name="taken"/>.</summary>
-    public void AddBetween(ulong first, ulong end, IEnumerable<LogSegment> taken)
+    public void AddBetween(ulong first, ulong end, IEnumerable<PageRun> taken)
     {
         var runs = new List<PageRun>();
         foreach (var segment in taken.Where(s => s.End > first && s.First < end).OrderBy(s => s.First))

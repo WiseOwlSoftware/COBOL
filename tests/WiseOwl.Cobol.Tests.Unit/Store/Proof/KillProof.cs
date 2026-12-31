@@ -199,7 +199,8 @@ internal sealed class KillProof
                 bool same = line == expected || writer.Owner is not null && line.Replace(" 02;", " 00;", StringComparison.Ordinal) == expected.Replace(" 02;", " 00;", StringComparison.Ordinal);
                 if (same || writer.Wrong is not null) continue;
                 writer.Wrong = $"{writer.Name}: {writer.Steps[at].Show(writer.Shape)} answered {line} and the reference {expected}, after\n"
-                    + string.Join('\n', Enumerable.Range(Math.Max(0, at - 40), Math.Min(at, 40)).Select(i => $"    {writer.Steps[i].Show(writer.Shape)} -> {writer.Answers[i]}"));
+                    + string.Join('\n', Enumerable.Range(Math.Max(0, at - 40), Math.Min(at, 40)).Select(i => $"    {writer.Steps[i].Show(writer.Shape)} -> {writer.Answers[i]}"))
+                    + $"\n{process.Stderr}";
             }
         }
         catch (Exception e) when (e is not OutOfMemoryException) { writer.Wrong ??= e.ToString(); }
@@ -291,7 +292,23 @@ internal sealed class KillProof
         said.WriteLine(Ready);
         var steps = new List<Step>();
         while (Console.ReadLine() is { Length: > 0 } line) steps.Add(JsonSerializer.Deserialize<Step>(line)!);
-        for (int i = 0; i < steps.Count; i++) said.WriteLine(Acknowledgement(i, engine.Run(steps[i])));
+        // what the host refused, for the report of a statement that says '3x' where it should not
+        var refusals = new Queue<string>();
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) =>
+        {
+            lock (refusals)
+            {
+                refusals.Enqueue($"{e.Exception.GetType().Name}: {e.Exception.Message}\n{Environment.StackTrace}");
+                if (refusals.Count > 3) refusals.Dequeue();
+            }
+        };
+        for (int i = 0; i < steps.Count; i++)
+        {
+            var answer = engine.Run(steps[i]);
+            if (answer.Status.StartsWith('3'))
+                lock (refusals) Console.Error.WriteLine($"statement {i} answered {answer.Status} after\n{string.Join('\n', refusals)}");
+            said.WriteLine(Acknowledgement(i, answer));
+        }
         said.WriteLine(Ended);
         Console.ReadLine();
         return 0;

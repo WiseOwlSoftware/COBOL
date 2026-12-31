@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="IKeyOrder"/>. Every tree of a store is one: the prime and alternate trees of an INDEXED file, the record-number tree of a RELATIVE file, and the
 /// TRANSACTIONS, UNDO and HOLDINGS trees. A store has one object for each of its trees for as long as it is open.
 /// <para><b>A change is made in memory.</b> <see cref="Apply"/> copies the nodes on the path of the change (a node that has a page is never changed: a meta on the
-/// medium may lead to that page) and changes the copies in place from then on; the pages they had are given up (<see cref="PagedFile.GiveUp"/>). A checkpoint gives
+/// medium may lead to that page) and changes the copies in place from then on; the pages they had are given up (<see cref="PagedFile.GiveUp(PagePointer)"/>). A checkpoint gives
 /// every changed node a page (<see cref="Stage(Checkpoint)"/>), children before parents, so a node that a thousand statements changed is written once.</para>
 /// <para><b>An edit does not fail.</b> <see cref="Prepare"/> reads what the edit of a key needs before the statement is in the log, and says how many
 /// pages the edit can add; it is what can answer '30' (§2023:9.1.13.6 GR1).</para>
@@ -52,6 +52,9 @@ internal sealed class BTree
     private bool _pathFound;
     private long _pathVersion = -1;
 
+    /// <summary>The cursor handed out last. A READ NEXT seeks from the key the READ before it answered, and that is where this one stands, or beside it.</summary>
+    private BTreeCursor? _lastCursor;
+
     /// <summary>The tree of <paramref name="file"/> in <paramref name="order"/> that starts at <paramref name="root"/> (none: empty).</summary>
     internal BTree(PagedFile file, IKeyOrder order, PagePointer root)
     {
@@ -89,6 +92,7 @@ internal sealed class BTree
     {
         if (_root.Node is { Dirty: false } root) _root = new BTreeChild(root.Page, null);
         _pathKeyBytes = -1;
+        _lastCursor = null;
     }
 
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -106,6 +110,7 @@ internal sealed class BTree
     {
         found = false;
         if (_root.IsEmpty) return StoreStatus.Ok;
+        _file.Pages.Recycle();
         try
         {
             PathTo(key, out found);
@@ -118,6 +123,7 @@ internal sealed class BTree
     {
         storedKey = null;
         value = null;
+        _file.Pages.Recycle();
         try
         {
             if (_root.IsEmpty) return StoreStatus.Ok;
@@ -145,7 +151,11 @@ internal sealed class BTree
     /// a binary search under every order.</summary>
     public StoreStatus Seek(ReadOnlySpan<byte> key, SeekRelation relation, out BTreeCursor cursor, bool prefix = false)
     {
+        _file.Pages.Recycle();
         var c = cursor = new BTreeCursor(this);
+        var last = _lastCursor;
+        _lastCursor = c;
+        if (!prefix && last is not null && c.TryGoOnFrom(last, key, relation, out var status)) return status;
         var probe = key.ToArray();
         return c.Guard(() => c.Position(probe, relation, prefix));
     }
@@ -153,14 +163,16 @@ internal sealed class BTree
     /// <summary>A cursor on the first entry (none in an empty tree).</summary>
     public StoreStatus First(out BTreeCursor cursor)
     {
-        var c = cursor = new BTreeCursor(this);
+        _file.Pages.Recycle();
+        var c = _lastCursor = cursor = new BTreeCursor(this);
         return c.Guard(c.PositionFirst);
     }
 
     /// <summary>A cursor on the last entry (none in an empty tree).</summary>
     public StoreStatus Last(out BTreeCursor cursor)
     {
-        var c = cursor = new BTreeCursor(this);
+        _file.Pages.Recycle();
+        var c = _lastCursor = cursor = new BTreeCursor(this);
         return c.Guard(c.PositionLast);
     }
 
@@ -217,6 +229,23 @@ internal sealed class BTree
         StampRoot(marks);
     }
 
+    /// <summary>Set or clear bit <paramref name="bit"/> of the value of <paramref name="key"/>, in its place: no entry gets longer, so no node is split. Throws <see cref="TornPage"/> when there is no
+    /// such bit: the edit is of another tree than this one.</summary>
+    internal void ChangeBit(ReadOnlySpan<byte> key, int bit, bool set)
+    {
+        if (_root.IsEmpty) throw new TornPage(PageCheck.ChecksumFails);
+        var path = PathTo(key, out bool found);
+        var (original, at, _) = path.Last;
+        if (!found) throw new TornPage(PageCheck.ChecksumFails);
+        var marks = path[0].Node.Marks;
+        var leaf = Own(original);
+        if (!leaf.TryChangeBit(at, bit, set)) throw new TornPage(PageCheck.ChecksumFails);
+        Version++;
+        if (ReferenceEquals(leaf, original)) return;   // changed before, and every node above it
+        Rebuild(path, leaf, new SplitHint(false, -1));
+        StampRoot(marks);
+    }
+
     /// <summary>How a node that got too large is split: at the right edge of the tree (<paramref name="AtEdge"/>), or behind the entry <paramref name="Behind"/> of the leaf, where
     /// a run of rising keys goes on (-1: in the middle).</summary>
     private readonly record struct SplitHint(bool AtEdge, int Behind);
@@ -247,7 +276,7 @@ internal sealed class BTree
     /// key's position (its lower bound) and whether it is there. It is good until the next search by a key or the next change.</summary>
     private TreePath PathTo(ReadOnlySpan<byte> key, out bool found)
     {
-        if (_pathVersion == Version && key.Length == _pathKeyBytes && key.SequenceEqual(_pathKey.AsSpan(0, _pathKeyBytes)))
+        if (_pathVersion == Version && !_path.HasGone && key.Length == _pathKeyBytes && key.SequenceEqual(_pathKey.AsSpan(0, _pathKeyBytes)))
         {
             found = _pathFound;
             return _path;
@@ -255,7 +284,11 @@ internal sealed class BTree
         _pathVersion = -1;
         _path.Clear();
         var probe = new KeySearch.KeyProbe(Order, key, prefix: false);   // one probe for every level of the descent
-        if (_root.Node is not { } node) _root = _root with { Node = node = Load(_root) };   // the root stays: every walk starts there
+        if (_root.Node is not { } node)
+        {
+            _root = _root with { Node = node = Load(_root) };   // the root stays: every walk starts there
+            node.Hold();
+        }
         while (!node.IsLeaf)
         {
             int child = KeySearch.Bound(node, probe, orEqual: true);
@@ -279,7 +312,7 @@ internal sealed class BTree
         if (node.Dirty) return node;
         _file.GiveUp(node.Page);
         _file.CountDirty(1);
-        return node.Clone();
+        return node.Clone(_file.Pages.TakeArray());
     }
 
     /// <summary>The node <paramref name="node"/>, whose entries the edit moves into another: only read, and gone.</summary>
@@ -453,7 +486,11 @@ internal sealed class BTree
 
     /// <summary>Hand every changed node and every value that waits for its chain to <paramref name="checkpoint"/>, children before parents; the root's page, as it will be
     /// when the checkpoint is made. The nodes stay as they are until then (<see cref="BTreeNode.Settle"/>).</summary>
-    internal PagePointer Stage(Checkpoint checkpoint) => _root.IsEmpty ? PagePointer.None : Stage(_root, checkpoint);
+    internal PagePointer Stage(Checkpoint checkpoint)
+    {
+        _root.Node?.Hold();   // it is on a page from now on, and stays
+        return _root.IsEmpty ? PagePointer.None : Stage(_root, checkpoint);
+    }
 
     private static PagePointer Stage(BTreeChild c, Checkpoint checkpoint)
     {

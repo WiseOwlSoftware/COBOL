@@ -20,8 +20,14 @@ internal static class TreeId
     /// <summary>What the open transactions hold.</summary>
     public const byte Holdings = 252;
 
+    /// <summary>No tree: the slots of a store that has them (<see cref="ISlots"/>). An edit of this number is of the slot its key names.</summary>
+    public const byte Slots = 253;
+
+    /// <summary>The records of a store with slots that are too long for one, by record number.</summary>
+    public const byte LongFrames = 254;
+
     /// <summary>One more than the highest number.</summary>
-    public const int Count = Holdings + 1;
+    public const int Count = LongFrames + 1;
 
     /// <summary>The tree of alternate key <paramref name="index"/> (0: the first).</summary>
     public static byte Alternate(int index) => checked((byte)(index + 1));

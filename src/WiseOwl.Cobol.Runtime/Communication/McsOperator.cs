@@ -77,7 +77,7 @@ public static class McsOperator
 
     private static string StorePath(string root) => Path.Combine(root, MessageStore.StoreFile);
 
-    private static IPageMedium Medium(FileStream stream) => PageMediumObserver.Observe(new HandlePageMedium(stream.SafeFileHandle));
+    private static IPageMedium Medium(FileStream stream) => PageMediumObserver.Observe(new HandlePageMedium(stream.SafeFileHandle, othersToo: true));
 
     /// <summary>The store's tables, read only: nothing is written. A file no store was made in has no
     /// tables. The caller holds the mutex.</summary>

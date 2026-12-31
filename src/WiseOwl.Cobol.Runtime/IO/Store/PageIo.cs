@@ -190,12 +190,28 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         catch (Exception e) when (IsRefusal(e)) { return false; }
     }
 
-    /// <summary>Begin a sync of the medium and go on (<see cref="IPageMedium.BeginSync"/>); the answer is false when it refused.</summary>
-    public Task<bool> BeginSync()
+    /// <summary>Write the slots of a checkpoint; false when the medium refused one.</summary>
+    public bool TryWrite(SlotWrites slots)
+    {
+        try
+        {
+            slots.Write(medium);
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return false; }
+    }
+
+    /// <summary>Begin a sync of the medium and go on (<see cref="IPageMedium.BeginSync"/>), and before it, where the waiting is done, flush the views of the log and write <paramref name="slots"/>. The slots
+    /// that the records of the log since the last checkpoint changed are written by the next one, which has to find these records on the medium. The answer is false when any of it was refused.</summary>
+    public Task<bool> BeginSync(SlotWrites? slots, IReadOnlyList<ILogView> views)
     {
         _syncs++;
         Task sync;
-        try { sync = medium.BeginSync(); }
+        try { sync = medium.BeginSync(slots is null ? null : () =>
+            {
+                foreach (var view in views) view.Flush();
+                slots.Write(medium);
+            }); }
         catch (Exception e) when (IsRefusal(e)) { return Task.FromResult(false); }
         // On the thread that answers, so that the answer is there when the host has given it.
         return sync.ContinueWith(static answered =>
@@ -222,9 +238,22 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         }
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
         var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
-        if (check == PageCheck.Whole) _cache.Put(pointer.Page, page[..PageHeader.PageSize].ToArray());
+        if (check == PageCheck.Whole) KeepCopy(pointer.Page, page[..PageHeader.PageSize]);
         return check;
     }
+
+    private void KeepCopy(uint number, ReadOnlySpan<byte> page)
+    {
+        byte[] copy = _cache.TakeArray();
+        page.CopyTo(copy);
+        _cache.Put(number, copy);
+    }
+
+    /// <inheritdoc cref="PageCache.TakeArray"/>
+    public byte[] TakeArray() => _cache.TakeArray();
+
+    /// <inheritdoc cref="PageCache.Recycle"/>
+    public void Recycle() => _cache.Recycle();
 
     /// <summary>What <see cref="Read"/> answers for a page read once, around the cache.</summary>
     public PageCheck ReadAround(PagePointer pointer, Span<byte> page) =>
@@ -244,7 +273,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
             return PageCheck.Whole;
         }
         node = null;
-        var page = new byte[PageHeader.PageSize];
+        byte[] page = _cache.TakeArray();
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
         var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
         if (check != PageCheck.Whole) return check;
