@@ -38,7 +38,7 @@ internal sealed class PlainFileCommit : IDisposable
     private readonly RegionLocks? _end;
     private readonly string _hostPath;
     private readonly long _position;
-    private bool _holdsTheEnd;
+    private bool _holdsTheEnd, _isMeasured;
 
     /// <param name="log">The transaction's log.</param>
     /// <param name="hostPath">The physical file's absolute path.</param>
@@ -54,15 +54,16 @@ internal sealed class PlainFileCommit : IDisposable
 
     private LoggedChanges Changes => _log.Changes;
 
-    /// <summary>What the medium must hold before the COMMIT may be decided: the images before, the replaced content, and what stands before the space for the appended records.</summary>
-    internal void SyncBefore() => _data.Flush(flushToDisk: true);
-
-    /// <summary>The space for the appended records is measured before the decision, so that both are durable with one sync of the log. The end of the file is held from here until the space is
+    /// <summary>What the medium must hold before the COMMIT may be decided: the images before, the replaced content, and what stands before the space for the appended records.
+    /// <paramref name="measuresTheSpace"/>: that space is measured too, so that it and the decision are durable with one sync of the log, and the end of the file is held from here until the space is
     /// complete (<see cref="Apply"/>), or until this is disposed.</summary>
-    internal void MeasureAhead()
+    internal void SyncBefore(bool measuresTheSpace)
     {
-        HoldTheEnd();
+        if (measuresTheSpace) HoldTheEnd();   // first: what somebody appends after the sync would stand before the space and not be on the medium
+        _data.Flush(flushToDisk: true);
+        if (!measuresTheSpace) return;
         Measure();
+        _isMeasured = true;
     }
 
     /// <summary>Bring every change into the file, and have the medium acknowledge it. Throws what the host refuses: the COMMIT is decided, so it is owed and tried again.</summary>
@@ -70,12 +71,11 @@ internal sealed class PlainFileCommit : IDisposable
     {
         if (Changes.Replaced is not null || Changes.AppendedCount > 0)
         {
-            bool isMeasured = _holdsTheEnd;
             HoldTheEnd();
             try
             {
                 if (Changes is { Replaced: { } replaced, Space: null } && !CutTheReplacedContent(replaced)) return ApplyResult.LeftAlone;
-                BringTheAppendedRecords(isMeasured);
+                BringTheAppendedRecords();
             }
             finally { ReleaseTheEnd(); }
         }
@@ -94,11 +94,14 @@ internal sealed class PlainFileCommit : IDisposable
         _log.Space(length, lead.Length + records, RandomNumberGenerator.GetBytes(LoggedSpace.RandomBytes), lead);
     }
 
-    private void BringTheAppendedRecords(bool isMeasured)
+    private void BringTheAppendedRecords()
     {
+        bool isMeasured = _isMeasured;
+        _isMeasured = false;
         bool isMade = !isMeasured && Changes.Space is { } known && IsMade(known);
         if (!isMade && !isMeasured)
         {
+            if (Changes.Space is { } torn) CutATornMark(torn);
             if (Changes.Replaced is null) _data.Flush(flushToDisk: true);
             Measure();
             _log.Sync();
@@ -252,8 +255,7 @@ internal sealed class PlainFileCommit : IDisposable
     {
         try
         {
-            // A file shorter than the space: the host took a part of the mark. Nobody else has added anything, for the end was held.
-            if (mark.Length == 1 || _data.Length > space.End || (_data.Length == space.End && !StandsAt(space.End - mark.Length, mark))) return;
+            if (mark.Length == 1 || !(HoldsATornMark(space, mark) || (_data.Length == space.End && StandsAt(space.End - mark.Length, mark)))) return;
             _log.SpaceGivenBack();
             _log.Sync();
             _data.SetLength(space.Offset);
@@ -261,29 +263,45 @@ internal sealed class PlainFileCommit : IDisposable
         catch (IOException) { }   // the space stays, and the next try completes it
     }
 
+    /// <summary>Whether the file ends in the middle of the mark: the host took a part of the write that makes the space, or a power failure left a part of it. Nothing of others stands behind
+    /// it, and random bytes are nobody else's.</summary>
+    private bool HoldsATornMark(LoggedSpace space, byte[] mark)
+    {
+        long at = space.End - mark.Length, have = _data.Length - at;
+        return have > 0 && have < mark.Length && StandsAt(at, mark.AsSpan(0, (int)have));
+    }
+
+    private void CutATornMark(LoggedSpace space)
+    {
+        if (space.Length > 0 && HoldsATornMark(space, MarkOf(space))) _data.SetLength(space.Offset);
+    }
+
     // ── Replaced content ──────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>OPEN OUTPUT replaced the content: cut it. What others have appended behind it since is no part of it (their WRITE statements were successful) and follows the transaction's
-    /// records. False when the file no longer holds the replaced content.</summary>
+    /// records. A file that is shorter than the replaced content has been cut already, and what it holds came later. False when the file holds something else than the replaced content.</summary>
     private bool CutTheReplacedContent(LoggedReplacement replaced)
     {
         long length = _data.Length, old = replaced.Before.Length;
-        if (old > 0 && length >= old && !replaced.Before.IsPartlyAtTheStartOf(_data)) return false;
-        long known = old + Changes.Others.Sum(o => (long)o.Length);
-        if (length > known)
+        if (old > 0 && length >= old)
         {
-            _data.Flush(flushToDisk: true);
-            for (long at = known; at < length;)
+            if (!replaced.Before.IsPartlyAtTheStartOf(_data)) return false;
+            long known = old + Changes.Others.Sum(o => (long)o.Length);
+            if (length > known)
             {
-                byte[] piece = new byte[(int)Math.Min(length - at, LoggedChanges.LargestPiece)];
-                _data.Position = at;
-                _data.ReadExactly(piece);
-                _log.Others(at, piece);
-                at += piece.Length;
+                _data.Flush(flushToDisk: true);
+                for (long at = known; at < length;)
+                {
+                    byte[] piece = new byte[(int)Math.Min(length - at, LoggedChanges.LargestPiece)];
+                    _data.Position = at;
+                    _data.ReadExactly(piece);
+                    _log.Others(at, piece);
+                    at += piece.Length;
+                }
+                _log.Sync();
             }
-            _log.Sync();
+            _data.SetLength(0);
         }
-        _data.SetLength(0);
         _data.Flush(flushToDisk: true);
         return true;
     }
