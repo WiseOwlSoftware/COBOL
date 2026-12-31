@@ -328,7 +328,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// connector that admits no other connector (<c>SHARING WITH NO OTHER</c>) releases its records to the medium as
     /// each area set fills, and one that may share the file with a reader or a writer at every release
     /// (<see cref="ReleaseRecord"/>).</summary>
-    private RecordWriter OpenWriter(FileMode mode)
+    /// <param name="mode">The host mode.</param>
+    /// <param name="isThere">The file that <see cref="FileMode.Create"/> replaces was found present: its records go once the handle is known to be on the file that the OPEN has locked.</param>
+    private RecordWriter OpenWriter(FileMode mode, bool isThere = false)
     {
         // The file coded character set's strict encoding: every write arm refuses a record holding
         // a character with no byte image before it reaches this writer ('91' / '71'), so the exception fallback is
@@ -336,7 +338,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         FileAccess access = HostAccess(Modes.Mode);
         Stream stream;
         if (CommitControlled) stream = HeldWriteView(ref mode);   // over the kept handle
-        else try { stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare); }
+        else try { stream = OpenOnTheFile(access); }
         // A write-only file is not '37' to an OUTPUT open. The read half of a record-locking
         // writer's handle is the lock ANNOUNCEMENT's need (HostAccess), not the open mode's: OUTPUT creates the file,
         // so it has no records to read, and §2023:14.9.27.4 GR3's '37' is "insufficient authority … to open the file" for
@@ -347,7 +349,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         catch (UnauthorizedAccessException) when (Modes.Mode is FileOpenMode.Output && access != FileLockPosture.AccessOf(Modes.Mode))
         {
             access = FileLockPosture.AccessOf(Modes.Mode);
-            stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare);
+            stream = OpenOnTheFile(access);
         }
         RecordWriter w;
         try
@@ -363,6 +365,24 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         TakeRegions(HostFile.FileOf(stream));
         if (stream is FileViewStream view) NoteReplacement(view, mode);   // the last step: an OPEN that is refused has changed nothing (§2023:14.9.27.4 GR25)
         return w;
+
+        Stream OpenOnTheFile(FileAccess taken)
+        {
+            if (!isThere) return Medium.OpenConnectorWriteStream(HostPath, mode, taken, HostShare);
+            var there = Medium.OpenConnectorWriteStream(HostPath, FileMode.Open, taken, HostShare);
+            try
+            {
+                var file = HostFile.FileOf(there);
+                RequireOneFile(file);
+                HostFile.Empty(file);
+                return there;
+            }
+            catch
+            {
+                there.Dispose();
+                throw;
+            }
+        }
     }
 
     /// <summary>The endpoint on the host's region locks for the handle beneath this connector's reader or writer (its
@@ -855,7 +875,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                     // Table 19 admits an incoming EXTEND/I-O against a connector already open in the OUTPUT mode
                     // (its existing-side column group is `extend I-O output`), so the OUTPUT writer takes the
                     // same posture-derived role the EXTEND writer does: a second writer is possible here too.
-                    _writer = OpenWriter(absent ? FileMode.CreateNew : FileMode.Create);
+                    _writer = OpenWriter(absent ? FileMode.CreateNew : FileMode.Create, exists);
                     // OPEN OUTPUT truncates, so the physical file holds no records and the shared mint restarts
                     // at 0. §2023:14.9.51.4 GR17 is the sequential-organization rule for it: "The successor
                     // relationship of a sequential file is established by the order of execution of WRITE
