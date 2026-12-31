@@ -53,7 +53,10 @@ The file is relative, so its organization settles how a record is kept:
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            OPEN OUTPUT NOTES
-           WRITE SHORT-NOTE FROM "PAID"
+           MOVE "PAID" TO SHORT-NOTE
+           WRITE SHORT-NOTE
+               INVALID KEY DISPLAY "NOT WRITTEN"
+           END-WRITE
            CLOSE NOTES
            OPEN INPUT NOTES
            READ NOTES
@@ -81,7 +84,10 @@ The corrected program leaves the clause out:
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            OPEN OUTPUT NOTES
-           WRITE SHORT-NOTE FROM "PAID"
+           MOVE "PAID" TO SHORT-NOTE
+           WRITE SHORT-NOTE
+               INVALID KEY DISPLAY "NOT WRITTEN"
+           END-WRITE
            CLOSE NOTES
            OPEN INPUT NOTES
            READ NOTES

@@ -9788,7 +9788,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9840.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECMODE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS V\n           RECORD IS VARYING IN SIZE FROM 4 TO 9 CHARACTERS.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           WRITE SHORT-NOTE FROM \"PAID\"\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECMODE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS V\n           RECORD IS VARYING IN SIZE FROM 4 TO 9 CHARACTERS.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
       "expected": "PAID\n",
       "clean": true
     },
@@ -9797,7 +9797,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9841.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\" RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           WRITE SHORT-NOTE FROM \"PAID\"\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\" RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n               INVALID KEY DISPLAY \"NOT WRITTEN\"\n           END-WRITE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
       "expected": "PAID\n",
       "clean": true
     },
@@ -25028,7 +25028,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9840.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECMODE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS F\n           RECORD IS VARYING IN SIZE FROM 4 TO 9 CHARACTERS.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           WRITE SHORT-NOTE FROM \"PAID\"\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECMODE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS F\n           RECORD IS VARYING IN SIZE FROM 4 TO 9 CHARACTERS.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL9840",
@@ -25041,7 +25041,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9841.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\" RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS F.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           WRITE SHORT-NOTE FROM \"PAID\"\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\" RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS F.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n               INVALID KEY DISPLAY \"NOT WRITTEN\"\n           END-WRITE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL9841",

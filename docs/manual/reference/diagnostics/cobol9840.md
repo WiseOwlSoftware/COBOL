@@ -61,7 +61,8 @@ The entry says both that the records have one length and that they vary:
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            OPEN OUTPUT NOTES
-           WRITE SHORT-NOTE FROM "PAID"
+           MOVE "PAID" TO SHORT-NOTE
+           WRITE SHORT-NOTE
            CLOSE NOTES
            OPEN INPUT NOTES
            READ NOTES
@@ -91,7 +92,8 @@ The corrected program writes mode V, which keeps the length of each record:
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            OPEN OUTPUT NOTES
-           WRITE SHORT-NOTE FROM "PAID"
+           MOVE "PAID" TO SHORT-NOTE
+           WRITE SHORT-NOTE
            CLOSE NOTES
            OPEN INPUT NOTES
            READ NOTES
