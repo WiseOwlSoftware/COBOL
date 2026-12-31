@@ -39,8 +39,8 @@ public static class EqualsRewriter
         int depth = 0;
         for (int i = open; i < written.Count; i++)
         {
-            if (written[i].Type is CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN) depth++;
-            else if (written[i].Type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN && --depth == 0)
+            if (TokenSpan.IsLeftParenthesis(written[i].Type)) depth++;
+            else if (TokenSpan.IsRightParenthesis(written[i].Type) && --depth == 0)
             {
                 ((IWritableToken)written[open]).Type = CobolLexer.LPAREN;
                 ((IWritableToken)written[i]).Type = CobolLexer.RPAREN;

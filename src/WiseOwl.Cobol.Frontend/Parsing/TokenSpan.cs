@@ -18,6 +18,13 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 internal static class TokenSpan
 {
+    /// <summary>Is <paramref name="type"/> the left parenthesis, whichever of its three tokens the lexer made it: of an expression, of a name's subscripts or modifier, or of a function's
+    /// arguments? Every count of parentheses asks this and <see cref="IsRightParenthesis"/>, so no count takes one kind on one side alone.</summary>
+    internal static bool IsLeftParenthesis(int type) => type is CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN;
+
+    /// <summary>Is <paramref name="type"/> the right parenthesis, whichever of its three tokens the lexer made it?</summary>
+    internal static bool IsRightParenthesis(int type) => type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN;
+
     /// <summary>The first default-channel token after the stream index <paramref name="index"/>, the end-of-file token
     /// included, or null past the stream's end.</summary>
     public static IToken? NextDefault(ITokenStream stream, int index) => Neighbour(stream, index, +1);

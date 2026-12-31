@@ -14,6 +14,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// index, file, report, type, screen, paragraph or section, or a name of its SPECIAL-NAMES or REPOSITORY paragraph (a mnemonic-name, class, function, program, property). Of an element around
 /// it the global names count, and those of its configuration section (§2023:12.3.4 GR1); a method sees every name of its object and class. Another program of the text gives the word no
 /// meaning. The declarations are read off the tokens: a reference comes before the paragraph it names as often as after it.</para>
+/// <para>The grammar marks every place that defines a word with a <c>def</c> label (docs/rearchitecture/DESIGN-listing.md section 6.7.1), and <c>ProgramWordsDefiningPlaceDriftTests</c> writes
+/// each vendor word in each of them, so a defining place this class does not read, or reads for some words alone, is a failure there.</para>
 /// </summary>
 internal sealed class ProgramWords
 {
@@ -54,7 +56,26 @@ internal sealed class ProgramWords
     /// reaches it?</summary>
     internal bool Declares(int position, string word) => At(position).Declares(word);
 
-    private bool CanBeAName(IToken word) => word.Type == CobolLexer.IDENTIFIER || ReservedWordSet.Default.AdmitsAsUserWord(CobolNames.UpperFold(word.Text), _edition);
+    /// <summary>Can <paramref name="word"/> be a user-defined word of the edition? Its spelling decides, never the type of its token: a word that is a keyword in one context has a token of
+    /// its own wherever it stands (§2023:8.10), and so has one that another edition reserves (REVERSED).</summary>
+    private bool CanBeAName(IToken word) => word.Type == CobolLexer.IDENTIFIER
+        || (ParserGrammarFacts.IsKeywordNameToken(word.Type) || CobolLexerWordSet.IsReservationGated(word.Type)) && ReservedWordSet.Default.AdmitsAsUserWord(CobolNames.UpperFold(word.Text), _edition);
+
+    /// <summary>Is the word at <paramref name="at"/>, after a level-number, the entry's name? Any word that can be a name is, but a context-sensitive one that begins a clause of the entry is
+    /// the clause's (<c>05 HIGHLIGHT LINE 5</c> in the screen section), as <see cref="SpeculativeReadings.entryNameHere"/> reads it.</summary>
+    private bool NamesTheEntry(IReadOnlyList<IToken> tokens, int at, Part part)
+    {
+        if (at >= tokens.Count || !CanBeAName(tokens[at])) return false;
+        if (tokens[at].Type == CobolLexer.IDENTIFIER || ContextSensitiveWords.FindAt(tokens[at].Text, _edition) is null
+            || at + 1 < tokens.Count && tokens[at + 1].Type == CobolLexer.CONSTANT) return true;
+        int body = part switch
+        {
+            Part.Screens => CobolParserCore.RULE_screenDescriptionBody,
+            Part.Reports => CobolParserCore.RULE_reportGroupBody,
+            _ => CobolParserCore.RULE_dataDescriptionBody,
+        };
+        return !ParserGrammarFacts.KeywordFollows(CobolParserCore._ATN, CobolParserCore._ATN.ruleToStartState[body], null, tokens[at].Type);
+    }
 
     private Element At(int position)
     {
@@ -86,6 +107,23 @@ internal sealed class ProgramWords
         {
             Declare(word, reaching: false);
             record.Add(word.Text);
+        }
+        // VARYING data-name FROM expression BY expression …: the counters (§2023:13.18.64). A word where an expression may end is the next one.
+        int DeclareCounters(int i)
+        {
+            bool due = true;
+            for (int depth = 0; i + 1 < tokens.Count && tokens[i + 1].Type != CobolLexer.DOT; i++)
+            {
+                var word = tokens[i + 1];
+                if (word.Type == CobolLexer.COMMA) continue;
+                if (TokenSpan.IsLeftParenthesis(word.Type)) depth++;
+                else if (TokenSpan.IsRightParenthesis(word.Type)) depth--;
+                bool name = CanBeAName(word);
+                if (depth == 0 && due && name) DeclareInRecord(word);
+                else if (depth == 0 && due && !ContinuesAnExpression(word.Type)) break;       // the next clause of the entry
+                due = depth == 0 && (name || word.Type is CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT || TokenSpan.IsRightParenthesis(word.Type));
+            }
+            return i;
         }
         void EndRecord()
         {
@@ -149,6 +187,10 @@ internal sealed class ProgramWords
                         _ => Part.Elsewhere,
                     };
                     break;
+                // CURSOR IS and CRT STATUS IS refer to a data item.
+                case Part.SpecialNames when token.Type == CobolLexer.CURSOR || token.Type == CobolLexer.STATUS && previous == CobolLexer.CRT:
+                    i += next == CobolLexer.IS ? 2 : 1;
+                    break;
                 case Part.SpecialNames or Part.Repository when token.Type != CobolLexer.DOT:
                     Declare(token, reaching: true);
                     break;
@@ -159,8 +201,15 @@ internal sealed class ProgramWords
                 case Part.Data or Part.Screens or Part.Reports when begins && token.Type == CobolLexer.INTEGERLIT:
                     // An entry of level 1, 77 or 78 begins a record, and the entries after it are of the record.
                     if (int.TryParse(token.Text, out int level) && level is 1 or 77 or 78) EndRecord();
-                    // In the screen and report sections a word after the level-number begins a clause where it can (HIGHLIGHT, COL 5).
-                    if (next == CobolLexer.IDENTIFIER || part == Part.Data && next != CobolLexer.DOT) DeclareInRecord(tokens[++i]);
+                    if (NamesTheEntry(tokens, i + 1, part)) DeclareInRecord(tokens[++i]);
+                    break;
+                // OCCURS DYNAMIC CAPACITY IN data-name: the item that holds the capacity (§2023:13.18.38.4 GR15).
+                case Part.Data or Part.Reports when token.Type == CobolLexer.CAPACITY && (previous == CobolLexer.DYNAMIC || next == CobolLexer.IN):
+                    if (next == CobolLexer.IN) i++;
+                    if (i + 1 < tokens.Count && CanBeAName(tokens[i + 1])) DeclareInRecord(tokens[++i]);
+                    break;
+                case Part.Data or Part.Reports when token.Type == CobolLexer.VARYING:
+                    i = DeclareCounters(i);
                     break;
                 case Part.Data or Part.Reports when begins && token.Type is CobolLexer.FD or CobolLexer.SD or CobolLexer.RD or CobolLexer.CD && next != CobolLexer.DOT:
                     EndSection();
@@ -172,10 +221,10 @@ internal sealed class ProgramWords
                 case Part.Data or Part.Screens or Part.Reports when token.Type == CobolLexer.GLOBAL:
                     recordIsGlobal = true;
                     break;
-                case Part.Data when token.Type == CobolLexer.INDEXED:
+                case Part.Data or Part.Reports when token.Type == CobolLexer.INDEXED:
                     // Every word that can be a name is an index-name, one a vendor has for a usage too: the clause after the list begins with a word that cannot.
                     if (next == CobolLexer.BY) i++;
-                    while (i + 1 < tokens.Count && (tokens[i + 1].Type == CobolLexer.COMMA || CanBeAName(tokens[i + 1]) && char.IsLetter(tokens[i + 1].Text[0]))) DeclareInRecord(tokens[++i]);
+                    while (i + 1 < tokens.Count && (tokens[i + 1].Type == CobolLexer.COMMA || CanBeAName(tokens[i + 1]))) DeclareInRecord(tokens[++i]);
                     break;
                 case Part.Procedure when begins && next is CobolLexer.DOT or CobolLexer.SECTION:
                     Declare(token, reaching: false);
@@ -184,6 +233,11 @@ internal sealed class ProgramWords
         }
         EndRecord();
     }
+
+    /// <summary>Does a token of <paramref name="type"/> after an operand of a VARYING clause go on with the clause?</summary>
+    private static bool ContinuesAnExpression(int type) => type is CobolLexer.FROM or CobolLexer.BY or CobolLexer.OF or CobolLexer.IN
+        or CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR or CobolLexer.SLASH or CobolLexer.POWER or CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT
+        || TokenSpan.IsRightParenthesis(type);
 
     /// <summary>The innermost element of <paramref name="kind"/> that is open, or null.</summary>
     private static Element? Open(Element element, int kind)

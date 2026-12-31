@@ -22,8 +22,8 @@ internal sealed class ScreenStatementPredicates(CobolParserCoreBase parser)
 
     /// <summary>Whether a <c>(line, column)</c> begins at <paramref name="k"/>: a parenthesis with two numbers in it, not the one operand of <c>DISPLAY (A)</c> or an expression.</summary>
     private bool CellAt(int k) =>
-        Opens(TokenStream.LA(k)) && TokenStream.LA(k + 1) is CobolLexer.IDENTIFIER or CobolLexer.INTEGERLIT
-        && !Closes(TokenStream.LA(k + 2)) && TokenStream.LA(k + 2) is not (CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR or CobolLexer.SLASH or CobolLexer.COLON);
+        TokenSpan.IsLeftParenthesis(TokenStream.LA(k)) && TokenStream.LA(k + 1) is CobolLexer.IDENTIFIER or CobolLexer.INTEGERLIT
+        && !TokenSpan.IsRightParenthesis(TokenStream.LA(k + 2)) && TokenStream.LA(k + 2) is not (CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR or CobolLexer.SLASH or CobolLexer.COLON);
 
     /// <summary>Whether a position or an option of such a statement is ahead, so the operands end here.</summary>
     internal bool phraseHere() =>
@@ -40,7 +40,7 @@ internal sealed class ScreenStatementPredicates(CobolParserCoreBase parser)
 
     private bool OptionAt(int k, bool anyOption) => TokenStream.LT(k) is { } word && ScreenStatementOptions.Of(word.Text) is { } option
         && (anyOption || !ScreenStatementOptions.BelongsToAcceptAlone(option)) && !IsAName(k)
-        && !Opens(TokenStream.LA(k + 1));   // REVERSE (X) is the function, in a program whose REPOSITORY frees the word FUNCTION
+        && !TokenSpan.IsLeftParenthesis(TokenStream.LA(k + 1));   // REVERSE (X) is the function, in a program whose REPOSITORY frees the word FUNCTION
 
     /// <summary>Whether the word at <paramref name="k"/> stands for a name: one the program declares, a part of a qualified name, or the header of a paragraph.</summary>
     private bool IsAName(int k) =>
@@ -51,7 +51,7 @@ internal sealed class ScreenStatementPredicates(CobolParserCoreBase parser)
     /// and a PERFORM or a GO TO names it or it stands no further to the right than the line the statement begins on. An option on a line of its own is indented under its statement.</summary>
     private bool BeginsAParagraph(int k)
     {
-        if (TokenStream.LA(k + 1) != CobolLexer.DOT) return false;
+        if (TokenStream.LA(k + 1) != CobolLexer.DOT || TokenSpan.PreviousDefault(TokenStream, TokenStream.LT(k).TokenIndex) is { Type: CobolLexer.WITH }) return false;
         var word = TokenStream.LT(k);
         if (TokenSpan.PreviousWritten(TokenStream, word.TokenIndex) is { } before && before.Line == word.Line) return false;
         if (parser.Declared.ReferredToAsAProcedure(word.Text)) return true;
@@ -93,16 +93,13 @@ internal sealed class ScreenStatementPredicates(CobolParserCoreBase parser)
         {
             int type = TokenStream.LA(k);
             if (type == CobolLexer.FUNCTION) k++;   // the name of a function is no option: FUNCTION REVERSE
-            else if (Opens(type)) depth++;
-            else if (Closes(type)) depth--;
+            else if (TokenSpan.IsLeftParenthesis(type)) depth++;
+            else if (TokenSpan.IsRightParenthesis(type)) depth--;
             else if (EndsTheOperands(type)) return false;
             else if (depth <= 0 && PhraseAt(k, anyOption: accept)) return !parser.ScreenNames.Names(TokenStream.LT(2).Text);
         }
     }
 
-    private static bool Opens(int type) => type is CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN;
-
-    private static bool Closes(int type) => type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN;
 
     private static bool EndsTheOperands(int type) =>
         type is TokenConstants.EOF or CobolLexer.DOT or CobolLexer.FROM or CobolLexer.UPON or CobolLexer.NOT or CobolLexer.ON or CobolLexer.EXCEPTION
