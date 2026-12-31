@@ -299,55 +299,9 @@ internal closed class KeyedStore
         (Transaction, _liveness, Unacknowledged, CommitOwed) = (0, null, false, false);
     }
 
-    /// <summary>The run unit's transaction lived in a file that is gone: an
-    /// OPEN OUTPUT or a DELETE FILE under commit control captured the physical file into the run unit's transaction journal and
-    /// replaced or removed it, so the pages this transaction's UNDO tree lives in are the before file's now, not the file's. A
-    /// COMMIT makes the replacement permanent and has nothing of this transaction to promote; a ROLLBACK restores the before
-    /// file and rolls the transaction back in it as its dead owner's (<see cref="AdoptRestored"/>). Either way the transaction
-    /// ends here: its liveness byte (already gone with the handle given back for the removal, or the creation's) is released.</summary>
+    /// <summary>The run unit's transaction is in a file that an OPEN OUTPUT or a DELETE FILE under commit control replaces or removes at the COMMIT. The COMMIT has nothing of it to promote; after a
+    /// ROLLBACK the next entry of the file rolls it back as a dead owner's. Either way it ends here for the run unit: its liveness byte, which went with the handle given back, is nobody's.</summary>
     internal void ForgetTransaction() => EndTransaction();
-
-    /// <summary>Adopt the physical file a ROLLBACK restored from its before file:
-    /// the journal wrote the bytes the file held at its capture back through <paramref name="through"/>, so every page this store
-    /// holds in memory describes a file that is gone. The run unit's transaction in it ends (<see cref="ForgetTransaction"/>), the
-    /// store adopts the restored file again (the adoption rule, through a writable handle), and then the dead-owner step runs on it
-    /// (<see cref="RollBackDeadOwners"/>): the restored file holds, as it stood at the capture, the run unit's own uncommitted
-    /// changes of before the capture (whose liveness byte went with the handle the capture's verb gave back, so its owner reads
-    /// as dead to <paramref name="prober"/>) and any dead run unit's, and §2023:14.9.36.4 GR3 restores <i>"the state they were in at
-    /// the execution of the last COMMIT statement"</i>. Run under the journal's entry mutex, before the journal's decision
-    /// <c>D R</c> (a death between them leaves the journal open, and the next settle restores the file again and the next writable
-    /// OPEN's dead-owner step reads it). <paramref name="through"/> is attached for the adoption alone when no connector of the
-    /// run unit holds the file (a DELETE FILE removed it), and <paramref name="prober"/> is then made over it.</summary>
-    internal StoreStatus AdoptRestored(SafeFileHandle through, RegionLocks? prober, string hostPath, RestoringTreesFactory restoring,
-        IKeyOrder holdingsOrder, IHostMedium host)
-    {
-        bool attachedHere = !_handles.Holds(through);
-        if (attachedHere) _handles.Attach(through, writable: true);
-        var probing = prober ?? HostRegionLocks.Open(through, hostPath, writable: true);
-        try
-        {
-            ForgetTransaction();
-            File = null;
-            _fenceOwed = false;
-            if (_medium.Length == 0) return StoreStatus.Ok;   // captured with no bytes: no store, no records, nothing to roll back
-            return HostRegionLocks.InStoreMutex(_coherent ? probing : null, () =>
-            {
-                var status = PagedFile.Open(_medium, writable: true, _coherent, holdingsOrder, out var adopted, _cachePages);
-                if (status != StoreStatus.Ok) return status;
-                File = adopted;
-                return RollBackDeadOwners(probing, restoring, host);
-            });
-        }
-        finally
-        {
-            if (prober is null) probing.Dispose();
-            if (attachedHere)
-            {
-                _handles.Detach(through);
-                if (!_handles.HasHandle) File = null;
-            }
-        }
-    }
 
     /// <summary>A seam for tests that simulate a death the operating environment delivers at an instant of another run
     /// unit's statement: the transaction's liveness byte is released as a dead process's handle releases it, and nothing

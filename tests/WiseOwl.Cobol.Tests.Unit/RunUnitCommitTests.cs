@@ -84,7 +84,7 @@ public sealed class RunUnitCommitTests
                 }
                 var file = _transaction.Begin(path, LoggedOrganization.Plain, HostFile.IdentityAt(path));
                 Record(file.Log, _changes[i], path);
-                parts.Add(new LoggedCommitPart(Medium, file, () => null, () => { }));
+                parts.Add(new LoggedCommitPart(Medium, file, () => null, () => null, () => { }));
             }
             return parts;
         }
@@ -187,6 +187,39 @@ public sealed class RunUnitCommitTests
             w.Enter(HostMedium.Production);
             Assert.True(!w.Leftovers().Any(), $"{at}: {string.Join('|', w.Leftovers())}");
         }
+    }
+
+    /// <summary>The medium refuses every operation from one on until it recovers, and the power fails after the COMMIT has ended: what was told stands. A sync that was refused is not made good by
+    /// the next one that succeeds.</summary>
+    [Theory]
+    [MemberData(nameof(Transactions))]
+    public void A_medium_that_refuses_for_a_while_loses_nothing_that_was_told(Change[] changes)
+    {
+        int last = OperationsOf(changes, out int first);
+        for (int n = first; n <= last; n++)
+            for (int refusals = 1; refusals <= 4; refusals += 3)
+            {
+                int operation = 0, left = refusals;
+                var medium = new FaultHostMedium
+                {
+                    BeforeOperation = o =>
+                    {
+                        if (++operation >= n && left-- > 0) throw new IOException($"the test medium refuses {o}");
+                    },
+                };
+                using var w = new World(changes, medium);
+                var parts = w.Make();
+                var commit = new RunUnitCommit(medium, parts);
+                var progress = commit.Run();
+                string at = $"{refusals} refused from {n}: {progress}";
+                for (int again = 0; again < 4 && progress is CommitProgress.Unknown or CommitProgress.Owed; again++) progress = commit.Continue();
+                Assert.True(progress is CommitProgress.Committed or CommitProgress.Refused, $"{at}, then {progress}");
+                if (progress is CommitProgress.Refused) RunUnitCommit.RollBack(parts, isPrepared: commit.UndecidedPath is not null);
+                medium.FailPower();
+                Assert.True(w.Enter(HostMedium.Production) is PendingCommit.None, at);
+                string?[] expected = progress is CommitProgress.Committed ? AllAfter(changes) : AllBefore(changes);
+                Assert.True(expected.SequenceEqual(progress is CommitProgress.Committed ? w.Contents() : WithoutCreated(changes, w.Contents())), $"{at}: {string.Join('|', w.Contents())}");
+            }
     }
 
     /// <summary>The file that the transaction created is there, empty, until the ROLLBACK.</summary>

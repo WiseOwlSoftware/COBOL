@@ -17,7 +17,7 @@ internal static class TransactionLogFormat
     /// <summary>What every name of a log begins with.</summary>
     internal const string LogPrefix = "log-";
 
-    private const string NewContentPrefix = "new-";
+    internal const string NewContentPrefix = "new-";
     internal const string DecisionPrefix = "decide-";
 
     internal static ReadOnlySpan<byte> Magic => "WOLT"u8;

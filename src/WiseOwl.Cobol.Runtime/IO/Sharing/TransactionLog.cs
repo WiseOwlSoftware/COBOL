@@ -32,6 +32,9 @@ internal sealed class TransactionLog : ITransactionLogBytes
     /// synced.</summary>
     private bool _hasTornEnd;
 
+    /// <summary>The last sync of the file was refused (<see cref="WriteAgain"/>).</summary>
+    private bool _wasSyncRefused;
+
     /// <summary>The names of the log and of its directory are on the medium.</summary>
     private bool _nameIsDurable;
 
@@ -217,11 +220,28 @@ internal sealed class TransactionLog : ITransactionLogBytes
     {
         Send();
         CutTornEnd();
+        if (_wasSyncRefused) WriteAgain();
+        _wasSyncRefused = true;
         _file.Flush(flushToDisk: true);
+        _wasSyncRefused = false;
         if (_nameIsDurable) return;
         _medium.SyncDirectory(Directory);
         _medium.SyncDirectory(System.IO.Path.GetDirectoryName(Directory)!);
         _nameIsDurable = true;
+    }
+
+    /// <summary>Write all of the log where it stands: an operating system may forget what a refused sync did not write, and answer the next sync with success.</summary>
+    private void WriteAgain()
+    {
+        byte[] piece = new byte[(int)Math.Min(_sent, 1024 * 1024)];
+        for (long at = 0; at < _sent; at += piece.Length)
+        {
+            var part = piece.AsSpan(0, (int)Math.Min(piece.Length, _sent - at));
+            _file.Position = at;
+            _file.ReadExactly(part);
+            _file.Position = at;
+            _file.Write(part);
+        }
     }
 
     /// <summary>Remove the log, and its directory when nothing else is in it. It is held until its name is gone, so nobody takes it for a dead owner's.</summary>

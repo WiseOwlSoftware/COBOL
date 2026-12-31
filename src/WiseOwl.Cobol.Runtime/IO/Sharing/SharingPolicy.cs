@@ -167,7 +167,7 @@ internal sealed class SharingPolicy(FileRegistry registry)
         var row = Table19.Row(sharing, mode);
         return RunUnitHoldsAgainst(name, c.HostPath, column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen)
             || (mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output))
-            || (!c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { Changes.Removed: not null });   // held until the COMMIT (FileChanges.HoldAlone)
+            || (!c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { ExcludesOthers: true });   // held until the COMMIT (FileChanges.HoldAlone)
     }
 
     /// <summary>The run unit's own hold on a PHYSICAL file (§2023:14.9.7.4 GR4: a file lock a CLOSE under commit control kept stands

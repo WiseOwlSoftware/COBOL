@@ -60,11 +60,12 @@ internal abstract class CommitPart(string hostPath)
 /// <param name="medium">The run unit's host medium.</param>
 /// <param name="changes">The changes.</param>
 /// <param name="handle">A handle of the run unit on the file that reads and writes; null when it has none. It stays its connector's.</param>
+/// <param name="promoteNewContent">Makes the new content of a relative or indexed file ready to be read by another program, and gives a handle of the run unit on it that writes, or null.</param>
 /// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
-internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Action releaseHandles) : CommitPart(changes.HostPath)
+internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Func<FileStream?> promoteNewContent, Action releaseHandles) : CommitPart(changes.HostPath)
 {
     private PlainFileCommit? _measured;
-    private bool _isApplied;
+    private bool _isApplied, _wasRefused;
 
     private TransactionLog Log => changes.Log;
 
@@ -75,9 +76,10 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         var what = Log.Changes;
         if (what.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
-        if (what.Removed is null)
+        if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
+        else if (what.Removed is null)
         {
-            var file = Open();
+            var file = Open(writesAgain: false);
             try
             {
                 // One file: where its records will go is measured now, and one sync makes that and the decision durable.
@@ -112,16 +114,19 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         if (!_isApplied) Apply();
         if (!Log.Changes.IsFinished) Log.Finish();
         // A later change may give a rewritten record its old bytes again: a log that came back without its end would then rewrite it once more.
-        if (hasDecideFile || Log.Changes.HasRewrites) Log.Sync();
+        // And the new content that follows it, once it is in the file, is removed.
+        if (hasDecideFile || Log.Changes.HasRewrites || changes.NewContentPath is not null) Log.Sync();
         IsFinished = true;
     }
 
     /// <inheritdoc/>
     internal override void RollBack(bool isPrepared)
     {
+        changes.LetGo();
         if (Log.Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
         if (!Log.Changes.IsFinished) Log.Finish();
         if (isPrepared) Log.Sync();
+        changes.RemoveNewContent(medium);
         IsFinished = true;
     }
 
@@ -132,19 +137,21 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
             changes.LetGo();
             RemoveTheFile(medium, HostPath, removed.Identity);
         }
+        else if (changes.NewContentPath is { } newContent) NewContentCommit.Apply(medium, newContent, changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite));
         else
         {
-            var file = _measured ?? Open();
+            var file = _measured ?? Open(writesAgain: _wasRefused);
             _measured = null;
+            _wasRefused = true;
             using (file) IsLeftAlone = file.Apply() is ApplyResult.LeftAlone;
             if (Log.Changes.Space is { } space) changes.NoteApplied(space.Offset + space.Lead.Length);
         }
         _isApplied = true;
     }
 
-    private PlainFileCommit Open() => handle() is { CanRead: true, CanWrite: true } own
-        ? new(Log, HostPath, own, ownsData: false, isOwner: true)
-        : new(Log, HostPath, medium.OpenAuxiliary(HostPath, FileMode.Open, FileAccess.ReadWrite), ownsData: true, isOwner: true);
+    private PlainFileCommit Open(bool writesAgain) => handle() is { CanRead: true, CanWrite: true } own
+        ? new(Log, HostPath, own, ownsData: false, isOwner: true, writesAgain)
+        : new(Log, HostPath, medium.OpenAuxiliary(HostPath, FileMode.Open, FileAccess.ReadWrite), ownsData: true, isOwner: true, writesAgain);
 
     private void DropTheMeasure()
     {
@@ -269,7 +276,10 @@ internal sealed class RunUnitCommit(IHostMedium medium, IReadOnlyList<CommitPart
         _ => Progress,
     };
 
-    private CommitProgress Withdraw()
+    private CommitProgress Withdraw() => WithdrawOnce() is CommitProgress.Unknown ? WithdrawOnce() : Progress;
+
+    /// <summary>A refusal that has passed is not worth telling, so what is not taken back is tried twice. So is <see cref="Finish"/>.</summary>
+    private CommitProgress WithdrawOnce()
     {
         try
         {
@@ -287,7 +297,9 @@ internal sealed class RunUnitCommit(IHostMedium medium, IReadOnlyList<CommitPart
         catch (Exception e) when (IsRefusal(e)) { return Progress = CommitProgress.Unknown; }
     }
 
-    private CommitProgress Finish()
+    private CommitProgress Finish() => FinishOnce() is CommitProgress.Owed ? FinishOnce() : Progress;
+
+    private CommitProgress FinishOnce()
     {
         var unfinished = Parts.Where(p => !p.IsFinished).ToList();
         foreach (var part in unfinished) part.BeforeFinish();

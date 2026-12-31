@@ -58,6 +58,7 @@ internal static class PendingCommits
                 if (name.StartsWith(TransactionLogFormat.LogPrefix, StringComparison.Ordinal)) worst = Worse(worst, SettleLog(medium, full, path));
                 else DecideFile.Sweep(medium, path, (participant, _) => MayNeed(medium, participant, path));
             }
+            RemoveLeftContent(medium, directory);
             medium.RetireName(Path.Combine(directory, SettleName));
             settle.Dispose();
             medium.RetireDirectory(directory);
@@ -84,7 +85,7 @@ internal static class PendingCommits
     /// fills. One who holds the turn also holds, for a moment, what it ends; its turn was there before that, so it is looked for afterwards.</summary>
     private static bool AllLive(IHostMedium medium, string directory, IReadOnlyList<string> names)
     {
-        if (!names.Any(IsOfATransaction)) return true;
+        if (!names.Any(IsOfATransaction)) return !names.Any(n => n.StartsWith(TransactionLogFormat.NewContentPrefix, StringComparison.Ordinal));
         return !names.Contains(SettleName)
             && names.Where(IsOfATransaction).All(n => medium.ProbeHolder(Path.Combine(directory, n)) is HostFile.LockFileState.Live)
             && !File.Exists(Path.Combine(directory, SettleName));
@@ -155,7 +156,11 @@ internal static class PendingCommits
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return CannotFinish(hostPath); }
         finally
         {
-            if (isOver) log!.Remove();
+            if (isOver)
+            {
+                if (log!.Changes.Replaced?.NewContentName is { } content) FileChanges.RemoveNewContent(medium, Path.Combine(log.Directory, content));
+                log.Remove();
+            }
             else log!.Abandon();
         }
     }
@@ -196,7 +201,7 @@ internal static class PendingCommits
             if (BringIn(medium, hostPath, log) is var result && result is ApplyResult.Busy) return PendingCommit.Held;
             isOrphan = result is ApplyResult.LeftAlone;
         }
-        if (decidePath is null && (!isDecided || !changes.HasRewrites)) return PendingCommit.None;
+        if (decidePath is null && (!isDecided || !(changes.HasRewrites || changes.Replaced?.NewContentName is not null))) return PendingCommit.None;
         log.Finish();
         log.Sync();
         if (decidePath is not null) DecideFile.NoteSettled(medium, decidePath, hostPath);
@@ -214,6 +219,14 @@ internal static class PendingCommits
         }
         var meant = changes.Created is { } created ? created.Identity : changes.Header!.Identity;
         if (HostFile.IdentityAt(hostPath) is not { } there || (meant is not null && there != meant)) return ApplyResult.LeftAlone;
+        if (changes.Replaced?.NewContentName is { } content)
+        {
+            string path = Path.Combine(log.Directory, content);
+            if (!File.Exists(path)) return ApplyResult.LeftAlone;   // it is removed after the log says that the COMMIT is over
+            using var alone = medium.OpenConnectorStream(hostPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None, FileOptions.None);
+            NewContentCommit.Apply(medium, path, alone);
+            return ApplyResult.Done;
+        }
         using var file = new PlainFileCommit(log, hostPath, medium.OpenAuxiliary(hostPath, FileMode.Open, FileAccess.ReadWrite), ownsData: true, isOwner: false);
         return file.Apply();
     }
@@ -235,6 +248,15 @@ internal static class PendingCommits
             return false;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    /// <summary>Remove new content that no log speaks of: the power failed before the log was on the medium. A log is made before the content and goes after it, so where there is content of a
+    /// living transaction there is a log.</summary>
+    private static void RemoveLeftContent(IHostMedium medium, string directory)
+    {
+        var left = medium.ListNames(directory, TransactionLogFormat.NewContentPrefix);
+        if (left.Count == 0 || medium.ListNames(directory, TransactionLogFormat.LogPrefix).Count > 0) return;
+        foreach (string name in left) FileChanges.RemoveNewContent(medium, Path.Combine(directory, name));
     }
 
     // ── The decide file of a dead run unit ────────────────────────────────────────────────────────────────────────
