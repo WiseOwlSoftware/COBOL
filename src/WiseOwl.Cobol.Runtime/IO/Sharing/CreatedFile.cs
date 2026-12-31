@@ -16,7 +16,7 @@ internal static class CreatedFile
         if (RunUnitFileLock.Take(hostPath, FileSharing.NoOther, FileOpenMode.IO, out var held) is RunUnitFileLock.Outcome.Refused) return;
         try
         {
-            if (new FileInfo(hostPath).Length > 0 || HostFile.IsHeldByAnother(hostPath)) return;
+            if (new FileInfo(hostPath).Length > 0 || HostFile.IsWrittenOrExcludedByAnother(hostPath)) return;
             if (!OperatingSystem.IsWindows()) medium.DeleteFile(hostPath);
         }
         finally { held?.Dispose(); }

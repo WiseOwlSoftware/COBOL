@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The run unit's COMMIT and ROLLBACK (ISO §2023:9.1.18):
 /// the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
 /// item 8's unconditional ROLLBACK meet. The files' half is the transaction coordinator's (keyed and sequential files
-/// alike), reached through <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the data items' half is
+/// alike), reached through <see cref="TransactionCoordinator.Commit()"/> and <see cref="TransactionCoordinator.Rollback"/>; the data items' half is
 /// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>__CommitItems</c> says where the
 /// clause's data items are (its identifier-1 operands and §2023:12.4.6.3.3 SR9's file status, LINAGE and RECORD items), and
 /// <see cref="SavedDataItems{TClause}"/> keeps their one saved state.
@@ -142,7 +142,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             exceptions.RaiseIfEnabled(CheckedCondition.FlowCommit, $"COMMIT executed {why} (ISO §2023:14.9.7.4 GR2)");
             return null;
         }
-        var (refused, isDecided) = files.Transactions.Commit();
+        string? refused = files.Transactions.Commit(out bool isDecided);
         if (isDecided) SaveData();
         return refused is null ? null : Refused(refused);
     }

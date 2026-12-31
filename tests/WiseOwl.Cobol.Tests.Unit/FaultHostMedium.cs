@@ -153,6 +153,7 @@ internal sealed class FaultHostMedium : IHostMedium
             if (durable.Exists)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                if (_removed.Remove(path, out string? waits)) File.Move(waits, path, overwrite: true);
                 File.WriteAllBytes(path, durable.Bytes);
             }
             else if (File.Exists(path)) File.Delete(path);
@@ -219,7 +220,7 @@ internal sealed class FaultHostMedium : IHostMedium
         return HostFile.TakeTransactionLog(path, (p, access) => Open("takelog", p, FileMode.Open, access, HostFile.TransactionLogShare, FileOptions.None), out log);
     }
 
-    /// <summary>One thread: the counted operations have one order.</summary>
+    /// <summary>One thread, so that an operation's number is the same in every run.</summary>
     public bool AllowsSeveralThreads => false;
 
     public void Rename(string path, string kept)
@@ -231,18 +232,31 @@ internal sealed class FaultHostMedium : IHostMedium
         SyncDirectory(Path.GetDirectoryName(kept)!);
     }
 
+    /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
+    private readonly Dictionary<string, string> _removed = new(HostFile.PhysicalFileComparer);
+
     public void DeleteFile(string hostPath)
     {
         Track(hostPath);
         Operation("delete", hostPath);
-        File.Delete(hostPath);
+        if (_fault is Fault.Power or Fault.PowerKeepingData && _durable[hostPath].Exists && !_removed.ContainsKey(hostPath) && File.Exists(hostPath))
+        {
+            string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
+            File.Move(hostPath, waits);
+            _removed[hostPath] = waits;
+        }
+        else File.Delete(hostPath);
     }
 
     public void SyncDirectory(string directory)
     {
         Operation("syncdir", directory);
         foreach (var (path, durable) in _durable)
-            if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory)) durable.Exists = File.Exists(path);
+            if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory))
+            {
+                durable.Exists = File.Exists(path);
+                if (_removed.Remove(path, out string? waits)) File.Delete(waits);
+            }
     }
 
     public IReadOnlyList<string> ListNames(string directory, string prefix)
