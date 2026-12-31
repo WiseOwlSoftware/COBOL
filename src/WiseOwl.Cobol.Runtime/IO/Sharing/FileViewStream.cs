@@ -22,7 +22,7 @@ internal sealed class FileViewStream : Stream
     private readonly bool _admitsAnotherWriter;
 
     /// <summary>The directory in which a transaction on the file leaves its log.</summary>
-    private readonly DirectoryInfo? _logDirectory;   // asked again for each fill: it has its full path, which Directory.Exists would work out each time
+    private readonly LogDirectory? _logDirectory;
 
     private readonly RegionLocks? _end;
     private long _position;
@@ -52,7 +52,7 @@ internal sealed class FileViewStream : Stream
         _fullPath = Path.GetFullPath(hostPath);
         _admitsAnotherWriter = admitsAnotherWriter && file.CanSeek;
         if (!_admitsAnotherWriter) return;
-        _logDirectory = new DirectoryInfo(SidecarLockFiles.LockDirectoryOf(_fullPath));
+        _logDirectory = new LogDirectory(_fullPath);
         _end = HostRegionLocks.OpenTheEnd(file, writable: false);
     }
 
@@ -160,12 +160,7 @@ internal sealed class FileViewStream : Stream
         }
     }
 
-    private bool LogDirectoryExists()
-    {
-        if (_logDirectory is null) return false;
-        _logDirectory.Refresh();
-        return _logDirectory.Exists;
-    }
+    private bool LogDirectoryExists() => _logDirectory is not null && _logDirectory.Exists();
 
     /// <summary>Nobody is in the middle of adding records until the answer is disposed. Where the byte cannot be had the file is read all the same.</summary>
     private EndHeld HoldTheEnd() =>
@@ -360,6 +355,7 @@ internal sealed class FileViewStream : Stream
         {
             _end?.Dispose();
             _replacement?.Dispose();
+            _logDirectory?.Dispose();
             if (_ownsFile) File.Dispose();
         }
         base.Dispose(disposing);
