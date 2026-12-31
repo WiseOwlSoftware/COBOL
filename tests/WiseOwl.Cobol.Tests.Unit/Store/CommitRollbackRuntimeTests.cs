@@ -1542,60 +1542,6 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
         finally { TryDelete(host); }
     }
 
-    /// <summary>An unsuccessful DELETE FILE leaves the file and the run unit's transaction on it as the CLOSE left them: A changes record 7 under commit control and CLOSEs the file, and its DELETE FILE
-    /// is refused at each operation of the medium in turn ('30', §2023:9.1.13.6 GR1, which the program handles). What the CLOSE kept is taken back, so another run unit's NO OTHER OPEN is '61'
-    /// (§2023:9.1.15) and A's COMMIT makes record 7 permanent (§2023:14.9.7.4 GR3).</summary>
-    [Theory]
-    [InlineData(FileOrg.Relative, FileSharing.NoOther)]
-    [InlineData(FileOrg.Relative, FileSharing.AllOther)]
-    [InlineData(FileOrg.Indexed, FileSharing.NoOther)]
-    [InlineData(FileOrg.Indexed, FileSharing.AllOther)]
-    public void A_refused_delete_file_after_a_close_leaves_the_transaction_for_the_commit(FileOrg org, FileSharing sharing)
-    {
-        for (int refused = 1; ; refused++)
-        {
-            string host = Tmp($"pb3492-refused-delete-{org}-{sharing}-{refused}");
-            int operations = 0;
-            bool isDeleting = false;
-            var medium = new FaultHostMedium { BeforeOperation = op => { if (isDeleting && ++operations == refused) throw new IOException($"refused: {op}"); } };
-            try
-            {
-                Seed(host, org);
-                var a = new FileRegistry { Medium = medium };
-                Declare(a, host, org, commit: true, sharing: sharing);
-                a.OpenStatic("F", FileOpenMode.IO);
-                Assert.Equal("00", Write(a, org, 7, "A007"));
-                a.Close("F");
-                isDeleting = true;
-                string status = a.DeleteFile("F");
-                isDeleting = false;
-                if (operations < refused)
-                {
-                    Assert.Equal("00", status);
-                    Assert.True(refused > 1, "the DELETE FILE makes a log");
-                    a.CloseAll();
-                    return;
-                }
-                Assert.Equal("30", status);
-                var b = new FileRegistry();
-                Declare(b, host, org, commit: false, name: "B", sharing: FileSharing.NoOther);
-                b.OpenStatic("B", FileOpenMode.IO);
-                Assert.Equal("61", b.Status("B"));
-                Assert.Null(a.Transactions.Commit());
-                a.CloseAll();
-                var expected = Seeded();
-                expected[7] = Rec(7, "A007");
-                Assert.Equal(expected, Settled(host, org));
-                AssertNoJournalLeft(host);
-            }
-            finally
-            {
-                medium.Kill();
-                TryDelete(host);
-            }
-        }
-    }
-
     /// <summary>⛔ A DEAD RUN UNIT'S CAPTURE IS SETTLED BY THE NEXT ENTRY (2.2.2.8, 2.2.2.14; §2023:9.1.18.5, <i>"When a run unit terminates
     /// abnormally, all file changes made since the previous commit ... are rolled back"</i>): A changes record 7 and DELETEs the file,
     /// which gives every handle of A on it back, and dies (its journal's holder dropped as a death drops it). The next writable

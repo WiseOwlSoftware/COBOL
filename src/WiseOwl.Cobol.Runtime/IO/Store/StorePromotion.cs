@@ -80,7 +80,8 @@ internal sealed class StorePromotion(PagedFile file)
     /// <summary>The restart rule, for a PROMOTING flag left by a dead or a refused promoter: both slots are read. A slot
     /// naming page 2's generation means the promotion landed, the sync runs again and its retirement runs, claiming above
     /// the dead one's claim (or, were that claim to pass the ceiling, the promotion runs again); no slot names it and
-    /// <c>committing</c> is 0, the promotion runs again from its claim; no slot names it and <c>committing</c> is a
+    /// <c>committing</c> is 0, the promotion runs again from its claim, and so does one that repeats a COMMIT which has landed
+    /// (<see cref="MetaPage.RepeatsTheCommitOf"/>); no slot names it and <c>committing</c> is another
     /// transaction, a COMMIT that did not land, unwound: page 2 rewritten with the flag clear and <c>committing</c> 0,
     /// nothing else written (the transaction stands as an ordinary active one).</summary>
     private StoreStatus ResolvePromotion(MetaPage work)
@@ -97,7 +98,8 @@ internal sealed class StorePromotion(PagedFile file)
             if (!Pages.TryWriteWork(reclaimed)) return StoreStatus.PermanentError;
             return Retire(work, claim, null);
         }
-        if (work.Committing == 0) return PromoteAt(work with { Promoting = false }, 0, Mints.Claim(), null);
+        if (work.Committing == 0 || work.RepeatsTheCommitOf(MetaPage.Committed(a, b)?.Meta))
+            return PromoteAt(work with { Promoting = false }, work.Committing, Mints.Claim(), null);
         var unwound = Mints.With(work with { Promoting = false, Committing = 0 });
         if (!Pages.TryWriteWork(unwound)) return StoreStatus.PermanentError;
         file.Meta = unwound;

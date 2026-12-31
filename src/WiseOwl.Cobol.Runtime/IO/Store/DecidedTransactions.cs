@@ -37,10 +37,10 @@ internal static class DecidedTransactions
             if (store!.PreparedFor(id, out var commit) != StoreStatus.Ok) return false;
             if (commit is not null && isDecided(commit.Id)) decided.Add((id, commit));
         }
-        if (store!.Adoption is { WorkAdopted: false } && store.Meta.Committing is not 0 and var landed)
+        if (store!.Adoption.Landed is not 0 and var landed)
         {
             // The COMMIT of one of them has landed, and its run unit died before it was cleared away. That needs the order of the keys.
-            handle.Stream.Flush(flushToDisk: true);
+            medium.Sync();
             decided.RemoveAll(d => d.Id == landed);
             return decided.Count == 0;
         }

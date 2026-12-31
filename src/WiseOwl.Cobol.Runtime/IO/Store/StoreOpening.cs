@@ -152,13 +152,13 @@ internal static class StoreOpening
         opened.Mints.See(committed);
         if (work is not null) opened.Mints.See(work);
         bool workAdopted = ReferenceEquals(adopted, work);
+        ulong landed = !workAdopted || !workStandsIn && work!.RepeatsTheCommitOf(committed) ? committed.Committing : 0;
         if (writable)
         {
             ulong fence = Math.Max(g + PagedFile.GenerationCeiling + 1, opened.Mints.Stamp + 1);
-            ulong committing = workAdopted ? 0 : committed.Committing;
-            if (opened.Promotion.PromoteAt(adopted, committing, fence, rejected) != StoreStatus.Ok) return StoreStatus.PermanentError;
+            if (opened.Promotion.PromoteAt(adopted, landed, fence, rejected) != StoreStatus.Ok) return StoreStatus.PermanentError;
         }
-        opened.Adoption = new Adoption(workClass, workAdopted, Fenced: writable);
+        opened.Adoption = new Adoption(workClass, workAdopted, Fenced: writable) { Landed = landed };
         store = opened;
         return StoreStatus.Ok;
     }

@@ -117,11 +117,13 @@ public sealed partial class TransactionFaultMatrixTests
 
         /// <summary>Open connector <paramref name="name"/> on this file in a new run unit, or in <paramref name="into"/>'s.
         /// Under <paramref name="commit"/> an active APPLY COMMIT clause names it (2.2.1.10's implicit posture). An INDEXED
-        /// file has an alternate key WITHOUT DUPLICATES over positions 5-8.</summary>
-        public Unit Open(string unit, bool commit, FileOpenMode mode = FileOpenMode.IO, string name = "F", Unit? into = null)
+        /// file has an alternate key WITHOUT DUPLICATES over positions 5-8. The run unit dies after its
+        /// <paramref name="diesAfter"/>-th page write.</summary>
+        public Unit Open(string unit, bool commit, FileOpenMode mode = FileOpenMode.IO, string name = "F", Unit? into = null,
+            int diesAfter = int.MaxValue)
         {
             var handle = Memory.Open(unit);
-            var dying = new DyingPageMedium(handle);
+            var dying = new DyingPageMedium(handle) { DieAfter = diesAfter };
             var u = into ?? new Unit(org);
             u.Media.Add(dying);
             PageMediumObserver.Value = _ => new RefusingPageMedium(dying,
@@ -142,7 +144,7 @@ public sealed partial class TransactionFaultMatrixTests
                 u.Reg.OpenStatic(name, mode);
             }
             finally { PageMediumObserver.Value = null; }
-            Assert.Equal("00", u.Reg.Status(name));
+            Assert.True(dying.Dead || u.Reg.Status(name) == "00", $"{name}: {u.Reg.Status(name)}");
             if (into is null) _units.Add(u);
             return u;
         }
@@ -285,6 +287,45 @@ public sealed partial class TransactionFaultMatrixTests
             if (continuation == "power-loss") w.PowerLoss();
             AssertReopened(w, expected);
         }
+    }
+
+    /// <summary>The run unit of a COMMIT dies once the medium has it, before or after its program was answered, and the next one dies at every write of its OPEN, which completes what is
+    /// left of that COMMIT: the changes are <i>"permanently"</i> applied (§2023:14.9.7.4 GR3), so whoever comes third finds them.</summary>
+    [Theory]
+    [MemberData(nameof(OrgsByContinuation))]
+    public void A_commit_that_the_medium_has_survives_a_death_in_the_next_open(FileOrg org, string continuation)
+    {
+        List<string> writes;
+        int opening;
+        using (var m = new World("measure-second-death", org).Seeded())
+        {
+            var a = m.Open("A", commit: true);
+            Change(a);
+            writes = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit())).Where(op => op[0] == 'W').ToList();
+            a.Kill();
+            opening = m.Open("C", commit: false).Log.Count(op => op[0] == 'W');
+        }
+        for (int k = SlotWrite(writes) + 2; k <= writes.Count; k++)
+            for (int j = 0; j <= opening + writes.Count; j++)
+            {
+                using var w = new World($"second-death-{k}-{j}", org).Seeded();
+                var a = w.Open("A", commit: true);
+                var b = continuation == "writer" ? w.Open("B", commit: false) : null;
+                Change(a);
+                a.Dying.DieAfter = a.Dying.Writes + k;
+                _ = a.Reg.Transactions.Commit();
+                if (continuation == "power-loss") w.PowerLoss();
+                else a.Kill();
+                w.Open("C", commit: false, diesAfter: j).Kill();
+                if (continuation == "power-loss") w.PowerLoss();
+                if (b is null) AssertReopened(w, Committed());
+                else
+                {
+                    Assert.Equal("00", b.Write(9, "B009"));
+                    Assert.Equal(With(Committed(), 9, "B009"), b.Contents());
+                    AssertNoTransactionLeft(b.Reg);
+                }
+            }
     }
 
     // ── 2.2.1.16's refused table: COMMIT refused at every operation, and the reversal ───────────────────────────

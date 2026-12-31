@@ -271,6 +271,10 @@ internal sealed record MetaPage(
         ({ } x, { } y) => y.Generation > x.Generation ? (y, SlotB) : (x, SlotA),
     };
 
+    /// <summary>Whether this work page is the claim of a promotion that repeats the landed COMMIT of <paramref name="committed"/>, the committed meta: an OPEN's fence over a COMMIT whose run unit died
+    /// before the transaction was cleared away names it again. A COMMIT that has not landed names a transaction that no committed meta names.</summary>
+    public bool RepeatsTheCommitOf(MetaPage? committed) => Promoting && Committing != 0 && committed?.Committing == Committing;
+
     /// <summary>The §2023:9.1.6 fixed file attributes the paged store read through <paramref name="fs"/> records: the read half
     /// of §2023:14.9.27.4 GR10 (<i>"The implementor defines which of the fixed-file attributes are validated during the execution
     /// of the OPEN statement"</i>). It reads the three meta pages and takes the state the adoption rule takes
