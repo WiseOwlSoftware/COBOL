@@ -110,6 +110,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         if (Log.Changes.Removed is { } removed)
         {
+            changes.LetGo();
             releaseHandles();
             RemoveTheFile(medium, HostPath, removed.Identity);
         }

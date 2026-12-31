@@ -1131,6 +1131,21 @@ internal abstract class FileConnector
         again = OpenAgain.No;
         if (Modes.Transition(FileOperation.Open) is { } alreadyOpen) return Status = PermanentErrorReplay() ?? alreadyOpen;   // §2023:9.1.13.1 before '41'
         if (EnterPhysicalFile() is { } refused) return Status = refused;
+        bool mayCreate = mode is FileOpenMode.Output || (mode is not FileOpenMode.Input && IsOptional);
+        if (!mayCreate || Changes is not { Changes.Removed: not null } removing) return OpenOnceHeld(mode, ownedWritesAdmitted, out again);
+        // The transaction holds the file that it removes. This OPEN creates one in its place, and has the file itself.
+        removing.LetGo();
+        try { return OpenOnceHeld(mode, ownedWritesAdmitted, out again); }
+        finally
+        {
+            if (removing.Changes.Removed is not null)
+                try { removing.HoldAlone(Medium); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // another program opened it meanwhile
+        }
+    }
+
+    private string OpenOnceHeld(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)
+    {
         try { return OpenOnceEntered(mode, ownedWritesAdmitted, out again); }
         finally { OpenEnded(); }
     }
