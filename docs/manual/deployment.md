@@ -13,7 +13,7 @@ not need the compiler.
 | File | Needed |
 |---|---|
 | the program's assembly, `orders.dll` | yes |
-| `orders.runtimeconfig.json` | yes, for a main program: `dotnet` reads it to find .NET 11. It also turns the concurrent garbage collection of .NET off, with which a deep recursion of programs, functions or methods takes longer |
+| `orders.runtimeconfig.json` | yes, for a main program: `dotnet` reads it to find .NET 11. It also turns the concurrent garbage collection of .NET off, with which a deep recursion of programs, functions or methods takes longer, and lets .NET optimize the code that runs often at once. On a machine with one processor, a program that ends within a second can take a few tenths of a second longer for it; `"System.Runtime.TieredCompilation.CallCountingDelayMs": 100` in the file gives the .NET default back |
 | `WiseOwl.Cobol.Runtime.dll` | yes, one copy in the directory, for the platform of the machine |
 | the assembly of every other COBOL program, function or class the program uses | yes; see [Separately compiled units](../separately-compiled-units/) |
 | `orders.pdb` | no, but the report of an abnormal end names the source line only when the file is there |
