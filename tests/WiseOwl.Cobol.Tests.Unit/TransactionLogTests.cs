@@ -56,9 +56,9 @@ public sealed class TransactionLogTests : IDisposable
         log.Appended(Bytes("two"));
         log.Appended(new byte[200_000]);
         log.AppendedAgain(1, Bytes("TWO"));
-        log.Rewritten(10, Bytes("aaaa"), Bytes("bbbb"));
-        log.Rewritten(12, Bytes("aaaa"), Bytes("cccc"));
-        log.Rewritten(40, Bytes("dd"), Bytes("ee"));
+        log.Rewritten(10, 2, Bytes("aaaa"), Bytes("bbbb"));
+        log.Rewritten(12, 3, Bytes("aaaa"), Bytes("cccc"));
+        log.Rewritten(40, 9, Bytes("dd"), Bytes("ee"));
         log.Ask(null);
         log.Space(100, 5, Enumerable.Repeat((byte)7, 16).ToArray(), Bytes("\r\n"));
         log.SpaceDurable();
@@ -73,6 +73,7 @@ public sealed class TransactionLogTests : IDisposable
         Assert.Equal("TWO", Encoding.ASCII.GetString(changes.AppendedBytes(1)));
         Assert.Equal(new byte[200_000], changes.AppendedBytes(2));
         Assert.Equal(["cccc", "ee"], changes.Rewrites.Select(r => Encoding.ASCII.GetString(changes.BytesAfter(r))));
+        Assert.Equal([(12L, 3L, 4), (40L, 9L, 2)], changes.Rewrites.Select(r => (r.Offset, r.Ordinal, r.Length)));
         Assert.True(changes.LineEnd!.FormFeedEnds);
         Assert.NotNull(changes.Asked);
         Assert.Null(changes.Asked.DecisionPath);
