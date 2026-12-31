@@ -39,6 +39,9 @@ internal sealed record StoreKind
     /// <summary>The alternate keys of <paramref name="attributes"/>: the one rule behind <see cref="AlternateKeyCount"/>.</summary>
     public static int AlternateKeysOf(FixedFileAttributes attributes) => Math.Max(0, attributes.Keys.Count - 1);
 
+    /// <summary>The layout of the store's slots; null when its records are in its trees.</summary>
+    public SlotLayout? Slots { get; init; }
+
     /// <summary>Whether the kind's meta fits its page: a file store's key descriptors must; the message store has none.</summary>
     public bool Fits { get; }
 

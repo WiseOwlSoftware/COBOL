@@ -207,6 +207,15 @@ internal sealed class BTreeNode
         WriteValue(index, value, isInline);
     }
 
+    /// <summary>Set or clear a bit of leaf entry <paramref name="index"/>'s value, an <see cref="ExtentEntry"/>; false when the value does not have it.</summary>
+    public bool TryChangeBit(int index, int bit, bool set)
+    {
+        var slot = Slot(index);
+        if (!slot.IsInline || (uint)bit >= 8L * (slot.Inline.Length - ExtentEntry.BitsOffset)) return false;
+        ExtentEntry.Set(_page.AsSpan(ValueAt(index), slot.Inline.Length), bit, set);
+        return true;
+    }
+
     private void WriteValue(int index, ReadOnlySpan<byte> value, bool isInline)
     {
         int at = ValueAt(index);

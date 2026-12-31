@@ -423,30 +423,42 @@ internal sealed class MemoryPageMedium
         /// <summary>Whether a sync that is begun waits for <see cref="Answer"/>; one that is waited for does not.</summary>
         public bool HoldSyncs { get; set; }
 
-        private (TaskCompletionSource Source, long UpTo, long Length)? _held;
+        private (TaskCompletionSource Source, long UpTo, long Length, Action? Before)? _held;
 
         /// <summary>Whether a sync that was begun waits for its answer.</summary>
         public bool IsHoldingSync => _held is not null;
 
         /// <inheritdoc/>
-        public Task BeginSync()
+        public Task BeginSync(Action? before)
         {
             if (!HoldSyncs)
             {
+                before?.Invoke();
                 Sync();
                 return Task.CompletedTask;
             }
             ThrowIfDead();
             if (_held is not null) throw new InvalidOperationException("a second sync was begun before the first was answered");
-            _held = (new TaskCompletionSource(), medium._seq, medium._length);
+            _held = (new TaskCompletionSource(), medium._seq, medium._length, before);
             return _held.Value.Source.Task;
         }
 
         /// <summary>Answer the sync held back: what had been written when it began is durable, or the host <paramref name="refused"/>, keeps none of it and shows it all the same.</summary>
         public void Answer(bool refused = false)
         {
-            var (source, upTo, length) = _held ?? throw new InvalidOperationException("no sync is held back");
+            var (source, upTo, length, before) = _held ?? throw new InvalidOperationException("no sync is held back");
             _held = null;
+            if (before is not null)
+            {
+                // Where the waiting is done, so as late as can be: the statements since then went on without it.
+                try { before(); }
+                catch (IOException refusal)
+                {
+                    source.SetException(refusal);
+                    return;
+                }
+                (upTo, length) = (medium._seq, medium._length);
+            }
             if (refused)
             {
                 source.SetException(new IOException("simulated failed sync"));

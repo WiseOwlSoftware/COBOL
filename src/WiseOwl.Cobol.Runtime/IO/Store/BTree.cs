@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="IKeyOrder"/>. Every tree of a store is one: the prime and alternate trees of an INDEXED file, the record-number tree of a RELATIVE file, and the
 /// TRANSACTIONS, UNDO and HOLDINGS trees. A store has one object for each of its trees for as long as it is open.
 /// <para><b>A change is made in memory.</b> <see cref="Apply"/> copies the nodes on the path of the change (a node that has a page is never changed: a meta on the
-/// medium may lead to that page) and changes the copies in place from then on; the pages they had are given up (<see cref="PagedFile.GiveUp"/>). A checkpoint gives
+/// medium may lead to that page) and changes the copies in place from then on; the pages they had are given up (<see cref="PagedFile.GiveUp(PagePointer)"/>). A checkpoint gives
 /// every changed node a page (<see cref="Stage(Checkpoint)"/>), children before parents, so a node that a thousand statements changed is written once.</para>
 /// <para><b>An edit does not fail.</b> <see cref="Prepare"/> reads what the edit of a key needs before the statement is in the log, and says how many
 /// pages the edit can add; it is what can answer '30' (§2023:9.1.13.6 GR1).</para>
@@ -226,6 +226,23 @@ internal sealed class BTree
             CountPending(leaf.Slot(at), +1);
         }
         Rebuild(path, leaf, new SplitHint(append, goesOn || append ? at : -1));
+        StampRoot(marks);
+    }
+
+    /// <summary>Set or clear bit <paramref name="bit"/> of the value of <paramref name="key"/>, in its place: no entry gets longer, so no node is split. Throws <see cref="TornPage"/> when there is no
+    /// such bit: the edit is of another tree than this one.</summary>
+    internal void ChangeBit(ReadOnlySpan<byte> key, int bit, bool set)
+    {
+        if (_root.IsEmpty) throw new TornPage(PageCheck.ChecksumFails);
+        var path = PathTo(key, out bool found);
+        var (original, at, _) = path.Last;
+        if (!found) throw new TornPage(PageCheck.ChecksumFails);
+        var marks = path[0].Node.Marks;
+        var leaf = Own(original);
+        if (!leaf.TryChangeBit(at, bit, set)) throw new TornPage(PageCheck.ChecksumFails);
+        Version++;
+        if (ReferenceEquals(leaf, original)) return;   // changed before, and every node above it
+        Rebuild(path, leaf, new SplitHint(false, -1));
         StampRoot(marks);
     }
 

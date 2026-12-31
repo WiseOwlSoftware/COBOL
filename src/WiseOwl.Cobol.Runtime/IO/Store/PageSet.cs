@@ -68,7 +68,7 @@ internal sealed class PageSet
     }
 
     /// <summary>Add the pages from <paramref name="first"/> to before <paramref name="end"/> that are in none of <paramref name="taken"/>.</summary>
-    public void AddBetween(ulong first, ulong end, IEnumerable<LogSegment> taken)
+    public void AddBetween(ulong first, ulong end, IEnumerable<PageRun> taken)
     {
         var runs = new List<PageRun>();
         foreach (var segment in taken.Where(s => s.End > first && s.First < end).OrderBy(s => s.First))
