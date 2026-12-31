@@ -75,7 +75,6 @@ internal sealed record SlotState(PagePointer LongFrames, LogPosition From, uint 
 /// <param name="HoldingsRoot">The root of the HOLDINGS tree.</param>
 /// <param name="FreeList">The pages that may be written, as a chain (<see cref="FreeList"/>).</param>
 /// <param name="PendingList">The pages it gave up, which the meta before it needs, as a chain.</param>
-/// <param name="HeadFacts">The page of the head facts, or none.</param>
 /// <param name="Log">The statement log behind the checkpoint.</param>
 /// <param name="AlternateRoots">The roots of the alternate trees.</param>
 /// <param name="Slots">What it says of the slots; null when the store has none.</param>
@@ -92,7 +91,6 @@ internal sealed record MetaPage(
     PagePointer HoldingsRoot,
     PagePointer FreeList,
     PagePointer PendingList,
-    PagePointer HeadFacts,
     LogState Log,
     IReadOnlyList<PagePointer> AlternateRoots,
     SlotState? Slots = null)
@@ -141,15 +139,14 @@ internal sealed record MetaPage(
     private const int HoldingsRootOffset = 136;
     private const int FreeListOffset = 148;
     private const int PendingListOffset = 160;
-    private const int HeadFactsOffset = 172;
-    private const int SegmentCountOffset = 184;
-    private const int HeldOffset = 185;
-    private const int StartSegmentOffset = 186;
-    private const int StartOffset = 188;
-    private const int NextSequenceOffset = 192;
-    private const int ChainOffset = 200;
-    private const int LeadOffset = 204;
-    private const int SegmentsOffset = 208;
+    private const int SegmentCountOffset = 172;
+    private const int HeldOffset = 173;
+    private const int StartSegmentOffset = 174;
+    private const int StartOffset = 176;
+    private const int NextSequenceOffset = 180;
+    private const int ChainOffset = 188;
+    private const int LeadOffset = 192;
+    private const int SegmentsOffset = 196;
     private const int SegmentBytes = 8;
 
     /// <summary>Where the per-key descriptors begin.</summary>
@@ -190,7 +187,6 @@ internal sealed record MetaPage(
         HoldingsRoot.Write(s[HoldingsRootOffset..]);
         FreeList.Write(s[FreeListOffset..]);
         PendingList.Write(s[PendingListOffset..]);
-        HeadFacts.Write(s[HeadFactsOffset..]);
         s[SegmentCountOffset] = checked((byte)Log.Segments.Count);
         s[HeldOffset] = checked((byte)Log.Held);
         s[StartSegmentOffset] = checked((byte)Log.Start.Segment);
@@ -249,7 +245,6 @@ internal sealed record MetaPage(
             HoldingsRoot: PagePointer.Read(page[HoldingsRootOffset..]),
             FreeList: PagePointer.Read(page[FreeListOffset..]),
             PendingList: PagePointer.Read(page[PendingListOffset..]),
-            HeadFacts: PagePointer.Read(page[HeadFactsOffset..]),
             Log: new LogState(table, held, new LogPosition(start, BinaryPrimitives.ReadInt32LittleEndian(page[StartOffset..]),
                 BinaryPrimitives.ReadUInt64LittleEndian(page[NextSequenceOffset..]), BinaryPrimitives.ReadUInt32LittleEndian(page[ChainOffset..])),
                 BinaryPrimitives.ReadUInt32LittleEndian(page[LeadOffset..])),

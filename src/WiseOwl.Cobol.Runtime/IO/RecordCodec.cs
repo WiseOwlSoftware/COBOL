@@ -82,6 +82,13 @@ internal abstract class RecordCodec
     /// reset: no record was just read, so §2023:14.9.35's "record being replaced" does not exist.</summary>
     internal abstract void Reposition(long byteOffset);
 
+    /// <summary>The records from <paramref name="first"/> on have moved by <paramref name="by"/> bytes, the read position with them: the COMMIT put them behind records that others had added
+    /// (<c>SequentialConnector.AfterCommit</c>). A record that begins before <paramref name="first"/> and did not move whole is no longer the one a REWRITE replaces.</summary>
+    internal abstract void Shift(long first, long by);
+
+    /// <summary>What was learned of where the records start is no longer so.</summary>
+    internal virtual void ForgetTheFrames() { }
+
     /// <summary>An OPEN: the codec stands at the start of a physical file it knows nothing of yet.</summary>
     internal virtual void Open() => Reposition(0);
 
@@ -161,6 +168,14 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     /// §2023:14.9.35.4 GR17a then makes a REWRITE '44'.</summary>
     internal bool LastPartial { get; private set; }
 
+    /// <summary>The last line read ended at the end of the file, with no delimiter. One that has come behind it since, with a record that another connector added, ends that line and is no
+    /// record of its own.</summary>
+    private bool _isUndelimited;
+
+    /// <summary>The read position is <paramref name="byteOffset"/>, behind the last character of a line whose delimiter was not read (<see cref="_isUndelimited"/>). The line stays the one a REWRITE
+    /// replaces.</summary>
+    internal void StandBehindAnUndelimitedLine(long byteOffset) => (_byteOffset, _isUndelimited) = (byteOffset, true);
+
     /// <summary>The one line builder <see cref="ReadPhysicalLine"/> reuses: each line leaves it as its own
     /// string before the next is read.</summary>
     private StringBuilder? _lineBuilder;
@@ -184,6 +199,7 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     internal override string? ReadPhysicalRecord(StreamReader reader, out long frameStart, out RecordExtents? extents)
     {
         extents = null;
+        if (_isUndelimited) SkipTheDelimiter(reader);
         frameStart = _byteOffset;
         string? line = ReadPhysicalLine(reader, out int delimBytes);
         if (line is null) return null;
@@ -191,6 +207,7 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
         int bom = frameStart == 0 && Connector.MediumEncoding is MediumEncoding.Utf8
                   && line.StartsWith(LineSequentialEncoding.Bom, StringComparison.Ordinal)
             ? LineSequentialEncoding.Bom.Length : 0;
+        _isUndelimited = delimBytes == 0;
         LastStart = frameStart + bom;                   // byte anchor of the record (§2023:14.9.35.4 GR17 REWRITE)
         _byteOffset += line.Length + delimBytes;        // the channel is one char per BYTE (past data + delimiter)
         LastBytes = line.Length - bom;                  // the BYTES the record being replaced occupies
@@ -210,11 +227,41 @@ internal sealed class LineRecordCodec(RecordCodec.IConnector connector) : Record
     internal override void Reposition(long byteOffset)
     {
         _byteOffset = byteOffset;
+        _isUndelimited = false;
         _remainder = null;
         LastStart = -1;
         LastBytes = 0;
         LastCharacters = 0;
         LastPartial = false;
+    }
+
+    private void SkipTheDelimiter(StreamReader reader)
+    {
+        int next = reader.Peek();
+        if (next < 0) return;
+        _isUndelimited = false;
+        int width = 0;
+        if (next == '\n') width = 1;
+        else if (next == '\r')
+        {
+            reader.Read();
+            if (reader.Peek() == '\n') width = 2;
+            else
+            {
+                reader.BaseStream.Seek(_byteOffset, SeekOrigin.Begin);   // a carriage return alone is data (DOC-A.1-114)
+                reader.DiscardBufferedData();
+            }
+        }
+        if (width == 0) return;
+        reader.Read();
+        _byteOffset += width;
+    }
+
+    internal override void Shift(long first, long by)
+    {
+        _byteOffset += by;
+        if (LastStart >= first) LastStart += by;
+        else if (by != 0) LastStart = -1;
     }
 
     /// <summary>A line sequential file has no ordinal positioning: §2023:14.9.30.3 SR7 forbids the PREVIOUS phrase on one,
@@ -307,6 +354,14 @@ internal abstract class BlockRecordCodec(RecordCodec.IConnector connector) : Rec
         ReadOffset = byteOffset;
         LastBlockStart = -1;
     }
+
+    internal override void Shift(long first, long by)
+    {
+        ReadOffset += by;
+        if (LastBlockStart >= first) LastBlockStart += by;
+        else if (by != 0) LastBlockStart = -1;
+        if (by != 0) ForgetTheFrames();
+    }
 }
 
 /// <summary>A fixed-length record sequential file's record form: a block of the record area's width, or of the size the CODE-SET clause gives such
@@ -361,9 +416,11 @@ internal sealed class VaryingRecordCodec(RecordCodec.IConnector connector) : Blo
 
     internal override void Open()
     {
-        _index = new FrameIndex();   // indexes this open's physical file
+        ForgetTheFrames();   // the index is of this open's physical file
         base.Open();
     }
+
+    internal override void ForgetTheFrames() => _index = new FrameIndex();
 
     internal override void Reposition(long byteOffset)
     {

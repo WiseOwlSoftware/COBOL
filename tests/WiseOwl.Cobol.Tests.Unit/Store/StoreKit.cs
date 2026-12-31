@@ -139,7 +139,7 @@ internal static class StoreKit
     /// <summary>The meta in <paramref name="slot"/> as the medium stood just after write <paramref name="seq"/>; null when none verifies there.</summary>
     public static MetaPage? MetaAt(MemoryPageMedium medium, uint slot, long seq) => MetaPage.Decode(medium.SnapshotAt(slot, seq), slot);
 
-    /// <summary>Every page <paramref name="meta"/> leads to but the log's: its trees with their overflow chains, its two lists and its head facts; whether all of them verify in
+    /// <summary>Every page <paramref name="meta"/> leads to but the log's: its trees with their overflow chains, and its two lists; whether all of them verify in
     /// <paramref name="whole"/>.</summary>
     public static HashSet<uint> Reached(MemoryPageMedium medium, MetaPage meta, long seq, out bool whole)
     {
@@ -148,7 +148,6 @@ internal static class StoreKit
         foreach (var root in (PagePointer[])[meta.PrimeRoot, .. meta.AlternateRoots, meta.TransactionsRoot, meta.UndoRoot, meta.HoldingsRoot])
             whole &= WalkTree(medium, root, seq, pages, null);
         whole &= WalkChain(medium, meta.FreeList, seq, pages) & WalkChain(medium, meta.PendingList, seq, pages);
-        if (!meta.HeadFacts.IsNone) whole &= Verified(medium, meta.HeadFacts, seq) is not null && pages.Add(meta.HeadFacts.Page);
         return pages;
     }
 

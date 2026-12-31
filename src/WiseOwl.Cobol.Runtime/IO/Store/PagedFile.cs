@@ -75,10 +75,6 @@ internal sealed class PagedFile
     private ulong _pageCount;
     private int _dirty;
 
-    /// <summary>The head facts as they stand, encoded (empty: none), and whether they changed since the last checkpoint.</summary>
-    private byte[] _facts = [];
-    private bool _factsChanged;
-
     /// <summary>Whether a CLOSE has something to make durable: this run unit changed the file since the last checkpoint, or created it, or its OPEN found records behind the
     /// meta, which their run unit did not wait for.</summary>
     private bool _changed;
@@ -192,7 +188,7 @@ internal sealed class PagedFile
         made._log.Create(segment, storeId);
         uint slot = before.Newest is null ? MetaPage.SlotA : before.OtherSlot;
         var none = PagePointer.None;
-        var meta = new MetaPage(kind, storeId, before.Highest + 1, segment.End, 0, 1, none, none, none, none, none, none, none,
+        var meta = new MetaPage(kind, storeId, before.Highest + 1, segment.End, 0, 1, none, none, none, none, none, none,
             made._log.StateFrom(segment, []), Enumerable.Repeat(none, kind.AlternateKeyCount).ToArray(),
             kind.Slots is null ? null : new SlotState(none, made._log.Position, made._log.Lead, []));
         long bytes = (long)segment.End * PageHeader.PageSize;
@@ -255,6 +251,7 @@ internal sealed class PagedFile
         if (meta.Slots is not { } slots) return;
         Plant(TreeId.LongFrames, KeyOrders.Ordinal, slots.LongFrames);
         _spare.AddRange(slots.SpareExtents);
+        if (Orders.TransactionsAlone) return;
         _slots = (Orders.MakeSlots ?? throw new InvalidOperationException("a store with slots is opened by who knows them"))(this, meta.Kind.Slots!.Value);
     }
 
@@ -289,6 +286,7 @@ internal sealed class PagedFile
         if (slots.Kind is not { } kind || kind.IsMessage != messageStore) return StoreStatus.PermanentError;
         if (slots.Newest is null)
         {
+            if (orders.TransactionsAlone) return StoreStatus.PermanentError;   // version 6 knows no prepared transaction
             if (!writable)
             {
                 var read = FormatSix.Read(io, slots, orders, out var meta);
@@ -348,12 +346,9 @@ internal sealed class PagedFile
         if (FreeList.Read(Pages, meta.FreeList, _free, _lists) != PageCheck.Whole || FreeList.Read(Pages, meta.PendingList, _wait, _lists) != PageCheck.Whole)
             return StoreStatus.PermanentError;
         TakeTrees(meta);
-        _facts = [];
-        _factsChanged = false;
-        if (!meta.HeadFacts.IsNone && !ReadFacts(meta.HeadFacts)) return StoreStatus.PermanentError;
         _pageCount = meta.PageCount;
         _applied = false;
-        if (meta.Slots is not { } behind) _log.Start(meta.Log.Segments, meta.Log.Held, meta.Log.Start, meta.Log.Lead);
+        if (meta.Slots is not { } behind || Orders.TransactionsAlone) _log.Start(meta.Log.Segments, meta.Log.Held, meta.Log.Start, meta.Log.Lead);
         else if (!TakeSlots(meta.Log, behind)) return StoreStatus.PermanentError;
         var status = CatchUp(sharing: false);
         if (status != StoreStatus.Ok || !ReferenceEquals(Meta, meta)) return status;   // a checkpoint met on the way was started from
@@ -381,14 +376,6 @@ internal sealed class PagedFile
         return true;
     }
 
-    private bool ReadFacts(PagePointer at)
-    {
-        var page = new byte[PageHeader.PageSize];
-        if (Pages.ReadAround(at, page) != PageCheck.Whole || PageHeader.Decode(page) is not { Kind: PageKind.Free } header) return false;
-        _facts = page.AsSpan(PageHeader.Bytes, header.Entries).ToArray();
-        return true;
-    }
-
     /// <summary>Apply the records behind the position, whoever wrote them, up to the first that is not whole. <paramref name="sharing"/>: others have been at work since this store stood there.</summary>
     private StoreStatus CatchUp(bool sharing)
     {
@@ -406,10 +393,6 @@ internal sealed class PagedFile
                         if (answer == StoreStatus.Ok && !startedNewer) Lose();
                         return startedNewer ? answer : StoreStatus.PermanentError;
                     }
-                    _applied = true;
-                    break;
-                case LogKind.HeadFacts:
-                    TakeFacts(payload);
                     _applied = true;
                     break;
                 case LogKind.Syncing:
@@ -524,8 +507,8 @@ internal sealed class PagedFile
     /// (rule 5), and by more than is missing when statements are to follow (<paramref name="ahead"/>). False when the medium refused, or the format has no more pages.</summary>
     private bool HaveRoom(int more, bool ahead = true)
     {
-        // Beside the nodes: the two lists and the head facts.
-        long needed = (long)_dirty + more + FreeList.PagesFor(_given.Count + _givenRuns.Count + _lists.Count + 1) + FreeList.PagesFor(_free.Runs + _wait.Runs + StatementLog.MaxSegments) + 1;
+        // Beside the nodes: the two lists.
+        long needed = (long)_dirty + more + FreeList.PagesFor(_given.Count + _givenRuns.Count + _lists.Count + 1) + FreeList.PagesFor(_free.Runs + _wait.Runs + StatementLog.MaxSegments);
         if (_free.Count >= needed) return true;
         // Never at a number in memory: another run unit may have made the file longer.
         if (!SeeGrowth()) return false;
@@ -577,6 +560,7 @@ internal sealed class PagedFile
         {
             while (edits.Next())
             {
+                if (Orders.TransactionsAlone && edits.Tree != TreeId.Transactions) continue;
                 if (edits.Tree == TreeId.Slots && _slots is not null)
                 {
                     _slots.Apply(sequence, edits.Key, edits.IsDelete, edits.Value);
@@ -654,33 +638,6 @@ internal sealed class PagedFile
     /// <summary>The table of the extents does not lead to <paramref name="run"/> any more. A meta on the medium may.</summary>
     internal void GiveUp(PageRun run) => _givenRuns.Add(run);
 
-    // ── Head facts ──────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>What the file's head says beside its records, encoded; empty when it says nothing.</summary>
-    internal ReadOnlySpan<byte> HeadFacts => _facts;
-
-    /// <summary>Make <paramref name="facts"/> what the file's head says: one record of the log, as a statement is.</summary>
-    internal StoreStatus SetHeadFacts(ReadOnlySpan<byte> facts)
-    {
-        if (IsLost) return StoreStatus.PermanentError;
-        if (TakeAnswer() != StoreStatus.Ok) return StoreStatus.PermanentError;
-        if (!HaveRoom(1) || !HaveLog(facts.Length)) return IsLost ? StoreStatus.PermanentError : Pages.LastRefusal;
-        if (!_log.Append(LogKind.HeadFacts, facts))
-        {
-            if (_log.IsInDoubt) Lose();
-            return Pages.LastRefusal;
-        }
-        TakeFacts(facts);
-        _changed = true;
-        return StoreStatus.Ok;
-    }
-
-    private void TakeFacts(ReadOnlySpan<byte> facts)
-    {
-        _facts = facts.ToArray();
-        _factsChanged = true;
-    }
-
     // ── Durability ──────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Make every statement answered so far, and everything it rests on, durable: one wait. After a refusal the store is lost.</summary>
@@ -735,8 +692,8 @@ internal sealed class PagedFile
 
     private long LogCap => Math.Clamp((long)_pageCount * PageHeader.PageSize / 4, LeastLogBytes, _slots is null ? MostLogBytes : DueSlotLogBytes);
 
-    private bool IsCheckpointDue => 2 * _dirty > Pages.CachePages || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap
-        || _slotEdits > DueSlots;
+    private bool IsCheckpointDue => !Orders.TransactionsAlone && (2 * _dirty > Pages.CachePages || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap
+        || _slotEdits > DueSlots);
 
     /// <summary>What is in memory or in the log is so much that a statement waits for a checkpoint that is on its way.</summary>
     private bool IsFull => _dirty > MostDirtyCaches * Pages.CachePages || _log.BytesSinceStart > MostLogCaps * LogCap || _slotEdits > MostLogCaps * DueSlots;
@@ -842,7 +799,7 @@ internal sealed class PagedFile
     /// its user would keep everybody from making one. While another's is on its way a CLOSE keeps its promise by a sync of the log.</para></summary>
     private StoreStatus BeginCheckpoint(bool wait)
     {
-        if (IsLost) return StoreStatus.PermanentError;
+        if (IsLost || Orders.TransactionsAlone) return StoreStatus.PermanentError;
         bool turn = Coherent && Turn is not null;
         if (turn)
             switch (Turn!.Take())
@@ -897,7 +854,6 @@ internal sealed class PagedFile
         given.Add(_given);
         given.Add(_givenRuns);
         given.Add(_lists.ConvertAll(static page => page.Page));
-        if (_factsChanged && !Meta.HeadFacts.IsNone) given.Add([new PageRun(Meta.HeadFacts.Page, 1)]);
         var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _free.Copy());
         var meta = Meta with
         {
@@ -910,7 +866,6 @@ internal sealed class PagedFile
             TransactionsRoot = Tree(TreeId.Transactions).Stage(checkpoint),
             UndoRoot = Tree(TreeId.Undo).Stage(checkpoint),
             HoldingsRoot = Tree(TreeId.Holdings).Stage(checkpoint),
-            HeadFacts = _factsChanged ? StageFacts(checkpoint) : Meta.HeadFacts,
         };
 
         var dropped = new List<LogSegment>();
@@ -944,7 +899,7 @@ internal sealed class PagedFile
         _lists.AddRange(lists);
         _log.LetGo(dropped);
         _proven = null;   // it counts the segments as they were
-        (_dirty, _changed, _factsChanged) = (0, !wait, false);
+        (_dirty, _changed) = (0, !wait);
         _slotEdits = _extentsTaken = 0;
         if (!wait && Coherent)
         {
@@ -1011,14 +966,6 @@ internal sealed class PagedFile
         return StoreStatus.Ok;
     }
 
-    private PagePointer StageFacts(Checkpoint checkpoint)
-    {
-        if (_facts.Length == 0) return PagePointer.None;
-        var page = new byte[PageHeader.PageSize];
-        _facts.CopyTo(page.AsSpan(PageHeader.Bytes));
-        return checkpoint.Add(page, PageKind.Free, 0, (ushort)_facts.Length, 0);
-    }
-
     // ── Reads (PageIo) ──────────────────────────────────────────────────────────────────────────────────────────
 
     /// <inheritdoc cref="PageIo.Read"/>
@@ -1050,7 +997,6 @@ internal sealed class PagedFile
         for (uint slot = 0; slot < MetaPage.MetaPages; slot++) Claim(slot, "meta");
         for (int id = 0; id < _trees.Length; id++) _trees[id]?.Reach(page => Claim(page.Page, "tree"));
         foreach (var page in _lists) Claim(page.Page, "list");
-        if (!Meta.HeadFacts.IsNone) Claim(Meta.HeadFacts.Page, "facts");
         foreach (var segment in _log.Segments)
             for (uint i = 0; i < segment.Pages; i++) Claim(segment.First + i, "log");
         void ClaimRun(PageRun run, string owner)

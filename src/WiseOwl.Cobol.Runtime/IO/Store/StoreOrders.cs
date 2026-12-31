@@ -15,6 +15,12 @@ internal sealed record StoreOrders(IKeyOrder Prime, IReadOnlyList<IKeyOrder> Alt
     /// <summary>Makes what a store with slots keeps beside its trees; null for a store that has none.</summary>
     public Func<PagedFile, SlotLayout, ISlots>? MakeSlots { get; init; }
 
+    /// <summary>The store is opened for its TRANSACTIONS tree alone, by who does not know the orders of the others: what the log says of those is passed over, and no checkpoint is made.</summary>
+    public bool TransactionsAlone { get; private init; }
+
+    /// <summary>The orders of the one tree that is ordered alike in every file.</summary>
+    public static StoreOrders OfTransactions { get; } = new(KeyOrders.Ordinal, [], KeyOrders.Ordinal) { TransactionsAlone = true };
+
     /// <summary>The orders of a relative file: record numbers.</summary>
     public static StoreOrders RecordNumbers { get; } = new(KeyOrders.Ordinal, [], HoldingsKeyOrder.RecordNumbers);
 
