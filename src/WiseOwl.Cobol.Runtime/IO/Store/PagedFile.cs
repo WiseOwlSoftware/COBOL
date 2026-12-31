@@ -625,6 +625,7 @@ internal sealed class PagedFile
     /// its record says so (<see cref="ExtentTaken"/>), and spare until then. Asked once for a statement, inside the store mutex; false when the medium refused.</summary>
     internal bool TryTakeExtents(uint pages, Span<uint> first)
     {
+        // What is free is nobody's: another run unit writes the pages of its checkpoint and its record of the sync inside one hold of the mutex, so whoever comes later has met the record.
         if (_spare.Count < first.Length && !_checkpointUnanswered) _free.TakePieces(first.Length - _spare.Count, pages, _spare);
         if (_spare.Count < first.Length && !MakeExtents(first.Length - _spare.Count, pages)) return false;
         for (int i = 0; i < first.Length; i++) first[i] = _spare[i];
