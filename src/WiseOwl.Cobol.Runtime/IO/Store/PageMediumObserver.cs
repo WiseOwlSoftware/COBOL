@@ -20,6 +20,15 @@ internal static class PageMediumObserver
         set => Wrapper.Value = value;
     }
 
+    private static readonly AsyncLocal<int?> FewerPages = new();
+
+    /// <summary>The pages of a store's cache, where a test asks for fewer than <see cref="PageCache.DefaultPages"/>: a checkpoint between statements is due by them.</summary>
+    public static int? CachePages
+    {
+        get => FewerPages.Value;
+        set => FewerPages.Value = value;
+    }
+
     /// <summary>The medium a client of the engine hands its <see cref="PagedFile"/>: <paramref name="medium"/> itself, or the
     /// calling flow's wrapper of it. The one place a client reads the seam.</summary>
     public static IPageMedium Observe(IPageMedium medium) => Wrapper.Value?.Invoke(medium) ?? medium;

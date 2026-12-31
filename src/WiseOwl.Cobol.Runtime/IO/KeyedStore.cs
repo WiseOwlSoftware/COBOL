@@ -34,7 +34,7 @@ internal closed class KeyedStore
 {
     private readonly RunUnitPageMedium _handles = new();
     private readonly IPageMedium _medium;
-    private int _cachePages = PageCache.DefaultPages;
+    private int _cachePages = PageMediumObserver.CachePages ?? PageCache.DefaultPages;
     private bool _coherent;
 
     protected KeyedStore() => _medium = PageMediumObserver.Observe(_handles);

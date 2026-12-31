@@ -25,13 +25,29 @@ internal static class WindowsByteRangeLocks
     private const uint LockfileFailImmediately = 0x1;
     private const uint LockfileExclusiveLock = 0x2;
     private const int ErrorLockViolation = 33;
+    private const int ErrorIoPending = 997;
     private const uint FileTypeDisk = 1;
 
+    /// <summary>The event this thread's calls set when they are done.</summary>
+    [ThreadStatic]
+    private static ManualResetEvent? t_done;
+
+    /// <summary>The range's place, and this thread's event. A handle opened for overlapped calls is bound to the thread pool's completion port, and a call through it whose structure is not the pool's own
+    /// ends the process when its completion arrives there; the low bit of the event says that none is to be sent.</summary>
     private static Kernel32.Overlapped At(long offset) => new()
     {
         OffsetLow = unchecked((uint)offset),
         OffsetHigh = (uint)(offset >> 32),
+        Event = (t_done ??= new ManualResetEvent(false)).SafeWaitHandle.DangerousGetHandle() | 1,
     };
+
+    /// <summary>The Windows error of a call that answered false, 0 when it was only not done yet and ended well: on an overlapped handle a call answers before it is done.</summary>
+    private static int ErrorOf(SafeFileHandle handle, ref Kernel32.Overlapped at)
+    {
+        int error = Marshal.GetLastPInvokeError();
+        if (error != ErrorIoPending) return error;
+        return Kernel32.GetOverlappedResult(handle, ref at, out _, wait: true) ? 0 : Marshal.GetLastPInvokeError();
+    }
 
     /// <summary>Is <paramref name="handle"/> a disk file: the only kind whose bytes another run unit can damage and
     /// that carries byte-range locks (a device or a pipe does not)?</summary>
@@ -39,14 +55,19 @@ internal static class WindowsByteRangeLocks
 
     /// <summary>Lock <paramref name="length"/> bytes from <paramref name="offset"/> through <paramref name="handle"/>,
     /// exclusively or shared, waiting for a conflicting holder when <paramref name="wait"/>. A conflicting holder is
-    /// <see cref="RegionLockResult.Held"/>; anything but a lock violation (an overlapped handle's ERROR_IO_PENDING, a
+    /// <see cref="RegionLockResult.Held"/>; anything but a lock violation (a
     /// filesystem without byte-range locks) means this handle cannot carry the lock, never that someone holds it.</summary>
     internal static RegionLockResult Lock(SafeFileHandle handle, long offset, long length, bool exclusive, bool wait)
     {
         var at = At(offset);
         uint flags = (exclusive ? LockfileExclusiveLock : 0) | (wait ? 0 : LockfileFailImmediately);
         if (Kernel32.LockFileEx(handle, flags, 0, (uint)length, (uint)(length >> 32), ref at)) return RegionLockResult.Ok;
-        return Marshal.GetLastPInvokeError() == ErrorLockViolation ? RegionLockResult.Held : RegionLockResult.Unavailable;
+        return ErrorOf(handle, ref at) switch
+        {
+            0 => RegionLockResult.Ok,
+            ErrorLockViolation => RegionLockResult.Held,
+            _ => RegionLockResult.Unavailable,
+        };
     }
 
     /// <summary>Whether another handle holds the byte at <paramref name="offset"/> exclusively, asked by reading it: the locks are mandatory, so the read is refused
@@ -69,6 +90,6 @@ internal static class WindowsByteRangeLocks
     internal static void Unlock(SafeFileHandle handle, long offset, long length)
     {
         var at = At(offset);
-        _ = Kernel32.UnlockFileEx(handle, 0, (uint)length, (uint)(length >> 32), ref at);
+        if (!Kernel32.UnlockFileEx(handle, 0, (uint)length, (uint)(length >> 32), ref at)) _ = ErrorOf(handle, ref at);
     }
 }

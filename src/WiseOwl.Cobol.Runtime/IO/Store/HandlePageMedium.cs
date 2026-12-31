@@ -121,6 +121,10 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     public void Sync() => HostSpace.Sync(handle);
 
     /// <inheritdoc/>
+    /// <remarks>A thread of its own: the wait for a disk is long, and the program's own work can need every thread of the pool.</remarks>
+    public Task BeginSync() => Task.Factory.StartNew(Sync, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+    /// <inheritdoc/>
     public void SyncName() => HostSpace.SyncName(handle);
 
     /// <inheritdoc/>

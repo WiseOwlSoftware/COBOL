@@ -31,6 +31,9 @@ internal sealed class PagedFile
     /// loading program waits for the medium.</summary>
     private const long LeastLogBytes = 4L << 20, MostLogBytes = 64L << 20;
 
+    /// <summary>How far the changes may go while a checkpoint is on its way: nodes in memory, in caches, and bytes of the log, in what makes a checkpoint due.</summary>
+    private const int MostDirtyCaches = 4, MostLogCaps = 4;
+
     /// <summary>How many pages a file grows by: half of what it has, between these.</summary>
     private const ulong LeastGrowth = 12, MostGrowth = 256;
 
@@ -60,8 +63,14 @@ internal sealed class PagedFile
     /// <summary>Whether the next wait for the medium is for the file's name too: this store was created in a file that held none.</summary>
     private bool _nameOwed;
 
-    /// <summary>Whether the log says that a sync was refused since the newest meta: the host may show pages it will not keep.</summary>
-    private bool _doubted;
+    /// <summary>A sync of the log was announced and has no answer in it.</summary>
+    private bool _syncUnanswered;
+
+    /// <summary>A checkpoint of another run unit was announced, and this store does not stand on its meta.</summary>
+    private bool _checkpointUnanswered;
+
+    /// <summary>The log from behind the last announced sync of it, and from behind the last one that was answered well: what is before that is on the medium.</summary>
+    private LogState? _announced, _proven;
 
     /// <summary>Whether the log behind the newest meta has changed anything: a record that tells of a checkpoint does not.</summary>
     private bool _applied;
@@ -263,7 +272,7 @@ internal sealed class PagedFile
         }
         var opened = new PagedFile(io, writable, coherent, orders);
         var status = opened.Start(slots);
-        opened._changed = opened._applied;   // it owes the checkpoint of what it found in the log
+        opened._changed = opened._applied || opened.IsInDoubt;   // it owes the checkpoint of what it found in the log
         if (status == StoreStatus.Ok && writable) status = opened.BecomeWriter();
         if (status == StoreStatus.Ok) store = opened;
         return status;
@@ -276,14 +285,18 @@ internal sealed class PagedFile
         return _log.IsNowhere || _log.MendHeader() ? StoreStatus.Ok : StoreStatus.PermanentError;
     }
 
-    /// <summary>Give the views of the log back, before the handle they were made through goes.</summary>
-    internal void ReleaseViews() => _log.ReleaseViews();
+    /// <summary>Give back what uses the handle, before it goes: the views of the log, and a sync that is on its way.</summary>
+    internal void ReleaseViews()
+    {
+        _pending?.Answer.Wait();
+        _log.ReleaseViews();
+    }
 
     /// <summary>The last handle to write through is about to go: the records are where a reader finds them.</summary>
     internal void BecomeReader()
     {
         Writable = false;
-        _log.ReleaseViews();
+        ReleaseViews();
     }
 
     /// <summary>Start from the newest meta of <paramref name="slots"/>, dropping whatever is in memory, and apply the records behind it.</summary>
@@ -291,7 +304,8 @@ internal sealed class PagedFile
     {
         var meta = slots.Newest!;
         _nextSlot = slots.OtherSlot;
-        _doubted = false;
+        StandOnMeta();
+        _pending = null;
         _given.Clear();
         _lists.Clear();
         _free = new PageSet();
@@ -334,8 +348,14 @@ internal sealed class PagedFile
                     TakeFacts(payload);
                     _applied = true;
                     break;
-                case LogKind.Doubt:
-                    _doubted = _applied = true;
+                case LogKind.Syncing:
+                    (_announced, _syncUnanswered) = (LogHere(), true);
+                    break;
+                case LogKind.Synced:
+                    (_proven, _syncUnanswered) = (_announced, false);
+                    break;
+                case LogKind.CheckpointSyncing:
+                    _checkpointUnanswered = true;
                     break;
                 case LogKind.Checkpoint when BinaryPrimitives.ReadUInt64LittleEndian(payload) is var made && made > Meta.Generation:
                     _highestMet = Math.Max(_highestMet, made);
@@ -394,6 +414,7 @@ internal sealed class PagedFile
             done = true;
             return StoreStatus.Ok;
         }
+        if (TakeAnswer() != StoreStatus.Ok) return StoreStatus.PermanentError;
         edits.SetMints(ReleaseMint + (ulong)edits.Ordinals, Math.Max(TransactionMint, edits.DrawnTransaction + 1));
         if (!Foresee(edits.Payload, out int pages) || !HaveRoom(pages) || !HaveLog(edits.Payload.Length))
             return IsLost ? StoreStatus.PermanentError : Pages.LastRefusal;
@@ -408,7 +429,7 @@ internal sealed class PagedFile
         }
         done = _changed = true;
         if (!Apply(edits.Payload)) return StoreStatus.PermanentError;
-        return IsCheckpointDue ? MakeCheckpoint() : StoreStatus.Ok;
+        return KeepUp();
     }
 
     /// <summary>Whether the store is lost because the host refused a statement's record and would not say whether it arrived. Who opens the file again finds it behind
@@ -520,6 +541,7 @@ internal sealed class PagedFile
     internal StoreStatus SetHeadFacts(ReadOnlySpan<byte> facts)
     {
         if (IsLost) return StoreStatus.PermanentError;
+        if (TakeAnswer() != StoreStatus.Ok) return StoreStatus.PermanentError;
         if (!HaveRoom(1) || !HaveLog(facts.Length)) return IsLost ? StoreStatus.PermanentError : Pages.LastRefusal;
         if (!_log.Append(LogKind.HeadFacts, facts))
         {
@@ -543,7 +565,15 @@ internal sealed class PagedFile
     public StoreStatus Sync()
     {
         if (IsLost) return StoreStatus.PermanentError;
-        return Wait() ? StoreStatus.Ok : AfterRefusedSync();
+        var status = FinishCheckpoint();
+        if (status != StoreStatus.Ok) return status;
+        if (!HaveLog(0) || !Announce(LogKind.Syncing)) return StoreStatus.PermanentError;
+        var announced = LogHere();
+        if (!Wait()) return AfterRefusedSync();
+        (_proven, _syncUnanswered) = (announced, false);
+        // Refused, the next run unit writes once more what is there already.
+        if (!_log.Append(LogKind.Synced, []) && _log.IsInDoubt) Lose();
+        return StoreStatus.Ok;
     }
 
     /// <summary>One wait for the medium: everything written and stored so far, by whoever has the file open, and the name of a file that was created. In doubt what this
@@ -551,38 +581,92 @@ internal sealed class PagedFile
     private bool Wait()
     {
         uint slot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
-        if (_doubted && !(Pages.TryWrite(slot, Meta.Encode(slot)) && _log.WriteAgain(Meta.Log))) return false;
+        if (IsInDoubt && !(Pages.TryWrite(slot, Meta.Encode(slot)) && _log.WriteAgain(_proven ?? Meta.Log))) return false;
         if (!_log.Sync() || _nameOwed && !Pages.TrySyncName()) return false;
-        (_nameOwed, _doubted) = (false, false);
+        _nameOwed = false;
         return true;
+    }
+
+    /// <summary>Whether the host may have lost what this store stands on: a sync of another run unit has no good answer in the log.</summary>
+    private bool IsInDoubt => _syncUnanswered || _checkpointUnanswered;
+
+    /// <summary>The log from the position on.</summary>
+    private LogState LogHere() => _log.StateFrom(_log.Segments[_log.Position.Segment], []);
+
+    /// <summary>The store stands on another meta, whose sync was answered well: what was met of syncs before it says nothing any more.</summary>
+    private void StandOnMeta() => (_syncUnanswered, _checkpointUnanswered, _announced, _proven) = (false, false, null, null);
+
+    /// <summary>Say in the log that a sync begins, before it does; false when the host refused the record.</summary>
+    private bool Announce(LogKind kind)
+    {
+        if (_log.Append(kind, [])) return true;
+        if (_log.IsInDoubt) Lose();
+        return false;
     }
 
     private StoreStatus AfterRefusedSync()
     {
-        // Who opens the file next has to know that the host may show what it will not keep.
-        if (!_log.IsInDoubt) _log.Append(LogKind.Doubt, []);
+        // Who opens the file next finds the record of the sync with no answer behind it.
         Lose();
         return StoreStatus.PermanentError;
     }
 
     private long LogCap => Math.Clamp((long)_pageCount * PageHeader.PageSize / 4, LeastLogBytes, MostLogBytes);
 
-    private bool IsCheckpointDue => 2 * _dirty > Pages.CachePages || _log.BytesSinceStart > LogCap;
+    private bool IsCheckpointDue => 2 * _dirty > Pages.CachePages || _log.BytesSinceStart - (_pending?.LogBytes ?? 0) > LogCap;
+
+    /// <summary>What is in memory or in the log is so much that a statement waits for a checkpoint that is on its way.</summary>
+    private bool IsFull => _dirty > MostDirtyCaches * Pages.CachePages || _log.BytesSinceStart > MostLogCaps * LogCap;
 
     /// <summary>A CLOSE of the file: what this run unit changed since the last checkpoint is made durable by one, with one wait. A file it did not change is left as it is.
     /// The views of the log are given back, whatever the answer: one of them keeps the file open. The log makes another at its next record.</summary>
     public StoreStatus Close()
     {
         var status = IsLost ? StoreStatus.PermanentError : Enter();
+        if (status == StoreStatus.Ok) status = FinishCheckpoint();
         if (status == StoreStatus.Ok && _changed) status = MakeCheckpoint();
-        _log.ReleaseViews();
+        ReleaseViews();
         return status;
     }
 
-    /// <summary>Make a checkpoint: the changed nodes to free pages, the lists, a wait, and the meta into the slot of the older one. What the last checkpoint gave up, and the segments of the log
-    /// before its start, are given back in the new meta: only the meta it is written over needed them. What the host refuses leaves the nodes changed and the pages free, and the next statement
-    /// tries again; what the log has stays.</summary>
+    /// <summary>A checkpoint whose pages are with the host: <paramref name="Meta"/> is written when the host has them for good (<paramref name="Answer"/>). Until then the meta before it and the log from
+    /// that one's start are the truth, so the pages and segments they need are nobody's: <paramref name="Given"/>, which only the meta before needs from then on, <paramref name="Dropped"/>,
+    /// and those that wait. <paramref name="LogBytes"/>: how much log it saves a recovery.</summary>
+    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, Task<bool> Answer);
+
+    /// <summary>The checkpoint on its way; there is one at most.</summary>
+    private PendingCheckpoint? _pending;
+
+    /// <summary>Whether a checkpoint waits for the host.</summary>
+    internal bool IsCheckpointPending => _pending is not null;
+
+    /// <summary>Make a checkpoint and wait for it.</summary>
     internal StoreStatus MakeCheckpoint()
+    {
+        var status = FinishCheckpoint();
+        if (status == StoreStatus.Ok) status = BeginCheckpoint(wait: true);
+        return status == StoreStatus.Ok ? FinishCheckpoint() : status;
+    }
+
+    /// <summary>What a statement does for the checkpoints before it changes anything: one that has its answer is finished, and a refusal is this statement's.</summary>
+    private StoreStatus TakeAnswer() => _pending is { Answer.IsCompleted: true } ? FinishCheckpoint() : StoreStatus.Ok;
+
+    /// <summary>What a statement does for the checkpoints when it is done: it begins the one that is due, and waits only when one before it is still on its way and there is no more room for changes.</summary>
+    private StoreStatus KeepUp()
+    {
+        if (!IsCheckpointDue || _pending is { Answer.IsCompleted: false } && !IsFull) return StoreStatus.Ok;
+        var status = FinishCheckpoint();
+        if (status == StoreStatus.Ok) status = BeginCheckpoint(wait: false);
+        return status == StoreStatus.Ok ? TakeAnswer() : status;
+    }
+
+    /// <summary>Begin a checkpoint: the changed nodes to free pages, the lists, and a sync on its way. The trees are on the new pages from here on. What the last checkpoint gave up, and the segments of
+    /// the log before its start, are given back in the new meta: only the meta it is written over needed them. When the host refuses a page the nodes stay changed and the pages free, and the
+    /// next statement tries again; what the log has stays.
+    /// <para>The new meta is written behind the sync and is not durable before the next one. A CLOSE promises all the same (<paramref name="wait"/>), for its sync has the log as well: without the new meta
+    /// a recovery takes the one before and that log. A checkpoint between statements promises nothing, so its sync is for the pages alone and the log's views are flushed by whoever promises
+    /// next: a CLOSE makes a checkpoint of its own. A store others share waits here, inside the store mutex: they would take the pages of a checkpoint they know nothing of. So does one that has more to do than to wait.</para></summary>
+    private StoreStatus BeginCheckpoint(bool wait)
     {
         if (IsLost || !Pages.TryReadMetas(out var slots)) return StoreStatus.PermanentError;
         if (slots.Newest is { } newer && newer.Generation > Meta.Generation)
@@ -592,7 +676,8 @@ internal sealed class PagedFile
             if (started != StoreStatus.Ok) return started;
         }
         // A statement found the room before it was done; what a recovery applied did not.
-        if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
+        // The log's record of the sync has its place before that: a segment made for it later would be behind the back of the free list.
+        if (_log.Reserve(0) != LogRoom.Ready || !SeeGrowth() || !HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         var given = new PageSet();
         given.Add(_given);
         given.Add(_lists.ConvertAll(static page => page.Page));
@@ -626,25 +711,50 @@ internal sealed class PagedFile
         }, lists);
         meta = meta with { FreeList = freeList, PendingList = pending, Log = log };
 
-        if (!checkpoint.Write(Pages)) return StoreStatus.PermanentError;
-        if (!Wait()) return AfterRefusedSync();
-        if (!Pages.TryWrite(_nextSlot, meta.Encode(_nextSlot))) return StoreStatus.PermanentError;
-
-        // Everything changes here, after the meta is written, and not before.
+        if (!checkpoint.Write(Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
+        meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
         checkpoint.Settle(Pages);
-        Meta = meta;
-        _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
-        (_free, _wait) = (free, given);
+        _free = checkpoint.Free;
         _given.Clear();
         _lists.Clear();
         _lists.AddRange(lists);
-        _log.Take(log);
-        (_dirty, _changed, _factsChanged) = (0, false, false);
+        _log.LetGo(dropped);
+        _proven = null;   // it counts the segments as they were
+        wait |= Coherent || IsInDoubt || _nameOwed;
+        (_dirty, _changed, _factsChanged) = (0, !wait, false);
+        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult(Wait()) : Pages.BeginSync());
+        return StoreStatus.Ok;
+    }
+
+    /// <summary>Finish the checkpoint that is on its way, waiting for the host when it has not answered: the meta into the slot of the older one. After a refused sync there is no meta: the one before
+    /// and its log stay the truth, and the store is given up, for the trees are on pages the host may have lost.</summary>
+    private StoreStatus FinishCheckpoint()
+    {
+        if (_pending is not { } pending) return StoreStatus.Ok;
+        _pending = null;
+        if (!pending.Answer.GetAwaiter().GetResult())
+        {
+            _changed = true;
+            return AfterRefusedSync();
+        }
+        if (!Pages.TryWrite(_nextSlot, pending.Meta.Encode(_nextSlot)))
+        {
+            // The next statement writes the same bytes again. It can have arrived, and other bytes could tear it.
+            (_pending, _changed) = (pending, true);
+            return StoreStatus.PermanentError;
+        }
+        Meta = pending.Meta;
+        StandOnMeta();
+        _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
+        _free.Add(_wait.Ascending);
+        _free.Add(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
+        _wait = pending.Given;
+        _log.Take(pending.Meta.Log, pending.Dropped, pending.LogBytes);
         if (Coherent)
         {
             // The run units that share the file learn of it. When the record does not arrive they find the meta before their own checkpoint.
             Span<byte> number = stackalloc byte[sizeof(ulong)];
-            BinaryPrimitives.WriteUInt64LittleEndian(number, meta.Generation);
+            BinaryPrimitives.WriteUInt64LittleEndian(number, Meta.Generation);
             _log.Append(LogKind.Checkpoint, number);
         }
         return StoreStatus.Ok;
@@ -696,6 +806,13 @@ internal sealed class PagedFile
             foreach (var run in set.Ascending)
                 for (uint i = 0; i < run.Pages; i++) Claim(run.First + i, owner);
         foreach (uint page in _given) Claim(page, "given up");
+        if (_pending is { } pending)
+        {
+            foreach (var run in pending.Given.Ascending)
+                for (uint i = 0; i < run.Pages; i++) Claim(run.First + i, "given up");
+            foreach (var segment in pending.Dropped.Where(d => !_log.Segments.Contains(d)))
+                for (uint i = 0; i < segment.Pages; i++) Claim(segment.First + i, "log");
+        }
         return pages;
     }
 

@@ -76,9 +76,9 @@ internal sealed class StatementLog
 
     private const uint SegmentMagic = 0x474C_4357;   // "WCLG"
 
-    /// <summary>What <see cref="LogKind.Checkpoint"/>, <see cref="LogKind.Doubt"/> and <see cref="LogKind.Segment"/> records may still take behind a record, each with
-    /// the random bytes of a first record.</summary>
-    private const int TailBytes = 48 + 32 + 40;
+    /// <summary>What a statement leaves behind it in its segment: room for a <see cref="LogKind.Syncing"/>, for a <see cref="LogKind.Checkpoint"/> or <see cref="LogKind.Synced"/>, and for the
+    /// <see cref="LogKind.Segment"/> that leads on, each with its random bytes. A small record leaves the last of them.</summary>
+    private const int TailBytes = 32 + 40 + LeadBytes, LeadBytes = 40;
 
     private readonly PageIo _io;
     private readonly List<LogSegment> _segments = [];
@@ -138,14 +138,25 @@ internal sealed class StatementLog
         return new LogState(table, held, _at with { Segment = _at.Segment - first }, _lead);
     }
 
-    /// <summary>The meta that says <paramref name="state"/> (<see cref="StateFrom"/>) was written.</summary>
-    public void Take(LogState state)
+    /// <summary>The spare ones of <paramref name="dropped"/> are not written any more: a meta that is on its way hands their pages to somebody else.</summary>
+    public void LetGo(List<LogSegment> dropped)
     {
-        _segments.Clear();
-        _segments.AddRange(state.Segments);
-        Held = state.Held;
-        _at = state.Start;
-        BytesSinceStart = 0;
+        for (int i = _segments.Count - 1; i >= Held; i--)
+            if (dropped.Contains(_segments[i])) _segments.RemoveAt(i);
+    }
+
+    /// <summary>The meta that says <paramref name="state"/> (<see cref="StateFrom"/>) was written, <paramref name="bytes"/> bytes after the last one, and what follows them is the log from now on. The
+    /// segments before the first of <paramref name="state"/> are spare, but for the <paramref name="dropped"/> ones.</summary>
+    public void Take(LogState state, List<LogSegment> dropped, long bytes)
+    {
+        int first = _segments.IndexOf(state.Segments[0]);
+        var before = _segments[..first];
+        _segments.RemoveRange(0, first);
+        _segments.AddRange(before);
+        Held -= first;
+        _at = _at with { Segment = _at.Segment - first };
+        BytesSinceStart -= bytes;
+        LetGo(dropped);
     }
 
     /// <summary>The segments some meta may need, then the spare ones.</summary>
@@ -352,7 +363,7 @@ internal sealed class StatementLog
         int spare = _segments.FindIndex(Held, s => s.Bytes >= needed);
         LogSegment next;
         if (spare >= 0) next = _segments[spare];
-        else if (_segments.Count == MaxSegments) return LogRoom.NeedsCheckpoint;
+        else if (_segments.Count >= MaxSegments - (payload > 0 ? 1 : 0)) return LogRoom.NeedsCheckpoint;   // the last one is for a checkpoint's own record
         else if (!TryMake(needed, out next)) return LogRoom.Refused;
 
         // The header before the record that leads to it: a record is followed only into a segment that is made.
@@ -409,7 +420,7 @@ internal sealed class StatementLog
     public bool Append(LogKind kind, ReadOnlySpan<byte> payload)
     {
         var record = Small(payload);
-        if (LogRecord.Room(record.Length) > _segments[_at.Segment].Bytes - _at.Offset) return false;
+        if (LogRecord.Room(record.Length) + LeadBytes > _segments[_at.Segment].Bytes - _at.Offset) return false;
         return Put(record, Seal(record, kind));
     }
 

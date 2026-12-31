@@ -19,8 +19,16 @@ internal enum LogKind : byte
     /// <summary>The head facts changed: all of them as they are now (<see cref="Store.HeadFacts"/>).</summary>
     HeadFacts = (byte)'H',
 
-    /// <summary>A sync of the file was refused, so nobody knows what of the pages and records before this one is on the medium.</summary>
-    Doubt = (byte)'D',
+    /// <summary>A sync of the log begins, and is waited for. While no <see cref="Synced"/> is behind it nobody knows what of the pages and records before it is on the medium: the host may have refused
+    /// the sync, and says afterwards that it has written what it lost. The process that asked can be dead before it tells anybody, so it is said before.</summary>
+    Syncing = (byte)'C',
+
+    /// <summary>The sync the last <see cref="Syncing"/> began was answered well: the log up to that record is on the medium.</summary>
+    Synced = (byte)'F',
+
+    /// <summary>The sync of a checkpoint begins. The meta that starts behind this record says that it was answered well, and nothing else does: until then the sync can be on its way, be refused late,
+    /// and take with it what was written meanwhile, also what another sync was answered well for.</summary>
+    CheckpointSyncing = (byte)'B',
 }
 
 /// <summary>The layout of a record of the statement log, in one place: length (4), kind (1), flags (1), reserved (2), sequence (8), 8 random bytes when

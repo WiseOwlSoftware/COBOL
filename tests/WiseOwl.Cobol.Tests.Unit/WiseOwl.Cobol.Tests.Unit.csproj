@@ -45,4 +45,9 @@
     <ProjectReference Include="..\..\src\WiseOwl.Cobol.Compiler.SourceGen\WiseOwl.Cobol.Compiler.SourceGen.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Keyed files of the paged format's version 6, which nothing here can write any more (Store/FormatSixTests.cs). -->
+    <EmbeddedResource Include="Store\FormatSix\*.gz" LogicalName="FormatSix.%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

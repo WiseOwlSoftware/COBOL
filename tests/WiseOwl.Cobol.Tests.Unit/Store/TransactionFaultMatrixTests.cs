@@ -263,7 +263,8 @@ public sealed class TransactionFaultMatrixTests
             a.Dying.DieAfter = a.Dying.Writes + k;
             _ = a.Reg.Transactions.Commit();   // its answer never reaches a program: the run unit dies inside it
             a.Kill();
-            bool committed = continuation != "power-loss" && k == writes;
+            // The last three writes are the COMMIT's record, the word that a sync begins and the word that it went well.
+            bool committed = continuation == "power-loss" ? k == writes : k >= writes - 2;
             var expected = committed ? Committed() : Seed();
             if (b is not null)
             {
@@ -298,8 +299,10 @@ public sealed class TransactionFaultMatrixTests
             ops = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit()));
         }
         Assert.Single(ops, "S");
-        Assert.Equal("S", ops[^1]);
-        for (int k = 0; k < ops.Count; k++)
+        // Its log record, the word that a sync begins, the sync, and the word that it went well: refused, the last one takes nothing back. A record is a read of its page and a write.
+        int sync = ops.IndexOf("S");
+        Assert.True(ops[(sync - 4)..].Where(static op => op[0] == 'W').Count() == 3, string.Join(' ', ops));
+        for (int k = 0; k <= sync; k++)
         {
             using var w = new World($"refuse-commit-{k}", org).Seeded();
             var a = w.Open("A", commit: true);
@@ -311,7 +314,7 @@ public sealed class TransactionFaultMatrixTests
             a.Refuse = null;
             Assert.Equal("30", a.Reg.Status("F"));
             Assert.NotEqual(0ul, a.Transaction());   // intact, or not over until a sync lands
-            bool recorded = ops[k] == "S";
+            bool recorded = k >= sync - 2;
             Assert.Equal(recorded ? "00" : "51", b.Write(5, "B005"));
             var expected = recorded ? With(Committed(), 5, "B005") : Seed();
             Assert.Equal(recorded ? "F" : null, a.Reg.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK

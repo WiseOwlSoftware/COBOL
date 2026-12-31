@@ -278,8 +278,9 @@ public sealed class StatementStoreTests
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.Equal(StoreStatus.Ok, replayed.MakeCheckpoint());
         Assert.Equal(store.Account(), replayed.Account());
-        foreach (var (page, owner) in store.Account().Where(p => p.Value is "tree" or "list" or "meta"))
-            Assert.True(medium.Snapshot(page).AsSpan().SequenceEqual(copy.Snapshot(page)), $"page {page} ({owner}) differs at byte {medium.Snapshot(page).AsSpan().CommonPrefixLength(copy.Snapshot(page))}");
+        // The metas differ in where the log goes on: a program's first record carries random bytes.
+        foreach (var (page, owner) in store.Account().Where(p => p.Value is "tree" or "list"))
+            Assert.True(medium.Snapshot(page).AsSpan().SequenceEqual(copy.Snapshot(page)), $"page {page} ({owner}) differs at byte {PageHeader.Bytes + medium.Snapshot(page).AsSpan(PageHeader.Bytes).CommonPrefixLength(copy.Snapshot(page).AsSpan(PageHeader.Bytes))}");
     }
 
     /// <summary>The nodes and overflow pages a store counts as changed are the pages its checkpoint writes for the trees: a statement takes room for them before it is made.</summary>

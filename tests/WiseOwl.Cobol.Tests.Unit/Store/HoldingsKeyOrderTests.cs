@@ -375,8 +375,10 @@ public sealed class HoldingsKeyOrderTests
         }
         finally { TryDelete(measured); }
         Assert.Single(ops, "S");
-        Assert.Equal("S", ops[^1]);
-        for (int k = 0; k < ops.Count; k++)
+        // Its log record, the word that a sync begins, the sync, and the word that it went well: refused, the last one takes nothing back. A record is a read of its page and a write.
+        int sync = ops.IndexOf("S");
+        Assert.True(ops[(sync - 4)..].Where(static op => op[0] == 'W').Count() == 3, string.Join(' ', ops));
+        for (int k = 0; k <= sync; k++)
         {
             string host = Tmp($"pb3485-commit-{k}");
             try
@@ -392,7 +394,7 @@ public sealed class HoldingsKeyOrderTests
                 (armed, at) = (true, k);
                 string? refused = a.Transactions.Commit();
                 armed = false;
-                bool recorded = ops[k] == "S";
+                bool recorded = k >= sync - 2;
                 Assert.Equal("F", refused);
                 Assert.Equal("30", a.Status("F"));
                 if (recorded) Assert.Equal("00", Write(b, "ABCDnew1"));   // "abcd" is gone and nobody holds the key

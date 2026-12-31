@@ -28,8 +28,8 @@ internal static partial class Kernel32
         public ulong FileIdHigh;
     }
 
-    /// <summary>OVERLAPPED as <c>LockFileEx</c> and <c>UnlockFileEx</c> read it on a synchronous handle: only the 64-bit
-    /// offset of the range (<see cref="OffsetLow"/>, <see cref="OffsetHigh"/>) is meaningful, the rest is zero. Declared here
+    /// <summary>OVERLAPPED as <c>LockFileEx</c> and <c>UnlockFileEx</c> read it: the 64-bit
+    /// offset of the range (<see cref="OffsetLow"/>, <see cref="OffsetHigh"/>) and the event that is set when the call is done. Declared here
     /// rather than borrowed as <see cref="NativeOverlapped"/>, because the source-generated marshaller passes a struct by
     /// reference unconverted only when its own assembly vouches for its layout.</summary>
     [StructLayout(LayoutKind.Sequential)]
@@ -55,6 +55,13 @@ internal static partial class Kernel32
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool UnlockFileEx(SafeFileHandle file, uint reserved, uint bytesLow, uint bytesHigh,
         ref Overlapped overlapped);
+
+    /// <summary><c>GetOverlappedResult</c>: how the call that <paramref name="overlapped"/> was given to ended, waiting for its end.</summary>
+    [LibraryImport(Library, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetOverlappedResult(SafeFileHandle file, ref Overlapped overlapped, out uint bytes,
+        [MarshalAs(UnmanagedType.Bool)] bool wait);
 
     /// <summary><c>GetStdHandle</c>: the process's standard handle of a number (-11 is standard output). The handle is the
     /// process's, not the caller's to close.</summary>

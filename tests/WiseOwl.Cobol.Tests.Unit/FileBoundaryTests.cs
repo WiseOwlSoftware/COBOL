@@ -453,7 +453,7 @@ public sealed class FileBoundaryTests : IDisposable
                 c.SetPendingKey(n);
                 return rewrite ? c.Rewrite("BBBB") : c.Write(Four(n));
             }
-            for (written = 1; written < (rewrite ? 4_000 : 1); written++)
+            for (written = 1; written < (rewrite ? 9_000 : 1); written++)
             {
                 c.SetPendingKey(written);
                 Assert.Equal(FileStatusCode.Success, c.Write(Four(written)));
@@ -466,18 +466,18 @@ public sealed class FileBoundaryTests : IDisposable
             refusing = true;
             // The pages the next checkpoint will write need growth: a WRITE's, or one more leaf for a REWRITE; refused,
             // the record is not written or rewritten and the file is unchanged (2.2.1.9).
-            refusedAt = UntilRefused(Change, first: 1, step: rewrite ? 100 : 1, out string answered);
+            refusedAt = UntilRefused(Change, first: 1, step: rewrite ? 50 : 1, out string answered);
             Assert.Equal(tooLarge ? "24" : "30", answered);
             Assert.Equal(tooLarge ? "24" : "30", c.Status);
             refusing = false;
-            c.SetPendingKey(9_000);
+            c.SetPendingKey(9_500);
             // '24' is the invalid key condition and the connector goes on; '30' is a permanent error in effect.
             Assert.Equal(tooLarge ? FileStatusCode.Success : FileStatusCode.PermanentError, c.Write("CCCC"));
             Assert.Equal(FileStatusCode.Success, c.Close());
         }
         finally { PageMediumObserver.Value = null; }
-        var expected = Enumerable.Range(1, rewrite ? written - 1 : refusedAt - 1).Select(n => $"{n}={(rewrite && n < refusedAt && n % 100 == 1 ? "BBBB" : Four(n))}").ToList();
-        if (tooLarge) expected.Add("9000=CCCC");
+        var expected = Enumerable.Range(1, rewrite ? written - 1 : refusedAt - 1).Select(n => $"{n}={(rewrite && n < refusedAt && n % 50 == 1 ? "BBBB" : Four(n))}").ToList();
+        if (tooLarge) expected.Add("9500=CCCC");
         Assert.Equal(expected, Records(host));
     }
 
@@ -506,7 +506,7 @@ public sealed class FileBoundaryTests : IDisposable
         {
             var c = new RelativeConnector(host, 4, FileAccessMode.Random, 4);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            for (int n = 1; n <= 4_000; n++)
+            for (int n = 1; n <= 9_000; n++)
             {
                 c.SetPendingKey(n);
                 Assert.Equal(FileStatusCode.Success, c.Write(Four(n)));
@@ -518,7 +518,7 @@ public sealed class FileBoundaryTests : IDisposable
             {
                 c.SetPendingKey(n);
                 return c.Delete();
-            }, first: 1, step: 100, out string answered);
+            }, first: 1, step: 50, out string answered);
             Assert.Equal(FileStatusCode.PermanentError, answered);
             Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
             refusing = false;
@@ -534,7 +534,7 @@ public sealed class FileBoundaryTests : IDisposable
             refusing = false;
         }
         finally { PageMediumObserver.Value = null; }
-        Assert.Equal(Enumerable.Range(1, 4_000).Where(n => n >= kept || n % 100 != 1).Select(n => $"{n}={Four(n)}"), Records(host));
+        Assert.Equal(Enumerable.Range(1, 9_000).Where(n => n >= kept || n % 50 != 1).Select(n => $"{n}={Four(n)}"), Records(host));
     }
 
     /// <summary>⛔ THE INDEXED SIBLING OF THE RELATIVE CASE ABOVE: the boundary's
