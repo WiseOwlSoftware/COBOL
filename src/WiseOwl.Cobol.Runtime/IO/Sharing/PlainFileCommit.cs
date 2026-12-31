@@ -34,7 +34,7 @@ internal sealed class PlainFileCommit : IDisposable
 
     private readonly TransactionLog _log;
     private readonly FileStream _data;
-    private readonly bool _ownsData, _isOwner;
+    private readonly bool _ownsData, _isOwner, _writesAgain;
     private readonly RegionLocks? _end;
     private readonly string _hostPath;
     private readonly long _position;
@@ -44,10 +44,12 @@ internal sealed class PlainFileCommit : IDisposable
     /// <param name="hostPath">The physical file's absolute path.</param>
     /// <param name="data">A handle on it that reads and writes.</param>
     /// <param name="ownsData">Whether to close the handle at the end; one that is a connector's gets its position back.</param>
+    /// <param name="writesAgain">A try before this one was refused. An operating system may forget what a refused sync did not write, and answer the next sync with success; so what stands in the
+    /// file already is written once more.</param>
     /// <param name="isOwner">Whether the run unit of the transaction does it, which holds the locks of the records it rewrote.</param>
-    internal PlainFileCommit(TransactionLog log, string hostPath, FileStream data, bool ownsData, bool isOwner)
+    internal PlainFileCommit(TransactionLog log, string hostPath, FileStream data, bool ownsData, bool isOwner, bool writesAgain = false)
     {
-        (_log, _hostPath, _data, _ownsData, _isOwner) = (log, hostPath, data, ownsData, isOwner);
+        (_log, _hostPath, _data, _ownsData, _isOwner, _writesAgain) = (log, hostPath, data, ownsData, isOwner, writesAgain);
         _position = ownsData || !data.CanSeek ? 0 : data.Position;
         _end = HostRegionLocks.OpenTheEnd(data, writable: true);
     }
@@ -194,7 +196,7 @@ internal sealed class PlainFileCommit : IDisposable
             _data.Position = space.Offset + at;
             if (_data.ReadAtLeast(have, length, throwOnEndOfStream: false) < length) return;
             ReadBody(space, at, ours);
-            if (have.AsSpan().SequenceEqual(ours)) continue;
+            if (have.AsSpan().SequenceEqual(ours) && !_writesAgain) continue;
             bool isUnfinished = true;
             for (int i = 0; i < length && isUnfinished; i++)
                 isUnfinished = have[i] == ours[i] || have[i] == 0 || (at + i >= markAt && have[i] == mark[(int)(at + i - markAt)]);
@@ -341,7 +343,7 @@ internal sealed class PlainFileCommit : IDisposable
             var block = have.AsSpan(at..end);
             if (!block.SequenceEqual(before.AsSpan(at..end)) && !block.SequenceEqual(after.AsSpan(at..end))) return false;
         }
-        return !have.AsSpan().SequenceEqual(after);
+        return _writesAgain || !have.AsSpan().SequenceEqual(after);
     }
 
     /// <summary>The smallest unit that a medium writes whole or not at all.</summary>

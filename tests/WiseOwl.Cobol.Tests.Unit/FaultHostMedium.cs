@@ -175,7 +175,33 @@ internal sealed class FaultHostMedium : IHostMedium
     internal void Synced(string path, byte[] bytes)
     {
         Track(path);
+        if (_writtenSinceARefusedSync.TryGetValue(path, out var written))
+        {
+            byte[] kept = _durable[path].Bytes;
+            Array.Resize(ref kept, bytes.Length);
+            foreach (var (at, length) in written)
+                if (at < bytes.Length) bytes.AsSpan((int)at, (int)Math.Min(length, bytes.Length - at)).CopyTo(kept.AsSpan((int)at));
+            bytes = kept;
+        }
         _durable[path].Bytes = bytes;
+    }
+
+    /// <summary>A refused sync, as Linux has it: what had been written and not synced is forgotten, and the next sync answers with success for what was written after the refusal alone. The
+    /// places written since, for each file with such a sync.</summary>
+    private readonly Dictionary<string, List<(long At, long Length)>> _writtenSinceARefusedSync = new(HostFile.PhysicalFileComparer);
+
+    private void SyncRefused(string path) => _writtenSinceARefusedSync[path] = [];
+
+    private void Written(string path, long at, long length)
+    {
+        if (_writtenSinceARefusedSync.TryGetValue(path, out var written)) written.Add((at, length));
+    }
+
+    /// <summary>The power fails now, whatever the fault was.</summary>
+    internal void FailPower()
+    {
+        Kill();
+        LosePower(keepData: false);
     }
 
     private FileStream Open(string kind, string path, FileMode mode, FileAccess access, FileShare share, FileOptions options)
@@ -336,8 +362,10 @@ internal sealed class FaultHostMedium : IHostMedium
             Count("write");
             bool outer = !_inside;
             _inside = true;
+            long at = CanSeek ? Position : 0;
             try { base.Write(buffer, offset, count); }
             finally { if (outer) _inside = false; }
+            if (outer) medium.Written(_path, at, count);
         }
 
         public override void Write(ReadOnlySpan<byte> buffer)
@@ -345,8 +373,10 @@ internal sealed class FaultHostMedium : IHostMedium
             Count("write");
             bool outer = !_inside;
             _inside = true;
+            long at = CanSeek ? Position : 0;
             try { base.Write(buffer); }
             finally { if (outer) _inside = false; }
+            if (outer) medium.Written(_path, at, buffer.Length);
         }
 
         public override void WriteByte(byte value) => Write([value], 0, 1);
@@ -354,7 +384,12 @@ internal sealed class FaultHostMedium : IHostMedium
         public override void Flush(bool flushToDisk)
         {
             if (!flushToDisk) { base.Flush(false); return; }
-            Count("sync");
+            try { Count("sync"); }
+            catch (IOException)
+            {
+                medium.SyncRefused(_path);
+                throw;
+            }
             base.Flush(true);
             medium.Synced(_path, Contents());
         }
