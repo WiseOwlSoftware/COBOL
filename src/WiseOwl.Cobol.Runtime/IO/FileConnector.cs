@@ -1076,8 +1076,14 @@ internal abstract class FileConnector
     /// the OPEN is made again from its entry step, so its probe finds the file gone and the answer is the one the removal, run first,
     /// would have given: '35' for a non-optional INPUT / I-O / EXTEND (§2023:9.1.13.6 GR5), the OPTIONAL file's '05' (§2023:14.9.27.4 GR13, GR17), the
     /// creation of an OUTPUT (GR18). The two directions share one bound: a path whose answer goes stale at every attempt is the same
-    /// race, and the last attempt's '30' stands.</para></summary>
-    public string Open(FileOpenMode mode)
+    /// race, and the last attempt's '30' stands.</para>
+    /// <para>and again when the path came to lead to ANOTHER FILE meanwhile. The association with the physical file, its file lock (§2023:9.1.15) and the connector's handle are each had by the
+    /// path, one after the other; an OPEN that has all three asks whether they are of one file and the path still leads to it (<see cref="IsOfOneFile"/>). Otherwise the file lock would keep
+    /// nobody from the file that the connector is open on.</para></summary>
+    /// <param name="mode">The open mode of the statement.</param>
+    /// <param name="associateAgain">Associates the connector with the physical file the path leads to now, before the OPEN is made again because that changed, and gives the I-O status
+    /// when the run unit's other connectors refuse the OPEN of that one, or null. Null for a connector that no registry knows.</param>
+    public string Open(FileOpenMode mode, Func<string?>? associateAgain = null)
     {
         bool wasOpen = Modes.IsOpen;   // an OPEN of an open file is unsuccessful ('41') and leaves it as it was (§2023:14.9.27.4 GR25)
         bool ownedWritesAdmitted = false;
@@ -1090,8 +1096,9 @@ internal abstract class FileConnector
                 case OpenAgain.WithOwnedWritesAdmitted when !ownedWritesAdmitted:
                     ownedWritesAdmitted = true;
                     break;
-                case OpenAgain.FileMadeMeanwhile or OpenAgain.FileRemovedMeanwhile when pathChangedMeanwhile < MaxPathChangedRetries:
+                case OpenAgain.FileMadeMeanwhile or OpenAgain.FileRemovedMeanwhile or OpenAgain.AnotherFileMeanwhile when pathChangedMeanwhile < MaxPathChangedRetries:
                     pathChangedMeanwhile++;
+                    if (associateAgain?.Invoke() is { } refused) return Status = refused;
                     break;
                 default:
                     if (Modes.IsOpen && !wasOpen) _recordsSinceOpen = 0;   // the integer-1 RECORDS count is of the records processed since the file's OPEN
@@ -1100,8 +1107,8 @@ internal abstract class FileConnector
         }
     }
 
-    /// <summary>The most times one <see cref="Open"/> is made again for <see cref="OpenAgain.FileMadeMeanwhile"/> or
-    /// <see cref="OpenAgain.FileRemovedMeanwhile"/>, counted apart from
+    /// <summary>The most times one <see cref="Open"/> is made again for <see cref="OpenAgain.FileMadeMeanwhile"/>,
+    /// <see cref="OpenAgain.FileRemovedMeanwhile"/> or <see cref="OpenAgain.AnotherFileMeanwhile"/>, counted apart from
     /// the one <see cref="OpenAgain.WithOwnedWritesAdmitted"/> asks for: the two reasons are independent, so a bound shared between
     /// them would answer '61' to a share-mode refusal only because a file was made twice before it. At most
     /// 1 + <see cref="MaxPathChangedRetries"/> + 1 attempts in all.</summary>
@@ -1118,7 +1125,25 @@ internal abstract class FileConnector
         FileMadeMeanwhile,
         /// <summary>The handle of an OPEN that found the file present met a path that names none now.</summary>
         FileRemovedMeanwhile,
+        /// <summary>What the OPEN took by the path is not all of one file, or the path leads to another now.</summary>
+        AnotherFileMeanwhile,
     }
+
+    /// <summary>Whether <paramref name="own"/>, the handle of the OPEN in progress, is on the file that its file lock is on and that the connector is associated with, and the path leads to it.</summary>
+    private bool IsOfOneFile(FileStream own) =>
+        (Physical?.Identity is not { } associated || HostFile.IdentityOf(own.SafeFileHandle) is not { } open || open == associated)
+        && _runUnitLock?.IsOnTheFileOf(own.SafeFileHandle) is not false
+        && HostFile.LeadsTo(HostPath, own.SafeFileHandle);
+
+    /// <summary>For an OPEN that is about to take the records out of the file it has <paramref name="own"/> on: throws <see cref="AnotherFileMeanwhileException"/> when that is not the file it
+    /// has locked, so the file of another program loses nothing.</summary>
+    private protected void RequireOneFile(FileStream own)
+    {
+        if (!IsOfOneFile(own)) throw new AnotherFileMeanwhileException(HostPath);
+    }
+
+    /// <summary>The path leads to another file than it did when the OPEN in progress began.</summary>
+    private protected sealed class AnotherFileMeanwhileException(string hostPath) : IOException($"'{hostPath}' names another file than before");
 
     /// <summary>One attempt of <see cref="Open"/>. <paramref name="again"/> is <see cref="OpenAgain.WithOwnedWritesAdmitted"/> when the
     /// attempt answered '61' from the host's share mode with the Table 19 column held and a posture that yields
@@ -1321,6 +1346,14 @@ internal abstract class FileConnector
         try
         {
             presence = HostFile.Probe(HostPath);
+            // The file that the connector is associated with is gone: another program removed it, or the entry step did for a run unit that died. The OPEN is made again before it creates
+            // one, which the next attempt would find present ('00' for §2023:9.1.13.2's '05').
+            // A directory at the path is no file either, but it is what the association found there.
+            if (presence is FilePresence.Absent && Physical?.Identity is { } associated && HostFile.IdentityAt(HostPath) != associated)
+            {
+                again = OpenAgain.AnotherFileMeanwhile;
+                return Status = FileStatusCode.PermanentError;
+            }
             if (presence is FilePresence.Present && Changes is { Changes.Removed: not null }) presence = FilePresence.Absent;   // for this run unit, whose transaction has removed it
             // §2023:14.9.27.4 GR3: "If the file associated with file-name-1 is present and insufficient authority
             // exists to open the file, the execution of the OPEN statement is unsuccessful, and the I-O status
@@ -1409,7 +1442,9 @@ internal abstract class FileConnector
             s = OpenCore(mode, presence);
             // An OPTIONAL file that is not there has no physical file to lock; one that the transaction removes is still at the path, and held by the transaction.
             if (s[0] == '0' && !isHeld && !OptionalAbsent && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
+            if (s[0] == '0' && FileLock is { } own && !IsOfOneFile(own)) (s, again) = (FileStatusCode.PermanentError, OpenAgain.AnotherFileMeanwhile);
         }
+        catch (AnotherFileMeanwhileException) { (s, again) = (FileStatusCode.PermanentError, OpenAgain.AnotherFileMeanwhile); }
         catch (UnauthorizedAccessException) { s = FileStatusCode.PermissionDenied; }
         // §2023:9.1.13.9 GR1: "A file sharing conflict condition exists because an OPEN statement is attempted on a
         // physical file and that physical file is already open by another file connector in a manner that

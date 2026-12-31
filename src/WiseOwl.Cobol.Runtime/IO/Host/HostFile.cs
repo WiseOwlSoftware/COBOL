@@ -72,6 +72,18 @@ internal static class HostFile
     /// or the host cannot tell. It opens nothing another handle could refuse, or be refused by.</summary>
     internal static PhysicalFileIdentity? IdentityAt(string hostPath) => HostFileIdentity.At(hostPath);
 
+    /// <summary>Whether <paramref name="hostPath"/> names the file that <paramref name="handle"/> is open on. Another program can have removed that file since, or put another in its place. True
+    /// where the host gives files no identity, or does not let this process look.</summary>
+    internal static bool LeadsTo(string hostPath, Microsoft.Win32.SafeHandles.SafeFileHandle handle) =>
+        IdentityOf(handle) is not { } open || (IdentityAt(hostPath) is { } there ? there == open : Probe(hostPath) is not FilePresence.Absent);
+
+    /// <summary>Take every byte out of <paramref name="file"/>. What has no length (a device, a FIFO) has nothing to lose.</summary>
+    internal static void Empty(FileStream file)
+    {
+        if (HostAbi.IsLinux64) LinuxHostHandle.Empty(file.SafeFileHandle, file.Name);
+        else if (file.CanSeek) file.SetLength(0);
+    }
+
     /// <summary>How many bytes the physical file <paramref name="hostPath"/> names holds. A name that is a symbolic link names the file
     /// at its end, where <see cref="FileInfo.Length"/> answers for the link itself: the length of its text on Linux and macOS, 0 on
     /// Windows. It takes no handle, so it is refused by no other handle and refuses none. Throws <see cref="FileNotFoundException"/>

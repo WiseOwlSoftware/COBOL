@@ -397,7 +397,10 @@ internal abstract partial class KeyedConnector : FileConnector
         // refused by the share mode, with its column held, and made again with FileLockPosture.WhenOwedWritesAreAdmitted
         // (FileConnector.Open), which the connector's column says by owing writes (FileConnector.OwesWrites).
         var access = HandleAccess(Modes.Mode);
-        try { TakeFileLock(taking, access); }
+        try
+        {
+            TakeFileLock(taking, access);
+        }
         catch (IOException refusal) when (HostFaultClassifier.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
         {
             // The handle this connector kept at its CLOSE under commit control may refuse the new one's share mode (§2023:9.1.15
@@ -414,6 +417,7 @@ internal abstract partial class KeyedConnector : FileConnector
             GiveBack(kept);
             TakeFileLock(taking, access);
         }
+        if (taking is FileTaking.Replacing && FileLock is { } own) RequireOneFile(own);   // before the store in it is replaced
         return null;
     }
 

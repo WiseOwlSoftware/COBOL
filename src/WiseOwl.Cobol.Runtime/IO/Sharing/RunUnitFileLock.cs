@@ -174,6 +174,11 @@ internal sealed class RunUnitFileLock : IDisposable
     /// the Windows column holder)? Such a handle is its owner's own, which a probe for another's handle must admit.</summary>
     internal bool HoldsAHandle => _hold is IPublishedColumn { HoldsAHandle: true };
 
+    /// <summary>Whether this lock is on the file that <paramref name="connector"/>, the connector's own handle, is open on. Both were taken by the path, one after the other. True where the lock
+    /// is on no handle.</summary>
+    internal bool IsOnTheFileOf(Microsoft.Win32.SafeHandles.SafeFileHandle connector) =>
+        _hold is not IHoldOnTheFile { File: { } locked } || HostFile.IdentityOf(locked) is not { } file || HostFile.IdentityOf(connector) is not { } own || own == file;
+
     /// <summary>Publish again the column this lock held before <see cref="Amend"/>, with no test: the amended OPEN was
     /// unsuccessful and §2023:14.9.27.4 GR25 leaves the file unaffected, so the kept lock stands as the CLOSE left it. A holder
     /// the new column admitted in the meantime was admitted by an OPEN in progress, which is the OPEN's own instant and not a

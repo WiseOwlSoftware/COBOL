@@ -71,13 +71,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>The retired half of the run unit's own hold on the physical file at <paramref name="host"/> (§2023:14.9.7.4 GR4; the
     /// registered half is <c>SharingPolicy.RunUnitHoldsAgainst</c>'s): whether a retired connector's kept handle still holds the file
-    /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks.</summary>
-    internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses)
+    /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks. What a connector named <paramref name="except"/> kept is passed over.</summary>
+    internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses, string? except = null)
     {
         foreach (var s in _retiredSequential)
-            if (s.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(s.HostPath, host) && refuses(s.KeptColumn)) return true;
-        foreach (var (_, kept) in _retired)
-            if (kept.HoldsTheFile && HostFile.PhysicalFileComparer.Equals(kept.HostPath, host) && refuses(kept.Column)) return true;
+            if (!CobolNames.Same(s.LockOwner, except) && s.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(s.HostPath, host) && refuses(s.KeptColumn)) return true;
+        foreach (var (name, kept) in _retired)
+            if (!CobolNames.Same(name, except) && kept.HoldsTheFile && HostFile.PhysicalFileComparer.Equals(kept.HostPath, host) && refuses(kept.Column)) return true;
         return false;
     }
 
@@ -332,7 +332,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (IsUnfinished(changes.HostPath)) continue;
             string path = changes.HostPath;
             var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }),
-                () => PromoteNewContent(path), () => ReleaseKeptOn(path));
+                () => changes.Alone is { } held && !HostFile.LeadsTo(path, held.SafeFileHandle) ? throw GoneFromItsPath(path) : PromoteNewContent(path), () => ReleaseKeptOn(path));
             files.Add(new(CoveredNameOf(path) ?? "", (changes, 0), changes, part));
         }
         foreach (var holder in TransactionHolders())
@@ -344,6 +344,10 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         if (_rollbackOwed.Count > 0) _rollbackOwed.IntersectWith(files.Select(f => f.Identity));
         return files;
     }
+
+    /// <summary>The refusal, before the decision, of a COMMIT of new content whose path does not lead to the file that the transaction holds any more: after such a COMMIT the connector goes on
+    /// in the file at the path, which would be another. (Changes in a store's own pages are committed in the file that has them, wherever it is named now: §2023:14.9.7.4 GR3.)</summary>
+    private static IOException GoneFromItsPath(string path) => new($"'{path}' does not name the file that the transaction holds");
 
     private bool IsUnfinished(string fullPath) =>
         _unfinished is { } commit && commit.Parts.Any(p => !p.IsFinished && HostFile.PhysicalFileComparer.Equals(p.HostPath, fullPath));

@@ -68,10 +68,7 @@ internal static class LinuxHostHandle
         {
             if (HostFileIdentity.IsDirectory(fd)) throw Refusal(EISDIR, fullPath);
             if (!TakeShareMode(handle, fd, access, share)) throw Refusal(EAGAIN, fullPath);
-            // What cannot be truncated (a device, a FIFO) has nothing to lose: .NET passes over the same two answers.
-            if (mode is FileMode.Create or FileMode.Truncate && LibC.Ftruncate(fd, 0) != 0
-                && Marshal.GetLastPInvokeError() is var refused && refused is not (EBADF or EINVAL))
-                throw Refusal(refused, fullPath);
+            if (mode is FileMode.Create or FileMode.Truncate) Empty(handle, fullPath);
             if (options.HasFlag(FileOptions.SequentialScan)) _ = LibC.PosixFadvise(fd, 0, 0, POSIX_FADV_SEQUENTIAL);   // advice: a refusal changes nothing
             return handle;
         }
@@ -81,6 +78,18 @@ internal static class LinuxHostHandle
             handle.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Take every byte out of the file. What cannot be truncated (a device, a FIFO) has nothing to lose: .NET passes over the same two answers.</summary>
+    internal static void Empty(SafeFileHandle handle, string path)
+    {
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            if (LibC.Ftruncate((int)handle.DangerousGetHandle(), 0) != 0 && Marshal.GetLastPInvokeError() is var refused && refused is not (EBADF or EINVAL)) throw Refusal(refused, path);
+        }
+        finally { if (added) handle.DangerousRelease(); }
     }
 
     /// <summary>Take <paramref name="share"/> on the open file; false when another handle's share mode refuses it. A host that carries
