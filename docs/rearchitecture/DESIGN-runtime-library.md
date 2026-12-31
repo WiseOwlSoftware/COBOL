@@ -2726,12 +2726,18 @@ the keyed stores' tests.
 A random statement of a relative file costs what it costs in a flat file, and does not grow with the file: a READ is one read of the
 slot, a change is one record of the log.
 
-- **The slot.** Its size is fixed at the creation from the maximum record size (`SlotLayout.For`): a head of 20 bytes, the frame's
-  length word and the longest record, rounded up to a multiple of 8, and 64 KiB at most. The head has the record number, the length of
-  what is stored, what the slot holds, how it is stored, and a CRC-32C over all of it that begins from the store's id: a torn slot,
-  another record's and another store's are '30', never a record.
+- **The slot.** Its size is fixed at the creation from the maximum record size (`SlotLayout.For`): a head of 28 bytes, the frame's
+  length word and the longest record, rounded up to a multiple of 8, and 64 KiB at most. The head has the record number (8), the
+  extent's birth (8), the length of what is stored (4), what the slot holds (1), how it is stored (1), two zeros, and a CRC-32C (4) over
+  all of it that begins from the store's id: a torn slot, another record's and another store's are '30', never a record.
+- **The birth of an extent** is the number of the log record that made it. The extent's entry has it, and every slot repeats it, for 8
+  bytes a record (an 80-byte record's slot has 112 bytes). An extent can lie where another one lay, whose slots are whole and have right
+  numbers and checks; the birth tells them apart. So a READ answers '30' for such a slot, should the table of extents ever be wrong, and a
+  repair that builds the table again from the slots can leave out what an older extent left behind. A statement does not know the number
+  of its record while it is built: the store puts it into the entry when it applies the record (`ISlots.TakeExtentEdit`), and a recovery
+  does the same. An extent that the conversion made has birth 0.
 - **The extent.** The slots of neighbouring numbers, 64 KiB or fewer, on whole pages anywhere in the file. The prime tree has an entry
-  for each extent with a record in it: its first page and one bit a slot. **Only the bit says that there is a record**: a new extent can
+  for each extent with a record in it: its first page, its birth and one bit a slot. **Only the bit says that there is a record**: a new extent can
   have whole slots of old records in it. A gap of any length is one step in the tree.
 - **A frame longer than its slot's room** is the value of the record's number in a tree of its own (`TreeId.LongFrames`), and its slot
   says `Elsewhere`. So no WRITE is refused for the table of a record's variable components: nothing says at the OPEN how many there can

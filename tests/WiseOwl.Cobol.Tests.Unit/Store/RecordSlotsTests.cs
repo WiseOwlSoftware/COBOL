@@ -231,7 +231,7 @@ public sealed class RecordSlotsTests
         uint first = 0;
         store.Slots!.Reach(run => first = run.First);
         var contents = medium.Contents();
-        foreach (int at in (int[])[0, 9, 12, 13, 17, 20, 23])
+        foreach (int at in (int[])[0, 9, 17, 20, 21, 25, 28, 31])
         {
             var damaged = (byte[])contents.Clone();
             damaged[kind.OffsetOf(first, 6) + at] ^= 0x10;
@@ -241,6 +241,60 @@ public sealed class RecordSlotsTests
             Assert.Equal([8, 7, 7, 7], Get(read, 8)!);
             Assert.Equal(StoreStatus.Ok, Change(read, (7, [9])));   // a REWRITE makes the slot whole again
             Assert.Equal([9], Get(read, 7)!);
+        }
+    }
+
+    /// <summary>An extent has the number of the log record that made it, and an extent made again a later one. The run unit that made it, one that applies the log's records, one that opens the file after a
+    /// death and one that finds it in the pages all say the same.</summary>
+    [Fact]
+    public void An_extent_has_the_number_of_the_record_that_made_it()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        ulong Birth(PagedFile of)
+        {
+            Assert.Equal(StoreStatus.Ok, of.Tree(TreeId.Prime).TryGet(KeyOrders.RecordNumberKey(0), out var entry));
+            return new ExtentEntry(entry).Birth;
+        }
+        ulong first = store.Position.Next;
+        Assert.Equal(StoreStatus.Ok, Change(store, (1, [1])));
+        Assert.Equal(StoreStatus.Ok, Change(store, (2, [2]), (3, [3])));   // the whole entry is in this record: the birth stays
+        Assert.Equal(first, Birth(store));
+        Assert.Equal(first, Birth(Opened(MemoryPageMedium.Holding(medium.Contents()).Open("dead"))));
+
+        ulong second = store.Position.Next + 1;
+        Assert.Equal(StoreStatus.Ok, Change(store, (1, null), (2, null), (3, null)));
+        Assert.Equal(StoreStatus.Ok, Change(store, (4, [4])));
+        Assert.Equal(second, Birth(store));
+        Assert.Equal(second, Birth(Opened(MemoryPageMedium.Holding(medium.Contents()).Open("dead"))));
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        var reader = Opened(medium.Open("B"), writable: false);
+        Assert.Equal(second, Birth(reader));
+        Assert.Equal([4], Get(reader, 4)!);
+    }
+
+    /// <summary>A slot that is whole, with the right number and check, but of an extent that lay in these pages before, is '30' and never the record.</summary>
+    [Fact]
+    public void A_slot_of_an_older_extent_is_never_a_record()
+    {
+        var medium = new MemoryPageMedium();
+        var store = Created(medium.Open("A"));
+        for (int n = 1; n <= 3; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [(byte)n])));
+        for (int n = 0; n < 2; n++) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+        Assert.Equal(0, Waiting(store));
+        var layout = Kind().Slots!.Value;
+        uint first = 0;
+        store.Slots!.Reach(run => first = run.First);
+        Assert.Equal(StoreStatus.Ok, store.Tree(TreeId.Prime).TryGet(KeyOrders.RecordNumberKey(0), out var entry));
+        ulong birth = new ExtentEntry(entry).Birth;
+        foreach (var (age, expected) in ((ulong, StoreStatus)[])[(0, StoreStatus.Ok), (1, StoreStatus.PermanentError)])
+        {
+            var contents = medium.Contents();
+            Slot.Write(contents.AsSpan((int)layout.OffsetOf(first, 1), layout.SlotBytes), LogRecord.FirstChain(store.Meta.StoreId), 2, birth - age, SlotHolds.Record, StoredHow.Whole, [77]);
+            var read = Opened(MemoryPageMedium.Holding(contents).Open("R"));
+            Assert.Equal(expected, Slots(read).Get(2, inOrder: false, out var frame));
+            Assert.Equal(expected == StoreStatus.Ok ? [77] : null, frame);
+            Assert.Equal([3], Get(read, 3)!);
         }
     }
 

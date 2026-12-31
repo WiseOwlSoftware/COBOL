@@ -63,7 +63,7 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
             how = changed.How;
             stored = changed.Stored.Span;
         }
-        else if (!TryFetch(entry.First, slot, out var bytes) || !Slot.TryRead(bytes, Seed, number, out how, out stored)) return StoreStatus.PermanentError;
+        else if (!TryFetch(entry.First, slot, out var bytes) || !Slot.TryRead(bytes, Seed, number, entry.Birth, out how, out stored)) return StoreStatus.PermanentError;
         if (how == StoredHow.Whole)
         {
             frame = stored.ToArray();
@@ -304,37 +304,41 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     }
 
     /// <inheritdoc/>
-    public void BeforeExtentEdit(in StatementEdits.Reader edit)
+    public ReadOnlySpan<byte> TakeExtentEdit(scoped in StatementEdits.Reader edit, ulong sequence)
     {
-        if (edit.IsBit) return;
+        if (edit.IsBit) return edit.Value;
         if (Find(NumberIn(edit.Key), out var before) != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
         uint? old = before is null ? null : new ExtentEntry(before).First, now = edit.IsDelete ? null : new ExtentEntry(edit.Value).First;
-        if (old == now) return;
+        if (old == now) return edit.Value;
         if (old is { } gone)
         {
             file.GiveUp(new PageRun(gone, layout.PagesPerExtent));
             if (_extentAt == gone) _extent = null;
         }
-        if (now is { } taken) file.ExtentTaken(new PageRun(taken, layout.PagesPerExtent));
+        if (now is not { } taken) return edit.Value;
+        file.ExtentTaken(new PageRun(taken, layout.PagesPerExtent));
+        var made = edit.Value.ToArray();
+        ExtentEntry.SetBirth(made, sequence);
+        return made;
     }
 
     /// <inheritdoc/>
     public SlotWrites Begin(ulong before)
     {
         var changed = _changed.Before(before);
-        var slots = new List<(long Offset, long Number, ChangedSlot Slot)>(changed.Count);
+        var slots = new List<(long Offset, long Number, ulong Birth, ChangedSlot Slot)>(changed.Count);
         long extent = -1;
-        uint? first = null;
+        (uint First, ulong Birth)? made = null;
         foreach (var (number, slot) in changed)
         {
             if (layout.ExtentOf(number) != extent)
             {
                 extent = layout.ExtentOf(number);
                 if (Find(extent, out var entry) != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
-                first = entry is null ? null : new ExtentEntry(entry).First;
+                made = entry is null ? null : (new ExtentEntry(entry).First, new ExtentEntry(entry).Birth);
             }
             // An extent that lost its last record has no place any more.
-            if (first is { } at) slots.Add((layout.OffsetOf(at, layout.SlotOf(number)), number, slot));
+            if (made is { } at) slots.Add((layout.OffsetOf(at.First, layout.SlotOf(number)), number, at.Birth, slot));
         }
         slots.Sort(static (x, y) => x.Offset.CompareTo(y.Offset));
         return new SlotWrites(layout, Seed, slots);

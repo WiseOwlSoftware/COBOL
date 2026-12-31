@@ -8,29 +8,29 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// <summary>Where a relative record lies, what its slot says, which slots of an extent hold a record, and what waits in memory for a checkpoint.</summary>
 public class SlotLayoutTests
 {
-    /// <summary>A slot is its head of 20 bytes, the frame's length word and the longest record, on a multiple of 8; an extent is at most 64 KiB, and one bit a slot leaves its entry inside a leaf.</summary>
+    /// <summary>A slot is its head of 28 bytes, the frame's length word and the longest record, on a multiple of 8; an extent is at most 64 KiB, and one bit a slot leaves its entry inside a leaf.</summary>
     [Theory]
-    [InlineData(1, 32, 2048, 16)]
-    [InlineData(80, 104, 630, 16)]
-    [InlineData(100, 128, 512, 16)]
-    [InlineData(4096, 4120, 15, 16)]
-    [InlineData(65512, 65536, 1, 16)]
-    [InlineData(65513, 65536, 1, 16)]
+    [InlineData(1, 40, 1638, 16)]
+    [InlineData(80, 112, 585, 16)]
+    [InlineData(96, 128, 512, 16)]
+    [InlineData(4096, 4128, 15, 16)]
+    [InlineData(65504, 65536, 1, 16)]
+    [InlineData(65505, 65536, 1, 16)]
     [InlineData(int.MaxValue, 65536, 1, 16)]
-    [InlineData(40000, 40024, 1, 10)]
+    [InlineData(40000, 40032, 1, 10)]
     public void The_longest_record_decides_the_slot_and_the_extent(int longest, int slotBytes, int slots, uint pages)
     {
         var layout = SlotLayout.For(longest);
         Assert.Equal((slotBytes, slots, pages), (layout.SlotBytes, layout.SlotsPerExtent, layout.PagesPerExtent));
         Assert.True(layout.IsValid);
-        Assert.InRange(ExtentEntry.BytesFor(layout), 5, BTree.MaxInlineValueBytes);
+        Assert.InRange(ExtentEntry.BytesFor(layout), 13, BTree.MaxInlineValueBytes);
     }
 
     /// <summary>Every number has one place, and the places of the numbers of an extent follow one another without a gap.</summary>
     [Fact]
     public void A_number_has_one_place()
     {
-        var layout = SlotLayout.For(100);
+        var layout = SlotLayout.For(96);
         foreach (long number in (long[])[1, 2, 512, 513, 1024, 1025, 2_147_483_647, 4_000_000_000_000])
         {
             Assert.Equal(number, layout.NumberOf(layout.ExtentOf(number), layout.SlotOf(number)));
@@ -47,22 +47,23 @@ public class SlotLayoutTests
     {
         var slot = new byte[64];
         Array.Fill(slot, (byte)0xEE);
-        Slot.Write(slot, seed: 7, number: 42, SlotHolds.Record, StoredHow.Whole, "ABCDE"u8);
-        Assert.True(Slot.TryRead(slot, 7, 42, out var how, out var stored));
+        Slot.Write(slot, seed: 7, number: 42, birth: 9, SlotHolds.Record, StoredHow.Whole, "ABCDE"u8);
+        Assert.True(Slot.TryRead(slot, 7, 42, 9, out var how, out var stored));
         Assert.Equal(StoredHow.Whole, how);
         Assert.Equal("ABCDE"u8.ToArray(), stored.ToArray());
-        Assert.False(slot.AsSpan(25).ContainsAnyExcept((byte)0));   // nothing of what stood there before
-        Assert.False(Slot.TryRead(slot, 7, 43, out _, out _));      // another record's slot
-        Assert.False(Slot.TryRead(slot, 8, 42, out _, out _));      // another store's slot
-        for (int bit = 0; bit < 25 * 8; bit++)
+        Assert.False(slot.AsSpan(33).ContainsAnyExcept((byte)0));   // nothing of what stood there before
+        Assert.False(Slot.TryRead(slot, 7, 43, 9, out _, out _));      // another record's slot
+        Assert.False(Slot.TryRead(slot, 8, 42, 9, out _, out _));   // another store's slot
+        Assert.False(Slot.TryRead(slot, 7, 42, 10, out _, out _));  // the slot of an extent that was in these pages before
+        for (int bit = 0; bit < 33 * 8; bit++)
         {
             slot[bit >> 3] ^= (byte)(1 << (bit & 7));
-            Assert.False(Slot.TryRead(slot, 7, 42, out _, out _), $"bit {bit}");
+            Assert.False(Slot.TryRead(slot, 7, 42, 9, out _, out _), $"bit {bit}");
             slot[bit >> 3] ^= (byte)(1 << (bit & 7));
         }
-        Slot.Write(slot, 7, 42, SlotHolds.Deleted, StoredHow.Whole, []);
-        Assert.False(Slot.TryRead(slot, 7, 42, out _, out _));
-        Assert.False(Slot.TryRead(new byte[64], 0, 0, out _, out _));   // zeros are never a record
+        Slot.Write(slot, 7, 42, 9, SlotHolds.Deleted, StoredHow.Whole, []);
+        Assert.False(Slot.TryRead(slot, 7, 42, 9, out _, out _));
+        Assert.False(Slot.TryRead(new byte[64], 0, 0, 0, out _, out _));   // zeros are never a record
     }
 
     /// <summary>A slot torn at any byte, with the bytes of the write before it behind the tear, is no record unless the tear changed nothing.</summary>
@@ -70,12 +71,12 @@ public class SlotLayoutTests
     public void A_torn_slot_is_no_record()
     {
         byte[] before = new byte[64], after = new byte[64];
-        Slot.Write(before, 7, 42, SlotHolds.Record, StoredHow.Whole, "aaaaaaaaaaaaaaaaaaaa"u8);
-        Slot.Write(after, 7, 42, SlotHolds.Record, StoredHow.Whole, "bbbbbbbbbbbb"u8);
+        Slot.Write(before, 7, 42, 9, SlotHolds.Record, StoredHow.Whole, "aaaaaaaaaaaaaaaaaaaa"u8);
+        Slot.Write(after, 7, 42, 9, SlotHolds.Record, StoredHow.Whole, "bbbbbbbbbbbb"u8);
         for (int at = 1; at < 64; at++)
         {
             byte[] torn = [.. after[..at], .. before[at..]];
-            if (Slot.TryRead(torn, 7, 42, out _, out var stored))
+            if (Slot.TryRead(torn, 7, 42, 9, out _, out var stored))
                 Assert.True(stored.SequenceEqual("bbbbbbbbbbbb"u8) || stored.SequenceEqual("aaaaaaaaaaaaaaaaaaaa"u8), $"torn at {at}");
         }
     }
@@ -97,7 +98,7 @@ public class SlotLayoutTests
                     if (random.NextDouble() < density) ExtentEntry.Set(value, s, holds[s] = true);
                     else if (random.Next(4) == 0) ExtentEntry.Set(value, s, holds[s] = false);
                 var entry = new ExtentEntry(value);
-                Assert.Equal(77u, entry.First);
+                Assert.Equal((77u, 0ul), (entry.First, entry.Birth));
                 for (int s = 0; s < holds.Length; s++)
                 {
                     Assert.Equal(holds[s], entry.Holds(s));
@@ -157,20 +158,20 @@ public class SlotLayoutTests
     [Fact]
     public void Neighbours_are_written_with_one_call()
     {
-        var layout = SlotLayout.For(100);
+        var layout = SlotLayout.For(96);
         var medium = new MemoryPageMedium();
         var handle = medium.Open("A");
         handle.Allocate(64 * PageHeader.PageSize);
         int before = handle.LogWritesPerformed;
-        var slots = new List<(long, long, ChangedSlot)>();
-        foreach (int slot in (int[])[0, 1, 2, 9, 511]) slots.Add((layout.OffsetOf(8, slot), slot + 1, new ChangedSlot(1, SlotHolds.Record, StoredHow.Whole, new byte[] { (byte)slot })));
+        var slots = new List<(long, long, ulong, ChangedSlot)>();
+        foreach (int slot in (int[])[0, 1, 2, 9, 511]) slots.Add((layout.OffsetOf(8, slot), slot + 1, 9, new ChangedSlot(1, SlotHolds.Record, StoredHow.Whole, new byte[] { (byte)slot })));
         new SlotWrites(layout, 5, slots).Write(handle);
         Assert.Equal(3, handle.LogWritesPerformed - before);
         var bytes = new byte[layout.SlotBytes];
         foreach (int slot in (int[])[0, 1, 2, 9, 511])
         {
             handle.ReadAt(layout.OffsetOf(8, slot), bytes);
-            Assert.True(Slot.TryRead(bytes, 5, slot + 1, out _, out var stored) && stored.SequenceEqual([(byte)slot]));
+            Assert.True(Slot.TryRead(bytes, 5, slot + 1, 9, out _, out var stored) && stored.SequenceEqual([(byte)slot]));
         }
         handle.ReadAt(layout.OffsetOf(8, 3), bytes);
         Assert.False(bytes.AsSpan().ContainsAnyExcept((byte)0));

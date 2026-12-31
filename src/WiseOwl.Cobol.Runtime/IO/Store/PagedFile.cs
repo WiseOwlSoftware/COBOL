@@ -579,9 +579,10 @@ internal sealed class PagedFile
                     continue;
                 }
                 if (_trees[edits.Tree] is not { } tree) return false;
-                if (edits.Tree == TreeId.Prime) _slots?.BeforeExtentEdit(edits);
+                var value = edits.Value;
+                if (edits.Tree == TreeId.Prime && _slots is not null) value = _slots.TakeExtentEdit(edits, sequence);
                 if (edits.IsBit) tree.ChangeBit(edits.Key, edits.Bit.Number, edits.Bit.Set);
-                else tree.Apply(edits.IsDelete, edits.Key, edits.Value);
+                else tree.Apply(edits.IsDelete, edits.Key, value);
             }
         }
         catch (TornPage) { return false; }

@@ -74,11 +74,11 @@ internal sealed class FormatSixRecords(PageIo io, BTree records, PagedFile made,
     {
         int slot = _layout.SlotOf(number);
         var to = extent.AsSpan(slot * _layout.SlotBytes, _layout.SlotBytes);
-        if (frame.Length <= _layout.Room) Slot.Write(to, _seed, number, SlotHolds.Record, StoredHow.Whole, frame);
+        if (frame.Length <= _layout.Room) Slot.Write(to, _seed, number, birth: 0, SlotHolds.Record, StoredHow.Whole, frame);
         else
         {
             Edit(TreeId.LongFrames, KeyOrders.RecordNumberKey((ulong)number), frame);
-            Slot.Write(to, _seed, number, SlotHolds.Record, StoredHow.Elsewhere, []);
+            Slot.Write(to, _seed, number, birth: 0, SlotHolds.Record, StoredHow.Elsewhere, []);
             _bytes += frame.Length;
         }
         ExtentEntry.Set(entry, slot, true);

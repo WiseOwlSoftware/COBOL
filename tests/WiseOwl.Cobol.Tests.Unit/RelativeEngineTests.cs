@@ -416,8 +416,8 @@ public sealed class RelativeEngineTests
 
     /// <summary>⛔ ISO §2023:13.18.43.4 GR2 — <i>"The size of records on physical storage media may be different due to control
     /// information required by the operating environment"</i> — and the calculation docs/CONFORMANCE.md DOC-A.1-146 (d) states
-    /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages; an 80-byte record is in a slot of 20 + (4 + 80) = 104 bytes, a
-    /// multiple of 8; the slots of 630 neighbouring record numbers are one extent of 65,536 bytes, which is there when one of them is.</summary>
+    /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages; an 80-byte record is in a slot of 28 + (4 + 80) = 112 bytes, a
+    /// multiple of 8; the slots of 585 neighbouring record numbers are one extent of 65,536 bytes, which is there when one of them is.</summary>
     [Fact]
     public void A_relative_records_size_on_the_medium_is_the_documented_slot_in_a_file_of_whole_pages()
     {
@@ -435,10 +435,10 @@ public sealed class RelativeEngineTests
             Assert.Equal("00", w.Close());
             long one = new FileInfo(host).Length;
             Assert.Equal("00", w.Open(FileOpenMode.IO));
-            for (int key = 2; key <= 630; key++) Write(key);
+            for (int key = 2; key <= 585; key++) Write(key);
             Assert.Equal("00", w.Close());
             Assert.Equal("00", w.Open(FileOpenMode.IO));
-            Write(631);
+            Write(586);
             Assert.Equal("00", w.Close());     // the slots of the records before have their places now
 
             byte[] file = File.ReadAllBytes(host);
@@ -446,17 +446,17 @@ public sealed class RelativeEngineTests
             Assert.Equal(0, file.Length % PageHeader.PageSize);
             int first = SlotOf(file, 1);
             Assert.Equal(0, first % PageHeader.PageSize);
-            for (int key = 2; key <= 630; key++) Assert.Equal(first + (key - 1) * 104, SlotOf(file, key));
+            for (int key = 2; key <= 585; key++) Assert.Equal(first + (key - 1) * 112, SlotOf(file, key));
         }
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>Where the slot of record <paramref name="number"/> is: its number, then the length word of its frame. The log has the same record in another form.</summary>
-    private static int SlotOf(byte[] file, long number)
+    /// <summary>Where the slot of record <paramref name="number"/> is: its number, and behind the birth of its extent the length of its frame. The log has the same record in another form.</summary>
+    private static int SlotOf(byte[] file, long number, int frame = 84)
     {
-        byte[] head = [.. BitConverter.GetBytes(number), .. BitConverter.GetBytes(84), (byte)SlotHolds.Record];
-        for (int page = 0; page < file.Length; page += 8)
-            if (file.AsSpan(page).StartsWith(head)) return page;
+        byte[] stored = [.. BitConverter.GetBytes(frame), (byte)SlotHolds.Record];
+        for (int at = 0; at + SlotLayout.HeadBytes <= file.Length; at += 8)
+            if (BitConverter.ToInt64(file, at) == number && file.AsSpan(at + 16).StartsWith(stored)) return at;
         return -1;
     }
 
@@ -579,8 +579,8 @@ public sealed class RelativeEngineTests
             Assert.Equal("00", c.Close());
             var t = new RelativeConnector(host, 8, FileAccessMode.Random, 4);
             byte[] file = File.ReadAllBytes(host);
-            byte[] slot = [.. BitConverter.GetBytes(4L), .. BitConverter.GetBytes(12), (byte)SlotHolds.Record];
-            int at = Enumerable.Range(0, file.Length / 8).Select(static n => n * 8).Single(p => file.AsSpan(p).StartsWith(slot) && file.AsSpan(p + 24, 8).SequenceEqual("0004DDDD"u8));
+            int at = SlotOf(file, 4, frame: 12);
+            Assert.Equal("0004DDDD"u8.ToArray(), file[(at + 32)..(at + 40)]);
             file[at + 30] ^= 0xFF;
             File.WriteAllBytes(host, file);
             Assert.Equal("00", t.Open(FileOpenMode.IO));
