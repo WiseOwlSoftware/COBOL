@@ -148,9 +148,9 @@ internal sealed class ClosedFormatPass(EditionContext edition, Func<ParserRuleCo
         foreach (var period in lone.Skip(Math.Max(admitted, 0)))
         {
             using var at = _edition.At(period.Symbol);
-            _edition.Error(DiagnosticArms.ParagraphInteriorPeriod.SeparatorPeriodClosesNoClauseParagraph, row.Format.Subject,
+            _edition.Relaxed(RelaxedRules.RedundantPeriod, DiagnosticArms.ParagraphInteriorPeriod.SeparatorPeriodClosesNoClauseParagraph.With(row.Format.Subject,
                 row.Format.CitationIn(_edition.Edition), row.PrintedIn(_edition.Edition),
-                ParagraphPeriod.PunctuationRule(_edition.Edition));
+                ParagraphPeriod.PunctuationRule(_edition.Edition)));
         }
     }
 

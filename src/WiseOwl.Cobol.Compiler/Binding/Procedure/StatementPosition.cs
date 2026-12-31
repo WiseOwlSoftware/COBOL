@@ -248,8 +248,6 @@ internal static partial class PlacementRules
             || (rule.Construct is { } construct && !ConstructRegistry.IsAvailable(ctx.Edition.Edition, construct))
             || rule.Violation(StatementPosition.Of(s)) is not { } why) return false;
         var refusal = DiagnosticArms.ExitNotAlone.One.For(rule.Descriptor).With(rule.ShallIn(ctx.Edition.Edition), rule.CiteIn(ctx.Edition.Edition), why);
-        if (rule.Relaxed is { } relaxed) return !ctx.Edition.Relaxed(relaxed, refusal);
-        ctx.Edition.Error(refusal);
-        return true;
+        return !ctx.Edition.Relaxed(rule.Relaxed, refusal);
     }
 }

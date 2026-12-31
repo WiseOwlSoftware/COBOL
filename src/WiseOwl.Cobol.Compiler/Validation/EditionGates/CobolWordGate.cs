@@ -177,7 +177,10 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
                     return;
         // A RESERVE's word is barred from the user-defined words alone (§2023:7.3.10.4 GR5), so a system-name may be it.
         if (IsSystemNamePosition(ctx) && _cobolWords.Reserved.Contains(word)) return;
-        FlagReservedUserWord(word, ctx.Start, namesProgram: ctx.Parent is CobolParserCore.ProgramNameContext name && NamesProgram(name));
+        bool namesProgram = ctx.Parent is CobolParserCore.ProgramNameContext name && NamesProgram(name);
+        // A literal in the place of the program-name is no word (RelaxedRules.ProgramNameLiteral), so no word of it is reserved.
+        if (namesProgram && Edition.Relaxes(RelaxedRules.ProgramNameLiteral) && CobolSourceText.IsQuotationSymbol(WrittenSource.Of(ctx.Start)[0])) return;
+        FlagReservedUserWord(word, ctx.Start, namesProgram);
     }
 
     /// <summary>The program-name of PROGRAM-ID or END PROGRAM, the one name a compatibility mode takes from the reserved words

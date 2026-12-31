@@ -114,7 +114,7 @@ public sealed class OptionsSectionDriftTests
         var changed = property switch
         {
             OptionsSectionBuilder.EditionYear => defaults with { Edition = EditionInfo.Of(2002, defaults.Edition.Permissive) },   // 85 has another default for the listing
-            OptionsSectionBuilder.EditionPermissive => defaults with { Edition = defaults.Edition with { Permissive = !defaults.Edition.Permissive } },
+            OptionsSectionBuilder.EditionPermissive => defaults with { Edition = EditionInfo.Of(defaults.Edition.Year, !defaults.Edition.Permissive) },
             OptionsSectionBuilder.EditionCompatibility => defaults with { Edition = EditionInfo.Of(defaults.Edition.Year, compatibility: CompatibilityMode.GnuCobol) },
             _ => With(defaults, property),
         };

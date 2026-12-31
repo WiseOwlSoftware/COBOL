@@ -258,7 +258,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         host.Move.InItem(value, ctx.Data.Temps.ForBinaryArgument(written)) is { } item ? new BoundCallArg(CobolPassMode.Content, item, null) : null;
 
     /// <summary>Add the value of an argument that is no item of storage. In a CALL that names no prototype, which a compatibility mode admits
-    /// (<see cref="RelaxedRules.CallArgumentForm"/>), nothing says how the called program describes a numeric literal, so it crosses as GnuCOBOL passes it, a
+    /// (<see cref="RelaxedRules.CallArgumentLiteral"/>), nothing says how the called program describes a numeric literal, so it crosses as GnuCOBOL passes it, a
     /// four-byte binary integer; BY VALUE converts it to the parameter.</summary>
     private void AddValueArg(BoundOperand operand, CobolPassMode mode, string written)
     {
@@ -369,7 +369,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             if (host.Intrinsic.KeywordOmittedFunction(bare) is { } omittedFn)
             {
                 if (!target.FormatTwo && _mode is CobolPassMode.Content)
-                    screens.ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), bare);
+                    screens.ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), bare, RelaxedRules.CallArgumentFunction);
                 if (AddBareTemporaryArg(IntrinsicBinder.OperandOf(omittedFn, functionValue: true), WrittenSource.Of(bare)) is { } omittedRefusal)
                     return omittedRefusal;
                 return null;
@@ -578,7 +578,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
     private BoundStatement? AddBareTemporaryArg(BoundOperand operand, string text)
     {
         if (!target.FormatTwo && _mode is not CobolPassMode.Content
-            && !ctx.Edition.Relaxed(RelaxedRules.CallArgumentForm, DiagnosticArms.CallOperandSection.FunctionIdentifierInlineMethodInvocationReferences.With(
+            && !ctx.Edition.Relaxed(RelaxedRules.CallArgumentFunction, DiagnosticArms.CallOperandSection.FunctionIdentifierInlineMethodInvocationReferences.With(
                 text, StorageSectionRule.CallUsing(ctx.Edition.Edition).Sections, CallSyntaxRules.Rule(ctx.Edition.Edition, 3))))
             return BoundRejected.Reported(ctx.Edition);
         var temporaryMode = target.FormatTwo ? NonIdentifierMode() : CobolPassMode.Content;

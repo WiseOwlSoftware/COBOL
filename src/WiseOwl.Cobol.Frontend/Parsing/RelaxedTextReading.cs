@@ -18,7 +18,9 @@ internal static class RelaxedTextReading
     internal static void Rewrite(CommonTokenStream stream, EditionInfo edition, Action<ScreenViolation> report)
     {
         if (edition.Compatibility == CompatibilityMode.None) return;
-        new Reading(edition, report, [.. stream.GetTokens().Where(static t => t.Channel == TokenConstants.DefaultChannel)]).Run(stream);
+        var reading = new Reading(edition, report, [.. stream.GetTokens().Where(static t => t.Channel == TokenConstants.DefaultChannel || t.Type == CobolLexer.SEMICOLON)]);
+        reading.SeparateListItems();
+        reading.Run(stream);
     }
 
     /// <summary>One reading of one stream: its tokens of the default channel, and what is put between them.</summary>
@@ -33,12 +35,14 @@ internal static class RelaxedTextReading
                 {
                     case CobolLexer.LABEL or CobolLexer.DATA: ReadRecordsVerb(i); break;
                     case CobolLexer.COMMA: if (SeparatesOperands(i)) tokens.RemoveAt(i--); break;
-                    case CobolLexer.CALL: ReadLiteralsByReference(i); break;
+                    case CobolLexer.CALL: ReadValuesByReference(i); break;
                     case CobolLexer.ALTERNATE: ReadAlternateKey(i); break;
                     case CobolLexer.IDENTIFICATION when Is(i + 1, CobolLexer.DIVISION): PassToProgramId(i + 2); break;
                     case CobolLexer.PROGRAM_ID: ReadProgramName(Is(i + 1, CobolLexer.DOT) ? i + 2 : i + 1, isHeader: true); break;
                     case CobolLexer.PROGRAM when Is(i - 1, CobolLexer.END): ReadProgramName(i + 1, isHeader: false); break;
-                    case CobolLexer.DOT: if (IgnoresPeriod(i)) tokens.RemoveAt(i--); break;
+                    case CobolLexer.I_O_CONTROL: _inIoControl = true; break;
+                    case CobolLexer.DIVISION: _inIoControl = false; break;
+                    case CobolLexer.DOT: if (!_inIoControl && IgnoresPeriod(i)) tokens.RemoveAt(i--); break;
                     case CobolLexer.END_PERFORM: ReadEmptyPerform(i); break;
                 }
             VirtualTokens.Insert(stream, _inserted);
@@ -127,22 +131,46 @@ internal static class RelaxedTextReading
             return made.Any(char.IsAsciiLetter) ? made : "P" + made;
         }
 
-        /// <summary>Whether the comma at <paramref name="comma"/>, which no space follows, is the separator and not a decimal comma: what follows it begins with no
-        /// digit, or no program of the source has a DECIMAL-POINT IS COMMA clause. The comma then leaves the default channel. <see cref="SeparatorRule"/> reports
-        /// the missing space, except between two digits, where it takes the comma for a decimal point.</summary>
+        /// <summary>The comma or semicolon that no space follows, in an argument list or a subscript list, becomes the token that separates two items:
+        /// without one <c>MAX(A,-B)</c> has the one argument <c>A - B</c>. The lexer tells those lists from other parentheses. A semicolon anywhere
+        /// else has left the default channel in the lexer, and leaves <c>tokens</c> here.</summary>
+        internal void SeparateListItems()
+        {
+            int openLists = 0;
+            for (int i = 0; i < tokens.Count; i++)
+                switch (tokens[i].Type)
+                {
+                    case CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN: openLists++; break;
+                    case CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN: openLists--; break;
+                    case CobolLexer.COMMA or CobolLexer.SEMICOLON when openLists > 0 && IsSeparator(i):
+                        Retype(tokens[i], CobolLexer.LIST_SEPARATOR, tokens[i].Text);
+                        ((IWritableToken)tokens[i]).Channel = TokenConstants.DefaultChannel;
+                        break;
+                }
+            tokens.RemoveAll(static t => t.Channel != TokenConstants.DefaultChannel);
+        }
+
+        /// <summary>The comma at <paramref name="comma"/> outside every list leaves the default channel, as every separator there does.</summary>
         private bool SeparatesOperands(int comma)
         {
-            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || comma == 0 || comma + 1 >= tokens.Count || !EndsAnOperand(tokens[comma - 1].Type)
-                || tokens[comma - 1].StopIndex + 1 != tokens[comma].StartIndex || tokens[comma].StopIndex + 1 != tokens[comma + 1].StartIndex)
-                return false;
-            if (char.IsAsciiDigit(tokens[comma + 1].Text[0]))
-            {
-                if (_hasDecimalComma ??= tokens.Exists(static t => t.Type == CobolLexer.DECIMAL_POINT)) return false;
-                if (char.IsAsciiDigit(tokens[comma - 1].Text[^1]))
-                    Report(RelaxedRules.SeparatorSpaceAfterComma, tokens[comma], $"the comma between {tokens[comma - 1].Text} and {tokens[comma + 1].Text} has no space after it, "
-                        + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
-            }
+            if (!IsSeparator(comma)) return false;
             ((IWritableToken)tokens[comma]).Channel = TokenConstants.HiddenChannel;
+            return true;
+        }
+
+        /// <summary>Whether the comma or semicolon at <paramref name="separator"/>, which no space follows, is the separator and no decimal comma: an operand ends before
+        /// it, and what follows it begins with no digit or no program of the source has a DECIMAL-POINT IS COMMA clause. <see cref="SeparatorRule"/> reports the
+        /// missing space, except between two digits, where it takes the comma for a decimal point.</summary>
+        private bool IsSeparator(int separator)
+        {
+            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || separator == 0 || separator + 1 >= tokens.Count) return false;
+            IToken before = tokens[separator - 1], mark = tokens[separator], after = tokens[separator + 1];
+            if (!EndsAnOperand(before.Type) || mark.StopIndex + 1 != after.StartIndex) return false;
+            if (mark.Type == CobolLexer.SEMICOLON || !char.IsAsciiDigit(after.Text[0])) return true;
+            if (_hasDecimalComma ??= tokens.Exists(static t => t.Type == CobolLexer.DECIMAL_POINT)) return false;
+            if (char.IsAsciiDigit(before.Text[^1]) && before.StopIndex + 1 == mark.StartIndex)
+                Report(RelaxedRules.SeparatorSpaceAfterComma, mark, $"the comma between {before.Text} and {after.Text} has no space after it, "
+                    + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
             return true;
         }
 
@@ -159,23 +187,45 @@ internal static class RelaxedTextReading
             i < tokens.Count && IsLiteral(tokens[i].Type) ? 1
             : (Is(i, CobolLexer.MINUS) || Is(i, CobolLexer.PLUS)) && i + 1 < tokens.Count && IsLiteral(tokens[i + 1].Type) ? 2 : 0;
 
-        /// <summary>BY REFERENCE before a literal, in a CALL that names no prototype, is read as BY CONTENT: a literal is no storage of the program. An operand that
-        /// follows the literal without a phrase of its own is still BY REFERENCE. The binder reports the literal, as it reports one BY CONTENT.</summary>
-        private void ReadLiteralsByReference(int call)
+        /// <summary>The number of tokens the argument at <paramref name="i"/> takes where it references no storage of the program, and 0 where it is anything else: a
+        /// literal, a figurative constant, or a function-identifier with its argument list and its reference modifier.</summary>
+        private int ValueWidth(int i)
         {
-            if (!edition.Relaxes(RelaxedRules.CallArgumentForm)) return;
+            if (Is(i, CobolLexer.ALL)) return i + 1 < tokens.Count && (IsLiteral(tokens[i + 1].Type) || IsFigurative(tokens[i + 1].Type)) ? 2 : 0;
+            if (i < tokens.Count && IsFigurative(tokens[i].Type)) return 1;
+            if (!Is(i, CobolLexer.FUNCTION)) return LiteralWidth(i);
+            int end = i + 2, depth = 0;
+            for (; end < tokens.Count; end++)
+                if (tokens[end].Type is CobolLexer.LPAREN or CobolLexer.FNARG_LPAREN or CobolLexer.REF_LPAREN) depth++;
+                else if (tokens[end].Type is CobolLexer.RPAREN or CobolLexer.FNARG_RPAREN or CobolLexer.REF_RPAREN) depth--;
+                else if (depth == 0) break;
+            return end - i;
+        }
+
+        private static bool IsFigurative(int type) => type is CobolLexer.ZERO or CobolLexer.ZEROS or CobolLexer.ZEROES or CobolLexer.SPACE or CobolLexer.SPACES
+            or CobolLexer.HIGH_VALUE or CobolLexer.HIGH_VALUES or CobolLexer.LOW_VALUE or CobolLexer.LOW_VALUES or CobolLexer.QUOTE_ or CobolLexer.QUOTES;
+
+        /// <summary>BY REFERENCE before a literal, a figurative constant or a function-identifier, in a CALL that names no prototype, is read as BY CONTENT: a value is no storage
+        /// of the program. An operand that follows it without a phrase of its own is still BY REFERENCE. The binder reports the value, as it reports one BY CONTENT.</summary>
+        private void ReadValuesByReference(int call)
+        {
+            if (!edition.Relaxes(RelaxedRules.CallArgumentLiteral)) return;
             for (int i = call + 1; i < tokens.Count && !EndsArguments(tokens[i].Type); i++)
             {
-                if (tokens[i].Type != CobolLexer.REFERENCE || LiteralWidth(i + 1) == 0) continue;
+                if (tokens[i].Type != CobolLexer.REFERENCE || ValueWidth(i + 1) == 0) continue;
                 Retype(tokens[i], CobolLexer.CONTENT, tokens[i].Text);
                 for (int width = 1; width > 0; i += width)
-                    width = Is(i + 1, CobolLexer.AMPERSAND) || Is(i + 1, CobolLexer.COMMA) ? 1 : LiteralWidth(i + 1);
+                    width = Is(i + 1, CobolLexer.AMPERSAND) || Is(i + 1, CobolLexer.COMMA) ? 1 : ValueWidth(i + 1);
                 if (i + 1 < tokens.Count && ParserGrammarFacts.IsNameToken(tokens[i + 1].Type)) InsertBefore(tokens[i + 1], CobolLexer.REFERENCE, "REFERENCE");
             }
 
             static bool EndsArguments(int type) => type is CobolLexer.DOT or CobolLexer.END_CALL or CobolLexer.AS or CobolLexer.RETURNING
                 || ParserGrammarFacts.StatementOpeners.Contains(type);
         }
+
+        /// <summary>Whether the token being read is in the I-O-CONTROL paragraph, whose format prints a period for a group of clauses that may be empty (§2023:12.4.6.2).
+        /// The grammar reads every period there, and the pass that counts them reports the one no format of the edition prints (<c>ClosedFormatPass</c>).</summary>
+        private bool _inIoControl;
 
         /// <summary>A second period is taken out of the default channel, so that no format meets it.</summary>
         private bool IgnoresPeriod(int period)
@@ -190,14 +240,14 @@ internal static class RelaxedTextReading
 
         /// <summary>The words whose own period a second period may follow, because the first ends the paragraph header and the second its empty entry.</summary>
         private static bool HeadsAnEntryWithItsOwnPeriod(IToken word) => word.Type is CobolLexer.SPECIAL_NAMES or CobolLexer.SOURCE_COMPUTER
-            or CobolLexer.OBJECT_COMPUTER or CobolLexer.OPTIONS or CobolLexer.I_O_CONTROL or CobolLexer.REPOSITORY || HoldsACommentEntry(word.Type);
+            or CobolLexer.OBJECT_COMPUTER or CobolLexer.OPTIONS or CobolLexer.REPOSITORY || HoldsACommentEntry(word.Type);
 
         private void ReadEmptyPerform(int end)
         {
             if (!edition.Relaxes(RelaxedRules.EmptyPerform) || !EndsAnEmptyPerform(end)) return;
             Report(RelaxedRules.EmptyPerform, tokens[end], "this inline PERFORM has no statement, and its format requires one "
                 + $"({edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2", y2002: "§2002:14.8.27.1", y2014: "§2014:14.9.27.1")})");
-            InsertBefore(tokens[end], CobolLexer.CONTINUE, "CONTINUE");
+            InsertBefore(tokens[end], CobolLexer.CONTINUE, tokens[end].Text);   // the text is what a report of another fault finds here: nobody wrote CONTINUE
         }
 
         /// <summary>Whether the END-PERFORM at <paramref name="end"/> ends an inline PERFORM that holds no statement: no statement begins between the

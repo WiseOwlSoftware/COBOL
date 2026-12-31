@@ -84,7 +84,7 @@ public static class SeparatorRule
                     if (OperatorSpacingMessage(text, t, edition) is { } message)
                         yield return Violation(t, DiagnosticCatalog.SeparatorOperatorSpacing, message);
                     break;
-                case CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.DOT:
+                case CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.LIST_SEPARATOR or CobolLexer.DOT:
                     if (UnspacedSeparatorCharacter(text, t.StartIndex, edition) is { } unspaced)
                         yield return Violation(t, unspaced.Descriptor, unspaced.Message);
                     break;

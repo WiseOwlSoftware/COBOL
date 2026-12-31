@@ -59,11 +59,29 @@ public static class RelaxedRules
         "the records are ordered by the bytes of the key as it is stored. A key without a sign orders by its value; one with a sign does not.",
         "A key of category alphanumeric or national; redefine a numeric item as one.");
 
-    public static readonly RelaxedRule CallArgumentForm = Gnu("call-argument-form", "§2023:14.9.4.2",
-        [DiagnosticCatalog.CallContentOperandFormat.Code, DiagnosticCatalog.CallOperandSection.Code],
-        "A literal, BY VALUE, OMITTED or a function-identifier in the USING phrase of a CALL that names no program-prototype. An expression stays refused, and so does a numeric literal that no 32-bit integer holds.",
-        "the value is passed in storage of its own, an integer literal as a 32-bit binary integer, and the called program must describe its parameter to match.",
+    public static readonly RelaxedRule CallArgumentLiteral = Gnu("call-argument-literal", "§2023:14.9.4.2",
+        [DiagnosticCatalog.CallContentOperandFormat.Code],
+        "A literal or a figurative constant in the USING phrase of a CALL that names no program-prototype, after BY CONTENT, BY REFERENCE or no phrase. An expression stays refused, and so does a numeric literal that no 32-bit integer holds.",
+        "the literal is passed in storage of its own, an integer as a 32-bit binary integer and any other literal as its characters, and the called program must describe its parameter to match.",
         "CALL ... AS NESTED, a program-prototype-name, or a data item that holds the value.");
+
+    public static readonly RelaxedRule CallByValue = Gnu("call-by-value", "§2023:14.9.4.2",
+        [DiagnosticCatalog.CallContentOperandFormat.Code],
+        "BY VALUE in a CALL that names no program-prototype, of an integer literal or an item of class numeric, object or pointer.",
+        "the value is converted to the parameter, which the called program must describe with BY VALUE.",
+        "CALL ... AS NESTED or a program-prototype-name.");
+
+    public static readonly RelaxedRule CallArgumentOmitted = Gnu("call-argument-omitted", "§2023:14.9.4.2",
+        [DiagnosticCatalog.CallContentOperandFormat.Code],
+        "OMITTED as an argument of a CALL that names no program-prototype.",
+        "nothing is passed for the parameter, and the called program finds the condition `IS OMITTED` true of it.",
+        "CALL ... AS NESTED or a program-prototype-name.");
+
+    public static readonly RelaxedRule CallArgumentFunction = Gnu("call-argument-function", "§2023:14.9.4.3 SR3",
+        [DiagnosticCatalog.CallOperandSection.Code],
+        "A function-identifier as an argument of a CALL that names no program-prototype.",
+        "the value of the function is passed in storage of its own, and what the called program stores in it is lost.",
+        "A data item that holds the value, CALL ... AS NESTED, or a program-prototype-name.");
 
     public static readonly RelaxedRule ProgramNameReused = Gnu("program-name-reused", "§2023:8.3.2.2",
         [DiagnosticCatalog.UserWordTypeConflict.Code],
@@ -85,7 +103,7 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule OccursAtRecordLevel = Gnu("occurs-at-record-level", "§2023:13.18.38.3 SR1",
         [DiagnosticCatalog.DataClausePlacement.Code],
-        "An OCCURS clause in a data description entry of level 01 or 77.",
+        "An OCCURS clause in a data description entry of level 01 or 77. It stays refused beside EXTERNAL, BASED or TYPEDEF, and for an item that the procedure division header names.",
         "the entry describes a table, as an entry of level 02 does.",
         "A group of level 01 that holds the table at level 02.");
 
@@ -170,7 +188,7 @@ public static class RelaxedRules
     public static readonly RelaxedRule ProgramNameReservedWord = Gnu("program-name-reserved-word", "§2023:8.3.2.1",
         ["COBOL0901"],
         "A reserved word as the program-name: `PROGRAM-ID. TEST.`.",
-        "the word is the name of the program, and stays reserved everywhere else.",
+        "the word is the name of the program here, and its meaning elsewhere is what it was.",
         "A user-defined word.");
 
     public static readonly RelaxedRule AlternateKeyWithoutRecord = Gnu("alternate-key-without-record", "§2023:12.4.5.6.2",
@@ -252,7 +270,8 @@ public static class RelaxedRules
         LabelRecordAre, ProgramNameLiteral, ProgramNameReservedWord, AlternateKeyWithoutRecord, CommentWithoutSpace,
         ParagraphBeforeProgramId, CommentEntryHeaderWithoutPeriod, SequentialFormatOfSortFile, SignedRecordDepending, DependingWithoutTo,
         KeyCategory, FileStatusCategory,
-        LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, AnyLengthArgument, ProgramNameReused, CallArgumentForm,
+        LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, AnyLengthArgument, ProgramNameReused,
+        CallArgumentLiteral, CallByValue, CallArgumentOmitted, CallArgumentFunction,
         IndexNameAsOperand, ConfigurationOrder, RecordLargerThanRecordClause, ValueLongerThanItem, StringIntoPart, StringSendsFraction, UnstringEditedItem,
         ExitNotAlone, StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
     ];

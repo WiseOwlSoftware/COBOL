@@ -237,6 +237,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         string face = file.FileStatusOperand!.Value.Written;
         // §2002:12.3.4.7.2 prints no such rule (SR1 "may be qualified", SR2 the two-character item): a COBOL-2002 FILE STATUS names the
         // occurrence its subscripts select, judged by DataNameOccurrences.ScreenOperandOccurrence.
+        string? shape = null;
         string? fault =
             RecordLayout.IsSubjectToOccurs(item) && !SubscriptedClauseOperand.FileStatus.AdmitsAt(Edition.Edition)
                 ? Edition.Edition.Cite(
@@ -254,7 +255,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
             : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape
                 ? $"is {variableShape}; data-name-1 shall not reference a dynamic-length elementary item or a "
                   + "variable-length group (ISO " + Edition.Edition.CiteFrom2014("§2014:12.4.4.7.2 SR3", "§2023:12.4.5.8.3 SR3") + ")"
-            : FileStatusShapeFault(item) is { } shape
+            : (shape = FileStatusShapeFault(item)) is not null
                 ? Edition.Edition.Cite(
                     $"is {shape}; data-name-1 must be defined in the Data Division as a two-character data item of the category "
                       + "alphanumeric and must not be defined in the File Section, Report Section, or the Communication Section "
@@ -268,12 +269,12 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
             : null;
         if (fault is null) return;
         var refusal = DiagnosticArms.FileStatusItemRule.FileStatus.With(file.CobolName, face, fault);
-        if (!HoldsStatusAsNumber(item)) Edition.Error(refusal);
-        else Edition.Relaxed(RelaxedRules.FileStatusCategory, refusal);
+        Edition.Relaxed(shape is not null && HoldsStatusAsNumber(item) ? RelaxedRules.FileStatusCategory : null, refusal);
     }
 
     /// <summary>The numeric item a compatibility mode takes for the status (<see cref="RelaxedRules.FileStatusCategory"/>): two decimal digits in two
-    /// characters, so that each of its characters is one of the status. Only the category breaks the rule; any other fault of the item stays one.</summary>
+    /// characters, so that each of its characters is one of the status. It is asked of an item that breaks §2023:12.4.5.8.3 SR2 and no rule before it, and answers whether
+    /// only its category does; any other fault of the item stays one.</summary>
     private bool HoldsStatusAsNumber(DataItem item) =>
         !item.IsGroup && item.Pic is { Category: PicCategory.Numeric, Usage: Usage.Display, Digits: 2, Scale: 0 } && item.ByteWidth == 2
         && item.Section is (null or EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage);

@@ -70,5 +70,5 @@ internal sealed record ExpansionOrigin(SkeletonSource Skeleton, Core.RepositoryE
     /// and the reading group's directives do not reach it; null for a skeleton written in the group, whose entries read the group's own
     /// table at their line.</summary>
     public Binding.CompilationVariableScope? Variables => Skeleton.From is null ? null
-        : Binding.CompilationVariableScope.OfRecorded(Skeleton.State.CompilationVariables, Skeleton.State.Edition, Skeleton.State.Permissive);
+        : Binding.CompilationVariableScope.OfRecorded(Skeleton.State.CompilationVariables, Skeleton.State.Target);
 }

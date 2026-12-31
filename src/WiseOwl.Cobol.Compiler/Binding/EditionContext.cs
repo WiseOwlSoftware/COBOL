@@ -699,8 +699,8 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>The binder's seam for a relaxed rule: report that <paramref name="rule"/> refuses what is written, an error, or in the
     /// compatibility mode that accepts it a warning that says what the program does (<see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>).
     /// True when it is accepted: the caller then binds the relaxed reading; false when the refusal stands, and the caller recovers as from any
-    /// other error.</summary>
-    internal bool Relaxed(RelaxedRule rule, DiagnosticMessage refusal)
+    /// other error. A null <paramref name="rule"/> is a refusal no register row names, an error in every mode.</summary>
+    internal bool Relaxed(RelaxedRule? rule, DiagnosticMessage refusal)
     {
         var severity = EditionSeverityPolicy.For(rule, Edition);
         var record = Record(severity, refusal.Descriptor.Code, EditionSeverityPolicy.Words(rule, Edition, refusal.In(Edition))) with { Descriptor = refusal.Descriptor };

@@ -289,7 +289,7 @@ internal static class Program
         var compatOption = ClosedSet<CompatibilityMode>("--compat",
             "Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a "
                 + "warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes "
-                + "--permissive. Section 3.14 of the conformance statement lists the rules.");
+                + "--permissive and makes ascii the default of --sign-encoding. Section 3.14 of the conformance statement lists the rules.");
         var copyOption = new Option<string[]>("--copy")
         {
             Description = "A COPY library-text search directory (repeatable), searched in order after the current "
@@ -308,7 +308,8 @@ internal static class Program
         // argument error, never a COBOL#### source diagnostic (nothing about the SOURCE is wrong).
         var signEncodingOption = ClosedSet<SignEncoding>("--sign-encoding",
             "DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: "
-                + "ibm (default — {A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y).");
+                + "ibm ({A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y, as GnuCOBOL stores it). "
+                + "The default is ibm, and ascii under --compat gnucobol.");
 
         // The form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
         // §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; the default follows GnuCOBOL 3.2.0 (the
@@ -623,8 +624,8 @@ internal static class Program
             var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption), compatibility);
 
             // The validator above has already refused any unparseable value, so a false here can only be the
-            // absent option: the documented IBM default.
-            _ = ClosedSetOption<SignEncoding>.TryParse(parse.GetValue(signEncodingOption), out var signEncoding);
+            // absent option, whose default the driver knows (CompilerDriver.Options.SignEncodingInForce).
+            SignEncoding? signEncoding = ClosedSetOption<SignEncoding>.TryParse(parse.GetValue(signEncodingOption), out var writtenEncoding) ? writtenEncoding : null;
             // Likewise: false can only be the absent option, the decimal form, the documented default.
             _ = ClosedSetOption<NumericDisplayForm>.TryParse(parse.GetValue(numericDisplayOption), out var numericDisplay);
             // Likewise: false can only be the absent option, fixed form, the standard default.

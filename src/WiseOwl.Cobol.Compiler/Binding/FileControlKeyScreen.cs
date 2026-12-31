@@ -96,17 +96,14 @@ internal static class FileControlKeyScreen
             foreach (var rule in rules)
             {
                 if (rule.Role != role || (rule.ScreenedOn & kind) == 0 || !rule.Applies(file) || !rule.Violated(file, op)) continue;
-                bool accepted = rule.Relaxed is { } relaxation && edition.Edition.Relaxes(relaxation);
-                if (!accepted) NoteRefusal(file, op);
-                if (contradicted && role is not (FileKeyRole.Entry or FileKeyRole.ClauseBeyondAssign)) break;
-                using var _ = edition.At(file.ClauseOrEntryAt(op.At));
-                var refusal = rule.Message(file, op).For(rule.Diagnostic);
-                if (accepted)
+                if (contradicted && role is not (FileKeyRole.Entry or FileKeyRole.ClauseBeyondAssign))
                 {
-                    edition.Relaxed(rule.Relaxed!, refusal);
-                    continue;   // the key is a key, and the other rules judge it
+                    NoteRefusal(file, op);
+                    break;
                 }
-                edition.Error(refusal);
+                using var _ = edition.At(file.ClauseOrEntryAt(op.At));
+                if (edition.Relaxed(rule.Relaxed, rule.Message(file, op).For(rule.Diagnostic))) continue;   // the key is a key, and the other rules judge it
+                NoteRefusal(file, op);
                 if (role is not FileKeyRole.Entry) break;   // a refused operand is judged by no further rule; each entry row is about another clause
             }
         }

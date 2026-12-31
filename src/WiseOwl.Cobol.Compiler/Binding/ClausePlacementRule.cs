@@ -25,6 +25,9 @@ internal sealed record ClausePlacementRule(
     IReadOnlyList<int>? ResidenceLevels = null, string? Rule1985 = null, string? Sentence1985 = null,
     string? Sentence2002 = null, string? Sentence2014 = null, RelaxedRule? Relaxed = null)
 {
+    /// <summary>The clauses beside which <see cref="Relaxed"/> does not describe the entry, so the refusal stands in every mode.</summary>
+    public DataClauseKind StrictBeside { get; init; }
+
     /// <summary>The rule's citation in the edition in force: <see cref="Rule1985"/> at COBOL-85
     /// where ANSI X3.23-1985 states the rule, <see cref="Rule2002"/> and <see cref="Rule2014"/> in those editions' numbering,
     /// else <see cref="Rule"/>.</summary>

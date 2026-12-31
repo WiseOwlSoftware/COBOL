@@ -44,11 +44,11 @@ public readonly partial record struct EditionInfo
 
     /// <summary>The strict/permissive severity axis (the CLI's <c>--permissive</c>): permissive accepts a construct the targeted
     /// edition removed, with a warning; strict refuses it.</summary>
-    public bool Permissive { get; init; }
+    public bool Permissive { get; }
 
     /// <summary>The compatibility mode (the CLI's <c>--compat</c>). A mode includes <see cref="Permissive"/>: the compiler it stands for has the
     /// elements a later edition removed. Beyond that it accepts, with a warning, what the rules of <see cref="RelaxedRules"/> refuse.</summary>
-    public CompatibilityMode Compatibility { get; init; }
+    public CompatibilityMode Compatibility { get; }
 
     /// <summary>Whether the compilation accepts what <paramref name="rule"/> describes, the question of a reader that must build the relaxed
     /// reading. The warning goes with <see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>.</summary>

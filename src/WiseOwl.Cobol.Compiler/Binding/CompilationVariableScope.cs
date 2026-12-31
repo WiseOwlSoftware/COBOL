@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Repository;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -27,8 +28,8 @@ internal sealed class CompilationVariableScope
 
     /// <summary>The table <paramref name="recorded"/> a skeleton was published with (<see cref="RecordedVariables"/>), read under its
     /// recorded edition at a token's ordinal in the recorded text.</summary>
-    public static CompilationVariableScope OfRecorded(string recorded, int dialectLevel, bool permissive) =>
-        new(RecordedVariables.Timeline(recorded, dialectLevel, permissive), RecordedVariables.SiteOf);
+    public static CompilationVariableScope OfRecorded(string recorded, EditionInfo edition) =>
+        new(RecordedVariables.Timeline(recorded, edition), RecordedVariables.SiteOf);
 
     /// <summary>The definition of <paramref name="name"/> in force at <paramref name="at"/>, or null where the name is not defined.</summary>
     public CompilationVariableEvent? DefinitionAt(string name, IToken at) => _timeline.DefinitionAt(name, _siteOf(at));
