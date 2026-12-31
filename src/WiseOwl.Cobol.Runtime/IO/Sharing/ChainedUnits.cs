@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
-/// WIRE FORMAT of the files that a COMMIT is read from after a death, the transaction log (<see cref="TransactionLogFormat"/>) and the decide file (<see cref="DecideFile"/>): one unit
+/// WIRE FORMAT of the files that a COMMIT is read from after a death, the transaction log (<see cref="TransactionLogFormat"/>) and the decide file (<c>DecideFile</c>): one unit
 /// after another, each <c>kind (1) | length of the payload (4) | payload | check (4)</c>, little-endian. The check is the CRC-32C of kind, length and payload, begun with the check of the
 /// unit before it (0 for the first one). A unit therefore counts only when every unit before it is whole: the first one that is short or whose check fails ends the file, whatever
 /// follows it.
