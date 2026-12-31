@@ -1407,7 +1407,8 @@ internal abstract class FileConnector
             if (presence is FilePresence.Present && !isHeld && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal)
                 return Status = refusal;   // '61' §2023:9.1.13.9 GR1: a file lock the CLOSE kept stands as the CLOSE left it (GR25)
             s = OpenCore(mode, presence);
-            if (s[0] == '0' && !isHeld && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
+            // An OPTIONAL file that is not there has no physical file to lock; one that the transaction removes is still at the path, and held by the transaction.
+            if (s[0] == '0' && !isHeld && !OptionalAbsent && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
         }
         catch (UnauthorizedAccessException) { s = FileStatusCode.PermissionDenied; }
         // §2023:9.1.13.9 GR1: "A file sharing conflict condition exists because an OPEN statement is attempted on a

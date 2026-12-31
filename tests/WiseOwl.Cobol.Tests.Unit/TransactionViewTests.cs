@@ -590,4 +590,25 @@ public sealed class TransactionViewTests
         own.Commit();
         Assert.Equal("NEW1", other.Again("R", isOpen: false));
     });
+
+    /// <summary>After a DELETE FILE of the transaction the file is not there for the run unit, whatever records it had changed before: an OPEN INPUT of an OPTIONAL file is '05' (§2023:9.1.13.2 GR4), and
+    /// the first READ is at end (§2023:14.9.30.4 GR21).</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Relative)]
+    public void An_optional_file_that_the_transaction_deleted_is_opened_as_absent(Form form) => OnAFileOfTwo(form, (host, before) =>
+    {
+        var own = new RunUnit(host, form).With("F", FileOpenMode.IO, optional: true);
+        Assert.Equal("00", own.Read("F", out string _));
+        Assert.Equal("00", own.Rewrite("F", "XXXX"));
+        Assert.Equal("00", own.Close("F"));
+        Assert.Equal("00", own.Delete("F"));
+        Assert.Equal("05", own.Open("F", FileOpenMode.Input));
+        Assert.Equal("10", own.Read("F", out string _));
+        Assert.Equal("00", own.Close("F"));
+        own.Rollback();
+        Assert.Equal("AAAA BBBB", own.Again("F", isOpen: false));
+    });
 }
