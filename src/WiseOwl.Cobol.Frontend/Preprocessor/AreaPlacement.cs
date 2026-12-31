@@ -124,6 +124,16 @@ public sealed class FixedFormAreas(SourceLineMap lineMap, IReadOnlyDictionary<st
     public PhysicalLineKind? KindAt(string file, int line) =>
         formats.TryGetValue(file, out var map) && line >= 1 && line <= map.PhysicalText.Count ? map.KindAt(line) : null;
 
+    /// <summary>The physical lines (file, 1-based line) a text stage omitted (<see cref="LineOrigin.Omitted"/>): the compiler
+    /// never read what they hold.</summary>
+    public HashSet<(string File, int Line)> OmittedPhysicalLines()
+    {
+        var omitted = new HashSet<(string File, int Line)>();
+        foreach (var origin in lineMap.Origins)
+            if (origin.Omitted) omitted.Add((origin.Origin.File, origin.Origin.Line));
+        return omitted;
+    }
+
     /// <inheritdoc cref="IMarginRCutLocator.MarginRCutAt"/>
     /// <remarks>The line's cut is its <see cref="ReferenceFormatMap.CutAt"/>; a line a text stage omitted
     /// (<see cref="SourceLineMap.IsOmitted"/>) has none: the compiler never read what it holds.</remarks>

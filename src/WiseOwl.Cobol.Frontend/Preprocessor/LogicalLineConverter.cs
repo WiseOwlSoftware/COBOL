@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Text;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 
@@ -21,9 +20,6 @@ public static class LogicalLineConverter
     /// here.</summary>
     public static bool HoldsNoProgramText(string line)
         => CobolSpace.IsBlank(TextCarrier.DebugLine.Strip(line));
-
-    /// <summary>Minimum percentage of lines that must match fixed-form pattern for detection.</summary>
-    private const int FixedFormThresholdPercent = 60;
 
     /// <summary>
     /// The obsolete IDENTIFICATION DIVISION "comment-entry" paragraphs (ISO 1989:1985 §III; obsolete,
@@ -79,8 +75,9 @@ public static class LogicalLineConverter
     /// <param name="initialFixed">The format the text starts in: for a compilation group, its
     /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2); for
     /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3). Null detects it
-    /// (<see cref="IsFixedForm"/>), the documented <see cref="InitialReferenceFormat.Auto"/> extension, and the library
-    /// text of a COPY statement read in a detected-free text (<see cref="ReferenceFormatMap.LibraryTextDefaultAt"/>).</param>
+    /// (<see cref="ReferenceFormatDetector"/>), the documented <see cref="InitialReferenceFormat.Auto"/> extension, which
+    /// reads each library text too where its COPY statement's format was itself detected
+    /// (<see cref="ReferenceFormatMap.LibraryTextFormatAt"/>).</param>
     /// <param name="formats">The reference format each physical line was read in.</param>
     /// <param name="ccvsIndicators">Honor the NIST CCVS column-7 conventions (S/Y debugging lines, P/J/H/E/U excluded
     /// alternates, any other letter a primary-configuration line), the <c>--nist</c> dialect only;
@@ -103,20 +100,26 @@ public static class LogicalLineConverter
     /// word (<see cref="IsCommentEntryParagraph"/>); null for source text and for library text copied unchanged.</param>
     /// <param name="recordsDiscarded">Whether to record the comments and comment-entries the conversion discards, which a
     /// source listing prints.</param>
+    /// <param name="undetectedFixed">The format a detected text takes when its lines read the same in both formats: fixed
+    /// form for a compilation group (§2023:7.3.24.3 GR2), the COPY statement's for library text.</param>
     public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
         bool? initialFixed, out ReferenceFormatMap formats, bool ccvsIndicators = false,
         IReadOnlyList<DirectiveStackOp>? implicitOps = null, bool? startsInIdentificationDivision = true,
         CommentEntryPins? pins = null, int inclusion = CommentEntryPins.SourceText, Func<string, string>? paragraphWordAsReplaced = null,
-        bool recordsDiscarded = false, SavedFormatFlow? savedFormats = null)
+        bool recordsDiscarded = false, SavedFormatFlow? savedFormats = null, bool undetectedFixed = true)
     {
         // The line-entry stage: every line below is read from here, terminators, tabs and (under
         // --nist) archive markers are settled, so no consumer splits, trims or expands anything itself.
         var lines = PhysicalLines.Read(sourceText, ccvsIndicators).Lines;
 
         // The initial format: the one the caller selected (fixed form by default, §2023:7.3.24.3 GR2) or inherited from the
-        // COPY statement (§2023:7.3.24.3 GR3), or, only under the documented Auto extension, the one IsFixedForm detects in the text
-        // before the first line that could be a >>SOURCE directive in either reading.
-        bool firstFixed = initialFixed ?? IsFixedForm(lines[..FirstSourceDirectiveCandidate(lines)]);
+        // COPY statement (§2023:7.3.24.3 GR3), or, only under the documented Auto extension, the one the detector finds in the
+        // lines through the first that could be a >>SOURCE directive in either reading. A text that reads the same in both
+        // formats takes the caller's fallback: fixed form (§2023:7.3.24.3 GR2), or the COPY statement's.
+        ReferenceFormatEvidence? detection = initialFixed is null
+            ? ReferenceFormatDetector.Examine(LinesBeforeTheFirstSourceDirective(lines))
+            : null;
+        bool firstFixed = initialFixed ?? detection?.Verdict ?? undetectedFixed;
         var (segments, directiveLines, saved) = FormatSegments(lines, firstFixed, gates, sourcePath, implicitOps ?? [],
             savedFormats ?? SavedFormatFlow.None, inclusion);
         // What each physical line is, recorded where the conversion decides it; where it discards a line's text as a
@@ -129,7 +132,7 @@ public static class LogicalLineConverter
             bool? inIdentificationDivision = startsInIdentificationDivision;
             var (wl, wo) = ConvertSegment(lines, firstFixed, gates, sourcePath, ccvsIndicators, pins, inclusion, gatesLineLength: true, paragraphWordAsReplaced, kinds, ref inIdentificationDivision);
             formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null, [], directiveLines, lines, kinds.Kinds,
-                kinds.Discarded, saved);
+                kinds.Discarded, saved, detection);
             return Mapped(wl, wo, sourcePath);
         }
 
@@ -169,7 +172,7 @@ public static class LogicalLineConverter
             }
         }
         formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null,
-            segments.Select(s => (s.Index + 2, s.Fixed)), directiveLines, lines, kinds.Kinds, kinds.Discarded, saved);
+            segments.Select(s => (s.Index + 2, s.Fixed)), directiveLines, lines, kinds.Kinds, kinds.Discarded, saved, detection);
         return Mapped(outLines, outOrigins, sourcePath);
     }
 
@@ -315,17 +318,17 @@ public static class LogicalLineConverter
         return line.Columns is null ? expanded : line.Columns.ToPhysical(expanded);
     }
 
-    /// <summary>For the <see cref="InitialReferenceFormat.Auto"/> detector only: the index of the first line that is a
-    /// &gt;&gt;SOURCE directive in either reading (the format is not known yet, it is what is being detected), or
-    /// the line count. The detector classifies the text before it.</summary>
-    private static int FirstSourceDirectiveCandidate(ReadOnlySpan<PhysicalLine> lines)
+    /// <summary>For the <see cref="ReferenceFormatDetector"/> only: the lines it reads, the text through the first line
+    /// that is a &gt;&gt;SOURCE directive in either reading (the format is not known yet, it is what is being detected), or
+    /// all of them. The directive's own line is evidence too: written from column 1 it is no fixed-form line.</summary>
+    private static ReadOnlySpan<PhysicalLine> LinesBeforeTheFirstSourceDirective(ReadOnlySpan<PhysicalLine> lines)
     {
         for (int i = 0; i < lines.Length; i++)
             foreach (bool fixedForm in (ReadOnlySpan<bool>)[true, false])
                 if (DirectiveText(lines[i].Text, fixedForm) is { } text
                     && CompilerDirectiveLine.TryParse(text, SourceFormatWord, out _))
-                    return i;
-        return lines.Length;
+                    return lines[..(i + 1)];
+        return lines;
     }
 
     /// <summary>Assemble output lines and their origins into a <see cref="MappedText"/> of <paramref name="file"/>.</summary>
@@ -334,99 +337,6 @@ public static class LogicalLineConverter
         var origins = new LineOrigin[outLines.Count == 0 ? 1 : outLines.Count];
         for (int i = 0; i < origins.Length; i++) origins[i] = i < outOrigins.Count ? outOrigins[i] : new LineOrigin(new SourceOrigin(file, 1));
         return new MappedText(string.Join('\n', outLines), origins);
-    }
-
-    /// <summary>
-    /// The <see cref="InitialReferenceFormat.Auto"/> extension's detector, never the default (it reads
-    /// conforming fixed-form source with a non-numeric or blank sequence area and text past margin R as free form).
-    /// Heuristic detection of fixed-form. Text is taken as fixed form when more than
-    /// <see cref="FixedFormThresholdPercent"/> percent of its non-blank lines have a fixed indicator in column 7
-    /// (space, *, /, D or -) after a sequence area of digits or spaces, and either some such line has a digit in
-    /// columns 1-6, or some has a non-space indicator and no line runs past margin R.
-    /// </summary>
-    public static bool IsFixedForm(ReadOnlySpan<PhysicalLine> lines)
-    {
-        // NOTE: do not treat the presence of a *> floating comment (COBOL-2002, ISO §2023:6.2.3) as proof of
-        // free-form. *> is legal in both fixed and free reference format; a file with a genuine fixed-format
-        // column structure (numeric sequence area + consistent column-7 indicators) is fixed-format that merely
-        // uses inline comments, and must still be column-normalized. Classification is therefore driven purely
-        // by the structural heuristic below; the fixed-form converter strips any inline *> from the source area.
-        int fixedIndicators = 0;
-        int totalLines = 0;
-        bool hasNumericSequence = false;
-        bool hasFixedIndicatorGlyph = false;
-        bool hasContentPastSourceArea = false;
-
-        foreach (var physical in lines)
-        {
-            string line = physical.Text;
-            if (CobolSpace.IsBlank(line)) continue;
-            totalLines++;
-
-            // A detection heuristic, not a spec rule: do not restate it as one.
-            // ISO §2023:6.3.1: "The rightmost character position of the program-text area is a fixed position
-            // defined by the IMPLEMENTOR" (margin R). The standard does not mandate column 72, and characters
-            // beyond margin R are not an error: they are simply outside the program-text area (§2023:6.3.4;
-            // comment-text likewise runs only "up to margin R"). ISO 2023 has no "identification area"; that
-            // was a COBOL-85 card-image convention.
-            // What this flag captures: our margin R is column 72 (Annex A item 158, a required documented
-            // item, recorded in docs/conformance/7). Source with real text past column 72 is therefore
-            // source we would truncate if we treated it as fixed, so (absent a numeric sequence area proving
-            // card-image origin) it is far likelier to be free-form. NIST/CCVS fills 73-80 with its member tag
-            // ("IX2164.2") and is fixed-form, which is why a numeric sequence area overrides this signal.
-            var fixedLine = new FixedFormLine(line);
-            if (!CobolSpace.IsBlank(fixedLine.BeyondMarginR))
-                hasContentPastSourceArea = true;
-
-            if (fixedLine.HasIndicator)
-            {
-                int indicator = fixedLine.Indicator.Value;
-                if (indicator is ' ' or '*' or '/' or 'D' or 'd' or FixedFormLine.ContinuationIndicator)
-                {
-                    bool seqOk = true;
-                    foreach (var c in fixedLine.SequenceArea.EnumerateRunes())
-                    {
-                        if (!Rune.IsDigit(c) && c.Value != ' ')
-                        {
-                            seqOk = false;
-                            break;
-                        }
-                    }
-                    if (seqOk)
-                    {
-                        fixedIndicators++;
-                        foreach (var c in fixedLine.SequenceArea.EnumerateRunes())
-                        {
-                            if (Rune.IsDigit(c))
-                            {
-                                hasNumericSequence = true;
-                                break;
-                            }
-                        }
-                        // A non-space indicator in column 7 is independent positive evidence of fixed format.
-                        // The sequence area is OPTIONAL (ISO §2023:6.2.1, it "may be used to label a source line"),
-                        // so a great deal of real-world COBOL leaves columns 1-6 blank and is still fixed-form.
-                        // Requiring a numeric sequence area would misclassify every such file as FREE-form, where a
-                        // '*' in column 7 is a stray token, not a comment indicator, so an ordinary
-                        // comment line would become a syntax error. NIST/CCVS programs always
-                        // fill the sequence area; real-world files often do not.
-                        if (indicator is not ' ') hasFixedIndicatorGlyph = true;
-                    }
-                }
-            }
-        }
-
-        // Either signal suffices: a numeric sequence area, or a real column-7 indicator glyph. Both are
-        // gated behind the same structural ratio (columns 1-6 digits-or-blank and a valid indicator on most
-        // lines), which is what keeps genuinely free-form source (whose code starts at column 1, so columns
-        // 1-6 hold letters and seqOk fails) from being dragged into the fixed branch.
-        // A numeric sequence area is decisive on its own (the NIST/CCVS shape).
-        // Failing that, a real column-7 indicator glyph means fixed-form only if nothing runs past column 72:
-        // free-form source is not column-bounded, so text in 73+ is proof the file is not fixed. Without this
-        // veto free-form programs would be taken as fixed, and truncation at column 72 would silently cut their code.
-        bool fixedShape = hasNumericSequence || (hasFixedIndicatorGlyph && !hasContentPastSourceArea);
-        return totalLines > 0 && fixedShape &&
-               fixedIndicators * 100 / totalLines > FixedFormThresholdPercent;
     }
 
     /// <summary>Convert one text, or one SOURCE FORMAT segment of it, in its reference format: the fixed-form or the
