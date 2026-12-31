@@ -98,7 +98,7 @@ internal sealed class SourceElementScopes
         if (CensusOf(site) is not { } elementWords) return false;
         if (elementWords.Record(name, kind, _edition.Edition) is not { } first) return true;
         using (_edition.At(written ?? site as Antlr4.Runtime.ParserRuleContext))   // at the word, where the caller holds it
-            _edition.Error(UserWordCensus.Conflict(name, first, kind, _edition.Edition));
+            UserWordCensus.Report(_edition, name, first, kind);
         return true;
     }
 

@@ -21,7 +21,7 @@ public static class CompilerDriver
     /// <param name="NistTestName">When set, enables NIST CCVS placeholder preprocessing for that test.</param>
     /// <param name="Edition">The validated edition the compilation targets, with its strict/permissive severity axis
     /// (<see cref="Editions.EditionInfo"/>). Required: the driver has no default edition of its own. The
-    /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool)"/> from <c>--std</c> (defaulting to
+    /// command line builds it with <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> from <c>--std</c> (defaulting to
     /// <see cref="Editions.EditionInfo.Latest"/>) and
     /// <c>--permissive</c>. A year outside <see cref="Editions.EditionInfo.All"/> is unrepresentable (the type's one constructor
     /// is behind <c>Of</c>), and a <c>default(EditionInfo)</c> is refused when the options are made. Permissive accepts constructs the targeted edition removed, emitting a warning and the
@@ -36,9 +36,8 @@ public static class CompilerDriver
     /// <param name="SignEncoding">The DISPLAY over-punch convention for a signed item whose sign is not written
     /// SEPARATE CHARACTER (CLI <c>--sign-encoding</c>). ISO §2023:13.18.52.4
     /// GR4 leaves the representation to the implementor and GR5 b) the valid-sign set, Annex A.1 items 177 and
-    /// 178. Both conventions are offered behind one option, defaulting to
-    /// <see cref="Runtime.Values.Numeric.SignEncoding.Ibm"/> (IBM / Micro Focus compatibility). Orthogonal to
-    /// <paramref name="Edition"/>: every edition grants the same latitude.</param>
+    /// 178. Both conventions are offered behind one option; null is its default, which <see cref="Options.SignEncodingInForce"/> answers. Orthogonal to
+    /// the year of <paramref name="Edition"/>: every edition grants the same latitude.</param>
     /// <param name="SourceFormat">The reference format the compilation group starts in (CLI <c>--source-format</c>):
     /// fixed form, ISO §2023:7.3.24.3 GR2's default, unless free form or the documented auto-detection
     /// extension is selected (§2023:4.2.10 GR3, docs/conformance DOC-A.1-158).</param>
@@ -111,7 +110,7 @@ public static class CompilerDriver
         string? NistTestName = null,
         IReadOnlyList<string>? CopyPaths = null,
         bool CheckOnly = false,
-        SignEncoding SignEncoding = SignEncoding.Ibm,
+        SignEncoding? SignEncoding = null,
         Frontend.Preprocessor.InitialReferenceFormat SourceFormat = Frontend.Preprocessor.InitialReferenceFormat.Fixed,
         bool FlagExtensions = false,
         Binding.Model.NumericDisplayForm NumericDisplay = Binding.Model.NumericDisplayForm.Decimal,
@@ -136,10 +135,10 @@ public static class CompilerDriver
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
-        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool)"/> re-reads its year.</summary>
+        /// compilation reads it, since <see cref="Editions.EditionInfo.Of(int, bool, Editions.CompatibilityMode)"/> re-reads its year.</summary>
         public Editions.EditionInfo Edition { get; init => field = Named(value); } = Named(Edition);
 
-        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive);
+        private static Editions.EditionInfo Named(Editions.EditionInfo edition) => Editions.EditionInfo.Of(edition.Year, edition.Permissive, edition.Compatibility);
 
         /// <summary>The identity this compilation's one class or interface publishes as an expansion of a parameterized definition: set by
         /// the compilation of an expansion's own assembly (<see cref="ExpansionAssemblies"/>), whose source
@@ -157,6 +156,12 @@ public static class CompilerDriver
 
         // The members below are methods, not properties: they are derived from the options, never options themselves, and every
         // public property of this record is an input the compiled-program cache keys on and CompileStateDriftTests classifies.
+
+        /// <summary>The over-punch convention of this compilation: the one <see cref="SignEncoding"/> asks for, else
+        /// <see cref="Runtime.Values.Numeric.SignEncoding.Ibm"/> (IBM and Micro Focus store a sign so), and
+        /// <see cref="Runtime.Values.Numeric.SignEncoding.Ascii"/> in the GnuCOBOL compatibility mode, whose programs come with data files that GnuCOBOL wrote.</summary>
+        public SignEncoding SignEncodingInForce() => SignEncoding
+            ?? (Edition.Compatibility == Editions.CompatibilityMode.GnuCobol ? Runtime.Values.Numeric.SignEncoding.Ascii : Runtime.Values.Numeric.SignEncoding.Ibm);
 
         /// <summary>The assembly this compilation writes: <see cref="OutputPath"/>, else the source path with a <c>.dll</c>
         /// extension.</summary>
@@ -497,7 +502,7 @@ public static class CompilerDriver
                 // The compilation's over-punch convention travels to the emitter on the same
                 // per-compilation object the edition does (DataBinder.Edition → EmitContext.SignEncoding), so every
                 // NumProfile and every signed class condition this compile emits states one convention.
-                SignEncoding = options.SignEncoding,
+                SignEncoding = options.SignEncodingInForce(),
                 // The form DISPLAY gives a numeric operand rides the same per-compilation object, and is
                 // read by the DISPLAY emitter alone (EmitContext.NumericDisplay).
                 NumericDisplay = options.NumericDisplay,

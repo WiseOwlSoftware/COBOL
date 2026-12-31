@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -70,6 +71,19 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 /// </summary>
 internal static class ProcedureHeaderBinder
 {
+    /// <summary>Whether the header of the source element that <paramref name="linkageEntry"/> is written in names <paramref name="name"/>, in its USING phrase or its
+    /// RETURNING phrase: asked of the parse tree, for a rule about the entry that is judged before the header is bound.</summary>
+    internal static bool HeaderNames(Core.DataDescriptionEntryContext linkageEntry, string name)
+    {
+        Antlr4.Runtime.RuleContext? at = linkageEntry;
+        while (at is not null and not Core.DataDivisionContext) at = at.Parent;
+        if ((at?.Parent as Antlr4.Runtime.ParserRuleContext)?.GetRuleContext<Core.ProcedureDivisionContext>(0) is not { } division) return false;
+        return (division.usingClause()?.usingParameter() ?? [])
+            .Select(static p => p.usingByValue()?.dataReference() ?? p.usingByReference()?.dataReference() ?? p.dataReference())
+            .Append(division.returningClause()?.dataReference())
+            .Any(operand => operand is not null && NameKeys.Key(operand.GetText()) == NameKeys.Key(name));
+    }
+
     /// <summary>Bind the USING and RETURNING phrases of <paramref name="pd"/> against the element's
     /// <paramref name="linkageRoots"/>. <paramref name="sharedNames"/> is asked only when the header has formals (
     /// the scan of the element's operands is wasted on a header with none). <paramref name="header"/> is the one screen of the
@@ -173,8 +187,11 @@ internal static class ProcedureHeaderBinder
                 edition.Error(DiagnosticArms.AnyLengthPlacement.SubjectAnyLengthClauseElementaryEntry, where);
             else if (owner == ProcedureHeaderOwner.ClassData)
                 edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMaySpecifiedOnlyLinkage, where);
-            else if (owner == ProcedureHeaderOwner.OutermostProgram)
-                edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecified, where);
+            else if (owner == ProcedureHeaderOwner.OutermostProgram
+                && !edition.Relaxed(RelaxedRules.AnyLengthInOutermostProgram, DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecified.With(where)))
+            {
+                // Reported. Where the mode accepts it, the item is judged below as a contained program's is.
+            }
             else if (owner == ProcedureHeaderOwner.PropertyMethod)
                 edition.Error(DiagnosticArms.AnyLengthPlacement.AnyLengthClauseMayNotSpecifiedProperty, where);
             else

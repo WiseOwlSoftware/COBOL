@@ -74,6 +74,7 @@ The options you will use most:
 |---|---|
 | `--run` | runs the program after a successful compile |
 | `--std 85`, `2002`, `2014` or `2023` | selects the edition (default 2023); a construct newer than the edition is rejected, and so is one the edition removed |
+| `--compat gnucobol` | accepts programs written for GnuCOBOL where they break a rule of the standard that GnuCOBOL does not enforce, with a warning at each place |
 | `--permissive` | accepts a construct the targeted edition removed, with a warning in place of the rejection, for migration work; a construct newer than the edition is still rejected |
 | `--source-format fixed`, `free` or `auto` | the reference format the source starts in (default fixed) |
 | `--copy DIR` | a COPY library directory; repeat it for several |

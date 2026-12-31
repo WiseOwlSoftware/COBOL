@@ -42,7 +42,7 @@ public sealed class TextStages(FrontendOptions options)
             var trace = options.RecordsListing ? new TextStageTrace() : TextStageTrace.None;
             // One reference-format diagnostics per run: the main source and every copybook report through it, so a
             // once-per-compilation gate (the obsolete column-7 hyphen) fires once however many files use it.
-            var referenceFormatGates = new ReferenceFormatDiagnostics(options.Edition.Year, options.Edition.Permissive, passDiagnostics);
+            var referenceFormatGates = new ReferenceFormatDiagnostics(options.Edition.Year, options.Edition.Permissive, passDiagnostics, options.Edition.Compatibility);
             var (normalized, referenceFormats) = Normalize(raw, sourcePath, referenceFormatGates, formatOps, pins, savedFormats);
             var (processed, directives, encounters, formats, programText, copyNames, foundFormats) =
                 Preprocess(normalized, referenceFormats, sourcePath, passDiagnostics, referenceFormatGates, implicitOps, formatOps, pins, savedFormats, trace);

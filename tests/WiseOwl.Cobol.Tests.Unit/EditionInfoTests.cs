@@ -47,20 +47,19 @@ public sealed class EditionInfoTests
         Assert.Throws<InvalidOperationException>(() => none.HasClassNational);
         Assert.Throws<InvalidOperationException>(() => none.MaxDigits);
         Assert.Throws<InvalidOperationException>(() => none.Cite("§1985:X.5.4.3 SR2", "§2023:14.9.14.3 SR2", y2002: "§2002:14.8.13.2 SR2", y2014: "§2014:14.9.13.2 SR2"));
-        Assert.Equal("EditionInfo { Year = 0, Permissive = False }", none.ToString());
+        Assert.Equal("EditionInfo { Year = 0, Permissive = False, Compatibility = None }", none.ToString());
     }
 
     /// <summary>the one constructor is private, so the only way to an edition value is <see cref="EditionInfo.Of"/>
-    /// (or <see cref="EditionInfo.Latest"/>), and a <c>with</c> expression can flip the permissive axis but not the year.</summary>
+    /// (or <see cref="EditionInfo.Latest"/>), and no <c>with</c> expression changes one: a compatibility mode without the permissive axis it
+    /// includes would be a value no command line can ask for.</summary>
     [Fact]
-    public void TheYearIsSetOnlyThroughOf()
+    public void AnEditionIsMadeOnlyThroughOf()
     {
         var type = typeof(EditionInfo);
         Assert.Empty(type.GetConstructors());   // no public constructor: new EditionInfo(1999) does not compile
-        Assert.Null(type.GetProperty(nameof(EditionInfo.Year))!.SetMethod);   // nor does `with { Year = 1999 }`
-        var permissive = EditionInfo.Of(2014) with { Permissive = true };
-        Assert.Equal(2014, permissive.Year);
-        Assert.True(permissive.Permissive);
+        Assert.All(type.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance), p => Assert.Null(p.SetMethod));   // nor does `with { Year = 1999 }`
+        Assert.True(EditionInfo.Of(2014, permissive: false, CompatibilityMode.GnuCobol).Permissive);
     }
 
     [Fact]

@@ -770,6 +770,17 @@ public static partial class DiagnosticCatalog
         "ISO §2023:5.2.1",
         Rule1985: "§1985:IV.2.1");
 
+    /// <summary>COBOL3147: a form of <see cref="RelaxedRules"/> that the grammar does not read and <c>RelaxedTextReading</c> turns into the standard's.
+    /// A rule the compiler checks after the parse keeps the code of its refusal in the mode, as a warning; these have a code of their own, because
+    /// without the mode the parser says what it expected there.</summary>
+    public static readonly DiagnosticDescriptor RelaxedSourceForm = new(
+        "COBOL3147", "relaxed-source-form", DiagnosticSeverity.Warning,
+        "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message "
+        + "names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement "
+        + "lists the forms (section 3.14).",
+        "ISO §2023:4.2.2",
+        No1985Rule: No1985Warning);
+
     /// <summary>COBOL3407: an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph has a separator period its general format does not
     /// print, either one that splits the paragraph between two entries or one that closes no entry.
     /// <c>ClosedFormatPass</c> reports it, reading the paragraph's sentences through <c>ParagraphPeriods</c>.</summary>

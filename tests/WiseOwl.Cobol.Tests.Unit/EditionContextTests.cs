@@ -106,7 +106,7 @@ public sealed class EditionContextTests
             foreach (bool permissive in new[] { false, true })
             {
                 var r = CompilerDriver.Compile(new CompilerDriver.Options(
-                    src, EditionInfo.Latest with { Permissive = permissive }, Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+                    src, EditionInfo.Of(EditionInfo.Latest.Year, permissive), Path.Combine(dir, "clean.dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
                 Assert.True(r.Success, string.Join("\n", r.Diagnostics.Errors()));
                 Assert.Empty(r.Diagnostics);
             }

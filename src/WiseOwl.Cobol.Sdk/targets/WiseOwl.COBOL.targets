@@ -20,6 +20,7 @@
   <ItemGroup>
     <_CobolOption Include="--std" Kind="Value" Value="$(CobolStd)" />
     <_CobolOption Include="--permissive" Kind="Flag" Value="$(CobolPermissive)" />
+    <_CobolOption Include="--compat" Kind="Value" Value="$(CobolCompat)" />
     <_CobolOption Include="--copy" Kind="List" Value="$(CobolCopy)" />
     <_CobolOption Include="--source-format" Kind="Value" Value="$(CobolSourceFormat)" />
     <_CobolOption Include="--sign-encoding" Kind="Value" Value="$(CobolSignEncoding)" />

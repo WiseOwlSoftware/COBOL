@@ -46,11 +46,25 @@ internal sealed class UserWordCensus
 
     /// <summary>The one wording of a §2023:8.3.2.2 conflict (COBOL2692), for the declaration funnel and the method
     /// reference record alike: <paramref name="first"/> is the type the word was first recorded as.</summary>
-    public static DiagnosticMessage Conflict(string word, UserWordKind first, UserWordKind second, EditionInfo edition) =>
+    private static DiagnosticMessage Conflict(string word, UserWordKind first, UserWordKind second, EditionInfo edition) =>
         (UserWordKinds.IsCopyName(first) || UserWordKinds.IsCopyName(second)
         ? DiagnosticArms.UserWordTypeConflict.AllUserDefinedWordsExceptSegment
         : DiagnosticArms.UserWordTypeConflict.NamesTwoTypesUserDefinedWord).With(word,
         first.Spelling(edition), second.Spelling(edition));
+
+    /// <summary>Report the conflict: an error, or where one of the two types is the program-name and the compatibility mode accepts that, a
+    /// warning. The program-name is no operand of a statement, so the two never meet where a reference is resolved.</summary>
+    public static void Report(EditionContext edition, string word, UserWordKind first, UserWordKind second)
+    {
+        var refusal = Conflict(word, first, second, edition.Edition);
+        if (first == UserWordKind.ProgramName && NamesAnItemOrAProcedure(second) || second == UserWordKind.ProgramName && NamesAnItemOrAProcedure(first))
+            edition.Relaxed(RelaxedRules.ProgramNameReused, refusal);
+        else
+            edition.Error(refusal);
+
+        static bool NamesAnItemOrAProcedure(UserWordKind kind) => kind is UserWordKind.DataName or UserWordKind.RecordName or UserWordKind.ConditionName
+            or UserWordKind.IndexName or UserWordKind.FileName or UserWordKind.ParagraphName or UserWordKind.SectionName;
+    }
 
     private readonly HashSet<(CobolName Word, UserWordKind Kind)> _sharedName = [];
 

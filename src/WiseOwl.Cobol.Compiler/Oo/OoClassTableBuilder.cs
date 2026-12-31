@@ -472,7 +472,7 @@ internal static class OoClassTableBuilder
             using var atClause = edition.At(clause);
             var state = definition.State;
             var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
-            var recorded = wordsMap is null ? null : FragmentParse.ParseUnit(definition.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
+            var recorded = wordsMap is null ? null : FragmentParse.ParseUnit(definition.Source, state.Target, wordsMap);
             // The text is another group's, recorded as one line, which this compilation never read as a file: as an expansion of a skeleton
             // read from the repository is (OoExpansion), it is bound at the line of the INHERITS clause that asks for the copy, the line
             // every directive fold of the group reads it at, and every diagnostic about it is reported there, naming the copy.

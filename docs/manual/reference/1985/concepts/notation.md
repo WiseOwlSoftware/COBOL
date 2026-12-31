@@ -93,6 +93,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CE1** (determination): where a FREE-form comment-entry ends
 - **D-F2-85** (determination): the ISO/IEC 1989:2002 Annex F.2 relaxations decide the COBOL-85 edge
+- **comment-entry-header-without-period** (COBOL-85 statement): [§1985:IV.2.1.6](../../../../standard/1985/section-iv/#iv-2-1-6)
 - **DRV-1985-GR-IV.1-p1** (signed derivation): informative
 - **DRV-1985-GR-IV.2.1.5-p1** (signed derivation): informative
 - **DRV-1985-GR-IV.3.1-p1** (signed derivation): informative

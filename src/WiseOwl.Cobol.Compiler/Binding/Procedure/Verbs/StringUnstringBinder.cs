@@ -59,8 +59,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
             if (Sr1Offence(values[i], ctx.Edition.Edition) is { } sendOffence)
                 return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].sendingOperand())}'", sendOffence);
             if (Sr8Offence(values[i], ctx.Edition.Edition) is { } sendSr8)
-                return Reject(DiagnosticArms.StringUnstringOperandRule.StringSendingOperand.With(WrittenSource.Of(phrases[i].sendingOperand()),
-                    sendSr8));
+            {
+                var refusal = DiagnosticArms.StringUnstringOperandRule.StringSendingOperand.With(WrittenSource.Of(phrases[i].sendingOperand()), sendSr8);
+                if (values[i] is BoundFieldOperand { Place.Item.OperandPic.HasPScaling: true }) return Reject(refusal);
+                if (!ctx.Edition.Relaxed(RelaxedRules.StringSendsFraction, refusal)) return BoundRejected.Reported(ctx.Edition);
+            }
             if (values[i] is BoundFieldOperand { Place: var sendPlace } && IsVariableLengthGroup(sendPlace))
                 return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier1NotSpecifyVariableLength.With(WrittenSource.Of(phrases[i].sendingOperand())));
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
@@ -120,8 +123,8 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         string intoText = WrittenSource.Of(st.stringIntoPhrase().receivingIdentifier());
         // §2023:14.9.43.3 SR4-SR6, SR11: bind-time rejections (each is refused at bind, not by a run-time loud stage on illegal
         // source: a statement that compiles clean would die when control reaches it).
-        if (into is RefModPlace)
-            return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier3NotReferenceModified.With(intoText));
+        if (into is RefModPlace && !ctx.Edition.Relaxed(RelaxedRules.StringIntoPart, DiagnosticArms.StringUnstringOperandRule.Identifier3NotReferenceModified.With(intoText)))
+            return BoundRejected.Reported(ctx.Edition);
         if (into.Item.Pic is { } intoPic && ItemCategory.IsEditedCategory(intoPic))
             // SR5 excludes ANY edited item, so it asks the one reader of Table 2's three edited categories:
             // a private copy at this site would cover only the numeric-edited and alphanumeric-edited forms.
@@ -234,8 +237,11 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         // boolean item is not a permitted sender. The screen reads the category off whichever shape arrived: a
         // field's PICTURE, or an intrinsic's §2023:15.2 result category.
         if (UnstringSenderCategory(source) is { } badCat)
-            return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringSenderCategoryIdentifier1Reference.With(senderText, badCat,
-                UnstringCategories));
+        {
+            var offence = DiagnosticArms.StringUnstringOperandRule.UnstringSenderCategoryIdentifier1Reference.With(senderText, badCat, UnstringCategories);
+            if (source is not BoundFieldOperand { Place.Item.OperandPic.Category: PicCategory.NumericEdited }) return Reject(offence);
+            if (!ctx.Edition.Relaxed(RelaxedRules.UnstringEditedItem, offence)) return BoundRejected.Reported(ctx.Edition);
+        }
         if (source is BoundFieldOperand { Place: var sentPlace } && IsVariableLengthGroup(sentPlace))
             return Reject(DiagnosticArms.StringUnstringOperandRule.UnstringSenderNotReferenceVariableLength.With(senderText));
 

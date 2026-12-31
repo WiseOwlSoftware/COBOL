@@ -58,6 +58,9 @@ internal sealed record FileControlKeyRule(
     /// arm it restates.</summary>
     public string? Supersedes { get; init; }
 
+    /// <summary>The relaxed rule that accepts what this row refuses, null for a row every mode enforces.</summary>
+    public RelaxedRule? Relaxed { get; init; }
+
     /// <summary>The descriptor <see cref="FileControlKeyScreen.Screen"/> reports this row under.</summary>
     public DiagnosticDescriptor Diagnostic => Code ?? DiagnosticCatalog.FileKeyClauseRule;
 

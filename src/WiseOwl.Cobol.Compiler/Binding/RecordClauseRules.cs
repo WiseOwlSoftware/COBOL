@@ -78,6 +78,12 @@ internal sealed record RecordClauseRule(
     Func<RecordClauseFacts, RecordClauseSubject, bool> Violated,
     Func<FileModel, RecordClauseFacts, RecordClauseSubject, EditionContext, string, DiagnosticMessage> Message)
 {
+    /// <summary>The relaxed rule a compatibility mode does not enforce, where the row is one; otherwise null.</summary>
+    internal RelaxedRule? Relaxed { get; init; }
+
+    /// <summary>Which of the row's violations <see cref="Relaxed"/> describes; null where it describes them all.</summary>
+    internal Func<RecordClauseSubject, bool>? RelaxedWhen { get; init; }
+
     /// <summary>The COBOL-85 rule this row is, where §1985:VII.3.8.3 prints one: the same obligation under
     /// the 1985 numbering and wording, so a refusal at <c>--std 85</c> cites the rule that edition's text carries rather than the
     /// 2023 clause. Null for a rule 1985 does not print (<see cref="Since"/> above 85). <c>RecordClauseRuleDriftTests</c>
@@ -186,7 +192,7 @@ internal static class RecordClauseRules
             (c, s) => c.Upper is { } n && s.MaxBytes > n,
             (f, c, s, ed, rule) => DiagnosticArms.RecordClauseDescriptionSize.DescribesRecordClauseStatesNoRecord.With(f.EntryFace,
         f.DisplayName, s.Face, s.SizeFace, c.UpperName, c.Upper, rule))
-            { Of1985 = new("VII.3.8.3", 1, "No record description entry for the file may specify a number of character positions greater than integer-1") },
+            { Relaxed = RelaxedRules.RecordLargerThanRecordClause, Of1985 = new("VII.3.8.3", 1, "No record description entry for the file may specify a number of character positions greater than integer-1") },
 
         // ── FORMAT 2 (variable-length) ───────────────────────────────────────────────────────────────────────
         // SR5 first, so a program with both an inverted range and records outside it hears the clause's own
@@ -239,10 +245,11 @@ internal static class RecordClauseRules
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "elementary unsigned integer",
             RecordClauseFormat.Varying, RecordRuleSubject.DependingOperand, 85,
-            (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false } d && d.Pic is not ({ IsIntegerDescription: true, Signed: false }),
+            (_, s) => s.Depending is { IsElementary: true, IsUndescribed: false } d && d.Pic is not { IsIntegerDescription: true, Signed: false },
             (f, _, s, ed, rule) => DiagnosticArms.RecordDependingOperand.RecordClauseDependingNotUnsignedInteger.With(f.EntryFace,
         f.DisplayName, s.Depending?.DisplayName, rule))
-            { Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
+            // A compatibility mode takes an integer with a sign; an item that is no integer holds no length in any mode.
+            { Relaxed = RelaxedRules.SignedRecordDepending, RelaxedWhen = s => s.Depending?.Pic is { IsIntegerDescription: true }, Of1985 = new("VII.3.8.3", 4, "must describe an elementary unsigned integer") },
 
         new("SR-13.18.43.3-6", "13.18.43.3", "ISO §2023:13.18.43.3 SR6",
             "in the working-storage, local-storage, or linkage section",
@@ -305,7 +312,7 @@ internal static class RecordClauseRules
             if (!rule.AppliesAt(clause, edition, RecordRuleSubject.Clause)) continue;
             var subject = default(RecordClauseSubject);
             if (!rule.Violated(clause, subject)) continue;
-            edition.Error(rule.Render(file, clause, subject, edition));
+            Refuse(rule, subject);
             file.RecordClauseRefused = true;
         }
         ScreenFormat3Bounds1985(file, clause, edition);
@@ -318,7 +325,7 @@ internal static class RecordClauseRules
             foreach (var rule in Rules)
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.DependingOperand)) continue;
-                if (rule.Violated(clause, subject)) edition.Error(rule.Render(file, clause, subject, edition));
+                if (rule.Violated(clause, subject)) Refuse(rule, subject);
             }
         }
         if (file.RecordClauseRefused || !Rules.Any(r => r.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription))) return;
@@ -337,8 +344,12 @@ internal static class RecordClauseRules
             foreach (var rule in Rules)
             {
                 if (!rule.AppliesAt(clause, edition, RecordRuleSubject.RecordDescription)) continue;
-                if (rule.Violated(clause, subject)) edition.Error(rule.Render(file, clause, subject, edition));
+                if (!rule.Violated(clause, subject)) continue;
+                Refuse(rule, subject);
             }
         }
+
+        void Refuse(RecordClauseRule rule, RecordClauseSubject subject) =>
+            edition.Relaxed(rule.RelaxedWhen?.Invoke(subject) == false ? null : rule.Relaxed, rule.Render(file, clause, subject, edition));
     }
 }

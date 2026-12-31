@@ -206,9 +206,9 @@ public sealed class CliParserTests
     /// diagnostic. `ebcdic` is the value most likely to be tried (it is GnuCOBOL's spelling of the default
     /// convention), so it is the one asserted refused rather than a nonsense string.</summary>
     [Fact]
-    public void SignEncoding_BothValues_DefaultsToIbm_AndRejectsAnythingElse()
+    public void SignEncoding_BothValues_AbsentIsTheDriversDefault_AndRejectsAnythingElse()
     {
-        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm, Resolve("a.cob").SignEncoding);
+        Assert.Null(Resolve("a.cob").SignEncoding);
         Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm, Resolve("a.cob", "--sign-encoding", "ibm").SignEncoding);
         Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding=ascii").SignEncoding);
         Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding", "ASCII").SignEncoding);
@@ -216,6 +216,21 @@ public sealed class CliParserTests
             m => m.Contains("--sign-encoding must be one of"));
         // The option must not swallow a following flag, the defect the whole file exists for.
         Assert.NotEmpty(Errors("a.cob", "--sign-encoding", "--run"));
+    }
+
+    /// <summary><c>--compat</c> (§2023:4.2.2): the rules of the standard are enforced unless a mode is named, a mode includes
+    /// <c>--permissive</c>, the edition does not change it, and a name that is no mode is an argument error.</summary>
+    [Fact]
+    public void Compat_DefaultsToNone_SelectsGnuCobol_AndRejectsAnythingElse()
+    {
+        Assert.Equal(CompatibilityMode.None, Resolve("a.cob").Edition.Compatibility);
+        Assert.False(Resolve("a.cob", "--compat", "none").Edition.Permissive);
+        Assert.Equal(CompatibilityMode.None, Resolve("a.cob", "--permissive").Edition.Compatibility);
+        Assert.Equal(CompatibilityMode.GnuCobol, Resolve("a.cob", "--compat", "gnucobol").Edition.Compatibility);
+        Assert.True(Resolve("a.cob", "--compat=GnuCOBOL").Edition.Permissive);
+        Assert.Equal(85, Resolve("a.cob", "--compat", "gnucobol", "--std", "85").Edition.Year);
+        Assert.Contains(Errors("a.cob", "--compat", "ibm"), m => m.Contains("--compat must be one of none, gnucobol"));
+        Assert.NotEmpty(Errors("a.cob", "--compat", "--run"));
     }
 
     /// <summary>⛔ <c>--numeric-display</c> (owner decision PB3467) — the form DISPLAY gives a numeric

@@ -1,4 +1,5 @@
-- **D-CALLV — the USING phrase of a CALL that names no program prototype takes no vendor spelling, under `--permissive` either**. The general format prints `[ BY REFERENCE ] { identifier-2 } …` and `BY CONTENT { identifier-2 } …` and nothing else
+- **D-CALLV — the USING phrase of a CALL that names no program prototype takes no vendor spelling, under `--permissive` either**. `--compat gnucobol` accepts them with a warning, a literal, BY VALUE, OMITTED and a
+  function-identifier (section 3.14, `call-argument-literal`, `call-by-value`, `call-argument-omitted` and `call-argument-function`); this entry says what holds without it. The general format prints `[ BY REFERENCE ] { identifier-2 } …` and `BY CONTENT { identifier-2 } …` and nothing else
   (§2023:14.9.4.2 Format 1; Formats 1 and 2 of §2014:14.9.4.1 and §2002:14.8.4.1; both formats of §1985:X.5.2.2). BY VALUE, OMITTED, and a literal or
   expression argument, written after BY CONTENT or bare, belong to the program-prototype CALL (§2023:14.9.4.2 Format 2; Format 3 of §2014:14.9.4.1 and
   §2002:14.8.4.1). A CALL that names no prototype and writes one is refused, with the same error with and without `--permissive`: **COBOL9500** from 2002 on, and at

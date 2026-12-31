@@ -97,7 +97,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
             (_, op) => DiagnosticArms.FileKeyClauseRule.ReferenceDataItemCategoryAlphanumericCategory.With(op.ClauseFace, op.Written,
-        ItemCategory.Face(op.Item!, op.Edition), op.OperandFace)),
+        ItemCategory.Face(op.Item!, op.Edition), op.OperandFace))
+        { Relaxed = RelaxedRules.KeyCategory },
 
         // SR2's third obligation, its last sentence. Stated only of the SOURCE phrase's operands,
         // and the reason SR5's "Record-key-name-1 has the class and category of data-name-2" names one category.
@@ -178,7 +179,8 @@ internal static class FileControlKeyRules
             _ => true,
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumericOrNational(i, op.Edition),
             (_, op) => DiagnosticArms.FileKeyClauseRule.DefinedDataItemCategoryAlphanumericNational.With(op.ClauseFace, op.Written,
-        ItemCategory.Face(op.Item!, op.Edition), op.OperandFace)),
+        ItemCategory.Face(op.Item!, op.Edition), op.OperandFace))
+        { Relaxed = RelaxedRules.KeyCategory },
 
         // SR2's last sentence: the ALTERNATE RECORD KEY twin of the prime-key row above.
         new("SR-12.4.5.6.3-2", "12.4.5.6.3", "ISO §2023:12.4.5.6.3 SR2",
@@ -364,7 +366,7 @@ internal static class FileControlKeyRules
             (f, op) => DiagnosticArms.FileControlFormatOnSortMerge.FileDescribedSortMergeFileDescriptionEntryFile.With(f.DisplayName,
         SequentialFormatMarker(f)),
             DiagnosticCatalog.FileControlFormatOnSortMerge)
-        { Window = From2002 },
+        { Window = From2002, Relaxed = RelaxedRules.SequentialFormatOfSortFile },
 
         new("SR-12.4.5.2-11", "12.4.5.2", "ISO §2023:12.4.5.2 SR11",
             "Format 3 shall be specified only for a sequential file or a report file",
@@ -477,7 +479,7 @@ internal static class FileControlKeyRules
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => DiagnosticArms.FileKeyClauseRule.MustReferenceDataItemCategoryAlphanumeric.With(op.ClauseFace, op.Written,
         ItemCategory.Face(op.Item!, op.Edition), op.OperandFace))
-        { Supersedes = "SR-12.4.5.12.3-2" },
+        { Relaxed = RelaxedRules.KeyCategory, Supersedes = "SR-12.4.5.12.3-2" },
         new("1985-SR-IX.2.5.3-2", "IX.2.5.3", "ANSI §1985:IX.2.5.3 SR2",
             "alphanumeric within a record description entry associated with the file-name to which the ALTERNATE RECORD KEY clause is subordinate",
             FileKinds.Indexed, FileKeyRole.AlternateRecordKey,
@@ -494,7 +496,7 @@ internal static class FileControlKeyRules
             (_, op) => op.Item is { } i && !ItemCategory.IsAlphanumeric(i, op.Edition),
             (_, op) => DiagnosticArms.FileKeyClauseRule.MustDefinedDataItemCategoryAlphanumeric.With(op.ClauseFace, op.Written,
         ItemCategory.Face(op.Item!, op.Edition), op.OperandFace))
-        { Supersedes = "SR-12.4.5.6.3-2" },
+        { Relaxed = RelaxedRules.KeyCategory, Supersedes = "SR-12.4.5.6.3-2" },
 
         new("1985-SR-IX.2.7.3-3", "IX.2.7.3", "ANSI §1985:IX.2.7.3 SR3",
             "must not reference a group item that contains a variable occurrence data item",

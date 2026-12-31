@@ -137,14 +137,15 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// SR3; §2002:14.8.4.2 SR3 with the communication section) stands before the rule's BY REFERENCE sentence and has no condition, so it governs the BY
     /// CONTENT operand of that format, whose only operand is identifier-2 (the program-prototype format's BY CONTENT operand is identifier-4, which no
     /// section rule names). <c>--permissive</c> refuses it too (docs/conformance D-CALLV). <paramref name="kind"/> says what the operand references instead; null when it meets the rule. An object property is
-    /// "specified wherever a data item with that description would be valid" (§2023:8.4.3.9.3 SR5) and never comes here.</summary>
-    internal void ScreenNoSection(string? kind, Antlr4.Runtime.ParserRuleContext written)
+    /// "specified wherever a data item with that description would be valid" (§2023:8.4.3.9.3 SR5) and never comes here. <paramref name="relaxed"/> is the relaxed rule
+    /// that describes such an argument, or null.</summary>
+    internal void ScreenNoSection(string? kind, Antlr4.Runtime.ParserRuleContext written, RelaxedRule? relaxed = null)
     {
         if (kind is null) return;
         using var atOperand = ctx.Edition.At(written);
         var rule = StorageSectionRule.CallUsing(ctx.Edition.Edition);
-        ctx.Edition.Error(DiagnosticArms.CallOperandSection.CallUsingArgumentReferencesRequiresAddress, WrittenSource.Of(written), kind,
-            EditionInfo.Designated(rule.Clause), rule.Sections);
+        ctx.Edition.Relaxed(relaxed, DiagnosticArms.CallOperandSection.CallUsingArgumentReferencesRequiresAddress.With(WrittenSource.Of(written), kind,
+            EditionInfo.Designated(rule.Clause), rule.Sections));
     }
 
     /// <summary><see cref="ScreenNoSection"/> of an argument that is a function-identifier, an inline method invocation, an object-view
@@ -155,7 +156,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         switch (SoleOperand.OoIdentifier(expression))
         {
             case null:
-                ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), expression);
+                ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), expression, RelaxedRules.CallArgumentFunction);
                 break;
             case Core.InlineMethodInvocationContext:
                 ScreenNoSection("a temporary data item, the value the method returns", expression);
@@ -245,8 +246,11 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (docs/conformance D-RM1).
         // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
         if (p.DescribedItem is { IsAnyLength: true } && anyLengthBanned)
-            ctx.Edition.Error(DiagnosticArms.AnyLengthCallArgument.CallDescribedAnyLengthClause, role, name, formatTwo ? 18 : 11,
-                formatTwo ? 18 : 11);
+        {
+            var refusal = DiagnosticArms.AnyLengthCallArgument.CallDescribedAnyLengthClause.With(role, name, formatTwo ? 18 : 11, formatTwo ? 18 : 11);
+            if (formatTwo || isReturning) ctx.Edition.Error(refusal);
+            else ctx.Edition.Relaxed(RelaxedRules.AnyLengthArgument, refusal);
+        }
 
         // SR3 sentence 2: BY REFERENCE (specified or implied) shall not carry factory/instance object data.
         if (!isReturning && mode is CobolPassMode.Reference && ctx.Data.Oo.IsObjectData(item))

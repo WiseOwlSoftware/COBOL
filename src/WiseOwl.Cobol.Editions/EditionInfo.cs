@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Editions;
 
 /// <summary>
 /// The targeted ISO/IEC 1989 COBOL edition (85 / 2002 / 2014 / 2023, the CLI's <c>--std</c>) plus the
-/// strict/permissive severity axis (the CLI's <c>--permissive</c>). It is an immutable value and the single
+/// strict/permissive severity axis (the CLI's <c>--permissive</c>) and the compatibility mode (<c>--compat</c>). It is an immutable value and the single
 /// source of the dialect year for the parser base, the frontend and the compiler. It carries no diagnostics:
 /// reporting is the separate <see cref="IDiagnosticSink"/> channel.
 /// </summary>
@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Editions;
 /// <c>EditionInfo.Source.cs</c>, <c>EditionInfo.DataDivision.cs</c>, <c>EditionInfo.Files.cs</c> and <c>EditionInfo.Procedure.cs</c>; this
 /// file holds the value, its citations and the rules read by several areas.</para>
 /// <para>A year outside <see cref="All"/> is unrepresentable (an unknown year fails loudly). The one
-/// constructor is private, behind <see cref="Of(int, bool)"/>, which refuses any other year, and <see cref="Year"/> has no
+/// constructor is private, behind <see cref="Of(int, bool, CompatibilityMode)"/>, which refuses any other year, and <see cref="Year"/> has no
 /// setter, so neither <c>new EditionInfo(1999)</c> nor <c>edition with { Year = 1999 }</c> compiles. A value type still has
 /// its <c>default</c> (Year 0), for which no constructor runs: <see cref="Year"/> refuses it at the first read, so every
 /// question asked of it (<see cref="Cite"/>, each edition predicate) throws instead of answering for
@@ -29,10 +29,11 @@ public readonly partial record struct EditionInfo
     /// <summary>The year as <see cref="All"/> spells it, or 0 in a <c>default(EditionInfo)</c>, which <see cref="Year"/> refuses.</summary>
     private readonly int year;
 
-    private EditionInfo(int year, bool permissive)
+    private EditionInfo(int year, bool permissive, CompatibilityMode compatibility)
     {
         this.year = Validate(year);
-        Permissive = permissive;
+        Permissive = permissive || compatibility != CompatibilityMode.None;
+        Compatibility = compatibility;
     }
 
     /// <summary>The targeted edition's year: 85, 2002, 2014 or 2023 (<see cref="All"/>). Throws on a <c>default(EditionInfo)</c>,
@@ -43,21 +44,30 @@ public readonly partial record struct EditionInfo
 
     /// <summary>The strict/permissive severity axis (the CLI's <c>--permissive</c>): permissive accepts a construct the targeted
     /// edition removed, with a warning; strict refuses it.</summary>
-    public bool Permissive { get; init; }
+    public bool Permissive { get; }
+
+    /// <summary>The compatibility mode (the CLI's <c>--compat</c>). A mode includes <see cref="Permissive"/>: the compiler it stands for has the
+    /// elements a later edition removed. Beyond that it accepts, with a warning, what the rules of <see cref="RelaxedRules"/> refuse.</summary>
+    public CompatibilityMode Compatibility { get; }
+
+    /// <summary>Whether the compilation accepts what <paramref name="rule"/> describes, the question of a reader that must build the relaxed
+    /// reading. The warning goes with <see cref="EditionSeverityPolicy.For(RelaxedRule, EditionInfo)"/>.</summary>
+    public bool Relaxes(RelaxedRule rule) => Compatibility != CompatibilityMode.None && Compatibility == rule.Mode;
 
     /// <summary>The newest supported edition, the default target (<c>--std</c> defaults to COBOL-2023).</summary>
-    public static readonly EditionInfo Latest = new(2023, permissive: false);
+    public static readonly EditionInfo Latest = new(2023, permissive: false, CompatibilityMode.None);
 
     /// <summary>The one way to name an edition: a validated value. Throws when <paramref name="year"/> is not a known ISO
     /// edition (<see cref="All"/>).</summary>
-    public static EditionInfo Of(int year, bool permissive = false) => new(year, permissive);
+    public static EditionInfo Of(int year, bool permissive = false, CompatibilityMode compatibility = CompatibilityMode.None) =>
+        new(year, permissive, compatibility);
 
     /// <summary>The value as text, which never throws: a <c>default(EditionInfo)</c> prints its year 0 for a debugger or an
     /// assertion message to show (the record's generated printer would read <see cref="Year"/>, which refuses it).</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("CodeQuality", "IDE0051", Justification = "The record's generated ToString calls it: the analyzer does not see the synthesized caller.")]
     private bool PrintMembers(System.Text.StringBuilder builder)
     {
-        builder.Append("Year = ").Append(year).Append(", Permissive = ").Append(Permissive);
+        builder.Append("Year = ").Append(year).Append(", Permissive = ").Append(Permissive).Append(", Compatibility = ").Append(Compatibility);
         return true;
     }
 

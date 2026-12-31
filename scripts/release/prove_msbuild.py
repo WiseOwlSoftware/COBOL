@@ -232,7 +232,7 @@ def main_program(p: Projects) -> None:
 
 #: Each option's property with a value, and the arguments the compiler is given for it.
 OPTIONS = {
-    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolCopy": ("a;b%3Bc", ["--copy", "a", "--copy", "b;c"]),
+    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolCompat": ("gnucobol", ["--compat", "gnucobol"]), "CobolCopy": ("a;b%3Bc", ["--copy", "a", "--copy", "b;c"]),
     "CobolSourceFormat": ("free", ["--source-format", "free"]), "CobolSignEncoding": ("ascii", ["--sign-encoding", "ascii"]),
     "CobolNumericDisplay": ("digits", ["--numeric-display", "digits"]), "CobolBackend": ("srm", ["--backend", "srm"]),
     "CobolEmitCSharp": ("false", None), "CobolFlagExtensions": ("true", ["--flag-extensions"]),
@@ -295,6 +295,18 @@ foreach (string culture in new[] { "en", "fr" })
     System.Console.WriteLine(new System.Resources.ResourceManager("stated.Words", a).GetString("Hello", new System.Globalization.CultureInfo(culture)));
 """
 RESX = "<root><resheader name=\"resmimetype\"><value>text/microsoft-resx</value></resheader><data name=\"Hello\"><value>{}</value></data></root>\n"
+
+
+def compatibility(p: Projects) -> None:
+    """CobolCompat accepts a program that breaks rules GnuCOBOL does not enforce, with warnings, and sets the default of CobolSignEncoding."""
+    at = p.cobol("compatibility", EXE + FREE, files={"compatibility.cob": program(
+        "compat1", "display\"SIGN \"x.", data="data division.\nworking-storage section.\n01 n pic s9(3) value -123.\n01 x redefines n pic x(3).")})
+    expect("without the property", {d[:2] for d in diagnostics(p.dotnet(at, "build", fails=True), at)}, {("error", "COBOL2633")})
+    mode = "-p:CobolCompat=gnucobol"
+    expect("with it", {d[:2] for d in diagnostics(p.dotnet(at, "build", mode), at)}, {("warning", "COBOL2633")})
+    expect("the program prints", lines(p.dotnet(at, "run", "--no-build")), ["SIGN 12s"])
+    p.dotnet(at, "build", mode, "-p:CobolSignEncoding=ibm")
+    expect("and with CobolSignEncoding", lines(p.dotnet(at, "run", "--no-build")), ["SIGN 12L"])
 
 
 def statement(p: Projects) -> None:
@@ -692,7 +704,7 @@ def manual(p: Projects) -> None:
 
 #: Every proof, by the name --only takes.
 PROOFS: dict[str, Callable[[Projects], None]] = {f.__name__.replace("_", "-"): f for f in (
-    one_program, several_sources, main_program, options, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, project_changes, repository, listing, single_file, framework, design_time, templates, manual)}
+    one_program, several_sources, main_program, options, compatibility, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, project_changes, repository, listing, single_file, framework, design_time, templates, manual)}
 
 
 def prove(work: Path, packages: Path, version: str, compiler: Path | None = None, only: list[str] | None = None) -> None:

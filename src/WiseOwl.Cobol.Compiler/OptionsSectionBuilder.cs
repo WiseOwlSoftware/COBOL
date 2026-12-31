@@ -46,12 +46,15 @@ internal static class OptionsSectionBuilder
 
     private static readonly ListingRequest RequestDefaults = new();
 
-    /// <summary>The two command-line options <see cref="CompilerDriver.Options.Edition"/> carries, each a row of its own: the
-    /// year (<c>--std</c>) and the severity axis (<c>--permissive</c>), named as the property path that reads them.</summary>
+    /// <summary>The three command-line options <see cref="CompilerDriver.Options.Edition"/> carries, each a row of its own: the
+    /// year (<c>--std</c>), the severity axis (<c>--permissive</c>) and the compatibility mode (<c>--compat</c>), named as the property path that reads them.</summary>
     internal const string EditionYear = nameof(CompilerDriver.Options.Edition) + "." + nameof(Editions.EditionInfo.Year);
 
     /// <inheritdoc cref="EditionYear"/>
     internal const string EditionPermissive = nameof(CompilerDriver.Options.Edition) + "." + nameof(Editions.EditionInfo.Permissive);
+
+    /// <inheritdoc cref="EditionYear"/>
+    internal const string EditionCompatibility = nameof(CompilerDriver.Options.Edition) + "." + nameof(Editions.EditionInfo.Compatibility);
 
     /// <summary>The rows of <see cref="CompilerDriver.Options"/>, in the order the command line's help lists the options.</summary>
     internal static readonly IReadOnlyList<Row> Table =
@@ -65,9 +68,13 @@ internal static class OptionsSectionBuilder
         new(nameof(CompilerDriver.Options.NistTestName), "--nist", o => o.NistTestName ?? "off"),
         new(EditionYear, "--std", o => string.Create(CultureInfo.InvariantCulture,
             $"{o.Edition.Year} ({o.Edition.StandardName})")),
-        new(EditionPermissive, "--permissive", o => OnOff(o.Edition.Permissive)),
+        // A compatibility mode includes --permissive, so the row follows it.
+        new(EditionPermissive, "--permissive", o => OnOff(o.Edition.Permissive),
+            o => !o.Edition.Permissive || o.Edition.Compatibility != Editions.CompatibilityMode.None, EditionCompatibility),
+        new(EditionCompatibility, "--compat", o => ClosedSetOption<Editions.CompatibilityMode>.SpellingOf(o.Edition.Compatibility)),
         new(nameof(CompilerDriver.Options.CopyPaths), "--copy", o => List(o.CopyPaths)),
-        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => ClosedSetOption<Runtime.Values.Numeric.SignEncoding>.SpellingOf(o.SignEncoding)),
+        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => ClosedSetOption<Runtime.Values.Numeric.SignEncoding>.SpellingOf(o.SignEncodingInForce()),
+            o => o.SignEncoding is null, EditionCompatibility),
         new(nameof(CompilerDriver.Options.NumericDisplay), "--numeric-display",
             o => ClosedSetOption<Binding.Model.NumericDisplayForm>.SpellingOf(o.NumericDisplay)),
         new(nameof(CompilerDriver.Options.SourceFormat), "--source-format",

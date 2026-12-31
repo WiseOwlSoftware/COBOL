@@ -214,6 +214,10 @@ public static partial class DiagnosticCatalog
         "ANSI X3.23-1985 names no source-file encoding and no byte-order mark: its character set is the implementor-defined representation of the COBOL character set, so the 1985 text has no rule of how source bytes are decoded.";
 
     /// <summary>Why the 1985 standard has no counterpart of a rule (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
+    private const string No1985Warning =
+        "ANSI X3.23-1985 asks for no warning mechanism for violations of its formats and rules. The message names the 1985 rule the source breaks.";
+
+    /// <summary>Why the 1985 standard has no counterpart of a rule (<see cref="DiagnosticDescriptor.No1985Rule"/>).</summary>
     private const string NoScreenSectionIn1985 =
         "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to "
         + "cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002).";
@@ -853,6 +857,7 @@ public static partial class DiagnosticCatalog
         EarlySeparatorPeriod,
         MissingLevelNumber,
         RelationOperandsAllLiteral,
+        RelaxedSourceForm,
         ConditionNameReferenceModified,
         ClassConditionSubjectNotIdentifier,
         ParagraphInteriorPeriod,

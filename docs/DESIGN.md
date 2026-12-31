@@ -803,7 +803,8 @@ the decoder and the NUMERIC class condition all consult (kb/Work PB803; the nume
 determination, and `docs/CONFORMANCE.md` DOC-A.1-177 / DOC-A.1-178 are the Annex A.1 rows). Under the `ibm` default: positive `0→'{',1→'A'…9→'I'`; negative `0→'}',1→'J'…9→'R'`.
 `PIC S9(3)` +42→`"04B"`, −42→`"04K"`, −150→`"0015}"`, SIGN LEADING −37→`"}37"`. The default with no SIGN
 clause is TRAILING overpunch. Under `ascii` (the compile option `--sign-encoding=ascii`) a positive digit is left
-alone and a negative digit is digit+0x40: `PIC S9(4)` −1234→`"123t"`, SIGN LEADING→`"q234"`.
+alone and a negative digit is digit+0x40: `PIC S9(4)` −1234→`"123t"`, SIGN LEADING→`"q234"`. `--compat gnucobol` makes `ascii` the default
+(`CompilerDriver.Options.SignEncodingInForce`).
 **The digit image above is not what DISPLAY shows by default** (owner decision PB3467): DISPLAY of a
 fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conversion, and the compile option
 `--numeric-display decimal|digits` (default `decimal`, at every `--std`) selects it per compiled program, as
