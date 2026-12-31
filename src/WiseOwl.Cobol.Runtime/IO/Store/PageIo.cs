@@ -190,12 +190,23 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         catch (Exception e) when (IsRefusal(e)) { return false; }
     }
 
-    /// <summary>Begin a sync of the medium and go on (<see cref="IPageMedium.BeginSync"/>); the answer is false when it refused.</summary>
-    public Task<bool> BeginSync()
+    /// <summary>Write the slots of a checkpoint; false when the medium refused one.</summary>
+    public bool TryWrite(SlotWrites slots)
+    {
+        try
+        {
+            slots.Write(medium);
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return false; }
+    }
+
+    /// <summary>Begin a sync of the medium and go on (<see cref="IPageMedium.BeginSync"/>), with the writing of <paramref name="slots"/> before it; the answer is false when it refused either.</summary>
+    public Task<bool> BeginSync(SlotWrites? slots)
     {
         _syncs++;
         Task sync;
-        try { sync = medium.BeginSync(); }
+        try { sync = medium.BeginSync(slots is null ? null : () => slots.Write(medium)); }
         catch (Exception e) when (IsRefusal(e)) { return Task.FromResult(false); }
         // On the thread that answers, so that the answer is there when the host has given it.
         return sync.ContinueWith(static answered =>

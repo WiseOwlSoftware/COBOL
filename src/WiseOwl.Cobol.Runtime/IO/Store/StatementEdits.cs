@@ -9,7 +9,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// code (<see cref="Reader"/>).
 /// <para>The payload: release mint (8), transaction mint (8), count (4), then per edit the tree (1), the operation (1), the key's length (2), the
 /// value's length (4), the key and the value. The operation of a put also says how its value is stored: 1, the one there is, is as it stands, and a store refuses
-/// a number it does not know (<see cref="Reader.IsUnknown"/>). A put inserts or replaces; a delete of a key that is not there does nothing. Whoever builds a statement has
+/// a number it does not know (<see cref="Reader.IsUnknown"/>). A put inserts or replaces; a delete of a key that is not there does nothing. Two more operations set and clear one bit of a value that
+/// begins with a page number (<see cref="ExtentEntry"/>); their value is the bit's number (4). Whoever builds a statement has
 /// decided on the trees as they stand that each edit is right: the store checks nothing of it again.</para>
 /// <para>One object serves statement after statement (<see cref="Clear"/>).</para></summary>
 internal sealed class StatementEdits
@@ -19,6 +20,8 @@ internal sealed class StatementEdits
     private const int EditHeaderBytes = 8;
     private const byte PutOperation = 1;
     private const byte DeleteOperation = 2;
+    private const byte SetBitOperation = 3;
+    private const byte ClearBitOperation = 4;
 
     /// <summary>The room before the payload for a record's header and its random bytes.</summary>
     private const int Front = LogRecord.HeaderBytes + LogRecord.RandomBytes;
@@ -47,7 +50,16 @@ internal sealed class StatementEdits
     }
 
     /// <summary>Make <paramref name="value"/> the value of <paramref name="key"/> in <paramref name="tree"/>.</summary>
-    public void Put(byte tree, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value) => value.CopyTo(Add(tree, PutOperation, key, value.Length));
+    public void Put(byte tree, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value) => value.CopyTo(PutRoom(tree, key, value.Length));
+
+    /// <summary>The room for a value of <paramref name="valueBytes"/> bytes that becomes the value of <paramref name="key"/> in <paramref name="tree"/>: the caller writes all of it, before the next edit.</summary>
+    public Span<byte> PutRoom(byte tree, ReadOnlySpan<byte> key, int valueBytes) => Add(tree, PutOperation, key, valueBytes);
+
+    /// <summary>Set bit <paramref name="bit"/> of the extent <paramref name="key"/> in <paramref name="tree"/> (<see cref="ExtentEntry"/>), which has the entry.</summary>
+    public void SetBit(byte tree, ReadOnlySpan<byte> key, int bit) => BinaryPrimitives.WriteInt32LittleEndian(Add(tree, SetBitOperation, key, sizeof(int)), bit);
+
+    /// <summary>Clear bit <paramref name="bit"/> of the extent <paramref name="key"/> in <paramref name="tree"/>, which has the entry.</summary>
+    public void ClearBit(byte tree, ReadOnlySpan<byte> key, int bit) => BinaryPrimitives.WriteInt32LittleEndian(Add(tree, ClearBitOperation, key, sizeof(int)), bit);
 
     /// <summary>Take <paramref name="key"/> out of <paramref name="tree"/>.</summary>
     public void Delete(byte tree, ReadOnlySpan<byte> key) => Add(tree, DeleteOperation, key, 0);
@@ -118,6 +130,12 @@ internal sealed class StatementEdits
         /// <summary>Whether the current edit is a delete.</summary>
         public bool IsDelete { get; private set; }
 
+        /// <summary>Whether the current edit sets or clears one bit of the value.</summary>
+        public bool IsBit { get; private set; }
+
+        /// <summary>The bit it is about, and whether it is set.</summary>
+        public (int Number, bool Set) Bit { get; private set; }
+
         /// <summary>The current edit's key.</summary>
         public ReadOnlySpan<byte> Key { get; private set; }
 
@@ -132,15 +150,16 @@ internal sealed class StatementEdits
         {
             if (_left == 0) return false;
             _left--;
-            if (_rest[1] is not (PutOperation or DeleteOperation))
+            if (_rest[1] is not (PutOperation or DeleteOperation or SetBitOperation or ClearBitOperation))
             {
                 IsUnknown = true;
                 return false;
             }
             int keyBytes = BinaryPrimitives.ReadUInt16LittleEndian(_rest[2..]), valueBytes = BinaryPrimitives.ReadInt32LittleEndian(_rest[4..]);
-            (Tree, IsDelete) = (_rest[0], _rest[1] == DeleteOperation);
+            (Tree, IsDelete, IsBit) = (_rest[0], _rest[1] == DeleteOperation, _rest[1] is SetBitOperation or ClearBitOperation);
             Key = _rest.Slice(EditHeaderBytes, keyBytes);
             Value = _rest.Slice(EditHeaderBytes + keyBytes, valueBytes);
+            if (IsBit) Bit = (BinaryPrimitives.ReadInt32LittleEndian(Value), _rest[1] == SetBitOperation);
             _rest = _rest[(EditHeaderBytes + keyBytes + valueBytes)..];
             return true;
         }

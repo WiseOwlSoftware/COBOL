@@ -197,6 +197,9 @@ internal sealed class StatementLog
         LookAtSegment();
     }
 
+    /// <summary>What a recovery reads begins at the position: what was read up to it was for the slots.</summary>
+    public void CountFromHere() => BytesSinceStart = 0;
+
     /// <summary>The value the header of the segment written now has: what led to it.</summary>
     public uint Lead => _lead;
 
