@@ -17,11 +17,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class RunUnitCommitTests
 {
     /// <summary>What the transaction does to a file.</summary>
-    public enum Change { Append, AppendLines, AppendOneByte, Rewrite, AppendAndRewrite, Replace, ReplaceByNothing, Create, Delete }
+    public enum Change { Append, AppendOverABorder, AppendLines, AppendOneByte, Rewrite, AppendAndRewrite, Replace, ReplaceByNothing, Create, Delete }
 
     public static TheoryData<Change[]> Transactions =>
     [
-        [Change.Append], [Change.AppendLines], [Change.AppendOneByte], [Change.Rewrite], [Change.AppendAndRewrite], [Change.Replace], [Change.ReplaceByNothing], [Change.Create], [Change.Delete],
+        [Change.Append], [Change.AppendOverABorder], [Change.AppendLines], [Change.AppendOneByte], [Change.Rewrite], [Change.AppendAndRewrite], [Change.Replace], [Change.ReplaceByNothing], [Change.Create], [Change.Delete],
         [Change.Append, Change.Append], [Change.AppendAndRewrite, Change.Create], [Change.Replace, Change.Delete], [Change.Create, Change.Append, Change.Rewrite],
     ];
 
@@ -30,17 +30,22 @@ public sealed class RunUnitCommitTests
 
     private static readonly string Long = string.Concat(Many);
 
+    /// <summary>With it the last bytes of the appended records, which mark their space, lie across the border of two blocks of the operating system.</summary>
+    private static readonly string Full = new('b', 4100 - 4 - Long.Length);
+
     private static string? Before(Change change) => change switch
     {
         Change.Create => null,
         Change.AppendLines => "line1\nopen",
         Change.AppendOneByte => "a\n",
+        Change.AppendOverABorder => Full,
         _ => "aaaabbbbcccc",
     };
 
     private static string? After(Change change) => change switch
     {
         Change.Append => "aaaabbbbccccdddd" + Long,
+        Change.AppendOverABorder => Full + "dddd" + Long,
         Change.AppendLines => "line1\nopen\nline2\n",
         Change.AppendOneByte => "a\n\n",
         Change.Rewrite => "aaaaBBBBcccc",
@@ -100,7 +105,7 @@ public sealed class RunUnitCommitTests
             if (change is not Change.Delete) log.Form(change is Change.AppendLines or Change.AppendOneByte ? new(RecordFormKind.Lines, 0) : new(RecordFormKind.Fixed, 4));
             switch (change)
             {
-                case Change.Append:
+                case Change.Append or Change.AppendOverABorder:
                     log.Appended("dddd"u8);
                     foreach (string record in Many) log.Appended(Bytes(record));
                     break;
@@ -179,13 +184,14 @@ public sealed class RunUnitCommitTests
     public void A_commit_refused_at_any_operation_is_complete_or_leaves_nothing(Change[] changes)
     {
         int last = OperationsOf(changes, out int first).Close;
-        for (int n = first; n <= last; n++)
+        for (int number = 2 * first; number <= (2 * last) + 1; number++)
         {
-            var medium = new FaultHostMedium(Fault.Refuse, n);
+            var (fault, n) = (number % 2 == 0 ? Fault.Refuse : Fault.RefuseInPart, number / 2);
+            var medium = new FaultHostMedium(fault, n);
             using var w = new World(changes, medium);
             var parts = w.Make();
             var commit = w.Commit(parts);
-            string at = $"refused at {n}";
+            string at = $"{fault} at {n}";
             var progress = commit.Run();
             at += $" ({medium.Log[^1]}): {progress}";
             if (progress is CommitProgress.Unknown or CommitProgress.Owed) progress = commit.Continue();
@@ -268,9 +274,9 @@ public sealed class RunUnitCommitTests
     public void An_entry_step_that_dies_is_finished_by_the_next(Change[] changes)
     {
         var (last, _) = OperationsOf(changes, out int first);
-        var isTaken = FaultHostMedium.Sample(3 * 4 * 24 * (last - first + 1), wanted: 1000);
+        var isTaken = FaultHostMedium.Sample(3 * 5 * 24 * (last - first + 1), wanted: 1000);
         foreach (var fault in new[] { Fault.Die, Fault.Power, Fault.PowerKeepingSome })
-            foreach (var second in new[] { Fault.Refuse, Fault.Die, Fault.Power, Fault.PowerKeepingSome })
+            foreach (var second in new[] { Fault.Refuse, Fault.RefuseInPart, Fault.Die, Fault.Power, Fault.PowerKeepingSome })
             {
                 bool wasDecided = false;
                 for (int n = first; n <= last; n++)

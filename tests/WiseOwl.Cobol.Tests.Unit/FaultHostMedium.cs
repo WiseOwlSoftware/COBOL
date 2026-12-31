@@ -20,7 +20,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 internal sealed class FaultHostMedium : IHostMedium
 {
     /// <summary>What happens at the target operation.</summary>
-    internal enum Fault { None, Refuse, Die, Power, PowerKeepingData, PowerKeepingSome }
+    internal enum Fault { None, Refuse, Die, Power, PowerKeepingData, PowerKeepingSome, RefuseInPart }
+
+    /// <summary>The unit in which the operating system takes a write: a write that is refused in part (<see cref="Fault.RefuseInPart"/>: a full disk) has been taken up to the first border of two.</summary>
+    private const int CacheBlock = 4096;
+
+    /// <summary>How many of the <paramref name="count"/> bytes at <paramref name="at"/> are taken of a write that is refused.</summary>
+    private int TakenOfTheRefused(long at, int count) => _fault is Fault.RefuseInPart && Fired && _operations == _target ? (int)Math.Min(count, ((at / CacheBlock + 1) * CacheBlock) - at) % count : 0;
 
     /// <summary>Which of the writes that were not synced the medium has after <see cref="Fault.PowerKeepingSome"/>: each block of each by a throw of this seed's dice.</summary>
     internal int Seed { get; init; }
@@ -130,7 +136,7 @@ internal sealed class FaultHostMedium : IHostMedium
         Fired = true;
         switch (_fault)
         {
-            case Fault.Refuse: throw new IOException($"the test medium refused operation {_operations} ({kind} {Path.GetFileName(path)})");
+            case Fault.Refuse or Fault.RefuseInPart: throw new IOException($"the test medium refused operation {_operations} ({kind} {Path.GetFileName(path)})");
             case Fault.Die: Kill(); throw new Death();
             case Fault.Power: Kill(); LosePower(keepData: false); throw new Death();
             case Fault.PowerKeepingData: Kill(); LosePower(keepData: true); throw new Death();
@@ -433,7 +439,16 @@ internal sealed class FaultHostMedium : IHostMedium
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
-            Count("write");
+            try { Count("write"); }
+            catch (IOException) when (!_inside && medium.TakenOfTheRefused(Position, buffer.Length) is > 0 and var taken)
+            {
+                _inside = true;
+                long from = Position;
+                try { base.Write(buffer[..taken]); }
+                finally { _inside = false; }
+                medium.Written(_path, from, buffer[..taken]);
+                throw;
+            }
             bool outer = !_inside;
             _inside = true;
             long at = CanSeek ? Position : 0;

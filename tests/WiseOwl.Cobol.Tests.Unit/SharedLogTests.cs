@@ -75,6 +75,14 @@ public sealed class SharedLogTests
         /// <summary>Another program adds a record, which nothing makes durable.</summary>
         internal void AnotherAppends(int number) => _medium.AnotherAppends(FilePath, Bytes($"O{number:000}"));
 
+        /// <summary>Another program adds a record after the death. The file may end in a part of one, which it fills up first.</summary>
+        internal void AnotherComes()
+        {
+            using var file = new FileStream(FilePath, FileMode.Append, FileAccess.Write);
+            file.Write(new byte[(int)((4 - (file.Position % 4)) % 4)]);
+            file.Write("OOOO"u8);
+        }
+
         internal PendingCommit Enter(IHostMedium medium) => PendingCommits.Enter(medium, FilePath);
 
         /// <summary>The next program opens the file, commits to it and closes it.</summary>
@@ -146,10 +154,11 @@ public sealed class SharedLogTests
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(true, true)]
-    public void Every_answered_commit_survives_a_death_at_any_operation(bool isShared, bool othersWrite)
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    public void Every_answered_commit_survives_a_death_at_any_operation(bool isShared, bool othersWrite, bool anotherComesFirst)
     {
         int last = OperationsOf(isShared, othersWrite, out _);
         foreach (var (fault, seed) in Deaths)
@@ -158,8 +167,10 @@ public sealed class SharedLogTests
                 using var w = new World(new FaultHostMedium(fault, n) { Seed = seed, On = new() }, isShared);
                 int answered = Run(w, othersWrite);
                 string at = $"{fault} ({seed}) at {n} of {last}, {answered} answered";
+                if (anotherComesFirst) w.AnotherComes();   // by another name of the file, so that it does not finish what is left
                 Assert.True(w.Enter(new FaultHostMedium { On = w.Machine }) is PendingCommit.None, at);
                 int committed = AssertHolds(w, answered, othersWrite, at);
+                Assert.True(!anotherComesFirst || w.Contents().Contains("OOOO", StringComparison.Ordinal), at + ": the record that another program added after the death is gone");
                 Assert.True(!w.Leftovers().Any(), $"{at}: {string.Join('|', w.Leftovers())}");
                 if (n % 5 != 0) continue;
                 w.GoOn(committed + 1);
