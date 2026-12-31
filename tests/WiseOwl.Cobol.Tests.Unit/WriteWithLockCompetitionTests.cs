@@ -218,7 +218,7 @@ public sealed class WriteWithLockCompetitionTests
             }
             finally { FileHarness.TryDelete(host); }
         }
-        if (readLocks) Assert.NotEqual(0, halts);   // a READ that sets no lock has no step at the end of the file
+        if (readLocks) Assert.Equal(0, halts); else Assert.NotEqual(0, halts);   // a READ WITH LOCK that finds no record asks the host for nothing; the other asks whether anybody has locks
     }
 
     [Theory]
