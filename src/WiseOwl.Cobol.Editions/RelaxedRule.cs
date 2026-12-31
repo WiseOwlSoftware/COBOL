@@ -59,6 +59,12 @@ public static class RelaxedRules
         "the records are ordered by the bytes of the key as it is stored: keys of zero and above are in the order of their values, and negative keys are not.",
         "A key of category alphanumeric or national; redefine a numeric item as one.");
 
+    public static readonly RelaxedRule PointerInGroup = Gnu("pointer-in-group", "§2023:13.18.60.3 SR14",
+        [DiagnosticCatalog.UsageDeclarationPlacement.Code],
+        "An item of USAGE POINTER, PROGRAM-POINTER or FUNCTION-POINTER subordinate to a group.",
+        "the group holds the pointer.",
+        "The item at level 01 or 77, or a group described with a TYPE whose TYPEDEF has the STRONG phrase.");
+
     public static readonly RelaxedRule CallArgumentLiteral = Gnu("call-argument-literal", "§2023:14.9.4.2",
         [DiagnosticCatalog.CallContentOperandFormat.Code],
         "A literal or a figurative constant in the USING phrase of a CALL that names no program-prototype, after BY CONTENT, BY REFERENCE or no phrase. An expression stays refused, and so does a numeric literal that no 32-bit integer holds.",

@@ -88,6 +88,8 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             : pictureRefused ? PicInfo.Recovery() : AnalyzePicture(clauses, usage, usageOfGroup);
         _d.UsageClauses.CompXDigits(clauses, usage, pic);
         if (pic is not null && UsageKeywords.IsNonstandard(usage.Keyword)) pic = pic with { NonstandardUsage = true };
+        if (pic is not null && level is not (1 or 77) && usage.Usage is Usage.Pointer or Usage.ProgramPointer or Usage.FunctionPointer
+            && Edition.Edition.Relaxes(RelaxedRules.PointerInGroup)) pic = pic with { PointerOfAnyGroup = true };
         var pending = _d.UsageClauses.PendingOf(clauses, usage, pic);
         pic = ScreenPicture(clauses, usage, pic);
         // The VALUE clause literal screen: one funnel, every format (see ScreenValueLiteral). The format-2

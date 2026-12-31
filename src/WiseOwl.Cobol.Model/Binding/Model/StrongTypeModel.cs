@@ -437,7 +437,7 @@ public static class StrongTypeModel
         HasPScaling, IsClassNumericFixedPoint, IsClassNumeric, IsUnsignedWideBinary, IsUnsignedLongBinary, UnscaledDigitBound,
         DigitPositions, WrittenDigitPositions, HoldsSign, ObjectRef, IsStringCarrier, Carrier, IsFloat, IsSingle, InitialState, ByteForm,
         HasImageByteForm, IsCharacterFormNumeric, Truncation, BytesPerPosition, StorageWidth, HasSeparateSign, ZonedWidth,
-        IsBinaryFloat, RefusingGate,
+        IsBinaryFloat, RefusingGate, PointerOfAnyGroup, NonstandardUsage,
     }
 
     /// <summary>Every <see cref="ProfileMember"/>, in key-slot order.</summary>
@@ -518,6 +518,9 @@ public static class StrongTypeModel
         ProfileMember.IsBinaryFloat => (ProfileCompare.Not, ProfileKeySlot.None, p.IsBinaryFloat),
         // the gate a refused description names (PicInfo.RefusedByGate): no compiling program holds one, so neither compared nor keyed
         ProfileMember.RefusingGate => (ProfileCompare.Not, ProfileKeySlot.None, p.RefusingGate),
+        // how the usage was written and which rules the compilation relaxes: the item described is the same one
+        ProfileMember.PointerOfAnyGroup => (ProfileCompare.Not, ProfileKeySlot.None, p.PointerOfAnyGroup),
+        ProfileMember.NonstandardUsage => (ProfileCompare.Not, ProfileKeySlot.None, p.NonstandardUsage),
         _ => throw new ArgumentOutOfRangeException(nameof(m), m, "a profile member with no compare, key slot or value"),
     };
 
