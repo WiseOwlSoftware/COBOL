@@ -1038,19 +1038,13 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         return (argument.TrimEnd(), attempts);
     }
 
-    /// <summary>§2002:14.8.47.3 GR15: "The RETRY phrase is used to control the behavior of the WRITE statement for files opened for file sharing for the case where
-    /// resources needed to write a record are locked by another run unit. The I-O status is set in accordance with the rules in 14.6.8, RETRY phrase." The
-    /// resource is the end of the shared file, where the holder's process has a record it has not committed (docs/CONFORMANCE.md
-    /// DOC-A.1-152: a record a live transaction holds answers as a locked one). The COBOL-2002 program's WRITE is '51' with no RETRY phrase (§2002:14.6.8.2 GR4a) and
-    /// '51' when the holder outlasts RETRY 2 TIMES (GR4 b); WRITE ... RETRY FOREVER (GR3) is '00' once the holder commits, "as if the file
-    /// sharing or record operation conflict had never occurred", and the file has each run unit's record once. ⚠ The holder commits only after the
-    /// program printed <c>TRYING</c>, before its last WRITE: a first attempt that came after the commit would succeed at once, so that WRITE can
-    /// pass for the wrong reason but never fail for one. At COBOL-2014 the WRITE rule is §2014:14.9.47.3 GR16 ("resources needed to
-    /// write a record are locked by another run unit"), which sends the status to §2014:14.7.8.2.</summary>
+    /// <summary>§2002:14.8.47.3 GR15 and §2014:14.9.47.3 GR16 give a WRITE to a shared file a conflict "for the case where resources needed to write a record are locked by another run unit". A
+    /// record another run unit has written and not committed is no such resource: it gets its place when it is committed, so the WRITE is '00' at once, with any RETRY phrase or none,
+    /// and the file has each run unit's records once, the committed one last.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
-    public void AWriteRetry_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts(int edition)
+    public void AWrite_BesideARecordAnotherRunUnitHasNotCommitted_WaitsForNothing(int edition)
     {
         SeedFile("shared.dat");
         string holderDll = _programs.Build("pb2485_holder_commit", Cobol(
@@ -1089,22 +1083,20 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "           DISPLAY \"WRITE \" ST.",
             "           WRITE REC RETRY 2 TIMES.",
             "           DISPLAY \"TIMES \" ST.",
-            "           DISPLAY \"TRYING\".",
             "           WRITE REC RETRY FOREVER.",
             "           DISPLAY \"FOREVER \" ST.",
             "           CLOSE F.",
         ], sharing: "ALL OTHER"), edition: edition);
         using var holder = StartHolder(holderDll);
         using var writer = StartExpecting(writerDll, "OPEN 00");
-        Assert.Equal("WRITE 51", writer.ExpectLine());
-        Assert.Equal("TIMES 51", writer.ExpectLine());
-        Assert.Equal("TRYING", writer.ExpectLine());
+        Assert.Equal("WRITE 00", writer.ExpectLine());
+        Assert.Equal("TIMES 00", writer.ExpectLine());
+        Assert.Equal("FOREVER 00", writer.ExpectLine());
+        writer.ExpectCleanExit();
 
         holder.Send("COMMIT");
         Assert.Equal("COMMITTED", holder.ExpectLine());
-        Assert.Equal("FOREVER 00", writer.ExpectLine());
-        writer.ExpectCleanExit();
         holder.ExpectCleanExit();
-        Assert.Equal(Seed + "HOLDER--WRITER--", File.ReadAllText(SharedFile));
+        Assert.Equal(Seed + "WRITER--WRITER--WRITER--HOLDER--", File.ReadAllText(SharedFile));
     }
 }

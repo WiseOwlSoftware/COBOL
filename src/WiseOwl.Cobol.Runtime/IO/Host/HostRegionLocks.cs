@@ -79,6 +79,7 @@ internal static class HostRegionLocks
     internal static RegionLocks? OpenTheEnd(FileStream file, bool writable)
     {
         var host = Forced.Value ?? HostOfThisProcess;
+        if (OperatingSystem.IsWindows() && ReferenceEquals(host, SidecarRegionLocks.Host)) host = HostOfThisProcess;   // forced: the lock files hold records there, and nothing but the byte holds the end
         return !ReferenceEquals(host, SidecarRegionLocks.Host) && file.SafeFileHandle.Type == FileHandleType.RegularFile
             ? host.Open(file.SafeFileHandle, file.Name, writable) : null;
     }
