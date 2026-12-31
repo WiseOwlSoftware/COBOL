@@ -70,7 +70,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
             var identity = HostFile.IdentityOf(file.SafeFileHandle);
             changes.Log.Created(identity);
             // What the transaction had to do to a file that is not there any more is not to be done to this one.
-            if (!isNew) changes.Log.Replaced(new(organization, ContentSignature.Of(file), NewContentName: null));
+            if (!isNew) changes.Log.Replaced(new(organization, Length: 0, NewContentName: null));
             try { note.TellTheCreated(identity); }
             catch
             {
@@ -83,8 +83,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         }
         catch when (isNew)
         {
-            try { changes.RemoveTheNote(); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            changes.RemoveTheNote();
             End(changes);
             throw;
         }

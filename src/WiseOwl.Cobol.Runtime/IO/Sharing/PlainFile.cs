@@ -74,6 +74,7 @@ internal sealed class PlainFile : IDisposable
     private void WriteAgain(TransactionLog? log)
     {
         if (log is null) throw new IOException($"the medium has refused what '{_hostPath}' holds, and nothing says which bytes it lacks");
+        if (log.Sections.Exists(static s => s.Mark is not null)) SetLength(Length);   // the cut of the old content too
         byte[] piece = new byte[PieceBytes];
         foreach (var (from, to) in log.Sections.SelectMany(PlacesOf))
             for (long at = from; at < to; at += piece.Length)
@@ -87,6 +88,7 @@ internal sealed class PlainFile : IDisposable
     /// <summary>The places of a space that was given back belong to others.</summary>
     private static IEnumerable<(long From, long To)> PlacesOf(LogSection section)
     {
+        if (section.Mark is { } mark) yield return (mark.At, mark.At + mark.Bytes(section.Changes.Form ?? default).Length);
         if (section.Before is { } before) yield return (before.Offset, before.Offset + before.Length);
         if (section.Space is { IsGivenBack: false } space) yield return (space.Offset, space.End);
         foreach (var rewrite in section.Changes.Rewrites) yield return (rewrite.Offset, rewrite.End);

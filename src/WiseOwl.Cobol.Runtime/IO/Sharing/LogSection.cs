@@ -38,8 +38,11 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
     /// <summary>What others appended to the file between the section before and this one, or null.</summary>
     internal LoggedOthers? Before { get; init; }
 
-    /// <summary>The space for the appended records; null for a section without any, or while replaced content is not cut off.</summary>
+    /// <summary>The space for the appended records; null for a section without any.</summary>
     internal LoggedSpace? Space { get; set; }
+
+    /// <summary>What goes behind the content of the file that the COMMIT replaces; null when it replaces none.</summary>
+    internal OldContentMark? Mark { get; set; }
 
     /// <summary>The file whose log decides; null when this one does.</summary>
     internal FirstParticipant? First { get; init; }
@@ -61,14 +64,13 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
     internal bool AreItsStoresSettled { get; set; }
 
     /// <summary>What the units behind the section say.</summary>
-    internal bool HasCutBegun { get; set; }
-    internal bool IsCutDurable { get; set; }
+    internal bool IsMarked { get; set; }
     internal bool IsCommitted { get; set; }
     internal bool IsNotCommitted { get; set; }
     internal bool IsApplied { get; set; }
 
     /// <summary>The COMMIT made, replaced or removed the file, so it is brought to the medium by itself and not by a later checkpoint.</summary>
-    internal bool IsBroughtAtOnce => Changes.Created is not null || Changes.Replaced is not null || Changes.Removed is not null;
+    internal bool IsBroughtAtOnce => Changes.Created is not null || Mark is not null || Changes.Replaced is not null || Changes.Removed is not null;
 
     /// <summary>Whether records go into the file behind its last one.</summary>
     internal bool HasRecords => Changes.AppendedCount > 0 || Followers.Count > 0;
@@ -79,11 +81,11 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
     // ── The payload ───────────────────────────────────────────────────────────────────────────────────────────────
 
     [Flags]
-    private enum Parts : byte { None = 0, Replaced = 1, Removed = 2, Created = 4, Space = 8, Before = 16, LineEnd = 32, First = 64, Form = 128 }
+    private enum Parts : ushort { None = 0, NewContent = 1, Removed = 2, Created = 4, Space = 8, Before = 16, LineEnd = 32, First = 64, Form = 128, Mark = 256 }
 
     /// <summary>The payload of the unit that closes the section of <paramref name="changes"/>, whose records and rewrites are in the units before it.</summary>
     internal static byte[] Encode(TransactionId id, Guid? boot, LoggedChanges changes, long beforeOffset, byte[] before, LoggedSpace? space, FirstParticipant? first,
-        IReadOnlyList<CommitParticipant> others)
+        IReadOnlyList<CommitParticipant> others, OldContentMark? mark)
     {
         using var bytes = new MemoryStream();
         using var writer = new BinaryWriter(bytes, Encoding.UTF8);
@@ -91,15 +93,13 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
         id.WriteTo(name);
         writer.Write(name);
         writer.Write((boot ?? Guid.Empty).ToByteArray());
-        writer.Write((byte)((changes.Replaced is null ? 0 : Parts.Replaced) | (changes.Removed is null ? 0 : Parts.Removed) | (changes.Created is null ? 0 : Parts.Created)
+        writer.Write((ushort)((changes.Replaced?.NewContentName is null ? 0 : Parts.NewContent) | (mark is null ? 0 : Parts.Mark) | (changes.Removed is null ? 0 : Parts.Removed) | (changes.Created is null ? 0 : Parts.Created)
             | (space is null ? 0 : Parts.Space) | (before.Length == 0 ? 0 : Parts.Before) | (changes.LineEnd is null ? 0 : Parts.LineEnd) | (first is null ? 0 : Parts.First) | (changes.Form is null ? 0 : Parts.Form)));
-        if (changes.Replaced is { } replaced)
+        if (changes.Replaced?.NewContentName is { } newContent) writer.Write(newContent);
+        if (mark is not null)
         {
-            writer.Write((byte)replaced.Organization);
-            Span<byte> signature = stackalloc byte[ContentSignature.Bytes];
-            replaced.Before.WriteTo(signature);
-            writer.Write(signature);
-            writer.Write(replaced.NewContentName ?? "");
+            writer.Write(mark.At);
+            writer.Write(mark.Random);
         }
         if (changes.Removed is { } removed) WriteIdentity(writer, removed.Identity);
         if (changes.Created is { } created) WriteIdentity(writer, created.Identity);
@@ -147,14 +147,9 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
             using var reader = new BinaryReader(bytes, Encoding.UTF8);
             var id = TransactionId.ReadFrom(reader.ReadBytes(TransactionId.Bytes));
             var boot = new Guid(reader.ReadBytes(16));
-            var parts = (Parts)reader.ReadByte();
-            if (parts.HasFlag(Parts.Replaced))
-            {
-                var organization = (LoggedOrganization)reader.ReadByte();
-                var signature = ContentSignature.ReadFrom(reader.ReadBytes(ContentSignature.Bytes));
-                string name = reader.ReadString();
-                changes.NoteReplacedHere(new(organization, signature, name.Length == 0 ? null : name));
-            }
+            var parts = (Parts)reader.ReadUInt16();
+            if (parts.HasFlag(Parts.NewContent)) changes.NoteReplacedHere(new(LoggedOrganization.Keyed, 0, reader.ReadString()));
+            var mark = parts.HasFlag(Parts.Mark) ? new OldContentMark(reader.ReadInt64(), reader.ReadBytes(OldContentMark.RandomBytes)) : null;
             if (parts.HasFlag(Parts.Removed)) changes.NoteRemoved(new(ReadIdentity(reader)));
             if (parts.HasFlag(Parts.Created)) changes.NoteCreated(new(ReadIdentity(reader)));
             var space = parts.HasFlag(Parts.Space) ? ReadSpace(reader) : null;
@@ -175,7 +170,7 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
             var first = parts.HasFlag(Parts.First) ? new FirstParticipant(reader.ReadString(), ReadIdentity(reader)) : null;
             var others = new CommitParticipant[reader.ReadInt32()];
             for (int i = 0; i < others.Length; i++) others[i] = new(reader.ReadBoolean(), reader.ReadString(), ReadIdentity(reader));
-            return new(id, boot == Guid.Empty ? null : boot, changes) { Before = before, Space = space, First = first, Others = others };
+            return new(id, boot == Guid.Empty ? null : boot, changes) { Before = before, Space = space, Mark = mark, First = first, Others = others };
         }
         catch (Exception e) when (e is EndOfStreamException or ArgumentException or IOException or OverflowException) { return null; }
     }

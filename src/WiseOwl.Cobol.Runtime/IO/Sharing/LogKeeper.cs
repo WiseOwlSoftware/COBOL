@@ -99,8 +99,8 @@ internal sealed class LogKeeper : IDisposable
     }
 
     /// <summary>Whether the COMMIT removed the file or replaced its content and did not come to an end: what is to be done is seen in the file itself.</summary>
-    private static bool IsDoneByLooking(LogSection section) => !section.IsNotCommitted && section.Changes is var changes
-        && (changes.Removed is not null || (changes.Replaced is { } replaced && (replaced.NewContentName is not null || !section.IsCutDurable || section is { Space: null, HasRecords: true })));
+    private bool IsDoneByLooking(LogSection section) =>
+        !section.IsNotCommitted && (section.Changes.Removed is not null || section.Changes.Replaced is not null || (section.Mark is not null && !PlainFileCommit.IsTheOldContentCut(section, File)));
 
     /// <summary>The file that the log is of is not at the path any more. A removal that the COMMIT owed is done. Anything else goes into the file by another name that it has (a hard link), where one is
     /// found; where none is, it was done to a file that is gone, and the user is told where it is kept.</summary>
@@ -128,7 +128,10 @@ internal sealed class LogKeeper : IDisposable
         else if (changes.Replaced?.NewContentName is { } content) result = BringTheNewContent(Path.Combine(Path.GetDirectoryName(Log.Path)!, content));
         else if (changes.Form is not null)
             using (File.HoldTheEnd())
+            {
                 result = new PlainFileCommit(Log, File, machineHasFailed: !IsOfThisStart(section)).Apply(isFirst);
+                if (result is ApplyResult.Done && section.Mark is not null) ReplacementNote.Tell(_medium, ReplacementNote.PathOf(Path.GetDirectoryName(Log.Path)!, section.Id));
+            }
         if (result is ApplyResult.Busy) return result;
         if (result is ApplyResult.LeftAlone)
         {

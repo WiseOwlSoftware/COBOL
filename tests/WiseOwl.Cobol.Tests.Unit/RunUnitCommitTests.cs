@@ -116,7 +116,7 @@ public sealed class RunUnitCommitTests
                 case Change.Create: log.Appended("dddd"u8); break;
                 case Change.Delete: log.Removed(HostFile.IdentityAt(path)); break;
                 case Change.Replace or Change.ReplaceByNothing:
-                    using (var old = File.OpenRead(path)) log.Replaced(new(LoggedOrganization.Plain, ContentSignature.Of(old), null));
+                    log.Replaced(new(LoggedOrganization.Plain, new FileInfo(path).Length, null));
                     if (change is Change.Replace) { log.Appended("NEW1"u8); log.Appended("new2"u8); }
                     break;
             }

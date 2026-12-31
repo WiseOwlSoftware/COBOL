@@ -31,13 +31,18 @@ internal sealed class ReplacementNote : IDisposable
         using var _ = medium.OpenTransient(path, FileMode.CreateNew, FileAccess.Write);
     }
 
-    /// <summary>The old content is gone. For the caller who holds <see cref="HostRegionLocks.AppendByte"/> of the file exclusively from before the cut until after this. To be told twice does no
+    /// <summary>The old content is gone, if there is a note that waits for it. For the caller who holds <see cref="HostRegionLocks.AppendByte"/> of the file exclusively from before the cut until after this. To be told twice does no
     /// harm.</summary>
     internal static void Tell(IHostMedium medium, string path)
     {
-        using var note = medium.OpenTransient(path, FileMode.Open, FileAccess.Write);
-        note.WriteByte((byte)'R');
-        note.Flush();
+        FileStream note;
+        try { note = medium.OpenTransient(path, FileMode.Open, FileAccess.Write); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return; }   // the run unit is dead, and an entry step has removed it when nobody could use it
+        using (note)
+        {
+            note.WriteByte((byte)'R');
+            note.Flush();
+        }
     }
 
     /// <summary>The note of another transaction in <paramref name="directory"/> whose COMMIT is still to come; null when there is none. <paramref name="own"/> is the caller's own transaction, whose

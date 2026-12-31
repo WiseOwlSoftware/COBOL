@@ -68,6 +68,7 @@ internal sealed class FileViewStream : Stream
     {
         _replacement?.Dispose();
         _replacement = null;   // an open file meets one replacement at most
+        Changes?.DropTheRewritesOfReplacedContent();
         _edge = null;
     }
 
@@ -229,7 +230,22 @@ internal sealed class FileViewStream : Stream
     }
 
     /// <summary>The OPEN that made the handle replaces what the file holds.</summary>
-    internal void NoteReplaced() => Begin().Log.Replaced(new(LoggedOrganization.Plain, ContentSignature.Of(File), NewContentName: null));
+    internal void NoteReplaced()
+    {
+        bool isNew = Changes is null;
+        var changes = Begin();
+        try
+        {
+            if (File.Length > 0) changes.NoteTheReplacement(_runUnit!.Id);
+        }
+        catch when (isNew)
+        {
+            changes.RemoveTheNote();
+            _runUnit!.End(changes);
+            throw;
+        }
+        changes.Log.Replaced(new(LoggedOrganization.Plain, File.Length, NewContentName: null));
+    }
 
     /// <summary>Add <paramref name="record"/> behind the last record. Of a connector under commit control: the file gets it at the COMMIT.</summary>
     public override void Write(ReadOnlySpan<byte> record)
@@ -266,6 +282,7 @@ internal sealed class FileViewStream : Stream
         }
         using var held = HoldTheEndOfWholeContent();   // no COMMIT comes between the question and the write
         if (IsOfReplacedContent()) return false;
+        if (_runUnit is not null) Begin().RewritesContentThatAnotherReplaces(_runUnit.Id);
         RewriteTheContent(position, ordinal, record);
         return true;
     }

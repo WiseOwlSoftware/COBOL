@@ -75,6 +75,8 @@ internal sealed class TransactionNote : IDisposable
                 medium.RetireName(Path.Combine(directory, name));
             }
         }
+        foreach (string name in medium.ListNames(directory, ReplacementNote.Prefix))
+            if (!living.Contains(name[ReplacementNote.Prefix.Length..])) medium.RetireName(Path.Combine(directory, name));
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.NewContentPrefix))
             if (!living.Contains(name[TransactionLogFormat.NewContentPrefix.Length..])) FileChanges.RemoveNewContent(medium, Path.Combine(directory, name));
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.SpillPrefix))

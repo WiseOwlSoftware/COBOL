@@ -21,59 +21,21 @@ public sealed class TransactionLogTests : IDisposable
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
-    private static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text);
-
-    private string Contents(string? path = null) => Encoding.Latin1.GetString(File.ReadAllBytes(path ?? DataFile));
+    private string Contents(string? path = null)
+    {
+        using var file = new StreamReader(new FileStream(path ?? DataFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete), Encoding.Latin1);
+        return file.ReadToEnd();
+    }
 
     private IEnumerable<string> NamesBeside(string prefix) =>
         Directory.Exists(Beside) ? Directory.EnumerateFiles(Beside).Select(p => Path.GetFileName(p)!).Where(n => n.StartsWith(prefix, StringComparison.Ordinal)) : [];
-
-    /// <summary>A run unit with <see cref="DataFile"/> open, whose records are of four bytes.</summary>
-    private sealed class RunUnit
-    {
-        private readonly RunUnitChanges _changes;
-        private readonly string _path;
-        private bool _isOpen = true;
-        private long _order;
-
-        internal RunUnit(string path, FaultHostMedium medium)
-        {
-            (_path, Medium) = (path, medium);
-            _changes = new(medium, () => ++_order) { IsInUse = _ => _isOpen };
-        }
-
-        internal FaultHostMedium Medium { get; }
-
-        internal CommitProgress Commit(params string[] records) => Commit(static _ => { }, records);
-
-        internal CommitProgress Commit(Action<ChangeBuffer> more, params string[] records)
-        {
-            var file = _changes.Begin(_path, HostFile.IdentityAt(_path));
-            file.AdmitsAnotherWriter = true;
-            file.Log.Form(new(RecordFormKind.Fixed, 4));
-            more(file.Log);
-            foreach (string record in records) file.Log.Appended(Bytes(record));
-            var commit = new RunUnitCommit(Medium, _changes.Logs, _changes.Id, [new LoggedCommitPart(Medium, file, () => null, () => null, () => { })]);
-            var progress = commit.Run();
-            for (int again = 0; again < 3 && progress is CommitProgress.Unknown or CommitProgress.Owed; again++) progress = commit.Continue();
-            _changes.End(file);
-            _changes.NextTransaction();
-            return progress;
-        }
-
-        internal void Close()
-        {
-            _isOpen = false;
-            _changes.LeaveTheClosed();
-        }
-    }
 
     /// <summary>A run unit commits <c>dddd</c> and <c>eeee</c> to a file of three records and dies before a byte of them is in the file. Its log then.</summary>
     private string DieAfterTheDecision(string records = "aaaabbbbcccc")
     {
         File.WriteAllText(DataFile, records, Encoding.Latin1);
         var medium = new FaultHostMedium { WhenOperated = static o => { if (o == "write DATA") throw new FaultHostMedium.Death(); } };
-        Assert.Throws<FaultHostMedium.Death>(() => new RunUnit(DataFile, medium).Commit("dddd", "eeee"));
+        Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee"));
         medium.Kill();
         Assert.Equal(records, Contents());
         return Path.Combine(Beside, Assert.Single(NamesBeside("log-")));
@@ -145,7 +107,7 @@ public sealed class TransactionLogTests : IDisposable
     public void What_a_tool_cut_off_after_a_commit_does_not_come_back()
     {
         File.WriteAllText(DataFile, "aaaabbbbcccc");
-        var a = new RunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new() });
+        var a = new OneFileRunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new() });
         Assert.Equal(CommitProgress.Committed, a.Commit("dddd"));
         using (var tool = new FileStream(DataFile, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete)) tool.SetLength(8);
         Assert.Equal(CommitProgress.Committed, a.Commit("eeee"));
@@ -170,7 +132,7 @@ public sealed class TransactionLogTests : IDisposable
                 if (refuses && o == "sync DATA") throw new IOException("the test medium refuses a sync");
             },
         };
-        var (a, b) = (new RunUnit(DataFile, medium), new RunUnit(DataFile, medium));
+        var (a, b) = (new OneFileRunUnit(DataFile, medium), new OneFileRunUnit(DataFile, medium));
         Assert.Equal(CommitProgress.Committed, a.Commit("dddd"));
         Assert.Equal(CommitProgress.Committed, b.Commit("eeee"));
         refuses = true;
@@ -189,7 +151,7 @@ public sealed class TransactionLogTests : IDisposable
     public void A_long_log_begins_anew()
     {
         File.WriteAllText(DataFile, "aaaa");
-        var a = new RunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new() });
+        var a = new OneFileRunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new() });
         string record = new('x', 4 * 1024 * 1024);
         long longest = 0;
         for (int i = 0; i < 6; i++)
@@ -209,13 +171,63 @@ public sealed class TransactionLogTests : IDisposable
     public void On_a_volume_of_another_machine_each_commit_is_in_the_file_when_it_ends()
     {
         File.WriteAllText(DataFile, "aaaa");
-        var a = new RunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new(), IsOnAnotherMachine = true });
+        var a = new OneFileRunUnit(DataFile, new FaultHostMedium { LosesPower = true, On = new(), IsOnAnotherMachine = true });
         Assert.Equal(CommitProgress.Committed, a.Commit("bbbb"));
         int before = a.Medium.Log.Count;
         Assert.Equal(CommitProgress.Committed, a.Commit("cccc"));
         Assert.Equal(2, a.Medium.Log.Skip(before).Count(static o => o.StartsWith("sync ", StringComparison.Ordinal)));
         a.Medium.FailPower();
         Assert.Equal("aaaabbbbcccc", Contents());
+    }
+
+    /// <summary>The run unit has every record in the file and dies before the log says so. Another program, which was open since before, rewrites the last of them, to binary zeros: whoever finishes the
+    /// COMMIT leaves that (§2023:14.9.35.4 GR4: the REWRITE was successful).</summary>
+    [Fact]
+    public void A_record_that_another_program_cleared_after_the_commit_stays_cleared()
+    {
+        File.WriteAllText(DataFile, "aaaa");
+        bool isApplied = false;
+        var medium = new FaultHostMedium
+        {
+            WhenOperated = o =>
+            {
+                if (o == "write DATA") isApplied = true;
+                else if (isApplied && o.StartsWith("write log-", StringComparison.Ordinal) && Contents() == "aaaaddddeeee") throw new FaultHostMedium.Death();
+            },
+        };
+        Assert.Throws<FaultHostMedium.Death>(() => new OneFileRunUnit(DataFile, medium).Commit("dddd", "eeee"));
+        medium.Kill();
+        using (var other = new FileStream(DataFile, FileMode.Open, FileAccess.Write))
+        {
+            other.Position = 8;
+            other.Write(new byte[4]);
+        }
+        Assert.Equal(PendingCommit.None, PendingCommits.Enter(HostMedium.Production, DataFile));
+        Assert.Equal("aaaadddd\0\0\0\0", Contents());
+    }
+
+    /// <summary>The disk is full: the COMMIT gives its place at the end of the file back and is owed. The power fails, and another program adds a record there that is equal to the first of the COMMIT's. It
+    /// is that program's: the file gets both.</summary>
+    [Fact]
+    public void An_equal_record_at_a_place_that_was_given_back_is_not_taken_for_the_commits()
+    {
+        File.WriteAllText(DataFile, "aaaa");
+        int writes = 0;
+        var medium = new FaultHostMedium
+        {
+            LosesPower = true,
+            On = new(),
+            BeforeOperation = o =>
+            {
+                if (o == "write DATA" && ++writes % 2 == 0) throw new IOException("the test medium has no room for the records");
+            },
+        };
+        Assert.Equal(CommitProgress.Owed, new OneFileRunUnit(DataFile, medium).Commit("dddd", new string('e', 40)));
+        Assert.Equal("aaaa", Contents());
+        medium.FailPower();
+        File.AppendAllText(DataFile, "dddd");
+        Assert.Equal(PendingCommit.None, PendingCommits.Enter(new FaultHostMedium { On = medium.On }, DataFile));
+        Assert.Equal("aaaadddddddd" + new string('e', 40), Contents());
     }
 
     /// <summary>A run unit that died while it removed a name leaves it under another (Windows): the next program takes it away.</summary>

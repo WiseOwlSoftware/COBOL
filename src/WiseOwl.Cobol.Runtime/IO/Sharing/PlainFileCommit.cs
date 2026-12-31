@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
@@ -31,10 +32,6 @@ internal enum ApplyResult
 /// <param name="machineHasFailed">Whether the machine has been started since the COMMIT.</param>
 internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool machineHasFailed)
 {
-    /// <summary>A WIRE VALUE: how many bytes at the end of the space tag it at most, the last being the true last byte of the records: a program that appends asks it whether the last line is
-    /// ended.</summary>
-    private const int LongestTag = LoggedSpace.RandomBytes + 1;
-
     private LogSection Section => log.Last ?? throw new InvalidOperationException("the log has no COMMIT to carry out");
 
     private LoggedChanges Changes => Section.Changes;
@@ -43,15 +40,10 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
     /// hold of the end of the file in which the space was measured.</summary>
     internal ApplyResult Apply(bool isFirst)
     {
-        if (Changes.Replaced is { } replaced)
+        if (!IsTheOldContentCut(Section, file))
         {
-            if (!Section.IsCutDurable && !CutTheReplacedContent(replaced)) return ApplyResult.LeftAlone;
-            if (Section is { Space: null, HasRecords: true })
-            {
-                log.Append(TransactionLogFormat.Unit.Space, LogSection.EncodeSpace(Measure(file, Changes, Section.RecordsLength)));
-                log.Sync();   // nothing of the new content is in the file while the log does not say that the old one is cut off
-                isFirst = true;
-            }
+            CutTheOldContent();
+            isFirst = true;   // the end of the file is held, so nobody can have come between
         }
         return !Section.HasRecords || BringTheRecords(isFirst) ? Rewrite() : ApplyResult.Busy;
     }
@@ -61,11 +53,14 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
     /// <summary>The space for <paramref name="length"/> bytes of records behind the last one of <paramref name="file"/> as it is now.</summary>
     internal static LoggedSpace Measure(PlainFile file, LoggedChanges changes, long length)
     {
-        long at = file.Length;
-        byte[] lead = changes.Form?.LackingBehind(at) is > 0 and var lacking ? new byte[lacking]
-            : changes.LineEnd is { } rule ? rule.OwedBehind(file.Handle, at).ToArray() : [];
-        return new(at, lead.Length + length, RandomNumberGenerator.GetBytes(LoggedSpace.RandomBytes), lead);
+        byte[] lead = LeadBehind(file, changes, file.Length);
+        return new(file.Length, lead.Length + length, RandomNumberGenerator.GetBytes(LoggedSpace.RandomBytes), lead);
     }
+
+    /// <summary>What ends the record that ends <paramref name="file"/> at <paramref name="at"/>, where it is not whole.</summary>
+    internal static byte[] LeadBehind(PlainFile file, LoggedChanges changes, long at) =>
+        changes.Form?.LackingBehind(at) is > 0 and var lacking ? new byte[lacking]
+        : changes.LineEnd is { } rule ? rule.OwedBehind(file.Handle, at).ToArray() : [];
 
     /// <summary>False when another program keeps the lock of a record.</summary>
     private bool BringTheRecords(bool isFirst)
@@ -103,22 +98,11 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
         }
     }
 
-    /// <summary>What an empty line has for a tag: a line sequential record cannot begin with this character (§2023:9.1.13.8 '71').</summary>
-    private const byte NoLineBeginsWith = 0x1A;
+    /// <summary>The tag of the space of <paramref name="section"/>.</summary>
+    internal static SpaceTag TagOf(TransactionLog log, LogSection section) =>
+        SpaceTag.Of(section.Space!, section.Changes, section.Followers.Count > 0, LastByteOf(log, section));
 
-    /// <summary>The tag of the space of <paramref name="section"/>: random bytes, then the true last byte. One byte has no room for both: then the tag is a byte that is not the true one, and a
-    /// program that finds it there before it appends carries the COMMIT out first.</summary>
-    internal static byte[] TagOf(TransactionLog log, LogSection section)
-    {
-        var space = section.Space!;
-        byte[] tag = new byte[(int)Math.Min(LongestTag, space.Length)];
-        ReadBody(log, section, space.Length - 1, tag.AsSpan(tag.Length - 1));
-        if (tag.Length == 1) tag[0] = section.Changes.Form is { Kind: RecordFormKind.Lines } && tag[0] != NoLineBeginsWith ? NoLineBeginsWith : (byte)(tag[0] ^ 0xFF);
-        else space.Random.AsSpan(0, tag.Length - 1).CopyTo(tag);
-        return tag;
-    }
-
-    private byte[] Tag() => TagOf(log, Section);
+    private byte[] Tag() => TagOf(log, Section).Bytes;
 
     /// <summary>The last byte that the COMMIT of <paramref name="section"/> put into its space.</summary>
     internal static byte LastByteOf(TransactionLog log, LogSection section)
@@ -206,9 +190,7 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
                 {
                     byte[] have = new byte[length];
                     if (file.ReadAt(space.Offset + at, have) < length) return;
-                    for (int i = 0; i < length; i++)
-                        if (have[i] != ours[i] && have[i] != 0 && !(at + i >= tagAt && have[i] == tag[(int)(at + i - tagAt)])) return;
-                    file.WriteAt(space.Offset + at, ours);
+                    if (SpaceTag.CanBeLeft(new(space.Offset + tagAt, tag), space.Offset + at, have, ours, endsThePlace: true)) file.WriteAt(space.Offset + at, ours);
                 })) return false;
         }
         return true;
@@ -319,34 +301,88 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
 
     // ── Replaced content ──────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>OPEN OUTPUT replaced the content: cut it. What others have appended behind it since is no part of it (their WRITE statements were successful) and follows the transaction's
-    /// records. A file that is shorter than the replaced content has been cut already, and what it holds came later. False when nobody can tell whether the file was cut: it holds something else, and the
-    /// cut was begun or the machine has failed since.</summary>
-    private bool CutTheReplacedContent(LoggedReplacement replaced)
+    /// <summary>Whether the content that the COMMIT of <paramref name="section"/> replaces, if it does, was cut off: the medium has had the mark behind it, and the mark does not stand.</summary>
+    internal static bool IsTheOldContentCut(LogSection section, PlainFile file)
     {
-        long length = file.Length, old = replaced.Before.Length;
-        if (old > 0 && length >= old)
+        if (section.Mark is not { } mark) return true;
+        if (!section.IsMarked) return false;
+        byte[] ours = mark.Bytes(section.Changes.Form ?? default), have = new byte[ours.Length];
+        return file.ReadAt(mark.At, have) < have.Length || !have.AsSpan().SequenceEqual(ours);
+    }
+
+    /// <summary>Mark the end of the old content, and cut it off. The place of the new records goes into the log with the news of the mark, before one of them is in the file.</summary>
+    private void CutTheOldContent()
+    {
+        TakeWhatOthersAppended();
+        if (!Section.IsMarked)
         {
-            if ((Section.HasCutBegun || machineHasFailed) && !replaced.Before.IsPartlyAtTheStartOf(file.Handle)) return false;
-            long known = old + Section.Followers.Sum(o => (long)o.Length);
-            if (length > known)
+            var mark = Section.Mark!;
+            try { file.WriteAt(mark.At, mark.Bytes(Form)); }
+            catch (IOException)
             {
-                file.Sync(log);
-                for (long at = known; at < length;)
+                try
                 {
-                    byte[] piece = new byte[(int)Math.Min(length - at, LoggedChanges.LargestPiece)];
-                    if (file.ReadAt(at, piece) < piece.Length) throw new EndOfStreamException("a file became shorter while its end was held");
-                    log.Append(TransactionLogFormat.Unit.Others, piece);
-                    at += piece.Length;
+                    if (file.Length > mark.At) file.SetLength(mark.At);
                 }
-                log.Sync();
+                catch (IOException) { }   // a part of the mark stays, and the next try knows it
+                throw;
             }
-            log.Append(TransactionLogFormat.Unit.CutBegins);
-            file.SetLength(0);
+            if (Section.Space is null) log.Append(TransactionLogFormat.Unit.Space, LogSection.EncodeSpace(SpaceAtTheStart(Section.RecordsLength)));
+            file.Sync(log);
+            log.Append(TransactionLogFormat.Unit.OldContentMarked);
+            log.Sync();
         }
+        file.SetLength(0);
         file.Sync(log);
-        log.Append(TransactionLogFormat.Unit.CutDurable);
-        return true;
+    }
+
+    private RecordForm Form => Changes.Form ?? default;
+
+    /// <summary>The space for <paramref name="length"/> bytes of records in a file whose content is cut off.</summary>
+    internal static LoggedSpace SpaceAtTheStart(long length) => new(0, length, RandomNumberGenerator.GetBytes(LoggedSpace.RandomBytes), []);
+
+    /// <summary>What stands behind the old content and is not the mark, others have appended since the run unit died that began this, and their WRITE statements were successful: it goes behind the
+    /// transaction's records, and the mark behind it. It is on the medium before the log says so: after a power failure whoever appends next must come behind it, and not to a place in it, which the
+    /// cut takes.</summary>
+    private void TakeWhatOthersAppended()
+    {
+        long at = Section.Mark!.At + OfTheMark(Section.Mark), length = file.Length;
+        if (at >= length) return;
+        file.Sync(log);
+        while (at < length)
+        {
+            byte[] piece = new byte[(int)Math.Min(length - at, LoggedChanges.LargestPiece)];
+            if (file.ReadAt(at, piece) < piece.Length) throw new EndOfStreamException("a file became shorter while its end was held");
+            at += piece.Length;
+            byte[] payload = new byte[sizeof(long) + piece.Length];
+            BinaryPrimitives.WriteInt64LittleEndian(payload, at);
+            piece.CopyTo(payload, sizeof(long));
+            log.Append(TransactionLogFormat.Unit.Others, payload);
+        }
+        log.Sync();
+    }
+
+    /// <summary>How many bytes that stand at the place of <paramref name="mark"/> are its own. A write that was refused or did not reach the medium leaves whole blocks of it (after a power failure zeros
+    /// for some), and what the next program put there to end a record before it added its own belongs to it too. A few bytes that are equal can be another program's: they are taken for
+    /// its.</summary>
+    private int OfTheMark(OldContentMark mark)
+    {
+        const int Telling = 4;
+        byte[] ours = mark.Bytes(Form), have = new byte[ours.Length + 2];
+        have = have[..file.ReadAt(mark.At, have)];
+        int own = 0;
+        while (own < Math.Min(ours.Length, have.Length))
+        {
+            int to = (int)Math.Min(Math.Min(ours.Length, have.Length), (((mark.At + own) / SpaceTag.MediumBlock + 1) * SpaceTag.MediumBlock) - mark.At);
+            var piece = have.AsSpan(own..to);
+            if (!piece.SequenceEqual(ours.AsSpan(own..to)) && !(machineHasFailed && !piece.ContainsAnyExcept((byte)0))) break;
+            own = to;
+        }
+        if (own == 0 || own >= Math.Min(ours.Length, have.Length)) return own;
+        int behind = Form.LackingBehind(mark.At + own);
+        if (Form.Kind is RecordFormKind.Lines) behind = have.AsSpan(own).StartsWith("\r\n"u8) ? 2 : have[own] == '\n' ? 1 : 0;
+        else if (behind > have.Length - own || have.AsSpan(own, behind).ContainsAnyExcept((byte)0)) behind = 0;
+        return own + behind >= Telling ? own + behind : 0;
     }
 
     // ── Rewritten records ─────────────────────────────────────────────────────────────────────────────────────────
@@ -372,13 +408,10 @@ internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool m
         if (file.ReadAt(offset, have) < have.Length || have.AsSpan().SequenceEqual(after)) return false;
         for (int at = 0, end; at < have.Length; at = end)
         {
-            end = (int)Math.Min(have.Length, (((offset + at) / MediumBlock + 1) * MediumBlock) - offset);
+            end = (int)Math.Min(have.Length, (((offset + at) / SpaceTag.MediumBlock + 1) * SpaceTag.MediumBlock) - offset);
             var block = have.AsSpan(at..end);
             if (!block.SequenceEqual(before.AsSpan(at..end)) && !block.SequenceEqual(after.AsSpan(at..end))) return false;
         }
         return true;
     }
-
-    /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
-    private const int MediumBlock = 512;
 }

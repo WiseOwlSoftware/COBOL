@@ -70,14 +70,12 @@ internal static class TransactionLogFormat
         /// either writes it again first. No payload.</summary>
         SyncRefused = (byte)'?',
 
-        /// <summary>Records of others that were found behind the replaced content. They follow the appended records.</summary>
+        /// <summary>Records of others that were found behind the replaced content: the place (8) that the mark of the old content gets instead, and the bytes. They follow the appended records. The space
+        /// and <see cref="OldContentMarked"/> before this count no more.</summary>
         Others = (byte)'O',
 
-        /// <summary>The replaced content is about to be cut off. No payload.</summary>
-        CutBegins = (byte)'c',
-
-        /// <summary>The medium has the cut. No payload.</summary>
-        CutDurable = (byte)'d',
+        /// <summary>The medium has the mark behind the replaced content (<see cref="OldContentMark"/>). From here on a file in which it does not stand has been cut. No payload.</summary>
+        OldContentMarked = (byte)'m',
 
         /// <summary>The first participant's log says that the COMMIT was decided. No payload.</summary>
         Committed = (byte)'C',

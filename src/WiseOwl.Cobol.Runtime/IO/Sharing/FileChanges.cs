@@ -47,11 +47,58 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
     /// <summary>Make the note of transaction <paramref name="id"/>, by which its death is known (<see cref="TransactionNote"/>), unless it is there.</summary>
     internal TransactionNote HoldTheNote(TransactionId id) => _note ??= TransactionNote.Create(medium, HostPath, id);
 
-    /// <summary>The transaction was not committed, and what it did beside the file is undone: nothing is left to tell.</summary>
+    /// <summary>The path of the note that <see cref="NoteTheReplacement"/> made.</summary>
+    private string? _replacement;
+
+    /// <summary>An OPEN OUTPUT of transaction <paramref name="id"/> gives the plain file new content: make the note by which a connector that opens it before the COMMIT learns of that
+    /// (<see cref="ReplacementNote"/>), unless it is there. Nobody else can have the file open yet.</summary>
+    internal void NoteTheReplacement(TransactionId id)
+    {
+        if (_replacement is not null) return;
+        HoldTheNote(id);
+        string path = ReplacementNote.PathOf(SidecarLockFiles.LockDirectoryOf(HostPath), id);
+        ReplacementNote.Create(medium, path);
+        _replacement = path;
+    }
+
+    /// <summary>What the transaction did beside the file is undone, or in it: nothing is left to tell. A name that the host does not give up says nothing any more, and the entry step removes
+    /// it.</summary>
     internal void RemoveTheNote()
     {
-        _note?.Remove();
-        _note = null;
+        try
+        {
+            if (_replacement is { } path) medium.RetireName(path);
+            _note?.Remove();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _note?.Dispose(); }
+        (_replacement, _note) = (null, null);
+    }
+
+    // ── When another run unit replaces the content ────────────────────────────────────────────────────────────────
+
+    private ReplacementNote? _byAnother;
+
+    /// <summary>A record is about to be rewritten in the content that the file has, which transaction <paramref name="own"/> does not replace but another one will. The caller holds the end of the
+    /// file.</summary>
+    internal void RewritesContentThatAnotherReplaces(TransactionId own)
+    {
+        DropTheRewritesOfReplacedContent();
+        _byAnother ??= ReplacementNote.Find(medium, SidecarLockFiles.LockDirectoryOf(HostPath), own);
+    }
+
+    /// <summary>The records that the transaction rewrote went with the old content when the COMMIT of another run unit replaced that, and so did their changes: it is as if this transaction had been
+    /// committed before. The new content is not touched for them.</summary>
+    internal void DropTheRewritesOfReplacedContent()
+    {
+        if (_byAnother is not { IsTold: true }) return;
+        Changes.VoidTheRewrites();
+        ForgetTheOther();
+    }
+
+    private void ForgetTheOther()
+    {
+        _byAnother?.Dispose();
+        _byAnother = null;
     }
 
     /// <summary>The handle by which the transaction holds the physical file alone (<see cref="HoldAlone"/>); null when it does not.</summary>
@@ -96,6 +143,7 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
     public void Dispose()
     {
         LetGo();
+        ForgetTheOther();
         _note?.Dispose();
         _note = null;
         try { Log.Dispose(); }

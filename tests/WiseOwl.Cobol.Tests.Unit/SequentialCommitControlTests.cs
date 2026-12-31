@@ -1250,10 +1250,10 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
                 },
             };
             var u = new Unit(f, covered: true, medium);
-            if (statement == "output-absent") Assert.Equal("30", u.Open(FileOpenMode.Output));
+            if (statement != "extend-write") Assert.Equal("30", u.Open(FileOpenMode.Output));
             else
             {
-                Assert.Equal("00", u.Open(statement == "extend-write" ? FileOpenMode.Extend : FileOpenMode.Output));
+                Assert.Equal("00", u.Open(FileOpenMode.Extend));
                 Assert.Equal("00", u.Write("X1"));
                 Assert.False(u.Commit());
                 Assert.Equal("30", u.Reg.Status(Unit.N));

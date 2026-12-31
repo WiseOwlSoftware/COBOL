@@ -25,7 +25,7 @@ internal sealed class PowerFailureRedo
     private readonly RecordForm _form;
     private readonly List<Place> _places = [];
     private readonly List<PlacedRewrite> _rewrites = [];
-    private readonly List<(long At, byte[] Bytes)> _tags = [];
+    private readonly List<SpaceTag> _tags = [];
     private int _longestRewrite;
 
     /// <summary>The first place of the last section when that one has given its space back: from there on no place has anything of ours.</summary>
@@ -53,7 +53,7 @@ internal sealed class PowerFailureRedo
     {
         var section = _log.Sections[number];
         if (section.IsNotCommitted) return;
-        if (section.Changes.Replaced is not null)
+        if (section.Mark is not null)
         {
             _places.Clear();
             _rewrites.Clear();
@@ -63,8 +63,7 @@ internal sealed class PowerFailureRedo
         if (section.Before is { } before) AddRecords(before.Offset, before, number);
         if (section.Space is { Length: > 0 } space)
         {
-            byte[] tag = PlainFileCommit.TagOf(_log, section);
-            if (!space.IsGone) _tags.Add((space.End - tag.Length, tag));
+            if (!space.IsGone) _tags.Add(PlainFileCommit.TagOf(_log, section));
             _gone = space.IsGone ? _places.Count : null;
             if (space.Lead.Length > 0) _places.Add(new(space.Offset, space.Lead.Length, number, -1));
             long at = space.Offset + space.Lead.Length;
@@ -114,12 +113,7 @@ internal sealed class PowerFailureRedo
 
     // ── What a place must hold ────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
-    private const int MediumBlock = 512;
-
-    /// <summary>The bytes that the last COMMIT left at <paramref name="place"/>, and whether <paramref name="have"/>, what the file holds there as far as it goes, can be what a failure leaves of them.
-    /// The medium writes a block whole or not at all, and a space is completed from its front, so in each block the place has what one of the COMMITs had put there up to some byte, and zeros or the tag
-    /// from there on. Only the last byte of a place can be there before the rest: the tag ends with it, and <see cref="ReserveTheLast"/> writes it.</summary>
+    /// <summary>The bytes that the last COMMIT left at <paramref name="place"/>, and whether <paramref name="have"/>, what the file holds there as far as it goes, can be what a failure leaves of them (<see cref="SpaceTag.CanBeLeft"/>).</summary>
     private byte[] Expected(Place place, ReadOnlySpan<byte> have, out bool fits)
     {
         byte[] wanted = new byte[place.Length];
@@ -136,15 +130,15 @@ internal sealed class PowerFailureRedo
                 versions.Add(wanted);
             }
         }
+        // Every block of the place by itself has one of the versions, or what was there before all of them.
         fits = true;
+        var tag = TagAt(place.At, place.End);
         for (int from = 0, to; from < have.Length && fits; from = to)
         {
-            to = (int)Math.Min(have.Length, (((place.At + from) / MediumBlock + 1) * MediumBlock) - place.At);
-            bool endsThePlace = to == place.Length && have[to - 1] != 0 && !IsTag(place.At + to - 1, have[to - 1]);
-            int written = endsThePlace ? to - 1 : to;
-            while (written > from && (have[written - 1] == 0 || IsTag(place.At + written - 1, have[written - 1]))) written--;
+            to = (int)Math.Min(have.Length, (((place.At + from) / SpaceTag.MediumBlock + 1) * SpaceTag.MediumBlock) - place.At);
             fits = false;
-            foreach (byte[] version in versions) fits |= have[from..written].SequenceEqual(version.AsSpan(from, written - from)) && (!endsThePlace || have[to - 1] == version[to - 1]);
+            foreach (byte[] version in versions)
+                fits |= SpaceTag.CanBeLeft(tag, place.At + from, have[from..to], version.AsSpan(from, to - from), endsThePlace: to == place.Length);
         }
         return wanted;
     }
@@ -169,21 +163,22 @@ internal sealed class PowerFailureRedo
             if (_rewrites[low].Rewrite.End > from) yield return _rewrites[low];
     }
 
-    /// <summary>Whether <paramref name="value"/> at <paramref name="position"/> is a byte of the tag of a space, but for its last, which is a true one.</summary>
-    private bool IsTag(long position, byte value)
+    /// <summary>The tag that has a byte between <paramref name="from"/> and <paramref name="to"/>, or null.</summary>
+    private SpaceTag? TagAt(long from, long to)
     {
         int low = 0, high = _tags.Count - 1;
         while (low < high)
         {
             int middle = low + ((high - low + 1) >>> 1);
-            if (_tags[middle].At <= position) low = middle;
+            if (_tags[middle].At < to) low = middle;
             else high = middle - 1;
         }
-        if (_tags.Count == 0) return false;
-        var (at, bytes) = _tags[low];
-        int random = Math.Max(1, bytes.Length - 1);
-        return position >= at && position < at + random && bytes[(int)(position - at)] == value;
+        return _tags.Count > 0 && _tags[low].At < to && _tags[low].End > from ? _tags[low] : null;
     }
+
+    /// <summary>Whether <paramref name="value"/> at <paramref name="position"/> is a byte of the tag of a space, but for its last, which is a true one.</summary>
+    private bool IsTag(long position, byte value) =>
+        TagAt(position, position + 1) is { } tag && position < tag.At + Math.Max(1, tag.Bytes.Length - 1) && tag.Bytes[(int)(position - tag.At)] == value;
 
     private byte[] InTheFile(long at, int length)
     {
@@ -234,7 +229,9 @@ internal sealed class PowerFailureRedo
         if (length > _places[^1].End) return;
         byte[] rest = InTheFile(from, checked((int)(length - from)));
         int keep = rest.Length;
-        while (keep > 0 && !Proves(from + keep - 1, rest[keep - 1], keep > 1 ? rest[keep - 2] : (byte)0)) keep--;
+        if (_tags.Count > 0 && _tags[^1] is var tag && tag.At >= from && length > tag.At && length <= tag.End
+            && rest.AsSpan((int)(tag.At - from)).SequenceEqual(tag.Bytes.AsSpan(0, (int)(length - tag.At)))) keep = (int)(tag.At - from);
+        while (keep > 0 && rest[keep - 1] == 0) keep--;
         long edge = _form.EndAtOrBehind(_file.ReadAt, from, from + keep);
         if (edge < length) _file.SetLength(edge);
     }

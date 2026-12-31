@@ -219,11 +219,11 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
             case Unit.SpaceIsGone when last.Space is { } gone:
                 last.Space = gone with { IsGone = true };
                 return true;
-            case Unit.Others when payload.Length > 0:
-                last.Followers.Add(new(last.Changes.Replaced?.Before.Length + last.Followers.Sum(f => (long)f.Length) ?? 0, at, payload.Length));
+            case Unit.Others when payload.Length > sizeof(long) && last.Mark is { } mark:
+                last.Followers.Add(new(0, at + sizeof(long), payload.Length - sizeof(long)));
+                (last.Mark, last.IsMarked, last.Space) = (mark with { At = BinaryPrimitives.ReadInt64LittleEndian(payload) }, false, null);
                 return true;
-            case Unit.CutBegins: return last.HasCutBegun = true;
-            case Unit.CutDurable: return last.IsCutDurable = true;
+            case Unit.OldContentMarked when last.Mark is not null: return last.IsMarked = true;
             case Unit.Committed: return last.IsCommitted = true;
             case Unit.NotCommitted:
                 _decided.Remove(last.Id);
@@ -334,15 +334,18 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
     /// <param name="space">Where the appended records go.</param>
     /// <param name="first">The file whose log decides; null when it is this one.</param>
     /// <param name="others">The other files of the COMMIT, in the log of the first.</param>
+    /// <param name="mark">What goes behind the content that the COMMIT replaces; null when it replaces none.</param>
+    /// <param name="ahead">Records of other programs that go before the appended ones.</param>
     internal LogSection AppendSection(TransactionId id, Guid? boot, LoggedChanges changes, (long Offset, byte[] Bytes) before, LoggedSpace? space, FirstParticipant? first,
-        IReadOnlyList<CommitParticipant> others)
+        IReadOnlyList<CommitParticipant> others, OldContentMark? mark = null, IEnumerable<(byte[] Bytes, IReadOnlyList<int> Lengths)>? ahead = null)
     {
         var writer = new SectionWriter(this);
         try
         {
+            foreach (var (bytes, lengths) in ahead ?? []) writer.Records(bytes, lengths);
             for (int number = 0; number < changes.AppendedCount;) number = writer.Records(changes, number);
             writer.Rewrites(changes);
-            writer.Unit(Unit.Section, LogSection.Encode(id, boot, changes, before.Offset, before.Bytes, space, first, others));
+            writer.Unit(Unit.Section, LogSection.Encode(id, boot, changes, before.Offset, before.Bytes, space, first, others, mark));
             writer.Send();
         }
         finally { _open = null; }
@@ -373,14 +376,21 @@ internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
             long start = changes.AppendedExtent(from).Offset;
             int next = from + 1;
             while (next < changes.AppendedCount && changes.AppendedExtent(next) is var (offset, length) && offset + length - start <= PieceBytes) next++;
-            int count = next - from, head = 4 + (4 * count);
             var (last, lastLength) = changes.AppendedExtent(next - 1);
-            byte[] payload = new byte[checked(head + (int)(last + lastLength - start))];
-            BinaryPrimitives.WriteInt32LittleEndian(payload, count);
-            for (int i = 0; i < count; i++) BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(4 + (4 * i)), changes.AppendedExtent(from + i).Length);
-            changes.ReadAppended(start, payload.AsSpan(head));
-            Unit(TransactionLogFormat.Unit.Records, payload);
+            byte[] records = new byte[checked((int)(last + lastLength - start))];
+            changes.ReadAppended(start, records);
+            Records(records, [.. Enumerable.Range(from, next - from).Select(i => changes.AppendedExtent(i).Length)]);
             return next;
+        }
+
+        /// <summary>One unit with <paramref name="records"/>, which are as long as <paramref name="lengths"/> says.</summary>
+        internal void Records(byte[] records, IReadOnlyList<int> lengths)
+        {
+            byte[] payload = new byte[checked(4 + (4 * lengths.Count) + records.Length)];
+            BinaryPrimitives.WriteInt32LittleEndian(payload, lengths.Count);
+            for (int i = 0; i < lengths.Count; i++) BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(4 + (4 * i)), lengths[i]);
+            records.CopyTo(payload, 4 + (4 * lengths.Count));
+            Unit(TransactionLogFormat.Unit.Records, payload);
         }
 
         internal void Rewrites(LoggedChanges changes)

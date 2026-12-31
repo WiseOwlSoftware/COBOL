@@ -510,17 +510,18 @@ public sealed class TransactionViewTests
 
     // ── A connector that stands in the content that another run unit's COMMIT replaces ──
 
-    /// <summary>What an OPEN OUTPUT under commit control leaves beside the file until the COMMIT. Returns the note's path.</summary>
-    private static string NewContentWaits(string host)
+    /// <summary>What an OPEN OUTPUT under commit control leaves beside the file until the COMMIT. Returns the note's path, and the note by which others know that its run unit lives.</summary>
+    private static (string Path, TransactionNote Living) NewContentWaits(string host)
     {
-        string directory = SidecarLockFiles.LockDirectoryOf(host), note = ReplacementNote.PathOf(directory, TransactionId.Draw());
-        Directory.CreateDirectory(directory);
+        var id = TransactionId.Draw();
+        var living = TransactionNote.Create(HostMedium.Production, host, id);
+        string note = ReplacementNote.PathOf(SidecarLockFiles.LockDirectoryOf(host), id);
         ReplacementNote.Create(HostMedium.Production, note);
-        return note;
+        return (note, living);
     }
 
     /// <summary>What the COMMIT then does: it cuts the file, writes the new records and tells the note, with <see cref="HostRegionLocks.AppendByte"/> held; and the note goes.</summary>
-    private static void Replace(string host, string note, byte[] content)
+    private static void Replace(string host, (string Path, TransactionNote Living) note, byte[] content)
     {
         using var file = new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         using var end = HostRegionLocks.OpenTheEnd(file, writable: true);
@@ -528,10 +529,11 @@ public sealed class TransactionViewTests
         file.SetLength(0);
         file.Write(content);
         file.Flush();
-        ReplacementNote.Tell(HostMedium.Production, note);
+        ReplacementNote.Tell(HostMedium.Production, note.Path);
         end?.Release(HostRegionLocks.AppendByte);
-        HostMedium.Production.RetireName(note);
-        Assert.False(File.Exists(note));
+        HostMedium.Production.RetireName(note.Path);
+        Assert.False(File.Exists(note.Path));
+        note.Living.Remove();
     }
 
     /// <summary>A ROLLBACK takes the note away and the content stays: the reader goes on in it.</summary>
@@ -541,10 +543,10 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_reader_goes_on_in_the_content_that_a_rollback_kept(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
-        string note = NewContentWaits(host);
+        var note = NewContentWaits(host);
         var reader = new RunUnit(host, form).With("R", FileOpenMode.IO, covered: false);
         Assert.Equal("00", reader.Read("R", out string _));
-        HostMedium.Production.RetireName(note);
+        HostMedium.Production.RetireName(note.Path);
         Assert.Equal("00", reader.Rewrite("R", "XXXX"));
         Assert.Equal("BBBB", reader.Rest("R"));
         Assert.Equal(Bytes(form, "XXXX", "BBBB"), Content(host));
@@ -558,7 +560,7 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_reader_goes_on_with_the_next_record_number_of_the_new_content(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
-        string note = NewContentWaits(host);
+        var note = NewContentWaits(host);
         var reader = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
         Assert.Equal("00", reader.Read("R", out string first));
         Assert.Equal("AAAA", first);
@@ -575,7 +577,7 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_reader_behind_the_last_record_number_of_the_new_content_is_at_end(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
-        string note = NewContentWaits(host);
+        var note = NewContentWaits(host);
         var reader = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
         Assert.Equal("00", reader.Read("R", out string _));
         Replace(host, note, Bytes(form, "NEW1"));
@@ -590,7 +592,7 @@ public sealed class TransactionViewTests
     [InlineData(Form.Fixed)]
     public void A_rewrite_of_a_record_whose_content_was_replaced_changes_nothing(Form form) => OnAFileOfTwo(form, (host, _) =>
     {
-        string note = NewContentWaits(host);
+        var note = NewContentWaits(host);
         var updater = new RunUnit(host, form).With("U", FileOpenMode.IO, covered: false);
         Assert.Equal("00", updater.Read("U", out string _));
         byte[] content = Bytes(form, "NEW1", "NEW2");

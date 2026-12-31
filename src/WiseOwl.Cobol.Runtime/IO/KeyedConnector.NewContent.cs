@@ -72,7 +72,7 @@ internal abstract partial class KeyedConnector
         }
         catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // nothing can be made beside the file: '30' (§2023:9.1.13.6 GR1)
         var file = changes.HoldAlone(Medium, FileMode.Open, FileAccess.ReadWrite);
-        changes.Log.Replaced(new(LoggedOrganization.Keyed, ContentSignature.Of(file), TransactionLogFormat.NewContentName(RunUnitChanges.Id)));
+        changes.Log.Replaced(new(LoggedOrganization.Keyed, file.Length, TransactionLogFormat.NewContentName(RunUnitChanges.Id)));
         if (File.Exists(changes.NewContentPath)) Medium.DeleteFile(changes.NewContentPath!);   // of an earlier OPEN of the transaction, which could not remove it
         return null;
     }

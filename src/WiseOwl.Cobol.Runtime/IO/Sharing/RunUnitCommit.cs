@@ -100,13 +100,15 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         var (keeper, log) = (_keeper!, _keeper!.Log);
         if (IsPlain) _end = keeper.File.HoldTheEnd();
+        changes.DropTheRewritesOfReplacedContent();
         if (!log.HasBegun)
         {
             if (IsPlain) keeper.File.Sync(null);
             log.Begin(_identity, IsPlain ? keeper.File.Length : 0);
         }
         else if (IsPlain && keeper.IsFileOlderThanTheLog()) keeper.Checkpoint(hasTheFileChanged: true);
-        else if (IsPlain && (Changes.HasRewrites || Changes.Replaced is not null) && (changes.AdmitsAnotherWriter || !_wasKept)) keeper.File.Sync(log);   // what is there may be what others wrote
+        else if (IsPlain && (Changes.HasRewrites ? changes.AdmitsAnotherWriter || !_wasKept : Changes.Replaced is { Length: > 0 }))
+            keeper.File.Sync(log);   // what is there may be what others wrote; and after a power failure nobody may find the end of the file before the place of the mark, for what he adds is cut off then
         if (Changes.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
         if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
         if (!log.HasHadSections) log.SyncNames();
@@ -125,7 +127,16 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         var before = (Offset: 0L, Bytes: Array.Empty<byte>());
         LoggedSpace? space = null;
-        if (IsPlain && Changes.Replaced is null)
+        OldContentMark? mark = null;
+        IEnumerable<(byte[], IReadOnlyList<int>)> ahead = [];
+        if (IsPlain && Changes.Replaced is { Length: > 0 and var old } && _keeper!.File.Length is > 0 and var length)
+        {
+            // What came behind the old content since the OPEN is of other programs, and goes ahead of the transaction's records: from here on it is the COMMIT's to keep.
+            mark = OldContentMark.Behind(length);
+            (ahead, _aheadLength) = Ahead(Math.Min(old, length), length);
+            space = PlainFileCommit.SpaceAtTheStart(_aheadLength + Changes.AppendedLength);
+        }
+        else if (IsPlain)
         {
             before.Offset = _keeper!.KnownEnd();
             long theirs = _keeper.File.Length - before.Offset;
@@ -144,8 +155,48 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         _id = id;
         _place = Log.End;
         _hasSection = true;
-        _section = Log.AppendSection(id, medium.BootId, Changes, before, space, first, others);
+        _section = Log.AppendSection(id, medium.BootId, Changes, before, space, first, others, mark, ahead);
         Log.Sync();
+    }
+
+    /// <summary>How many bytes of other programs the COMMIT puts before the transaction's records.</summary>
+    private long _aheadLength;
+
+    /// <summary>The records between <paramref name="from"/> and <paramref name="to"/> of the file, in pieces, and how many bytes they are. What ended an unfinished record of the old content is no part of
+    /// them; what ends their own last one before the transaction's first is.</summary>
+    private (IEnumerable<(byte[], IReadOnlyList<int>)> Pieces, long Length) Ahead(long from, long to)
+    {
+        var file = _keeper!.File;
+        if (from == to) return ([], 0);
+        byte[] lead = PlainFileCommit.LeadBehind(file, Changes, from), there = new byte[lead.Length];
+        if (lead.Length <= to - from && file.ReadAt(from, there) == there.Length && there.AsSpan().SequenceEqual(lead)) from += lead.Length;
+        if (from == to) return ([], 0);
+        byte[] end = Changes.AppendedCount == 0 ? [] : PlainFileCommit.LeadBehind(file, Changes, to);
+        return (Pieces(), to - from + end.Length);
+
+        IEnumerable<(byte[], IReadOnlyList<int>)> Pieces()
+        {
+            int most = LoggedChanges.LargestPiece;
+            for (long at = from; at < to;)
+            {
+                byte[] piece = new byte[(int)Math.Min(to - at, most)];
+                if (file.ReadAt(at, piece) < piece.Length) throw new EndOfStreamException("a file became shorter while its end was held");
+                var lengths = Changes.Form!.Value.Split(piece).Select(static r => r.Length).ToList();
+                if (at + piece.Length < to)   // the last one may be a part of a record
+                {
+                    if (lengths.Count == 1)
+                    {
+                        most = checked(2 * most);
+                        continue;
+                    }
+                    piece = piece[..^lengths[^1]];
+                    lengths.RemoveAt(lengths.Count - 1);
+                }
+                yield return (piece, lengths);
+                at += piece.Length;
+            }
+            if (end.Length > 0) yield return (end, [end.Length]);
+        }
     }
 
     /// <summary>The COMMIT is not decided: take the section of the first file back. Throws where the host refuses, and nobody can then say whether it is decided.</summary>
@@ -194,8 +245,9 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     private void Conclude()
     {
         IsLeftAlone = _keeper!.HasLeftAlone;
-        if ((Log.Sections.Find(s => s.Id == _section?.Id)?.Space ?? _section?.Space) is { } space) changes.NoteApplied(space.Offset + space.Lead.Length);
+        if ((Log.Sections.Find(s => s.Id == _section?.Id)?.Space ?? _section?.Space) is { } space) changes.NoteApplied(space.Offset + space.Lead.Length + _aheadLength);
         IsFinished = true;
+        if (Changes.Created is null) changes.RemoveTheNote();   // that of a creation stays as long as the log
     }
 
     /// <summary>Every file has its changes: what must not wait for a later checkpoint is brought to the medium. What the host refuses here stays in the log.</summary>
