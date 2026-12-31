@@ -116,7 +116,7 @@ public static class LogicalLineConverter
         // asked for: every step below reads a blank line in the place of each. A source text's alone, never a library text's.
         var optionLines = inclusion == CommentEntryPins.SourceText ? CompilerOptionLines.In(written, initialFixed) : [];
         // Micro Focus' $SET lines (an extension) stand anywhere in any text.
-        var setLines = CompilerOptionLines.SetLinesIn(written);
+        var setLines = CompilerOptionLines.SetLinesIn(written, initialFixed, inclusion == CommentEntryPins.SourceText);
         var lines = written;
         if (optionLines.Count + setLines.Count > 0)
         {

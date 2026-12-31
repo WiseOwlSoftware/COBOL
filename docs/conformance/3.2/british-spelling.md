@@ -4,6 +4,6 @@ cells: ["`british-spelling`", "British spellings: `ORGANISATION`, `INITIALISE`, 
 **Each word is the standard's word in its other spelling**, wherever that word can stand, and nothing else about the clause or statement changes. An edition that has not the standard's word has not
 the other spelling: `FOREGROUND-COLOUR` needs COBOL-2002.
 
-- **The words are not reserved.** A program in which one of them is written at any place where the standard's word cannot stand (`01 ORGANISATION PIC X.`, `PERFORM INITIALISE`, a paragraph `INITIALISE.`) has a name of
-  its own, and then every occurrence is that name. One word has one meaning in a source text.
+- **The words are not reserved.** In a program that declares one of them (`01 ORGANISATION PIC X.`, a paragraph `INITIALISE.`) the word is that name. Another program of the same source text keeps the
+  standard's word.
 - **Which spellings.** Those that GnuCOBOL 3.2 has and that existing programs write. Its plural and rarer relatives, such as `COLOURS`, are not here: no program was found that needs them.

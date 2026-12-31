@@ -37,7 +37,7 @@ public enum ScreenStatementOption
 }
 
 /// <summary>The words Micro Focus and GnuCOBOL write for the options of an ACCEPT or DISPLAY at a screen position: the one list the parser recognizes them by and the
-/// binder reads them with. None is a word this compiler reserves for them, and a word the program declares is the program's.</summary>
+/// binder reads them with. None is a word this compiler reserves for them, and a word the program names something with is the program's.</summary>
 public static class ScreenStatementOptions
 {
     private static readonly FrozenDictionary<string, ScreenStatementOption> Words = new Dictionary<string, ScreenStatementOption>
@@ -66,6 +66,11 @@ public static class ScreenStatementOptions
         ["PROMPT"] = ScreenStatementOption.None,
         ["TAB"] = ScreenStatementOption.None,
     }.ToFrozenDictionary(CobolNames.Comparer);
+
+    /// <summary>Whether <paramref name="option"/> says how a field is keyed, which a DISPLAY has nothing of: it is accepted beside a position or an attribute of one and makes no statement a
+    /// DISPLAY at a screen position.</summary>
+    public static bool BelongsToAcceptAlone(ScreenStatementOption option) => option is not (ScreenStatementOption.Highlight or ScreenStatementOption.Lowlight or ScreenStatementOption.Blink
+        or ScreenStatementOption.Bell or ScreenStatementOption.ReverseVideo or ScreenStatementOption.Underline);
 
     /// <summary>The option <paramref name="word"/> writes, or null when it is no word of the list.</summary>
     public static ScreenStatementOption? Of(string word) => Words.TryGetValue(word, out var option) ? option : null;

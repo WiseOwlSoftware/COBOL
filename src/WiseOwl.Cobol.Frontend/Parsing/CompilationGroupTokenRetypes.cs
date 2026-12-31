@@ -23,6 +23,6 @@ public partial class CobolParserCore
         public IReadOnlyList<ListingControlLine> ListingControls { get; set; } = [];
 
         /// <summary>The words TALLY of this tree's text (<see cref="Parsing.TallyWords"/>). Set by <c>GroupParse.LexAndParse</c>.</summary>
-        public IReadOnlyList<TallyWords.Occurrence> TallyWords { get; set; } = [];
+        public TallyWords? TallyWords { get; set; }
     }
 }

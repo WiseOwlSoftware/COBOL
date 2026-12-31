@@ -10,7 +10,7 @@
   "rule1985": "§1985:I.1.5.2.5.2",
   "arms": [
     {
-      "name": "NoneChangesResults",
+      "name": "AllAreHarmless",
       "template": [
         "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored; none of them changes what the ",
         "program does: {0}."
@@ -18,24 +18,24 @@
       "citations": []
     },
     {
-      "name": "SomeChangeResults",
+      "name": "SomeMayChangeResults",
       "template": [
-        "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These change what a program does, so ",
+        "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These can change what a program does, so ",
         "check what this one relies on: {0}.{1}"
       ],
       "citations": []
     },
     {
-      "name": "NoSetOptionChangesResults",
+      "name": "AllSetOptionsAreHarmless",
       "template": [
         "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored; none of them changes what the program does: {0}."
       ],
       "citations": []
     },
     {
-      "name": "SomeSetOptionsChangeResults",
+      "name": "SomeSetOptionsMayChangeResults",
       "template": [
-        "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored. These change what a program does, so check what this ",
+        "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored. These can change what a program does, so check what this ",
         "one relies on: {0}.{1}"
       ],
       "citations": []

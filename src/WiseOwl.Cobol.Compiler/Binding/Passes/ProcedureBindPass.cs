@@ -51,6 +51,7 @@ internal static class ProcedureBindPass
             // lookup and SR15's scope check both happen at bind time.
             NestedCallable = name => programs.NestedCallable(unit, name) is { } callee ? session.Binders.SignatureOf(callee) : null,
             ProgramReached = name => programs.ReachedFrom(unit, name),
+            SignatureReached = name => programs.ReachedFrom(unit, name) is { } callee ? session.Binders.SignatureOf(callee) : null,
             UnitRecursive = unit.Recursive,   // §2023:14.9.7.3 SR1 / §2023:14.9.36.3 SR1
         };
         // The unit's visible program prototypes (§2023:12.3.8.2 specifiers resolved through §2023:12.3.8.4 GR10, plus

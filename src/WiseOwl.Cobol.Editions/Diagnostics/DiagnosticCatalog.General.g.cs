@@ -1769,4 +1769,11 @@ public static partial class DiagnosticCatalog
         "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
+
+    /// <summary>COBOL9852: the GIVING item of CALL, a nonstandard extension, for a program that has no RETURNING item.</summary>
+    public static readonly DiagnosticDescriptor CallGivingReceiver = new(
+        "COBOL9852", "call-giving-receiver", DiagnosticSeverity.Error,
+        "The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
 }

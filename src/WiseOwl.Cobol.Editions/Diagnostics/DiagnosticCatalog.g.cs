@@ -1093,5 +1093,6 @@ public static partial class DiagnosticCatalog
         ListingControlReadAsParagraph,
         SourceFormatDetected,
         PositionedScreenOperand,
+        CallGivingReceiver,
     ];
 }

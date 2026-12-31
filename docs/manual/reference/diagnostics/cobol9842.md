@@ -29,8 +29,8 @@ Enterprise COBOL its compiler options. Or it has a `$SET` line, which gives Micr
 [command line](../../command-line/), and ignores those of the line. One warning covers all such lines of a source file, or of a copybook. One option of a `$SET` line acts and draws no
 warning: `SOURCEFORMAT"FREE"` or `SOURCEFORMAT"FIXED"`, the [reference format](../../../user-guide/source-format/) of the lines that follow.
 
-The message names first the options that change what a program does or how its text is read. Check whether the program
-relies on one. With `TRUNC(BIN)`, for example, a binary item keeps every value its bytes can hold; describe such an item
+The message names first the options that can change what a program does or how its text is read, and every option the
+compiler does not know. Check whether the program relies on one. With `TRUNC(BIN)`, for example, a binary item keeps every value its bytes can hold; describe such an item
 with `COMP-5`, or with `BINARY-LONG` and its kin from COBOL 2002 on.
 
 The options the message names after them concern the listing, the object program or debugging, and change no result. To

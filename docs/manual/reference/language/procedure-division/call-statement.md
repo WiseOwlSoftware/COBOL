@@ -224,7 +224,8 @@ The conformance statement records these entries for this entry's rules:
 (return-code). `USING BY CONTENT LENGTH OF X` passes the size of X in bytes as a four-byte binary integer (length-of).
 
 **Extensions of Micro Focus and GnuCOBOL**, accepted at every edition: `CALL STATIC "P"` is `CALL "P"` (call-static). `GIVING X` is `RETURNING X`, and when the called
-program has no RETURNING item, a numeric X gets the value the program left in its `RETURN-CODE` (call-giving). `RETURNING OMITTED` and `RETURNING NOTHING` drop
+program has no RETURNING item, a numeric or numeric-edited X gets the value the program left in its `RETURN-CODE` (call-giving). An X of another class can hold no number: the
+compiler refuses it when the program called is in the same source text (COBOL9852); otherwise X keeps its value, and the value is in the caller's `RETURN-CODE`. `RETURNING OMITTED` and `RETURNING NOTHING` drop
 that value and leave the caller's `RETURN-CODE` as it was (call-returning-omitted).
 <!-- /hand:specifics -->
 

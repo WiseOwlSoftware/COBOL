@@ -6,52 +6,29 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The words TALLY of a text: the special register of other compilers (<c>ExtensionIds.Tally</c>) in a program that gives the word no meaning of its own.
-/// No edition reserves the word, so a declaration of any kind, in the program or in one it contains, makes it the program's: a word outside a
-/// procedure division, or a paragraph's or section's header in one.
+/// The words TALLY of a text: the special register of other compilers (<c>ExtensionIds.Tally</c>), each where the program names nothing with the word (<see cref="ProgramWords"/>). A reference
+/// uses the register, wherever it stands; only a declaration takes it away.
 /// </summary>
-public static class TallyWords
+public sealed class TallyWords
 {
-    /// <summary>One occurrence, and whether it declares something.</summary>
-    public readonly record struct Occurrence(IToken Word, bool Declares);
+    private readonly ProgramWords _words;
+    private readonly List<IToken> _references = [];
 
-    /// <summary>The occurrences in <paramref name="tokens"/>, in order.</summary>
-    internal static IReadOnlyList<Occurrence> Find(IList<IToken> tokens)
+    internal TallyWords(ITokenStream stream, ProgramWords words)
     {
-        List<Occurrence>? found = null;
-        IToken? candidate = null;
-        int division = 0, previous = CobolLexer.DOT;
-        bool afterPeriod = false;
-        foreach (var token in tokens)
-        {
-            if (token.Channel != TokenConstants.DefaultChannel) continue;
-            if (candidate is { } word)
-            {
-                bool header = afterPeriod && token.Type is CobolLexer.DOT or CobolLexer.SECTION;
-                (found ??= []).Add(new(word, division != CobolLexer.PROCEDURE || header));
-                candidate = null;
-            }
-            if (token.Type == CobolLexer.DIVISION) division = previous;
-            else if (token.Type == CobolLexer.IDENTIFIER && CobolKeywords.Same(token.Text, NonstandardExtensionRegister.TallyRegister))
-                (candidate, afterPeriod) = (token, previous == CobolLexer.DOT);
-            previous = token.Type;
-        }
-        return found ?? [];
+        _words = words;
+        foreach (var token in TokenSpan.DefaultChannelTokens(stream))
+            if (token.Type == CobolLexer.IDENTIFIER && CobolKeywords.Same(token.Text, NonstandardExtensionRegister.TallyRegister) && !words.AreTheProgramsOwn(token)) _references.Add(token);
     }
 
-    /// <summary>The references to the register in <paramref name="program"/>, an outermost source unit: none when it or a program it contains declares the word.</summary>
+    /// <summary>The references to the register in <paramref name="program"/>, an outermost source unit, and the programs it contains. The register is a record of the outermost program, so there
+    /// is none where that program names something else with the word.</summary>
     public static IReadOnlyList<IToken> ReferencesIn(ParserRuleContext program)
     {
         RuleContext root = program;
         while (root.Parent is { } parent) root = parent;
-        if (root is not CobolParserCore.CompilationGroupContext { TallyWords: { Count: > 0 } words } || program.Stop is null) return [];
-        List<IToken> references = [];
-        foreach (var (word, declares) in words)
-        {
-            if (word.TokenIndex < program.Start.TokenIndex || word.TokenIndex > program.Stop.TokenIndex) continue;
-            if (declares) return [];
-            references.Add(word);
-        }
-        return references;
+        return root is CobolParserCore.CompilationGroupContext { TallyWords: { _references.Count: > 0 } tally } && program.Stop is not null
+            && !tally._words.Declares(program.Start.StartIndex, NonstandardExtensionRegister.TallyRegister)
+            ? [.. tally._references.Where(word => word.TokenIndex >= program.Start.TokenIndex && word.TokenIndex <= program.Stop.TokenIndex)] : [];
     }
 }

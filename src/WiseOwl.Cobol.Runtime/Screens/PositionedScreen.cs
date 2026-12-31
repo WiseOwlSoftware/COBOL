@@ -14,18 +14,15 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 [GeneratedCodeCallable]
 public sealed class PositionedScreen
 {
-    /// <summary>The value of a position or a color that the statement does not write.</summary>
-    public const long Unwritten = -1;
-
     private readonly bool _decimalPointIsComma;
     private readonly string _currencySigns;
     private readonly List<Item> _items = [];
     private Item _next = new();
 
-    /// <summary>One operand: its position as written, and what the engine is given.</summary>
+    /// <summary>One operand: its position and colors, null for one the statement does not write, and what the engine is given.</summary>
     private sealed class Item
     {
-        public long Line = Unwritten, Column = Unwritten, Foreground = Unwritten, Background = Unwritten;
+        public long? Line, Column, Foreground, Background;
         public string Text = "";
         public ScreenAttributes Attributes;
         public ScreenBehavior Behavior;
@@ -42,15 +39,15 @@ public sealed class PositionedScreen
         _currencySigns = currencySigns;
     }
 
-    /// <summary>The line and the column of the next operand, <see cref="Unwritten"/> for one the statement does not write.</summary>
-    /// <param name="line">The line, from 1.</param>
-    /// <param name="column">The column, from 1.</param>
+    /// <summary>The line of the next operand, when the statement writes one.</summary>
+    /// <param name="line">The line, from 1; its sign is ignored.</param>
     [GeneratedCodeCallable]
-    public void At(long line, long column)
-    {
-        _next.Line = line;
-        _next.Column = column;
-    }
+    public void AtLine(long line) => _next.Line = Unsigned(line);
+
+    /// <summary>The column of the next operand, when the statement writes one.</summary>
+    /// <param name="column">The column, from 1; its sign is ignored.</param>
+    [GeneratedCodeCallable]
+    public void AtColumn(long column) => _next.Column = Unsigned(column);
 
     /// <summary>The position of the next operand as one number: the line, then the column in its last two or three digits.</summary>
     /// <param name="position">The number.</param>
@@ -58,19 +55,22 @@ public sealed class PositionedScreen
     [GeneratedCodeCallable]
     public void AtCell(long position, int columns)
     {
-        position = Math.Abs(position);
-        At(position / columns, position % columns);
+        position = Unsigned(position);
+        (_next.Line, _next.Column) = (position / columns, position % columns);
     }
 
-    /// <summary>The colors of the next operand, <see cref="Unwritten"/> for one the statement does not write.</summary>
-    /// <param name="foreground">The number of the foreground color.</param>
-    /// <param name="background">The number of the background color.</param>
+    /// <summary>A position has no sign, and one no screen has is as good as the largest.</summary>
+    private static long Unsigned(long position) => Math.Min(Math.Abs(Math.Max(position, -int.MaxValue)), int.MaxValue);
+
+    /// <summary>The foreground color of the next operand, when the statement writes one.</summary>
+    /// <param name="color">The number of the color.</param>
     [GeneratedCodeCallable]
-    public void Colors(long foreground, long background)
-    {
-        _next.Foreground = foreground;
-        _next.Background = background;
-    }
+    public void Foreground(long color) => _next.Foreground = color;
+
+    /// <summary>The background color of the next operand, when the statement writes one.</summary>
+    /// <param name="color">The number of the color.</param>
+    [GeneratedCodeCallable]
+    public void Background(long color) => _next.Background = color;
 
     /// <summary>An operand of a DISPLAY, at the position and in the colors stated since the last one.</summary>
     /// <param name="text">The characters the operand shows; none for ERASE alone.</param>
@@ -171,11 +171,11 @@ public sealed class PositionedScreen
         for (int i = 0; i < _items.Count; i++)
         {
             Item item = _items[i];
-            bool follows = item is { Line: Unwritten, Column: Unwritten } or { Line: 0, Column: 0 };
+            bool follows = item is { Line: null, Column: null } or { Line: 0, Column: 0 };
             if (!follows)
             {
-                line = item.Line switch { Unwritten => 1, 0 => line + 1, var written => written };
-                column = item.Column switch { Unwritten => 1, 0 => column, var written => written };
+                line = item.Line switch { null => 1, 0 => line + 1, { } written => written };
+                column = item.Column switch { null => 1, 0 => column, { } written => written };
             }
             int size = sizeOf(item);
             layout[i + 1] = new ScreenFieldSpec(0, isGroup: false, size, category, item.Attributes, item.Behavior, Absolute(line), Absolute(column), Color(item.Foreground),
@@ -187,7 +187,7 @@ public sealed class PositionedScreen
 
     private static ScreenOperand Absolute(long value) => new(ScreenPositionKind.Absolute, value, -1);
 
-    private static ScreenOperand Color(long value) => value == Unwritten ? default : Absolute(value);
+    private static ScreenOperand Color(long? value) => value is { } color ? Absolute(color) : default;
 
     /// <summary>Leave the cursor after the last operand, where the next one with no position goes.</summary>
     private static void LeaveCursor(int line, int column)

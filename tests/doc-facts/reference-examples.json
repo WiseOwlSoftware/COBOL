@@ -9829,6 +9829,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol9852_1",
+      "page": "docs/manual/reference/diagnostics/cobol9852.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASKER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RESULT-TEXT PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"GIVER\" GIVING RESULT-TEXT.\n           DISPLAY RESULT-TEXT.\n           STOP RUN.\n       END PROGRAM ASKER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GIVER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 4 TO RETURN-CODE.\n           EXIT PROGRAM.\n       END PROGRAM GIVER.\n",
+      "expected": "0004\n",
+      "clean": true
+    },
+    {
       "name": "reference_language_compiler-directing_call-convention-directive_0",
       "page": "docs/manual/reference/language/compiler-directing/call-convention-directive.md",
       "edition": 2023,
@@ -25093,6 +25102,19 @@
       "diagnostics": [
         {
           "code": "COBOL9851",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9852_0",
+      "page": "docs/manual/reference/diagnostics/cobol9852.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASKER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RESULT-TEXT PIC X(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"GIVER\" GIVING RESULT-TEXT.\n           DISPLAY RESULT-TEXT.\n           STOP RUN.\n       END PROGRAM ASKER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GIVER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 4 TO RETURN-CODE.\n           EXIT PROGRAM.\n       END PROGRAM GIVER.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9852",
           "severity": "error"
         }
       ]

@@ -898,3 +898,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9843](cobol9843/) | warning | A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL… |
 | [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was… |
 | [COBOL9851](cobol9851/) | error | A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the… |
+| [COBOL9852](cobol9852/) | error | The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE. |

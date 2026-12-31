@@ -5,6 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime.Control;
 
@@ -61,7 +62,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         // ── RETURNING (CALL side): COBOL-2002+; maps to the activation result
         //    delivered through the opaque ABI's returning carrier (§2023:14.2.3 GR6). ──
         Place? returning = null;
-        bool noResult = false;
+        bool noResult = false, mayGiveReturnCode = false;
         if (call.callReturningPhrase() is { } withoutOperand && withoutOperand.receivingIdentifier() is null)
         {
             // RETURNING OMITTED or NOTHING: the program called gives no value, neither a RETURNING item nor a RETURN-CODE.
@@ -88,6 +89,11 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
             }
             ScreenReturningItem(rpl, rpRef);
             returning = rpl;
+            var reached = target is { Callee: null, LiteralName: { } name } ? host.SignatureReached?.Invoke(new(name)) : target.Callee;
+            mayGiveReturnCode = reached is null or { Returning: null, ReturningRefused: false };
+            if (rp.GIVING() is not null && mayGiveReturnCode && reached is not null && !TakesReturnCode(rpl))
+                using (ctx.Edition.At(rp))
+                    ctx.Edition.Error(DiagnosticArms.CallGivingReceiver.ItemHoldsNoReturnCode, WrittenSource.Of(rpRef), target.LiteralName);
         }
         _conformance.CheckReturning(call, target, returning);
 
@@ -124,6 +130,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
             Identify = identification.Step(),
             UsedOverflowSpelling = usedOverflow,
             NoResult = noResult,
+            ReturnCodeAsResult = mayGiveReturnCode && identifiedReturning is not null && TakesReturnCode(identifiedReturning)
+                ? new RunUnitRegisterPlace(ctx.Data.State.Implicit.Register(RunUnitRegister.ReturnCode, ctx.Data.TakeUid), RunUnitRegister.ReturnCode) : null,
             IsPointerTarget = target.IsPointerTarget,
             ScopePath = target.ScopePath,
             CalleeSignatureKnown = target.Callee is not null,
@@ -131,6 +139,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
             ReturningDescription = !target.CalleeCompiledHere && returning is { } described ? ActivationDescriptions.OfPlace(described, host.OoClasses) : null,
         };
     }
+
+    /// <summary>Can <paramref name="receiver"/> take the RETURN-CODE of a program that has no RETURNING item (docs/conformance §3.2, <see cref="ExtensionIds.CallGiving"/>)?</summary>
+    private static bool TakesReturnCode(Place receiver) => 
+        receiver is not RefModPlace && receiver.DenotedItem is { IsGroup: false, Pic: { } picture } && (picture.IsClassNumeric || picture.Category == PicCategory.NumericEdited);
 
     /// <summary>§2023:14.9.4.4 GR3a's once-only identification: "item identification is done for identifier-3 at the beginning of the execution of
     /// the CALL statement" and §2023:14.2.3 GR8 fixes each BY REFERENCE argument's storage area at the same point, so the aliasing operands' places (each
