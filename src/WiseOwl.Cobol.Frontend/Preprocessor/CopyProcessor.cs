@@ -249,7 +249,9 @@ public sealed class CopyProcessor(
         // effect for this COPY statement (§2023:7.3.24.3 GR3): its own >>SOURCE FORMAT directives switch it from there, and
         // the text after the COPY statement is unaffected (§2023:7.3.24.3 GR5, the revert).
         var copyLine = copyOrigin;   // the file and physical line the COPY word stands on
-        bool? copyFixed = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats) ? copyFormats.LibraryTextDefaultAt(copyLine.Line) : null;
+        (bool Fixed, bool Detected) copyFormat = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats)
+            ? copyFormats.LibraryTextFormatAt(copyLine.Line)
+            : (Fixed: false, Detected: true);   // no conversion recorded it: the logical text in hand is free form
         // The library text's bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked
         // file not well-formed in its encoding is COBOL5434 (reported there), and the COPY draws no second diagnostic.
         OneCopyResult NothingIncluded(string why)
@@ -270,7 +272,7 @@ public sealed class CopyProcessor(
 
         var edition = Edition;
         var replacements = ReplacementSet.Of(statement.Replacements);
-        var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision,
+        var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFormat, standsInIdentificationDivision,
             ParagraphWordAsReplaced(replacements, edition));
         // What the text saved and restored, for the text after the COPY statement: the stack is the compilation group's.
         var copyEnd = mapped.PointAt(Math.Max(afterCopy - 1, copyIdx)).Origin;
@@ -811,25 +813,27 @@ public sealed class CopyProcessor(
 
     /// <summary>Normalize library text to logical free form through the one §2023:6.5 walker the
     /// source text uses (<see cref="LogicalLineConverter.NormalizeToFreeFormMapped"/>)
-    /// starting in <paramref name="copyFixed"/>, the format in effect for the COPY statement (§2023:7.3.24.3 GR3); null
-    /// when that is unknown, and then detected as the compilation group's is. The text's own &gt;&gt;SOURCE FORMAT
+    /// starting in <paramref name="copyFormat"/>, the format in effect for the COPY statement (§2023:7.3.24.3 GR3); where
+    /// that format was detected, the library text is detected by its own lines and falls back on it. The text's own &gt;&gt;SOURCE FORMAT
     /// directives switch it (§2023:7.3.24.3 GR1 and GR5); the resulting map is registered so a COPY inside this library text starts its
     /// library text in the format in effect there. Per line: the copybook's path and physical line.</summary>
-    private MappedText NormalizeCopybookMapped(string text, string copybookPath, bool? copyFixed, bool? inIdentificationDivision,
+    private MappedText NormalizeCopybookMapped(string text, string copybookPath, (bool Fixed, bool Detected) copyFormat,
+        bool? inIdentificationDivision,
         Func<string, string>? paragraphWordAsReplaced)
     {
         // Library text is read by the same §2023:6.5 walker with the compilation's reference-format diagnostics (§2023:6.5: the rules
         // of logical conversion apply to lines "of source text and library text"), sited at the copybook's own file and
         // line, so a rule broken in a copybook is reported as it is in the main source.
         var mapped = LogicalLineConverter.NormalizeToFreeFormMapped(text, _referenceFormatGates,
-            copybookPath, copyFixed, out var formats, ccvsIndicators,
+            copybookPath, copyFormat.Detected ? null : copyFormat.Fixed, out var formats, ccvsIndicators,
             implicitOps: implicitFormatOps?.In(_inclusions + 1),   // GR14's implicit ops written in this inclusion of the text
             savedFormats: savedFormats,
             startsInIdentificationDivision: inIdentificationDivision,
             pins: commentEntryPins,   // a candidate of this library text a previous run proved to be program text
             inclusion: ++_inclusions,   // … in this inclusion of it
             recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing
-            paragraphWordAsReplaced: paragraphWordAsReplaced);
+            paragraphWordAsReplaced: paragraphWordAsReplaced,
+            undetectedFixed: copyFormat.Fixed);
         _referenceFormats[copybookPath] = _inclusionFormats[_inclusions] = formats;
         return mapped;
     }

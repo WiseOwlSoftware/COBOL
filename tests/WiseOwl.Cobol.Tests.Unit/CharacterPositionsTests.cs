@@ -228,10 +228,10 @@ public sealed class CharacterPositionsTests
 
     [Fact] // the Auto detector reads the same columns: a sequence area of supplementary DIGITS (U+1D7CE.., category Nd) is
            // six positions of digits, and the character after them is the indicator
-    public void IsFixedForm_ReadsColumnsByPosition()
+    public void TheAutoDetector_ReadsColumnsByPosition()
     {
         string digits = string.Concat(Enumerable.Range(0, 6).Select(i => char.ConvertFromUtf32(0x1D7CE + i)));
         PhysicalLine[] lines = PhysicalLines.Read(digits + " DISPLAY \"A\".\n" + digits + "*  comment\n").Lines.ToArray();
-        Assert.True(LogicalLineConverter.IsFixedForm(lines));
+        Assert.True(ReferenceFormatDetector.Examine(lines).Verdict);
     }
 }

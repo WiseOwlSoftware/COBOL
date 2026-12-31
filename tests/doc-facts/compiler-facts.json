@@ -1517,7 +1517,8 @@
     "COBOL9840",
     "COBOL9841",
     "COBOL9842",
-    "COBOL9843"
+    "COBOL9843",
+    "COBOL9850"
   ],
   "cliOptions": [
     "--assembly-attribute",

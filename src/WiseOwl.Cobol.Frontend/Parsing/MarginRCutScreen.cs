@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -61,6 +62,41 @@ public static class MarginRCutScreen
                     $"{cut.Cut.AccountAt(edition)} The token '{WrittenSource.Of(token)}' {reading}, which may not be the token meant. "
                     + cut.Cut.Remedy, at, TextSpan.Empty));
             }
+        }
+        return warnings;
+    }
+
+    /// <summary>The third arm of the question, asked of a compilation that SUCCEEDS: fixed form drops what lies past margin R
+    /// without a word, rightly where the format was stated, but where <c>--source-format auto</c> only guessed it
+    /// (<see cref="ReferenceFormatDetector"/>) program text there may be part of the program the user wrote. One COBOL9850
+    /// for each source or library text that has such a line. What was cut is the map's own answer
+    /// (<see cref="ReferenceFormatMap.CutAt"/>: no comment, and no tag that recurs), and as beside a syntax error a sequence
+    /// number is no statement. A line is not counted either when its cut text is a floating comment, when it is no program
+    /// text (a comment-entry or debugging line), when a text stage omitted it, or when <paramref name="reported"/> already
+    /// names its cut (COBOL6688).</summary>
+    public static IReadOnlyList<Diagnostic> DroppedUnderDetectedFormat(IReadOnlyDictionary<string, ReferenceFormatMap> formats,
+        FixedFormAreas areas, IReadOnlyList<Diagnostic> reported)
+    {
+        var warnings = new List<Diagnostic>();
+        HashSet<(string File, int Line)>? omitted = null;
+        foreach (var (file, map) in formats)
+        {
+            int count = 0, first = 0;
+            MarginRCut firstCut = default;
+            for (int line = 1; line <= map.PhysicalText.Count; line++)
+            {
+                if (map.CutAt(line) is not { IsSequenceNumber: false } cut || !map.IsDetectedFixedAt(line)
+                    || cut.Text.AsSpan().TrimSpacesStart().StartsWith("*>", StringComparison.Ordinal)
+                    || map.KindAt(line) is not (PhysicalLineKind.Source or PhysicalLineKind.Continuation or PhysicalLineKind.NotAnIndicator)
+                    || (omitted ??= areas.OmittedPhysicalLines()).Contains((file, line))
+                    || Holds(reported, DiagnosticCatalog.TokenCutAtMarginR.Code, new SourceLocation(file, 0, line - 1, cut.Column)))
+                    continue;
+                if (count++ == 0) (first, firstCut) = (line, cut);
+            }
+            if (count > 0)
+                warnings.Add(new Diagnostic(DiagnosticCatalog.SourceFormatDetected.Code, DiagnosticSeverity.Warning,
+                    ReferenceFormatEvidence.AccountOfDroppedText(count, first, firstCut.Text.AsSpan().TrimSpacesStart().ToString()),
+                    new SourceLocation(file, 0, first - 1, firstCut.Column), TextSpan.Empty));
         }
         return warnings;
     }

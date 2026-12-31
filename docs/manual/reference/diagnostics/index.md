@@ -895,3 +895,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9841](cobol9841/) | warning | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for… |
 | [COBOL9842](cobol9842/) | warning | The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are… |
 | [COBOL9843](cobol9843/) | warning | A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL… |
+| [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was… |

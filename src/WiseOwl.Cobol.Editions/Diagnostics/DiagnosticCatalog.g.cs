@@ -1086,5 +1086,6 @@ public static partial class DiagnosticCatalog
         RecordingModeWithoutEffect,
         CompilerOptionsIgnored,
         ListingControlReadAsParagraph,
+        SourceFormatDetected,
     ];
 }

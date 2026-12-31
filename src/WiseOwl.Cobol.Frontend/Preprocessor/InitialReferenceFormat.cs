@@ -22,9 +22,8 @@ public enum InitialReferenceFormat
     /// <c>&gt;&gt;SOURCE FORMAT FREE</c>, and available at every edition.</summary>
     Free,
 
-    /// <summary>The documented extension: the initial format is detected from the text's structure
-    /// (<see cref="LogicalLineConverter.IsFixedForm"/>), a heuristic that can misjudge conforming fixed-form source,
-    /// so it is never the default.</summary>
+    /// <summary>The documented extension: the initial format is detected from the text's lines
+    /// (<see cref="ReferenceFormatDetector"/>). No detection is certain, so it is never the default.</summary>
     Auto,
 }
 

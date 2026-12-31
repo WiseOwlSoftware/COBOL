@@ -168,7 +168,7 @@ public sealed class PhysicalLinesTests
     public void AutoDetector_ReadsTheExpandedLines()
     {
         string src = "000100\t  IDENTIFICATION DIVISION.\n000200\t  PROGRAM-ID. X.\n000300\t  PROCEDURE DIVISION.\n";
-        Assert.True(LogicalLineConverter.IsFixedForm(PhysicalLines.Read(src).Lines));
+        Assert.True(ReferenceFormatDetector.Examine(PhysicalLines.Read(src).Lines).Verdict);
     }
 
     [Theory] // §2023:6.1 SR3a: "ranging from a minimum of 0 to a maximum of 255" — a free-form line of more than 255
