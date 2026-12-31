@@ -266,9 +266,17 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
                     y2014: $"is {shape}; data-name-1 shall reference a two-character data item of the category alphanumeric, "
                       + "defined in the working-storage, local-storage, or linkage section (ISO §2014:12.4.4.7.2 SR2)")
             : null;
-        if (fault is not null)
-            Edition.Error(DiagnosticArms.FileStatusItemRule.FileStatus, file.CobolName, face, fault);
+        if (fault is null) return;
+        var refusal = DiagnosticArms.FileStatusItemRule.FileStatus.With(file.CobolName, face, fault);
+        if (!HoldsStatusAsNumber(item)) Edition.Error(refusal);
+        else Edition.Relaxed(RelaxedRules.FileStatusCategory, refusal);
     }
+
+    /// <summary>The numeric item a compatibility mode takes for the status (<see cref="RelaxedRules.FileStatusCategory"/>): two decimal digits in two
+    /// characters, so that each of its characters is one of the status. Only the category breaks the rule; any other fault of the item stays one.</summary>
+    private bool HoldsStatusAsNumber(DataItem item) =>
+        !item.IsGroup && item.Pic is { Category: PicCategory.Numeric, Usage: Usage.Display, Digits: 2, Scale: 0 } && item.ByteWidth == 2
+        && item.Section is (null or EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage);
 
     /// <summary>Which conjunct of §2023:12.4.5.8.3 SR2 the FILE STATUS item breaks, as the phrase the diagnostic prints;
     /// null when it satisfies all three (category, size, section): asked in the rule's own word order.</summary>

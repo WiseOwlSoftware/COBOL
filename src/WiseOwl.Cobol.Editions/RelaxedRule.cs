@@ -89,6 +89,36 @@ public static class RelaxedRules
         "the entry describes a table, as an entry of level 02 does.",
         "A group of level 01 that holds the table at level 02.");
 
+    public static readonly RelaxedRule AnyLengthArgument = Gnu("any-length-argument", "§2023:14.9.4.3 SR11",
+        [DiagnosticCatalog.AnyLengthCallArgument.Code],
+        "An item described with ANY LENGTH as an argument of a CALL that names no program-prototype.",
+        "the item is passed with the length it has.",
+        "CALL with a program-prototype-name, or an item of a fixed length.");
+
+    public static readonly RelaxedRule IndexNameAsOperand = Gnu("index-name-as-operand", "§2023:13.18.38.3 SR7",
+        [DiagnosticCatalog.IndexNameContext.Code],
+        "An index-name as an operand of DISPLAY or the sending operand of MOVE.",
+        "the operand is the occurrence number the index holds, a signed integer of nine digits.",
+        "SET an integer item TO the index-name, and that item as the operand.");
+
+    public static readonly RelaxedRule ConfigurationOrder = Gnu("configuration-order", "§2023:5.2.1",
+        [DiagnosticCatalog.FormatElementOutOfOrder.Code],
+        "The paragraphs of the configuration section, or the clauses of the SPECIAL-NAMES paragraph, in another order than the format prints.",
+        "each paragraph and clause means what it means in its place.",
+        "SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY; the clauses in the order of the format.");
+
+    public static readonly RelaxedRule RecordLargerThanRecordClause = Gnu("record-larger-than-record-clause", "§2023:13.18.43.3 SR3",
+        [DiagnosticCatalog.RecordClauseDescriptionSize.Code],
+        "A record description larger than the integer of RECORD CONTAINS.",
+        "the records of the file have the size of the largest record description.",
+        "The size of the largest record description in the clause, or no clause.");
+
+    public static readonly RelaxedRule ValueLongerThanItem = Gnu("value-longer-than-item", "§2023:13.18.63.3 SR4",
+        [DiagnosticCatalog.ValueLiteralOversize.Code],
+        "An alphanumeric VALUE literal of more characters than the item has. A numeric literal out of the item's range stays refused.",
+        "the characters beyond the size of the item are left out.",
+        "A literal that fits the item.");
+
     public static readonly RelaxedRule ConditionalAsImperative = Gnu("conditional-as-imperative", "§2023:14.5.1",
         [DiagnosticCatalog.ConditionalStatementAsImperative.Code],
         "A statement with a conditional phrase and no scope terminator where an imperative statement is required: an IF without END-IF in an inline PERFORM.",
@@ -172,7 +202,8 @@ public static class RelaxedRules
     [
         SeparatorSpaceAtLiteral, SeparatorSpaceAtOperator, SeparatorSpaceAfterComma, SeparatorSpaceAfterPeriod, RedundantPeriod,
         LabelRecordAre, ProgramNameLiteral, ProgramNameReservedWord, AlternateKeyWithoutRecord, CommentEntryHeaderWithoutPeriod, KeyCategory, FileStatusCategory,
-        LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, ProgramNameReused, CallArgumentForm, ExitNotAlone,
+        LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, AnyLengthArgument, ProgramNameReused, CallArgumentForm,
+        IndexNameAsOperand, ConfigurationOrder, RecordLargerThanRecordClause, ValueLongerThanItem, ExitNotAlone,
         StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
     ];
 

@@ -177,8 +177,13 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
                     return;
         // A RESERVE's word is barred from the user-defined words alone (§2023:7.3.10.4 GR5), so a system-name may be it.
         if (IsSystemNamePosition(ctx) && _cobolWords.Reserved.Contains(word)) return;
-        FlagReservedUserWord(word, ctx.Start);
+        FlagReservedUserWord(word, ctx.Start, namesProgram: ctx.Parent is CobolParserCore.ProgramNameContext name && NamesProgram(name));
     }
+
+    /// <summary>The program-name of PROGRAM-ID or END PROGRAM, the one name a compatibility mode takes from the reserved words
+    /// (<see cref="RelaxedRules.ProgramNameReservedWord"/>): nothing else can stand there, so the word has one reading.</summary>
+    private static bool NamesProgram(CobolParserCore.ProgramNameContext name) =>
+        name.Parent is CobolParserCore.ProgramIdParagraphContext || name.Parent is Antlr4.Runtime.ParserRuleContext end && end.GetToken(CobolLexer.PROGRAM, 0) is not null;
 
     /// <summary>The one §2023:8.9 reserved-word report, both checks that can meet a user-defined word call it, so the
     /// message, the code, the once-per-word suppression and the severity have a
@@ -207,13 +212,14 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// an <c>IDENTIFIER</c> whose text is still the original's, and is the same synonym: when the suppression alone is what
     /// stops the original rejecting, the source's own spelling says whether the token is the freed original or its synonym
     /// (<see cref="CobolWordsMap.SynonymOf"/>). The common case allocates nothing.</para></summary>
-    private void FlagReservedUserWord(string word, Antlr4.Runtime.IToken token)
+    private void FlagReservedUserWord(string word, Antlr4.Runtime.IToken token, bool namesProgram = false)
     {
         var reserved = token.Type == CobolLexer.IDENTIFIER && !IsSynonymOfAFreedWord(word, token)
             ? _reservedWords : _reservedWords.KeywordToken;
-        if (!reserved.RejectsAt(word, Edition.Year) || !(_flaggedWords ??= []).Add(word)) return;
+        var relaxed = namesProgram && Edition.Relaxes(RelaxedRules.ProgramNameReservedWord) ? RelaxedRules.ProgramNameReservedWord : null;
+        if (!reserved.RejectsAt(word, Edition.Year) || relaxed is null && !(_flaggedWords ??= []).Add(word)) return;
         ReportReservedWord(Edition, Sink, reserved, word,
-            ReservedWordSet.UserWordViolationMessage(CobolKeywords.Spelling(WrittenSource.Of(token)), _cobolWords, Edition.Year));
+            ReservedWordSet.UserWordViolationMessage(CobolKeywords.Spelling(WrittenSource.Of(token)), _cobolWords, Edition.Year), relaxed);
     }
 
     /// <summary>True when <paramref name="token"/>, an <c>IDENTIFIER</c> whose Annex C fold is <paramref name="word"/>, is the
@@ -240,7 +246,7 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// from a system-name too, so the check would be right there as well.</para></summary>
     private void CheckReservedGatedWord(CobolParserCore.ReservedGatedWordContext ctx)
     {
-        FlagReservedUserWord(CobolNames.UpperFold(ctx.GetText()), ctx.Start);
+        FlagReservedUserWord(CobolNames.UpperFold(ctx.GetText()), ctx.Start, ctx.Parent is CobolParserCore.ProgramNameContext name && NamesProgram(name));
     }
 
     /// <summary>True when <paramref name="ctx"/> stands where its format takes a system-name (§2023:8.3.2.3.1): computer-name,
@@ -413,8 +419,12 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
     /// (<see cref="FlagReservedUserWord"/>) or a COPY statement's name (<see cref="CheckCopyNames"/>). The caller has asked
     /// <see cref="ReservedWordSet.RejectsAt"/> and the once-per-word question, and owns the sentence; the Citation is the edition's one
     /// citation of the prohibition, <see cref="EditionInfo.ReservedWordProhibitionRule"/>, which the sentence prints too.</summary>
-    private static void ReportReservedWord(EditionInfo edition, IDiagnosticSink sink, ReservedWordSet reserved, string word, string message) =>
-        sink.Report(new EditionDiagnostic(EditionCodes.ReservedWord,
+    private static void ReportReservedWord(EditionInfo edition, IDiagnosticSink sink, ReservedWordSet reserved, string word, string message,
+        RelaxedRule? relaxed = null)
+    {
+        var refusal = new EditionDiagnostic(EditionCodes.ReservedWord,
             EditionSeverityPolicy.For(reserved.UserWordVerdictAt(word, edition.Year), edition),
-            "edition-reserved-word", message, "", edition.ReservedWordProhibitionRule));
+            "edition-reserved-word", message, "", edition.ReservedWordProhibitionRule);
+        sink.Report(relaxed is null ? refusal : refusal.Under(relaxed, edition));
+    }
 }

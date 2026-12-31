@@ -360,9 +360,9 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             var op = order.Operand(bind);
             string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts.
-            if (child is Core.DataReferenceContext && host.Operand.ScreenIndexNameOperand(op, text, "DISPLAY"))
+            if (child is Core.DataReferenceContext && host.Operand.IndexNameOperand(op, text, "DISPLAY") is { } index)
             {
-                ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
+                ops.Add(index);
                 continue;
             }
             // The operand-class gate: every operand shape, literals and intrinsic results

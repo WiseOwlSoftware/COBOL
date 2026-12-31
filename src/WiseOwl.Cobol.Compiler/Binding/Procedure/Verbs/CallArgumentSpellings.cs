@@ -87,6 +87,10 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
     internal bool IsUndeclaredNullWord(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare) =>
         NullSpellingOf(a, bare) is not null && UnreservedKeywordReference.IsFreeAt("NULL", ctx.Edition);
 
+    /// <summary>The text of the numeric literal an argument consists of, its sign included, wherever the grammar put it: in the literal alternative of the operand or
+    /// in its arithmetic one. Null when the argument is anything else, a figurative constant included.</summary>
+    internal static string? NumericLiteralText(ActivationArguments.ArgumentOperand operand) => operand.SoleNumericLiteral ?? operand.Literal?.numericLiteral()?.GetText();
+
     /// <summary>The one question "is this argument spelling Format 2's?", asked once per
     /// argument before any arm binds it. §2023:14.9.4.2 prints Format 1's USING as <c>[ BY REFERENCE ] { identifier-2 } …</c>
     /// or <c>BY CONTENT { identifier-2 } …</c>; Format 2 alone prints BY VALUE, OMITTED, arithmetic-expression-1,
@@ -109,7 +113,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
         if (a.callByValue() is { } byValue)
             return new($"CALL USING {WrittenSource.Of(byValue)}",
                 DiagnosticArms.CallContentOperandFormat.CallUsingCallNamesNoPrototype.With(WrittenSource.Of(byValue), shared),
-                Constructs.CallByValue2002, IsExpression: IsNoPlainLiteral(null, ActivationArguments.Reduce(byValue.literal(), null, null, byValue.arithmeticExpression()).Arith));
+                Constructs.CallByValue2002, IsExpression: HasNoReading(ActivationArguments.Reduce(byValue.literal(), null, null, byValue.arithmeticExpression())));
         if (a.callByReference() is { } byRef)
             return byRef.OMITTED() is not null ? OmittedSpelling("BY REFERENCE OMITTED") : null;
         if (a.callByContent() is { } byContent)
@@ -123,7 +127,7 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
                 ? new($"CALL USING {WrittenSource.Of(byContent)}",
                       DiagnosticArms.CallContentOperandFormat.ExpressionOperandContentPhraseCallNames.With(WrittenSource.Of(byContent),
                 shared), Constructs.CallLiteralExpressionArgument2002,
-                      IsExpression: IsNoPlainLiteral(cBool, cArith))
+                      IsExpression: HasNoReading(ActivationArguments.Reduce(byContent.expressionArgument())))
                 : null;
         }
         if (a.expressionArgument()?.addressIdentifier() is not null || bare.Reference is not null || IsUndeclaredNullWord(a, bare)) return null;
@@ -134,14 +138,14 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
         return bareNonIdentifier
             ? new($"CALL USING {WrittenSource.Of(a)}",
                   DiagnosticArms.CallContentOperandFormat.KeywordLessLiteralExpressionArgumentBare.With(WrittenSource.Of(a), shared), Constructs.CallLiteralExpressionArgument2002,
-                  IsExpression: IsNoPlainLiteral(bare.Bool, bare.Arith))
+                  IsExpression: HasNoReading(bare))
             : null;
 
         // An expression, and a numeric literal that no 32-bit integer holds: no compatibility mode has a reading of them.
-        static bool IsNoPlainLiteral(Core.BooleanExpressionContext? boolean, Core.ArithmeticExpressionContext? arithmetic) =>
-            boolean is not null || arithmetic is not null && !CallArgumentBinder.IsSoleIdentifierExpression(arithmetic)
-            && !(SoleOperand.FormOf(arithmetic) is SoleOperandForm.NumericLiteral number && int.TryParse(number.Text, System.Globalization.NumberStyles.AllowLeadingSign,
-                System.Globalization.CultureInfo.InvariantCulture, out _));
+        static bool HasNoReading(ActivationArguments.ArgumentOperand operand) =>
+            NumericLiteralText(operand) is { } number
+                ? !int.TryParse(number, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out _)
+                : operand.Bool is not null || operand is { Reference: null, Arith: { } arithmetic } && !CallArgumentBinder.IsSoleIdentifierExpression(arithmetic);
 
         Format2OnlySpelling OmittedSpelling(string spelling) =>
             new($"CALL USING {spelling}", DiagnosticArms.CallContentOperandFormat.OmittedPhraseUsingPhraseCallNames.With(spelling, shared), Constructs.OmittedArguments2002);

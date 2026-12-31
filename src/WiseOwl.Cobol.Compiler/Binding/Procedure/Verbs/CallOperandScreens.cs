@@ -245,8 +245,11 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         // The rule asks the description of the argument, and the item a reference modifier makes has no ANY LENGTH clause (docs/conformance D-RM1).
         // COBOL-85 has no ANY LENGTH clause; the first edition to state the rule is cited there.
         if (p.DescribedItem is { IsAnyLength: true } && anyLengthBanned)
-            ctx.Edition.Error(DiagnosticArms.AnyLengthCallArgument.CallDescribedAnyLengthClause, role, name, formatTwo ? 18 : 11,
-                formatTwo ? 18 : 11);
+        {
+            var refusal = DiagnosticArms.AnyLengthCallArgument.CallDescribedAnyLengthClause.With(role, name, formatTwo ? 18 : 11, formatTwo ? 18 : 11);
+            if (formatTwo || isReturning) ctx.Edition.Error(refusal);
+            else ctx.Edition.Relaxed(RelaxedRules.AnyLengthArgument, refusal);
+        }
 
         // SR3 sentence 2: BY REFERENCE (specified or implied) shall not carry factory/instance object data.
         if (!isReturning && mode is CobolPassMode.Reference && ctx.Data.Oo.IsObjectData(item))

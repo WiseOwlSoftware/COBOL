@@ -31,7 +31,9 @@ internal static class RelaxedTextReading
             for (int i = 0; i < tokens.Count; i++)
                 switch (tokens[i].Type)
                 {
-                    case CobolLexer.LABEL: ReadLabelRecords(i); break;
+                    case CobolLexer.LABEL or CobolLexer.DATA: ReadRecordsVerb(i); break;
+                    case CobolLexer.COMMA: if (SeparatesDigits(i)) tokens.RemoveAt(i--); break;
+                    case CobolLexer.CALL: ReadLiteralsByReference(i); break;
                     case CobolLexer.ALTERNATE: ReadAlternateKey(i); break;
                     case CobolLexer.PROGRAM_ID: ReadProgramName(Is(i + 1, CobolLexer.DOT) ? i + 2 : i + 1, isHeader: true); break;
                     case CobolLexer.PROGRAM when Is(i - 1, CobolLexer.END): ReadProgramName(i + 1, isHeader: false); break;
@@ -55,13 +57,13 @@ internal static class RelaxedTextReading
             writable.Text = text;
         }
 
-        private void ReadLabelRecords(int label)
+        private void ReadRecordsVerb(int label)
         {
             bool singular = Is(label + 1, CobolLexer.RECORD) && Is(label + 2, CobolLexer.ARE);
             if (!edition.Relaxes(RelaxedRules.LabelRecordAre) || !singular && !(Is(label + 1, CobolLexer.RECORDS) && Is(label + 2, CobolLexer.IS))) return;
             var verb = tokens[label + 2];
-            Report(RelaxedRules.LabelRecordAre, verb, $"LABEL {tokens[label + 1].Text} {verb.Text}: the LABEL RECORDS clause is written "
-                + "LABEL RECORD IS or LABEL RECORDS ARE (§1985:VII.3.6.2)");
+            Report(RelaxedRules.LabelRecordAre, verb, $"{tokens[label].Text} {tokens[label + 1].Text} {verb.Text}: the clause is written "
+                + $"{tokens[label].Text} RECORD IS or {tokens[label].Text} RECORDS ARE ({(Is(label, CobolLexer.LABEL) ? "§1985:VII.3.6.2" : "§1985:VII.3.5.2")})");
             Retype(verb, singular ? CobolLexer.IS : CobolLexer.ARE, verb.Text);
         }
 
@@ -94,11 +96,7 @@ internal static class RelaxedTextReading
             }
             else if (name.Text.Length > 0 && char.IsAsciiLetter(name.Text[0]) && !ParserGrammarFacts.IsNameToken(name.Type)
                      && name.Type is not (CobolLexer.AS or CobolLexer.IS) && edition.Relaxes(RelaxedRules.ProgramNameReservedWord))
-            {
-                Report(RelaxedRules.ProgramNameReservedWord, name, $"the program-name {name.Text} is a reserved word, which is no user-defined word "
-                    + $"({edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.1", y2002: "§2002:8.3.1.1", y2014: "§2014:8.3.1.1")})");
-                Retype(name, CobolLexer.IDENTIFIER, name.Text);
-            }
+                Retype(name, CobolLexer.IDENTIFIER, name.Text);   // the reserved-word gate reports it, as it does a word the grammar reads as a name
         }
 
         /// <summary>The word made of <paramref name="text"/>'s letters and digits, with a hyphen for each run of other characters between them.</summary>
@@ -110,6 +108,41 @@ internal static class RelaxedTextReading
                 else if (word.Length > 0 && word[^1] != '-') word.Append('-');
             string made = word.ToString().TrimEnd('-', '_');
             return made.Any(char.IsAsciiLetter) ? made : "P" + made;
+        }
+
+        /// <summary>Whether the comma at <paramref name="comma"/>, which touches a digit on each side, is the separator and not a decimal comma: no program of the
+        /// source has a DECIMAL-POINT IS COMMA clause. The comma then leaves the default channel. In a list in parentheses every reader takes it for the
+        /// separator already.</summary>
+        private bool SeparatesDigits(int comma)
+        {
+            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || !Is(comma - 1, CobolLexer.INTEGERLIT) || !Is(comma + 1, CobolLexer.INTEGERLIT)
+                || tokens[comma - 1].StopIndex + 1 != tokens[comma].StartIndex || tokens[comma].StopIndex + 1 != tokens[comma + 1].StartIndex
+                || (_hasDecimalComma ??= tokens.Exists(static t => t.Type == CobolLexer.DECIMAL_POINT)))
+                return false;
+            Report(RelaxedRules.SeparatorSpaceAfterComma, tokens[comma], $"the comma between {tokens[comma - 1].Text} and {tokens[comma + 1].Text} has no space after it, "
+                + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
+            ((IWritableToken)tokens[comma]).Channel = TokenConstants.HiddenChannel;
+            return true;
+        }
+
+        private bool? _hasDecimalComma;
+
+        /// <summary>BY REFERENCE before a literal, in a CALL that names no prototype, is read as BY CONTENT: a literal is no storage of the program. An operand that
+        /// follows the literal without a phrase of its own is still BY REFERENCE. The binder reports the literal, as it reports one BY CONTENT.</summary>
+        private void ReadLiteralsByReference(int call)
+        {
+            if (!edition.Relaxes(RelaxedRules.CallArgumentForm)) return;
+            for (int i = call + 1; i < tokens.Count && !EndsArguments(tokens[i].Type); i++)
+            {
+                if (tokens[i].Type != CobolLexer.REFERENCE || i + 1 >= tokens.Count || !IsLiteral(tokens[i + 1].Type)) continue;
+                Retype(tokens[i], CobolLexer.CONTENT, tokens[i].Text);
+                while (i + 1 < tokens.Count && (IsLiteral(tokens[i + 1].Type) || Is(i + 1, CobolLexer.AMPERSAND) || Is(i + 1, CobolLexer.COMMA))) i++;
+                if (i + 1 < tokens.Count && ParserGrammarFacts.IsNameToken(tokens[i + 1].Type)) InsertBefore(tokens[i + 1], CobolLexer.REFERENCE, "REFERENCE");
+            }
+
+            static bool EndsArguments(int type) => type is CobolLexer.DOT or CobolLexer.END_CALL or CobolLexer.AS or CobolLexer.RETURNING
+                || ParserGrammarFacts.StatementOpeners.Contains(type);
+            static bool IsLiteral(int type) => type is CobolLexer.STRINGLIT or CobolLexer.HEXLIT or CobolLexer.NATLIT or CobolLexer.INTEGERLIT;
         }
 
         /// <summary>A second period is taken out of the default channel, so that no format meets it.</summary>

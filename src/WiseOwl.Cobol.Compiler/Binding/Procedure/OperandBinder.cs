@@ -9,6 +9,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
@@ -127,6 +128,20 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         ctx.Edition.Error(DiagnosticArms.IndexNameContext.ReferencesIndexNameNotIdentifierSubscript, where, sourceText,
             ctx.Edition.Edition.AdmitsIndexNameOnly());
         return true;
+    }
+
+    /// <summary>An index-name written as the operand of DISPLAY or MOVE, once <see cref="ScreenIndexNameOperand"/>'s rule has been asked: refused, or in a
+    /// compatibility mode (<see cref="RelaxedRules.IndexNameAsOperand"/>) the occurrence number the index holds, in a signed binary item of its own. Null
+    /// when the operand is no index-name.</summary>
+    internal BoundOperand? IndexNameOperand(BoundOperand op, string sourceText, string where)
+    {
+        if (op is not BoundComputedOperand { Expr: BoundIndexRef }) return null;
+        using var _ = ctx.Edition.On(op);
+        if (ctx.Edition.Relaxed(RelaxedRules.IndexNameAsOperand, DiagnosticArms.IndexNameContext.ReferencesIndexNameNotIdentifierSubscript.With(
+                where, sourceText, ctx.Edition.Edition.AdmitsIndexNameOnly()))
+            && host.Move.InItem(op, ctx.Data.Temps.ForIndexOccurrence(sourceText)) is { } item)
+            return new BoundFieldOperand(item);
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"{where}: the index-name '{sourceText}' (ISO §2023:13.18.38.3 r7)");
     }
 
     /// <summary>The reusable operand-CLASS screen: a statement operand slot whose syntax rule

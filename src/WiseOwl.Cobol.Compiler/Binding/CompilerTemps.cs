@@ -128,6 +128,13 @@ internal sealed class CompilerTemps(DataBinder data)
         Create(new DataItem { Level = 1, CobolName = "__INTEGER", ClrName = "__integer", Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: true) },
             "__INTEGER-TEMP-", "__integer", "OF", written);
 
+    /// <summary>Synthesize the item that holds the occurrence number of an index-name written as an operand, where a compatibility mode admits one
+    /// (<see cref="Editions.RelaxedRules.IndexNameAsOperand"/>): a signed integer of nine digits, the size GnuCOBOL gives an index.</summary>
+    internal DataItem ForIndexOccurrence(string written) =>
+        Create(new DataItem { Level = 1, CobolName = "__OCCURRENCE", ClrName = "__occurrence",
+                Pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 9, Digits: 9, Scale: 0, Signed: true) },
+            "__OCCURRENCE-TEMP-", "__occurrence", "OF", written);
+
     /// <summary>Synthesize the item a BY CONTENT argument is converted to for a method whose parameter is of the other kind than <paramref name="formal"/>
     /// (<see cref="Bound.BoundInvokeArg.ConvertedForOtherKind"/>): the elementary <c>PIC X(n)</c> item an alphanumeric group of n positions is equivalent to
     /// (§2023:9.3.8.2.3), and an alphanumeric group of n positions for an elementary item.</summary>

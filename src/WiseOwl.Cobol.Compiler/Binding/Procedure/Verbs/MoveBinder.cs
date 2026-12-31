@@ -214,8 +214,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         if (send.sendingIdentifier()?.dataReference() is { } sdref)
         {
             using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's
-            if (host.Operand.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
-                source = BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"MOVE of the index-name '{WrittenSource.Of(sdref)}' (ISO §2023:13.18.38.3 r7)");
+            source = host.Operand.IndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand") ?? source;
         }
         // Identifier-1 is bound; what the receivers register from here on (a function-bearing subscript's temporary,
         // a user-defined function's activation) is their evaluation, which §2023:14.6.4 puts after the sender's. Each receiver
@@ -225,6 +224,15 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         List<Place> resolved = [.. targets.receivingIdentifier().Select(host.Receiving.ResolveReceivingAtStore).OfType<Place>()];
         ctx.Data.State.ResolvedOperands.RecordPairs(move, [.. resolved.Select(receiver => new OperandPair(source, receiver))]);
         return BindMoveOf(source, resolved, senderPreOpsEnd: senderPreOpsEnd);
+    }
+
+    /// <summary><paramref name="holder"/>, an item of the compiler's own, set to <paramref name="value"/>, an integer, before the statement's own evaluation: the store
+    /// is one of the statement's preceding operations. Null when the item could not be made, which is reported.</summary>
+    internal Place? InItem(BoundOperand value, DataItem holder)
+    {
+        if (ctx.Refs.Places.ResolveItem(holder) is not { } item) return null;
+        ctx.Data.Procedure.PendingPreOps.Add(BindMoveOf(value, [item], ImplicitMovePhrase.LengthArgument));
+        return item;
     }
 
     /// <summary>The §2023:14.9.25.3 screens <see cref="BindMoveOf"/> asks of a pair (SR1's class check, then the validity chain), asked of an

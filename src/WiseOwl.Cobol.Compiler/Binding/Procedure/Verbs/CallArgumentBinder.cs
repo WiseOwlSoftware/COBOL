@@ -222,7 +222,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             _args.Add(new BoundCallArg(CobolPassMode.Content, cp, null));
         }
         else if (cLit is { } clit)
-            _args.Add(new BoundCallArg(CobolPassMode.Content, null, host.Literal.NullAdmittingOperand(clit)));
+            AddValueArg(host.Literal.NullAdmittingOperand(clit), CobolPassMode.Content, WrittenSource.Of(clit));
         else if (cBareLit is { } cbl && host.Literal.NullAdmittingOperand(cbl) is { } cblOp)
             _args.Add(new BoundCallArg(CobolPassMode.Content, null, cblOp));
         else if (cArith is { } cax)
@@ -254,12 +254,8 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
 
     /// <summary>An integer value passed in a four-byte binary item of its own. The item is set each time the CALL is executed, so what the called program
     /// stores in it is not passed again.</summary>
-    private BoundCallArg? BinaryIntegerArg(BoundOperand value, string written)
-    {
-        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForBinaryArgument(written)) is not { } item) return null;
-        ctx.Data.Procedure.PendingPreOps.Add(host.Move.BindMoveOf(value, [item], ImplicitMovePhrase.LengthArgument));
-        return new BoundCallArg(CobolPassMode.Content, item, null);
-    }
+    private BoundCallArg? BinaryIntegerArg(BoundOperand value, string written) =>
+        host.Move.InItem(value, ctx.Data.Temps.ForBinaryArgument(written)) is { } item ? new BoundCallArg(CobolPassMode.Content, item, null) : null;
 
     /// <summary>Add the value of an argument that is no item of storage. In a CALL that names no prototype, which a compatibility mode admits
     /// (<see cref="RelaxedRules.CallArgumentForm"/>), nothing says how the called program describes a numeric literal, so it crosses as GnuCOBOL passes it, a
@@ -468,7 +464,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             // §2023:14.9.4.3 SR23's second subject ("or its corresponding formal parameter is specified with
             // the BY VALUE phrase").
             if (bLitMode is CobolPassMode.Value) screens.Sr23LiteralIsNumeric(bLit, "a BY VALUE formal parameter");
-            _args.Add(new BoundCallArg(bLitMode, null, host.Literal.NullAdmittingOperand(bLit)));
+            AddValueArg(host.Literal.NullAdmittingOperand(bLit), bLitMode, WrittenSource.Of(bLit));
         }
         else if (bareArg.Bool is { } bBool)
         {

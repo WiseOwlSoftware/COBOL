@@ -233,9 +233,13 @@ internal sealed class ClosedFormatPass(EditionContext edition, Func<ParserRuleCo
         ParserRuleContext printedLater)
     {
         using var at = _edition.At(clause);
-        _edition.Error(DiagnosticArms.FormatElementOutOfOrder.WrittenAfterGeneralFormatPrintsBefore, format.Subject,
+        var refusal = DiagnosticArms.FormatElementOutOfOrder.WrittenAfterGeneralFormatPrintsBefore.With(format.Subject,
             OwnerSuffix(container), WrittenOpening(clause), WrittenOpening(printedLater), format.CitationIn(_edition.Edition),
             _edition.Edition.FormatSequenceRule);
+        // The paragraphs of the section and the clauses of the paragraph are each found by its own words, so their order carries no meaning.
+        if (container is CobolParserCore.SpecialNamesParagraphContext or CobolParserCore.ConfigurationSectionContext)
+            _edition.Relaxed(RelaxedRules.ConfigurationOrder, refusal);
+        else _edition.Error(refusal);
     }
 
     private static string OwnerSuffix(ParserRuleContext container)
