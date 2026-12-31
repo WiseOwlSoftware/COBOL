@@ -211,6 +211,7 @@ and a semicolon that belongs to a name is written `%3B`.
 | `CobolSourceFormat` | `--source-format`: `fixed`, `free` or `auto` |
 | `CobolCopy` | `--copy`, the folders of the copybooks (a list) |
 | `CobolPermissive` | `--permissive` |
+| `CobolCompat` | `--compat`: `none` or `gnucobol`, for [programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol) |
 | `CobolBackend` | `--backend` |
 | `CobolSignEncoding`, `CobolNumericDisplay` | `--sign-encoding`, `--numeric-display` |
 | `CobolSuppress` | `--suppress` (a list) |

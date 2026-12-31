@@ -126,6 +126,7 @@ public sealed class DocumentedFactsDriftTests
             ["dialectBehaviors"] = new JsonArray([.. DialectBehaviors.All.ToArray().OrderBy(r => r.Id, StringComparer.Ordinal)
                 .Select(r => (JsonNode?)new JsonObject { ["id"] = r.Id, ["vcrRow"] = r.VcrRow, ["changedIn"] = r.ChangedIn })]),
             // Section 3.2.
+            ["relaxedRules"] = Strings(RelaxedRules.All.Select(RelaxedRuleRegisterDriftTests.DocumentedRow)),
             ["nonstandardExtensionIds"] = Strings(NonstandardExtensionRegister.Entries.Select(e => e.Id)),
             // DOC-A.1-189, DOC-A.1-190 and DOC-A.1-191.
             ["implementorNameElements"] = new JsonObject([.. Enum.GetValues<SystemNameKind>()

@@ -1,0 +1,19 @@
+**What the mode does not accept.** These forms stay errors, because they hide a mistake or have no meaning a reader could rely on:
+
+- A literal with no closing quotation mark.
+- A missing period that would change which statements a paragraph or a sentence holds, such as the one after the program-name.
+- An arithmetic or boolean expression as an argument of a CALL that names no program-prototype, and a numeric literal with a fraction or
+  beyond 32 bits. GnuCOBOL refuses the expression and passes other digits than the program wrote for the literal.
+- `PERFORM procedure-name ... END-PERFORM`. GnuCOBOL refuses it too.
+- One word for a data item and a condition-name, a paragraph or a section. GnuCOBOL refuses the reference too.
+- A numeric VALUE literal that does not fit its item.
+- An index-name as a receiving operand of MOVE, ADD or ACCEPT. Write SET.
+
+**Differences from GnuCOBOL.**
+
+- `COMPUTE N = A+1` means A plus 1. GnuCOBOL reads `+1` as a signed literal and refuses the statement.
+- A numeric key of `USAGE COMP-5` orders by its value. GnuCOBOL orders it by the bytes of the processor.
+- An integer literal passed to a program is a 32-bit binary integer in both, with the most significant byte first here (Annex A.1 item 205). A
+  parameter described `PIC S9(9) COMP-5` or `BINARY-LONG` receives the same value.
+- A figurative constant passed to a program fills the parameter. GnuCOBOL passes one character.
+- A literal passed to a program is passed again as it is written by the next CALL, whatever the called program stored in it.

@@ -460,6 +460,9 @@ internal static partial class ConformanceSuiteRunner
                     ? options with { NumericDisplay = form }
                     : throw new SuiteHarnessException($"numeric-display '{value}' is not one of "
                         + string.Join(", ", ClosedSetOption<WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm>.Spellings)),
+                "compat" => ClosedSetOption<CompatibilityMode>.TryParse(value, out var mode)
+                    ? options with { Edition = EditionInfo.Of(options.Edition.Year, options.Edition.Permissive, mode) }
+                    : throw new SuiteHarnessException($"compat '{value}' is not one of " + string.Join(", ", ClosedSetOption<CompatibilityMode>.Spellings)),
                 "flag-extensions" => options with { FlagExtensions = options.FlagExtensions || value == "on" },
                 "repository-update" => options with { RepositoryUpdate = value == "on" },
                 "repository-check" => options with { RepositoryCheck = value == "on" },
@@ -468,7 +471,7 @@ internal static partial class ConformanceSuiteRunner
                 // the text listing at its default destination, the assembly's path without its extension: <id>.lst in the run
                 // directory, where the program may read it (kb/Work PB5926)
                 "listing" => options with { Listing = value == "on" ? new WiseOwl.Cobol.Listing.ListingRequest() : null },
-                "std" => options with { Edition = EditionInfo.Of(int.Parse(value, CultureInfo.InvariantCulture), options.Edition.Permissive) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
+                "std" => options with { Edition = EditionInfo.Of(int.Parse(value, CultureInfo.InvariantCulture), options.Edition.Permissive, options.Edition.Compatibility) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
                 _ => throw new SuiteHarnessException($"'{key}' is not a Wise Owl compile option"),
             };
         }

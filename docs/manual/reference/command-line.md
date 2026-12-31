@@ -83,6 +83,18 @@ Accept constructs the targeted edition removed, warning instead of rejecting (th
 See [Editions](../../user-guide/editions/).
 <!-- /hand:permissive -->
 
+### --compat
+
+`--compat <none|gnucobol>`
+
+<!-- generated:compat -->
+Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes --permissive. Section 3.14 of the conformance statement lists the rules.
+<!-- /generated:compat -->
+
+<!-- hand:compat -->
+See [Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol).
+<!-- /hand:compat -->
+
 ### --copy
 
 `--copy <DIR>`

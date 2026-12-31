@@ -218,6 +218,21 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--sign-encoding", "--run"));
     }
 
+    /// <summary><c>--compat</c> (§2023:4.2.2): the rules of the standard are enforced unless a mode is named, a mode includes
+    /// <c>--permissive</c>, the edition does not change it, and a name that is no mode is an argument error.</summary>
+    [Fact]
+    public void Compat_DefaultsToNone_SelectsGnuCobol_AndRejectsAnythingElse()
+    {
+        Assert.Equal(CompatibilityMode.None, Resolve("a.cob").Edition.Compatibility);
+        Assert.False(Resolve("a.cob", "--compat", "none").Edition.Permissive);
+        Assert.Equal(CompatibilityMode.None, Resolve("a.cob", "--permissive").Edition.Compatibility);
+        Assert.Equal(CompatibilityMode.GnuCobol, Resolve("a.cob", "--compat", "gnucobol").Edition.Compatibility);
+        Assert.True(Resolve("a.cob", "--compat=GnuCOBOL").Edition.Permissive);
+        Assert.Equal(1985, Resolve("a.cob", "--compat", "gnucobol", "--std", "85").Edition.Year);
+        Assert.Contains(Errors("a.cob", "--compat", "ibm"), m => m.Contains("--compat must be one of none, gnucobol"));
+        Assert.NotEmpty(Errors("a.cob", "--compat", "--run"));
+    }
+
     /// <summary>⛔ <c>--numeric-display</c> (owner decision PB3467) — the form DISPLAY gives a numeric
     /// operand, ISO §2023:14.9.11.4 GR1 / Annex A.1 item 56. An ABSENT option is the decimal form (GnuCOBOL 3.2.0's default),
     /// <c>digits</c> keeps the digit image, and anything else is a CLI argument error, as for <c>--sign-encoding</c>;

@@ -71,7 +71,7 @@ internal static class RelaxedTextReading
         {
             if (!edition.Relaxes(RelaxedRules.AlternateKeyWithoutRecord) || !Is(alternate + 1, CobolLexer.KEY)) return;
             Report(RelaxedRules.AlternateKeyWithoutRecord, tokens[alternate], "ALTERNATE KEY is written without the word RECORD, which the format requires "
-                + $"({edition.CiteRule("§1985:IX.2.6.2", "§2023:12.4.5.6.2", y2002: "§2002:12.3.4.5.1", y2014: "§2014:12.4.4.5.1")})");
+                + $"({edition.CiteRule("§1985:IX.2.5.2", "§2023:12.4.5.6.2", y2002: "§2002:12.3.4.5.1", y2014: "§2014:12.4.4.5.1")})");
             InsertBefore(tokens[alternate + 1], CobolLexer.RECORD, "RECORD");
         }
 
@@ -85,7 +85,7 @@ internal static class RelaxedTextReading
             if (name.Type == CobolLexer.STRINGLIT && name.Text.Length > 2 && edition.Relaxes(RelaxedRules.ProgramNameLiteral))
             {
                 Report(RelaxedRules.ProgramNameLiteral, name, $"the program-name {name.Text} is a literal, and the format has a word there "
-                    + $"({edition.CiteRule("§1985:VI.3.3.2", "§2023:11.8.2", y2002: "§2002:11.7.1", y2014: "§2014:11.8.1")})");
+                    + $"({edition.CiteRule("§1985:VI.3.3.2", "§2023:11.10.2", y2002: "§2002:11.9.1", y2014: "§2014:11.10.1")})");
                 string text = name.Text[1..^1], word = WordOf(text);
                 if (isHeader && !text.Equals(word, StringComparison.OrdinalIgnoreCase))
                 {
@@ -110,22 +110,35 @@ internal static class RelaxedTextReading
             return made.Any(char.IsAsciiLetter) ? made : "P" + made;
         }
 
-        /// <summary>Whether the comma at <paramref name="comma"/>, which touches a digit on each side, is the separator and not a decimal comma: no program of the
-        /// source has a DECIMAL-POINT IS COMMA clause. The comma then leaves the default channel. In a list in parentheses every reader takes it for the
-        /// separator already.</summary>
+        /// <summary>Whether the comma at <paramref name="comma"/>, which touches an operand before it and a digit after it, is the separator and not a decimal
+        /// comma: no program of the source has a DECIMAL-POINT IS COMMA clause. The comma then leaves the default channel. <see cref="SeparatorRule"/> reports the
+        /// missing space except after a digit, where it takes the comma for a decimal point. In a list in parentheses every reader takes it for the separator already.</summary>
         private bool SeparatesDigits(int comma)
         {
-            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || !Is(comma - 1, CobolLexer.INTEGERLIT) || !Is(comma + 1, CobolLexer.INTEGERLIT)
+            if (!edition.Relaxes(RelaxedRules.SeparatorSpaceAfterComma) || comma == 0 || !EndsAnOperand(tokens[comma - 1].Type)
+                || comma + 1 >= tokens.Count || tokens[comma + 1].Type is not (CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT)
                 || tokens[comma - 1].StopIndex + 1 != tokens[comma].StartIndex || tokens[comma].StopIndex + 1 != tokens[comma + 1].StartIndex
                 || (_hasDecimalComma ??= tokens.Exists(static t => t.Type == CobolLexer.DECIMAL_POINT)))
                 return false;
-            Report(RelaxedRules.SeparatorSpaceAfterComma, tokens[comma], $"the comma between {tokens[comma - 1].Text} and {tokens[comma + 1].Text} has no space after it, "
-                + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
+            if (char.IsAsciiDigit(tokens[comma - 1].Text[^1]))
+                Report(RelaxedRules.SeparatorSpaceAfterComma, tokens[comma], $"the comma between {tokens[comma - 1].Text} and {tokens[comma + 1].Text} has no space after it, "
+                    + $"and no DECIMAL-POINT IS COMMA clause makes it a decimal point ({edition.CiteRule("§1985:IV.4.2.1 SR2", "§2023:8.3.5 SR2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 SR2")})");
             ((IWritableToken)tokens[comma]).Channel = TokenConstants.HiddenChannel;
             return true;
         }
 
         private bool? _hasDecimalComma;
+
+        private static bool EndsAnOperand(int type) => type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN || IsLiteral(type)
+            || ParserGrammarFacts.IsNameToken(type);
+
+        private static bool IsLiteral(int type) => LiteralTokens.Types.Contains(type)
+            || type is CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT or CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT;
+
+        /// <summary>The number of tokens the literal at <paramref name="i"/> takes, its sign included, and 0 where no literal is.</summary>
+        private int LiteralWidth(int i) =>
+            i < tokens.Count && IsLiteral(tokens[i].Type) ? 1
+            : (Is(i, CobolLexer.MINUS) || Is(i, CobolLexer.PLUS)) && i + 1 < tokens.Count && IsLiteral(tokens[i + 1].Type) ? 2 : 0;
 
         /// <summary>BY REFERENCE before a literal, in a CALL that names no prototype, is read as BY CONTENT: a literal is no storage of the program. An operand that
         /// follows the literal without a phrase of its own is still BY REFERENCE. The binder reports the literal, as it reports one BY CONTENT.</summary>
@@ -134,15 +147,15 @@ internal static class RelaxedTextReading
             if (!edition.Relaxes(RelaxedRules.CallArgumentForm)) return;
             for (int i = call + 1; i < tokens.Count && !EndsArguments(tokens[i].Type); i++)
             {
-                if (tokens[i].Type != CobolLexer.REFERENCE || i + 1 >= tokens.Count || !IsLiteral(tokens[i + 1].Type)) continue;
+                if (tokens[i].Type != CobolLexer.REFERENCE || LiteralWidth(i + 1) == 0) continue;
                 Retype(tokens[i], CobolLexer.CONTENT, tokens[i].Text);
-                while (i + 1 < tokens.Count && (IsLiteral(tokens[i + 1].Type) || Is(i + 1, CobolLexer.AMPERSAND) || Is(i + 1, CobolLexer.COMMA))) i++;
+                for (int width = 1; width > 0; i += width)
+                    width = Is(i + 1, CobolLexer.AMPERSAND) || Is(i + 1, CobolLexer.COMMA) ? 1 : LiteralWidth(i + 1);
                 if (i + 1 < tokens.Count && ParserGrammarFacts.IsNameToken(tokens[i + 1].Type)) InsertBefore(tokens[i + 1], CobolLexer.REFERENCE, "REFERENCE");
             }
 
             static bool EndsArguments(int type) => type is CobolLexer.DOT or CobolLexer.END_CALL or CobolLexer.AS or CobolLexer.RETURNING
                 || ParserGrammarFacts.StatementOpeners.Contains(type);
-            static bool IsLiteral(int type) => type is CobolLexer.STRINGLIT or CobolLexer.HEXLIT or CobolLexer.NATLIT or CobolLexer.INTEGERLIT;
         }
 
         /// <summary>A second period is taken out of the default channel, so that no format meets it.</summary>
@@ -165,7 +178,7 @@ internal static class RelaxedTextReading
         {
             if (!edition.Relaxes(RelaxedRules.EmptyPerform) || !EndsAnEmptyPerform(end)) return;
             Report(RelaxedRules.EmptyPerform, tokens[end], "this inline PERFORM has no statement, and its format requires one "
-                + $"({edition.CiteRule("§1985:VI.6.20.2", "§2023:14.9.28.2", y2002: "§2002:14.8.26.1", y2014: "§2014:14.9.28.1")})");
+                + $"({edition.CiteRule("§1985:VI.6.21.2", "§2023:14.9.28.2", y2002: "§2002:14.8.27.1", y2014: "§2014:14.9.27.1")})");
             InsertBefore(tokens[end], CobolLexer.CONTINUE, "CONTINUE");
         }
 

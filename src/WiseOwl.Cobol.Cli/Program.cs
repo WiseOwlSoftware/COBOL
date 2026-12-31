@@ -287,9 +287,9 @@ internal static class Program
         };
         // Whose programs are accepted, each breach of a rule with a warning (RelaxedRules). Orthogonal to --std and --permissive.
         var compatOption = ClosedSet<CompatibilityMode>("--compat",
-            "Accept the source forms another compiler accepts and the standard does not, each with a warning: none (default) or "
-                + "gnucobol (what GnuCOBOL 3.2 accepts by default, such as a literal with no space beside it; section 3.14 of the "
-                + "conformance statement lists the forms).");
+            "Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a "
+                + "warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes "
+                + "--permissive. Section 3.14 of the conformance statement lists the rules.");
         var copyOption = new Option<string[]>("--copy")
         {
             Description = "A COPY library-text search directory (repeatable), searched in order after the current "

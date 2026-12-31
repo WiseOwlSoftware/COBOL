@@ -70,6 +70,10 @@ With `--permissive` the removed construct compiles at every edition and the erro
 code (`STOP "pause"`, removed by COBOL 2002, is COBOL0902 as an error and as a warning). `--permissive` is the
 migration mode: it lets a program that uses deleted constructs build under a current edition while you replace them, and the warnings are the list of what is left to replace. It works with any `--std`.
 
+`--permissive` does not relax a rule that every edition has. A program written for GnuCOBOL can break such rules, because GnuCOBOL
+does not enforce them all: `--compat gnucobol` accepts it with a warning at each place
+([Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol)). It includes `--permissive`.
+
 ## A paragraph whose clause order changed
 
 Every edition requires the clauses of a general format in the order the format prints them, unless a rule of that

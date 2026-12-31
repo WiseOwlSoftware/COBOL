@@ -1,0 +1,3 @@
+---
+cells: ["`file-status-category`", "§2023:12.4.5.8.3 SR2", "A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`.", "The two digits of the I-O status are stored in it.", "A two-character item of category alphanumeric: `PIC XX`."]
+---

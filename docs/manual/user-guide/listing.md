@@ -66,6 +66,7 @@ source                  specified  prog.cob
 --output                specified  out/prog.dll
 --std                   specified  85 (ANSI X3.23-1985)
 --permissive            default    off
+--compat                default    none
 ...
 --listing-sections      default    standard
 ...

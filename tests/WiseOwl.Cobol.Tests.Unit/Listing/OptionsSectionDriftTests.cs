@@ -33,12 +33,12 @@ public sealed class OptionsSectionDriftTests
             .Where(p => p.SetMethod is { IsPublic: true } || positional.Contains(p.Name));
     }
 
-    /// <summary>The row names of <see cref="CompilerDriver.Options"/>: each settable property, except that the edition is two command-line
-    /// options, <c>--std</c> and <c>--permissive</c>, each a row named by its path (<see cref="EditionInfo.Year"/>,
-    /// <see cref="EditionInfo.Permissive"/>).</summary>
+    /// <summary>The row names of <see cref="CompilerDriver.Options"/>: each settable property, except that the edition is three command-line
+    /// options, <c>--std</c>, <c>--permissive</c> and <c>--compat</c>, each a row named by its path (<see cref="EditionInfo.Year"/>,
+    /// <see cref="EditionInfo.Permissive"/>, <see cref="EditionInfo.Compatibility"/>).</summary>
     private static IEnumerable<string> OptionRowNames() =>
         Settable(typeof(CompilerDriver.Options)).SelectMany(p => p.PropertyType == typeof(EditionInfo)
-            ? [OptionsSectionBuilder.EditionYear, OptionsSectionBuilder.EditionPermissive]
+            ? [OptionsSectionBuilder.EditionYear, OptionsSectionBuilder.EditionPermissive, OptionsSectionBuilder.EditionCompatibility]
             : new[] { p.Name });
 
     [Fact]
@@ -115,6 +115,7 @@ public sealed class OptionsSectionDriftTests
         {
             OptionsSectionBuilder.EditionYear => defaults with { Edition = EditionInfo.Of(2002, defaults.Edition.Permissive) },   // 85 has another default for the listing
             OptionsSectionBuilder.EditionPermissive => defaults with { Edition = defaults.Edition with { Permissive = !defaults.Edition.Permissive } },
+            OptionsSectionBuilder.EditionCompatibility => defaults with { Edition = EditionInfo.Of(defaults.Edition.Year, compatibility: CompatibilityMode.GnuCobol) },
             _ => With(defaults, property),
         };
         int count = OptionsSectionBuilder.Table.Count;

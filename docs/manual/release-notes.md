@@ -9,6 +9,13 @@ Each release adds a section to this page, newest first, headed with the version 
 
 ## 1.0.0-preview.3 (2026-12-31)
 
+### Added
+
+- `--compat gnucobol` compiles programs written for GnuCOBOL that break rules of the standard which GnuCOBOL does not enforce: no space around a literal or
+  an operator, `LABEL RECORD ARE`, a literal as the program-name, a numeric record key, a literal as an argument of CALL, and more. Each place draws a
+  warning that says what the program does. Without the option nothing changes. The project property is `CobolCompat`. See
+  [Programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol).
+
 ### Changed
 
 - Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other

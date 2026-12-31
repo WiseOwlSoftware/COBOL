@@ -42,8 +42,8 @@ public static class RelaxedRules
         "A space before the operator and after it.");
 
     public static readonly RelaxedRule SeparatorSpaceAfterComma = Gnu("separator-space-after-comma", "§2023:8.3.5 SR2",
-        [DiagnosticCatalog.SeparatorCommaWithoutSpace.Code],
-        "A comma or semicolon with no space after it: `ADD A,B TO C`.",
+        [DiagnosticCatalog.SeparatorCommaWithoutSpace.Code, "COBOL5506"],
+        "A comma or semicolon with no space after it: `ADD A,B TO C`, and `ADD 1,2 TO C` in a source with no DECIMAL-POINT IS COMMA clause.",
         "the comma or semicolon separates the operands.",
         "A space after the comma or semicolon.");
 
@@ -56,7 +56,7 @@ public static class RelaxedRules
     public static readonly RelaxedRule KeyCategory = Gnu("record-key-category", "§2023:12.4.5.12.3 SR2",
         [DiagnosticCatalog.FileKeyClauseRule.Code],
         "A RECORD KEY or ALTERNATE RECORD KEY that is a numeric or an edited item.",
-        "the bytes of the key are compared as they are stored: unsigned DISPLAY, COMP and COMP-3 keys order by value, keys with a sign do not.",
+        "the records are ordered by the bytes of the key as it is stored. A key without a sign orders by its value; one with a sign does not.",
         "A key of category alphanumeric or national; redefine a numeric item as one.");
 
     public static readonly RelaxedRule CallArgumentForm = Gnu("call-argument-form", "§2023:14.9.4.2",
@@ -157,18 +157,18 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule LabelRecordAre = Gnu("label-record-are", "§1985:VII.3.6.2",
         ["COBOL5506"],
-        "LABEL RECORD ARE or LABEL RECORDS IS in a file description entry.",
+        "LABEL RECORD ARE or LABEL RECORDS IS in a file description entry, and the same for DATA RECORD.",
         "the clause has no effect, as LABEL RECORDS ARE has none.",
-        "LABEL RECORD IS or LABEL RECORDS ARE at COBOL-85; no LABEL RECORDS clause at a later edition.");
+        "LABEL RECORD IS or LABEL RECORDS ARE at COBOL-85; neither clause at a later edition.");
 
-    public static readonly RelaxedRule ProgramNameLiteral = Gnu("program-name-literal", "§2023:11.8.2",
+    public static readonly RelaxedRule ProgramNameLiteral = Gnu("program-name-literal", "§2023:11.10.2",
         ["COBOL5506"],
-        "A literal as the program-name in PROGRAM-ID and END PROGRAM: `PROGRAM-ID. \"MY-PROG\".`.",
+        "A literal as the program-name in PROGRAM-ID and END PROGRAM: `PROGRAM-ID. \"MY-PROG\".`. At COBOL-85 its characters shall be those of a word.",
         "the characters of the literal are the name of the program, and CALL finds the program by them.",
         "A word as the program-name, with AS \"literal\" when the external name differs.");
 
     public static readonly RelaxedRule ProgramNameReservedWord = Gnu("program-name-reserved-word", "§2023:8.3.2.1",
-        ["COBOL5506"],
+        ["COBOL0901"],
         "A reserved word as the program-name: `PROGRAM-ID. TEST.`.",
         "the word is the name of the program, and stays reserved everywhere else.",
         "A user-defined word.");
@@ -179,7 +179,7 @@ public static class RelaxedRules
         "it is the ALTERNATE RECORD KEY clause.",
         "ALTERNATE RECORD KEY.");
 
-    public static readonly RelaxedRule RedundantPeriod = Gnu("redundant-period", "§2023:14.4.2",
+    public static readonly RelaxedRule RedundantPeriod = Gnu("redundant-period", "§2023:14.5.1",
         ["COBOL9641"],
         "A period that ends no statement or entry: a second period, or a period alone.",
         "the period is ignored.",

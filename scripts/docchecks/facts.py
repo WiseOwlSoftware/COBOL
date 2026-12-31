@@ -115,6 +115,18 @@ def extension_register_findings(conformance: Conformance, facts: dict) -> list[s
     return findings
 
 
+def relaxed_rule_findings(conformance: Conformance, facts: dict) -> list[str]:
+    """ISO §2023:4.2.2 documentation: CONFORMANCE.md §3.14 has exactly the rows of the register of relaxed rules, cell for cell."""
+    section = conformance.find_section(conformance_source.RELAXED_RULES_SECTION)
+    if section is None:
+        return [f"{conformance_source.PATH_REL} lost its CONFORMANCE.md §3.14, the relaxed rules of the compatibility mode"]
+    documented = re.findall(r"^\| `[a-z0-9-]+` \|.*$", section.body, re.MULTILINE)
+    registered = facts["relaxedRules"]
+    findings = [f"CONFORMANCE.md §3.14 lacks the register's row: {row}" for row in registered if row not in documented]
+    findings += [f"CONFORMANCE.md §3.14 has a row the register does not: {row}" for row in documented if row not in registered]
+    return findings
+
+
 def reserved_word_findings(conformance: Conformance, extension_reserved: set[str]) -> list[str]:
     """§2023:4.2.10: "Documentation … shall specify any reserved words added for nonstandard extensions." D-RW1 lists exactly
     cobol-words.json's `extensionReserved` words."""
@@ -210,6 +222,8 @@ CHECKS = (
     Check("A.4.11 LINAGE claim is stated", lambda r: linage_claim_findings(_conf(r))),
     Check("NONSTANDARD EXTENSIONS (CONFORMANCE.md §3.2) are the register's rows",
           lambda r: extension_register_findings(_conf(r), common.facts(r))),
+    Check("RELAXED RULES (CONFORMANCE.md §3.14) are the register's rows",
+          lambda r: relaxed_rule_findings(_conf(r), common.facts(r))),
     Check("EXTENSION RESERVED WORDS (D-RW1) are cobol-words.json's",
           lambda r: reserved_word_findings(_conf(r), _extension_reserved(r))),
     Check("DECLINED RAISE SITES are quoted by the row that says why",
@@ -223,13 +237,14 @@ def self_test() -> list[str]:
     imp = [f"EC-X{i}-IMP" for i in range(22)]
     facts = {"dynamicLengthMaximum": 65536, "returnedValueMaximum": 65536, "ecImplementorLevel2Names": imp, "ecImpSuffixNames": [],
              "functionDeviceFormRowNames": ["FormA", "FormB", "FormC"], "nonstandardExtensionIds": ["one", "two"],
+             "relaxedRules": ["| `rule-a` | §2023:5.2.1 | a |"],
              "implementorNameElements": {"Device": ["CSP"], "Feature": ["F1"], "Switch": ["SWITCH-1"]}}
     text = ("| DOC-A.1-62 | e | 65,536 and 0x10000 | — |\n| DOC-A.1-93 | e | 65,536 | — |\n"
            f"| DOC-A.1-100 | e | {' '.join(imp)} each is FATAL | — |\n| DOC-A.1-99 | e | **Not provided.** | — |\n"
            "| DOC-A.1-92 | e | FormA FormB FormC | — |\n| DOC-A.1-189 | e | `CSP` | — |\n| DOC-A.1-190 | e | `F1` | — |\n"
            "| DOC-A.1-191 | e | `SWITCH-1` | — |\n| A.4.11 | m | The LINAGE clause (item 10, §2023:13.18.34) is CLAIMED; a LINAGE clause on a "
            "Format 2 (relative or indexed) or Format 3 (report) entry is refused COBOL2604 | x |\n"
-           "### 3.2 Nonstandard extensions\n| `one` | a |\n| `two` | b |\n\n## 4. Documented non-support\nEC-MCS quoted\n"
+           "### 3.2 Nonstandard extensions\n| `one` | a |\n| `two` | b |\n\n### 3.14 The relaxed rules\n| `rule-a` | §2023:5.2.1 | a |\n\n## 4. Documented non-support\nEC-MCS quoted\n"
            "## 5. next\n- **D-RW1 words.** **ALPHA, BETA** end.\n\nafter\n")
     doc = conformance_source.parse(text)
     sites = [{"names": ["EC-MCS-X"], "anchor": "§4", "family": "EC-MCS"}, {"names": ["EC-X0-IMP"], "anchor": "DOC-A.1-100"}]
@@ -250,6 +265,8 @@ def self_test() -> list[str]:
         ("a dropped LINAGE sentence is a finding", len(linage_claim_findings(_with(text, "is CLAIMED", ""))), 1),
         ("the extension register agrees", extension_register_findings(doc, facts), []),
         ("an undocumented extension is a finding", len(extension_register_findings(doc, {**facts, "nonstandardExtensionIds": ["one", "two", "three"]})), 1),
+        ("the relaxed rules agree", relaxed_rule_findings(doc, facts), []),
+        ("a relaxed rule in other words is two findings", len(relaxed_rule_findings(_with(text, "§2023:5.2.1 | a |", "§2023:5.2.1 | b |"), facts)), 2),
         ("the reserved words agree", reserved_word_findings(doc, {"ALPHA", "BETA"}), []),
         ("a reserved word the document omits is a finding", len(reserved_word_findings(doc, {"ALPHA", "BETA", "GAMMA"})), 1),
         ("a raise site quoted by its anchor is clean", raise_site_findings(doc, sites), []),
