@@ -22,6 +22,10 @@ internal sealed class HostMedium : IHostMedium
 
     public FileStream OpenTransient(string path, FileMode mode, FileAccess access) => HostFile.OpenTransient(path, mode, access);
 
+    public FileStream CreateTransactionLog(string directory, string name) => SidecarLockFiles.CreateTransactionLog(directory, name, HostFile.CreateTransactionLog);
+
+    public HostFile.LockFileState TakeTransactionLog(string path, out FileStream? log) => HostFile.TakeTransactionLog(path, HostFile.OpenTransactionLog, out log);
+
     public FileStream OpenRerunDevice(string hostPath) => HostFile.OpenRerunDevice(hostPath);
 
     public FileStream OpenMessageDevice(string hostPath, FileMode mode) => HostFile.OpenMessageDevice(hostPath, mode);

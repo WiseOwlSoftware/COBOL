@@ -224,6 +224,15 @@ internal sealed class FaultHostMedium : IHostMedium
     public FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
         Open("transient", path, mode, access, FileShare.ReadWrite | FileShare.Delete, FileOptions.None);
 
+    public FileStream CreateTransactionLog(string directory, string name) =>
+        SidecarLockFiles.CreateTransactionLog(directory, name, path => Open("log", path, FileMode.CreateNew, FileAccess.ReadWrite, HostFile.TransactionLogShare, FileOptions.None));
+
+    public HostFile.LockFileState TakeTransactionLog(string path, out FileStream? log)
+    {
+        if (_dead) throw new Death();
+        return HostFile.TakeTransactionLog(path, (p, access) => Open("takelog", p, FileMode.Open, access, HostFile.TransactionLogShare, FileOptions.None), out log);
+    }
+
     public void DeleteFile(string hostPath)
     {
         Track(hostPath);
