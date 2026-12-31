@@ -83,7 +83,7 @@ internal sealed class MemoryPageMedium
             medium.Apply("previous", (uint)(offset / PageHeader.PageSize), page);
         }
         medium._length = content.Length;
-        medium.SyncAll("previous");
+        medium.SyncAll("previous", medium._seq, medium._length);
         return medium;
     }
 
@@ -215,14 +215,15 @@ internal sealed class MemoryPageMedium
             if (!w.Synced && w.Page >= first && w.Page < end) _unflushed.Remove(w.Seq);
     }
 
-    private void SyncAll(string unit)
+    /// <summary>What was written up to <paramref name="upTo"/>, when the file was <paramref name="length"/> bytes long, is durable.</summary>
+    private void SyncAll(string unit, long upTo, long length)
     {
         foreach (var v in _pages.Values)
             for (int i = v.Versions.Count - 1; i > v.Durable; i--)
-                if (!_unflushed.Contains(v.Versions[i].Seq)) v.Durable = i;
-        foreach (var w in _writes) w.Synced |= !_unflushed.Contains(w.Seq);
-        _durableLength = _length;
-        _syncs.Add(new MediumSync(_seq, unit));
+                if (v.Versions[i].Seq <= upTo && !_unflushed.Contains(v.Versions[i].Seq)) v.Durable = i;
+        foreach (var w in _writes) w.Synced |= w.Seq <= upTo && !_unflushed.Contains(w.Seq);
+        _durableLength = length;
+        _syncs.Add(new MediumSync(upTo, unit));
     }
 
     /// <summary>What a fault does when it fires.</summary>
@@ -413,10 +414,45 @@ internal sealed class MemoryPageMedium
             ThrowIfDead();
             if (_refuseAll) throw new IOException("simulated failed sync");
             bool dieAfter = Fire(ref _syncCountdown, _syncFault) | Fire(ref _opCountdown, _opFault);
-            medium.SyncAll(unit);
+            medium.SyncAll(unit, medium._seq, medium._length);
             SyncsPerformed++;
             Operations.Add("S");
             if (dieAfter) Die();
+        }
+
+        /// <summary>Whether a sync that is begun waits for <see cref="Answer"/>; one that is waited for does not.</summary>
+        public bool HoldSyncs { get; set; }
+
+        private (TaskCompletionSource Source, long UpTo, long Length)? _held;
+
+        /// <inheritdoc/>
+        public Task BeginSync()
+        {
+            if (!HoldSyncs)
+            {
+                Sync();
+                return Task.CompletedTask;
+            }
+            ThrowIfDead();
+            if (_held is not null) throw new InvalidOperationException("a second sync was begun before the first was answered");
+            _held = (new TaskCompletionSource(), medium._seq, medium._length);
+            return _held.Value.Source.Task;
+        }
+
+        /// <summary>Answer the sync held back: what had been written when it began is durable, or the host <paramref name="refused"/>, keeps none of it and shows it all the same.</summary>
+        public void Answer(bool refused = false)
+        {
+            var (source, upTo, length) = _held ?? throw new InvalidOperationException("no sync is held back");
+            _held = null;
+            if (refused)
+            {
+                source.SetException(new IOException("simulated failed sync"));
+                return;
+            }
+            medium.SyncAll(unit, upTo, length);
+            SyncsPerformed++;
+            Operations.Add("S");
+            source.SetResult();
         }
 
         /// <inheritdoc/>

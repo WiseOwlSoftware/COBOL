@@ -250,8 +250,10 @@ public sealed class TransactionControlTests
             ops = m.Log["F"].Skip(before).ToList();
         }
         Assert.Single(ops, "S");
-        Assert.Equal("S", ops[^1]);
-        for (int k = 0; k < ops.Count; k++)
+        // Its log record, the word that a sync begins, the sync, and the word that it went well: refused, the last one takes nothing back. A record is a read of its page and a write.
+        int sync = ops.IndexOf("S");
+        Assert.True(ops[(sync - 4)..].Where(static op => op[0] == 'W').Count() == 3, string.Join(' ', ops));
+        for (int k = 0; k <= sync; k++)
         {
             using var r = new Run(org);
             r.Declare("F");
@@ -268,7 +270,7 @@ public sealed class TransactionControlTests
             Assert.Equal("30", r.Reg.Status("F"));
             Assert.Equal(statusItem, r.Txn.HasStatusItem("F"));
             Assert.Equal(statusItem ? "30" : null, clause.StatusItems.GetValueOrDefault("F"));
-            bool recorded = ops[k] == "S";
+            bool recorded = k >= sync - 2;
             if (recorded) Assert.Equal("F", r.Txn.Rollback());
             else Item8(r, "F");                              // §2023:14.6.13.1.3 GR8
             Assert.Equal("INITIAL", clause.Item);            // the refused COMMIT saved nothing

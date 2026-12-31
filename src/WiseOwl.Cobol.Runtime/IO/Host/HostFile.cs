@@ -538,9 +538,13 @@ internal static class HostFile
     /// because a statement that may meet another run unit's writer reads pages that run unit has rewritten,
     /// and a stream buffer would hand back the superseded bytes.
     /// <paramref name="share"/> is <see cref="FileConnector.HostShare"/>, the posture <see cref="FileLockPosture"/>
-    /// derived.</summary>
+    /// derived.
+    /// <para>A handle that writes and shares with nobody is opened for overlapped calls: Windows lets the calls through any other handle wait for each other, so a page would be read or written only
+    /// when the sync of a checkpoint on its way has ended (measured, a tenth of a second to a second). A page through it costs 3 to 5 microseconds more, which is why no other handle is: one that
+    /// only reads has no sync beside it, and a store that is shared waits for its syncs.</para></summary>
     public static FileStream OpenConnectorStore(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        HostStream.Open(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1, FileOptions.None);
+        HostStream.Open(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1,
+            OperatingSystem.IsWindows() && access != FileAccess.Read && share == FileShare.None ? FileOptions.Asynchronous : FileOptions.None);
 
     /// <summary>The handle a Table 19 COLUMN is published through where the host's locks belong to a handle and the
     /// file lock is its share mode (<see cref="HandleColumnLockHost"/>): a READ handle that admits every

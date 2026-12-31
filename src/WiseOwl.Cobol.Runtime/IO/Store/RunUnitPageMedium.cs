@@ -81,6 +81,9 @@ internal sealed class RunUnitPageMedium : IPageMedium
     public void Sync() => Through.Sync();
 
     /// <inheritdoc/>
+    public Task BeginSync() => Through.BeginSync();
+
+    /// <inheritdoc/>
     public void SyncName() => Through.SyncName();
 
     /// <inheritdoc/>

@@ -57,6 +57,14 @@ internal interface IPageMedium
     /// once it was flushed (<see cref="ILogView.Flush"/>), and one of another process.</summary>
     void Sync();
 
+    /// <summary>Begin what <see cref="Sync"/> does, for every write handed over so far, and do not wait: the task ends when the host has answered, with its refusal when it refused. The medium is read
+    /// and written meanwhile. A medium that has its answer at once gives it at once.</summary>
+    Task BeginSync()
+    {
+        Sync();
+        return Task.CompletedTask;
+    }
+
     /// <summary>Make the name of a file that was created durable, where the operating environment keeps it apart from the file: without it a power loss can take a file whose
     /// bytes were synced.</summary>
     void SyncName() { }

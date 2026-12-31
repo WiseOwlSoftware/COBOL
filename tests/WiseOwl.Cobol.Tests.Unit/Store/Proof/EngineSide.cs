@@ -14,7 +14,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
 /// <param name="scenario">The file, the connectors and their run units; its steps are not read here.</param>
 /// <param name="host">The path of the physical file.</param>
 /// <param name="medium">What stands between the store of run unit <c>n</c> and its handles, or null for the handles themselves.</param>
-internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPageMedium, IPageMedium>? medium = null) : IDisposable
+/// <param name="cachePages">The pages of the store's cache, or null for as many as it takes.</param>
+internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPageMedium, IPageMedium>? medium = null, int? cachePages = null) : IDisposable
 {
     private readonly Dictionary<int, FileRegistry> _units = [];
 
@@ -65,6 +66,7 @@ internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPage
         int unit = scenario.RunUnits[step.Connector];
         string name = NameOf(step.Connector);
         if (medium is not null) PageMediumObserver.Value = inner => medium(unit, inner);
+        PageMediumObserver.CachePages = cachePages;
         try
         {
             var registry = Unit(unit);
@@ -99,7 +101,7 @@ internal sealed class EngineSide(Scenario scenario, string host, Func<int, IPage
                 && (step.Reads || step.Verb is Verb.Write && scenario.Connectors[step.Connector].Access is FileAccessMode.Sequential);
             return new Answer(status, step.Reads && successful ? image[..registry.LastReadLength(name)] : null, numbered ? registry.RelativeSlot(name) : 0);
         }
-        finally { PageMediumObserver.Value = null; }
+        finally { (PageMediumObserver.Value, PageMediumObserver.CachePages) = (null, null); }
     }
 
     private int LengthOf(Step step) => scenario.Shape.Varying ? step.Area.Length : -1;
