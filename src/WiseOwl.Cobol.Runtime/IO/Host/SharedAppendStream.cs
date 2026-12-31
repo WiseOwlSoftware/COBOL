@@ -20,7 +20,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// again.</para>
 /// <para>A host with no byte locks has the first alone (<see cref="HostRegionLocks.OpenTheEnd"/>, docs/conformance DOC-A.1-75), and so has a statement that another program's lock on the
 /// whole file keeps from the byte. Where neither is to be had a record whose WRITE is in progress is not written and its statement is unsuccessful: it could lie over another's, and
-/// nobody would be told.</para>
+/// nobody would be told. Only when the process ends are the records sent without either: kept back they would be lost for certain, and what holds the byte then is a connector that was
+/// stopped in the middle of its write.</para>
 /// </summary>
 internal sealed class SharedAppendStream : Stream
 {
@@ -74,7 +75,7 @@ internal sealed class SharedAppendStream : Stream
     internal EndHeld HoldTheEnd()
     {
         if (_end is not null && HostRegionLocks.HoldTheEnd(_end, _askForTheEnd, _isPatient, _isEndingNow) == RegionLockResult.Ok) return new EndHeld(this);
-        if (IsOnADevice || AppendsByItself) return default;
+        if (IsOnADevice || AppendsByItself || IsEnding) return default;
         throw new IOException($"nothing keeps two writers of '{_inner.Name}' apart: the host gives no lock, or another program has locked the whole file (DOC-A.1-75)");
     }
 

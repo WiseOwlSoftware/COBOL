@@ -127,7 +127,11 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
 
     private void Apply()
     {
-        if (Log.Changes.Removed is { } removed) RemoveTheFile(medium, HostPath, removed.Identity);
+        if (Log.Changes.Removed is { } removed)
+        {
+            changes.LetGo();
+            RemoveTheFile(medium, HostPath, removed.Identity);
+        }
         else
         {
             var file = _measured ?? Open(writesAgain: _wasRefused);

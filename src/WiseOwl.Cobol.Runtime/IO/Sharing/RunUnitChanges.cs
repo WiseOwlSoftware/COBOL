@@ -64,6 +64,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal void End(FileChanges changes, bool isInUse)
     {
         _files.Remove(changes.HostPath);
+        changes.LetGo();
         if (!isInUse) RemoveLog(changes.HostPath);
     }
 
@@ -81,6 +82,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         foreach (var (path, log) in _logs)
             if (_files.ContainsKey(path)) log.Abandon();
             else Remove(log);
+        foreach (var changes in _files.Values) changes.LetGo();
         _logs.Clear();
         _files.Clear();
         _id = null;

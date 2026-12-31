@@ -162,6 +162,18 @@ internal static class HostFile
         catch (UnauthorizedAccessException) { return false; }   // §2023:9.1.13.6 GR6a: '37'
     }
 
+    /// <summary>Whether this process may delete the file at <paramref name="hostPath"/>, which is there (§2023:14.9.10.4 GR16, GR17): asked by a DELETE FILE whose file stays until the COMMIT,
+    /// so that the statement and not the COMMIT is refused. Throws what the host throws when it cannot be asked.</summary>
+    internal static bool PermitsRemoval(string hostPath)
+    {
+        string full = Path.GetFullPath(hostPath);
+        if (OperatingSystem.IsWindows())
+            return (File.GetAttributes(full) & FileAttributes.ReadOnly) == 0 && HostFileIdentity.GrantsDeletion(full);
+        const int WriteAndSearch = 2 | 1;
+        string directory = Path.GetDirectoryName(full)!;
+        return LibC.Access(directory, WriteAndSearch) == 0 && !HostFileIdentity.IsKeptForItsOwner(directory, full);
+    }
+
     /// <summary>The one host classification of a refusal as "a file is there already": did a handle opened
     /// <see cref="FileMode.CreateNew"/> fail because the path names a file? That is what an OPEN that decided on its presence probe to
     /// create the file meets when another run unit made it between the probe and the handle: the file is that run unit's, and the

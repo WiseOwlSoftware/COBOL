@@ -344,10 +344,9 @@ internal abstract class KeyedConnector : FileConnector
     /// <inheritdoc/>
     /// <remarks>The handle goes off the kept store, the transaction's liveness byte with it (<see cref="KeptFile.GiveBack"/>); on
     /// Unix its shared lock refuses the probe's exclusive one too. Taken back (<see cref="RetakeKeptHandle"/>: attached to the
-    /// store again, the liveness byte held through it) unless the file is removed; once it is, the transaction lived in the file
-    /// the journal's before file now holds, so the store has nothing of it left to promote and it ends there
-    /// (<see cref="KeyedStore.ForgetTransaction"/>); a ROLLBACK rolls it back in the restored file. The attachment stays until the
-    /// COMMIT or ROLLBACK.</remarks>
+    /// store again, the liveness byte held through it) unless the file is removed; once it is, the COMMIT has nothing of the store's transaction to promote and it ends there
+    /// (<see cref="KeyedStore.ForgetTransaction"/>). After a ROLLBACK the file is there with that transaction, which has no owner any more: the next entry rolls it back, as a dead
+    /// run unit's. The attachment stays until the COMMIT or ROLLBACK.</remarks>
     private protected sealed override KeptHandleGiveBack? KeptGiveBack() =>
         _kept is { Adopted: false } kept ? new KeptGivenBack(this, kept) : null;
 

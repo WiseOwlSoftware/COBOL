@@ -118,6 +118,11 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Statx(int dirfd, string path, int flags, uint mask, Span<byte> buffer);
 
+    /// <summary><c>access(2)</c>: 0 when this process may do to <paramref name="path"/> what <paramref name="mode"/> says (write 2, search 1), else -1 with <c>errno</c>.</summary>
+    [LibraryImport(Library, EntryPoint = "access", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Access(string path, int mode);
+
     /// <summary><c>geteuid(2)</c>: the effective user id. It cannot fail.</summary>
     [LibraryImport(Library, EntryPoint = "geteuid")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
