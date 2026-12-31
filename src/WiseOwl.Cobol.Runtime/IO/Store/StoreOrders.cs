@@ -16,7 +16,10 @@ internal sealed record StoreOrders(IKeyOrder Prime, IReadOnlyList<IKeyOrder> Alt
     public Func<PagedFile, SlotLayout, ISlots>? MakeSlots { get; init; }
 
     /// <summary>The orders of a relative file: record numbers.</summary>
-    public static StoreOrders RecordNumbers { get; } = new(KeyOrders.Ordinal, [], HoldingsKeyOrder.RecordNumbers);
+    public static StoreOrders RecordNumbers { get; } = new(KeyOrders.Ordinal, [], HoldingsKeyOrder.RecordNumbers)
+    {
+        MakeSlots = static (file, layout) => new RecordSlots(file, layout),
+    };
 
     /// <summary>The orders of the message store, which has one tree.</summary>
     public static StoreOrders Messages { get; } = new(KeyOrders.Ordinal, [], KeyOrders.Ordinal);

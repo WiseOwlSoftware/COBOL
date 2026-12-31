@@ -144,10 +144,10 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     private StoreStatus At(BTreeCursor cursor, bool first, out long? number)
     {
         number = null;
+        long extent = NumberIn(cursor.Key);
         var status = cursor.ReadValue(out var value);
         if (status != StoreStatus.Ok) return status;
         if (!IsEntry(value)) return StoreStatus.PermanentError;
-        long extent = NumberIn(cursor.Key);
         Remember(extent, value);
         int slot = first ? new ExtentEntry(value).Next(0) : new ExtentEntry(value).Previous(layout.SlotsPerExtent - 1);
         if (slot < 0) return StoreStatus.PermanentError;
