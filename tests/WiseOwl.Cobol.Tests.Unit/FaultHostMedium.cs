@@ -298,20 +298,10 @@ internal sealed class FaultHostMedium : IHostMedium
         string path = Path.Combine(directory, name);
         Track(path);
         Operation("publish", path);
-        if (PublicationAnswer is { } answer)
-        {
-            holder = null;
-            return answer;
-        }
         var result = HostMedium.Production.PublishHolder(directory, name, out holder);
         if (holder is not null) _holders.Add(holder);
         return result;
     }
-
-    /// <summary>When set, a holder's publication is counted and then ANSWERED with this result, publishing nothing: the host that
-    /// takes no lock here (<see cref="RegionLockResult.Unavailable"/>) or the publication every try of which lost its race
-    /// (<see cref="RegionLockResult.Held"/>), the two causes <see cref="PublishHolder"/> tells apart.</summary>
-    internal RegionLockResult? PublicationAnswer { get; init; }
 
     public HostFile.LockFileState ProbeHolder(string path)
     {

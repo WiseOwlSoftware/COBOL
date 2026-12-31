@@ -179,18 +179,10 @@ internal sealed class FileViewStream : Stream
     // ── Changing ──
 
     /// <summary>The changes of the transaction, begun when there are none.</summary>
-    private FileChanges Begin(bool isCreated = false)
+    private FileChanges Begin()
     {
-        try { return Changes ?? _runUnit!.Begin(_hostPath, LoggedOrganization.Plain, isCreated ? null : HostFile.IdentityOf(File.SafeFileHandle)); }
+        try { return Changes ?? _runUnit!.Begin(_hostPath, LoggedOrganization.Plain, HostFile.IdentityOf(File.SafeFileHandle)); }
         catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // no log can be made beside the file: the WRITE or REWRITE is unsuccessful, '30' (§2023:9.1.13.6 GR1)
-    }
-
-    /// <summary>The OPEN that made the handle has created the file.</summary>
-    internal void NoteCreated()
-    {
-        var changes = Begin(isCreated: true);
-        changes.Log.Created(HostFile.IdentityOf(File.SafeFileHandle));
-        changes.Log.Send();   // a run unit that is killed leaves the empty file, and whoever comes next removes it by this
     }
 
     /// <summary>The OPEN that made the handle replaces what the file holds.</summary>
