@@ -60,7 +60,8 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
         if (_changed.TryGet(number, out var changed))
         {
             if (changed.Holds != SlotHolds.Record) return StoreStatus.PermanentError;
-            (how, stored) = (changed.How, changed.Stored.Span);
+            how = changed.How;
+            stored = changed.Stored.Span;
         }
         else if (!TryFetch(entry.First, slot, out var bytes) || !Slot.TryRead(bytes, Seed, number, out how, out stored)) return StoreStatus.PermanentError;
         if (how == StoredHow.Whole)

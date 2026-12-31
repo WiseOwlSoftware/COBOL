@@ -107,7 +107,7 @@ internal closed class KeyedStore
         _coherent = coherent;
         File?.BecomeReader();
         File = null;
-        var status = PagedFile.Create(_medium, StoreKind.Of(attributes), coherent, orders, out var created, out bool replaced, _cachePages);
+        var status = PagedFile.Create(_medium, StoreKind.ToCreate(attributes), coherent, orders, out var created, out bool replaced, _cachePages);
         File = created;
         FileReplaced = replaced;
         return status;
@@ -148,7 +148,7 @@ internal closed class KeyedStore
     /// <summary>No edit yet, of a tree or of a slot.</summary>
     private StatementEdits NewStatement(PagedFile file)
     {
-        file.Slots?.Forget();
+        RelativeStore.SlotsIn(file)?.Forget();
         return _edits.Clear();
     }
 
@@ -156,7 +156,7 @@ internal closed class KeyedStore
     private static StoreStatus Execute(PagedFile file, StatementEdits edits, out bool done)
     {
         done = false;
-        return file.Slots is { } slots && !slots.Finish(edits) ? file.Pages.LastRefusal : file.Execute(edits, out done);
+        return RelativeStore.SlotsIn(file) is { } slots && !slots.Finish(edits) ? file.Pages.LastRefusal : file.Execute(edits, out done);
     }
 
     /// <summary>Do the change <paramref name="edits"/>, one statement of the store however many trees it is of (an INDEXED record is
@@ -594,7 +594,7 @@ internal sealed class RelativeStore : KeyedStore
     {
         holds = false;
         if (File is not { } file || rrn < 1) return StoreStatus.Ok;
-        return file.Slots is { } slots ? slots.Holds(rrn, out holds) : file.Tree(TreeId.Prime).Holds(Key(rrn), out holds);
+        return RelativeStore.SlotsIn(file) is { } slots ? slots.Holds(rrn, out holds) : file.Tree(TreeId.Prime).Holds(Key(rrn), out holds);
     }
 
     /// <summary>The frame bytes of record <paramref name="rrn"/>; null when the file holds none.</summary>
@@ -604,7 +604,7 @@ internal sealed class RelativeStore : KeyedStore
     {
         value = null;
         if (File is not { } file || rrn < 1) return StoreStatus.Ok;
-        return file.Slots is { } slots ? slots.Get(rrn, inOrder, out value) : file.Tree(TreeId.Prime).TryGet(Key(rrn), out value);
+        return RelativeStore.SlotsIn(file) is { } slots ? slots.Get(rrn, inOrder, out value) : file.Tree(TreeId.Prime).TryGet(Key(rrn), out value);
     }
 
     /// <summary>The record the seek <paramref name="relation"/> <paramref name="probe"/> finds (a probe below 1 seeks from
@@ -616,7 +616,7 @@ internal sealed class RelativeStore : KeyedStore
         value = null;
         if (File is not { } file) return StoreStatus.Ok;
         BTreeCursor? cursor = null;
-        var status = file.Slots is { } slots ? slots.Seek(probe, relation, out rrn) : file.Tree(TreeId.Prime).Seek(Key(Math.Max(probe, 0)), relation, out cursor);
+        var status = RelativeStore.SlotsIn(file) is { } slots ? slots.Seek(probe, relation, out rrn) : file.Tree(TreeId.Prime).Seek(Key(Math.Max(probe, 0)), relation, out cursor);
         if (cursor is not null) rrn = NumberAt(cursor);
         return status == StoreStatus.Ok && withValue && rrn is { } found ? Get(found, inOrder: true, out value) : status;
     }
@@ -627,7 +627,7 @@ internal sealed class RelativeStore : KeyedStore
     {
         rrn = null;
         if (File is not { } file) return StoreStatus.Ok;
-        if (file.Slots is { } slots) return slots.Edge(last, out rrn);
+        if (RelativeStore.SlotsIn(file) is { } slots) return slots.Edge(last, out rrn);
         var tree = file.Tree(TreeId.Prime);
         var status = last ? tree.Last(out var cursor) : tree.First(out cursor);
         rrn = NumberAt(cursor);
@@ -665,7 +665,10 @@ internal sealed class RelativeStore : KeyedStore
     private static StoreStatus Edit(PagedFile file, StatementEdits edits, long rrn, byte[]? value) =>
         value is null ? SlotsOf(file).Delete(edits, rrn) : SlotsOf(file).Put(edits, rrn, value);
 
-    private static RecordSlots SlotsOf(PagedFile file) => file.Slots ?? throw new InvalidOperationException("a relative file that may be written has slots");
+    /// <summary>The slots of <paramref name="file"/>; null when it has none.</summary>
+    internal static RecordSlots? SlotsIn(PagedFile file) => (RecordSlots?)file.Slots;
+
+    private static RecordSlots SlotsOf(PagedFile file) => SlotsIn(file) ?? throw new InvalidOperationException("a relative file that may be written has slots");
 
     /// <summary>A record's identity in the transaction trees and in the log: the 8-byte big-endian relative record number.</summary>
     public static byte[] Key(long rrn) => KeyOrders.RecordNumberKey((ulong)rrn);
