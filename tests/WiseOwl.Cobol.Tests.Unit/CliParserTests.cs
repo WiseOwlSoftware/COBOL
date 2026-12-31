@@ -206,9 +206,9 @@ public sealed class CliParserTests
     /// diagnostic. `ebcdic` is the value most likely to be tried (it is GnuCOBOL's spelling of the default
     /// convention), so it is the one asserted refused rather than a nonsense string.</summary>
     [Fact]
-    public void SignEncoding_BothValues_DefaultsToIbm_AndRejectsAnythingElse()
+    public void SignEncoding_BothValues_AbsentIsTheDriversDefault_AndRejectsAnythingElse()
     {
-        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm, Resolve("a.cob").SignEncoding);
+        Assert.Null(Resolve("a.cob").SignEncoding);
         Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm, Resolve("a.cob", "--sign-encoding", "ibm").SignEncoding);
         Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding=ascii").SignEncoding);
         Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding", "ASCII").SignEncoding);

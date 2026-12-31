@@ -92,7 +92,9 @@ public sealed class CompileStateDriftTests
         // each stored one is a parameter of the module's registration and of the comparison
         foreach (string option in stored)
         {
-            var type = typeof(CompilerDriver.Options).GetProperty(option)!.PropertyType;
+            // an option whose default another option decides is nullable: the module registers the value in force
+            var asked = typeof(CompilerDriver.Options).GetProperty(option)!.PropertyType;
+            var type = Nullable.GetUnderlyingType(asked) ?? asked;
             Assert.Contains(typeof(ProgramTable).GetMethods().Where(m => m.Name == nameof(ProgramTable.RegisterModule)), m => m.GetParameters().Any(p => p.ParameterType == type));
             Assert.Contains(typeof(ModuleRepresentation).GetMethod(nameof(ModuleRepresentation.Conflict))!.GetParameters(), p => p.ParameterType == type);
         }

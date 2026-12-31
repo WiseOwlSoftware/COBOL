@@ -6,7 +6,8 @@
   beyond 32 bits. GnuCOBOL refuses the expression and passes other digits than the program wrote for the literal.
 - BY VALUE before a nonnumeric literal, an alphanumeric item or a group.
 - A table of level 01 that the procedure division header names. GnuCOBOL refuses it too.
-- A record of a file that is a table. GnuCOBOL refuses WRITE of it, with a subscript and without.
+- A record of a file that is a table. In GnuCOBOL the record has the size of one element, so READ leaves the others without
+  data, and WRITE of it is refused.
 - A FILE STATUS item in a table. GnuCOBOL stores the status in the first element.
 - `PERFORM procedure-name ... END-PERFORM`. GnuCOBOL refuses it too.
 - One word for a data item and a condition-name, a paragraph or a section. GnuCOBOL refuses the reference too.
