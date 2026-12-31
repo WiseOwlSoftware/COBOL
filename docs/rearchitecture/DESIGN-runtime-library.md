@@ -3415,7 +3415,14 @@ and `FileConnector.Open` makes the OPEN again (`OpenAgain.FileRemovedMeanwhile`,
 `MaxPathChangedRetries`): the new probe finds the file gone, and the OPEN answers what the removal, run first, would have given —
 '35' for a non-optional INPUT / I-O / EXTEND, '05' for an OPTIONAL file (a creation for I-O and EXTEND), an OUTPUT's creation
 journaled with no file at its start. Witness `unit:FileRemovedMeanwhileTests` (every organization, covered and uncovered, through the
-host's column request, which runs between the probe and the body). **The entry
+host's column request, which runs between the probe and the body). **A file that was REPLACED is the third case**: the association
+with the physical file, its file lock and the connector's handle are each had by the path, so the OPEN that has all three asks whether they are
+of one file and the path still leads to it (`FileConnector.IsOfOneFile`, by `HostFile.IdentityOf` and `HostFile.LeadsTo`), and is made again from the
+association on when not (`OpenAgain.AnotherFileMeanwhile`, the same bound, then '30'). An OUTPUT asks before it takes a record out (`RequireOneFile`):
+the file that came to the path may be another run unit's. An association whose file is gone starts again at the probe, before
+anything is created, so that an OPTIONAL file is '05'. A host that gives files no identity is not asked. The COMMIT of new content for a relative or
+indexed file asks `HostFile.LeadsTo` before its decision, because the connector goes on at the path after it; changes in a store's own pages are committed in the
+file that has them, wherever it is named (2.2.1.10). Witness `unit:FileReplacedMeanwhileTests` (the replacement before and after the lock). **The entry
 step of 2.2.2.8** runs at every writable OPEN of either organization (`FileConnector.EnterPhysicalFile`, one listing) and at
 every DELETE FILE, a covered one's and an uncovered one's (`DeleteFileStatement.JournalHoldsAgainstDelete`), so a dead owner's
 capture is settled before 2.2.1.10's dead-owner step reads the restored store and before an uncovered DELETE FILE removes a

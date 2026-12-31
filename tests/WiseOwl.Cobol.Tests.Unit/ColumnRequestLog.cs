@@ -30,6 +30,9 @@ internal sealed class ColumnRequestLog
     /// attempts of an OPEN with it (the pattern of <c>RunUnitFileLockAmendTests.RacingHost</c>).</summary>
     public Action<int>? Before { get; set; }
 
+    /// <summary>Called with the same index once the host has answered the request.</summary>
+    public Action<int>? After { get; set; }
+
     public void Clear() => _requests.Clear();
 
     /// <summary>Observe every lock established from now until the returned scope is disposed.</summary>
@@ -51,7 +54,10 @@ internal sealed class ColumnRequestLog
         {
             log.Before?.Invoke(log._requests.Count);
             log._requests.Add(new Request(own, supersedes is not null, owesWrites));
-            return inner.Establish(hostPath, own, owesWrites, refused, supersedes, out hold);
+            int request = log._requests.Count - 1;
+            var outcome = inner.Establish(hostPath, own, owesWrites, refused, supersedes, out hold);
+            log.After?.Invoke(request);
+            return outcome;
         }
     }
 }

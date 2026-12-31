@@ -150,17 +150,12 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     private RetryAttempt Attempt()
     {
         var c = registry.Require(name);   // an unregistered name is a compiler defect and loud
-        // the state of the physical file the path names at this instant: a file removed or renamed away outside
-        // the run unit and another made at the path is another file, with none of the first one's Table 19 entries or locks.
-        var st = registry.Physical.For(c.HostPath, HostFile.IdentityAt(c.HostPath));
-        // ≤2014 CLOSE WITH LOCK: the file connector is locked from 2002, the physical file at 85.
-        if (CloseStatement.LockPreventsOpen(registry, name, c, st)) { c.SetStatus(FileStatusCode.FileLocked); return RetryAttempt.InRunUnit(FileStatusCode.FileLocked); }
         // §2023:9.1.15 / §2023:14.9.27.4 GR23: the OPEN's SHARING phrase overrides the file control entry's SHARING
         // clause; with neither, the implementor default, which is a function of this open's mode (see
         // SharingPolicy.ImplementorDefaultSharing) and so is one of the three modes Table 19 prints.
         var posture = registry.Sharing.ShareOf(name);
         FileSharing sharing = sharingOverride ?? posture.Sharing ?? SharingPolicy.ImplementorDefaultSharing(mode, c.Edition);
-        if (SharingPolicy.Refusal(name, c, sharing, mode, st) is { } refusal)
+        if (Admit(c, sharing, posture) is { } refusal)
         {
             c.SetStatus(refusal);
             return RetryAttempt.InRunUnit(refusal);   // held by this run unit
@@ -169,23 +164,6 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         // open is unsuccessful with '41' (§2023:9.1.13.7 GR1) and FileConnector.Open leaves the connector in its
         // original mode, but `IsOpen` is true throughout, so gating on it re-registered the connector under the
         // mode and sharing of the failed request and every later arbitration used them.
-        // §2023:9.1.15 / §2023:12.4.5.9.4 participation, derived from the one rule that says when record locks are set
-        // (RecordLocksSetUnder, the question LocksEffective asks at every I-O statement), at the one moment it is
-        // read: for this open's arbitrated sharing mode, so a SHARING clause alone, a SHARING or RETRY phrase and the
-        // NO OTHER mode (GR1 a), GR1 b) 1., GR3) all leave the connector a non-participant.
-        // The connector's OpenCore consults it for the release-ordinal mint and the write-ordinal seeding,
-        // and this line is its only writer, so it cannot outlive, or lag, the posture map. What it hands over
-        // is the physical file's own shared state, not a bare bit: a participant needs the
-        // §2023:14.9.51.4 GR19 release-ordinal mint that lives on it, and participation is this being non-null, so
-        // the two cannot disagree. It says nothing about the host handle, that is the file lock
-        // below, derived rather than declared.
-        // Two facts, one writer. The physical file's shared state goes to every connector:
-        // Table 19 has just arbitrated this open over it, and the read-coherence rule written on it
-        // (State.ReleaseGeneration) is a rule about the medium, which a clause-less pair sharing one file
-        // under the implementor default sharing is on exactly as much as a SHARING WITH ALL OTHER pair. The second argument is
-        // the record-locking posture, and only the §2023:9.1.16 questions read it through `SharedPhysical`.
-        registry.Transactions.Reclaim(name, c);
-        c.AssociatePhysical(st, name, posture.RecordLocksSetUnder(sharing));
         // And the §2023:9.1.15 file lock, before the handle that carries it exists. The share mode of
         // a host handle is fixed when the handle is created, so the posture of this connector's sharing mode is
         // handed down here, ahead of c.Open. It is the posture of the mode alone: Table 19 has just admitted this
@@ -208,9 +186,11 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         string? linageRefusal = mode == FileOpenMode.Output && page is { } linage && c is SequentialConnector refused
             && !DialectBehaviors.IsActive(DialectBehavior.LinageViolatingOpenLeavesFileOpen, c.Edition)
             ? refused.RefuseOpenForLinage(Page(refused, linage, beforeOpen: true)) : null;
-        string status = linageRefusal ?? c.Open(mode);
+        bool isRefusedHere = false;
+        string status = linageRefusal ?? c.Open(mode, AssociateAgain);
         if (status[0] == '0')   // the success family '00'/'05'/'07': §2023:9.1.13.2
         {
+            var st = c.Physical!;
             st.Open[name] = (sharing, mode);   // register only a successful open
             c.OpenNumber = registry.NextOpenNumber();
             if (st.Identity is null && c.FileLock is { } held) registry.Physical.Learn(st, HostFile.IdentityOf(held.SafeFileHandle));   // the handle tells which file
@@ -243,7 +223,42 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
         // it and can release, unless the run unit itself holds the file against this OPEN, through what
         // a CLOSE under commit control kept or through its own transaction (SharingPolicy.RunUnitRefusesOpen), which no wait releases.
         return new RetryAttempt(status,
-            HolderOutsideRunUnit: status == FileStatusCode.FileSharingConflict && !registry.Sharing.RunUnitRefusesOpen(name, c, sharing, mode));
+            HolderOutsideRunUnit: status == FileStatusCode.FileSharingConflict && !isRefusedHere && !registry.Sharing.RunUnitRefusesOpen(name, c, sharing, mode));
+
+        string? AssociateAgain()
+        {
+            var refused = Admit(c, sharing, posture);
+            isRefusedHere = refused is not null;
+            return refused;
+        }
+    }
+
+    /// <summary>Associate the connector with the physical file that its path leads to at this instant, when the run unit's own connectors admit the OPEN of that file: a file removed or renamed
+    /// away outside the run unit and another made at the path is another file, with none of the first one's Table 19 entries or locks. Returns the I-O status when they do not, or null.</summary>
+    private string? Admit(FileConnector c, FileSharing sharing, ConnectorShare posture)
+    {
+        var st = registry.Physical.For(c.HostPath, HostFile.IdentityAt(c.HostPath));
+        // ≤2014 CLOSE WITH LOCK: the file connector is locked from 2002, the physical file at 85.
+        if (CloseStatement.LockPreventsOpen(registry, name, c, st)) return FileStatusCode.FileLocked;
+        if ((SharingPolicy.Refusal(name, c, sharing, mode, st) ?? registry.Sharing.RefusalByAKeptLock(name, c, sharing, mode)) is { } refusal) return refusal;
+        // §2023:9.1.15 / §2023:12.4.5.9.4 participation, derived from the one rule that says when record locks are set
+        // (RecordLocksSetUnder, the question LocksEffective asks at every I-O statement), at the one moment it is
+        // read: for this open's arbitrated sharing mode, so a SHARING clause alone, a SHARING or RETRY phrase and the
+        // NO OTHER mode (GR1 a), GR1 b) 1., GR3) all leave the connector a non-participant.
+        // The connector's OpenCore consults it for the release-ordinal mint and the write-ordinal seeding,
+        // and this line is its only writer, so it cannot outlive, or lag, the posture map. What it hands over
+        // is the physical file's own shared state, not a bare bit: a participant needs the
+        // §2023:14.9.51.4 GR19 release-ordinal mint that lives on it, and participation is this being non-null, so
+        // the two cannot disagree. It says nothing about the host handle, that is the file lock
+        // below, derived rather than declared.
+        // Two facts, one writer. The physical file's shared state goes to every connector:
+        // Table 19 has just arbitrated this open over it, and the read-coherence rule written on it
+        // (State.ReleaseGeneration) is a rule about the medium, which a clause-less pair sharing one file
+        // under the implementor default sharing is on exactly as much as a SHARING WITH ALL OTHER pair. The second argument is
+        // the record-locking posture, and only the §2023:9.1.16 questions read it through `SharedPhysical`.
+        registry.Transactions.Reclaim(name, c);
+        c.AssociatePhysical(st, name, posture.RecordLocksSetUnder(sharing));
+        return null;
     }
 
     /// <summary>Make the OPEN that stood at the last COMMIT again, for a ROLLBACK (§2023:14.9.36.4 GR3): the
