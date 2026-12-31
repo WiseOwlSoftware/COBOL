@@ -47,8 +47,8 @@ public sealed class SendingRefDriftTests
     private static readonly SendingRef[] Rule3Exempt =
         [SendingRef.ClassCondition, SendingRef.Validate, SendingRef.SignCondition, SendingRef.SameUsageMove, SendingRef.NotReferenced];
 
-    /// <summary>§2023:14.9.25.4 GR6d 1 applies in GR6 d)'s scope and nowhere else.</summary>
-    private static readonly SendingRef[] Gr6d1Applies = [SendingRef.MoveToNumeric];
+    /// <summary>§2023:14.9.25.4 GR6d 1 applies in GR6 d)'s scope and nowhere else: a MOVE to a numeric item, of 31 digits at most or of more.</summary>
+    private static readonly SendingRef[] Gr6d1Applies = [SendingRef.MoveToNumeric, SendingRef.MoveToWideNumeric];
 
     [Fact]
     public void FixedPointChecked_ExemptsExactlyRule2sList_AndChecksEveryOtherContext()

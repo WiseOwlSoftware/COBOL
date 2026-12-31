@@ -425,15 +425,6 @@ public sealed record PicInfo(
     /// (<see cref="RefusingGate"/>); both bind this one profile.</summary>
     public bool IsRecovery { get; init; }
 
-    /// <summary>A pointer subordinate to a group that need be no strongly-typed one (<c>RelaxedRules.PointerInGroup</c>): its eight positions are characters of the
-    /// group like any other's, so its image is two-way in every statement that takes the group whole. The image of two pointers is one exactly when they
-    /// reference one address (<c>PointerImage</c>), so a comparison of the characters compares the pointers.</summary>
-    public bool PointerOfAnyGroup { get; init; }
-
-    /// <summary>The usage was written with a word no edition defines (<c>UNSIGNED-INT</c>, <c>PROCEDURE-POINTER</c>): an extension of every edition, not a
-    /// construct of the edition that introduced the standard's word for it.</summary>
-    public bool NonstandardUsage { get; init; }
-
     /// <summary>The refused description tells nothing about the item: its PICTURE, TYPE or SAME AS clause gave no usable
     /// description, so the category, usage and length of this profile are placeholders (<see cref="Recovery"/>). A description refused
     /// only by its edition gate, or only because the usage is not provided, is not one: the program said what the item is

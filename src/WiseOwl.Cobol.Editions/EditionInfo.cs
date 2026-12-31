@@ -76,6 +76,19 @@ public readonly partial record struct EditionInfo
     /// positions).</summary>
     public int MaxDigits => Year < 2002 ? 18 : 31;
 
+    /// <summary>The most digits an item or literal has that a compilation accepts: <see cref="MaxDigits"/>, or the 38 the native carrier holds where the
+    /// compatibility mode relaxes that limit (<see cref="RelaxedRules.MoreThan31Digits"/>), from COBOL-2002 on.</summary>
+    public int MaxAcceptedDigits => DigitLimitCanBeRelaxed && Relaxes(RelaxedRules.MoreThan31Digits) ? RelaxedMaxDigits : MaxDigits;
+
+    /// <summary>Is the limit of <see cref="MaxDigits"/> one a compatibility mode relaxes? The 31 digits are, the 18 of COBOL-85 are not.</summary>
+    public bool DigitLimitCanBeRelaxed => Year >= 2002;
+
+    /// <summary>The digits of the widest number the scaled carrier of an item holds (<c>Int128</c>).</summary>
+    public const int RelaxedMaxDigits = 38;
+
+    /// <summary>The relaxed rule a count of <paramref name="digits"/> digits past <see cref="MaxDigits"/> falls under, or null when no mode accepts it.</summary>
+    public RelaxedRule? DigitCapacityRelaxation(int digits) => DigitLimitCanBeRelaxed && digits <= RelaxedMaxDigits ? RelaxedRules.MoreThan31Digits : null;
+
     /// <summary>The longest text-word a COPY library text, a COPY REPLACING pseudo-text or a REPLACE pseudo-text may hold:
     /// 322 character positions at COBOL-2002 (§2002:7.1.2.2 SR11 "shall be from 1 through 322 character
     /// positions"; §2002:7.1.3.2 SR9), 65,535 from 2014 (§2014:7.2.2.2 SR11; §2023:7.2.3.3 SR9). COBOL-85 only says "The implementor

@@ -32,7 +32,14 @@ internal static class DataDescriptionGates
     /// <param name="ownUsage">The usage written for the entry, which a group header keeps when it sheds its profile
     /// (<c>DescriptionInheritance.UsageInheritanceWalk</c>).</param>
     internal static string? Of(PicInfo? pic, Usage? ownUsage) =>
-        pic?.ConstructId() ?? (pic is { NonstandardUsage: true } ? null : OfUsage(pic?.Category, pic?.Usage, ownUsage));
+        pic?.ConstructId() ?? OfUsage(pic?.Category, pic?.Usage, ownUsage);
+
+    /// <summary>The introduction construct of <paramref name="item"/>'s description. A usage written with a word no edition defines
+    /// (<see cref="DataItem.UsageIsNonstandard"/>) is an extension of every edition and has none.</summary>
+    internal static string? Of(DataItem item) => Of(item.Pic, item.OwnUsage, item.UsageIsNonstandard);
+
+    private static string? Of(PicInfo? pic, Usage? ownUsage, bool nonstandardUsage) =>
+        nonstandardUsage ? pic?.ConstructId() : Of(pic, ownUsage);
 
     /// <summary>The introduction construct of a usage, or null when the usage is version-invariant.</summary>
     internal static string? OfUsage(Usage usage) => OfUsage(null, usage, null);
@@ -78,9 +85,13 @@ internal static class DataDescriptionGates
     /// <summary>The profile the entry binds: <paramref name="pic"/> itself, or its refused form when its
     /// description is a construct the edition in force lacks or a usage this implementation does not provide. Idempotent, and a
     /// profile already refused stays as it is.</summary>
-    internal static PicInfo RefuseIfUnavailable(PicInfo pic, Usage? ownUsage, EditionContext edition) =>
+    /// <param name="pic">The profile as analyzed.</param>
+    /// <param name="ownUsage">The usage written for the entry.</param>
+    /// <param name="edition">The edition in force.</param>
+    /// <param name="nonstandardUsage">The usage was written with a word no edition defines, which no edition refuses.</param>
+    internal static PicInfo RefuseIfUnavailable(PicInfo pic, Usage? ownUsage, EditionContext edition, bool nonstandardUsage = false) =>
         pic.IsRecovery ? pic
         : UsageFamilies.IsNotProvided(pic.Usage) ? PicInfo.NotProvided(pic)
-        : Of(pic, ownUsage) is { } gate && edition.GateRefuses(gate) ? PicInfo.RefusedByGate(pic, gate)
+        : Of(pic, ownUsage, nonstandardUsage) is { } gate && edition.GateRefuses(gate) ? PicInfo.RefusedByGate(pic, gate)
         : pic;
 }

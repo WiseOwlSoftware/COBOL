@@ -191,6 +191,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     /// whose description <see cref="PendingOf"/> leaves to the completed forest.</summary>
     internal PicInfo? PictureOfUsage(EntryUsage usage) =>
         usage.Usage is Usage.Index ? PicInfo.IndexItem
+        : usage.Usage is Usage.Binary && UsageKeywords.IsCompX(usage.Keyword) ? PicInfo.Recovery()   // refused by SizeCompX: no second report of the missing PICTURE
         : usage.Usage is Usage.Pointer ? PicInfo.PointerItem(usage.RestrictedTypeName)
         : usage.Usage is Usage.ProgramPointer ? PicInfo.ProgramPointerItem(usage.RestrictedPrototypeName)   // §2023:13.18.60.4 GR24/GR25
             // USAGE FUNCTION-POINTER (§2023:13.18.60.4 GR26): the ProgramPointer twin. The
@@ -279,7 +280,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
 
     /// <summary>The USAGE clause an entry binds: its one clause, or, of several (COBOL2423 refuses the repetition), the first whose
     /// usage the edition in force lacks, else the last. A clause of a usage a later edition introduced has to be the bound one: the
-    /// introduction gate is reported from the bound description (<see cref="DataDescriptionGates.Of"/>), so any other choice would
+    /// introduction gate is reported from the bound description (<see cref="DataDescriptionGates.Of(DataItem)"/>), so any other choice would
     /// leave the programmer without it (<c>USAGE POINTER USAGE DISPLAY</c> at COBOL-85).</summary>
     internal Core.UsageClauseContext? BoundUsageClause(Core.UsageClauseContext? firstUsage, List<Core.UsageClauseContext>? extraUsages)
     {

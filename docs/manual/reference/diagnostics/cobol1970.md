@@ -56,7 +56,7 @@ This program misspells the ORGANIZATION clause:
        FILE-CONTROL.
            SELECT REPORT-FILE ASSIGN TO "REPORT.TXT"
                ACCESS MODE IS SEQUENTIAL
-               ORGANISATION IS SEQUENTIAL.
+               ORGANIZTION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD  REPORT-FILE.

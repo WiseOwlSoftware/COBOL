@@ -5,7 +5,7 @@
   "severity": "error",
   "title": "A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO §2023:13.18.60.3 / §2023:13.18.60.4) — a PICTURE (§2023:13.18.40.3) or VALUE (§2023:13.18.63) clause on a usage that admits neither, a restricted `USAGE POINTER TO type-name` whose subject carries no TYPEDEF clause (SR18), and the neighbouring clause exclusions. The site names the rule it caught.",
   "citation": "§2023:13.18.63",
-  "rule1985": "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3",
+  "rule1985": "§1985:VI.5.14.3 SR3 / §1985:VI.5.14.3 SR6 / §1985:VI.5.14.4 GR1 / §1985:VI.5.3.3 SR3 / §1985:I.1.5.2.5.2",
   "doc": [
     "COBOL0881: usage-clause compatibility, which other data description clauses may",
     "share an entry with which usage. Covers ISO §2023:13.18.60.3 (the USAGE clause's own syntax rules, incl.",
@@ -21,7 +21,7 @@
       ],
       "citations": [
         {
-          "y1985": "§1985:VI.5.3.3 SR3",
+          "y1985": "§1985:VI.5.3.3 SR3 / §1985:I.1.5.2.5.2",
           "later": "§2023:13.16.3 SR8",
           "y2002": "§2002:13.14.2 SR8",
           "y2014": "§2014:13.16.2 SR8"
@@ -242,13 +242,27 @@
     },
     {
       "name": "CompXWithoutPicture",
-      "template": "{0}: USAGE {1} takes its size from a PICTURE clause of the same entry, and this entry has none — write USAGE {1} in the entry of each item (Wise Owl COBOL's conformance statement, section 3.2)",
-      "citations": []
+      "template": "{0}: USAGE {1} takes its size from a PICTURE clause of the same entry, and this entry has none — write USAGE {1} in the entry of each item (a nonstandard extension, {rule0}; Wise Owl COBOL's conformance statement, section 3.2)",
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     },
     {
       "name": "CompXOfOtherSize",
-      "template": "{0}: USAGE {1} with PICTURE {2} describes a binary item of {3} bytes, and Wise Owl COBOL provides one, two, four and eight — write X, X(2), X(4) or X(8), or a numeric PICTURE of 1 to 4, 8, 9, 17 or 18 digits (Wise Owl COBOL's conformance statement, section 3.2)",
-      "citations": []
+      "template": "{0}: USAGE {1} with PICTURE {2} describes a binary item of {3} bytes, and Wise Owl COBOL provides one, two, four and eight — write X, X(2), X(4) or X(8), or a numeric PICTURE of 1 to 4, 8, 9, 17 or 18 digits (a nonstandard extension, {rule0}; Wise Owl COBOL's conformance statement, section 3.2)",
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     }
   ]
 }

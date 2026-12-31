@@ -161,12 +161,12 @@ public sealed class CompileTimeExpressionEvaluator
         if (result.IsUnread) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
         CobolDec truncated = result.Value.TruncateToInteger();
         int digits = CtNumeric.IntegerDigits(truncated);
-        if (digits > _edition.MaxDigits)
+        if (digits > _edition.MaxAcceptedDigits)
         {
             if (ReadsNoNames) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
                 + $"expression has {digits} digits, but it is an integer numeric literal (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.3 GR3", y2002: "§2002:7.2.5.2 GR2", y2014: "§2014:7.3.5.2 GR2") + $") and a "
-                + $"fixed-point numeric literal has at most {_edition.MaxDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
+                + $"fixed-point numeric literal has at most {_edition.MaxAcceptedDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
         return new CtNumber(truncated, CtNumeric.ToIntegerText(truncated), IsInteger: true);

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
@@ -58,6 +59,10 @@ internal enum SendingRef
     /// specification, endianness aside (§2023:14.9.25.4 GR6c, a verbatim transfer). Exempt from rule 3 ONLY (its
     /// third dash); it is unreachable for a fixed-point sender, which never takes this path.</summary>
     SameUsageMove,
+
+    /// <summary><see cref="MoveToNumeric"/> into a receiver of more than 31 digits, which a compatibility mode accepts: an alphanumeric operand is read over 38
+    /// character positions and not 31, and every other rule is <see cref="MoveToNumeric"/>'s (<see cref="SendingRefRules.MoveTo"/>).</summary>
+    MoveToWideNumeric,
 
     /// <summary>An operand processed by a VALIDATE statement (§2023:14.9.50). Exempt from rules 1, 2 AND 3: the last
     /// dash of each list; §2023:14.6.13.2 GR1 instead sets the condition "when invalid data is detected during item
@@ -132,5 +137,12 @@ internal static class SendingRefRules
     /// item is the receiving item, and General rule 6c does not apply", so it is true in that one context and
     /// false everywhere else: an arithmetic operand, a subscript, a ref-mod position and a comparison are not
     /// MOVEs and the standard asks nothing of their content here.</summary>
-    public static bool AlphanumericChecked(this SendingRef r) => r is SendingRef.MoveToNumeric;
+    public static bool AlphanumericChecked(this SendingRef r) => r.IsMoveToNumeric();
+
+    /// <summary>Is the reference the sending operand of a MOVE to a numeric or numeric-edited item, of whatever size?</summary>
+    public static bool IsMoveToNumeric(this SendingRef r) => r is SendingRef.MoveToNumeric or SendingRef.MoveToWideNumeric;
+
+    /// <summary>The sending context of a MOVE to the item <paramref name="receiver"/> describes.</summary>
+    public static SendingRef MoveTo(PicInfo? receiver) =>
+        receiver is { DigitPositions: > NumericText.MaxSendingCharacterPositions } ? SendingRef.MoveToWideNumeric : SendingRef.MoveToNumeric;
 }
