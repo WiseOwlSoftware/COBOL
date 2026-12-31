@@ -419,4 +419,36 @@ public sealed class WriteWithLockCompetitionTests
         }
         finally { FileHarness.TryDelete(host); }
     }
+
+    /// <summary>COBOL-85 has no record locks: its READ makes the record available that a later program has locked, and asks the host about no lock at all. The READ of a later edition asks
+    /// once, because a locked record is not available to it (§2023:14.9.30.4 GR9), and one that ignores locks does not (GR12).</summary>
+    [Theory]
+    [InlineData(85, false, "00")]
+    [InlineData(2023, true, "00")]
+    [InlineData(2023, false, "51")]
+    public void A_read_that_no_lock_can_refuse_asks_about_none(int edition, bool ignoring, string expected)
+    {
+        string host = FileHarness.Tmp("nolock");
+        using var forced = HostRegionLocks.Forcing(new CompetingHost());
+        try
+        {
+            Seed(host, lines: false);
+            var holder = Sequential(host, lines: false, FileOpenMode.IO);
+            Assert.Equal("00", Read(holder, FileRecordLock.WithLock, out _));
+            var reader = new FileRegistry();
+            reader.Registration.Register("F", host, recordWidth: 8, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: edition);
+            if (edition != 85) reader.Sharing.RegisterSharing("F", FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            reader.OpenStatic("F", FileOpenMode.Input);
+            Assert.Equal("00", reader.Status("F"));
+            int questions = 0;
+            CompetingHost.OnThisFlow.Value = offset => { if (offset != HostRegionLocks.AppendByte) questions++; };   // a fill holds the end of the file, whoever locks what
+            Assert.Equal(expected, reader.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoring, FileRetryKind.None, 0, out string image));
+            CompetingHost.OnThisFlow.Value = null;
+            Assert.Equal(expected == "00" ? "RECORD-1" : "", image);
+            if (expected == "00") Assert.Equal(0, questions); else Assert.NotEqual(0, questions);
+            reader.Close("F");
+            holder.Close("F");
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
 }

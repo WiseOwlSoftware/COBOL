@@ -622,6 +622,15 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal("BAD 0000000 00", survivor.ExpectLine());
         Assert.Equal(0, survivor.WaitForExit());
         Assert.Equal("C0000001C0000002S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
+        using (var next = Start(programs.Build("race_victim", Victim())))   // the next OPEN takes away what the dead transaction left, and its own COMMIT the rest
+        {
+            next.Send("V");
+            next.Send("00001");
+            Assert.Equal("HELD 00", next.ExpectLine());
+            next.Send("V");
+            Assert.Equal(0, next.WaitForExit());
+        }
+        Assert.Equal("Z0000001C0000002S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
         TheLastProcessTookTheLockDirectoryAway();
     }
 
@@ -687,8 +696,8 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         }
     }
 
-    /// <summary>A COBOL-85 program writes a record and computes, with no statement that would send it. A transaction with RETRY FOREVER gets the end of the file all the same, behind the
-    /// record, while the program goes on computing.</summary>
+    /// <summary>A COBOL-85 program writes a record and computes, with no statement that would send it. A transaction with RETRY FOREVER gets the end of the file all the same while the
+    /// program goes on computing. The kill of the program loses what its areas hold, and nothing else.</summary>
     [Fact]
     public void A_process_that_computes_keeps_no_transaction_out()
     {
@@ -699,7 +708,7 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal("WAITS 00", holder.ExpectLine());
         Race((programs.Build("race_retrying", Insistent("RACERTY", retries: true)), 'S', 4));
         holder.Kill();   // it has executed no statement since
-        Assert.Equal("C0000001H0000001S0000002S0000004", File.ReadAllText(SharedFile, Encoding.Latin1));
+        Assert.Equal("C0000001S0000002S0000004", File.ReadAllText(SharedFile, Encoding.Latin1));
     }
 
     /// <summary>A process whose record waits in its areas keeps no transaction from the end of the file once it is killed.</summary>
