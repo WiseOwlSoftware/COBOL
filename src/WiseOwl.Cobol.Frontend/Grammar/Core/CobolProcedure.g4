@@ -1078,6 +1078,7 @@ acceptSource
     | DAY YYYYDDD
     | nnDay1=DAY
     | nnDayOfWeek1=DAY_OF_WEEK
+    | ENVIRONMENT sendingOperand   // the value of an environment variable: a nonstandard extension (§2023:4.2.10; ExtensionIds.AcceptFromEnvironment)
     | refCobolWord1=cobolWord
     ;
 
@@ -1146,7 +1147,7 @@ displayNoAdvancing
 // two alternatives. It is kept (the `goback-returning` registry row records the latitude and its authority);
 // what it may not do is cite a GOBACK clause as if the standard printed it.
 gobackStatement
-    : GOBACK ((RETURNING | GIVING) refDataReference1=dataReference)? (raisingPhrase | statusPhrase)*
+    : GOBACK ((RETURNING | GIVING) sendingOperand)? (raisingPhrase | statusPhrase)*
     ;
 
 // ==========================================

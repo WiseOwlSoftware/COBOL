@@ -37,6 +37,9 @@ internal static class RunUnitNodes
     /// <summary><c>RunUnit.Current.External</c>: the external data records.</summary>
     public static EmitExpr External(EmitBuilder b) => b.Call(RuntimeRefs.RunUnit.get_External, Current(b));
 
+    /// <summary><c>RunUnit.Current.HostEnvironment</c>: the environment and command-line devices.</summary>
+    public static EmitExpr HostEnvironment(EmitBuilder b) => b.Call(RuntimeRefs.RunUnit.get_HostEnvironment, Current(b));
+
     /// <summary><c>RunUnit.Current.Switches</c>: the external switches.</summary>
     public static EmitExpr Switches(EmitBuilder b) => b.Call(RuntimeRefs.RunUnit.get_Switches, Current(b));
 

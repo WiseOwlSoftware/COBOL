@@ -97,6 +97,7 @@ public closed class CobolParserCoreBase : Parser
             case CobolParserCore.DataDescriptionEntryContext data: _screenNames.Declare(data); break;
             case CobolParserCore.ScreenDescriptionEntryContext screen: _screenNames.Declare(screen); break;
             case CobolParserCore.ConstantEntryContext constant: _screenNames.Declare(constant); break;
+            case CobolParserCore.ImplementorSwitchEntryContext mnemonic: _screenNames.Declare(mnemonic); break;
             default: if (ScreenNameScopes.IsSourceElement(rule)) _screenNames.Exit(); break;
         }
     }

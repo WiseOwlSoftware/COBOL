@@ -658,8 +658,19 @@ primaryExpression
 // error) instead of a raw parse error.
 functionCall
     : FUNCTION refFunctionName1=functionName (FNARG_LPAREN functionArgList? FNARG_RPAREN)? refModPart*
+    | lengthOfPhrase
     | reservedIntrinsicArgFn (subscriptPart | refModPart) refModPart*
     | RANDOM subscriptPart? refModPart*
+    ;
+
+// LENGTH OF identifier (IBM Enterprise COBOL, Micro Focus, GnuCOBOL): the identifier's size in bytes. It is a nonstandard
+// extension (§2023:4.2.10; ExtensionIds.LengthOf) written wherever a function-identifier is, because it is one in all but
+// spelling: a numeric value with no storage of its own (IntrinsicBinder.LengthOf, the BYTE-LENGTH fold). LENGTH is reserved
+// at every edition and no general format writes it before OF here (the constant entry's LENGTH OF has its own rule, listed
+// first), so the alternative takes nothing from the standard's forms. A program that frees the word with
+// >>COBOL-WORDS writes a user-defined word, never this token, and keeps its `LENGTH OF group` qualification.
+lengthOfPhrase
+    : LENGTH OF (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
     ;
 
 // The §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names AND require arguments (RANDOM, the fourth

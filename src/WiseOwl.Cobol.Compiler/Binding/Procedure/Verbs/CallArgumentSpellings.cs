@@ -150,7 +150,8 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
         var operand = a.callByContent() is { } byContent
             ? ActivationArguments.Reduce(byContent.expressionArgument()).Arith
             : a.callByReference() is null && a.callByValue() is null ? bare.Arith : null;
-        return operand is null ? null : SoleOperand.FunctionCall(operand);
+        // LENGTH OF is no function-identifier of the standard: its vendors pass it BY CONTENT at every edition.
+        return operand is not null && SoleOperand.FunctionCall(operand) is { } call && call.lengthOfPhrase() is null ? call : null;
     }
 
     /// <summary>The one framing of §2023:14.9.4.2 Format 1's narrowing, for every spelling <see cref="Format2OnlySpellingOf"/> names, at

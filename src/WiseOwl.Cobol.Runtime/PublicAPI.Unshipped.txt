@@ -1720,6 +1720,22 @@ WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.get -> WiseOwl.Cobol.Runtime.Scre
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException.Abnormal.get -> bool
+WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.get -> long
+WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.HostEnvironment.get -> WiseOwl.Cobol.Runtime.IO.HostEnvironment!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.HostEnvironment() -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.Found.get -> bool
+static WiseOwl.Cobol.Runtime.IO.HostEnvironment.NumberText(string! value) -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.CommandLine() -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.ArgumentCount() -> long
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.ArgumentValue() -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.SelectArgument(string! number) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.NameVariable(string! name) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.EnvironmentValue() -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.VariableNamed(string! name) -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.SetVariable(string! value) -> void
+const WiseOwl.Cobol.Runtime.IO.HostEnvironment.ArgumentCountDigits = 6 -> int
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException.ExitStatus.get -> long
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException.RunUnitEndedException(long exitStatus, bool abnormal, string! message) -> void
 WiseOwl.Cobol.Runtime.Control.Signals.ElementReturn

@@ -59,8 +59,8 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
     /// process reports. The same value is exactly what GR10 hands the operating system for a status phrase's
     /// identifier-2, so the source becomes an implicit <c>WITH NORMAL STATUS x</c>: the same termination-status node
     /// and rendering (<c>NumericRenderer.ExitStatusNode</c>, DOC-A.1-192's mapping) that <see cref="BindTerminationStatus"/>
-    /// yields. A called program has no result to hand over and a status is inert there (GR2), so the emit's
-    /// <c>!__asCalled</c> guard makes it a no-op, as for the written phrase.
+    /// yields, marked as the RETURN-CODE register's value (<see cref="TerminationStatus.IsReturnCode"/>): in a called program a written status phrase is inert (GR2), and
+    /// this value is what the activating program finds in RETURN-CODE.
     /// <para>The operand is screened as the MOVE sender it is, not as a STATUS-PHRASE operand.
     /// The user wrote no status phrase, so §2023:14.9.18.3 SR6's "integer data item or … usage display or usage national"
     /// is no rule of this statement (it governs identifier-2 of the WITH … STATUS phrase, and applying it here would
@@ -76,13 +76,27 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBindCo
     /// accepts it. §2023:14.9.18.4 GR10 only says the contents are passed to the operating system, with constraints
     /// the implementor defines; the truncation toward zero is that determination, docs/conformance item 192,
     /// not an ISO rule.</para></summary>
-    internal TerminationStatus ReturningAsStatus(BoundOperand operand)
+    internal TerminationStatus ReturningAsStatus(BoundOperand operand, ImplicitMovePhrase? phrase = null)
     {
         // The operand is a resolved place or a counter register, so an index-name (a computed operand, refused by ResolveSending)
         // never reaches here; an index DATA item, a pointer and an object reference are refused by SR1's class screen.
         host.Move.ScreenImplicitMoveToPosition(operand, new Table16Operand(PicCategory.Numeric),
-            "the program's exit status", ImplicitMovePhrase.GobackReturning);
-        return new TerminationStatus(false, operand);
+            "the program's exit status", phrase ?? ImplicitMovePhrase.GobackReturning);
+        return new TerminationStatus(false, operand) { IsReturnCode = true };
+    }
+
+    /// <summary>The exit status of <c>STOP RUN</c> with a value and no status phrase (the nonstandard extension <c>ExtensionIds.StopRunValue</c>): the operand of the
+    /// extension's GOBACK, asked the same questions.</summary>
+    internal TerminationStatus ValueAsStatus(Core.SendingOperandContext written) =>
+        ReturningAsStatus(ReturnedOperand(written, "STOP RUN"), ImplicitMovePhrase.StopRunValue);
+
+    /// <summary>The operand the RETURNING extension of <paramref name="statement"/> writes, the MOVE sender it is. An index-name is none.</summary>
+    internal BoundOperand ReturnedOperand(Core.SendingOperandContext written, string statement)
+    {
+        using var _ = ctx.Edition.At(written);
+        var operand = host.SendingId.Bind(written, statement);
+        return host.Operand.ScreenIndexNameOperand(operand, WrittenSource.Of(written), statement)
+            ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, statement) : operand;
     }
 
     /// <summary>The STATUS phrase's <c>{identifier-1 | literal-1}</c> operand, bound as the position's own operand

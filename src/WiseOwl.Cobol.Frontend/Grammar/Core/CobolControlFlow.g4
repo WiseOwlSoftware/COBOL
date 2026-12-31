@@ -562,7 +562,7 @@ exitStatement
 // so without the word arm `STOP STAR.` is a parse error expecting '&'. The word arm is the superset: the binder decides what the word names
 // (ControlFlowBinder.BindStop) and the edition gate removes the statement from 2002 as it does the literal form.
 stopStatement
-    : STOP RUN (statusPhrase)?   // status phrase introduction-gated after binding (VersionConformancePass → Check(StopRunStatus2002))
+    : STOP RUN (statusPhrase | exitValuePhrase)?   // status phrase introduction-gated after binding (VersionConformancePass → Check(StopRunStatus2002))
     | STOP literal                     // STOP literal (Format 2, obsolete)
     | STOP refCobolWord1=cobolWord                   // STOP literal-1 written as a symbolic-character (Format 2, obsolete)
     ;
@@ -582,6 +582,13 @@ stopStatement
 // TerminationStatusBinder asks (§2023:14.9.42.3 SR2).
 statusPhrase
     : WITH? (ERROR | NORMAL) STATUS? sendingOperand?
+    ;
+
+// The exit value of STOP RUN with no status phrase: `STOP RUN 4`, `STOP RUN RETURNING WS-RC`, `STOP RUN GIVING 8`
+// (Micro Focus, GnuCOBOL; ACUCOBOL's bare form). A nonstandard extension (§2023:4.2.10; ExtensionIds.StopRunValue): the
+// value is the run unit's exit status, as the GOBACK RETURNING extension's is (TerminationStatusBinder.ReturningAsStatus).
+exitValuePhrase
+    : (RETURNING | GIVING)? sendingOperand
     ;
 
 // ==========================================

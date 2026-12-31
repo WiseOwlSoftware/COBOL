@@ -29,6 +29,11 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
         // STOP literal-1 concat to the equivalent single literal before decoding (GetText on the whole
         // literal context would glue the operands and mis-decode).
         if (stop.cobolWord() is { } word) return BindStopWord(word);
+        if (stop.exitValuePhrase() is { } value)
+        {
+            ctx.Edition.Extension(ExtensionIds.StopRunValue, WrittenSource.Of(stop));
+            return new BoundStop(host.TerminationStatus.ValueAsStatus(value.sendingOperand()));
+        }
         if (stop.literal() is not { } slit) return new BoundStop(host.TerminationStatus.BindTerminationStatus(stop.statusPhrase()));
         ScreenStopLiteral(slit);
         var nn = slit.nonNumericLiteral();

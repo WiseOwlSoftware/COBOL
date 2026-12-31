@@ -58,7 +58,29 @@ public enum FeatureAdvance
 /// <param name="Device">For a device-name, its input/output capability; <see cref="DeviceCapability.None"/> otherwise.</param>
 /// <param name="Advance">For a feature-name, its WRITE ADVANCING positioning rule; <see cref="FeatureAdvance.None"/> otherwise.</param>
 public sealed record ImplementorName(string Name, SystemNameKind Kind,
-    DeviceCapability Device = DeviceCapability.None, FeatureAdvance Advance = FeatureAdvance.None);
+    DeviceCapability Device = DeviceCapability.None, FeatureAdvance Advance = FeatureAdvance.None)
+{
+    /// <summary>What the device is when it is no stream of characters but a value of the program's environment or command line.</summary>
+    public HostValue Host { get; init; }
+}
+
+/// <summary>The values of the process a device-name of <see cref="ImplementorNames"/> gives a program: an ACCEPT reads the value and a DISPLAY sets or selects
+/// it (<c>HostEnvironment</c> in the runtime).</summary>
+public enum HostValue
+{
+    /// <summary>None: the device is a standard stream.</summary>
+    None,
+    /// <summary>The arguments of the command line, joined by one space each.</summary>
+    CommandLine,
+    /// <summary>ACCEPT: the number of arguments. DISPLAY: the number of the argument the next ACCEPT FROM ARGUMENT-VALUE reads.</summary>
+    ArgumentNumber,
+    /// <summary>The next argument.</summary>
+    ArgumentValue,
+    /// <summary>DISPLAY: the name of the environment variable the ENVIRONMENT-VALUE device is.</summary>
+    EnvironmentName,
+    /// <summary>The value of the variable ENVIRONMENT-NAME named.</summary>
+    EnvironmentValue,
+}
 
 /// <summary>
 /// The one implementor system-name table: this implementation's whole answer to ISO §2023:12.3.7.3 SR8, "<i>The
@@ -70,7 +92,10 @@ public sealed record ImplementorName(string Name, SystemNameKind Kind,
 /// names or switch-names.
 /// <para><b>device-names</b> (A.1 item 189, documented as DOC-A.1-2 / DOC-A.1-59):
 /// <c>CONSOLE</c> (input and output, standard input / standard output), <c>SYSIN</c> (input, standard input),
-/// <c>SYSOUT</c> (output, standard output), <c>SYSERR</c> (output, standard error). §2023:12.3.7.3 SR7's "additional
+/// <c>SYSOUT</c> (output, standard output), <c>SYSERR</c> (output, standard error); <c>STDIN</c>, <c>STDOUT</c> and
+/// <c>STDERR</c>, the same three streams under the names Micro Focus and GnuCOBOL also give them; and the environment and command-line
+/// devices of those compilers, <c>COMMAND-LINE</c>, <c>ARGUMENT-NUMBER</c>, <c>ARGUMENT-VALUE</c>, <c>ENVIRONMENT-NAME</c> and
+/// <c>ENVIRONMENT-VALUE</c> (<see cref="HostValue"/>). §2023:12.3.7.3 SR7's "additional
 /// restrictions": an input-only device may not be a DISPLAY target, an output-only one may not be an ACCEPT
 /// source (COBOL0817).</para>
 /// <para><b>feature-names</b> (A.1 items 190 and 222): <c>C01</c>, skip to channel 1, the top of the next page
@@ -132,6 +157,14 @@ public static class ImplementorNames
             new("SYSIN", SystemNameKind.Device, DeviceCapability.Input),
             new("SYSOUT", SystemNameKind.Device, DeviceCapability.Output),
             new("SYSERR", SystemNameKind.Device, DeviceCapability.Output | DeviceCapability.StandardError),
+            new("STDIN", SystemNameKind.Device, DeviceCapability.Input),
+            new("STDOUT", SystemNameKind.Device, DeviceCapability.Output),
+            new("STDERR", SystemNameKind.Device, DeviceCapability.Output | DeviceCapability.StandardError),
+            new("COMMAND-LINE", SystemNameKind.Device, DeviceCapability.Input) { Host = HostValue.CommandLine },
+            new("ARGUMENT-NUMBER", SystemNameKind.Device, DeviceCapability.Input | DeviceCapability.Output) { Host = HostValue.ArgumentNumber },
+            new("ARGUMENT-VALUE", SystemNameKind.Device, DeviceCapability.Input) { Host = HostValue.ArgumentValue },
+            new("ENVIRONMENT-NAME", SystemNameKind.Device, DeviceCapability.Output) { Host = HostValue.EnvironmentName },
+            new("ENVIRONMENT-VALUE", SystemNameKind.Device, DeviceCapability.Input | DeviceCapability.Output) { Host = HostValue.EnvironmentValue },
             new("C01", SystemNameKind.Feature, Advance: FeatureAdvance.TopOfPage),
             new("CSP", SystemNameKind.Feature, Advance: FeatureAdvance.SuppressSpacing),
         };

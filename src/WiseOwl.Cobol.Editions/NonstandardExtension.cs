@@ -88,6 +88,11 @@ public static class ExtensionIds
     public const string UsageComp4 = "usage-comp-4";
     public const string UsageComp5 = "usage-comp-5";
     public const string GobackReturning = "goback-returning";
+    public const string ReturnCode = "return-code";
+    public const string StopRunValue = "stop-run-value";
+    public const string LengthOf = "length-of";
+    public const string DeviceNameWithoutSpecialNames = "device-name-without-special-names";
+    public const string AcceptFromEnvironment = "accept-from-environment";
     public const string SetProgramPointerToEntry = "set-program-pointer-to-entry";
     public const string SourceFormatAuto = "source-format-auto";
     public const string VendorStatementWords = "vendor-statement-words";
@@ -151,6 +156,43 @@ public static class NonstandardExtensionRegister
             + "the value is the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
             Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
             + "the value is the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
+        new(ExtensionIds.ReturnCode, "the special register RETURN-CODE", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2023:14.9.42.2), and the RETURNING item of a CALL for a value a called program "
+            + "gives its caller (ISO §2023:14.9.4.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds STOP RUN WITH NORMAL STATUS value (ISO §2002:14.8.38.1) and CALL ... RETURNING "
+            + "(ISO §2002:14.8.4.1)",
+            Standard2002: "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2002:14.8.38.1), and the RETURNING item of a CALL for a value a called "
+            + "program gives its caller (ISO §2002:14.8.4.1)",
+            Standard2014: "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2014:14.9.38.1), and the RETURNING item of a CALL for a value a called "
+            + "program gives its caller (ISO §2014:14.9.4.1)"),
+        new(ExtensionIds.StopRunValue, "STOP RUN with a value: STOP RUN 4, STOP RUN RETURNING / GIVING value", ExtensionSupport.Accepted,
+            "GnuCOBOL and Micro Focus",
+            "STOP RUN WITH NORMAL STATUS value (ISO §2023:14.9.42.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds STOP RUN WITH NORMAL STATUS value (ISO §2002:14.8.38.1)",
+            Standard2002: "STOP RUN WITH NORMAL STATUS value (ISO §2002:14.8.38.1)",
+            Standard2014: "STOP RUN WITH NORMAL STATUS value (ISO §2014:14.9.38.1)"),
+        new(ExtensionIds.LengthOf, "LENGTH OF identifier (its size in bytes)", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "FUNCTION BYTE-LENGTH (identifier) (ISO §2023:15.14.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds FUNCTION BYTE-LENGTH (identifier) (ISO §2002:15.12.1)",
+            Standard2002: "FUNCTION BYTE-LENGTH (identifier) (ISO §2002:15.12.1)",
+            Standard2014: "FUNCTION BYTE-LENGTH (identifier) (ISO §2014:15.13.1)"),
+        new(ExtensionIds.DeviceNameWithoutSpecialNames, "ACCEPT FROM / DISPLAY UPON a device-name that SPECIAL-NAMES does not name", ExtensionSupport.Accepted,
+            MainframeAndMicroFocusAndGnu,
+            "SPECIAL-NAMES. device-name IS mnemonic-name (ISO §2023:12.3.7.2), and the mnemonic-name in the statement",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "SPECIAL-NAMES. device-name IS mnemonic-name (§1985:VI.4.5.2), and the mnemonic-name in the statement",
+            Standard2002: "SPECIAL-NAMES. device-name IS mnemonic-name (ISO §2002:12.2.6.1), and the mnemonic-name in the statement",
+            Standard2014: "SPECIAL-NAMES. device-name IS mnemonic-name (ISO §2014:12.3.6.1), and the mnemonic-name in the statement"),
+        new(ExtensionIds.AcceptFromEnvironment, "ACCEPT FROM ENVIRONMENT name, and [NOT] ON EXCEPTION of an environment or command-line device", ExtensionSupport.Accepted,
+            "GnuCOBOL and Micro Focus",
+            "none: the standard has no access to the environment or the command line (ISO §2023:14.9.1.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no access to the environment or the command line (§1985:VI.6.5.2)",
+            Standard2002: "none: the standard has no access to the environment or the command line (ISO §2002:14.8.1.1)",
+            Standard2014: "none: the standard has no access to the environment or the command line (ISO §2014:14.9.1.1)"),
         new(ExtensionIds.SetProgramPointerToEntry, "SET program-pointer TO ENTRY literal-or-identifier",
             ExtensionSupport.Accepted, "IBM Enterprise COBOL and Micro Focus",
             "SET program-pointer TO ADDRESS OF PROGRAM program-name (ISO §2023:14.9.39.2 Format 9, §2023:8.4.3.13)",

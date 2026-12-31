@@ -617,6 +617,9 @@ public sealed class ProgramTable
         // comes through here too) runs inside its statement guard, are saved and handed back on return. Taken
         // BEFORE GR3e: its EC-EXTERNAL checks read the latched masks above, never these flags.
         var savedChecking = exc.PushAllCheckingOff();
+        // The RETURN-CODE register (a nonstandard extension, docs/conformance §3.2) belongs to an outermost program and the programs it contains. An outermost
+        // program starts with zero, and what it leaves is the activator's when it returns from a CALL without RETURNING: a CALL with RETURNING and a function
+        // have a result of their own, and the activator's register keeps its value. An activation that is not successful changes nothing.
         // §2023:14.9.4.4 GR3e→GR3g: the activation boundary, and the one place that knows which side of it a
         // failure came from. GR3e's external-conformance check is an activation-attempt step ("the program
         // call is not successful"), so it runs here, before the transfer, and its raise stays attributable to
@@ -635,8 +638,11 @@ public sealed class ProgramTable
                 n.ExternalsDescribed = true;
             }
             transferred = true;         // GR3g: control is transferred to the called program
+            long activatorReturnCode = _owner.ReturnCode;
+            if (n.Container is null) _owner.ReturnCode = 0;
             inst.Call(args, returning);
             returned = true;
+            if (n.Container is null && (asFunction || returning is not null)) _owner.ReturnCode = activatorReturnCode;
             // No §2023:14.9.40.4 GR17 question here. A USE procedure of the activated element that ended in
             // EXIT PROGRAM or GOBACK while a SORT whose range activated it is active terminates that SORT in the
             // activator (SortFileTable.AfterActivationReturn) - but only AFTER the activator has taken what the return

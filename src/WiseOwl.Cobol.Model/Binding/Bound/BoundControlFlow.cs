@@ -17,7 +17,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// presupposes the non-numeric form. A <c>BoundExpr</c> carrier could hold none of that: it would reject
 /// <c>STOP RUN WITH ERROR STATUS "ABEND"</c> and <c>STATUS &lt;PIC X item&gt;</c>, which are legal. The operand carrier
 /// is the shape the general format actually has.</remarks>
-public sealed record TerminationStatus(bool Error, BoundOperand? Value);
+public sealed record TerminationStatus(bool Error, BoundOperand? Value)
+{
+    /// <summary>The value of a phrase the standard does not have (<c>GOBACK RETURNING x</c>, <c>STOP RUN RETURNING x</c>, <c>STOP RUN 4</c>): the value of the
+    /// RETURN-CODE register. A status phrase is the operating system's alone, so a called program's GOBACK ignores it (§2023:14.9.18.4 GR2); the register is
+    /// the activating program's too, so a called program's GOBACK sets it.</summary>
+    public bool IsReturnCode { get; init; }
+}
 
 /// <summary><c>STOP RUN [ WITH {NORMAL|ERROR} STATUS [value] ]</c> (ISO §2023:14.9.42): terminate the run unit,
 /// passing <see cref="Status"/> to the operating system as the process exit code. The edition gate

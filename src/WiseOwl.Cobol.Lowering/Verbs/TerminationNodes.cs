@@ -86,7 +86,9 @@ internal static class TerminationNodes
         if (g.Raising is { } raising)
             tail.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(RaisingStage(ctx, raises, raising))), "§2023:14.9.18.4 GR1b/GR3 — a main-program GOBACK ignores RAISING", CommentPlacement.OwnLine));
         // GR10: the status reaches the operating system only from a main program (GR3); a called program's GOBACK returns to its activator (GR2)
-        if (g.Status is { } status)
+        // The value of the RETURNING extension is RETURN-CODE's, which the activating program reads as well.
+        if (g.Status is { IsReturnCode: true } returnCode) tail.Add(SetExitStatus(b, num, returnCode));
+        else if (g.Status is { } status)
             tail.Add(b.Commented(b.If(b.Unary(UnaryOp.Not, AsCalled(b, tree)), b.Block(SetExitStatus(b, num, status))),
                 "§2023:14.9.18.4 GR3/GR10 — a main program passes the status", CommentPlacement.OwnLine));
         tail.AddRange(dispatch.ReturnToActivatorNodes(b, "return to the activator; in a main program ≡ STOP (ISO §2023:14.9.18.4 GR2/GR3)"));

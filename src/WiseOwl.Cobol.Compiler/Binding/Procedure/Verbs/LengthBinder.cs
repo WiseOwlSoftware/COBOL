@@ -14,8 +14,36 @@ using Core = CobolParserCore;
 
 /// <summary>LENGTH and BYTE-LENGTH (§2023:15.50, §2023:15.14): the content of argument-1 is not read, so its length is a literal, or an
 /// expression over the lengths that only the run time knows. Its item is identified all the same, which tests its subscripts (<see cref="Identified"/>).</summary>
-internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
+internal sealed class LengthBinder(BinderContext ctx, StatementBindContext host, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
+    /// <summary>The catalog's row of FUNCTION BYTE-LENGTH, whose value <c>LENGTH OF identifier</c> is at every edition.</summary>
+    internal static readonly IntrinsicSig ByteLength =
+        IntrinsicCatalog.TryGet("BYTE-LENGTH", out var row) ? row : throw new InvalidOperationException("the intrinsic catalog has no BYTE-LENGTH");
+
+    /// <summary>The value of <c>LENGTH OF identifier</c> (the nonstandard extension <c>ExtensionIds.LengthOf</c>): the bytes the identifier occupies, so the fold FUNCTION
+    /// BYTE-LENGTH has (<see cref="BindLengthFold"/>) and not FUNCTION LENGTH's, which counts a national item's characters and a bit item's positions. The operand is the
+    /// identifier it is, a function-identifier included. A table element written without its subscripts is one element, as IBM Enterprise COBOL and GnuCOBOL
+    /// have it: no occurrence of a fixed-length element is longer than another.</summary>
+    internal BoundExpr BindLengthOf(Core.LengthOfPhraseContext phrase)
+    {
+        ctx.Edition.Extension(ExtensionIds.LengthOf, WrittenSource.Of(phrase));
+        using var measured = ctx.Data.Procedure.ShowsValues.Push(true);
+        var written = (Antlr4.Runtime.ParserRuleContext)phrase.GetChild(phrase.ChildCount - 1);
+        if (written is Core.DataReferenceContext dref && UnsubscriptedElement(dref) is { } element)
+            return tail.Folded(ByteLength, [], new BoundNumLiteral(element.ByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        List<BoundOperand> operand = [host.SendingId.BindFormat(written, "LENGTH OF")];
+        return tail.Folded(ByteLength, operand, Identified(ByteLength, operand, BindLengthFold(ByteLength, operand, bytes: true)));
+    }
+
+    /// <summary>The fixed-length table element <paramref name="dref"/> names with no subscript, or null for every other reference.</summary>
+    private DataItem? UnsubscriptedElement(Core.DataReferenceContext dref)
+    {
+        WrittenReference reference = dref;
+        if (reference.Head is null || ctx.Refs.NamedItem(reference) is not { IsTableElement: true } item || HasRuntimeLength(item) || item.IsAnyLength || item.IsDynamicLength)
+            return null;
+        return ctx.Refs.ResolveTableOperand(reference) is { SubscriptCount: 0, IsReferenceModified: false } operand ? operand.Item : null;
+    }
+
     /// <summary>FUNCTION LENGTH (§2023:15.50.4) and FUNCTION BYTE-LENGTH (§2023:15.14.4) are one fold: which
     /// argument shapes fold at compile time, which route to the run-time body and how an inadmissible argument is reported is one
     /// rule with two units, positions (<paramref name="bytes"/> false) and bytes (true). A repair to an arm applies to both units. An arm asks the unit only where the count

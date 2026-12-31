@@ -230,6 +230,12 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         {
             // Format-2 arithmetic-expression-1, or a sole function-identifier, method invocation, object-view or SELF (GR8), which
             // in Format 1 is identifier-2 and owes SR3: bind through the one expression path and pass its value.
+            if (!target.FormatTwo && SoleOperand.FunctionCall(cax)?.lengthOfPhrase() is { } lengthOf)
+            {
+                if (LengthArg(lengthOf) is { } length) _args.Add(length);
+                else RefusedArgument(BoundRejected.Reported(ctx.Edition));
+                return null;
+            }
             if (!target.FormatTwo && (IsSoleIdentifierExpression(cax) || (cDref is not null && host.Intrinsic.IsKeywordOmittedFunction(cDref))))
                 screens.ScreenSoleIdentifier(cax);
             _args.Add(ExpressionArg(cax, CobolPassMode.Content));
@@ -239,6 +245,17 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else
             return BoundRejected.Reported(ctx.Edition);
         return null;
+    }
+
+    /// <summary><c>BY CONTENT LENGTH OF identifier</c> of a CALL that names no prototype (the nonstandard extension <c>ExtensionIds.LengthOf</c>): the called program describes
+    /// the parameter as the four-byte binary integer its vendors document, and no formal parameter is known here to convert to, so an item of that
+    /// description holds the length and crosses as every item does.</summary>
+    private BoundCallArg? LengthArg(Core.LengthOfPhraseContext phrase)
+    {
+        var length = IntrinsicBinder.OperandOf(host.Intrinsic.LengthOf(phrase), functionValue: true);
+        if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForLength(WrittenSource.Of(phrase))) is not { } item) return null;
+        ctx.Data.Procedure.PendingPreOps.Add(host.Move.BindMoveOf(length, [item], ImplicitMovePhrase.LengthArgument));
+        return new BoundCallArg(CobolPassMode.Content, item, null);
     }
 
     private BoundStatement? BindByValue(Core.CallByValueContext byValue)

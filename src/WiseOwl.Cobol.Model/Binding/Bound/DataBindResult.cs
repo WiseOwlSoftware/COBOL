@@ -84,6 +84,10 @@ internal sealed class DataBindResult
     /// registers its own class emits a profile for (ISO §2023:13.18.38.4 GR15).</summary>
     public required IReadOnlyList<DataItem> DeclaredCapacityRegisterTables { get; init; }
 
+    /// <summary>The description of the RETURN-CODE special register (<see cref="ReturnCodePlace"/>) when a statement of the element refers to it: the element's
+    /// class emits a profile for it, as for a CAPACITY register. Null in every other element.</summary>
+    public required DataItem? ReturnCodeRegister { get; init; }
+
     /// <summary>The §2023:8.6.4 storage duration of each cell of <see cref="StorageTierSlice.AddressableBackings"/>, keyed by its
     /// cell field: classified once, when the result is made.</summary>
     public required IReadOnlyDictionary<string, CellLifetime> CellLifetimes { get; init; }

@@ -518,6 +518,11 @@ public sealed class ReferenceResolver
             if (final is not null) return Ends(final);
             objectProperty = (item = temp) is not null;
         }
+        if (item is null && Site is not null && ReturnCodeRegisterFor(reference, name) is { } returnCode)
+        {
+            if (report) _data.Edition.Extension(ExtensionIds.ReturnCode, ImplicitRegisters.ReturnCodeName);
+            return Ends(Resolved(new ReturnCodePlace(returnCode)));
+        }
         if (item is null)
         {
             // The name resolves to nothing: a typo or a mis-qualification, never a feature gap.
@@ -539,6 +544,17 @@ public sealed class ReferenceResolver
         }
         return new Identified(null, item, indexExprs);
     }
+
+    /// <summary>The RETURN-CODE special register (the nonstandard extension <c>ExtensionIds.ReturnCode</c>) when <paramref name="reference"/> is that word and the
+    /// source element gives the word no meaning of its own, or null. RETURN-CODE is no reserved word: a data item, a paragraph, a file or anything else a program declares
+    /// under the name is the program's, so this is asked last, of a word every name class has answered no to.</summary>
+    private DataItem? ReturnCodeRegisterFor(WrittenReference reference, string name) =>
+        name == ReturnCodeKey && reference.IsBareWord && reference.Name is { } written
+        && _data.Symbols.IdentifyDataName(written, report: false).Count == 0 && _data.Symbols.Declared.OtherThanData(name, [], _data.ActiveScope) is null
+        && _data.Symbols.DataNames.RefusedScreenDeclarationOf(name) is null && _data.Symbols.Reports.RefusedEntriesOf(name).Count == 0
+            ? _data.State.Implicit.ReturnCodeRegister(_data.TakeUid) : null;
+
+    private static readonly string ReturnCodeKey = WiseOwl.Cobol.Runtime.CobolNames.UpperFold(ImplicitRegisters.ReturnCodeName);
 
     /// <summary>The place for an already-resolved <paramref name="item"/> using the subscripts of
     /// <paramref name="reference"/>, the condition-name-with-subscripts form (ISO §2023:8.4.2.3 Format 2): a level-88

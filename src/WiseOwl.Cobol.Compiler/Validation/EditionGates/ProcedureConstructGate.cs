@@ -236,20 +236,20 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         Check(Constructs.Allocate2002, "the ALLOCATE statement");
 
     /// <summary>GOBACK … RETURNING/GIVING (ISO §2023:14.9.18): a COBOL-2002 introduction. The RETURNING operand is
-    /// the only direct <c>dataReference</c> child of <c>gobackStatement</c> (the RAISING tail nests its own), so
+    /// the only direct <c>sendingOperand</c> child of <c>gobackStatement</c> (the RAISING tail nests its own), so
     /// its presence ≡ the phrase. A method context is excluded: a method is of COBOL-2002 itself, and its GOBACK is a method return
     /// (<c>BoundMethodReturn</c>). A UDF GOBACK is not
     /// excluded (it binds like a program's). Recognition-based so an undeclared RETURNING
     /// operand (refused before any BoundGoback exists) still names its edition.</summary>
     private void CheckGobackStatement(CobolParserCore.GobackStatementContext ctx)
     {
-        if (ctx.dataReference() is not null && !InMethodDefinition(ctx))
+        if (ctx.sendingOperand() is not null && !InMethodDefinition(ctx))
             Check(Constructs.GobackReturning2002, "GOBACK … RETURNING");
         // GOBACK itself is a 2002 introduction (§2023:14.9.18; §2023:14.9.16 in 2002). Fires only for a bare GOBACK: when
         // RETURNING is present its more-specific 0900
         // (above) subsumes the 0880, and a METHOD GOBACK is a method return, never an activation return
         // (§2023:14.9.18.4 GR4).
-        else if (ctx.dataReference() is null && !InMethodDefinition(ctx))
+        else if (ctx.sendingOperand() is null && !InMethodDefinition(ctx))
             Check(Constructs.GobackBare2002, "the GOBACK statement");
         // GOBACK … WITH NORMAL/ERROR STATUS (§2023:14.9.18.2), a COBOL-2023 introduction (annex item 32: GOBACK
         // "now allows the same status phrase as the STOP statement"). Distinct edition from the STOP-status

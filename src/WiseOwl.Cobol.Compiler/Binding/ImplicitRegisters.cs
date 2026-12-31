@@ -44,6 +44,25 @@ public sealed class ImplicitRegisters
         // already realized by the runtime's single ExceptionEngine, which is what the place reads.
     };
 
+    /// <summary>The implicit description of the RETURN-CODE special register (<see cref="ReturnCodePlace"/>, the nonstandard extension <c>ExtensionIds.ReturnCode</c>): a
+    /// signed 32-bit binary integer, the size of the exit code it becomes. GnuCOBOL and Micro Focus describe it as PIC S9(9) COMP-5, a native binary item
+    /// of the same four bytes; IBM Enterprise COBOL's PIC S9(4) BINARY is narrower and holds nothing this one does not. Synthesized at the first
+    /// reference, with <paramref name="takeUid"/> the binder's unique-id counter.</summary>
+    internal DataItem ReturnCodeRegister(Func<ItemUid> takeUid) => ReferencedReturnCodeRegister ??= new DataItem
+    {
+        Level = 1,
+        CobolName = ReturnCodeName,
+        ClrName = "__returnCode",
+        Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: true),
+        Uid = takeUid(),
+    };
+
+    /// <summary>The register's name.</summary>
+    internal const string ReturnCodeName = "RETURN-CODE";
+
+    /// <summary>The RETURN-CODE register when the element has a reference to it, else null.</summary>
+    internal DataItem? ReferencedReturnCodeRegister { get; private set; }
+
     /// <summary>Register the X3.23-1985 DEBUG-ITEM special-register family, called by the procedure table builder when it
     /// collects a <c>USE FOR DEBUGGING</c> declarative under WITH DEBUGGING MODE, before statement binding resolves the
     /// DEBUG-* references inside the debugging section, and again by <c>FinalizeDebug</c> once the targets are known, to

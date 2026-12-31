@@ -122,6 +122,11 @@ internal sealed class CompilerTemps(DataBinder data)
         return Create(model, cobolPrefix, csPrefix, description.Name ?? "UNIVERSAL", written);
     }
 
+    /// <summary>Synthesize the item a CALL passes for <c>BY CONTENT LENGTH OF identifier</c>: a four-byte binary integer.</summary>
+    internal DataItem ForLength(string written) =>
+        Create(new DataItem { Level = 1, CobolName = "__LENGTH", ClrName = "__length", Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: true) },
+            "__LENGTH-TEMP-", "__length", "OF", written);
+
     /// <summary>Synthesize the item a BY CONTENT argument is converted to for a method whose parameter is of the other kind than <paramref name="formal"/>
     /// (<see cref="Bound.BoundInvokeArg.ConvertedForOtherKind"/>): the elementary <c>PIC X(n)</c> item an alphanumeric group of n positions is equivalent to
     /// (§2023:9.3.8.2.3), and an alphanumeric group of n positions for an elementary item.</summary>

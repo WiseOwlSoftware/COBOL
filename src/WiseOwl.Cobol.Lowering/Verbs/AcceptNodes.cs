@@ -49,6 +49,31 @@ internal static class AcceptNodes
         return Clock(b, tree.Places, a);
     }
 
+    /// <summary>Whether the last transfer with an environment or command-line device found its value.</summary>
+    public static EmitExpr Found(EmitBuilder b) => b.Call(RuntimeRefs.HostEnvironment.get_Found, RunUnitNodes.HostEnvironment(b));
+
+    /// <summary>The value of the environment or the command line <paramref name="a"/> asks for, stored into its conceptual item.</summary>
+    public static EmitStmt BuildHostValue(EmitContext ctx, NumericRenderer num, BoundAccept a)
+    {
+        var tree = ctx.RequiredTree("ACCEPT FROM an environment or command-line device");
+        var b = tree.Builder;
+        using var family = b.Family(EmitFamily.Accept);
+        var device = RunUnitNodes.HostEnvironment(b);
+        if (a.Kind is AcceptKind.ArgumentNumber) return FillInteger(b, tree.Places, a, b.Call(RuntimeRefs.HostEnvironment.ArgumentCount, device));
+        var value = a.Kind switch
+        {
+            AcceptKind.EnvironmentVariable => b.Call(RuntimeRefs.HostEnvironment.VariableNamed, device,
+                new OperandCharacters(num).DeviceImage(a.Variable!, NumericDisplayForm.Digits, "ACCEPT FROM ENVIRONMENT")),
+            AcceptKind.EnvironmentValue => b.Call(RuntimeRefs.HostEnvironment.EnvironmentValue, device),
+            AcceptKind.CommandLine => b.Call(RuntimeRefs.HostEnvironment.CommandLine, device),
+            _ => b.Call(RuntimeRefs.HostEnvironment.ArgumentValue, device),
+        };
+        // No characters are the value zero of a numeric receiver; the MOVE statement alone would take a sending item of length zero as spaces.
+        if (a.Target.Item is { IsGroup: false, Pic.Category: PicCategory.Numeric or PicCategory.NumericEdited })
+            value = b.Call(RuntimeRefs.HostEnvironment.NumberText, null, value);
+        return tree.Places.Write(a.Conceptual!, value);
+    }
+
     /// <summary>The statement of Format 1 (GR1 to GR5): <c>AcceptSource.Device(n)</c> returns exactly n characters, aligned left, space-padded and the excess ignored, so each receiver
     /// shape stores it whole. A floating-point receiver reads its record by <paramref name="numvalF"/>, the edition's NUMVAL-F argument rules.</summary>
     private static EmitStmt Device(EmitBuilder b, PlaceTree places, Place target, NumericDisplayForm form, bool comma, NumvalFArgumentRules numvalF)
@@ -115,7 +140,6 @@ internal static class AcceptNodes
     /// without is a defect of the binder's temp, and it is refused by name.</summary>
     private static EmitStmt Clock(EmitBuilder b, PlaceTree places, BoundAccept a)
     {
-        var conceptual = a.Conceptual!;
         var reading = a.Kind switch
         {
             AcceptKind.Date => RuntimeRefs.AcceptSource.Date,                    // GR7: YYMMDD
@@ -125,10 +149,17 @@ internal static class AcceptNodes
             AcceptKind.Time => RuntimeRefs.AcceptSource.Time,                    // GR11: HHMMSScc
             _ => RuntimeRefs.AcceptSource.DayOfWeek,                             // GR12: 1 = Monday to 7 = Sunday
         };
+        return FillInteger(b, places, a, b.Call(reading, null));
+    }
+
+    /// <summary>The store of <paramref name="reading"/>, an unsigned integer, into the conceptual item of <paramref name="a"/>.</summary>
+    private static EmitStmt FillInteger(EmitBuilder b, PlaceTree places, BoundAccept a, EmitExpr reading)
+    {
+        var conceptual = a.Conceptual!;
         if (NumericMove.StoreCarrier(conceptual, out _) is not { } carrier || !places.TryProfile(conceptual.Item, out var profile))
-            throw new InvalidOperationException($"ACCEPT FROM a clock: the conceptual item '{conceptual.Item.CobolName}' has no numeric store carrier or profile (ISO §2023:14.9.1.4 GR6)");
+            throw new InvalidOperationException($"ACCEPT: the conceptual item '{conceptual.Item.CobolName}' has no numeric store carrier or profile (ISO §2023:14.9.1.4 GR6)");
         // The reading is an unsigned integer that fits the conceptual item by construction (at most GR7 to GR12's digit count), so the fill is the plain scale-0 numeric store.
-        var stored = NumericMove.Stored(b, new NumValue(b.Call(reading, null), 0), profile, carrier);
+        var stored = NumericMove.Stored(b, new NumValue(reading, 0), profile, carrier);
         return places.WriteCarrier(conceptual, stored);
     }
 }

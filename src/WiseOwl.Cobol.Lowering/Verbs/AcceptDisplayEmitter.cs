@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The ACCEPT / DISPLAY verb emitter, a collaborator over the per-unit
 /// <see cref="EmitContext"/>. Every runtime member is a <c>RuntimeRefs</c> reference.</summary>
-internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move)
+internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num, MoveEmitter move, IStatementSink statements)
 {
     /// <summary>DISPLAY (ISO §2023:14.9.11). A numeric operand takes the form <c>--numeric-display</c> selects, and keeps its operational sign (unlike a
     /// move to an alphanumeric receiver). The UPON device routing (§2023:14.9.11.3 SR2 / §2023:14.9.11.4 GR8): a mnemonic bound to SYSERR writes the
@@ -39,7 +40,17 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
         // DISPLAY and a function argument cannot answer "what are this group's characters" differently.
         // A fixed-point numeric item is DISPLAY's GR1 device conversion, in the form the compilation selected
         // (--numeric-display DOC-A.1-56); every other operand is the transfer reader's, as above.
-        return [DisplayNodes.Build(num, d, ctx.NumericDisplay)];
+        return [DisplayNodes.Build(num, d, ctx.NumericDisplay), .. d.Host is HostValue.None ? [] : HostPhrases(EmitFamily.Display, d.OnException, d.NotOnException)];
+    }
+
+    /// <summary>The [NOT] ON EXCEPTION phrases of a transfer with an environment or command-line device: the exception is that the device had no value to give or could
+    /// not take this one (<c>HostEnvironment.Found</c>).</summary>
+    private ImmutableArray<EmitStmt> HostPhrases(EmitFamily family, IReadOnlyList<BoundStatement>? on, IReadOnlyList<BoundStatement>? notOn)
+    {
+        if (on is null && notOn is null) return [];
+        var b = ctx.RequiredTree("the exception phrases of an environment or command-line device").Builder;
+        using var _ = b.Family(family);
+        return ConditionalPhrase.ComplementaryPair(b, statements, () => b.Unary(UnaryOp.Not, AcceptNodes.Found(b)), on, notOn);
     }
 
     /// <summary>ACCEPT (ISO §2023:14.9.1). Format 1 (device) is the GR1-GR4 transfer: 80-character card-image records
@@ -48,7 +59,28 @@ internal sealed class AcceptDisplayEmitter(EmitContext ctx, NumericRenderer num,
     /// the GR6 transfer: the clock value as a conceptual UNSIGNED INTEGER USAGE DISPLAY item of fixed width
     /// (GR7-GR12) stored BY THE MOVE RULES, the bound implicit MOVE <see cref="BoundAccept.Store"/>, which the
     /// MOVE emitter renders.</summary>
-    public ImmutableArray<EmitStmt> EmitAccept(BoundAccept a) => a.Kind == AcceptKind.Device ? EmitAcceptDevice(a.Target) : EmitAcceptTemporal(a);
+    public ImmutableArray<EmitStmt> EmitAccept(BoundAccept a) => a.Kind switch
+    {
+        AcceptKind.Device => EmitAcceptDevice(a.Target),
+        AcceptKind.EnvironmentVariable or AcceptKind.EnvironmentValue or AcceptKind.CommandLine or AcceptKind.ArgumentNumber or AcceptKind.ArgumentValue => EmitAcceptHostValue(a),
+        _ => EmitAcceptTemporal(a),
+    };
+
+    /// <summary>A value of the environment or the command line: the device fills the conceptual item, the bound implicit MOVE transfers it, and the exception phrases follow.
+    /// A variable that does not exist is a value of no characters, which leaves a character receiver spaces and a numeric one zero, as in GnuCOBOL; an argument
+    /// after the last one is no value, and the receiver keeps its own.</summary>
+    private ImmutableArray<EmitStmt> EmitAcceptHostValue(BoundAccept a)
+    {
+        var filled = AcceptNodes.BuildHostValue(ctx, num, a);
+        var stored = move.Emit(a.Store!);
+        if (a.Kind is AcceptKind.ArgumentValue)
+        {
+            var b = ctx.RequiredTree("ACCEPT FROM ARGUMENT-VALUE").Builder;
+            using var family = b.Family(EmitFamily.Accept);
+            stored = [b.If(AcceptNodes.Found(b), b.Block(stored))];
+        }
+        return [filled, .. stored, .. HostPhrases(EmitFamily.Accept, a.OnException, a.NotOnException)];
+    }
 
     /// <summary>The Format 1 transfer (<see cref="AcceptNodes"/>).</summary>
     private ImmutableArray<EmitStmt> EmitAcceptDevice(Place target) => [AcceptNodes.BuildDevice(ctx, target, ctx.NumericDisplay, num.UnitDecimalPointIsComma)];
