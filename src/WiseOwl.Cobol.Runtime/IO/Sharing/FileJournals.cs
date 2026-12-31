@@ -68,20 +68,37 @@ internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
         if (has) _unsent.Add(connector); else _unsent.Remove(connector);
     }
 
-    /// <summary>Whether a connector of the run unit has unsent records for the physical file at <paramref name="hostPath"/>.</summary>
-    internal bool HasUnsent(string hostPath) => _unsent.Count != 0 && UnsentOf(hostPath).Any();
+    /// <summary>Whether a connector of the run unit has unsent records for the physical file of <paramref name="asking"/>.</summary>
+    internal bool HasUnsent(SequentialConnector asking) => _unsent.Count != 0 && UnsentOf(asking).Any();
 
-    /// <summary>Send the records of the run unit's connectors that keep a transaction from the end of a file: those of the physical file at
-    /// <paramref name="hostPath"/>, or all of them (null). One that the host refuses stays and goes on keeping the transaction. No entry mutex is held by the caller: each send
+    /// <summary>Send the records of the run unit's connectors that keep a transaction from the end of a file: those of the physical file of
+    /// <paramref name="asking"/>, or all of them (null). One that the host refuses stays and goes on keeping the transaction. No entry mutex is held by the caller: each send
     /// takes the one of its file.</summary>
-    internal void SendUnsent(string? hostPath = null)
+    internal void SendUnsent(SequentialConnector? asking = null)
     {
         if (_unsent.Count == 0) return;
-        foreach (var connector in UnsentOf(hostPath).ToArray()) connector.SendWaitingRecords();
+        foreach (var connector in UnsentOf(asking).ToArray()) connector.SendWaitingRecords();
     }
 
-    private IEnumerable<SequentialConnector> UnsentOf(string? hostPath) => hostPath is null ? _unsent
-        : _unsent.Where(connector => HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(connector.HostPath), Path.GetFullPath(hostPath)));
+    private IEnumerable<SequentialConnector> UnsentOf(SequentialConnector? asking) => asking is null ? _unsent
+        : _unsent.Where(connector => HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(connector.HostPath), Path.GetFullPath(asking.HostPath))
+            || AreOneFile(connector.FileLock, asking.FileLock));
+
+    /// <summary>Whether two handles are on one physical file, which two names may have (a hard link).</summary>
+    private static bool AreOneFile(FileStream? one, FileStream? other) => one is not null && other is not null
+        && HostFile.IdentityOf(one.SafeFileHandle) is { } identity && HostFile.IdentityOf(other.SafeFileHandle) == identity;
+
+    /// <summary>The run unit's connectors that claim the end of a file for its transaction (<see cref="EndClaim.Kind.Transaction"/>).</summary>
+    private readonly HashSet<SequentialConnector> _claiming = [];
+
+    /// <summary><paramref name="connector"/> has claimed the end of its file for the run unit's transaction, or has given it up.</summary>
+    internal void NoteClaim(SequentialConnector connector, bool has)
+    {
+        if (has) _claiming.Add(connector); else _claiming.Remove(connector);
+    }
+
+    /// <summary>Whether it is this run unit's own transaction that has claimed the end of <paramref name="file"/>. No other run unit's has then.</summary>
+    internal bool ClaimsTheEndOf(FileStream file) => _claiming.Any(connector => AreOneFile(connector.HandleForCommit, file));
 
     /// <summary>Hold the entry mutex of the physical file at <paramref name="hostPath"/> (<see cref="EntryMutex"/>),
     /// waiting for another run unit's entry step: the returned endpoint holds it until disposed. A host that cannot hold it here (a

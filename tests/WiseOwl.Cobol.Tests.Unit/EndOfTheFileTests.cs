@@ -230,18 +230,22 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
     // ── Another program's lock on the whole file ────────────────────────────────────────────────────────────────────
 
     /// <summary>Another program's lock from the first byte to the end of all offsets, as <c>lockf</c> and a backup take it; the bytes of the runtime's own map lie in it. It
-    /// stands until it is disposed.</summary>
+    /// stands until it is disposed. Beside records that wait in the areas of a connector the host refuses it (<see cref="Another_program_cannot_lock_a_file_with_unsent_records"/>), so
+    /// there it ends before the bytes of the claims (<see cref="EndClaim"/>).</summary>
     private sealed class AnotherProgramsLock : IDisposable
     {
         private readonly FileStream _file;
 
-        internal AnotherProgramsLock(string path, bool exclusive)
+        internal AnotherProgramsLock(string path, bool exclusive, bool besideUnsent = false)
         {
             _file = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-            Assert.Equal(RegionLockResult.Ok, OperatingSystem.IsWindows()
-                ? WindowsByteRangeLocks.Lock(_file.SafeFileHandle, 0, long.MaxValue, exclusive, wait: false)
-                : OfdRegionLocks.Hold(_file.SafeFileHandle, 0, exclusive, wait: false, length: 0));
+            Assert.Equal(RegionLockResult.Ok, Ask(_file, exclusive, besideUnsent ? HostRegionLocks.EndClaimsStart : null));
         }
+
+        /// <summary>Ask the host for the lock through <paramref name="file"/>, on the first <paramref name="length"/> bytes or on all (null).</summary>
+        internal static RegionLockResult Ask(FileStream file, bool exclusive, long? length) => OperatingSystem.IsWindows()
+            ? WindowsByteRangeLocks.Lock(file.SafeFileHandle, 0, length ?? long.MaxValue, exclusive, wait: false)
+            : OfdRegionLocks.Hold(file.SafeFileHandle, 0, exclusive, wait: false, length: length ?? 0);
 
         public void Dispose()
         {
@@ -329,6 +333,22 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         Assert.Equal("C1X1", Content(f));
     });
 
+    /// <summary>Records whose WRITE was successful wait in the areas and are not in the file. A backup that would lock the whole file, and miss them, is told that the file is in use until
+    /// they are sent.</summary>
+    [Fact]
+    public void Another_program_cannot_lock_a_file_with_unsent_records() => OnAFile("C1", f =>
+    {
+        if (!HostHasByteLocks) return;
+        var u = new Unit(f, covered: false, edition: 85);
+        Ok(u.Open(FileOpenMode.Extend));
+        Ok(u.Write("X1"));
+        using var file = new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+        Assert.Equal(RegionLockResult.Held, AnotherProgramsLock.Ask(file, exclusive: true, length: null));
+        u.Reg.ReleaseWaitingRecords();
+        Assert.Equal("C1X1", Content(f));
+        Assert.Equal(RegionLockResult.Ok, AnotherProgramsLock.Ask(file, exclusive: true, length: null));
+    });
+
     /// <summary>The CLOSE of a COBOL-85 program sends the records of successful WRITEs. It asks again as long, where the host refuses the write itself, and answers '00' when the other
     /// program's lock goes within that time: its records are in the file, each once.</summary>
     [Fact]
@@ -338,7 +358,7 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         var u = new Unit(f, covered: false, edition: 85);
         Ok(u.Open(FileOpenMode.Extend));
         Ok(u.Write("X1"));
-        using var locked = new AnotherProgramsLock(f, exclusive: true);
+        using var locked = new AnotherProgramsLock(f, exclusive: true, besideUnsent: true);
         SidecarLockFiles.PauseObserver.Value = retry => { if (retry == SidecarLockFiles.PublishAttempts - 1) locked.Dispose(); };
         Ok(u.Close());
         Assert.Equal("C1X1", Content(f));
@@ -356,7 +376,7 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         Ok(u.Open(FileOpenMode.Extend));
         Ok(u.Write("X1"));
         Assert.Equal("C1", Content(f));
-        using (new AnotherProgramsLock(f, exclusive: false))
+        using (new AnotherProgramsLock(f, exclusive: false, besideUnsent: true))
         using (new AnotherProgramsLock(LockFileOf(f), exclusive: false))
         {
             if (byAWrite)
@@ -389,7 +409,7 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         using var file = new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         using RegionLocks? writer = stoppedWriter ? HostRegionLocks.OpenTheEnd(file, writable: true) : null;
         if (writer is not null) Assert.Equal(RegionLockResult.Ok, writer.Hold(HostRegionLocks.AppendByte, exclusive: true, wait: false));
-        using (stoppedWriter ? null : new AnotherProgramsLock(f, exclusive: false)) RecordWriter.ReleaseAll(f);
+        using (stoppedWriter ? null : new AnotherProgramsLock(f, exclusive: false, besideUnsent: true)) RecordWriter.ReleaseAll(f);
         Assert.Equal(stoppedWriter || !OperatingSystem.IsWindows() ? "C1X1" : "C1", Content(f));
         writer?.Dispose();
         Ok(u.Close());

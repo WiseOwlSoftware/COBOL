@@ -301,9 +301,9 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
 
     private string SharedFile => Path.Combine(_work, "shared.dat");
 
-    private LiveProcess Start(string dll)
+    private LiveProcess Start(string dll, string? directory = null)
     {
-        var live = LiveProcess.StartExpecting(new ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = _work }, out string? first);
+        var live = LiveProcess.StartExpecting(new ProcessStartInfo("dotnet", $"\"{dll}\"") { WorkingDirectory = directory ?? _work }, out string? first);
         if (first == "READY") return live;
         string stderr = live.Stderr;
         live.Dispose();
@@ -311,12 +311,15 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
     }
 
     /// <summary>Run the programs together, each with its tag and number of times; every one ends with no unsuccessful statement.</summary>
-    private void Race(params (string Dll, char Tag, int Times)[] runs)
+    private void Race(params (string Dll, char Tag, int Times)[] runs) => Race(null, runs);
+
+    /// <summary><see cref="Race(ValueTuple{string, char, int}[])"/>, with every program that <paramref name="elsewhere"/> names started in that directory.</summary>
+    private void Race((string Directory, string Tags)? elsewhere, params (string Dll, char Tag, int Times)[] runs)
     {
         var live = new List<LiveProcess>();
         try
         {
-            foreach (var run in runs) live.Add(Start(run.Dll));
+            foreach (var run in runs) live.Add(Start(run.Dll, elsewhere is { } e && e.Tags.Contains(run.Tag) ? e.Directory : null));
             for (int i = 0; i < runs.Length; i++)
             {
                 live[i].Send(runs[i].Tag.ToString());
@@ -356,6 +359,34 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
             records.Where(r => r[0] == 'T'));
         Assert.Equal((3 * Times) + (Groups / 2 * 3), records.Count);
         TheLastProcessTookTheLockDirectoryAway();
+    }
+
+    /// <summary>The race of the test above with a second name of the file, a hard link in another directory: two of the writers, one of them a COBOL-85 program whose records wait in its
+    /// areas, have an entry mutex of their own there, or none where the directory takes no new name. The locks on the file itself keep them and the transactions apart.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Processes_that_append_by_another_name_beside_transactions_lose_nothing(bool noLockFile)
+    {
+        if (!OperatingSystem.IsWindows() && !WiseOwl.Cobol.Runtime.IO.Host.OfdRegionLocks.Available) return;   // DOC-A.1-75
+        const int Times = 400, Groups = 60;
+        File.WriteAllBytes(SharedFile, []);
+        string other = Directory.CreateDirectory(Path.Combine(_work, "other")).FullName;
+        HardLink.Create(Path.Combine(other, "shared.dat"), SharedFile);
+        string appender = programs.Build("race_append", Appender()), old = programs.Build("race_old", OldAppender(), 85), committer = programs.Build("race_commit", Committer());
+        using (noLockFile ? RecordsBesideTransactionsTests.ThatRefusesNewNames(other) : null)
+            Race((other, "BD"), (appender, 'A', Times), (appender, 'B', Times), (committer, 'T', Groups), (old, 'D', Times));
+
+        string text = File.ReadAllText(SharedFile, Encoding.Latin1);
+        Assert.Equal(0, text.Length % 8);
+        var records = text.Chunk(8).Select(r => new string(r)).ToList();
+        foreach (char tag in "ABD")
+            Assert.Equal(Enumerable.Range(1, Times).Select(i => $"{tag}{i:D7}"), records.Where(r => r[0] == tag));
+        Assert.Equal(from i in Enumerable.Range(1, Groups) where i % 2 == 0 from j in Enumerable.Range(1, 3) select $"T{(i * 10) + j:D7}",
+            records.Where(r => r[0] == 'T'));
+        Assert.Equal((3 * Times) + (Groups / 2 * 3), records.Count);
+        TheLastProcessTookTheLockDirectoryAway();
+        Assert.Equal(["shared.dat"], Directory.GetFileSystemEntries(other).Select(Path.GetFileName));
     }
 
     /// <summary>How the records of a sequential file are told apart in it.</summary>

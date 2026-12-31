@@ -100,9 +100,12 @@ internal static class HostRegionLocks
     internal static RegionLocks? OpenTheEnd(FileStream file, bool writable)
     {
         var host = Forced.Value ?? HostOfThisProcess;
-        return ReferenceEquals(host, SidecarRegionLocks.Host) || file.SafeFileHandle.Type != FileHandleType.RegularFile ? null
-            : host.Open(file.SafeFileHandle, file.Name, writable);
+        return HasClaims(file) ? host.Open(file.SafeFileHandle, file.Name, writable) : null;
     }
+
+    /// <summary>Whether the end of <paramref name="file"/> has the bytes of this map: <see cref="AppendByte"/> and the claims (<see cref="EndClaim"/>). See <see cref="OpenTheEnd"/>.</summary>
+    internal static bool HasClaims(FileStream file) =>
+        !ReferenceEquals(Forced.Value ?? HostOfThisProcess, SidecarRegionLocks.Host) && file.SafeFileHandle.Type == FileHandleType.RegularFile;
 
     /// <summary>Hold <see cref="AppendByte"/>, asked for by <paramref name="ask"/>, which does not wait, through <paramref name="end"/>, an endpoint of <see cref="OpenTheEnd"/>.
     /// It is never waited for in the host: another program may lock the whole file (a backup, a <c>lockf</c>), and so this byte with it, for as long as it likes. A byte that
@@ -233,6 +236,10 @@ internal static class HostRegionLocks
 
     /// <summary>The first byte of the range that no connector holds a byte of (<see cref="IsLockedWhole"/>), past the owed-writes range and of its width.</summary>
     internal const long UnusedRangeStart = OwedWritesRangeStart + ColumnRangeWidth;
+
+    /// <summary>The first byte of the ranges of the claims on the end of a sequential file, one of <see cref="ColumnRangeWidth"/> bytes for each kind (<see cref="EndClaim"/>). A wire
+    /// value.</summary>
+    internal const long EndClaimsStart = UnusedRangeStart + ColumnRangeWidth;
 
     // ── The host ──────────────────────────────────────────────────────────────────────────────────────────────
 

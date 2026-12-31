@@ -70,6 +70,17 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
         throw new IOException($"nothing keeps two writers of '{_inner.Name}' apart: the host gives no lock, or another program has locked the whole file (DOC-A.1-75)");
     }
 
+    /// <summary><see cref="HoldTheEnd"/> for a question about the end and the claim that follows from it (<see cref="EndClaim"/>). Null where another program has locked the whole file, and
+    /// where the host has no lock here.</summary>
+    internal IDisposable? TryHoldTheEnd() =>
+        _end is not null && HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isEnding: () => IsEnding) == RegionLockResult.Ok ? new EndHeld(this) : null;
+
+    /// <summary>Whether claims on the end of the file are made here (<see cref="HostRegionLocks.HasClaims"/>).</summary>
+    internal bool HasClaims => _end is not null;
+
+    /// <summary>Whether this stream holds the end of the file.</summary>
+    internal bool HoldsTheEnd => Volatile.Read(ref _holds) > 0;
+
     private RegionLockResult AskForTheEnd()
     {
         lock (_end!)

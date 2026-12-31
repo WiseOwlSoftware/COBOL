@@ -431,6 +431,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             throw;
         }
         TakeRegions(HostFile.FileOf(stream));
+        if (CommitControlled) ClaimWhatTheTransactionHas();   // an OPEN OUTPUT has replaced the file by now
         return w;
     }
 
