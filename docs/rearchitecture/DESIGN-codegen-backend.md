@@ -83,9 +83,9 @@ side effects — its only writes are the emitted assembly itself and the failed-
 The `runtimeconfig.json` sets `System.GC.Concurrent` to false (`AssemblyPackager.WriteRuntimeConfig` gives the reason, and
 `Sdk.props` sets the same for a `.cobproj`): the time of a deep recursion then follows its depth, not the square of it.
 It also sets `System.Runtime.TieredCompilation.CallCountingDelayMs` to 0, in both places, so that a method that is called often is optimized
-at once. Measured on Linux with 32 processors, medians of 7 interleaved runs: 20,000 sequential records and their arithmetic 2.0 s to 0.85 s, a
-PERFORM loop 0.39 s to 0.23 s, 32,000 indexed records 2.8 s to 1.5 s, SORT and MERGE about 20 % less; 2,000 indexed records 0.18 s to 0.25 s. On one
-processor the second compilation runs beside nothing: the computing programs gain more (MOVE 2.7 s to 1.0 s, PERFORM 2.1 s to 0.35 s), and an indexed job of half a second
+at once. Measured on Linux with 32 processors, medians of 7 interleaved runs: 500,000 sequential records written and read 1.80 s to 0.78 s, a
+PERFORM loop 0.38 s to 0.23 s, 32,000 indexed records 2.7 s to 1.5 s, SORT and MERGE about 20 % less; 2,000 indexed records 0.16 s to 0.22 s. On one
+processor the second compilation runs beside nothing: the computing programs gain more (MOVE 1.44 s to 0.76 s, PERFORM 1.06 s to 0.25 s), and an indexed job of half a second
 takes up to 0.4 s longer, once. Switching profile-guided optimization off as well (`TieredPGO`) would take that back, but a loop then never gets as fast (PERFORM 0.43 s
 where it is 0.23 s), and a program that computes for minutes would pay for it to its end.
 

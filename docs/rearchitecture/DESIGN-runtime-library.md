@@ -911,20 +911,21 @@ never tears the file, which is Berkeley DB's `DB_TXN_WRITE_NOSYNC` contract ("tr
 not D") made explicit in the format rather than in a flag.
 
 **The pages of a WRITE are written by that WRITE, and no log takes their place.** A WRITE writes a new copy of the path of every tree it
-changes, the ledger's path and page 2. Measured in a Release build over 20,000 records of 200 bytes under SHARING WITH NO OTHER:
+changes, the ledger's path and page 2. Measured in a Release build on Windows over 20,000 records of 200 bytes under SHARING WITH NO OTHER (the time is the median of
+three runs over the last 15,000):
 
 | Load | pages per WRITE | of them the ledger's | time per WRITE | of it page writes |
 |---|---|---|---|---|
-| ascending, no alternate key | 5.1 | 1.2 | 163 µs | 18 µs |
-| random, no alternate key | 6.9 | 2.7 | 121 µs | 19 µs |
-| ascending, three alternate keys | 15.5 | 4.4 | 287 µs | 56 µs |
+| ascending, no alternate key | 5.1 | 1.2 | 23 µs | 18 µs |
+| random, no alternate key | 6.9 | 2.7 | 103 µs, checkpoints included | 24 µs |
+| ascending, three alternate keys | 15.5 | 4.4 | 69 µs | 54 µs |
 
-A page write costs 3.5 µs, so a design that wrote no page at all in a statement would save 11 to 20 percent of a WRITE. Three designs write fewer
+A page write costs 3.5 µs, so the page writes are most of what a WRITE costs, and only fewer of them would make it much faster. Three designs write fewer
 pages. Holding the pages of several statements in memory loses completed statements when the program is killed, which this engine never does.
 Rewriting a page of the work tree in place breaks the last completed state when the program dies between that page and page 2. A redo log (one
 appended record per statement, the pages written once per group, the log replayed by the next OPEN) keeps the guarantee, but it adds a replay
-that must repeat every statement exactly, a new format, and a second protocol beside the one that a coherent connector needs, for at most those 11 to 20
-percent. So the engine keeps one protocol. Its price is the volume written: 21 KB for a WRITE without alternate keys and 63 KB with three, whatever
+that must repeat every statement exactly, a new format, and a second protocol beside the one that a coherent connector needs, for at most some tens of
+microseconds a statement. So the engine keeps one protocol. Its price is the volume written: 21 KB for a WRITE without alternate keys and 63 KB with three, whatever
 the size of the file.
 
 **2.2.1.3 The decisions, in one place.** (2.2.1.6, 2.2.1.7 and 2.2.1.10 carry each rule's evidence,
