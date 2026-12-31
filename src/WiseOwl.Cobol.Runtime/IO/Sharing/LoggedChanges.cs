@@ -45,8 +45,9 @@ internal readonly record struct LoggedRewrite(long Offset, long At, int Length)
 /// <param name="Length">The bytes of the lead and of all records.</param>
 /// <param name="Random">What marks the space as this transaction's (<see cref="LoggedSpace.RandomBytes"/>).</param>
 /// <param name="Lead">What ends the line the file ended in; empty when it ended in none.</param>
-/// <param name="IsDurable">A <see cref="TransactionLogFormat.Unit.SpaceDurable"/> follows it.</param>
-/// <param name="IsGivenBack">A <see cref="TransactionLogFormat.Unit.SpaceGivenBack"/> follows it.</param>
+/// <param name="IsDurable">A <see cref="TransactionLogFormat.Unit.SpaceDurable"/> follows it, and nothing
+/// says since that it was given back.</param>
+/// <param name="IsGivenBack">A <see cref="TransactionLogFormat.Unit.SpaceGivenBack"/> follows it, and nothing says since that it is durable (the cut can be refused, and then the space stays).</param>
 internal sealed record LoggedSpace(long Offset, long Length, byte[] Random, byte[] Lead, bool IsDurable = false, bool IsGivenBack = false)
 {
     /// <summary>A WIRE VALUE: how many random bytes a space has.</summary>
@@ -183,6 +184,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
 
     internal delegate void SpanAction(ReadOnlySpan<byte> piece);
 
+    /// <summary>Fill <paramref name="into"/> from byte <paramref name="from"/> of <paramref name="others"/> on.</summary>
+    internal void ReadOthers(LoggedOthers others, int from, Span<byte> into) => log.Read(others.At + from, into);
+
     /// <summary>The bytes the file held at <paramref name="rewrite"/>.</summary>
     internal byte[] BytesBefore(LoggedRewrite rewrite) => Bytes(rewrite.BeforeAt, rewrite.Length);
 
@@ -261,10 +265,10 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
                     payload.Slice(16, LoggedSpace.RandomBytes).ToArray(), payload[SpaceHeadBytes..].ToArray());
                 return true;
             case Unit.SpaceDurable when payload.IsEmpty && Space is not null:
-                Space = Space with { IsDurable = true };
+                Space = Space with { IsDurable = true, IsGivenBack = false };
                 return true;
             case Unit.SpaceGivenBack when payload.IsEmpty && Space is not null:
-                Space = Space with { IsGivenBack = true };
+                Space = Space with { IsDurable = false, IsGivenBack = true };
                 return true;
             case Unit.Others when payload.Length >= 8:
                 _others.Add(new(BinaryPrimitives.ReadInt64LittleEndian(payload), at + 8, payload.Length - 8));

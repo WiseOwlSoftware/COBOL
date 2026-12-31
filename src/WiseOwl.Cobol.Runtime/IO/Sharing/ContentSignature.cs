@@ -31,6 +31,19 @@ internal readonly record struct ContentSignature(long Length, UInt256 First, UIn
         finally { file.Position = position; }
     }
 
+    /// <summary>Whether <paramref name="file"/>, which is at least as long, still begins with this content or ends it as it did: another program may have rewritten a record at one end since.
+    /// Its position is not kept.</summary>
+    internal bool IsPartlyAtTheStartOf(FileStream file)
+    {
+        byte[] sample = new byte[(int)Math.Min(Length, Sampled)];
+        file.Position = 0;
+        file.ReadExactly(sample);
+        if (UInt256.HashOf(sample) == First) return true;
+        file.Position = Length - sample.Length;
+        file.ReadExactly(sample);
+        return UInt256.HashOf(sample) == Last;
+    }
+
     internal void WriteTo(Span<byte> into)
     {
         BinaryPrimitives.WriteInt64LittleEndian(into, Length);
