@@ -1137,4 +1137,32 @@ public static partial class DiagnosticArms
             "{0}: the VALUE literal {1} is not a possible edited form of the item's PICTURE. The item holds it as written. Write the "
             + "characters the editing would give, or a numeric literal, which is edited (ISO §2023:E.2 items 27 and 29)");
     }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RecordingModeConflict"/>.</summary>
+    public static class RecordingModeConflict
+    {
+        public static readonly DiagnosticArm UnknownMode = new(DiagnosticCatalog.RecordingModeConflict,
+            "file '{0}': RECORDING MODE {1}: '{1}' is no recording mode. The modes are F (or FIXED), V (or VARIABLE), U and S; how records are "
+            + "blocked is no part of the mode (write RECORDING MODE F or V for a file IBM's job control calls FB or VB).");
+
+        public static readonly DiagnosticArm RepeatedClause = new(DiagnosticCatalog.RecordingModeConflict,
+            "file '{0}': the RECORDING MODE clause is written twice in one file description entry.");
+
+        public static readonly DiagnosticArm FixedModeOfVariableRecords = new(DiagnosticCatalog.RecordingModeConflict,
+            "file '{0}': RECORDING MODE {1} says that every record has one length, but the entry describes variable-length records of "
+            + "{2} to {3} bytes. Write RECORDING MODE V, or give every record one length.");
+
+        public static readonly DiagnosticArm UndefinedModeOfSeveralLengths = new(DiagnosticCatalog.RecordingModeConflict,
+            "file '{0}': RECORDING MODE U makes each record a block of its own, whose length only the device knows. This implementation "
+            + "reads and writes such a file when all its records have one length, and here they have {1} to {2} bytes. Write RECORDING MODE V, which keeps the length of "
+            + "each record in the file.");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.RecordingModeWithoutEffect"/>.</summary>
+    public static class RecordingModeWithoutEffect
+    {
+        public static readonly DiagnosticArm FileHasItsOwnFormat = new(DiagnosticCatalog.RecordingModeWithoutEffect,
+            "file '{0}': RECORDING MODE {1} has no effect. The clause chooses between the fixed and the variable records of a record "
+            + "sequential file, and this is {2}.");
+    }
 }

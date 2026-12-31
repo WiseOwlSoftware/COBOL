@@ -82,6 +82,11 @@ public sealed class CompileTimeExpressionEvaluator
     /// syntax rule (§2023:8.3.3.3.2), so it is not asked, and a literal past it has no value here either.</summary>
     public bool ReadsNoNames { get; init; }
 
+    /// <summary>The operators are applied in the order they are written, multiplication before no addition, and each quotient is cut to its integer part: the
+    /// arithmetic of a level-number 78 entry (Micro Focus, GnuCOBOL; <c>ExtensionIds.Level78Constant</c>), where <c>5 + 2 * 3</c> is 21 and
+    /// <c>7 / 2 * 2</c> is 6. Parentheses group as everywhere. False: the precedence of §2023:8.8.1.2.</summary>
+    public bool AppliesOperatorsInWrittenOrder { get; init; }
+
     /// <summary>The final value of one compile-time arithmetic operand (§2023:7.3.6). A single numeric literal is
     /// treated as a literal and not truncated (§2023:7.3.11.4 GR5 / §2023:13.10.3 SR1). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
     /// <paramref name="Literal"/> is the literal the operand stands for, as source text, the substitution form a
@@ -191,11 +196,8 @@ public sealed class CompileTimeExpressionEvaluator
             case Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext:
             {
                 Intermediate? acc = null;
-                char op = '+';
-                for (int i = 0; i < node.ChildCount; i++)
+                foreach (var (op, c) in Operands(node))
                 {
-                    var c = node.GetChild(i);
-                    if (c is Core.AddOpContext or Core.MulOpContext) { op = c.GetText()[0]; continue; }
                     if (EvalArith(c, where) is not { } v) return null;
                     if (acc is not { } left) { acc = v; continue; }
                     if (op == '/' && !v.IsUnread && v.Value.Sig == 0)
@@ -206,7 +208,8 @@ public sealed class CompileTimeExpressionEvaluator
                         return null;
                     }
                     if (left.IsUnread || v.IsUnread) { acc = Intermediate.Unread; continue; }
-                    if (_arithmetic.Apply(op, left.Value, v.Value) is { } applied) acc = applied;
+                    if (_arithmetic.Apply(op, left.Value, v.Value) is { } applied)
+                        acc = AppliesOperatorsInWrittenOrder && op == '/' ? applied.TruncateToInteger() : applied;
                     else
                     {
                         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: an intermediate result of the compile-time "
@@ -277,6 +280,29 @@ public sealed class CompileTimeExpressionEvaluator
                 _diag.Report(CtDiagCode.ArithmeticRule,
                     $"{where}: unsupported compile-time arithmetic expression shape (ISO " + _edition.CiteFrom2002("§2002:7.2.5", "§2023:7.3.6", y2014: "§2014:7.3.5") + $")");
                 return null;
+        }
+    }
+
+    /// <summary>The operands of a sum or of a product, each with the operator before it ('+' for the first), in the order they are combined: those of the node
+    /// itself, or, where the operators apply in written order (<see cref="AppliesOperatorsInWrittenOrder"/>), those of the products in it too, one after the
+    /// other.</summary>
+    private IEnumerable<(char Op, IParseTree Operand)> Operands(IParseTree node)
+    {
+        char op = '+';
+        for (int i = 0; i < node.ChildCount; i++)
+        {
+            var c = node.GetChild(i);
+            if (c is Core.AddOpContext or Core.MulOpContext) op = c.GetText()[0];
+            else if (AppliesOperatorsInWrittenOrder && c is Core.MultiplicativeExpressionContext product)
+            {
+                bool isFirst = true;
+                foreach (var (inner, operand) in Operands(product))
+                {
+                    yield return (isFirst ? op : inner, operand);
+                    isFirst = false;
+                }
+            }
+            else yield return (op, c);
         }
     }
 

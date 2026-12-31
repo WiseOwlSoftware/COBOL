@@ -1724,4 +1724,18 @@ public static partial class DiagnosticCatalog
         + "compiled and the item holds the characters as written.",
         "ISO §2023:E.2 item 27 / §2023:E.2 item 29",
         No1985Rule: "The check begins with COBOL-2023; the message is never reported at another edition.");
+
+    public static readonly DiagnosticDescriptor RecordingModeConflict = new(
+        "COBOL9840", "recording-mode-conflict", DiagnosticSeverity.Error,
+        "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode this "
+        + "implementation does not know, or one that contradicts the records the entry describes.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    public static readonly DiagnosticDescriptor RecordingModeWithoutEffect = new(
+        "COBOL9841", "recording-mode-without-effect", DiagnosticSeverity.Warning,
+        "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for a file whose "
+        + "record format it cannot choose: only a record sequential file has one of its own to choose.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
 }

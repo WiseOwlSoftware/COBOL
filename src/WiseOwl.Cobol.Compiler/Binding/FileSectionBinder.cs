@@ -170,6 +170,8 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
                     // FD IS GLOBAL (ISO §2023:13.18.27.4 GR1): the file-name and record-names are global names, inherited by
                     // contained programs.
                     file.IsGlobal = true;
+                else if (clause.recordingModeClause() is { } recording)
+                    RecordingModeRules.Bind(recording, file, Edition);   // IBM's, an extension: the file's record format
             // §2023:13.4.5.3 SR8: "Format 3 is the file description entry for a report file. No record description
             // entries or constant entries shall be associated with the file description entry for a report file."
             // Asked after the clause loop because the REPORT clause may follow any other clause (a record asked about
@@ -477,6 +479,14 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     private void BindBlockContainsClause(Core.BlockContainsClauseContext bc, string fileName, FileModel file)
     {
         using var _ = Edition.At(bc);
+        // BLOCK CONTAINS 0 (IBM, GnuCOBOL): the operating environment chooses the block. Every edition's integer-n is nonzero
+        // (IntegerOperandRules), so the one operand 0 is an extension, and it says of the block what a file without the clause does.
+        if (IntegerOperandRules.IsBlockChosenBySystem(bc))
+        {
+            Edition.Extension(ExtensionIds.BlockContainsZero, $"file '{fileName}': {WrittenSource.Of(bc)}");
+            file.FdClauses[FdClause.Block] = new("0", "0", Edition.Cursor);
+            return;
+        }
         var values = new List<long?>();
         foreach (var operand in bc.integerOperand())
             values.Add(_host.IntegerOperands.IntegerOperandValue(operand, $"file '{fileName}' BLOCK CONTAINS clause"));

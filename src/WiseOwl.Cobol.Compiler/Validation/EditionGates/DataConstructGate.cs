@@ -273,6 +273,7 @@ internal sealed class DataConstructGate(ConformanceWalk walk) : ConstructGate(wa
     /// (ConstantEntryBinder.cs, COBOL1547).</summary>
     private void CheckConstantEntryBody(CobolParserCore.ConstantEntryBodyContext ctx)
     {
+        if (ConstantEntryBinder.IsLevel78(ctx)) return;   // an extension at every edition (ExtensionIds.Level78Constant)
         // The body has two hosts: a data description entry (through its body rule) and a report-section
         // constant entry (§2023:13.8.2), the same entry, spelled under its own rule.
         CobolParserCore.DataNameContext? nameCtx = ctx.Parent switch

@@ -45,8 +45,13 @@ fileControlClauseGroup
 // is a LIST and `assignTarget+` is the general format. What the list means, and which lists are allowed, is the
 // implementor's (§2023:12.4.5.2 SR5): Wise Owl COBOL's determination (docs/conformance/7 row DOC-A.1-71) is applied by
 // name at bind, in `AssignTargetRule`; a one-operand grammar would answer a legal list with COBOL0308.
+//
+// The first two alternatives are Micro Focus' and GnuCOBOL's (NonstandardExtension assign-dynamic, assign-external):
+// DYNAMIC and EXTERNAL are reserved words at every edition, so neither can begin an assignTarget.
 assignClause
-    : ASSIGN TO? refAssignTarget1=assignTarget+ (USING refDataReference1=dataReference)?
+    : ASSIGN TO? DYNAMIC refDataReference3=dataReference
+    | ASSIGN TO? EXTERNAL refAssignTarget2=assignTarget
+    | ASSIGN TO? refAssignTarget1=assignTarget+ (USING refDataReference1=dataReference)?
     | ASSIGN USING refDataReference2=dataReference
     ;
 

@@ -31,6 +31,10 @@ public sealed record BoundAccept(Place Target, AcceptKind Kind) : BoundStatement
     public BoundMove? Store { get; init; }
 }
 
+/// <summary><c>ACCEPT OMITTED</c> (GnuCOBOL, <c>ExtensionIds.AcceptOmitted</c>): the next line of the standard input is read and discarded, so the
+/// run unit waits until its operator presses the Enter key.</summary>
+public sealed record BoundAcceptOmitted : BoundStatement;
+
 /// <summary>The §2023:14.9.1.4 GR7-GR12 facts about each temporal source, written once.</summary>
 public static class AcceptKinds
 {

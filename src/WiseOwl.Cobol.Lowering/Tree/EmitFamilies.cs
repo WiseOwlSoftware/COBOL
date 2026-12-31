@@ -43,7 +43,7 @@ public static class EmitFamilies
         Unit(EmitFamily.Repository),
 
         Row(EmitFamily.Display, [typeof(BoundDisplay)]),
-        Row(EmitFamily.Accept, [typeof(BoundAccept)]),
+        Row(EmitFamily.Accept, [typeof(BoundAccept), typeof(BoundAcceptOmitted)]),
         Row(EmitFamily.Move, [typeof(BoundMove), typeof(BoundCorresponding)]),
         Row(EmitFamily.Arithmetic,
             [typeof(BoundAddTo), typeof(BoundAddGiving), typeof(BoundSubtractFrom), typeof(BoundSubtractGiving), typeof(BoundMultiplyBy), typeof(BoundMultiplyGiving),

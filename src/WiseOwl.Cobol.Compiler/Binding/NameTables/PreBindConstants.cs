@@ -132,6 +132,9 @@ internal static class PreBindConstants
         }
         if (body.constantValue()?.nonNumericLiteral() is not { } nn)
             return ConstantReading.Of(new ConcatFolder.Folded(PicCategory.Numeric, body.constantValue()?.GetText() ?? ""));
+        if (ConstantEntryBinder.IsLevel78(body) && nn.figurativeConstant() is { } figurative
+            && ConcatFolder.FigurativeChar(figurative, PicCategory.Alphanumeric, LiteralEnvironment.Unscoped) is { } character)
+            return ConstantReading.Of(new ConcatFolder.Folded(figurative.zeroWord() is null ? PicCategory.Alphanumeric : PicCategory.Numeric, character.ToString()));
         if (nn.figurativeConstant() is not null || nn.predefinedNull() is not null)
             return ConstantReading.Refused;   // §2023:13.10.3 SR6 / SR7, reported at the entry
         if (nn.concatenationExpression() is { } ce)

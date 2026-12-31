@@ -115,6 +115,11 @@ public static class AcceptSource
         return sb.Length >= width ? sb.ToString(0, width) : sb.ToString().PadRight(width);
     }
 
+    /// <summary>ACCEPT OMITTED (GnuCOBOL's, an extension): the run unit waits for the next line of the standard input, which is discarded. At the end of the
+    /// input nothing is left to wait for and the program goes on.</summary>
+    [GeneratedCodeCallable]
+    public static void Discard() => NextLine();
+
     /// <summary>The next line of standard input. The run unit may wait here as long as its operator does, so the records in its files'
     /// input-output areas go to the operating environment first. A Unix terminal gets its own echo and line editing back when a signal ends that
     /// wait only in a process that watches the signal (<see cref="UnwoundlessEnds"/>).</summary>

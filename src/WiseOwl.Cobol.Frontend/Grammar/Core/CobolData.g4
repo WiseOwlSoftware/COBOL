@@ -94,7 +94,19 @@ fileDescriptionClause
     | globalClause     // the one clause rules each, shared with the data description entry
     | linageClause
     | reportClause
+    | recordingModeClause      // IBM's, in no ISO format (NonstandardExtension recording-mode)
     | unrecognizedDataClause   // Last: refused by name by ClosedFormatPass (COBOL1970)
+    ;
+
+// RECORDING MODE clause of IBM Enterprise COBOL: RECORDING [MODE] [IS] {F | V | U | S}. No edition of ISO/IEC 1989 has it, and
+// none of its words is reserved for it: RECORDING is read here by its text, and the mode is any word, which the binder
+// reads (RecordingModeClause) and refuses by name when it is none.
+recordingModeClause
+    : recordingWord MODE? IS? nnCobolWord1=cobolWord
+    ;
+
+recordingWord
+    : {Words.wordAhead("RECORDING")}? nnIdentifier1=IDENTIFIER
     ;
 
 // FORMAT clause (§2023:13.18.24.2, printed general format p403, rendered; ISO/IEC 1989:2002 §13.16.22).
@@ -296,8 +308,13 @@ dataDescriptionBody
 // `01 K CONSTANT "AB".` and `01 K CONSTANT LENGTH W.` are the same entries as their AS / OF spellings (§2023:5.2.3:
 // optional words are "shown in uppercase and not underlined in general formats" and "may be written to add clarity"). No alternative of constantValue begins with a word the clause list or FROM can
 // begin with (FROM and RECORD are reserved), so the bare operand stays LL-disjoint from `CONSTANT RECORD`.
+//
+// The second alternative is the level-number 78 entry of Micro Focus and GnuCOBOL, `78 name [IS GLOBAL] VALUE [IS] value`
+// (NonstandardExtension level-78-constant): the same constant under another spelling, so every reader of a constant entry
+// reads it. The level-number tells it from the VALUE clause of a data description entry.
 constantEntryBody
     : CONSTANT globalClause? (AS? constantValue | FROM nnCobolWord1=cobolWord)
+    | {Declared.level78Here()}? globalClause? VALUE IS? constantValue
     ;
 
 // The constant entry as a REPORT SECTION entry: §2023:13.8.2's brace group

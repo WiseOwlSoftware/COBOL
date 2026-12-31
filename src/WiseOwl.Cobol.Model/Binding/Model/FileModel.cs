@@ -1086,8 +1086,16 @@ public sealed class FileModel
     /// type and size a fixed file attribute every program using the file shares: a second program describing
     /// the same file as <c>RECORD CONTAINS 20</c> over <c>PIC X(20)</c> has the same attributes and must read the
     /// same bytes. Such a file therefore registers as FIXED, and a record of it that holds variable-length
-    /// members is carried in the FIXED form (<see cref="FixedFormRecords"/>), not framed.</para></summary>
-    public bool ImpliesVariableFormat => Varying is null && RecordContains is null && Records.Any(RecordLayout.IsVariableLengthRecord);
+    /// members is carried in the FIXED form (<see cref="FixedFormRecords"/>), not framed.</para>
+    /// <para>RECORDING MODE V or S (<see cref="RecordingMode"/>), an extension, says the same of a file whose records are described
+    /// with fixed lengths: the implied clause is then format 2, whatever the lengths, and a <c>RECORD CONTAINS integer-1</c>
+    /// states the largest record.</para></summary>
+    public bool ImpliesVariableFormat => Varying is null
+        && (RecordingMode is { IsVariable: true } || RecordContains is null && Records.Any(RecordLayout.IsVariableLengthRecord));
+
+    /// <summary>The RECORDING MODE clause of the entry (an extension, <c>ExtensionIds.RecordingMode</c>), or null when it writes none or the file is not
+    /// record sequential, where the clause chooses nothing.</summary>
+    public RecordingModeClause? RecordingMode { get; set; }
 
     /// <summary>Determination D-FRA (vi) (docs/conformance/3): a file whose RECORD clause is an
     /// explicit Format 1 (<c>RECORD CONTAINS integer-1</c>, fixed-length records, §2023:13.18.43.4 GR6) and whose records
@@ -1102,7 +1110,7 @@ public sealed class FileModel
     /// its layout's extent table, and a REWRITE's record-name-1 size is <see cref="RecordLayout.MaxRecordSize"/>
     /// (<c>WriteEmitter.RewriteLengthArg</c>).</summary>
     public bool FixedFormRecords =>
-        !IsSortMerge && Varying is null && RecordContains is not null && Records.Any(RecordLayout.IsVariableLengthRecord);
+        !IsSortMerge && !RecordSizeVaries && RecordContains is not null && Records.Any(RecordLayout.IsVariableLengthRecord);
 
     /// <summary>The maximum size specified by the record description entries: ISO §2023:14.9.30.4 GR14/GR15's
     /// truncation bound ("the record is truncated on the right to the maximum size"), computed by
@@ -1366,6 +1374,32 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// The RECORD clause is a file description entry clause, so the file control entry's cursor would point at
     /// a different line of the program.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor DependingAt { get; set; }
+}
+
+/// <summary>The RECORDING MODE clause of a record sequential file (IBM Enterprise COBOL): the mode as written, and where.</summary>
+/// <param name="Mode">The mode the word names.</param>
+/// <param name="Written">The word as written (<c>F</c>, <c>FIXED</c>).</param>
+/// <param name="At">The clause's source position.</param>
+public sealed record RecordingModeClause(RecordingMode Mode, string Written, WiseOwl.Cobol.Editions.DiagnosticCursor At)
+{
+    /// <summary>Whether the file keeps the length of each record: V, and S, whose spanning is a matter of blocks, which no file here has.</summary>
+    public bool IsVariable => Mode is RecordingMode.Variable or RecordingMode.Spanned;
+}
+
+/// <summary>The recording modes of IBM Enterprise COBOL.</summary>
+public enum RecordingMode
+{
+    /// <summary>F: every record has one length.</summary>
+    Fixed,
+
+    /// <summary>V: each record has its own length, which the file keeps.</summary>
+    Variable,
+
+    /// <summary>U: each record is a block, whose length the device keeps.</summary>
+    Undefined,
+
+    /// <summary>S: as V, and a record may span blocks.</summary>
+    Spanned,
 }
 
 /// <summary>Which of the three general formats of ISO §2023:13.18.43.2 a RECORD clause was written in. The axis

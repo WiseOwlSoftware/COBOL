@@ -52,6 +52,7 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
             // compare the clause's integers against §2023:13.18.43.4 GR8's byte counts of the record descriptions,
             // which are settled only once the forest is bound.
             RecordClauseRules.Screen(file, Edition);
+            RecordingModeRules.Screen(file, Edition);
             ScreenRecordDelimiter(file);   // §2023:12.4.5.11.3 SR1: over the records the RECORD clause rules just judged
             ResolveLinage(file);   // §2023:13.18.34: the logical-page operands and §2023:13.18.34.3's syntax rules
         }

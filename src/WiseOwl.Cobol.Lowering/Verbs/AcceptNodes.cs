@@ -39,6 +39,14 @@ internal static class AcceptNodes
         return Device(b, tree.Places, target, form, comma, NumvalFArgumentRules.Of(ctx.Data.DialectLevel));
     }
 
+    /// <summary>ACCEPT OMITTED: one line of the standard input, discarded.</summary>
+    public static EmitStmt BuildOmitted(EmitContext ctx)
+    {
+        var b = ctx.RequiredTree("ACCEPT OMITTED").Builder;
+        using var family = b.Family(EmitFamily.Accept);
+        return b.Do(b.Call(RuntimeRefs.AcceptSource.Discard, null));
+    }
+
     /// <summary>The clock reading of <paramref name="a"/> stored into its conceptual item (§2023:14.9.1.4 GR7 to GR12). Throws when the item has no
     /// numeric store carrier or profile.</summary>
     public static EmitStmt BuildClock(EmitContext ctx, BoundAccept a)

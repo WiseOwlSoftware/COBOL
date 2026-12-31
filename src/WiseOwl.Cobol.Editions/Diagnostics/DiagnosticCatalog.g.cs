@@ -1082,5 +1082,7 @@ public static partial class DiagnosticCatalog
         SetScreenAttributeBothIntensities,
         ScreenPictureOmitted,
         ValueLiteralNotEditedForm,
+        RecordingModeConflict,
+        RecordingModeWithoutEffect,
     ];
 }

@@ -317,6 +317,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // ── STRING / UNSTRING / ACCEPT / INITIALIZE ──────────────────────────────────────────────────────────────
     public Lowered Visit(BoundStringStmt n) => Lowered.Through(_strings.EmitString(n));
     public Lowered Visit(BoundUnstringStmt n) => Lowered.Through(_strings.EmitUnstring(n));
+    public Lowered Visit(BoundAcceptOmitted n) => Lowered.Through([AcceptNodes.BuildOmitted(_ctx)]);
     public Lowered Visit(BoundAccept n) => Lowered.Through(_acceptDisplay.EmitAccept(n));
 
     // ── Screen handling ───────────────────────────

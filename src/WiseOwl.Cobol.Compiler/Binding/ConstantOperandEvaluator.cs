@@ -97,8 +97,16 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// (GR3 of §2023:8.8.3.3, the ConcatFolder chokepoint), so <c>AS "A" &amp; "B"</c> is the literal "AB". A
     /// figurative constant is rejected (§2023:13.10.3 SR6).</summary>
     internal ConstantDef? BindConstantStringLiteral(
-        string name, bool isGlobal, string spec, Core.NonNumericLiteralContext nn, string where)
+        string name, bool isGlobal, string spec, Core.NonNumericLiteralContext nn, string where, bool isLevel78)
     {
+        // A level-number 78 entry (an extension) may name a figurative constant: the one character it stands for, and ZERO the number.
+        if (isLevel78 && nn.figurativeConstant() is { } figurative
+            && ConcatFolder.FigurativeChar(figurative, PicCategory.Alphanumeric, owner.LiteralEnv) is { } character)
+        {
+            bool isZero = figurative.zeroWord() is not null;
+            string text = character.ToString();
+            return new ConstantDef(name, isZero ? PicCategory.Numeric : PicCategory.Alphanumeric, text, isZero ? text : null, isGlobal, text, spec, WrittenLiteral: null);
+        }
         if (nn.concatenationExpression() is { } ce)
         {
             // A concatenation is "equivalent to a literal" (§2023:8.8.3.3 GR3), never one written literal token.
@@ -141,7 +149,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// its non-integer value (GR1/GR2), where the expression form would have truncated to an integer (GR4).
     /// Otherwise the expression evaluates per §2023:7.3.6 and the result is an integer (§2023:13.10.4 GR4 + §2023:7.3.6.3 GR3).</summary>
     internal ConstantDef? BindConstantArithmetic(
-        string name, bool isGlobal, string spec, Core.ArithmeticExpressionContext expr, string where)
+        string name, bool isGlobal, string spec, Core.ArithmeticExpressionContext expr, string where, bool isLevel78)
     {
         // §2023:7.3.6 evaluation via the one shared evaluator: §2023:7.3.11.4 GR5 (single-literal reclassification, so
         // AS 0.25 keeps 0.25) and §2023:7.3.6.3 GR3 (integer truncation of an expression's final result) are applied at
@@ -152,10 +160,10 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         var evaluator = new CompileTimeExpressionEvaluator(
             edition: owner.Edition.Edition,
             resolveName: word => ResolveConstantName(word, ref restsOnRefused),
-            diag: new ConstantEvaluatorDiagnostics(owner),
+            diag: new ConstantEvaluatorDiagnostics(owner, isLevel78),
             vocab: new CtOperandVocabulary(
                 "numeric constant-names substituting them", "ISO " + owner.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR6, SR7", "§2023:13.10.3 SR6, SR7", y2014: "§2014:13.10.2 SR6, SR7") + " / " + owner.Edition.Edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b")),
-            decimalPointIsComma: owner.State.Configuration.DecimalPointIsComma);
+            decimalPointIsComma: owner.State.Configuration.DecimalPointIsComma) { AppliesOperatorsInWrittenOrder = isLevel78 };
         // A constant whose value depends on a refused entry has no value of its own: the recovery operand keeps the evaluator quiet
         // and is never this constant's literal, whose class a reference would then be judged by.
         if (evaluator.EvaluateArithmeticOperand(expr, where) is not { } n || restsOnRefused) return null;
@@ -198,7 +206,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
     /// <summary>Routes the shared compile-time evaluator's diagnostics to the CONSTANT-entry binder's own codes: an
     /// arithmetic rule → the <c>ConstantEntryRule</c> descriptor; a §2023:12.3.7.4 GR14a separator violation →
     /// COBOL0895.</summary>
-    private sealed class ConstantEvaluatorDiagnostics(DataBinder owner) : WiseOwl.Cobol.Frontend.Expressions.ICtDiagnostics
+    private sealed class ConstantEvaluatorDiagnostics(DataBinder owner, bool isLevel78) : WiseOwl.Cobol.Frontend.Expressions.ICtDiagnostics
     {
         public void Report(WiseOwl.Cobol.Frontend.Expressions.CtDiagCode code, string message, string about = "")
         {
@@ -206,7 +214,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
                 owner.Edition.Error(DiagnosticArms.NumericLiteralDecimalSeparator.InConstantExpression, message);
             // Below COBOL-2002 the constant entry is its gate's alone: the §2023:13.10.3 and §2023:7.3.6 rules
             // of its operand are not asked (a literal's own capacity is the literal's rule, reported where it is written).
-            else if (!owner.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.ConstantEntry2002))
+            else if (isLevel78 || !owner.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.ConstantEntry2002))
                 owner.Edition.Error(DiagnosticArms.ConstantEntryRule.InConstantExpression, message);
         }
     }

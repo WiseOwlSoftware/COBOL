@@ -391,6 +391,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundRejected n) => false;
         public bool Visit(BoundStop n) => false;
         public bool Visit(BoundStopLiteral n) => false;
+        public bool Visit(BoundAcceptOmitted n) => false;
         public bool Visit(BoundGoTo n) => false;
         public bool Visit(BoundGoToAlterable n) => false;
         public bool Visit(BoundExitParagraph n) => false;
