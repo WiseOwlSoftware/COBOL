@@ -15,13 +15,16 @@ public static class ProofProgram
         ArgumentNullException.ThrowIfNull(args);
         if (args is not ["proof", var command, .. var rest])
         {
-            Console.Error.WriteLine("usage: proof compare <kind|all> <first seed> <seeds> [steps] [synced] [strict]\n       proof faults <kind|all> <first seed> <seeds> [steps] [trace]");
+            Console.Error.WriteLine("usage: proof compare <kind|all> <first seed> <seeds> [steps] [synced] [strict]\n       proof faults <kind|all> <first seed> <seeds> [steps] [trace]\n"
+                + "       proof kill <kind|all> <first seed> <seeds> [rounds] [writers] [trace]");
             return 64;
         }
         return command switch
         {
             "compare" => Compare(rest),
             "faults" => Faults(rest),
+            "kill" => Kill(rest),
+            KillProof.ChildCommand => KillProof.Child(rest),
             _ => 64,
         };
     }
@@ -40,6 +43,29 @@ public static class ProofProgram
             if (text is not null && Interlocked.Increment(ref wrong) <= 40) lock (kinds) Console.WriteLine($"== {text}");
         });
         Console.WriteLine($"{seeds * kinds.Length * 2} scenarios of {steps} statements, {met} faults and {again} more in the recovery after one, {wrong} scenarios wrong");
+        return wrong == 0 ? 0 : 1;
+    }
+
+    /// <summary>Kill the processes of the scenarios of a range of seeds and list what went wrong.</summary>
+    private static int Kill(string[] args)
+    {
+        ScenarioKind[] kinds = args[0] == "all" ? Enum.GetValues<ScenarioKind>() : [Enum.Parse<ScenarioKind>(args[0], ignoreCase: true)];
+        int first = Number(args[1]), seeds = Number(args[2]), rounds = args.Length > 3 ? Number(args[3]) : 10, writers = args.Length > 4 ? Number(args[4]) : 1;
+        if (writers > 1) kinds = [.. kinds.Where(k => k is ScenarioKind.Alone or ScenarioKind.Transactions)];
+        int wrong = 0, kills = 0, again = 0, inFlight = 0;
+        long statements = 0;
+        Parallel.For(0, seeds * kinds.Length, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, 4 / writers) }, i =>
+        {
+            string? text = KillProof.Run(first + i / kinds.Length, kinds[i % kinds.Length], writers, rounds, out var proof);
+            Interlocked.Add(ref kills, proof.Kills);
+            Interlocked.Add(ref again, proof.KillsInRecovery);
+            Interlocked.Add(ref inFlight, proof.InFlight);
+            Interlocked.Add(ref statements, proof.Acknowledged);
+            if (args.Contains("trace")) lock (kinds) Console.WriteLine(proof.Told);
+            if (text is not null && Interlocked.Increment(ref wrong) <= 40) lock (kinds) Console.WriteLine($"== {text}");
+        });
+        Console.WriteLine($"{seeds * kinds.Length} scenarios of {rounds} rounds and {writers} writer(s), {kills} kills and {again} more in the recovery after one, "
+            + $"{statements} statements acknowledged by the killed, {inFlight} there without an acknowledgement, {wrong} scenarios wrong");
         return wrong == 0 ? 0 : 1;
     }
 

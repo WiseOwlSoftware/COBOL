@@ -107,9 +107,11 @@ internal sealed class ReferenceSide
     public bool Judges(Step step)
     {
         var c = Connectors[step.Connector];
-        if (_before is not null && !c.Declared.CommitControlled) return false;
+        if (Waits(step.Connector)) return false;
         // the text does not say what a ROLLBACK opens again when the optional file has come into being since the COMMIT
         if (step.Verb is Verb.Rollback && Covered(step).Any(each => each.WouldFindItsFile(_atCommit[each]))) return false;
+        // nor whether '51' or '54' is the answer for a record that another connector has locked when this one has no lock left to give
+        if (step.Reads && c.AtLockLimit && Connectors.Any(each => each != c && each.HoldsLocks)) return false;
         if (_strict) return true;
         return step.Verb switch
         {
@@ -123,6 +125,9 @@ internal sealed class ReferenceSide
         IEnumerable<ReferenceConnector> Others(bool sameRunUnit) => Connectors.Where((_, i) => i != step.Connector
             && _scenario.RunUnits[i] == _scenario.RunUnits[step.Connector] == sameRunUnit);
     }
+
+    /// <summary>Whether the connector is to do nothing before the open transaction of another run unit has ended.</summary>
+    public bool Waits(int connector) => _before is not null && !Connectors[connector].Declared.CommitControlled;
 
     public Answer Run(Step step)
     {

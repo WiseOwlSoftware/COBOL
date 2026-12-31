@@ -97,7 +97,7 @@ internal static class KeyedComparison
     /// <summary>The scenario of <paramref name="seed"/>, compared; a difference comes back with the fewest steps found that show one of its kind.</summary>
     public static Difference? Compare(int seed, ScenarioKind kind, int steps, bool synced = false, bool strict = false)
     {
-        var scenario = ScenarioGenerator.Make(seed, kind, steps);
+        var scenario = ScenarioGenerator.Make(seed, kind, steps, strict);
         return Run(scenario, scenario.Steps, synced, strict) is { } found ? Shrink(found, strict) : null;
     }
 

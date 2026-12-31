@@ -82,6 +82,11 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
     public bool WouldFindItsFile(object state) =>
         (State)state is { At: Position.OptionalFileNotPresent } then && file.Present && !(_s.Mode is not null && _s.Opening == then.Opening);
 
+    /// <summary>Whether the next record locked would be one more than a connector can lock.</summary>
+    public bool AtLockLimit => LockLimitReached(this);   // no record is the connector itself
+
+    public bool HoldsLocks => _locks.Count > 0;
+
     public void ReleaseLocks() => _locks = [];
 
     private Answer End(Answer answer)

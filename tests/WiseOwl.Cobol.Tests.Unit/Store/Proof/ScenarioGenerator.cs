@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
@@ -23,6 +24,30 @@ internal enum ScenarioKind
     TransactionsShared,
 }
 
+/// <summary>One of several run units that write to one file at the same time, each to the records of its own, so that what each is answered and what the file holds
+/// of its records does not depend on the others: the first character of every key value that has to be unique, or the relative record number, says whose a record
+/// is.</summary>
+/// <param name="Number">Which, from 0.</param>
+/// <param name="Of">How many there are.</param>
+internal sealed record Owner(int Number, int Of)
+{
+    /// <summary>No two of these are one position of a sequence that holds a letter and its capital equal.</summary>
+    private const string OwnersLetters = "aB09";
+
+    public char Letter => OwnersLetters[Number];
+
+    /// <summary>The owner's relative record number nearest to <paramref name="number"/>.</summary>
+    public long Nearest(long number)
+    {
+        long own = (number - 1) / Of * Of + Number + 1;
+        return own > int.MaxValue ? own - Of : own;
+    }
+
+    /// <summary>Whether a record as <see cref="ReferenceFile.InOrder(int)"/> shows it is the owner's.</summary>
+    public bool Has(string shown, ReferenceShape shape) =>
+        shape.Indexed ? shown[1] == Letter : (long.Parse(shown.AsSpan(0, shown.IndexOf(':')), CultureInfo.InvariantCulture) - 1) % Of == Number;
+}
+
 /// <summary>
 /// A scenario from a seed: the file, its connectors and a sequence of statements. The same seed gives the same scenario on every host. The statements
 /// are chosen with the reference's state in view, so that most of them name records that are there, and a part of them does what a program should
@@ -34,6 +59,7 @@ internal sealed class ScenarioGenerator
     private const string Letters = "aAbBc09 ";
 
     private readonly Random _random;
+    private readonly Owner? _owner;
     private readonly ScenarioKind _kind;
     private readonly ReferenceShape _shape;
     private readonly Declaration[] _connectors;
@@ -44,15 +70,21 @@ internal sealed class ScenarioGenerator
 
     /// <summary>A generator that <see cref="Next"/> is asked step by step, by a proof that executes each on <see cref="Reference"/> before it asks for the next and
     /// can change the reference's state in between.</summary>
-    public ScenarioGenerator(int seed, ScenarioKind kind)
+    /// <param name="seed">What the scenario is made from.</param>
+    /// <param name="kind">What it is about.</param>
+    /// <param name="owner">One of the run units that write to the same file at once, each to its own records; null of a file whose statements have an order.</param>
+    /// <param name="strict">Whether the statements that the present engine answers otherwise are left in (<see cref="ReferenceSide.Judges"/>).</param>
+    public ScenarioGenerator(int seed, ScenarioKind kind, Owner? owner = null, bool strict = false)
     {
         _random = new Random(seed);
+        _owner = owner;
         _kind = kind;
         _shape = OneIn(3) ? Relative() : Indexed();
         _numbers = OneIn(4) ? 300 : 40;
+        if (owner is not null) _random = new Random(seed * 64 + owner.Number);   // the owners of a file have its shape in common
         (_connectors, _runUnits) = Declare();
         Scenario = KeyedComparison.WithAudit(new Scenario(seed, _shape, _connectors, _runUnits, []));
-        _reference = new ReferenceSide(Scenario);
+        _reference = new ReferenceSide(Scenario, strict);
     }
 
     /// <summary>The scenario without its steps, with the audit's connector (<see cref="KeyedComparison.WithAudit"/>).</summary>
@@ -61,14 +93,16 @@ internal sealed class ScenarioGenerator
     public ReferenceSide Reference => _reference;
 
     /// <summary>The scenario of a seed with its first <paramref name="count"/> steps.</summary>
-    public static Scenario Make(int seed, ScenarioKind kind, int count)
+    public static Scenario Make(int seed, ScenarioKind kind, int count, bool strict = false)
     {
-        var generator = new ScenarioGenerator(seed, kind);
+        var generator = new ScenarioGenerator(seed, kind, strict: strict);
         var steps = new List<Step>();
         while (steps.Count < count)
         {
-            steps.Add(generator.Next());
-            generator._reference.Run(steps[^1]);
+            var step = generator.Next();
+            if (!generator._reference.Judges(step)) continue;
+            steps.Add(step);
+            generator._reference.Run(step);
         }
         return generator.Scenario with { Steps = steps };
     }
@@ -121,6 +155,7 @@ internal sealed class ScenarioGenerator
 
     private (Declaration[], int[]) Declare()
     {
+        if (_owner is not null) return ([Connector(FileSharing.AllOther, commit: _kind is ScenarioKind.Transactions && !OneIn(3))], [0]);
         switch (_kind)
         {
             case ScenarioKind.Alone: return ([Connector(FileSharing.NoOther)], [0]);
@@ -134,7 +169,7 @@ internal sealed class ScenarioGenerator
     private FileSharing Share() => OneIn(5) ? FileSharing.ReadOnly : FileSharing.AllOther;
 
     private Declaration Connector(FileSharing sharing, bool commit = false) => new(
-        Any(FileAccessMode.Dynamic, FileAccessMode.Dynamic, FileAccessMode.Sequential, FileAccessMode.Random), sharing,
+        _owner is not null ? FileAccessMode.Random : Any(FileAccessMode.Dynamic, FileAccessMode.Dynamic, FileAccessMode.Sequential, FileAccessMode.Random), sharing,
         commit ? FileLockMode.Automatic : Any(FileLockMode.Manual, FileLockMode.Manual, FileLockMode.Automatic), commit || OneIn(2), Optional: OneIn(3),
         RelativeKeyDigits: _shape.Indexed ? 0 : Any(4, 4, 2, 9), commit);
 
@@ -144,7 +179,7 @@ internal sealed class ScenarioGenerator
     {
         int at = _random.Next(_connectors.Length);
         var c = _reference.Connectors[at];
-        if (!_reference.Judges(new Step(Verb.ReadNext, at))) return new Step(OneIn(3) ? Verb.Rollback : Verb.Commit, 0);
+        if (_reference.Waits(at)) return new Step(OneIn(3) ? Verb.Rollback : Verb.Commit, 0);
         if (c.Declared.CommitControlled && OneIn(8)) return new Step(OneIn(2) ? Verb.Rollback : Verb.Commit, at);
         if (c.Mode is null) return OneIn(12) ? Statement(at, c) : new Step(Verb.Open, at, ModeToOpen(c));
         // a connector that can add no record to an empty file has nothing to do
@@ -156,6 +191,7 @@ internal sealed class ScenarioGenerator
 
     private FileOpenMode ModeToOpen(ReferenceConnector c)
     {
+        if (_owner is not null) return OneIn(6) ? FileOpenMode.Input : FileOpenMode.IO;
         bool sequential = c.Declared.Access is FileAccessMode.Sequential;   // §2023:14.9.27.3 SR2: EXTEND is sequential access's
         if (_reference.File.Records.Count == 0) return sequential && OneIn(3) ? FileOpenMode.Extend : Any(FileOpenMode.Output, FileOpenMode.Output, FileOpenMode.IO, FileOpenMode.Input);
         if (OneIn(20)) return FileOpenMode.Output;
@@ -178,6 +214,7 @@ internal sealed class ScenarioGenerator
         var verb = Any(verbs);
         if (c.Mode is FileOpenMode.Input or FileOpenMode.IO && !random && LooksForAPlace(c) && !OneIn(4)) verb = Any(Verb.Start, Verb.StartFirst, Verb.StartLast);
         int key = _shape.Indexed ? _random.Next(_shape.Keys.Length) : 0;
+        if (_owner is not null && _shape.Indexed && _shape.Keys[key].Duplicates) key = 0;   // the first record of a value can be another owner's
         // §2023:14.9.30.3 SR4 and SR5, §2023:14.9.35.3 SR4 and SR5, §2023:14.9.51.3 SR22: only manual locking has the phrases
         bool manual = c.Declared.LockMode is FileLockMode.Manual;
         var phrase = !manual ? FileRecordLock.None : Any(FileRecordLock.None, FileRecordLock.None, FileRecordLock.WithLock, FileRecordLock.WithNoLock);
@@ -209,7 +246,12 @@ internal sealed class ScenarioGenerator
 
     private long Number() => _shape.Indexed ? 0 : !OneIn(4) && Existing() is { } r ? r.Number : Fresh();
 
-    private long Fresh() => _shape.Indexed ? 0 : OneIn(20) ? Any(1L, 99L, 100L, 9_999L, 123_456_789L, int.MaxValue) : _random.Next(1, _numbers);
+    private long Fresh()
+    {
+        if (_shape.Indexed) return 0;
+        long number = OneIn(20) ? Any(1L, 99L, 100L, 9_999L, 123_456_789L, int.MaxValue) : _random.Next(1, _numbers);
+        return _owner?.Nearest(number) ?? number;
+    }
 
     /// <summary>A record area that names a record by its keys, most often one that is there.</summary>
     private string Area() => !OneIn(4) && Existing() is { } r ? r.Image : Record();
@@ -221,6 +263,8 @@ internal sealed class ScenarioGenerator
         char fill = (char)('d' + _random.Next(20));
         for (int i = 0; i < length; i++) image[i] = _shape.Indexed && i is > 0 and < 15 ? Letters[_random.Next(Letters.Length)] : fill;
         if (length > 200) for (int i = 15; i < length; i += 97) image[i] = (char)('A' + _random.Next(26));
+        if (_owner is not null && _shape.Indexed)
+            foreach (var each in _shape.Keys.Where(k => !k.Duplicates)) image[each.Parts[0].Offset] = _owner.Letter;
         return new string(image);
     }
 
