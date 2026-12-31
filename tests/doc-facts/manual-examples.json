@@ -75,7 +75,9 @@
      "edition": 2023,
      "format": "fixed",
      "expect": [
-      "COBOL2633"
+      "COBOL2633",
+      "COBOL2993",
+      "COBOL5506"
      ]
     }
    ]

@@ -71,14 +71,15 @@ warnings are the list of what to change before you compile without the option. I
 
 Section 3.14 of the conformance statement has the whole list, with the rule and the standard form for each. Three things to know:
 
-- **Nothing else changes.** A program that keeps the rules means the same with the option and without it.
+- **A program that keeps the rules means the same** with the option and without it. One default differs: how the sign of a signed DISPLAY number is
+  stored (see below).
 - **The option includes `--permissive`.** GnuCOBOL still has `LABEL RECORDS`, `AUTHOR` and other elements that later editions removed. They compile with a
   warning.
 - **Elements newer than `--std` stay refused.** GnuCOBOL mixes the editions. Compile with the default edition, COBOL 2023, unless you have a reason not to.
 
 This program breaks four rules. Without the option it is refused:
 
-```cobol title="miggnu.cob" edition=2023 format=fixed expect=COBOL2633
+```cobol title="miggnu.cob" edition=2023 format=fixed expect=COBOL2633,COBOL2993,COBOL5506
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TEST.
        DATA DIVISION.
