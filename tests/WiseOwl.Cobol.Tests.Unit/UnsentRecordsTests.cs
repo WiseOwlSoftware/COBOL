@@ -167,10 +167,11 @@ public sealed class UnsentRecordsTests : SequentialCommitControlHarness
     });
 
     /// <summary>The other thread looks without a pause while the run unit writes, closes and opens and transactions begin beside it. Every record is in the file once, in the order of its
-    /// WRITE, and none of a transaction that was rolled back. The race runs with byte locks: a host that locks
-    /// whole files can lose the mutex, and records with it, when endpoints close and open without a pause, whether a thread looks or not (kb/Work PB11870).</summary>
-    [Fact]
-    public void The_thread_that_sends_awaited_records_changes_nothing_a_statement_does() => OnAFile(wholeFile: false, "C1", f =>
+    /// WRITE, and none of a transaction that was rolled back.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_thread_that_sends_awaited_records_changes_nothing_a_statement_does(bool wholeFile) => OnAFile(wholeFile, "C1", f =>
     {
         RetryDiscipline.PauseObserver.Value = null;
         const int Records = 600;

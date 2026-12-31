@@ -64,16 +64,19 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     /// the host lets the write through such a lock; Windows refuses the write itself. Throws <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).</summary>
     internal IDisposable HoldTheEnd()
     {
-        if (_end is null) return new EndHeld(null);
-        if (HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isPatient: () => HostFile.ShareModesAreMandatory || !HoldsApart(), isEnding: () => IsEnding) == RegionLockResult.Ok) return new EndHeld(this);
-        if (HoldsApart() || OwesRecords()) return new EndHeld(null);
+        if (_end is not null && HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isPatient: () => HostFile.ShareModesAreMandatory || !HoldsApart(), isEnding: () => IsEnding) == RegionLockResult.Ok) return new EndHeld(this);
+        if (IsOnADevice || HoldsApart() || OwesRecords()) return new EndHeld(null);
         throw new IOException($"nothing keeps two writers of '{_inner.Name}' apart: the host gives no lock, or another program has locked the whole file (DOC-A.1-75)");
     }
 
     /// <summary><see cref="HoldTheEnd"/> for a question about the end and the claim that follows from it (<see cref="EndClaim"/>). Null where another program has locked the whole file, and
-    /// where the host has no lock here.</summary>
-    internal IDisposable? TryHoldTheEnd() =>
-        _end is not null && HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isEnding: () => IsEnding) == RegionLockResult.Ok ? new EndHeld(this) : null;
+    /// where the host has no lock here; <paramref name="answer"/> tells the two apart, <see cref="RegionLockResult.Held"/> for the program's lock and
+    /// <see cref="RegionLockResult.Unavailable"/> for the host.</summary>
+    internal IDisposable? TryHoldTheEnd(out RegionLockResult answer)
+    {
+        answer = _end is null ? RegionLockResult.Unavailable : HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isEnding: () => IsEnding);
+        return answer == RegionLockResult.Ok ? new EndHeld(this) : null;
+    }
 
     /// <summary>Whether claims on the end of the file are made here (<see cref="HostRegionLocks.HasClaims"/>).</summary>
     internal bool HasClaims => _end is not null;

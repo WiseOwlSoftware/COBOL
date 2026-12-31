@@ -178,6 +178,23 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         Assert.Equal(mayMakeNames ? "C1X1" : "C1", Content(f));
     });
 
+    /// <summary>A host that locks whole files has no byte at the end of the file, so there the entry mutex alone keeps two writers, and a writer and a ROLLBACK, apart. Without it the WRITE is
+    /// unsuccessful too: it does not answer '00' for a record that another run unit may write over or cut off.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_record_is_not_written_without_the_mutex_on_a_host_that_locks_whole_files(bool mayMakeNames) => OnAFile("C1", f =>
+    {
+        if (OperatingSystem.IsWindows()) return;   // it has no other lock than the byte range
+        using var forced = HostRegionLocks.Forcing(SidecarRegionLocks.Host);
+        var u = new Unit(f, covered: false, edition: 85);
+        Ok(u.Open(FileOpenMode.Extend));
+        using var denied = mayMakeNames ? null : RecordsBesideTransactionsTests.ThatRefusesNewNames(Path.GetDirectoryName(f)!);
+        Assert.Equal(mayMakeNames ? "00" : "30", u.Write("X1"));
+        u.Close();
+        Assert.Equal(mayMakeNames ? "C1X1" : "C1", Content(f));
+    });
+
     private sealed class NoLockAtTheEnd : IRegionLockHost
     {
         public HoldCost HoldCost => HandleRegionLocks.Host.HoldCost;
@@ -280,6 +297,53 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
             Assert.Equal(TheHostsAnswer, written == "00" ? closed : written);
         }
         Assert.Equal(OperatingSystem.IsWindows() ? "C1" : "C1X1", Content(f));
+    });
+
+    /// <summary>Another program's lock covers the claim of a transaction on the end of the file too (<see cref="EndClaim"/>), and a connector with another name of the file sees nothing else of
+    /// it: a transaction that began without the claim would take that connector's records with its ROLLBACK (§2023:14.9.51.4 GR12, §2023:14.9.36.4 GR3). So its first WRITE is a conflict
+    /// (§2023:9.1.13.8 GR1) until the lock is gone.</summary>
+    [Fact]
+    public void A_transaction_does_not_begin_beside_another_programs_lock() => OnAFile("C1", f =>
+    {
+        if (!HostHasByteLocks) return;
+        string other = Path.Combine(Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(f)!, "other")).FullName, "g.dat");
+        HardLink.Create(other, f);
+        var t = new Unit(f, covered: true, sharing: FileSharing.AllOther);
+        var u = new Unit(other, covered: false, sharing: FileSharing.AllOther);
+        bool beforeTheOpen = OperatingSystem.IsWindows();   // see Another_programs_lock_on_the_whole_file_keeps_no_statement_waiting
+        if (!beforeTheOpen) Open();
+        using (new AnotherProgramsLock(f, exclusive: false))
+        {
+            if (beforeTheOpen) Open();
+            Assert.Equal("51", t.Write("T1"));
+            Assert.Equal("51", t.Write("T1", FileRetryKind.Times, 2));
+        }
+        Ok(u.Write("X1"));
+        Ok(t.Write("T2"));
+        Assert.Equal("51", u.Write("X2"));
+        OkRollback(t);
+        Assert.Equal("C1X1", Content(f));
+
+        void Open()
+        {
+            Ok(t.Open(FileOpenMode.Extend));
+            OkCommit(t);
+            Ok(u.Open(FileOpenMode.Extend));
+        }
+    });
+
+    /// <summary>An OPEN OUTPUT takes the whole file for its transaction. Beside another program's lock it is unsuccessful, and the file is not affected (§2023:14.9.27.4 GR25).</summary>
+    [Fact]
+    public void A_transaction_does_not_replace_a_file_that_another_program_has_locked() => OnAFile("C1", f =>
+    {
+        if (!HostHasByteLocks) return;
+        var t = new Unit(f, covered: true, sharing: FileSharing.AllOther);
+        using (new AnotherProgramsLock(f, exclusive: false)) Assert.Contains(t.Open(FileOpenMode.Output), (string[])["30", "61"]);
+        Assert.Equal("C1", Content(f));
+        Ok(t.Open(FileOpenMode.Output));
+        Ok(t.Write("T1"));
+        OkRollback(t);
+        Assert.Equal("C1", Content(f));
     });
 
     /// <summary>With no entry mutex either, nothing keeps two writers apart: the record of the WRITE in progress is not written and its statement is unsuccessful. After the lock
@@ -414,6 +478,28 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         writer?.Dispose();
         Ok(u.Close());
         Assert.Equal("C1X1", Content(f));
+    });
+
+    /// <summary>A process that has been told to end executes statements until it does, and nobody sends what they leave in the areas: from then on each WRITE sends its own record. A record
+    /// whose WRITE answered '00' is in the file (§2023:14.9.51.4 GR12), shared or not, and so is one of a file that is written by ADVANCING lines.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2023)]
+    public void A_record_that_is_written_while_the_process_ends_waits_for_nobody(int edition) => OnAFile("C1", f =>
+    {
+        var u = new Unit(f, covered: false, edition: edition);
+        Ok(u.Open(FileOpenMode.Extend));
+        Ok(u.Write("X1"));
+        Assert.Equal(2, new FileInfo(f).Length);
+        RecordWriter.ReleaseAll(f);
+        Assert.Equal(4, new FileInfo(f).Length);
+        for (int i = 2; i <= 4; i++)
+        {
+            Ok(u.Write($"X{i}"));
+            Assert.Equal(2 + 2 * i, new FileInfo(f).Length);
+        }
+        Ok(u.Close());
+        Assert.Equal("C1X1X2X3X4", Content(f));
     });
 
     /// <summary>An OPEN looks at the length of the file between two writes. Another program's lock is no write in progress: a file that ends inside a record is reported as it is

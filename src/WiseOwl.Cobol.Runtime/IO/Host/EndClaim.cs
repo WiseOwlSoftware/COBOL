@@ -45,18 +45,16 @@ internal sealed class EndClaim
 
     /// <summary>Claim <paramref name="kind"/> through <paramref name="file"/>; null when the host does not give the lock. A byte that is held is met again after a pause: an OPEN claims without
     /// the end of the file in hand (<c>SequentialConnector.ClaimWhatTheTransactionHas</c>), and on Windows the question of another connector holds the range for a moment. A lock of another program
-    /// covers every byte, and stays.</summary>
-    internal static EndClaim? Make(SafeFileHandle file, Kind kind)
+    /// covers every byte, and stays: <paramref name="answer"/> is then <see cref="RegionLockResult.Held"/>, and <see cref="RegionLockResult.Unavailable"/> where the host has no such lock.</summary>
+    internal static EndClaim? Make(SafeFileHandle file, Kind kind, out RegionLockResult answer)
     {
+        answer = RegionLockResult.Held;
         for (int attempt = 0; attempt < SidecarLockFiles.PublishAttempts; attempt++)
         {
             SidecarLockFiles.PauseBeforeRetry(attempt);
             long at = RangeOf(kind) + Random.Shared.NextInt64(HostRegionLocks.ColumnRangeWidth);
-            switch (OperatingSystem.IsWindows() ? WindowsByteRangeLocks.Lock(file, at, 1, exclusive: true, wait: false) : OfdRegionLocks.Hold(file, at, exclusive: true, wait: false))
-            {
-                case RegionLockResult.Ok: return new EndClaim(file, at);
-                case RegionLockResult.Unavailable: return null;
-            }
+            answer = OperatingSystem.IsWindows() ? WindowsByteRangeLocks.Lock(file, at, 1, exclusive: true, wait: false) : OfdRegionLocks.Hold(file, at, exclusive: true, wait: false);
+            if (answer != RegionLockResult.Held) return answer == RegionLockResult.Ok ? new EndClaim(file, at) : null;
         }
         return null;
     }

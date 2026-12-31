@@ -25,7 +25,11 @@ Each release adds a section to this page, newest first, headed with the version 
   sharing. The [files page](../user-guide/files/) has the I-O statuses. Compile the programs that share a file with one version.
 - The first WRITE of a transaction (APPLY COMMIT) can now get the I-O status '51', when a COBOL-85 program has records for the same file in
   its buffer. Give that WRITE a RETRY phrase, or repeat it: the COBOL-85 program sends its buffer at its next WRITE, or after about a tenth
-  of a second when it is busy with something else, and the transaction can begin.
+  of a second when it is busy with something else, and the transaction can begin. A program that has the file by another name (a hard link)
+  keeps no records in its buffer.
+- The first WRITE of a transaction gets '51' as well while another kind of program, such as a backup, has locked the whole file.
+- On macOS, a WRITE to a shared sequential file gives the I-O status '30' when the program may not make files in the file's directory.
+  Nothing would keep its record from being lost there.
 - While a COBOL-85 program has records for a shared sequential file in its buffer, another kind of program, such as a backup, that asks for
   a lock on the whole file is refused it.
 - When another program has locked a whole shared file, and the lock file beside it cannot be made either, a WRITE tries for about half a
@@ -47,6 +51,8 @@ Each release adds a section to this page, newest first, headed with the version 
   - Two COBOL-85 programs that added records to one file and closed it at the same moment could write at the same place.
   - A record of a COBOL-85 program was removed when another program, with the file under APPLY COMMIT (COBOL-2023), executed ROLLBACK.
     So was a record of any program that opened the file through a hard link, or that may not make files in the file's directory.
+- A program that was ended by SIGTERM, SIGHUP or Ctrl+C while it was writing a sequential file could lose the last records it had been told '00' for.
+- On macOS, records could be lost when one program opened and closed a shared file again and again beside another one's ROLLBACK.
 - A program no longer waits without end for a file that another kind of program, such as a backup, has locked as a whole.
 - A program that may write a shared file but may not make files in its directory no longer adds an empty line to a line sequential file,
   or leaves binary zeros beside a transaction that rolls back.

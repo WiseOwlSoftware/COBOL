@@ -80,21 +80,48 @@ public sealed class TransactionsByAnotherNameTests : SequentialCommitControlHarn
         Assert.Equal(rollsBack ? "C1X2" : "C1T1X2", Content(one));
     });
 
-    /// <summary>A COBOL-85 connector's record waits in its areas: the transaction is refused until it is sent, and its ROLLBACK leaves the record.</summary>
+    /// <summary>A COBOL-85 connector whose file has another name leaves no record in its areas: the sign of a transaction that was refused because of it would be in the lock file of the
+    /// other name. So one that writes without a pause keeps no transaction out, whichever comes first.</summary>
     [Fact]
-    public void A_transaction_does_not_begin_before_records_that_wait_by_another_name() => OnTwoNames((one, other) =>
+    public void A_run_unit_that_never_pauses_keeps_no_transaction_by_another_name_out() => OnTwoNames((one, other) =>
     {
         var t = Covered(one);
         var u = Plain(other, 85);
         Ok(u.Open(FileOpenMode.Extend));
-        Ok(u.Write("X1"));
-        Assert.Equal("C1", Content(one));
-        Assert.Equal("51", t.Write("T1"));
+        string expected = "C1";
+        for (int i = 1; i <= 3; i++)
+        {
+            Ok(u.Write($"X{i}"));
+            Assert.Equal(expected += $"X{i}", Content(one));
+            Ok(t.Write($"T{i}"));
+            OkRollback(t);
+        }
         Ok(u.Close());
+        Assert.Equal(expected, Content(one));
+    });
+
+    /// <summary>The file gets its other name while a record waits in the areas. The transaction that comes by it is refused until the record is sent, which the thread that looks after awaited
+    /// records does at its next look, and its ROLLBACK leaves the record. The connector's next records do not wait.</summary>
+    [Fact]
+    public void A_record_that_waits_when_the_file_gets_another_name_is_sent_beside_a_program_that_computes() => OnTwoNames((one, other) =>
+    {
+        File.Delete(other);
+        var u = Plain(one, 85);
+        Ok(u.Open(FileOpenMode.Extend));
+        Ok(u.Write("X1"));
+        u.Reg.Transactions.Journals.SendWhatIsAwaited();
+        Assert.Equal("C1", Content(one));   // one name: nobody has asked for the end of the file
+        HardLink.Create(other, one);
+        var t = Covered(other);
+        Assert.Equal("51", t.Write("T1"));
+        u.Reg.Transactions.Journals.SendWhatIsAwaited();
         Assert.Equal("C1X1", Content(one));
         Ok(t.Write("T1"));
         OkRollback(t);
-        Assert.Equal("C1X1", Content(one));
+        Ok(u.Write("X2"));
+        Assert.Equal("C1X1X2", Content(one));
+        Ok(u.Close());
+        Assert.Equal("C1X1X2", Content(one));
     });
 
     /// <summary>Two transactions by two names: the second one's first WRITE is a conflict until the first is over.</summary>
@@ -169,7 +196,6 @@ public sealed class TransactionsByAnotherNameTests : SequentialCommitControlHarn
         Ok(t.Open(FileOpenMode.Extend));
         OkCommit(t);
         Ok(WriteOther(t, "X1"));
-        Assert.Equal("C1", Content(one));
         Ok(t.Write("T1", FileRetryKind.Forever));
         Assert.Equal("C1X1T1", Content(one));
         OkRollback(t);

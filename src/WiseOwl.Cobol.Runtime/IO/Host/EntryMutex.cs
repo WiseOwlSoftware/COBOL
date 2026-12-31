@@ -173,7 +173,7 @@ internal sealed class EntryMutex : IDisposable
                 if (!_held)
                 {
                     if (exclusive && !_writable) return RegionLockResult.Unavailable;
-                    if (Lock(exclusive, wait) is var taken and not RegionLockResult.Ok) return taken;
+                    if (Lock(exclusive, wait, out _) is var taken and not RegionLockResult.Ok) return taken;
                     (_held, _exclusive) = (true, exclusive);
                 }
                 if ((_count = CountOrUnknown()) != Unknown) return RegionLockResult.Ok;
@@ -202,16 +202,15 @@ internal sealed class EntryMutex : IDisposable
         Free(_file!, MutexByte);
     }
 
-    /// <summary>The kernel's lock on the mutex, a waiting change ahead of the readers that come after it.</summary>
-    private RegionLockResult Lock(bool exclusive, bool wait)
+    /// <summary>The kernel's lock on the mutex, a waiting change ahead of the readers that come after it. <paramref name="waited"/>: another endpoint held it.</summary>
+    private RegionLockResult Lock(bool exclusive, bool wait, out bool waited)
     {
-        if (!exclusive)
-        {
-            if (wait && AChangeIsWaiting() && Ask(TurnFile, TurnByte, exclusive: false, wait: true) == RegionLockResult.Ok) Free(TurnFile, TurnByte);
-            return Ask(_file!, MutexByte, exclusive: false, wait);
-        }
-        var atOnce = Ask(_file!, MutexByte, exclusive: true, wait: false);
+        waited = false;
+        if (!exclusive && wait && AChangeIsWaiting() && Ask(TurnFile, TurnByte, exclusive: false, wait: true) == RegionLockResult.Ok) Free(TurnFile, TurnByte);
+        var atOnce = Ask(_file!, MutexByte, exclusive, wait: false);
         if (atOnce != RegionLockResult.Held || !wait) return atOnce;
+        waited = true;
+        if (!exclusive) return Ask(_file!, MutexByte, exclusive: false, wait: true);
         bool turn = Ask(TurnFile, TurnByte, exclusive: true, wait: true) == RegionLockResult.Ok;
         try { return Ask(_file!, MutexByte, exclusive: true, wait: true); }
         finally { if (turn) Free(TurnFile, TurnByte); }
@@ -334,7 +333,7 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>Open the lock file, made if it is not there, and prove that it carries the mutex. The hold it proves this with is the one the
     /// caller asked for, and it is kept: a change that has waited for its turn does not give it up to a retrieval that came later. A try that lost its race
     /// to an endpoint that was closing is made again, paced as a publication is (<see cref="SidecarLockFiles.RetryPauseCeiling"/>), up to <see cref="LostTries"/>
-    /// in a row. A try that waited for an endpoint taking the file away was that endpoint's progress and starts the count again. One that waited for nobody may have lost
+    /// in a row. A try that waited for another endpoint, for the lock itself or for one taking the file away, was that endpoint's progress and starts the count again. One that waited for nobody may have lost
     /// to something that never ends: a name that leads nowhere, another program that has the file open and shares it with nobody, a host that says of no file that it is
     /// the one of that name. So tries that are lost to nobody are bounded, and the answer is then <see cref="RegionLockResult.Unavailable"/>.</summary>
     private RegionLockResult Join(bool exclusive, bool wait)
@@ -367,7 +366,9 @@ internal sealed class EntryMutex : IDisposable
                     if (waited = used == RegionLockResult.Held) used = Ask(_file, UseByte, exclusive: false, wait: true);
                     if (used != RegionLockResult.Ok) return Refuse(used);
                 }
-                if (Lock(exclusive, wait) is var held and not RegionLockResult.Ok) return Refuse(held);
+                var held = Lock(exclusive, wait, out bool behindAnother);
+                waited |= behindAnother;
+                if (held != RegionLockResult.Ok) return Refuse(held);
                 (_held, _exclusive) = (true, exclusive);
                 var named = WhatTheNameLeadsTo(path);
                 if (named == Named.TheLockedFile && IsInUse(path, wait, out named))
@@ -427,7 +428,7 @@ internal sealed class EntryMutex : IDisposable
         if (!_exclusive)
         {
             Unlock();
-            if (Lock(exclusive: true, wait) != RegionLockResult.Ok) return false;
+            if (Lock(exclusive: true, wait, out _) != RegionLockResult.Ok) return false;
             (_held, _exclusive) = (true, true);
             if ((named = WhatTheNameLeadsTo(path)) != Named.TheLockedFile || HostFileIdentity.LengthWhileNamed(_file!, _countsNames) is not long now) return false;
             length = now;
@@ -496,12 +497,13 @@ internal sealed class EntryMutex : IDisposable
     }
 
     /// <summary>Whether no other endpoint has the file open; it is then this one's to take away. A host that locks whole files has no byte for the question, and
-    /// answers whether nobody holds the mutex and nobody has unsent records: an endpoint that has the file open then finds it taken away at its next hold.</summary>
+    /// answers whether nobody has unsent records and nobody holds the mutex: an endpoint that has the file open then finds it taken away at its next hold. The unsent records are asked about first.
+    /// Of two endpoints that close at one time the second is refused there and holds nothing that would refuse the first one the mutex, so they do not both leave the file.</summary>
     private bool IsTheLast()
     {
         if (!_wholeFile) Free(_file!, UseByte);
-        return Ask(_file!, _wholeFile ? MutexByte : UseByte, exclusive: true, wait: false) == RegionLockResult.Ok
-            && (!_wholeFile || OpenUnsent() && Ask(UnsentFile, UnsentByte, exclusive: true, wait: false) == RegionLockResult.Ok);
+        else if (!OpenUnsent() || Ask(UnsentFile, UnsentByte, exclusive: true, wait: false) != RegionLockResult.Ok) return false;
+        return Ask(_file!, _wholeFile ? MutexByte : UseByte, exclusive: true, wait: false) == RegionLockResult.Ok;
     }
 
     private bool Retire(string path)

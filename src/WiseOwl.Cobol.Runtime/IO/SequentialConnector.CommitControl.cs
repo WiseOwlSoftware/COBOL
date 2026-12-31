@@ -119,7 +119,9 @@ internal sealed partial class SequentialConnector : IJournalData
         {
             if (mode is not FileOpenMode.Output) return;
             journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present, EntryMutex);
-            journal.Capture(FileJournal.CaptureVerb.OpenOutput, HeldStream(FileMode.Open));
+            var held = HeldStream(FileMode.Open);
+            if (!ClaimTheEnd()) throw new IOException($"another program has locked the whole of '{HostPath}', so no other name of the file would show that a transaction has replaced it");
+            journal.Capture(FileJournal.CaptureVerb.OpenOutput, held);
         }
         else if (mode is FileOpenMode.Output || IsOptional && mode is FileOpenMode.Extend or FileOpenMode.IO)
             journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent, EntryMutex);
@@ -221,6 +223,7 @@ internal sealed partial class SequentialConnector : IJournalData
     {
         if (_adoptedKept)
         {
+            if (_begunByOpen is not null && !_openChangedFile) GiveUpTheEnd();   // the transaction that claims it is withdrawn with this OPEN
             (_kept, _adoptedKept) = (true, false);
             return;
         }
@@ -272,6 +275,7 @@ internal sealed partial class SequentialConnector : IJournalData
     private string? JournalAppend(out IDisposable? release)
     {
         release = null;
+        if (ClaimIsOwed) return JournalLockTest(Journal!.Id, EveryHolding, underMutex: false, _claimAgain ??= ClaimAgain);
         bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
         _staysInTheAreas = false;
         if (!CommitControlled)
@@ -327,11 +331,15 @@ internal sealed partial class SequentialConnector : IJournalData
     {
         has = false;
         var shared = (SharedAppendStream)_writer!.BaseStream;
-        using var end = shared.TryHoldTheEnd();
+        using var end = shared.TryHoldTheEnd(out _);
         if (end is not null && TransactionByAnotherName(shared) is { } conflict) return conflict;
         has = TakeUnsent();
         return null;
     }
+
+    /// <summary>Whether a transaction can come to the file by a name whose lock file is not this connector's. The sign of its refusal (<see cref="Host.EntryMutex.AnnounceRefusal"/>) would be in
+    /// that other lock file, and this connector would keep it out for as long as it writes. So nothing stays in the areas of such a file (<see cref="TakeUnsent"/>).</summary>
+    private static bool HasAnotherName(SharedAppendStream shared) => HostFileIdentity.HasAnotherName(shared.Host.SafeFileHandle);
 
     /// <summary>The conflict with a transaction that has the end of the file and that the lock directory did not show (<see cref="EndClaim.Kind.Transaction"/>), asked under the hold of
     /// the end: it has the file by another name, or this connector, which may make no lock file there, looked before it began. Null when there is none.</summary>
@@ -347,7 +355,7 @@ internal sealed partial class SequentialConnector : IJournalData
     private RetryAttempt? AddAtTheEnd(EntryMutex? mutex)
     {
         var shared = (SharedAppendStream)_writer!.BaseStream;
-        if (shared.TryHoldTheEnd() is not { } end) return null;
+        if (shared.TryHoldTheEnd(out _) is not { } end) return null;
         if (TransactionByAnotherName(shared) is { } conflict)
         {
             end.Dispose();
@@ -377,14 +385,21 @@ internal sealed partial class SequentialConnector : IJournalData
     }
 
     /// <summary>Whether what is in the areas may wait there: the connector has the byte and the claim (<see cref="EndClaim.Kind.UnsentRecords"/>), or takes both under the holds it has, and
-    /// no transaction was refused because of them (<see cref="UnsentRest"/>). A record for a device waits without: no transaction could take it back.</summary>
+    /// no transaction was refused because of them (<see cref="UnsentRest"/>). A file with another name begins a rest, so the host is asked about its names once for each filling of the
+    /// areas and once for each rest. A record for a device waits without: no transaction could take it back.</summary>
     private bool TakeUnsent()
     {
         if (_writer!.BaseStream is SharedAppendStream { IsOnADevice: true }) return true;
         if (HasUnsent) return !_entry!.UnsentIsAwaited;
         if (_rest.IsOn || _entry is not { IsHeld: true } entry) return false;
-        if (_writer.BaseStream is SharedAppendStream { HasClaims: true } shared
-            && (!shared.HoldsTheEnd || (_unsentClaim ??= EndClaim.Make(shared.Host.SafeFileHandle, EndClaim.Kind.UnsentRecords)) is null)) return false;
+        var shared = _writer.BaseStream as SharedAppendStream;
+        if (shared is not null && HasAnotherName(shared))
+        {
+            _rest.Begin();
+            return false;
+        }
+        if (shared is { HasClaims: true }
+            && (!shared.HoldsTheEnd || (_unsentClaim ??= EndClaim.Make(shared.Host.SafeFileHandle, EndClaim.Kind.UnsentRecords, out _)) is null)) return false;
         if (!entry.HoldUnsent())
         {
             GiveUpUnsentClaim();
@@ -434,14 +449,14 @@ internal sealed partial class SequentialConnector : IJournalData
     /// connector between two statements: its writer, its endpoint of the entry mutex and its claims are then in the state that a statement left.</summary>
     private readonly Lock _statement = new();
 
-    /// <summary><see cref="SendWaitingRecords"/> on another thread than the run unit's, when a transaction was refused because of the records and the connector executes no
-    /// statement. It waits for nothing: a statement in execution sends the records or finds the sign itself, and a mutex that is held is asked for at the next look.</summary>
+    /// <summary><see cref="SendWaitingRecords"/> on another thread than the run unit's, when a transaction was refused because of the records, or could have been by a name that the file has
+    /// got since (<see cref="HasAnotherName"/>), and the connector executes no statement. It waits for nothing: a statement in execution sends the records or finds the sign itself, and a mutex that is held is asked for at the next look.</summary>
     internal void SendIfAwaited()
     {
         if (!_statement.TryEnter()) return;
         try
         {
-            if (!HasUnsent || !_entry!.FindsUnsentAwaited() || _entry.Hold(exclusive: true, wait: false) != RegionLockResult.Ok) return;
+            if (!HasUnsent || !(_entry!.FindsUnsentAwaited() || _writer?.BaseStream is SharedAppendStream shared && HasAnotherName(shared)) || _entry.Hold(exclusive: true, wait: false) != RegionLockResult.Ok) return;
             try { _writer?.TrySendWholeRecords(); }
             finally { _entry.Release(); }
             GiveUnsentBack();
@@ -504,18 +519,22 @@ internal sealed partial class SequentialConnector : IJournalData
     /// ended before L, so that it stays ended when the transaction is taken back. Beside another writer L is read under the hold of the end of the file: the host may show a part of a write
     /// in progress, and a ROLLBACK would leave that part.
     /// <para>Under the same hold the claims on the end are asked about and this transaction's is made (<see cref="EndClaim"/>). Unsent records of a connector by another name of the file,
-    /// or another run unit's transaction there, are a conflict (§2023:9.1.13.8 GR1). Without one the transaction begins, unless <paramref name="journal"/> stands already.</para></summary>
+    /// or another run unit's transaction there, are a conflict (§2023:9.1.13.8 GR1). Without one the transaction begins, unless <paramref name="journal"/> stands already.</para>
+    /// <para>Another program's lock on the whole file covers the claim too, and is a conflict as well: a transaction without its claim would not be seen by a connector with another
+    /// name of the file, and its ROLLBACK would take that connector's records.</para></summary>
     private RetryAttempt? TakeTheEnd(EntryMutex? mutex, FileJournal? journal)
     {
         long committed;
         var shared = _writer!.BaseStream as SharedAppendStream;
-        using (shared?.HoldTheEnd())
+        var answer = RegionLockResult.Unavailable;   // nobody else can write, or the host has no claims: the file is known by its name alone
+        using (shared?.TryHoldTheEnd(out answer))
         {
-            if (shared is { HoldsTheEnd: true })
+            if (answer == RegionLockResult.Held) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
+            if (answer == RegionLockResult.Ok)
             {
-                if (EndClaim.StandsElsewhere(shared.Host.SafeFileHandle, EndClaim.Kind.UnsentRecords)) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
+                if (EndClaim.StandsElsewhere(shared!.Host.SafeFileHandle, EndClaim.Kind.UnsentRecords)) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
                 if (_transactionClaim is null && TransactionByAnotherName(shared) is { HolderOutsideRunUnit: true } conflict) return conflict;
-                ClaimTheEnd();
+                if (!ClaimTheEnd()) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
             }
             try { journal ??= Transactions.Begin(HostPath, FileJournal.StartState.Present, mutex); }
             catch
@@ -535,19 +554,41 @@ internal sealed partial class SequentialConnector : IJournalData
     /// a CLOSE, until the transaction is over.</summary>
     private EndClaim? _transactionClaim;
 
-    /// <summary>Claim the end of the file for the run unit's transaction, where the host has claims and another writer can be on the file.</summary>
-    private void ClaimTheEnd()
+    /// <summary>Claim the end of the file for the run unit's transaction, where the host has claims and another writer can be on the file. False when another program's lock covers
+    /// the claim.</summary>
+    private bool ClaimTheEnd()
     {
-        if (_transactionClaim is not null || _held is null || !HostFile.AdmitsAnotherWriter(_heldShare) || !HostRegionLocks.HasClaims(_held)) return;
-        _transactionClaim = EndClaim.Make(_held.SafeFileHandle, EndClaim.Kind.Transaction);
+        if (_transactionClaim is not null || !NeedsAClaim) return true;
+        _transactionClaim = EndClaim.Make(_held!.SafeFileHandle, EndClaim.Kind.Transaction, out var answer);
         if (_transactionClaim is not null) Transactions.NoteClaim(this, has: true);
+        return answer != RegionLockResult.Held;
     }
 
-    /// <summary>The handle that <see cref="_held"/> is now claims the end when the run unit's transaction has it already: from an append, or with the whole file, which an OPEN of the
-    /// transaction created or replaced.</summary>
+    private bool NeedsAClaim => _held is not null && HostFile.AdmitsAnotherWriter(_heldShare) && HostRegionLocks.HasClaims(_held);
+
+    /// <summary>The handle that <see cref="_held"/> is now claims the end when the run unit's transaction has it already (<see cref="TheTransactionHasTheEnd"/>). An OPEN whose handle does not
+    /// get the claim leaves it to the next statement that changes the file (<see cref="ClaimIsOwed"/>).</summary>
     private void ClaimWhatTheTransactionHas()
     {
-        if (Journal is { Retired: false } journal && (journal.Replaced || journal.CommittedLength is not null || journal.Start is FileJournal.StartState.Absent)) ClaimTheEnd();
+        _claimIsOwed = TheTransactionHasTheEnd && !ClaimTheEnd();
+    }
+
+    /// <summary>Whether the run unit's transaction has the end of the file: from an append, or with the whole file, which an OPEN of the transaction created or replaced.</summary>
+    private bool TheTransactionHasTheEnd =>
+        Journal is { Retired: false } journal && (journal.Replaced || journal.CommittedLength is not null || journal.Start is FileJournal.StartState.Absent);
+
+    /// <summary>Whether another program's lock kept the claim from the handle that an OPEN took. The statements that change the file ask for it again and are not executed without it: '51',
+    /// and the RETRY phrase applies.</summary>
+    private bool ClaimIsOwed => _claimIsOwed && CommitControlled && TheTransactionHasTheEnd;
+
+    private bool _claimIsOwed;
+
+    private Func<EntryMutex?, RetryAttempt?>? _claimAgain;
+
+    private RetryAttempt? ClaimAgain(EntryMutex? mutex)
+    {
+        _claimIsOwed = !ClaimTheEnd();
+        return _claimIsOwed ? RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked) : null;
     }
 
     /// <summary>The transaction is over, or the handle that claims for it goes.</summary>
@@ -622,6 +663,7 @@ internal sealed partial class SequentialConnector : IJournalData
         bool sharing = HostFile.AdmitsAnotherWriter(HostShare);
         bool HoldsTheRecord(FileJournal.Holding h) => h.HoldsRecord(_readOrdinal, anchor);
         if (!CommitControlled) return sharing ? UncoveredChangeGuard(HoldsTheRecord, out release) : null;
+        if (ClaimIsOwed) return JournalLockTest(Journal!.Id, HoldsTheRecord, underMutex: false, _claimAgain ??= ClaimAgain);
         var journal = Journal;
         if (journal is null)
         {
