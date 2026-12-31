@@ -80,6 +80,11 @@ public readonly partial record struct EditionInfo
     /// compatibility mode relaxes that limit (<see cref="RelaxedRules.MoreThan31Digits"/>), from COBOL-2002 on.</summary>
     public int MaxAcceptedDigits => DigitLimitCanBeRelaxed && Relaxes(RelaxedRules.MoreThan31Digits) ? RelaxedMaxDigits : MaxDigits;
 
+    /// <summary>The one question whether a fixed-point item or literal of <paramref name="digits"/> digits is accepted. A count that is not has been, or is about to
+    /// be, reported as an error by the screen that counts it (<see cref="DigitCapacityFinding"/>), so a later rule leaves the item or literal alone; an accepted
+    /// one, with a warning or without, is asked every rule and has its value.</summary>
+    public bool AcceptsDigits(int digits) => digits <= MaxAcceptedDigits;
+
     /// <summary>Is the limit of <see cref="MaxDigits"/> one a compatibility mode relaxes? The 31 digits are, the 18 of COBOL-85 are not.</summary>
     public bool DigitLimitCanBeRelaxed => Year >= 2002;
 
@@ -171,8 +176,9 @@ public readonly partial record struct EditionInfo
     /// <see cref="Diagnostics.DiagnosticCatalog.DigitCapacityOver31"/> at every edition, 19-31 at COBOL-85 is
     /// <see cref="Diagnostics.DiagnosticCatalog.DigitCapacityOver18Pre2002"/>) and null when the count fits. A PICTURE's digit
     /// positions (<c>EditionContext.CheckDigitCapacity</c>) and a numeric literal's digits (<c>LiteralScreen</c>) are two
-    /// subjects of the one capacity, each wording its own message under the descriptor this returns.</summary>
-    public Diagnostics.DiagnosticDescriptor? DigitCapacityExcess(int digits) =>
+    /// subjects of the one capacity, each wording its own message under the descriptor this returns. The finding is an error or, where a mode relaxes the limit, a
+    /// warning: whether the count is accepted is <see cref="AcceptsDigits"/>'s answer, never this one's.</summary>
+    public Diagnostics.DiagnosticDescriptor? DigitCapacityFinding(int digits) =>
         digits <= MaxDigits ? null
         : digits > 31 ? Diagnostics.DiagnosticCatalog.DigitCapacityOver31
         : Diagnostics.DiagnosticCatalog.DigitCapacityOver18Pre2002;

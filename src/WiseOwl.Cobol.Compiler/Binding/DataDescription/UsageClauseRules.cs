@@ -52,8 +52,8 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     internal void CompXDigits(EntryClauses clauses, EntryUsage usage, PicInfo? pic)
     {
         if (!UsageKeywords.IsCompX(usage.Keyword) || usage.Usage is not Usage.Binary || pic is not { Category: PicCategory.Numeric, IsRecovery: false }) return;
-        int bytes = pic.Digits switch { <= 2 => 1, <= 4 => 2, <= 7 => 3, <= 9 => 4, <= 12 => 5, <= 14 => 6, <= 16 => 7, _ => 8 };
-        if (bytes is 3 or 5 or 6 or 7)
+        int bytes = pic.Digits switch { <= 2 => 1, <= 4 => 2, <= 7 => 3, <= 9 => 4, <= 12 => 5, <= 14 => 6, <= 16 => 7, <= 18 => 8, _ => 16 };
+        if (bytes is not (1 or 2 or 4 or 8))
             Edition.Error(DiagnosticArms.UsageClauseCompatibility.CompXOfOtherSize, clauses.Where, usage.Keyword, clauses.PictureText, bytes);
     }
 

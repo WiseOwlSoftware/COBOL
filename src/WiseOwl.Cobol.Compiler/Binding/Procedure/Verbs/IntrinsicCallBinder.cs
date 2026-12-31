@@ -28,7 +28,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     private readonly LocaleFunctionBinder _locale = new(ctx, arguments, tail);
     private readonly ExceptionFileBinder _exceptionFile = new(ctx, host, tail);
     private readonly ModuleNameBinder _moduleName = new(ctx, host, arguments, tail);
-    private readonly VendorFunctionBinder _vendor = new(ctx, arguments, tail);
+    private readonly VendorFunctionBinder _vendor = new(ctx, host, arguments, tail);
 
     internal NumvalCBinder NumvalC => _numvalC;
 

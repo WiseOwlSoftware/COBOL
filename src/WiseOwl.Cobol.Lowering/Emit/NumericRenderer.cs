@@ -981,7 +981,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The lane is NumericLanes.Combine's answer, and the arms below dispatch on it alone: the one rule the type 6 classifier bounds an
         // intermediate's exactness by, so the screen and this dispatch cannot disagree on where an operation is evaluated, and no arm asks the
         // operands a second time which of them owns the operation (NumericLaneDriftTests holds every operand pairing to it).
-        var lane = NumericLanes.Combine(a.Carrier.Lane, b.Carrier.Lane, _rcv.Real, StandardDecimal);
+        var lane = NumericLanes.Combine(NumericLanes.Beside(b.Carrier.Lane, a.Carrier.Lane, a.Digits), NumericLanes.Beside(a.Carrier.Lane, b.Carrier.Lane, b.Digits),
+            _rcv.Real, StandardDecimal);
         // STANDARD / STANDARD-DECIMAL arithmetic (§2023:8.8.1.5): every operation of an arithmetic expression
         // evaluates in SDIDI form (decimal128 semantics), rounded per-op to 34 significant digits with the
         // INTERMEDIATE ROUNDING mode (§2023:11.9.11) and range-checked at the decimal128 bounds (§2023:8.8.1.5.2 GR2);
@@ -1035,8 +1036,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // nested product (Settle: rounded once at the resultant, compared exactly, lowered by round-to-odd otherwise). A NESTED
             // quotient over one is the truncated quotient at the working scale, the one rule of every native lane (Divide), on the
             // same carrier; a final-transfer quotient is the exact quotient of the exact values rounded once to 34 digits by round-to-odd
-            // (ExactFinalQuotient). A scaled Int128 operand beside an SDIDI one keeps the SDIDI lane: its digit bound is within the lane's
-            // exact 38-digit operand and the 34-digit result is DOC-A.1-82's published lane determination.
+            // (ExactFinalQuotient). An Int128 operand that may have more digits than the SDIDI keeps is such an operand too (NumericLanes.Beside); one
+            // within the 34 keeps the SDIDI lane, DOC-A.1-82's published lane determination.
             case NumericLane.Exact when a.Carrier is ExactCarrier || b.Carrier is ExactCarrier || a.Carrier is SdidiCarrier || b.Carrier is SdidiCarrier:
                 return op != "/" ? ExactBinary(op, a, b)
                     : NestedQuotient ? ExactQuotient(a, b) : ExactFinalQuotient(a, b, ctx.CurrentOptions.IntermediateRounding);

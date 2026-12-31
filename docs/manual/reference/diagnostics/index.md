@@ -659,6 +659,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2998](cobol2998/) | error | An entry of the data division has no level-number. |
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
 | [COBOL3147](cobol3147/) | warning | A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the… |
+| [COBOL3150](cobol3150/) | warning | An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under… |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an… |

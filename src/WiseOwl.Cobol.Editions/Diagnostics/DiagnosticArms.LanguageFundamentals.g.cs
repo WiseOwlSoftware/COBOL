@@ -2264,6 +2264,18 @@ public static partial class DiagnosticArms
             new ArmCitation("§2002:13.9.3 GR1", "§2023:13.10.4 GR1", "§2002:13.9.3 GR1", "§2014:13.10.3 GR1"));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ArithmeticKeepsFewerDigits"/>.</summary>
+    public static class ArithmeticKeepsFewerDigits
+    {
+        public static readonly DiagnosticArm OperandHasMoreDigitsThanStandardDecimal = new(DiagnosticCatalog.ArithmeticKeepsFewerDigits,
+            "'{0}' has {1} digits, and an arithmetic operation under ARITHMETIC IS STANDARD-DECIMAL keeps 34 significant digits: a value with more is rounded to them (ISO {cite0})",
+            new ArmCitation(null, "§2023:8.8.1.5.2 GR1", null, "§2014:8.8.1.5.1 GR1"));
+
+        public static readonly DiagnosticArm OperandHasMoreDigitsThanStandard = new(DiagnosticCatalog.ArithmeticKeepsFewerDigits,
+            "'{0}' has {1} digits, and an arithmetic operation under ARITHMETIC IS STANDARD keeps 32 significant digits, and 31 where the result is stored without ROUNDED or compared: a value with more loses the others (ISO {cite0})",
+            new ArmCitation("§2002:8.8.1.3.1.3", "§2014:8.8.1.3.1.3", "§2002:8.8.1.3.1.3", "§2014:8.8.1.3.1.3"));
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ConditionNameReferenceModified"/>.</summary>
     public static class ConditionNameReferenceModified
     {

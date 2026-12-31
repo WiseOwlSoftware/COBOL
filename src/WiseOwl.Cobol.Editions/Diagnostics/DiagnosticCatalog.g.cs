@@ -858,6 +858,7 @@ public static partial class DiagnosticCatalog
         MissingLevelNumber,
         RelationOperandsAllLiteral,
         RelaxedSourceForm,
+        ArithmeticKeepsFewerDigits,
         ConditionNameReferenceModified,
         ClassConditionSubjectNotIdentifier,
         ParagraphInteriorPeriod,

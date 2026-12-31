@@ -118,7 +118,7 @@ public closed class CompileTimeArithmetic
         private const CobolRounding Rounding = CobolRounding.NearestAwayFromZero;
 
         public override string RangeDescription =>
-            "the standard-arithmetic range (zero, or magnitude 10^-999 through 10^1000 - 10^968 — ISO §2014:8.8.1.3.1.1, "
+            "the standard-arithmetic range (34 significant digits; zero, or magnitude 10^-999 through 10^1000 - 10^968 — ISO §2014:8.8.1.3.1.1, "
             + "prescribed for compile-time arithmetic by §2014:7.3.5.1 SR1c)";
 
         public override CobolDec? Enter(CobolDec value) => InRange(() => CobolDec.FromParsed(value.Sig, value.Exp, Rounding));
