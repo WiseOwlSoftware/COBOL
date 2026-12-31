@@ -81,11 +81,15 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Every counted operation, in order: its kind and its file's name.</summary>
     internal List<string> Log { get; } = [];
 
+    /// <summary>As <see cref="BeforeOperation"/>, for a test that has the medium before it has what is to be asked.</summary>
+    internal Action<string>? WhenOperated { get; set; }
+
     /// <summary>Count one operation on <paramref name="path"/>, and fire the fault when it is the target.</summary>
     internal void Operation(string kind, string path)
     {
         if (_dead) throw new Death();
         BeforeOperation?.Invoke($"{kind} {Path.GetFileName(path)}");
+        WhenOperated?.Invoke($"{kind} {Path.GetFileName(path)}");
         _operations++;
         Log.Add($"{kind} {Path.GetFileName(path)}");
         if (Fired || _operations != _target) return;
