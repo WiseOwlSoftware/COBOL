@@ -314,7 +314,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (k.TransactionStore is { } store && seen.Add(store) && k.AdoptRestored(through) != StoreStatus.Ok) return false;
         }
         foreach (var (_, kept) in _retired)
-            if (OnPhysicalFile(kept.HostPath, path) && seen.Add(kept.Store) && kept.AdoptRestored(through) != StoreStatus.Ok) return false;
+            if (OnPhysicalFile(kept.HostPath, path) && seen.Add(kept.Store) && kept.AdoptRestored(through, Medium) != StoreStatus.Ok) return false;
         return seen.Count > 0 || covered is null || covered.AdoptRestored(through) == StoreStatus.Ok;
     }
 

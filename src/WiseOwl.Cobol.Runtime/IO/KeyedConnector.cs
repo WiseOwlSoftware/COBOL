@@ -398,10 +398,10 @@ internal abstract class KeyedConnector : FileConnector
     /// made for that alone, which no table holds.</summary>
     internal StoreStatus AdoptRestored(FileStream through)
     {
-        if (_storeHandle is null && _kept is { } kept) return kept.AdoptRestored(through);
+        if (_storeHandle is null && _kept is { } kept) return kept.AdoptRestored(through, Medium);
         var store = _attached ? AttachedStore : NewStore();
         return store.AdoptRestored(through.SafeFileHandle, _storeHandle is { } own && ReferenceEquals(own.Stream, through) ? own.Regions : null, HostPath,
-            Restoring, HoldingsOrder);
+            Restoring, HoldingsOrder, Medium);
     }
 
     /// <inheritdoc/>
@@ -589,7 +589,7 @@ internal abstract class KeyedConnector : FileConnector
             if (store.OpenedAnOlderState) LostRecords.ReportOlderState(HostPath);
             // The dead-owner step of a writable OPEN runs after the adoption and its fence. It
             // never touches this run unit's own transaction.
-            if (StoreHandleWritable && (status = store.RollBackDeadOwners(_storeHandle!.Regions, Restoring)) != StoreStatus.Ok)
+            if (StoreHandleWritable && (status = store.RollBackDeadOwners(_storeHandle!.Regions, Restoring, Medium)) != StoreStatus.Ok)
                 return status;
             // The run unit's open transaction keeps its liveness byte through this handle from here: the kept one's moves,
             // or one given back with it is taken again, inside this mutex hold, so no other run unit's probe ever finds it
@@ -651,7 +651,7 @@ internal abstract class KeyedConnector : FileConnector
         ReleaseKept();
         AttachCreated(created);
         _attached = true;
-        return Failed(InStoreMutex(() => StoreHandleWritable ? created.RollBackDeadOwners(_storeHandle!.Regions, Restoring) : StoreStatus.Ok));
+        return Failed(InStoreMutex(() => StoreHandleWritable ? created.RollBackDeadOwners(_storeHandle!.Regions, Restoring, Medium) : StoreStatus.Ok));
     }
 
     /// <summary>This connector's input-output areas in store pages: the page cache's floor (§2023:12.4.5.14.3 GR1) - the one place the keyed
@@ -1049,7 +1049,7 @@ internal abstract class KeyedConnector : FileConnector
                     // reader is refused as by any holding, '51' (§2023:9.1.16's implementor-specified circumstance, DOC-A.1-152) and
                     // the RETRY phrase's wait lets go of the mutex; the attempt after it re-enters and settles.
                     if (!file.Writable) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
-                    if (store.SettleDeadOwner(owner, Restoring) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
+                    if (store.SettleDeadOwner(owner, Restoring, Medium) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
                     rolledBack = true;
                 }
             return RetryAttempt.InRunUnit(FileStatusCode.Success);
@@ -1206,7 +1206,7 @@ internal abstract class KeyedConnector : FileConnector
             // every transaction whose owner's liveness byte is free before the statement proceeds.
             else if (exclusive)
             {
-                if (store.RollBackDeadOwners(regions, Restoring) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
+                if (store.RollBackDeadOwners(regions, Restoring, Medium) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
             }
             // A reader's entry owes the same step (§2023:9.1.18.5), and cannot take it through its own handle: the
             // statement enters under the shared mutex through a read-only handle. It finds a dead owner (a read: nothing is read
@@ -1335,5 +1335,5 @@ internal abstract class KeyedConnector : FileConnector
     /// holdings order and trees (<see cref="Restoring"/>). Throws what an OPEN's host open throws, for the caller's status.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
     private void SettleDeadOwnersBeside() =>
-        DeadOwnerSettle.Settle(HostPath, NewStore, AreaPages, DeclaredAttributes, HoldingsOrder, Restoring);
+        DeadOwnerSettle.Settle(HostPath, NewStore, AreaPages, DeclaredAttributes, HoldingsOrder, Restoring, Medium);
 }

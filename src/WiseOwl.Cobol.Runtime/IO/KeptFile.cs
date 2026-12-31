@@ -34,9 +34,9 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
     /// (<see cref="KeyedStore.AdoptRestored"/>) through <paramref name="through"/>, the handle the journal restored it through:
     /// the kept one, or (a DELETE FILE gave that back to remove the file) one opened for the restore.</summary>
-    internal StoreStatus AdoptRestored(FileStream through) =>
+    internal StoreStatus AdoptRestored(FileStream through, IHostMedium host) =>
         Store.AdoptRestored(through.SafeFileHandle, ReferenceEquals(Handle?.Stream, through) ? Handle!.Regions : null, HostPath,
-            Restoring, HoldingsOrder);
+            Restoring, HoldingsOrder, host);
 
     /// <summary>The kept handle's stream when it is writable: the handle a capture's ROLLBACK restores the file through.</summary>
     internal FileStream? WritableStream => Handle?.Stream is { CanWrite: true } stream ? stream : null;

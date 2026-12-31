@@ -140,31 +140,39 @@ internal sealed class DecideFile : IDisposable
 
     // ── A dead run unit's COMMIT ──────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Take over the decide file at <paramref name="path"/>, whose run unit is dead or dying. Null while another process holds it past a bounded wait (<paramref name="isPatient"/>) or
-    /// when it is not whole. Throws what the host answers for a file that is not there or may not be read.</summary>
-    private static DecideFile? Take(IHostMedium medium, string path, bool isPatient, out DecideFileContent? content)
+    /// <summary>Take over the decide file at <paramref name="path"/>, whose run unit is dead or dying: null when another process holds it past a bounded wait
+    /// (<paramref name="isPatient"/>), when this process may not write it, or when it is not whole (<paramref name="isWhole"/> false: it was never finished, so nothing names it). Throws
+    /// <see cref="IOException"/> when the host does not give it, or it is another version's.</summary>
+    private static DecideFile? Take(IHostMedium medium, string path, bool isPatient, out DecideFileContent? content, out bool isWhole)
     {
-        content = null;
+        (content, isWhole) = (null, true);
         FileStream? file = null;
         for (int attempt = 0; file is null; attempt++)
         {
-            if (attempt > 0 && (!isPatient || attempt >= SidecarLockFiles.PublishAttempts)) return null;
             SidecarLockFiles.PauseBeforeRetry(attempt);
-            file = medium.TakeTransactionLog(path);
+            var state = medium.TakeTransactionLog(path, out file);
+            if (state is HostFile.LockFileState.Dead) break;
+            if (state is not HostFile.LockFileState.Live) throw new IOException($"'{path}' is not to be had: {state}");
+            if (!isPatient || attempt >= SidecarLockFiles.PublishAttempts) return null;
         }
         DecideFile? taken = null;
         try
         {
+            if (!file!.CanWrite) return null;
             var read = new Reader();
             var (end, check) = ChainedUnits.Read(file, 0, 0, read.Take);
-            if (read.IsUnknown) throw new IOException($"'{path}' is not a file this runtime can read");
-            if (read.Files is not { } files) return null;
+            if (read.IsUnknown) throw new IOException($"'{path}' is another version's");
+            if (read.Files is not { } files)
+            {
+                isWhole = false;
+                return null;
+            }
             content = new(files.Id, files.Participants, read.IsDecided, read.Settled);
             taken = new(medium, path, file, files.Id, files.Participants) { _end = end, _check = check };
             taken._settled.UnionWith(read.Settled);
             return taken;
         }
-        finally { if (taken is null) file.Dispose(); }
+        finally { if (taken is null) file!.Dispose(); }
     }
 
     /// <summary>What <paramref name="commit"/>'s decide file says. The caller knows the COMMIT's run unit to be dead. An answer that cannot be had is told on standard error, once for each
@@ -173,7 +181,7 @@ internal sealed class DecideFile : IDisposable
     {
         try
         {
-            using var file = Take(medium, commit.DecidePath, isPatient: true, out var content);
+            using var file = Take(medium, commit.DecidePath, isPatient: true, out var content, out _);
             if (content is not null && content.Id.Value == commit.Id)
             {
                 if (content.IsDecided) file!._file.Flush(flushToDisk: true);
@@ -187,12 +195,12 @@ internal sealed class DecideFile : IDisposable
 
     /// <summary>The file that names <paramref name="commit"/> needs its decision no more, and the medium holds it so: note it, and remove the decide file with the last note. One that cannot be
     /// had is left to the entry step of the file it lies beside (<see cref="Sweep"/>).</summary>
-    internal static void Settled(IHostMedium medium, PreparedCommit commit)
+    internal static void NoteSettled(IHostMedium medium, PreparedCommit commit)
     {
         try
         {
-            using var file = Take(medium, commit.DecidePath, isPatient: true, out _);
-            if (file is null) return;
+            using var file = Take(medium, commit.DecidePath, isPatient: true, out var content, out _);
+            if (file is null || content!.Id.Value != commit.Id) return;
             file.NoteSettled(commit.Index);
             if (file.IsDone) file.Remove();
         }
@@ -200,19 +208,15 @@ internal sealed class DecideFile : IDisposable
     }
 
     /// <summary>The decide file at <paramref name="path"/>, found by the entry step of the file it lies beside: when its run unit is dead, note every file that turns out to need it no more though
-    /// nobody noted it, and remove it when all do. <paramref name="mayNeed"/> asks about one file and answers true when it cannot tell.</summary>
+    /// nobody noted it, and remove it when all do. One that was never whole is removed: nothing names it. <paramref name="mayNeed"/> asks about one file and answers true when it cannot
+    /// tell.</summary>
     internal static void Sweep(IHostMedium medium, string path, Func<CommitParticipant, TransactionId, bool> mayNeed)
     {
         try
         {
-            using var file = Take(medium, path, isPatient: false, out var content);
-            if (file is null)
-            {
-                // Held, or never made whole. Only the second can be removed, and then nothing names it.
-                using var mine = medium.TakeTransactionLog(path);
-                if (mine is not null) medium.RetireName(path);
-                return;
-            }
+            using var file = Take(medium, path, isPatient: false, out var content, out bool isWhole);
+            if (!isWhole) medium.RetireName(path);
+            if (file is null) return;
             for (int i = 0; i < content!.Participants.Count; i++)
                 if (!content.Settled.Contains(i) && !mayNeed(content.Participants[i], content.Id)) file.NoteSettled(i);
             if (file.IsDone) file.Remove();

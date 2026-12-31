@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// ('51', DOC-A.1-152); and 2.2.1.10's three regions of a COMMIT — decided by its slot write, answered by the sync after it.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
-public sealed class TransactionFaultMatrixTests
+public sealed partial class TransactionFaultMatrixTests
 {
     public static TheoryData<FileOrg> Orgs() => [.. KeyedOrgs];
 
@@ -38,7 +38,13 @@ public sealed class TransactionFaultMatrixTests
     /// <summary>One run unit: a registry with connector <c>F</c> (and <c>G</c> for a second physical file) and its seams.</summary>
     private sealed class Unit(FileOrg org)
     {
-        public FileRegistry Reg { get; } = new();
+        public FileRegistry Reg => field ??= new() { Medium = new FaultHostMedium { BeforeOperation = _ => ThrowIfDead() } };
+
+        /// <summary>A run unit that died at a page write writes no other file either.</summary>
+        private void ThrowIfDead()
+        {
+            if (Media.Any(medium => medium.Dead)) throw new IOException("the run unit is dead");
+        }
 
         /// <summary>The run unit's handle onto each physical file it opened, through which it dies.</summary>
         public List<DyingPageMedium> Media { get; } = [];

@@ -319,7 +319,7 @@ internal closed class KeyedStore
     /// OPEN's dead-owner step reads it). <paramref name="through"/> is attached for the adoption alone when no connector of the
     /// run unit holds the file (a DELETE FILE removed it), and <paramref name="prober"/> is then made over it.</summary>
     internal StoreStatus AdoptRestored(SafeFileHandle through, RegionLocks? prober, string hostPath, RestoringTreesFactory restoring,
-        IKeyOrder holdingsOrder)
+        IKeyOrder holdingsOrder, IHostMedium host)
     {
         bool attachedHere = !_handles.Holds(through);
         if (attachedHere) _handles.Attach(through, writable: true);
@@ -335,7 +335,7 @@ internal closed class KeyedStore
                 var status = PagedFile.Open(_medium, writable: true, _coherent, holdingsOrder, out var adopted, _cachePages);
                 if (status != StoreStatus.Ok) return status;
                 File = adopted;
-                return RollBackDeadOwners(probing, restoring);
+                return RollBackDeadOwners(probing, restoring, host);
             });
         }
         finally
@@ -429,19 +429,22 @@ internal closed class KeyedStore
     /// files that was decided (§2023:9.1.18.3: the changes <i>"will remain in that state even in the event of subsequent abnormal
     /// termination"</i>); then commit it. Where the
     /// decide file cannot be read, nobody here can know, and the transaction stays as it is: '30', and standard error
-    /// says why (<see cref="Sharing.DecideFile.Look"/>). The caller's entry ran.</summary>
-    internal StoreStatus SettleDeadOwner(ulong id, RestoringTreesFactory restoring)
+    /// says why (<see cref="Sharing.DecideFile.Look"/>). A prepared transaction's end is promoted, because the file that decides it may be
+    /// removed then: the committed slot must not need it any more. The caller's entry ran.</summary>
+    internal StoreStatus SettleDeadOwner(ulong id, RestoringTreesFactory restoring, IHostMedium host)
     {
         var file = File ?? throw new InvalidOperationException("a keyed store with no file settles nothing");
         var status = file.PreparedFor(id, out var commit);
         if (status != StoreStatus.Ok) return status;
         if (commit is null) return RollBack(id, restoring);
-        return Sharing.DecideFile.Look(commit) switch
+        status = Sharing.DecideFile.Look(host, commit) switch
         {
             CommitDecision.Committed => file.CommitDecided(id),
-            CommitDecision.NotCommitted => RollBack(id, restoring),
+            CommitDecision.NotCommitted => RollBack(id, restoring) == StoreStatus.Ok ? file.Promote() : StoreStatus.PermanentError,
             _ => StoreStatus.PermanentError,
         };
+        if (status == StoreStatus.Ok) Sharing.DecideFile.NoteSettled(host, commit);
+        return status;
     }
 
     /// <summary>The dead-owner step (§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since
@@ -451,14 +454,14 @@ internal closed class KeyedStore
     /// page 2's transactions root is not empty, every transaction of another run unit whose liveness byte is free is
     /// settled (<see cref="SettleDeadOwner"/>) before the entering statement proceeds; one whose byte is held is left exactly as it stands.
     /// So is a COMMIT of this run unit that was decided and not carried out (<see cref="CommitOwed"/>): it is tried again first.</summary>
-    internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoringTreesFactory restoring)
+    internal StoreStatus RollBackDeadOwners(RegionLocks prober, RestoringTreesFactory restoring, IHostMedium host)
     {
         if (File is not { Writable: true } file || file.Meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
         if (CommitOwed && CommitDecided(file.HoldingsOrder) != StoreStatus.Ok) return StoreStatus.PermanentError;
         var status = TransactionIds(file, out var ids);
         if (status != StoreStatus.Ok) return status;
         foreach (ulong id in ids)
-            if (id != Transaction && MayRollBack(prober, id) && (status = SettleDeadOwner(id, restoring)) != StoreStatus.Ok)
+            if (id != Transaction && MayRollBack(prober, id) && (status = SettleDeadOwner(id, restoring, host)) != StoreStatus.Ok)
                 return status;
         return StoreStatus.Ok;
     }
