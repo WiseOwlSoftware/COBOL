@@ -92,14 +92,18 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Ok(u.Read(out _));
         KilledAfterARewriteOfRecordOne(f);
         Ok(u.Rewrite("U3"));
-        Assert.Equal("C1U2U3C4", Content(f));
+        string inTheFile = covered ? "C1C2C3C4" : "C1U2U3C4";   // what waits for this run unit's own COMMIT is not in it
+        Assert.Equal(inTheFile, Content(f));
         KilledAfterARewriteOfRecordOne(f);
         Ok(u.Read(out string image));
         Assert.Equal("C4", image);
-        Assert.Equal("C1U2U3C4", Content(f));
+        Assert.Equal(inTheFile, Content(f));
         Ok(u.Close());
         if (covered) OkCommit(u);
         Assert.Equal("C1U2U3C4", Content(f));
+        var next = new Unit(f, covered: false);   // whoever comes next removes the killed run units' logs
+        Ok(next.Open(FileOpenMode.Input));
+        Ok(next.Close());
         AssertNoLitter(f);
     });
 
