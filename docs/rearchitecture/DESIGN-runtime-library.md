@@ -1210,19 +1210,21 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   case, `BTreeCrashTests`). The LEDGER is a RESIDENT instance (every node in memory, read whole at each
   adoption, R6 step 3 needing all of it anyway); every other tree reads the pages a walk needs.
 - **The tree's types.** `BTree` is the edit engine both arrangements share (the path copy, split, rebalance,
-  root, flush and discard, `TryGet` and the cursor entry points); what differs is only the reference a flush leaves to a
-  written node (`BTree.Retained`): `PagedTree` keeps the page alone and adopts a root (`PagedTree.Adopt`), `ResidentTree`
-  keeps the node too and lists its own pages and entries and forks (`ResidentTree.Pages`, `Entries`, `Fork`), so no operation
-  of one arrangement can be called on the other. The page codec is `BTreeNodeCodec` (the INTERNAL and LEAF bodies of 2.2.1.4
-  and the entry sizes the split arithmetic reads), the node shapes `BTreeNode`, `BTreeSlot` and `BTreeChild`, a leaf's value
-  inline or as an overflow chain `ValueStore`, the binary search and its probes `KeySearch`, and the cursor `BTreeCursor`,
+  root, flush and discard, `TryGet` and the cursor entry points); what differs is only whether a flush leaves the written node
+  in memory (`BTree.KeepsNodes`): `PagedTree` keeps the page alone and adopts a root (`PagedTree.Adopt`), `ResidentTree`
+  keeps the node too and lists its own pages and leaves and forks (`ResidentTree.Pages`, `Leaves`, `Fork`), so no operation
+  of one arrangement can be called on the other. **A node is its page** (`BTreeNode`): the INTERNAL and LEAF bodies of 2.2.1.4 as they
+  lie on the medium, with the offset of each entry beside them. An edit moves the bytes of the entries behind it, a copy is one copy of the
+  page and of the offsets, and a flush hands over the page itself, so what a statement costs in memory follows the pages it changes and not
+  the entries they hold. `BTreeSlot` and `BTreeChild` are views of one entry; a leaf's value
+  inline or as an overflow chain is `ValueStore`, the binary search and its probes `KeySearch`, and the cursor `BTreeCursor`,
   which reads the tree through its internal view (`ViewRoot`, `Order`, `Version`, `Load`, `ValueOf`) and no private field.
 - **A cached tree page keeps its decoded node.** A walk asks the store for a NODE (`PagedFile.ReadNode`), not for
-  bytes: the first read of a page through its stamp decodes it once (`BTreeNodeCodec.Decode`) into the page cache's entry beside
+  bytes: the first read of a page through its stamp decodes it once (`BTreeNode.Decode`, which finds the entries) into the page cache's entry beside
   the verified bytes (`CachedPage.Node`), and every later read through the same stamp is served that node, so a warm TryGet or
   cursor step allocates no page buffer and decodes no entry (`BTreeShapeTests`' warm-read witness). This is sound because a node
-  that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load sets its
-  in-memory children on a copy. The node is the page's at its generation and leaves with its bytes — replaced when the store
+  that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load gives its
+  in-memory children to another node over the same page (`BTreeNode.WithChildren`). The node is the page's at its generation and leaves with its bytes — replaced when the store
   writes the page again, evicted with it, dropped with the cache at an adoption (2.2.1.7) — and the key and value arrays a read
   returns are copies of the node's (`BTree.TryGet`, `BTreeCursor.Key`, `BTreeCursor.ReadValue`), so nothing a caller does to one
   reaches the cached node.
@@ -1286,7 +1288,9 @@ under the rule (R1, R2, R3, R5, R6 and 2.2.1.7).
   state: `fresh` (referenced by the work tree), `released` (allocated since, referenced by no tree now; reusable by any statement
   later than the one that released it), `freed` (a committed page released since; quarantined, R4).** The ledger is a small
   B+ tree of the same engine whose root pointer is in the work meta; it is path-copied by the statement that changes it, like
-  every tree, so the work meta and the ledger always agree. The ledger does not list its own pages: they are verified through
+  every tree, so the work meta and the ledger always agree. In memory the tree is the list too: a statement holds what it changes beside the
+  tree until it writes the ledger (`LedgerChanges`), and the `released` pages in order (`PageList`), and never copies the list
+  (`KeyedStoreStatementCostTests`). The ledger does not list its own pages: they are verified through
   their stamped pointers (R3) when the ledger is walked. The pages of the ledger a statement SUPERSEDES — the previous
   statement's ledger, allocated since the base — are `released` in the new one, and a `released` page the statement reuses
   for its own ledger leaves the list (without the removal the ledger would list its own page as
@@ -1479,7 +1483,8 @@ under the rule (R1, R2, R3, R5, R6 and 2.2.1.7).
   generation it read). **A connector whose sharing mode admits ANY other run unit's connector — every mode but `SHARING WITH NO
   OTHER`** (`HostFile.AdmitsAnotherRunUnit`; the keyed connector's `StoreHandle.Coherent` is derived from it, 2.2.1.13) — runs
   every record statement, and its OPEN's adoption rule (R6), inside the store mutex (`HostRegionLocks.StoreMutexByte`,
-  exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read; a page 2
+  exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read, decoded only when its
+  bytes are not those this store last read or wrote there (`PageIo.TryReadWork`); a page 2
   that does not validate under a live store is answered '30' by a writer, which cannot know what another run unit
   completed, and leaves a reader on the tree it holds, since nothing it can follow moved. The READER is the entry, not
   the store: an INPUT connector's statement entering the writable store its run unit's I-O sibling opened holds the mutex
@@ -2479,7 +2484,7 @@ every connector's areas.
 `KeySegment`); it uses the host
 adapter `IO/Host/` and no type of `IO/` itself — with the simulator and its cases (the crash
 matrix) under `tests/WiseOwl.Cobol.Tests.Unit/Store/`. The B+ tree over it:
-`BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNodeCodec`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
+`BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNode`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
 set the FREE tree, and its model, shape and crash cases beside the page layer's. The two organizations: `RelativeConnector`
 over `RelativeStore` and `IndexedConnector` over `IndexedStore`, both stores in `IO/KeyedStore.cs` over the
 engine handle `KeyedStore`, with `KeyedStore.Change` the one multi-tree statement and
