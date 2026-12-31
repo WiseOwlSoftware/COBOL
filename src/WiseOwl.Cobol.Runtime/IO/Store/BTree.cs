@@ -26,9 +26,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// (<see cref="OverflowChain"/>), so any two entries fit one page and a split yields two pages. A node splits when
 /// it passes a page body and is merged with, or borrows from, a sibling when it falls below a quarter of one.</para>
 /// <para><b>Two arrangements, one engine.</b> This type is the edit engine both share; what differs is whether
-/// a flushed node stays in memory (<see cref="Retained"/>). A <see cref="PagedTree"/> reads the nodes a walk needs and keeps
+/// a flushed node stays in memory (<see cref="KeepsNodes"/>). A <see cref="PagedTree"/> reads the nodes a walk needs and keeps
 /// none past a flush; a <see cref="ResidentTree"/> holds every node in memory: the ledger, read whole at every adoption
-/// anyway. The page codec is <see cref="BTreeNodeCodec"/>, the values and their overflow chains <see cref="ValueStore"/>, and
+/// anyway. The page's layout is <see cref="BTreeNode"/>'s, the values and their overflow chains <see cref="ValueStore"/>, and
 /// a walk in key order <see cref="BTreeCursor"/>.</para></summary>
 internal abstract class BTree
 {
@@ -67,9 +67,11 @@ internal abstract class BTree
         _root = _flushed = root;
     }
 
-    /// <summary>The one difference of the two arrangements: the reference the tree keeps to a node the flush wrote (and to
-    /// its root after a flush), the page alone (<see cref="PagedTree"/>), or the page and the node (<see cref="ResidentTree"/>).</summary>
-    private protected abstract BTreeChild Retained(BTreeChild flushed);
+    /// <summary>The one difference of the two arrangements: whether the tree keeps a node the flush wrote in memory beside its page
+    /// (<see cref="ResidentTree"/>), or the page alone (<see cref="PagedTree"/>).</summary>
+    private protected abstract bool KeepsNodes { get; }
+
+    private BTreeChild Retained(BTreeChild flushed) => KeepsNodes ? flushed : flushed with { Node = null };
 
     /// <summary>The file the tree's pages are read from.</summary>
     private protected PagedFile File => _file;
@@ -147,9 +149,9 @@ internal abstract class BTree
             if (_root.IsEmpty) return StoreStatus.Ok;
             var path = PathTo(key, out bool found);
             if (!found) return StoreStatus.Ok;
-            var (leaf, at) = path[^1];
-            if (withKey) storedKey = [.. leaf.Keys[at]];
-            value = _values.Read(leaf.Slots[at]);
+            var (leaf, at, _) = path.Last;
+            if (withKey) storedKey = leaf.Key(at).ToArray();
+            value = _values.Read(leaf.Slot(at));
             return StoreStatus.Ok;
         }
         catch (TornPage)
@@ -198,7 +200,11 @@ internal abstract class BTree
         Change(key, value, ChangeKind.Insert, out inserted);
 
     /// <summary>Insert or replace <paramref name="key"/> → <paramref name="value"/>.</summary>
-    public StoreStatus Put(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value) => Change(key, value, ChangeKind.Put, out _);
+    public StoreStatus Put(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value) => Put(key, value, out _);
+
+    /// <summary><see cref="Put(ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>, saying in <paramref name="isNew"/> whether the key was absent.</summary>
+    private protected StoreStatus Put(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value, out bool isNew) =>
+        Change(key, value, ChangeKind.Put, out _, out isNew);
 
     /// <summary>Replace the value of a present <paramref name="key"/> (<paramref name="replaced"/> false when absent).</summary>
     public StoreStatus Replace(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value, out bool replaced) =>
@@ -207,58 +213,51 @@ internal abstract class BTree
     /// <summary>Delete <paramref name="key"/> (<paramref name="deleted"/> false when absent).</summary>
     public StoreStatus Delete(ReadOnlySpan<byte> key, out bool deleted) => Change(key, [], ChangeKind.Delete, out deleted);
 
-    private StoreStatus Change(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value, ChangeKind kind, out bool done)
+    private StoreStatus Change(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value, ChangeKind kind, out bool done) =>
+        Change(key, value, kind, out done, out _);
+
+    private StoreStatus Change(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value, ChangeKind kind, out bool done, out bool isNew)
     {
-        done = false;
+        done = isNew = false;
         if (key.Length > MaxKeyBytes)
             throw new ArgumentException($"a key holds at most {MaxKeyBytes} bytes, not {key.Length}; the OPEN refuses the declaration first", nameof(key));
-        var slot = kind == ChangeKind.Delete ? default : ValueStore.Make(key, value);
         try
         {
             if (_root.IsEmpty)
             {
                 if (kind is ChangeKind.Replace or ChangeKind.Delete) return StoreStatus.Ok;
                 var first = new BTreeNode(leaf: true) { Marks = _order.MarksOf(key) };
-                first.Keys.Add(key.ToArray());
-                first.Slots.Add(slot);
+                first.InsertEntry(0, key, value);
                 _root = new BTreeChild(PagePointer.None, first);
                 _version++;
-                done = true;
+                done = isNew = true;
                 return StoreStatus.Ok;
             }
             var path = PathTo(key, out bool found);
             if (found ? kind == ChangeKind.Insert : kind is ChangeKind.Replace or ChangeKind.Delete) return StoreStatus.Ok;
-            var (original, at) = path[^1];
+            var (original, at, _) = path.Last;
             // The marks are the root's; a new key raises them, and nothing lowers them (TreeMarks).
             var marks = found || kind == ChangeKind.Delete ? path[0].Node.Marks : path[0].Node.Marks.Max(_order.MarksOf(key));
-            if (found) _values.Supersede(original.Slots[at], _superseded);
-            var before = path.ConvertAll(p => p.Node.Bytes);
+            if (found) _values.Supersede(original.Slot(at), _superseded);
             // An append (a new key above every key of the tree) splits off only what it added, so a sequential load
             // fills its pages (Berkeley DB's rule for a split at the right edge).
-            bool append = !found && at == original.Keys.Count
-                && path.Take(path.Count - 1).All(p => p.Index == p.Node.Children.Count - 1);
+            bool append = !found && at == original.Count;
+            for (int level = 0; append && level < path.Count - 1; level++) append = path[level].Index == path[level].Node.Count;
             _version++;
             var leaf = Own(original);
-            if (kind == ChangeKind.Delete)
-            {
-                leaf.Keys.RemoveAt(at);
-                leaf.Slots.RemoveAt(at);
-            }
-            else if (found) leaf.Slots[at] = slot;
-            else
-            {
-                leaf.Keys.Insert(at, key.ToArray());
-                leaf.Slots.Insert(at, slot);
-            }
-            Rebuild(path, leaf, before, append);
+            if (kind == ChangeKind.Delete) leaf.RemoveEntry(at);
+            else if (found) leaf.ReplaceValue(at, key, value);
+            else leaf.InsertEntry(at, key, value);
+            Rebuild(path, leaf, append);
             StampRoot(marks);
             done = true;
+            isNew = !found;
             return StoreStatus.Ok;
         }
         catch (TornPage)
         {
             Discard();
-            done = false;
+            done = isNew = false;
             return StoreStatus.PermanentError;
         }
     }
@@ -291,9 +290,9 @@ internal abstract class BTree
         var node = Load(c);
         if (!c.Pointer.IsNone) _superseded.Add(c.Pointer);
         if (node.IsLeaf)
-            foreach (var slot in node.Slots) _values.Supersede(slot, _superseded);
+            for (int i = 0; i < node.Count; i++) _values.Supersede(node.Slot(i), _superseded);
         else
-            foreach (var child in node.Children) SupersedeAll(child, depth + 1);
+            for (int i = 0; i < node.ChildCount; i++) SupersedeAll(node.Child(i), depth + 1);
     }
 
     /// <summary>Write the pending edit through <paramref name="sink"/> (overflow chains, then each changed node once,
@@ -334,21 +333,20 @@ internal abstract class BTree
 
     /// <summary>The path to <paramref name="key"/>: every internal node with the child taken, then the leaf with the
     /// key's position (its lower bound) and whether it is there.</summary>
-    private List<(BTreeNode Node, int Index)> PathTo(ReadOnlySpan<byte> key, out bool found)
+    private TreePath PathTo(ReadOnlySpan<byte> key, out bool found)
     {
-        var path = new List<(BTreeNode Node, int Index)>();
+        var path = new TreePath();
         var probe = new KeySearch.KeyProbe(_order, key, prefix: false);   // one probe for every level of the descent
         var node = Load(_root);
         while (!node.IsLeaf)
         {
-            if (path.Count > MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
-            int child = KeySearch.Bound(node.Keys, probe, orEqual: true);
-            path.Add((node, child));
-            node = Load(node.Children[child]);
+            int child = KeySearch.Bound(node, probe, orEqual: true);
+            path.Add(node, child);
+            node = Load(node.Child(child));
         }
-        int at = KeySearch.Bound(node.Keys, probe, orEqual: false);
-        found = at < node.Keys.Count && probe.Against(node.Keys[at]) == 0;
-        path.Add((node, at));
+        int at = KeySearch.Bound(node, probe, orEqual: false);
+        found = at < node.Count && probe.Against(node.Key(at)) == 0;
+        path.Add(node, at);
         return path;
     }
 
@@ -361,19 +359,26 @@ internal abstract class BTree
         return node.Clone();
     }
 
+    /// <summary>The node <paramref name="node"/>, whose entries the edit moves into another: only read, and its page superseded.</summary>
+    private BTreeNode Taken(BTreeNode node)
+    {
+        if (!node.Dirty) _superseded.Add(node.Page);
+        return node;
+    }
+
     /// <summary>Re-link the changed <paramref name="leaf"/> up <paramref name="path"/>: each ancestor copied, a node past
     /// a page body split into its parent, a node that SHRANK below a quarter of one (or emptied) rebalanced with a
-    /// sibling, and the root set. <paramref name="before"/> holds each path node's size before the change: a node that
+    /// sibling, and the root set. The path holds each node's size before the change (<see cref="TreeStep.Bytes"/>): a node that
     /// grew is never rebalanced, so an append's small right page is left to fill.</summary>
-    private void Rebuild(List<(BTreeNode Node, int Index)> path, BTreeNode leaf, List<int> before, bool append)
+    private void Rebuild(TreePath path, BTreeNode leaf, bool append)
     {
         var child = leaf;
         for (int level = path.Count - 2; level >= 0; level--)
         {
-            var (original, index) = path[level];
+            var (original, index, _) = path[level];
             var parent = Own(original);
-            parent.Children[index] = new BTreeChild(PagePointer.None, child);
-            FixChild(parent, index, before[level + 1], append);
+            parent.SetChild(index, new BTreeChild(PagePointer.None, child));
+            FixChild(parent, index, path[level + 1].Bytes, append);
             child = parent;
         }
         SetRoot(child, append);
@@ -381,15 +386,14 @@ internal abstract class BTree
 
     private void FixChild(BTreeNode parent, int index, int sizeBefore, bool append)
     {
-        var child = parent.Children[index].Node!;
+        var child = parent.Child(index).Node!;
         int size = child.Bytes;
         if (size > PageHeader.BodyBytes)
         {
-            var (separator, right) = Split(child, append);
-            parent.Keys.Insert(index, separator);
-            parent.Children.Insert(index + 1, new BTreeChild(PagePointer.None, right));
+            var right = Split(child, append, out var separator);
+            parent.InsertSeparator(index, separator, right);
         }
-        else if (Rebalancing && parent.Children.Count > 1 && (child.Keys.Count == 0 || (size < sizeBefore && size < UnderflowBytes)))
+        else if (Rebalancing && parent.Count > 0 && (child.Count == 0 || (size < sizeBefore && size < UnderflowBytes)))
             Rebalance(parent, index);
     }
 
@@ -397,71 +401,49 @@ internal abstract class BTree
     /// entries between two (a borrow); the parent's separator follows.</summary>
     private void Rebalance(BTreeNode parent, int index)
     {
-        int l = index + 1 < parent.Children.Count ? index : index - 1, r = l + 1;
-        var left = Own(Load(parent.Children[l]));
-        var right = Own(Load(parent.Children[r]));
-        if (left.IsLeaf)
-        {
-            left.Keys.AddRange(right.Keys);
-            left.Slots.AddRange(right.Slots);
-        }
-        else
-        {
-            left.Keys.Add(parent.Keys[l]);
-            left.Keys.AddRange(right.Keys);
-            left.Children.AddRange(right.Children);
-        }
-        parent.Children[l] = new BTreeChild(PagePointer.None, left);
+        int l = index < parent.Count ? index : index - 1;
+        var left = Own(Load(parent.Child(l)));
+        var right = Taken(Load(parent.Child(l + 1)));
+        left.Absorb(parent.Key(l), right);
+        parent.SetChild(l, new BTreeChild(PagePointer.None, left));
         if (left.Bytes <= PageHeader.BodyBytes)
         {
-            parent.Keys.RemoveAt(l);
-            parent.Children.RemoveAt(r);
+            parent.RemoveSeparator(l);
             return;
         }
-        var (separator, newRight) = Split(left, append: false);
-        parent.Keys[l] = separator;
-        parent.Children[r] = new BTreeChild(PagePointer.None, newRight);
+        var newRight = Split(left, append: false, out var separator);
+        parent.ReplaceSeparator(l, separator, newRight);
     }
 
     /// <summary>Split <paramref name="node"/>, which keeps the left part: where the larger half is smallest, or (for an
     /// <paramref name="append"/> at the right edge) just past what fitted before the append (a leaf's last entry, an
     /// internal node's last key with its two children). A leaf's separator is the right part's first key; an internal
     /// node promotes the key between the parts.</summary>
-    private static (byte[] Separator, BTreeNode Right) Split(BTreeNode node, bool append)
+    private static BTreeNode Split(BTreeNode node, bool append, out byte[] separator)
     {
-        int n = node.Keys.Count;
-        var right = new BTreeNode(node.IsLeaf);
+        int n = node.Count;
         if (node.IsLeaf)
         {
             int total = node.Bytes, left = 0, best = 1, bestMax = int.MaxValue;
             for (int m = 1; m < n; m++)
             {
-                left += BTreeNodeCodec.LeafEntryBytes(node.Keys[m - 1], node.Slots[m - 1]);
+                left += node.EntryBytes(m - 1);
                 int larger = Math.Max(left, total - left);
                 if (larger < bestMax) (best, bestMax) = (m, larger);
             }
-            if (append && total - BTreeNodeCodec.LeafEntryBytes(node.Keys[n - 1], node.Slots[n - 1]) <= PageHeader.BodyBytes) best = n - 1;
-            right.Keys.AddRange(node.Keys.GetRange(best, n - best));
-            right.Slots.AddRange(node.Slots.GetRange(best, n - best));
-            node.Keys.RemoveRange(best, n - best);
-            node.Slots.RemoveRange(best, n - best);
-            return (right.Keys[0], right);
+            if (append && total - node.EntryBytes(n - 1) <= PageHeader.BodyBytes) best = n - 1;
+            return node.SplitAfter(best, out separator);
         }
         int all = node.Bytes - PagePointer.Bytes, before = 0, mid = 1, midMax = int.MaxValue;
         for (int m = 1; m < n - 1; m++)
         {
-            before += BTreeNodeCodec.InternalEntryOverheadBytes + node.Keys[m - 1].Length;
-            int after = all - before - BTreeNodeCodec.InternalEntryOverheadBytes - node.Keys[m].Length;
+            before += node.EntryBytes(m - 1);
+            int after = all - before - node.EntryBytes(m);
             int larger = Math.Max(before, after);
             if (larger < midMax) (mid, midMax) = (m, larger);
         }
         if (append && n >= 3) mid = n - 2;
-        var separator = node.Keys[mid];
-        right.Keys.AddRange(node.Keys.GetRange(mid + 1, n - mid - 1));
-        right.Children.AddRange(node.Children.GetRange(mid + 1, n - mid));
-        node.Keys.RemoveRange(mid, n - mid);
-        node.Children.RemoveRange(mid + 1, n - mid);
-        return (separator, right);
+        return node.SplitAfter(mid, out separator);
     }
 
     /// <summary>Make <paramref name="top"/> the root: a new root above it when it split, its only child when it is an
@@ -473,18 +455,17 @@ internal abstract class BTree
         {
             if (top.Bytes > PageHeader.BodyBytes)
             {
-                var (separator, right) = Split(top, append);
+                var right = Split(top, append, out var separator);
                 top.Marks = default;                                  // top is not the root (StampRoot marks the new one)
                 var root = new BTreeNode(leaf: false);
-                root.Children.Add(new BTreeChild(PagePointer.None, top));
-                root.Keys.Add(separator);
-                root.Children.Add(new BTreeChild(PagePointer.None, right));
+                root.SetChild(0, new BTreeChild(PagePointer.None, top));
+                root.InsertSeparator(0, separator, right);
                 top = root;
                 continue;
             }
-            if (!top.IsLeaf && top.Keys.Count == 0)
+            if (!top.IsLeaf && top.Count == 0)
             {
-                var only = top.Children[0];
+                var only = top.Child(0);
                 if (only.Node is { Dirty: true } changed)
                 {
                     top = changed;
@@ -493,7 +474,7 @@ internal abstract class BTree
                 _root = only;
                 return;
             }
-            _root = top.IsLeaf && top.Keys.Count == 0 && Rebalancing ? default : new BTreeChild(PagePointer.None, top);
+            _root = top.IsLeaf && top.Count == 0 && Rebalancing ? default : new BTreeChild(PagePointer.None, top);
             return;
         }
     }
@@ -534,16 +515,15 @@ internal abstract class BTree
     private BTreeChild FlushChild(BTreeChild c, IPageSink sink, ref bool refused)
     {
         if (c.Node is not { Dirty: true } node) return c;
-        if (node.IsLeaf)
+        if (node.IsLeaf) ValueStore.WritePending(node, sink, ref refused);
+        else if (node.HasNodes)
         {
-            for (int i = 0; i < node.Slots.Count; i++)
-                node.Slots[i] = ValueStore.Write(node.Slots[i], sink, ref refused);
+            for (int i = 0; i < node.ChildCount && !refused; i++)
+                if (node.Child(i) is { Node.Dirty: true } changed) node.SetChild(i, FlushChild(changed, sink, ref refused));
+            if (!KeepsNodes) node.ForgetChildren();
         }
-        else
-            for (int i = 0; i < node.Children.Count; i++)
-                node.Children[i] = FlushChild(node.Children[i], sink, ref refused);
         var page = refused ? PagePointer.None
-            : sink.Write(node.IsLeaf ? PageKind.Leaf : PageKind.Internal, BTreeNodeCodec.Encode(node), 0, (ushort)node.Keys.Count, 0, node.Marks);
+            : sink.Write(node.IsLeaf ? PageKind.Leaf : PageKind.Internal, node.PageToWrite(), 0, (ushort)node.Count, 0, node.Marks);
         refused |= page.IsNone;
         node.Page = page;
         return Retained(new BTreeChild(page, node));
@@ -552,13 +532,9 @@ internal abstract class BTree
     private static int Count(BTreeChild c)
     {
         if (c.Node is not { Dirty: true } node) return 0;
+        if (node.IsLeaf) return 1 + ValueStore.PagesToWrite(node);
         int pages = 1;
-        if (node.IsLeaf)
-        {
-            foreach (var slot in node.Slots) pages += ValueStore.PagesToWrite(slot);
-        }
-        else
-            foreach (var child in node.Children) pages += Count(child);
+        for (int i = 0; node.HasNodes && i < node.ChildCount; i++) pages += Count(node.Child(i));
         return pages;
     }
 }

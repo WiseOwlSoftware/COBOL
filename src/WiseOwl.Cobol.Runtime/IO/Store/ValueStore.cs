@@ -13,18 +13,15 @@ internal sealed class ValueStore(PagedFile file)
     /// <summary>The stamped page read a chain walk takes (<see cref="OverflowChain"/>'s read).</summary>
     private readonly Func<PagePointer, byte[], PageCheck> _read = (pointer, page) => file.Read(pointer, page);
 
-    /// <summary>The slot a change writes for <paramref name="value"/> under <paramref name="key"/>: inline, or pending.</summary>
-    public static BTreeSlot Make(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value)
-    {
-        if (value.Length <= BTree.MaxInlineValueBytes && BTreeNodeCodec.LeafEntryHeaderBytes + key.Length + value.Length <= BTree.MaxLeafEntryBytes)
-            return new BTreeSlot(value.ToArray(), PagePointer.None, (uint)value.Length, null);
-        return new BTreeSlot(null, PagePointer.None, (uint)value.Length, value.ToArray());
-    }
+    /// <summary>Whether a value of <paramref name="valueBytes"/> bytes under a key of <paramref name="keyBytes"/> is inline in its leaf.</summary>
+    public static bool IsInline(int keyBytes, int valueBytes) =>
+        valueBytes <= BTree.MaxInlineValueBytes && BTreeNode.LeafEntryHeaderBytes + keyBytes + valueBytes <= BTree.MaxLeafEntryBytes;
 
     /// <summary>The value of <paramref name="slot"/> in an array of the caller's own, its overflow chain read and verified when it has one.</summary>
     public byte[] Read(BTreeSlot slot)
     {
-        if ((slot.Inline ?? slot.Pending) is { } held) return [.. held];
+        if (slot.IsInline) return slot.Inline.ToArray();
+        if (slot.Pending is { } held) return [.. held];
         var check = OverflowChain.Read(slot.Head, slot.Total, _read, out var value);
         return check == PageCheck.Whole ? value : throw new TornPage(check);
     }
@@ -40,16 +37,26 @@ internal sealed class ValueStore(PagedFile file)
         superseded.AddRange(pages);
     }
 
-    /// <summary>A pending value written as its chain through <paramref name="sink"/> (once nothing before it was
-    /// <paramref name="refused"/>, which a refused write sets); any other slot as it is.</summary>
-    public static BTreeSlot Write(BTreeSlot slot, IPageSink sink, ref bool refused)
+    /// <summary>Every pending value of <paramref name="leaf"/> written as its chain through <paramref name="sink"/>, until a write is
+    /// <paramref name="refused"/>.</summary>
+    public static void WritePending(BTreeNode leaf, IPageSink sink, ref bool refused)
     {
-        if (slot.Pending is not { } value) return slot;
-        var head = refused ? PagePointer.None : OverflowChain.Write(sink, value);
-        refused |= head.IsNone;
-        return new BTreeSlot(null, head, (uint)value.Length, null);
+        if (!leaf.HasPending) return;
+        for (int i = 0; i < leaf.Count && !refused; i++)
+        {
+            if (leaf.Slot(i).Pending is not { } value) continue;
+            var head = OverflowChain.Write(sink, value);
+            refused = head.IsNone;
+            leaf.SetOverflow(i, head);
+        }
     }
 
-    /// <summary>The pages the flush writes for <paramref name="slot"/>: a pending value's chain.</summary>
-    public static int PagesToWrite(BTreeSlot slot) => slot.Pending is { } value ? OverflowChain.PagesFor(value.Length) : 0;
+    /// <summary>The pages the flush writes for the pending values of <paramref name="leaf"/>.</summary>
+    public static int PagesToWrite(BTreeNode leaf)
+    {
+        int pages = 0;
+        for (int i = 0; leaf.HasPending && i < leaf.Count; i++)
+            if (leaf.Slot(i).Pending is { } value) pages += OverflowChain.PagesFor(value.Length);
+        return pages;
+    }
 }

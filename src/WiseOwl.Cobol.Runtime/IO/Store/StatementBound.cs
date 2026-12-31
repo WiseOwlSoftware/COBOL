@@ -11,12 +11,11 @@ internal readonly record struct StatementBound(int Pages, int Releases)
     /// page their edits superseded (both known before the statement begins, <see cref="BTree"/>).</summary>
     public static StatementBound Of(params ReadOnlySpan<BTree> trees)
     {
-        int pages = 0, releases = 0;
-        foreach (var tree in trees)
-        {
-            pages += tree.PagesToWrite;
-            releases += tree.Superseded.Count;
-        }
-        return new StatementBound(pages, releases);
+        var bound = default(StatementBound);
+        foreach (var tree in trees) bound = bound.With(tree);
+        return bound;
     }
+
+    /// <summary>The bound with the pending edit of <paramref name="tree"/> too.</summary>
+    public StatementBound With(BTree tree) => new(Pages + tree.PagesToWrite, Releases + tree.Superseded.Count);
 }

@@ -54,8 +54,9 @@ internal static class StatementLanding
     public static StoreStatus Complete(PagedFile file, IReadOnlyList<TreeChange> trees, int ordinals = 0,
         ulong drawnTransaction = 0, IStatementAddition? addition = null)
     {
-        var status = file.Begin(StatementBound.Of([.. trees.Select(t => t.Tree), .. addition?.Trees ?? []]),
-            out var statement, ordinals: ordinals, drawnTransaction: drawnTransaction, entered: true);
+        var bound = StatementBound.Of(addition?.Trees ?? []);
+        foreach (var (tree, _) in trees) bound = bound.With(tree);
+        var status = file.Begin(bound, out var statement, ordinals: ordinals, drawnTransaction: drawnTransaction, entered: true);
         if (status != StoreStatus.Ok)
         {
             Discard(trees);

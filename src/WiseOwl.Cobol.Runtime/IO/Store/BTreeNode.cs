@@ -1,23 +1,74 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
+
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A node of a <see cref="BTree"/> in memory: an internal node's keys and children, or a leaf's keys and slots, in
-/// the shape <see cref="BTreeNodeCodec"/> writes to and reads from a page body.
+/// <summary>A node of a <see cref="BTree"/> in memory: the page it is on the medium, with a table of where each entry starts.
+/// The one place the layout of a tree page's body is written and read, and the sizes it gives an entry, which the edit engine's
+/// split and underflow arithmetic (<see cref="Bytes"/>) and <see cref="ValueStore"/>'s inline-or-overflow choice read.
+/// <para>Internal: the leftmost child POINTER, then per key {key length (2), key, child POINTER}. Leaf: per entry
+/// {key length (2), value length (4), key, value}; a value length with bit 31 set is an overflow reference of
+/// <see cref="OverflowReferenceBytes"/> bytes: the chain's head POINTER and the value's total length. The entries are packed
+/// and the bytes after the last are zero.</para>
+/// <para><b>An entry is never taken out of the page.</b> A read of a page finds where the entries start and copies nothing, an
+/// edit moves the bytes after the entry it changes, and a flush adds the header: a statement that changes one entry
+/// of a node costs a copy of one page, and not an array for every key and value in it.</para>
 /// <para>A node that carries a page is never changed again. A node read from a page or flushed carries that page; an edit
 /// copies it (<see cref="Clone"/>, the edit engine's <c>Own</c>) and changes the copy, which has no page until the flush writes
-/// it (<see cref="Dirty"/>). So one decoded node can serve every walk that reads its page and generation (the page cache's
-/// decoded form), and its key and value arrays stay inside the store: a read hands its caller a copy (<see cref="BTree.TryGet(ReadOnlySpan{byte}, out byte[])"/>,
+/// it (<see cref="Dirty"/>). So one node can serve every walk that reads its page and generation (the page cache's
+/// decoded form), and its bytes stay inside the store: a read hands its caller a copy (<see cref="BTree.TryGet(ReadOnlySpan{byte}, out byte[])"/>,
 /// <see cref="BTreeCursor.Key"/>, <see cref="BTreeCursor.ReadValue"/>).</para></summary>
-internal sealed class BTreeNode(bool leaf)
+internal sealed class BTreeNode
 {
-    public bool IsLeaf { get; } = leaf;
+    /// <summary>A leaf entry's fixed part: its key length (2) and value length (4).</summary>
+    public const int LeafEntryHeaderBytes = 2 + 4;
 
-    public List<byte[]> Keys { get; } = [];
+    /// <summary>An internal entry's fixed part: its key length (2) and child POINTER.</summary>
+    public const int InternalEntryOverheadBytes = 2 + PagePointer.Bytes;
 
-    public List<BTreeSlot> Slots { get; } = [];
+    /// <summary>An overflow value's reference in its leaf: the chain's head POINTER and the total length (4).</summary>
+    public const int OverflowReferenceBytes = PagePointer.Bytes + 4;
 
-    public List<BTreeChild> Children { get; } = [];
+    private const uint OverflowBit = 0x8000_0000;
+
+    /// <summary>The page: room for the header, then the entries. Longer than a page only while an edit has put more into the
+    /// node than a page holds, which the split that follows takes out again.</summary>
+    private byte[] _page;
+
+    /// <summary>Where each entry starts in <see cref="_page"/>, and at <see cref="Count"/> where the entries end.</summary>
+    private int[] _starts;
+
+    /// <summary>An internal node's children that are in memory, by child; null while none is.</summary>
+    private BTreeNode?[]? _nodes;
+
+    /// <summary>A leaf's values that wait for their overflow chain, by entry; null while there is none.</summary>
+    private byte[]?[]? _pending;
+
+    /// <summary>A node with no entry, which the edit owns.</summary>
+    public BTreeNode(bool leaf)
+    {
+        IsLeaf = leaf;
+        _page = new byte[PageHeader.PageSize];
+        _starts = new int[8];
+        _starts[0] = FirstEntry;
+    }
+
+    private BTreeNode(bool leaf, byte[] page, int[] starts, int count)
+    {
+        IsLeaf = leaf;
+        _page = page;
+        _starts = starts;
+        Count = count;
+    }
+
+    public bool IsLeaf { get; }
+
+    /// <summary>How many keys the node has.</summary>
+    public int Count { get; private set; }
+
+    /// <summary>How many children an internal node has.</summary>
+    public int ChildCount => Count + 1;
 
     /// <summary>The page this node was read from or flushed to; <see cref="PagePointer.None"/> while the edit owns it.</summary>
     public PagePointer Page;
@@ -28,25 +79,264 @@ internal sealed class BTreeNode(bool leaf)
     /// <summary>Whether the pending edit created or copied this node (it has no page yet, and only the edit changes it).</summary>
     public bool Dirty => Page.IsNone;
 
-    /// <summary>The bytes the node's entries take in a page body (<see cref="BTreeNodeCodec"/>'s layout).</summary>
-    public int Bytes
+    /// <summary>The bytes the node's entries take in a page body.</summary>
+    public int Bytes => End - PageHeader.Bytes;
+
+    private int FirstEntry => IsLeaf ? PageHeader.Bytes : PageHeader.Bytes + PagePointer.Bytes;
+
+    private int End => _starts[Count];
+
+    // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The key of entry <paramref name="index"/>, in the page.</summary>
+    public ReadOnlySpan<byte> Key(int index)
     {
-        get
-        {
-            int bytes = IsLeaf ? 0 : PagePointer.Bytes;
-            for (int i = 0; i < Keys.Count; i++)
-                bytes += IsLeaf ? BTreeNodeCodec.LeafEntryBytes(Keys[i], Slots[i]) : BTreeNodeCodec.InternalEntryOverheadBytes + Keys[i].Length;
-            return bytes;
-        }
+        int start = _starts[index];
+        return _page.AsSpan(start + (IsLeaf ? LeafEntryHeaderBytes : 2), KeyLength(start));
     }
 
-    /// <summary>A copy the edit may change: the same keys, slots and children (whose arrays are never changed in place).</summary>
+    /// <summary>The bytes entry <paramref name="index"/> takes in the page body.</summary>
+    public int EntryBytes(int index) => _starts[index + 1] - _starts[index];
+
+    /// <summary>The value of leaf entry <paramref name="index"/>.</summary>
+    public BTreeSlot Slot(int index)
+    {
+        int at = ValueAt(index);
+        uint word = BinaryPrimitives.ReadUInt32LittleEndian(_page.AsSpan(_starts[index] + 2));
+        return (word & OverflowBit) == 0
+            ? new BTreeSlot(_page.AsSpan(at, (int)word))
+            : new BTreeSlot(PagePointer.Read(_page.AsSpan(at)), BinaryPrimitives.ReadUInt32LittleEndian(_page.AsSpan(at + PagePointer.Bytes)),
+                _pending?[index]);
+    }
+
+    /// <summary>Child <paramref name="index"/> of an internal node.</summary>
+    public BTreeChild Child(int index) => new(PagePointer.Read(_page.AsSpan(PointerAt(index))), _nodes?[index]);
+
+    private int KeyLength(int start) => BinaryPrimitives.ReadUInt16LittleEndian(_page.AsSpan(start));
+
+    private int ValueAt(int index) => _starts[index] + LeafEntryHeaderBytes + KeyLength(_starts[index]);
+
+    /// <summary>A child's POINTER ends where the entry after it starts: the leftmost is before the first entry, and every other
+    /// is the end of the entry of the key to its left.</summary>
+    private int PointerAt(int child) => _starts[child] - PagePointer.Bytes;
+
+    /// <summary>The node on <paramref name="page"/>, a whole page that verified through <paramref name="pointer"/> and that
+    /// nobody changes from now on, the node carrying that page; <c>null</c> for a body that is not a node of
+    /// its kind (a page whose checksum holds over content no encoder wrote: damage).</summary>
+    public static BTreeNode? Decode(byte[] page, PagePointer pointer)
+    {
+        var header = PageHeader.Decode(page);
+        if (header.Kind is not (PageKind.Leaf or PageKind.Internal)) return null;
+        bool leaf = header.Kind == PageKind.Leaf;
+        var starts = new int[header.Entries + 1];
+        var node = new BTreeNode(leaf, page, starts, header.Entries) { Marks = header.Marks, Page = pointer };
+        int at = starts[0] = node.FirstEntry;
+        for (int i = 0; i < header.Entries; i++)
+        {
+            if (at + LeafEntryHeaderBytes > PageHeader.PageSize) return null;
+            int keyLength = node.KeyLength(at);
+            if (keyLength > BTree.MaxKeyBytes) return null;
+            if (leaf)
+            {
+                uint word = BinaryPrimitives.ReadUInt32LittleEndian(page.AsSpan(at + 2));
+                int stored = (int)(word & ~OverflowBit);
+                if ((word & OverflowBit) != 0 && stored != OverflowReferenceBytes || stored > PageHeader.PageSize) return null;
+                at += LeafEntryHeaderBytes + keyLength + stored;
+            }
+            else at += InternalEntryOverheadBytes + keyLength;
+            if (at > PageHeader.PageSize) return null;
+            starts[i + 1] = at;
+        }
+        return node;
+    }
+
+    // ── Changes, each to a node the edit owns ───────────────────────────────────────────────────────────────────
+
+    /// <summary>A copy the edit may change.</summary>
     public BTreeNode Clone()
     {
-        var copy = new BTreeNode(IsLeaf) { Marks = Marks };
-        copy.Keys.AddRange(Keys);
-        copy.Slots.AddRange(Slots);
-        copy.Children.AddRange(Children);
-        return copy;
+        var starts = new int[Count + 3];   // room for the entry the copy is made for, and for a split of the child below it
+        Array.Copy(_starts, starts, Count + 1);
+        return new BTreeNode(IsLeaf, _page.AsSpan().ToArray(), starts, Count)
+        {
+            Marks = Marks, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
+        };
     }
+
+    /// <summary>This node, on its page, with every child in memory (<see cref="ResidentTree"/>).</summary>
+    public BTreeNode WithChildren(BTreeNode[] children) => new(IsLeaf, _page, _starts, Count) { Marks = Marks, Page = Page, _nodes = children };
+
+    /// <summary>Add <paramref name="key"/> with <paramref name="value"/> as leaf entry <paramref name="index"/>.</summary>
+    public void InsertEntry(int index, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value)
+    {
+        bool isInline = ValueStore.IsInline(key.Length, value.Length);
+        Resize(index, 0, 1, LeafEntryHeaderBytes + key.Length + (isInline ? value.Length : OverflowReferenceBytes));
+        BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(_starts[index]), (ushort)key.Length);
+        key.CopyTo(_page.AsSpan(_starts[index] + LeafEntryHeaderBytes));
+        WriteValue(index, value, isInline);
+    }
+
+    /// <summary>Give leaf entry <paramref name="index"/> the value <paramref name="value"/>. The entry keeps the key it is stored under;
+    /// <paramref name="key"/>, the spelling the change was asked with, is equal to it in the tree's order.</summary>
+    public void ReplaceValue(int index, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value)
+    {
+        bool isInline = ValueStore.IsInline(key.Length, value.Length);
+        Resize(index, 1, 1, LeafEntryHeaderBytes + KeyLength(_starts[index]) + (isInline ? value.Length : OverflowReferenceBytes));
+        WriteValue(index, value, isInline);
+    }
+
+    private void WriteValue(int index, ReadOnlySpan<byte> value, bool isInline)
+    {
+        int at = ValueAt(index);
+        BinaryPrimitives.WriteUInt32LittleEndian(_page.AsSpan(_starts[index] + 2), isInline ? (uint)value.Length : OverflowBit | OverflowReferenceBytes);
+        if (isInline) value.CopyTo(_page.AsSpan(at));
+        else
+        {
+            PagePointer.None.Write(_page.AsSpan(at));
+            BinaryPrimitives.WriteUInt32LittleEndian(_page.AsSpan(at + PagePointer.Bytes), (uint)value.Length);
+        }
+        if (isInline && _pending is null) return;
+        (_pending ??= new byte[]?[_starts.Length])[index] = isInline ? null : value.ToArray();
+    }
+
+    /// <summary>Remove leaf entry <paramref name="index"/>.</summary>
+    public void RemoveEntry(int index) => Resize(index, 1, 0, 0);
+
+    /// <summary>Whether a value of the leaf waits for its overflow chain.</summary>
+    public bool HasPending => _pending is not null;
+
+    /// <summary>The chain the flush wrote for the pending value of leaf entry <paramref name="index"/>.</summary>
+    public void SetOverflow(int index, PagePointer head)
+    {
+        head.Write(_page.AsSpan(ValueAt(index)));
+        _pending![index] = null;
+    }
+
+    /// <summary>Whether a child of the internal node is in memory.</summary>
+    public bool HasNodes => _nodes is not null;
+
+    /// <summary>Make <paramref name="child"/> child <paramref name="index"/>.</summary>
+    public void SetChild(int index, BTreeChild child)
+    {
+        child.Pointer.Write(_page.AsSpan(PointerAt(index)));
+        if (child.Node is not null || _nodes is not null) (_nodes ??= new BTreeNode?[_starts.Length])[index] = child.Node;
+    }
+
+    /// <summary>Add <paramref name="separator"/> as key <paramref name="index"/>, with <paramref name="right"/> the child to its right.</summary>
+    public void InsertSeparator(int index, ReadOnlySpan<byte> separator, BTreeNode right) => WriteSeparator(index, 0, separator, right);
+
+    /// <summary>Make <paramref name="separator"/> key <paramref name="index"/>, with <paramref name="right"/> the child to its right.</summary>
+    public void ReplaceSeparator(int index, ReadOnlySpan<byte> separator, BTreeNode right) => WriteSeparator(index, 1, separator, right);
+
+    private void WriteSeparator(int index, int replaced, ReadOnlySpan<byte> separator, BTreeNode right)
+    {
+        Resize(index, replaced, 1, InternalEntryOverheadBytes + separator.Length);
+        BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(_starts[index]), (ushort)separator.Length);
+        separator.CopyTo(_page.AsSpan(_starts[index] + 2));
+        SetChild(index + 1, new BTreeChild(PagePointer.None, right));
+    }
+
+    /// <summary>Remove key <paramref name="index"/> and the child to its right.</summary>
+    public void RemoveSeparator(int index) => Resize(index, 1, 0, 0);
+
+    /// <summary>Make room for a change at entry <paramref name="index"/>: <paramref name="removed"/> entries (0 or 1) become
+    /// <paramref name="added"/> (0 or 1) of <paramref name="length"/> bytes. The bytes that follow move, an entry that stays keeps its
+    /// first bytes, and what the node knows of a child or a value beside the page moves with its entry.</summary>
+    private void Resize(int index, int removed, int added, int length)
+    {
+        int end = End, start = _starts[index], after = start + (removed == 0 ? 0 : EntryBytes(index)), delta = start + length - after;
+        if (end + delta > _page.Length) Array.Resize(ref _page, Math.Max(end + delta, 2 * PageHeader.PageSize));
+        _page.AsSpan(after, end - after).CopyTo(_page.AsSpan(after + delta));
+        if (delta < 0) _page.AsSpan(end + delta, -delta).Clear();
+        if (Count + added - removed >= _starts.Length) Array.Resize(ref _starts, 2 * _starts.Length);
+        _starts.AsSpan(index + removed, Count + 1 - index - removed).CopyTo(_starts.AsSpan(index + added));
+        Count += added - removed;
+        for (int i = index + added; i <= Count; i++) _starts[i] += delta;
+        if (added == removed) return;
+        if (IsLeaf) Shift(ref _pending, index, removed, added, Count);
+        else Shift(ref _nodes, index + 1, removed, added, ChildCount);
+    }
+
+    /// <summary>Move what <paramref name="beside"/> holds at and after <paramref name="index"/> with the entries; <paramref name="count"/> is
+    /// how many it holds then.</summary>
+    private void Shift<T>(ref T?[]? beside, int index, int removed, int added, int count) where T : class
+    {
+        if (beside is null) return;
+        if (beside.Length < _starts.Length) Array.Resize(ref beside, _starts.Length);
+        Array.Copy(beside, index + removed, beside, index + added, count - index - added);
+        beside[added == 0 ? count : index] = null;
+    }
+
+    /// <summary>Split the node after its first <paramref name="kept"/> entries, which it keeps: the right part, and the
+    /// key between the two. A leaf's separator is the right part's first key; an internal node gives up the key after the
+    /// ones it keeps.</summary>
+    public BTreeNode SplitAfter(int kept, out byte[] separator)
+    {
+        separator = Key(kept).ToArray();
+        int first = IsLeaf ? kept : kept + 1, from = IsLeaf ? _starts[first] : PointerAt(first), count = Count - first;
+        var page = new byte[Math.Max(PageHeader.PageSize, PageHeader.Bytes + End - from)];
+        _page.AsSpan(from, End - from).CopyTo(page.AsSpan(PageHeader.Bytes));
+        var starts = new int[count + 3];
+        for (int i = 0; i <= count; i++) starts[i] = _starts[first + i] - from + PageHeader.Bytes;
+        var right = new BTreeNode(IsLeaf, page, starts, count);
+        if (_pending is not null) right._pending = Part(_pending, first, count, starts.Length);
+        if (_nodes is not null) right._nodes = Part(_nodes, first, count + 1, starts.Length);
+        Truncate(kept);
+        return right;
+    }
+
+    private static T?[] Part<T>(T?[] beside, int from, int count, int room) where T : class
+    {
+        var part = new T?[room];
+        Array.Copy(beside, from, part, 0, count);
+        return part;
+    }
+
+    private void Truncate(int kept)
+    {
+        int end = _starts[kept];
+        if (_page.Length > PageHeader.PageSize && end <= PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
+        _page.AsSpan(end).Clear();
+        if (_pending is not null) Array.Clear(_pending, kept, _pending.Length - kept);
+        if (_nodes is not null) Array.Clear(_nodes, kept + 1, _nodes.Length - kept - 1);
+        Count = kept;
+    }
+
+    /// <summary>Add every entry of <paramref name="right"/>, the sibling to the right, after the node's own; between two internal nodes
+    /// with <paramref name="separator"/>, the key that parted them.</summary>
+    public void Absorb(ReadOnlySpan<byte> separator, BTreeNode right)
+    {
+        int end = End, own = Count + (IsLeaf ? 0 : 1), body = end + (IsLeaf ? 0 : 2 + separator.Length), total = body + right.Bytes;
+        if (total > _page.Length) Array.Resize(ref _page, Math.Max(total, 2 * PageHeader.PageSize));
+        if (!IsLeaf)
+        {
+            BinaryPrimitives.WriteUInt16LittleEndian(_page.AsSpan(end), (ushort)separator.Length);
+            separator.CopyTo(_page.AsSpan(end + 2));
+        }
+        right._page.AsSpan(PageHeader.Bytes, right.Bytes).CopyTo(_page.AsSpan(body));
+        Count = own + right.Count;
+        if (Count >= _starts.Length) Array.Resize(ref _starts, Count + 3);
+        for (int i = 0; i <= right.Count; i++) _starts[own + i] = right._starts[i] - PageHeader.Bytes + body;
+        if (IsLeaf) Join(ref _pending, own, right._pending, right.Count);
+        else Join(ref _nodes, own, right._nodes, right.ChildCount);
+    }
+
+    private void Join<T>(ref T?[]? beside, int own, T?[]? right, int count) where T : class
+    {
+        if (beside is null && right is null) return;
+        if (beside is null || beside.Length < _starts.Length) Array.Resize(ref beside, _starts.Length);
+        if (right is not null) Array.Copy(right, 0, beside, own, count);
+    }
+
+    /// <summary>The page the flush writes, everything in place but the header. The node is not changed after this.</summary>
+    public byte[] PageToWrite()
+    {
+        if (End > PageHeader.PageSize) throw new InvalidOperationException($"a page body holds {PageHeader.BodyBytes} bytes, not {Bytes}");
+        if (_page.Length > PageHeader.PageSize) Array.Resize(ref _page, PageHeader.PageSize);
+        _pending = null;
+        return _page;
+    }
+
+    /// <summary>Let go of the children in memory: the tree reads them from their pages again.</summary>
+    public void ForgetChildren() => _nodes = null;
 }
