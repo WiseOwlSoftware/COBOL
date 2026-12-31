@@ -301,7 +301,8 @@ internal static class HostFile
     /// the one file, so no share mode refuses another endpoint, and the handle holds no lock: on Unix it is made by <c>open(2)</c>, because .NET would take
     /// a <c>flock</c> on it. Windows refuses its removal while it is open. <paramref name="isPatient"/>: a file this process may not write is asked for again after a
     /// pause, because its maker gives it its mode a moment after it is made. Throws <see cref="FileNotFoundException"/> or
-    /// <see cref="DirectoryNotFoundException"/> when a closing endpoint took the file or its directory away.</summary>
+    /// <see cref="DirectoryNotFoundException"/> when a closing endpoint took the file or its directory away, and <see cref="IOException"/> when the name is a
+    /// pipe's or a device's.</summary>
     internal static SafeFileHandle OpenMutexFile(string path, bool create, bool isPatient, out bool writable)
     {
         writable = true;
@@ -316,7 +317,7 @@ internal static class HostFile
         }
         for (int attempt = 0; ; attempt++)
         {
-            try { return OpenWithoutALock(path, writable: true); }
+            try { return OpenLockFile(path, writable: true); }
             catch (FileNotFoundException) when (create && attempt < SidecarLockFiles.PublishAttempts)
             {
                 try
@@ -333,19 +334,28 @@ internal static class HostFile
             }
         }
         writable = false;
-        return OpenWithoutALock(path, writable: false);
+        return OpenLockFile(path, writable: false);
+    }
+
+    private static SafeFileHandle OpenLockFile(string path, bool writable)
+    {
+        var file = OpenWithoutALock(path, writable);
+        if (file.Type == FileHandleType.RegularFile) return file;
+        file.Dispose();
+        throw new IOException($"'{path}' is no regular file: it carries no lock.");
     }
 
     /// <summary>The directory an entry mutex's lock file is in, opened to be locked: the turn of a host that locks whole files
     /// (<see cref="WholeFileLock"/>).</summary>
     internal static SafeFileHandle OpenMutexTurn(string directory) => OpenWithoutALock(directory, writable: false);
 
-    /// <summary><c>open(2)</c> of a name that exists. No child process inherits the descriptor.</summary>
+    /// <summary><c>open(2)</c> of a name that exists. No child process inherits the descriptor, and a pipe is not waited for.</summary>
     private static SafeFileHandle OpenWithoutALock(string path, bool writable)
     {
         const int O_RDWR = 2, ENOENT = 2, EPERM = 1, EACCES = 13, EROFS = 30;   // the same on every Unix
         int closeOnExec = OperatingSystem.IsLinux() ? 0x80000 : OperatingSystem.IsFreeBSD() ? 0x100000 : 0x1000000;
-        int fd = LibC.Open(path, (writable ? O_RDWR : LibC.O_RDONLY) | closeOnExec);
+        int doNotWait = OperatingSystem.IsLinux() ? 0x800 : 0x4;
+        int fd = LibC.Open(path, (writable ? O_RDWR : LibC.O_RDONLY) | closeOnExec | doNotWait);
         if (fd >= 0) return new SafeFileHandle(fd, ownsHandle: true);
         int errno = Marshal.GetLastPInvokeError();
         throw errno switch

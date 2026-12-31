@@ -25,6 +25,9 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
 
     private static string Cobol(params string[] lines) => string.Join("\n", lines) + "\n";
 
+    /// <summary>Under its own name, and under the retired one that Windows gives it before it goes.</summary>
+    private void TheLastProcessTookTheLockDirectoryAway() => Assert.Empty(Directory.GetFileSystemEntries(_work, ".wolk-*"));
+
     /// <summary>The beginning of a program that has the file <c>shared.dat</c> of <paramref name="organization"/>, with what the statements need of data.</summary>
     private static string[] Head(string id, string[] organization, bool covered = false, bool sharing = true) =>
     [
@@ -199,6 +202,47 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         .. Tail,
     ]);
 
+    /// <summary>A COBOL-85 program that appends <c>RUNS</c> records of its tag, opening the file again after every thirty. Its records wait in its areas. It has no RETRY phrase,
+    /// so it repeats a WRITE that met a transaction ('93', the COBOL-85 value of '51').</summary>
+    private static string OldAppender() => Cobol(
+    [
+        .. Head("RACEOLD", ["               ORGANIZATION IS SEQUENTIAL"], sharing: false),
+        "           OPEN EXTEND F.",
+        "           PERFORM CHECK-IT.",
+        "           PERFORM VARYING I FROM 1 BY 1 UNTIL I > RUNS",
+        "               MOVE TAG TO REC-TAG",
+        "               MOVE I TO REC-NUM",
+        "               MOVE \"93\" TO ST",
+        "               PERFORM UNTIL ST NOT = \"93\"",
+        "                   WRITE REC",
+        "               END-PERFORM",
+        "               PERFORM CHECK-IT",
+        "               DIVIDE I BY 30 GIVING J REMAINDER RK",
+        "               IF RK = 0",
+        "                   CLOSE F",
+        "                   OPEN EXTEND F",
+        "                   PERFORM CHECK-IT",
+        "               END-IF",
+        "           END-PERFORM.",
+        "           CLOSE F.",
+        .. Tail,
+    ]);
+
+    /// <summary>A COBOL-85 program that leaves a record in its areas and computes until it is killed.</summary>
+    private static string Holder() => Cobol(
+    [
+        .. Head("RACEHOL", ["               ORGANIZATION IS SEQUENTIAL"], sharing: false),
+        "           OPEN EXTEND F.",
+        "           MOVE TAG TO REC-TAG.",
+        "           MOVE 1 TO REC-NUM.",
+        "           WRITE REC.",
+        "           DISPLAY \"WAITS \" ST.",
+        "           PERFORM UNTIL ST = \"ZZ\"",
+        "               ADD 1 TO RK",
+        "           END-PERFORM.",
+        .. Tail,
+    ]);
+
     private string SharedFile => Path.Combine(_work, "shared.dat");
 
     private LiveProcess Start(string dll)
@@ -255,7 +299,7 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal(from i in Enumerable.Range(1, Groups) where i % 2 == 0 from j in Enumerable.Range(1, 3) select $"T{(i * 10) + j:D7}",
             records.Where(r => r[0] == 'T'));
         Assert.Equal((3 * Times) + (Groups / 2 * 3), records.Count);
-        Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
+        TheLastProcessTookTheLockDirectoryAway();
     }
 
     /// <summary>How the records of a sequential file are told apart in it.</summary>
@@ -396,7 +440,7 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
             Leaves.CloseAgainstFullAreas => [('A', 1000, 1), ('B', 20000, 15000), ('C', 20000, 15000)],
             _ => [('A', 2000, 1), .. Enumerable.Range(0, 6).Select(i => ((char)('B' + i), 3 + i, 0))],
         });
-        Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
+        TheLastProcessTookTheLockDirectoryAway();
     }
 
     /// <summary>The same in a directory where the user may make no new name, so that no process has the entry mutex. The programs go on without it (docs/conformance DOC-A.1-75), and
@@ -491,7 +535,72 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.Equal("BAD 0000000 00", survivor.ExpectLine());
         Assert.Equal(0, survivor.WaitForExit());
         Assert.Equal("C0000001C0000002S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
-        Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
+        TheLastProcessTookTheLockDirectoryAway();
+    }
+
+    /// <summary>Two COBOL-85 programs append records that wait in their areas beside a program that adds groups of records it commits or rolls back. Every record whose WRITE
+    /// answered '00' is in the file at the end, and none that was rolled back.</summary>
+    [Fact]
+    public void Records_that_wait_in_other_processes_are_not_lost_with_a_rollback()
+    {
+        const int Times = 1500, Groups = 60;
+        File.WriteAllBytes(SharedFile, []);
+        string old = programs.Build("race_old", OldAppender(), 85), committer = programs.Build("race_commit", Committer());
+        Race((old, 'A', Times), (committer, 'T', Groups), (old, 'B', Times));
+
+        var records = File.ReadAllText(SharedFile, Encoding.Latin1).Chunk(8).Select(r => new string(r)).ToList();
+        foreach (char tag in "AB")
+            Assert.Equal(Enumerable.Range(1, Times).Select(i => $"{tag}{i:D7}"), records.Where(r => r[0] == tag));
+        Assert.Equal(from i in Enumerable.Range(1, Groups) where i % 2 == 0 from j in Enumerable.Range(1, 3) select $"T{(i * 10) + j:D7}",
+            records.Where(r => r[0] == 'T'));
+        Assert.Equal((2 * Times) + (Groups / 2 * 3), records.Count);
+        TheLastProcessTookTheLockDirectoryAway();
+    }
+
+    /// <summary>A process whose record waits in its areas keeps a transaction from the end of the file for as long as it lives, and no longer.</summary>
+    [Fact]
+    public void A_killed_process_with_records_in_its_areas_keeps_no_transaction_out()
+    {
+        File.WriteAllText(SharedFile, "C0000001", Encoding.Latin1);
+        using var survivor = Start(programs.Build("race_survivor_c2023", Survivor("RACESVC", covered: true, sharing: true)));
+        using (var holder = Start(programs.Build("race_holder", Holder(), 85)))
+        {
+            holder.Send("H");
+            holder.Send("00001");
+            Assert.Equal("WAITS 00", holder.ExpectLine());
+            survivor.Send("S");
+            survivor.Send("00001");
+            Assert.Equal("WROTE 51", survivor.ExpectLine());
+            holder.Kill();
+        }
+        survivor.Send("S");
+        Assert.Equal("BAD 0000000 00", survivor.ExpectLine());
+        Assert.Equal(0, survivor.WaitForExit());
+        Assert.Equal("C0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
+        TheLastProcessTookTheLockDirectoryAway();
+    }
+
+    /// <summary>A COBOL-85 program that sits at an ACCEPT has sent its records first, so a transaction begins and ends beside it with no wait.</summary>
+    [Fact]
+    public void A_process_that_waits_at_an_accept_keeps_no_transaction_out()
+    {
+        File.WriteAllText(SharedFile, "C0000001", Encoding.Latin1);
+        using var idle = Start(programs.Build("race_survivor_o85", Survivor("RACESVO", covered: false, sharing: false), 85));
+        using var covered = Start(programs.Build("race_survivor_c2023", Survivor("RACESVC", covered: true, sharing: true)));
+        idle.Send("I");
+        idle.Send("00001");
+        Assert.Equal("WROTE 00", idle.ExpectLine());
+        SpinWait.SpinUntil(() => new FileInfo(SharedFile).Length == 16);   // the ACCEPT sends the record after the program has said so
+        covered.Send("S");
+        covered.Send("00001");
+        Assert.Equal("WROTE 00", covered.ExpectLine());
+        covered.Send("S");
+        Assert.Equal("BAD 0000000 00", covered.ExpectLine());
+        Assert.Equal(0, covered.WaitForExit());
+        idle.Send("I");
+        Assert.Equal("BAD 0000000 00", idle.ExpectLine());
+        Assert.Equal(0, idle.WaitForExit());
+        Assert.Equal("C0000001I0000001S0000001S0000002I0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
     }
 
     public static TheoryData<string> Organizations() => ["SEQUENTIAL", "RELATIVE", "INDEXED"];
@@ -513,6 +622,6 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         teller.Send("00001");
         Assert.Equal($"NUMBER {Times * Processes:D7}", teller.ExpectLine());
         Assert.Equal(0, teller.WaitForExit());
-        Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
+        TheLastProcessTookTheLockDirectoryAway();
     }
 }

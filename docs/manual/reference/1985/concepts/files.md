@@ -222,6 +222,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-218** (Annex A.1, implementor-defined): USE statement — action taken after the USE procedure when the I-O status value indicates a fatal exception condition
 - **DOC-A.1-24** (Annex A.1, implementor-defined): CLOSE statement (closing operations)
 - **DOC-A.1-50** (Annex A.1, implementor-defined): DELETE FILE statement — validation of fixed file attributes
+- **DOC-A.1-75** (Annex A.1, implementor-defined): File sharing — interaction with other facilities and languages
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 <!-- /generated:specifics -->
 

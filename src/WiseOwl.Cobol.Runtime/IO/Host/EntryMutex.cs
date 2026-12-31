@@ -29,6 +29,10 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// and not again and again.</para>
 /// <para><b>A waiting change is let in before new readers.</b> A change that finds the mutex held takes <see cref="TurnByte"/> while it waits, and a
 /// retrieval that finds the turn taken waits for it first. Without it, readers in number would hold the mutex without a gap.</para>
+/// <para><b>Unsent records.</b> A connector that leaves the record of a successful WRITE in its input-output areas holds <see cref="UnsentByte"/> shared until the areas
+/// are sent (<see cref="HoldUnsent"/>), and a transaction does not take the end of the file while another endpoint holds it (<see cref="UnsentElsewhere"/>). So whoever
+/// holds it may send at any time and meets no transaction that would take the records back. It is taken under a hold of the mutex, shared or exclusive, and asked
+/// about under the exclusive one, so no record comes to wait between the question and what it decides.</para>
 /// <para><b>Another version of the runtime.</b> Previews 1 and 2 hold the mutex by renaming a file per endpoint and know no other form of it. The directory the
 /// lock file is in has the name of a transaction's holder, and it is no file, which they read as a transaction whose owner they cannot observe: it holds the
 /// whole file. So while an endpoint of this version stands, a statement of theirs is refused ('51'; '61' or '62' for an OPEN or a DELETE FILE)
@@ -56,6 +60,9 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>A WIRE VALUE: the byte an endpoint holds for its life.</summary>
     private const long UseByte = HostRegionLocks.EntryUseByte;
 
+    /// <summary>A WIRE VALUE: the byte an endpoint holds while its connector has unsent records.</summary>
+    private const long UnsentByte = HostRegionLocks.EntryUnsentByte;
+
     private readonly string _hostPath;
 
     /// <summary>The lock directory, or null for a path no lock directory can be named beside: the mutex is then
@@ -66,8 +73,12 @@ internal sealed class EntryMutex : IDisposable
     /// (<see cref="_turn"/>).</summary>
     private readonly bool _wholeFile;
 
-    private SafeFileHandle? _file, _turn;
+    /// <summary>The lock file; and, on a host that locks whole files, what carries the turn (the fence directory) and the unsent records (the lock directory).</summary>
+    private SafeFileHandle? _file, _turn, _unsent;
     private bool _writable, _held, _exclusive, _disposed;
+
+    /// <summary>Whether this endpoint holds <see cref="UnsentByte"/>.</summary>
+    internal bool HoldsUnsent { get; private set; }
 
     /// <summary>The host refused this endpoint the lock at its last hold. A denial that was made certain once, by asking again after a pause, is then believed at once.</summary>
     private bool _refused;
@@ -189,6 +200,49 @@ internal sealed class EntryMutex : IDisposable
         finally { if (turn) Free(TurnFile, TurnByte); }
     }
 
+    // ── Unsent records ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Hold the byte of the connectors with unsent records, under a hold of the mutex. False when the host does not give it: the record must then be sent
+    /// under the hold of the mutex and not wait.</summary>
+    internal bool HoldUnsent()
+    {
+        if (HoldsUnsent) return true;
+        if (!_held) throw new InvalidOperationException("A record comes to wait under the entry mutex.");
+        return HoldsUnsent = OpenUnsent() && Ask(UnsentFile, UnsentByte, exclusive: false, wait: false) == RegionLockResult.Ok;
+    }
+
+    /// <summary>The unsent records are sent, or withdrawn: give the byte back. It needs no hold of the mutex.</summary>
+    internal void ReleaseUnsent()
+    {
+        if (!HoldsUnsent) return;
+        HoldsUnsent = false;
+        Free(UnsentFile, UnsentByte);
+    }
+
+    /// <summary>Whether another endpoint's connector has unsent records (<see cref="RegionLockResult.Held"/>), asked under the exclusive hold: none comes to have
+    /// any while the hold stands. <see cref="RegionLockResult.Unavailable"/> when the host does not say.</summary>
+    internal RegionLockResult UnsentElsewhere()
+    {
+        if (!_held || !_exclusive) throw new InvalidOperationException("A transaction takes the end of the file under the entry mutex.");
+        if (!OpenUnsent()) return RegionLockResult.Unavailable;
+        var asked = Ask(UnsentFile, UnsentByte, exclusive: true, wait: false);
+        if (asked == RegionLockResult.Ok) Free(UnsentFile, UnsentByte);
+        return asked;
+    }
+
+    private SafeFileHandle UnsentFile => _unsent ?? _file!;
+
+    private bool OpenUnsent()
+    {
+        if (!_wholeFile || _unsent is not null) return true;
+        try
+        {
+            _unsent = HostFile.OpenMutexTurn(_directory!);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     // ── The transactions ────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Whether no transaction has begun on the file since the lock directory was last found to hold none
@@ -255,14 +309,18 @@ internal sealed class EntryMutex : IDisposable
 
     /// <summary>Open the lock file, made if it is not there, and prove that it carries the mutex. The hold it proves this with is the one the
     /// caller asked for, and it is kept: a change that has waited for its turn does not give it up to a retrieval that came later. A try that lost its race
-    /// to an endpoint that was closing is made again, paced as a publication is (<see cref="SidecarLockFiles.RetryPauseCeiling"/>): each lost race is another
-    /// endpoint's progress, so a caller that waits goes on waiting, and one that does not is answered <see cref="RegionLockResult.Held"/>.</summary>
+    /// to an endpoint that was closing is made again, paced as a publication is (<see cref="SidecarLockFiles.RetryPauseCeiling"/>), up to <see cref="LostTries"/>
+    /// in a row. A try that waited for an endpoint taking the file away was that endpoint's progress and starts the count again. One that waited for nobody may have lost
+    /// to something that never ends: a name that leads nowhere, another program that has the file open and shares it with nobody, a host that says of no file that it is
+    /// the one of that name. So tries that are lost to nobody are bounded, and the answer is then <see cref="RegionLockResult.Unavailable"/>.</summary>
     private RegionLockResult Join(bool exclusive, bool wait)
     {
         string fence = Path.Combine(_directory!, FenceName), path = Path.Combine(fence, FileName);
-        for (int lost = 0, denied = 0; ; lost++)
+        bool waited = false;
+        for (int lost = 0, denied = 0; ; lost = waited ? 1 : lost + 1)
         {
-            if (lost >= SidecarLockFiles.PublishAttempts && !wait) return RegionLockResult.Held;
+            if (lost >= (_refused ? DeniedAttempts : LostTries)) return RegionLockResult.Unavailable;
+            waited = false;
             SidecarLockFiles.PauseBeforeRetry(Math.Min(lost, SidecarLockFiles.PublishAttempts));
             if (LosesTheRace?.Invoke(lost) == true) continue;
             Tries++;
@@ -279,7 +337,12 @@ internal sealed class EntryMutex : IDisposable
                 Joins++;
                 Observer?.Invoke(Moment.Opened);
                 if (exclusive && !_writable) return Refuse(RegionLockResult.Unavailable);
-                if (!_wholeFile && Ask(_file, UseByte, exclusive: false, wait: true) is var used and not RegionLockResult.Ok) return Refuse(used);
+                if (!_wholeFile)
+                {
+                    var used = Ask(_file, UseByte, exclusive: false, wait: false);
+                    if (waited = used == RegionLockResult.Held) used = Ask(_file, UseByte, exclusive: false, wait: true);
+                    if (used != RegionLockResult.Ok) return Refuse(used);
+                }
                 if (Lock(exclusive, wait) is var held and not RegionLockResult.Ok) return Refuse(held);
                 (_held, _exclusive) = (true, exclusive);
                 var named = WhatTheNameLeadsTo(path);
@@ -302,6 +365,10 @@ internal sealed class EntryMutex : IDisposable
             return answer;
         }
     }
+
+    /// <summary>How many tries in a row are lost, to nobody that was seen, before the lock is not to be had here: about a second. After a hold that found so,
+    /// <see cref="DeniedAttempts"/> suffice.</summary>
+    internal const int LostTries = 2 * SidecarLockFiles.PublishAttempts;
 
     /// <summary>How many times an open that Windows denies is made again before the denial is believed.</summary>
     private const int DeniedAttempts = 4;
@@ -378,10 +445,12 @@ internal sealed class EntryMutex : IDisposable
     private void Leave()
     {
         Unlock();
+        ReleaseUnsent();
         if (_file is not null && !_wholeFile) Free(_file, UseByte);
         _file?.Dispose();
         _turn?.Dispose();
-        (_file, _turn, _count, _clearAt) = (null, null, Unknown, Unknown);
+        _unsent?.Dispose();
+        (_file, _turn, _unsent, _count, _clearAt) = (null, null, null, Unknown, Unknown);
     }
 
     /// <summary>Close the endpoint. The last one takes the file and its directories away.</summary>
@@ -390,6 +459,7 @@ internal sealed class EntryMutex : IDisposable
         if (_disposed) return;
         _disposed = true;
         Release();
+        ReleaseUnsent();
         if (_file is null) return;
         string fence = Path.Combine(_directory!, FenceName), path = Path.Combine(fence, FileName);
         bool removed = false;
@@ -402,11 +472,12 @@ internal sealed class EntryMutex : IDisposable
     }
 
     /// <summary>Whether no other endpoint has the file open; it is then this one's to take away. A host that locks whole files has no byte for the question, and
-    /// answers whether nobody holds the mutex: an endpoint that has the file open then finds it taken away at its next hold.</summary>
+    /// answers whether nobody holds the mutex and nobody has unsent records: an endpoint that has the file open then finds it taken away at its next hold.</summary>
     private bool IsTheLast()
     {
         if (!_wholeFile) Free(_file!, UseByte);
-        return Ask(_file!, _wholeFile ? MutexByte : UseByte, exclusive: true, wait: false) == RegionLockResult.Ok;
+        return Ask(_file!, _wholeFile ? MutexByte : UseByte, exclusive: true, wait: false) == RegionLockResult.Ok
+            && (!_wholeFile || OpenUnsent() && Ask(UnsentFile, UnsentByte, exclusive: true, wait: false) == RegionLockResult.Ok);
     }
 
     private bool Retire(string path)
@@ -432,10 +503,18 @@ internal sealed class EntryMutex : IDisposable
 
     private SafeFileHandle TurnFile => _turn ?? _file!;
 
-    private RegionLockResult Ask(SafeFileHandle file, long offset, bool exclusive, bool wait) =>
-        OperatingSystem.IsWindows() ? WindowsByteRangeLocks.Lock(file, offset, 1, exclusive, wait)
-        : _wholeFile ? WholeFileLock.Ask(file, exclusive, wait)
-        : OfdRegionLocks.Hold(file, offset, exclusive, wait);
+    /// <summary>The host's answer. Only another endpoint's hold is waited for: where another program has locked the whole of the lock file
+    /// (<see cref="HostRegionLocks.IsLockedWhole"/>) this process has no lock there.</summary>
+    private RegionLockResult Ask(SafeFileHandle file, long offset, bool exclusive, bool wait)
+    {
+        if (_wholeFile) return WholeFileLock.Ask(file, exclusive, wait);
+        var atOnce = AskForTheByte(waits: false);
+        if (atOnce != RegionLockResult.Held || !wait) return atOnce;
+        return HostRegionLocks.IsLockedWhole(HandleRegionLocks.Host.Open(file, _hostPath, _writable)) ? RegionLockResult.Unavailable : AskForTheByte(waits: true);
+
+        RegionLockResult AskForTheByte(bool waits) =>
+            OperatingSystem.IsWindows() ? WindowsByteRangeLocks.Lock(file, offset, 1, exclusive, waits) : OfdRegionLocks.Hold(file, offset, exclusive, waits);
+    }
 
     private void Free(SafeFileHandle file, long offset)
     {

@@ -123,28 +123,94 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
 
     // ── Races that are lost, and a host without the lock ────────────────────────────────────────────────────────────
 
-    /// <summary>A race that is lost to a closing endpoint says nothing about the host. A caller that waits goes on, however often it loses; one that does not is told
-    /// that the mutex is held. Neither is told that this host has no lock, after which a WRITE would go on without the mutex.</summary>
-    [Fact]
-    public void Races_that_are_lost_in_a_row_are_no_finding_that_the_host_has_no_lock() => OnAFile(wholeFile: false, f =>
+    /// <summary>A race that is lost to a closing endpoint says nothing about the host, so the next tries are paced and one of them has the lock. Tries that are all lost, to nobody
+    /// that was seen, end: the lock is not to be had here. The hold after that believes it sooner, and has the lock when the cause is gone.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Races_that_are_lost_in_a_row_end_with_the_lock_or_with_the_finding_that_there_is_none(bool wait) => OnAFile(wholeFile: false, f =>
     {
-        const int Lost = 5 * SidecarLockFiles.PublishAttempts;
-        int pauses = 0;
+        int pauses = 0, lost = EntryMutex.LostTries - 1;
         SidecarLockFiles.PauseObserver.Value = _ => pauses++;
         try
         {
-            using EntryMutex waits = EntryMutex.For(f), asks = EntryMutex.For(f);
-            waits.LosesTheRace = asks.LosesTheRace = attempt => attempt < Lost;
-            Assert.Equal(RegionLockResult.Ok, waits.Hold(exclusive: true));
-            Assert.Equal(Lost, pauses);
-            waits.Release();
-            Assert.Equal(RegionLockResult.Held, asks.Hold(exclusive: true, wait: false));
+            using EntryMutex mutex = EntryMutex.For(f);
+            mutex.LosesTheRace = attempt => attempt < lost;
+            Assert.Equal(RegionLockResult.Ok, mutex.Hold(exclusive: true, wait));
+            Assert.Equal(lost, pauses);
+            using EntryMutex none = EntryMutex.For(f);
+            none.LosesTheRace = _ => true;
+            pauses = 0;
+            Assert.Equal(RegionLockResult.Unavailable, none.Hold(exclusive: true, wait));
+            Assert.Equal(lost, pauses);
+            pauses = 0;
+            Assert.Equal(RegionLockResult.Unavailable, none.Hold(exclusive: true, wait));
+            Assert.InRange(pauses, 1, lost / 2);
+            mutex.Release();
+            none.LosesTheRace = null;
+            Assert.Equal(RegionLockResult.Ok, none.Hold(exclusive: true, wait));
         }
         finally { SidecarLockFiles.PauseObserver.Value = null; }
     });
 
+    /// <summary>What stands at the name of the lock file and never becomes a lock: a link to nowhere, a pipe, a file that another program shares with nobody. No statement waits
+    /// for it. A connector outside commit control goes on without the mutex, the byte at the end of the file keeps its records apart from others', and a transaction does
+    /// not begin.</summary>
+    [Theory]
+    [InlineData("link")]
+    [InlineData("pipe")]
+    [InlineData("alone")]
+    [InlineData("readers")]
+    public void A_name_that_never_becomes_a_lock_is_not_waited_for(string kind) => OnAFile(wholeFile: false, f =>
+    {
+        bool isWindowsKind = kind is "alone" or "readers";
+        if (OperatingSystem.IsWindows() != isWindowsKind || !isWindowsKind && !OfdRegionLocks.Available) return;
+        File.WriteAllText(f, "C1");
+        Directory.CreateDirectory(FenceOf(f));
+        FileStream? program = null;
+        if (kind == "link") File.CreateSymbolicLink(LockFileOf(f), "/nowhere/at-all");
+        else if (kind == "pipe")
+        {
+            using var make = System.Diagnostics.Process.Start("mkfifo", LockFileOf(f));
+            make.WaitForExit();
+            Assert.Equal(0, make.ExitCode);
+        }
+        else program = new FileStream(LockFileOf(f), FileMode.Create, FileAccess.ReadWrite, kind == "alone" ? FileShare.None : FileShare.Read);
+        SidecarLockFiles.PauseObserver.Value = _ => Thread.Yield();
+        try
+        {
+            foreach (int edition in new[] { 85, 2023 })
+            {
+                var u = new Unit(f, covered: false, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
+                Ok(u.Open(FileOpenMode.Extend));
+                Ok(u.Write("X1"));
+                Ok(u.Close());
+                Ok(u.Open(FileOpenMode.Input));
+                Ok(u.Read(out string first));
+                Assert.Equal("C1", first);
+                Ok(u.Close());
+            }
+            Assert.Equal("C1X1X1", ContentOf(f));
+            var t = new Unit(f, covered: true, sharing: FileSharing.AllOther);
+            string opened = t.Open(FileOpenMode.Extend);
+            Assert.Equal("30", opened == "00" ? t.Write("T1") : opened);
+            Assert.Equal("C1X1X1", ContentOf(f));
+        }
+        finally
+        {
+            SidecarLockFiles.PauseObserver.Value = null;
+            program?.Dispose();
+        }
+    });
+
+    private static string ContentOf(string f)
+    {
+        using var reader = new StreamReader(new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+        return reader.ReadToEnd();
+    }
+
     /// <summary>A directory in which the host makes no name, and says of the new name that it leads nowhere, as <c>/proc/self</c> does: no lock can be had there, and
-    /// an endpoint that waits is told so at its first try. It is no lost race, which is tried again for as long as it takes.</summary>
+    /// an endpoint that waits is told so at its first try. It is no lost race, which is tried again.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -301,6 +367,72 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         Assert.Throws<InvalidOperationException>(mutex.AnnounceTransaction);
         Granted(mutex, exclusive: false);
         Assert.Throws<InvalidOperationException>(mutex.AnnounceTransaction);
+    });
+
+    // ── Unsent records ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Several endpoints hold the byte of unsent records at a time, outside a hold of the mutex too, and it says nothing against a hold; the last one to give it back
+    /// ends it, by its death as well.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Unsent_records_are_seen_from_another_endpoint_until_the_last_are_sent(bool wholeFile) => OnAFile(wholeFile, f =>
+    {
+        using EntryMutex asks = EntryMutex.For(f), one = EntryMutex.For(f);
+        var two = EntryMutex.For(f);
+        foreach (var mutex in new[] { one, two })
+        {
+            Granted(mutex, exclusive: false);
+            Assert.True(mutex.HoldUnsent());
+            mutex.Release();
+        }
+        Assert.Equal(RegionLockResult.Held, Elsewhere());
+        one.ReleaseUnsent();
+        Assert.Equal(RegionLockResult.Held, Elsewhere());
+        two.DropAsADeathDoes();
+        Assert.Equal(RegionLockResult.Ok, Elsewhere());
+        Granted(one, exclusive: true);
+        Assert.True(one.HoldUnsent());
+        one.Release();
+        Assert.Equal(RegionLockResult.Held, Elsewhere());
+
+        RegionLockResult Elsewhere()
+        {
+            Granted(asks, exclusive: true);
+            try { return asks.UnsentElsewhere(); }
+            finally { asks.Release(); }
+        }
+    });
+
+    [Fact]
+    public void Unsent_records_come_to_wait_and_are_asked_about_under_the_mutex_alone() => OnAFile(wholeFile: false, f =>
+    {
+        using var mutex = EntryMutex.For(f);
+        Assert.Throws<InvalidOperationException>(() => mutex.HoldUnsent());
+        Granted(mutex, exclusive: false);
+        Assert.Throws<InvalidOperationException>(() => mutex.UnsentElsewhere());
+    });
+
+    /// <summary>An endpoint that closes while another has unsent records leaves the lock file, whose lock they hold, where it is.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_closing_endpoint_leaves_the_lock_file_to_one_with_unsent_records(bool wholeFile) => OnAFile(wholeFile, f =>
+    {
+        var has = EntryMutex.For(f);
+        Granted(has, exclusive: false);
+        Assert.True(has.HoldUnsent());
+        has.Release();
+        var closing = EntryMutex.For(f);
+        Granted(closing, exclusive: true);
+        closing.Dispose();
+        using (var asks = EntryMutex.For(f))
+        {
+            Granted(asks, exclusive: true);
+            Assert.Equal(RegionLockResult.Held, asks.UnsentElsewhere());
+        }
+        has.Dispose();
+        Assert.False(Directory.Exists(DirectoryOf(f)));
     });
 
     // ── The life of the lock file ───────────────────────────────────────────────────────────────────────────────────
