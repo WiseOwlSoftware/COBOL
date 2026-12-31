@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
+using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
@@ -318,6 +319,7 @@ internal sealed class PagedFile
     /// <summary>Give back what uses the handle, before it goes: the views of the log, and a sync that is on its way.</summary>
     internal void ReleaseViews()
     {
+        SyncOwed();
         _pending?.Answer.Wait();
         _log.ReleaseViews();
     }
@@ -336,6 +338,8 @@ internal sealed class PagedFile
         _nextSlot = slots.OtherSlot;
         StandOnMeta();
         _pending = null;
+        if (_wroteAhead) Pages.DropCache();
+        _wroteAhead = false;
         _given.Clear();
         _givenRuns.Clear();
         _lists.Clear();
@@ -409,6 +413,7 @@ internal sealed class PagedFile
                     _applied = true;
                     break;
                 case LogKind.Syncing:
+                    if (_syncUnanswered) _pending?.LossMet = true;
                     (_announced, _syncUnanswered) = (LogHere(), true);
                     break;
                 case LogKind.Synced:
@@ -594,6 +599,12 @@ internal sealed class PagedFile
     private bool Lose()
     {
         IsLost = true;
+        if (Coherent)
+        {
+            // The others need the turn, and nothing of the checkpoint may be written after it is given back.
+            (_owed, _pending) = (null, null);
+            Turn?.GiveBack();
+        }
         if (_pending is not { Answer.IsCompleted: false }) _log.ReleaseViews();   // else the CLOSE does: the thread that waits for the host can be flushing them
         return Pages.Refuse(StoreStatus.PermanentError);
     }
@@ -751,10 +762,53 @@ internal sealed class PagedFile
     /// <summary>A checkpoint whose pages are with the host: <paramref name="Meta"/> is written when the host has them for good (<paramref name="Answer"/>). Until then the meta before it and the log from
     /// that one's start are the truth, so the pages and segments they need are nobody's: <paramref name="Given"/>, which only the meta before needs from then on, <paramref name="Dropped"/>,
     /// and those that wait. <paramref name="LogBytes"/>: how much log it saves a recovery.</summary>
-    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, Task<bool> Answer);
+    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, Task<bool> Answer)
+    {
+        /// <summary>Other run units change the store between the beginning and the end.</summary>
+        public bool OthersGoOn { get; init; }
+
+        /// <summary>Meanwhile another run unit's sync was refused: it can have taken pages of the checkpoint, which this one's sync then says are written.</summary>
+        public bool LossMet { get; set; }
+    }
 
     /// <summary>The checkpoint on its way; there is one at most.</summary>
     private PendingCheckpoint? _pending;
+
+    /// <summary>Pages of a checkpoint were written that has no meta yet. When it never gets one, another run unit's checkpoint has the same number and may take the same pages, so nothing of this one may
+    /// stay in the cache.</summary>
+    private bool _wroteAhead;
+
+    /// <summary>The sync the checkpoint on its way waits for, when it is this run unit that has to wait, outside the store mutex (<see cref="SyncOwed"/>), and where its answer goes.</summary>
+    private (Func<bool> Sync, TaskCompletionSource<bool> Answer)? _owed;
+
+    /// <summary>The turn to make a checkpoint of a store others change too; null when they all make theirs inside the store mutex from beginning to end.</summary>
+    internal CheckpointTurn? Turn { get; set; }
+
+    /// <summary>Whether a checkpoint was begun that the statement has to wait for, when it has left the store mutex.</summary>
+    internal bool OwesSync => _owed is not null;
+
+    /// <summary>Wait for the medium on behalf of the checkpoint on its way, outside the store mutex or in it. What it answers comes to light in <see cref="FinishCheckpoint"/>.</summary>
+    internal void SyncOwed()
+    {
+        if (_owed is not { } owed) return;
+        _owed = null;
+        bool written = false;
+        try { written = owed.Sync(); }
+        finally { owed.Answer.SetResult(written); }
+    }
+
+    /// <summary>Finish the checkpoint this run unit waited for outside the store mutex, inside it again. One that cannot be finished is given up with the store: the trees stand on its pages, which are
+    /// free for everybody else.</summary>
+    internal StoreStatus EndOwedCheckpoint()
+    {
+        var status = Enter();
+        if (status == StoreStatus.Ok) return FinishCheckpoint();
+        Lose();
+        return status;
+    }
+
+    /// <summary>Whether the log has hardly a segment left and another run unit makes the checkpoint that frees some.</summary>
+    internal bool NeedsCheckpointOfAnother => Coherent && _log.IsNearlyFull && _pending is null && Turn is { IsAnothers: true };
 
     /// <summary>Whether a checkpoint waits for the host.</summary>
     internal bool IsCheckpointPending => _pending is not null;
@@ -784,8 +838,27 @@ internal sealed class PagedFile
     /// next statement tries again; what the log has stays.
     /// <para>The new meta is written behind the sync and is not durable before the next one. A CLOSE promises all the same (<paramref name="wait"/>), for its sync has the log as well: without the new meta
     /// a recovery takes the one before and that log. A checkpoint between statements promises nothing, so its sync is for the pages alone and the log's views are flushed by whoever promises
-    /// next: a CLOSE makes a checkpoint of its own. A store others share waits here, inside the store mutex: they would take the pages of a checkpoint they know nothing of. So does one that has more to do than to wait.</para></summary>
+    /// next: a CLOSE makes a checkpoint of its own. One that has more to do than to wait waits here.</para>
+    /// <para>In a store others change too, one run unit makes a checkpoint at a time (<see cref="Turn"/>), and waits for it itself, outside the mutex: were it left for the next statement, a program that waits for
+    /// its user would keep everybody from making one. While another's is on its way a CLOSE keeps its promise by a sync of the log.</para></summary>
     private StoreStatus BeginCheckpoint(bool wait)
+    {
+        if (IsLost) return StoreStatus.PermanentError;
+        bool turn = Coherent && Turn is not null;
+        if (turn)
+            switch (Turn!.Take())
+            {
+                case RegionLockResult.Held: return wait ? Sync() : StoreStatus.Ok;
+                case RegionLockResult.Unavailable: turn = false; break;
+            }
+        // The others can use a spare segment or a spare extent that this checkpoint would give up.
+        wait |= Coherent && (!turn || _log.IsNearlyFull || _spare.Count > SlotState.MostSpare);
+        var status = WriteCheckpoint(wait);
+        if (_pending is null) Turn?.GiveBack();
+        return status;
+    }
+
+    private StoreStatus WriteCheckpoint(bool wait)
     {
         if (IsLost || !Pages.TryReadMetas(out var slots)) return StoreStatus.PermanentError;
         if (slots.Newest is { } newer && newer.Generation > Meta.Generation)
@@ -796,13 +869,19 @@ internal sealed class PagedFile
         }
         // A statement found the room before it was done; what a recovery applied did not.
         // The log's record of the sync has its place before that: a segment made for it later would be behind the back of the free list.
-        wait |= Coherent || IsInDoubt || _nameOwed;
+        wait |= IsInDoubt || _nameOwed;
         if (_log.Reserve(0) != LogRoom.Ready) return StoreStatus.PermanentError;
         if (!wait) _log.MakeNextReady();
         if (!SeeGrowth()) return StoreStatus.PermanentError;
         // The file cannot grow while the host writes it to its disk, so what the statements will need meanwhile is made now. They can do without: it is no error when there is no room for that.
         if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 4, (ulong)(MostDirtyCaches * Pages.CachePages / 2)), ahead: false);
-        if (!wait && Meta.Kind.Slots is { } layout) _ = MakeExtents(Math.Clamp(_extentsTaken, LeastSpare, SlotState.MostSpare) - _spare.Count, layout.PagesPerExtent);
+        if (Meta.Kind.Slots is { } layout)
+        {
+            // The extents that were emptied come back here, as every page does that no meta needs any more, so records that move through the numbers do not make the file longer.
+            int spares = Math.Clamp(_extentsTaken, LeastSpare, SlotState.MostSpare);
+            _free.TakePieces(spares - _spare.Count, layout.PagesPerExtent, _spare);
+            if (!wait) _ = MakeExtents(spares - _spare.Count, layout.PagesPerExtent);
+        }
         if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         // The slots of the records the meta has proven, at their places of now. Those of the records behind it wait for the next checkpoint.
         SlotWrites? changed;
@@ -855,6 +934,7 @@ internal sealed class PagedFile
         }, lists);
         meta = meta with { FreeList = freeList, PendingList = pending, Log = log };
 
+        _wroteAhead = true;
         if (!checkpoint.Write(Pages) || !Announce(LogKind.CheckpointSyncing)) return StoreStatus.PermanentError;
         meta = meta with { Log = log with { Start = _log.StateFrom(log.Segments[0], []).Start } };   // behind the record: what follows it is not in these pages
         checkpoint.Settle(Pages);
@@ -867,28 +947,54 @@ internal sealed class PagedFile
         _proven = null;   // it counts the segments as they were
         (_dirty, _changed, _factsChanged) = (0, !wait, false);
         _slotEdits = _extentsTaken = 0;
+        if (!wait && Coherent)
+        {
+            var answer = new TaskCompletionSource<bool>();
+            _owed = (() => (changed is null || Pages.TryWrite(changed)) && _log.Sync(), answer);
+            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, answer.Task) { OthersGoOn = true };
+            return StoreStatus.Ok;
+        }
         _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult((changed is null || Pages.TryWrite(changed)) && Wait()) : Pages.BeginSync(changed, _log.Views));
         return StoreStatus.Ok;
     }
 
     /// <summary>Finish the checkpoint that is on its way, waiting for the host when it has not answered: the meta into the slot of the older one. After a refused sync there is no meta: the one before
     /// and its log stay the truth, and the store is given up, for the trees are on pages the host may have lost.</summary>
-    private StoreStatus FinishCheckpoint()
+    internal StoreStatus FinishCheckpoint()
     {
-        if (_pending is not { } pending) return StoreStatus.Ok;
+        if (_pending is null) return StoreStatus.Ok;
+        SyncOwed();
+        var status = EndCheckpoint(_pending);
+        if (_pending is null) Turn?.GiveBack();
+        return status;
+    }
+
+    private StoreStatus EndCheckpoint(PendingCheckpoint pending)
+    {
         _pending = null;
         if (!pending.Answer.GetAwaiter().GetResult())
         {
             _changed = true;
             return AfterRefusedSync();
         }
+        if (pending.OthersGoOn && (pending.LossMet || _syncUnanswered))
+        {
+            // Nothing that was promised is gone, it is in the log: the next checkpoint writes all of it again.
+            var status = Pages.TryReadMetas(out var slots) && slots.Newest is not null ? Start(slots) : StoreStatus.PermanentError;
+            _changed = true;
+            if (status != StoreStatus.Ok) Lose();
+            return status;
+        }
         if (!Pages.TryWrite(_nextSlot, pending.Meta.Encode(_nextSlot)))
         {
+            // Others would wait for this run unit's turn to end, and its next statement may never come. Should the meta have arrived they go on from it.
+            if (Coherent) return AfterRefusedSync();
             // The next statement writes the same bytes again. It can have arrived, and other bytes could tear it.
             (_pending, _changed) = (pending, true);
             return StoreStatus.PermanentError;
         }
         Meta = pending.Meta;
+        _wroteAhead = false;
         StandOnMeta();
         _slots?.Settle(Meta.Slots!.From.Next);
         _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;

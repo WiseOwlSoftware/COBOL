@@ -67,11 +67,20 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
 
     /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3), under the store mutex through
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
-    internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Orders));
+    internal CommitOutcome CommitTransaction() => Inside(() => Store.Commit(Orders));
 
     /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3), under the store mutex through
     /// the kept endpoint.</summary>
-    internal StoreStatus RollbackTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Rollback(Restoring, Orders));
+    internal StoreStatus RollbackTransaction() => Inside(() => Store.Rollback(Restoring, Orders));
+
+    private T Inside<T>(Func<T> body)
+    {
+        if (Handle is not { } handle) return HostRegionLocks.InStoreMutex(null, body);
+        if (handle.Regions.Writable) Store.EnterThrough(handle.Regions);
+        var answer = HostRegionLocks.InStoreMutex(handle.Regions, body);
+        Store.FinishOwedCheckpoint(handle.Regions);
+        return answer;
+    }
 
     /// <summary>Give a kept handle back: off <paramref name="store"/>'s medium under the store mutex its endpoint holds, the
     /// liveness byte it may hold going with it (<see cref="KeyedStore.LivenessGoneWith"/>: what a death does, taken again

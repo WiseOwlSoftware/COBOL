@@ -37,6 +37,30 @@ internal closed class KeyedStore
     private int _cachePages = PageMediumObserver.CachePages ?? PageCache.DefaultPages;
     private bool _coherent;
 
+    /// <summary>The run unit's turn to make a checkpoint of a store others change too. Null where nobody takes turns, and every checkpoint is made inside the store mutex from beginning to end.</summary>
+    private CheckpointTurn? _turn;
+
+    /// <summary>The run unit is about to enter the store mutex through <paramref name="regions"/>, of a handle that may write: its checkpoints take their turn through it.</summary>
+    internal void EnterThrough(RegionLocks regions)
+    {
+        _turn ??= new();
+        _turn.GoThrough(regions);
+        if (File is not null) File.Turn = _turn;
+    }
+
+    /// <summary>What a statement does last when it began a checkpoint of a store others change too: outside the mutex it waits for the disk, while the others go on, and then it finishes the checkpoint inside. The
+    /// statement has its answer. A refusal is that of the next one: the store is lost, and says so when it is entered.</summary>
+    internal void FinishOwedCheckpoint(RegionLocks regions)
+    {
+        if (Statement.Inside || File is not { OwesSync: true } file) return;
+        try
+        {
+            file.SyncOwed();
+            HostRegionLocks.InStoreMutex(regions, file.EndOwedCheckpoint);
+        }
+        catch (Exception failure) when (failure is IOException or UnauthorizedAccessException) { }   // the host's locks: the next statement meets the same and finishes it
+    }
+
     protected KeyedStore() => _medium = PageMediumObserver.Observe(_handles);
 
     /// <summary>The run unit's statements inside the store's cross-run-unit mutex and the endpoint the mutex is held through,
@@ -69,6 +93,7 @@ internal closed class KeyedStore
         if (_coherent) _handles.LetOthersIn();
         if (File is { IsLost: false } live)
         {
+            if (_coherent && !live.Coherent && live.FinishCheckpoint() != StoreStatus.Ok) return StoreStatus.PermanentError;   // one begun when nobody took turns
             live.Coherent = _coherent;
             live.Learn(orders);
             var entered = live.Enter();
@@ -83,7 +108,9 @@ internal closed class KeyedStore
     private StoreStatus Adopt(bool writable, StoreOrders orders)
     {
         var status = PagedFile.Open(_medium, writable, _coherent, orders, out var opened, _cachePages);
-        if (status == StoreStatus.Ok) File = opened;
+        if (status != StoreStatus.Ok) return status;
+        opened!.Turn = _turn;
+        File = opened;
         return status;
     }
 
@@ -111,6 +138,7 @@ internal closed class KeyedStore
         File = null;
         var status = PagedFile.Create(_medium, StoreKind.ToCreate(attributes), coherent, orders, out var created, out bool replaced, _cachePages);
         File = created;
+        if (File is not null) File.Turn = _turn;
         FileReplaced = replaced;
         return status;
     }
@@ -127,6 +155,8 @@ internal closed class KeyedStore
     public void DetachHandle(SafeFileHandle handle)
     {
         bool writes = _handles.HasWritable;
+        if (File is { OwesSync: true } owing) owing.EndOwedCheckpoint();
+        _turn?.GoThrough(null);
         File?.ReleaseViews();
         _handles.Detach(handle);
         if (!_handles.HasHandle) File = null;

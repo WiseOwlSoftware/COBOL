@@ -1171,8 +1171,9 @@ internal abstract class KeyedConnector : FileConnector
             var regions = _storeHandle!.Regions;
             bool exclusive = regions.Writable;
             statement.Hold(regions);
+            if (exclusive) store.EnterThrough(regions);
             // The coherent entry. A store with no file (an absent OPTIONAL file read INPUT) has nothing to enter.
-            if (store.File is { } file && file.Enter() != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
+            if (store.File is { } file && EnterWithRoom(file, statement, regions) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
             // The dead-owner step: an exclusive entry through a writable handle rolls back
             // every transaction whose owner's liveness byte is free before the statement proceeds.
             else if (exclusive)
@@ -1210,11 +1211,38 @@ internal abstract class KeyedConnector : FileConnector
     /// inside the store mutex when this connector is coherent, as every record statement runs
     /// (<see cref="HostRegionLocks.InStoreMutex"/>); a connector whose share mode admits no other run unit has
     /// nobody to exclude.</summary>
-    private T InStoreMutex<T>(Func<T> body) => HostRegionLocks.InStoreMutex(_storeHandle is { Coherent: true } own ? own.Regions : null, body);
+    private T InStoreMutex<T>(Func<T> body)
+    {
+        if (_storeHandle is not { Coherent: true } own) return HostRegionLocks.InStoreMutex(null, body);
+        var store = AttachedStore;
+        if (own.Regions.Writable) store.EnterThrough(own.Regions);
+        var answer = HostRegionLocks.InStoreMutex(own.Regions, body);
+        store.FinishOwedCheckpoint(own.Regions);
+        return answer;
+    }
+
+    /// <summary>The store's entry. When its log has hardly a segment left and another run unit makes the checkpoint that frees some, this one waits for that outside the mutex, which the other needs to finish.</summary>
+    private static StoreStatus EnterWithRoom(PagedFile file, StoreStatementMutex statement, RegionLocks regions)
+    {
+        var status = file.Enter();
+        while (status == StoreStatus.Ok && regions.Writable && file.NeedsCheckpointOfAnother)
+        {
+            statement.LetGo();
+            if (regions.Hold(HostRegionLocks.CheckpointByte, exclusive: true, wait: true) == RegionLockResult.Ok) regions.Release(HostRegionLocks.CheckpointByte);
+            statement.Hold(regions);
+            status = file.Enter();
+        }
+        return status;
+    }
 
     /// <summary>Leave the statement; the outermost leave gives the mutex back. The statement's verb put its change into the log
     /// before it answered, so nothing is left to write when it ends.</summary>
-    internal void EndStatement() => AttachedStore.Statement.Leave();
+    internal void EndStatement()
+    {
+        var store = AttachedStore;
+        store.Statement.Leave();
+        if (_storeHandle is { } own) store.FinishOwedCheckpoint(own.Regions);
+    }
 
     /// <summary>Wait outside the mutex. A statement that meets another run unit's record lock and carries a RETRY
     /// phrase waits for that run unit to give the lock back (§2023:14.7.9.3), which it can only do by executing a

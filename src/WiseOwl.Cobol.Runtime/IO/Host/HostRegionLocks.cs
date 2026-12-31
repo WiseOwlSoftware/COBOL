@@ -40,6 +40,10 @@ internal static class HostRegionLocks
     /// action are one step to every other run unit.</summary>
     internal const long StoreMutexByte = RegionBase + 0x100;
 
+    /// <summary>The turn to make a checkpoint of a keyed store that several run units change (<c>CheckpointTurn</c>): held exclusively from its first page to its meta, in between without
+    /// <see cref="StoreMutexByte"/>.</summary>
+    internal const long CheckpointByte = RegionBase + 0x10A;
+
     /// <summary>Take the store mutex through <paramref name="endpoint"/>, waiting for another run unit's statement: exclusive
     /// through a writable handle, shared through an <c>OPEN INPUT</c> connector's read-only one (a reader never changes the
     /// store, and Linux refuses an exclusive lock through a read-only descriptor; <see cref="RegionLocks.Hold"/>). It answers
