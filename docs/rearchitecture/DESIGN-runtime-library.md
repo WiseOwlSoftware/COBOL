@@ -2871,13 +2871,11 @@ not in a lock, because a transaction whose owner died holds no lock and must be 
 under a hold: outside one, a transaction may have been counted whose files are not there yet.
 *What needs the hold is a transfer to or from the file.* At COBOL-85, where no other connector is owed a record at once
 (`OtherConnectorsMayShare`), a WRITE that leaves its record in the connector's areas changes nothing in the file: it asks the count alone, meets a transaction with '51' like any other
-WRITE. Whatever sends the areas holds the mutex and has made the test for all that is in them: a later WRITE, the CLOSE, and the points where the run
-unit waits or opens another file (`HoldForTheAreas`). Without it another run unit's covered records could be in the file ahead of them, and its ROLLBACK, which cuts the file back to its L, would cut
-off records whose WRITE answered '00'. The three differ in what they do when they meet a transaction. The WRITE answers '51', its RETRY phrase applying, and the
-earlier records stay in the areas. A point where the run unit waits leaves them there. The CLOSE is their last chance: it waits for the end of the transaction, as RETRY FOREVER waits (rule 7 of 2.2.2.15: with nothing in hand), and
-answers '00' (`docs/conformance/7/DOC-A.1-164.md`); the lines a report still holds back and the end of an open print line are written by the CLOSE too and wait alike
-(`FileConnector.StatementRetry`). A process that ends without a CLOSE has been told to end and waits for nobody: it asks through an endpoint of its own, because the
-connector's belongs to the run unit's thread, and names the file on standard error when the records may not go out (`RecordWriter.ReleaseAll`). A READ whose record is whole in the areas takes it and then asks the
+WRITE. A WRITE that sends the areas holds the mutex and has made the test for all that is in them. A CLOSE, `FileRegistry.ReleaseWaitingRecords` and `RecordWriter.ReleaseAll`
+do neither: they send what is in the areas as it is. A transaction that another connector began after the WRITE has its records in the file by then, and its ROLLBACK,
+which cuts the file back to its L, cuts off these records with them, although their WRITE and the CLOSE answered '00' (PB11862, open). The same holds for
+the end of an open print line, which the CLOSE writes at every edition.
+A READ whose record is whole in the areas takes it and then asks the
 count: the areas were filled under a hold that met no transaction, so they hold committed records (`FrameInTheAreas`). Areas that were filled while a
 transaction lived are filled again before the next READ, because a ROLLBACK may have taken back what is in them.
 *Making and removing the lock file* is safe once per endpoint and not once per statement. Every endpoint holds the USE byte shared for its life. The one that
@@ -2885,9 +2883,11 @@ closes gives it back and asks for it exclusively without waiting; the one that g
 retires the directories. An endpoint that opened the file in between has the lock of a file nobody else will open. So once it has the lock it opens the name again and asks the host whether both handles
 are on one file (`HostFileIdentity.AreOneFile`: device and inode, or volume and file id). A lock that is met under the name proves nothing about that, because it may be another endpoint's on the
 new file. When they are one file, the lock asked for through the second handle is refused, which proves that this host carries it on this file system.
-A race that is lost is no finding about the host: the endpoint tries again for as long as its caller waits, and answers `Held` to one that does not wait. `Unavailable` is said only of
-a lock file the host refuses and of a lock that is not met on the one file. The endpoint remembers it, so the pauses that tell a denial from a name whose removal is under way are
-made once, and every later hold asks once. A killed run unit leaves the file behind with no lock on it: the next endpoint uses it and takes it away, and
+A race that is lost is no finding about the host: the endpoint tries again for as long as its caller waits, and answers `Held` to one that does not wait. `Unavailable` is said of
+a lock file the host refuses, of a lock that is not met on the one file, and of a host that does not tell which file a handle is on (a Unix for which the runtime has no binding of
+`statx` or `fstat`): there an endpoint cannot tell its own lock from another's, so none holds the mutex, no transaction begins ('30' for the OPEN under commit control), and two never hold it. Windows needs
+no telling, because it lets no name be taken from an open file. The endpoint remembers a refusal only to spare the pauses that tell a denial from a name whose removal is under
+way: every later hold tries once, so the first one after a denial was lifted has the mutex. A killed run unit leaves the file behind with no lock on it: the next endpoint uses it and takes it away, and
 so does an OPEN that finds it in its listing (`EntryMutex.RetireUnused`). On Windows a name is changed to `gone-<guid>` before it is deleted; one that a killed process left in between is
 deleted by the next endpoint that takes the directory away (`SidecarLockFiles.RetireDirectory`). An operator who removes the directory under an endpoint makes it join again
 at its next statement; Windows refuses that removal.
@@ -3431,7 +3431,7 @@ holder file `txn-<id>.live` and the byte `OwnerLivenessByte`.
    `EnterChange`'s and `JournalLockTest`'s step, `DeleteCovered`'s attempt and the keyed statement (`WaitOutsideStatement`). A REWRITE ... RETRY FOREVER whose record another
    run unit has locked therefore leaves the entry mutex free, and the holder's READ, REWRITE, UNLOCK, COMMIT, ROLLBACK and CLOSE proceed. A wait for a mutex ends with the
    attempt of the run unit that has it (at the longest the copy of a file that is replaced, or a dead transaction's rollback) or with that run unit, so a READ without a RETRY
-   phrase ends with its status. One statement waits for a transaction without a phrase that says so: the CLOSE that still has records to send (2.2.2.3). While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
+   phrase ends with its status. While a mutex is held, the only waits are the bounded one of rule 4 and the instant in which another run unit asks about an announcement
    byte.
 8. **A lock is asked for, and asked about, only for a record that is there.** A sequential READ at the end of the file names a record that the next WRITE brings; a lock on it, held for the
    length of the READ, would refuse that WRITE with a '51' that depends on the moment. So the READ first asks, under one shared hold of the entry mutex, whether the file has data where

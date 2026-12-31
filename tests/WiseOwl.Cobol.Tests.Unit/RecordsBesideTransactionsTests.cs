@@ -12,9 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// What becomes of a connector's records when another run unit's transaction is on the file: one whose owner was killed, met by every statement that changes or
-/// retrieves a record, and one that lives while records of successful WRITEs still wait in the connector's input-output areas.
-/// <para>§2023:9.1.18.5 takes back what a transaction did whose run unit ended abnormally; §2023:14.9.51.4 GR12 releases the record of a successful WRITE to the
-/// operating environment; §2023:14.9.36.4 GR3 lets a ROLLBACK take back the changes of its own run unit and no others.</para>
+/// retrieves a record.
+/// <para>§2023:9.1.18.5 takes back what a transaction did whose run unit ended abnormally.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
 public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarness
@@ -104,132 +103,28 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         AssertNoLitter(f);
     });
 
-    /// <summary>The CLOSE that sends records from the areas takes the dead transaction back first, so its appends do not stay between them.</summary>
-    [Fact]
-    public void A_close_that_sends_records_takes_a_killed_run_units_transaction_back() => OnAFile("C1", f =>
-    {
-        var u = new Unit(f, covered: false, edition: 85);
-        Ok(u.Open(FileOpenMode.Extend));
-        Ok(u.Write("X1"));
-        var medium = new FaultHostMedium();
-        using (medium.OwnColumnLocks())
-        {
-            var killed = new Unit(f, covered: true, medium, sharing: FileSharing.AllOther);
-            Ok(killed.Open(FileOpenMode.Extend));
-            Ok(killed.Write("T1"));
-            medium.Kill();
-        }
-        Assert.Equal("C1T1", Content(f));
-        Ok(u.Close());
-        Assert.Equal("C1X1", Content(f));
-        AssertNoLitter(f);
-    });
-
-    // ── A transaction that lives ────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>A COBOL-85 connector's WRITE is successful and its record waits in the areas; another run unit then appends under commit control. The CLOSE, written or
-    /// implicit at the end of the run unit, waits for the end of the transaction and answers '00', and the record is in the file whether the transaction is
-    /// committed or rolled back.</summary>
-    [Theory]
-    [InlineData(false, false, "C1X1")]
-    [InlineData(true, false, "C1T1X1")]
-    [InlineData(false, true, "C1X1")]
-    [InlineData(true, true, "C1T1X1")]
-    public void A_close_waits_for_another_run_units_transaction_and_loses_no_record(bool commits, bool implicitly, string expected) => OnAFile("C1", f =>
-    {
-        var u = new Unit(f, covered: false, edition: 85);
-        Ok(u.Open(FileOpenMode.Extend));
-        Ok(u.Write("X1"));
-        var t = new Unit(f, covered: true, sharing: FileSharing.AllOther);
-        Ok(t.Open(FileOpenMode.Extend));
-        OkCommit(t);   // the OPEN stands when the transaction is rolled back (§2023:14.9.36.4 GR3)
-        Ok(t.Write("T1"));
-        int waits = 0;
-        WhileWaiting(() =>
-        {
-            Assert.Equal("C1T1", Content(f));
-            if (++waits < 3) return;
-            if (commits) OkCommit(t); else OkRollback(t);
-        }, () =>
-        {
-            if (implicitly) u.Reg.CloseAll(); else Ok(u.Close());
-        });
-        Assert.Equal(3, waits);
-        Assert.False(u.Reg.LostRecordsAtTheEnd);
-        Assert.Equal(expected, Content(f));
-        Ok(t.Close());
-        OkCommit(t);
-        Assert.Equal(expected, Content(f));
-    });
-
-    /// <summary>The line a WRITE BEFORE or AFTER ADVANCING leaves open is ended by the CLOSE, which is a change like the record's: it waits for the transaction too, and is
-    /// not cut off with the transaction's records.</summary>
-    [Fact]
-    public void The_line_a_close_ends_is_not_taken_back_with_another_run_units_transaction() => OnAFile("", f =>
-    {
-        var u = new Unit(f, covered: false, line: true, sharing: FileSharing.AllOther);
-        Ok(u.Open(FileOpenMode.Extend));
-        u.Reg.WriteAdvancing(Unit.N, "X1", 1, before: false, page: null);
-        Ok(u.Reg.Status(Unit.N));
-        string open = Content(f);
-        Assert.EndsWith("X1", open);
-        var t = new Unit(f, covered: true, line: true, sharing: FileSharing.AllOther);
-        Ok(t.Open(FileOpenMode.Extend));
-        OkCommit(t);   // the OPEN stands when the transaction is rolled back (§2023:14.9.36.4 GR3)
-        Ok(t.Write("T1"));
-        WhileWaiting(() => OkRollback(t), () => Ok(u.Close()));
-        Assert.Equal(open + Environment.NewLine, Content(f));
-        Ok(t.Close());
-    });
-
-    /// <summary>At the points where the run unit waits or opens another file, records that wait stay in the areas while another run unit's transaction is on the file, and go
-    /// out at the next such point after it.</summary>
-    [Fact]
-    public void Records_that_wait_stay_in_the_areas_while_another_run_units_transaction_stands() => OnAFile("C1", f =>
-    {
-        var u = new Unit(f, covered: false, edition: 85);
-        Ok(u.Open(FileOpenMode.Extend));
-        Ok(u.Write("X1"));
-        var t = new Unit(f, covered: true, sharing: FileSharing.AllOther);
-        Ok(t.Open(FileOpenMode.Extend));
-        OkCommit(t);   // the OPEN stands when the transaction is rolled back (§2023:14.9.36.4 GR3)
-        Ok(t.Write("T1"));
-        u.Reg.ReleaseWaitingRecords();
-        Assert.Equal("C1T1", Content(f));
-        OkRollback(t);
-        Assert.Equal("C1", Content(f));
-        u.Reg.ReleaseWaitingRecords();
-        Assert.Equal("C1X1", Content(f));
-        Ok(t.Write("T2"));   // a transaction that begins after them counts them
-        OkRollback(t);
-        Assert.Equal("C1X1", Content(f));
-        Ok(t.Close());
-        Ok(u.Close());
-        Assert.Equal("C1X1", Content(f));
-    });
-
-    /// <summary>Run <paramref name="statement"/>, with <paramref name="meanwhile"/> in place of every wait it makes for another run unit.</summary>
-    private static void WhileWaiting(Action meanwhile, Action statement)
-    {
-        RetryDiscipline.PauseObserver.Value = _ => meanwhile();
-        try { statement(); }
-        finally { RetryDiscipline.PauseObserver.Value = null; }
-    }
-
     // ── A directory this process may not write ──────────────────────────────────────────────────────────────────────
 
     /// <summary>In a directory where this process may make no name, the entry mutex cannot be held and the statements go on without it. The first hold makes sure of the denial;
-    /// from then on a hold asks the host for the lock file once and never waits.</summary>
+    /// from then on a hold asks the host for the lock file once and never waits. The first statement after the denial is lifted holds the mutex again, with the connector
+    /// open all the time.</summary>
     [Theory]
     [InlineData(FileOpenMode.Input)]
     [InlineData(FileOpenMode.Extend)]
-    public void In_a_directory_that_may_not_be_written_a_statement_asks_once_for_the_lock_file_and_never_pauses(FileOpenMode mode) =>
-        OnAFile(string.Concat(Enumerable.Range(0, 50).Select(i => $"{i:D2}")), f =>
+    public void In_a_directory_that_may_not_be_written_a_statement_asks_once_for_the_lock_file_and_never_pauses_until_it_may(FileOpenMode mode) =>
+        OnAFile(string.Concat(Enumerable.Range(0, 51).Select(i => $"{i:D2}")), f =>
         {
             if (Environment.IsPrivilegedProcess && !OperatingSystem.IsWindows()) return;   // no mode stops this user
             string dir = Path.GetDirectoryName(f)!;
-            int pauses = 0, holds = 0;
-            var medium = new FaultHostMedium { OnEntryMutexMoment = m => { if (m == EntryMutex.Moment.Asked) holds++; } };
+            int pauses = 0, holds = 0, granted = 0;
+            var medium = new FaultHostMedium
+            {
+                OnEntryMutexMoment = m =>
+                {
+                    if (m == EntryMutex.Moment.Asked) holds++;
+                    if (m == EntryMutex.Moment.Granted) granted++;
+                },
+            };
             var u = new Unit(f, covered: false, medium, sharing: FileSharing.AllOther);
             SidecarLockFiles.PauseObserver.Value = _ => pauses++;
             using (ThatRefusesNewNames(dir))
@@ -243,10 +138,14 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
                 Assert.Equal(0, pauses);
                 Assert.InRange(holds, 49, 2 * 49);
                 Assert.Equal(holds, medium.MutexTries - tries);
-                Ok(u.Close());
+                Assert.Equal(0, granted);
             }
             SidecarLockFiles.PauseObserver.Value = null;
-            Assert.Equal(mode == FileOpenMode.Extend ? 200 : 100, new FileInfo(f).Length);
+            Ok(Statement(50));
+            Assert.InRange(granted, 1, 2);
+            Ok(u.Close());
+            Assert.Equal(mode == FileOpenMode.Extend ? 204 : 102, new FileInfo(f).Length);
+            Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(f)));
 
             string Statement(int i)
             {

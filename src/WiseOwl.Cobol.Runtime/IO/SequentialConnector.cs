@@ -255,6 +255,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             : ++shared.ReleasedOrdinal;                                           // …or the only writer's mint
     }
 
+    /// <summary>Send the whole records in this connector's input-output areas to the operating environment
+    /// (<c>FileRegistry.ReleaseWaitingRecords</c>); a refusal leaves them there.</summary>
+    internal void SendWaitingRecords() => _writer?.TrySendWholeRecords();
+
     /// <summary>The records counted so far of the physical file a sharing writer appends to: the ones that START
     /// before <see cref="_countedTo"/>, which is always a record boundary (the start of this connector's previous
     /// release, or 0). Reset by every OPEN.</summary>
@@ -419,7 +423,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try
         {
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
-                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled, holdAtTheEnd: HoldForTheAreasAtTheEnd);
+                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
         }
         catch
         {
@@ -1081,14 +1085,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// an AFTER write's record, presented after its advance (§2023:14.9.51.4 GR25f), is ended with one line
     /// terminator; a stream whose last travel already ended the line (a BEFORE write, GR25 e)) gets none
     /// (<see cref="_device"/>). The report writer's lines are AFTER-placed and reach this same
-    /// CLOSE. The not-open guard lives on <see cref="FileConnector.Close"/>.
-    /// <para>What is still in the areas is sent under the entry mutex with no transaction on the file (<see cref="HoldForTheAreas"/>). The WRITE of each such record was
-    /// successful, so a CLOSE that meets another run unit's transaction waits for its end, however long that is, and loses nothing: Table 14 gives row c, <i>"Closing
-    /// operations specified by the implementor are executed"</i>, and no phrase of the CLOSE bounds a wait (docs/conformance/7/DOC-A.1-164.md).</para></summary>
+    /// CLOSE. The not-open guard lives on <see cref="FileConnector.Close"/>.</summary>
     protected override string CloseCore()
     {
-        string status = FileStatusCode.Success;
-        IDisposable? hold = null;
         try
         {
             // An unterminated line (an AFTER write's record) is ended here; a line some travel already ended
@@ -1098,21 +1097,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 if (_writer is { } writer) EndTheOpenLine(writer);
                 _device = DeviceLine.Fresh;
             }
-            if (_writer is { IsEmpty: false } waiting)
-            {
-                bool admitted = false;
-                try
-                {
-                    status = HoldForTheAreas(out hold) ?? FileStatusCode.Success;
-                    admitted = status == FileStatusCode.Success;
-                }
-                finally { if (!admitted) waiting.Abandon(); }   // the status or the exception reports them: they never go out unguarded
-            }
             _writer?.Flush();   // the records land before the bytes that guard them are given back; a refusal maps to '30' (§2023:9.1.13.6 GR1)
         }
         finally
         {
-            hold?.Dispose();
             // The region endpoint goes first, every byte it holds unlocked while the handle is still open (HandleRegionLocks:
             // never left to the handle's close, which a fork's copy of the descriptor outlives); §2023:9.1.15, the
             // CLOSE removes the file lock. Whatever the outcome, the streams never survive the CLOSE: a stale disposed
@@ -1139,7 +1127,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 }
             }
         }
-        return status;
+        return FileStatusCode.Success;
     }
 
     // ── The line sequential character set (ISO Annex A.1 item 115) ───────────────────────────────────────────

@@ -87,8 +87,7 @@ the next moment does not lose it. The same holds for a sequential or line sequen
 at each COMMIT. A sequential file that no one shares, which is the default, keeps its last records in a buffer of 4,096 bytes
 (`RESERVE n AREAS` makes it n times that). The buffer goes to the file when it is full, at CLOSE, when the program opens another
 file or waits in an ACCEPT or a CONTINUE AFTER, and when the program ends, also when a runtime error or Ctrl+C ends it.
-A COBOL-85 program can share the file with a program that has it under APPLY COMMIT. While that one has a transaction open, the records stay in the buffer, and a CLOSE waits until
-the transaction is committed or rolled back. A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
+A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
 
 To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
 WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. Surviving a power failure takes APPLY COMMIT and a COMMIT, which wait for the

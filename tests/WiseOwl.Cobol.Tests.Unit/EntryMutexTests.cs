@@ -175,6 +175,57 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         finally { EntryMutex.DoesNotCountNames.Value = false; }
     });
 
+    /// <summary>A host that does not tell which file a handle is on leaves an endpoint unable to know whether a lock it meets under the name is its own. It then does not hold
+    /// the mutex, so two never do. A host that lets no name be taken from an open file needs no telling.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void On_a_host_that_does_not_tell_one_file_from_another_no_two_endpoints_hold_the_mutex(bool wholeFile) => OnAFile(wholeFile, f =>
+    {
+        EntryMutex.DoesNotTellFiles.Value = EntryMutex.DoesNotCountNames.Value = true;
+        try
+        {
+            var closing = EntryMutex.For(f);
+            bool holds = HostFile.ShareModesAreMandatory;
+            Assert.Equal(holds ? RegionLockResult.Ok : RegionLockResult.Unavailable, closing.Hold(exclusive: true, wait: false));
+            closing.Release();
+            using EntryMutex late = EntryMutex.For(f), next = EntryMutex.For(f);
+            bool taken = false;
+            late.Observer = moment =>
+            {
+                if (moment != EntryMutex.Moment.Opened || taken) return;
+                taken = true;
+                closing.Dispose();
+                next.Hold(exclusive: true, wait: false);
+            };
+            late.Hold(exclusive: true, wait: false);
+            Assert.True(taken);
+            Assert.False(late.IsHeld && next.IsHeld);
+        }
+        finally { EntryMutex.DoesNotTellFiles.Value = EntryMutex.DoesNotCountNames.Value = false; }
+    });
+
+    /// <summary>What a program meets there: no transaction can begin, so an OPEN under commit control that may change the file is refused with the permanent error and changes nothing, and
+    /// a connector outside commit control goes on.</summary>
+    [Fact]
+    public void On_a_host_that_does_not_tell_one_file_from_another_no_transaction_begins() => OnAFile(wholeFile: false, f =>
+    {
+        if (HostFile.ShareModesAreMandatory) return;
+        File.WriteAllText(f, "C1", Encoding.Latin1);
+        EntryMutex.DoesNotTellFiles.Value = true;
+        try
+        {
+            var covered = new Unit(f, covered: true, sharing: FileSharing.AllOther);
+            Assert.Equal("30", covered.Open(FileOpenMode.Extend));
+            var plain = new Unit(f, covered: false, sharing: FileSharing.AllOther);
+            Ok(plain.Open(FileOpenMode.Extend));
+            Ok(plain.Write("X1"));
+            Ok(plain.Close());
+            Assert.Equal("C1X1", File.ReadAllText(f, Encoding.Latin1));
+        }
+        finally { EntryMutex.DoesNotTellFiles.Value = false; }
+    });
+
     /// <summary>Endpoints that come and go in number, each the last at some moment, on a host that does not tell how many names an open file has.</summary>
     [Theory]
     [InlineData(false)]

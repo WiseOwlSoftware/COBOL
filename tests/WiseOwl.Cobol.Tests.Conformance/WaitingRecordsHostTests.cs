@@ -1,7 +1,5 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Diagnostics;
-using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -92,78 +90,6 @@ public sealed class WaitingRecordsHostTests
             }
         }
         """;
-
-    private const string Program85 = """
-        IDENTIFICATION DIVISION.
-        PROGRAM-ID. WRX.
-        ENVIRONMENT DIVISION.
-        INPUT-OUTPUT SECTION.
-        FILE-CONTROL.
-            SELECT W ASSIGN TO "WAIT.dat"
-                ORGANIZATION IS SEQUENTIAL.
-        DATA DIVISION.
-        FILE SECTION.
-        FD W.
-        01 W-REC PIC X(2).
-        PROCEDURE DIVISION.
-        P1.
-            OPEN EXTEND W.
-            MOVE "X1" TO W-REC.
-            WRITE W-REC.
-            EXIT PROGRAM.
-        END PROGRAM WRX.
-        """;
-
-    private const string Host85 = """
-        using System;
-        using Cobol.WRPROG85;
-
-        public static class Wr85HostProgram
-        {
-            public static int Main()
-            {
-                WRX.Call();
-                Console.WriteLine("WRITTEN");
-                Console.ReadLine();
-                throw new InvalidOperationException("no one handles this");
-            }
-        }
-        """;
-
-    /// <summary>A process ends without a CLOSE while a COBOL-85 record waits in its areas and another run unit's transaction is on the file. The process does not wait for the
-    /// transaction, because it has been told to end; the record does not go behind the transaction's, where its ROLLBACK would cut it off without a trace, and
-    /// standard error names the file. Without a transaction the record is in the file.</summary>
-    [Theory]
-    [InlineData(true, "C1")]
-    [InlineData(false, "C1X1")]
-    public void AnEndWithoutAClose_BesideATransaction_ReportsTheRecordsItCannotSend(bool transaction, string expected)
-    {
-        string dir = ScratchDirectory.Create("waiting-records85");
-        try
-        {
-            string file = Path.Combine(dir, "WAIT.dat");
-            File.WriteAllText(file, "C1");
-            NonCobolElement.CompileCobol(dir, "WRPROG85", Program85, 85);
-            NonCobolElement.CompileCSharp(dir, "WRHOST85", Host85, "WRPROG85", "WRPROG85");
-            using var process = LiveProcess.Start(new ProcessStartInfo("dotnet", $"\"{Path.Combine(dir, "WRHOST85.dll")}\"") { WorkingDirectory = dir });
-            Assert.Equal("WRITTEN", process.ExpectLine());
-            var other = new FileRegistry();
-            other.Registration.Register("T", file, 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 2023);
-            other.Sharing.RegisterSharing("T", FileSharing.AllOther, FileHarness.LockModeRequiredBy(FileSharing.AllOther), multiple: false);
-            other.Transactions.RegisterCommitControl("T");
-            other.Open("T", FileOpenMode.Extend, other.HostPathOf("T"), assignDynamic: false, page: null);
-            Assert.Null(other.Transactions.Commit());
-            if (transaction)
-                Assert.Equal("00", other.WriteShared("T", TransferRecord.Undivided("T1"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-            process.Send("");
-            Assert.NotEqual(0, process.WaitForExit());
-            Assert.Equal(transaction, process.Stderr.Contains("could not be written at the end of the process", StringComparison.Ordinal));
-            Assert.Null(other.Transactions.Rollback());
-            other.CloseAll();
-            Assert.Equal(expected, File.ReadAllText(file));
-        }
-        finally { ScratchDirectory.Remove(dir); }
-    }
 
     /// <summary>An ACCEPT; STOP RUN in another module and in the writer's; the host program's exit, its unhandled exception, and on a host
     /// that has the signal a termination request.</summary>

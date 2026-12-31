@@ -72,15 +72,17 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>The host refused this endpoint the lock at its last hold. A denial that was made certain once, by asking again after a pause, is then believed at once.</summary>
     private bool _refused;
 
-    /// <summary>This process was denied the making of a name in the lock directory or of the directory. Whether another endpoint has made the lock file since is then all there is to
-    /// ask: a file that is not there is held by nobody.</summary>
-    private bool _mayNotMake;
-
     /// <summary>Whether the host tells how many names an open file has (<see cref="HostFileIdentity.LengthWhileNamed"/>).</summary>
     private readonly bool _countsNames = !DoesNotCountNames.Value;
 
     /// <summary>Test seam: the endpoints made on this flow are on a host that does not tell how many names an open file has.</summary>
     internal static readonly AsyncLocal<bool> DoesNotCountNames = new();
+
+    /// <summary>Whether the host tells which file a handle is on (<see cref="HostFileIdentity.AreOneFile"/>).</summary>
+    private readonly bool _tellsFiles = !DoesNotTellFiles.Value;
+
+    /// <summary>Test seam: the endpoints made on this flow are on a host that does not tell which file a handle is on.</summary>
+    internal static readonly AsyncLocal<bool> DoesNotTellFiles = new();
 
     /// <summary>The transactions the last reading of the file counted, and the count at which the directory held none.</summary>
     private long _count = Unknown, _clearAt = Unknown;
@@ -126,7 +128,6 @@ internal sealed class EntryMutex : IDisposable
         Observer?.Invoke(Moment.Asked);
         var answer = Take(exclusive, wait);
         _refused = answer == RegionLockResult.Unavailable;
-        _mayNotMake &= _refused;
         if (answer == RegionLockResult.Ok) Observer?.Invoke(Moment.Granted);
         return answer;
     }
@@ -154,7 +155,6 @@ internal sealed class EntryMutex : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Leave();
-            _mayNotMake = e is UnauthorizedAccessException;
             return RegionLockResult.Unavailable;
         }
     }
@@ -260,13 +260,12 @@ internal sealed class EntryMutex : IDisposable
     private RegionLockResult Join(bool exclusive, bool wait)
     {
         string fence = Path.Combine(_directory!, FenceName), path = Path.Combine(fence, FileName);
-        for (int lost = 0, denied = 0, untold = 0; ; lost++)
+        for (int lost = 0, denied = 0; ; lost++)
         {
             if (lost >= SidecarLockFiles.PublishAttempts && !wait) return RegionLockResult.Held;
             SidecarLockFiles.PauseBeforeRetry(Math.Min(lost, SidecarLockFiles.PublishAttempts));
             if (LosesTheRace?.Invoke(lost) == true) continue;
             Tries++;
-            if (_mayNotMake && !File.Exists(path)) return RegionLockResult.Unavailable;
             if (!HostFile.ContainingDirectoryExists(_directory!)) return RegionLockResult.Unavailable;   // the physical file's own directory is not there
             try
             {
@@ -286,8 +285,6 @@ internal sealed class EntryMutex : IDisposable
                     AwaitOlderHolders();
                     return RegionLockResult.Ok;
                 }
-                // The host does not say whether the name leads to this file. One closing endpoint is a lost race; so many in a row are a host without the lock.
-                if (named == Named.Untold && ++untold >= SidecarLockFiles.PublishAttempts) named = Named.NoLock;
                 if (named == Named.NoLock) return Refuse(RegionLockResult.Unavailable);
             }
             catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException || e is IOException io && HostFaultClassifier.IsSharingRefusal(io)) { }
@@ -315,12 +312,9 @@ internal sealed class EntryMutex : IDisposable
         /// <summary>Another file: the one it holds was taken away.</summary>
         AnotherFile,
 
-        /// <summary>The file it holds, and it does not carry the mutex for this process: the lock is not met there, or it is a dead endpoint's that this process may
-        /// not make good.</summary>
+        /// <summary>No file that carries the mutex for this process: the lock is not met there, it is a dead endpoint's that this process may not make good, or the
+        /// host does not say which file it is.</summary>
         NoLock,
-
-        /// <summary>A file on which no lock is met, on a host that does not say which file it is.</summary>
-        Untold,
     }
 
     /// <summary>Whether the file just locked is not one an endpoint has taken away. An odd length under a name that stands is that of an endpoint that died
@@ -349,13 +343,14 @@ internal sealed class EntryMutex : IDisposable
     }
 
     /// <summary>What <paramref name="path"/> leads to while this endpoint holds the lock. A lock that is met there proves nothing by itself: another endpoint may
-    /// hold the lock of another file. Throws <see cref="FileNotFoundException"/> when the name is gone.</summary>
+    /// hold the lock of another file, and two would hold the mutex. So where the host does not say which file a handle is on, the mutex is not had, unless the host
+    /// lets no name be taken from an open file. Throws <see cref="FileNotFoundException"/> when the name is gone.</summary>
     private Named WhatTheNameLeadsTo(string path)
     {
         using var other = HostFile.OpenMutexFile(path, create: false, isPatient: false, out _);
-        bool? same = HostFileIdentity.AreOneFile(_file!, other);
+        bool? same = _tellsFiles ? HostFileIdentity.AreOneFile(_file!, other) : null;
         if (same is false) return Named.AnotherFile;
-        return LockIsMet() ? Named.TheLockedFile : same is true ? Named.NoLock : Named.Untold;
+        return (same is true || HostFile.ShareModesAreMandatory) && LockIsMet() ? Named.TheLockedFile : Named.NoLock;
 
         bool LockIsMet()
         {
