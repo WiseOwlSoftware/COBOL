@@ -175,33 +175,40 @@ internal sealed class DecideFile : IDisposable
         finally { if (taken is null) file!.Dispose(); }
     }
 
-    /// <summary>What <paramref name="commit"/>'s decide file says. The caller knows the COMMIT's run unit to be dead. An answer that cannot be had is told on standard error, once for each
+    /// <summary>What the decide file at <paramref name="decidePath"/> says. The caller knows the COMMIT's run unit to be dead. An answer that cannot be had is told on standard error, once for each
     /// decide file. One that says "committed" is made durable first, for the run unit may have died before its sync: a power failure must not take back what was acted on.</summary>
-    internal static CommitDecision Look(IHostMedium medium, PreparedCommit commit)
+    internal static CommitDecision Look(IHostMedium medium, string decidePath)
     {
         try
         {
-            using var file = Take(medium, commit.DecidePath, isPatient: true, out var content, out _);
-            if (content is not null && content.Id.Value == commit.Id)
+            using var file = Take(medium, decidePath, isPatient: true, out var content, out _);
+            if (content is not null)
             {
                 if (content.IsDecided) file!._file.Flush(flushToDisk: true);
                 return content.IsDecided ? CommitDecision.Committed : CommitDecision.NotCommitted;
             }
         }
         catch (Exception e) when (IsRefusal(e)) { }
-        LostRecords.ReportUndecidable(commit.DecidePath);
+        LostRecords.ReportUndecidable(decidePath);
         return CommitDecision.Unknown;
     }
 
-    /// <summary>The file that names <paramref name="commit"/> needs its decision no more, and the medium holds it so: note it, and remove the decide file with the last note. One that cannot be
-    /// had is left to the entry step of the file it lies beside (<see cref="Sweep"/>).</summary>
-    internal static void NoteSettled(IHostMedium medium, PreparedCommit commit)
+    /// <summary>The file at <paramref name="hostPath"/> needs the decision of the decide file at <paramref name="decidePath"/> no more, and the medium holds it so: note it, and remove the decide
+    /// file with the last note. One that cannot be had is left to the entry step of the file it lies beside (<see cref="Sweep"/>).</summary>
+    internal static void NoteSettled(IHostMedium medium, string decidePath, string hostPath) =>
+        NoteSettled(medium, decidePath, files => files.TakeWhile(f => !HostFile.PhysicalFileComparer.Equals(f.Path, hostPath)).Count());
+
+    /// <summary>The same for the file that is number <see cref="PreparedCommit.Index"/> of <paramref name="commit"/>.</summary>
+    internal static void NoteSettled(IHostMedium medium, PreparedCommit commit) => NoteSettled(medium, commit.DecidePath, _ => commit.Index);
+
+    private static void NoteSettled(IHostMedium medium, string decidePath, Func<IReadOnlyList<CommitParticipant>, int> which)
     {
         try
         {
-            using var file = Take(medium, commit.DecidePath, isPatient: true, out var content, out _);
-            if (file is null || content!.Id.Value != commit.Id) return;
-            file.NoteSettled(commit.Index);
+            using var file = Take(medium, decidePath, isPatient: true, out _, out _);
+            if (file is null) return;
+            int index = which(file.Participants);
+            if (index < file.Participants.Count) file.NoteSettled(index);
             if (file.IsDone) file.Remove();
         }
         catch (Exception e) when (IsRefusal(e)) { }

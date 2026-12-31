@@ -30,6 +30,14 @@ internal sealed class HostMedium : IHostMedium
 
     public FileStream OpenMessageDevice(string hostPath, FileMode mode) => HostFile.OpenMessageDevice(hostPath, mode);
 
+    public bool AllowsSeveralThreads => true;
+
+    public void Rename(string path, string kept)
+    {
+        File.Move(path, kept);
+        HostFile.SyncDirectory(Path.GetDirectoryName(kept)!);
+    }
+
     public void DeleteFile(string hostPath) => File.Delete(hostPath);
 
     public void SyncDirectory(string directory) => HostFile.SyncDirectory(directory);

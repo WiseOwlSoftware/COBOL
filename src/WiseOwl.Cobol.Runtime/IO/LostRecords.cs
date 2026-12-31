@@ -67,6 +67,21 @@ internal static class LostRecords
 
     private static readonly HashSet<string> Undecidable = [];
 
+    /// <summary>The run unit that executed a COMMIT ended before the changes were all in the file at <paramref name="hostPath"/>, and this process cannot bring them in.</summary>
+    public static void ReportUnfinishable(string hostPath) =>
+        RunUnitReport.Write($"Wise Owl COBOL: a program ended before its COMMIT was complete in the file '{hostPath}', and this program cannot complete it: it may not write the file or the "
+            + "directory beside it, or a disk refused it. The file is not opened (I-O status 30) until a program that may write both opens it");
+
+    /// <summary>The changes of a decided COMMIT were not brought into the file at <paramref name="hostPath"/>, because it is not the file they were made to any more; the log is kept at
+    /// <paramref name="kept"/>.</summary>
+    public static void ReportOrphan(string hostPath, string kept) =>
+        RunUnitReport.Write($"Wise Owl COBOL: a program ended before its COMMIT was complete in the file '{hostPath}', and that file has been removed, replaced or changed since: "
+            + $"it is left as it is, and the records of the COMMIT are kept in '{kept}'");
+
+    /// <summary>The COMMIT of this run unit was decided, but another program had changed the file at <paramref name="hostPath"/> meanwhile, so that the changes could not be brought in.</summary>
+    public static void ReportLeftAlone(string hostPath) =>
+        RunUnitReport.Write($"Wise Owl COBOL: another program replaced the content of the file '{hostPath}' during a transaction on it: the changes of the COMMIT are not in the file");
+
     /// <summary>The OPEN of the relative or indexed file at <paramref name="hostPath"/> found that the pages of its last statements are not all on the medium, and
     /// adopted the state of the last sync point.</summary>
     public static void ReportOlderState(string hostPath) =>
