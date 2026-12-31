@@ -13,6 +13,10 @@ public sealed record BoundDisplay(IReadOnlyList<BoundOperand> Operands, bool NoA
     /// <summary>The environment or command-line device UPON names, which takes the operands' characters as one value; <see cref="HostValue.None"/> for a stream.</summary>
     public HostValue Host { get; init; }
 
+    /// <summary>The name of the environment variable that takes the value, where the statement writes it (<c>SET ENVIRONMENT name TO value</c>); null for the variable the last
+    /// DISPLAY UPON ENVIRONMENT-NAME named.</summary>
+    public BoundOperand? Variable { get; init; }
+
     /// <summary>The ON EXCEPTION statements of an environment or command-line device, run when the value names no argument or no variable (null: no phrase).</summary>
     public IReadOnlyList<BoundStatement>? OnException { get; init; }
 

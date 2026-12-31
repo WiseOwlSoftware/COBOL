@@ -107,6 +107,14 @@ public static class ExtensionIds
     public const string AssignDynamic = "assign-dynamic";
     public const string AssignExternal = "assign-external";
     public const string AcceptOmitted = "accept-omitted";
+    public const string SortReturn = "sort-return";
+    public const string PerformForever = "perform-forever";
+    public const string CallStatic = "call-static";
+    public const string CallGiving = "call-giving";
+    public const string CallReturningOmitted = "call-returning-omitted";
+    public const string InspectTrailing = "inspect-trailing";
+    public const string RelationEquals = "relation-equals";
+    public const string SetEnvironment = "set-environment";
 }
 
 /// <summary>
@@ -124,6 +132,9 @@ public static class NonstandardExtensionRegister
 {
     /// <summary>The name of the <see cref="ExtensionIds.ReturnCode"/> register, which no entry of a program declares.</summary>
     public const string ReturnCodeRegister = "RETURN-CODE";
+
+    /// <summary>The name of the <see cref="ExtensionIds.SortReturn"/> register, which no entry of a program declares.</summary>
+    public const string SortReturnRegister = "SORT-RETURN";
 
     private const string MainframeAndGnu = "IBM Enterprise COBOL and GnuCOBOL";
     private const string MainframeAndMicroFocus = "IBM Enterprise COBOL and Micro Focus";
@@ -271,6 +282,37 @@ public static class NonstandardExtensionRegister
             "leave the word EXTERNAL out: ASSIGN TO name", Distinguishable: true, Spellings: [], ReservedWords: []),
         new(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED (waits for the Enter key)", ExtensionSupport.Accepted, "GnuCOBOL",
             "accept into a data item the program does not use otherwise", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.SortReturn, "the special register SORT-RETURN", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "the FILE STATUS items of the USING and GIVING files (ISO §2023:12.4.5.8), and a USE procedure (ISO §2023:14.9.49)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "the FILE STATUS items of the USING and GIVING files (§1985:VII.2.7), and a USE procedure (§1985:VII.4.6)",
+            Standard2002: "the FILE STATUS items of the USING and GIVING files (ISO §2002:12.3.4.8), and a USE procedure (ISO §2002:14.8.45)",
+            Standard2014: "the FILE STATUS items of the USING and GIVING files (ISO §2014:12.4.4.8), and a USE procedure (ISO §2014:14.9.45)"),
+        new(ExtensionIds.PerformForever, "PERFORM FOREVER (a loop with no condition)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "PERFORM UNTIL EXIT (ISO §2023:14.9.28.4 GR11)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "PERFORM UNTIL a condition that never becomes true (§1985:VI.6.20.2); COBOL-2023 adds PERFORM UNTIL EXIT",
+            Standard2002: "PERFORM UNTIL a condition that never becomes true (ISO §2002:14.8.27.1); COBOL-2023 adds PERFORM UNTIL EXIT",
+            Standard2014: "PERFORM UNTIL a condition that never becomes true (ISO §2014:14.9.27.1); COBOL-2023 adds PERFORM UNTIL EXIT"),
+        new(ExtensionIds.CallStatic, "CALL STATIC literal (the program is linked and not loaded)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "leave the word STATIC out: CALL literal", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.CallGiving, "CALL ... GIVING identifier", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "CALL ... RETURNING identifier (ISO §2023:14.9.4.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds CALL ... RETURNING identifier (ISO §2002:14.8.4.1)",
+            Standard2002: "CALL ... RETURNING identifier (ISO §2002:14.8.4.1)", Standard2014: "CALL ... RETURNING identifier (ISO §2014:14.9.4.1)"),
+        new(ExtensionIds.CallReturningOmitted, "CALL ... RETURNING OMITTED or RETURNING NOTHING (the program gives no value)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "leave the RETURNING phrase out", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.InspectTrailing, "INSPECT ... TALLYING ... FOR TRAILING and INSPECT ... REPLACING TRAILING", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "INSPECT BACKWARD ... LEADING (ISO §2023:14.9.22.4 GR8)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2023 adds INSPECT BACKWARD ... LEADING", Standard2002: "none in COBOL-2002; COBOL-2023 adds INSPECT BACKWARD ... LEADING",
+            Standard2014: "none in COBOL-2014; COBOL-2023 adds INSPECT BACKWARD ... LEADING"),
+        new(ExtensionIds.RelationEquals, "EQUALS as a relational operator", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "EQUAL TO (ISO §2023:8.8.4.2.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "EQUAL TO (§1985:VI.6.3.1.1)", Standard2002: "EQUAL TO (ISO §2002:8.8.4.1.1)", Standard2014: "EQUAL TO (ISO §2014:8.8.4.1.1)"),
+        new(ExtensionIds.SetEnvironment, "SET ENVIRONMENT name TO value", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "none: the standard has no access to the environment (ISO §2023:14.9.39.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no access to the environment (§1985:VI.6.23.2)",
+            Standard2002: "none: the standard has no access to the environment (ISO §2002:14.8.35.1)",
+            Standard2014: "none: the standard has no access to the environment (ISO §2014:14.9.35.1)"),
         new(ExtensionIds.VendorStatementWords, "ENTRY, JSON GENERATE/PARSE, XML GENERATE/PARSE (words reserved, constructs refused)",
             ExtensionSupport.RefusedByName, MainframeAndMicroFocusAndGnu,
             "no standard construct: each statement is refused by name and no support is claimed",

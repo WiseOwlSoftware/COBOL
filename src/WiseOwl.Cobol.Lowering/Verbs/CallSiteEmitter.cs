@@ -62,6 +62,12 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         var ahead = ImmutableArray.CreateBuilder<EmitStmt>();
         var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"), length?.Asked, ahead, identified));
         ImmutableArray<EmitStmt> activated = length is null ? [.. ahead, invocation] : [length.Declaration, .. ahead, invocation, length.Received];
+        if (c.NoResult)
+        {
+            var kept = b.NewLocal(ctx.Names.Next(NameStems.HeldOperand), new PrimitiveType(Primitive.Int64));
+            activated = [b.LocalDecl(kept, b.Call(RuntimeRefs.RunUnit.ReturnCode.Getter!, RunUnitNodes.Current(b))), .. activated,
+                b.Commented(b.Do(b.Call(RuntimeRefs.RunUnit.ReturnCode.Setter!, RunUnitNodes.Current(b), b.Load(b.LocalAt(kept)))), "RETURNING OMITTED: the program called gives no RETURN-CODE")];
+        }
         var ecProg = EnabledProgramNames();
         // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition. ON EXCEPTION is the only phrase that diverts a failed activation: GR3h item 1 names it,
         // and §2023:14.6.13.1.3 #1 admits only "a conditional phrase WITHOUT the NOT phrase", so a CALL with only NOT ON EXCEPTION behaves exactly like one with no phrase.

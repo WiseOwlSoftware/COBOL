@@ -185,7 +185,7 @@ internal static class UsageCollectionPass
             return false;
         }
         public bool Visit(BoundExceptionPerform n) => false;   // no direct data operands; imp-1..5 walked via StatementChildren
-        public bool Visit(BoundDisplay n) { foreach (var o in n.Operands) Op(o); return false; }
+        public bool Visit(BoundDisplay n) { if (n.Variable is { } name) Op(name); foreach (var o in n.Operands) Op(o); return false; }
         public bool Visit(BoundAccept n) { P(n.Target); return false; }
         // The screen statements' own operands are the AT phrase's and, for ACCEPT, the two SPECIAL-NAMES items; a screen record's
         // transfers are the record's, bound once (ScreenItemModel).

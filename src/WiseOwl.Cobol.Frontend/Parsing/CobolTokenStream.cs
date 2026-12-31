@@ -106,6 +106,7 @@ public static class CobolTokenStream
         }
         ExitPerformRewriter.Rewrite(tokens);
         IdDivisionRewriter.Rewrite(tokens);
+        EqualsRewriter.Rewrite(tokens);
         if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
         if (retype == Retype.WholeText) retypes.Rewrite(tokens);
         else retypes.RewriteSlice(tokens);

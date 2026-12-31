@@ -129,6 +129,15 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
         return false;
     }
 
+    /// <summary>The left edge of the word STATIC in <c>CALL STATIC literal</c>, Micro Focus' and GnuCOBOL's call of a linked program: the word and the literal after it. A data
+    /// item named STATIC is an operand of the CALL alone, and no literal follows an operand.</summary>
+    internal bool callStaticHere() =>
+        parser.Words.wordAhead("STATIC") && TokenStream.LA(2) == CobolLexer.STRINGLIT;
+
+    /// <summary>The left edge of NOTHING in <c>CALL ... RETURNING NOTHING</c>, GnuCOBOL's spelling of RETURNING OMITTED: the word where the program declares no data item of
+    /// the name.</summary>
+    internal bool returningNothingHere() => parser.Words.wordAhead("NOTHING") && !parser.Declared.Contains("NOTHING");
+
     /// <summary><c>INVALID WHEN</c> after a VALUE clause is the content-validation phrase only on a level-88 entry: the predicate on
     /// <c>valueClause</c>'s format-5 tail. ISO §2023:13.18.63.3 SR33: "Formats 3 and 5 may be specified only when the level-number of the
     /// subject of the entry is 88", and §2023:13.18.31.2 prints the INVALID clause as <c>INVALID WHEN condition-1</c>, a clause of the

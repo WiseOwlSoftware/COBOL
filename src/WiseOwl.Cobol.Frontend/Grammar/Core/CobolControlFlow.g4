@@ -112,6 +112,13 @@ performOptions
     : performTimes
     | performUntil
     | performVarying
+    | performForever
+    ;
+
+// PERFORM FOREVER is GnuCOBOL's (NonstandardExtension perform-forever): UNTIL EXIT, which COBOL-2023 adds. FOREVER is a
+// context-sensitive word (§2023:8.10), so a procedure may have the name: InlinePerformReading keeps that reading where the program has one.
+performForever
+    : FOREVER
     ;
 
 // §2023:14.9.28.2 Format 2: `{identifier-1 | integer-1} TIMES`: an identifier includes a function-identifier

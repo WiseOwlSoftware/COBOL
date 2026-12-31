@@ -1189,12 +1189,12 @@ public sealed record ExceptionObjectPlace(DataItem RegisterItem) : Place
 }
 
 /// <summary>
-/// The special register <c>RETURN-CODE</c> (the nonstandard extension <c>ExtensionIds.ReturnCode</c>, §2023:4.2.10): the run unit's exit status read and written as a
-/// signed 32-bit binary integer. A view, never storage: the run unit holds the one exit status (<c>RunUnit.ReturnCode</c>), which STOP RUN and GOBACK deliver to the
-/// operating system. <paramref name="RegisterItem"/> carries the implicit description (<c>ImplicitRegisters.ReturnCodeRegister</c>), so every screen and conversion
-/// treats it as the integer data item it is, sending and receiving.
+/// A special register the run unit holds (the nonstandard extensions <c>ExtensionIds.ReturnCode</c> and <c>ExtensionIds.SortReturn</c>, §2023:4.2.10), read and written as a
+/// signed 32-bit binary integer. A view, never storage: RETURN-CODE is the one exit status (<c>RunUnit.ReturnCode</c>), which STOP RUN and GOBACK deliver to the
+/// operating system, and SORT-RETURN the result of the last SORT or MERGE statement (<c>RunUnit.SortReturn</c>). <paramref name="RegisterItem"/> carries the implicit
+/// description (<c>ImplicitRegisters.Register</c>), so every screen and conversion treats it as the integer data item it is, sending and receiving.
 /// </summary>
-public sealed record ReturnCodePlace(DataItem RegisterItem) : Place
+public sealed record RunUnitRegisterPlace(DataItem RegisterItem, RunUnitRegister Register) : Place
 {
     /// <inheritdoc/>
     public override bool OwnsStorageCell => false;

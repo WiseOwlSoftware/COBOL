@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// Names, under <c>--flag-extensions</c>, the accepted extensions no node of the tree stands for, each settled by the front end before the parse: the CBL
-/// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>) and the header ID
-/// DIVISION (<see cref="IdDivisionRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
+/// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>), the header ID
+/// DIVISION (<see cref="IdDivisionRewriter"/>) and the operator EQUALS (<see cref="EqualsRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
 /// (<see cref="ListingControlLine.ReadAsParagraph"/>). It runs pre-bind beside <see cref="CommentLinePlacementPass"/>, which asks the same record of the
 /// physical lines.
 /// </summary>
@@ -36,10 +36,11 @@ internal static class VendorSourceLinePass
                 edition.Extension(ExtensionIds.CompilerOptionLine, "a compiler option line");
             }
         foreach (var node in ParseTreeWalk.Descendants(tree))
-            if (node is ITerminalNode { Symbol: { } token } && IdDivisionRewriter.IsAbbreviation(token))
-            {
-                using var _ = edition.At(token);
-                edition.Extension(ExtensionIds.IdDivision, "ID DIVISION");
-            }
+        {
+            if (node is not ITerminalNode { Symbol: { } token }) continue;
+            using var _ = edition.At(token);
+            if (IdDivisionRewriter.IsAbbreviation(token)) edition.Extension(ExtensionIds.IdDivision, "ID DIVISION");
+            else if (EqualsRewriter.IsOperator(token)) edition.Extension(ExtensionIds.RelationEquals, "EQUALS");
+        }
     }
 }

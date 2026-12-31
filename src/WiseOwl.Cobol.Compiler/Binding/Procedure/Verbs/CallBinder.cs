@@ -27,6 +27,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
     public BoundStatement BindCall(Core.CallStatementContext call)
     {
         ctx.Refs.Subscripts.ReadList(call.callUsingPhrase);   // a '(' no table owns begins the next argument
+        if (call.formatWord() is { } linked)
+            using (ctx.Edition.At(linked)) ctx.Edition.Extension(ExtensionIds.CallStatic, "CALL STATIC");
         var refusedUpFront = _spellings.RefusedUpFront(call);
         if (program.Resolve(call, out var refusedTarget) is not { } target) return refusedTarget!;
         using var atProgram = ctx.Edition.At((Antlr4.Runtime.ParserRuleContext?)call.callTarget() ?? call.callAsPhrase());   // a rule about the program called stands at its name
@@ -59,8 +61,17 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         // ── RETURNING (CALL side): COBOL-2002+; maps to the activation result
         //    delivered through the opaque ABI's returning carrier (§2023:14.2.3 GR6). ──
         Place? returning = null;
-        if (call.callReturningPhrase() is { } rp)
+        bool noResult = false;
+        if (call.callReturningPhrase() is { } withoutOperand && withoutOperand.receivingIdentifier() is null)
         {
+            // RETURNING OMITTED or NOTHING: the program called gives no value, neither a RETURNING item nor a RETURN-CODE.
+            using (ctx.Edition.At(withoutOperand)) ctx.Edition.Extension(ExtensionIds.CallReturningOmitted, $"CALL ... {WrittenSource.Of(withoutOperand)}");
+            noResult = true;
+        }
+        else if (call.callReturningPhrase() is { } rp)
+        {
+            if (rp.GIVING() is not null)
+                using (ctx.Edition.At(rp)) ctx.Edition.Extension(ExtensionIds.CallGiving, "CALL ... GIVING");
             // call-returning-2002: the VersionConformancePass owns the edition gate.
             // Identifier-3 is a pure receiver: the chokepoint's screens apply.
             // A RETURNING identifier that is no data reference (SELF, NULL, an address-identifier, a view) was refused
@@ -112,6 +123,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBindContext host, C
         {
             Identify = identification.Step(),
             UsedOverflowSpelling = usedOverflow,
+            NoResult = noResult,
             IsPointerTarget = target.IsPointerTarget,
             ScopePath = target.ScopePath,
             CalleeSignatureKnown = target.Callee is not null,

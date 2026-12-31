@@ -85,6 +85,15 @@ internal sealed class SetBinder(BinderContext ctx, StatementBindContext host)
         return refused ? BoundRejected.Reported(ctx.Edition) : null;
     }
 
+    /// <summary><c>SET ENVIRONMENT name TO value</c>, a nonstandard extension: the value is given to the environment variable, as DISPLAY UPON ENVIRONMENT-VALUE gives it to the one
+    /// ENVIRONMENT-NAME named.</summary>
+    private BoundDisplay BindSetEnvironment(Core.SetEnvironmentStatementContext en)
+    {
+        ctx.Edition.Extension(ExtensionIds.SetEnvironment, "SET ENVIRONMENT");
+        var name = host.SendingId.Bind(en.sendingOperand(0), "SET ENVIRONMENT");
+        return new BoundDisplay([host.SendingId.Bind(en.sendingOperand(1), "SET ENVIRONMENT")], NoAdvancing: false) { Host = HostValue.EnvironmentValue, Variable = name };
+    }
+
     /// <summary>Bind a SET statement, dispatching by format (ISO §2023:14.9.39): each grammar alternative to its
     /// format's binder, and the shared <c>setToStatement</c> shape to the format its receiving list selects.</summary>
     public BoundStatement BindSet(Core.SetStatementContext set)
@@ -112,6 +121,7 @@ internal sealed class SetBinder(BinderContext ctx, StatementBindContext host)
         if (set.setLastExceptionStatement() is not null) return host.Ec.BindSetLastException();   // F13 (ISO §2023:14.9.39; 2002+)
         if (set.setContentStatement() is { } sc) return Content.BindSetContent(sc);   // F15 numeric-content (2014)
         if (set.setEntryStatement() is { } se) return Address.BindSetEntry(se);   // F9 + §2023:8.4.3.13 ENTRY sender
+        if (set.setEnvironmentStatement() is { } en) return BindSetEnvironment(en);
         if (set.setSizeStatement() is { } ss)
             return Capacity.BindSetSize(ss.setReceivingIdentifier().dataReference(), ss.arithmeticExpression(), explicitSizeOf: true);   // F16 explicit SIZE OF (2023)
         if (set.setToStatement() is { } st)

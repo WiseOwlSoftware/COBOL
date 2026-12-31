@@ -1719,6 +1719,8 @@ WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.get -> WiseOwl.Cobol.Run
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.get -> long
 WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.SortReturn.get -> long
+WiseOwl.Cobol.Runtime.Control.RunUnit.SortReturn.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.get -> WiseOwl.Cobol.Runtime.Screens.ITerminal!
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException
@@ -1988,6 +1990,7 @@ WiseOwl.Cobol.Runtime.IO.HostEnvironment.HostEnvironment() -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.NameVariable(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.SelectArgument(string! number) -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.SetVariable(string! value) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.SetVariableNamed(string! name, string! value) -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.VariableNamed(string! name) -> string!
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.NationalMediumCode
@@ -3116,6 +3119,8 @@ const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiRoundedDigits = 31 -> in
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientGuardDigits = 14 -> int
 const WiseOwl.Cobol.Runtime.Values.Text.NationalImage.BytesPerNational = 2 -> int
 const WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.Positions = 65536 -> int
+const WiseOwl.Cobol.Runtime.Verbs.CobolInspect.ReplaceTrailing = 4 -> int
+const WiseOwl.Cobol.Runtime.Verbs.CobolInspect.TallyTrailing = 3 -> int
 override WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.GetHashCode() -> int

@@ -164,6 +164,20 @@ public static class CobolSort
     public static void RegisterFormat1Sort(string name, object? useScope) =>
         Get(name).Format1 = new Format1SortRegistration(useScope, Stores.NextOrdinal());
 
+    /// <summary>What SORT-RETURN holds after a SORT or MERGE that was not successful, and what a program gives it to end one.</summary>
+    internal const int Unsuccessful = 16;
+
+    /// <summary>The statement on a sort-merge file did not do all its work.</summary>
+    private static void Failed() => RunUnit.Current.SortReturn = Unsuccessful;
+
+    /// <summary>An input or output procedure has given SORT-RETURN the value that ends the statement (a nonstandard extension, IBM's): the RELEASE or RETURN about to run on
+    /// <paramref name="name"/> ends it, as a USE procedure that does not complete normally does.</summary>
+    private static void EndIfAsked(string name)
+    {
+        if (RunUnit.Current.SortReturn == Unsuccessful && Stores.Find(name) is { Phase: not ProcedurePhase.None })
+            throw new SortTerminationSignal(name, DispatchResult.NotNormal);
+    }
+
     private static void InitCore(string name, Key[] keys, CobolCollation? collation, CobolCollation? national)
     {
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input, ProcedurePhase.Output]))
@@ -177,6 +191,7 @@ public static class CobolSort
         f.Phase = ProcedurePhase.None;
         f.Format1 = null;
         f.AtEndReached = false;
+        RunUnit.Current.SortReturn = 0;
     }
 
     /// <summary>Enter the SORT's INPUT PROCEDURE (<paramref name="output"/> false) or the SORT/MERGE's OUTPUT
@@ -217,6 +232,7 @@ public static class CobolSort
         if (!DispatchResult.CompletedNotNormally(action) || Stores.ActiveFormat1Sort() is not { } active)
             return action;
         var (name, sort) = active;
+        Failed();
         throw new SortTerminationSignal(name, ReferenceEquals(sort.UseScope, useScope) ? action : DispatchResult.NotNormal);
     }
 
@@ -302,6 +318,7 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static bool ReleaseStatement(string name, TransferRecord record, int min, int max, int? size = null, object?[]? slots = null, bool rangeFailsStatement = false)
     {
+        EndIfAsked(name);
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Output]))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: executed within the range of an "
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR13, §2023:14.9.24.4 GR8)");
@@ -364,6 +381,7 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static bool ReturnStatement(string name, out TransferRecord record)
     {
+        EndIfAsked(name);
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input]))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: executed within the range of "
                 + "an input procedure of an executing SORT statement (ISO §2023:14.9.40.4 GR10)");
@@ -500,8 +518,12 @@ public static class CobolSort
     /// file entry has no FILE STATUS clause (§2023:12.4.5.1 Format 4), so there is no I-O status to set.</summary>
     /// <param name="assign">The executing element's specification: data-name-1's content.</param>
     [GeneratedCodeCallable]
-    public static bool AssociationMade(string assign) =>
-        FileConnector.AssociationFailure(assign, dynamic: true, out _) is null;
+    public static bool AssociationMade(string assign)
+    {
+        if (FileConnector.AssociationFailure(assign, dynamic: true, out _) is null) return true;
+        Failed();
+        return false;
+    }
 
     /// <summary>The EC-SORT-MERGE-FILE-OPEN test for one USING or GIVING file, rendered where the
     /// rule places it: SORT at the start of the phase that processes the file, §2023:14.9.40.4 GR9a "If the file
@@ -653,6 +675,7 @@ public static class CobolSort
     public static void GivingRefused(string name, string file, string status, bool hasStatusItem)
     {
         var f = Get(name);
+        Failed();
         f.GivingLoss = f.GivingLoss is { } loss ? loss with { Refused = loss.Refused + 1 } : new GivingLoss(file, status, hasStatusItem, 1);
     }
 
@@ -690,7 +713,11 @@ public static class CobolSort
         {
             var f = Get(name);
             ReportGivingLoss(name, f);
-            if (f.OpenTransferFile is { } file) CobolFile.CloseLeftOpen(file);
+            if (f.OpenTransferFile is { } file && CobolFile.OpenModeIfOpen(file) is not null)
+            {
+                Failed();   // a transfer ended before its as-if CLOSE
+                CobolFile.CloseLeftOpen(file);
+            }
         }
         finally { Stores.Remove(name); }
     }
@@ -706,6 +733,8 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static void TransferOpened(string name, string file)
     {
-        Get(name).OpenTransferFile = CobolFile.Status(file) is ['0', ..] ? file : null;
+        bool opened = CobolFile.Status(file) is ['0', ..];
+        Get(name).OpenTransferFile = opened ? file : null;
+        if (!opened) Failed();
     }
 }

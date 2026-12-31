@@ -36,6 +36,8 @@ internal static class DisplayNodes
             1 => parts[0],
             _ => b.Concat(parts),
         };
+        if (d.Variable is { } variable)
+            return b.Do(b.Call(RuntimeRefs.HostEnvironment.SetVariableNamed, RunUnitNodes.HostEnvironment(b), characters.DeviceImage(variable, NumericDisplayForm.Digits, "SET ENVIRONMENT"), image));
         if (d.Host is not HostValue.None)
             return b.Do(b.Call(d.Host switch
             {

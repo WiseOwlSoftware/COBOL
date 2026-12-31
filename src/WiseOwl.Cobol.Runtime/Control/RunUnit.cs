@@ -402,6 +402,16 @@ public sealed class RunUnit
         set => _exitStatus = value == 0 ? null : CobolNum.Position32(value);
     }
 
+    /// <summary>The special register SORT-RETURN (a nonstandard extension, docs/conformance §3.2): zero after a SORT or MERGE statement that did all its work and
+    /// <see cref="CobolSort.Unsuccessful"/> after one that did not (<see cref="CobolSort"/>). An input or output procedure that puts that value there ends the statement at its next
+    /// RELEASE or RETURN.</summary>
+    [GeneratedCodeCallable]
+    public long SortReturn
+    {
+        get;
+        set => field = CobolNum.Position32(value);
+    }
+
     // ── Process exit ────────────────────────────────────────────────────────────────────────
 
     /// <summary>The run units that have opened a file and not yet ended. A run unit ends at its own boundary

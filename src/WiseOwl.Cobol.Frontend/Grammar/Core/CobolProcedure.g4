@@ -600,8 +600,11 @@ moveReceivingPhrase
 //     semantic: the binder selects it when the bare word names a program-prototype declared by the REPOSITORY
 //     paragraph's program-specifier (§2023:12.3.8.2) and does not resolve as a data item (CallBinder.BindCall). No
 //     grammar change is needed for it: `callTarget → sendingOperand → dataReference` already carries the word.
+//
+// STATIC before a literal is Micro Focus' and GnuCOBOL's (NonstandardExtension call-static): the program is linked and not loaded. No format has two operands
+// between CALL and AS, so a data item named STATIC keeps its CALL (`CALL STATIC USING X`).
 callStatement
-    : CALL callTarget
+    : CALL ({Lookahead.callStaticHere()}? formatWord)? callTarget
       callAsPhrase?
       callUsingPhrase?
       callReturningPhrase?
@@ -729,8 +732,11 @@ callByContent
     : BY? CONTENT expressionArgument
     ;
 
+// GIVING for RETURNING, and RETURNING OMITTED or NOTHING for a program that gives no value, are Micro Focus' and GnuCOBOL's (NonstandardExtension
+// call-giving, call-returning-omitted). GIVING and OMITTED are reserved words; NOTHING is none, so a data item of that name is the operand.
 callReturningPhrase
-    : RETURNING receivingIdentifier
+    : RETURNING (OMITTED | {Lookahead.returningNothingHere()}? formatWord | receivingIdentifier)
+    | GIVING receivingIdentifier
     ;
 
 // ==========================================
@@ -797,6 +803,7 @@ setStatement
     | setContentStatement       // F15 (numeric-content): CONTENT is a reserved token, so no other form can claim it
     | setSwitchStatement
     | setEntryStatement
+    | setEnvironmentStatement   // ENVIRONMENT is a reserved word at every edition, so no receiver begins with it
     | setSizeStatement
     | setToStatement              // F1, F5, F7, F8, F9, F14, F16, F17: every `SET receivers TO sender`
     | setBooleanStatement
@@ -844,6 +851,11 @@ setLocaleSource
 // governs the shared semantics whichever surface reaches them).
 setEntryStatement
     : SET setReceivingIdentifier+ TO ENTRY (literal | refDataReference1=dataReference)
+    ;
+
+// SET ENVIRONMENT name TO value (NonstandardExtension set-environment, GnuCOBOL's): the environment variable of the process and of the processes it starts.
+setEnvironmentStatement
+    : SET ENVIRONMENT sendingOperand TO sendingOperand
     ;
 
 // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 Format 13, saved-exception; 2002+, gated by ProcedureConstructGate): the last
