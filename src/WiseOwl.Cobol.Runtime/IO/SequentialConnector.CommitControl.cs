@@ -192,7 +192,7 @@ internal sealed partial class SequentialConnector
     private long? _openLineEnd;
 
     /// <summary>Before a covered WRITE: the last line of the file is ended when the COMMIT adds the first record (<see cref="LineEndRule"/>), and a line that another connector of the
-    /// transaction left open is ended here, as <see cref="EndTheLineTheFileEndsIn"/> does beside another writer.</summary>
+    /// transaction left open is ended here.</summary>
     private void EndTheLineOfTheView()
     {
         if (!_lineSequential) return;
@@ -379,9 +379,10 @@ internal sealed partial class SequentialConnector
         if (_writer is { } writer)
         {
             writer.Dispose();
+            var join = _lineSequential ? JoinTo(held) : null;
+            join?.Follow(_openLineEnd ?? held.Length, isLeftOpen: _openLineEnd is not null);
             _writer = new RecordWriter(HostFile.WriteStreamOf(FileMode.Append, _heldShare, (_, _) => held), FileCharacterSet.Medium,
-                IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), alone: !HostFile.AdmitsAnotherWriter(HostShare));
-            held.Position = _openLineEnd ?? held.Length;   // where this connector's last release ended (EndIsMine)
+                IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), alone: !HostFile.AdmitsAnotherWriter(HostShare), join);
             if (SharedPhysical is { } shared) shared.ReleasedOrdinal = CountRecords(0, long.MaxValue);
         }
     }
@@ -390,7 +391,7 @@ internal sealed partial class SequentialConnector
 
     /// <summary>The LINAGE page state (<see cref="LinageControl.State"/>) and the print stream's device line, as the bytes the
     /// last COMMIT or the OPEN left describe them, and whether the file ends in a line the first WRITE of an EXTEND still has to end
-    /// (<see cref="EndTheLineTheFileEndsIn"/>), which a line this connector left open is not.</summary>
+    /// (<see cref="LineEndRule"/>), which a line this connector left open is not.</summary>
     private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl, bool LineEndOwed, bool LineEndedAhead, long? OpenLineEnd);
 
     private PageState CurrentPageState() => new(Linage.Snapshot(), _device, _printControl, _lineEndOwed, _lineEndedAhead, _openLineEnd);

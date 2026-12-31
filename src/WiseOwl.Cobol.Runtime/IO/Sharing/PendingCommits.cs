@@ -38,7 +38,13 @@ internal static class PendingCommits
     /// costs one question.</summary>
     internal static PendingCommit Enter(IHostMedium medium, string hostPath)
     {
-        string full = Path.GetFullPath(hostPath), directory = SidecarLockFiles.LockDirectoryOf(full);
+        string full, directory;
+        try
+        {
+            full = Path.GetFullPath(hostPath);
+            directory = SidecarLockFiles.LockDirectoryOf(full);
+        }
+        catch (Exception e) when (e is PathTooLongException or ArgumentException or NotSupportedException) { return PendingCommit.None; }   // no such file can be: the OPEN's own look for it says so
         if (!Directory.Exists(directory)) return PendingCommit.None;
         try
         {

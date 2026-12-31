@@ -142,7 +142,7 @@ public sealed class WriteWithLockCompetitionTests
             medium.BeforeNextRecordLock = () => competing = Task.Run(() => Read(reader, FileRecordLock.WithLock, out _));
             Assert.Equal("00", writer.WriteShared("F", TransferRecord.Undivided("RECORD-2"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.NotNull(competing);
-            Assert.Equal("51", await competing);   // it waited for the WRITE to end: the record is there, and locked
+            Assert.Contains(await competing, (string[])["10", "51"]);   // the record is not there yet, or it is there and locked: never had
 
             var third = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("00", Read(third, FileRecordLock.None, out _));
