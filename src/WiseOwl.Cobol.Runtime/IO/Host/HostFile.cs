@@ -678,6 +678,7 @@ internal static class HostFile
     internal static FileStream FileOf(Stream connectorStream) => connectorStream switch
     {
         SharedAppendStream shared => shared.Host,
+        FileViewStream view => view.File,
         FileStream plain => plain,
         _ => throw new ArgumentException($"{connectorStream.GetType().Name} is not a stream a HostFile role opened.",
             nameof(connectorStream)),

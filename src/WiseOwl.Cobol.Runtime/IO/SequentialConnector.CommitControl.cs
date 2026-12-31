@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
 
@@ -122,45 +123,92 @@ internal sealed partial class SequentialConnector
         return _held;
     }
 
-    /// <summary><paramref name="stream"/>, positioned at its start: a reader is rebuilt over a kept handle from the file's start.</summary>
-    private static FileStream AtStart(FileStream stream)
-    {
-        stream.Position = 0;
-        return stream;
-    }
+    // ── The view ──
 
-    /// <summary>The covered writer's stream over the kept handle. The handle's host mode is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
+    /// <summary>The connector is open under commit control: what it changes waits in the run unit's transaction. One that was open when a clause came to name it is under it from its next OPEN on
+    /// (§2023:12.4.6.3.4 GR2 lets no program do that).</summary>
+    private bool IsCovered => CommitControlled && _held is not null;
+
+    /// <summary>The file as the open connector sees it: a reader's always, a writer's under commit control.</summary>
+    private FileViewStream View => (FileViewStream)(_reader?.BaseStream ?? _writer!.BaseStream);
+
+    /// <summary>The view of a handle of this connector. The handle a covered connector keeps outlives it.</summary>
+    private FileViewStream ViewOf(FileStream file, bool ownsFile = false) =>
+        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, SharingFacilityInEffect && HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled);
+
+    /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
     /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,
-    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, which replaces what the file holds.</summary>
-    private Stream HeldWriteStream(FileMode mode)
+    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, which replaces what the file holds when the COMMIT comes. A file that the transaction removes is
+    /// there until then, so a creation replaces it too.</summary>
+    private FileViewStream HeldWriteView(ref FileMode mode)
     {
+        bool isRemoved = Changes is { Changes.Removed: not null };
         var held = HeldStream(mode switch
         {
-            FileMode.CreateNew => FileMode.CreateNew,
-            FileMode.Create => FileMode.OpenOrCreate,
+            FileMode.CreateNew when !isRemoved => FileMode.CreateNew,
+            FileMode.Create when !isRemoved => FileMode.OpenOrCreate,
             _ => FileMode.Open,
         });
-        if (mode == FileMode.Create)
-        {
-            held.SetLength(0);
-            held.Position = 0;
-        }
-        return HostFile.WriteStreamOf(mode == FileMode.Create ? FileMode.Open : mode, _heldShare, (_, _) => held);
+        if (isRemoved) mode = FileMode.Create;
+        return ViewOf(held);
     }
 
-    /// <summary>Count through the covered connector's own handle (which refuses another handle under a share mode that admits no
+    /// <summary>Tell the transaction what the OPEN in <paramref name="mode"/> does to the file: it created it, or it replaces its content.</summary>
+    private static void NoteCreation(FileViewStream view, FileMode mode)
+    {
+        if (!view.CanSeek) return;
+        if (mode is FileMode.CreateNew) view.NoteCreated();
+        else if (mode is FileMode.Create) view.NoteReplaced();
+    }
+
+    /// <summary>Count through the covered connector's view (over its own handle, which refuses another handle under a share mode that admits no
     /// other connector), its position put back; otherwise through a bookkeeping handle of the medium.</summary>
     private T WithCountingStream<T>(Func<Stream, T> count)
     {
-        if (CommitControlled && _held is { CanRead: true } held)
+        if (IsCovered && _reader?.BaseStream is FileViewStream open)
         {
-            long position = held.Position;
-            try { return count(held); }
-            finally { held.Position = position; }
+            long position = open.Position;
+            try { return count(open); }
+            finally { open.Position = position; }
         }
-        using var fs = Medium.OpenAuxiliary(HostPath, FileMode.Open, FileAccess.Read);
-        return count(fs);
+        if (IsCovered && _held is { CanRead: true } held)
+        {
+            using var view = ViewOf(held);
+            return count(view);
+        }
+        var file = Medium.OpenAuxiliary(HostPath, FileMode.Open, FileAccess.Read);
+        if (CommitControlled)
+        {
+            using var view = ViewOf(file, ownsFile: true);
+            return count(view);
+        }
+        using (file) return count(file);
     }
+
+    /// <summary>The last record read is one that the run unit's transaction added.</summary>
+    private bool _lastReadIsAdded;
+
+    /// <summary>Where in the file the line ends that this connector left open at the last COMMIT (<see cref="FileViewStream.OpenLineEnd"/>).</summary>
+    private long? _openLineEnd;
+
+    /// <summary>Before a covered WRITE: the last line of the file is ended when the COMMIT adds the first record (<see cref="LineEndRule"/>), and a line that another connector of the
+    /// transaction left open is ended here, as <see cref="EndTheLineTheFileEndsIn"/> does beside another writer.</summary>
+    private void EndTheLineOfTheView()
+    {
+        if (!_lineSequential) return;
+        var view = View;
+        TellTheLineEnd(view);
+        bool owed = _lineEndOwed;
+        (_lineEndOwed, _lineEndWritten) = (false, owed);
+        if (!view.HasAdded || view.AddedLast) return;
+        if (DeviceOnOpenLine) (_device, _lineEndedAhead) = (DeviceLine.Fresh, true);   // the record that followed the line this connector left open has ended it
+        if (!WithCountingStream(EndsInAnOpenLine)) return;
+        _writer!.Write(_lineEnd);
+        _lineEndedAhead = !owed;
+    }
+
+    private void TellTheLineEnd(FileViewStream view) =>
+        (view.LineEnd, view.OpenLineEnd) = (_lineSequential ? new(Encoding.Latin1.GetBytes(_lineEnd), AdvancingDeclared || HasLinageClause) : null, _openLineEnd);
 
     /// <summary>The CLOSE keeps the handle, its endpoint and the run-unit file lock (§2023:14.9.6.4 GR9, §2023:14.9.7.4 GR4).</summary>
     private void KeepHeld()
@@ -217,16 +265,21 @@ internal sealed partial class SequentialConnector
     internal FileStream? HandleForCommit => _held;
 
     /// <summary>The connector that stayed OPEN across its run unit's ROLLBACK, its OPEN the one that stood at the last COMMIT: a print file's logical page is that of the last COMMIT
-    /// or the OPEN, and a reader fills its areas again.</summary>
+    /// or the OPEN, and a reader fills its areas again. A file position indicator in the records that the transaction had added, which are gone, is behind the last record that the file had
+    /// before them.</summary>
     internal void AfterRollback()
     {
-        if (!Modes.IsOpen) return;
+        if (!Modes.IsOpen || !IsCovered) return;
         RestorePageSnapshot();
-        if (_reader is { BaseStream.CanSeek: true } reader)
+        if (_reader is null) return;
+        if (View.Settle() is { } edge && _codec.ReadPosition > edge.Length)
         {
-            reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
-            reader.DiscardBufferedData();
+            _codec.ForgetTheFrames();
+            SeekToRecord(edge.Length, CountRecords(0, edge.Length));
+            if (edge.LineEnd.Length > 0) (_codec as LineRecordCodec)?.StandBehindAnUndelimitedLine(edge.Length);
         }
+        _lastReadIsAdded = false;
+        FillAgain();
     }
 
     // ── The open state a ROLLBACK restores ──
@@ -268,10 +321,69 @@ internal sealed partial class SequentialConnector
         if (SharedPhysical is { } shared) shared.ReleasedOrdinal = ((SavedState)state).ReleasedOrdinal;
     }
 
-    /// <summary>The COMMIT made the file's state the one a later ROLLBACK restores, the logical page's included.</summary>
+    /// <summary>The COMMIT has brought the changes of the run unit into the file: asked between <see cref="FileChanges.NoteApplied"/> and <see cref="Sharing.RunUnitChanges.End"/>. The records
+    /// that it added stand behind those that others had added meanwhile, so a file position indicator among them moves with them. The state of the file is the one a later ROLLBACK
+    /// restores, the logical page's included.</summary>
     internal void AfterCommit()
     {
+        if (!Modes.IsOpen || !IsCovered) return;
+        if (RunUnitChanges.Of(HostPath) is { } changes)
+        {
+            if (_writer is not null && _lineSequential && DeviceOnOpenLine && changes is { Changes.AppendedCount: > 0, AppendedAt: { } at })
+            {
+                if (ReferenceEquals(changes.LastAppender, View)) _openLineEnd = at + changes.Changes.AppendedLength;
+                else (_device, _lineEndedAhead) = (DeviceLine.Fresh, true);   // the record that followed the line has ended it
+            }
+            if (_reader is not null) FollowTheAddedRecords(changes);
+            NoteRelease();
+        }
         TakePageSnapshot();
+    }
+
+    private void FollowTheAddedRecords(FileChanges changes)
+    {
+        if (View.Settle() is { } edge && changes.AppendedAt is { } at)
+        {
+            if (_codec.ReadPosition > edge.First)
+            {
+                // What stands between the records of the file and those added is what ends the last line and the records of others.
+                long others = CountRecords(edge.Length, at) - (edge.LineEnd.Length > 0 ? 1 : 0);
+                _codec.Shift(edge.First, at - edge.First);
+                _readOrdinal += others;
+            }
+            else if (_codec.ReadPosition > edge.Length)
+            {
+                // Behind the line end that the view put behind the last line. The records of others may have ended it by another one.
+                ((LineRecordCodec)_codec).StandBehindAnUndelimitedLine(edge.Length);
+            }
+        }
+        _lastReadIsAdded = false;
+        FillAgain();
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>An open connector goes on over the same handle, which is its own from now on: a writer adds its records to the file.</remarks>
+    internal override void LeaveCommitControl()
+    {
+        bool wasCovered = Modes.IsOpen && IsCovered;
+        base.LeaveCommitControl();
+        if (!wasCovered) return;
+        var held = _held!;
+        _held = null;
+        if (_reader is { } reader)
+        {
+            _reader = new StreamReader(ViewOf(held), Encoding.Latin1, detectEncodingFromByteOrderMarks: false, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas));
+            reader.Dispose();
+            FillAgain();
+        }
+        if (_writer is { } writer)
+        {
+            writer.Dispose();
+            _writer = new RecordWriter(HostFile.WriteStreamOf(FileMode.Append, _heldShare, (_, _) => held), FileCharacterSet.Medium,
+                IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), alone: !HostFile.AdmitsAnotherWriter(HostShare));
+            held.Position = _openLineEnd ?? held.Length;   // where this connector's last release ended (EndIsMine)
+            if (SharedPhysical is { } shared) shared.ReleasedOrdinal = CountRecords(0, long.MaxValue);
+        }
     }
 
     // ── The logical page's snapshot ──────────────────────────────────────────────────────────────────────────────
@@ -279,9 +391,9 @@ internal sealed partial class SequentialConnector
     /// <summary>The LINAGE page state (<see cref="LinageControl.State"/>) and the print stream's device line, as the bytes the
     /// last COMMIT or the OPEN left describe them, and whether the file ends in a line the first WRITE of an EXTEND still has to end
     /// (<see cref="EndTheLineTheFileEndsIn"/>), which a line this connector left open is not.</summary>
-    private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl, bool LineEndOwed);
+    private readonly record struct PageState(LinageControl.State Page, DeviceLine Device, bool PrintControl, bool LineEndOwed, bool LineEndedAhead, long? OpenLineEnd);
 
-    private PageState CurrentPageState() => new(Linage.Snapshot(), _device, _printControl, _lineEndOwed);
+    private PageState CurrentPageState() => new(Linage.Snapshot(), _device, _printControl, _lineEndOwed, _lineEndedAhead, _openLineEnd);
 
     private PageState _pageSnapshot;
 
@@ -291,5 +403,6 @@ internal sealed partial class SequentialConnector
     {
         Linage.Restore(_pageSnapshot.Page);
         (_device, _printControl, _lineEndOwed) = (_pageSnapshot.Device, _pageSnapshot.PrintControl, _pageSnapshot.LineEndOwed);
+        (_lineEndedAhead, _openLineEnd) = (_pageSnapshot.LineEndedAhead, _pageSnapshot.OpenLineEnd);
     }
 }

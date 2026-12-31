@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
 /// The changes of the run unit's transaction to one physical file (§2023:9.1.18), which the file gets when the COMMIT is decided and not before. Every connector under commit control on
-/// the file shares it and sees the file through it (<c>ChangedFileStream</c>); a connector that is not, in this run unit or another, sees the file alone.
+/// the file shares it and sees the file through it (<see cref="FileViewStream"/>); a connector that is not, in this run unit or another, sees the file alone.
 /// <para>A ROLLBACK drops it (§2023:14.9.36.4 GR3): the file was never changed, except that a file the transaction created is there, empty, so that its file lock has something to
 /// hold.</para>
 /// </summary>
@@ -34,6 +34,9 @@ internal sealed class FileChanges
 
     /// <summary>The COMMIT wrote the changes to the file, the first appended record at <paramref name="appendedAt"/>.</summary>
     internal void NoteApplied(long appendedAt) => AppendedAt = appendedAt;
+
+    /// <summary>The view through which the last record was added (<see cref="FileViewStream"/>): of the connectors that write a line sequential or print file, the one whose line may be open.</summary>
+    internal object? LastAppender { get; set; }
 
     /// <summary>Whether a connector under commit control finds the file there, which the host answers with <paramref name="isThere"/>.</summary>
     internal bool FindsTheFile(bool isThere) => isThere && Changes.Removed is null;

@@ -29,7 +29,6 @@ internal sealed class RecordWriter : IDisposable
     private readonly object _gate = new();
     private readonly Encoding _encoding;
     private readonly int _areas;
-    private readonly bool _leaveOpen;
     private readonly bool _alone;
     private byte[] _buffer;
 
@@ -41,14 +40,12 @@ internal sealed class RecordWriter : IDisposable
     /// <param name="encoding">The file coded character set: one byte per character, strict.</param>
     /// <param name="areaBytes">The size of the connector's input-output areas.</param>
     /// <param name="alone">No other writer can be on the file, so the end of the file is this writer's own.</param>
-    /// <param name="leaveOpen">The stream outlives the writer (a CLOSE under commit control keeps the handle).</param>
-    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen)
+    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone)
     {
         BaseStream = stream;
         _encoding = encoding;
         _areas = areaBytes;
         _alone = alone;
-        _leaveOpen = leaveOpen;
         _buffer = new byte[areaBytes];
         Live.Add(this, null);
         UnwoundlessEnds.Watch();
@@ -182,7 +179,7 @@ internal sealed class RecordWriter : IDisposable
     {
         Live.Remove(this);
         try { Flush(); }
-        finally { if (!_leaveOpen) BaseStream.Dispose(); }
+        finally { BaseStream.Dispose(); }
     }
 
     /// <summary>Forget what waits, and the writer: a ROLLBACK's discarded appends. The stream stays open.</summary>
