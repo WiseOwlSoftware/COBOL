@@ -2534,7 +2534,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host1); TryDelete(host2); }
     }
 
-    /// <summary>A COMMIT over several files is all of them or none (§2023:9.1.18.1, <i>"the changes to the records in those files are interdependent for that unit of work"</i>), the file of a connector
+    /// <summary>A COMMIT over several files is all of them or none (kb/Work PB3454; §2023:9.1.18.1, <i>"the changes to the records in those files are interdependent for that unit of work"</i>), the file of a connector
     /// that an ASSIGN USING has associated with another one included, and its refusal is told through the file-name (§2023:9.1.13.1): G and F each change record 7, F is CLOSEd and associated with host 2,
     /// and host 1 refuses every write and sync. F's status is '30' and its name returned, and after the ROLLBACK (§2023:14.6.13.1.3 GR8) neither file has its record 7.</summary>
     [Fact]

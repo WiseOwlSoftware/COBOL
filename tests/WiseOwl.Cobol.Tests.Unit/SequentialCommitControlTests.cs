@@ -773,7 +773,11 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Ok(b.Close());
             Assert.Equal("61", b.Open(FileOpenMode.Output));
             Assert.Equal("62", b.DeleteFile());
-            Assert.Equal("C1B1", File.ReadAllText(f, Encoding.Latin1));
+            Ok(b.Open(FileOpenMode.Input));
+            Ok(b.Read(out string r1));
+            Ok(b.Read(out string r2));
+            Assert.Equal(("C1", "B1", "10"), (r1, r2, b.Read(out _)));         // the replacement is nobody else's before the COMMIT
+            Ok(b.Close());
             OkCommit(a);
             a.Reg.CloseAll();
             b.Reg.CloseAll();
