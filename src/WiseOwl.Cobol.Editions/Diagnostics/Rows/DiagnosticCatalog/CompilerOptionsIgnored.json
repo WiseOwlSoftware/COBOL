@@ -4,7 +4,7 @@
   "id": "compiler-options-ignored",
   "severity": "warning",
   "title": [
-    "The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are ignored."
+    "The options of a CBL, PROCESS or $SET line, a nonstandard extension of IBM Enterprise COBOL and Micro Focus COBOL, are those compilers' and are ignored."
   ],
   "citation": "ISO §2023:4.2.10",
   "rule1985": "§1985:I.1.5.2.5.2",
@@ -22,6 +22,21 @@
       "template": [
         "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These change what a program does, so ",
         "check what this one relies on: {0}.{1}"
+      ],
+      "citations": []
+    },
+    {
+      "name": "NoSetOptionChangesResults",
+      "template": [
+        "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored; none of them changes what the program does: {0}."
+      ],
+      "citations": []
+    },
+    {
+      "name": "SomeSetOptionsChangeResults",
+      "template": [
+        "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored. These change what a program does, so check what this ",
+        "one relies on: {0}.{1}"
       ],
       "citations": []
     }

@@ -115,12 +115,23 @@ public static class LogicalLineConverter
         // IBM's CBL and PROCESS lines (an extension) stand before a unit's text in any position, so they are taken out before the format is
         // asked for: every step below reads a blank line in the place of each. A source text's alone, never a library text's.
         var optionLines = inclusion == CommentEntryPins.SourceText ? CompilerOptionLines.In(written, initialFixed) : [];
+        // Micro Focus' $SET lines (an extension) stand anywhere in any text.
+        var setLines = CompilerOptionLines.SetLinesIn(written);
         var lines = written;
-        if (optionLines.Count > 0)
+        if (optionLines.Count + setLines.Count > 0)
         {
             var without = written.ToArray();
-            foreach (var line in optionLines) without[line.Index] = without[line.Index] with { Text = "" };
+            foreach (var line in optionLines.Concat(setLines)) without[line.Index] = without[line.Index] with { Text = "" };
             lines = without;
+        }
+        if (setLines.FindIndex(static line => line.Options.Count > 0) is >= 0 and var ignoring)
+        {
+            var first = setLines[ignoring];
+            gates.OnSetOptionLines(sourcePath, first.Index + 1, PhysicalLine.ColumnOf(written[first.Index].Columns, first.WordAt),
+                [.. setLines.SelectMany(static l => l.Options)]);
+        }
+        if (optionLines.Count > 0)
+        {
             var first = optionLines[0];
             gates.OnCompilerOptionLines(sourcePath, first.Index + 1, PhysicalLine.ColumnOf(written[first.Index].Columns, first.WordAt),
                 [.. optionLines.SelectMany(static l => l.Options)]);
@@ -131,10 +142,11 @@ public static class LogicalLineConverter
         // lines through the first that could be a >>SOURCE directive in either reading. A text that reads the same in both
         // formats takes the caller's fallback: fixed form (§2023:7.3.24.3 GR2), or the COPY statement's.
         ReferenceFormatEvidence? detection = initialFixed is null
-            ? ReferenceFormatDetector.Examine(LinesBeforeTheFirstSourceDirective(lines))
+            ? ReferenceFormatDetector.Examine(LinesBeforeTheFirstSourceDirective(
+                setLines.FindIndex(static line => line.Fixed is not null) is >= 0 and var switching ? lines[..setLines[switching].Index] : lines))
             : null;
         bool firstFixed = initialFixed ?? detection?.Verdict ?? undetectedFixed;
-        var (segments, directiveLines, saved) = FormatSegments(lines, firstFixed, gates, sourcePath, implicitOps ?? [],
+        var (segments, directiveLines, saved) = FormatSegments(lines, setLines, firstFixed, gates, sourcePath, implicitOps ?? [],
             savedFormats ?? SavedFormatFlow.None, inclusion);
         // What each physical line is, recorded where the conversion decides it; where it discards a line's text as a
         // comment or a comment-entry is recorded too, for a source listing only.
@@ -194,6 +206,7 @@ public static class LogicalLineConverter
         void MarkOptionLines()
         {
             foreach (var line in optionLines) kinds.Kinds[line.Index] = PhysicalLineKind.CompilerOptions;
+            foreach (var line in setLines) kinds.Kinds[line.Index] = PhysicalLineKind.SetOptions;
         }
     }
 
@@ -227,7 +240,7 @@ public static class LogicalLineConverter
     /// <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c> with its inline comment is recognized.</para>
     /// </summary>
     private static (List<(int Index, bool Fixed, bool KeepsLine)> Segments, List<int> DirectiveLines, SavedFormatWalk Saved) FormatSegments(
-        ReadOnlySpan<PhysicalLine> lines, bool initialFixed, ReferenceFormatDiagnostics gates, string file,
+        ReadOnlySpan<PhysicalLine> lines, List<CompilerOptionLines.OptionLine> setLines, bool initialFixed, ReferenceFormatDiagnostics gates, string file,
         IReadOnlyList<DirectiveStackOp> implicitOps, SavedFormatFlow savedFormats, int inclusion)
     {
         bool current = initialFixed;
@@ -240,6 +253,7 @@ public static class LogicalLineConverter
         // §2023:14.9.28.4 GR14's implicit ops, as boundaries between physical lines (see ImplicitBoundaries).
         var boundaries = ImplicitBoundaries(implicitOps);
         int nextBoundary = 0;
+        int nextSet = 0;
         for (int i = 0; i < lines.Length; i++)
         {
             // A COPY statement that ends before this line: what its library text saved and restored.
@@ -256,6 +270,14 @@ public static class LogicalLineConverter
                 state.Apply(new DirectiveStackOp(i + 1, boundaries[nextBoundary++].Kind, null), i + 1);
                 if (current != before) segments.Add((i - 1, current, true));
             }
+            // SOURCEFORMAT of a $SET line switches the format as the SOURCE FORMAT directive does, at every edition.
+            for (; nextSet < setLines.Count && setLines[nextSet].Index <= i; nextSet++)
+                if (setLines[nextSet].Fixed is { } asked)
+                {
+                    directiveLines.Add(i + 1);
+                    current = asked;
+                    segments.Add((i, current, false));
+                }
             CompilerDirectiveLine d = default;
             bool readFixed = current;   // the form the directive line was read in: its column depends on it
             bool isDirective = DirectiveText(lines[i].Text, current) is { } text && CompilerDirectiveLine.TryParse(text, out d);

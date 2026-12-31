@@ -1752,7 +1752,7 @@ public static partial class DiagnosticCatalog
 
     public static readonly DiagnosticDescriptor CompilerOptionsIgnored = new(
         "COBOL9842", "compiler-options-ignored", DiagnosticSeverity.Warning,
-        "The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are ignored.",
+        "The options of a CBL, PROCESS or $SET line, a nonstandard extension of IBM Enterprise COBOL and Micro Focus COBOL, are those compilers' and are ignored.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
 

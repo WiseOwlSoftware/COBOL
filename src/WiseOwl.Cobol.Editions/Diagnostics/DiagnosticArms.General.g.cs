@@ -1181,6 +1181,13 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm SomeChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
             "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These change what a program does, so "
             + "check what this one relies on: {0}.{1}");
+
+        public static readonly DiagnosticArm NoSetOptionChangesResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+            "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored; none of them changes what the program does: {0}.");
+
+        public static readonly DiagnosticArm SomeSetOptionsChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+            "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored. These change what a program does, so check what this "
+            + "one relies on: {0}.{1}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.ListingControlReadAsParagraph"/>.</summary>

@@ -74,6 +74,18 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         diagnostics.ReportWarning(message.Descriptor.Code, message.In(Edition), At(file, line, column), default);
     }
 
+    /// <summary>Micro Focus' $SET lines of a text (<see cref="CompilerOptionLines.SetLinesIn"/>): one warning for the <paramref name="options"/> that are ignored.</summary>
+    internal void OnSetOptionLines(string file, int line, int column, IReadOnlyList<string> options)
+    {
+        var results = options.Where(CompilerOptionLines.SetChangesResults).ToList();
+        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.SetChangesResults(o)));
+        var message = results.Count == 0
+            ? DiagnosticArms.CompilerOptionsIgnored.NoSetOptionChangesResults.With(others)
+            : DiagnosticArms.CompilerOptionsIgnored.SomeSetOptionsChangeResults.With(string.Join(", ", results),
+                others.Length == 0 ? "" : $" The others change nothing of what it does: {others}.");
+        diagnostics.ReportWarning(message.Descriptor.Code, message.In(Edition), At(file, line, column), default);
+    }
+
     /// <summary>A floating comment indicator in program text (§2023:6.2.3.1): a COBOL-2002 introduction, so COBOL-85
     /// source has none (row <c>floating-comment-indicator-2002</c>). Gated once per compilation, at its first use.</summary>
     public void OnFloatingComment(string file, int line, int column)

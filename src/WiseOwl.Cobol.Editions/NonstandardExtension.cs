@@ -115,6 +115,7 @@ public static class ExtensionIds
     public const string InspectTrailing = "inspect-trailing";
     public const string RelationEquals = "relation-equals";
     public const string SetEnvironment = "set-environment";
+    public const string SetOptionLine = "set-option-line";
     public const string PositionedDisplay = "positioned-display";
     public const string PositionedAccept = "positioned-accept";
 }
@@ -288,11 +289,11 @@ public static class NonstandardExtensionRegister
             "the FILE STATUS items of the USING and GIVING files (ISO §2023:12.4.5.8), and a USE procedure (ISO §2023:14.9.49)",
             Distinguishable: true, Spellings: [], ReservedWords: [],
             Standard1985: "the FILE STATUS items of the USING and GIVING files (§1985:VII.2.7), and a USE procedure (§1985:VII.4.6)",
-            Standard2002: "the FILE STATUS items of the USING and GIVING files (ISO §2002:12.3.4.8), and a USE procedure (ISO §2002:14.8.45)",
-            Standard2014: "the FILE STATUS items of the USING and GIVING files (ISO §2014:12.4.4.8), and a USE procedure (ISO §2014:14.9.45)"),
+            Standard2002: "the FILE STATUS items of the USING and GIVING files (ISO §2002:12.3.4.7), and a USE procedure (ISO §2002:14.8.45)",
+            Standard2014: "the FILE STATUS items of the USING and GIVING files (ISO §2014:12.4.4.7), and a USE procedure (ISO §2014:14.9.45)"),
         new(ExtensionIds.PerformForever, "PERFORM FOREVER (a loop with no condition)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
             "PERFORM UNTIL EXIT (ISO §2023:14.9.28.4 GR11)", Distinguishable: true, Spellings: [], ReservedWords: [],
-            Standard1985: "PERFORM UNTIL a condition that never becomes true (§1985:VI.6.20.2); COBOL-2023 adds PERFORM UNTIL EXIT",
+            Standard1985: "PERFORM UNTIL a condition that never becomes true (§1985:VI.6.21.2); COBOL-2023 adds PERFORM UNTIL EXIT",
             Standard2002: "PERFORM UNTIL a condition that never becomes true (ISO §2002:14.8.27.1); COBOL-2023 adds PERFORM UNTIL EXIT",
             Standard2014: "PERFORM UNTIL a condition that never becomes true (ISO §2014:14.9.27.1); COBOL-2023 adds PERFORM UNTIL EXIT"),
         new(ExtensionIds.CallStatic, "CALL STATIC literal (the program is linked and not loaded)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
@@ -315,6 +316,11 @@ public static class NonstandardExtensionRegister
             Standard1985: "none: the standard has no access to the environment (§1985:VI.6.23.2)",
             Standard2002: "none: the standard has no access to the environment (ISO §2002:14.8.35.1)",
             Standard2014: "none: the standard has no access to the environment (ISO §2014:14.9.35.1)"),
+        new(ExtensionIds.SetOptionLine, "a $SET line of compiler options in the source text", ExtensionSupport.Accepted, "Micro Focus",
+            "SOURCE FORMAT for the reference format (ISO §2023:7.3.24); none for the other options", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "the option --source-format of the command line for the reference format; none for the other options",
+            Standard2002: "SOURCE FORMAT for the reference format (ISO §2002:7.2.18); none for the other options",
+            Standard2014: "SOURCE FORMAT for the reference format (ISO §2014:7.3.19); none for the other options"),
         new(ExtensionIds.PositionedDisplay, "DISPLAY of a literal or a data item at a screen position, with attributes", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
             "none: DISPLAY at a position shows a screen item of the SCREEN SECTION (ISO §2023:14.9.11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
             Standard1985: "none: the standard has no screens (§1985:VI.6.10.2)",

@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The CBL and PROCESS lines of IBM Enterprise COBOL (<c>ExtensionIds.CompilerOptionLine</c>): compiler options written in the source, before the
+/// Micro Focus' $SET lines (<see cref="SetLinesIn"/>), and the CBL and PROCESS lines of IBM Enterprise COBOL (<c>ExtensionIds.CompilerOptionLine</c>): compiler options written in the source, before the
 /// IDENTIFICATION DIVISION of a compilation unit. The options are that compiler's and none of them governs this one, so the reference-format
 /// conversion takes the lines out, and one warning names what they asked for, first the options a program can be written against
 /// (<see cref="ChangesResults"/>).
@@ -36,8 +36,77 @@ internal static partial class CompilerOptionLines
     /// <summary>One option line.</summary>
     /// <param name="Index">Its 0-based index in the text.</param>
     /// <param name="WordAt">The index of the word CBL or PROCESS in the line.</param>
-    /// <param name="Options">The options it lists, as written.</param>
-    internal readonly record struct OptionLine(int Index, int WordAt, IReadOnlyList<string> Options);
+    /// <param name="Options">The options it lists that this compiler ignores, as written.</param>
+    /// <param name="Fixed">The reference format its option SOURCEFORMAT asks for, fixed form or free form, or null for none.</param>
+    internal readonly record struct OptionLine(int Index, int WordAt, IReadOnlyList<string> Options, bool? Fixed = null);
+
+    /// <summary>Micro Focus' options, without the NO that negates one, that change what a correct program does or how it is read.</summary>
+    private static readonly HashSet<string> SetResultOptions = new(CobolKeywords.Comparer)
+    {
+        "SOURCEFORMAT", "DIALECT", "MF", "ANS85", "OSVS", "VSC2", "COBOL370", "MVS", "ENTCOBOL", "ISO2002", "TRUNC", "BOUND", "SSRANGE", "ODOSLIDE", "IBMCOMP", "IBM-MS",
+        "ALIGN", "COMP", "CHARSET", "NATIVE", "SIGN", "CURRENCY-SIGN", "DEFAULTBYTE", "ARITHMETIC", "PERFORM-TYPE", "CONSTANT", "STICKY-LINKAGE", "APOST", "QUOTE",
+        "HOST-NUMMOVE", "HOST-NUMCOMPARE", "HOSTARITHMETIC", "SPZERO", "ADV", "SEQUENTIAL", "ASSIGN", "FCDREG", "ZEROLENGTHFALSE", "REMOVE", "ADDRSV", "ADDSYN", "MAKESYN",
+        "OVERRIDE", "RESERVE", "SQL", "ILUSING", "REPOSITORY", "NSYMBOL", "INTDATE", "OPTIONAL-FILE", "RETRYLOCK", "AUTOLOCK", "CASE", "PRESERVECASE",
+        "DPC-IN-DATA", "P64", "AMODE", "USE", "DIRECTIVES", "CHECKDIV", "SIGNDISCARD", "SIGNCOMPARE", "INIT-BY-TYPE", "FDCLEAR", "DATE",
+    };
+
+    [GeneratedRegex(@"\G[\s,]*(?<name>[A-Z][A-Z0-9-]*)(?<sub>(?:\s*(?:""[^""]*""|'[^']*'|\((?:[^()""']|""[^""]*""|'[^']*')*\)))*)(?=[\s,]|$)",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SetOption();
+
+    /// <summary>Does the Micro Focus option <paramref name="option"/>, as written (<c>NOTRUNC</c>, <c>ASSIGN"DYNAMIC"</c>), change what a correct program does or how it
+    /// is read?</summary>
+    internal static bool SetChangesResults(string option)
+    {
+        string name = WordAt(option, 0);
+        return SetResultOptions.Contains(name) || name.StartsWith("NO", StringComparison.OrdinalIgnoreCase) && SetResultOptions.Contains(name[2..]);
+    }
+
+    /// <summary>Micro Focus' $SET lines of <paramref name="lines"/>, a source text or a library text: a line of its own, anywhere in the text, that begins with $SET from position 1
+    /// on or, behind a sequence area, in the indicator area, and lists options. SOURCEFORMAT"FREE" and SOURCEFORMAT"FIXED" act as the SOURCE FORMAT directive does, and every
+    /// other option is ignored.
+    /// <para>No conforming program holds such a line. No text-word begins with $SET, and the currency sign is no indicator; a line of the program whose
+    /// sequence area holds the characters, with an indicator after it, stays that line unless an option Micro Focus names stands there.</para></summary>
+    internal static List<OptionLine> SetLinesIn(ReadOnlySpan<PhysicalLine> lines)
+    {
+        var found = new List<OptionLine>();
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string text = lines[i].Text;
+            int at = SkipSpaces(text, 0);
+            if (!IsSet(text, at))
+            {
+                // Behind a sequence number: the line has the positions of fixed form, so what follows margin R is not the list's.
+                at = FixedTextAt - 1;
+                if (!IsSet(text, at)) continue;
+                if (text.Length > MarginR) text = text[..MarginR];
+            }
+            if (OptionsOf(text[at..], SetOption(), SetWord.Length) is not { Count: > 0 } options) continue;
+            if (at < FixedTextAt - 1 && text.Length >= FixedTextAt && text[FixedTextAt - 1] is ' ' or '*' or '/' or '-' or 'D' or 'd'
+                && !SetChangesResults(options[0])) continue;
+            bool? isFixed = null;
+            foreach (string option in options) isFixed = FormatOf(option) ?? isFixed;
+            found.Add(new OptionLine(i, at, [.. options.Where(static option => FormatOf(option) is null)], isFixed));
+        }
+        return found;
+    }
+
+    private const string SetWord = "$SET";
+
+    /// <summary>The character position of margin R in fixed form.</summary>
+    private const int MarginR = 72;
+
+    private static bool IsSet(string text, int at) =>
+        text.Length > at + SetWord.Length && string.Compare(text, at, SetWord, 0, SetWord.Length, StringComparison.OrdinalIgnoreCase) == 0 && text[at + SetWord.Length] == ' ';
+
+    /// <summary>The reference format <paramref name="option"/> asks for: true fixed form, false free form, null when it is another option or another format.</summary>
+    private static bool? FormatOf(string option)
+    {
+        string name = WordAt(option, 0);
+        if (!CobolKeywords.Same(name, "SOURCEFORMAT")) return null;
+        string value = option[name.Length..].Trim(' ', '(', ')', '"', '\'');
+        return CobolKeywords.Same(value, "FREE") ? false : CobolKeywords.Same(value, "FIXED") ? true : null;
+    }
 
     /// <summary>The option lines of <paramref name="lines"/>, a source text whose reference format is fixed form, free form, or (null) not known yet.</summary>
     internal static List<OptionLine> In(ReadOnlySpan<PhysicalLine> lines, bool? isFixed)
@@ -50,7 +119,7 @@ internal static partial class CompilerOptionLines
             if (beforeUnit)
             {
                 if (IsBlankOrComment(text, isFixed)) continue;
-                if (OptionWordAt(text, isFixed) is { } at && OptionsOf(text[at..]) is { } options)
+                if (OptionWordAt(text, isFixed) is { } at && OptionsOf(text[at..], Option(), WordAt(text, at).Length) is { } options)
                 {
                     found.Add(new OptionLine(i, at, options));
                     continue;
@@ -100,16 +169,16 @@ internal static partial class CompilerOptionLines
         return line[at..end];
     }
 
-    /// <summary>The options <paramref name="text"/> lists after its first word, or null when what follows is no list of options.</summary>
-    private static List<string>? OptionsOf(string text)
+    /// <summary>The options <paramref name="text"/> lists after its first <paramref name="after"/> characters, each of the form <paramref name="form"/>, or null when what follows is no list of options.</summary>
+    private static List<string>? OptionsOf(string text, Regex form, int after)
     {
-        int at = WordAt(text, 0).Length;
+        int at = after;
         var options = new List<string>();
         string list = text.TrimEnd(' ');
         if (list.EndsWith('.')) list = list[..^1].TrimEnd(' ');
         while (at < list.Length && list.AsSpan(at).IndexOfAnyExcept(' ', ',') >= 0)
         {
-            var option = Option().Match(list, at);
+            var option = form.Match(list, at);
             if (!option.Success) return null;
             options.Add(option.Groups["name"].Value + option.Groups["sub"].Value);
             at = option.Index + option.Length;

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 
 /// <summary>
 /// Names, under <c>--flag-extensions</c>, the accepted extensions no node of the tree stands for, each settled by the front end before the parse: the CBL
-/// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>), the header ID
+/// and PROCESS lines (<see cref="PhysicalLineKind.CompilerOptions"/>), Micro Focus' $SET lines (<see cref="PhysicalLineKind.SetOptions"/>), the listing-control lines (<see cref="ListingControlLine"/>), the header ID
 /// DIVISION (<see cref="IdDivisionRewriter"/>) and the operator EQUALS (<see cref="EqualsRewriter"/>). It warns too, whatever the options, of a listing-control word that was read as a paragraph's header
 /// (<see cref="ListingControlLine.ReadAsParagraph"/>). It runs pre-bind beside <see cref="CommentLinePlacementPass"/>, which asks the same record of the
 /// physical lines.
@@ -31,9 +31,12 @@ internal static class VendorSourceLinePass
         if (edition is { LineMap: { } map, Areas: { } areas })
             for (int resultant = 1; resultant <= map.Count; resultant++)
             {
-                if (map.Origin(resultant) is not { } origin || areas.KindAt(origin.File, origin.Line) != PhysicalLineKind.CompilerOptions) continue;
+                if (map.Origin(resultant) is not { } origin) continue;
+                var kind = areas.KindAt(origin.File, origin.Line);
+                if (kind is not (PhysicalLineKind.CompilerOptions or PhysicalLineKind.SetOptions)) continue;
                 using var _ = edition.At(resultant, 0);
-                edition.Extension(ExtensionIds.CompilerOptionLine, "a compiler option line");
+                if (kind == PhysicalLineKind.SetOptions) edition.Extension(ExtensionIds.SetOptionLine, "a $SET line");
+                else edition.Extension(ExtensionIds.CompilerOptionLine, "a compiler option line");
             }
         foreach (var node in ParseTreeWalk.Descendants(tree))
         {
