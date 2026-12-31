@@ -189,6 +189,10 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
 
 **Extensions**: after a CALL without RETURNING, the special register `RETURN-CODE` holds what the called program left in it, 0 when it left nothing
 (return-code). `USING BY CONTENT LENGTH OF X` passes the size of X in bytes as a four-byte binary integer (length-of).
+
+**Extensions of Micro Focus and GnuCOBOL**, accepted at every edition: `CALL STATIC "P"` is `CALL "P"` (call-static). `GIVING X` is `RETURNING X`, and when the called
+program has no RETURNING item, a numeric X gets the value the program left in its `RETURN-CODE` (call-giving). `RETURNING OMITTED` and `RETURNING NOTHING` drop
+that value and leave the caller's `RETURN-CODE` as it was (call-returning-omitted).
 <!-- /hand:specifics -->
 
 ## Editions

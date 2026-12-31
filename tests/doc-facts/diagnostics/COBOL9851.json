@@ -1,0 +1,12 @@
+{
+  "code": "COBOL9851",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "positioned-screen-operand",
+      "severity": "error",
+      "title": "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.",
+      "rule": "ISO §2023:4.2.10"
+    }
+  ]
+}

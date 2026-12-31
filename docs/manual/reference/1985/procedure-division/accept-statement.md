@@ -134,6 +134,10 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
 **ACCEPT OMITTED** is an extension of GnuCOBOL, accepted at every edition. The program waits until the operator presses
 the Enter key: the statement reads one line of standard input and discards it. At the end of the input the program goes
 on.
+
+**ACCEPT at a screen position** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (positioned-accept). `ACCEPT X AT 0510`, `ACCEPT X LINE 5 COLUMN 10` and
+`ACCEPT (5, 10) X` read X from a field of its size there. The field is empty unless `WITH UPDATE` shows the value of X in it; AUTO, SECURE, FULL and REQUIRED may follow.
+`ACCEPT X WITH CONVERSION` alone is `ACCEPT X`. See [Screens](../../../../user-guide/screens/#display-and-accept-at-a-position).
 <!-- /hand:specifics -->
 
 ## Editions

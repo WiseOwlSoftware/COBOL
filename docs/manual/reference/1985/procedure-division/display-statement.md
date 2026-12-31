@@ -112,6 +112,11 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
   name is what the word means.
 - `DISPLAY` upon `ENVIRONMENT-NAME`, `ENVIRONMENT-VALUE` or `ARGUMENT-NUMBER` names a variable, sets it, or selects an argument, with ON EXCEPTION and NOT ON
   EXCEPTION (accept-from-environment). See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
+
+**DISPLAY at a screen position** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (positioned-display). `DISPLAY "NAME" AT 0510`, `DISPLAY "NAME" LINE 5 COLUMN 10` and
+`DISPLAY (5, 10) "NAME"` show the literal at line 5, column 10 of the screen, and attributes may follow: `WITH HIGHLIGHT REVERSE-VIDEO FOREGROUND-COLOR 2`.
+`BLANK SCREEN` clears the screen first. The text goes to the screen that the SCREEN SECTION uses, so nothing of it is written to a redirected standard output. See
+[Screens](../../../../user-guide/screens/#display-and-accept-at-a-position).
 <!-- /hand:specifics -->
 
 ## Editions

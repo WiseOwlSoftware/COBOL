@@ -203,6 +203,14 @@ word: a name a program declares itself is what the name means in it.
 | `STOP RUN 4`, `STOP RUN RETURNING item`, `GOBACK RETURNING item` | ends the run unit with that exit code; from a called program, GOBACK leaves the value in the caller's `RETURN-CODE` |
 | `EXIT PROGRAM RETURNING item` | returns from a called program and leaves the value in the caller's `RETURN-CODE`; a program that was not called stores it in its own and goes on |
 | `LENGTH OF X` | the bytes `X` occupies, wherever an integer may be sent; `CALL "P" USING BY CONTENT LENGTH OF X` passes a four-byte binary integer |
+| `SORT-RETURN` | 0 after a SORT or MERGE that succeeded and 16 after one that failed; 16 stored in an input or output procedure ends the sort |
+| `CALL STATIC "P"`, `CALL "P" GIVING X`, `CALL "P" RETURNING OMITTED` | `CALL "P"`; `CALL "P" RETURNING X`; a CALL that drops the called program's value |
+| `PERFORM FOREVER` | a loop with no condition, as `PERFORM UNTIL EXIT` of COBOL 2023 |
+| `IF A EQUALS B` | `IF A EQUAL TO B` |
+| `INSPECT X TALLYING N FOR TRAILING SPACES`, `INSPECT X REPLACING TRAILING ...` | counts or replaces the occurrences at the end |
+| `SET ENVIRONMENT "NAME" TO value` | sets an environment variable for this process and the ones it starts |
+| `DISPLAY X AT 0510`, `ACCEPT X LINE 5 COLUMN 10 WITH UPDATE` | shows or reads at a position of the screen; see [Screens](../screens/#display-and-accept-at-a-position) |
+| `$SET SOURCEFORMAT"FREE"` and other `$SET` lines | the reference format of the lines that follow; the other options are ignored with a warning; see [Source format](../source-format/) |
 | `DISPLAY X UPON SYSERR`, `ACCEPT X FROM CONSOLE` | a device-name used without a SPECIAL-NAMES entry |
 | `ACCEPT X FROM ENVIRONMENT name`, `ACCEPT X FROM COMMAND-LINE` and the argument and environment devices | reads the environment and the command line; see [Run units](../run-units/#the-environment-and-the-command-line) |
 

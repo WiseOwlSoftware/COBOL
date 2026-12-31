@@ -17,6 +17,11 @@ Each release adds a section to this page, newest first, headed with the version 
   the data files that GnuCOBOL wrote. Without the option nothing changes. The project property is `CobolCompat`. See
   [Programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol).
 
+- More statements of Micro Focus, IBM Enterprise COBOL and GnuCOBOL compile, at every edition: DISPLAY and ACCEPT at a screen position
+  (`DISPLAY "NAME" AT 0510`, `ACCEPT X LINE 5 COLUMN 10 WITH UPDATE`), `PERFORM FOREVER`, `CALL STATIC`, `CALL ... GIVING`, `CALL ... RETURNING OMITTED`,
+  the register `SORT-RETURN`, `INSPECT ... TRAILING`, `EQUALS`, `SET ENVIRONMENT` and `$SET` lines. None reserves a word. See
+  [Nonstandard extensions](../user-guide/editions/#nonstandard-extensions).
+
 ### Changed
 
 - Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other

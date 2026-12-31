@@ -124,7 +124,7 @@ GnuCOBOL's indexed files have a format of their own: write such a file out as a 
 | `ASSIGN TO DYNAMIC name`, `ASSIGN TO EXTERNAL name` | accepted extensions; the standard forms are `ASSIGN USING name` (COBOL 2002) and `ASSIGN TO name`. |
 | `ACCEPT OMITTED` | accepted extension: waits for the Enter key. |
 | `EJECT`, `SKIP1`, `SKIP2`, `SKIP3` and `TITLE` lines | accepted extensions; they [act on the listing](../user-guide/listing/#eject-skip-and-title-lines). |
-| `CBL` and `PROCESS` lines | accepted, and the options ignored with one warning that names them ([COBOL9842](../reference/diagnostics/cobol9842/)). |
+| `CBL`, `PROCESS` and `$SET` lines | accepted, `$SET SOURCEFORMAT` acts, and the other options are ignored with one warning that names them ([COBOL9842](../reference/diagnostics/cobol9842/)). |
 | Signed DISPLAY numbers | both conventions, chosen with `--sign-encoding`. |
 | Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 31 (Annex A.1 item 205). |
 | COPY libraries | supported; see the search order in [Source format and COPY libraries](../user-guide/source-format/). |
@@ -178,7 +178,13 @@ standard form. [Editions](../user-guide/editions/#nonstandard-extensions) lists 
 | `MOVE 4 TO RETURN-CODE`, `STOP RUN 4`, `STOP RUN RETURNING 4` | `STOP RUN WITH NORMAL STATUS 4`, or `WITH ERROR STATUS 4` | 2002 |
 | `LENGTH OF X` | `FUNCTION BYTE-LENGTH(X)` for bytes, `FUNCTION LENGTH(X)` for character positions | 2002; `LENGTH` in 85 |
 | `DISPLAY X UPON SYSERR`, `ACCEPT X FROM SYSIN` | the same with a mnemonic-name that SPECIAL-NAMES declares | 85 |
-| `ACCEPT X FROM ENVIRONMENT "HOME"`, `ACCEPT X FROM COMMAND-LINE` | none | |
+| `ACCEPT X FROM ENVIRONMENT "HOME"`, `ACCEPT X FROM COMMAND-LINE`, `SET ENVIRONMENT "HOME" TO X` | none | |
+| `DISPLAY "NAME" AT 0510`, `ACCEPT X LINE 5 COLUMN 10` | a screen item of the SCREEN SECTION | 2002 |
+| `PERFORM FOREVER` | `PERFORM UNTIL EXIT` | 2023 |
+| `CALL STATIC "P"`, `CALL "P" GIVING X` | `CALL "P"`, `CALL "P" RETURNING X` | 85; `RETURNING` in 2002 |
+| `IF A EQUALS B` | `IF A EQUAL TO B` | 85 |
+| `INSPECT X TALLYING N FOR TRAILING SPACES` | `INSPECT BACKWARD X TALLYING N FOR LEADING SPACES` | 2023 |
+| `SORT-RETURN` | the FILE STATUS items of the files | 85 |
 
 ## Vendor words that have a standard form
 
@@ -195,7 +201,6 @@ standard forms are newer than COBOL 1985: compile such a program at the edition 
 | `WHEN-COMPILED` as a special register | `FUNCTION WHEN-COMPILED` | 85 |
 | `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) COMP.` | 85 |
 | `EXHIBIT NAMED X`, `TRANSFORM X FROM "a" TO "b"` | `DISPLAY "X = " X`, `INSPECT X CONVERTING "a" TO "b"` | 85 |
-| `$SET` lines | delete them; the [command's options](../user-guide/command-line/#options) take the place of the settings | 85 |
 | `ACCEPT ... FROM COMMAND-LINE`, `ACCEPT ... FROM ENVIRONMENT` | none: a [.NET host](../dotnet-interop/) passes the values as arguments | |
 
 A `CALL` of a library routine that another compiler supplies, such as `CALL "SYSTEM"` or `CALL "CBL_DELETE_FILE"`, compiles, because the

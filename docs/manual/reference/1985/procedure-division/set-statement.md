@@ -136,6 +136,9 @@ The external switches that format 3 can reference are `SWITCH-0` through `SWITCH
 and SET may reference every one of them (entries **DOC-A.1-189** and **DOC-A.1-191**). A switch's initial status comes
 from the environment variable named after it (`WISEOWL_COBOL_SWITCH_1` for `SWITCH-1`); a SET then governs for the rest of the
 run unit.
+
+**SET ENVIRONMENT** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (set-environment). `SET ENVIRONMENT "NAME" TO "value"` sets an environment variable for this
+process and the ones it starts; `ACCEPT X FROM ENVIRONMENT "NAME"` reads it. The variables `COB_...` that configure GnuCOBOL have no effect here.
 <!-- /hand:specifics -->
 
 ## Editions

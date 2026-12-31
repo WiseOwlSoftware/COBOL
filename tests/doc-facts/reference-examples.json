@@ -9820,6 +9820,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol9851_1",
+      "page": "docs/manual/reference/diagnostics/cobol9851.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ATPOS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"ORDER\" AT 0510.\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "expected": "DONE\n",
+      "clean": true
+    },
+    {
       "name": "reference_language_compiler-directing_call-convention-directive_0",
       "page": "docs/manual/reference/language/compiler-directing/call-convention-directive.md",
       "edition": 2023,
@@ -25072,6 +25081,19 @@
         {
           "code": "COBOL9843",
           "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9851_0",
+      "page": "docs/manual/reference/diagnostics/cobol9851.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ATPOS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"ORDER\" AT 510.\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9851",
+          "severity": "error"
         }
       ]
     }

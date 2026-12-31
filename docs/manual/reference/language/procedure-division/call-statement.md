@@ -190,6 +190,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-OO-EXCEPTION-PROPAGATED** (determination): An exception object converted to EC-OO-EXCEPTION is "propagated" (CALL / INVOKE NOT ON EXCEPTION) only when it is RAISED in the activator ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3), [§2023:14.6.13.1.5](../../../../standard/2023/clause-14-6/#14-6-13-1-5) items 1 and 4, spec…
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
+- **call-giving** (nonstandard extension): CALL … GIVING identifier; and a RETURNING or GIVING item for a program that has no RETURNING item of its own
 - **return-code** (nonstandard extension): The special register RETURN-CODE
 - **RETURNING-MISMATCH** (determination): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking off in either element
 - **DOC-A.1-116** (Annex A.1, implementor-defined): Linkage section — whether access to linkage items is guaranteed, and their initial value, when a non-COBOL runtime element activates the program
@@ -221,6 +222,10 @@ The conformance statement records these entries for this entry's rules:
 
 **Extensions**: after a CALL without RETURNING, the special register `RETURN-CODE` holds what the called program left in it, 0 when it left nothing
 (return-code). `USING BY CONTENT LENGTH OF X` passes the size of X in bytes as a four-byte binary integer (length-of).
+
+**Extensions of Micro Focus and GnuCOBOL**, accepted at every edition: `CALL STATIC "P"` is `CALL "P"` (call-static). `GIVING X` is `RETURNING X`, and when the called
+program has no RETURNING item, a numeric X gets the value the program left in its `RETURN-CODE` (call-giving). `RETURNING OMITTED` and `RETURNING NOTHING` drop
+that value and leave the caller's `RETURN-CODE` as it was (call-returning-omitted).
 <!-- /hand:specifics -->
 
 ## Editions

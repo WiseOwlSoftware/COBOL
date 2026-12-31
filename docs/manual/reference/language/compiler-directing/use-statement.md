@@ -197,6 +197,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **D-USE-OWN-CLASS** (determination): a USE statement for an exception object names the class that contains it without a REPOSITORY entry
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
+- **sort-return** (nonstandard extension): The special register SORT-RETURN
 - **ADVANCING-PAGE-OVERFLOW** (determination): WRITE ADVANCING PAGE on a logical page is a page overflow
 - **A.4.3** (Annex A.4, optional module): Commit and rollback
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
