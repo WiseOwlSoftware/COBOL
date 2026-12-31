@@ -98,6 +98,12 @@ internal sealed class LiteralEnvironment
     public ConstantDef? Constant(Antlr4.Runtime.ParserRuleContext word) =>
         _data?.Symbols.Identify(word, NameClasses.Constant, report: true)?.Symbol;
 
+    /// <summary>The figurative constant <paramref name="written"/> is: where it is <c>ALL</c> and the constant-name of a level-number 78 entry that names
+    /// a figurative constant, that one (ALL adds nothing to it), else itself.</summary>
+    public WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.FigurativeConstantContext FigurativeOf(
+        WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.FigurativeConstantContext written) =>
+        written.cobolWord() is { } word && Constant(word)?.Figurative is { } named ? named : written;
+
     /// <summary>What <paramref name="word"/> stands for at a position that admits both a literal and a system-name
     /// (§2023:13.10.3 SR2; ASSIGN's device-name-1 / literal-1): the constant it names, a refused constant
     /// entry, or no constant at all. <see cref="Unscoped"/> defines none, so every word is

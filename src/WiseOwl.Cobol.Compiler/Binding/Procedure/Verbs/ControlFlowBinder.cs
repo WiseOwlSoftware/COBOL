@@ -57,9 +57,9 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
     private BoundStatement BindStopWord(Core.CobolWordContext word)
     {
         string written = word.GetText();
-        // The one resolution of a literal-alias word (LiteralOperandBinder.LiteralAliasOf); a constant-name is a
-        // COBOL-2002 entry, so at COBOL-85 only the symbolic-character half can answer.
-        if (host.Literal.LiteralAliasOf(word) is { Symbolic: { } sym }) return new BoundStopLiteral(sym.Value);
+        // The one resolution of a literal-alias word (LiteralOperandBinder.LiteralAliasOf). The constant entry begins in COBOL-2002, so at COBOL-85 a
+        // constant-name is a level-number 78 entry's.
+        if (host.Literal.LiteralAliasOf(word) is { } alias) return new BoundStopLiteral(alias.Symbolic?.Value ?? alias.Constant!.Text);
         // From 2002 the statement itself is removed: the edition gate's COBOL0902 refuses it, whatever the word names.
         if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.StopLiteralRemoved2002))
             return new BoundStopLiteral(written);

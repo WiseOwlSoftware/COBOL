@@ -8,7 +8,9 @@ may. It differs from the constant entry where Micro Focus and GnuCOBOL do:
   standard's constant entry does.
 - An expression is evaluated from left to right with no precedence among the operators, and each quotient is cut to an
   integer: `5 + 2 * 3` is 21. Parentheses group. The constant entry follows §2023:7.3.6, where the same expression is 11.
-- A figurative constant is one character of its value, and `ZERO` is the number 0. The constant entry admits none
-  (§2023:13.10.3 SR6).
+- *value* may be a figurative constant, `ALL "text"` included. The name is then that figurative constant wherever it stands:
+  a MOVE, a VALUE clause and a comparison repeat it to the size of the other operand, `ZERO` is the number 0 where a number is
+  asked for, and a position that admits no figurative constant (the literal of ASSIGN, an operand that shall not begin with
+  ALL) refuses the name. The constant entry admits no figurative constant (§2023:13.10.3 SR6), and refuses one.
 
 `NEXT` and `START OF` as the value, and a list of literals, are not accepted.

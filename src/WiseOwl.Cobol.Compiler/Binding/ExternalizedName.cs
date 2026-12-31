@@ -117,6 +117,11 @@ internal static class ExternalizedName
                 case ConstantReadingKind.Refused:
                     return null;   // the constant entry reported its own fault
             }
+            if (reading.IsFigurative)
+            {
+                edition.Error(DiagnosticArms.ExternalizedNameLiteral.NotFigurativeConstant.For(code), where, tag, rule);
+                return null;
+            }
             if (reading.Value.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
                 edition.Error(DiagnosticArms.ExternalizedNameLiteral.ConstantNameStandsLiteralAdmitsAlphanumeric.For(code), where, tag,

@@ -39,8 +39,16 @@ public sealed record ConstantDef(
     /// constant has no value: <c>LiteralScreen</c> reports it at the entry, and no reference judges its length.</summary>
     public bool NoValue { get; init; }
 
-    /// <summary>The nonnumeric literal the constant stands for (§2023:13.10.4 GR1), as a written one reads.</summary>
-    internal ConcatFolder.Folded Literal => new(Category, Text) { NoValue = NoValue };
+    /// <summary>The figurative constant a level-number 78 entry (an extension) writes as its value, null for every other constant: a constant entry
+    /// admits none (§2023:13.10.3 SR6). A reference is that figurative constant, as if it were written there, so it is repeated to the size of the
+    /// operand it is associated with. <see cref="Text"/> is the string it stands for where nothing gives it a size (one character, or literal-1 of
+    /// <c>ALL literal-1</c>), and <see cref="Category"/> is numeric for ZERO, which is a number where a number is asked for.</summary>
+    internal WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.FigurativeConstantContext? Figurative { get; init; }
+
+    /// <summary>The nonnumeric literal the constant stands for (§2023:13.10.4 GR1), as a written one reads; the figurative constant ZERO is the
+    /// character 0 there.</summary>
+    internal ConcatFolder.Folded Literal =>
+        new(Figurative is not null && Category is PicCategory.Numeric ? PicCategory.Alphanumeric : Category, Text) { NoValue = NoValue };
 
     /// <summary>The constant stands for a zero-length literal.</summary>
     public bool IsZeroLength => Category is not PicCategory.Numeric && Text.Length == 0 && !NoValue;

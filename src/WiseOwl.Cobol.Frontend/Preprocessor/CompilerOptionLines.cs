@@ -47,10 +47,17 @@ internal static partial class CompilerOptionLines
         for (int i = 0; i < lines.Length; i++)
         {
             string text = lines[i].Text;
-            if (!beforeUnit) beforeUnit = EndsUnit(text, isFixed);
-            else if (IsBlankOrComment(text, isFixed)) continue;
-            else if (OptionWordAt(text, isFixed) is { } at && OptionsOf(text[at..]) is { } options) found.Add(new OptionLine(i, at, options));
-            else beforeUnit = false;
+            if (beforeUnit)
+            {
+                if (IsBlankOrComment(text, isFixed)) continue;
+                if (OptionWordAt(text, isFixed) is { } at && OptionsOf(text[at..]) is { } options)
+                {
+                    found.Add(new OptionLine(i, at, options));
+                    continue;
+                }
+            }
+            // The end marker of a contained program is followed by its container's, and each may be the last line before another unit.
+            beforeUnit = EndsUnit(text, isFixed);
         }
         return found;
     }

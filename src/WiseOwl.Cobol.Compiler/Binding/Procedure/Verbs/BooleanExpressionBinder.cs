@@ -126,7 +126,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         // SR1 refusal (COBOL2576), through the literal mapping that owns it.
         if (nn?.predefinedNull() is not null && host.Literal.NonNumericLiteralOperand(nn) is BoundOperandError nullErr)
             return BoundFailure.Carry<BoundBoolError>(nullErr.Feature, nullErr.IsUnbuilt);
-        if (nn?.figurativeConstant() is { } fig)
+        if ((nn?.figurativeConstant() ?? FigurativeNamedBy(vo.arithmeticExpression())) is { } fig)
         {
             if (fig.zeroWord() is not null) return new BoundBoolAll("0");   // figurative ZERO: boolean zeros by context (§2023:8.3.3.6.4 GR4)
             // ALL literal-1 of class boolean (a concatenated or constant-name literal-1 folds through the one Format 6
@@ -146,6 +146,10 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
         ctx.Edition.Error(DiagnosticArms.BooleanExpressionRule.NotValidBooleanOperandBooleanExpression, WrittenSource.Of(vo));
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"boolean operand '{WrittenSource.Of(vo)}'");
     }
+
+    /// <summary>The figurative constant a sole constant-name is (level-number 78), read as the written one, or null.</summary>
+    private Core.FigurativeConstantContext? FigurativeNamedBy(Core.ArithmeticExpressionContext? operand) =>
+        SoleOperand.DataRef(operand) is { } word ? host.Literal.LiteralAliasOf(word)?.Figurative : null;
 
     /// <summary>The one binding of a boolean operand that is a sole identifier, a data reference to a
     /// category-boolean item, a boolean constant-name, or an identifier that references a temporary item of category boolean (a
@@ -173,6 +177,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
             // the boolean literal of §2023:8.8.2's operand list; any other alias (a numeric or string constant, a
             // symbolic-character) is a literal §2023:8.8.2 does not list, named for what it is below.
             var alias = host.Literal.LiteralAliasOf(dref);
+            if (alias?.Figurative?.zeroWord() is not null) return new BoundBoolAll("0");
+            if (alias?.Constant is { Category: PicCategory.Boolean, Figurative: not null } allLiteral) return new BoundBoolAll(allLiteral.Text, IsAllLiteral: true);
             if (alias?.Constant is { Category: PicCategory.Boolean } boolConstant) return new BoundBoolLiteral(boolConstant.Text);
             if (alias is null)
             {
@@ -216,7 +222,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     {
         var nn = vo.nonNumericLiteral();
         if (QuotedLiteral.In(nn) is { Class: LiteralClass.Boolean }) return true;
-        if (nn?.figurativeConstant() is { } fig
+        if ((nn?.figurativeConstant() ?? FigurativeNamedBy(vo.arithmeticExpression())) is { } fig
             && ConcatFolder.FoldAllLiteral(fig, ctx.Data.LiteralEnv, report: null) is { Category: PicCategory.Boolean }) return true;   // ALL B"…"
         // A concatenation expression whose class is boolean (§2023:8.8.3.3 GR1) routes through the boolean channel
         // like the equivalent single B"…" literal it folds to (GR3). ClassOf is diagnostic-free: the fold

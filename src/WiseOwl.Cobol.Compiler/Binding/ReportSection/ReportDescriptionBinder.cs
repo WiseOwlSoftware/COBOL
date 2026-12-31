@@ -268,6 +268,9 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         var dref = identifier.dataReference();
         if (dref is not null && _d.Constants.ConstantOf(dref) is { } k)
         {
+            if (k.Figurative is { } named)
+                return CodeFigurativeCharacters(named, where) is { } characters && Screen85CodeLiteral(characters, WrittenSource.Of(dref), where)
+                    ? new ReportCodeModel { Literal = characters, Written = WrittenSource.Of(dref) } : null;
             if (k.Category != PicCategory.Alphanumeric)
             {
                 Edition.Error(DiagnosticArms.ReportCodeClauseRule.Literal1AlphanumericLiteral2, where, WrittenSource.Of(dref), k.StandsFor,
