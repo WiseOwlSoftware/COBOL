@@ -131,16 +131,16 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         const int Lost = 5 * SidecarLockFiles.PublishAttempts;
         int pauses = 0;
         SidecarLockFiles.PauseObserver.Value = _ => pauses++;
-        SidecarLockFiles.RaceInjector.Value = attempt => attempt < Lost;
         try
         {
             using EntryMutex waits = EntryMutex.For(f), asks = EntryMutex.For(f);
+            waits.LosesTheRace = asks.LosesTheRace = attempt => attempt < Lost;
             Assert.Equal(RegionLockResult.Ok, waits.Hold(exclusive: true));
             Assert.Equal(Lost, pauses);
             waits.Release();
             Assert.Equal(RegionLockResult.Held, asks.Hold(exclusive: true, wait: false));
         }
-        finally { (SidecarLockFiles.PauseObserver.Value, SidecarLockFiles.RaceInjector.Value) = (null, null); }
+        finally { SidecarLockFiles.PauseObserver.Value = null; }
     });
 
     /// <summary>An endpoint opens the lock file; before it asks for the lock the last other endpoint takes the file away, and a third makes a new one and holds it. The first

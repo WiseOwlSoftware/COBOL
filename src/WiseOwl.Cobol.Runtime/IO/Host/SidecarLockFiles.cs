@@ -178,7 +178,7 @@ internal static class SidecarLockFiles
     /// <see cref="AsyncLocal{T}"/>, so only the calling test's own flow observes.</summary>
     internal static readonly AsyncLocal<Action<int>?> PauseObserver = new();
 
-    /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> or of an entry mutex's endpoint to open its lock file (0 for the first) is lost when the function answers
+    /// <summary>Test seam: when set, attempt N of <see cref="Publish"/> (0 for the first) is lost when the function answers
     /// true, as a sibling's removal of the directory loses it (nothing is published and the next attempt is paced), so a
     /// test drives the publication every try of which is lost without a host that holds a directory mid-<c>rmdir</c> on
     /// demand. An <see cref="AsyncLocal{T}"/>, as <see cref="PauseObserver"/> is: only the calling

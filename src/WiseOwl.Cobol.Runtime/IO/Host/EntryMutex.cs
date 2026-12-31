@@ -109,6 +109,9 @@ internal sealed class EntryMutex : IDisposable
     /// release.</summary>
     internal Action<Moment>? Observer { private get; set; }
 
+    /// <summary>Test seam: whether try N to open the lock file (0 for the first) is lost, as an endpoint that takes the file away makes it lose.</summary>
+    internal Func<int, bool>? LosesTheRace { private get; set; }
+
     /// <summary>What <see cref="Observer"/> is told.</summary>
     internal enum Moment { Asked, Opened, Granted, Released }
 
@@ -261,7 +264,7 @@ internal sealed class EntryMutex : IDisposable
         {
             if (lost >= SidecarLockFiles.PublishAttempts && !wait) return RegionLockResult.Held;
             SidecarLockFiles.PauseBeforeRetry(Math.Min(lost, SidecarLockFiles.PublishAttempts));
-            if (SidecarLockFiles.RaceInjector.Value?.Invoke(lost) == true) continue;   // a test's lost race
+            if (LosesTheRace?.Invoke(lost) == true) continue;
             Tries++;
             if (_mayNotMake && !File.Exists(path)) return RegionLockResult.Unavailable;
             if (!HostFile.ContainingDirectoryExists(_directory!)) return RegionLockResult.Unavailable;   // the physical file's own directory is not there
