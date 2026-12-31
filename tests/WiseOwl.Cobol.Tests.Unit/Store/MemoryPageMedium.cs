@@ -47,6 +47,7 @@ internal sealed class MemoryPageMedium
     private readonly List<MediumSync> _syncs = [];
     private long _length;   // in BYTES: a previous file need not be a whole number of pages
     private long _durableLength;
+    private readonly List<(long Seq, long Length)> _given = [];
     private long _seq;
 
     /// <summary>Every write, in order.</summary>
@@ -129,10 +130,13 @@ internal sealed class MemoryPageMedium
             v.Versions.AddRange(survivors);
             v.Durable = v.Versions.Count - 1;
         }
-        // The length a sync made durable, or past it the end of an unsynced write the loss kept.
+        // The length a sync made durable, or past it the end of an unsynced write the loss kept, or a length that was given before such a write: a host journals the length of a
+        // file and writes no page of it before.
         long keptLength = _writes.Where(w => kept.Contains(w.Seq) && _pages.ContainsKey(w.Page))
             .Select(w => ((long)w.Page + 1) * PageHeader.PageSize).DefaultIfEmpty(0).Max();
-        _length = Math.Max(_durableLength, keptLength);
+        long given = kept.Count == 0 ? 0 : _given.Where(g => g.Seq < kept.Max()).Select(g => g.Length).DefaultIfEmpty(0).Max();
+        _length = Math.Max(Math.Max(_durableLength, keptLength), given);
+        _given.Clear();
         _durableLength = _length;
         foreach (var w in _writes) w.Synced = true;   // what survived is now simply the medium's content
     }
@@ -359,6 +363,7 @@ internal sealed class MemoryPageMedium
             if (_refuseAll) throw new IOException("simulated full medium");
             bool dieAfter = Fire(ref _opCountdown, _opFault);
             medium._length = Math.Max(medium._length, length);
+            medium._given.Add((medium._seq, medium._length));
             Operations.Add($"A{length}");
             if (dieAfter) Die();
         }

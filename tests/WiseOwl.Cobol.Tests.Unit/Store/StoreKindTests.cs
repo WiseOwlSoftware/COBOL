@@ -42,7 +42,8 @@ public sealed class StoreKindTests
     [Fact]
     public void The_message_store_writes_M_F_zero_sizes_and_no_keys_at_the_offsets_a_files_meta_page_uses()
     {
-        var (medium, _, _) = NewMessageStore();
+        var (medium, _, file) = NewMessageStore();
+        Assert.Equal(StoreStatus.Ok, file.MakeCheckpoint());   // the creation writes one meta, the first checkpoint the other
         for (uint p = 0; p < MetaPage.MetaPages; p++)
         {
             var page = medium.Snapshot(p);
@@ -77,7 +78,7 @@ public sealed class StoreKindTests
     [InlineData(50, (byte)1)]     // a key count
     public void An_M_slot_whose_file_fields_are_not_the_message_stores_does_not_validate(int offset, byte value)
     {
-        var (medium, _, _) = NewMessageStore();
+        var (medium, _, file) = NewMessageStore();
         var page = medium.Snapshot(MetaPage.SlotA);
         Assert.NotNull(MetaPage.Decode(page, MetaPage.SlotA));
         page[offset] = value;

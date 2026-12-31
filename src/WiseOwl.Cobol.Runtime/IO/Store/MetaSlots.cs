@@ -15,11 +15,14 @@ internal sealed class MetaSlots
     {
         _pages = pages;
         Length = length;
-        var a = MetaPage.Decode(Page(MetaPage.SlotA), MetaPage.SlotA);
-        var b = MetaPage.Decode(Page(MetaPage.SlotB), MetaPage.SlotB);
+        MetaPage? a = Readable(MetaPage.SlotA), b = Readable(MetaPage.SlotB);
         NewestSlot = a is null || b is not null && b.Generation > a.Generation ? MetaPage.SlotB : MetaPage.SlotA;
         Newest = NewestSlot == MetaPage.SlotA ? a : b;
     }
+
+    /// <summary>The meta in <paramref name="slot"/>, or null. One whose log is not inside the file is no state of this file: an empty log would be read where the records were.</summary>
+    private MetaPage? Readable(uint slot) =>
+        MetaPage.Decode(Page(slot), slot) is { } meta && meta.Log.Segments.All(segment => segment.End <= (ulong)Length / PageHeader.PageSize) ? meta : null;
 
     /// <summary>What <paramref name="pages"/>, the first pages of a file of <paramref name="length"/> bytes, say.</summary>
     public static MetaSlots Of(byte[] pages, long length) => new(pages, length);
@@ -43,9 +46,10 @@ internal sealed class MetaSlots
     public ulong Highest => Newest?.Generation ?? 0;
 
     /// <summary>Whether a store was begun here and never durable, so that nothing in it was promised: a creation writes the first slot and does not wait, and a power failure
-    /// can keep the length of the file and lose the page. No meta, and the slot the creation leaves zero is zero.</summary>
+    /// can keep the length of the file and lose the page. No meta, and the slot the creation leaves zero is zero. A store
+    /// grows by whole pages, so a file of another length is somebody else's.</summary>
     public bool WasNeverMade =>
-        Length == 0 || Newest is null && Length >= MetaPage.MetaPages * PageHeader.PageSize && IsBlank(Page(MetaPage.SlotB))
+        Length == 0 || Newest is null && Length >= MetaPage.MetaPages * PageHeader.PageSize && Length % PageHeader.PageSize == 0 && IsBlank(Page(MetaPage.SlotB))
             && (IsBlank(Page(MetaPage.SlotA)) || MetaPage.VersionOf(Page(MetaPage.SlotA)) == MetaPage.FormatVersion);
 
     /// <summary>What the store is, whatever version of the format it has; null when no meta says.</summary>

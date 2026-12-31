@@ -103,11 +103,11 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>2.2.1.16's crash points of a changing statement and of the CLOSE's promotion, through the connector: a death
+    /// <summary>2.2.1.16's crash points of a changing statement and of the CLOSE's checkpoint, through the connector: a death
     /// after each write <c>i</c> of the statement leaves the previous statement's file until the statement's LAST write —
-    /// its page 2 — lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps the
-    /// statement (its page 2 already named it). For a coherent connector a second run unit B, open beside the dying A,
-    /// then runs its own WRITE: it succeeds ('00', claiming above whatever A claimed), A's unfinished change
+    /// its record of the log — lands, and the statement's file from then on; a death at any write of the CLOSE that follows keeps the
+    /// statement (the log has it). For a coherent connector a second run unit B, open beside the dying A,
+    /// then runs its own WRITE: it succeeds ('00'), A's unfinished change
     /// stays invisible, and B's record is in the file beside A's completed ones (2.2.1.17, "A's statement dies mid-way").</summary>
     [Theory]
     [MemberData(nameof(Statements))]
@@ -115,7 +115,7 @@ public sealed class RelativeEngineTests
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int writes = WritesOf(change, sharing, out int closeWrites);
-        Assert.True(writes >= 2, $"a changing statement writes its pages and then page 2 ({writes})");
+        Assert.InRange(writes, 1, 3);                        // its record, and the way into the log's next segment
         for (int i = 0; i <= writes + closeWrites; i++)
         {
             string host = FileHarness.Tmp($"die-{change}-{sharing}-{i}");
@@ -154,7 +154,7 @@ public sealed class RelativeEngineTests
                     }
                     else
                     {
-                        // The INPUT reader beside a READ ONLY writer follows page 2 and reads the completed file.
+                        // The INPUT reader beside a READ ONLY writer follows the log and reads the completed file.
                         Assert.Equal(completed && change == Change.Delete ? "23" : "00", FileHarness.Read(b, "B", FileOrg.Relative, 1, out _));
                     }
                     b.Close("B");
@@ -418,8 +418,8 @@ public sealed class RelativeEngineTests
     /// information required by the operating environment"</i> — and the calculation docs/CONFORMANCE.md DOC-A.1-146 (d) states
     /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages, and an
     /// 80-byte record is ONE leaf entry of 6 + 8 + (4 + 80) = 98 bytes, so a full leaf holds ⌊4,064 / 98⌋ = 41 of them and
-    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 11 pages,
-    /// 45,056 bytes — is the measured value this pins.</summary>
+    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 16 pages,
+    /// 65,536 bytes — is the measured value this pins.</summary>
     [Fact]
     public void A_relative_records_size_on_the_medium_is_the_documented_leaf_entry_in_a_file_of_whole_pages()
     {
@@ -439,7 +439,7 @@ public sealed class RelativeEngineTests
             Assert.Equal(98, entryBytes);
             byte[] file = File.ReadAllBytes(host);
             Assert.Equal(0, file.Length % PageHeader.PageSize);
-            Assert.Equal(11 * PageHeader.PageSize, file.Length);
+            Assert.Equal(16 * PageHeader.PageSize, file.Length);
             int fullestLeaf = 0;
             for (int at = 0; at < file.Length; at += PageHeader.PageSize)
                 if (file[at] == (byte)PageKind.Leaf)
@@ -517,15 +517,17 @@ public sealed class RelativeEngineTests
     /// a host refusal of EVERY write and sync of the CLOSE that follows a completed WRITE answers the CLOSE '30' (§2023:9.1.13.6
     /// item 1: <i>"A permanent error exists and no further information is available concerning the input-output
     /// operation"</i>) and leaves the connector closed — its next OPEN succeeds — and the WRITE's record is in the file,
-    /// since page 2 already named it (2.2.1.6). Under ALL OTHER, another run unit open beside it runs its next statement
-    /// ('00'), whose entry runs the promotion again.</summary>
+    /// since the log has it. Under ALL OTHER, another run unit open beside it runs its next statement
+    /// ('00'), which makes what is owed durable at its CLOSE.</summary>
     [Theory]
     [MemberData(nameof(Sharings))]
     public void A_refusal_at_every_write_and_sync_of_the_CLOSE_is_30_and_keeps_the_completed_statement(FileSharing sharing)
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int closeOps = CloseOperationsAfterAWrite(sharing);
-        Assert.True(closeOps >= 3, $"a promotion writes its claim and its slot and syncs ({closeOps})");
+        Assert.True(closeOps >= 3, $"a checkpoint writes its pages, syncs and writes its meta ({closeOps})");
+        // Where another run unit can have the file open, the last write tells it of the checkpoint, which is made by then: refused, the CLOSE is successful.
+        bool tells = sharing != FileSharing.NoOther;
         for (int k = 0; k < closeOps; k++)
         {
             string host = FileHarness.Tmp($"refuse-close-{sharing}-{k}");
@@ -553,7 +555,7 @@ public sealed class RelativeEngineTests
                 Assert.Equal("00", FileHarness.Write(a, "A", FileOrg.Relative, 3, "CCCC"));
                 refuseAt = seen + k;
                 a.Close("A");
-                Assert.Equal("30", a.Status("A"));
+                Assert.Equal(tells && k == closeOps - 1 ? "00" : "30", a.Status("A"));
                 refuseAt = int.MaxValue;
                 var expected = After(Change.Write).ToList();
                 if (b is not null)
@@ -658,7 +660,7 @@ public sealed class RelativeEngineTests
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         int openOps = OpenOperations(mode, sharing);
-        Assert.True(openOps >= 2, $"an OPEN through a writable handle writes and syncs ({openOps})");
+        Assert.True(mode == FileOpenMode.Output ? openOps >= 2 : openOps == 0, $"a creation over a file writes its meta and syncs, and an OPEN of a file that was closed writes nothing ({openOps})");
         for (int k = 0; k < openOps; k++)
         {
             string host = FileHarness.Tmp($"refuse-open-{mode}-{sharing}-{k}");
@@ -675,11 +677,9 @@ public sealed class RelativeEngineTests
                     Assert.Equal("30", a.Status("A"));
                 }
                 finally { PageMediumObserver.Value = null; }
-                // The creation is §2023:14.9.27.4 GR25's unsuccessful OPEN, "the file is not affected": a refusal at any of its
-                // writes or syncs gives the file its previous bytes back (PagedFile.Create's undo), so the seeded records
-                // survive; only a refused FINAL sync, after the truncation, leaves the created empty store (2.2.1.16's
-                // refused OPEN OUTPUT rows). A fence changes no record either way.
-                List<string> expected = mode == FileOpenMode.Output && k == openOps - 1 ? [] : [.. Before];
+                // §2023:14.9.27.4 GR25's unsuccessful OPEN, "the file is not affected": a refusal of the new store's meta or of the sync behind it gives the file its previous
+                // bytes back (PagedFile.Create), so the seeded records survive.
+                List<string> expected = [.. Before];
                 if (sharing == FileSharing.AllOther)
                 {
                     var b = new FileRegistry();

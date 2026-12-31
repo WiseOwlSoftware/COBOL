@@ -20,7 +20,7 @@ internal sealed class Checkpoint(ulong generation, PageSet free)
 
     /// <summary>Give <paramref name="node"/> a page. Its children have theirs.</summary>
     public PagePointer Add(BTreeNode node) =>
-        Add(node.PageToWrite(), node.IsLeaf ? PageKind.Leaf : PageKind.Internal, 0, (ushort)node.Count, 0, node.Marks, node, cached: true);
+        Add(node.PageToWrite(), node.IsLeaf ? PageKind.Leaf : PageKind.Internal, 0, (ushort)node.Count, (uint)node.RunGoesTo, node.Marks, node, cached: true);
 
     /// <summary>Give <paramref name="page"/>, whole but for its header, a page of the file.</summary>
     public PagePointer Add(byte[] page, PageKind kind, byte flags, ushort entries, uint next) =>

@@ -1295,7 +1295,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// (§2023:14.9.27.4 GR18, <i>"the successful execution of the OPEN statement creates the file"</i>; GR25, <i>"If
     /// the execution of the OPEN statement is unsuccessful, the file is not affected"</i>; §2023:14.9.7.4 GR4): A, under commit control,
     /// changes record 7 and is CLOSEd; its re-OPEN OUTPUT creates the file in a store of its own, and the medium refuses the
-    /// creation at its second page write (<c>refusal</c> "write") or at its first sync ("sync"). The creation is undone, so the
+    /// creation at the write of its meta (<c>refusal</c> "write") or at the sync behind it ("sync"). The creation is undone, so the
     /// OPEN answers '30' and the file is not affected: the transaction stands (its liveness byte is held by a live run unit, so
     /// another run unit's REWRITE of record 7 answers '51' where the transaction as a death leaves it would be rolled back by
     /// that run unit's writable OPEN), the file lock stands (a NO OTHER OPEN is refused '61'), the other records read as they
@@ -1320,7 +1320,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.Equal("00", a.Status("F"));
             int writes = 0, syncs = 0;
             PageMediumObserver.Value = inner => new RefusingPageMedium(inner,
-                write: _ => refusal == "write" && ++writes == 2 ? new IOException("refused by the host") : null,
+                write: _ => refusal == "write" && ++writes == 1 ? new IOException("refused by the host") : null,
                 sync: () => refusal == "sync" && ++syncs == 1 ? new IOException("refused by the host") : null);
             try { a.OpenStatic("F", FileOpenMode.Output); }
             finally { PageMediumObserver.Value = null; }
@@ -1342,8 +1342,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>The one refusal that lands the creation is the final sync's, after the truncation (<see cref="PagedFile.Create"/>:
-    /// the medium's state is unknown, '30' either way): the previous file is gone all the same, so what the CLOSE kept ends with
+    /// <summary>A refusal behind the sync of the new meta lands the creation (<see cref="PagedFile.Create"/>): here the host refuses to cut the previous file's pages off, and the previous file is
+    /// gone all the same, so what the CLOSE kept ends with
     /// it. The OPEN answers '30' and no keyed transaction stands in the file, but the OPEN CAPTURED the file before its creation
     /// (DESIGN-runtime-library.md 2.2.2.14): the capture's (ALL) holding refuses another run unit's writable OPEN
     /// ('61', 2.2.2.8), and the ROLLBACK that item 8 would run (§2023:14.6.13.1.3 GR8) restores the file as at the last COMMIT
@@ -1351,7 +1351,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
     /// finds nothing to restore would leave the file the empty store.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_reopen_output_whose_final_sync_is_refused_is_restored_by_the_rollback(FileOrg org)
+    public void A_reopen_output_refused_after_its_creation_landed_is_restored_by_the_rollback(FileOrg org)
     {
         string host = Tmp($"pb3493-final-sync-{org}");
         try
@@ -1360,8 +1360,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             var a = Open(host, org, commit: true, sharing: FileSharing.AllOther);
             Assert.Equal("00", Write(a, org, 7, "A007"));
             a.Close("F");
-            int syncs = 0;
-            PageMediumObserver.Value = inner => new RefusingPageMedium(inner, sync: () => ++syncs == 3 ? new IOException("refused by the host") : null);   // the commit slot's, page 2's, the last
+            PageMediumObserver.Value = inner => new RefusingPageMedium(inner, truncate: static () => new IOException("refused by the host"));
             try { a.OpenStatic("F", FileOpenMode.Output); }
             finally { PageMediumObserver.Value = null; }
             Assert.Equal("30", a.Status("F"));
@@ -1380,23 +1379,20 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
         finally { TryDelete(host); }
     }
 
-    /// <summary>⛔ A REFUSED CREATION WHOSE UNDO THE MEDIUM REFUSES TOO LEAVES THE PREVIOUS FILE GONE (
-    /// 2.2.1.16's OPEN OUTPUT rows): A changes record 7 under commit control and is CLOSEd; its re-OPEN OUTPUT
-    /// writes the empty meta at N into the commit slot, and the medium then refuses the creation (page 2's write, or the commit
-    /// slot's sync) AND the undo's restore of that slot. §2023:14.9.27.4 GR25's <i>"the file is not affected"</i> is out of reach:
-    /// the commit slot holds the empty store, which R6 adopts at every later OPEN. So the OPEN answers '30' (§2023:9.1.13.6 GR1)
-    /// and what the CLOSE kept ends with the previous file, as at a refused final sync: no transaction stands (a COMMIT and a
-    /// ROLLBACK find none in the file), the kept file lock is gone, and the file reads as the empty store. Before the fix the kept
-    /// transaction stood over the old store, and the next COMMIT promoted it beside the creation's slot and answered success over
-    /// a file every later OPEN read as empty. The OPEN captured the file before its creation (2.2.2.14), so the
-    /// capture's (ALL) holding refuses another run unit's writable OPEN ('61') until the COMMIT, which makes the replacement
-    /// permanent (§2023:14.9.7.4 GR3) — the ROLLBACK after it finds nothing — and then admits it.</summary>
+    /// <summary>⛔ A REFUSED CREATION WHOSE UNDO THE MEDIUM REFUSES TOO IS WHAT THE FILE SAYS (
+    /// 2.2.1.16's OPEN OUTPUT rows): A changes record 7 under commit control and is CLOSEd; the medium refuses its re-OPEN OUTPUT
+    /// and the write that gives the meta page its previous bytes back. The OPEN answers '30' (§2023:9.1.13.6 GR1).
+    /// <para>"sync": the new store's meta arrived and its sync was refused. §2023:14.9.27.4 GR25's <i>"the file is not affected"</i> is out of reach: every later OPEN reads the empty store. So
+    /// what the CLOSE kept ends with the previous file: no transaction stands, the kept file lock is gone, and the file reads as the empty store. The OPEN captured the file before its creation
+    /// (2.2.2.14), so the capture's (ALL) holding refuses another run unit's writable OPEN ('61') until the COMMIT, which makes the replacement
+    /// permanent (§2023:14.9.7.4 GR3) — the ROLLBACK after it finds nothing — and then admits it.</para>
+    /// <para>"write": the meta never arrived, so the file is the previous one: the transaction stands and the COMMIT makes A's record 7 permanent.</para></summary>
     [Theory]
     [InlineData(FileOrg.Relative, "write")]
     [InlineData(FileOrg.Relative, "sync")]
     [InlineData(FileOrg.Indexed, "write")]
     [InlineData(FileOrg.Indexed, "sync")]
-    public void A_reopen_output_whose_undo_is_refused_ends_the_kept_state_with_the_file(FileOrg org, string refusal)
+    public void A_reopen_output_whose_undo_is_refused_is_what_the_file_says(FileOrg org, string refusal)
     {
         string host = Tmp($"pb3493-undo-refused-{org}-{refusal}");
         try
@@ -1407,16 +1403,14 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             Assert.NotEqual(0ul, a.TransactionOf("F"));
             a.Close("F");
             Assert.Equal("00", a.Status("F"));
-            // "write": the creation's 2nd write (page 2) and the undo's (the commit slot's restore); "sync": the creation's 1st
-            // sync (the commit point) and the undo's write.
-            int writes = 0, syncs = 0;
+            int syncs = 0;
             PageMediumObserver.Value = inner => new RefusingPageMedium(inner,
-                write: _ => ++writes == 2 || refusal == "write" && writes == 3 ? new IOException("refused by the host") : null,
+                write: _ => refusal == "write" || syncs > 0 ? new IOException("refused by the host") : null,
                 sync: () => refusal == "sync" && ++syncs == 1 ? new IOException("refused by the host") : null);
             try { a.OpenStatic("F", FileOpenMode.Output); }
             finally { PageMediumObserver.Value = null; }
             Assert.Equal("30", a.Status("F"));
-            Assert.Equal(0ul, a.TransactionOf("F"));
+            Assert.Equal(refusal == "write", a.TransactionOf("F") != 0);
             var d = new FileRegistry();
             Declare(d, host, org, commit: false, name: "D", sharing: FileSharing.NoOther);
             d.OpenStatic("D", FileOpenMode.IO);
@@ -1427,7 +1421,9 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             d.OpenStatic("D", FileOpenMode.IO);
             Assert.Equal("00", d.Status("D"));   // the kept file lock went with the previous file, the capture with the COMMIT
             d.CloseAll();
-            Assert.Equal(new string?[10], Contents(host, org));
+            var expected = refusal == "sync" ? new string?[10] : Seeded();
+            if (refusal == "write") expected[7] = Rec(7, "A007");
+            Assert.Equal(expected, Contents(host, org));
         }
         finally { TryDelete(host); }
     }

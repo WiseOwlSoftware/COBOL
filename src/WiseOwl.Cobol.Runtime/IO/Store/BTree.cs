@@ -52,10 +52,6 @@ internal sealed class BTree
     private bool _pathFound;
     private long _pathVersion = -1;
 
-    /// <summary>The leaf and the place in it of the last new entry: an entry right behind it goes on a run of rising keys.</summary>
-    private BTreeNode? _runLeaf;
-    private int _runAt;
-
     /// <summary>The tree of <paramref name="file"/> in <paramref name="order"/> that starts at <paramref name="root"/> (none: empty).</summary>
     internal BTree(PagedFile file, IKeyOrder order, PagePointer root)
     {
@@ -85,7 +81,6 @@ internal sealed class BTree
     internal void Adopt(PagePointer root)
     {
         _root = new BTreeChild(root, null);
-        _runLeaf = null;
         Version++;
     }
 
@@ -195,7 +190,6 @@ internal sealed class BTree
             first.InsertEntry(0, key, value);
             CountPending(first.Slot(0), +1);
             _root = new BTreeChild(PagePointer.None, first);
-            (_runLeaf, _runAt) = (first, 0);
             Version++;
             return;
         }
@@ -205,7 +199,7 @@ internal sealed class BTree
         // The marks are the root's; a new key raises them, and nothing lowers them (TreeMarks).
         var marks = found ? path[0].Node.Marks : path[0].Node.Marks.Max(Order.MarksOf(key));
         if (found) GiveUpValue(original.Slot(at));
-        bool goesOn = !found && ReferenceEquals(original, _runLeaf) && at == _runAt + 1;
+        bool goesOn = !found && at > 0 && at == original.RunGoesTo;
         // An append (a new key above every key of the tree) splits off only what it added, so a sequential load
         // fills its pages (Berkeley DB's rule for a split at the right edge).
         bool append = !found && at == original.Count;
@@ -219,8 +213,6 @@ internal sealed class BTree
             else leaf.InsertEntry(at, key, value);
             CountPending(leaf.Slot(at), +1);
         }
-        if (!found) (_runLeaf, _runAt) = (leaf, at);
-        else if (ReferenceEquals(original, _runLeaf)) (_runLeaf, _runAt) = delete ? (null, 0) : (leaf, _runAt);
         Rebuild(path, leaf, new SplitHint(append, goesOn || append ? at : -1));
         StampRoot(marks);
     }
@@ -370,9 +362,7 @@ internal sealed class BTree
                 }
                 if (larger < bestMax) (best, bestMax) = (m, larger);
             }
-            var leaf = node.SplitAfter(best, out separator);
-            if (ReferenceEquals(node, _runLeaf) && _runAt >= best) (_runLeaf, _runAt) = (leaf, _runAt - best);
-            return leaf;
+            return node.SplitAfter(best, out separator);
         }
         int all = node.Bytes - PagePointer.Bytes, before = 0, mid = 1, midMax = int.MaxValue;
         for (int m = 1; m < n - 1; m++)

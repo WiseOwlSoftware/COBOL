@@ -56,8 +56,8 @@ public abstract class KeyedStorePerformanceWitnessTests
     /// <summary>What a statement's entry reads of the log where another writer is admitted, in reads of the host: the header of its segment and its end.</summary>
     private protected const int EntryReads = 2;
 
-    /// <summary>What a changing statement writes, in writes of the host: its record, and now and then the header of the segment it goes on in.</summary>
-    private protected const int StatementWrites = 2;
+    /// <summary>What a changing statement writes, in writes of the host: its record, and when the segment is full the header of the next one and the record that leads there.</summary>
+    private protected const int StatementWrites = 3;
 
     /// <summary>What an OPEN after a CLOSE reads, in pages and reads of the log: the metas, the two lists of free pages, and the log's end.</summary>
     private protected const int OpenReads = 12;
@@ -199,7 +199,17 @@ public abstract class KeyedStorePerformanceWitnessTests
         return depth;
     }
 
-    private protected static int[] Depths(PagedFile store) => [.. Roots(store.Meta).Select(r => Depth(store, r))];
+    /// <summary>The pages on the way from the root to a leaf of each tree, the prime one first, as the trees stand: what waits for a checkpoint counts.</summary>
+    private protected static int[] Depths(PagedFile store) =>
+        [.. Enumerable.Range(0, 1 + store.Meta.AlternateRoots.Count).Select(i => Depth(store.Tree(i == 0 ? TreeId.Prime : TreeId.Alternate(i - 1))))];
+
+    private static int Depth(BTree tree)
+    {
+        if (tree.IsEmpty) return 0;
+        int depth = 1;
+        for (var node = tree.Load(tree.ViewRoot); !node.IsLeaf; node = tree.Load(node.Child(0))) depth++;
+        return depth;
+    }
 
     /// <summary>Every page of the tree at <paramref name="root"/> (2.2.1.4's internal-page layout: the leftmost child, then
     /// each separator key with the child to its right).</summary>

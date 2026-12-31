@@ -457,17 +457,13 @@ public sealed class StoreCoherenceTests
         finally { TryDelete(host); }
     }
 
-    /// <summary>The reader's re-adoption at the writer's CLOSE, REFUSED (2.2.1.16's re-adoption
-    /// row). A1 (I-O) closes while its INPUT sibling A2 stays, and the host refuses the reads of the re-adoption (2.2.1.7:
-    /// pages 0 to 2): the CLOSE answers '30' (§2023:9.1.13.6 GR1) and A1 is closed; A2 keeps reading the trees the store
-    /// holds. The store's writable state has no fence behind it: D then dies over the file, no statement completed, and tears page 2,
-    /// and A3's <c>OPEN I-O</c> in the same run unit must FENCE (2.2.1.6 R6: the torn page 2 is FOREIGN, the committed
-    /// meta C is adopted) rather than take the store as a live writable one: its WRITE answers '00' and A2 reads A3's record after it.</summary>
+    /// <summary>A1 (I-O) wrote and closes while its INPUT sibling A2 stays, and the host refuses everything the CLOSE asks of it: the CLOSE answers '30' (§2023:9.1.13.6 GR1) and A1 is closed. A1's
+    /// completed WRITE is in the file's log: A2 reads it, A3's <c>OPEN I-O</c> in the same run unit takes the store on, and A3's CLOSE makes everything durable.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_refused_re_adoption_at_the_writers_close_is_30_and_the_next_writable_open_fences(FileOrg org)
+    public void A_refused_close_of_the_writer_is_30_and_the_next_writer_takes_the_store_on(FileOrg org)
     {
-        string host = Tmp($"refused-readopt-{org}");
+        string host = Tmp($"refused-close-{org}");
         try
         {
             SeedRecords(host, org, 2);
@@ -477,42 +473,44 @@ public sealed class StoreCoherenceTests
             Register(a, "A3", host, org);
             bool refusing = false;
             int refused = 0;
-            var aMedium = Observed(() => a.OpenStatic("A1", FileOpenMode.IO), read: _ =>
+            Exception? Refuse()
             {
                 if (!refusing) return null;
                 refused++;
                 return new IOException("refused by the host (test)");
-            });
+            }
+            Observed(() => a.OpenStatic("A1", FileOpenMode.IO), read: _ => Refuse(), write: _ => Refuse());
             a.OpenStatic("A2", FileOpenMode.Input);
             Assert.Equal("00", a.Status("A1"));
             Assert.Equal("00", a.Status("A2"));
+            Assert.Equal("00", Write(a, "A1", org, 3, "CCCC"));
 
-            int writes = aMedium.Writes;
             refusing = true;
-            a.Close("A1");                   // no statement since its OPEN's fence: the CLOSE only syncs, then re-adopts
+            a.Close("A1");
             refusing = false;
             Assert.Equal("30", a.Status("A1"));
-            Assert.True(refused > 0, "the re-adoption read pages, and the host refused them");
-            Assert.Equal(writes, aMedium.Writes);   // no promotion ran: the '30' is the re-adoption's
-            Assert.Equal("00", Read(a, "A2", org, 1, out string one));
-            Assert.Equal(Rec(1, "AAAA"), one);
-
-            DieOverTheFile(host, org, writes: false);
-            Assert.Equal("00", Read(a, "A2", org, 2, out string two));   // a reader keeps its tree over the torn page 2
-            Assert.Equal(Rec(2, "AAAA"), two);
+            Assert.True(refused > 0, "the CLOSE asked the host, and the host refused");
+            Assert.Equal("00", Read(a, "A2", org, 3, out string three));
+            Assert.Equal(Rec(3, "CCCC"), three);
 
             a.OpenStatic("A3", FileOpenMode.IO);
             Assert.Equal("00", a.Status("A3"));
-            Assert.True(aMedium.Writes > writes, "A3's OPEN fenced the file");
             Assert.Equal("00", Write(a, "A3", org, 4, "DDDD"));
-            Assert.Equal("23", Read(a, "A3", org, 3, out _));   // no one wrote it
             Assert.Equal("00", Read(a, "A2", org, 4, out string four));
             Assert.Equal(Rec(4, "DDDD"), four);
-
             a.Close("A3");
             a.Close("A2");
             Assert.Equal("00", a.Status("A3"));
             Assert.Equal("00", a.Status("A2"));
+            var r = new FileRegistry();
+            Register(r, "R", host, org);
+            r.OpenStatic("R", FileOpenMode.Input);
+            foreach (var (n, tail) in new[] { (1, "AAAA"), (2, "AAAA"), (3, "CCCC"), (4, "DDDD") })
+            {
+                Assert.Equal("00", Read(r, "R", org, n, out string image));
+                Assert.Equal(Rec(n, tail), image);
+            }
+            r.Close("R");
         }
         finally { TryDelete(host); }
     }

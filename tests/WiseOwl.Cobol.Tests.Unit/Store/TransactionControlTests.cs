@@ -228,12 +228,11 @@ public sealed class TransactionControlTests
         Assert.Equal(With(Seeded(), 7, "A007"), r.Contents());   // the WRITE stands: there was nothing to roll back
     }
 
-    // ── A refused COMMIT at every operation: 2.2.1.10's three regions, as the program sees them ────────────────────
+    // ── A refused COMMIT at every operation: as the program sees it ────────────────────
 
-    /// <summary>The COMMIT refused at every page operation it makes. Before the slot write's sync (2.2.1.10's first two
-    /// regions) it answers the refused file, '30' in its I-O status and in the FILE STATUS item, and saves NOTHING, so
-    /// item 8's ROLLBACK restores the items as at the activation and the file as at its start; refused after it, the
-    /// COMMIT stands and answers success. The case is run with a FILE STATUS item and without one
+    /// <summary>The COMMIT refused at every operation it makes. It answers the refused file, '30' in its I-O status and in the FILE STATUS item, and saves NOTHING, so
+    /// item 8's ROLLBACK restores the items as at the activation. Refused at its record or before, the ROLLBACK also restores the file as at its start. Refused at its sync, the record is in
+    /// the file and nothing takes it back: the ROLLBACK is refused too, '30', and the file has the COMMIT's records. The case is run with a FILE STATUS item and without one
     /// (<see cref="TransactionControl.HasStatusItem"/> false: DOC-A.1-103's "nothing covers this status").</summary>
     [Theory]
     [MemberData(nameof(OrgsWithAndWithoutStatus))]
@@ -250,8 +249,8 @@ public sealed class TransactionControlTests
             Assert.Null(m.Txn.Commit());
             ops = m.Log["F"].Skip(before).ToList();
         }
-        int slot = ops.FindIndex(op => op is "W0" or "W1"), sync2 = ops.FindIndex(Math.Max(slot, 0), op => op == "S");
-        Assert.True(slot >= 0 && sync2 > slot, string.Join(' ', ops));
+        Assert.Single(ops, "S");
+        Assert.Equal("S", ops[^1]);
         for (int k = 0; k < ops.Count; k++)
         {
             using var r = new Run(org);
@@ -265,22 +264,15 @@ public sealed class TransactionControlTests
             r.Refuse = (_, n, _) => n == at ? Refusal : null;
             string? refused = r.Txn.Commit();
             r.Refuse = null;
-            if (k > sync2)
-            {
-                Assert.Null(refused);
-                clause.Item = "LATER";
-                Assert.Null(r.Txn.Rollback());
-                Assert.Equal("AT-COMMIT", clause.Item);     // GR5: the COMMIT saved the items
-                Assert.Equal(Changed(), r.Contents());
-                continue;
-            }
             Assert.Equal("F", refused);
             Assert.Equal("30", r.Reg.Status("F"));
             Assert.Equal(statusItem, r.Txn.HasStatusItem("F"));
             Assert.Equal(statusItem ? "30" : null, clause.StatusItems.GetValueOrDefault("F"));
-            Item8(r, "F");                                   // §2023:14.6.13.1.3 GR8
+            bool recorded = ops[k] == "S";
+            if (recorded) Assert.Equal("F", r.Txn.Rollback());
+            else Item8(r, "F");                              // §2023:14.6.13.1.3 GR8
             Assert.Equal("INITIAL", clause.Item);            // the refused COMMIT saved nothing
-            Assert.Equal(Seeded(), r.Contents());
+            Assert.Equal(recorded ? Changed() : Seeded(), r.Contents());
         }
     }
 
