@@ -78,6 +78,12 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
         new(CobolParserCore.RULE_inspectCountPhrase, CobolLexer.FIRST, null),
         new(CobolParserCore.RULE_inspectCountPhrase, CobolLexer.TRAILING, null),
         new(CobolParserCore.RULE_inspectReplacingItem, CobolLexer.TRAILING, null),
+        // The nonstandard extensions (§2023:4.2.10) whose words an edition reserves: no general format prints them there.
+        new(CobolParserCore.RULE_lengthOfPhrase, AnyToken, null),
+        new(CobolParserCore.RULE_exitValuePhrase, AnyToken, null),
+        new(CobolParserCore.RULE_acceptSource, CobolLexer.ENVIRONMENT, null),
+        new(CobolParserCore.RULE_gobackStatement, CobolLexer.RETURNING, null),
+        new(CobolParserCore.RULE_gobackStatement, CobolLexer.GIVING, null),
     ];
 
     /// <summary>The classes of literal among them. A position that takes every other literal takes "a literal" in the terms of an edition without them.</summary>
