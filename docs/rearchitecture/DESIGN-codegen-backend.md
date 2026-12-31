@@ -83,11 +83,25 @@ side effects — its only writes are the emitted assembly itself and the failed-
 The `runtimeconfig.json` sets `System.GC.Concurrent` to false (`AssemblyPackager.WriteRuntimeConfig` gives the reason, and
 `Sdk.props` sets the same for a `.cobproj`): the time of a deep recursion then follows its depth, not the square of it.
 It also sets `System.Runtime.TieredCompilation.CallCountingDelayMs` to 0, in both places, so that a method that is called often is optimized
-at once. Measured on Linux with 32 processors, medians of 7 interleaved runs: 500,000 sequential records written and read 1.80 s to 0.78 s, a
-PERFORM loop 0.38 s to 0.23 s, 32,000 indexed records 2.7 s to 1.5 s, SORT and MERGE about 20 % less; 2,000 indexed records 0.16 s to 0.22 s. On one
-processor the second compilation runs beside nothing: the computing programs gain more (MOVE 1.44 s to 0.76 s, PERFORM 1.06 s to 0.25 s), and an indexed job of half a second
-takes up to 0.4 s longer, once. Switching profile-guided optimization off as well (`TieredPGO`) would take that back, but a loop then never gets as fast (PERFORM 0.43 s
-where it is 0.23 s), and a program that computes for minutes would pay for it to its end.
+at once and not only after 100 ms in which no new method was called. On one processor .NET multiplies the delay by ten, so its default is a second there.
+Measured on Linux with .NET 11, milliseconds, medians of 6 interleaved runs, on 32 processors and on one (`taskset`; a CPU quota of one processor gives the same picture):
+
+| program | 32: default | 32: 0 | one: default | one: 0 | one: 10 | one: 0, PGO off |
+|---|---|---|---|---|---|---|
+| no statement but STOP RUN | 24 | 25 | 24 | 27 | 24 | 26 |
+| SORT | 209 | 156 | 207 | 263 | 206 | 186 |
+| MERGE | 453 | 381 | 453 | 689 | 445 | 466 |
+| 2,000 indexed records | 157 | 219 | 158 | 274 | 159 | 186 |
+| 8,000 indexed records | 497 | 462 | 438 | 788 | 496 | 480 |
+| 500,000 sequential records | 1808 | 784 | 1412 | 1106 | 1920 | 1078 |
+| PERFORM loop, 5 million | 390 | 216 | 1053 | 235 | 398 | 436 |
+| PERFORM loop, 50 million (2 runs) | 2105 | 1860 | 3511 | 2045 | 2313 | 4042 |
+
+With 0 a job of less than a second on one processor takes up to 0.35 s longer, once, because the second compilation has no processor of its own. No other setting is without a loss:
+1 and 5 lose the same there; 10 and 20 spare the short jobs on one processor but make the sequential job 0.4 to 0.5 s slower there, and MERGE and the indexed job up to 0.2 s slower on 32.
+Profile-guided optimization off (`TieredPGO`) with 0 has the smallest loss for short jobs, but a program that computes then takes twice as long for as long as it runs.
+A loss that occurs once is preferred to one that grows with the job. `BackgroundWorkerTimeoutMs` is no choice: .NET reads it from the environment only, so a program cannot carry it.
+Where only short jobs run on one processor, the setting is deleted from the `.runtimeconfig.json`, or `DOTNET_TC_CallCountingDelayMs=64` (hexadecimal) overrides it.
 
 **Output kind (DESIGN-external-repository §7.2):** a compilation group with a main program — its first
 top-level PROGRAM definition, `ModuleRegistrarEmitter.MainUnit`, the one answer the entry wrapper's `Main` reads too — is

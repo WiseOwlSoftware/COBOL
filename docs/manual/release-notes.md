@@ -18,7 +18,7 @@ Each release adds a section to this page, newest first, headed with the version 
   records takes 0.5 seconds on Linux, where it took 1.6; with 32,000 records it takes 1.5 seconds, where it took 4.2. The files are the
   same as before.
 - A compiled program reaches its full speed earlier, because .NET optimizes a method as soon as it has been called often. Most
-  programs that run for half a second or longer gain. On a computer with one processor a short program can take a little longer than before.
+  programs that run for half a second or longer gain. On a computer or in a container with one processor, a job of less than a second can take up to 0.4 seconds longer.
   It is the setting `System.Runtime.TieredCompilation.CallCountingDelayMs` in the program's `.runtimeconfig.json`: delete it there
   to have the default of .NET again. Compile your programs again to get it.
 - A program compiled with an earlier preview is refused a sequential file while a program compiled with this version has it open for
