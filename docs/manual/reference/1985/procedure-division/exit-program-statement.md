@@ -68,6 +68,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **D-RETURN-TO-NON-COBOL** (determination): Return to a NON-COBOL activating runtime element ([§2023:14.9.18.4 GR1a](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr1) — "If the activating runtime element is a non-COBOL element, execution continues in the activating element in an…
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
+- **exit-program-returning** (nonstandard extension): EXIT PROGRAM RETURNING / GIVING value, a literal or an identifier
 - **RETURNING-MISMATCH** (determination): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking off in either element
 - **DOC-A.1-13** (Annex A.1, implementor-defined): CALL statement — rules for program-name formation for a non-COBOL program
 - **DOC-A.1-14** (Annex A.1, implementor-defined): CALL statement — runtime resources that are checked
@@ -84,6 +85,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 A Wise Owl COBOL program can also be activated by a .NET host through its generated entry point. When such a program
 executes EXIT PROGRAM, the host's call returns normally and the host continues at its own call site (DOC-A.1-65). The
 [.NET interoperability](../../../../dotnet-interop/) chapter describes the entry point.
+- **EXIT PROGRAM RETURNING or GIVING** a literal or an identifier is an extension (exit-program-returning). The value goes to the special register
+  `RETURN-CODE`, where the caller finds it. A program that no program called stores the value and goes on.
 <!-- /hand:specifics -->
 
 ## Editions

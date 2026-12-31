@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -45,20 +46,17 @@ public sealed class ImplicitRegisters
     };
 
     /// <summary>The implicit description of the RETURN-CODE special register (<see cref="ReturnCodePlace"/>, the nonstandard extension <c>ExtensionIds.ReturnCode</c>): a
-    /// signed 32-bit binary integer, the size of the exit code it becomes. GnuCOBOL and Micro Focus describe it as PIC S9(9) COMP-5, a native binary item
-    /// of the same four bytes; IBM Enterprise COBOL's PIC S9(4) BINARY is narrower and holds nothing this one does not. Synthesized at the first
-    /// reference, with <paramref name="takeUid"/> the binder's unique-id counter.</summary>
+    /// PIC S9(9) COMP-5 item, as GnuCOBOL and Micro Focus describe it, so that every statement takes it as existing programs expect (a MOVE to an alphanumeric item
+    /// gives its nine digits). A COMP-5 item holds every value of its four bytes, so the exit status's whole range; IBM Enterprise COBOL's PIC S9(4) BINARY is narrower
+    /// and holds nothing this one does not. Synthesized at the first reference, with <paramref name="takeUid"/> the binder's unique-id counter.</summary>
     internal DataItem ReturnCodeRegister(Func<ItemUid> takeUid) => ReferencedReturnCodeRegister ??= new DataItem
     {
         Level = 1,
-        CobolName = ReturnCodeName,
+        CobolName = NonstandardExtensionRegister.ReturnCodeRegister,
         ClrName = "__returnCode",
-        Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: true),
+        Pic = new PicInfo(PicCategory.Numeric, Usage.Comp5, Length: 9, Digits: 9, Scale: 0, Signed: true) { SignKind = PicInfo.SignKindFor(Usage.Comp5, signed: true, sign: null) },
         Uid = takeUid(),
     };
-
-    /// <summary>The register's name.</summary>
-    internal const string ReturnCodeName = "RETURN-CODE";
 
     /// <summary>The RETURN-CODE register when the element has a reference to it, else null.</summary>
     internal DataItem? ReferencedReturnCodeRegister { get; private set; }

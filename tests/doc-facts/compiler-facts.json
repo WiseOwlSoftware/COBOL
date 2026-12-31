@@ -627,6 +627,7 @@
     "comment-line-before-identification-header",
     "compiler-option-line",
     "device-name-without-special-names",
+    "exit-program-returning",
     "goback-returning",
     "id-division",
     "length-of",

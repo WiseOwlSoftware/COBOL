@@ -193,8 +193,20 @@ public sealed record BoundCancel(
 /// RAISING phrase is specified"); in a called program it returns to the activator per the GOBACK rules (GR3),
 /// staging <paramref name="Raising"/> for re-raise in the activator. The distinction is a runtime property of
 /// the activation, so the bound node is unconditional and the emitted code tests the activation flag.
-/// (Archaic at 2023, Annex F.1; flagged, not rejected.)</summary>
-public sealed record BoundExitProgram(BoundRaising? Raising = null) : BoundStatement;
+/// (Archaic at 2023, Annex F.1; flagged, not rejected.)
+/// <para>The nonstandard RETURNING / GIVING phrase gives its value first, whether or not the program was called, as GnuCOBOL has it: a program that was not goes on with
+/// the value in RETURN-CODE, and its STOP RUN returns it.</para></summary>
+public sealed record BoundExitProgram(BoundRaising? Raising = null) : BoundStatement
+{
+    /// <summary>The value the RETURNING phrase names, or null when the phrase is not written.</summary>
+    public BoundOperand? ReturningSource { get; init; }
+
+    /// <summary>The move of <see cref="ReturningSource"/> into the program's procedure-division RETURNING item, or null (<see cref="BoundGoback.ReturningMove"/>).</summary>
+    public BoundMove? ReturningMove { get; init; }
+
+    /// <summary><see cref="ReturningSource"/> as RETURN-CODE's value, where the header has no RETURNING item to take it.</summary>
+    public TerminationStatus? ReturnCode { get; init; }
+}
 
 /// <summary><c>GOBACK [RETURNING x] [RAISING … | WITH {NORMAL|ERROR} STATUS [value]]</c> (ISO §2023:14.9.18):
 /// terminates the executing program, return to the caller in a called program (GR2), STOP-equivalent in a main

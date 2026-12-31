@@ -44,6 +44,12 @@ public sealed partial class SpecialNamesBinder
                 return false;
             }
             if (_host.SpecialNamesConstant(word, DiagnosticCatalog.SpecialNamesLiteralClass, what, operand) is not { } constant) return false;
+            if (constant.Figurative is { } named)
+            {
+                if (SpecialNamesFigurative(named, TextLiteralSlot(what, operand)) is not { } characters) return false;
+                text = characters;
+                return Sr11ZeroLength(text.Length == 0);
+            }
             if (constant.Category is not (PicCategory.Alphanumeric or PicCategory.National))
             {
                 Edition.Error(DiagnosticArms.SpecialNamesLiteralClass.AlphanumericNationalLiteralConstantNameStands, what, operand,
@@ -63,12 +69,7 @@ public sealed partial class SpecialNamesBinder
         }
         if (nn?.figurativeConstant() is { } fig)
         {
-            var slot = new FigurativeSlot(what, DiagnosticCatalog.SpecialNamesLiteralClass, DiagnosticCatalog.SpecialNamesLiteralEmpty,
-                $"{operand} shall be an alphanumeric or national literal", TextLiteralClassRule(),
-                category => category is PicCategory.Alphanumeric or PicCategory.National,
-                $"{operand} shall specify neither a symbolic-character figurative constant nor a zero-length literal",
-                TextLiteralBarRule());
-            if (SpecialNamesFigurative(fig, slot) is not { } figurative) return false;
+            if (SpecialNamesFigurative(fig, TextLiteralSlot(what, operand)) is not { } figurative) return false;
             text = figurative;
             return Sr11ZeroLength(text.Length == 0);
         }
@@ -240,9 +241,10 @@ public sealed partial class SpecialNamesBinder
             case Core.CobolWordContext w when _host.Symbols.Constants.NamesConstant(w):
                 // A constant-name (§2023:13.10.3 SR2): "as if literal-1 … were written where constant-name-1
                 // is written" (§2023:13.10.4 GR1), so its literal-1 meets every rule above, the ordinal rule for an integer
-                // (GR3's integer forms included), the class rule otherwise, SR11's zero-length half. Its literal-1 is
-                // never a figurative constant (§2023:13.10.3 SR6).
+                // (GR3's integer forms included), the class rule otherwise, SR11's zero-length half. Only a level-number 78 entry's is a
+                // figurative constant (§2023:13.10.3 SR6), read as the written one.
                 if (_host.SpecialNamesConstant(w, r.Code, r.What, "a literal-phrase operand") is not { } k) return null;
+                if (k.Figurative is { } figurative) return Of(SpecialNamesFigurative(figurative, FigurativeSlotOf(r)));
                 string spec = $"{WrittenSource.Of(w)} (the constant-name for {k.StandsFor})";
                 if (k.Category is PicCategory.Numeric && k.IntegerText is { } integer)
                     return Ordinal(integer.TrimStart('-'), k.IsSigned, spec);
@@ -359,6 +361,12 @@ public sealed partial class SpecialNamesBinder
         r.Citation(Edition.Edition, r.ClassItem),
         category => category == (r.National ? PicCategory.National : PicCategory.Alphanumeric),
         "an operand shall not be a symbolic-character figurative constant", SymbolicBarRule());
+
+    /// <summary>The figurative slot of the ORDER TABLE and LOCALE clauses' literal <paramref name="operand"/>.</summary>
+    private FigurativeSlot TextLiteralSlot(string what, string operand) => new(what, DiagnosticCatalog.SpecialNamesLiteralClass,
+        DiagnosticCatalog.SpecialNamesLiteralEmpty, $"{operand} shall be an alphanumeric or national literal", TextLiteralClassRule(),
+        category => category is PicCategory.Alphanumeric or PicCategory.National,
+        $"{operand} shall specify neither a symbolic-character figurative constant nor a zero-length literal", TextLiteralBarRule());
 
     /// <summary>The rule that the literal of an ORDER TABLE or LOCALE clause is alphanumeric or national, at the edition
     /// in force.</summary>

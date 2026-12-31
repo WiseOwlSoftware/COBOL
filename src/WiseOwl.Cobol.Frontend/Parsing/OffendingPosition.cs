@@ -108,14 +108,16 @@ internal sealed class OffendingPosition
     /// stands; a re-simulation that reaches the separator period without dying names nothing, and the report
     /// stays. So does a prediction that failed at the token (<c>CobolErrorStrategy.IsPredictionFailedAt</c>): a semantic
     /// predicate refused it, and the walk, which evaluates none, would take it where the parse
-    /// may not (<c>OBJECT-COMPUTER. XYZ FOO IS.</c> is the 0g refusal of FOO). <c>CobolErrorStrategy.Report</c> carries a report
+    /// may not (<c>OBJECT-COMPUTER. XYZ FOO IS.</c> is the 0g refusal of FOO). So does a header whose period is missing before it, which the
+    /// statement was closed before and the walk would take for its operand (<see cref="ProcedureNameReadings.HeaderWithoutItsPeriodHere"/>). <c>CobolErrorStrategy.Report</c> carries a report
     /// only when no structural hint names the token where the parser stands: such a diagnosis is about the token as
     /// written, and outranks the furthest point some parse reached. The one structural hint that reads token
     /// adjacency as a position fault, a present WHEN OTHER body taken for a misplaced phrase (0b), asks it too.</summary>
     private OffendingPosition? CarryForward()
     {
         var stream = (ITokenStream)_recognizer.InputStream;
-        if (ClosedJustBefore() is not var (closed, _, walk) || !walk.Consume(Token.Type)) return null;
+        if (ClosedJustBefore() is not var (closed, _, walk) || !walk.Consume(Token.Type)
+            || _recognizer is CobolParserCoreBase parser && parser.ProcedureNames.HeaderWithoutItsPeriodHere()) return null;
         for (var t = TokenSpan.NextDefault(stream, LastTokenIndex); t is { Type: not TokenConstants.EOF }; t = TokenSpan.NextDefault(stream, t.TokenIndex))
         {
             if (!walk.Takes(t.Type)) return new(_recognizer, t, walk, closed);

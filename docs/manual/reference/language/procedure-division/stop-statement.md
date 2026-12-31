@@ -75,7 +75,7 @@ commit is unsuccessful, a message on standard error names the file, and a STOP R
 phrase ends with exit code 1.
 
 **Extensions** (stop-run-value, return-code): `STOP RUN 4`, `STOP RUN CODE-ITEM` and `STOP RUN RETURNING` or `GIVING` a value end the run unit with
-that exit code. A STOP RUN with no value ends it with the value of the special register `RETURN-CODE`, a signed 32-bit integer that is 0 until the program
+that exit code. A STOP RUN with no value ends it with the value of the special register `RETURN-CODE`, a `PIC S9(9) COMP-5` item that is 0 until the program
 moves a value to it. `--flag-extensions` names each use.
 <!-- /hand:specifics -->
 

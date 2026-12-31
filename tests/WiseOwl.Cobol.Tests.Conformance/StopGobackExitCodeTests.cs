@@ -367,6 +367,43 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(4, exit);
     }
 
+    /// <summary><c>EXIT PROGRAM RETURNING x</c> returns where GOBACK's phrase does (docs/conformance/3.2, exit-program-returning): the header's RETURNING item has the value, which the
+    /// caller's RETURNING item receives, and RETURN-CODE is then no part of it, so the run unit exits 0; without that item it is the caller's RETURN-CODE and exit code.</summary>
+    [Theory]
+    [InlineData(" RETURNING R", " RETURNING W", "7", 0)]
+    [InlineData("", "", "0", 7)]
+    public void CalledExitProgramReturning_ReturnsWhereGobackReturningDoes(string header, string call, string shown, int expectedExit)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. EPRCALLER.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 W PIC 9 VALUE 0.
+            PROCEDURE DIVISION.
+            MAIN.
+                CALL "EPRCALLEE"{call}.
+                DISPLAY W.
+                STOP RUN.
+            END PROGRAM EPRCALLER.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. EPRCALLEE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION{header}.
+            P.
+                EXIT PROGRAM RETURNING 7.
+            END PROGRAM EPRCALLEE.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+        {
+            var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+            Assert.True(stdout == shown, detail);
+            Assert.Equal(expectedExit, exit);
+        }
+    }
+
     /// <summary>THE EXIT CODE OF THE VENDOR FORMS (docs/conformance/3.2, return-code and stop-run-value), one mapping with the STATUS phrase's (DOC-A.1-192): RETURN-CODE is what a STOP RUN
     /// with no value of its own returns, a STATUS, ERROR or NORMAL phrase and a STOP RUN with a value win over it, and a value is truncated toward zero.</summary>
     [Theory]
@@ -385,6 +422,7 @@ public sealed class StopGobackExitCodeTests
             foreach (var (proc, exit) in new (string, int)[]
             {
                 ("STOP RUN 4.", 4), ("STOP RUN WS-CODE.", 13), ("STOP RUN RETURNING 5.", 5), ("STOP RUN GIVING WS-CODE.", 13), ("STOP RUN 7.9.", 7),
+                ("EXIT PROGRAM RETURNING WS-CODE. STOP RUN.", 13), ("EXIT PROGRAM GIVING 7.9.", 7),
                 ("MOVE 8 TO RETURN-CODE. STOP RUN.", 8), ("MOVE 8 TO RETURN-CODE.", 8), ("MOVE 8 TO RETURN-CODE. STOP RUN 0.", 0),
                 ("MOVE 8 TO RETURN-CODE. MOVE 0 TO RETURN-CODE. STOP RUN.", 0), ("STOP RUN RETURNING RETURN-CODE.", 0),
                 ("MOVE WS-CODE TO RETURN-CODE. ADD 2 TO RETURN-CODE. STOP RUN.", 15),

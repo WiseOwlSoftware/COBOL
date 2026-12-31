@@ -43,6 +43,9 @@ public sealed record ListingControlLine(int Line, int Column, ListingControl Con
 /// <item>inside an entry or a statement of the Data or the Procedure Division, when the text writes the word nowhere but on control lines, so it declares
 /// nothing by that name, and the word before is not one a name follows.</item>
 /// </list>
+/// <para>Two such lines can declare and use one name between them: <c>SKIP1</c> in a list of procedure-names and the header <c>SKIP1.</c> of that Procedure
+/// Division, or an index-name in an INDEXED BY list and a statement. Neither shows by itself that the word is the program's, both together do
+/// (<see cref="NamePairs"/>), so both are read as its own.</para>
 /// </summary>
 internal static class ListingControlLines
 {
@@ -59,6 +62,38 @@ internal static class ListingControlLines
 
     /// <summary>How a candidate is read.</summary>
     private enum Reading { OwnWord, ControlLine, Paragraph }
+
+    /// <summary>The lines of one reading that could declare a name of the program (<see cref="DeclaresParagraph"/>, <see cref="DeclaresIndex"/>) and those that could refer to one
+    /// (<see cref="Refers"/>), and the first word that has both: it is the program's own.</summary>
+    private sealed class NamePairs
+    {
+        /// <summary>The Procedure Division a name declared in the Data Division is not limited to.</summary>
+        private const int AnyProcedureDivision = 0;
+
+        private readonly HashSet<(string Word, int Procedure)> _declared = [], _referred = [];
+
+        /// <summary>The header of a paragraph, which only the Procedure Division it stands in (counted from 1) can refer to.</summary>
+        public bool DeclaresParagraph(string word, int procedure) => Pairs(_declared, _referred, word, procedure);
+
+        /// <summary>An index-name, which the statements of this program and of those it contains can refer to.</summary>
+        public bool DeclaresIndex(string word)
+        {
+            _declared.Add((Key(word), AnyProcedureDivision));
+            return _referred.Any(r => r.Word == Key(word));
+        }
+
+        /// <summary>A line inside a statement of Procedure Division <paramref name="procedure"/>.</summary>
+        public bool Refers(string word, int procedure) =>
+            Pairs(_referred, _declared, word, procedure) || _declared.Contains((Key(word), AnyProcedureDivision));
+
+        private static bool Pairs(HashSet<(string, int)> to, HashSet<(string, int)> with, string word, int procedure)
+        {
+            to.Add((Key(word), procedure));
+            return with.Contains((Key(word), procedure));
+        }
+
+        private static string Key(string word) => word.ToUpperInvariant();
+    }
 
     /// <summary>The control lines of <paramref name="stream"/> in order, none in nearly every text.</summary>
     public static List<ListingControlLine> Find(CommonTokenStream stream)
@@ -91,24 +126,38 @@ internal static class ListingControlLines
     /// that <paramref name="elsewhere"/> does not hold yet, or null when there is none.</summary>
     private static string? Read(List<IToken> visible, List<Candidate> candidates, HashSet<string> elsewhere, List<ListingControlLine> found)
     {
-        int division = 0, at = 0;
+        int division = 0, at = 0, procedures = 0;
+        var names = new NamePairs();
         IToken? before = null, beforeThat = null;   // the last two tokens that are no control line's
         for (int c = 0; c < candidates.Count; c++)
         {
             for (; at < candidates[c].First; at++)
             {
-                if (visible[at].Type == CobolLexer.DIVISION && before is not null) division = before.Type;
+                if (visible[at].Type == CobolLexer.DIVISION && before is not null)
+                {
+                    division = before.Type;
+                    if (division == CobolLexer.PROCEDURE) procedures++;
+                }
                 (beforeThat, before) = (before, visible[at]);
             }
             var word = visible[candidates[c].First];
-            var reading = before is null || before.Type == CobolLexer.DOT
+            bool startsSentence = before is null || before.Type == CobolLexer.DOT;
+            var reading = startsSentence
                 ? AtSentenceStart(word, candidates[c].HasPeriod, beforeThat, Following(visible, candidates, c), elsewhere.Contains(word.Text), division)
-                : InsideASentence(candidates[c].HasPeriod, before, Following(visible, candidates, c).First, elsewhere.Contains(word.Text), division);
+                : InsideASentence(candidates[c].HasPeriod, before!, Following(visible, candidates, c).First, elsewhere.Contains(word.Text), division);
             if (reading == Reading.OwnWord)
             {
                 if (!elsewhere.Contains(word.Text)) return word.Text;
                 continue;
             }
+            bool isOwn = (startsSentence, division) switch
+            {
+                (true, CobolLexer.PROCEDURE) => candidates[c].HasPeriod && !CobolKeywords.Same(word.Text, TitleWord) && names.DeclaresParagraph(word.Text, procedures),
+                (false, CobolLexer.PROCEDURE) => names.Refers(word.Text, procedures),
+                (false, _) => IsInIndexList(visible, candidates[c].First) && names.DeclaresIndex(word.Text),
+                _ => false,
+            };
+            if (isOwn) return word.Text;
             found.Add(LineOf(visible, candidates[c].First, reading == Reading.Paragraph));
             if (reading == Reading.ControlLine) at = candidates[c].Last + 1;
         }
@@ -148,6 +197,15 @@ internal static class ListingControlLines
         bool hasPeriod = IsOnLine(last + 1) && tokens[last + 1].Type == CobolLexer.DOT;
         if (hasPeriod) last++;
         return IsOnLine(last + 1) ? null : new Candidate(at, last, hasPeriod);
+    }
+
+    /// <summary>Does the token at <paramref name="at"/> follow the first name of an INDEXED BY list? BY is optional (§2023:13.18.38.2).</summary>
+    private static bool IsInIndexList(List<IToken> tokens, int at)
+    {
+        int first = at;
+        while (first > 0 && tokens[first - 1].Type == CobolLexer.IDENTIFIER) first--;
+        return first > 0 && (tokens[first - 1].Type == CobolLexer.INDEXED
+            || tokens[first - 1].Type == CobolLexer.BY && first > 1 && tokens[first - 2].Type == CobolLexer.INDEXED);
     }
 
     /// <summary>The first two tokens after candidate <paramref name="of"/> that stand on no other candidate line.</summary>

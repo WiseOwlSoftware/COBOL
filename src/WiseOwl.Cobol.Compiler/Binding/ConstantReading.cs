@@ -12,6 +12,10 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// literal.</summary>
 internal readonly record struct ConstantReading(ConstantReadingKind Kind, ConcatFolder.Folded Value)
 {
+    /// <summary>The constant is a figurative constant (a level-number 78 entry's, <see cref="ConstantDef.Figurative"/>), which a position whose rule bars
+    /// one refuses as it refuses a written one; <see cref="Value"/> is the string it stands for where nothing gives it a size.</summary>
+    public bool IsFigurative { get; init; }
+
     /// <summary>The word names no constant entry in scope.</summary>
     public static ConstantReading NotAConstant => new(ConstantReadingKind.NotAConstant, default);
 

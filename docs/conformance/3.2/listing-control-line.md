@@ -6,7 +6,8 @@ before the next line, and `TITLE` starts a page and prints the literal in the he
 A line the listing leaves out (LISTING OFF, `COPY ... SUPPRESS`) does nothing.
 
 **A program's own word stays its own.** After a separator period the line is a control line unless the word begins a
-paragraph or section header. Inside a statement or an entry it is one only when the program writes the word nowhere else.
+paragraph or section header. Inside a statement or an entry it is one only when the program writes the word nowhere else, and no paragraph header
+`EJECT.` of the same Procedure Division and no INDEXED BY list declares it.
 `EJECT.` with a period before a statement is the header of a paragraph named EJECT, which ends the paragraph before it;
 it is read so, with the warning COBOL9843. In the comment-entry of an IDENTIFICATION DIVISION paragraph the words are
 part of the comment.

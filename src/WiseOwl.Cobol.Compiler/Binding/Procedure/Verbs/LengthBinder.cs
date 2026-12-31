@@ -30,7 +30,10 @@ internal sealed class LengthBinder(BinderContext ctx, StatementBindContext host,
         using var measured = ctx.Data.Procedure.ShowsValues.Push(true);
         if (phrase.dataReference() is { } dref && UnsubscriptedElement(dref) is { } element)
             return tail.Folded(ByteLength, [], new BoundNumLiteral(element.ByteWidth.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        List<BoundOperand> operand = [host.SendingId.BindFormat((Antlr4.Runtime.ParserRuleContext)phrase.GetChild(phrase.ChildCount - 1), "LENGTH OF")];
+        var written = (Antlr4.Runtime.ParserRuleContext)phrase.GetChild(phrase.ChildCount - 1);
+        List<BoundOperand> operand = [host.SendingId.BindFormat(written, "LENGTH OF")];
+        if (host.Operand.ScreenIndexNameOperand(operand[0], WrittenSource.Of(written), "LENGTH OF"))
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "LENGTH OF");
         return tail.Folded(ByteLength, operand, Identified(ByteLength, operand, BindLengthFold(ByteLength, operand, bytes: true)));
     }
 

@@ -2,7 +2,9 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
@@ -42,6 +44,23 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
                // statement lacking its operand, whose own report the sentence gets (the always-reserved verbs' rule,
                // ReservedProcedureName). A word no statement begins with (END-DISPLAY) has no statement reading to yield to.
                && (follower != CobolLexer.DOT || !SentenceIsTheVerbsStatement(word)));
+
+    /// <summary>Is the word ahead the name of the next paragraph or section, the statement before it lacking the period that ends its sentence, and no operand of that
+    /// statement? The question of an optional last operand (the value of STOP RUN, that of a STATUS phrase): <c>STOP RUN</c>, a line end and <c>P2.</c> has the tokens of
+    /// <c>STOP RUN P2.</c> A paragraph header is a paragraph-name and a separator period (§2023:14.4.3), and a section header has the word SECTION after its name
+    /// (§2023:14.2.1), which no operand has. Before a period the word is an operand where the program declares it as data or an index: a user-defined word is of one type only
+    /// (§2023:8.3.2.2). Otherwise it is a header where a PERFORM or a GO TO names it, the one evidence a paragraph-name of digits has, or where it begins its line; an undeclared
+    /// word on the statement's own line is the operand, which the binder reports by its name. A register no entry declares (RETURN-CODE) is data.</summary>
+    internal bool HeaderWithoutItsPeriodHere()
+    {
+        if (TokenStream.LT(1) is not { } word || TokenStream.LA(2) is not (CobolLexer.DOT or CobolLexer.SECTION)) return false;
+        bool digits = word.Type == CobolLexer.INTEGERLIT;
+        if (!digits && (!BooleanExpressionLookahead.IsWord(word.Type) || parser.EditionWords.ReservedWordHere(word) is not null)) return false;
+        if (TokenStream.LA(2) == CobolLexer.SECTION) return true;
+        if (!digits && (parser.Declared.Contains(CobolNames.UpperFold(word.Text))
+            || CobolNames.Comparer.Equals(word.Text, NonstandardExtensionRegister.ReturnCodeRegister))) return false;
+        return parser.Declared.ReferredToAsAProcedure(word.Text) || !digits && TokenStream.LT(-1) is { } last && last.Line < word.Line;
+    }
 
     /// <summary>A word §2023:8.9 reserves, written where a procedure-name stands: the word and its §2023:8.9
     /// message when the sentence the syntax error at <paramref name="offending"/> falls in reads completely with one
