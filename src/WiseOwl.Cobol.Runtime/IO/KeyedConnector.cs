@@ -250,7 +250,7 @@ internal abstract class KeyedConnector : FileConnector
     protected sealed override string OpenCore(FileOpenMode mode, FilePresence presence)
     {
         ResetPosition();
-        (_begunByOpen, _openChangedFile, _fileRemovedByRollback, _unpublishedBySettle) = (null, false, false, null);
+        (_fileRemovedByRollback, _unpublishedBySettle) = (false, null);
         // Table 18's availability axis; GR3 has already turned an Unauthorized probe into '37' upstream, so
         // a refusal can never be read here as "unavailable".
         bool exists = presence is FilePresence.Present;
@@ -279,8 +279,8 @@ internal abstract class KeyedConnector : FileConnector
                 // existing file is captured first (through this OPEN's own handle) and an absent one's creation journaled
                 // before the handle creates it.
                 var refusedOutput = exists
-                    ? Lock(FileTaking.Replacing) ?? JournalCapture() ?? Attach(create: true)
-                    : JournalCreation() ?? LockCreating(presence is FilePresence.Absent ? FileTaking.Creating : FileTaking.Unprobed) ?? Attach(create: true);
+                    ? Lock(FileTaking.Replacing) ?? Attach(create: true)
+                    : Lock(presence is FilePresence.Absent ? FileTaking.Creating : FileTaking.Unprobed) ?? Attach(create: true);
                 if (refusedOutput is not null) return refusedOutput;
                 break;
             case FileOpenMode.IO:
@@ -290,7 +290,7 @@ internal abstract class KeyedConnector : FileConnector
                     if (!IsOptional) return FileStatusCode.FileNotFound;
                     // Created as if OPEN OUTPUT + CLOSE (§2023:14.9.27.4 GR17): the file the lock just created has no bytes,
                     // and the adoption of a file of no bytes through a writable handle creates the empty store.
-                    if ((JournalCreation() ?? LockCreating(FileTaking.Creating)) is { } refusedCreated) return refusedCreated;
+                    if (Lock(FileTaking.Creating) is { } refusedCreated) return refusedCreated;
                     // The file the kept state belonged to is not there (it was removed or renamed away outside the run unit): the
                     // file this OPEN created is a different one, and nothing of the kept store describes it. The OPEN handed the
                     // kept state to the registry before this body (RetireWhatWasKeptOfAnotherFile), whole, so a refused handle
@@ -307,26 +307,7 @@ internal abstract class KeyedConnector : FileConnector
         if (InStoreMutex(() => AttachedStore.File is { } file && file.Enter(exclusive: StoreHandleWritable) != StoreStatus.Ok
                 ? FileStatusCode.PermanentError : Opened(mode)) is { } unpositioned) return unpositioned;
         CarryKeptOver();   // the OPEN succeeded: what a CLOSE under commit control kept is this OPEN's now
-        (_begunByOpen, _openChangedFile) = (null, false);   // the journal this OPEN began is the run unit's transaction now
         return status;
-    }
-
-    // ── The whole file's changes under commit control: the run unit's transaction journal ──
-
-    // The journal this OPEN began (JournalCreation, JournalCapture) and whether the OPEN changed the file (its handle created it, or its
-    // creation replaced the store, KeyedStore.FileReplaced) are FileConnector's: _begunByOpen, _openChangedFile, WithdrawWhatTheOpenBegan.
-
-    /// <summary>A creation under COMMIT control is journaled before the file exists: an OPEN that
-    /// creates an absent file, OUTPUT, or I-O or EXTEND of an OPTIONAL one (§2023:14.9.27.4 GR17, GR18), begins the run unit's
-    /// transaction on it with no file at its start (START <c>A</c>), under the entry mutex (<see cref="FileConnector.EnterPhysicalFile"/>),
-    /// so its ROLLBACK removes the file: §2023:14.9.36.4 GR3 restores <i>"the state they were in at the execution of the last COMMIT
-    /// statement or the start of the run unit"</i>, and that state had no file. A transaction that stands has journaled what it
-    /// needs already. Returns null; throws on a refusal (the OPEN's '30', the file not created).</summary>
-    private string? JournalCreation()
-    {
-        if (!CommitControlled || Journal is not null) return null;
-        _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Absent, EntryMutex, ofKeyedFile: true);
-        return null;
     }
 
     /// <summary>A keyed connector no APPLY COMMIT clause names, open on a file the ROLLBACK removes (<c>TransactionCoordinator.KeyedJournalData</c>): its
@@ -359,50 +340,6 @@ internal abstract class KeyedConnector : FileConnector
     /// <summary>The status of a WRITE through a connector whose physical file is gone (<see cref="LeaveTheRemovedFile"/>): '30'
     /// (§2023:9.1.13.6 GR1), asked at the WRITE's last check before the record is released; null when the file is there.</summary>
     private protected string? RemovedFileRefusal => _fileRemovedByRollback ? FileStatusCode.PermanentError : null;
-
-    /// <summary>The creating arms' file lock (<see cref="Lock"/>): a handle taken with the creating mode creates the file, which
-    /// this OPEN has then changed (<see cref="FileConnector._openChangedFile"/>).</summary>
-    private string? LockCreating(FileTaking taking)
-    {
-        var refused = Lock(taking);
-        if (refused is null) _openChangedFile = true;
-        return refused;
-    }
-
-    /// <summary>The capture of an OPEN OUTPUT of an existing file under COMMIT control: the
-    /// keyed store's transaction cannot undo the creation (§2023:14.9.27.4 GR18: <i>"After the creation of the file, the file contains no
-    /// records"</i>), whose pages hold the before-images, so the file's bytes are copied (as they stand, the run unit's uncommitted
-    /// changes and their UNDO pages included) through this OPEN's own handle into the journal's before file, synced, and the
-    /// <c>K</c> record synced, all before the creation runs (<see cref="Attach"/>, <see cref="Recreate"/>). Under the entry mutex,
-    /// with no other connector's handle on the file (Table 19's OUTPUT row). Nothing for a transaction already replaced (a second
-    /// OPEN OUTPUT, or one after a DELETE FILE). Returns null; throws on a refusal (the OPEN's '30', the file unaffected).</summary>
-    private string? JournalCapture()
-    {
-        if (!CommitControlled) return null;
-        var journal = Journal;
-        if (journal is { Replaced: true }) return null;
-        journal ??= _begunByOpen = Transactions.Begin(HostPath, FileJournal.StartState.Present, EntryMutex, ofKeyedFile: true);
-        journal.Capture(FileJournal.CaptureVerb.OpenOutput, _storeHandle!.Stream);
-        return null;
-    }
-
-    /// <summary>The handle a ROLLBACK of the file's journal restores it through (<c>TransactionCoordinator.RollbackKeyed</c>): this connector's
-    /// own when it is open and writable, else the one its CLOSE kept, if writable; null when it holds none.</summary>
-    internal FileStream? WritableHandle => _storeHandle?.Stream is { CanWrite: true } own ? own : _kept?.WritableStream;
-
-    /// <summary>The ROLLBACK of the file's journal restored the physical file from its before file: the run unit's store
-    /// of it adopts it again through <paramref name="through"/> and rolls back the transaction the restored file holds
-    /// (<see cref="KeyedStore.AdoptRestored"/>), through this connector's handle when it is open, else through what its CLOSE kept
-    /// (<see cref="KeptFile.AdoptRestored"/>). A connector attached to no store (no connector of the run unit holds the file: its
-    /// OPEN OUTPUT was refused after the creation replaced the file) rolls the restored file's transaction back through a store
-    /// made for that alone, which no table holds.</summary>
-    internal StoreStatus AdoptRestored(FileStream through)
-    {
-        if (_storeHandle is null && _kept is { } kept) return kept.AdoptRestored(through, Medium);
-        var store = _attached ? AttachedStore : NewStore();
-        return store.AdoptRestored(through.SafeFileHandle, _storeHandle is { } own && ReferenceEquals(own.Stream, through) ? own.Regions : null, HostPath,
-            Restoring, HoldingsOrder, Medium);
-    }
 
     /// <inheritdoc/>
     /// <remarks>The handle goes off the kept store, the transaction's liveness byte with it (<see cref="KeptFile.GiveBack"/>); on
@@ -597,7 +534,6 @@ internal abstract class KeyedConnector : FileConnector
             CarryKeptHoldings(store);
             return status;
         });
-        if (create) _openChangedFile |= store.FileReplaced;
         return Failed(opened);
     }
 
@@ -642,7 +578,6 @@ internal abstract class KeyedConnector : FileConnector
         var created = NewStore();
         AttachHandleTo(created);
         var status = InStoreMutex(() => created.Create(DeclaredAttributes, Coherent, HoldingsOrder));
-        _openChangedFile |= created.FileReplaced;
         if (status != StoreStatus.Ok)
         {
             if (created.FileReplaced) ReleaseKept();
@@ -693,11 +628,6 @@ internal abstract class KeyedConnector : FileConnector
     /// <inheritdoc/>
     protected sealed override void AbandonOpen()
     {
-        // A journal this OPEN began for its creation or capture is withdrawn when the file was not affected (§2023:14.9.27.4 GR25,
-        // "If the execution of the OPEN statement is unsuccessful, the file is not affected"): no transaction began on
-        // it, and a kept transaction stands as the CLOSE left it. One whose file the OPEN changed stands, for the ROLLBACK of
-        // §2023:14.6.13.1.3 GR8 that the fatal '30' brings.
-        WithdrawWhatTheOpenBegan();
         // A re-OPEN that adopted the handle its CLOSE under commit control kept gives it back to the kept state unchanged,
         // its liveness byte with it (§2023:14.9.27.4 GR25); the kept column lock this OPEN replaced goes back to the kept state
         // (and its old column) in FileConnector.Open, after this (TryRestoreKeptFileLock).

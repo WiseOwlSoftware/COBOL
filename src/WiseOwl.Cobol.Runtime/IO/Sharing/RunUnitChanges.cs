@@ -14,6 +14,16 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     /// <summary>A log longer than this whose transaction is over is replaced by a new one.</summary>
     private const long LongestKeptLog = 16 * 1024 * 1024;
 
+    /// <summary>The run unit's host medium.</summary>
+    internal IHostMedium Medium { get; } = medium;
+
+    /// <summary>For a connector no registry holds: the production medium and an order of its own.</summary>
+    internal static RunUnitChanges Standalone()
+    {
+        long order = 0;
+        return new(HostMedium.Production, () => ++order);
+    }
+
     private readonly Dictionary<string, FileChanges> _files = new(HostFile.PhysicalFileComparer);
     private readonly Dictionary<string, TransactionLog> _logs = new(HostFile.PhysicalFileComparer);
     private TransactionId? _id;
@@ -38,7 +48,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         if (Of(hostPath) is { } standing) return standing;
         string full = Path.GetFullPath(hostPath);
         if (_logs.GetValueOrDefault(full) is { Length: > LongestKeptLog }) RemoveLog(full);
-        if (!_logs.TryGetValue(full, out var log)) _logs[full] = log = TransactionLog.Create(medium, full);
+        if (!_logs.TryGetValue(full, out var log)) _logs[full] = log = TransactionLog.Create(Medium, full);
         log.Begin(new(Id, organization, identity, hostPath));
         return _files[full] = new(log, full, nextOrder());
     }

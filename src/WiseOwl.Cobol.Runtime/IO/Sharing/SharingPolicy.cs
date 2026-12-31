@@ -187,5 +187,5 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// that replaced the file refuses every writable OPEN, and any live one an exclusive request); a covered
     /// connector's own transaction is the one it changes the file in.</summary>
     public bool OwnTransactionRefuses(FileConnector c, bool exclusive) =>
-        !c.CommitControlled && registry.Transactions.Journals.Of(c.HostPath) is { } own && (exclusive || own.Replaced);
+        !c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { } own && (exclusive || own.Changes.Replaced is not null);
 }
