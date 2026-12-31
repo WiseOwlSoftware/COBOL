@@ -120,7 +120,9 @@ public sealed class FileRemovedMeanwhileTests
         try
         {
             int attempts = 0;
-            Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));   // so that each attempt's entry step lists it
+            string beside = SidecarLockFiles.LockDirectoryOf(f);              // with something in it, so that each attempt's entry step lists it and leaves it
+            Directory.CreateDirectory(beside);
+            File.WriteAllText(Path.Combine(beside, "somebodys"), "");
             // Each attempt's entry step finds the file made again (the other run unit), so the probe answers Present; the column
             // request after the probe removes it before the handle.
             var medium = new FaultHostMedium { OnListing = () => File.WriteAllText(f, "AAAAAAAA", Encoding.Latin1) };

@@ -142,17 +142,12 @@ internal sealed partial class SequentialConnector
 
     /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
     /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,
-    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, which replaces what the file holds when the COMMIT comes. A file that the transaction removes is
+    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT of a file found present, which replaces what the file holds when the COMMIT comes, and refuses the same. A file that the transaction removes is
     /// there until then, so a creation replaces it too.</summary>
     private FileViewStream HeldWriteView(ref FileMode mode)
     {
         bool isRemoved = Changes is { Changes.Removed: not null };
-        var held = HeldStream(mode switch
-        {
-            FileMode.CreateNew when !isRemoved => FileMode.CreateNew,
-            FileMode.Create when !isRemoved => FileMode.OpenOrCreate,
-            _ => FileMode.Open,
-        });
+        var held = HeldStream(mode is FileMode.CreateNew && !isRemoved ? FileMode.CreateNew : FileMode.Open);
         if (isRemoved) mode = FileMode.Create;
         return ViewOf(held);
     }
