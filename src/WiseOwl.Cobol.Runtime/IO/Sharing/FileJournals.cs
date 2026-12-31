@@ -57,6 +57,32 @@ internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
     /// <summary>Every open transaction with its place in the order of the run unit's open files.</summary>
     internal IEnumerable<(FileJournal Journal, long Order)> Open => _open.Values;
 
+    // ── Unsent records ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The run unit's connectors that hold the byte of unsent records on their file's entry mutex (<see cref="EntryMutex.HoldUnsent"/>).</summary>
+    private readonly HashSet<SequentialConnector> _unsent = [];
+
+    /// <summary><paramref name="connector"/> has come to have unsent records, or has none any more.</summary>
+    internal void NoteUnsent(SequentialConnector connector, bool has)
+    {
+        if (has) _unsent.Add(connector); else _unsent.Remove(connector);
+    }
+
+    /// <summary>Whether a connector of the run unit has unsent records for the physical file at <paramref name="hostPath"/>.</summary>
+    internal bool HasUnsent(string hostPath) => _unsent.Count != 0 && UnsentOf(hostPath).Any();
+
+    /// <summary>Send the records of the run unit's connectors that keep a transaction from the end of a file: those of the physical file at
+    /// <paramref name="hostPath"/>, or all of them (null). One that the host refuses stays and goes on keeping the transaction. No entry mutex is held by the caller: each send
+    /// takes the one of its file.</summary>
+    internal void SendUnsent(string? hostPath = null)
+    {
+        if (_unsent.Count == 0) return;
+        foreach (var connector in UnsentOf(hostPath).ToArray()) connector.SendWaitingRecords();
+    }
+
+    private IEnumerable<SequentialConnector> UnsentOf(string? hostPath) => hostPath is null ? _unsent
+        : _unsent.Where(connector => HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(connector.HostPath), Path.GetFullPath(hostPath)));
+
     /// <summary>Hold the entry mutex of the physical file at <paramref name="hostPath"/> (<see cref="EntryMutex"/>),
     /// waiting for another run unit's entry step: the returned endpoint holds it until disposed. A host that cannot hold it here (a
     /// lock directory this process may not create or list, a file system that does not keep a lock file) is a refused first change: <see cref="IOException"/>, the statement's

@@ -240,8 +240,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         bool anotherWriter = HostFile.AdmitsAnotherWriter(HostShare);
         bool released = OtherConnectorsMayShare;   // a reader or a writer may be open beside this one
-        if (released) _writer!.Flush();            // GR12: released, not merely buffered
+        bool unsentKeeps = anotherWriter && !CommitControlled;   // what stays in the areas keeps a transaction from the end of the file, or may not stay
+        if (released || unsentKeeps && !TakeUnsent()) _writer!.Flush();   // GR12: released, not merely buffered
         else _writer!.EndRecord(mayBeSent: !_staysInTheAreas);   // whole: it leaves the areas with the records before it, never in part
+        GiveUnsentBack();
+        _lineEndedAhead = false;
         _lineEndWritten = false;
         if (released)
         {
@@ -253,13 +256,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         _writeOrdinal = anotherWriter && released && FileLock!.CanRead
             ? PhysicalOrdinalOfRelease((SharedAppendStream)_writer!.BaseStream)   // §2023:9.1.16 identity, off the medium
             : ++shared.ReleasedOrdinal;                                           // …or the only writer's mint
-    }
-
-    /// <summary>Send the whole records in this connector's input-output areas to the operating environment
-    /// (<c>FileRegistry.ReleaseWaitingRecords</c>); a refusal leaves them there.</summary>
-    internal void SendWaitingRecords()
-    {
-        using (HoldToSend()) _writer?.TrySendWholeRecords();
     }
 
     /// <summary>The records counted so far of the physical file a sharing writer appends to: the ones that START
@@ -422,6 +418,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             access = FileLockPosture.AccessOf(Modes.Mode);
             stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare);
         }
+        if (stream is SharedAppendStream shared) shared.HoldsApart = () => CommitControlled || _entry is { IsHeld: true } || _sendersMutex is { IsHeld: true };
         RecordWriter w;
         try
         {
@@ -870,7 +867,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         _printControl = false;
         _device = DeviceLine.Fresh;
-        _lineEndOwed = _lineEndWritten = false;
+        _lineEndOwed = _lineEndWritten = _lineEndedAhead = false;
         _lineEnd = SelectLineEnd();   // the registry told HasLinageClause before this OPEN's body ran
         _codec.Open();   // at the start of this open's physical file, a RECORD VARYING file's frame index new
         _readOrdinal = 0;
@@ -1329,6 +1326,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         string status = StatusOfRefusedWrite(refused);
         if (_writer is null || !_writer.Withdraw()) return status;
+        GiveUnsentBack();
         _device = _deviceBefore;
         if (_lineEndWritten) (_lineEndOwed, _lineEndWritten) = (true, false);
         return status;
@@ -1367,6 +1365,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             return WriteAdvancingRecord(image, length, 1, before: false, page, national, extents);
         if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: false) is { } refused) return refused;
         using var releaseStep = appendStep;   // an uncovered sharing writer's entry mutex, held through the release (UncoveredChangeGuard)
+        using var end = EndTheLineTheFileEndsIn();
         // A LINE SEQUENTIAL record goes out as its characters alone: a line is plain text (§2023:12.4.5.10.3 GR2), so
         // `extents` has nowhere to live and is deliberately not consulted by either line arm below, the READ splits
         // the line by the take step (docs/conformance/3 D-FRA (x)).
@@ -1437,7 +1436,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // connector holds the record's lock
         _recordBytes = image.Length;
         if (EnterChange(_append ??= JournalAppend, _nextRecordId ??= NextRecordId, out releaseStep) is { } held) return Status = held;
-        EndTheLineTheFileEndsIn();
         return null;
     }
 
@@ -1520,23 +1518,49 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// that WRITE has not released its record.</summary>
     private bool _lineEndOwed, _lineEndWritten;
 
-    /// <summary>The last line of an extended line sequential file is ended before a record follows it. §2023:9.1.7.2 makes the
+    /// <summary>The device stands at the start of a line where the first line of the next advance would have brought it: this WRITE has ended the line that another connector
+    /// left open, or another connector's record has ended the line that this one did.</summary>
+    private bool _lineEndedAhead;
+
+    /// <summary>The last line of an extended line sequential file is ended before a record follows it, the one this connector's OPEN found and, beside another writer, one that
+    /// another connector has left open since. §2023:9.1.7.2 makes the
     /// characters after the last delimiter a record of the file (<i>"or the end of file if no line delimiter is present"</i>), and
     /// §2023:14.9.51.4 GR18 the first record written its successor, so without the delimiter two records would become one. Written by
     /// the first WRITE and not by the OPEN: an OPEN EXTEND and CLOSE leave the file as it was.</summary>
-    private void EndTheLineTheFileEndsIn()
+    /// <returns>Beside another writer, the hold of the end of the file under which the question was asked: the caller keeps it until its record is written, so that no line is left
+    /// open there meanwhile. Else null.</returns>
+    private IDisposable? EndTheLineTheFileEndsIn()
     {
-        if (!_lineEndOwed) return;
-        _lineEndOwed = false;
-        bool anotherWriter = HostFile.AdmitsAnotherWriter(HostShare);
-        if (anotherWriter && !WithCountingStream(EndsInAnOpenLine)) return;   // another connector's WRITE ended it since the OPEN
-        _writer!.Write(_lineEnd);
-        _lineEndWritten = true;
-        if (!anotherWriter) return;
-        // The record's place is counted from its own first byte (PhysicalOrdinalOfRelease), which the delimiter is not.
-        _writer.Flush();
-        _lineEndWritten = false;
-        ((SharedAppendStream)_writer.BaseStream).NextRelease();
+        if (!HostFile.AdmitsAnotherWriter(HostShare))
+        {
+            if (!_lineEndOwed) return null;
+            _writer!.Write(_lineEnd);
+            (_lineEndOwed, _lineEndWritten) = (false, true);
+            return null;
+        }
+        if (!_lineSequential || _staysInTheAreas) return null;
+        var shared = (SharedAppendStream)_writer!.BaseStream;
+        var end = shared.HoldTheEnd();
+        try
+        {
+            bool owed = _lineEndOwed;
+            if (!owed && (!_writer.IsEmpty || EndIsMine)) return end;
+            _lineEndOwed = false;
+            if (DeviceOnOpenLine) (_device, _lineEndedAhead) = (DeviceLine.Fresh, true);   // the record that followed the line this connector left open has ended it
+            if (!WithCountingStream(EndsInAnOpenLine)) return end;   // another connector's WRITE ended it since the OPEN
+            _writer.Write(_lineEnd);
+            _lineEndWritten = true;
+            _writer.Flush();
+            _lineEndWritten = false;
+            _lineEndedAhead = !owed;
+            shared.NextRelease();   // the record's place is counted from its own first byte (PhysicalOrdinalOfRelease), which the delimiter is not
+            return end;
+        }
+        catch
+        {
+            end.Dispose();
+            throw;
+        }
     }
 
     /// <summary>Whether the last byte of <paramref name="file"/> is part of a line: neither a delimiter's nor, on a file with print
@@ -1625,6 +1649,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var appendStep, advancesPage: lines < 0 && page is not null) is { } refused) return refused;
         using var releaseStep = appendStep;   // as WriteRecord
+        using var end = EndTheLineTheFileEndsIn();
         _printControl = true;
         // The record's form on the medium, by the stream's shape (docs/conformance DOC-A.1-146 (c′)).
         // A RECORD SEQUENTIAL print stream (IsRecordPrintStream) is a binary sequential file whose records keep their
@@ -1760,7 +1785,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private void AdvanceLines(int lines)
     {
         if (LineDelimiterOnlyFrames) return;   // the travel has no image on this medium (see Advance)
-        for (int i = 0; i < lines; i++) _writer!.Write(_lineEnd);
+        for (int i = _lineEndedAhead ? 1 : 0; i < lines; i++) _writer!.Write(_lineEnd);
+        if (lines > 0) _lineEndedAhead = false;
         if (lines > 0) _device = DeviceLine.Fresh;   // the travel ended the line the device stood on
     }
 

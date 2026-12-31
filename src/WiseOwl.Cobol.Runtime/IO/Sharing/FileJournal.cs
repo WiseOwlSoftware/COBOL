@@ -465,6 +465,8 @@ internal sealed class FileJournal
     /// synced; START <c>A</c>, F removed (the owner's handle released first) and its directory synced; (3) <c>D R</c> appended
     /// and synced, so a journal a power loss resurrects after its before file went is retired and never rolled back again.
     /// The retirement is the caller's.
+    /// <para>Every caller holds the entry mutex. A connector that cannot have it (DOC-A.1-75) adds its records under <see cref="HostRegionLocks.AppendByte"/> alone, so F is restored and
+    /// truncated under that byte too: a cut between such a connector's look for the end of F and its write would leave the bytes between L and the old end zero.</para>
     /// <para>F shorter than L is left as it stands. In a run of the protocol F is
     /// never shorter (the model asserts it at every rollback), but L is read from the operating environment's view of F, which
     /// counts another connector's appends that were released and never synced (an uncovered writer's CLOSE flushes, it does
@@ -483,21 +485,27 @@ internal sealed class FileJournal
             using var copy = medium.OpenTransient(before, FileMode.Open, FileAccess.Read);
             if (copy.Length != contents.CapturedLength)
                 throw new IOException($"the before file of transaction {id} on '{hostPath}' holds {copy.Length} bytes where its capture recorded {contents.CapturedLength}");
-            f.SetLength(0);
-            f.Position = 0;
-            copy.CopyTo(f);
+            WhileNoRecordIsAdded(f, () =>
+            {
+                f.SetLength(0);
+                f.Position = 0;
+                copy.CopyTo(f);
+            });
         }
         else medium.RetireName(before);
         if (contents.Start == StartState.Present)
         {
             var f = data.Writable(create: false);
-            foreach (var image in contents.Images)
+            WhileNoRecordIsAdded(f, () =>
             {
-                if (image.Offset >= f.Length) continue;
-                f.Position = image.Offset;
-                f.Write(image.Bytes);
-            }
-            if (contents.CommittedLength is long committed && f.Length >= committed) f.SetLength(committed);
+                foreach (var image in contents.Images)
+                {
+                    if (image.Offset >= f.Length) continue;
+                    f.Position = image.Offset;
+                    f.Write(image.Bytes);
+                }
+                if (contents.CommittedLength is long committed && f.Length >= committed) f.SetLength(committed);
+            });
             f.Flush(flushToDisk: true);
             medium.SyncDirectory(FileDirectoryOf(hostPath));
             if (restoredThrough is not null && restored is not null && !restored(restoredThrough))
@@ -511,6 +519,15 @@ internal sealed class FileJournal
         }
         AppendDecision(record, Decision.RolledBack);
         record.Flush(flushToDisk: true);
+    }
+
+    /// <summary>Make <paramref name="change"/> to F while no connector looks for its end or writes there (<see cref="RollBack"/>).</summary>
+    private static void WhileNoRecordIsAdded(FileStream file, Action change)
+    {
+        using var end = HostRegionLocks.OpenTheEnd(file, writable: true);
+        // Refused, or locked whole by another program: a connector without the mutex writes no new record there (SharedAppendStream).
+        if (end is not null) HostRegionLocks.HoldTheEnd(end, () => end.Hold(HostRegionLocks.AppendByte, exclusive: true, wait: false));
+        change();
     }
 
     /// <summary>Read a record as it stands: null for a header that is short, of another magic or format, or whose

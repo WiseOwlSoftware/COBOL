@@ -54,6 +54,7 @@ internal sealed class RecordWriter : IDisposable
         _leaveOpen = leaveOpen;
         _holdAtTheEnd = holdAtTheEnd;
         _buffer = new byte[areaBytes];
+        if (stream is SharedAppendStream shared) shared.OwesRecords = () => HasWholeRecords;
         Live.Add(this, null);
         UnwoundlessEnds.Watch();
     }
@@ -81,6 +82,12 @@ internal sealed class RecordWriter : IDisposable
     public bool IsEmpty
     {
         get { lock (_gate) return _end == _start; }
+    }
+
+    /// <summary>Whether a record whose WRITE was successful waits in the areas. The record of the WRITE in progress is not whole before it is sent.</summary>
+    private bool HasWholeRecords
+    {
+        get { lock (_gate) return _whole > _start; }
     }
 
     /// <summary>The record is whole: it may go out, and it does when the areas are full. Not <paramref name="mayBeSent"/>: it stays in them, and what is in
@@ -199,8 +206,14 @@ internal sealed class RecordWriter : IDisposable
 
     private bool TrySendAtTheEnd()
     {
-        if (IsEmpty) return true;
-        using (_holdAtTheEnd()) return TrySendWholeRecords();
+        var shared = BaseStream as SharedAppendStream;
+        if (shared is not null) shared.IsEnding = true;   // a WRITE that waits in Send holds the gate
+        try
+        {
+            if (IsEmpty) return true;
+            using (_holdAtTheEnd()) return TrySendWholeRecords();
+        }
+        finally { if (shared is not null) shared.IsEnding = false; }
     }
 
     // ── The end of the process ──────────────────────────────────────────────────────────────────────────────────
@@ -209,10 +222,14 @@ internal sealed class RecordWriter : IDisposable
     private static readonly ConditionalWeakTable<RecordWriter, object?> Live = [];
 
     /// <summary>Send the whole records of every open writer to the operating environment: the process was told to end, and no run
-    /// unit will CLOSE its files. A writer the host refuses does not keep the others back, and is named (<see cref="LostRecords"/>).</summary>
-    internal static void ReleaseAll()
+    /// unit will CLOSE its files. A writer the host refuses does not keep the others back, and is named (<see cref="LostRecords"/>). <paramref name="only"/>: the
+    /// writers of that file alone, for a witness in a process whose other run units go on.</summary>
+    internal static void ReleaseAll(string? only = null)
     {
         foreach (var (writer, _) in Live)
+        {
+            if (only is not null && !(writer.BaseStream is SharedAppendStream shared && shared.Host.Name == only)) continue;
             if (!writer.TrySendAtTheEnd()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
+        }
     }
 }

@@ -29,6 +29,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         // the registration-default `<file-name>.txt` the program never named. GR13's '41' is not skipped by
         // ordering: an unassociated connector cannot be open, because Open associates before it opens.
         if (c.HostPath.Length == 0) { c.SetStatus(FileStatusCode.OptionalFileNotFound); return FileStatusCode.OptionalFileNotFound; }
+        registry.ReleaseWaitingRecords();   // as before an OPEN: the run unit may wait here for one that waits for these records
         string status;
         // '41' GR13: but a permanent error in effect on the open connector (§2023:9.1.13.1) answers first.
         if (c.Modes.Transition(FileOperation.DeleteFile) is { } alreadyOpen) status = c.PermanentErrorInEffect ?? alreadyOpen;

@@ -44,7 +44,12 @@ internal static class RetryDiscipline
             if (a.HolderOutsideRunUnit)
             {
                 TimeSpan interval = kind == FileRetryKind.Seconds ? clock.IntervalWithin(PeriodOf(amount)) : RetryInterval;
-                if (waiter is not null) waiter.WaitOutsideStatement(() => clock.Pause(interval));
+                if (waiter is not null)
+                    waiter.WaitOutsideStatement(() =>
+                    {
+                        waiter.Transactions.SendUnsent();   // the holder may itself be waiting for these records
+                        clock.Pause(interval);
+                    });
                 else clock.Pause(interval);
             }
             a = attempt();

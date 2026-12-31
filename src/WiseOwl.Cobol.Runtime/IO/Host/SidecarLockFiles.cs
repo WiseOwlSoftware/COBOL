@@ -229,36 +229,80 @@ internal static class SidecarLockFiles
     /// <summary>Remove the empty lock directory <paramref name="directory"/> so that no publisher or tester ever meets
     /// it DELETE-PENDING (class remarks): where share modes are mandatory it is renamed to
     /// <c>.wolk-gone-&lt;guid&gt;</c> first, a name no one enters, and the retired name is then deleted; elsewhere it is
-    /// deleted, an unlink being atomic. A retired name in it is what a process that was killed between a rename and the deletion left, and is deleted first. A
+    /// deleted, an unlink being atomic. A retired name in it is what a process that was killed between a rename and the deletion left, and a pending file whose lock
+    /// nobody holds what one left that was killed as it published; both are deleted first. A
     /// directory with any other entry is another holder's and is left standing, and so is
     /// one the host will not rename (a holder published into it in the meantime, which the host refuses to move while the
     /// holder's file is open): the next holder's CLOSE removes it. A publisher that resolved the old name before the
     /// rename finds it gone and publishes again (<see cref="Publish"/>).</summary>
     internal static void RetireDirectory(string directory)
     {
-        if (!HostFile.ShareModesAreMandatory) { TryDeleteDirectory(directory); return; }
+        if (!HostFile.ShareModesAreMandatory)
+        {
+            if (!TryDeleteDirectory(directory) && RemovesWhatTheKilledLeft(directory)) TryDeleteDirectory(directory);
+            return;
+        }
         string retired = Path.Combine(Path.GetDirectoryName(directory)!, DirectoryPrefix + RetiredPrefix + Guid.NewGuid().ToString("N"));
         try
         {
-            foreach (string entry in Directory.GetFileSystemEntries(directory))
-            {
-                string name = Path.GetFileName(entry);
-                if (IsRetired(name)) { if (!TryDelete(entry)) return; }
-                else if (name.StartsWith(DirectoryPrefix + RetiredPrefix, StringComparison.Ordinal)) TryDeleteDirectory(entry);
-                else return;   // another holder's file
-            }
+            if (!RemovesWhatTheKilledLeft(directory)) return;
             Directory.Move(directory, retired);
         }
         catch (IOException) { return; }                    // gone already (a sibling's CLOSE won), or a holder is publishing into it
         catch (UnauthorizedAccessException) { return; }    // not ours to rename: left for the last holder's CLOSE
-        TryDeleteDirectory(retired);                       // delete-pending while a handle lives, under a name nobody enters
+        DeleteRetiredDirectory(retired);
     }
 
-    private static void TryDeleteDirectory(string directory)
+    /// <summary>Delete a directory that has its retired name, which nobody enters. It can have something in it: an endpoint that was joining made the fence, or the lock file, between the look
+    /// at the directory and its new name, and makes both again under the old one; and the retired name of a fence, whose own remover no longer finds it. The host gives no new name to
+    /// a directory in which a file is open, so what is there is nobody's. A name of any other kind stays, and the directory with it.</summary>
+    private static void DeleteRetiredDirectory(string retired)
+    {
+        if (TryDeleteDirectory(retired)) return;
+        try
+        {
+            foreach (string entry in Directory.EnumerateFileSystemEntries(retired))
+            {
+                string name = Path.GetFileName(entry);
+                if (name == EntryMutex.FenceName || IsRetiredDirectory(name)) DeleteRetiredDirectory(entry);
+                else if (name == EntryMutex.FileName || IsRetired(name) || IsPending(name)) TryDelete(entry);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // gone meanwhile
+        TryDeleteDirectory(retired);
+    }
+
+    private static bool IsRetiredDirectory(string name) => name.StartsWith(DirectoryPrefix + RetiredPrefix, StringComparison.Ordinal);
+
+    /// <summary>Delete what killed processes left in <paramref name="directory"/>. False at the first entry that is somebody's: the directory stays, and is not read further, so
+    /// a CLOSE beside many holders does not pay for each.</summary>
+    private static bool RemovesWhatTheKilledLeft(string directory)
+    {
+        try
+        {
+            foreach (string entry in Directory.EnumerateFileSystemEntries(directory))
+            {
+                string name = Path.GetFileName(entry);
+                if (IsRetiredDirectory(name))
+                {
+                    DeleteRetiredDirectory(entry);   // whoever retired it may be deleting it at this moment: nobody enters it, so it keeps nothing here
+                    continue;
+                }
+                bool gone = IsRetired(name) ? TryDelete(entry)
+                    : IsPending(name) && Observe(entry) is HostFile.LockFileState.Dead or HostFile.LockFileState.Gone;
+                if (!gone) return false;
+            }
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }   // the directory is gone, or not this user's to list
+    }
+
+    private static bool TryDeleteDirectory(string directory)
     {
         try { Directory.Delete(directory); }
-        catch (IOException) { }                  // not empty: another holder's files, or a sibling's CLOSE won the race
-        catch (UnauthorizedAccessException) { }
+        catch (IOException) { return false; }                  // not empty: another holder's files, or a sibling's CLOSE won the race
+        catch (UnauthorizedAccessException) { return false; }
+        return true;
     }
 
     /// <summary>The published holder: closing it deletes the holder's file and, if it was the last, the directory.</summary>

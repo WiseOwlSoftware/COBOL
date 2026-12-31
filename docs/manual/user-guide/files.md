@@ -89,6 +89,13 @@ at each COMMIT. A sequential file that no one shares, which is the default, keep
 file or waits in an ACCEPT or a CONTINUE AFTER, and when the program ends, also when a runtime error or Ctrl+C ends it.
 A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
 
+A COBOL-85 program can add records to a file that another program has under APPLY COMMIT. While records of the COBOL-85 program
+are in the buffer, the first WRITE of the other program's transaction gets the I-O status `51`. Give that WRITE a RETRY phrase, or
+repeat it: the next WRITE of the COBOL-85 program sends its buffer, and for at least one second its records go to the file at once,
+so the transaction can begin. A COBOL-85 program that writes a record and then computes for a long time without another WRITE keeps
+the transaction out until its next WRITE, its CLOSE or its end. With `RETRY FOREVER` the other program waits for as long; with
+`RETRY FOR n SECONDS` it can go on with something else.
+
 To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
 WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. Surviving a power failure takes APPLY COMMIT and a COMMIT, which wait for the
 disk.

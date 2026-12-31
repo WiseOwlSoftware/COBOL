@@ -2571,6 +2571,8 @@ the same for every organization and edition:
   so everyone who remembers the older count looks again. `DESIGN-runtime-library.md` 2.2.2.3 has the protocol, the race that
   each part answers, and what an earlier runtime on the same file sees.
 - **A buffered record is not a transfer.** At COBOL-85 a WRITE that fills the input-output areas and a READ that is served from them ask the first question and take no hold.
+  The first record in empty areas takes one lock more, given back when they are sent, and no transaction takes the end of the file meanwhile
+  (`unit:UnsentRecordsTests`).
   From COBOL-2002 a file that is shared in the mode it was opened in owes each record to the others at once (§2023:14.9.51.4 GR12), so its WRITE sends it and its
   READ fills the areas again.
 - **A refusal is made sure of once.** A process that may not write in the file's directory cannot hold the mutex. Its first statement makes sure, with pauses; every later one asks the host
