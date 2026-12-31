@@ -214,6 +214,16 @@ public sealed class StoreKindTests
         public bool Armed { get; set; }
         public long Length => inner.Length;
         public void Read(uint page, Span<byte> destination) => inner.Read(page, destination);
+        public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+        public void ReadAt(long offset, Span<byte> destination) => PageWiseMedium.ReadAt(this, offset, destination);
+
+        public void WriteAt(long offset, ReadOnlySpan<byte> source) => PageWiseMedium.WriteAt(this, offset, source);
+
+        public void Allocate(long length) => inner.Allocate(length);
+
+        /// <summary>None: the log is written, so that this medium sees every record.</summary>
+        public ILogView? Map(long offset, int length, int from) => null;
         public void Sync() => inner.Sync();
         public void SetLength(long bytes) => inner.SetLength(bytes);
         public void Write(uint page, ReadOnlySpan<byte> source)

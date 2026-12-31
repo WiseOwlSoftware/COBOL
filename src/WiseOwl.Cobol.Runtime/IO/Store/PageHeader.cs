@@ -141,6 +141,9 @@ internal readonly record struct PageHeader(PageKind Kind, byte Flags, ushort Ent
     /// (<see cref="BitOperations.Crc32C(uint, ulong)"/>).</summary>
     public static uint Crc32C(ReadOnlySpan<byte> bytes) => ~Crc32CUpdate(uint.MaxValue, bytes);
 
+    /// <summary>The CRC-32C of <paramref name="bytes"/> going on from <paramref name="chain"/>, the CRC-32C of what came before them.</summary>
+    public static uint Crc32C(ReadOnlySpan<byte> bytes, uint chain) => ~Crc32CUpdate(~chain, bytes);
+
     private static uint Crc32CUpdate(uint crc, ReadOnlySpan<byte> bytes)
     {
         int i = 0;

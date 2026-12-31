@@ -333,4 +333,16 @@ internal sealed class PagedFile
         Meta = meta;
         _ledger = ledger;
     }
+
+    // ── The statement log ───────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The tree <paramref name="id"/> (<see cref="TreeId"/>) as the last statement left it.</summary>
+    public BTree Tree(byte id) => throw new NotImplementedException();
+
+    /// <summary>Do the statement <paramref name="edits"/>: space for it, its record in the log, then its edits applied to the trees. Ok: it is complete and survives the
+    /// death of the process. Any other answer: nothing of it was done.</summary>
+    public StoreStatus Execute(StatementEdits edits) => throw new NotImplementedException();
+
+    /// <summary>Make every statement answered so far durable.</summary>
+    public StoreStatus Sync() => throw new NotImplementedException();
 }

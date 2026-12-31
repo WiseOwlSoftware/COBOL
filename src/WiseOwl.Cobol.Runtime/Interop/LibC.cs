@@ -71,6 +71,11 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Ftruncate(int fd, long length);
 
+    /// <summary><c>posix_fallocate(3)</c>, which returns its error and sets no <c>errno</c>. Linux 64-bit only.</summary>
+    [LibraryImport(Library, EntryPoint = "posix_fallocate")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int PosixFallocate(int fd, long offset, long length);
+
     /// <summary><c>posix_fadvise(2)</c>, which returns its error and sets no <c>errno</c>. Linux 64-bit only.</summary>
     [LibraryImport(Library, EntryPoint = "posix_fadvise")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
@@ -85,6 +90,11 @@ internal static partial class LibC
     [LibraryImport(Library, EntryPoint = "fsync", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fsync(int fd);
+
+    /// <summary><c>fdatasync(2)</c>: the file's bytes, and of what is known about them what is needed to read them. Linux only.</summary>
+    [LibraryImport(Library, EntryPoint = "fdatasync", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Fdatasync(int fd);
 
     /// <summary><c>fcntl(2)</c> with a <see cref="Flock"/> argument: the record-lock commands. Linux 64-bit only
     /// (<see cref="HostAbi.IsLinux64"/>): <c>fcntl</c> is variadic, which this fixed signature calls correctly on Linux

@@ -35,6 +35,22 @@ internal sealed class DyingPageMedium(IPageMedium inner) : IPageMedium
         Writes++;
     }
 
+    public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+    public void ReadAt(long offset, Span<byte> destination) => PageWiseMedium.ReadAt(this, offset, destination);
+
+    public void WriteAt(long offset, ReadOnlySpan<byte> source) => PageWiseMedium.WriteAt(this, offset, source);
+
+    public void Allocate(long length) => Inner(() => inner.Allocate(length));
+
+    /// <summary>None: the log is written, so that this medium sees every record.</summary>
+    public ILogView? Map(long offset, int length, int from) => null;
+
+    private void Inner(Action operation)
+    {
+        if (!Dead) operation();
+    }
+
     public void Sync()
     {
         if (Dead) return;

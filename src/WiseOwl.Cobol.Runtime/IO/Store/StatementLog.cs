@@ -1,0 +1,405 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
+using System.Security.Cryptography;
+
+namespace WiseOwl.Cobol.Runtime.IO.Store;
+
+/// <summary>A run of pages of the file that holds a stretch of the statement log.</summary>
+internal readonly record struct LogSegment(uint First, uint Pages)
+{
+    /// <summary>Where the segment starts in the file.</summary>
+    public long Offset => (long)First * PageHeader.PageSize;
+
+    /// <summary>The bytes it has.</summary>
+    public int Bytes => checked((int)(Pages * PageHeader.PageSize));
+
+    /// <summary>The first page behind it.</summary>
+    public ulong End => (ulong)First + Pages;
+}
+
+/// <summary>A place in the log: before the record of <see cref="Next"/>, at <see cref="Offset"/> in the segment of index <see cref="Segment"/>, behind a record
+/// whose checksum is <see cref="Chain"/>.</summary>
+internal readonly record struct LogPosition(int Segment, int Offset, ulong Next, uint Chain);
+
+/// <summary>What the statement log answered to a reservation (<see cref="StatementLog.Reserve"/>).</summary>
+internal enum LogRoom
+{
+    /// <summary>The record fits.</summary>
+    Ready,
+
+    /// <summary>No segment is left that no meta needs, and the table of segments is full: two hard checkpoints give some back.</summary>
+    NeedsCheckpoint,
+
+    /// <summary>The medium refused.</summary>
+    Refused,
+}
+
+/// <summary>The statement log of a store: records one after the other (<see cref="LogRecord"/>) in segments that lie in the store's own file. It is at a place
+/// (<see cref="Position"/>), the end as this store knows it. Reading (<see cref="TryNext"/>) takes the record that stands there and goes behind it; writing
+/// (<see cref="Append(StatementEdits)"/>) puts one there and goes behind it. So a recovery, the records of another run unit and this store's own records move one place through one
+/// log, and a store writes only where it has read to the end.
+/// <para><b>Two forms of a write, one content.</b> On a disk of this machine the segment is mapped and a record is stored through the view; elsewhere it is
+/// written with one call. The bytes and the place are the same.</para>
+/// <para><b>Segments.</b> The table holds first the segments some meta on the medium may still need, in the order of the log (<see cref="Held"/> of them, the
+/// last being the one written now), then the spare ones. A segment begins with 16 bytes, the magic and the checksum of the record that led to it, written before
+/// that record: who finds the record finds the segment made, and who stands in a segment that was given another use sees that it is not his.</para>
+/// <para><b>Room.</b> A record is written only where one checkpoint record, one doubt and one record leading to the next segment fit behind it, so none of
+/// these ever needs a segment of its own.</para></summary>
+internal sealed class StatementLog
+{
+    /// <summary>The bytes at the start of a segment.</summary>
+    public const int SegmentHeaderBytes = 16;
+
+    /// <summary>The most segments a meta page has room for.</summary>
+    public const int MaxSegments = 16;
+
+    /// <summary>The first segment of a new store, in pages.</summary>
+    public const uint FirstPages = 4;
+
+    /// <summary>The largest segment the log makes unasked, in pages (64 MiB); a record that needs more gets more.</summary>
+    private const uint LargestPages = 16384;
+
+    private const uint SegmentMagic = 0x474C_4357;   // "WCLG"
+
+    /// <summary>What <see cref="LogKind.Checkpoint"/>, <see cref="LogKind.Doubt"/> and <see cref="LogKind.Segment"/> records may still take behind a record, each with
+    /// the random bytes of a first record.</summary>
+    private const int TailBytes = 48 + 32 + 40;
+
+    private readonly PageIo _io;
+    private readonly List<LogSegment> _segments = [];
+    private readonly byte[] _random = new byte[LogRecord.RandomBytes];
+    private readonly byte[] _small = new byte[LogRecord.HeaderBytes + LogRecord.RandomBytes + 16 + LogRecord.ChecksumBytes];
+    private LogPosition _at;
+    private uint _lead;
+    private bool _firstOfLife = true;
+
+    /// <summary>The view of the segment written now, whether one was asked for, and the views of segments before it that the next sync has to flush.</summary>
+    private ILogView? _view;
+    private bool _viewAsked;
+
+    /// <summary>The segment this store made last: nobody has a copy of it.</summary>
+    private LogSegment _made;
+    private readonly List<ILogView> _behind = [];
+
+    /// <summary>The bytes last read ahead of the position: <see cref="_ahead"/> from <see cref="_aheadFrom"/> in the segment of the position.</summary>
+    private byte[] _ahead = new byte[PageHeader.PageSize];
+    private int _aheadFrom, _aheadBytes;
+
+    /// <summary>A log that is nowhere until <see cref="Start"/> or <see cref="Create"/>.</summary>
+    public StatementLog(PageIo io)
+    {
+        _io = io;
+        RandomNumberGenerator.Fill(_random);
+    }
+
+    /// <summary>The end of the log as this store knows it.</summary>
+    public LogPosition Position => _at;
+
+    /// <summary>The segments some meta may need, then the spare ones.</summary>
+    public IReadOnlyList<LogSegment> Segments => _segments;
+
+    /// <summary>How many of <see cref="Segments"/> some meta may need; the last of them is the one written now.</summary>
+    public int Held { get; private set; }
+
+    /// <summary>The bytes this store wrote or read since the last <see cref="Start"/> or <see cref="CountFromHere"/>: what a recovery from there reads.</summary>
+    public long BytesSinceStart { get; private set; }
+
+    /// <summary>Whether a record was written or stored that no <see cref="Sync"/> followed.</summary>
+    public bool HasUnsynced { get; private set; }
+
+    /// <summary>Be at <paramref name="at"/>, the place a meta names, with its table of segments. Views are kept when they are of the same segment.</summary>
+    public void Start(IReadOnlyList<LogSegment> segments, int held, LogPosition at, uint lead)
+    {
+        var before = _segments.Count == 0 ? default : _segments[_at.Segment];
+        _segments.Clear();
+        _segments.AddRange(segments);
+        Held = held;
+        (_at, _lead) = (at, lead);
+        BytesSinceStart = 0;
+        ForgetAhead();
+        if (_segments[at.Segment] != before) LetGoOfView();
+    }
+
+    /// <summary>The value the header of the segment written now has: what led to it.</summary>
+    public uint Lead => _lead;
+
+    /// <summary>Count <see cref="BytesSinceStart"/> from here.</summary>
+    public void CountFromHere() => BytesSinceStart = 0;
+
+    /// <summary>The first segment of a new store, at <paramref name="segment"/>, whose pages are on the medium. Its header is in <paramref name="head"/>, for the
+    /// creation to write with the pages it writes.</summary>
+    public void Create(LogSegment segment, Guid storeId, Span<byte> head)
+    {
+        Start([segment], held: 1, new LogPosition(0, SegmentHeaderBytes, 1, LogRecord.FirstChain(storeId)), lead: 0);
+        WriteSegmentHeader(head, 0);
+    }
+
+    private static void WriteSegmentHeader(Span<byte> head, uint lead)
+    {
+        head[..SegmentHeaderBytes].Clear();
+        BinaryPrimitives.WriteUInt32LittleEndian(head, SegmentMagic);
+        BinaryPrimitives.WriteUInt32LittleEndian(head[4..], lead);
+    }
+
+    // ── Reading ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Forget what was read ahead: the file may have more now.</summary>
+    public void ForgetAhead() => _aheadBytes = 0;
+
+    /// <summary>Whether the segment the position is in is still the one this store knows, by its header. A run unit that slept while others made checkpoints can
+    /// find another one there.</summary>
+    public bool StandsInItsSegment()
+    {
+        Span<byte> head = stackalloc byte[SegmentHeaderBytes];
+        return Fetch(_segments[_at.Segment], 0, head) && HeaderIs(head, _lead);
+    }
+
+    private static bool HeaderIs(ReadOnlySpan<byte> head, uint lead) =>
+        BinaryPrimitives.ReadUInt32LittleEndian(head) == SegmentMagic && BinaryPrimitives.ReadUInt32LittleEndian(head[4..]) == lead;
+
+    /// <summary>The record at the position, and go behind it. False at the end of the log, where the position stays, or when the medium
+    /// <paramref name="refused"/> the read. A record that leads to the next segment is followed and not handed out. The payload is good until the next call.</summary>
+    public bool TryNext(out LogKind kind, out ReadOnlySpan<byte> payload, out bool refused)
+    {
+        Span<byte> head = stackalloc byte[SegmentHeaderBytes];
+        while (true)
+        {
+            kind = default;
+            payload = default;
+            var segment = _segments[_at.Segment];
+            int room = segment.Bytes - _at.Offset;
+            refused = !Ahead(segment, Math.Min(LogRecord.HeaderBytes, room));
+            if (refused) return false;
+            int length = LogRecord.ClaimedLength(AheadOfPosition(), room);
+            if (length == 0 || BinaryPrimitives.ReadUInt64LittleEndian(AheadOfPosition()[8..]) != _at.Next) return false;
+            refused = !Ahead(segment, length);
+            if (refused || !LogRecord.TryRead(AheadOfPosition()[..length], _at.Next, _at.Chain, out kind, out payload, out uint checksum)) return false;
+            var behind = new LogPosition(_at.Segment, _at.Offset + LogRecord.Room(length), _at.Next + 1, checksum);
+            if (kind != LogKind.Segment)
+            {
+                _at = behind;
+                BytesSinceStart += LogRecord.Room(length);
+                return true;
+            }
+            var next = new LogSegment(BinaryPrimitives.ReadUInt32LittleEndian(payload), BinaryPrimitives.ReadUInt32LittleEndian(payload[4..]));
+            if (!_io.TryLength(out long bytes)) refused = true;
+            else if (next.Pages != 0 && next.End * PageHeader.PageSize <= (ulong)bytes) refused = !_io.TryReadAt(next.Offset, head);
+            if (refused || !HeaderIs(head, checksum)) return false;
+            GoTo(next, behind.Next, checksum);
+        }
+    }
+
+    private ReadOnlySpan<byte> AheadOfPosition() => _ahead.AsSpan(_at.Offset - _aheadFrom, _aheadBytes - (_at.Offset - _aheadFrom));
+
+    /// <summary>Have <paramref name="bytes"/> bytes from the position on in memory, and what comes with them: each read brings twice what the last one brought, up to
+    /// <see cref="MostAhead"/>.</summary>
+    private bool Ahead(LogSegment segment, int bytes)
+    {
+        int have = _aheadBytes == 0 ? 0 : _aheadFrom + _aheadBytes - _at.Offset;
+        if (have >= bytes) return true;
+        int want = Math.Max(bytes, _aheadBytes == 0 ? PageHeader.PageSize : Math.Min(MostAhead, 2 * _ahead.Length));
+        want = Math.Min(want, segment.Bytes - _at.Offset);
+        if (want > _ahead.Length) _ahead = new byte[want];
+        (_aheadFrom, _aheadBytes) = (_at.Offset, want);
+        if (Fetch(segment, _at.Offset, _ahead.AsSpan(0, want))) return true;
+        _aheadBytes = 0;
+        return false;
+    }
+
+    private const int MostAhead = 1 << 18;
+
+    private bool Fetch(LogSegment segment, int at, Span<byte> into)
+    {
+        if (_view is { } view && segment == _segments[_at.Segment])
+        {
+            view.Read(at, into);
+            return true;
+        }
+        return _io.TryReadAt(segment.Offset + at, into);
+    }
+
+    /// <summary>Go into <paramref name="segment"/>, which a record with <paramref name="checksum"/> led to: it is the last held one now.</summary>
+    private void GoTo(LogSegment segment, ulong next, uint checksum)
+    {
+        int spare = _segments.IndexOf(segment, Held);
+        if (spare >= 0) _segments.RemoveAt(spare);
+        _segments.Insert(Held++, segment);
+        (_at, _lead) = (new LogPosition(Held - 1, SegmentHeaderBytes, next, checksum), checksum);
+        ForgetAhead();
+        LetGoOfView();
+    }
+
+    // ── Writing ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Make sure a record with <paramref name="payload"/> bytes of payload fits at the position, going on in another segment when it does not: a spare one,
+    /// or a new one at the end of the file. Nothing of the record is written.</summary>
+    public LogRoom Reserve(int payload)
+    {
+        long needed = LogRecord.Room(LogRecord.Length(payload, random: true)) + (long)TailBytes;
+        if (needed <= _segments[_at.Segment].Bytes - _at.Offset) {
+            ChooseForm();
+            return LogRoom.Ready;
+        }
+        needed += SegmentHeaderBytes;
+        int spare = _segments.FindIndex(Held, s => s.Bytes >= needed);
+        LogSegment next;
+        if (spare >= 0) next = _segments[spare];
+        else if (_segments.Count == MaxSegments) return LogRoom.NeedsCheckpoint;
+        else if (!TryMake(needed, out next)) return LogRoom.Refused;
+
+        // The header before the record that leads to it: a record is followed only into a segment that is made.
+        Span<byte> lead = stackalloc byte[8];
+        BinaryPrimitives.WriteUInt32LittleEndian(lead, next.First);
+        BinaryPrimitives.WriteUInt32LittleEndian(lead[4..], next.Pages);
+        var record = Small(lead);
+        uint checksum = Seal(record, LogKind.Segment);
+        Span<byte> head = stackalloc byte[SegmentHeaderBytes];
+        WriteSegmentHeader(head, checksum);
+        if (!_io.TryWriteAt(next.Offset, head) || !Put(record, checksum)) return LogRoom.Refused;
+        GoTo(next, _at.Next, checksum);
+        if (spare < 0) _made = next;
+        ChooseForm();
+        return LogRoom.Ready;
+    }
+
+    /// <summary>Decide the form the records of the current segment are written in, at the first of them. A segment another store made can share its blocks with a copy of
+    /// the file: what this store will write gets blocks of its own then, before a record is stored through a view, where a full disk ends the process.</summary>
+    private void ChooseForm()
+    {
+        if (_viewAsked) return;
+        var segment = _segments[_at.Segment];
+        (_view, _viewAsked) = (_io.Map(segment.Offset, segment.Bytes, from: segment == _made ? segment.Bytes : _at.Offset), true);
+    }
+
+    /// <summary>A new segment at the real end of the file, as large as all there are together: a log of n bytes has made log n segments.</summary>
+    private bool TryMake(long needed, out LogSegment segment)
+    {
+        segment = default;
+        long all = 0;
+        foreach (var s in _segments) all += s.Pages;
+        long pages = Math.Max((needed + PageHeader.PageSize - 1) / PageHeader.PageSize, Math.Min(LargestPages, all));
+        if (pages * PageHeader.PageSize > int.MaxValue) return _io.Refuse(StoreStatus.PermanentError);
+        if (!_io.TryLength(out long length)) return false;
+        long first = (length + PageHeader.PageSize - 1) / PageHeader.PageSize;
+        if ((ulong)(first + pages) > PagedFile.FormatPages) return _io.Refuse(StoreStatus.Boundary);
+        if (!_io.TryAllocate((first + pages) * PageHeader.PageSize)) return false;
+        segment = new LogSegment((uint)first, (uint)pages);
+        return true;
+    }
+
+    /// <summary>Put the statement <paramref name="edits"/> into the log. <see cref="Reserve"/> said there is room. False when the medium refused it: then the log is as it
+    /// was.</summary>
+    public bool Append(StatementEdits edits)
+    {
+        var record = edits.Record(_firstOfLife);
+        return Put(record, Seal(record, LogKind.Statement));
+    }
+
+    /// <summary>Put a record of <paramref name="kind"/> with <paramref name="payload"/> into the log, as <see cref="Append(StatementEdits)"/> does.</summary>
+    public bool Append(LogKind kind, ReadOnlySpan<byte> payload)
+    {
+        var record = Small(payload);
+        return Put(record, Seal(record, kind));
+    }
+
+    /// <summary>A record around <paramref name="payload"/>, not sealed yet.</summary>
+    private Span<byte> Small(ReadOnlySpan<byte> payload)
+    {
+        int length = LogRecord.Length(payload.Length, _firstOfLife);
+        var record = length <= _small.Length ? _small.AsSpan(0, length) : new byte[length];
+        payload.CopyTo(record[^(payload.Length + LogRecord.ChecksumBytes)..]);
+        return record;
+    }
+
+    private uint Seal(Span<byte> record, LogKind kind) => LogRecord.Seal(record, kind, _at.Next, _at.Chain, _firstOfLife ? _random : default);
+
+    private bool Put(ReadOnlySpan<byte> record, uint checksum)
+    {
+        if (!Store(record)) return false;
+        _at = new LogPosition(_at.Segment, _at.Offset + LogRecord.Room(record.Length), _at.Next + 1, checksum);
+        BytesSinceStart += LogRecord.Room(record.Length);
+        _firstOfLife = false;
+        HasUnsynced = true;
+        ForgetAhead();
+        return true;
+    }
+
+    /// <summary>The record's bytes at the position. A write the host refused may have arrived whole, and then it is a statement every other run unit sees: the file
+    /// is asked.</summary>
+    private bool Store(ReadOnlySpan<byte> record)
+    {
+        var segment = _segments[_at.Segment];
+        if (_view is { } view)
+        {
+            view.Write(_at.Offset, record);
+            _io.CountStored(record.Length);
+            return true;
+        }
+        if (_io.TryWriteAt(segment.Offset + _at.Offset, record)) return true;
+        var refusal = _io.LastRefusal;
+        var there = new byte[record.Length];
+        if (_io.TryReadAt(segment.Offset + _at.Offset, there) && !there.AsSpan().SequenceEqual(record)) return _io.Refuse(refusal);
+        if (there.AsSpan().SequenceEqual(record)) return true;
+        IsInDoubt = true;
+        return _io.Refuse(refusal);
+    }
+
+    /// <summary>A write of the log was refused and the file would not say whether it arrived: nothing can be written behind it.</summary>
+    public bool IsInDoubt { get; private set; }
+
+    /// <summary>Make every record durable, and every page handed over: one wait for the medium. False when it refused.</summary>
+    public bool Sync()
+    {
+        _view?.Flush();
+        foreach (var view in _behind)
+        {
+            view.Flush();
+            view.Dispose();
+        }
+        _behind.Clear();
+        if (!_io.TrySync()) return false;
+        HasUnsynced = false;
+        return true;
+    }
+
+    // ── Checkpoints ─────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>The segments before the one of index <paramref name="first"/> are needed by no meta any more: they go behind the held ones, spare. Of a table that is
+    /// nearly full the smallest spare ones are handed to <paramref name="dropped"/> instead: the log has larger ones by then.</summary>
+    public void GiveBackBefore(int first, List<LogSegment> dropped)
+    {
+        if (first > 0)
+        {
+            var spare = _segments.GetRange(0, first);
+            _segments.RemoveRange(0, first);
+            _segments.AddRange(spare);
+            Held -= first;
+            _at = _at with { Segment = _at.Segment - first };
+        }
+        while (_segments.Count > MaxSegments - 2 && _segments.Count > Held)
+        {
+            int smallest = Held;
+            for (int i = Held + 1; i < _segments.Count; i++)
+                if (_segments[i].Pages < _segments[smallest].Pages) smallest = i;
+            dropped.Add(_segments[smallest]);
+            _segments.RemoveAt(smallest);
+        }
+    }
+
+    /// <summary>Give every view back: the handle they were made through is about to go. The log maps its segment again at its next record. What was stored stays
+    /// with the operating environment.</summary>
+    public void ReleaseViews()
+    {
+        _view?.Dispose();
+        foreach (var view in _behind) view.Dispose();
+        _behind.Clear();
+        (_view, _viewAsked) = (null, false);
+    }
+
+    private void LetGoOfView()
+    {
+        if (_view is { } view) _behind.Add(view);
+        (_view, _viewAsked) = (null, false);
+    }
+}

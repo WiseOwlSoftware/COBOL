@@ -61,6 +61,23 @@ internal sealed class RunUnitPageMedium : IPageMedium
     public void Write(uint page, ReadOnlySpan<byte> source) => Through.Write(page, source);
 
     /// <inheritdoc/>
+    public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => Through.WriteRun(first, pages);
+
+    /// <inheritdoc/>
+    public void ReadAt(long offset, Span<byte> destination) => Through.ReadAt(offset, destination);
+
+    /// <inheritdoc/>
+    public void WriteAt(long offset, ReadOnlySpan<byte> source) => Through.WriteAt(offset, source);
+
+    /// <inheritdoc/>
+    public void Allocate(long length) => Through.Allocate(length);
+
+    /// <inheritdoc/>
+    /// <remarks>A view keeps the open file it was made through: the store gives it back before the connector detaches its handle
+    /// (<c>KeyedStore.DetachHandle</c>), so that the file lock goes with the handle and the file can be replaced.</remarks>
+    public ILogView? Map(long offset, int length, int from) => Through.Map(offset, length, from);
+
+    /// <inheritdoc/>
     public void Sync() => Through.Sync();
 
     /// <inheritdoc/>
