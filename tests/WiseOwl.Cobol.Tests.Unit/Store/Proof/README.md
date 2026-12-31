@@ -1,0 +1,57 @@
+# The proof of the keyed store
+
+Relative and indexed files, held against the clauses of ISO/IEC 1989:2023: what each statement answers, what a file holds after a death, a refusal or a
+power failure, and what a statement asks of the host. The tests of this folder run a small part with fixed seeds at every merge. The same code is a program for
+the long runs.
+
+| File | What it is |
+|---|---|
+| `ReferenceFile.cs`, `ReferenceConnector.cs` | A file as a list of records and a file connector as a few fields, written from the general rules and not from the runtime. |
+| `Scenario.cs`, `ScenarioGenerator.cs` | A file, its connectors and random statements, from a seed. `ReferenceSide.Judges` names what the comparison leaves out, and why. |
+| `EngineSide.cs` | The runtime's side: the one file that names its statement interface. |
+| `KeyedComparison.cs` | Both sides, statement by statement, and the audit of the file at the end. A difference is cut to the shortest scenario that shows it. |
+| `FaultProof.cs` | Random statements over the fault medium (`../MemoryPageMedium.cs`): death, power failure, a refused write, a refused sync, a full medium. |
+| `KillProof.cs` | Real processes on a real file, killed while they write and while they recover. |
+| `CostProof.cs` | The pages, calls and syncs of each phase of a file's life. |
+| `ProofProgram.cs` | The program. |
+
+## The program
+
+Build the Unit tests, then run their assembly. `DOTNET_gcServer=0` keeps it small; it uses four threads or four processes at most.
+
+```
+dotnet build tests/WiseOwl.Cobol.Tests.Unit
+dotnet tests/WiseOwl.Cobol.Tests.Unit/bin/Debug/net11.0/WiseOwl.Cobol.Tests.Unit.dll proof <command>
+```
+
+| Command | What it does |
+|---|---|
+| `compare <kind\|all> <first seed> <seeds> [steps] [synced] [strict]` | The comparison. It lists the differences by kind, the shortest of each whole. `synced` makes the store's syncs; `strict` puts in the statements that are left out because the runtime is known to answer them otherwise. |
+| `faults <kind\|all> <first seed> <seeds> [steps] [trace]` | The faults, each over one connector alone and one under commit control. |
+| `kill <kind\|all> <first seed> <seeds> [rounds] [writers] [trace]` | The kills. With two to four writers, each has records of its own and some are killed while the others go on. |
+| `cost [records]...` | The table of costs. |
+
+The kinds of `compare` and `kill` are `Alone`, `TwoConnectors`, `TwoRunUnits`, `Transactions` and `TransactionsShared` (several writers: `Alone` and `Transactions`);
+those of `faults` are `Death`, `PowerFailure`, `RefusedWrite`, `RefusedSync` and `FullMedium`. A message names the seed and the kind: the command with that seed and
+a count of 1 repeats the scenario. A kill is the exception: the statements are the same, the moment the process dies is not.
+
+`WISEOWL_COBOL_STORE_LOG=WRITTEN` makes the store write its log where it would map it: `compare` and `kill` are to be run both ways. In `faults` an even seed
+has a mapped log and an odd one a written log.
+
+Long runs that found something or were enough to trust a change:
+
+```
+proof compare all 1 6000 120
+proof compare all 1 60 3000
+proof faults all 1 1000 200
+proof kill all 1 100 10
+proof kill all 1 30 10 3
+```
+
+On Linux the file has to be on a file system of Linux, not on a mounted Windows drive: copy the output directory there and set `TMPDIR` if `/tmp` is in memory.
+
+## A change of the store
+
+- Another statement interface: `EngineSide.cs` alone.
+- Another page medium: the wrappers `UnsyncedMedium`, `ProofMedium` and `CountingMedium`.
+- A runtime that answers one of the five left-out statements by the rule: take its line out of `ReferenceSide.Judges`; `strict` shows whether it does.

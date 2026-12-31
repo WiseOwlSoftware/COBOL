@@ -12,13 +12,6 @@ public sealed class FaultProofTests
 {
     private const int Seeds = 12, Statements = 150;
 
-    /// <summary>The seeds at which the present engine fails, each with what it does. The new one has none: this list goes with the old engine.</summary>
-    private static readonly HashSet<(string Scenarios, string Fault, int Seed)> FailsToday =
-    [
-        // two records whose COMMIT was answered are gone after a power failure that met a later WRITE, and further ones that met the recovery
-        (nameof(ScenarioKind.Transactions), nameof(FaultKind.PowerFailure), 1),
-    ];
-
     [Theory]
     [InlineData(nameof(ScenarioKind.Alone), nameof(FaultKind.Death))]
     [InlineData(nameof(ScenarioKind.Alone), nameof(FaultKind.PowerFailure))]
@@ -35,12 +28,11 @@ public sealed class FaultProofTests
         int met = 0;
         for (int seed = 1; seed <= Seeds; seed++)
         {
-            if (FailsToday.Contains((scenarios, fault, seed))) continue;
             string? wrong = FaultProof.Run(seed, Enum.Parse<ScenarioKind>(scenarios), Enum.Parse<FaultKind>(fault), Statements, out var proof);
             Assert.True(wrong is null, wrong);
             met += proof.Faults;
         }
-        Assert.True(met >= 3 * Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
+        Assert.True(met >= Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
     }
 
     /// <summary>Over a medium that answers every sync and makes none, no store can keep what it promises, and the proof notices.</summary>

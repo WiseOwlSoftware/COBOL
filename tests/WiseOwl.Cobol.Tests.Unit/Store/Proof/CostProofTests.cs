@@ -1,0 +1,102 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
+
+/// <summary>What the statements on an indexed file ask of the medium, counted (<see cref="CostProof"/>): the calls of the host, the pages and the syncs that the
+/// store's design gives them. No time is asserted.</summary>
+public sealed class CostProofTests
+{
+    private const int Records = 10_000;
+
+    private static readonly Lazy<Dictionary<string, Cost>> Alone = new(() => CostProof.Measure(Records, mapped: true, FileSharing.NoOther).Phases);
+
+    /// <summary>What a record takes in a page beside its image and its key, and how much of a page a run in key order fills at least.</summary>
+    private const int EntryBytes = 16, FilledBytes = 3_500;
+
+    /// <summary>WRITEs in key order, with nobody else at the file, are stores into the log: a call of the host only where the log goes on in a new segment. The
+    /// checkpoints write each leaf once, and the pages above them, and wait once each.</summary>
+    [Fact]
+    public void Writes_in_key_order_ask_the_host_nothing_and_write_each_leaf_once()
+    {
+        var phases = Alone.Value;
+        Cost writes = phases["write in order"], close = phases["close"];
+        Assert.InRange(writes.OfStatements, 0, 40);
+        long leaves = phases["read next"].PageReads, checkpoints = writes.Metas + close.Metas;
+        Assert.InRange(leaves, 1, (long)Records * (100 + CostProof.KeyBytes + EntryBytes) / FilledBytes + 1);
+        Assert.InRange(writes.PageWrites + close.PageWrites, leaves, leaves + leaves / 50 + 8 * checkpoints);
+        Assert.Equal(checkpoints, writes.Syncs + close.Syncs);
+        Assert.Equal(1, close.Syncs);
+    }
+
+    /// <summary>An OPEN waits for nothing and reads a few pages, whatever the size of the file, and an OPEN INPUT and its CLOSE write nothing.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void An_open_reads_a_few_pages_and_waits_for_nothing(int times)
+    {
+        var phases = times == 1 ? Alone.Value : CostProof.Measure(times * Records, mapped: true, FileSharing.NoOther).Phases;
+        foreach (string phase in (string[])["open input", "close input", "open i-o"])
+        {
+            Assert.InRange(phases[phase].OfStatements, 0, 10);
+            Assert.Equal((0L, 0L), (phases[phase].Syncs, phases[phase].PageWrites));
+        }
+        Assert.Equal(default, phases["close input"]);
+    }
+
+    /// <summary>A walk reads each leaf once, and a file that is in memory is read without the host.</summary>
+    [Fact]
+    public void Reads_of_a_file_in_memory_ask_the_host_nothing()
+    {
+        var phases = Alone.Value;
+        Assert.InRange(phases["read next"].PageReads, 1, (long)Records * (100 + CostProof.KeyBytes + EntryBytes) / FilledBytes + 1);
+        Assert.Equal(default, phases["read next again"]);
+        Assert.Equal(default, phases["read at random"]);
+    }
+
+    /// <summary>A COMMIT is one sync and no page.</summary>
+    [Fact]
+    public void A_commit_is_one_sync_and_no_page()
+    {
+        var phase = CostProof.Measure(Records, mapped: true, FileSharing.AllOther, commits: true).Phases["write in order"];
+        Assert.Equal((Records / 100, 0L), (phase.Syncs, phase.PageWrites));
+    }
+
+    /// <summary>Changes in no order make a checkpoint write each changed leaf once, and a leaf that is in memory is not read for it.</summary>
+    [Fact(Skip = "Waits for the store to keep a tree in memory over a checkpoint: it reads pages again.")]
+    public void Rewrites_at_random_of_a_file_in_memory_read_no_page()
+    {
+        var (phases, _) = CostProof.Measure(Records, mapped: true, FileSharing.NoOther, bytes: 1_000);
+        var phase = phases["rewrite at random"];
+        Assert.True(phase.Metas > 1, "no checkpoint was made while the records were rewritten");
+        Assert.InRange(phase.PageWrites, 1, phase.Metas * (phases["read next"].PageReads + 8));
+        Assert.Equal(0, phase.PageReads);
+    }
+
+    /// <summary>A statement on a file that others may write to looks at the log once: in memory where the log is mapped, with one call where it is written, and a
+    /// change writes its record with one more.</summary>
+    [Theory(Skip = "Waits for the store to look at the log once: a READ makes two calls, in the mapped form too, and a change of the written form two before its own.")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_statement_on_a_shared_file_looks_at_the_log_once(bool mapped)
+    {
+        var phases = CostProof.Measure(Records, mapped, FileSharing.AllOther).Phases;
+        int looks = mapped ? 0 : Records;
+        foreach (string phase in (string[])["read next again", "read at random"]) Assert.InRange(phases[phase].OfStatements, looks, looks + 40);
+        foreach (string phase in (string[])["write in order", "rewrite at random"]) Assert.InRange(phases[phase].OfStatements, 2 * looks, 2 * looks + 80);
+    }
+
+    /// <summary>Twice the records ask twice as much of the medium, a tenth more or less: no statement costs more in a larger file, and a file written in key order
+    /// is written once.</summary>
+    [Fact]
+    public void Twice_the_records_cost_twice_as_much()
+    {
+        var once = CostProof.Measure(Records, mapped: false, FileSharing.AllOther).Phases;
+        var twice = CostProof.Measure(2 * Records, mapped: false, FileSharing.AllOther).Phases;
+        Assert.All(once.Keys, phase => Assert.InRange(twice[phase].OfStatements, 1.8 * once[phase].OfStatements - 10, 2.2 * once[phase].OfStatements + 10));
+        long Written(Dictionary<string, Cost> phases) => phases["write in order"].PageWrites + phases["close"].PageWrites;
+        Assert.InRange(Written(twice), 1.8 * Written(once), 2.2 * Written(once));
+    }
+}

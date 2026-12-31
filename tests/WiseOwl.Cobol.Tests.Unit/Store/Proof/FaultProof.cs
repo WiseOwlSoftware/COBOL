@@ -291,12 +291,13 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     {
         Armed = true;
         Fired = false;
+        int at = random.Next(1, random.Next(2) == 0 ? 4 : 20);   // soon, or in the middle of a checkpoint
         var how = random.Next(2) == 0 ? MemoryPageMedium.Fault.Death : MemoryPageMedium.Fault.DeathAfter;
         switch (kind)
         {
             case FaultKind.Death or FaultKind.PowerFailure when handle.Maps && random.Next(3) == 0: handle.FaultAtStore(random.Next(1, 6), how); break;
-            case FaultKind.Death or FaultKind.PowerFailure: handle.FaultAtOperation(random.Next(1, 20), how); break;
-            case FaultKind.RefusedWrite: handle.FaultAtWrite(random.Next(1, 20), MemoryPageMedium.Fault.Refuse); break;
+            case FaultKind.Death or FaultKind.PowerFailure: handle.FaultAtOperation(at, how); break;
+            case FaultKind.RefusedWrite: handle.FaultAtWrite(at, MemoryPageMedium.Fault.Refuse); break;
             case FaultKind.RefusedSync: handle.FaultAtSync(random.Next(1, 3), MemoryPageMedium.Fault.Refuse); break;
             default: _room = handle.Length; break;
         }
