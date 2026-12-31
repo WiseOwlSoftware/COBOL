@@ -7,16 +7,22 @@
     "A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL, and a period is the header of ",
     "a paragraph where a statement follows it, and is read as one."
   ],
-  "citation": "ISO §2023:4.2.10",
   "rule1985": "§1985:I.1.5.2.5.2",
   "arms": [
     {
       "name": "HeaderBeforeAStatement",
       "template": [
         "'{0}.' before a statement is the header of a paragraph named {0}, so the paragraph before it ends here. To control the listing, ",
-        "write {0} without the period."
+        "write {0} without the period (a nonstandard extension, {rule0})."
       ],
-      "citations": []
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     }
   ]
 }

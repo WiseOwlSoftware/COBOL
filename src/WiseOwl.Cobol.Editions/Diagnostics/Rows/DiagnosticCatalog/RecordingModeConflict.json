@@ -7,40 +7,67 @@
     "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode this ",
     "implementation does not know, or one that contradicts the records the entry describes."
   ],
-  "citation": "ISO §2023:4.2.10",
   "rule1985": "§1985:I.1.5.2.5.2",
   "arms": [
     {
       "name": "UnknownMode",
       "template": [
         "file '{0}': RECORDING MODE {1}: '{1}' is no recording mode. The modes are F (or FIXED), V (or VARIABLE), U and S; how records are ",
-        "blocked is no part of the mode (write RECORDING MODE F or V for a file IBM's job control calls FB or VB)."
+        "blocked is no part of the mode (write RECORDING MODE F or V for a file IBM's job control calls FB or VB) (a nonstandard extension, {rule0})."
       ],
-      "citations": []
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     },
     {
       "name": "RepeatedClause",
       "template": [
-        "file '{0}': the RECORDING MODE clause is written twice in one file description entry."
+        "file '{0}': the RECORDING MODE clause is written twice in one file description entry (a nonstandard extension, {rule0})."
       ],
-      "citations": []
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     },
     {
       "name": "FixedModeOfVariableRecords",
       "template": [
         "file '{0}': RECORDING MODE {1} says that every record has one length, but the entry describes variable-length records of ",
-        "{2} to {3} bytes. Write RECORDING MODE V, or give every record one length."
+        "{2} to {3} bytes. Write RECORDING MODE V, or give every record one length (a nonstandard extension, {rule0})."
       ],
-      "citations": []
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     },
     {
       "name": "UndefinedModeOfSeveralLengths",
       "template": [
         "file '{0}': RECORDING MODE U makes each record a block of its own, whose length only the device knows. This implementation ",
         "reads and writes such a file when all its records have one length, and here they have {1} to {2} bytes. Write RECORDING MODE V, which keeps the length of ",
-        "each record in the file."
+        "each record in the file (a nonstandard extension, {rule0})."
       ],
-      "citations": []
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
     }
   ]
 }

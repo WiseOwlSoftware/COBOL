@@ -1143,19 +1143,23 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm UnknownMode = new(DiagnosticCatalog.RecordingModeConflict,
             "file '{0}': RECORDING MODE {1}: '{1}' is no recording mode. The modes are F (or FIXED), V (or VARIABLE), U and S; how records are "
-            + "blocked is no part of the mode (write RECORDING MODE F or V for a file IBM's job control calls FB or VB).");
+            + "blocked is no part of the mode (write RECORDING MODE F or V for a file IBM's job control calls FB or VB) (a nonstandard extension, {rule0}).",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
 
         public static readonly DiagnosticArm RepeatedClause = new(DiagnosticCatalog.RecordingModeConflict,
-            "file '{0}': the RECORDING MODE clause is written twice in one file description entry.");
+            "file '{0}': the RECORDING MODE clause is written twice in one file description entry (a nonstandard extension, {rule0}).",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
 
         public static readonly DiagnosticArm FixedModeOfVariableRecords = new(DiagnosticCatalog.RecordingModeConflict,
             "file '{0}': RECORDING MODE {1} says that every record has one length, but the entry describes variable-length records of "
-            + "{2} to {3} bytes. Write RECORDING MODE V, or give every record one length.");
+            + "{2} to {3} bytes. Write RECORDING MODE V, or give every record one length (a nonstandard extension, {rule0}).",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
 
         public static readonly DiagnosticArm UndefinedModeOfSeveralLengths = new(DiagnosticCatalog.RecordingModeConflict,
             "file '{0}': RECORDING MODE U makes each record a block of its own, whose length only the device knows. This implementation "
             + "reads and writes such a file when all its records have one length, and here they have {1} to {2} bytes. Write RECORDING MODE V, which keeps the length of "
-            + "each record in the file.");
+            + "each record in the file (a nonstandard extension, {rule0}).",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.RecordingModeWithoutEffect"/>.</summary>
@@ -1163,7 +1167,8 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm FileHasItsOwnFormat = new(DiagnosticCatalog.RecordingModeWithoutEffect,
             "file '{0}': RECORDING MODE {1} has no effect. The clause chooses between the fixed and the variable records of a record "
-            + "sequential file, and this is {2}.");
+            + "sequential file, and this is {2} (a nonstandard extension, {rule0}).",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.CompilerOptionsIgnored"/>.</summary>
@@ -1183,6 +1188,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm HeaderBeforeAStatement = new(DiagnosticCatalog.ListingControlReadAsParagraph,
             "'{0}.' before a statement is the header of a paragraph named {0}, so the paragraph before it ends here. To control the listing, "
-            + "write {0} without the period.");
+            + "write {0} without the period (a nonstandard extension, {rule0}).",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
     }
 }

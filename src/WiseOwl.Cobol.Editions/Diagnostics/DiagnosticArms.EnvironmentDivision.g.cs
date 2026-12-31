@@ -141,7 +141,7 @@ public static partial class DiagnosticArms
 
         public static readonly DiagnosticArm ConstantNameNotSpecifiedReceivingOperand = new(DiagnosticCatalog.ConstantAsReceiver,
             "constant-name '{0}' shall not be specified as a receiving operand — it substitutes a literal ({rule0})",
-            new ArmCitation("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", null, null));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.4 GR1", null, null));
 
         public static readonly DiagnosticArm NamesDataItemConstantRecordContent = new(DiagnosticCatalog.ConstantAsReceiver,
             "{0} names a data item of the CONSTANT RECORD '{1}' — the content of a structured constant cannot be modified ({rule0})",

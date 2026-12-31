@@ -124,8 +124,8 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         {
             PredefinedNullRule.Report(owner.Edition, $"the AS operand of {where}, which is literal-1 or an arithmetic "
                 + "expression whose operands are all literals ("
-                + owner.Edition.Edition.CiteRuleFrom2002("§2002:13.9.1", "§2023:13.10.2", y2014: "§2014:13.10.1") + "; "
-                + owner.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR7", "§2023:13.10.3 SR7", y2014: "§2014:13.10.2 SR7") + ")");
+                + owner.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:13.10.2", y2002: "§2002:13.9.1", y2014: "§2014:13.10.1") + "; "
+                + owner.Edition.Edition.Cite("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR7", y2002: "§2002:13.9.2 SR7", y2014: "§2014:13.10.2 SR7") + ")");
             return null;
         }
         var token = LiteralTokenValue(nn, where);
@@ -162,7 +162,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
             resolveName: word => ResolveConstantName(word, ref restsOnRefused),
             diag: new ConstantEvaluatorDiagnostics(owner, isLevel78),
             vocab: new CtOperandVocabulary(
-                "numeric constant-names substituting them", "ISO " + owner.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR6, SR7", "§2023:13.10.3 SR6, SR7", y2014: "§2014:13.10.2 SR6, SR7") + " / " + owner.Edition.Edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b")),
+                "numeric constant-names substituting them", owner.Edition.Edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR6, SR7 / §2023:7.3.6.2 SR1b", y2002: "§2002:13.9.2 SR6, SR7 / §2002:7.2.5.1 SR1b", y2014: "§2014:13.10.2 SR6, SR7 / §2014:7.3.5.1 SR1b")),
             decimalPointIsComma: owner.State.Configuration.DecimalPointIsComma) { AppliesOperatorsInWrittenOrder = isLevel78 };
         // A constant whose value depends on a refused entry has no value of its own: the recovery operand keeps the evaluator quiet
         // and is never this constant's literal, whose class a reference would then be judged by.

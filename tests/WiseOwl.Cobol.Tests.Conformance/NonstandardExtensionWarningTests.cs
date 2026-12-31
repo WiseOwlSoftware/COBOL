@@ -174,4 +174,28 @@ public sealed class NonstandardExtensionWarningTests
             Assert.True(results > 0 && others > results, text);
         }
     }
+
+    /// <summary>A fault in a level-number 78 entry, or in the use of its constant-name, is refused at every edition by a message that cites a rule of
+    /// the edition in force: COBOL-85, which defines no constant entry, has the rule on language elements an implementation adds.</summary>
+    [Theory]
+    [InlineData("       78 K VALUE 5 + NOSUCH.\n", "           DISPLAY K.\n")]
+    [InlineData("       78 K VALUE 5 / 0.\n", "           DISPLAY K.\n")]
+    [InlineData("       78 K VALUE \"A\" + 1.\n", "           DISPLAY K.\n")]
+    [InlineData("       78 K VALUE K + 1.\n", "           DISPLAY K.\n")]
+    [InlineData("       78 K VALUE 5.\n       78 K VALUE 6.\n", "           DISPLAY K.\n")]
+    [InlineData("       78 VALUE 6.\n", "           CONTINUE.\n")]
+    [InlineData("       78 K VALUE NEXT.\n", "           DISPLAY K.\n")]
+    [InlineData("       78 K VALUE \"A\".\n       01 X PIC X(K).\n", "           DISPLAY X.\n")]
+    [InlineData("       78 K VALUE 5.\n", "           ADD 1 TO K.\n")]
+    [InlineData("       78 K VALUE LENGTH OF NOSUCH.\n", "           DISPLAY K.\n")]
+    public void AFaultOfALevel78Entry_IsRefusedByARuleOfTheEditionInForce(string data, string procedure)
+    {
+        string source = Prog(data, procedure);
+        foreach (int edition in EditionHarness.Editions)
+        {
+            var (ok, errors, _) = EditionHarness.CompileFull(source, edition);
+            Assert.False(ok, $"--std {edition}");
+            EditionCitationNet.AssertCitesTheEditionInForce([.. errors.Select(e => e.ToString())], $"{edition}", $"--std {edition}");
+        }
+    }
 }

@@ -165,7 +165,7 @@ public sealed class CompileTimeExpressionEvaluator
         {
             if (ReadsNoNames) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
-                + $"expression has {digits} digits, but it is an integer numeric literal (ISO " + _edition.CiteFrom2002("§2002:7.2.5.2 GR2", "§2023:7.3.6.3 GR3", y2014: "§2014:7.3.5.2 GR2") + $") and a "
+                + $"expression has {digits} digits, but it is an integer numeric literal (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.3 GR3", y2002: "§2002:7.2.5.2 GR2", y2014: "§2014:7.3.5.2 GR2") + $") and a "
                 + $"fixed-point numeric literal has at most {_edition.MaxDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
@@ -204,7 +204,7 @@ public sealed class CompileTimeExpressionEvaluator
                     {
                         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the compile-time arithmetic "
                             + "expression divides by zero — the expression shall be specified in such a "
-                            + "way that a division by zero cannot occur (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1c", "§2023:7.3.6.2 SR1c", y2014: "§2014:7.3.5.1 SR1c") + ")");
+                            + "way that a division by zero cannot occur (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.2 SR1c", y2002: "§2002:7.2.5.1 SR1c", y2014: "§2014:7.3.5.1 SR1c") + ")");
                         return null;
                     }
                     if (left.IsUnread || v.IsUnread) { acc = Intermediate.Unread; continue; }
@@ -225,7 +225,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (bases.Length > 1)
                 {
                     _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the exponentiation operator shall not be "
-                        + "specified in a compile-time arithmetic expression (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1a", "§2023:7.3.6.2 SR1a", y2014: "§2014:7.3.5.1 SR1a") + ")");
+                        + "specified in a compile-time arithmetic expression (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.2 SR1a", y2002: "§2002:7.2.5.1 SR1a", y2014: "§2014:7.3.5.1 SR1a") + ")");
                     return null;
                 }
                 return EvalArith(bases[0], where);
@@ -278,7 +278,7 @@ public sealed class CompileTimeExpressionEvaluator
             }
             default:
                 _diag.Report(CtDiagCode.ArithmeticRule,
-                    $"{where}: unsupported compile-time arithmetic expression shape (ISO " + _edition.CiteFrom2002("§2002:7.2.5", "§2023:7.3.6", y2014: "§2014:7.3.5") + $")");
+                    $"{where}: unsupported compile-time arithmetic expression shape (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6", y2002: "§2002:7.2.5", y2014: "§2014:7.3.5") + $")");
                 return null;
         }
     }
@@ -319,7 +319,7 @@ public sealed class CompileTimeExpressionEvaluator
         if (!fixedPoint || !CtNumeric.TryParseLiteral(norm, out var v))
         {
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: '{text}' — all operands of a compile-time arithmetic "
-                + "expression shall be fixed-point numeric literals (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ")");
+                + "expression shall be fixed-point numeric literals (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.2 SR1b", y2002: "§2002:7.2.5.1 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ")");
             return null;
         }
         return EnterOperand(v, text, where);

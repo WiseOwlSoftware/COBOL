@@ -101,7 +101,7 @@ public static partial class DiagnosticCatalog
         + "(§2023:12.3.7.4 GR11a), and a structured constant's content cannot be modified.",
         "ISO §2023:12.3.7.4 GR11a / §2023:13.10.4 GR1 / §2023:13.18.15.3 SR2"
         + " / §2023:13.10.3 SR2",
-        Rule1985: "§1985:IV.4.2.2.2.3");
+        Rule1985: "§1985:I.1.5.2.5.2 / §1985:IV.4.2.2.2.3");
 
     public static readonly DiagnosticDescriptor ExternalFileStatusConsistency = new(
         "COBOL1573", "external-file-status-consistency", DiagnosticSeverity.Error,
