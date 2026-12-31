@@ -481,7 +481,7 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
     });
 
     /// <summary>A process that has been told to end executes statements until it does, and nobody sends what they leave in the areas: from then on each WRITE sends its own record. A record
-    /// whose WRITE answered '00' is in the file (§2023:14.9.51.4 GR12), shared or not, and so is one of a file that is written by ADVANCING lines.</summary>
+    /// whose WRITE answered '00' is in the file (§2023:14.9.51.4 GR12).</summary>
     [Theory]
     [InlineData(85)]
     [InlineData(2023)]
