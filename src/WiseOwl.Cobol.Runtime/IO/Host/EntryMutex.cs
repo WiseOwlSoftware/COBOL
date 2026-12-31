@@ -269,7 +269,10 @@ internal sealed class EntryMutex : IDisposable
             if (!HostFile.ContainingDirectoryExists(_directory!)) return RegionLockResult.Unavailable;   // the physical file's own directory is not there
             try
             {
-                HostFile.CreateLockDirectory(_directory!);
+                // Nobody takes the physical file's own directory away in a race. A host that finds no place for a name in it makes none there, however often it is
+                // asked: the directory of a process under /proc answers so.
+                try { HostFile.CreateLockDirectory(_directory!); }
+                catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return RegionLockResult.Unavailable; }
                 HostFile.CreateLockDirectory(fence);
                 _file = HostFile.OpenMutexFile(path, create: true, isPatient: !_refused, out _writable);
                 if (_wholeFile) _turn = HostFile.OpenMutexTurn(fence);

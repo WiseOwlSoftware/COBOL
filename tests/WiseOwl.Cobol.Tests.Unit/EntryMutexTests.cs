@@ -143,6 +143,19 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         finally { SidecarLockFiles.PauseObserver.Value = null; }
     });
 
+    /// <summary>A directory in which the host makes no name, and says of the new name that it leads nowhere, as <c>/proc/self</c> does: no lock can be had there, and
+    /// an endpoint that waits is told so at its first try. It is no lost race, which is tried again for as long as it takes.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_directory_the_host_makes_no_name_in_has_no_lock_and_nothing_to_wait_for(bool exclusive)
+    {
+        if (!OperatingSystem.IsLinux()) return;   // no other host has such a directory
+        using var mutex = EntryMutex.For("/proc/self/mem");
+        mutex.LosesTheRace = attempt => attempt == 0 ? false : throw new InvalidOperationException("tried again");
+        Assert.Equal(RegionLockResult.Unavailable, mutex.Hold(exclusive, wait: true));
+    }
+
     /// <summary>An endpoint opens the lock file; before it asks for the lock the last other endpoint takes the file away, and a third makes a new one and holds it. The first
     /// finds that the name leads to another file, whatever the host tells about the names of an open file: the lock it meets under the name is the third's, and not
     /// its own. So one endpoint holds the mutex and not two.</summary>
