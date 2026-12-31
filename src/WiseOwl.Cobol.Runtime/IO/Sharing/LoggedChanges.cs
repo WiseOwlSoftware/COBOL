@@ -31,8 +31,9 @@ internal sealed record LoggedReplacement(LoggedOrganization Organization, Conten
 internal sealed record LoggedRequest(string? DecisionPath);
 
 /// <summary>A place in the file that a transaction rewrote: <paramref name="Length"/> bytes at <paramref name="Offset"/>. The bytes the file holds there are in the log at
-/// <paramref name="At"/>, and the ones that replace them behind those.</summary>
-internal readonly record struct LoggedRewrite(long Offset, long At, int Length)
+/// <paramref name="At"/>, and the ones that replace them behind those. <paramref name="Ordinal"/> is the number of the record in the file, from 1, by which it is locked
+/// (<see cref="HostRegionLocks.RecordLockByte"/>).</summary>
+internal readonly record struct LoggedRewrite(long Offset, long Ordinal, long At, int Length)
 {
     internal long End => Offset + Length;
     internal long BeforeAt => At;
@@ -253,9 +254,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
                 && AppendedExtent((int)number).Length == payload.Length - 8:
                 _appended[(int)number] = _appended[(int)number] with { At = at + 8 };
                 return true;
-            case Unit.Rewrite when payload.Length >= RewriteHeadBytes && BinaryPrimitives.ReadInt32LittleEndian(payload[8..]) is > 0 and var length
+            case Unit.Rewrite when payload.Length >= RewriteHeadBytes && BinaryPrimitives.ReadInt32LittleEndian(payload[16..]) is > 0 and var length
                 && payload.Length - RewriteHeadBytes == 2L * length && BinaryPrimitives.ReadInt64LittleEndian(payload) is >= 0 and var offset:
-                _rewrites.Put(new(offset, at + RewriteHeadBytes, length));
+                _rewrites.Put(new(offset, BinaryPrimitives.ReadInt64LittleEndian(payload[8..]), at + RewriteHeadBytes, length));
                 return true;
             case Unit.Asked when payload.Length >= 8 && BinaryPrimitives.ReadInt64LittleEndian(payload) == Units:
                 Asked = new(payload.Length == 8 ? null : Encoding.UTF8.GetString(payload[8..]));
@@ -282,7 +283,7 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
     }
 
     /// <summary>WIRE VALUES: the bytes before the records of a <see cref="Unit.Rewrite"/>, and before the lead of a <see cref="Unit.Space"/>.</summary>
-    internal const int RewriteHeadBytes = 8 + 4, SpaceHeadBytes = 8 + 8 + LoggedSpace.RandomBytes;
+    internal const int RewriteHeadBytes = 8 + 8 + 4, SpaceHeadBytes = 8 + 8 + LoggedSpace.RandomBytes;
 
     /// <summary>The last unit was the request to commit, and it is taken back (<see cref="TransactionLog.Withdraw"/>).</summary>
     internal void WithdrawTheRequest()
