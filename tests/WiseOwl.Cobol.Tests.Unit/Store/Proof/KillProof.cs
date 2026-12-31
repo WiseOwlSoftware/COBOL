@@ -195,7 +195,9 @@ internal sealed class KillProof
                 }
                 int at = writer.Acknowledged++;
                 string expected = Acknowledgement(at, writer.Answers[at]);
-                if (line == expected || writer.Wrong is not null) continue;
+                // that a value is another record's too (§2023:9.1.13.2, '02') can be the doing of another owner
+                bool same = line == expected || writer.Owner is not null && line.Replace(" 02;", " 00;", StringComparison.Ordinal) == expected.Replace(" 02;", " 00;", StringComparison.Ordinal);
+                if (same || writer.Wrong is not null) continue;
                 writer.Wrong = $"{writer.Name}: {writer.Steps[at].Show(writer.Shape)} answered {line} and the reference {expected}, after\n"
                     + string.Join('\n', Enumerable.Range(Math.Max(0, at - 40), Math.Min(at, 40)).Select(i => $"    {writer.Steps[i].Show(writer.Shape)} -> {writer.Answers[i]}"));
             }
