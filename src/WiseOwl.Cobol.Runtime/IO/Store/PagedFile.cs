@@ -170,6 +170,8 @@ internal sealed class PagedFile
             // The meta of the previous store is below the new one's number; its pages go with the length, and the log's come back zero.
             if (!io.TrySetLength(MetaBytes)) return StoreStatus.PermanentError;
         }
+        // What a power failure left of a store that was never synced goes: its pages would be nobody's, and its log would be read as this one's first segment.
+        else if (before.Length > 0 && !io.TrySetLength(0)) return StoreStatus.PermanentError;
         if (!io.TryAllocate((long)segment.End * PageHeader.PageSize) || before.WasNeverMade && !io.TryWriteRun(0, [meta.Encode(MetaPage.SlotA), new byte[PageHeader.PageSize]]))
         {
             replaced = replaced || !io.TrySetLength(before.Length);

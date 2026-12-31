@@ -65,7 +65,9 @@ internal static class HostSpace
         SafeOnceWritten,
     }
 
-    /// <summary>What a store through a mapping of <paramref name="file"/> can meet. The file systems it is safe on are listed; one that is not is unsafe.</summary>
+    /// <summary>What a store through a mapping of <paramref name="file"/> can meet. The file systems it is safe on are listed, each tried with a second
+    /// process on the file; one that is not is unsafe. A mount of another machine's files is not among them for another reason too: there a mapping can stay as it was
+    /// while another process writes, and a run unit that read the log through one would miss the other's records and write over them.</summary>
     public static MappedWrites WritesThroughMapping(SafeFileHandle file) =>
         OperatingSystem.IsWindows() ? OnWindows(file) : HostAbi.IsLinux64 ? OnLinux(file) : MappedWrites.Unsafe;
 
@@ -105,6 +107,7 @@ internal static class HostSpace
     {
         0x0000EF53 => MappedWrites.Safe,              // EXT4_SUPER_MAGIC, and ext2 and ext3
         0x01021994 => MappedWrites.Safe,              // TMPFS_MAGIC
+        0xF2F52010 => MappedWrites.Safe,              // F2FS_SUPER_MAGIC
         0x58465342 => MappedWrites.SafeOnceWritten,   // XFS_SUPER_MAGIC
         _ => MappedWrites.Unsafe,
     };
