@@ -129,8 +129,8 @@ public abstract class SequentialCommitControlHarness
     private protected static byte[]? Bytes(string? text, bool line) =>
         text is null ? null : Encoding.Latin1.GetBytes(line ? string.Concat(text.Chunk(2).Select(r => new string(r) + Environment.NewLine)) : text);
 
-    /// <summary>What the names begin with of the files that a transaction has beside the physical file: its log, the decision over several files, a replaced content.</summary>
-    private static readonly string[] LeftBehind = ["txn-", "log-", "decide-", "new-"];
+    /// <summary>What the names begin with of the files that a transaction has beside the physical file: its log, its notes, a replaced content, changes that are too many for memory.</summary>
+    private static readonly string[] LeftBehind = ["log-", "made-", "out-", "new-", "spill-"];
 
     private protected static void AssertNoLitter(string f)
     {
@@ -206,11 +206,14 @@ public abstract class SequentialCommitControlHarness
                     if (told) Assert.True(Same(state, a), "I1, told success: " + where);
                     else if (fault == FaultHostMedium.Fault.Refuse) Assert.True(Same(state, b), "I1, refused and rolled back: " + where);
                     else if (n > (fault == FaultHostMedium.Fault.Die ? handed : named)) Assert.True(Same(state, a), "I1, decided: " + where);
-                    else if (fault == FaultHostMedium.Fault.Die || n <= synced) Assert.True(IsBefore(state), "I1, not decided: " + where);
+                    else if (fault == FaultHostMedium.Fault.Die || n <= synced) Assert.True(IsBefore(state) || HasDiedBetweenTheFileAndItsNote(state), "I1, not decided: " + where);
                     else Assert.True(Same(state, a) || IsBefore(state), "I1, the log is durable and its name perhaps not: " + where);
 
                     // The one trace a power failure may leave: the host keeps the name of the empty file that the OPEN made, and of the log beside it nothing.
                     bool IsBefore(byte[]? now) => Same(now, b) || (b is null && now is { Length: 0 } && fault != FaultHostMedium.Fault.Die);
+
+                    // A kill at the one operation between the OPEN that made the file and the note that says so leaves the file, empty: nobody can tell then who made it.
+                    bool HasDiedBetweenTheFileAndItsNote(byte[]? now) => b is null && now is { Length: 0 } && medium.Log.ElementAtOrDefault(n - 1)?.StartsWith("write made-", StringComparison.Ordinal) == true;
                     AssertNoLitter(f);
                 }
                 finally
@@ -476,7 +479,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
     }
 
     /// <summary>A path that is made again after every attempt's probe answers the last attempt's '30' (§2023:9.1.13.6 GR1): at most
-    /// <c>FileConnector.MaxPathChangedRetries</c> retries (three attempts), none of which leaves a log, and the other run unit's
+    /// <c>FileConnector.MaxPathChangedRetries</c> retries (three attempts), none of which leaves a note, and the other run unit's
     /// file untouched.</summary>
     [Fact]
     public void An_open_whose_creation_is_met_by_a_new_file_at_every_attempt_answers_30_and_leaves_nothing()
@@ -491,7 +494,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
                 // The other run unit makes the file before the creating handle opens, and removes it before the next attempt's probe.
                 BeforeOperation = op =>
                 {
-                    if (op.StartsWith("retire log-", StringComparison.Ordinal)) File.Delete(f);
+                    if (op.StartsWith("retire made-", StringComparison.Ordinal)) File.Delete(f);
                     if (op != "open f.dat") return;
                     attempts++;
                     File.WriteAllText(f, "B1", Encoding.Latin1);
@@ -1075,10 +1078,10 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>A run unit that shares the file opens and reads it at every operation of another's first change and COMMIT: a transaction is no sharing conflict (§2023:9.1.13.9 GR1) at any
-    /// moment.</summary>
+    /// <summary>A run unit that shares the file opens it at every operation of another's first change and COMMIT: a transaction is no sharing conflict (§2023:9.1.13.9 GR1) at any moment. While the
+    /// COMMIT is bringing its changes into the file, the OPEN waits for its end.</summary>
     [Fact]
-    public void Another_run_unit_opens_the_file_at_every_moment_of_a_transaction()
+    public async Task Another_run_unit_opens_the_file_at_every_moment_of_a_transaction()
     {
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
@@ -1088,6 +1091,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             bool armed = false;
             int met = 0;
             string last = "";
+            var visits = new List<Task<string>>();
             var medium = new FaultHostMedium
             {
                 BeforeOperation = op =>
@@ -1095,9 +1099,13 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
                     if (!armed || op == last) return;   // the same again is a retry of what the visit disturbed: it takes the empty directory away with its CLOSE
                     last = op;
                     met++;
-                    var other = new Unit(f, covered: false, sharing: FileSharing.AllOther);
-                    Assert.Equal("00", other.Open(FileOpenMode.IO));
-                    Assert.Equal("00", other.Close());
+                    var visit = Task.Run(() =>
+                    {
+                        var other = new Unit(f, covered: false, sharing: FileSharing.AllOther);
+                        return other.Open(FileOpenMode.IO) + other.Close();
+                    });
+                    visits.Add(visit);
+                    visit.Wait(20);
                 },
             };
             var a = new Unit(f, covered: true, medium, sharing: FileSharing.AllOther);
@@ -1108,6 +1116,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             Assert.True(a.Commit());
             armed = false;
             Assert.True(met > 4, string.Join(", ", medium.Log));
+            Assert.All(await Task.WhenAll(visits), static answer => Assert.Equal("0000", answer));
             a.Reg.CloseAll();
             Assert.Equal("X1C2", File.ReadAllText(f, Encoding.Latin1));
             AssertNoLitter(f);
@@ -1217,13 +1226,13 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>The statement that begins a transaction needs a log. Where the host makes none it is refused and THE FILE IS UNAFFECTED (§2023:9.1.13.6 GR1 and, for an OPEN,
-    /// §2023:14.9.27.4 GR25's <i>"the file is not affected"</i>).</summary>
+    /// <summary>An OPEN that creates the file needs a note beside it, and a COMMIT a log. Where the host makes none the statement is refused and THE FILE IS UNAFFECTED (§2023:9.1.13.6 GR1 and, for
+    /// an OPEN, §2023:14.9.27.4 GR25's <i>"the file is not affected"</i>). A WRITE needs nothing beside the file.</summary>
     [Theory]
     [InlineData("output-present")]
     [InlineData("output-absent")]
     [InlineData("extend-write")]
-    public void A_log_that_cannot_be_made_refuses_the_statement_30(string statement)
+    public void Where_nothing_can_be_made_beside_the_file_the_statement_that_needs_it_is_refused_30(string statement)
     {
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
@@ -1235,16 +1244,21 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             {
                 BeforeOperation = op =>
                 {
-                    if (!op.StartsWith("log log-", StringComparison.Ordinal)) return;
+                    if (!op.StartsWith("log ", StringComparison.Ordinal) && !op.StartsWith("transient log-", StringComparison.Ordinal)) return;
                     refused++;
                     throw new IOException($"the test medium refuses {op}");
                 },
             };
             var u = new Unit(f, covered: true, medium);
-            string status = statement == "extend-write"
-                ? (u.Open(FileOpenMode.Extend) == "00" ? u.Write("X1") : "open refused")
-                : u.Open(FileOpenMode.Output);
-            Assert.Equal("30", status);
+            if (statement == "output-absent") Assert.Equal("30", u.Open(FileOpenMode.Output));
+            else
+            {
+                Assert.Equal("00", u.Open(statement == "extend-write" ? FileOpenMode.Extend : FileOpenMode.Output));
+                Assert.Equal("00", u.Write("X1"));
+                Assert.False(u.Commit());
+                Assert.Equal("30", u.Reg.Status(Unit.N));
+                Assert.True(u.Rollback());
+            }
             Assert.True(refused > 0);
             u.Reg.CloseAll();
             Assert.Equal(statement == "output-absent" ? "<absent>" : "C1C2", Show(State(f)));

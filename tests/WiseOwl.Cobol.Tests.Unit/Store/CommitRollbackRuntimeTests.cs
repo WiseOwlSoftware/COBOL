@@ -1771,8 +1771,8 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             {
                 BeforeOperation = op =>
                 {
-                    if (made || !op.Contains(" log-", StringComparison.Ordinal)) return;
-                    made = true;   // the covered OPEN has found no file and begins the transaction's log; the other run unit's file lands now
+                    if (made || !op.Contains(" made-", StringComparison.Ordinal)) return;
+                    made = true;   // the covered OPEN has found no file and makes the note of its transaction; the other run unit's file lands now
                     File.Copy(other, host);
                 },
             };
@@ -1815,13 +1815,13 @@ public sealed class CommitRollbackRuntimeFileVerbTests : CommitRollbackRuntimeHa
             int begun = 0;
             var medium = new FaultHostMedium
             {
-                BeforeOperation = op => { if (op.StartsWith("open log-", StringComparison.Ordinal)) begun++; },
+                BeforeOperation = op => { if (op.StartsWith("log made-", StringComparison.Ordinal)) begun++; },
             };
             var a = new FileRegistry { Medium = medium };
             Declare(a, host, org, commit: covered, optional: true);
             a.OpenStatic("F", mode);
             Assert.Equal("37", a.Status("F"));   // §2023:14.9.27.4 GR3 on both hosts
-            Assert.True(begun <= 1, $"the OPEN was made again: {begun} journals begun");
+            Assert.True(begun <= 1, $"the OPEN was made again: {begun} notes made");
             a.CloseAll();
             AssertNoJournalLeft(host);
             Assert.True(Directory.Exists(host));
