@@ -140,57 +140,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
         Assert.Equal("C1C2X1", File.ReadAllText(f, Encoding.Latin1));
     });
 
-    /// <summary>In a directory where this process may make no name, the entry mutex cannot be held and the statements go on without it. The first hold makes sure of the denial;
-    /// from then on a hold asks the host for the lock file once and never waits. The first statement after the denial is lifted holds the mutex again, with the connector
-    /// open all the time.</summary>
-    [Theory]
-    [InlineData(FileOpenMode.Input)]
-    [InlineData(FileOpenMode.Extend)]
-    public void In_a_directory_that_may_not_be_written_a_statement_asks_once_for_the_lock_file_and_never_pauses_until_it_may(FileOpenMode mode) =>
-        OnAFile(string.Concat(Enumerable.Range(0, 51).Select(i => $"{i:D2}")), f =>
-        {
-            if (Environment.IsPrivilegedProcess && !OperatingSystem.IsWindows()) return;   // no mode stops this user
-            string dir = Path.GetDirectoryName(f)!;
-            int pauses = 0, holds = 0, granted = 0;
-            var medium = new FaultHostMedium
-            {
-                OnEntryMutexMoment = m =>
-                {
-                    if (m == EntryMutex.Moment.Asked) holds++;
-                    if (m == EntryMutex.Moment.Granted) granted++;
-                },
-            };
-            var u = new Unit(f, covered: false, medium, sharing: FileSharing.AllOther);
-            SidecarLockFiles.PauseObserver.Value = _ => pauses++;
-            using (ThatRefusesNewNames(dir))
-            {
-                Assert.Throws<UnauthorizedAccessException>(() => File.WriteAllText(Path.Combine(dir, "x"), ""));
-                Ok(u.Open(mode));
-                Ok(Statement(0));
-                (pauses, holds) = (0, 0);
-                int tries = medium.MutexTries;
-                for (int i = 1; i < 50; i++) Ok(Statement(i));
-                Assert.Equal(0, pauses);
-                Assert.InRange(holds, 49, 2 * 49);
-                Assert.Equal(holds, medium.MutexTries - tries);
-                Assert.Equal(0, granted);
-            }
-            SidecarLockFiles.PauseObserver.Value = null;
-            Ok(Statement(50));
-            Assert.InRange(granted, 1, 2);
-            Ok(u.Close());
-            Assert.Equal(mode == FileOpenMode.Extend ? 204 : 102, new FileInfo(f).Length);
-            Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(f)));
-
-            string Statement(int i)
-            {
-                if (mode == FileOpenMode.Extend) return u.Write($"{i:D2}");
-                string status = u.Read(out string image);
-                Assert.Equal($"{i:D2}", image);
-                return status;
-            }
-        }, "rbt-denied-");
-
+    /// <summary>The denial of new names in <paramref name="dir"/> to this process, until the answer is disposed.</summary>
     internal static IDisposable ThatRefusesNewNames(string dir)
     {
         if (OperatingSystem.IsWindows()) return new DeniedByAccessList(dir);

@@ -35,7 +35,6 @@ internal sealed class FaultHostMedium : IHostMedium
     private bool _dead;
     private readonly List<FileStream> _streams = [];
     private readonly List<SidecarLockFiles.LockFileHolder> _holders = [];
-    private readonly List<EntryMutex> _mutexes = [];
     private readonly Dictionary<string, Durable> _durable = new(HostFile.PhysicalFileComparer);
 
     /// <summary>What the medium holds of one file whatever becomes of the operating environment's cache.</summary>
@@ -59,21 +58,6 @@ internal sealed class FaultHostMedium : IHostMedium
 
     /// <summary>Run before a handle is opened for a purpose of the runtime's own (<see cref="OpenAuxiliary"/>), for reading too.</summary>
     internal Action? OnAuxiliary { get; init; }
-
-    /// <summary>Run whenever the run unit asks for the entry mutex of a physical file, before it holds it.</summary>
-    internal Action? OnEntryMutex { get; init; }
-
-    /// <summary>Told of every hold of the entry mutex through this medium (<see cref="EntryMutex.Moment"/>).</summary>
-    internal Action<EntryMutex.Moment>? OnEntryMutexMoment { get; init; }
-
-    /// <summary>How often a lock directory was listed.</summary>
-    internal int Listings { get; private set; }
-
-    /// <summary>How often an endpoint opened an entry mutex's lock file.</summary>
-    internal int MutexJoins => _mutexes.Sum(m => m.Joins);
-
-    /// <summary>How often an endpoint asked the host for an entry mutex's lock file, whatever the host answered.</summary>
-    internal int MutexTries => _mutexes.Sum(m => m.Tries);
 
     /// <summary>The handles opened for a purpose (<see cref="OpenAuxiliary"/>) that are still open: a statement that opened one
     /// closes it, whatever became of the statement.</summary>
@@ -113,13 +97,12 @@ internal sealed class FaultHostMedium : IHostMedium
     }
 
     /// <summary>The run unit's handles and locks go as a killed process's do: every stream closed, every holder's lock dropped
-    /// with its name left behind, every entry mutex given up.</summary>
+    /// with its name left behind.</summary>
     internal void Kill()
     {
         _dead = true;
         foreach (var holder in _holders) holder.DropAsADeathDoes();
         foreach (var stream in _streams) stream.Dispose();
-        foreach (var mutex in _mutexes) mutex.DropAsADeathDoes();
         foreach (var column in _columns) column.Dispose();
     }
 
@@ -251,7 +234,6 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         if (_dead) throw new Death();
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
-        Listings++;
         return HostMedium.Production.ListNames(directory, prefix);
     }
 
@@ -292,16 +274,6 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         if (_dead) throw new Death();
         HostMedium.Production.RetireDirectory(directory);
-    }
-
-    public EntryMutex EntryMutex(string hostPath)
-    {
-        if (_dead) throw new Death();
-        OnEntryMutex?.Invoke();
-        var mutex = HostMedium.Production.EntryMutex(hostPath);
-        mutex.Observer = OnEntryMutexMoment;
-        _mutexes.Add(mutex);
-        return mutex;
     }
 
     /// <summary>A real file stream whose every write, sync and truncation is one of the medium's operations.</summary>

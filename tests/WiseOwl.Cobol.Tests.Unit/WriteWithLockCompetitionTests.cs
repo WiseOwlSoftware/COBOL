@@ -158,7 +158,7 @@ public sealed class WriteWithLockCompetitionTests
 
     /// <summary>§2023:9.1.16 locks records: a READ at the end of the file finds none, so it asks neither for a lock nor whether one is set, and the WRITE of another run unit
     /// that brings the next record is never refused for it, however long the READ stands still between any two of its steps. The READ is halted at each step in turn, for as long as
-    /// the WRITE runs; a READ halted with the entry mutex goes on when the WRITE has come to wait for the mutex. The lock a third run unit holds on the record that is there makes even
+    /// the WRITE runs. The lock a third run unit holds on the record that is there makes even
     /// a READ that sets none ask about its record.</summary>
     [Theory]
     [InlineData(false, true)]
@@ -167,7 +167,7 @@ public sealed class WriteWithLockCompetitionTests
     [InlineData(true, false)]
     public async Task Write_WhileAnotherRunUnitsReadIsHaltedAtTheEndOfTheFile_IsSuccessful(bool lines, bool readLocks)
     {
-        int halts = 0, haltsOutsideTheMutex = 0;
+        int halts = 0;
         for (int step = 0; ; step++)
         {
             string host = FileHarness.Tmp("halted");
@@ -177,20 +177,9 @@ public sealed class WriteWithLockCompetitionTests
                 Seed(host, lines);
                 using var halted = new ManualResetEventSlim();
                 using var goOn = new ManualResetEventSlim();
-                bool holdsTheMutex = false, haltedWithTheMutex = false;
                 int left = step, recordQuestions = 0;
-                FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend, medium: new FaultHostMedium
-                    {
-                        OnEntryMutexMoment = moment => { if (moment == EntryMutex.Moment.Asked && haltedWithTheMutex) goOn.Set(); },
-                    }),
-                    reader = Sequential(host, lines, FileOpenMode.Input, medium: new FaultHostMedium
-                    {
-                        OnEntryMutexMoment = moment =>
-                        {
-                            holdsTheMutex = moment == EntryMutex.Moment.Granted;
-                            Step();
-                        },
-                    }),
+                FileRegistry writer = Sequential(host, lines, FileOpenMode.Extend),
+                    reader = Sequential(host, lines, FileOpenMode.Input),
                     third = Sequential(host, lines, FileOpenMode.Input);
                 Assert.Equal("00", Read(reader, FileRecordLock.None, out _));
                 Assert.Equal("00", Read(third, FileRecordLock.WithLock, out _));
@@ -219,19 +208,17 @@ public sealed class WriteWithLockCompetitionTests
                 third.Close("F");
                 if (!stopped) break;
                 halts++;
-                if (!haltedWithTheMutex) haltsOutsideTheMutex++;
 
                 void Step()
                 {
                     if (CompetingHost.OnThisFlow.Value is null || left-- != 0) return;
-                    haltedWithTheMutex = holdsTheMutex;
                     halted.Set();
                     goOn.Wait();
                 }
             }
             finally { FileHarness.TryDelete(host); }
         }
-        Assert.True(haltsOutsideTheMutex > 1 && halts > haltsOutsideTheMutex, $"the READ was halted {halts} times, {haltsOutsideTheMutex} of them without the entry mutex");
+        if (readLocks) Assert.NotEqual(0, halts);   // a READ that sets no lock has no step at the end of the file
     }
 
     [Theory]
