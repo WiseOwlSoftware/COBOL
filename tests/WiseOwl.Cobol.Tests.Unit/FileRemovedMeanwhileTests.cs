@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -119,9 +120,10 @@ public sealed class FileRemovedMeanwhileTests
         try
         {
             int attempts = 0;
+            Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));   // so that each attempt's entry step lists it
             // Each attempt's entry step finds the file made again (the other run unit), so the probe answers Present; the column
             // request after the probe removes it before the handle.
-            var medium = new FaultHostMedium { OnEntryMutex = () => File.WriteAllText(f, "AAAAAAAA", Encoding.Latin1) };
+            var medium = new FaultHostMedium { OnListing = () => File.WriteAllText(f, "AAAAAAAA", Encoding.Latin1) };
             var log = new ColumnRequestLog { Before = _ => { attempts++; File.Delete(f); } };
             using var scope = log.Install();
             var reg = new FileRegistry { Medium = medium };

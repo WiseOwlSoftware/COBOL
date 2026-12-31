@@ -38,8 +38,9 @@ public sealed class RecordCodecTests
             var extender = new SequentialConnector(host, recordWidth: 8, lineSequential: true, varyMin: 1, varyMax: 8);
             extender.AssociatePhysical(shared, "F", locksRecords: true);
             Assert.Equal(FileStatusCode.Success, extender.Open(FileOpenMode.Extend));
+            Assert.Equal("4", extender.NextRecordId());
             Assert.Equal(FileStatusCode.Success, extender.Write("DDD", 3, page: null));
-            Assert.Equal("4", extender.LastWrittenRecordId);
+            Assert.Equal("5", extender.NextRecordId());
             extender.Close();
         }
         finally { FileHarness.TryDelete(host); }

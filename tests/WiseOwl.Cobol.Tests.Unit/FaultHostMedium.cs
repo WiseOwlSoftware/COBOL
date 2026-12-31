@@ -35,7 +35,6 @@ internal sealed class FaultHostMedium : IHostMedium
     private bool _dead;
     private readonly List<FileStream> _streams = [];
     private readonly List<SidecarLockFiles.LockFileHolder> _holders = [];
-    private readonly List<EntryMutex> _mutexes = [];
     private readonly Dictionary<string, Durable> _durable = new(HostFile.PhysicalFileComparer);
 
     /// <summary>What the medium holds of one file whatever becomes of the operating environment's cache.</summary>
@@ -60,21 +59,6 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Run before a handle is opened for a purpose of the runtime's own (<see cref="OpenAuxiliary"/>), for reading too.</summary>
     internal Action? OnAuxiliary { get; init; }
 
-    /// <summary>Run whenever the run unit asks for the entry mutex of a physical file, before it holds it.</summary>
-    internal Action? OnEntryMutex { get; init; }
-
-    /// <summary>Told of every hold of the entry mutex through this medium (<see cref="EntryMutex.Moment"/>).</summary>
-    internal Action<EntryMutex.Moment>? OnEntryMutexMoment { get; init; }
-
-    /// <summary>How often a lock directory was listed.</summary>
-    internal int Listings { get; private set; }
-
-    /// <summary>How often an endpoint opened an entry mutex's lock file.</summary>
-    internal int MutexJoins => _mutexes.Sum(m => m.Joins);
-
-    /// <summary>How often an endpoint asked the host for an entry mutex's lock file, whatever the host answered.</summary>
-    internal int MutexTries => _mutexes.Sum(m => m.Tries);
-
     /// <summary>The handles opened for a purpose (<see cref="OpenAuxiliary"/>) that are still open: a statement that opened one
     /// closes it, whatever became of the statement.</summary>
     internal int LiveAuxiliaryHandles => _auxiliary.Count(s => !s.Closed);
@@ -86,6 +70,9 @@ internal sealed class FaultHostMedium : IHostMedium
 
     /// <summary>Whether the fault fired.</summary>
     internal bool Fired { get; private set; }
+
+    /// <summary>Run before a lock directory is listed. An OPEN lists the one that is there at each of its attempts, before it looks for the file.</summary>
+    internal Action? OnListing { get; init; }
 
     /// <summary>The lock directory refuses its listing to this process (the host a directory of mode 000 hides it on): every
     /// <see cref="ListNames"/> raises <see cref="UnauthorizedAccessException"/>.</summary>
@@ -113,13 +100,12 @@ internal sealed class FaultHostMedium : IHostMedium
     }
 
     /// <summary>The run unit's handles and locks go as a killed process's do: every stream closed, every holder's lock dropped
-    /// with its name left behind, every entry mutex given up.</summary>
+    /// with its name left behind.</summary>
     internal void Kill()
     {
         _dead = true;
         foreach (var holder in _holders) holder.DropAsADeathDoes();
         foreach (var stream in _streams) stream.Dispose();
-        foreach (var mutex in _mutexes) mutex.DropAsADeathDoes();
         foreach (var column in _columns) column.Dispose();
     }
 
@@ -233,6 +219,18 @@ internal sealed class FaultHostMedium : IHostMedium
         return HostFile.TakeTransactionLog(path, (p, access) => Open("takelog", p, FileMode.Open, access, HostFile.TransactionLogShare, FileOptions.None), out log);
     }
 
+    /// <summary>One thread: the counted operations have one order.</summary>
+    public bool AllowsSeveralThreads => false;
+
+    public void Rename(string path, string kept)
+    {
+        Track(path);
+        Track(kept);
+        Operation("rename", path);
+        File.Move(path, kept);
+        SyncDirectory(Path.GetDirectoryName(kept)!);
+    }
+
     public void DeleteFile(string hostPath)
     {
         Track(hostPath);
@@ -250,8 +248,8 @@ internal sealed class FaultHostMedium : IHostMedium
     public IReadOnlyList<string> ListNames(string directory, string prefix)
     {
         if (_dead) throw new Death();
+        OnListing?.Invoke();
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
-        Listings++;
         return HostMedium.Production.ListNames(directory, prefix);
     }
 
@@ -292,16 +290,6 @@ internal sealed class FaultHostMedium : IHostMedium
     {
         if (_dead) throw new Death();
         HostMedium.Production.RetireDirectory(directory);
-    }
-
-    public EntryMutex EntryMutex(string hostPath)
-    {
-        if (_dead) throw new Death();
-        OnEntryMutex?.Invoke();
-        var mutex = HostMedium.Production.EntryMutex(hostPath);
-        mutex.Observer = OnEntryMutexMoment;
-        _mutexes.Add(mutex);
-        return mutex;
     }
 
     /// <summary>A real file stream whose every write, sync and truncation is one of the medium's operations.</summary>
