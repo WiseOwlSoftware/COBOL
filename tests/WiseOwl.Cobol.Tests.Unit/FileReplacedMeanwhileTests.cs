@@ -260,7 +260,6 @@ public sealed class FileReplacedMeanwhileTests
         Assert.Equal("00", Write(reg, first, "0001CCCC"));
         reg.Close("F");
         string expected = sharing is FileSharing.NoOther || mode is FileOpenMode.Output ? "61" : first == second ? "00" : "39";
-        // A plain file read as fixed records states no attribute of its own that a sequential description could contradict; a store has its own.
         Assert.Equal(expected, Open(reg, mode, "G"));
         if (expected == "00") reg.Close("G");
         Assert.Null(reg.Transactions.Commit());
@@ -268,5 +267,52 @@ public sealed class FileReplacedMeanwhileTests
         reg.Close("F");
         reg.CloseAll();
         Assert.Equal("0001CCCC", Records(f, first));
+    });
+
+    /// <summary>The same file lock when the closed connector's element was canceled and activated again: it stands against the run unit's other connectors, and not against the OPEN under the
+    /// same name, which is the file "reopened" of §2023:14.9.7.4 GR4.</summary>
+    [Theory]
+    [InlineData(FileOrg.Relative)]
+    [InlineData(FileOrg.Indexed)]
+    public void The_lock_of_a_displaced_connector_is_in_the_way_of_others_only(FileOrg org) => In((f, _) =>
+    {
+        Seed(f, org, "0001AAAA");
+        var reg = Declared(f, org, covered: true, FileSharing.AllOther);
+        Declared(f, org, covered: true, FileSharing.AllOther, "G", reg);
+        Assert.Equal("00", Open(reg, FileOpenMode.Output));
+        Assert.Equal("00", Write(reg, org, "0001CCCC"));
+        reg.Close("F");
+        Declared(f, org, covered: true, FileSharing.AllOther, into: reg);   // displaces the closed connector
+        Assert.Equal("61", Open(reg, FileOpenMode.Output, "G"));
+        Assert.Equal("00", Open(reg, FileOpenMode.IO));
+        reg.Close("F");
+        Assert.Null(reg.Transactions.Commit());
+        reg.CloseAll();
+        Assert.Equal("0001CCCC", Records(f, org));
+    });
+
+    /// <summary>A file that another program removes between the association and the OPEN's look at the path is absent: the OPEN of an OPTIONAL file creates it and says so, '05' (§2023:9.1.13.2,
+    /// §2023:14.9.27.4 GR17), although it is made again.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_optional_file_that_is_removed_after_the_association_is_created_with_05(bool covered) => In((f, _) =>
+    {
+        File.WriteAllText(f, "0001AAAA");
+        var reg = new FileRegistry();
+        reg.Registration.Register("F", f, recordWidth: 8, lineSequential: false, optional: true, varyMin: -1, varyMax: -1);
+        if (covered) reg.Transactions.RegisterCommitControl("F");
+        var c = reg.Require("F");
+        int associations = 0;
+        c.AssociatePhysical(reg.Physical.For(f, HostFile.IdentityAt(f)), "F", false);
+        File.Delete(f);
+        Assert.Equal("05", c.Open(FileOpenMode.Extend, () =>
+        {
+            associations++;
+            c.AssociatePhysical(reg.Physical.For(f, HostFile.IdentityAt(f)), "F", false);
+            return null;
+        }));
+        Assert.Equal(1, associations);
+        reg.CloseAll();
     });
 }

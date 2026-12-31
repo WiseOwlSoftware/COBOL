@@ -1346,6 +1346,14 @@ internal abstract class FileConnector
         try
         {
             presence = HostFile.Probe(HostPath);
+            // The file that the connector is associated with is gone: another program removed it, or the entry step did for a run unit that died. The OPEN is made again before it creates
+            // one, which the next attempt would find present ('00' for §2023:9.1.13.2's '05').
+            // A directory at the path is no file either, but it is what the association found there.
+            if (presence is FilePresence.Absent && Physical?.Identity is { } associated && HostFile.IdentityAt(HostPath) != associated)
+            {
+                again = OpenAgain.AnotherFileMeanwhile;
+                return Status = FileStatusCode.PermanentError;
+            }
             if (presence is FilePresence.Present && Changes is { Changes.Removed: not null }) presence = FilePresence.Absent;   // for this run unit, whose transaction has removed it
             // §2023:14.9.27.4 GR3: "If the file associated with file-name-1 is present and insufficient authority
             // exists to open the file, the execution of the OPEN statement is unsuccessful, and the I-O status

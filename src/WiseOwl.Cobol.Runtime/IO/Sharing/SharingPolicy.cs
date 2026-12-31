@@ -159,9 +159,10 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// <summary>Whether a file lock that a CLOSE under commit control kept refuses an OPEN of <paramref name="name"/> by Table 19: '61' (§2023:9.1.13.9 GR1), or null. <i>"For files specified in
     /// active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the file locks are released"</i> by that COMMIT (§2023:14.9.7.4 GR4), so until then the lock
     /// of the closed connector stands, for the run unit's own connectors as for others and whatever organization they describe. It is asked before the fixed file attributes ('39',
-    /// §2023:14.9.27.4 GR10): what the table refuses is no question about the file. The registry answers it and not the host, which has no lock on a file whose new content waits beside it.</summary>
+    /// §2023:14.9.27.4 GR10): what the table refuses is no question about the file. The next activation of the element
+    /// that the closed connector was of opens the file again under the same name, so that one's own lock is not in its way (<see cref="TransactionCoordinator.Reclaim"/>). The registry answers it and not the host, which has no lock on a file whose new content waits beside it.</summary>
     public string? RefusalByAKeptLock(string name, FileConnector c, FileSharing sharing, FileOpenMode mode) =>
-        c.SharingFacilityInEffect && RunUnitHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode))) ? FileStatusCode.FileSharingConflict : null;
+        c.SharingFacilityInEffect && AnotherConnectorHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode)), exceptRetired: name) ? FileStatusCode.FileSharingConflict : null;
 
     private static Func<ExistingSharingColumn?, bool> RefusedIn(OpenRequestRow row) =>
         column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen;
@@ -183,13 +184,16 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// until the COMMIT or ROLLBACK): whether what a CLOSE kept on the physical file at <paramref name="host"/>, by any connector
     /// but <paramref name="name"/>, registered or retired (<see cref="TransactionCoordinator.Retire"/>), still holds the file and its Table 19 column
     /// (null when not known) is one <paramref name="refuses"/> picks.</summary>
-    public bool RunUnitHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses)
+    public bool RunUnitHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses) =>
+        AnotherConnectorHoldsAgainst(name, host, refuses, exceptRetired: null);
+
+    private bool AnotherConnectorHoldsAgainst(string name, string host, Func<ExistingSharingColumn?, bool> refuses, string? exceptRetired)
     {
         foreach (var (other, x) in registry.Connectors)
             if (!CobolNames.Same(other, name) && !x.Modes.IsOpen && x.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(x.HostPath, host)
                 && refuses(x.KeptColumn))
                 return true;
-        return registry.Transactions.RetiredHoldAgainst(host, refuses);
+        return registry.Transactions.RetiredHoldAgainst(host, refuses, exceptRetired);
     }
 
     /// <summary>The run unit's own transaction journal on a file of either organization refuses a writable OPEN, or with

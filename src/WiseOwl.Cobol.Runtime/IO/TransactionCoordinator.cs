@@ -71,13 +71,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>The retired half of the run unit's own hold on the physical file at <paramref name="host"/> (§2023:14.9.7.4 GR4; the
     /// registered half is <c>SharingPolicy.RunUnitHoldsAgainst</c>'s): whether a retired connector's kept handle still holds the file
-    /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks.</summary>
-    internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses)
+    /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks. What a connector named <paramref name="except"/> kept is passed over.</summary>
+    internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses, string? except = null)
     {
         foreach (var s in _retiredSequential)
-            if (s.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(s.HostPath, host) && refuses(s.KeptColumn)) return true;
-        foreach (var (_, kept) in _retired)
-            if (kept.HoldsTheFile && HostFile.PhysicalFileComparer.Equals(kept.HostPath, host) && refuses(kept.Column)) return true;
+            if (!CobolNames.Same(s.LockOwner, except) && s.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(s.HostPath, host) && refuses(s.KeptColumn)) return true;
+        foreach (var (name, kept) in _retired)
+            if (!CobolNames.Same(name, except) && kept.HoldsTheFile && HostFile.PhysicalFileComparer.Equals(kept.HostPath, host) && refuses(kept.Column)) return true;
         return false;
     }
 
