@@ -24,6 +24,7 @@ internal static class HostFileIdentity
     private const uint STATX_NLINK = 0x4;
     private const uint STATX_INO = 0x100;
     private const uint STATX_SIZE = 0x200;
+    private const uint STATX_BTIME = 0x800;
     private const int AT_STATX_FORCE_SYNC = 0x2000;   // a network file system asks its server; every other ignores it
     private const int StatxBytes = 256;          // sizeof(struct statx); the kernel fills the first 144
     private const int StatxMaskOffset = 0;       // stx_mask
@@ -31,6 +32,7 @@ internal static class HostFileIdentity
     private const int StatxModeOffset = 28;      // stx_mode: after mask, blksize, attributes, nlink, uid, gid
     private const int StatxInodeOffset = 32;     // stx_ino
     private const int StatxSizeOffset = 40;      // stx_size
+    private const int StatxBirthOffset = 80;     // stx_btime: seconds since 1970 (8), nanoseconds (4)
     private const int StatxDevMajorOffset = 136; // stx_dev_major, then stx_dev_minor
     private const int StatxDevMinorOffset = 140;
     private const int S_IFMT = 0xF000;
@@ -179,8 +181,11 @@ internal static class HostFileIdentity
         status is not null && (BitConverter.ToUInt32(status, StatxMaskOffset) & STATX_INO) != 0
             ? new PhysicalFileIdentity(
                 ((ulong)BitConverter.ToUInt32(status, StatxDevMajorOffset) << 32) | BitConverter.ToUInt32(status, StatxDevMinorOffset),
-                BitConverter.ToUInt64(status, StatxInodeOffset))
+                BitConverter.ToUInt64(status, StatxInodeOffset), BirthOf(status))
             : null;
+
+    private static long BirthOf(byte[] status) => (BitConverter.ToUInt32(status, StatxMaskOffset) & STATX_BTIME) == 0 ? 0
+        : DateTime.UnixEpoch.Ticks + (BitConverter.ToInt64(status, StatxBirthOffset) * TimeSpan.TicksPerSecond) + (BitConverter.ToUInt32(status, StatxBirthOffset + 8) / 100);
 
     // ── Windows: the volume serial number and the 128-bit file id ────────────────────────────────────────────────────────
     private const int FileStandardInfoClass = 1, FileIdInfoClass = 18;   // FILE_INFO_BY_HANDLE_CLASS
@@ -205,7 +210,7 @@ internal static class HostFileIdentity
         try
         {
             handle.DangerousAddRef(ref added);
-            return FromStatx(Statx((int)handle.DangerousGetHandle(), "", AT_EMPTY_PATH, STATX_INO));
+            return FromStatx(Statx((int)handle.DangerousGetHandle(), "", AT_EMPTY_PATH, STATX_INO | STATX_BTIME));
         }
         finally { if (added) handle.DangerousRelease(); }
     }
@@ -223,6 +228,6 @@ internal static class HostFileIdentity
             using var probe = Kernel32.CreateFile(name, 0, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
             return probe.IsInvalid ? null : WindowsIdentity(probe);
         }
-        return FromStatx(Statx(AT_FDCWD, path, 0, STATX_INO));
+        return FromStatx(Statx(AT_FDCWD, path, 0, STATX_INO | STATX_BTIME));
     }
 }
