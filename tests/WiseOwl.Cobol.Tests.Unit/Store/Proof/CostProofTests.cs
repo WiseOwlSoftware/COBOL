@@ -65,7 +65,7 @@ public sealed class CostProofTests
     }
 
     /// <summary>Changes in no order make a checkpoint write each changed leaf once, and a leaf that is in memory is not read for it.</summary>
-    [Fact(Skip = "Waits for the store to keep a tree in memory over a checkpoint: it reads pages again.")]
+    [Fact]
     public void Rewrites_at_random_of_a_file_in_memory_read_no_page()
     {
         var (phases, _) = CostProof.Measure(Records, mapped: true, FileSharing.NoOther, bytes: 1_000);
@@ -75,15 +75,18 @@ public sealed class CostProofTests
         Assert.Equal(0, phase.PageReads);
     }
 
-    /// <summary>A statement on a file that others may write to looks at the log once: in memory where the log is mapped, with one call where it is written, and a
-    /// change writes its record with one more.</summary>
-    [Theory(Skip = "Waits for the store to look at the log once: a READ makes two calls, in the mapped form too, and a change of the written form two before its own.")]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_statement_on_a_shared_file_looks_at_the_log_once(bool mapped)
+    /// <summary>A statement on a file that others may write to looks for their statements in memory, where the log is mapped: beside its locks it asks the host
+    /// nothing.</summary>
+    [Fact]
+    public void A_statement_on_a_shared_file_looks_at_the_mapped_log_without_the_host() => LooksAtTheLog(mapped: true, looks: 0);
+
+    /// <summary>Where the log is written, it looks with one call, and a change writes its record with one more.</summary>
+    [Fact(Skip = "Waits for the store to look at a written log with one call: it reads the segment's header and the record's place, which are apart.")]
+    public void A_statement_on_a_shared_file_looks_at_the_written_log_once() => LooksAtTheLog(mapped: false, looks: Records);
+
+    private static void LooksAtTheLog(bool mapped, int looks)
     {
         var phases = CostProof.Measure(Records, mapped, FileSharing.AllOther).Phases;
-        int looks = mapped ? 0 : Records;
         foreach (string phase in (string[])["read next again", "read at random"]) Assert.InRange(phases[phase].OfStatements, looks, looks + 40);
         foreach (string phase in (string[])["write in order", "rewrite at random"]) Assert.InRange(phases[phase].OfStatements, 2 * looks, 2 * looks + 80);
     }

@@ -78,9 +78,9 @@ internal sealed class CountingMedium(IPageMedium inner, bool mapped) : IPageMedi
         inner.Allocate(length);
     }
 
-    public ILogView? Map(long offset, int length, int from)
+    public ILogView? Map(long offset, int length, int? storedFrom)
     {
-        if (!mapped || inner.Map(offset, length, from) is not { } view) return null;
+        if (!mapped || inner.Map(offset, length, storedFrom) is not { } view) return null;
         _growths++;
         return new View(this, view);
     }
