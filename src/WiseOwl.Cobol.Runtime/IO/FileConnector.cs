@@ -1165,6 +1165,13 @@ internal abstract class FileConnector
     /// <summary>The OPEN has ended, successfully or not.</summary>
     private protected virtual void OpenEnded() { }
 
+    /// <summary>Whether the physical file is, or in this OPEN will be, held by the run unit's transaction against every other file connector (<see cref="FileChanges.HoldAlone"/>), so that the
+    /// connector's OPEN needs no file lock of its own on it.</summary>
+    private protected virtual bool TransactionHoldsTheFile(FileOpenMode mode, FilePresence presence) => false;
+
+    /// <summary>Take the file lock of the OPEN that the connector is open by, which the transaction's hold on the file stood for until now. False when another run unit's lock refuses it.</summary>
+    private protected bool TakeTheFileLockOfTheOpen() => TakeRunUnitFileLock(Modes.Mode, existedBeforeBody: false) is null;
+
     // ── Commit control ──
 
     /// <summary>Whether an active APPLY COMMIT clause names this connector (§2023:12.4.6.3.4; set by
@@ -1387,7 +1394,7 @@ internal abstract class FileConnector
             // COMMIT) is not probed either: that handle's own share mode would refuse the probe ('61' for the
             // connector's own re-OPEN) and the handle the re-OPEN takes writable asks the same
             // question, its UnauthorizedAccessException reaching the same '37' through the catch below.
-            if (presence is FilePresence.Present && mode is not FileOpenMode.Input && !HoldsKeptHandle
+            if (presence is FilePresence.Present && mode is not FileOpenMode.Input && !HoldsKeptHandle && !TransactionHoldsTheFile(mode, presence)
                 && !HostFile.PermitsWrite(HostPath))
                 return Status = FileStatusCode.PermissionDenied;   // '37' §2023:14.9.27.4 GR16 / §2023:9.1.13.6 item 6 a)
             // §2023:9.1.15, "The successful opening of a file establishes a file lock for the applicable sharing
@@ -1396,10 +1403,11 @@ internal abstract class FileConnector
             // because an OPEN that is going to be unsuccessful leaves the file unaffected (GR25) and OUTPUT's
             // body truncates it. A file that does not exist yet is locked after the body has
             // created it, below: nothing can hold what is not there.
-            if (presence is FilePresence.Present && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal)
+            bool isHeld = TransactionHoldsTheFile(mode, presence);   // alone, which is more than any file lock of Table 19
+            if (presence is FilePresence.Present && !isHeld && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal)
                 return Status = refusal;   // '61' §2023:9.1.13.9 GR1: a file lock the CLOSE kept stands as the CLOSE left it (GR25)
             s = OpenCore(mode, presence);
-            if (s[0] == '0' && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
+            if (s[0] == '0' && !isHeld && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
         }
         catch (UnauthorizedAccessException) { s = FileStatusCode.PermissionDenied; }
         // §2023:9.1.13.9 GR1: "A file sharing conflict condition exists because an OPEN statement is attempted on a

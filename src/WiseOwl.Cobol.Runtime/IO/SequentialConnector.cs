@@ -353,7 +353,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try
         {
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
-                alone: !CommitControlled && !HostFile.AdmitsAnotherWriter(HostShare));
+                alone: !CommitControlled && !HostFile.AdmitsAnotherWriter(HostShare), join: _lineSequential && !CommitControlled ? JoinTo(HostFile.FileOf(stream)) : null);
         }
         catch
         {
@@ -598,7 +598,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (LineDelimiterOnlyFrames) { EmitRecordLine(text, national); return; }
         if (text.Length > 0 || framed)
         {
-            if (_device == DeviceLine.Open) _writer!.Write('\r');   // GR25 e)/c): the same vertical position, from column 1
+            if (_device == DeviceLine.Open) _writer!.WriteOverprint();   // GR25 e)/c): the same vertical position, from column 1
             if (framed) EmitFrameHead(MediumLength(text, national), extents);
             EmitRecord(text, national, fill: IsRecordPrintStream);
             _device = DeviceLine.Open;   // presented, not yet travelled past
@@ -1286,7 +1286,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             return WriteAdvancingRecord(image, length, 1, before: false, page, national, extents);
         if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var recordHeld, advancesPage: false) is { } refused) return refused;
         using var held = recordHeld;
-        using var end = EndTheLineTheFileEndsIn();
+        if (IsCovered) EndTheLineOfTheView();
         // A LINE SEQUENTIAL record goes out as its characters alone: a line is plain text (§2023:12.4.5.10.3 GR2), so
         // `extents` has nowhere to live and is deliberately not consulted by either line arm below, the READ splits
         // the line by the take step (docs/conformance/3 D-FRA (x)).
@@ -1425,52 +1425,17 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// left open, or another connector's record has ended the line that this one did.</summary>
     private bool _lineEndedAhead;
 
-    /// <summary>The last line of an extended line sequential file is ended before a record follows it, the one this connector's OPEN found and, beside another writer, one that
-    /// another connector has left open since. §2023:9.1.7.2 makes the
-    /// characters after the last delimiter a record of the file (<i>"or the end of file if no line delimiter is present"</i>), and
-    /// §2023:14.9.51.4 GR18 the first record written its successor, so without the delimiter two records would become one. Written by
-    /// the first WRITE and not by the OPEN: an OPEN EXTEND and CLOSE leave the file as it was.</summary>
-    /// <returns>Beside another writer, the hold of the end of the file under which the question was asked: the caller keeps it until its record is written, so that no line is left
-    /// open there meanwhile.</returns>
-    private SharedAppendStream.EndHeld EndTheLineTheFileEndsIn()
+    /// <summary>What ends the last line of the file before what this connector's writer adds behind it (<see cref="LineJoin"/>). By the first record and not by the OPEN: an OPEN EXTEND and
+    /// CLOSE leave the file as it was.</summary>
+    private LineJoin JoinTo(FileStream file)
     {
-        if (IsCovered)
-        {
-            EndTheLineOfTheView();
-            return default;
-        }
-        if (!HostFile.AdmitsAnotherWriter(HostShare))
-        {
-            if (!_lineEndOwed) return default;
-            _writer!.Write(_lineEnd);
-            (_lineEndOwed, _lineEndWritten) = (false, true);
-            return default;
-        }
-        bool owed = _lineEndOwed;
-        if (!_lineSequential || !owed && !_writer!.IsEmpty) return default;
-        var end = ((SharedAppendStream)_writer!.BaseStream).HoldTheEnd();
-        try
-        {
-            if (!owed && EndIsMine) return end;
-            _lineEndOwed = false;
-            if (DeviceOnOpenLine) (_device, _lineEndedAhead) = (DeviceLine.Fresh, true);   // the record that followed the line this connector left open has ended it
-            if (!WithCountingStream(EndsInAnOpenLine)) return end;   // another connector's WRITE ended it since the OPEN
-            _writer.Write(_lineEnd);
-            _lineEndWritten = true;
-            _writer.Flush();
-            _lineEndWritten = false;
-            _lineEndedAhead = !owed;
-            return end;
-        }
-        catch
-        {
-            end.Dispose();
-            throw;
-        }
+        bool isOwed = _lineEndOwed;
+        _lineEndOwed = false;
+        return new(Encoding.Latin1.GetBytes(_lineEnd), file, !HostFile.AdmitsAnotherWriter(HostShare), isOwed, () => WithCountingStream(EndsInAnOpenLine));
     }
 
-    /// <summary>A CLOSE ends the line that this connector left open, unless the connector whose record followed it has ended it already (<see cref="EndTheLineTheFileEndsIn"/>): a line end
-    /// behind that record would be a line of its own.</summary>
+    /// <summary>A CLOSE ends the line that this connector left open, unless the connector whose record followed it has ended it already: a line end behind that record would be a line of its
+    /// own.</summary>
     private void EndTheOpenLine(RecordWriter writer)
     {
         if (IsCovered)
@@ -1479,19 +1444,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             if (!View.HasAdded || View.AddedLast) writer.Write(_lineEnd);
             return;
         }
-        if (!HostFile.AdmitsAnotherWriter(HostShare) || !writer.IsEmpty)   // what waits in the areas ends with the open line
-        {
-            writer.Write(_lineEnd);
-            return;
-        }
-        using var end = ((SharedAppendStream)writer.BaseStream).HoldTheEnd();
-        if (!EndIsMine) return;
-        writer.Write(_lineEnd);
-        writer.Flush();
+        writer.WriteAdvance(_lineEnd);
     }
-
-    /// <summary>Whether the file ends where this connector's last release ended, so that the line it left open is the file's last.</summary>
-    private bool EndIsMine => HostFile.FileOf(_writer!.BaseStream) is { } file && (!file.CanSeek || file.Length == file.Position);
 
     /// <summary>Whether the last byte of <paramref name="file"/> is part of a line: neither a delimiter's nor, on a file with print
     /// controls, the form feed an ADVANCING PAGE left the device after.</summary>
@@ -1579,7 +1533,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         if (AdmitWrite(ref image, ref length, ref national, ref extents, out int len, out var recordHeld, advancesPage: lines < 0 && page is not null) is { } refused) return refused;
         using var held = recordHeld;
-        using var end = EndTheLineTheFileEndsIn();
+        if (IsCovered) EndTheLineOfTheView();
         _printControl = true;
         // The record's form on the medium, by the stream's shape (docs/conformance DOC-A.1-146 (c′)).
         // A RECORD SEQUENTIAL print stream (IsRecordPrintStream) is a binary sequential file whose records keep their
@@ -1705,7 +1659,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (lines > 0) AdvanceLines(lines);
         else if (_device == DeviceLine.Open)   // lines == 0: a negative amount (PAGE) never reaches here
         {
-            _writer!.Write('\r');
+            _writer!.WriteOverprint();
             _device = DeviceLine.Returned;   // the next presentation stands at column 1 already (see Present)
         }
     }
@@ -1715,7 +1669,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private void AdvanceLines(int lines)
     {
         if (LineDelimiterOnlyFrames) return;   // the travel has no image on this medium (see Advance)
-        for (int i = _lineEndedAhead ? 1 : 0; i < lines; i++) _writer!.Write(_lineEnd);
+        for (int i = _lineEndedAhead ? 1 : 0; i < lines; i++) _writer!.WriteAdvance(_lineEnd);
         if (lines > 0) _lineEndedAhead = false;
         if (lines > 0) _device = DeviceLine.Fresh;   // the travel ended the line the device stood on
     }

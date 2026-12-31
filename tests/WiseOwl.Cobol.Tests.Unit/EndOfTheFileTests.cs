@@ -156,6 +156,56 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         }
     });
 
+    /// <summary>A record that follows another connector's open line stands on a line of its own (§2023:9.1.7.2), and an advance that would end a line which has been ended already adds
+    /// none.</summary>
+    [Fact]
+    public void A_record_that_follows_another_connectors_open_line_is_a_record_of_its_own() => OnAFile("", f =>
+    {
+        Unit u = Printer(f, 2023), v = Printer(f, 2023);
+        WriteAfter(u, "X1");
+        Ok(v.Write("V1"));
+        Assert.Equal("/X1/V1/", Content(f));
+        WriteAfter(u, "X2");
+        WriteAfter(v, "V2");
+        Assert.Equal("/X1/V1/X2/V2", Content(f));
+        WriteAfter(u, "X3", lines: 2);
+        Assert.Equal("/X1/V1/X2/V2//X3", Content(f));   // an advance of two lines from the open line: one empty line
+        WriteAfter(v, "V3");
+        Ok(u.Close());
+        Ok(v.Close());
+        Assert.Equal("/X1/V1/X2/V2//X3/V3/", Content(f));   // each open line is ended once
+    });
+
+    /// <summary>The records of a COBOL-85 program wait in its areas while another connector leaves a line open at the end of the file. They go out as records of their own.</summary>
+    [Fact]
+    public void Waiting_records_do_not_join_a_line_that_was_left_open_meanwhile() => OnAFile("", f =>
+    {
+        const string expected = "/X1/V1/V2/";
+        Unit u = Printer(f, 2023), v = Printer(f, 85);
+        Ok(v.Write("V1"));
+        WriteAfter(u, "X1");
+        Ok(v.Write("V2"));
+        v.Reg.ReleaseWaitingRecords();
+        Assert.Equal(expected, Content(f));
+        Ok(u.Close());
+        Assert.Equal(expected, Content(f));
+        Ok(v.Close());
+        Assert.Equal(expected, Content(f));
+    });
+
+    private static void WriteAfter(Unit u, string record, int lines = 1)
+    {
+        u.Reg.WriteAdvancing(Unit.N, record, lines, before: false, page: null);
+        Ok(u.Reg.Status(Unit.N));
+    }
+
+    private static Unit Printer(string f, int edition)
+    {
+        var unit = new Unit(f, covered: false, line: true, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
+        Ok(unit.Open(FileOpenMode.Extend));
+        return unit;
+    }
+
     /// <summary>A file system that gives no byte lock. Where the host appends by itself every record of both programs is in the file, each once and whole. Where it does not (Windows)
     /// nothing keeps two writers apart: the WRITE is unsuccessful with the permanent error (§2023:9.1.13.6 GR1) and leaves nothing; it never writes unprotected and answers '00'.</summary>
     [Theory]
@@ -309,7 +359,12 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
             File.WriteAllText(f, "");
             var medium = new FaultHostMedium(FaultHostMedium.Fault.Refuse, target);
             var u = new Unit(f, covered: false, medium, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
-            Ok(u.Open(FileOpenMode.Extend));
+            u.Reg.OpenStatic(Unit.N, FileOpenMode.Extend);
+            if (u.Reg.Status(Unit.N) != "00")
+            {
+                Assert.True(medium.Fired);
+                continue;
+            }
             int written = 0, told = 0;
             for (int i = 0; i < (edition == 85 ? 40_000 : 5); i++)
                 if (u.Write("X1") == "00") written++; else told++;
@@ -473,7 +528,7 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
     {
         if (!OperatingSystem.IsWindows()) return;
         var u = new Unit(f, covered: false, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
-        using var locked = new AnotherProgramsLock(f, exclusive: true);
+        using var locked = new AnotherProgramsLock(f, exclusive: edition == 85);   // an exclusive one refuses the OPEN of the other
         Ok(u.Open(FileOpenMode.Extend));
         int longest = 0;
         SidecarLockFiles.PauseObserver.Value = retry =>

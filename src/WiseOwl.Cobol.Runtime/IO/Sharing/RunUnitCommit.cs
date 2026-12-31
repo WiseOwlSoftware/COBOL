@@ -60,8 +60,9 @@ internal abstract class CommitPart(string hostPath)
 /// <param name="medium">The run unit's host medium.</param>
 /// <param name="changes">The changes.</param>
 /// <param name="handle">A handle of the run unit on the file that reads and writes; null when it has none. It stays its connector's.</param>
+/// <param name="promoteNewContent">Makes the new content of a relative or indexed file ready to be read by another program, and gives a handle of the run unit on it that writes, or null.</param>
 /// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
-internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Action releaseHandles) : CommitPart(changes.HostPath)
+internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Func<FileStream?> promoteNewContent, Action releaseHandles) : CommitPart(changes.HostPath)
 {
     private PlainFileCommit? _measured;
     private bool _isApplied, _wasRefused;
@@ -75,7 +76,8 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     {
         var what = Log.Changes;
         if (what.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
-        if (what.Removed is null)
+        if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
+        else if (what.Removed is null)
         {
             var file = Open(writesAgain: false);
             try
@@ -112,16 +114,19 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         if (!_isApplied) Apply();
         if (!Log.Changes.IsFinished) Log.Finish();
         // A later change may give a rewritten record its old bytes again: a log that came back without its end would then rewrite it once more.
-        if (hasDecideFile || Log.Changes.HasRewrites) Log.Sync();
+        // And the new content that follows it, once it is in the file, is removed.
+        if (hasDecideFile || Log.Changes.HasRewrites || changes.NewContentPath is not null) Log.Sync();
         IsFinished = true;
     }
 
     /// <inheritdoc/>
     internal override void RollBack(bool isPrepared)
     {
+        changes.LetGo();
         if (Log.Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
         if (!Log.Changes.IsFinished) Log.Finish();
         if (isPrepared) Log.Sync();
+        changes.RemoveNewContent(medium);
         IsFinished = true;
     }
 
@@ -132,6 +137,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
             changes.LetGo();
             RemoveTheFile(medium, HostPath, removed.Identity);
         }
+        else if (changes.NewContentPath is { } newContent) NewContentCommit.Apply(medium, newContent, changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite));
         else
         {
             var file = _measured ?? Open(writesAgain: _wasRefused);

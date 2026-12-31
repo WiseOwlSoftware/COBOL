@@ -118,7 +118,8 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     {
         string path = Path.GetFullPath(covered.HostPath);
         var transaction = registry.Transactions.Changes;
-        if (transaction.Of(path) is { Changes.Removed: not null }) return FileStatusCode.OptionalFileNotFound;   // '05' GR14
+        var standing = transaction.Of(path);
+        if (standing is { Changes.Removed: not null }) return FileStatusCode.OptionalFileNotFound;   // '05' GR14
         KeptHandleGiveBack? givenBack = null;
         FileChanges? changes = null;
         try
@@ -127,7 +128,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
             {
                 if (OpenByAnotherConnector(covered)) return RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing);
                 givenBack = covered.GiveBackForRemoval();
-                if (!covered.HeldByAnotherAtDelete()) return RetryAttempt.InRunUnit(FileStatusCode.Success);
+                if (standing is { Alone: not null } || !covered.HeldByAnotherAtDelete()) return RetryAttempt.InRunUnit(FileStatusCode.Success);
                 var held = DeleteFileHeld(covered);
                 (givenBack, var kept) = (null, givenBack);
                 kept?.Dispose();   // the RETRY wait finds what the CLOSE kept whole
@@ -144,15 +145,17 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
             changes = transaction.Begin(path, covered is KeyedConnector ? LoggedOrganization.Keyed : LoggedOrganization.Plain, identity);
             givenBack?.SuspendFileLock();   // a column published through a handle on the file is another handle on it
             changes.HoldAlone(registry.Medium);
+            string? newContent = changes.NewContentPath;
             changes.Log.Removed(identity);
             givenBack?.Removed();
+            if (newContent is not null) FileChanges.RemoveNewContent(registry.Medium, newContent);
             return FileStatusCode.Success;
         }
         catch (UnauthorizedAccessException) { return FileStatusCode.PermissionDenied; }   // '37' GR16
         catch (IOException ex) { return HostFaultStatus.DeleteFileStatus(ex); }          // '37' GR17 / '30'
         finally
         {
-            if (changes is { Changes.Removed: null }) changes.LetGo();
+            if (changes is { ExcludesOthers: false }) changes.LetGo();
             givenBack?.Dispose();
         }
     }

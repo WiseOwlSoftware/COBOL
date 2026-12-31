@@ -30,16 +30,14 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
     StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
 {
-    /// <summary>The ROLLBACK of a capture restored the physical file this state was kept on from its before file:
-    /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
-    /// (<see cref="KeyedStore.AdoptRestored"/>) through <paramref name="through"/>, the handle the journal restored it through:
-    /// the kept one, or (a DELETE FILE gave that back to remove the file) one opened for the restore.</summary>
-    internal StoreStatus AdoptRestored(FileStream through, IHostMedium host) =>
-        Store.AdoptRestored(through.SafeFileHandle, ReferenceEquals(Handle?.Stream, through) ? Handle!.Regions : null, HostPath,
-            Restoring, HoldingsOrder, host);
+    /// <summary>The path at which <see cref="Table"/> knows <see cref="Store"/>: the physical file's, or that of the new content which the transaction gives it (<see cref="FileChanges.NewContentPath"/>).</summary>
+    internal required string StorePath { get; init; }
 
-    /// <summary>The kept handle's stream when it is writable: the handle a capture's ROLLBACK restores the file through.</summary>
-    internal FileStream? WritableStream => Handle?.Stream is { CanWrite: true } stream ? stream : null;
+    /// <summary>The kept handle on the new content, when it writes.</summary>
+    internal FileStream? NewContentHandle => Handle is { IsNewContent: true, Stream.CanWrite: true } own ? own.Stream : null;
+
+    /// <summary>Make what the statements wrote to the new content its committed state, as a CLOSE does (<see cref="PagedFile.Close"/>).</summary>
+    internal StoreStatus PromoteNewContent() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.File?.Close() ?? StoreStatus.Ok);
 
     /// <summary>Whether <paramref name="hostPath"/> names the physical file this state was kept on, now: the same
     /// path (<see cref="HostFile.PhysicalFileComparer"/>) and, where the host can tell, the same file
@@ -116,7 +114,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
         finally
         {
             try { FileLock.Release(); }
-            finally { Table?.Detach(HostPath, Store); }
+            finally { Table?.Detach(StorePath, Store); }
         }
     }
 }

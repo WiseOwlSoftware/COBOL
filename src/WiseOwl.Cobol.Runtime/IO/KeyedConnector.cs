@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// Random/Extend and Dynamic/Extend WRITE cells blank), not divert into the sequential-release branch and
 /// succeed.
 /// </summary>
-internal abstract class KeyedConnector : FileConnector
+internal abstract partial class KeyedConnector : FileConnector
 {
     protected KeyedConnector(string hostPath, int recordWidth, FileAccessMode access, int varyMin, int varyMax)
         : base(hostPath, recordWidth, varyMin, varyMax) => Access = access;
@@ -75,7 +75,7 @@ internal abstract class KeyedConnector : FileConnector
     /// (<see cref="StoreFormat.Damaged"/>) is the store's own format, damaged: not a conflict, so the OPEN goes on to
     /// the adoption rule, which answers §2023:9.1.13.6 GR1's '30'.</para></remarks>
     protected override bool FixedAttributeConflict() =>
-        StoreFormatAt(HostPath, out var recorded) switch
+        StoreFormatAt(PathToTake, out var recorded) switch
         {
             StoreFormat.Empty or StoreFormat.Damaged => false,
             StoreFormat.Described => recorded!.Conflicts(DeclaredAttributes, KeyCheck),
@@ -105,7 +105,7 @@ internal abstract class KeyedConnector : FileConnector
     /// <inheritdoc/>
     /// <remarks>The stream of the store handle <see cref="TakeFileLock"/> took: null before the OPEN body takes it, for an
     /// OPTIONAL file that is not present (there is no physical file to lock), and after the CLOSE.</remarks>
-    internal sealed override FileStream? FileLock => _storeHandle?.Stream;
+    internal sealed override FileStream? FileLock => _storeHandle is { IsNewContent: true } ? Changes?.Alone : _storeHandle?.Stream;
 
     /// <inheritdoc/>
     /// <remarks>The engine reads the FILE before it writes it, so every writable mode reads, <c>OPEN EXTEND</c>
@@ -164,14 +164,14 @@ internal abstract class KeyedConnector : FileConnector
         // connector's fields change. Never for a creation: an OPEN that creates the file takes a handle of its own and makes the
         // new store through it beside the kept one (Recreate), so that a creation which is refused leaves the kept state as the
         // CLOSE left it (§2023:14.9.27.4 GR25).
-        if (taking is FileTaking.Existing && _kept is { Handle: { } kept, Adopted: false } && kept.Share == HostShare && kept.Stream.CanWrite == (access != FileAccess.Read))
+        if (taking is FileTaking.Existing && _kept is { Handle: { } kept, Adopted: false } && kept.Share == ShareToTake && kept.Stream.CanWrite == (access != FileAccess.Read))
         {
             _kept = _kept with { Adopted = true };
             _storeHandle = kept;
         }
         // Taken once: the store's pages are read and written positionally through it (never through the stream's buffer), and it is the handle the store mutex and this connector's record locks are held by. Its share mode says whether
         // every statement is serialized against other run units' (StoreHandle.Coherent).
-        else _storeHandle = StoreHandle.Take(HostPath, HostModeOf(taking), access, HostShare);
+        else _storeHandle = StoreHandle.Take(PathToTake, HostModeOf(taking), access, ShareToTake, isNewContent: Changes?.NewContentPath is not null);
     }
 
     /// <summary>Give the file lock back: §2023:9.1.15, <i>"The file lock is removed by an explicit or implicit CLOSE
@@ -275,10 +275,14 @@ internal abstract class KeyedConnector : FileConnector
                 if (SettleDeadOwnersOfTheOpen() is { } unsettled) return unsettled;   // §2023:9.1.18.5, before any record is read
                 break;
             case FileOpenMode.Output:
-                // §2023:14.9.27.4 GR18: OUTPUT creates the physical file: a new, empty store. Under commit control an
-                // existing file is captured first (through this OPEN's own handle) and an absent one's creation journaled
-                // before the handle creates it.
-                var refusedOutput = exists
+                // §2023:14.9.27.4 GR18: OUTPUT creates the physical file: a new, empty store. Under commit control the
+                // store is made beside the file, which gets its content at the COMMIT (BeginNewContent).
+                if (CommitControlled && Changes?.NewContentPath is null)
+                {
+                    if ((BeginNewContent() ?? Lock(FileTaking.Creating) ?? Attach(create: true)) is { } refusedNew) return refusedNew;
+                    break;
+                }
+                var refusedOutput = exists || Changes?.NewContentPath is not null
                     ? Lock(FileTaking.Replacing) ?? Attach(create: true)
                     : Lock(presence is FilePresence.Absent ? FileTaking.Creating : FileTaking.Unprobed) ?? Attach(create: true);
                 if (refusedOutput is not null) return refusedOutput;
@@ -290,6 +294,7 @@ internal abstract class KeyedConnector : FileConnector
                     if (!IsOptional) return FileStatusCode.FileNotFound;
                     // Created as if OPEN OUTPUT + CLOSE (§2023:14.9.27.4 GR17): the file the lock just created has no bytes,
                     // and the adoption of a file of no bytes through a writable handle creates the empty store.
+                    if (CommitControlled && BeginNewContent() is { } unmade) return unmade;
                     if (Lock(FileTaking.Creating) is { } refusedCreated) return refusedCreated;
                     // The file the kept state belonged to is not there (it was removed or renamed away outside the run unit): the
                     // file this OPEN created is a different one, and nothing of the kept store describes it. The OPEN handed the
@@ -453,7 +458,7 @@ internal abstract class KeyedConnector : FileConnector
         bool retaken = false;
         try
         {
-            _storeHandle = StoreHandle.Take(HostPath, FileMode.Open, gone.Access, gone.Share);   // the connector's until it is handed back
+            _storeHandle = StoreHandle.Take(gone.Path, FileMode.Open, gone.Access, gone.Share, gone.IsNewContent);   // the connector's until it is handed back
             // The handle is retaken whether or not the medium lets the store be adopted again: the giving
             // back detached the store's last handle, so Attach reads its pages anew, and a medium that refuses that read
             // (§2023:9.1.13.6 GR1) fails the Attach before it carries the holdings across. What the CLOSE kept is a handle's
@@ -612,7 +617,7 @@ internal abstract class KeyedConnector : FileConnector
         // A failed re-OPEN after a CLOSE under commit control leaves the attachment the CLOSE kept as it was (§2023:14.9.27.4
         // GR25, "the file is not affected"): it is still the kept one's, until the COMMIT or ROLLBACK.
         if (_kept is not null) return status;
-        SharedStores?.Detach(HostPath, store);
+        SharedStores?.Detach(StorePath, store);
         _attached = false;
         ForgetStore();
         return status;
@@ -705,8 +710,8 @@ internal abstract class KeyedConnector : FileConnector
             {
                 var kept = _storeHandle!;
                 _kept = new KeptFile(kept, Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), kept.Regions, HostPath,
-                    HostFile.IdentityOf(kept.Handle), Physical, LockOwner, AttachedStore, SharedStores, Restoring, HoldingsOrder)
-                    { OpenColumn = KeptOpenColumn };
+                    FileLock is { } onTheFile ? HostFile.IdentityOf(onTheFile.SafeFileHandle) : null, Physical, LockOwner, AttachedStore, SharedStores, Restoring, HoldingsOrder)
+                    { OpenColumn = KeptOpenColumn, StorePath = StorePath };
                 _storeHandle = null;
             }
             else
@@ -926,7 +931,7 @@ internal abstract class KeyedConnector : FileConnector
     /// key values the change frees.</summary>
     private protected KeyedStore.TransactionWork? TransactionFor(byte[] identity, byte[]? beforeImage,
         Func<IReadOnlyList<byte[]>>? freed = null) =>
-        CommitControlled && _storeHandle?.Regions is { Writable: true } regions
+        CommitControlled && _storeHandle is { IsNewContent: false, Regions: { Writable: true } regions }
             ? new KeyedStore.TransactionWork(regions, identity, beforeImage, freed?.Invoke() ?? [])
             : null;
 

@@ -82,13 +82,14 @@ internal readonly struct GovernedStatement : IDisposable
         // can make it unsuccessful, exactly as the three mutating verbs do it.
         ReleasePriorRecordLocks();
         bool setsLock = _share.ReadSetsRecordLock(phrase) && LocksEffective;
+        ignoringLock |= !c.SharingFacilityInEffect;   // COBOL-85 has no record locks: its READ (§1985:VII.4.4) knows no condition that another program's lock could cause
         var sequential = c as SequentialConnector;
         while (true)
         {
             // The pre-read legs. ADVANCING ON LOCK takes neither peek nor conflict check: GR22 rules the
             // conflict condition out and its skip-scan below is post-read on every organization. Nor does a READ on a
             // connector whose permanent error is in effect (NoLockQuestion).
-            string peek = advancingOnLock || NoLockQuestion(setsLock) ? "" : read.PeekRecordId(c);
+            string peek = advancingOnLock || NoLockQuestion(setsLock, ignoringLock) ? "" : read.PeekRecordId(c);
             // A record that is not there has no lock to ask for or about; one that comes before the retrieval is not made available, and the statement asks again.
             if (sequential is not null)
             {
@@ -403,10 +404,11 @@ internal readonly struct GovernedStatement : IDisposable
     /// (<see cref="FileConnector.PermanentErrorReplay"/>). The READ peeks ask it here; the
     /// REWRITE and DELETE bodies reach it through <see cref="MutationTarget"/>, so the permanent-error half of the rule is
     /// written once, in <see cref="PermanentErrorOutranksLocks"/>.
+    /// <para>Nor does a READ that ignores locks (<paramref name="ignoresLocks"/>): it makes the record available even if it is locked (§2023:14.9.30.4 GR12).</para>
     /// <para>A READ that sets a lock (<paramref name="readSetsLock"/>) asks the question even of a file that holds none: its
     /// grant is itself a conflict test, taken before the retrieval (<see cref="GrantReadLockBeforeRetrieval"/>),
     /// and another run unit can lock the record after "no record is locked" was answered.</para></summary>
-    private bool NoLockQuestion(bool readSetsLock) => PermanentErrorOutranksLocks || (!readSetsLock && NoRecordIsLocked);
+    private bool NoLockQuestion(bool readSetsLock, bool ignoresLocks) => PermanentErrorOutranksLocks || (!readSetsLock && (ignoresLocks || NoRecordIsLocked));
 
     /// <summary>The one writing of "A PERMANENT ERROR IN EFFECT ASKS NO §2023:9.1.16 LOCK QUESTION": the
     /// condition <i>"remains in effect for all subsequent input-output operations on the file"</i> (§2023:9.1.13.1) and

@@ -495,6 +495,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
                     if (op != "open f.dat") return;
                     attempts++;
                     File.WriteAllText(f, "B1", Encoding.Latin1);
+                    Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));
                 },
             };
             var a = new Unit(f, covered: true, medium, optional: true);

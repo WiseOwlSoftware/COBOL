@@ -239,6 +239,31 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private static bool OnPhysicalFile(string hostPath, string physical) =>
         hostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(hostPath), physical);
 
+    /// <summary>The keyed connectors under commit control that are open on the new content of the physical file at <paramref name="path"/>.</summary>
+    private IEnumerable<KeyedConnector> OnNewContentOf(string path) =>
+        registry.Connectors.Values.OfType<KeyedConnector>().Where(k => k.IsOnNewContent && OnPhysicalFile(k.HostPath, path));
+
+    /// <summary>Make the new content of the physical file at <paramref name="path"/> what a program that opens it finds, and give a handle on it that writes, open or kept by a CLOSE; null when
+    /// every one only reads: the CLOSE of the last that wrote did it.</summary>
+    private FileStream? PromoteNewContent(string path)
+    {
+        foreach (var k in OnNewContentOf(path))
+            if (k.PromoteNewContent() is { } handle) return handle;
+        foreach (var (_, kept) in _retired)
+            if (kept.NewContentHandle is { } handle && OnPhysicalFile(kept.HostPath, path))
+                return kept.PromoteNewContent() == StoreStatus.Ok ? handle : throw new IOException($"the medium refused the new content of '{path}'");
+        return null;
+    }
+
+    /// <summary>The COMMIT has brought the new content into the physical file: the connectors that are open go on in the file, and the new content is removed.</summary>
+    private void GoOnInTheFile(FileChanges changes)
+    {
+        changes.LetGo();
+        foreach (var k in OnNewContentOf(changes.HostPath).ToArray()) k.MoveIntoTheFile();
+        ReleaseKeptOn(changes.HostPath);
+        changes.RemoveNewContent(Medium);
+    }
+
     /// <summary>Give back what every CLOSE under commit control kept of the physical file at <paramref name="path"/>, which is to be removed.</summary>
     private void ReleaseKeptOn(string path)
     {
@@ -306,7 +331,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         {
             if (IsUnfinished(changes.HostPath)) continue;
             string path = changes.HostPath;
-            var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }), () => ReleaseKeptOn(path));
+            var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }),
+                () => PromoteNewContent(path), () => ReleaseKeptOn(path));
             files.Add(new(CoveredNameOf(path) ?? "", (changes, 0), changes, part));
         }
         foreach (var holder in TransactionHolders())
@@ -351,6 +377,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (!part.IsFinished) continue;
             if (Changes.Of(part.HostPath) is { } changes)
             {
+                if (changes.NewContentPath is not null) GoOnInTheFile(changes);
                 foreach (var s in CoveredOn(part.HostPath)) s.AfterCommit();
                 Changes.End(changes, isInUse: IsOpen(part.HostPath));
             }
@@ -490,7 +517,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         {
             if (file.Logged is not { } changes) continue;
             CloseOpenedSince(changes.HostPath);   // what the CLOSE writes, a print file's last line end, goes with the changes
-            if (changes.Changes.Created is not null) ReleaseKeptOn(changes.HostPath);
+            if (changes.Changes.Created is not null || changes.NewContentPath is not null) ReleaseKeptOn(changes.HostPath);
         }
         RunUnitCommit.RollBack([.. files.Select(f => f.Part)], isPrepared: _undecided.Count > 0);
         foreach (var file in files)
