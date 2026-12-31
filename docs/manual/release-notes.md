@@ -7,6 +7,60 @@ sidebar:
 
 Each release adds a section to this page, newest first, headed with the version and its date.
 
+## 1.0.0-preview.3 (2026-12-31)
+
+### Changed
+
+- Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other
+  programs unless it says otherwise, so this is where it shows most: a test program that writes and reads back a large file takes 2.6
+  seconds on Windows, where it took 23, and 1.8 seconds on Linux, where it took 16. Compile your programs again to get it.
+- A program compiled with an earlier preview is refused a sequential file while a program compiled with this version has it open for
+  sharing. The [files page](../user-guide/files/) has the I-O statuses. Compile the programs that share a file with one version.
+- The first WRITE of a transaction (APPLY COMMIT) can now get the I-O status '51', when a COBOL-85 program has records for the same file in
+  its buffer. Give that WRITE a RETRY phrase, or repeat it: at its next WRITE the COBOL-85 program sends its buffer, and the transaction
+  can begin.
+- When another program has locked a whole shared file, and the lock file beside it cannot be made either, a WRITE tries for about half a
+  second and then gives the I-O status '30'. Records that were already written with '00' are still sent.
+- At COBOL-2023, a TURN directive or a USE statement that names an exception of the VALIDATE statement (EC-VALIDATE and the names below
+  it) draws the warning for an obsolete element, COBOL0903.
+- An error in an exception-name of a USE statement is reported at the name, not at the heading of the section.
+- The message for an internal compiler error says where to report it.
+- The icon of the packages is the final one.
+
+### Fixed
+
+- Records were lost in two cases when programs share a sequential file, though the program had been told I-O status '00'. Both earlier
+  previews have both faults. If your programs share files, install this version and compile them again.
+  - Two COBOL-85 programs that added records to one file and closed it at the same moment could write at the same place.
+  - A record of a COBOL-85 program was removed when another program, with the file under APPLY COMMIT (COBOL-2023), executed ROLLBACK.
+- A program no longer waits without end for a file that another kind of program, such as a backup, has locked as a whole.
+- A program that may write a shared file but may not make files in its directory no longer adds an empty line to a line sequential file,
+  or leaves binary zeros beside a transaction that rolls back.
+- On Windows, no `.wolk-gone-` directory stays behind beside a shared file.
+- `OPEN EXTEND` of a file that another program is adding records to no longer answers '39' when it meets a record that is only half
+  written.
+- `INITIALIZE ... ALL TO VALUE` and `INITIALIZE ... FUNCTION-POINTER TO VALUE` set a function-pointer to NULL, as they do every other
+  pointer. They left its old address.
+- `SET pointer TO ENTRY identifier` refuses an item that cannot hold a program-name, COBOL0869. It accepted numeric, floating-point and
+  pointer items.
+- A function-pointer whose TO phrase names an undeclared function, and FUNCTION LENGTH of a group with a refused table, draw one message
+  and not two.
+
+### Removed
+
+- The diagnostics numbered 1503 and 1505. No program drew the first, and the second only followed another error.
+
+### Known limitations
+
+- A ROLLBACK can still remove records of another program when that program cannot use the same lock file: it opened the file through a hard
+  link in another directory, or it may not make files in the file's directory. Let all programs that share a file under APPLY COMMIT open
+  it by the same name, with the right to write in its directory.
+- A COBOL-85 program that writes a record to a shared file and then computes for a long time keeps another program's transaction out until
+  its next WRITE, its CLOSE or its end. RETRY FOREVER waits for as long.
+- On Windows, a CLOSE can give the I-O status '30' when another program, such as a backup, keeps the whole file locked for longer than
+  about a second. The records in the buffer are then not in the file.
+- File sharing has not been tried on macOS or on a network file system.
+
 ## 1.0.0-preview.2 (2026-12-29)
 
 ### Added

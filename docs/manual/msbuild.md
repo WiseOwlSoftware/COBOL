@@ -16,7 +16,7 @@ You need the .NET 11 SDK, on Windows or Linux.
 Save this as `hello.cobproj` in a folder of its own:
 
 ```xml
-<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.2">
+<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.3">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
@@ -46,13 +46,13 @@ runtime library are used at the same version. To state it once for many projects
 `global.json`:
 
 ```json title="global.json"
-{ "msbuild-sdks": { "WiseOwl.COBOL.Sdk": "1.0.0-preview.2" } }
+{ "msbuild-sdks": { "WiseOwl.COBOL.Sdk": "1.0.0-preview.3" } }
 ```
 
 The package `WiseOwl.COBOL.Templates` makes such projects:
 
 ```bash
-dotnet new install WiseOwl.COBOL.Templates@1.0.0-preview.2
+dotnet new install WiseOwl.COBOL.Templates@1.0.0-preview.3
 dotnet new cobol-console -o hello
 dotnet new cobol-library -o taxes
 ```
@@ -87,7 +87,7 @@ shop/
 `addtax/addtax.cobproj`:
 
 ```xml
-<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.2">
+<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.3">
 </Project>
 ```
 
@@ -110,7 +110,7 @@ shop/
 `invoice/invoice.cobproj`:
 
 ```xml
-<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.2">
+<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.3">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
