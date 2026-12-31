@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.Interop;
@@ -77,7 +76,7 @@ internal static class HostSpace
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static MappedWrites OnWindows(SafeFileHandle file)
     {
-        if (NtDll.NtQueryVolumeDevice(file, out _, out var device, Unsafe.SizeOf<NtDll.FsDeviceInformation>(), NtDll.FileFsDeviceInformation) != 0
+        if (NtDll.NtQueryVolumeInformationFile(file, out _, out NtDll.FsDeviceInformation device, NtDll.FsDeviceInformationBytes, NtDll.FileFsDeviceInformation) != 0
             || (device.Characteristics & (FILE_REMOVABLE_MEDIA | FILE_REMOTE_DEVICE)) != 0)
             return MappedWrites.Unsafe;
         // A compressed or sparse file has no room taken for bytes that were only allocated.

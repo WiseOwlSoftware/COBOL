@@ -160,13 +160,14 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// <paramref name="mode"/>) (§2023:14.7.9.3 GR3: a RETRY waits only for a holder outside the
     /// run unit, the one kind that can release while the statement runs; DOC-A.1-109)? Through what a CLOSE under commit
     /// control kept, whose Table 19 column refuses the request (<see cref="RunUnitHoldsAgainst"/>), or through its own
-    /// transaction on a sequential file (<see cref="OwnTransactionRefuses"/>), which only a writable OPEN meets: an OPEN
-    /// INPUT runs no entry step.</summary>
+    /// transaction on the file (<see cref="OwnTransactionRefuses"/>), which only a writable OPEN meets, unless the
+    /// transaction removes the file.</summary>
     public bool RunUnitRefusesOpen(string name, FileConnector c, FileSharing sharing, FileOpenMode mode)
     {
         var row = Table19.Row(sharing, mode);
         return RunUnitHoldsAgainst(name, c.HostPath, column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen)
-            || mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output);
+            || (mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output))
+            || (!c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { ExcludesOthers: true });   // held until the COMMIT (FileChanges.HoldAlone)
     }
 
     /// <summary>The run unit's own hold on a PHYSICAL file (§2023:14.9.7.4 GR4: a file lock a CLOSE under commit control kept stands
@@ -187,5 +188,5 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// that replaced the file refuses every writable OPEN, and any live one an exclusive request); a covered
     /// connector's own transaction is the one it changes the file in.</summary>
     public bool OwnTransactionRefuses(FileConnector c, bool exclusive) =>
-        !c.CommitControlled && registry.Transactions.Journals.Of(c.HostPath) is { } own && (exclusive || own.Replaced);
+        !c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { } own && (exclusive || own.Changes.Replaced is not null);
 }

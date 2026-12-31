@@ -66,7 +66,7 @@ public abstract class KeyedStorePerformanceWitnessTests
     /// <summary>What an OPEN of a relative file reads of the log for its slots at most: the 8 MiB after which a checkpoint is due, 64 KiB at a time.</summary>
     private protected const int SlotLogReads = 128;
 
-    /// <summary>The pages of a checkpoint beside the changed ones: the meta, the lists and the head facts.</summary>
+    /// <summary>The pages of a checkpoint beside the changed ones: the meta and the lists.</summary>
     private protected const int CheckpointPages = 8;
 
     /// <summary>One physical file: its host path (the connectors' handles and locks), its pages, its shape, the order its

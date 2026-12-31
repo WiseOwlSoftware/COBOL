@@ -176,7 +176,7 @@ public sealed class SharedExtendWriteDriftTests
     [Fact]
     public async Task WritesThroughSeveralHandlesLandBehindEachOther()
     {
-        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // a host with no byte locks keeps the writers apart by the entry mutex alone
+        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // where the host puts each write at the end, EndOfTheFileTests has the case
         const int Writers = 4, Times = 3000;
         string host = FileHarness.Tmp("at-the-end");
         try
@@ -241,11 +241,11 @@ public sealed class SharedExtendWriteDriftTests
             // the mint reads through `SharedPhysical`.
             c.AssociatePhysical(shared, "F", locksRecords: true);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            Assert.Equal("", c.LastWrittenRecordId);
+            Assert.Equal("1", c.NextRecordId());
             Assert.Equal(FileStatusCode.Success, c.WriteAdvancing("AAAA", 1, before: false, page: null));
-            Assert.Equal("1", c.LastWrittenRecordId);
+            Assert.Equal("2", c.NextRecordId());
             Assert.Equal(FileStatusCode.Success, c.WriteAdvancing("BBBB", 1, before: false, page: null));
-            Assert.Equal("2", c.LastWrittenRecordId);
+            Assert.Equal("3", c.NextRecordId());
             Assert.Equal(2, shared.ReleasedOrdinal);
             c.Close();
         }

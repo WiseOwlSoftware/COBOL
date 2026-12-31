@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -19,19 +20,22 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// state it governs: the endpoint is made with the handle and disposed before it, every byte it holds unlocked while the
 /// handle is still open, since a byte left to the close outlives it wherever another copy of the handle lives.</para>
 /// </summary>
-internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share)
+internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share, string Path)
 {
+    /// <summary>The store is the new content that the run unit's transaction gives the physical file (<see cref="FileChanges.NewContentPath"/>), which nobody outside the run unit opens.</summary>
+    internal bool IsNewContent { get; private init; }
+
     /// <summary>Take a handle on <paramref name="hostPath"/> in host mode <paramref name="mode"/> with <paramref name="access"/> and
     /// <paramref name="share"/> (<see cref="HostFile.OpenConnectorStore"/>), and its region endpoint, writable as far as the host
     /// granted the handle write access (never re-derived from the open mode). Throws what the host open throws; a
     /// refused endpoint gives the handle back before the exception leaves.</summary>
-    internal static StoreHandle Take(string hostPath, FileMode mode, FileAccess access, FileShare share)
+    internal static StoreHandle Take(string hostPath, FileMode mode, FileAccess access, FileShare share, bool isNewContent = false)
     {
         var stream = HostFile.OpenConnectorStore(hostPath, mode, access, share);
         try
         {
             var handle = stream.SafeFileHandle;
-            return new StoreHandle(stream, handle, HostRegionLocks.Open(handle, hostPath, writable: stream.CanWrite), access, share);
+            return new StoreHandle(stream, handle, HostRegionLocks.Open(handle, hostPath, writable: stream.CanWrite), access, share, hostPath) { IsNewContent = isNewContent };
         }
         catch
         {
@@ -42,7 +46,7 @@ internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, Reg
 
     /// <summary>Whether what is done through this handle with the file as a whole, an OPEN, a CLOSE, a COMMIT, is done under the store mutex: every share mode that admits any other run unit's
     /// connector (<see cref="HostFile.AdmitsAnotherRunUnit"/>).</summary>
-    internal bool Coherent => HostFile.AdmitsAnotherRunUnit(Share);
+    internal bool Coherent => !IsNewContent && HostFile.AdmitsAnotherRunUnit(Share);
 
     /// <summary>Whether a statement through this handle runs under the store mutex and begins with what other run units wrote. One that may change the file does whenever another run unit can have it
     /// open (<see cref="Coherent"/>): the INPUT reader §2023:9.1.15 GR2 admits beside a READ ONLY writer would otherwise meet half a statement. One that only reads

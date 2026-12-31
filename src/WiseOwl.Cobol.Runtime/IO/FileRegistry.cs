@@ -43,7 +43,7 @@ internal sealed class FileRegistry
     private readonly PhysicalFileTable _physical = new();
 
     /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every sequential
-    /// connector of the run unit and every transaction journal writes through it. The production medium is
+    /// connector of the run unit and every log of a transaction writes through it. The production medium is
     /// <see cref="HostMedium.Production"/>; a witness gives the fault-injecting one.</summary>
     internal IHostMedium Medium { get; init; } = HostMedium.Production;
 
@@ -61,11 +61,6 @@ internal sealed class FileRegistry
     /// <summary>The per-physical-file keyed stores, for the keyed connectors' registration and the <see cref="TransactionCoordinator"/>'s order
     /// of the open stores.</summary>
     internal StoreTable Stores => _stores;
-
-    /// <summary>Whether the records that wait in the areas of a connector are sent, when a transaction of another run unit was refused because of them, while the program executes no statement
-    /// that would send them (<see cref="FileJournals"/>). It is so in a run unit; a registry made by itself sends them when it is told to
-    /// (<see cref="FileJournals.SendWhatIsAwaited"/>).</summary>
-    internal bool SendsWhatATransactionAwaits { get; init; }
 
     public FileRegistry()
     {
@@ -348,6 +343,7 @@ internal sealed class FileRegistry
         // file locks a CLOSE under commit control kept, the implicit CLOSEs' just above included. A
         // transaction whose rollback the medium refused is left as a death leaves it, for the dead-owner step.
         Transactions.ReleaseAllKept(ref failures, atRunUnitEnd: true);
+        Transactions.LeaveToTheEntryStep();
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
             throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "
