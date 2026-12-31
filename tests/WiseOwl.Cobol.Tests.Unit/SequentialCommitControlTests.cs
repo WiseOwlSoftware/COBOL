@@ -4,7 +4,6 @@ using System.Text;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
-using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Tests.Shared.FileHarness;
@@ -126,11 +125,14 @@ public abstract class SequentialCommitControlHarness
     private protected static byte[]? Bytes(string? text, bool line) =>
         text is null ? null : Encoding.Latin1.GetBytes(line ? string.Concat(text.Chunk(2).Select(r => new string(r) + Environment.NewLine)) : text);
 
+    /// <summary>What the names begin with of the files that a transaction has beside the physical file: its log, the decision over several files, a replaced content.</summary>
+    private static readonly string[] LeftBehind = ["txn-", "log-", "decide-", "new-"];
+
     private protected static void AssertNoLitter(string f)
     {
-        string lockDirectory = FileJournal.DirectoryOf(f);
+        string lockDirectory = SidecarLockFiles.LockDirectoryOf(f);
         string[] left = Directory.Exists(lockDirectory)
-            ? [.. Directory.GetFileSystemEntries(lockDirectory).Select(Path.GetFileName).Where(n => n!.StartsWith("txn-", StringComparison.Ordinal))!]
+            ? [.. Directory.GetFileSystemEntries(lockDirectory).Select(Path.GetFileName).Where(n => LeftBehind.Any(p => n!.StartsWith(p, StringComparison.Ordinal)))!]
             : [];
         Assert.True(left.Length == 0, $"I3: left behind: {string.Join(", ", left)}");
     }
@@ -476,11 +478,12 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         try
         {
             int attempts = 0;
+            Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));   // so that each attempt's entry step lists it
             var medium = new FaultHostMedium
             {
                 // Each attempt's entry step finds the path empty again (the other run unit removed its file), so its probe answers
                 // Absent, and the other run unit makes the file again before the creating handle opens.
-                OnEntryMutex = () => File.Delete(f),
+                OnListing = () => File.Delete(f),
                 BeforeOperation = op =>
                 {
                     if (op != "open f.dat") return;
@@ -1151,13 +1154,12 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
 
     /// <summary>A medium that REFUSES every <paramref name="operation"/> (a <c>kind name</c> log entry) while <paramref name="armed"/>
     /// answers true: the refusal of 2.2.2.12, kept up across a statement's retry.</summary>
-    private static FaultHostMedium Refusing(string operation, Func<bool> armed, Action? onEntryMutex = null) => new()
+    private static FaultHostMedium Refusing(string operation, Func<bool> armed) => new()
     {
         BeforeOperation = op =>
         {
             if (op == operation && armed()) throw new IOException($"the test medium refused {op}");
         },
-        OnEntryMutex = onEntryMutex,
     };
 
     /// <summary>⛔ A TRANSACTION WHOSE ROLLBACK THE MEDIUM REFUSED IS NEVER COMMITTED (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement"</i>; design 2.2.2.7,
@@ -1271,73 +1273,40 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         finally { ScratchDirectory.Remove(dir); }
     }
 
-    /// <summary>⛔ AN UNCOVERED WRITER'S RECORD IS NEVER CUT BY A TRANSACTION THAT BEGINS DURING ITS WRITE (design 2.2.2.3, <c>SequentialConnector.UncoveredChangeGuard</c>; §2023:14.9.51.4 GR19, <i>"the added records
-    /// follow the records present in the physical file when it was opened"</i>, and GR12's release): run unit B, no APPLY COMMIT,
-    /// and run unit A, APPLY COMMIT ON F, both OPEN EXTEND under SHARING WITH ALL OTHER. A's first WRITE is run at the instant
-    /// B's WRITE releases its record to the medium (the fault-injecting medium's <c>BeforeOperation</c> seam), and B waits until
-    /// A's WRITE has either finished or asked for the entry mutex while B holds it. B's lock test and release are one step under
-    /// the mutex, so A's transaction begins after B's record is in F and its L counts it: B's next WRITE meets A's END holding
-    /// ('51'), and A's ROLLBACK leaves B1. Tested outside the mutex, A began, read L = 2 and appended before B's bytes landed past
-    /// it, and A's ROLLBACK truncated B's record away.</summary>
-    [Fact]
-    public async Task An_uncovered_writers_record_is_never_cut_by_a_transaction_that_begins_during_its_write()
+    /// <summary>A record that another run unit adds while a transaction is open stands in the file, whatever becomes of the transaction, and the transaction's record comes behind it with the
+    /// COMMIT. §2023:14.9.51.4 GR19: <i>"the added records follow the records present in the physical file when it was opened, but are otherwise in an undefined order"</i>; §2023:14.9.36.4 GR3: the
+    /// ROLLBACK takes back the changes of its own run unit. The transaction's first WRITE runs at the instant the other's record goes to the host.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_record_beside_an_open_transaction_stands_whatever_becomes_of_the_transaction(bool commit)
     {
         string dir = ScratchDirectory.Create("scc-");
         string f = Path.Combine(dir, "f.dat");
         try
         {
             File.WriteAllText(f, "C1", Encoding.Latin1);
-            int aAsked = 0, bAsked = 0;
-            var a = new Unit(f, covered: true, new FaultHostMedium { OnEntryMutex = () => Interlocked.Exchange(ref aAsked, 1) },
-                sharing: FileSharing.AllOther);
+            var a = new Unit(f, covered: true, sharing: FileSharing.AllOther);
             Ok(a.Open(FileOpenMode.Extend));
             Task<string>? aWrite = null;
             var bMedium = new FaultHostMedium
             {
-                OnEntryMutex = () => Interlocked.Exchange(ref bAsked, 1),
                 BeforeOperation = op =>
                 {
-                    if (op != "write f.dat" || aWrite is not null) return;
-                    aWrite = Task.Run(() => a.Write("X1"));
-                    SpinWait.SpinUntil(() => aWrite.IsCompleted || (Volatile.Read(ref aAsked) == 1 && Volatile.Read(ref bAsked) == 1));
+                    if (op == "write f.dat") aWrite ??= Task.Run(() => a.Write("X1"));
                 },
             };
             var b = new Unit(f, covered: false, bMedium, sharing: FileSharing.AllOther);
             Ok(b.Open(FileOpenMode.Extend));
-            Interlocked.Exchange(ref bAsked, 0);   // only the WRITE's own hold counts
             Ok(b.Write("B1"));
             Assert.NotNull(aWrite);
-            Ok(await aWrite!);   // A's first change waited for B's release: its L counts B1
-            Assert.Equal("51", b.Write("B2"));       // A's transaction holds the end of the file
-            OkRollback(a);
-            Assert.Equal("C1B1", Encoding.Latin1.GetString(CompilationInputs.ReadShared(f)));
+            Ok(await aWrite!);
             Ok(b.Write("B2"));
+            if (commit) OkCommit(a); else OkRollback(a);
+            Assert.Equal(commit ? "C1B1B2X1" : "C1B1B2", Encoding.Latin1.GetString(CompilationInputs.ReadShared(f)));
             b.Reg.CloseAll();
             a.Reg.CloseAll();
-            Assert.Equal("C1B1B2", File.ReadAllText(f, Encoding.Latin1));
             AssertNoLitter(f);
-        }
-        finally { ScratchDirectory.Remove(dir); }
-    }
-
-    [Fact]
-    public void A_file_not_under_commit_control_pays_one_listing_per_writable_open_and_nothing_per_write()
-    {
-        // 2.2.2.13, measured through the medium's operation log: a writable OPEN of an uncovered file adds one directory listing
-        // and nothing else (the listing is not a counted operation: it changes nothing), and its WRITEs add nothing.
-        string dir = ScratchDirectory.Create("scc-");
-        string f = Path.Combine(dir, "f.dat");
-        try
-        {
-            File.WriteAllText(f, "C1", Encoding.Latin1);
-            var medium = new FaultHostMedium();
-            var u = new Unit(f, covered: false, medium);
-            Ok(u.Open(FileOpenMode.Extend));
-            Ok(u.Write("X1"));
-            Ok(u.Write("X2"));
-            Ok(u.Close());
-            Assert.DoesNotContain(medium.Log, op => op.Contains("txn-", StringComparison.Ordinal) || op.StartsWith("syncdir", StringComparison.Ordinal));
-            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

@@ -71,6 +71,9 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>Whether the fault fired.</summary>
     internal bool Fired { get; private set; }
 
+    /// <summary>Run before a lock directory is listed. An OPEN lists the one that is there at each of its attempts, before it looks for the file.</summary>
+    internal Action? OnListing { get; init; }
+
     /// <summary>The lock directory refuses its listing to this process (the host a directory of mode 000 hides it on): every
     /// <see cref="ListNames"/> raises <see cref="UnauthorizedAccessException"/>.</summary>
     internal bool RefusesListing { get; init; }
@@ -216,6 +219,18 @@ internal sealed class FaultHostMedium : IHostMedium
         return HostFile.TakeTransactionLog(path, (p, access) => Open("takelog", p, FileMode.Open, access, HostFile.TransactionLogShare, FileOptions.None), out log);
     }
 
+    /// <summary>One thread: the counted operations have one order.</summary>
+    public bool AllowsSeveralThreads => false;
+
+    public void Rename(string path, string kept)
+    {
+        Track(path);
+        Track(kept);
+        Operation("rename", path);
+        File.Move(path, kept);
+        SyncDirectory(Path.GetDirectoryName(kept)!);
+    }
+
     public void DeleteFile(string hostPath)
     {
         Track(hostPath);
@@ -233,6 +248,7 @@ internal sealed class FaultHostMedium : IHostMedium
     public IReadOnlyList<string> ListNames(string directory, string prefix)
     {
         if (_dead) throw new Death();
+        OnListing?.Invoke();
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
         return HostMedium.Production.ListNames(directory, prefix);
     }
