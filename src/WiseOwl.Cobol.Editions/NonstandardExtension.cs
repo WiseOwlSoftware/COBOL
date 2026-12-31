@@ -93,6 +93,7 @@ public static class ExtensionIds
     public const string GobackReturning = "goback-returning";
     public const string ExitProgramReturning = "exit-program-returning";
     public const string ReturnCode = "return-code";
+    public const string Tally = "tally";
     public const string StopRunValue = "stop-run-value";
     public const string LengthOf = "length-of";
     public const string DeviceNameWithoutSpecialNames = "device-name-without-special-names";
@@ -133,6 +134,9 @@ public static class NonstandardExtensionRegister
 {
     /// <summary>The name of the <see cref="ExtensionIds.ReturnCode"/> register, which no entry of a program declares.</summary>
     public const string ReturnCodeRegister = "RETURN-CODE";
+
+    /// <summary>The name of the <see cref="ExtensionIds.Tally"/> register, which no entry of a program declares.</summary>
+    public const string TallyRegister = "TALLY";
 
     private const string MainframeAndGnu = "IBM Enterprise COBOL and GnuCOBOL";
     private const string MainframeAndMicroFocus = "IBM Enterprise COBOL and Micro Focus";
@@ -219,6 +223,8 @@ public static class NonstandardExtensionRegister
             + "program gives its caller (ISO §2002:14.8.4.1)",
             Standard2014: "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2014:14.9.38.1), and the RETURNING item of a CALL for a value a called "
             + "program gives its caller (ISO §2014:14.9.4.1)"),
+        new(ExtensionIds.Tally, "the special register TALLY", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "declare the counter: 01 TALLY GLOBAL PICTURE 9(5) USAGE BINARY VALUE ZERO", Distinguishable: true, Spellings: [], ReservedWords: []),
         new(ExtensionIds.StopRunValue, "STOP RUN with a value: STOP RUN 4, STOP RUN RETURNING / GIVING value", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "STOP RUN WITH NORMAL STATUS value (ISO §2023:14.9.42.2)",

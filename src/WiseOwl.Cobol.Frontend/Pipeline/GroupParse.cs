@@ -162,6 +162,7 @@ internal sealed class GroupParse(FrontendOptions options)
             bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition));
         // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause.
         tree.DebuggingModeUnits = reading.DebuggingModeUnits;
+        tree.TallyWords = TallyWords.Find(tokens.GetTokens());
         tree.ListingControls = [.. listingControls.OrderBy(static c => c.Line)];
 
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4: each separator period the reference format shows forgotten before an area-A
