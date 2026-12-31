@@ -13,29 +13,50 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <para>Opened only through <see cref="HostFile.OpenConnectorWriteStream"/>, and only for a connector whose
 /// §2023:9.1.15 file lock admits another writer: one that holds the only writable handle there is cannot race
 /// anything and does not pay the repositioning.</para>
+/// <para>The look for the end and the write are one step to every other connector: two that found the same end would write one record over the other's. They are
+/// one step under <see cref="HostRegionLocks.AppendByte"/>, which is taken here, where the end is found, so that whatever sends a connector's areas (a WRITE, a CLOSE, a pause, a COMMIT, the
+/// end of the process) has it. It is the innermost lock: nothing else is asked for while it is held. A host with no byte locks (<see cref="HostRegionLocks.HostOfThisProcess"/>)
+/// does not carry it; there the entry mutex, which the statement holds, is what keeps two writers apart (docs/conformance DOC-A.1-75).</para>
 /// </summary>
 internal sealed class SharedAppendStream(FileStream inner) : Stream
 {
     private readonly FileStream _inner = inner;
+
+    /// <summary>The endpoint of <see cref="HostRegionLocks.AppendByte"/> on this stream's own handle.</summary>
+    private readonly RegionLocks? _end = HostRegionLocks.ForcesLockFiles ? null : HandleRegionLocks.Host.Open(inner.SafeFileHandle, inner.Name, writable: true);
 
     /// <summary>The whole point. Reposition at the current end, then write: another connector's record may
     /// have arrived since this stream's last write, and §2023:14.9.51.4 GR19 puts this record after it. What the host took of a write it
     /// refused is cut off again: the WRITE was unsuccessful, and no reader may find a part of its record.</summary>
     public override void Write(byte[] buffer, int offset, int count)
     {
-        _inner.Seek(0, SeekOrigin.End);
-        if (ReleaseStart < 0) ReleaseStart = _inner.Position;
-        long at = _inner.Position;
-        try { _inner.Write(buffer, offset, count); }
-        catch (IOException)
+        _end?.Hold(HostRegionLocks.AppendByte, exclusive: true, wait: true);
+        try
         {
-            CutBackTo(at, count);
-            throw;
+            _inner.Seek(0, SeekOrigin.End);
+            if (ReleaseStart < 0) ReleaseStart = _inner.Position;
+            long at = _inner.Position;
+            try { _inner.Write(buffer, offset, count); }
+            catch (IOException)
+            {
+                CutBackTo(at, count);
+                throw;
+            }
         }
+        finally { _end?.Release(HostRegionLocks.AppendByte); }
     }
 
-    /// <summary>Cut the part of a refused write of <paramref name="count"/> bytes that begins at <paramref name="at"/> off the file. No other run unit's
-    /// connector appends meanwhile (a writer holds the entry mutex through its release, or its transaction holds the end of the file), and a file that
+    /// <summary>Ask <paramref name="question"/> while no connector is in the middle of a write at the end of the file behind <paramref name="file"/>: a host may show the length of a file that
+    /// grows before all of a write is in it. <paramref name="file"/> is a handle of the caller's own, open for reading.</summary>
+    internal static T BetweenWrites<T>(FileStream file, Func<T> question)
+    {
+        using var end = HostRegionLocks.ForcesLockFiles ? null : HandleRegionLocks.Host.Open(file.SafeFileHandle, file.Name, writable: false);
+        end?.Hold(HostRegionLocks.AppendByte, exclusive: false, wait: true);
+        return question();
+    }
+
+    /// <summary>Cut the part of a refused write of <paramref name="count"/> bytes that begins at <paramref name="at"/> off the file. No other
+    /// connector appends meanwhile (<see cref="Write(byte[], int, int)"/> holds the end of the file), and a file that
     /// is longer than a part of the write can make it has got another program's bytes: it is left as it is. A host that refuses the cut leaves the part.</summary>
     private void CutBackTo(long at, int count)
     {

@@ -57,6 +57,9 @@ internal sealed class FaultHostMedium : IHostMedium
     /// as the handle on a FIFO, a pipe or a terminal does: the medium §1985:VII.4.3.4 GR10 says REVERSED does not apply to.</summary>
     internal bool NonSeekableReads { get; init; }
 
+    /// <summary>Run before a handle is opened for a purpose of the runtime's own (<see cref="OpenAuxiliary"/>), for reading too.</summary>
+    internal Action? OnAuxiliary { get; init; }
+
     /// <summary>Run whenever the run unit asks for the entry mutex of a physical file, before it holds it.</summary>
     internal Action? OnEntryMutex { get; init; }
 
@@ -206,6 +209,7 @@ internal sealed class FaultHostMedium : IHostMedium
 
     public FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access)
     {
+        OnAuxiliary?.Invoke();
         var stream = Open("aux", hostPath, mode, access, FileShare.ReadWrite, FileOptions.None);
         _auxiliary.Add((FaultFileStream)stream);
         return stream;

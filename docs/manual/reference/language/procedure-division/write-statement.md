@@ -260,6 +260,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified
 - **DOC-A.1-189** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, device-name (names available, restrictions on use)
 - **DOC-A.1-190** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, feature-name (names available, any positioning rules, any restrictions on use)
+- **DOC-A.1-75** (Annex A.1, implementor-defined): File sharing — interaction with other facilities and languages
 - **DOC-A.1-80** (Annex A.1, implementor-defined): FLAG-14 directive — the warning mechanism
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 - **DOC-A.1-85** (Annex A.1, implementor-defined): FORMAT clause — exclusions on restoring to the same internal representation
