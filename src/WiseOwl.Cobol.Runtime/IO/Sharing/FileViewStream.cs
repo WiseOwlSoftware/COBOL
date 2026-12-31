@@ -22,7 +22,7 @@ internal sealed class FileViewStream : Stream
     private readonly bool _admitsAnotherWriter;
 
     /// <summary>The directory in which a transaction on the file leaves its log.</summary>
-    private readonly string _logDirectory = "";
+    private readonly LogDirectory? _logDirectory;
 
     private readonly PhysicalFileIdentity? _identity;
 
@@ -54,9 +54,36 @@ internal sealed class FileViewStream : Stream
         _fullPath = Path.GetFullPath(hostPath);
         _admitsAnotherWriter = admitsAnotherWriter && file.CanSeek;
         if (!_admitsAnotherWriter) return;
-        _logDirectory = SidecarLockFiles.LockDirectoryOf(_fullPath);
+        _logDirectory = new LogDirectory(_fullPath);
         _identity = HostFile.IdentityOf(file.SafeFileHandle);
         _end = HostRegionLocks.OpenTheEnd(file, writable: false);
+    }
+
+    /// <summary>What tells that the content the view reads is gone; null when there is nothing to ask, or the first look at the file is still to come.</summary>
+    private ReplacementNote? _replacement;
+    private bool _hasLooked;
+
+    /// <summary>Read from now on whatever content the file has. The connector's places in the content before mean nothing in it.</summary>
+    internal void TakeTheContentAsItIs()
+    {
+        _replacement?.Dispose();
+        _replacement = null;   // an open file meets one replacement at most
+        _edge = null;
+    }
+
+    /// <summary>Go on where <paramref name="before"/>, the view that the connector had of the same handle, stood.</summary>
+    internal void GoOnFrom(FileViewStream before) =>
+        (_replacement, _hasLooked, before._replacement) = (before._replacement, before._hasLooked, null);
+
+    /// <summary>Whether another run unit's COMMIT has replaced the content the view read. For the caller who holds <see cref="HostRegionLocks.AppendByte"/>, as the COMMIT does while it replaces it.</summary>
+    private bool IsOfReplacedContent()
+    {
+        if (!_hasLooked)
+        {
+            _hasLooked = true;
+            if (LogDirectoryExists()) _replacement = ReplacementNote.Find(_medium, _logDirectory!.FullName, _runUnit?.Id);
+        }
+        return _replacement is { IsTold: true };
     }
 
     /// <summary>The connector's handle.</summary>
@@ -121,17 +148,25 @@ internal sealed class FileViewStream : Stream
     private int ReadFile(long position, Span<byte> into)
     {
         if (!File.CanSeek) return File.Read(into);
+        using var held = HoldTheEndOfWholeContent();
+        if (IsOfReplacedContent()) throw new ContentReplacedException(_hostPath);
+        File.Position = position;
+        return File.Read(into);
+    }
+
+    /// <summary>Nobody is in the middle of adding records or of a COMMIT until the answer is disposed, and no COMMIT on the file is unfinished (§2023:9.1.18.3).</summary>
+    private EndHeld HoldTheEndOfWholeContent()
+    {
         for (bool hasEntered = false; ; hasEntered = true)
         {
-            using (HoldTheEnd())
-                if (!_admitsAnotherWriter || hasEntered || PendingCommits.IsQuiet(_medium, _logDirectory, _identity))
-                {
-                    File.Position = position;
-                    return File.Read(into);
-                }
+            var held = HoldTheEnd();
+            if (!_admitsAnotherWriter || hasEntered || !LogDirectoryExists() || PendingCommits.IsQuiet(_medium, _logDirectory!.FullName, _identity)) return held;
+            held.Dispose();
             if (PendingCommits.Enter(_medium, _hostPath) is not PendingCommit.None) throw new IOException($"a COMMIT of '{_hostPath}' is unfinished (§2023:9.1.18.3)");
         }
     }
+
+    private bool LogDirectoryExists() => _logDirectory is not null && _logDirectory.Exists();
 
     /// <summary>Nobody is in the middle of adding records until the answer is disposed. Where the byte cannot be had the file is read all the same.</summary>
     private EndHeld HoldTheEnd() =>
@@ -172,7 +207,7 @@ internal sealed class FileViewStream : Stream
     internal Edge? Settle()
     {
         var edge = _edge;
-        _edge = null;
+        _edge = null;   // new content of its own is what the view has read already
         return edge;
     }
 
@@ -221,7 +256,21 @@ internal sealed class FileViewStream : Stream
     }
 
     /// <summary>Replace the bytes at <paramref name="position"/> by the as many of <paramref name="record"/>, which are those of the file's record <paramref name="ordinal"/>.</summary>
-    internal void Rewrite(long position, long ordinal, ReadOnlySpan<byte> record)
+    /// <returns>False, and nothing is written, when a COMMIT of another run unit has replaced the content that the record was read from.</returns>
+    internal bool Rewrite(long position, long ordinal, ReadOnlySpan<byte> record)
+    {
+        if (_replacement is null)
+        {
+            RewriteTheContent(position, ordinal, record);
+            return true;
+        }
+        using var held = HoldTheEndOfWholeContent();   // no COMMIT comes between the question and the write
+        if (IsOfReplacedContent()) return false;
+        RewriteTheContent(position, ordinal, record);
+        return true;
+    }
+
+    private void RewriteTheContent(long position, long ordinal, ReadOnlySpan<byte> record)
     {
         if (_runUnit is null || !File.CanSeek)
         {
@@ -313,6 +362,8 @@ internal sealed class FileViewStream : Stream
         if (disposing)
         {
             _end?.Dispose();
+            _replacement?.Dispose();
+            _logDirectory?.Dispose();
             if (_ownsFile) File.Dispose();
         }
         base.Dispose(disposing);

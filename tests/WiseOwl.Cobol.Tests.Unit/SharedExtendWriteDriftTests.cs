@@ -176,7 +176,7 @@ public sealed class SharedExtendWriteDriftTests
     [Fact]
     public async Task WritesThroughSeveralHandlesLandBehindEachOther()
     {
-        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // a host with no byte locks keeps the writers apart by the entry mutex alone
+        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // where the host puts each write at the end, EndOfTheFileTests has the case
         const int Writers = 4, Times = 3000;
         string host = FileHarness.Tmp("at-the-end");
         try

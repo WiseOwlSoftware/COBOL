@@ -136,9 +136,10 @@ internal sealed partial class SequentialConnector
     /// <summary>The file as the open connector sees it: a reader's always, a writer's under commit control.</summary>
     private FileViewStream View => (FileViewStream)(_reader?.BaseStream ?? _writer!.BaseStream);
 
-    /// <summary>The view of a handle of this connector. The handle a covered connector keeps outlives it.</summary>
+    /// <summary>The view of a handle of this connector. The handle a covered connector keeps outlives it. It asks about the COMMITs of others at every fill of the input areas, at COBOL-85 too:
+    /// that edition has no sharing facility, and so no question about a lock at each record, but its programs read files that a COMMIT of another program has left unfinished.</summary>
     private FileViewStream ViewOf(FileStream file, bool ownsFile = false) =>
-        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, SharingFacilityInEffect && HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled) { Form = FormInTheFile };
+        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled) { Form = FormInTheFile };
 
     /// <summary>How the records lie in the file, for whoever finishes a COMMIT of this run unit without knowing its file description.</summary>
     private RecordForm FormInTheFile =>
@@ -375,7 +376,9 @@ internal sealed partial class SequentialConnector
         _held = null;
         if (_reader is { } reader)
         {
-            _reader = new StreamReader(ViewOf(held), Encoding.Latin1, detectEncodingFromByteOrderMarks: false, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas));
+            var view = ViewOf(held);
+            view.GoOnFrom((FileViewStream)reader.BaseStream);
+            _reader = new StreamReader(view, Encoding.Latin1, detectEncodingFromByteOrderMarks: false, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas));
             reader.Dispose();
             FillAgain();
         }

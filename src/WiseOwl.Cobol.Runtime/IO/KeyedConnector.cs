@@ -148,7 +148,7 @@ internal abstract partial class KeyedConnector : FileConnector
     /// that arm only: an arm with no file (an absent OPTIONAL one on INPUT) locks nothing.
     /// <para><paramref name="taking"/> is what the one presence probe decided (<see cref="FileTaking"/>), and the handle's host mode is
     /// its alone: a creation decided on an absent probe (OUTPUT of an absent file, I-O or EXTEND of an absent OPTIONAL one) takes <see cref="FileMode.CreateNew"/>, refused when the path names a file, so a
-    /// file another run unit made between that probe and this handle (an OPEN OUTPUT takes no entry mutex) is never adopted or
+    /// file another run unit made between that probe and this handle is never adopted or
     /// replaced by the empty store; a file the probe found present takes <see cref="FileMode.Open"/>, refused when
     /// the path names none, so a file another run unit removed between the probe and the handle is never created empty and adopted.
     /// Either refusal makes the OPEN again over the path as it now stands (<see cref="FileConnector.Open"/>). Only an OUTPUT whose presence the host could not tell (an unlistable

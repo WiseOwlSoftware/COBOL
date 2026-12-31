@@ -238,7 +238,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
                 status = linageStatus;
         }
         // A '61' from the connector's own OPEN is the host refusing the handle (FileConnector.Open's
-        // HostFaultClassifier.IsSharingRefusal arm), a refused file lock, or the entry step's journal holding: the Table 19 arbiter
+        // HostFaultClassifier.IsSharingRefusal arm), a refused file lock, or an unfinished COMMIT that the entry step cannot take over yet: the Table 19 arbiter
         // above has already admitted this open against every OPEN connector of this run unit, so the holder is outside
         // it and can release, unless the run unit itself holds the file against this OPEN, through what
         // a CLOSE under commit control kept or through its own transaction (SharingPolicy.RunUnitRefusesOpen), which no wait releases.

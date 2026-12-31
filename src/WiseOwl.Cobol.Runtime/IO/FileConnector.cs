@@ -663,7 +663,7 @@ internal abstract class FileConnector
     /// outside the run unit, and another made at the path or none) is handed to the registry, which keeps it
     /// for the COMMIT, the ROLLBACK and the run unit's end as it keeps the state of a connector associated with another file.
     /// A keyed connector's kept state carries its transaction; a sequential one's kept handle
-    /// carries none, its journal being the registry's, so it is given back.</summary>
+    /// carries none, its changes being the run unit's (<see cref="Sharing.RunUnitChanges"/>), so it is given back.</summary>
     private protected virtual void RetireWhatWasKeptOfAnotherFile(FilePresence presence) { }
 
     /// <summary>The ACCESS this connector's own long-lived host handle takes of the physical file in
@@ -1063,15 +1063,15 @@ internal abstract class FileConnector
     /// <para>and again when the FILE the OPEN decided to create was made by another run unit meanwhile. An OPEN
     /// that creates the file (<c>OPEN OUTPUT</c> of an absent file, <c>OPEN I-O</c> or <c>EXTEND</c> of an absent OPTIONAL one,
     /// §2023:14.9.27.4 GR17, GR18) decides on the one presence probe and then takes a handle opened <see cref="FileMode.CreateNew"/>, which
-    /// refuses a file made since (<see cref="HostFile.IsAlreadyExists"/>): a creation never replaces, adopts or journals as its own
-    /// the file of a run unit whose OPEN takes no entry mutex. The refused attempt is an unsuccessful OPEN (§2023:14.9.27.4 GR25: the file
-    /// is not affected, the journal it began withdrawn) and the OPEN is made again from its entry step, so its probe finds the file
+    /// refuses a file made since (<see cref="HostFile.IsAlreadyExists"/>): a creation never replaces, adopts or takes back as its own
+    /// the file of another run unit. The refused attempt is an unsuccessful OPEN (§2023:14.9.27.4 GR25: the file
+    /// is not affected, the log it began removed) and the OPEN is made again from its entry step, so its probe finds the file
     /// that stands and it is the OPEN of an existing file, the order in which the two run units' OPENs would have run one after the
     /// other. At most <see cref="MaxPathChangedRetries"/> times, so a path that is created and removed over and over answers the
     /// last attempt's '30' (§2023:9.1.13.6 GR1).</para>
     /// <para>and again when the FILE the OPEN decided to USE was removed meanwhile (the opposite direction). An OPEN
     /// that found the file PRESENT takes a handle opened <see cref="FileMode.Open"/> (<c>OpenOrCreate</c> would create the file empty and
-    /// adopt it, an OPEN INPUT / I-O / EXTEND of a file that was never there, and a covered OPEN would journal it as present), which
+    /// adopt it, an OPEN INPUT / I-O / EXTEND of a file that was never there, and a covered OPEN would take it for one that was there), which
     /// refuses a file removed since the probe (<see cref="HostFaultClassifier.IsRemoved"/>). The refused attempt is an unsuccessful OPEN (GR25) and
     /// the OPEN is made again from its entry step, so its probe finds the file gone and the answer is the one the removal, run first,
     /// would have given: '35' for a non-optional INPUT / I-O / EXTEND (§2023:9.1.13.6 GR5), the OPTIONAL file's '05' (§2023:14.9.27.4 GR13, GR17), the
@@ -1283,7 +1283,7 @@ internal abstract class FileConnector
     /// deletion blocks the removal, and its share mode the host's probe (<see cref="HeldByAnotherAtDelete"/>). What it gave back is
     /// the returned <see cref="KeptHandleGiveBack"/>'s to put back, the handle and, for a keyed file, the transaction's liveness byte
     /// with it, and the Table 19 file lock once suspended, whenever the DELETE FILE does not remove the file: GR15's
-    /// '62', GR14's '05', a refused capture or removal ('30', '37'). An unsuccessful DELETE FILE leaves the file and the transaction
+    /// '62', GR14's '05', a refused log or removal ('30', '37'). An unsuccessful DELETE FILE leaves the file and the transaction
     /// on it as they were, so its COMMIT promotes the transaction and no other run unit's dead-owner step reads it as a dead
     /// one's. Null when the connector kept nothing to give back. A give-back the host refuses puts back what it gave before the
     /// refusal leaves.</summary>
@@ -1407,7 +1407,8 @@ internal abstract class FileConnector
             if (presence is FilePresence.Present && !isHeld && TakeRunUnitFileLock(mode, existedBeforeBody: true) is { } refusal)
                 return Status = refusal;   // '61' §2023:9.1.13.9 GR1: a file lock the CLOSE kept stands as the CLOSE left it (GR25)
             s = OpenCore(mode, presence);
-            if (s[0] == '0' && !isHeld && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
+            // An OPTIONAL file that is not there has no physical file to lock; one that the transaction removes is still at the path, and held by the transaction.
+            if (s[0] == '0' && !isHeld && !OptionalAbsent && _runUnitLock is null && TakeRunUnitFileLock(mode, existedBeforeBody: false) is { } lateRefusal) s = lateRefusal;
         }
         catch (UnauthorizedAccessException) { s = FileStatusCode.PermissionDenied; }
         // §2023:9.1.13.9 GR1: "A file sharing conflict condition exists because an OPEN statement is attempted on a
