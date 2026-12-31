@@ -43,11 +43,14 @@ internal sealed class EndClaim
         return asked == RegionLockResult.Held;
     }
 
-    /// <summary>Claim <paramref name="kind"/> through <paramref name="file"/>; null when the host does not give the lock.</summary>
+    /// <summary>Claim <paramref name="kind"/> through <paramref name="file"/>; null when the host does not give the lock. A byte that is held is met again after a pause: an OPEN claims without
+    /// the end of the file in hand (<c>SequentialConnector.ClaimWhatTheTransactionHas</c>), and on Windows the question of another connector holds the range for a moment. A lock of another program
+    /// covers every byte, and stays.</summary>
     internal static EndClaim? Make(SafeFileHandle file, Kind kind)
     {
-        for (int attempt = 0; attempt < Attempts; attempt++)
+        for (int attempt = 0; attempt < SidecarLockFiles.PublishAttempts; attempt++)
         {
+            SidecarLockFiles.PauseBeforeRetry(attempt);
             long at = RangeOf(kind) + Random.Shared.NextInt64(HostRegionLocks.ColumnRangeWidth);
             switch (OperatingSystem.IsWindows() ? WindowsByteRangeLocks.Lock(file, at, 1, exclusive: true, wait: false) : OfdRegionLocks.Hold(file, at, exclusive: true, wait: false))
             {
@@ -57,9 +60,6 @@ internal sealed class EndClaim
         }
         return null;
     }
-
-    /// <summary>How many bytes are tried before the lock is not to be had: two connectors choose the same one once in 2^32 times, and a lock of another program covers them all.</summary>
-    private const int Attempts = 3;
 
     /// <summary>Give the claim up. A handle that is closed has done so already.</summary>
     internal void GiveUp()
