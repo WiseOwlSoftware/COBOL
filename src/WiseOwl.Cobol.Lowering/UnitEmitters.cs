@@ -188,7 +188,7 @@ internal sealed class UnitEmitters
         ResultLengths = new ResultLengthNodes(Ctx, Places);
         ActivationReturn = new ActivationReturnEmitter(Ctx, ecState, Raises, dispatchState);
         CallArguments = new CallArgumentRenderer(Ctx, Num, ecState, ParameterRecord, Ptr, Boundary, ArgumentFacts, MoveSending);
-        Call = new CallSiteEmitter(Ctx, Num, ecState, Raises, OperandEvaluation, Ptr, CallArguments, ResultLengths, ActivationReturn, Brackets, Statements);
+        Call = new CallSiteEmitter(Ctx, Num, ecState, Raises, OperandEvaluation, Move, Ptr, CallArguments, ResultLengths, ActivationReturn, Brackets, Statements);
         MethodBoundary = new MethodBoundary(Ctx, Boundary);
         MethodCalls = new MethodCallNodes(Ctx, modules);
         UniversalInvoke = new UniversalObjectEmitter(Ctx, Num, Ptr, OperandEvaluation, CallArguments, Boundary, ArgumentFacts, BoundaryItems, ResultLengths, ActivationReturn, MethodBoundary, ecState);

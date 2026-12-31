@@ -38,6 +38,11 @@ public closed class CobolParserCoreBase : Parser
     /// <summary>The names the program declares.</summary>
     internal DeclaredNames Declared { get; }
 
+    /// <summary>The words the program names something with, for the predicates of the vendors' words.</summary>
+    internal ProgramWords OwnWords => _ownWords ??= new(TokenStream, Edition);
+
+    private ProgramWords? _ownWords;
+
     /// <summary>The readings the tokens ahead tell apart.</summary>
     internal LookaheadPredicates Lookahead { get; }
 
@@ -219,6 +224,7 @@ public closed class CobolParserCoreBase : Parser
         _limits.Reset();
         RestoreWordsReread();   // a new pass reads the source as written
         _screenNames.Clear();
+        _ownWords = null;
         Declared.Reset();
         EditionWords.Reset();
         Readings.Reset();

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9852",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "call-giving-receiver",
+      "severity": "error",
+      "title": "The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE.",
+      "rule": "ISO §2023:4.2.10",
+      "rule1985": "§1985:I.1.5.2.5.2"
+    }
+  ]
+}

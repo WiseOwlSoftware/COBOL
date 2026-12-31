@@ -1174,19 +1174,19 @@ public static partial class DiagnosticArms
     /// <summary>The messages of <see cref="DiagnosticCatalog.CompilerOptionsIgnored"/>.</summary>
     public static class CompilerOptionsIgnored
     {
-        public static readonly DiagnosticArm NoneChangesResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+        public static readonly DiagnosticArm AllAreHarmless = new(DiagnosticCatalog.CompilerOptionsIgnored,
             "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored; none of them changes what the "
             + "program does: {0}.");
 
-        public static readonly DiagnosticArm SomeChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
-            "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These change what a program does, so "
+        public static readonly DiagnosticArm SomeMayChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+            "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These can change what a program does, so "
             + "check what this one relies on: {0}.{1}");
 
-        public static readonly DiagnosticArm NoSetOptionChangesResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+        public static readonly DiagnosticArm AllSetOptionsAreHarmless = new(DiagnosticCatalog.CompilerOptionsIgnored,
             "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored; none of them changes what the program does: {0}.");
 
-        public static readonly DiagnosticArm SomeSetOptionsChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
-            "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored. These change what a program does, so check what this "
+        public static readonly DiagnosticArm SomeSetOptionsMayChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+            "the compiler options of the $SET lines are Micro Focus COBOL's and are ignored. These can change what a program does, so check what this "
             + "one relies on: {0}.{1}");
     }
 
@@ -1204,5 +1204,12 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm OperandOfStatementAtScreenPosition = new(DiagnosticCatalog.PositionedScreenOperand,
             "{0} at a screen position: the {1} '{2}' {3}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CallGivingReceiver"/>.</summary>
+    public static class CallGivingReceiver
+    {
+        public static readonly DiagnosticArm ItemHoldsNoReturnCode = new(DiagnosticCatalog.CallGivingReceiver,
+            "CALL ... GIVING '{0}': the program '{1}' has no RETURNING item, so what it gives is its RETURN-CODE, and '{0}' is no numeric or numeric-edited item");
     }
 }

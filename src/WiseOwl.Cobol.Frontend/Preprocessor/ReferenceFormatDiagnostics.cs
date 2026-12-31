@@ -65,11 +65,11 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <paramref name="options"/> that change what a correct program does apart from the rest.</summary>
     internal void OnCompilerOptionLines(string file, int line, int column, IReadOnlyList<string> options)
     {
-        var results = options.Where(CompilerOptionLines.ChangesResults).ToList();
-        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.ChangesResults(o)));
+        var results = options.Where(CompilerOptionLines.MayChangeResults).ToList();
+        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.MayChangeResults(o)));
         var message = results.Count == 0
-            ? DiagnosticArms.CompilerOptionsIgnored.NoneChangesResults.With(options.Count == 0 ? "none is named" : others)
-            : DiagnosticArms.CompilerOptionsIgnored.SomeChangeResults.With(string.Join(", ", results),
+            ? DiagnosticArms.CompilerOptionsIgnored.AllAreHarmless.With(options.Count == 0 ? "none is named" : others)
+            : DiagnosticArms.CompilerOptionsIgnored.SomeMayChangeResults.With(string.Join(", ", results),
                 others.Length == 0 ? "" : $" The others change nothing of what it does: {others}.");
         diagnostics.ReportWarning(message.Descriptor.Code, message.In(Edition), At(file, line, column), default);
     }
@@ -77,11 +77,11 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>Micro Focus' $SET lines of a text (<see cref="CompilerOptionLines.SetLinesIn"/>): one warning for the <paramref name="options"/> that are ignored.</summary>
     internal void OnSetOptionLines(string file, int line, int column, IReadOnlyList<string> options)
     {
-        var results = options.Where(CompilerOptionLines.SetChangesResults).ToList();
-        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.SetChangesResults(o)));
+        var results = options.Where(CompilerOptionLines.SetMayChangeResults).ToList();
+        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.SetMayChangeResults(o)));
         var message = results.Count == 0
-            ? DiagnosticArms.CompilerOptionsIgnored.NoSetOptionChangesResults.With(others)
-            : DiagnosticArms.CompilerOptionsIgnored.SomeSetOptionsChangeResults.With(string.Join(", ", results),
+            ? DiagnosticArms.CompilerOptionsIgnored.AllSetOptionsAreHarmless.With(others)
+            : DiagnosticArms.CompilerOptionsIgnored.SomeSetOptionsMayChangeResults.With(string.Join(", ", results),
                 others.Length == 0 ? "" : $" The others change nothing of what it does: {others}.");
         diagnostics.ReportWarning(message.Descriptor.Code, message.In(Edition), At(file, line, column), default);
     }

@@ -1717,10 +1717,12 @@ WiseOwl.Cobol.Runtime.Control.ReturningConformance
 WiseOwl.Cobol.Runtime.Control.RunUnit.HostEnvironment.get -> WiseOwl.Cobol.Runtime.IO.HostEnvironment!
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.get -> WiseOwl.Cobol.Runtime.Messaging.MessagingSettings!
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.ResultIsReturnCode.get -> bool
 WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.get -> long
 WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnit.SortReturn.get -> long
 WiseOwl.Cobol.Runtime.Control.RunUnit.SortReturn.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.TakeReturnCode() -> void
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.get -> WiseOwl.Cobol.Runtime.Screens.ITerminal!
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException
@@ -2697,11 +2699,13 @@ WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.get -> int
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.init -> void
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Accept(string! initial, string! unchanged, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, int fullDigits, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, long cursorLocator) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
-WiseOwl.Cobol.Runtime.Screens.PositionedScreen.At(long line, long column) -> void
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtCell(long position, int columns) -> void
-WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Colors(long foreground, long background) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtColumn(long column) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtLine(long line) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Background(long color) -> void
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Display() -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Entered.get -> string?
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Foreground(long color) -> void
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.PositionedScreen(bool decimalPointIsComma, string! currencySigns) -> void
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Show(string! text, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior) -> void
 WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Transfers.get -> bool
@@ -3124,7 +3128,6 @@ const WiseOwl.Cobol.Runtime.Repository.CobolPrototypeDescriptionAttribute.Return
 const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 8 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.MaxUnits = 65536 -> int
 const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 268435456 -> long
-const WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Unwritten = -1 -> long
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientGuardDigits = 14 -> int
