@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
+
+/// <summary>
+/// The changes of the run unit's transaction to one physical file (§2023:9.1.18), which the file gets when the COMMIT is decided and not before. Every connector under commit control on
+/// the file shares it and sees the file through it (<c>ChangedFileStream</c>); a connector that is not, in this run unit or another, sees the file alone.
+/// <para>A ROLLBACK drops it (§2023:14.9.36.4 GR3): the file was never changed, except that a file the transaction created is there, empty, so that its file lock has something to
+/// hold.</para>
+/// </summary>
+internal sealed class FileChanges
+{
+    private readonly TransactionLog _log;
+
+    private FileChanges(TransactionLog log, string hostPath, long order) => (_log, HostPath, Order) = (log, hostPath, order);
+
+    /// <summary>The physical file's absolute host path.</summary>
+    internal string HostPath { get; }
+
+    /// <summary>The place of the file in the order in which the run unit's files are committed.</summary>
+    internal long Order { get; }
+
+    /// <summary>What is to be done to the file.</summary>
+    internal LoggedChanges Changes => _log.Changes;
+
+    /// <summary>The log: the COMMIT asks for its decision through it (<see cref="TransactionLog.Ask"/>), and it is retired when the transaction is over.</summary>
+    internal TransactionLog Log => _log;
+
+    /// <summary>Where the COMMIT put the first appended record: the file's length then, behind what ended its last line. Told by the COMMIT (<see cref="NoteApplied"/>), for the connectors
+    /// that stay open and whose position is in the appended records.</summary>
+    internal long? AppendedAt { get; private set; }
+
+    /// <summary>The COMMIT wrote the changes to the file, the first appended record at <paramref name="appendedAt"/>.</summary>
+    internal void NoteApplied(long appendedAt) => AppendedAt = appendedAt;
+
+    /// <summary>Whether a connector under commit control finds the file there, which the host answers with <paramref name="isThere"/>.</summary>
+    internal bool FindsTheFile(bool isThere) => isThere && Changes.Removed is null;
+
+    /// <summary>The path of the paged store that a relative or indexed file consists of in the run unit's view; null while its own content stands.</summary>
+    internal string? NewContentPath =>
+        Changes.Replaced is { Organization: LoggedOrganization.Keyed } ? Path.Combine(_log.Directory, TransactionLogFormat.NewContentName(_log.Id)) : null;
+
+    /// <summary>Begin the run unit's transaction on the file (<see cref="RunUnitChanges.Begin"/>).</summary>
+    internal static FileChanges Begin(IHostMedium medium, string hostPath, TransactionId id, LoggedOrganization organization, PhysicalFileIdentity? identity, string programsPath, long order) =>
+        new(TransactionLog.Begin(medium, hostPath, id, organization, identity, programsPath), hostPath, order);
+}

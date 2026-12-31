@@ -34,6 +34,12 @@ internal interface IHostMedium
     /// <summary><see cref="HostFile.OpenTransient"/>: a journal's record or before file.</summary>
     FileStream OpenTransient(string path, FileMode mode, FileAccess access);
 
+    /// <summary><see cref="SidecarLockFiles.CreateTransactionLog"/>: the log of the run unit's own transaction on a file, held exclusively until it is closed.</summary>
+    FileStream CreateTransactionLog(string directory, string name);
+
+    /// <summary><see cref="HostFile.TakeTransactionLog"/>: the log of a transaction whose owner is dead, held exclusively from then on.</summary>
+    HostFile.LockFileState TakeTransactionLog(string path, out FileStream? log);
+
     /// <summary><see cref="HostFile.OpenRerunDevice"/>: the device of a RERUN clause's integer-1 RECORDS form, opened to append one
     /// rerun point.</summary>
     FileStream OpenRerunDevice(string hostPath);

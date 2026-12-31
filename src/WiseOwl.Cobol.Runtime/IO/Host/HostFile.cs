@@ -280,7 +280,7 @@ internal static class HostFile
     /// <summary>Give a new lock file the read and write bits of the directory it is in, and always its owner's own, whatever the process's umask left it
     /// (<see cref="OpenLockHolder"/>).</summary>
     [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
-    private static void GiveTheDirectorysMode(SafeFileHandle lockFile, string lockFilePath)
+    internal static void GiveTheDirectorysMode(SafeFileHandle lockFile, string lockFilePath)
     {
         try
         {
@@ -580,6 +580,38 @@ internal static class HostFile
     /// follows it (<see cref="FileStream.Flush(bool)"/>) is the journal's write-ahead point.</summary>
     internal static FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
         HostStream.Open(path, mode, access, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
+
+    /// <summary>What a transaction's log refuses to every other handle: any of them where share modes are mandatory, with the deletion admitted so that its holder can rename it away
+    /// (<see cref="SidecarLockFiles.Retire"/>); elsewhere <see cref="FileShare.None"/> is the exclusive lock.</summary>
+    internal static FileShare TransactionLogShare => ShareModesAreMandatory ? FileShare.Delete : FileShare.None;
+
+    /// <summary>Make the log of a transaction (<see cref="TransactionLog"/>) and hold it: no other handle on it can be had while the stream is open, which is how every other program knows
+    /// that the owner lives (<see cref="TakeTransactionLog"/>). Unbuffered.</summary>
+    internal static FileStream CreateTransactionLog(string path) =>
+        HostStream.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, TransactionLogShare, bufferSize: 1, FileOptions.None);
+
+    /// <summary>Open a transaction's log that is there, and hold it. Unbuffered.</summary>
+    internal static FileStream OpenTransactionLog(string path, FileAccess access) =>
+        HostStream.Open(path, FileMode.Open, access, TransactionLogShare, bufferSize: 1, FileOptions.None);
+
+    /// <summary>Take over the log at <paramref name="path"/> if its owner is dead: <see cref="LockFileState.Dead"/> with <paramref name="log"/> held exclusively, which can write unless
+    /// this process may only read it. <see cref="LockFileState.Live"/> while its owner, or another program that took it over, holds it. <see cref="LockFileState.Unobservable"/> when the
+    /// host does not tell. <paramref name="open"/> is the medium's <see cref="OpenTransactionLog"/>.</summary>
+    internal static LockFileState TakeTransactionLog(string path, Func<string, FileAccess, FileStream> open, out FileStream? log)
+    {
+        log = null;
+        try
+        {
+            try { log = open(path, FileAccess.ReadWrite); }
+            catch (UnauthorizedAccessException) { log = open(path, FileAccess.Read); }
+            return LockFileState.Dead;
+        }
+        catch (FileNotFoundException) { return LockFileState.Gone; }
+        catch (DirectoryNotFoundException) { return LockFileState.Gone; }
+        catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return LockFileState.Live; }
+        catch (IOException) { return LockFileState.Unobservable; }
+        catch (UnauthorizedAccessException) { return LockFileState.Unobservable; }
+    }
 
     /// <summary>The seventh role: the device of an X3.23-1985 RERUN clause's integer-1 RECORDS form (§1985:VII.2.12.4 GR1 b, GR2 d),
     /// a host file the program names by an implementor-name and no COBOL statement opens. A rerun point opens it,

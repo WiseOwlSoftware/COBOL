@@ -53,6 +53,11 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     private FileJournals? _journals;
 
+    /// <summary>The run unit's changes to its files, which the files get at the COMMIT.</summary>
+    internal RunUnitChanges Changes => _changes ??= new RunUnitChanges(Medium, registry.Stores.NextOrder);
+
+    private RunUnitChanges? _changes;
+
     /// <summary>The run unit's host medium: every transaction journal writes through it (<see cref="FileRegistry.Medium"/>).</summary>
     private IHostMedium Medium => registry.Medium;
 
