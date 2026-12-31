@@ -15,7 +15,7 @@ program that keeps every rule means the same with the mode and without it, and d
 draws **COBOL3147**; without the mode it is a syntax error. An element that is newer than the edition (`--std`) stays refused.
 
 **The mode includes `--permissive`,** because GnuCOBOL has the elements that later editions removed. `--permissive` alone relaxes none of these
-rules.
+rules; it accepts a word that only a later edition reserves, as a program-name too.
 
 **What a program does** follows what GnuCOBOL 3.2 was observed to do. Where Wise Owl COBOL differs, the row or the text after the table says so.
 <!-- maintainers: The register is `RelaxedRules` (`WiseOwl.Cobol.Editions`); `RelaxedRuleRegisterDriftTests` holds this table equal to it and refuses a row that no
