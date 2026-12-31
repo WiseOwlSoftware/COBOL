@@ -555,7 +555,8 @@ public sealed class TransactionViewTests
         Assert.Equal("10", reader.Read("R", out string _));
     });
 
-    /// <summary>§2023:14.9.35.4 GR5: a REWRITE replaces the record that the last READ made available. It is gone, and the record that stands there now is not touched.</summary>
+    /// <summary>§2023:14.9.35.4 GR5: a REWRITE replaces the record that the last READ made available. That went with the old content, as every REWRITE went that came before the COMMIT: this one is
+    /// successful like them, and the record that stands there now is not touched.</summary>
     [Theory]
     [InlineData(Form.Varying)]
     [InlineData(Form.Line)]
@@ -566,9 +567,9 @@ public sealed class TransactionViewTests
         Assert.Equal("00", updater.Read("U", out string _));
         byte[] content = Bytes(form, "NEW1", "NEW2");
         Replace(host, content);
-        Assert.Equal("30", updater.Rewrite("U", "XXXX"));
+        Assert.Equal("00", updater.Rewrite("U", "XXXX"));
         Assert.Equal(content, Content(host));
-        Assert.Equal("NEW1 NEW2", updater.Again("U"));   // a permanent error is in effect until the CLOSE (§2023:9.1.13.1)
+        Assert.Equal("NEW2", updater.Rest("U"));   // the file position indicator is still the record number of the READ
     });
 
     /// <summary>§2023:14.9.27.4 GR4, Table 19: beside a file open for OUTPUT under SHARING WITH ALL OTHER, an OPEN under the same for INPUT, I-O or EXTEND is a normal open, whatever the

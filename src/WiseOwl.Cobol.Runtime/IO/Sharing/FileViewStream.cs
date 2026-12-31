@@ -70,9 +70,11 @@ internal sealed class FileViewStream : Stream
     }
 
     /// <summary>Another run unit's COMMIT can have replaced the content only where one may write beside this connector, and leaves the file's lock directory there.</summary>
-    internal void RefuseReplacedContent()
+    internal bool IsOfReplacedContent => CountOfReplacements() != _replacements;
+
+    private void RefuseReplacedContent()
     {
-        if (CountOfReplacements() != _replacements) throw new ContentReplacedException(_hostPath);
+        if (IsOfReplacedContent) throw new ContentReplacedException(_hostPath);
     }
 
     /// <summary>The connector's handle.</summary>
