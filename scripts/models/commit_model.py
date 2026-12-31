@@ -50,6 +50,7 @@ import itertools
 import multiprocessing
 import sys
 import time
+import traceback
 from collections import Counter
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
@@ -57,7 +58,6 @@ from standard_streams import ensure_utf8  # noqa: E402
 
 ZERO, NL = "0", "\n"
 MUT: frozenset = frozenset()      # the mutations in force
-RULE = "reserve"                  # the rule for appended records: reserve, or the two of the design's first text (search, continue)
 KIND = "fixed"                    # fixed | line
 EDGES: set = set()                # (class of a lock held, class of a lock waited for)
 CUR: "Scenario" = None            # the scenario being searched
@@ -79,6 +79,10 @@ class Refused(Exception):
     pass
 
 
+class Part(Exception):
+    pass
+
+
 class Blocked(Exception):
     """The actor waits for a lock a live process holds: it runs after the holder, which is another path of the search."""
 
@@ -87,10 +91,11 @@ class Blocked(Exception):
 # The controller of one run: which operation is faulted, or at which one another actor's event runs
 # ----------------------------------------------------------------------------------------------------------------------
 class Ctl:
-    __slots__ = ("n", "at", "kind", "event", "off", "log")
+    __slots__ = ("n", "plan", "off", "log", "spaces", "blocked")
 
-    def __init__(self, at=0, kind=None, event=None, off=False):
-        self.n, self.at, self.kind, self.event, self.off, self.log = 0, at, kind, event, off, None
+    def __init__(self, plan=(), off=False):
+        self.n, self.plan, self.off, self.log = 0, {at: (kind, event) for at, kind, event in plan}, off, None
+        self.spaces, self.blocked = [], False
 
 
 CTL = Ctl()
@@ -101,21 +106,27 @@ def tick(w, what):
     if c.off:
         return
     c.n += 1
+    if what == "write space":
+        c.spaces.append(c.n)
     if c.log is not None:
         c.log.append(what)
-    if c.n != c.at:
+    if c.n not in c.plan:
         return
-    if c.kind == "die":
+    kind, event = c.plan[c.n]
+    if kind == "die":
         raise Died()
-    if c.kind == "power":
+    if kind == "power":
         raise Power()
-    if c.kind == "refuse":
+    if kind == "refuse":
         raise Refused()
+    if kind == "part":
+        raise Part()
     saved = w.snap()
     c.off = True
     try:
-        c.event(w)
+        CUR.events[event](w)
     except Blocked:
+        c.blocked = True
         w.restore(saved)
     finally:
         c.off = False
@@ -151,7 +162,12 @@ def dirof(path):
     return path.rsplit("/", 1)[0] if "/" in path else "."
 
 
-FIELDS = ("ino", "names", "dnames", "np", "locks", "hnd", "tx", "ch", "out", "rew", "exc", "A", "nuid", "flags", "bud")
+def lock_class(name):
+    """Locks of one kind are one node of the order; the logs are taken in the order of their files, so each is its own."""
+    return name.replace(":", " ") if name.startswith(("log:", "append:")) else name.split(":")[0]
+
+
+FIELDS = ("ino", "names", "dnames", "np", "locks", "hnd", "tx", "ch", "out", "rew", "exc", "A", "nuid", "flags", "bud", "boot", "touched")
 
 
 class World:
@@ -167,6 +183,7 @@ class World:
         self.locks, self.hnd = {}, ()
         self.tx, self.ch, self.out, self.rew, self.exc = {}, {}, {}, (), {}
         self.A, self.nuid, self.flags, self.bud = None, 1, frozenset(), ()
+        self.boot, self.touched = 0, frozenset()
 
     def snap(self):
         return tuple([v.copy() if isinstance(v, dict) else v for v in [getattr(self, f) for f in FIELDS]])
@@ -201,6 +218,8 @@ class World:
         t, n, b, dur, pend, cache, m = self.ino[uid]
         cache = overlay(cache, op) if t == "d" else overlay_units(cache, op) if t == "u" else op[1]
         self.ino[uid] = (t, n, b, dur, pend + (op,), cache, m)
+        if t == "d" and op[-1] in ("O", "RW", "N"):
+            self.touched |= {uid}                                # the file's time of the last write is no more what the last COMMIT noted
 
     def flush(self, uid):
         t, n, b, _, _, cache, m = self.ino[uid]
@@ -244,7 +263,7 @@ class World:
             return
         for held, by_ in self.locks.items():
             if by_ == who:
-                EDGES.add((held.split(":")[0], name.split(":")[0]))
+                EDGES.add((lock_class(held), lock_class(name)))
         if h is not None:
             raise Blocked()
         self.locks[name] = who
@@ -255,7 +274,7 @@ class World:
 
     def kill(self, who):
         """The process is gone: its locks and handles are free, what it wrote stays in the cache."""
-        self.locks = {n: h for n, h in self.locks.items() if h != who}
+        self.locks = {n: h for n, h in self.locks.items() if h not in (who, "space")}
         self.hnd = tuple(x for x in self.hnd if x[0] != who)
         for tid, st in list(self.tx.items()):
             if st == "open" and tid[0] == who.lower():
@@ -269,14 +288,20 @@ def guard(w, uid, tid):
     """I1 and I4 at the moment of the change."""
     if w.tx.get(tid) in ("open", "none"):
         raise Violation(f"I1: a byte of the undecided transaction {tid} goes into a data file")
-    if w.ino[uid][6] == "tool" and uid not in w.ch[tid]["home"]:
+    if w.ino[uid][6] == "tool" and not any(uid in c["home"] for t, c in w.ch.items() if tid in (t, "R")):
         raise Violation("I4: a file another tool put at the path is written or cut")
 
 
 def p_write(w, uid, off, cells, tid, tag=""):
-    tick(w, "write data")
+    try:
+        tick(w, "write space" if tag == "R" and len(cells) == 2 else "write data")
+    except Part:                                                 # the disk was full in the middle of it
+        w.op(uid, ("w", off, cells[:1], tag))
+        raise Refused()
     guard(w, uid, tid)
     w.op(uid, ("w", off, cells, tag))
+    if uid in w.exc:
+        w.exc[uid] = tuple(i for i in w.exc[uid] if not off <= i < off + len(cells))
 
 
 def p_len(w, uid, n, tid):
@@ -342,13 +367,15 @@ def p_syncdir(w, d):
 # ----------------------------------------------------------------------------------------------------------------------
 def rec(token):
     if KIND == "line":
-        return (token, NL) if token else (NL,)
+        return (token + "<", token + ">", NL) if token else (NL,)
     return (ZERO, ZERO) if token == "Z" else (token + "<", token + ">")
 
 
 def lead_for(cells):
-    """The line end that a line sequential file ending in an open line is owed before a record follows."""
-    return (NL,) if KIND == "line" and cells and cells[-1] != NL else ()
+    """What a file whose last record is not whole is owed before another follows. Every writer keeps this, in a transaction or not."""
+    if KIND == "line":
+        return (NL,) if cells and cells[-1] != NL else ()
+    return (ZERO,) * (len(cells) % 2)                            # a record of a fixed length begins at a multiple of it
 
 
 def show(cells):
@@ -360,12 +387,15 @@ def tokens_of(cells, excused=()):
     out = []
     if KIND == "line":
         cur, lost = "", False
-        for i, c in enumerate(cells):
+        for i, c in enumerate(cells + (NL,) if cells and cells[-1] != NL else cells):
             if c == NL and i in excused:
                 continue
             if c == NL:
+                if cur[:1] in "ab" and cur and lost:
+                    raise Violation(f"I3: a hole stands in the line of a transaction's record: {show(cells)}")
+                half = cur.split("<")[0]
                 if cur or not lost:                              # a line of nothing but another's lost cells is no record
-                    out.append(cur)
+                    out.append(half if cur == half + "<" + half + ">" else cur)
                 cur, lost = "", False
             elif c == ZERO or c[0] == "#":
                 if i not in excused:
@@ -373,7 +403,7 @@ def tokens_of(cells, excused=()):
                 lost = True
             else:
                 cur += c
-        return out + [cur] if cur else out
+        return out
     i = 0
     while i < len(cells):
         a, b = cells[i], cells[i + 1] if i + 1 < len(cells) else ""
@@ -395,53 +425,68 @@ def slot_off(slot):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# The log: units as design 3.1 has them, and those this model added (S, X, V, O, Z)
+# The log of a file: D(F)/log, one for all run units that reach the file by this name. Its units in the model:
+#   G identity, base            the first: whose log it is; the file's first `base` cells were on the medium then
+#   SEC section                 one COMMIT, written whole and in one go (a torn one is no unit)
+#   S, O, V, X, c, d, C, U, Y   what was done about the last section (below), never synced for their own sake
+#   K base                      everything before is finished and on the medium
 # ----------------------------------------------------------------------------------------------------------------------
-class Section:
-    """The last transaction in a log, as a reader finds it: H begins one, and a log serves the transactions of its run unit one
-    after another. T and D void what stands before them."""
-    __slots__ = ("H", "N", "T", "D", "P", "S", "X", "V", "Z", "A", "W", "O", "at_P")
+class Sec:
+    """One COMMIT's changes of one file, and what the units after it say was done about them."""
+    __slots__ = ("tid", "boot", "T", "D", "N", "A", "W", "O", "co", "parts", "S", "X", "V", "Y", "c", "d", "C", "U", "late")
 
-    def __init__(self, units):
-        self.H = None
-        self.begin(None)
-        for i, u in enumerate(units):
-            k = u[0]
-            if k == "H":
-                self.begin(u)
-            elif k == "N":
-                self.N = u[1]
-            elif k in "TD":
-                self.T, self.D, self.A, self.W = (u, None, [], {}) if k == "T" else (None, u, [], {})
-            elif k == "A":
-                self.A.append(u[1])
-            elif k == "W":
-                self.W[u[1]] = (self.W[u[1]][0] if u[1] in self.W else u[2], u[3])
-            elif k == "P":
-                self.P, self.at_P = u, i
-            elif k == "S":
-                self.S, self.X, self.V = u, False, False
-            elif k == "O":
-                self.O.append(u[2])
-            else:
-                setattr(self, k, True)                           # X, V, Z
-
-    def begin(self, h):
-        self.H, self.N, self.T, self.D, self.P, self.S = h, None, None, None, None, None
-        self.X = self.V = self.Z = False
-        self.A, self.W, self.O = [], {}, []
-
-    @property
-    def tid(self):
-        return self.H[1]
+    def __init__(self, u):
+        _, self.tid, self.boot, self.T, self.D, self.N, self.A, self.W, self.O, self.S, self.co, self.parts = u
+        self.X = self.V = self.Y = self.c = self.d = self.C = self.U = False
+        self.late = ()                                           # records of others found behind replaced content: they follow the list
 
     def list(self):
-        """What goes to the end of the file: the transaction's records, then those of others that stood behind replaced content."""
-        return self.A + self.O
+        return self.A + self.late
 
 
-def section(w, lg):
-    return Section(w.ino[lg][5])
+class Log:
+    """What a reader makes of a log: the sections since the last K."""
+
+    def __init__(self, units):
+        self.ident, self.base, self.secs, self.count = None, 0, [], 0
+        for u in units:
+            k = u[0]
+            if k == "G":
+                self.ident, self.base = u[1], u[2]
+            elif k == "K":
+                self.base, self.secs = u[1], []
+            elif k == "SEC":
+                if u[1] == "R":                                  # the medium held everything but what this one says
+                    self.base, self.secs = u[8][0], []
+                self.secs.append(Sec(u))
+                self.count += 1
+            elif k == "S":
+                self.secs[-1].S, self.secs[-1].X, self.secs[-1].V = u[1], False, False
+                self.count += 1
+            elif k == "O":
+                self.secs[-1].late += u[1]
+            elif k in "XV":                                      # the last of the two counts
+                self.secs[-1].X, self.secs[-1].V = k == "X", k == "V"
+                if "V-beats-X" in MUT and k == "X" and any(x[0] == "V" for x in units):
+                    self.secs[-1].V = True
+            else:
+                setattr(self.secs[-1], k, True)
+
+    @property
+    def last(self):
+        return self.secs[-1] if self.secs else None
+
+    def known(self):
+        """The end of what the medium or this log holds of the file."""
+        end = self.base
+        for s in self.secs:
+            if not s.U:
+                end = s.S[0] + s.S[2] if s.S else end if s.O is None else s.O[0] + len(s.O[1])
+        return end
+
+
+def read_log(w, lg):
+    return Log(w.ino[lg][5])
 
 
 def ident(w, uid):
@@ -453,236 +498,442 @@ def app(uid):
     return f"append:{uid}"
 
 
+def dpath(path):
+    return "D:" + path
+
+
+def log_path(w, path, uid):
+    """A log belongs to a file, not to a path: a run unit that still has a file open which another tool has moved away keeps its own."""
+    return dpath(path) + "/log-" + ".".join(map(str, ident(w, uid)))
+
+
+def logs_in(w, path):
+    return [(p, w.names[p]) for p in w.listdir(dpath(path)) if "/log-" in p]
+
+
 # ----------------------------------------------------------------------------------------------------------------------
-# The appended records (design 7 step 6, `A`): reserve the space, then complete it in place
+# One section into the file, the first time or again after its owner died (the machine is still up: the cache tells the truth)
 # ----------------------------------------------------------------------------------------------------------------------
-def tag_of(body, tid, n):
-    """The bytes that make the reserved space: random ones and the true last byte, so that a writer behind them sees an ended line."""
-    return (f"#{tid}.{n}", body[-1]) if len(body) > 1 else body
+def tag_of(body, s):
+    """The bytes that make the space: random ones and the true last byte, so that a writer behind them sees an ended line."""
+    return (f"#{s[3]}", body[-1]) if len(body) > 1 else body
 
 
-def body_of(s, sec):
-    return s[2] + tuple([b for r in sec.list() for b in r])
+def body_of(sec):
+    return sec.S[1] + tuple([b for r in sec.list() for b in r])
 
 
-def measure(w, uid, lg, sec):
-    """Write the unit S: where the space will be, what precedes the first record, how long it is, the tag's number. The append
-    byte is held, and stays held until the space is made."""
+def measure(w, uid, records, n):
+    """Where the space will be: (offset, the line end an open last line is owed, the length of both, the tag's number)."""
     c = w.cells(uid)
-    lead = lead_for(c) if sec.list() else ()
-    s = ("S", len(c), lead, len(lead) + sum(map(len, sec.list())), sum(1 for u in w.ino[lg][5] if u[0] == "S"))
-    p_unit(w, lg, s)
+    lead = lead_for(c)
+    return (len(c), lead, len(lead) + sum(map(len, records)), n)
 
 
-def is_made(c, sec, s, body, tag):
-    """Whether the space S names was made in this file: the question on which everything rests."""
-    end = s[1] + s[3]
-    whole = len(c) >= end
-    if whole and len(tag) == 2 and c[end - 2] == tag[0]:
+def torn_space(c, sec, tag):
+    """The write that makes the space was done in part (a full disk): the file ends inside the tag. Only the tag's bytes and zeros are cut."""
+    end = sec.S[0] + sec.S[2]
+    return "keep-the-torn-space" not in MUT and len(tag) == 2 and len(c) == end - 1 and c[-1] == tag[0]
+
+
+def is_made(c, sec, body, tag):
+    """Whether the space was made in this file: the question on which everything rests."""
+    start, end = sec.S[0], sec.S[0] + sec.S[2]
+    if len(c) >= end and len(tag) == 2 and c[end - 2] == tag[0]:
         return True                                              # the tag is there
     if sec.V:
         return False                                             # it was given back, and the tag with it
     if sec.X and "ignore-X" not in MUT:
-        return True                                              # X is written once the space is durable
-    space = c[s[1]:end]
-    if whole and all(b == ZERO for b in space):
-        return True                                              # the length was saved and the tag was not
-    if whole and len(tag) == 1 and space == body:
-        return True                                              # a list of one byte has no room for a tag
-    return whole and bool(MUT & {"X-not-synced", "ignore-X"}) and all(b in (ZERO, m) for b, m in zip(space, body))
+        return True                                              # it was made, whatever became of it
+    if len(c) < end:
+        return False
+    return c[start:end] == body if len(tag) == 1 or "ignore-X" in MUT else False
 
 
-def bring(w, who, uid, lg, fresh):
-    """Bring the list to the end of the file: the owner's COMMIT, its later attempts and the entry step alike. fresh: S was
-    measured under the hold of the append byte that still stands. The append byte is held."""
-    sec = section(w, lg)
-    tid, s = sec.tid, sec.S
-    made = False
-    if s is not None and not fresh:
-        body = body_of(s, sec)
-        made = not body or is_made(w.cells(uid), sec, s, body, tag_of(body, tid, s[4]))
-    if s is None or not (made or fresh):
-        if sec.T is None and "before-not-synced" not in MUT:
-            p_sync(w, uid, "data (what stands before)")
-        measure(w, uid, lg, sec)
-        if "S-not-synced" not in MUT:
-            p_sync(w, lg, "log S")
-        sec = section(w, lg)
-        s = sec.S
-    body = body_of(s, sec)
-    if not body:
-        return
-    end, tag = s[1] + s[3], tag_of(body, tid, s[4])
-    try:
-        if not made:
-            if "no-space" not in MUT:
-                p_write(w, uid, end - len(tag), tag, tid, "R")
-        if not made or not sec.X or sec.V:
-            if "space-not-synced" not in MUT:
-                p_sync(w, uid, "data (space)")
-            p_unit(w, lg, ("X",))
-            if "X-not-synced" not in MUT:
-                p_sync(w, lg, "log X")
-        fill(w, uid, s, sec, body, tag)
-    except Refused:
-        c = w.cells(uid)
-        if (not made or "give-back-late" in MUT) and len(c) == end and len(tag) == 2 and c[end - 2] == tag[0]:
-            try:                                                 # this call made the space, under a hold that still stands, and it is whole: give it back
-                if "give-back-untold" not in MUT:
-                    p_unit(w, lg, ("V",))
-                    p_sync(w, lg, "log V")
-                p_len(w, uid, s[1], tid)
-            except Refused:
-                pass
-        raise
-
-
-def fill(w, uid, s, sec, body, tag):
-    """Complete the space in place, front to back, the tag last. A record that another program changed there since is left, and
-    space that somebody cut off since is not made again."""
-    slots, at = [], s[1]
-    for r in ([s[2]] if s[2] else []) + sec.list():
-        slots.append((at, r))
-        at += len(r)
-    c = w.cells(uid)
-    todo = []
-    for at, r in slots:
-        have = c[at:at + len(r)]
-        if have == r or len(have) < len(r):
-            continue
-        if "overwrite-changed" not in MUT and any(b != m and b != ZERO and b != tag[0] for b, m in zip(have, r)):
-            continue
-        todo += [(at + i, b) for i, b in enumerate(r) if have[i] != b]
-    for off, b in todo:
-        p_write(w, uid, off, (b,), sec.tid)
-
-
-# --- the two rules of the design's first text, kept to show what they do ----------------------------------------------
-def bring_by_search(w, uid, lg, live):
-    """search: look for the longest run of the list at the end of the file, cut a torn last record, append the rest.
-    continue: S (the offset) is synced before the first byte, and the redo continues from there."""
-    sec = section(w, lg)
-    tid, recs, k, e = sec.tid, sec.list(), 0, 0
-    c = w.cells(uid)
-    if live:
-        if RULE == "continue":
-            p_unit(w, lg, ("S", len(c), (), 0, 0))
-            p_sync(w, lg, "log S")
-    else:
-        def run_at(p):
-            j = 0
-            while j < len(recs) and c[p:p + len(recs[j])] == recs[j]:
-                p += len(recs[j])
-                j += 1
-            return j, p
-        if RULE == "continue":
-            k, e = run_at(sec.S[1]) if sec.S else (0, len(c))
-        else:
-            starts = range(max(0, len(c) - sum(map(len, recs)) - 4), len(c))
-            k, e = max((run_at(p) for p in starts), default=(0, len(c)))
-            if k == 0:
-                e = next((len(c) - n for n in range(1, len(recs[0])) if c[-n:] == recs[0][:n]), len(c)) if recs else len(c)
-        rest = c[e:]
-        if k < len(recs) and rest and len(rest) < len(recs[k]) and recs[k][:len(rest)] == rest:
-            p_len(w, uid, e, tid)
-    for r in recs[k:]:
-        for b in r:
-            p_write(w, uid, len(w.cells(uid)), (b,), tid)
-
-
-# ----------------------------------------------------------------------------------------------------------------------
-# One file's apply (design 6 step 4 and 7 step 6: one routine for the first time and for every later one)
-# ----------------------------------------------------------------------------------------------------------------------
-def apply_plain(w, who, path, uid, lg, fresh=False, live=False):
-    """Returns 'left' when another program changed what the transaction replaces and nobody can tell what is right: it is told."""
-    sec = section(w, lg)
+def apply_plain(w, who, path, uid, lg, first):
+    """first: the owner's COMMIT, under the hold in which S was measured. The log's lock and the append byte are held."""
+    sec = read_log(w, lg).last
     tid = sec.tid
-    if sec.D is not None:
+    if sec.D:
         p_remove(w, path, tid, only=uid)
-        if "remove-not-synced" not in MUT:
-            p_syncdir(w, dirof(path))
         return "ok"
-    if sec.T is not None or sec.list():
-        w.lock(app(uid), who)
-        try:
-            if sec.T is not None and sec.S is None:
-                c, old = w.cells(uid), sec.T[1]
-                if old and len(c) >= len(old):
-                    if c[:2] != old[:2] and c[len(old) - 2:len(old)] != old[-2:]:
-                        return "left"
-                    known = len(old) + sum(map(len, sec.O))
-                    if len(c) > known and "cut-others" not in MUT:   # records of others behind the old content join the list
-                        p_sync(w, uid, "data (others')")         # O says what the file holds: it must hold it
-                        p_unit(w, lg, ("O", known, c[known:]))
-                        p_sync(w, lg, "log O")
-                        if any(i >= known for i in w.exc.get(uid, ())):
-                            w.flags |= {"lost:Z"}                # the oracle: zeros another program lost are taken along
-                        w.out[uid] = tuple((t, -1, n) if o >= known else (t, o, n) for t, o, n in w.out.get(uid, ()))   # the oracle: the log keeps them now
-                    p_len(w, uid, 0, tid)
-                if "cut-not-synced" not in MUT:
-                    p_sync(w, uid, "data (cut)")
-            if RULE == "reserve":
-                bring(w, who, uid, lg, fresh)                    # with T: S follows the durable cut, so S says that the cut is made
-            else:
-                bring_by_search(w, uid, lg, live)
-        finally:
-            w.unlock(app(uid), who)
-    for slot, (before, after) in sorted(sec.W.items()):
-        off = slot_off(slot)
-        lock = f"rec:{uid}:{slot}"
-        if "rewrite-unlocked" not in MUT:                        # the owner has it; the entry step asks for it, so that the look and the write are one
+    if sec.T is not None and not sec.d:
+        c, old = w.cells(uid), sec.T[0]
+        there = bool(old) and len(c) >= len(old) and (c[:2] == old[:2] or c[len(old) - 2:len(old)] == old[-2:])
+        if old and len(c) >= len(old) and not there and (sec.c or sec.boot != w.boot):
+            return "left"                                        # cut or not, and somebody wrote since: nobody can tell
+        if old and len(c) >= len(old):                           # shorter: the cut was made
+            if len(c) > len(old) + sum(map(len, sec.late)) and "cut-others" not in MUT:
+                more = c[len(old) + sum(map(len, sec.late)):]    # records of others behind the old content join the list
+                p_sync(w, uid, "data (others')")
+                p_unit(w, lg, ("O", split(more)))
+                p_sync(w, lg, "log O")
+            p_unit(w, lg, ("c",))
+            p_len(w, uid, 0, tid)
+        if "cut-not-synced" not in MUT:
+            p_sync(w, uid, "data (cut)")
+        p_unit(w, lg, ("d",))
+        sec = read_log(w, lg).last
+    if sec.T is not None and sec.S is None and sec.list():
+        p_unit(w, lg, ("S", measure(w, uid, sec.list(), read_log(w, lg).count)))
+        if "S-not-synced" not in MUT:
+            p_sync(w, lg, "log (d, S)")                          # nothing of the new content is in the file while the log does not say that the cut is made
+        sec, first = read_log(w, lg).last, True
+    if sec.S is not None:
+        body = body_of(sec)
+        made = not first and is_made(w.cells(uid), sec, body, tag_of(body, sec.S))
+        if not made and not first:                               # nothing of it is in the file: measure again, others may have written
+            if torn_space(w.cells(uid), sec, tag_of(body, sec.S)):
+                p_len(w, uid, sec.S[0], tid)
+            p_sync(w, uid, "data (before the new space)")
+            p_unit(w, lg, ("S", measure(w, uid, sec.list(), read_log(w, lg).count)))
+            if "S-not-synced" not in MUT:
+                p_sync(w, lg, "log (S again)")
+            sec = read_log(w, lg).last
+            body = body_of(sec)
+        bring(w, uid, lg, sec, body, tag_of(body, sec.S), made)
+    for off, before, after in sec.W:
+        lock = f"rec:{uid}:{off // 2}"
+        mine = w.locks.get(lock) == who
+        if "rewrite-unlocked" not in MUT:                        # its owner has it; the others ask, so that the look and the write are one
             w.lock(lock, who, bounded=True)
-        have = w.cells(uid)[off:off + 2]
+        have = w.cells(uid)[off:off + len(after)]
         if have == before or (have != after and "rewrite-blindly" in MUT):
             p_write(w, uid, off, after, tid, "W")
-        if not live:
+        if not mine:
             w.unlock(lock, who)
-    if "data-not-synced" not in MUT:
-        p_sync(w, uid, "data")
     return "ok"
 
 
-def apply_store(w, uid, lg, lgp):
+def bring(w, uid, lg, sec, body, tag, made):
+    """Reserve the space, then complete it in place."""
+    start, end = sec.S[0], sec.S[0] + sec.S[2]
+    slots = []
+    try:
+        if not made and "no-space" not in MUT:
+            p_write(w, uid, end - len(tag), tag, sec.tid, "R")
+        if not sec.X or sec.V:
+            p_unit(w, lg, ("X",))
+        at = start
+        for r in ([sec.S[1]] if sec.S[1] else []) + list(sec.list()):
+            slots.append((at, r))
+            at += len(r)
+        for at, r in slots:                                      # front to back, the tag last
+            have = w.cells(uid)[at:at + len(r)]
+            if have == r or len(have) < len(r):
+                continue                                         # there, or cut off by somebody since
+            if "overwrite-changed" not in MUT and any(b != m and b != ZERO and b != tag[0] for b, m in zip(have, r)):
+                continue                                         # another program changed the record since
+            lock = f"rec:{uid}:{at // 2}"
+            mine = w.locks.get(lock) is None
+            w.locks.setdefault(lock, "space")                    # held from the look to the last byte; the owner's first time needs no lock:
+            for i, b in enumerate(r):                            # nobody can hold a record that is not there yet
+                if have[i] != b:
+                    p_write(w, uid, at + i, (b,), sec.tid)
+            if mine:
+                w.locks.pop(lock, None)
+    except Refused:
+        held = [f"rec:{uid}:{at // 2}" for at, _ in slots]
+        free = "give-back-unlocked" in MUT or all(w.locks.get(n, "") in ("", "A", "B") for n in held)
+        for n in held if free else ():                           # nobody rewrites a record of the space from the look to the cut
+            w.locks.setdefault(n, "space")
+        c = w.cells(uid)
+        changed = any(b != m and b != ZERO and b != tag[0] for at, r in slots for b, m in zip(c[at:at + len(r)], r)) and "give-back-unlocked" not in MUT
+        if not free or changed:
+            w.locks = {n: h for n, h in w.locks.items() if h != "space"}
+            raise                                                # it stays, and the COMMIT is owed
+        if ((not made or "give-back-late" in MUT) and len(c) == end and len(tag) == 2 and c[end - 2] == tag[0]) or torn_space(c, sec, tag):
+            try:                                                 # this call made the space, under a hold that still stands: give it back
+                if "give-back-untold" not in MUT:
+                    p_unit(w, lg, ("V",))
+                p_len(w, uid, start, sec.tid)
+            except Refused:
+                pass
+            finally:
+                w.locks = {n: h for n, h in w.locks.items() if h != "space"}
+        w.locks = {n: h for n, h in w.locks.items() if h != "space"}
+        raise
+
+
+def apply_store(w, uid, lg):
     """The replacement of a keyed file by the store new-<tid>. The file itself says what is happening to it, so a program that
     comes by another name finds out before it reads a page: a mark (before the decision), 'being replaced', the copy, the new head."""
-    sec = section(w, lg)
+    sec = read_log(w, lg).last
     tid, v = sec.tid, w.cells(uid)
     if v[0] == "S" and v[1] == tid:
-        if "act-on-the-cache" not in MUT:
-            p_sync(w, uid, "store (as found)")
+        p_sync(w, uid, "store (as found)")
         return "ok"
     if v[0] == "S" and (v[3] is None or v[3][1] != tid) and "store-not-marked" not in MUT:
         return "left"
     if "store-head-kept" in MUT:
         p_val(w, uid, ("BROKEN",))
     elif v[0] == "S":
-        p_val(w, uid, ("R", tid, lgp))
+        p_val(w, uid, ("R", tid, lg_path(w, lg)))
         p_sync(w, uid, "store (being replaced)")
     p_sync(w, uid, "store (pages)")
-    p_val(w, uid, ("S", tid, w.cells(w.names[sec.T[2]])[2], None))
+    p_val(w, uid, ("S", tid, w.cells(w.names[sec.T[1]])[2], None))
     p_sync(w, uid, "store (head)")
     return "ok"
 
 
+def lg_path(w, lg):
+    return next(p for p, u in w.names.items() if u == lg)
+
+
+def at_once(sec):
+    """A section that made, replaced or removed a file is brought to the medium by its own COMMIT."""
+    return sec.D or sec.N or sec.T is not None
+
+
+def finish(w, who, path, uid, lg, first=False, alone=True):
+    """The last section into its file, then Y. One that made, replaced or removed a file is brought to the medium at once (K)."""
+    sec = read_log(w, lg).last
+    st = "ok"
+    if sec.T is not None and sec.T[1]:
+        st = apply_store(w, uid, lg)
+    elif uid is not None and w.ino[uid][0] == "d":
+        w.lock(app(uid), who)
+        try:
+            st = apply_plain(w, who, path, uid, lg, first)
+        finally:
+            w.unlock(app(uid), who)
+    if st == "left":
+        w.flags |= {"told:" + sec.tid}
+    if "no-Y" not in MUT:
+        p_unit(w, lg, ("Y",))
+    w.touched -= {uid}
+    if alone and at_once(sec):
+        checkpoint(w, who, path, uid, lg)
+
+
 # ----------------------------------------------------------------------------------------------------------------------
-# COMMIT and ROLLBACK (design 6)
+# After a power failure: what the sections since the last K make of the file, compared with what the medium kept
 # ----------------------------------------------------------------------------------------------------------------------
-def dpath(path):
-    return "D:" + path
-
-
-def log_path(path, who):
-    return f"{dpath(path)}/log-{who}"
-
-
-def persist_names(w, path, name):
-    """A file in the lock directory decides nothing before its name and its directory's name are durable."""
-    if "log-name-not-synced" in MUT:
+def power_redo(w, who, path, uid, lg):
+    """Every byte the sections since the last K put into the file has its place, so the redo compares place by place and writes what is not
+    there; it can be done again from its start after any death. Only where a program that came first after the failure has written into
+    a place of ours, the records from there on get a new place, and that is a section of its own (R), written down before it is done."""
+    log = read_log(w, lg)
+    last = log.last
+    if last.D or (last.T is not None and (last.T[1] or not last.d or (last.S is None and last.list()))):
+        finish(w, who, path, uid, lg)                            # these are the last of their log and look at the file itself
         return
-    if not w.durable_name(name):
-        p_syncdir(w, dpath(path))
-    if not w.durable_name(dpath(path)):
-        p_syncdir(w, ".")
+    w.lock(app(uid), who)
+    try:
+        c = w.cells(uid)
+        pieces, values, tags, ends = [], {}, {ZERO}, set()
+        for s in log.secs if "redo-the-last-only" not in MUT else log.secs[-1:]:
+            if s.U:
+                continue
+            if s.T is not None:
+                pieces, values = [], {}
+            if s.O is not None:
+                at = s.O[0]
+                for r in split(s.O[1]):
+                    pieces.append((at, r))
+                    at += len(r)
+            if s.S is not None:
+                tags.add(tag_of(body_of(s), s.S)[0])
+                ends.add(s.S[0] + s.S[2] - 1)
+                at = s.S[0]
+                for r in ((s.S[1],) if s.S[1] else ()) + s.list():
+                    pieces.append((at, r))
+                    at += len(r)
+            for off, before, after in s.W:
+                values.setdefault(off, []).extend((before, after))
+        places = [(at, values.pop(at, [r]), r) for at, r in pieces]
+        want = [(at, v[-1], v + [r]) for at, v, r in places]
+
+        def ours(at, vs):
+            have = w.cells(uid)[at:at + len(vs[0])]
+            return all(b in tags or any(v[i] == b for v in vs) for i, b in enumerate(have))
+        inside = [i for i, (at, _, _) in enumerate(want) if at < len(c)]
+        unfit = [i for i in inside if not ours(want[i][0], want[i][2])]
+        moved = len(want)
+        def proof(i):                                            # a byte that only the completing of a place can have written
+            return c[i] not in tags and not (i in ends and i and c[i - 1] in tags - {ZERO})
+        seen = [i for i in inside if i not in unfit and any(proof(j) for j in range(want[i][0], min(len(c), want[i][0] + len(want[i][1]))))]
+        first = next((i for i in unfit if not any(j > i for j in seen)), None)
+        if first is not None and "never-move" not in MUT:
+            moved = first                                        # no byte of ours stands behind it (zeros and the tag with its last byte prove nothing): it was appended there, not rewritten
+            keep = max(i + 1 for i in range(len(c)) if proof(i))
+            if keep < len(c) <= want[-1][0] + len(want[-1][1]):
+                p_len(w, uid, keep, "R")                         # what is left of the space behind it: zeros and the tag
+        fixes = [(at, r) for i, (at, r, _) in enumerate(want) if i < moved and i not in unfit]
+        if moved == len(want) and fixes and fixes[-1][0] + len(fixes[-1][1]) > len(c) and "redo-unreserved" not in MUT:
+            at, r = fixes[-1]
+            p_write(w, uid, at + len(r) - 1, r[-1:], "R", "R")   # the last byte first: whoever appends now comes behind our places
+        versions = {at: vs for at, _, vs in want}
+        for at, r in fixes:
+            if ours(at, versions[at]) or "redo-unlocked" in MUT:
+                fix(w, uid, at, r, who)
+        for off, vs in sorted(values.items()):
+            if len(w.cells(uid)) >= off + len(vs[-1]) and (ours(off, vs) or "redo-over-a-later-change" in MUT):
+                fix(w, uid, off, vs[-1], who)                    # else neither before nor after of any section: changed since by somebody else
+        tail = tuple([r for _, r, _ in want[moved:]])
+        if tail:
+            if "redo-on-the-cache" not in MUT:
+                p_sync(w, uid, "data (redone)")
+            parts = tuple(dict.fromkeys([p for x in log.secs for p in x.parts]))
+            p_unit(w, lg, ("SEC", "R", w.boot, None, False, None, tail, (), (len(w.cells(uid)), ()), measure(w, uid, tail, log.count + 1), "", parts))
+            p_sync(w, lg, "log (R)")
+            apply_plain(w, who, path, uid, lg, True)
+            p_unit(w, lg, ("Y",))
+    finally:
+        w.unlock(app(uid), who)
+
+
+def split(cells):
+    """Cells of other programs in pieces that can be compared: records, or lines."""
+    out, cur = [], ()
+    for c in cells:
+        cur += (c,)
+        if c == NL if KIND == "line" else len(cur) == 2:
+            out.append(cur)
+            cur = ()
+    return tuple(out + [cur] if cur else out)
+
+
+def fix(w, uid, at, r, who):
+    """The look (the caller's, just before, no operation between) and the writes are one step for whoever rewrites: the record is held."""
+    have, lock = w.cells(uid)[at:at + len(r)], f"rec:{uid}:{at // 2}"
+    if have != r and "redo-unlocked" not in MUT:
+        w.lock(lock, who, bounded=True)
+    for i, b in enumerate(r):
+        if have[i:i + 1] != (b,):
+            p_write(w, uid, at + i, (b,), "R")
+    w.unlock(lock, who)
+    if uid in w.exc:                                             # the oracle: these cells are a record of ours now
+        w.exc[uid] = tuple(i for i in w.exc[uid] if not at <= i < at + len(r))
+
+
+def catch_up(w, who, path, lg, uid=None):
+    """Finish what a dead run unit or a power failure left undone in this log. The log's lock is held, and every COMMIT holds it from
+    its section to its Y: a section with no Y found here has no living owner. Before anything is added to the log, and by every OPEN.
+    uid: the file the caller has open, when it is not to be the one at the path."""
+    log = read_log(w, lg)
+    uid = w.names.get(path) if uid is None else uid
+    if log.last is None:
+        return "00"
+    sec = log.last
+    if sec.Y and sec.boot == w.boot:
+        if sec.tid == "R":
+            checkpoint(w, who, path, uid, lg)
+        return "00"
+    if "act-on-the-cache" not in MUT:
+        p_sync(w, lg, "log (as found)")
+    if sec.co and not sec.C and not sec.U:
+        says = look(w, sec.co, sec.tid)
+        if says is None:
+            return "30"
+        p_unit(w, lg, (says,))
+        sec = read_log(w, lg).last
+    if uid is None or (ident(w, uid) != log.ident and "no-identity-check" not in MUT):
+        if not settle_parts(w, who, lg):
+            return "30"
+        if sec.D and not sec.U:
+            p_syncdir(w, dirof(path))
+        else:
+            w.flags |= {"told:" + s.tid for s in read_log(w, lg).secs if not s.U and s.tid != "R"}
+        p_unit(w, lg, ("K", 0))                                  # not its file any more
+        return "00"
+    if sec.boot == w.boot or (w.ino[uid][0] == "d" and "trust-Y" in MUT):
+        if sec.U or sec.Y:
+            if not sec.Y:
+                p_unit(w, lg, ("Y",))
+        else:
+            finish(w, who, path, uid, lg)
+        if sec.tid == "R":
+            checkpoint(w, who, path, uid, lg)
+        return "00"
+    if sec.U and len(log.secs) == 1:
+        p_unit(w, lg, ("K", log.base))
+        return "00"
+    if sec.U:
+        p_unit(w, lg, ("Y",))
+    if w.ino[uid][0] == "v":
+        finish(w, who, path, uid, lg)
+    else:
+        power_redo(w, who, path, uid, lg)
+    if read_log(w, lg).secs:
+        checkpoint(w, who, path, uid, lg)
+    return "00"
+
+
+def look(w, co, tid):
+    """Whether the first participant's log holds the transaction. Its directory is known by its own identity, so a volume that is not
+    mounted (an empty directory in its place) is not taken for a log that is not there."""
+    if dpath(co) in w.flags:
+        return None if "missing-means-undecided" not in MUT else "U"
+    for _, lg in logs_in(w, co):
+        if tid in decisions(w, lg):
+            p_sync(w, lg, "log (the first participant's, as found)")
+            return "C"
+    return "U"
+
+
+def settle_parts(w, who, lg):
+    """A first participant's log keeps its decisions until every other participant has its own copy of the answer on the medium."""
+    for s in read_log(w, lg).secs:
+        for p in s.parts if "coordinator-forgets" not in MUT else ():
+            if p in CUR.stores:
+                if settle_store(w, who, p) != "00":
+                    return False
+                if p in w.names:
+                    p_sync(w, w.names[p], "store (checkpoint)")
+            if dpath(p) in w.flags:
+                return False
+            mine = f"log:{p}" in w.locks
+            w.lock("log:" + p, who)
+            for _, o in logs_in(w, p):
+                if o == lg:
+                    continue
+                if catch_up(w, who, p, o) != "00":
+                    return False
+                p_sync(w, o, "log (another participant's)")
+            if not mine:
+                w.unlock("log:" + p, who)
+    return True
+
+
+def checkpoint(w, who, path, uid, lg):
+    """Everything in the log into the medium, then K."""
+    if not settle_parts(w, who, lg):
+        return False
+    last = read_log(w, lg).last
+    if uid is not None and not (last and last.D and not last.U):
+        mine = w.locks.get(app(uid)) == who
+        if w.ino[uid][0] == "d":
+            w.lock(app(uid), who)
+        try:
+            if "K-before-the-sync" not in MUT:
+                p_sync(w, uid, "data (checkpoint)")
+            base = len(w.cells(uid)) if w.ino[uid][0] == "d" else 0
+            p_unit(w, lg, ("K", base))
+            w.touched -= {uid}
+        finally:
+            if not mine:
+                w.unlock(app(uid), who)
+    else:
+        p_syncdir(w, dirof(path))
+        p_unit(w, lg, ("K", 0))
+    return True
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# The log's life: made by the first COMMIT, removed by the last user's CLOSE or by an OPEN that finds no user
+# ----------------------------------------------------------------------------------------------------------------------
+def open_log(w, who, path, uid):
+    """The log's lock is held; the append byte too, when the file is plain. A new log begins with what the medium holds."""
+    lgp = log_path(w, path, uid)
+    while lgp not in w.names:
+        lg = make_in_dir(w, path, lgp, "u", who)
+        if w.ino[uid][0] == "d" and "base-not-synced" not in MUT:
+            p_sync(w, uid, "data (base)")
+        p_unit(w, lg, ("G", ident(w, uid), len(w.cells(uid)) if w.ino[uid][0] == "d" else 0))
+        w.touched -= {uid}
+    w.locks[f"user:{lgp}|{who}"] = who
+    return w.names[lgp]
 
 
 def make_in_dir(w, path, name, typ, who):
@@ -696,390 +947,315 @@ def make_in_dir(w, path, name, typ, who):
             pass
 
 
-def look(w, dec):
-    """What the decide file says: 'C' decided, 'U' undecided, None: nobody can tell from here."""
-    if dirof(dec) in w.flags or dirof(dec) not in w.names or dec not in w.names:
-        return "U" if "missing-means-undecided" in MUT else None
-    u = w.ino[w.names[dec]][5]
-    if ("C",) in u and "act-on-the-cache" not in MUT:
-        p_sync(w, w.names[dec], "decide (as found)")
-    return None if not u else "C" if ("C",) in u else "U"
+def persist_names(w, path, lgp):
+    """The log decides nothing before its name and its directory's name are durable."""
+    if "log-name-not-synced" in MUT:
+        return
+    if not w.durable_name(lgp):
+        p_syncdir(w, dpath(path))
+    if not w.durable_name(dpath(path)):
+        p_syncdir(w, ".")
 
 
+def users(w, lgp):
+    return any(n.startswith(f"user:{lgp}|") for n in w.locks)
+
+
+def let_go(w, who, path, lgp):
+    """The log's lock is held, everything in it is applied, and nobody else uses it: bring it to the medium and remove it."""
+    lg = w.names[lgp]
+    log = read_log(w, lg)
+    if log.secs:
+        if not checkpoint(w, who, path, w.names.get(path), lg):
+            return
+    if log.count and "removed-untold" not in MUT:
+        p_sync(w, lg, "log (K)")
+    p_remove(w, lgp)
+
+
+def entry(w, who, path):
+    """An OPEN or a DELETE FILE by this name: '00', or '30' when a transaction cannot be finished or undone from here."""
+    d = dpath(path)
+    if d not in w.names or d in w.flags:
+        return "00"
+    st = "00"
+    w.lock("log:" + path, who)
+    try:
+        logs, uid = logs_in(w, path), w.names.get(path)
+        for lgp, lg in logs:
+            if st == "00" and (not users(w, lgp) or (uid is not None and ident(w, uid) == read_log(w, lg).ident)):
+                st = catch_up(w, who, path, lg)                  # a log of another file with a living user is that user's to finish
+        if st == "00":
+            decided = [t for _, lg in logs for t in decisions(w, lg)]
+            v = w.cells(uid) if uid is not None and w.ino[uid][0] == "v" else None
+            if v and v[0] == "S" and v[3] and v[3][0] == "replace" and not alive(w, v[3][1], who) and v[3][1] not in decided:
+                p_val(w, uid, lambda v: ("S", v[1], v[2], None))
+                p_sync(w, uid, "store (mark removed)")
+            notes = False
+            for p in w.listdir(d):
+                if "/log-" in p or "new:" + p in w.locks:
+                    continue
+                if "/made-" in p:
+                    notes = True
+                    if p.rsplit("-", 1)[1] not in decided or "note-alone" in MUT:
+                        remove_created(w, who, path, w.ino[w.names[p]][5])
+                p_remove(w, p)
+            if (notes or any(u[0] == "SEC" and u[5] for _, lg in logs for u in w.ino[lg][5])) and logs and "note-removal-not-synced" not in MUT:
+                p_syncdir(w, d)                                  # the note does not come back without the log that answers it
+            for lgp, lg in logs:
+                if not users(w, lgp):
+                    let_go(w, who, path, lgp)
+            if d in w.names and not w.listdir(d):
+                p_remove(w, d)
+    except Refused:
+        st = "30"
+    w.unlock("log:" + path, who)
+    return st
+
+
+def decisions(w, lg):
+    """The transactions this log holds as committed, those before the last K too."""
+    out = []
+    for u in w.ino[lg][5]:
+        if u[0] == "SEC":
+            out.append(u[1])
+        elif u[0] == "U":
+            out.pop()
+    return out
+
+
+def remove_created(w, who, path, units):
+    """The empty file an undecided transaction created goes, if it is that file, still empty, and nobody else has it open."""
+    uid = w.names.get(path)
+    if uid is None or not units or (ident(w, uid) != units[0][1] and "no-identity-check" not in MUT):
+        return
+    if w.cells(uid) and "remove-nonempty" not in MUT:
+        return
+    if "remove-while-open" not in MUT:
+        if any(u == uid and h != who for h, u in w.hnd) or w.locks.get(f"excl:{uid}", who) != who:
+            return
+        w.locks[f"excl:{uid}"] = who                             # as a DELETE FILE asks for it: whoever opens now is refused or waits
+    p_remove(w, path, units[0][2], only=uid)
+    p_syncdir(w, dirof(path))
+    w.unlock(f"excl:{uid}", who)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# COMMIT and ROLLBACK
+# ----------------------------------------------------------------------------------------------------------------------
 def release(w, who):
-    w.locks = {n: h for n, h in w.locks.items() if h != who or not n.startswith(("rec:", "excl:"))}
+    w.locks = {n: h for n, h in w.locks.items() if h != who or not n.startswith(("rec:", "excl:", "append:", "log:", "own:", "new:"))}
+
+
+def section_of(w, tid, uid, lg, changes, co, parts):
+    """Write the section of one file. The log's lock and the append byte are held."""
+    log = read_log(w, lg)
+    a, wr, t, d, n = (), {}, None, False, None
+    for x in changes:
+        if x[0] in "TD":
+            a, wr, t, d = (), {}, x[1:] if x[0] == "T" else None, x[0] == "D"
+        elif x[0] == "A":
+            a += (x[1],)
+        elif x[0] == "W":
+            wr[x[1]] = (wr[x[1]][0] if x[1] in wr else x[2], x[3])
+        else:
+            n = x[1]
+    s = o = None
+    if w.ino[uid][0] == "d" and t is None and not d:
+        c, known = w.cells(uid), log.known()
+        if len(c) > known and "others-not-logged" not in MUT:
+            o = (known, c[known:])                               # what others appended since the last section: the log has every byte, no hole can stay
+        if a:
+            s = measure(w, uid, a, log.count + 1)
+    p_unit(w, lg, ("SEC", tid, w.boot, t, d, n, a, tuple([(k, *v) for k, v in sorted(wr.items())]), o, s, co, parts))
+
+
+def stale(w, uid, lg):
+    """Whether somebody cut the file, or wrote it anew, since the log's last section: what it holds is not to be done again."""
+    log, c = read_log(w, lg), w.cells(uid)
+    sec = next((s for s in reversed(log.secs) if s.S and not s.U), None)
+    if len(c) < log.known():
+        return True
+    if sec is None:
+        return False
+    end = sec.S[0] + sec.S[2]
+    return c[end - 1] != body_of(sec)[-1]
 
 
 def commit(w, who, tid, files, stores):
-    """files: (path, uid, log) each, stores: (path, uid) each with an in-file transaction. '00'; '30': not committed, rolled
-    back; 'owed': committed, not yet in every file; 'unknown': the medium has not said whether it is committed."""
-    if any(log_path(path, who) not in w.names or w.names[log_path(path, who)] != lg for path, _, lg in files):
-        raise Violation(f"L: the log of the live transaction {tid} was taken away")
-    several = len(files) + len(stores) > 1
-    dec, holds, marked = None, None, []
-    if not files and not several:                                # one keyed file: the store's own COMMIT, as it is today
-        path, uid = stores[0]
+    """files: (path, uid, changes) each, in the order of the locks, stores: (path, uid) each with an in-file transaction. '00'; '30': not committed,
+    rolled back; 'owed': committed, not yet in every file; 'unknown': the medium has not said whether it is committed."""
+    if not files and len(stores) == 1:                           # one keyed file: the store's own COMMIT, as it is today
+        uid = stores[0][1]
         w.tx[tid] = "maybe"
         p_val(w, uid, lambda v: ("S", v[1], v[2] + v[3][2], None))
         p_sync(w, uid, "store (commit)")
         w.tx[tid] = "yes"
         release(w, who)
         return "00"
+    parts = [f[0] for f in files] + [s[0] for s in stores]
+    if not files:
+        files = ((stores[0][0], stores[0][1], ()),)              # the decision stands in the log of the first keyed file
+    co, logs, marked, cut = files[0][0], {}, [], {}
+    parts = tuple(p for p in parts if p != co or (stores and stores[0][0] == co))
     try:
-        if several:
-            first = (files or stores)[0][0]
-            dec = f"{dpath(first)}/dec-{tid}"
-            du = make_in_dir(w, first, dec, "u", who)
-            w.locks["log:" + dec] = who
-            p_unit(w, du, ("U", tuple([f[0] for f in files] + [s[0] for s in stores])))
-            if "decide-not-synced-first" not in MUT:
-                p_sync(w, du, "decide U")
-                persist_names(w, first, dec)
-        for path, uid, lg in files:
-            sec = section(w, lg)
-            if sec.N is not None and "created-name-not-synced" not in MUT:
+        for path, _, _ in files:
+            w.lock("log:" + path, who)
+        for path, uid, _ in files:
+            lgp = log_path(w, path, uid)
+            if lgp in w.names and catch_up(w, who, path, w.names[lgp], uid) != "00":
+                raise Refused()
+        for path, uid, _ in files:
+            if w.ino[uid][0] == "d":
+                w.lock(app(uid), who)
+            logs[path] = open_log(w, who, path, uid)
+            if w.ino[uid][0] == "d" and "cut-unnoticed" not in MUT and stale(w, uid, logs[path]):
+                w.unlock(app(uid), who)
+                checkpoint(w, who, path, uid, logs[path])
+                w.lock(app(uid), who)
+        for path, uid, changes in files:
+            if uid in w.touched and any(x[0] in "WT" for x in changes) and "before-not-synced" not in MUT:
+                p_sync(w, uid, "data (another's changes)")       # the images before are what others wrote: they must be on the medium
+            if any(x[0] == "N" for x in changes) and "created-name-not-synced" not in MUT:
                 p_syncdir(w, dirof(path))
-            persist_names(w, path, log_path(path, who))
-            if sec.T is not None and sec.T[2]:
-                p_sync(w, w.names[sec.T[2]], "new store")
+            persist_names(w, path, log_path(w, path, uid))
+            new = next((x[2] for x in changes if x[0] == "T" and x[2]), None)
+            if new:
+                p_sync(w, w.names[new], "new store")
                 if "store-not-marked" not in MUT:
-                    p_sync(w, lg, "log (before the mark)")
                     marked.append(uid)
-                    p_val(w, uid, lambda v: ("S", v[1], v[2], ("replace", tid, log_path(path, who))))
+                    p_val(w, uid, lambda v, path=path: ("S", v[1], v[2], ("replace", tid, path)))
                     p_sync(w, uid, "store (mark)")
-            if not several and w.ino[uid][0] == "d" and sec.T is None and sec.A and RULE == "reserve":
-                w.lock(app(uid), who)                            # one file: where the space will be goes with the decision, one sync for both
-                holds = uid
-            if w.ino[uid][0] == "d" and sec.D is None and "before-not-synced" not in MUT:
-                p_sync(w, uid, "data (what stands before)")      # the images before, the replaced content, what precedes the space
-            if holds is not None:
-                measure(w, uid, lg, sec)
-            if not several:
-                w.tx[tid] = "maybe"
-            p_unit(w, lg, ("P", dec))
-            if "P-not-synced" not in MUT:
-                p_sync(w, lg, "log P")
-        for path, uid in stores:
-            p_val(w, uid, lambda v: ("S", v[1], v[2], ("prepared", tid, v[3][2], dec)))
+        for path, uid, changes in files[1:]:
+            section_of(w, tid, uid, logs[path], changes, co, ())
             if "prepare-not-synced" not in MUT:
-                p_sync(w, uid, "store (prepare)")
-        if several:
-            w.tx[tid] = "maybe"
-            p_unit(w, du, ("C",))
-            if "decision-not-synced" not in MUT:
-                p_sync(w, du, "decide C")
+                p_sync(w, logs[path], "log (prepared)")
+        for path, uid in stores:
+            p_val(w, uid, lambda v: ("S", v[1], v[2], ("prepared", tid, v[3][2], co)))
+            if "prepare-not-synced" not in MUT:
+                p_sync(w, uid, "store (prepared)")
+        path, uid, changes = files[0]
+        cut[path] = len(w.ino[logs[path]][5])
+        w.tx[tid] = "maybe"
+        section_of(w, tid, uid, logs[path], changes, "", parts)
+        if "decision-not-synced" not in MUT:
+            p_sync(w, logs[path], "log (the decision)")
         w.tx[tid] = "yes"
     except Refused:
         try:                                                     # take back what was to decide, and have that acknowledged
             if w.tx[tid] == "maybe" and "refused-sync-ignored" not in MUT:
-                if several:
-                    p_cutlog(w, du, 1)
-                    p_sync(w, du, "decide (taken back)")
-                elif section(w, files[0][2]).P:
-                    p_cutlog(w, files[0][2], section(w, files[0][2]).at_P)
-                    p_sync(w, files[0][2], "log (taken back)")
+                p_cutlog(w, logs[co], cut[co])
+                p_sync(w, logs[co], "log (taken back)")
             for uid in marked:
                 p_val(w, uid, lambda v: ("S", v[1], v[2], None))
                 p_sync(w, uid, "store (mark removed)")
+            for path, _, _ in files[1:]:
+                if path in logs and (last := read_log(w, logs[path]).last) and last.tid == tid:
+                    p_unit(w, logs[path], ("U",))
+                    p_unit(w, logs[path], ("Y",))
         except Refused:
-            if holds is not None:
-                w.unlock(app(holds), who)
             return "unknown"
-        if holds is not None:
-            w.unlock(app(holds), who)
-        rollback(w, who, tid, files, stores, dec)
+        rollback(w, who, tid, files, stores)
         return "30"
-    st = finish(w, who, files, stores, dec, holds)
-    if holds is not None:
-        w.unlock(app(holds), who)
-    return st
-
-
-def end_section(w, lg, dec):
-    """The unit Z: this file needs its log no more. It is durable before anything that relies on it: the decide file's removal,
-    and the release of a record that was rewritten (a later change may set it back to its old value, and a log that came back
-    without its Z would undo that)."""
-    sec = section(w, lg)
-    if not sec.Z:
-        p_unit(w, lg, ("Z",))
-    if (dec and "Z-not-synced" not in MUT) or (sec.W and "rewrite-forgotten-early" not in MUT):
-        p_sync(w, lg, "log Z")
-
-
-def finish(w, who, files, stores, dec, holds=None):
-    """After the decision: bring it into every file, then forget it. Later statements try again while it is owed."""
     st = "00"
-    for path, uid, lg in files:
-        sec = section(w, lg)
+    for path, uid, changes in files:
+        if not changes:
+            p_unit(w, logs[path], ("Y",))
+            continue
         try:
-            if sec.Z:
-                pass
-            elif sec.T is not None and sec.T[2]:
-                apply_store(w, uid, lg, log_path(path, who))
-                p_remove(w, sec.T[2])
-            else:
-                apply_plain(w, who, path, uid, lg, fresh=holds == uid, live=True)
-            end_section(w, lg, dec)
-            if dec and ("s", path) not in w.ino[w.names[dec]][5]:
-                p_unit(w, w.names[dec], ("s", path))
+            if path != co:
+                p_unit(w, logs[path], ("C",))
+            finish(w, who, path, uid, logs[path], first=True, alone=False)
         except Refused:
             st = "owed"
     for path, uid in stores:
-        v = w.cells(uid)
         try:
-            if v[3] is not None:
-                p_val(w, uid, lambda v: ("S", v[1], v[2] + v[3][2], None))
-            p_sync(w, uid, "store (commit)")
-            if ("s", path) not in w.ino[w.names[dec]][5]:
-                p_unit(w, w.names[dec], ("s", path))
+            p_val(w, uid, lambda v: ("S", v[1], v[2] + v[3][2], None))   # synced by the first participant's checkpoint
         except Refused:
             st = "owed"
-    if st == "00":
-        if dec:
+    if st == "00":                                               # every participant has it: only now may a log forget
+        try:
+            for path, uid, _ in files:
+                if any(at_once(s) for s in read_log(w, logs[path]).secs):
+                    checkpoint(w, who, path, uid, logs[path])
+            remove_made(w, who, files, True)
+        except Refused:
+            pass                                                 # nothing is lost by a checkpoint that comes later
+        release(w, who)
+    else:
+        w.locks = {n: h for n, h in w.locks.items() if h != who or not n.startswith(("append:", "log:"))}
+    return st
+
+
+def remove_made(w, who, files, committed):
+    """new-<tid> goes with the COMMIT. The note of a creation stays until the log that answers it goes (the entry step removes the notes
+    for good first): one that came back alone after a power failure would take an empty file for undecided."""
+    for path, _, _ in files:
+        for p in [p for p in w.names if p.startswith(dpath(path) + "/") and w.locks.get("new:" + p) == who]:
             try:
-                p_remove(w, dec)
+                if not committed or "/made-" not in p:
+                    p_remove(w, p)
             except Refused:
                 pass
-            w.unlock("log:" + dec, who)
-        release(w, who)
-    return st
+            w.unlock("new:" + p, who)
 
 
-def rollback(w, who, tid, files, stores, dec=None):
+def rollback(w, who, tid, files, stores):
     w.tx[tid] = "none"
-
-    ended = True
-
-    def attempt(step, *args):
-        nonlocal ended
-        try:
-            step(w, *args)
-        except Refused:
-            ended = False
-    for path, uid, lg in files:
-        sec = section(w, lg)
-        if sec.H is None or sec.tid != tid:
-            continue
-        if sec.N is not None:
-            attempt(remove_created, who, path, sec)
-        if sec.T is not None and sec.T[2]:
-            attempt(p_remove, sec.T[2])
-        attempt(p_unit, lg, ("Z",))
-        if dec and "Z-not-synced" not in MUT:
-            attempt(p_sync, lg, "log Z")
+    for path, uid, changes in files:
+        note_ = next((p for p in w.names if p.startswith(dpath(path) + "/made-") and w.locks.get("new:" + p) == who), None)
+        if note_:
+            try:
+                remove_created(w, who, path, w.ino[w.names[note_]][5])
+            except Refused:
+                pass
     for path, uid in stores:
-        attempt(p_val, uid, lambda v: ("S", v[1], v[2], None))
-        if dec and "Z-not-synced" not in MUT:
-            attempt(p_sync, uid, "store (rolled back)")
-    if dec in w.names:
-        if ended:
-            attempt(p_remove, dec)
-        w.unlock("log:" + dec, who)
+        try:
+            p_val(w, uid, lambda v: ("S", v[1], v[2], None))
+        except Refused:
+            pass
+    remove_made(w, who, files, False)
     release(w, who)
 
 
-def remove_created(w, who, path, sec):
-    """The empty file an undecided transaction created goes, if it is that file, still empty, and nobody else has it open."""
-    uid = w.names.get(path)
-    if uid is not None:
-        if ident(w, uid) != sec.N and "no-identity-check" not in MUT:
-            return
-        if w.cells(uid) and "remove-nonempty" not in MUT:
-            return
-        if "remove-while-open" not in MUT:
-            if any(u == uid and h != who for h, u in w.hnd) or w.locks.get(f"excl:{uid}", who) != who:
-                return
-            w.locks[f"excl:{uid}"] = who                         # as a DELETE FILE asks for it: whoever opens now is refused or waits
-        p_remove(w, path, sec.tid, only=uid)
-        w.unlock(f"excl:{uid}", who)
-    p_syncdir(w, dirof(path))
-
-
 # ----------------------------------------------------------------------------------------------------------------------
-# The entry step (design 7)
+# A keyed file says itself what is open in it, by whatever name it is reached
 # ----------------------------------------------------------------------------------------------------------------------
-def entry(w, who, path):
-    """'00', or '30' when a transaction cannot be finished or undone from here."""
-    d = dpath(path)
-    if d not in w.names or d in w.flags:
-        return "00"
-    if "no-settle-lock" not in MUT:
-        w.lock("settle:" + path, who)
-    st = "00"
-    for lgp in w.listdir(d):
-        lock = "log:" + lgp
-        if "/new-" in lgp or (lock in w.locks and "ignore-live-owner" not in MUT):
-            continue                                             # its owner lives (asked for without waiting)
-        if lock not in w.locks:
-            w.locks[lock] = who
-        try:
-            st = max(st, settle(w, who, path, lgp) if "/log-" in lgp else sweep(w, who, lgp))
-        except Refused:
-            st = "30"
-        w.unlock(lock, who)
-    if st == "00" and d in w.names and not w.listdir(d):
-        try:
-            p_remove(w, d)
-        except Refused:
-            pass
-    w.unlock("settle:" + path, who)
-    return st
+def alive(w, tid, who):
+    return any(h == tid[0].upper() and h != who and n.startswith(("own:", "user:", "excl:")) for n, h in w.locks.items())
 
 
-def settle(w, who, path, lgp):
-    lg = w.names.get(lgp)
-    if lg is None:
-        return "00"
-    sec = section(w, lg)
-    if sec.H is None or sec.Z:
-        if sec.Z and sec.P and sec.P[1]:
-            p_sync(w, lg, "log (as found)")
-            settled(w, who, sec.P[1], path)
-        p_remove(w, lgp)
-        return "00"
-    tid, dec = sec.tid, sec.P[1] if sec.P else None
-    decided = sec.P is not None
-    if dec:
-        says = look(w, dec)
-        if says is None:
-            return "30"
-        decided = says == "C"
-    if decided and "act-on-the-cache" not in MUT:                # its owner may have died before the sync: what is read here is made durable before it is acted on
-        p_sync(w, lg, "log (as found)")
+def settle_store(w, who, path):
     uid = w.names.get(path)
-    new = sec.T[2] if sec.T is not None else None
-    if not decided:
-        if sec.N is not None:
-            remove_created(w, who, path, sec)
-        if new and uid is not None and w.ino[uid][0] == "v":
-            v = w.cells(uid)
-            if v[0] == "S" and v[3] and v[3][:2] == ("replace", tid):
-                p_val(w, uid, lambda v: ("S", v[1], v[2], None))
-                p_sync(w, uid, "store (mark removed)")
-    else:
-        want = sec.N if sec.N is not None else sec.H[2]
-        if uid is None or (ident(w, uid) != want and "no-identity-check" not in MUT):
-            if sec.D is None:
-                w.flags |= {"told:" + tid}
-            else:
-                p_syncdir(w, dirof(path))
-        elif (apply_store(w, uid, lg, lgp) if new else apply_plain(w, who, path, uid, lg)) == "left":
-            w.flags |= {"told:" + tid}
-    if new:
-        p_remove(w, new)
-    end_section(w, lg, dec)
-    if dec:
-        settled(w, who, dec, path)
-    p_remove(w, lgp)
-    return "00"
-
-
-def sweep(w, who, dec):
-    """A decide file whose owner is dead: the entry step of the first participant looks at those that have not told of their end.
-    One is at its end when its file is where it was, no log beside it names this decide file, and (keyed) the store has no mark."""
-    if dec not in w.names:
+    if uid is None:
         return "00"
-    units = w.ino[w.names[dec]][5]
-    if not units:
-        p_remove(w, dec)                                         # never made whole: no participant names it
-        return "00"
-    for path in units[0][1]:
-        uid, d = w.names.get(path), dpath(path)
-        if ("s", path) in units or d in w.flags or (uid is None and d != dirof(dec)):
-            continue                                             # told already, or out of reach: its file is not where it was
-        if any("/log-" in p and (section(w, w.names[p]).P or ("", ""))[1] == dec for p in w.listdir(d)):
-            continue                                             # its own log will tell
-        if uid is None or w.ino[uid][0] == "d" or (w.cells(uid)[0] == "S" and not w.cells(uid)[3]):
-            if uid is not None and w.ino[uid][0] == "v" and "act-on-the-cache" not in MUT:
-                p_sync(w, uid, "store (as found)")
-            settled(w, who, dec, path)
-    retire(w, who, dec)
-    return "00"
-
-
-def retire(w, who, dec):
-    """When every participant has told of its end the decide file goes."""
-    u = w.ino[w.names[dec]][5] if dec in w.names else ()
-    if u and set(u[0][1]) == {x[1] for x in u if x[0] == "s"}:
-        p_remove(w, dec)
-        if not w.listdir(dirof(dec)):
-            p_remove(w, dirof(dec))
-
-
-def settled(w, who, dec, path):
-    """Participant `path` needs the decision no more."""
-    if dec not in w.names:
-        return
-    if "decide-removed-early" in MUT:
-        p_remove(w, dec)
-        return
-    du = w.names[dec]
-    w.lock("decide:" + dec, who)
-    if ("s", path) not in w.ino[du][5]:
-        p_unit(w, du, ("s", path))
-    w.unlock("decide:" + dec, who)
-    retire(w, who, dec)
-
-
-def open_store(w, who, path):
-    """A program opens a keyed file by any name: the entry step of the name, then what the file says of itself."""
-    st = entry(w, who, path)
-    uid = w.names.get(path)
-    if st != "00" or uid is None:
-        return st
     v = w.cells(uid)
     if v[0] == "BROKEN":
         raise Violation(f"I2: a program works in the store {path}, which is half replaced and does not say so")
     mark = ("replace", v[1], v[2]) if v[0] == "R" else v[3]
-    if mark is None or mark[1][0].upper() in {h for n, h in w.locks.items() if n.startswith("log:")}:
+    if mark is None or alive(w, mark[1], who):
         return "00"                                              # nothing open, or its owner lives and its locks govern
     if mark[0] == "replace":
-        if mark[2] not in w.names or dirof(mark[2]) in w.flags:
-            return "30"
-        return entry(w, who, dirof(mark[2])[2:])
+        home = mark[2] if v[0] == "S" else dirof(mark[2])[2:]
+        return "30" if dpath(home) in w.flags or not logs_in(w, home) else entry(w, who, home)
     if mark[0] == "open":
         p_val(w, uid, lambda v: ("S", v[1], v[2], None) if v[3] == mark else v)
         return "00"
-    says = look(w, mark[3])
+    says = look(w, mark[3], mark[1])
     if says is None:
         return "30"
     p_val(w, uid, lambda v: ("S", v[1], v[2] + (mark[2] if says == "C" else ()), None) if v[3] == mark else v)
-    p_sync(w, uid, "store (settled)")
-    settled(w, who, mark[3], CUR.links.get(path, path))
     return "00"
 
 
+def open_store(w, who, path):
+    st = entry(w, who, path)
+    return st if st != "00" else settle_store(w, who, path)
+
+
 # ----------------------------------------------------------------------------------------------------------------------
-# The statements of a transaction. A's state: (next statement, transaction number, ((path, uid, log), ...), ((path, uid), ...))
+# The statements of a transaction. A's state: (next statement, transaction number, ((path, uid, changes), ...), ((path, uid), ...))
 # ----------------------------------------------------------------------------------------------------------------------
-def begin_on(w, who, tid, path, files, made=None):
-    """The log of the file with this transaction's header. The first change of a file made the log, after the entry step its
-    OPEN runs; the run unit keeps it for its later transactions."""
-    for f in files:
-        if f[0] == path:
-            return f, files
-    lgp, uid = log_path(path, who), made or w.names.get(path)
-    if uid is None:
-        raise Refused()                                          # the OPEN finds no file
-    if lgp not in w.names:
-        make_in_dir(w, path, lgp, "u", who)
-        w.locks["log:" + lgp] = who
-    lg = w.names[lgp]
-    p_unit(w, lg, ("H", tid, ident(w, uid)))
-    w.ch[tid] = {**w.ch[tid], "home": w.ch[tid]["home"] | {uid}}
-    f = (path, uid, lg)
-    return f, files + (f,)
-
-
-class Dict(dict):
-    """A dict that sorts and hashes: the oracle's record of one transaction."""
-    def __hash__(self):
-        return hash(tuple(sorted((k, v if not isinstance(v, frozenset) else tuple(sorted(v))) for k, v in self.items())))
-
-    def __lt__(self, other):
-        return str(self) < str(other)
-
-
 def note(w, tid, what):
     w.ch[tid] = {**w.ch[tid], "do": w.ch[tid]["do"] + (what,)}
 
@@ -1090,10 +1266,50 @@ def start_tx(w, tid):
         w.ch[tid] = {"home": frozenset(), "do": ()}
 
 
+def begin_on(w, tid, path, uid, files):
+    """The file is part of the transaction from its first change on. Nothing is written anywhere before the COMMIT."""
+    if any(f[0] == path for f in files):
+        return files
+    w.ch[tid] = {**w.ch[tid], "home": w.ch[tid]["home"] | {uid}}
+    return tuple(sorted(files + ((path, uid, ()),), key=lambda f: CUR.paths.index(CUR.links.get(f[0], f[0]))))
+
+
+def add(files, path, change):
+    return tuple([(p, u, c + (change,)) if p == path else (p, u, c) for p, u, c in files])
+
+
 def exclusive(w, uid, who):
     if any(u == uid and h != who for h, u in w.hnd):
         raise Blocked()
     w.lock(f"excl:{uid}", who, bounded=True)
+
+
+def change(w, who, tid, k, arg, files, alias=None):
+    """One changing statement on a plain file, by the name arg[0]; alias: the name the oracle knows the file by."""
+    path = arg[0]
+    known = alias or path
+    uid = next((u for p, u, _ in files if p == path), w.names.get(path))
+    if uid is None:
+        raise Refused()                                          # the OPEN finds no file
+    files = begin_on(w, tid, path, uid, files)
+    if k == "W":
+        note(w, tid, ("A", known, arg[1]))
+        return add(files, path, ("A", rec(arg[1])))
+    if k == "RW":
+        slot, token = arg[1:]
+        w.lock(f"rec:{uid}:{slot}", who, bounded=True)
+        have = w.cells(uid)[slot_off(slot):slot_off(slot) + 2]
+        if len(have) < 2:
+            raise Blocked()
+        note(w, tid, ("W", known, slot, token))
+        w.rew += ((uid, slot, tid, token, 0),)
+        return add(files, path, ("W", slot_off(slot), have, rec(token)))
+    exclusive(w, uid, who)                                       # OPEN OUTPUT of a file that exists, DELETE FILE: exclusive until the COMMIT
+    if k == "OO":
+        note(w, tid, ("T", known, tuple([o[2] for o in w.out.get(uid, ())])))
+        return add(files, path, ("T", w.cells(uid), None))
+    note(w, tid, ("D", known))
+    return add(files, path, ("D",))
 
 
 def statement(w, who="A"):
@@ -1103,64 +1319,63 @@ def statement(w, who="A"):
     start_tx(w, tid)
     try:
         if k not in ("CM", "RB", "END") and not any(f[0] == arg[0] for f in files + stores):
-            op = open_store if arg[0] in CUR.stores else entry    # the file's OPEN
-            if op(w, who, arg[0]) != "00":
+            if (open_store if arg[0] in CUR.stores else entry)(w, who, arg[0]) != "00":   # the file's OPEN
                 raise Refused()
-        if k in ("W", "RW", "OO", "KOO", "DF"):
-            f, files = begin_on(w, who, tid, arg[0], files)
-            uid, lg = f[1], f[2]
-        if k == "W":
-            note(w, tid, ("A", *arg))
-            p_unit(w, lg, ("A", rec(arg[1])))
-        elif k == "RW":
-            slot, token = arg[1:]
-            w.lock(f"rec:{uid}:{slot}", who, bounded=True)
-            note(w, tid, ("W", *arg))
-            w.rew += ((uid, slot, tid, token),)
-            p_unit(w, lg, ("W", slot, w.cells(uid)[slot_off(slot):slot_off(slot) + 2], rec(token)))
-        elif k in ("OO", "DF"):                                  # OPEN OUTPUT of a file that exists, DELETE FILE: exclusive until the COMMIT
-            exclusive(w, uid, who)
-            note(w, tid, ("T", *arg, tuple([o[2] for o in w.out.get(uid, ())])) if k == "OO" else ("D", *arg))
-            p_unit(w, lg, ("T", w.cells(uid), None) if k == "OO" else ("D",))
+        if k in ("W", "RW", "OO", "DF"):
+            files = change(w, who, tid, k, arg, files)
         elif k == "KOO":
+            uid = w.names[arg[0]]
+            files = begin_on(w, tid, arg[0], uid, files)
             exclusive(w, uid, who)
             new = f"{dpath(arg[0])}/new-{tid}"
             note(w, tid, ("T", arg[0], tuple([o[2] for o in w.out.get(uid, ())])))
             for t in arg[1]:
                 note(w, tid, ("A", arg[0], t))
-            p_unit(w, lg, ("T", (), new))                        # named before it is made, so that it is found
-            p_val(w, make_in_dir(w, arg[0], new, "v", who), ("S", tid, arg[1], None))
+            nu = make_in_dir(w, arg[0], new, "v", who)
+            w.locks["new:" + new] = who
+            p_val(w, nu, ("S", tid, arg[1], None))
+            files = add(files, arg[0], ("T", (), new))
         elif k == "NEW":                                         # an OPEN that creates the file, empty, at once
             note(w, tid, ("N", *arg))
             uid = p_create(w, arg[0], "d", who)
-            f, files = begin_on(w, who, tid, arg[0], files, made=uid)
-            p_unit(w, f[2], ("N", ident(w, uid)))
+            files = begin_on(w, tid, arg[0], uid, files)
+            made = f"{dpath(arg[0])}/made-{tid}"
+            nu = make_in_dir(w, arg[0], made, "u", who)
+            w.locks["new:" + made] = who
+            p_unit(w, nu, ("N", ident(w, uid), tid))
+            files = add(files, arg[0], ("N", ident(w, uid)))
             w.flags |= {"N-logged"}
         elif k == "KW":
             uid = w.names[arg[0]]
-            v = w.cells(uid)
             note(w, tid, ("A", *arg))
-            if v[3] is None:
-                stores += ((arg[0], uid),)
-                w.locks[f"log:{arg[0]}-{who}"] = who
+            if not any(s[0] == arg[0] for s in stores):
+                stores = tuple(sorted(stores + ((arg[0], uid),), key=lambda f: CUR.paths.index(f[0])))
+                w.locks[f"own:{arg[0]}:{who}"] = who
             p_val(w, uid, lambda v: ("S", v[1], v[2], ("open", tid, (v[3][2] if v[3] else ()) + (arg[1],))))
         elif k == "RB":
             rollback(w, who, tid, files, stores)
             files, stores, n = (), (), n + 1
         else:                                                    # CM; END: the end of the run unit, a COMMIT
-            st = commit(w, who, tid, files, stores) if files or stores else "00"
-            if st == "owed":                                     # each later statement tries again; here once, then the run unit ends
-                dec = next((p for p in w.names if p.endswith("/dec-" + tid)), None)
-                st = finish(w, who, files, stores, dec)
-            if st in ("owed", "unknown"):
+            if (st := commit(w, who, tid, files, stores) if files or stores else "00") == "unknown":
                 w.kill(who)
                 return
+            if st == "owed":                                     # each later statement tries again; here once, by the entry step's own routine
+                try:
+                    for path, _, _ in files:
+                        w.lock("log:" + path, who)
+                    for path, uid, _ in files:
+                        catch_up(w, who, path, w.names[log_path(w, path, uid)], uid)
+                    for path, _ in stores:
+                        w.locks = {l: h for l, h in w.locks.items() if not l.startswith(("own:", "user:"))}
+                        settle_store(w, who, path)
+                except Refused:
+                    w.kill(who)
+                    return
+                release(w, who)
             files, stores, n = (), (), n + 1
             if k == "END":
-                for lgp in [p for p in list(w.names) if p.endswith("/log-" + who)]:
-                    p_remove(w, lgp)
-                    if not w.listdir(dirof(lgp)):
-                        p_remove(w, dirof(lgp))
+                end_of(w, who)
+                return
     except Refused:                                              # refused in the middle: item 8's ROLLBACK, and the run unit's end
         if w.tx.get(tid) == "open":
             rollback(w, who, tid, files, stores)
@@ -1171,11 +1386,19 @@ def statement(w, who="A"):
         w.kill(who)
 
 
+def end_of(w, who):
+    """The CLOSE of its files: the last user of a log brings it to the medium and removes it."""
+    for n in [n for n, h in w.locks.items() if h == who and n.startswith("user:")]:
+        w.unlock(n, who)
+        entry(w, who, dirof(n[5:])[2:])
+    w.kill(who)
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # The other actors' events. Each is one step for the others: it runs whole, or not (Blocked) while a lock keeps it out
 # ----------------------------------------------------------------------------------------------------------------------
 def reach(w, where):
-    """The file an outside program works on: by the handle it has open, or by a name."""
+    """The file an outside program works on: by the handle it has open (under the first name), or by a name."""
     uid = next((u for h, u in w.hnd if h == "O"), None) if where == "handle" else w.names.get(where)
     if uid is None or f"excl:{uid}" in w.locks:
         raise Blocked()
@@ -1188,6 +1411,8 @@ def ev_append(where, token):
         w.lock(app(uid), "O")
         c, r = w.cells(uid), rec(token)
         lead = lead_for(c)
+        if any(r in s.list() for p, u in w.names.items() if "/log-" in p for s in read_log(w, u).secs if s.boot != w.boot or not s.Y):
+            w.flags |= {f"equal:{token}:{w.nuid}"}                        # the known limit: see LIMITS
         w.op(uid, ("w", len(c), lead + r, "O"))
         w.nuid += 1
         w.out[uid] = w.out.get(uid, ()) + ((token, len(c) + len(lead), w.nuid),)
@@ -1232,14 +1457,25 @@ def ev_new_content(path, tokens):
 
 
 def ev_rewrite(where, slot, token):
-    """A REWRITE by a program outside the transaction: it meets the record lock while the owner lives."""
+    """A REWRITE by a program outside the transaction: it meets the record lock while the owner lives. Under the name of the log it asks,
+    with the record held, whether a COMMIT was left unfinished there, and finishes it first."""
     def run(w):
         uid = reach(w, where)
-        c, off = w.cells(uid), slot_off(slot)
-        have = c[off:off + 2]
-        if f"rec:{uid}:{slot}" in w.locks or len(have) < 2 or have == rec(token) or any(b == ZERO or b[0] == "#" for b in have):
+        off = slot_off(slot)
+        w.lock(f"rec:{uid}:{slot}", "O", bounded=True)
+        w.unlock(f"rec:{uid}:{slot}", "O")
+        lg = w.names.get(log_path(w, "F", uid))
+        if where == "handle" and lg is not None and "rewrite-does-not-ask" not in MUT:
+            w.lock("log:F", "O")
+            if catch_up(w, "O", "F", lg, uid) != "00":
+                raise Blocked()
+            w.unlock("log:F", "O")
+        have = w.cells(uid)[off:off + 2]
+        olds = [v for p, u in w.names.items() if "/log-" in p for s in read_log(w, u).secs for o, *v in s.W if o == off]
+        if len(have) < 2 or have == rec(token) or any(b == ZERO or b[0] == "#" for b in have):
             raise Blocked()
-        w.rew += ((uid, slot, have, token),)
+        w.nuid += 1
+        w.rew += ((uid, slot, have, token, w.nuid) + (("?",) if any(rec(token) in v for v in olds) and not CUR.strict else ()),)   # LIMITS: set back
         w.op(uid, ("w", off, rec(token), "RW"))
     return run
 
@@ -1298,26 +1534,27 @@ def ev_entry(path):
     return run
 
 
-def ev_b_begin(path, token):
-    """A second run unit's transaction on the file, open from here on."""
+def ev_b(path, *changes):
+    """A second run unit's whole transaction on the file, by the first name or another. It stays a user of the log until it dies or ends."""
     def run(w):
-        if "b1" in w.tx or path not in w.names or entry(w, "B", path) != "00":
+        nth = sum(1 for t in w.tx if t[0] == "b") + 1
+        tid = f"b{nth}"
+        if path not in w.names or entry(w, "B", path) != "00":
             raise Blocked()
         reach(w, path)
-        start_tx(w, "b1")
-        f, _ = begin_on(w, "B", "b1", path, ())
-        note(w, "b1", ("A", path, token))
-        p_unit(w, f[2], ("A", rec(token)))
-    return run
-
-
-def ev_b_commit(path):
-    def run(w):
-        if w.tx.get("b1") != "open":
+        start_tx(w, tid)
+        files = ()
+        for k, *arg in changes:
+            files = change(w, "B", tid, k, (path, *arg), files, alias=CUR.links.get(path, path))
+        if commit(w, "B", tid, files, ()) != "00":
             raise Blocked()
-        commit(w, "B", "b1", ((path, next(iter(w.ch["b1"]["home"])), w.names.get(log_path(path, "B"))),), ())
-        w.kill("B")
     return run
+
+
+def ev_b_ends(w):
+    if "B" not in w.locks.values():
+        raise Blocked()
+    end_of(w, "B")
 
 
 def ev_kill(who):
@@ -1361,8 +1598,8 @@ def check(w0):
         all_names()
         if before != contents(w):
             raise Violation("I5: the entry step run again changes a file")
-        alive = {h for n, h in w.locks.items() if n.startswith("log:")}
-        if not alive and "00" == max(sts.values()) and not w.flags & {"power", "refused"} and not any(f.startswith("tool:") for f in w.flags):
+        alive = {h for n, h in w.locks.items() if n.startswith("user:")}
+        if not alive and not any(n.startswith("new:") for n in w.locks) and "00" == max(sts.values()) and not w.flags & {"power", "refused"} and not any(f.startswith("tool:") for f in w.flags):
             left = [p for p in w.names if p.startswith("D:")]
             if left:
                 raise Violation(f"I3: left behind in the lock directories: {left}")
@@ -1386,6 +1623,19 @@ def judge(w, sts):
 
 
 def judge_file(w, path, done, sts):
+    """A REWRITE that no sync had confirmed when the power failed may stand or not: the program was never told more."""
+    open_ = [r for r in w.rew if len(r) == 6]
+    first = None
+    for keep in itertools.product((True, False), repeat=len(open_)):
+        gone = {r for r, k in zip(open_, keep) if not k}
+        try:
+            return judge_records(w, path, done, sts, [r[:5] for r in w.rew if r not in gone])
+        except Violation as v:
+            first = first or v
+    raise first
+
+
+def judge_records(w, path, done, sts, rew):
     tools = {f for f in w.flags if f.startswith("tool:")}
     told = {f[5:] for f in w.flags if f.startswith("told:")}
     if told and not tools and not CUR.may_tell:
@@ -1462,7 +1712,7 @@ def judge_file(w, path, done, sts):
     if "tool:cut" in w.flags:
         return judge_cut(toks, others, lists)
     later = []
-    for u, slot, old, new in w.rew:
+    for u, slot, old, new, _ in rew:
         if u != home:
             continue
         if not isinstance(old, str):                             # another program's REWRITE stands until a later transaction's
@@ -1488,8 +1738,24 @@ def judge_file(w, path, done, sts):
                     m[m.index(o)] = new
                     break
     have, want = Counter(toks), +want
-    if "power" in w.flags and any(x[0] == "T" for t in acts for x in acts[t]) and not want - have and all("lost:" + t in w.flags for t in have - want):
-        have = want                                              # a record the power took from the file, and the log had kept
+    if not CUR.strict and "power" in w.flags:                    # LIMITS: a record of the list rewritten and everything behind it lost
+        for t in have - want:
+            if any(u == home and not isinstance(o, str) and o == rec(t) for u, _, o, *_ in w.rew):
+                want[t] += 1
+    for t in have - want:
+        n = sum(1 for f in w.flags if f.startswith("lost:" + t + ":"))
+        want[t] += min(n, have[t] - want[t])                     # a record the power took from the file, and the log had kept
+        if t == "Z" and n == 0 and any(f.startswith("lost:") for f in w.flags):
+            want[t] = have[t]                                    # what the power left of a record another program lost, moved with the others
+    for t in have - want if KIND == "line" and "power" in w.flags and not CUR.strict else ():
+        if t.endswith("<") and t[:-1] in want:                   # LIMITS: a torn line that another program ended
+            have[t] = 0
+    have = +have
+    toks = [t for t in toks if have[t]]
+    for t in want - have if not CUR.strict else ():
+        if "power" in w.flags and want[t] - have[t] <= sum(1 for f in w.flags if f.startswith(f"equal:{t}:")):   # LIMITS: equal records
+            want[t] = have[t]
+    want = +want
     if have != want:
         kind = "I2" if any(have[t] < n for t, n in Counter(others).items()) or toks[:len(slots)] != slots else "I3"
         if kind == "I3" and have[ZERO] == 0 and any(want[t] > have[t] and t in others for t in want):
@@ -1598,6 +1864,7 @@ def after_power(w):
     for who in "ABEFO":
         base.kill(who)
     base.np, base.flags, base.names = (), base.flags | {"power"}, dict(w.dnames)
+    base.boot, base.touched = w.boot + 1, frozenset()
     choices = [c for _, c in per] + [c for _, c in names]
     size = 1
     for c in choices:
@@ -1610,11 +1877,15 @@ def after_power(w):
             x.ino[uid] = (t, n, b, c, (), c, m)
             if lost:
                 gone = {o + i for o, k in lost for i in range(k)}
-                x.flags |= {"lost:" + o[0] for o in x.out.get(uid, ()) if o[1] in gone}
+                x.flags |= {f"lost:{o[0]}:{o[2]}" for o in x.out.get(uid, ()) if o[1] in gone}
                 x.out[uid] = tuple(o for o in x.out.get(uid, ()) if o[1] not in gone)
                 x.exc[uid] = tuple(sorted(set(x.exc.get(uid, ())) | {g for g in gone if g < len(c) and c[g] == ZERO}))
             for slot, cells in rews:
                 x.rew = tuple(r for r in x.rew if not (r[0] == uid and r[1] == slot and not isinstance(r[2], str) and rec(r[3]) == cells))
+        for uid, v in w.ino.items():
+            for op in v[4]:
+                if op[-1] == "RW":
+                    x.rew = tuple(q[:5] + ("?",) if q[0] == uid and q[1] == op[1] // 2 and not isinstance(q[2], str) and rec(q[3]) == op[2] else q for q in x.rew)
         for (p, _), u in zip(names, combo[len(per):]):
             if u is None:
                 x.names.pop(p, None)
@@ -1661,11 +1932,11 @@ def key_of(w):
 class Scenario:
     def __init__(self, name, program, events=None, kind="fixed", init=("c1", "c2"), kinit=("k1",), files=("F",), stores=(), absent=(),
                  links=None, handle=False, open_line=False, tool_tokens=("z1", "z2"), budget=(2, 1, 2), deep=(3, 2, 3), may_tell=False,
-                 dir_there=False, faults=("die", "refuse", "power")):
+                 dir_there=False, faults=("die", "refuse", "power"), strict=False):
         self.name, self.program, self.events, self.kind, self.init, self.kinit = name, program, events or {}, kind, init, kinit
         self.files, self.stores, self.absent, self.links, self.handle = files, stores, absent, links or {}, handle
         self.open_line, self.tool_tokens, self.budget, self.deep, self.may_tell = open_line, tool_tokens, budget, deep, may_tell
-        self.faults, self.dir_there = faults, dir_there
+        self.faults, self.dir_there, self.strict = faults, dir_there, strict
         self.paths = tuple(files) + tuple(stores) + tuple(absent)
         self.home = {}
 
@@ -1685,8 +1956,8 @@ class Scenario:
             w.hnd, w.flags = (("O", self.home[self.files[0]]),), frozenset({"handle"})
         if self.dir_there:                                       # another run unit has its log there, on this file's former self
             w.link(dpath(self.paths[0]), w.new("D", "X"), durable=True)
-            w.link(log_path(self.paths[0], "X"), w.new("u", "X"), durable=True)
-            w.locks["log:" + log_path(self.paths[0], "X")] = "X"
+            w.link(dpath(self.paths[0]) + "/log-99.99", w.new("u", "X", content=(("G", (99, 99), 0),)), durable=True)
+            w.locks[f"user:{dpath(self.paths[0])}/log-99.99|X"] = "X"
         w.A, w.bud = (0, 1, (), ()), budget
         return w
 
@@ -1726,14 +1997,15 @@ def explore(sc, budget=None):
         if evs:
             acts += [(name, ev, (faults, evs - 1, ents), None) for name, ev in sc.events.items()]
         for name, act, bud, who in acts:
-            plans = [(0, None, None)]
-            for at, kind, ev in plans:                           # the first run counts the operations and adds the others
+            plans = [()]
+            for plan in plans:                                   # the first run counts the operations; a run that went on after a fault adds a further one
                 x = w.clone()
-                x.bud = bud if not at else (bud[0], bud[1] - 1, bud[2]) if ev else (bud[0] - 1, bud[1], bud[2])
-                CTL = Ctl(at, kind, sc.events[ev] if ev else None, off=who is None)
-                results = [x]
-                if kind == "refuse":
+                x.bud = (bud[0] - sum(1 for p in plan if p[1]), bud[1] - sum(1 for p in plan if p[2]), bud[2])
+                CTL = Ctl(plan, off=who is None)
+                results, ended = [x], False
+                if any(p[1] in ("refuse", "part") for p in plan):
                     x.flags |= {"refused"}
+                step = name + (" (" + ", ".join(f"{p[2] or p[1]} at {p[0]}" for p in plan) + ")" if plan else "")
                 try:
                     if act is None:
                         raise Power()
@@ -1742,25 +2014,28 @@ def explore(sc, budget=None):
                         x.kill("E")
                 except Died:
                     x.kill(who)
+                    ended = True
                 except Power:
-                    results = after_power(x)
+                    results, ended = after_power(x), True
                 except Blocked:
-                    results = []
+                    results, ended = [], bool(plan)
                 except Refused:
                     x.kill(who)
                 except Violation as v:
-                    return len(seen), runs, f"{v}  [{trail(path, name + (f' ({ev or kind} at {at})' if at else ''))}]"
+                    return len(seen), runs, f"{v}  [{trail(path, step)}]"
                 runs += 1
-                if not at and who is not None:
-                    if bud[0]:
-                        plans += [(j, k, None) for j in range(1, CTL.n + 1) for k in sc.faults]
-                    if bud[1]:
-                        plans += [(j, None, e) for j in range(1, CTL.n + 1) for e in sc.events]
+                if who is not None and not ended and not CTL.blocked:
+                    after = plan[-1][0] if plan else 0
+                    if x.bud[0]:
+                        plans += [plan + ((j, k, None),) for j in range(after + 1, CTL.n + 1) for k in sc.faults]
+                        plans += [plan + ((j, "part", None),) for j in CTL.spaces if j > after and "refuse" in sc.faults]
+                    if x.bud[1]:
+                        plans += [plan + ((j, None, e),) for j in range(after + 1, CTL.n + 1) for e in sc.events]
                 for r in results:
                     k = key_of(r)
                     if k not in seen:
                         seen.add(k)
-                        stack.append((r, (name + (f" ({ev or kind} at {at})" if at else ""), path)))
+                        stack.append((r, (step, path)))
     return len(seen), runs, None
 
 
@@ -1809,7 +2084,22 @@ SCENARIOS = [
              "renamed": ev_tool("rename", "F", "H")}, budget=(1, 2, 2)),
     Scenario("OPEN OUTPUT, then a tool", [("OO", "F"), W1, END], {"replaced": ev_tool("replace", "F"), "renamed": ev_tool("rename", "F", "H")}, budget=(1, 2, 2)),
     # two transactions, two entry steps, a live owner
-    Scenario("a second transaction on the file", [W1, END], {"B begins": ev_b_begin("F", "b9"), "B commits": ev_b_commit("F"), "B dies": ev_kill("B")}, budget=(1, 3, 2), deep=(2, 3, 2)),
+    Scenario("a second transaction on the file", [W1, END], {"B commits": ev_b("F", ("W", "b9")), "B ends": ev_b_ends, "B dies": ev_kill("B")}, budget=(1, 3, 2), deep=(2, 3, 2)),
+    Scenario("append, then rewritten by another name", [W1, W2, END], {"G rewrites 2": ev_rewrite(G, 2, "q1"), "G rewrites 3": ev_rewrite(G, 3, "q1")}, links=LINK),
+    Scenario("rewrite, and by another name", [("RW", "F", 0, "b1"), W1, END], {"G rewrites 0": ev_rewrite(G, 0, "q1")}, links=LINK),
+    Scenario("rewrite, set back by a program that has the file open", [("RW", "F", 0, "b1"), END], {"O sets it back": ev_rewrite(H, 0, "c1")}, handle=True, faults=("die", "refuse"), strict=True),
+    Scenario("two transactions, line sequential", [W1, ("CM",), W2, END], {"O writes o1": ev_append(H, "o1")}, handle=True, kind="line", init=("c1",)),
+    Scenario("two run units append in turn", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "B dies": ev_kill("B"), "G writes o1": ev_append(G, "o1")},
+             links=LINK, budget=(2, 2, 1), init=("c1",)),
+    Scenario("two run units rewrite one record", [("RW", "F", 0, "b1"), ("CM",), ("RW", "F", 0, "b2"), END],
+             {"B rewrites": ev_b("F", ("RW", 0, "x1")), "O rewrites": ev_rewrite(H, 0, "q1")}, handle=True, budget=(2, 2, 1), init=("c1",)),
+    Scenario("two run units, one record set back", [("RW", "F", 0, "b1"), ("CM",), W1, END],
+             {"B sets back": ev_b("F", ("RW", 0, "c1")), "B sets it to b1": ev_b("F", ("RW", 0, "b1"))}, budget=(2, 2, 1), init=("c1",)),
+    Scenario("two run units, a file cut between", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "cut to 1": ev_tool("cut", "F", 2), "cut to 2": ev_tool("cut", "F", 4)},
+             init=("c1",), budget=(2, 2, 1)),
+    Scenario("two run units, a file replaced between", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "replaced": ev_tool("replace", "F")}, init=("c1",), budget=(1, 2, 1)),
+    Scenario("power, then another name", [W1, ("RW", "F", 0, "b1"), ("CM",), W2, END], {"G writes o1": ev_append(G, "o1"), "G writes a1": ev_append(G, "a1"), "G rewrites 0": ev_rewrite(G, 0, "q1")},
+             links=LINK, init=("c1",), budget=(1, 2, 1), deep=(2, 2, 2)),
     Scenario("two entry steps at once", [W1, ("RW", "F", 0, "b1"), END], {"entry F": ev_entry("F"), "O writes o1": ev_append(G, "o1"),
              "F is written anew": ev_new_content("F", ("c1", "z2"))}, links=LINK, budget=(2, 1, 2), tool_tokens=("c1", "z2")),
     Scenario("creation, two entry steps", [("NEW", "F"), W1, END], {"entry F": ev_entry("F")}, files=(), absent=("F",), budget=(2, 1, 2)),
@@ -1830,59 +2120,73 @@ APP_H, APP_G, APP_1, APP_L = (SCENARIOS[i].name for i in (0, 1, 2, 4))
 
 # mutation -> (what it leaves out, the scenarios each of which must catch it, the invariant that must fall)
 MUTATIONS = {
-    "P-not-synced": ("the log is not synced with P", (APP_G,), "I3"),
+    "decision-not-synced": ("the log is not synced with the decision", (APP_G, "two plain files"), "I3"),
     "log-name-not-synced": ("the log's name and its directory's are not synced before it decides", (APP_G,), "I"),
-    "S-not-synced": ("S is not synced before the space is made", ("OPEN OUTPUT of a file that exists",), "I3"),
     "no-space": ("the records are written with no space made before", (APP_H,), "I"),
-    "space-not-synced": ("X may be durable before the space is", (APP_G,), "I"),
-    "X-not-synced": ("the tag may be overwritten before X is durable; the redo asks the content", (APP_1,), "I"),
     "ignore-X": ("the redo asks the tag and the content, never X", (APP_1,), "I"),
-    "overwrite-changed": ("the redo writes over a record another program changed", ("append, then the record is rewritten",), "I"),
+    "V-beats-X": ("a V before the last X still says that the space was given back", ("append, refused twice and killed",), "I"),
+    "keep-the-torn-space": ("space that was made in part is not cut", (APP_G,), "I"),
+    "overwrite-changed": ("the redo writes over a record another program changed", ("append, then rewritten by another name",), "I"),
     "give-back-untold": ("the space is cut off with no unit V", (APP_1,), "I"),
-    "act-on-the-cache": ("the entry step acts on a log it did not sync first", (APP_1,), "I"),
-    "before-not-synced": ("what the file held is not durable before the decision", ("rewrite and append", "OPEN OUTPUT of a file that exists", "append, the file ends in an open line"), "I"),
-    "give-back-late": ("a later attempt gives space back that others may have reached", ("append, then the record is rewritten",), "I"),
-    "data-not-synced": ("the log is forgotten before the data is synced", (APP_G,), "I3"),
-    "rewrite-blindly": ("W is written whatever stands there", ("rewrite and append",), "I2"),
-    "rewrite-forgotten-early": ("Z is not synced after a REWRITE", ("two entry steps at once",), "I2"),
-    "rewrite-unlocked": ("the redo of a REWRITE does not hold the record", ("rewrite and append",), "I2"),
+    "give-back-late": ("a later attempt gives space back that others may have reached", ("append, then rewritten by another name",), "I"),
+    "give-back-unlocked": ("the space is cut while another may rewrite a record in it", ("append, then rewritten by another name",), "I"),
+    "S-not-synced": ("space with a new place is made before the log knows the place", (APP_1, "OPEN OUTPUT of a file that exists"), "I"),
+    "act-on-the-cache": ("the entry step acts on a log it did not sync first", ("rewrite twice, two records",), "I"),
+    "K-before-the-sync": ("the log is forgotten before the data is synced", (APP_G,), "I3"),
+    "removed-untold": ("the log's removal may outrun its K", ("two entry steps at once",), "I"),
+    "no-Y": ("a finished section is not marked", ("two run units rewrite one record",), ""),
+    "trust-Y": ("a section that was finished before the power failure is not done again", ("two run units append in turn",), "I"),
+    "redo-the-last-only": ("only the last section is done again after a power failure", ("two run units append in turn",), "I"),
+    "others-not-logged": ("what others appended between two sections is not in the log", ("two transactions, line sequential",), "I"),
+    "base-not-synced": ("what the file held is not durable when its log begins", ("append, the file ends in an open line", "rewrite and append"), "I"),
+    "before-not-synced": ("a REWRITE over a record somebody else rewrote is decided before that one is durable", ("two run units rewrite one record",), "I"),
+    "never-move": ("the redo after a power failure leaves the places somebody else wrote into", ("power, then another name",), "I3"),
+    "redo-unreserved": ("the redo after a power failure does not take the file's end first", (APP_L,), "I"),
+    "redo-unlocked": ("the redo after a power failure does not hold the record it completes", ("append, then rewritten by another name",), "I"),
+    "redo-on-the-cache": ("the records that move are decided before what stands before them is durable", (APP_G,), "I"),
+    "redo-over-a-later-change": ("the redo after a power failure writes over what somebody rewrote since", ("two run units rewrite one record",), "I2"),
+    "cut-unnoticed": ("a file that was cut is not noticed by the next COMMIT", ("two run units, a file cut between",), "I"),
+    "rewrite-blindly": ("W is written whatever stands there", ("rewrite, and by another name",), "I2"),
+    "rewrite-unlocked": ("the redo of a REWRITE does not hold the record", ("rewrite, and by another name",), "I2"),
+    "rewrite-does-not-ask": ("a REWRITE outside a transaction does not ask for an unfinished COMMIT", ("rewrite, set back by a program that has the file open",), "I2"),
     "cut-others": ("OPEN OUTPUT's cut takes records that others wrote behind the old content", ("OPEN OUTPUT of a file that exists",), "I2"),
-    "cut-not-synced": ("S may be durable before the cut is", ("OPEN OUTPUT of a file that exists",), "I"),
-    "no-identity-check": ("the redo asks the path only", ("append, then a tool", "creation, then a tool"), "I4"),
+    "cut-not-synced": ("the space may be durable before the cut is", ("OPEN OUTPUT of a file that exists",), "I"),
+    "no-identity-check": ("the redo asks the path only", ("append, then a tool", "creation, then a tool"), "I"),
     "identity-by-number": ("a file is known by its number alone", ("DELETE FILE, a new file with the number", "creation, then a tool"), "I4"),
     "remove-nonempty": ("the created file is removed whatever it holds", ("creation",), "I2"),
     "remove-while-open": ("the created file is removed while another program has it open", ("creation", "creation, ROLLBACK"), "I2"),
-    "remove-not-synced": ("the log of a DELETE FILE is forgotten before the removal is durable", ("DELETE FILE",), "I3"),
     "created-name-not-synced": ("the COMMIT is decided before the created file's name is durable", ("creation beside another's lock directory",), "I3"),
-    "ignore-live-owner": ("the entry step does not ask whether the owner lives", ("a second transaction on the file", "two entry steps at once"), "L"),
-    "no-settle-lock": ("two entry steps may run at once", ("two entry steps at once",), "I"),
+    "note-alone": ("the note of a creation is believed although the log holds the decision", ("creation, no record",), "I3"),
+    "note-removal-not-synced": ("the note of a creation may come back after its log went", ("creation, no record",), "I3"),
     "refused-sync-ignored": ("the refused deciding unit is left in the log and the COMMIT reported as failed", (APP_G,), "I"),
-    "decide-not-synced-first": ("the decide file is not durable before the first P", ("two plain files",), "I3"),
-    "decision-not-synced": ("files are changed before the decision is synced", ("two plain files",), "I3"),
-    "prepare-not-synced": ("the decision is made before a keyed participant is prepared", ("a plain and a keyed file",), "I3"),
-    "Z-not-synced": ("the decide file goes before every log's end is durable", ("two plain files",), "I3"),
-    "decide-removed-early": ("the first participant that is settled removes the decide file", ("two plain files", "two keyed files"), "I3"),
-    "missing-means-undecided": ("a decide file that is not there means: not decided", ("two files, the first out of reach",), "I3"),
+    "prepare-not-synced": ("the decision is made before a participant is prepared", ("a plain and a keyed file", "two plain files"), "I3"),
+    "coordinator-forgets": ("the first participant's log goes before the others have their own copy of the answer", ("two plain files", "two keyed files"), "I3"),
+    "missing-means-undecided": ("a log that cannot be reached means: not decided", ("two files, the first out of reach",), "I3"),
     "store-not-marked": ("the keyed file does not say that it will be replaced", ("OPEN OUTPUT of a keyed file",), "I"),
     "store-head-kept": ("pages are copied under the old head", ("OPEN OUTPUT of a keyed file",), "I"),
 }
 
 # What the protocol does not give: each must be seen to fail, so that the text states what is so. name -> (scenario, expected)
 LIMITS = {
-    "a record set back to its old value while the COMMIT was unfinished": (
-        Scenario("limit: set back", [("RW", "F", 0, "b1"), END], {"O sets it back": ev_rewrite(H, 0, "c1")}, handle=True, budget=(1, 1, 2)), "I2"),
-    "binary zeros written by another between S and the space": (
-        Scenario("limit: zeros", [W1, END], {"O writes zeros": ev_append(H, "Z")}, handle=True, budget=(1, 1, 2)), "I2"),
-    "a transaction of one empty line beside another's empty line": (
-        Scenario("limit: one byte", [("W", "F", ""), END], {"O writes an empty line": ev_append(H, "")}, handle=True, kind="line", budget=(1, 1, 2)), "I"),
+    "kill: a record set back to its old value by another name while the COMMIT was unfinished": (
+        Scenario("limit: set back", [("RW", "F", 0, "b1"), END], {"G sets it back": ev_rewrite(G, 0, "c1")}, links=LINK, budget=(1, 1, 2), faults=("die",), strict=True), "I2"),
+    "kill: a transaction of one empty line beside another's empty line": (
+        Scenario("limit: one byte", [("W", "F", ""), END], {"O writes an empty line": ev_append(H, "")}, handle=True, kind="line", budget=(1, 1, 2), faults=("die",), strict=True), "I"),
+    "power: another's record equal to ours at the place of ours before the redo": (
+        Scenario("limit: equal", [W1, END], {"G writes a1": ev_append(G, "a1")}, links=LINK, budget=(1, 1, 2), faults=("power",), strict=True), "I2"),
+    "power: a line of ours torn, and another program's line behind it before the redo": (
+        Scenario("limit: torn line", [W1, END], {"G writes o1": ev_append(G, "o1")}, links=LINK, kind="line", budget=(1, 1, 2), faults=("power",), strict=True), "I3"),
+    "power: a record of ours rewritten outside a transaction, that is kept and all behind it lost": (
+        Scenario("limit: rewritten", [W1, W2, ("CM",), W1, END], {"O rewrites": ev_rewrite(H, 2, "q1")}, handle=True, budget=(1, 1, 2), faults=("power",), strict=True), "I"),
+    "power: a record rewritten outside a transaction, back to a value it had since the last checkpoint": (
+        Scenario("limit: set back, power", [("RW", "F", 0, "b1"), ("CM",), W1, END], {"O sets it back": ev_rewrite(H, 0, "c1")}, handle=True, budget=(1, 1, 2), faults=("power",), strict=True), "I2"),
     "OPEN OUTPUT unfinished and the old content changed by another name": (
         Scenario("limit: replaced and changed", [("OO", "F"), W1, END], {"G rewrites 0": ev_rewrite(G, 0, "q1"), "G rewrites 1": ev_rewrite(G, 1, "q2")}, links=LINK, budget=(1, 2, 2)), "I3"),
 }
 
-# The design's first two rules for the appended records: each must be seen to fail (scenario, expected).
-FIRST_RULES = {"search": ((APP_H, "I"), (APP_1, "I"), (APP_L, "I")), "continue": ((APP_H, "I"), (APP_1, "I"), (APP_L, "I"))}
-
 SCENARIOS.append(Scenario("append, a refusal in the space", [W1, W2, END], {"G writes o1": ev_append(G, "o1")}, links=LINK, budget=(2, 1, 1)))
+BY_NAME[SCENARIOS[-1].name] = SCENARIOS[-1]
+SCENARIOS.append(Scenario("append, refused twice and killed", [W1, W2, END], {}, budget=(3, 0, 1), deep=(4, 0, 2), faults=("die", "refuse")))
 BY_NAME[SCENARIOS[-1].name] = SCENARIOS[-1]
 
 
@@ -1891,13 +2195,16 @@ BY_NAME[SCENARIOS[-1].name] = SCENARIOS[-1]
 # ----------------------------------------------------------------------------------------------------------------------
 def job(task):
     """One search in a worker process: (kind, name, scenario, budget) -> (task, states, runs, violation, lock edges, seconds)."""
-    global MUT, RULE
+    global MUT
     kind, name, scenario, budget = task
-    MUT, RULE = frozenset({name} if kind == "mutation" else ()), name if kind == "rule" else "reserve"
+    MUT = frozenset({name} if kind == "mutation" else ())
     EDGES.clear()
     t0 = time.time()
     sc = LIMITS[name][0] if kind == "limit" else BY_NAME[scenario]
-    states, runs, bad = explore(sc, budget)
+    try:
+        states, runs, bad = explore(sc, budget)
+    except (IndexError, KeyError, TypeError, ValueError, AttributeError, RecursionError):        # the protocol fell over: a finding like any other
+        states, runs, bad = 0, 0, "E: " + traceback.format_exc()[-700:]
     return task, states, runs, bad, set(EDGES), time.time() - t0
 
 
@@ -1920,20 +2227,19 @@ def run_tasks(tasks, processes, verbose):
         for (kind, name, scenario, _), s, r, bad, e, secs in pool.imap_unordered(job, tasks):
             states, runs = states + s, runs + r
             if kind == "scenario":
-                edges |= e
+                edges |= {(a.split(" ")[0], b.split(" ")[0]) for a, b in e}
+                if (c := cycle(e)) and not bad:
+                    bad = "L: the locks can be waited for in a circle: " + " > ".join(c)
                 ok = bad is None
                 line = f"{'OK   ' if ok else 'FAIL '} {scenario}: {s:,} states, {r:,} runs, {secs:.1f} s" + ("" if ok else f"\n      {bad}")
             else:
-                want = MUTATIONS[name][2] if kind == "mutation" else LIMITS[name][1] if kind == "limit" else dict(FIRST_RULES[name])[scenario]
+                want = MUTATIONS[name][2] if kind == "mutation" else LIMITS[name][1]
                 ok = bad is not None and bad.startswith(want)
                 line = f"{'RED  ' if ok else 'FAIL '} {kind} {name}" + (f" on '{scenario}'" if scenario else "") + f" ({secs:.1f} s): {bad or 'nothing found'}"
             failures += not ok
             if verbose or not ok:
                 print(line, flush=True)
-    if c := cycle(edges):
-        failures += 1
-        print("FAIL  L: the locks can be waited for in a circle: " + " > ".join(c))
-    elif edges:
+    if edges:
         print("locks held > waited for: " + ", ".join(f"{a} > {b}" for a, b in sorted(edges)))
     print(f"{len(tasks)} searches, {states:,} states, {runs:,} runs")
     return failures
@@ -1965,7 +2271,6 @@ def main(argv=None) -> int:
     ap.add_argument("--scenario", help="one scenario by name (or part of it)")
     ap.add_argument("--budget", help="faults,events,entry steps for --scenario")
     ap.add_argument("--mutation", choices=sorted(MUTATIONS), help="one mutation over its scenarios")
-    ap.add_argument("--rule", choices=sorted(FIRST_RULES), help="one of the design's first rules for the appended records")
     ap.add_argument("--costs", action="store_true", help="count the syncs of each COMMIT")
     ap.add_argument("--list", action="store_true", help="name the scenarios and mutations")
     ap.add_argument("--processes", type=int, default=4)
@@ -1973,24 +2278,21 @@ def main(argv=None) -> int:
     t0 = time.time()
     scenarios = [("scenario", "", s.name, s.deep if args.deep else s.budget) for s in SCENARIOS]
     mutations = [("mutation", m, s, None) for m, (_, ss, _) in MUTATIONS.items() for s in ss]
-    rules = [("rule", r, s, None) for r, ss in FIRST_RULES.items() for s, _ in ss]
     if args.list:
         print("\n".join([s.name for s in SCENARIOS] + [f"mutation {m}: {v[0]}" for m, v in MUTATIONS.items()] + [f"limit: {x}" for x in LIMITS]))
         return 0
     if args.costs:
         costs()
         return 0
-    if args.scenario:
+    if args.scenario is not None:
         budget = tuple(map(int, args.budget.split(","))) if args.budget else None
         tasks = [(k, n, s, budget or b) for k, n, s, b in scenarios if args.scenario in s]
     elif args.mutation:
         tasks = [t for t in mutations if t[1] == args.mutation]
-    elif args.rule:
-        tasks = [t for t in rules if t[1] == args.rule]
     elif args.deep:
         tasks = scenarios
     elif args.self_test:
-        tasks = scenarios + mutations + rules + [("limit", x, "", None) for x in LIMITS]
+        tasks = scenarios + mutations + [("limit", x, "", None) for x in LIMITS]
     else:
         ap.print_help()
         return 2
