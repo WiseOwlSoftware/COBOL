@@ -74,8 +74,4 @@ internal interface IHostMedium
 
     /// <summary><see cref="SidecarLockFiles.RetireDirectory"/>: the lock directory removed once it is empty.</summary>
     void RetireDirectory(string directory);
-
-    /// <summary><see cref="Host.EntryMutex.For"/>: an endpoint on the entry mutex of the physical file at <paramref name="hostPath"/>. Its owner disposes it: a
-    /// connector at its CLOSE, a step that stands alone at its end.</summary>
-    EntryMutex EntryMutex(string hostPath);
 }
