@@ -179,57 +179,51 @@ public sealed class FileReplacedMeanwhileTests
         if (HostFile.ShareModesAreMandatory) return;   // no file takes the place of one that is open
         Seed(f, FileOrg.Sequential, "0001AAAA");
         int attempts = 0;
+        bool isSeeding = false;   // the run units that make the other file ask for locks of their own
         var log = new ColumnRequestLog
         {
             After = _ =>
             {
+                if (isSeeding) return;
+                isSeeding = true;
                 Seed(other, FileOrg.Sequential, $"000{++attempts}BBBB");
                 Assert.True(Replaces(f, other));
+                isSeeding = false;
             },
         };
-        FileRegistry reg;
-        using (log.Install())
-        {
-            // The seeding run units ask for locks of their own, which are not this OPEN's.
-            var after = log.After;
-            log.After = request => { log.After = null; after!(request); log.After = after; };
-            reg = Declared(f, FileOrg.Sequential, covered: false, FileSharing.AllOther);
-            Assert.Equal("30", Open(reg, FileOpenMode.Output));
-        }
+        var reg = Declared(f, FileOrg.Sequential, covered: false, FileSharing.AllOther);
+        using (log.Install()) Assert.Equal("30", Open(reg, FileOpenMode.Output));
         Assert.Equal(3, attempts);
         Assert.Equal("0003BBBB", Records(f, FileOrg.Sequential));
         reg.CloseAll();
     });
 
-    /// <summary>A COMMIT of a relative or indexed file is refused when its path leads to another file than the one that the transaction changed: that file has not one byte of the transaction, and
-    /// a ROLLBACK can follow. The COMMIT is not told as successful with its records in a file that nobody can open.</summary>
+    /// <summary>The COMMIT of the new content that an OPEN OUTPUT began for a relative or indexed file is refused when the path leads to another file than the one that the transaction holds: that
+    /// file has not one byte of the transaction, and a ROLLBACK can follow.</summary>
     [Theory]
-    [InlineData(FileOrg.Relative, FileOpenMode.Output, true)]
-    [InlineData(FileOrg.Relative, FileOpenMode.Output, false)]
-    [InlineData(FileOrg.Relative, FileOpenMode.IO, true)]
-    [InlineData(FileOrg.Relative, FileOpenMode.IO, false)]
-    [InlineData(FileOrg.Indexed, FileOpenMode.Output, true)]
-    [InlineData(FileOrg.Indexed, FileOpenMode.Output, false)]
-    [InlineData(FileOrg.Indexed, FileOpenMode.IO, true)]
-    [InlineData(FileOrg.Indexed, FileOpenMode.IO, false)]
-    public void A_commit_is_refused_when_the_path_leads_to_another_file(FileOrg org, FileOpenMode mode, bool isClosed) => In((f, other) =>
+    [InlineData(FileOrg.Relative, true)]
+    [InlineData(FileOrg.Relative, false)]
+    [InlineData(FileOrg.Indexed, true)]
+    [InlineData(FileOrg.Indexed, false)]
+    public void A_commit_of_new_content_is_refused_when_the_path_leads_to_another_file(FileOrg org, bool isClosed) => In((f, other) =>
     {
         Seed(f, org, "0001AAAA");
         Seed(other, org, "0001BBBB");
         var reg = Declared(f, org, covered: true, FileSharing.AllOther);
-        Assert.Equal("00", Open(reg, mode));
-        string record = mode is FileOpenMode.IO ? "0002CCCC" : "0001CCCC";
-        if (org is FileOrg.Relative) reg.SetRelativeKey("F", mode is FileOpenMode.IO ? 2 : 1);
-        Assert.Equal("00", reg.WriteShared("F", TransferRecord.Undivided(record), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.Equal("00", Open(reg, FileOpenMode.Output));
+        Assert.Equal("00", Write(reg, org, "0001CCCC"));
         if (isClosed) reg.Close("F");
         bool isReplaced = Replaces(f, other);
         Assert.Equal(!HostFile.ShareModesAreMandatory, isReplaced);
-        if (isReplaced) Assert.NotNull(reg.Transactions.Commit());
+        if (isReplaced)
+        {
+            Assert.NotNull(reg.Transactions.Commit());
+            Assert.Equal("0001BBBB", Records(f, org));
+            Assert.Null(reg.Transactions.Rollback());
+        }
         else Assert.Null(reg.Transactions.Commit());
-        if (isReplaced) Assert.Equal("0001BBBB", Records(f, org));
-        if (isReplaced) _ = reg.Transactions.Rollback();
         reg.CloseAll();
-        Assert.Equal(isReplaced ? "0001BBBB" : mode is FileOpenMode.IO ? "0001AAAA0002CCCC" : "0001CCCC", Records(f, org));
+        Assert.Equal(isReplaced ? "0001BBBB" : "0001CCCC", Records(f, org));
     });
 
     // ── A file lock that a CLOSE under commit control kept, and the run unit's other connectors ──

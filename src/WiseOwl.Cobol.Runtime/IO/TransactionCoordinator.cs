@@ -304,18 +304,14 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         /// <summary>The physical file's host path: the connector's or the kept state's.</summary>
         public string HostPath => Connector?.HostPath ?? Kept!.HostPath;
 
-        /// <summary>Whether the path still leads to the file the transaction is in. A COMMIT is refused before its decision when it does not: what another program put there is not what the
-        /// transaction changed, and what it did change nobody could open any more.</summary>
-        private bool IsStillAtItsPath => Connector?.IsStillAtItsPath ?? Kept!.IsStillAtItsPath;
-
         public StoreStatus Prepare(PreparedCommit commit) =>
-            !IsStillAtItsPath ? StoreStatus.PermanentError : Connector is { } c ? c.PrepareTransaction(commit) : Kept!.PrepareTransaction(commit);
+            Connector is { } c ? c.PrepareTransaction(commit) : Kept!.PrepareTransaction(commit);
 
         public StoreStatus CommitDecided() =>
             Connector is { } c ? c.CommitDecidedTransaction() : Kept!.CommitDecidedTransaction();
 
         public CommitOutcome Commit() =>
-            !IsStillAtItsPath ? CommitOutcome.Refused : Connector is { } c ? c.CommitTransaction() : Kept!.CommitTransaction();
+            Connector is { } c ? c.CommitTransaction() : Kept!.CommitTransaction();
 
         public StoreStatus Rollback() =>
             Connector is { } c ? c.RollbackTransaction() : Kept!.RollbackTransaction();
@@ -349,7 +345,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         return files;
     }
 
-    /// <summary>The refusal of a COMMIT that would bring new content into a file its path does not lead to any more.</summary>
+    /// <summary>The refusal, before the decision, of a COMMIT of new content whose path does not lead to the file that the transaction holds any more: after such a COMMIT the connector goes on
+    /// in the file at the path, which would be another. (Changes in a store's own pages are committed in the file that has them, wherever it is named now: §2023:14.9.7.4 GR3.)</summary>
     private static IOException GoneFromItsPath(string path) => new($"'{path}' does not name the file that the transaction holds");
 
     private bool IsUnfinished(string fullPath) =>

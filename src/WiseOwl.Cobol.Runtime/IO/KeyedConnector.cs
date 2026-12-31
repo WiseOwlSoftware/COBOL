@@ -202,9 +202,6 @@ internal abstract partial class KeyedConnector : FileConnector
     /// Asked once per attachment.</summary>
     private protected PhysicalFileIdentity? HandleIdentity => _storeHandle is { } own ? HostFile.IdentityOf(own.Handle) : null;
 
-    /// <summary>Whether the path still leads to the file that this connector's handle is on (<see cref="HostFile.LeadsTo"/>); true without one.</summary>
-    internal bool IsStillAtItsPath => (_storeHandle ?? _kept?.Handle) is not { } own || HostFile.LeadsTo(own.Path, own.Handle);
-
     /// <summary>A new, empty store of this organization that no table and no connector holds yet: the store an <c>OPEN OUTPUT</c>
     /// over a file its connector's CLOSE under commit control kept is created in beside the kept one (<see cref="Recreate"/>).</summary>
     private protected abstract KeyedStore NewStore();
