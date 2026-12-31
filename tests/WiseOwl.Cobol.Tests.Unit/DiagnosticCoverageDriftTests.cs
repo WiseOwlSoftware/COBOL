@@ -51,6 +51,8 @@ public sealed partial class DiagnosticCoverageDriftTests
 
         ["COBOL9740"] = new("a program with more literal text than one .NET assembly holds (16 MB); too large for a suite file", "LongTextTests"),
         ["COBOL9741"] = new("a program that needs more members than one .NET class holds (over 65,000); too large for a suite file", "ClassMemberLimitsTests"),
+        ["COBOL9850"] = new("the source format of the compile is `auto`, an option of the command line; a suite test states its format, fixed or free, and never leaves it to a guess",
+            nameof(ReferenceFormatDetectorTests)),
     };
 
     [Fact]

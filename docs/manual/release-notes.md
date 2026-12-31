@@ -34,6 +34,10 @@ Each release adds a section to this page, newest first, headed with the version 
   it) draws the warning for an obsolete element, COBOL0903.
 - An error in an exception-name of a USE statement is reported at the name, not at the heading of the section.
 - The message for an internal compiler error says where to report it.
+- `--source-format auto` chooses the reference format far better. It no longer takes a fixed-form program for free form
+  because a comment or a card tag runs past column 72, or a copybook for fixed form because its level numbers are
+  indented. A source refused under `auto` now draws the warning COBOL9850, which says which format was chosen and why. So does
+  a source that compiles as fixed form but has program text past column 72, which fixed form ignores.
 - The icon of the packages is the final one.
 
 ### Fixed

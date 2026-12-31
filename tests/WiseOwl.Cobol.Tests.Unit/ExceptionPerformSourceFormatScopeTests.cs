@@ -696,8 +696,8 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         string[] lines = withOps.Text.Split('\n');
         Assert.Equal("DISPLAY \"B\"", lines[2].Trim());
         Assert.Equal("DISPLAY \"D\".", lines[3].Trim());   // the fixed-form conversion dropped "000100" and the margin
-        Assert.True(formats.LibraryTextDefaultAt(3) == false);
-        Assert.True(formats.LibraryTextDefaultAt(4) == true);
+        Assert.False(formats.LibraryTextFormatAt(3).Fixed);
+        Assert.True(formats.LibraryTextFormatAt(4).Fixed);
 
         // …without the ops the same line is read in free form, sequence area and all — the unfixed behavior.
         var without = LogicalLineConverter.NormalizeToFreeFormMapped(source, new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob",
@@ -718,7 +718,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             initialFixed: true, out var formats,
             implicitOps: [new(3, DirectiveStackKind.Push, null), new(3, DirectiveStackKind.Pop, null)]);
         Assert.Equal("DISPLAY \"B\"", m.Text.Split('\n')[2].Trim());
-        Assert.True(formats.LibraryTextDefaultAt(3) == false);
+        Assert.False(formats.LibraryTextFormatAt(3).Fixed);
     }
 
     // ── the placement ─────────────────────────────────────────────────────────────────────────────────────────
