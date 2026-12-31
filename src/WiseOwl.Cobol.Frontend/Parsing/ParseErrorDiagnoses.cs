@@ -419,7 +419,8 @@ internal static class ParseErrorDiagnoses
     private static void FunctionAsAReceiver(Fault fault, List<DiagnosticHint> hints)
     {
         if (fault.Token.Type == CobolLexer.FUNCTION
-            && (IsInRule(fault.RuleStack, "receivingIdentifier") || IsInRule(fault.RuleStack, "setReceivingIdentifier")))
+            && (IsInRule(fault.RuleStack, "receivingIdentifier") || IsInRule(fault.RuleStack, "setReceivingIdentifier")
+                || IsInRule(fault.RuleStack, "callReturningPhrase")))   // OMITTED and NOTHING stand beside the identifier there
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL1632, HintRank.Structural,
                 ["A function-identifier shall not be specified as a receiving operand ("
                     + CiteRuleAt(fault.Recognizer, "§1985:IV.4.3.8.3.3 SR3a", "§2023:8.4.3.2.3 SR1", "§2002:8.4.2.2.2 SR1", "§2014:8.4.2.2.2 SR1") + ")"]));

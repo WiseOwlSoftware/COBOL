@@ -85,6 +85,16 @@ internal sealed class PositionedStatementBinder(BinderContext ctx, StatementBind
             BoundRejected.Report(ctx.Edition, excluded);
             return null;
         }
+        if (VariableLengthCompatibility.IsVariableLength(target.Item))
+        {
+            BoundRejected.Report(ctx.Edition, DiagnosticArms.AcceptVariableLengthGroup.AcceptReceiverReferencesVariableLengthGroup, target.Item.DisplayName);
+            return null;
+        }
+        if (target.Item.IsDynamicLength && target is not RefModPlace)
+        {
+            Refuse("ACCEPT", "receiving item", accept.receivingIdentifier(), "has no number of positions of its own: it is a dynamic-length item");
+            return null;
+        }
         if (target.Item.Pic is { IsFloat: true } && target is not RefModPlace)
         {
             Refuse("ACCEPT", "receiving item", accept.receivingIdentifier(), "is a floating-point item, which has no number of positions the operator could fill");

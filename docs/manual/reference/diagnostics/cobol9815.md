@@ -18,26 +18,26 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.1.2](../../../standard/2023/clause-14-9-1/#14-9-1-2); [§2023:14.9.11.2](../../../standard/2023/clause-14-9-11/#14-9-11-2); [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2); [§2023:8.4.2.2](../../../standard/2023/clause-8-4/#8-4-2-2)
 - **At `--std 85`:** The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it.
 
-The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of one entry of the SCREEN SECTION. Each of these formats prints screen-name-1 as its operand (ISO [§2023:14.9.1.2 Format 3](../../../standard/2023/clause-14-9-1/#14-9-1-2), [§2023:14.9.11.2 Format 2](../../../standard/2023/clause-14-9-11/#14-9-11-2), [§2023:14.9.39.2 Format 6](../../../standard/2023/clause-14-9-39/#14-9-39-2)), and a positioning phrase (AT, LINE, COLUMN) is written in the screen formats alone. A screen-name takes no subscript and no reference modifier, and qualification makes it unique (ISO [§2023:8.4.2.2](../../../standard/2023/clause-8-4/#8-4-2-2)).
+The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of one entry of the SCREEN SECTION. Each of these formats prints screen-name-1 as its operand (ISO [§2023:14.9.1.2 Format 3](../../../standard/2023/clause-14-9-1/#14-9-1-2), [§2023:14.9.11.2 Format 2](../../../standard/2023/clause-14-9-11/#14-9-11-2), [§2023:14.9.39.2 Format 6](../../../standard/2023/clause-14-9-39/#14-9-39-2)). A screen-name takes no subscript and no reference modifier, and qualification makes it unique (ISO [§2023:8.4.2.2](../../../standard/2023/clause-8-4/#8-4-2-2)).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-An ACCEPT or DISPLAY with a positioning phrase, or a SET ATTRIBUTE statement, has an operand that is not the name of
-one screen entry. The operand may be a working-storage item, a name with a subscript or reference modifier, a name that
-two screen entries share, or a screen-name of a containing program that is not GLOBAL. Each of these formats takes
+An ACCEPT, a DISPLAY or a SET ATTRIBUTE statement has an operand that is not the name of one screen entry. The operand
+may be a working-storage item in a SET ATTRIBUTE, a screen-name with a subscript or reference modifier, a name that two
+screen entries share, or a screen-name of a containing program that is not GLOBAL. Each of these formats takes
 screen-name-1 ([§2023:14.9.1.2](../../../standard/2023/clause-14-9-1/#14-9-1-2), [§2023:14.9.11.2](../../../standard/2023/clause-14-9-11/#14-9-11-2),
 [§2023:14.9.39.2](../../../standard/2023/clause-14-9-39/#14-9-39-2)).
 
-To fix it, name an entry of the SCREEN SECTION, and qualify it with OF when the name is not unique. To show a data item
-at a position, describe a screen item with a FROM clause that names it.
+To fix it, name an entry of the SCREEN SECTION, and qualify it with OF when the name is not unique. To change
+the attributes a data item is shown with, describe a screen item with a FROM clause that names it.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program positions a working-storage item with the screen format of DISPLAY:
+This program sets an attribute of a working-storage item:
 
 ```cobol edition=2002 format=fixed expect=COBOL9815
        IDENTIFICATION DIVISION.
@@ -47,7 +47,7 @@ This program positions a working-storage item with the screen format of DISPLAY:
        01  TOTAL-TEXT      PIC X(8) VALUE "TOTAL".
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           DISPLAY TOTAL-TEXT AT LINE 5
+           SET TOTAL-TEXT ATTRIBUTE HIGHLIGHT ON
            STOP RUN.
 ```
 
@@ -61,10 +61,12 @@ The corrected program describes a screen item that takes its value from the data
        01  TOTAL-TEXT      PIC X(8) VALUE "TOTAL".
        SCREEN SECTION.
        01  SCR.
-           05  LINE 1 COLUMN 1 PIC X(8) FROM TOTAL-TEXT.
+           05  TOTAL-FIELD LINE 1 COLUMN 1
+               PIC X(8) FROM TOTAL-TEXT.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           DISPLAY SCR AT LINE 5
+           SET TOTAL-FIELD ATTRIBUTE HIGHLIGHT ON
+           DISPLAY SCR
            DISPLAY "SCREEN OK"
            STOP RUN.
 ```

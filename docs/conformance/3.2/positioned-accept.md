@@ -10,4 +10,4 @@ CURSOR are those of ACCEPT of a screen item.
 - **When no key ends the statement**, because there is no keyboard or its input is at an end, the item keeps its value, and ON EXCEPTION runs (CRT status 9001).
 - **`ACCEPT X WITH CONVERSION`** with no position and no other option is ACCEPT from the device: a line of the standard input.
 
-A floating-point item cannot be the field (COBOL9851). Not supported, and refused: `TIMEOUT`, `UPPER`, `LOWER`, `PROMPT CHARACTER IS`, `SIZE`, `CONTROL` and `ON ESCAPE`.
+A floating-point item or a dynamic-length item cannot be the field (COBOL9851), for neither has a number of positions of its own. Not supported, and refused: `TIMEOUT`, `UPPER`, `LOWER`, `PROMPT CHARACTER IS`, `SIZE`, `CONTROL` and `ON ESCAPE`.

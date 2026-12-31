@@ -1767,5 +1767,6 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor PositionedScreenOperand = new(
         "COBOL9851", "positioned-screen-operand", DiagnosticSeverity.Error,
         "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.",
-        "ISO §2023:4.2.10");
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
 }

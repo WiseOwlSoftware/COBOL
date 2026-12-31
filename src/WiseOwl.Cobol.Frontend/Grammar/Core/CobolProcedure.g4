@@ -1075,7 +1075,7 @@ setIndexStatement
 // is a reserved word of every edition, so it names no item.
 acceptStatement
     : ACCEPT OMITTED END_ACCEPT?
-    | {ScreenStatements.acceptHere()}? ACCEPT positionedAccept conditionalPhrases END_ACCEPT?   // the vendors' ACCEPT at a screen position: CobolScreen.g4
+    | ACCEPT_POSITIONED positionedAccept conditionalPhrases END_ACCEPT?   // the vendors' ACCEPT at a screen position: CobolScreen.g4
     | ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in ProcedureConstructGate.CheckAcceptStatement)
     ;
 
@@ -1133,7 +1133,7 @@ acceptSource
 // SendingOperandDriftTests names this rule as its one recorded exemption.
 // Its arms keep sendingIdentifier's order: dataReference before objectView (`P OF U AS C` is the property P of the view).
 displayStatement
-    : {ScreenStatements.displayHere()}? DISPLAY positionedDisplay conditionalPhrases END_DISPLAY?   // the vendors' DISPLAY at a screen position: CobolScreen.g4
+    : DISPLAY_POSITIONED positionedDisplay conditionalPhrases END_DISPLAY?   // the vendors' DISPLAY at a screen position: CobolScreen.g4
     | DISPLAY (inlineMethodInvocation | addressIdentifier | refDataReference1=dataReference | objectView | selfAndSuper | literal | functionCall)
       ({!EditionWords.screenPositionAhead()}? (inlineMethodInvocation | addressIdentifier | refDataReference2=dataReference | objectView | selfAndSuper | literal | functionCall))*
       displayUpon? displayNoAdvancing? screenPositionPhrase? conditionalPhrases END_DISPLAY?

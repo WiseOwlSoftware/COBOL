@@ -226,11 +226,11 @@ screenCellNumber
 
 positionedPhrase
     : AT? screenPositionLeg
-    | AT? {ScreenStatements.phraseHere()}? POSITION NUMBER? screenCellNumber
+    | {ScreenStatements.phraseHere()}? AT? POSITION NUMBER? screenCellNumber
     | AT screenCellNumber
     | WITH? NO ADVANCING
-    | WITH? (screenBlankClause | screenEraseClause | {ScreenStatements.eraseHere()}? ERASE | screenForegroundColorClause | screenBackgroundColorClause)
-    | WITH? {ScreenStatements.optionHere()}? positionedOption
+    | WITH? (screenBlankClause | screenEraseClause | screenForegroundColorClause | screenBackgroundColorClause
+        | {ScreenStatements.eraseHere()}? ERASE | {ScreenStatements.optionHere()}? positionedOption)
     ;
 
 positionedOption

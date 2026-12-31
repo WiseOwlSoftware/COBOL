@@ -125,6 +125,7 @@ public closed class CobolParserCoreBase : Parser
         base.EnterRule(localctx, state, ruleIndex);
         _limits.Enter(localctx, CurrentToken);
         if (ScreenNameScopes.IsSourceElement(localctx)) _screenNames.Enter(localctx);
+        if (ruleIndex == CobolParserCore.RULE_procedureDivision) PositionedStatementReading.Mark(this);
     }
 
     /// <summary>The syntax errors the error strategy reported through <see cref="NotifyParseError"/> since the last

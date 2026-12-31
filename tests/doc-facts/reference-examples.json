@@ -6089,7 +6089,7 @@
       "page": "docs/manual/reference/diagnostics/cobol2269.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPTRL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  WORK-FIELD      PIC X(10).\n       01  SPACE-COUNT     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE FUNCTION REVERSE (NAME-FIELD) TO WORK-FIELD\n           INSPECT WORK-FIELD TALLYING SPACE-COUNT FOR LEADING SPACES\n           DISPLAY SPACE-COUNT\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPFST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  NAME-LENGTH     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INSPECT NAME-FIELD TALLYING NAME-LENGTH\n               FOR CHARACTERS BEFORE INITIAL SPACE\n           DISPLAY NAME-LENGTH\n           STOP RUN.\n",
       "expected": "05\n",
       "clean": true
     },
@@ -9725,7 +9725,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9815.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       SCREEN SECTION.\n       01  SCR.\n           05  LINE 1 COLUMN 1 PIC X(8) FROM TOTAL-TEXT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY SCR AT LINE 5\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       SCREEN SECTION.\n       01  SCR.\n           05  TOTAL-FIELD LINE 1 COLUMN 1\n               PIC X(8) FROM TOTAL-TEXT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET TOTAL-FIELD ATTRIBUTE HIGHLIGHT ON\n           DISPLAY SCR\n           DISPLAY \"SCREEN OK\"\n           STOP RUN.\n",
       "expected": "SCREEN OK\n",
       "clean": true
     },
@@ -19501,7 +19501,7 @@
       "page": "docs/manual/reference/diagnostics/cobol2269.md",
       "edition": 85,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPTRL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  SPACE-COUNT     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INSPECT NAME-FIELD TALLYING SPACE-COUNT FOR TRAILING SPACES\n           DISPLAY SPACE-COUNT\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INSPFST.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NAME-FIELD      PIC X(10) VALUE \"SMITH\".\n       01  NAME-LENGTH     PIC 99 VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INSPECT NAME-FIELD TALLYING NAME-LENGTH FOR FIRST SPACE\n           DISPLAY NAME-LENGTH\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL2269",
@@ -24946,7 +24946,7 @@
       "page": "docs/manual/reference/diagnostics/cobol9815.md",
       "edition": 2002,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-TEXT AT LINE 5\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NOSCREEN.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-TEXT      PIC X(8) VALUE \"TOTAL\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SET TOTAL-TEXT ATTRIBUTE HIGHLIGHT ON\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL9815",

@@ -76,7 +76,7 @@ internal static class IntegerOperandRules
         [typeof(Core.ScreenBackgroundColorClauseContext)] = All(IntegerSlot.Zero("ISO §2023:13.18.4.3 SR2")),    // "in the range of 0 to 7"
         [typeof(Core.ScreenPositionLegContext)] = Nonzero,     // §2023:14.9.1.2 and §2023:14.9.11.2 AT LINE integer / COLUMN integer
 
-        [typeof(Core.ScreenCellNumberContext)] = All(IntegerSlot.Zero("docs/conformance §3.2")),   // the vendors' position: a line or a column of 0 is the next one
+        [typeof(Core.ScreenCellNumberContext)] = All(IntegerSlot.Zero("the vendors' statement at a screen position")),   // docs/conformance §3.2: a line or a column of 0 is the next one
 
         // ── STATEMENTS ──────────────────────────────────────────────────────────────────────────────────────
         // §2023:14.9.28 PERFORM integer-1 TIMES: GR9's "equal to zero or is negative" speaks only of identifier-1's

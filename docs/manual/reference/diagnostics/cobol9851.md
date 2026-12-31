@@ -16,6 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `positioned-screen-operand`
 - **Rule:** ISO [§2023:4.2.10](../../../standard/2023/clause-4/#4-2-10)
+- **At `--std 85`:** [§1985:I.1.5.2.5.2](../../../standard/1985/section-i/#i-1-5-2-5-2)
 
 A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.
 <!-- /generated:summary -->
