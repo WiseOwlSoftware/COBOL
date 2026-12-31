@@ -18,7 +18,7 @@ internal sealed record SpaceTag(long At, byte[] Bytes)
     /// <summary>Fewer bytes of the tag than this in a record can be another program's by chance.</summary>
     private const int Telling = 4;
 
-    /// <summary>What an empty line has for a tag: a line sequential record cannot begin with this character (§2023:9.1.13.8 '71').</summary>
+    /// <summary>What an empty line has for a tag: a line sequential record cannot begin with this character ('71', §2023:9.1.13.10 GR1).</summary>
     private const byte NoLineBeginsWith = 0x1A;
 
     /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
