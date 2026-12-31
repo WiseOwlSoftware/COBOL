@@ -7,6 +7,10 @@
 - `PERFORM procedure-name ... END-PERFORM`. GnuCOBOL refuses it too.
 - One word for a data item and a condition-name, a paragraph or a section. GnuCOBOL refuses the reference too.
 - A numeric VALUE literal that does not fit its item.
+- UNSTRING INTO a binary, packed-decimal or edited item. GnuCOBOL reads a sign and a decimal point in the characters it moves there, and
+  MOVE of an alphanumeric item does not here, so the same text would give another number.
+- EXIT SECTION in a program without sections. In GnuCOBOL it ends the program.
+- A STRING or UNSTRING pointer too small to hold the length of the item plus 1. It loses its value.
 - An index-name as a receiving operand of MOVE, ADD or ACCEPT. Write SET.
 
 **Differences from GnuCOBOL.**

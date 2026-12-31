@@ -613,6 +613,9 @@
     "| `separator-space-at-operator` | §2023:8.7.1 | An operator with no space beside it: `COMPUTE N = A+B`, `IF A=B`. A hyphen between two words stays part of one word. | The operator is read as if a space stood on each side of it. | A space before the operator and after it. |",
     "| `sort-file-organization` | §2023:12.4.5.2 SR11 | ORGANIZATION IS LINE SEQUENTIAL or RECORD DELIMITER in the file control entry of a sort or merge file. | The clause has no effect. | A file control entry with SELECT and ASSIGN only. |",
     "| `statement-after-transfer` | §2023:14.9.17.3 SR2 | A statement after GO TO or STOP RUN in the same sequence of statements. | The statements after it are never executed. | GO TO or STOP RUN as the last statement of the sequence. |",
+    "| `string-into-part-of-item` | §2023:14.9.43.3 SR4 | STRING INTO a reference-modified item: `STRING A DELIMITED BY SIZE INTO B(3:4)`. | The characters go into that part of the item alone, and the statement overflows when the part is full. | STRING INTO an item of that size, and MOVE of it to the part. |",
+    "| `string-sends-fraction` | §2023:14.9.43.3 SR8 | A numeric item with a fraction as a sending operand of STRING: `PIC 9(3)V99`. | Its digits are sent and no decimal point: 12.34 in `PIC 9(3)V99` is sent as 01234. | A MOVE to a numeric-edited item, which has the decimal point, and STRING of that item. |",
+    "| `unstring-edited-item` | §2023:14.9.48.3 SR2 | A numeric-edited item as the sending operand of UNSTRING. | The characters of the item are examined, its editing characters included. | A MOVE of the item to an alphanumeric item, and UNSTRING of that item. |",
     "| `value-longer-than-item` | §2023:13.18.63.3 SR4 | An alphanumeric VALUE literal of more characters than the item has. A numeric literal out of the item's range stays refused. | The characters beyond the size of the item are left out. | A literal that fits the item. |"
   ],
   "nonstandardExtensionIds": [

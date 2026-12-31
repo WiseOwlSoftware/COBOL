@@ -221,6 +221,24 @@ public static class RelaxedRules
         "the paragraph is a comment.",
         "The PROGRAM-ID paragraph first; from COBOL 2002 a comment line for the others.");
 
+    public static readonly RelaxedRule StringIntoPart = Gnu("string-into-part-of-item", "§2023:14.9.43.3 SR4",
+        [DiagnosticCatalog.StringUnstringOperandRule.Code],
+        "STRING INTO a reference-modified item: `STRING A DELIMITED BY SIZE INTO B(3:4)`.",
+        "the characters go into that part of the item alone, and the statement overflows when the part is full.",
+        "STRING INTO an item of that size, and MOVE of it to the part.");
+
+    public static readonly RelaxedRule StringSendsFraction = Gnu("string-sends-fraction", "§2023:14.9.43.3 SR8",
+        [DiagnosticCatalog.StringUnstringOperandRule.Code],
+        "A numeric item with a fraction as a sending operand of STRING: `PIC 9(3)V99`.",
+        "its digits are sent and no decimal point: 12.34 in `PIC 9(3)V99` is sent as 01234.",
+        "A MOVE to a numeric-edited item, which has the decimal point, and STRING of that item.");
+
+    public static readonly RelaxedRule UnstringEditedItem = Gnu("unstring-edited-item", "§2023:14.9.48.3 SR2",
+        [DiagnosticCatalog.StringUnstringOperandRule.Code],
+        "A numeric-edited item as the sending operand of UNSTRING.",
+        "the characters of the item are examined, its editing characters included.",
+        "A MOVE of the item to an alphanumeric item, and UNSTRING of that item.");
+
     public static readonly RelaxedRule CommentEntryHeaderWithoutPeriod = Gnu("comment-entry-header-without-period", "§1985:IV.2.1.6",
         [DiagnosticCatalog.CommentEntryHeaderWithoutPeriod.Code],
         "AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED or SECURITY with no period after the word.",
@@ -235,8 +253,8 @@ public static class RelaxedRules
         ParagraphBeforeProgramId, CommentEntryHeaderWithoutPeriod, SequentialFormatOfSortFile, SignedRecordDepending, DependingWithoutTo,
         KeyCategory, FileStatusCategory,
         LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, AnyLengthArgument, ProgramNameReused, CallArgumentForm,
-        IndexNameAsOperand, ConfigurationOrder, RecordLargerThanRecordClause, ValueLongerThanItem, ExitNotAlone,
-        StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
+        IndexNameAsOperand, ConfigurationOrder, RecordLargerThanRecordClause, ValueLongerThanItem, StringIntoPart, StringSendsFraction, UnstringEditedItem,
+        ExitNotAlone, StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
     ];
 
     private static RelaxedRule Gnu(string id, string rule, string[] refusals, string accepted, string effect, string standardForm) =>
