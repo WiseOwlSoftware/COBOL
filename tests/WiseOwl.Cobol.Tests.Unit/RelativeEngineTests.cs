@@ -460,6 +460,77 @@ public sealed class RelativeEngineTests
         return -1;
     }
 
+    /// <summary>A record at the highest number there is and one at 90 million cost what two records anywhere cost: their extents. The way through the gaps is a step each, in either direction, and the file
+    /// is read again as it was written. No time is asserted; the reads of the host are, in <see cref="Store.RecordSlotsTests"/>.</summary>
+    [Fact]
+    public void A_record_at_a_very_high_number_takes_one_extent_of_the_disk()
+    {
+        string host = FileHarness.Tmp("high");
+        try
+        {
+            var c = new RelativeConnector(host, 100, FileAccessMode.Dynamic, 10);
+            Assert.Equal("00", c.Open(FileOpenMode.Output));
+            long[] numbers = [1, 90_000_000, RelativeConnector.HighestRelativeRecordNumber];
+            foreach (long number in numbers)
+            {
+                c.SetPendingKey(number);
+                Assert.Equal("00", c.Write(number.ToString("D100", System.Globalization.CultureInfo.InvariantCulture)));
+            }
+            Assert.Equal("00", c.Close());
+            Assert.InRange(new FileInfo(host).Length, 3 * 65_536, 3 * 65_536 + 24 * PageHeader.PageSize);
+            Assert.Equal("00", c.Open(FileOpenMode.IO));
+            foreach (long number in numbers)
+            {
+                Assert.Equal("00", c.ReadNext(out string image));
+                Assert.Equal(number, long.Parse(image, System.Globalization.CultureInfo.InvariantCulture));
+            }
+            Assert.Equal("10", c.ReadNext(out _));
+            Assert.Equal("00", c.Close());
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>A record longer than the largest slot of 64 KiB is as good as any other: a REWRITE makes it short and long again (§2023:14.9.35.4 GR18: the number of bytes <i>"may differ from the number of bytes in the
+    /// record being replaced"</i>), a DELETE takes it out, and a record above the file's maximum is '44' (§2023:9.1.13.7 GR4a) and changes nothing.</summary>
+    [Fact]
+    public void A_record_longer_than_a_slot_is_written_rewritten_and_deleted()
+    {
+        const int Most = 200_000;
+        string host = FileHarness.Tmp("long");
+        try
+        {
+            var c = new RelativeConnector(host, Most, FileAccessMode.Random, 6, varyMin: 1, varyMax: Most);
+            var model = new SortedDictionary<int, string>();
+            var random = new Random(7);
+            Assert.Equal("00", c.Open(FileOpenMode.Output));
+            Assert.Equal("00", c.Close());
+            for (int run = 0; run < 6; run++)
+            {
+                Assert.Equal("00", c.Open(FileOpenMode.IO));
+                for (int i = 0; i < 12; i++)
+                {
+                    int number = random.Next(1, 9);
+                    string text = new((char)('A' + random.Next(26)), random.Next(3) == 0 ? random.Next(1, 100) : random.Next(65_000, Most + 1));
+                    c.SetPendingKey(number);
+                    if (random.Next(4) == 0) Assert.Equal(model.Remove(number) ? "00" : "23", c.Delete());
+                    else if (model.ContainsKey(number)) { Assert.Equal("00", c.Rewrite(text, text.Length)); model[number] = text; }
+                    else { Assert.Equal("00", c.Write(text, text.Length)); model[number] = text; }
+                    Assert.Equal("44", c.Write(new string('Z', Most + 1), Most + 1));
+                }
+                Assert.Equal("00", c.Close());
+                Assert.Equal("00", c.Open(FileOpenMode.Input));
+                for (int number = 1; number < 9; number++)
+                {
+                    c.SetPendingKey(number);
+                    Assert.Equal(model.TryGetValue(number, out string? expected) ? "00" : "23", c.ReadRandom(out string image));
+                    if (expected is not null) Assert.Equal(expected, image[..c.Area.LastReadLength]);
+                }
+                Assert.Equal("00", c.Close());
+            }
+        }
+        finally { FileHarness.TryDelete(host); }
+    }
+
     /// <summary>A file of the whole-store format (version 5, its magic at offset 0, kb/Work PB1099) is not a paged store:
     /// the RELATIVE OPEN answers §2023:14.9.27.4 GR10's '39' and leaves the file as it was (GR25), exactly as a format-3 file
     /// does (2.2.1.3 decision 1: there is no reader of the whole-store format).</summary>

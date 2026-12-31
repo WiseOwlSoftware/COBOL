@@ -169,6 +169,38 @@ public class FormatSixTests
                 }
     }
 
+    /// <summary>The same with a work slot that cannot be read, which a power failure left: whether records are lost is asked of every page of the file, and the pages of a conversion that was
+    /// interrupted are no answer to that.</summary>
+    [Theory]
+    [InlineData("indexed")]
+    [InlineData("relative")]
+    public void Interrupted_with_a_damaged_work_slot_it_is_still_taken(string name)
+    {
+        MemoryPageMedium Damaged()
+        {
+            var bytes = File(name).Contents();
+            bytes[2 * PageHeader.PageSize + 60] ^= 0xFF;
+            return MemoryPageMedium.Holding(bytes);
+        }
+        Assert.Equal(StoreStatus.Ok, Open(Damaged().Open("A"), name, writable: false, out var store));
+        string expected = Show(store!, name);
+        for (int k = 1; ; k++)
+            for (int arrives = 0; arrives < 4; arrives++)
+            {
+                var medium = Damaged();
+                var handle = medium.Open("A");
+                handle.FaultAtOperation(k, MemoryPageMedium.Fault.Death);
+                bool died = false;
+                try { Assert.Equal(StoreStatus.Ok, Open(handle, name, writable: true, out _)); }
+                catch (SimulatedDeath) { died = true; }
+                if (!died) return;
+                var chance = new Random(1000 * k + arrives);
+                if (arrives > 0) medium.PowerLoss(_ => chance.Next(3) < arrives - 1);
+                Assert.True(Open(medium.Open("W"), name, writable: true, out var written) == StoreStatus.Ok, $"operation {k}, {arrives}");
+                Assert.Equal(expected, Show(written!, name));
+            }
+    }
+
     private static void AssertRecords(PagedFile store, string name)
     {
         var shown = Show(store, name).Split("--\n");
