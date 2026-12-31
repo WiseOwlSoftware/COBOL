@@ -15,21 +15,23 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Host", "ReFS")]
 public sealed class TransactionViewTests
 {
-    public enum Form { Fixed, Varying, Line }
+    public enum Form { Fixed, Varying, Line, Relative }
 
     /// <summary>A run unit with connectors on one physical file, each of which admits every other (SHARING WITH ALL OTHER).</summary>
     private sealed class RunUnit(string host, Form form)
     {
         private readonly FileRegistry _files = new();
 
-        internal RunUnit With(string name, FileOpenMode mode, bool covered = true, bool optional = false, string opens = "00")
+        internal RunUnit With(string name, FileOpenMode? mode, bool covered = true, bool optional = false, string opens = "00")
         {
-            _files.Registration.Register(name, host, recordWidth: 4, lineSequential: form is Form.Line, optional: optional,
+            if (form is Form.Relative)
+                _files.Registration.RegisterRelative(name, host, recordWidth: 4, optional, FileAccessMode.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1, edition: 2023);
+            else
+                _files.Registration.Register(name, host, recordWidth: 4, lineSequential: form is Form.Line, optional: optional,
                 varyMin: form is Form.Varying ? 1 : -1, varyMax: form is Form.Varying ? 4 : -1, edition: 2023);
             _files.Sharing.RegisterSharing(name, FileSharing.AllOther, FileHarness.LockModeRequiredBy(FileSharing.AllOther), multiple: false);
             if (covered) _files.Transactions.RegisterCommitControl(name);
-            _files.OpenStatic(name, mode);
-            Assert.Equal(opens, _files.Status(name));
+            if (mode is { } opening) Assert.Equal(opens, Open(name, opening));
             return this;
         }
 
@@ -57,12 +59,20 @@ public sealed class TransactionViewTests
         }
 
         /// <summary>All the records, read by the connector that has the locks on them: closed and opened again.</summary>
-        internal string Again(string name)
+        internal string Again(string name, bool isOpen = true)
         {
-            Assert.Equal("00", Close(name));
+            if (isOpen) Assert.Equal("00", Close(name));
             _files.OpenStatic(name, FileOpenMode.Input);
             Assert.Equal("00", _files.Status(name));
             return Rest(name);
+        }
+
+        internal string Delete(string name) => _files.DeleteFile(name);
+
+        internal string Open(string name, FileOpenMode mode)
+        {
+            _files.OpenStatic(name, mode);
+            return _files.Status(name);
         }
 
         internal string Close(string name)
@@ -283,4 +293,108 @@ public sealed class TransactionViewTests
             Assert.Equal(before, Content(host));
         });
     }
+
+    // ── DELETE FILE ──
+
+    /// <summary>A file with the records AAAA and BBBB.</summary>
+    private static void OnAFileOfTwo(Form form, Action<string, byte[]> body) => OnAFile(form is Form.Relative ? null : Bytes(form, "AAAA", "BBBB"), host =>
+    {
+        if (form is Form.Relative)
+        {
+            var maker = new RunUnit(host, form).With("M", FileOpenMode.Output, covered: false);
+            foreach (string record in new[] { "AAAA", "BBBB" }) Assert.Equal("00", maker.Write("M", record));
+            Assert.Equal("00", maker.Close("M"));
+        }
+        body(host, File.ReadAllBytes(host));
+    });
+
+    /// <summary>§2023:14.9.10.4 GR15's NOTE: the locking persists, and a rollback restores the file; so it is there, and nobody else gets it, until the COMMIT. To the run unit it is not present
+    /// (§2023:9.1.13.6 GR5's '35', GR14's '05').</summary>
+    [Theory]
+    [InlineData(Form.Fixed, true)]
+    [InlineData(Form.Fixed, false)]
+    [InlineData(Form.Varying, true)]
+    [InlineData(Form.Line, true)]
+    [InlineData(Form.Relative, true)]
+    [InlineData(Form.Relative, false)]
+    public void A_deleted_file_is_gone_for_the_run_unit_and_held_from_everybody_else(Form form, bool wasOpen) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var own = new RunUnit(host, form).With("F", mode: null).With("PLAIN", mode: null, covered: false);
+        if (wasOpen)
+        {
+            Assert.Equal("00", own.Open("F", FileOpenMode.Input));
+            Assert.Equal("00", own.Close("F"));
+        }
+        Assert.Equal("00", own.Delete("F"));
+        Assert.True(File.Exists(host));
+        Assert.Equal("05", own.Delete("F"));
+        Assert.Equal("35", own.Open("F", FileOpenMode.Input));
+        Assert.Equal("61", own.Open("PLAIN", FileOpenMode.Input));
+        new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false, opens: "61");
+        new RunUnit(host, form).With("W", FileOpenMode.Extend, covered: false, opens: "61");
+    });
+
+    /// <summary>GR15: <i>"The file is not deleted, and may be accessed"</i>.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Relative)]
+    public void A_file_another_run_unit_has_open_is_not_deleted(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var other = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
+        var own = new RunUnit(host, form).With("F", FileOpenMode.Input);
+        Assert.Equal("00", own.Close("F"));
+        Assert.Equal("62", own.Delete("F"));
+        Assert.Equal("AAAA BBBB", other.Rest("R"));
+        Assert.Equal("AAAA BBBB", own.Again("F", isOpen: false));
+    });
+
+    /// <summary>GR16: the statement that has no authority to delete the file is the one that is unsuccessful, not the COMMIT.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Relative)]
+    public void A_file_that_may_not_be_deleted_is_refused_by_the_statement(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        if (!OperatingSystem.IsWindows() && Environment.IsPrivilegedProcess) return;   // the superuser may delete it
+        var own = new RunUnit(host, form).With("F", FileOpenMode.Input);
+        Assert.Equal("00", own.Close("F"));
+        using (Refusing(host)) Assert.Equal("37", own.Delete("F"));
+        Assert.Equal("AAAA BBBB", own.Again("F", isOpen: false));
+    });
+
+    private static Restored Refusing(string host)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            File.SetAttributes(host, FileAttributes.ReadOnly);
+            return new(() => File.SetAttributes(host, FileAttributes.Normal));
+        }
+        string directory = Path.GetDirectoryName(host)!;
+        var mode = File.GetUnixFileMode(directory);
+        File.SetUnixFileMode(directory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        return new(() => { if (!OperatingSystem.IsWindows()) File.SetUnixFileMode(directory, mode); });
+    }
+
+    private sealed class Restored(Action restore) : IDisposable
+    {
+        public void Dispose() => restore();
+    }
+
+    /// <summary>§2023:14.9.27.4 GR17, GR18: the file is not present, so the OPEN creates it; what it had before is not in it.</summary>
+    [Theory]
+    [InlineData(Form.Fixed, FileOpenMode.Output)]
+    [InlineData(Form.Varying, FileOpenMode.Output)]
+    [InlineData(Form.Line, FileOpenMode.Output)]
+    [InlineData(Form.Fixed, FileOpenMode.Extend)]
+    [InlineData(Form.Line, FileOpenMode.Extend)]
+    public void A_file_created_where_one_was_deleted_has_only_the_new_records(Form form, FileOpenMode mode) => OnAFileOfTwo(form, (host, before) =>
+    {
+        var own = new RunUnit(host, form).With("F", FileOpenMode.Input, optional: true);
+        Assert.Equal("00", own.Close("F"));
+        Assert.Equal("00", own.Delete("F"));
+        Assert.Equal(mode is FileOpenMode.Output ? "00" : "05", own.Open("F", mode));
+        Assert.Equal("00", own.Write("F", "NEW1"));
+        Assert.Equal("NEW1", own.Again("F"));
+        Assert.Equal(before, Content(host));
+    });
 }
