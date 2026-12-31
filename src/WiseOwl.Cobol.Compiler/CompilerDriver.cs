@@ -594,6 +594,10 @@ public static class CompilerDriver
         if (options.MainProgram is { } main && bound.MainUnit is null)
             return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = [.. Reported(), Diagnostic.OfTheHost(NoSuchMain(main, bound))] };
+        // An accepted source read under a detected fixed form says what that reading dropped.
+        foreach (var dropped in Frontend.Parsing.MarginRCutScreen.DroppedUnderDetectedFormat(
+                     parsed.Listed.ReferenceFormats, parsed.Areas, diagnostics.Diagnostics))
+            diagnostics.ReportWarning(dropped.Code, dropped.Message, dropped.Location!.Value, dropped.Span);
         // A warning the compilation treats as an error refuses it here, before anything is written, as an error does.
         if (Reported().Any(WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors).Promotes))
             return new Result(Outcome.BindError, "", null)

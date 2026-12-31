@@ -108,5 +108,5 @@ free again
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL9850](../../../../reference/diagnostics/cobol9850/) (warning): --source-format auto chose the reference format of a source that is refused.
+- [COBOL9850](../../../../reference/diagnostics/cobol9850/) (warning): --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was…
 <!-- /generated:diagnostics -->

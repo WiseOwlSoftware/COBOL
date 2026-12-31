@@ -1,6 +1,6 @@
 ---
 title: "COBOL9850"
-description: "--source-format auto chose the reference format of a source that is refused."
+description: "--source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was read as fixed form and program text past…"
 sidebar:
   order: 882
 ---
@@ -18,20 +18,26 @@ sidebar:
 - **Rule:** ISO [§2023:7.3.24.3 GR2](../../../standard/2023/clause-7/#7-3-24-3-gr2)
 - **At `--std 85`:** [§1985:IV.7](../../../standard/1985/section-iv/#iv-7)
 
---source-format auto chose the reference format of a source that is refused. No detection is certain: if the format named is not the one the source is written in, state it with --source-format fixed or --source-format free, or with a &gt;&gt;SOURCE FORMAT directive. ISO [§2023:7.3.24.3 GR2](../../../standard/2023/clause-7/#7-3-24-3-gr2) makes fixed form the default.
+--source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was read as fixed form and program text past column 72 was ignored. No detection is certain: state the format with --source-format fixed or --source-format free, or with a &gt;&gt;SOURCE FORMAT directive. ISO [§2023:7.3.24.3 GR2](../../../standard/2023/clause-7/#7-3-24-3-gr2) makes fixed form the default.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-You compiled with `--source-format auto` and the source is refused. The warning comes with the errors, and says which
-reference format the compiler chose and which lines it rests on. Read it first: a fixed-form source read as free form,
-or the other way round, draws errors that have nothing to do with the program.
+You compiled with `--source-format auto`, so the compiler guessed the reference format. The warning comes in two cases.
 
-If the format named is wrong, state the right one with `--source-format fixed` or `--source-format free`, or put a
-`>>SOURCE FORMAT` directive on the first line. If it is right, the errors are the program's own and the warning can be
-ignored. [How `auto` chooses](../../../user-guide/source-format/#how-auto-chooses) lists what counts for each format. A
-source that compiles draws no warning.
+**The source is refused.** The warning comes with the errors, and says which format was chosen and which lines it rests
+on. Read it first: a fixed-form source read as free form, or the other way round, draws errors that have nothing to do
+with the program.
+
+**The source compiles, read as fixed form, and lines of it have program text past column 72.** Fixed form ignores that
+text, so the program runs without it. The warning counts the lines and shows the first. A source or copybook draws one
+such warning. Comments, sequence numbers and card tags that recur are not counted, and a word cut in two has its own
+warning, COBOL6688.
+
+In either case, state the format the source is written in with `--source-format fixed` or `--source-format free`, or put
+a `>>SOURCE FORMAT` directive on the first line. A stated format draws neither warning.
+[How `auto` chooses](../../../user-guide/source-format/#how-auto-chooses) lists what counts for each format.
 <!-- /hand:cause -->
 
 ## Example

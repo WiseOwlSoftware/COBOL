@@ -426,12 +426,15 @@ public static partial class DiagnosticCatalog
 
     /// <summary>COBOL9850: beside the errors of a source read under <c>--source-format auto</c>, the format the detector
     /// (<c>ReferenceFormatDetector</c>, docs/conformance DOC-A.1-158) chose and what it rests on, so that a wrong choice
-    /// is seen as one. A source that compiles draws nothing.</summary>
+    /// is seen as one; and, on a source or library text that compiles under a detected fixed form, the count of lines
+    /// whose program text past margin R (§2023:6.3.1) was ignored (<c>MarginRCutScreen</c>). A stated format draws
+    /// neither.</summary>
     public static readonly DiagnosticDescriptor SourceFormatDetected = new(
         "COBOL9850", "source-format-detected", DiagnosticSeverity.Warning,
-        "--source-format auto chose the reference format of a source that is refused. No detection is certain: if the "
-        + "format named is not the one the source is written in, state it with --source-format fixed or --source-format "
-        + "free, or with a >>SOURCE FORMAT directive. ISO §2023:7.3.24.3 GR2 makes fixed form the default.",
+        "--source-format auto chose the reference format of a source, and the choice matters: the source is refused, or "
+        + "it was read as fixed form and program text past column 72 was ignored. No detection is certain: state the format "
+        + "with --source-format fixed or --source-format free, or with a >>SOURCE FORMAT directive. ISO §2023:7.3.24.3 GR2 "
+        + "makes fixed form the default.",
         "ISO §2023:7.3.24.3 GR2",
         Rule1985: "§1985:IV.7");
 }

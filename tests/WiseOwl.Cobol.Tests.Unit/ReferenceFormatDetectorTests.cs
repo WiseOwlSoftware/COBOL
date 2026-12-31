@@ -125,22 +125,107 @@ public sealed class ReferenceFormatDetectorTests
     }
 
     [Fact]
-    public void ASourceThatCompiles_DrawsNoNote()
+    public void ASourceThatCompiles_AndLosesNoText_DrawsNoNote()
     {
         CompilerDriver.Result result = CheckUnderAuto("IDENTIFICATION DIVISION.\nPROGRAM-ID. P.\nPROCEDURE DIVISION.\n    STOP RUN.\n");
         Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
         Assert.DoesNotContain(result.Diagnostics, d => d.Code == "COBOL9850");
     }
 
-    private static CompilerDriver.Result CheckUnderAuto(string program)
+    // ── text a guessed fixed form drops ───────────────────────────────────────────────────────────────────────
+    // §2023:6.3.1: the program-text area ends at margin R, so what lies past it is no part of the program and the program
+    // compiles as if it were not there. Where the format was only guessed, the compile says what it dropped.
+
+    /// <summary>A program with one comment line (fixed-form evidence) and <paramref name="statements"/> from line 8.</summary>
+    private static string Commented(params string[] statements) => string.Join('\n',
+        ["      * fixed form", "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       DATA DIVISION.",
+         "       WORKING-STORAGE SECTION.", "       01  A PIC 9(4).", "       PROCEDURE DIVISION.", .. statements,
+         "           STOP RUN.", ""]);
+
+    [Theory]
+    [InlineData("           DISPLAY \"SHORT\"", "UPON CONSOLE")]
+    [InlineData("           COMPUTE A = 100 + 800", "+ 5")]
+    public void AnAcceptedSource_SaysWhatTheGuessedFixedFormDropped(string statement, string past)
+    {
+        CompilerDriver.Result result = CheckUnderAuto(Commented(Past(statement, past)));
+
+        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
+        var note = Assert.Single(result.Diagnostics, d => d.Code == "COBOL9850");
+        Assert.Equal("--source-format auto read this text as fixed form, which ignores what lies past column 72: "
+            + $"1 line (line 8, '{past}') has program text there that is not part of the program. If the text is written in "
+            + "fixed form, state it with --source-format fixed, which draws no warning; --source-format free reads what "
+            + "lies there.", note.Message);
+        Assert.Equal((7, 72), (note.Location!.Value.Line, note.Location.Value.Column));
+    }
+
+    [Fact]
+    public void TheDroppedLines_AreCountedOnce_InOneWarning()
+    {
+        var note = Assert.Single(CheckUnderAuto(Commented(Past("           DISPLAY \"A\"", "UPON CONSOLE"),
+            Past("           DISPLAY \"B\"", "UPON CONSOLE"))).Diagnostics, d => d.Code == "COBOL9850");
+        Assert.Contains("2 lines (the first is line 8, 'UPON CONSOLE') have", note.Message, StringComparison.Ordinal);
+    }
+
+    [Fact] // the silence of a stated format is the standard's (§2023:6.3.1)
+    public void AStatedFixedForm_DropsThePositionsPastMarginR_WithoutAWord()
+    {
+        CompilerDriver.Result result = CheckUnderAuto(Commented(Past("           DISPLAY \"SHORT\"", "UPON CONSOLE")),
+            format: InitialReferenceFormat.Fixed);
+
+        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
+        Assert.DoesNotContain(result.Diagnostics, d => d.Code == "COBOL9850");
+    }
+
+    [Theory] // commentary and card numbers are no statement
+    [InlineData("*> a floating comment")]
+    [InlineData("00010001")]
+    public void CommentaryPastMarginR_IsNotReported(string past)
+        => Assert.DoesNotContain(CheckUnderAuto(Commented(Past("           DISPLAY \"SHORT\"", past))).Diagnostics,
+            d => d.Code == "COBOL9850");
+
+    [Fact] // a tag that recurs is the file's identification column (MarginRCut)
+    public void ARecurringTag_IsNotReported()
+        => Assert.DoesNotContain(CheckUnderAuto(Commented(Past("           DISPLAY \"A\"", "PAYROLL"),
+            Past("           DISPLAY \"B\"", "PAYROLL"))).Diagnostics, d => d.Code == "COBOL9850");
+
+    [Fact] // a token cut in two has its own warning (COBOL6688), and one cut is named once
+    public void ACutInsideAToken_IsNamedOnce()
+    {
+        CompilerDriver.Result result = CheckUnderAuto(Commented("           DISPLAY".PadRight(71) + "AB"));
+
+        Assert.Single(result.Diagnostics, d => d.Code == "COBOL6688");
+        Assert.DoesNotContain(result.Diagnostics, d => d.Code == "COBOL9850");
+    }
+
+    [Fact] // the compiler never reads a false >>IF branch (§2023:7.3.16.4 GR3), so nothing of it is dropped
+    public void ALineOfAnOmittedBranch_IsNotReported()
+        => Assert.DoesNotContain(CheckUnderAuto(Commented("       >>IF 1 = 2",
+            Past("           DISPLAY \"SHORT\"", "UPON CONSOLE"), "       >>END-IF")).Diagnostics,
+            d => d.Code == "COBOL9850");
+
+    [Fact] // library text is read by its own lines, and says for itself what was dropped
+    public void LibraryText_SaysWhatItsOwnGuessedFixedFormDropped()
+    {
+        CompilerDriver.Result result = CheckUnderAuto(Commented("           COPY BOOK."),
+            copybook: "      * fixed form\n" + Past("           DISPLAY \"SHORT\"", "UPON CONSOLE") + "\n");
+
+        Assert.Equal(CompilerDriver.Outcome.Success, result.Status);
+        var note = Assert.Single(result.Diagnostics, d => d.Code == "COBOL9850");
+        Assert.EndsWith("BOOK.cpy", note.Location!.Value.FileName, StringComparison.Ordinal);
+        Assert.Equal(1, note.Location.Value.Line);
+    }
+
+    private static CompilerDriver.Result CheckUnderAuto(string program, string? copybook = null,
+        InitialReferenceFormat format = InitialReferenceFormat.Auto)
     {
         string dir = ScratchDirectory.Create("fmtauto_");
         try
         {
             string path = Path.Combine(dir, "p.cob");
             File.WriteAllText(path, program);
+            if (copybook is not null) File.WriteAllText(Path.Combine(dir, "BOOK.cpy"), copybook);
             return CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(2023), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Auto), new RoslynBackend());
+                SourceFormat: format, CopyPaths: [dir]), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }

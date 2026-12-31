@@ -53,7 +53,9 @@ Each copybook is judged by its own lines, so a fixed-form program may copy a fre
 alike in both formats takes the format of its `COPY` statement.
 
 No detection is certain. When a source compiled with `auto` is refused, the warning COBOL9850 names the format that was
-chosen, the lines it rests on, and the option that states the other one.
+chosen, the lines it rests on, and the option that states the other one. When a source compiles and `auto` read it as
+fixed form, the same warning says how many lines had program text past column 72, which fixed form ignores. State
+`--source-format fixed` to keep that reading without the warning, or `--source-format free` to have the text read.
 
 ### The SOURCE FORMAT directive
 

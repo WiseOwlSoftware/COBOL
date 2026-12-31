@@ -132,6 +132,9 @@ public sealed class ReferenceFormatMap
         => line >= 1 && line <= _kinds.Length ? _kinds[line - 1]
             : throw new ArgumentOutOfRangeException(nameof(line), line, $"this text has {_kinds.Length} physical lines");
 
+    /// <summary>Whether 1-based physical <paramref name="line"/> was read in a fixed form that was DETECTED, not stated.</summary>
+    public bool IsDetectedFixedAt(int line) => At(line) is { Fixed: true, Detected: true };
+
     /// <summary>Whether 1-based physical <paramref name="line"/> was read in fixed form.</summary>
     public bool IsFixedAt(int line) => At(line).Fixed;
 

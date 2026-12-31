@@ -891,4 +891,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9819](cobol9819/) | error | A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. |
 | [COBOL9820](cobol9820/) | error | An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a… |
 | [COBOL9821](cobol9821/) | warning | The alphanumeric or national VALUE literal of a numeric-edited item is not a possible edited form of its PICTURE: no… |
-| [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source that is refused. |
+| [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was… |

@@ -165,6 +165,22 @@ public readonly record struct ReferenceFormatEvidence(
             => lines == 1 ? $"1 line (line {first}) has" : $"{lines} lines (the first is line {first}) have";
     }
 
+    /// <summary>What the diagnostic of a text that COMPILES under a detected fixed form says (COBOL9850): that the program
+    /// text past margin R of <paramref name="lines"/> lines was ignored (§2023:6.3.1), the first of them
+    /// <paramref name="firstLine"/> with <paramref name="firstText"/> past the margin, and the two options that settle it.</summary>
+    public static string AccountOfDroppedText(int lines, int firstLine, string firstText)
+    {
+        string shown = CharacterPositions.Count(firstText) > MarginRCut.MaxDroppedShown
+            ? firstText[..CharacterPositions.IndexAt(firstText, MarginRCut.MaxDroppedShown)] + "..."
+            : firstText;
+        string where = lines == 1
+            ? $"1 line (line {firstLine}, '{shown}') has"
+            : $"{lines} lines (the first is line {firstLine}, '{shown}') have";
+        return $"--source-format auto read this text as fixed form, which ignores what lies past column 72: {where} "
+            + "program text there that is not part of the program. If the text is written in fixed form, state it with "
+            + "--source-format fixed, which draws no warning; --source-format free reads what lies there.";
+    }
+
     /// <summary>The 0-based line of the first line that speaks against the format chosen, or 0 when none does.</summary>
     public int FirstDissentingLine
     {
