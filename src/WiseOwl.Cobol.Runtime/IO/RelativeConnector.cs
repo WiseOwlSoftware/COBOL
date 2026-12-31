@@ -14,10 +14,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// §2023:9.1.13.7 GR6), and the '43' previous-op-was-READ rule for sequential-access REWRITE/DELETE (§2023:14.9.35.4 GR5 /
 /// §2023:14.9.10.4 GR2). Records cross this boundary as their character image (a <see cref="string"/>).
 /// <para>The records live in the keyed store engine:
-/// one B+ tree keyed by the relative record number (<see cref="RelativeStore"/>), every statement reading the
-/// pages it touches and writing the pages it changes, then page 2, so the file is, after every statement, in the state
-/// its last completed statement left it, whatever happens to the run unit. Nothing is loaded at OPEN and nothing is
-/// persisted at CLOSE. The statuses and their order (docs/conformance DOC-A.1-104) are decided by this connector.</para>
+/// one B+ tree keyed by the relative record number (<see cref="RelativeStore"/>), every statement that changes it one record of the file's
+/// statement log, so the file is, after every statement, in the state
+/// its last completed statement left it, whatever happens to the run unit. The statuses and their order (docs/conformance DOC-A.1-104) are decided by this connector.</para>
 /// </summary>
 internal sealed class RelativeConnector : KeyedConnector
 {
@@ -122,10 +121,10 @@ internal sealed class RelativeConnector : KeyedConnector
     }
 
     /// <inheritdoc/>
-    private protected override RestoringTreesFactory Restoring => RelativeStore.Restoring;
+    private protected override RestoreRecord Restoring => RelativeStore.Restore;
 
     /// <inheritdoc/>
-    private protected override IKeyOrder HoldingsOrder => HoldingsKeyOrder.RecordNumbers;
+    private protected override StoreOrders Orders => StoreOrders.RecordNumbers;
 
     /// <inheritdoc/>  (a relative record's lock identity is its record number in decimal, <see cref="LastReadRecordId"/>)
     private protected override byte[]? IdentityOf(string recordId) =>

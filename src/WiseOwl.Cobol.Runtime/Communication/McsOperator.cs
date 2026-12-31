@@ -65,7 +65,7 @@ public static class McsOperator
                 if (held != RegionLockResult.Ok) return Answer(held == RegionLockResult.Held ? McsResetOutcome.InUse : McsResetOutcome.LocksUnavailable);
             }
             var bells = LeftoverBells(stream, mcs);   // read before the store that names them goes
-            if (PagedFile.Create(Medium(stream), StoreKind.Message, coherent: true, KeyOrders.Ordinal, out var store, out _) != StoreStatus.Ok || store!.Close() != StoreStatus.Ok)
+            if (PagedFile.Create(Medium(stream), StoreKind.Message, coherent: true, StoreOrders.Messages, out var store, out _) != StoreStatus.Ok || store!.Close() != StoreStatus.Ok)
                 return Answer(McsResetOutcome.Refused, problem: $"the host refused to write '{stream.Name}'");
             int deleted = bells.Count(DeleteBell);
             Sockets(mcs)?.RetireEmptyFolders();
@@ -79,15 +79,15 @@ public static class McsOperator
 
     private static IPageMedium Medium(FileStream stream) => PageMediumObserver.Observe(new HandlePageMedium(stream.SafeFileHandle));
 
-    /// <summary>The store's tables, read only: the adoption rule runs in memory and nothing is written. A file of no bytes is a store no statement has created yet, and has no
+    /// <summary>The store's tables, read only: nothing is written. A file no store was made in has no
     /// tables. The caller holds the mutex.</summary>
     /// <exception cref="McsRefusalException">The file is no message store the engine can read.</exception>
     private static McsTables? OpenTables(FileStream stream)
     {
-        if (RandomAccess.GetLength(stream.SafeFileHandle) == 0) return null;
-        if (PagedFile.Open(Medium(stream), writable: false, coherent: true, KeyOrders.Ordinal, out var file, messageStore: true) != StoreStatus.Ok)
+        if (PagedFile.TryAskWhetherNeverMade(Medium(stream), out bool never) && never) return null;
+        if (PagedFile.Open(Medium(stream), writable: false, coherent: true, StoreOrders.Messages, out var file, messageStore: true) != StoreStatus.Ok)
             throw new McsRefusalException($"'{stream.Name}' cannot be read as a message store");
-        return new McsTables(new PagedTree(file!, KeyOrders.Ordinal, file!.Meta.PrimeRoot));
+        return new McsTables(file!.Tree(TreeId.Prime));
     }
 
     private static McsStatus Read(McsStatus status, DefinitionFile? definitions, McsTables? tables)

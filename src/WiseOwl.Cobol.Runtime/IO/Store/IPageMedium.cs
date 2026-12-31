@@ -53,12 +53,16 @@ internal interface IPageMedium
     /// is too full for that there is no view.</summary>
     ILogView? Map(long offset, int length, int from);
 
-    /// <summary>Make every write handed over so far durable (<c>FlushFileBuffers</c> / <c>fsync</c>). What was stored through a view goes with it once the view was
-    /// flushed (<see cref="ILogView.Flush"/>).</summary>
+    /// <summary>Make every write handed over so far durable (<c>FlushFileBuffers</c> / <c>fsync</c>). What was stored through a view goes with it: a view of this process
+    /// once it was flushed (<see cref="ILogView.Flush"/>), and one of another process.</summary>
     void Sync();
 
+    /// <summary>Make the name of a file that was created durable, where the operating environment keeps it apart from the file: without it a power loss can take a file whose
+    /// bytes were synced.</summary>
+    void SyncName() { }
+
     /// <summary>Set the medium's length to <paramref name="bytes"/>, the one truncation, <c>OPEN OUTPUT</c>'s: the
-    /// created store's three pages after its commit point (§2023:14.9.27.4 GR18), or a refused creation's previous length
+    /// created store's metas after its commit point (§2023:14.9.27.4 GR18), or a refused creation's previous length
     /// (GR25). The bytes cut off are gone: a later write past them leaves zeros in between.</summary>
     void SetLength(long bytes);
 }

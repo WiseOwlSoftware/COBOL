@@ -120,6 +120,9 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     public void Sync() => HostSpace.Sync(handle);
 
     /// <inheritdoc/>
+    public void SyncName() => HostSpace.SyncName(handle);
+
+    /// <inheritdoc/>
     public void SetLength(long bytes)
     {
         try { RandomAccess.SetLength(handle, bytes); }

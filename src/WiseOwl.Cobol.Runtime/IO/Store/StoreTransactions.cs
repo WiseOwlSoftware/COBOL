@@ -13,6 +13,9 @@ internal enum TransactionState : byte
 
     /// <summary>The file it is in is to be replaced by the COMMIT that named it.</summary>
     ToBeReplaced = 3,
+
+    /// <summary>It is committed, and what it held is being given back in more than one statement of the store.</summary>
+    Committed = 4,
 }
 
 /// <summary>A transaction whose owner is dead: the store's own id of it, its state, and who decides about it.</summary>

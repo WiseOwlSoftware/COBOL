@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The shared base of the keyed connectors, RELATIVE (§2023:9.1.7.3) and INDEXED (§2023:9.1.7.4). It carries the one
 /// fact every keyed verb branches on, the connector's ACCESS MODE, and the lifecycle both organizations share because
 /// they drive one storage engine: the §2023:14.9.27.4 OPEN
-/// arms (<see cref="OpenCore"/>), the store's attach and adoption, the CLOSE's promotion and the §2023:9.1.15 release
+/// arms (<see cref="OpenCore"/>), the store's attach and adoption, the CLOSE's checkpoint and the §2023:9.1.15 release
 /// (<see cref="CloseCore"/>), and the coherent statement entry. A sequential-organization connector has no access
 /// mode to carry (§2023:12.4.5.5.2 SR2, <i>"The DYNAMIC and RANDOM phrases shall not be specified for a
 /// sequential file"</i>), which is why this sits below <see cref="FileConnector"/> rather than on it.
@@ -71,9 +71,9 @@ internal abstract class KeyedConnector : FileConnector
     /// creation arms truncate. A host refusal of that read answers <see cref="StoreFormat.Empty"/>, and cannot lose a
     /// '39' in favour of a successful OPEN: the connector's own handle asks for at least what the auxiliary read asks
     /// a few statements later, inside <c>OpenCore</c>, where the failure becomes '37' or '30'.</para>
-    /// <para>A paged store whose meta pages carry the format's magic but whose committed slots both fail
+    /// <para>A paged store whose meta pages carry the format's magic but whose metas both fail
     /// (<see cref="StoreFormat.Damaged"/>) is the store's own format, damaged: not a conflict, so the OPEN goes on to
-    /// the adoption rule, which answers §2023:9.1.13.6 GR1's '30'.</para></remarks>
+    /// the store's own (<see cref="PagedFile.Open"/>), which answers §2023:9.1.13.6 GR1's '30'.</para></remarks>
     protected override bool FixedAttributeConflict() =>
         StoreFormatAt(HostPath, out var recorded) switch
         {
@@ -110,7 +110,7 @@ internal abstract class KeyedConnector : FileConnector
     /// <inheritdoc/>
     /// <remarks>The engine reads the FILE before it writes it, so every writable mode reads, <c>OPEN EXTEND</c>
     /// included, where <see cref="FileLockPosture.AccessOf"/>'s mode-derived floor says <see cref="FileAccess.Write"/>
-    /// alone: the adoption rule reads the meta pages, and §2023:14.9.51.4 GR29a's release number is
+    /// alone: the store reads its metas and its log, and §2023:14.9.51.4 GR29a's release number is
     /// <i>"one greater than the highest relative record number existing in the physical file"</i>, a fact of the
     /// records already there. Stating it here is what lets the registry widen a sibling's file lock by the access this
     /// handle really takes.</remarks>
@@ -176,7 +176,7 @@ internal abstract class KeyedConnector : FileConnector
 
     /// <summary>Give the file lock back: §2023:9.1.15, <i>"The file lock is removed by an explicit or implicit CLOSE
     /// statement executed for that file connector"</i>. Runs from <see cref="CloseCore"/>'s finally (whatever the
-    /// promotion did) and from <see cref="AbandonOpen"/>.</summary>
+    /// checkpoint did) and from <see cref="AbandonOpen"/>.</summary>
     private void ReleaseFileLock()
     {
         // The field is cleared whatever the disposal throws (a final flush refused on an exhausted medium, the
@@ -303,8 +303,8 @@ internal abstract class KeyedConnector : FileConnector
                 break;
         }
         FpiValid = mode is FileOpenMode.Input or FileOpenMode.IO;
-        // The position an OPEN takes from the file's records is read as a statement reads them: under the store mutex, page 2 first.
-        if (InStoreMutex(() => AttachedStore.File is { } file && file.Enter(exclusive: StoreHandleWritable) != StoreStatus.Ok
+        // The position an OPEN takes from the file's records is read as a statement reads them: under the store mutex, with what other run units wrote.
+        if (InStoreMutex(() => AttachedStore.File is { } file && file.Enter() != StoreStatus.Ok
                 ? FileStatusCode.PermanentError : Opened(mode)) is { } unpositioned) return unpositioned;
         CarryKeptOver();   // the OPEN succeeded: what a CLOSE under commit control kept is this OPEN's now
         (_begunByOpen, _openChangedFile) = (null, false);   // the journal this OPEN began is the run unit's transaction now
@@ -340,7 +340,7 @@ internal abstract class KeyedConnector : FileConnector
         if (!Modes.IsOpen || _fileRemovedByRollback) return;
         try
         {
-            try { _ = Detach(); }
+            try { Detach(); }
             finally { ReleaseFileLock(); }
         }
         finally
@@ -401,14 +401,14 @@ internal abstract class KeyedConnector : FileConnector
         if (_storeHandle is null && _kept is { } kept) return kept.AdoptRestored(through);
         var store = _attached ? AttachedStore : NewStore();
         return store.AdoptRestored(through.SafeFileHandle, _storeHandle is { } own && ReferenceEquals(own.Stream, through) ? own.Regions : null, HostPath,
-            Restoring, HoldingsOrder);
+            Restoring, Orders);
     }
 
     /// <inheritdoc/>
     /// <remarks>The handle goes off the kept store, the transaction's liveness byte with it (<see cref="KeptFile.GiveBack"/>); on
     /// Unix its shared lock refuses the probe's exclusive one too. Taken back (<see cref="RetakeKeptHandle"/>: attached to the
     /// store again, the liveness byte held through it) unless the file is removed; once it is, the transaction lived in the file
-    /// the journal's before file now holds, so the store has nothing of it left to promote and it ends there
+    /// the journal's before file now holds, so the store has nothing of it left to commit and it ends there
     /// (<see cref="KeyedStore.ForgetTransaction"/>); a ROLLBACK rolls it back in the restored file. The attachment stays until the
     /// COMMIT or ROLLBACK.</remarks>
     private protected sealed override KeptHandleGiveBack? KeptGiveBack() =>
@@ -555,7 +555,7 @@ internal abstract class KeyedConnector : FileConnector
             if (!retaken)
             {
                 // The retake is refused (the window) or its attach failed: the handle goes off the store again.
-                try { _ = Detach(); }
+                try { Detach(); }
                 catch (IOException) { }
                 finally { ReleaseFileLock(); }
             }
@@ -567,8 +567,7 @@ internal abstract class KeyedConnector : FileConnector
     private protected virtual bool FormatHolds() => MetaPage.Fits(DeclaredAttributes);
 
     /// <summary>Attach the per-physical-file store and open it through this connector's handle: the
-    /// live store when another connector of the run unit holds this host open (its trees are the truth, never re-read,
-    /// but opened again through a writable handle when it had none, which fences), else a new one adopted from the
+    /// live store when another connector of the run unit holds this host open (its trees are the truth, never re-read), else a new one opened from the
     /// file or, for <paramref name="create"/>, <c>OPEN OUTPUT</c>, created empty, held by no other
     /// connector. Returns the failing I-O status, or null.</summary>
     private string? Attach(bool create)
@@ -583,11 +582,10 @@ internal abstract class KeyedConnector : FileConnector
         var opened = InStoreMutex(() =>
         {
             var status = create
-                ? store.Create(DeclaredAttributes, Coherent, HoldingsOrder)
-                : store.Open(StoreHandleWritable, Coherent, DeclaredAttributes, HoldingsOrder);
+                ? store.Create(DeclaredAttributes, Coherent, Orders)
+                : store.Open(StoreHandleWritable, Coherent, DeclaredAttributes, Orders);
             if (status != StoreStatus.Ok) return status;
-            if (store.OpenedAnOlderState) LostRecords.ReportOlderState(HostPath);
-            // The dead-owner step of a writable OPEN runs after the adoption and its fence. It
+            // The dead-owner step of a writable OPEN runs after the adoption. It
             // never touches this run unit's own transaction.
             if (StoreHandleWritable && (status = store.RollBackDeadOwners(_storeHandle!.Regions, Restoring)) != StoreStatus.Ok)
                 return status;
@@ -620,15 +618,14 @@ internal abstract class KeyedConnector : FileConnector
     /// successful execution of the OPEN statement creates the file"</i>; GR25, <i>"If the execution of the OPEN statement is
     /// unsuccessful, the file is not affected"</i>): the new, empty store is created in a store of its own,
     /// through this OPEN's handle, beside the kept attachment, and what the CLOSE kept ends only once the creation has landed.
-    /// The creation is undoable (<see cref="PagedFile.Create"/> puts every page it wrote back and answers no store), so an
+    /// The creation is undoable (<see cref="PagedFile.Create"/> puts what it wrote back and answers no store), so an
     /// OUTPUT the medium refuses leaves the kept transaction, its record locks, its file lock and its handle as the CLOSE left
     /// them, and the next COMMIT or ROLLBACK still reaches the file. A creation that landed ends the transaction with the file
     /// it was in (the new file has no records and holds nothing), so the kept state is given back then and the created store
     /// becomes the run unit's for the path. Two refusals leave the previous file gone all the same, and the kept state ends with
-    /// it while the OPEN answers '30' (<see cref="KeyedStore.FileReplaced"/>): the final sync's, after the truncation, and a
+    /// it while the OPEN answers '30' (<see cref="KeyedStore.FileReplaced"/>): one after the new store's meta is durable, and a
     /// refusal whose UNDO the medium refused too. Were the state kept then, the transaction would stand over a store the
-    /// file does not hold, and its COMMIT would promote it beside the creation's slot and answer success over a file the
-    /// adoption rule reads as the empty store.
+    /// file does not hold, and its COMMIT would answer success over the empty store.
     /// <para>Ending the kept state does not lose the transaction: the OPEN captured the file before the
     /// creation (<see cref="JournalCapture"/>), so the before file holds the transaction as it stood, and a ROLLBACK restores the
     /// file and rolls it back there (<see cref="AdoptRestored"/>); a COMMIT makes the replacement permanent.</para>
@@ -641,7 +638,7 @@ internal abstract class KeyedConnector : FileConnector
         AttachHandleTo(AttachedStore);
         var created = NewStore();
         AttachHandleTo(created);
-        var status = InStoreMutex(() => created.Create(DeclaredAttributes, Coherent, HoldingsOrder));
+        var status = InStoreMutex(() => created.Create(DeclaredAttributes, Coherent, Orders));
         _openChangedFile |= created.FileReplaced;
         if (status != StoreStatus.Ok)
         {
@@ -665,29 +662,24 @@ internal abstract class KeyedConnector : FileConnector
         store.AttachHandle(_storeHandle!.Handle, StoreHandleWritable, AreaPages);
 
     /// <summary>Leave the store: this connector's handle off its medium, and the table's attachment given back.
-    /// <para>Under the store mutex: when this was the store's last writable handle and a reader stays,
-    /// the store is opened again as the reader's (<see cref="KeyedStore.DetachHandle"/>, the adoption rule applied in
-    /// memory), and that adoption reads pages 0, 1 and 2, which another run unit's statement may be writing. Every adoption
-    /// runs inside the store mutex; this connector's handle is still open here, so it holds the mutex for it.
-    /// Returns that adoption's status, which the CLOSE answers (a refused read is '30').</para></summary>
-    private StoreStatus Detach()
+    /// <para>Under the store mutex, which this connector's handle, still open here, holds for it: the store's use of the handle ends first (<see cref="KeyedStore.DetachHandle"/>).</para></summary>
+    private void Detach()
     {
-        if (!_attached) return StoreStatus.Ok;
+        if (!_attached) return;
         var store = AttachedStore;
-        var status = _storeHandle is { } own
-            ? InStoreMutex(() =>
+        if (_storeHandle is { } own)
+            InStoreMutex(() =>
             {
                 store.LivenessGoneWith(own.Regions);   // the endpoint is disposed next (ReleaseFileLock)
-                return store.DetachHandle(own.Handle);
-            })
-            : StoreStatus.Ok;
+                store.DetachHandle(own.Handle);
+                return StoreStatus.Ok;
+            });
         // A failed re-OPEN after a CLOSE under commit control leaves the attachment the CLOSE kept as it was (§2023:14.9.27.4
         // GR25, "the file is not affected"): it is still the kept one's, until the COMMIT or ROLLBACK.
-        if (_kept is not null) return status;
+        if (_kept is not null) return;
         SharedStores?.Detach(HostPath, store);
         _attached = false;
         ForgetStore();
-        return status;
     }
 
     /// <inheritdoc/>
@@ -728,11 +720,9 @@ internal abstract class KeyedConnector : FileConnector
             (unpublished ??= []).AddRange(offTheHost);
             _unpublishedBySettle = null;
         }
-        // The OPEN already answers its own failure; a refused re-adoption here leaves the store's fence owed
-        // (KeyedStore.DetachHandle), which is all it can change.
         try
         {
-            try { _ = Detach(); }
+            try { Detach(); }
             finally { ReleaseFileLock(); }
         }
         finally
@@ -747,24 +737,22 @@ internal abstract class KeyedConnector : FileConnector
         }
     }
 
-    /// <summary>The keyed CLOSE body (ISO §2023:14.9.6): through a writable handle the store's promotion (the
-    /// work meta made a committed slot, synced) under the store mutex, so the next OPEN verifies the retirement's few
-    /// pages and nothing else; the records themselves were written by the statements that changed them. The
+    /// <summary>The keyed CLOSE body (ISO §2023:14.9.6): through a writable handle, and when this run unit changed the file, the store's
+    /// checkpoint (<see cref="PagedFile.Close"/>) under the store mutex, which makes every record durable with one wait. The
     /// run-unit-termination <c>CloseAll</c> reaches it too, which keyed chains (RL208A) depend on. The not-open '42'
     /// guard lives on <see cref="FileConnector.Close"/>.</summary>
     protected sealed override string CloseCore()
     {
-        // A refused promotion maps to '30' on FileConnector.Close (§2023:9.1.13.6 GR1, the one mapping), which ends
+        // A refused checkpoint maps to '30' on FileConnector.Close (§2023:9.1.13.6 GR1, the one mapping), which ends
         // the open mode either way (the CLOSE statement's own USE procedure finds it through BeginClose). The records survive it:
-        // page 2 already names the last completed statement's trees, so the next OPEN adopts them.
+        // the statement log has every completed statement, and the next OPEN applies it.
         // OptionalAbsent (the FPI's "not present" state) survives the CLOSE: §2023:14.9.6.4 GR6 says the file position
         // indicator is unchanged; the next OPEN resets it (FileConnector.Open).
-        var detached = StoreStatus.Ok;
         try
         {
             if (!OptionalAbsent && StoreHandleWritable && AttachedStore.File is { Writable: true } file
                 && InStoreMutex(file.Close) != StoreStatus.Ok)
-                throw new IOException($"the medium refused the CLOSE's promotion of '{HostPath}'");
+                throw new IOException($"the medium refused the CLOSE's checkpoint of '{HostPath}'");
         }
         finally
         {
@@ -782,24 +770,19 @@ internal abstract class KeyedConnector : FileConnector
             {
                 var kept = _storeHandle!;
                 _kept = new KeptFile(kept, Adopted: false, new KeptFileLockSlot(KeepRunUnitFileLock()), kept.Regions, HostPath,
-                    HostFile.IdentityOf(kept.Handle), Physical, LockOwner, AttachedStore, SharedStores, Restoring, HoldingsOrder)
+                    HostFile.IdentityOf(kept.Handle), Physical, LockOwner, AttachedStore, SharedStores, Restoring, Orders)
                     { OpenColumn = KeptOpenColumn };
                 _storeHandle = null;
             }
             else
             {
                 // §2023:9.1.15: "The file lock is removed by an explicit or implicit CLOSE statement executed for that
-                // file connector", whatever the promotion did; the store is left first, while the handle
+                // file connector", whatever the checkpoint did; the store is left first, while the handle
                 // its medium reads through is still open.
-                try { detached = Detach(); }
+                try { Detach(); }
                 finally { ReleaseFileLock(); }
             }
         }
-        // The last writable connector's CLOSE re-adopts the store as its INPUT siblings' (KeyedStore.DetachHandle); a
-        // refused read there is this CLOSE's permanent error (§2023:9.1.13.6 GR1), mapped to
-        // '30' by FileConnector.Close like a refused promotion. The connector is closed either way.
-        if (detached != StoreStatus.Ok)
-            throw new IOException($"the medium refused the reader's re-adoption of '{HostPath}' at the CLOSE");
         _fileRemovedByRollback = false;
         return FileStatusCode.Success;
     }
@@ -809,7 +792,7 @@ internal abstract class KeyedConnector : FileConnector
     /// exists and no further information is available concerning the input-output operation"</i>) for every failure, the
     /// boundary of the physical file included. The boundary's '24' is §2023:9.1.13.5 GR4's <i>"An attempt is made to write
     /// outside the externally-defined boundaries of a physical relative or indexed file"</i> (an attempt to WRITE a
-    /// record) and §2023:14.9.10.4 gives DELETE no boundary condition, so a DELETE whose copy-on-write pages the host refuses
+    /// record) and §2023:14.9.10.4 gives DELETE no boundary condition, so a DELETE for whose pages the host refuses
     /// to grow the file for is the permanent error and never the invalid key condition (docs/conformance
     /// DOC-A.1-107). Null on success.</summary>
     private protected static string? Failed(StoreStatus status) =>
@@ -821,8 +804,8 @@ internal abstract class KeyedConnector : FileConnector
     private protected static string? RecordWriteFailed(StoreStatus status) =>
         status == StoreStatus.Boundary ? FileStatusCode.BoundaryViolation : Failed(status);
 
-    /// <summary>Whether this statement's coherent entry already read page 2 (the registry's statement around the
-    /// verb), so the change's own statement need not read it again.</summary>
+    /// <summary>Whether this statement's coherent entry was made (the registry's statement around the
+    /// verb), so the change's own statement need not make it again.</summary>
     private protected bool Entered => AttachedStore.Statement.Inside;
 
     /// <inheritdoc/>  (a keyed FPI is a key VALUE plus a validity bit; §2023:14.9.41.4 GR7 clears the bit too)
@@ -861,16 +844,16 @@ internal abstract class KeyedConnector : FileConnector
     // APPLY COMMIT names logs nothing, D.2.5's independent file connectors, and meets the transaction's holdings like any
     // other run unit's.)
 
-    /// <summary>A ROLLBACK's view of the organization's trees (<see cref="IRestoringTrees"/>), which the dead-owner step,
+    /// <summary>A ROLLBACK's view of the organization's trees (<see cref="RestoreRecord"/>), which the dead-owner step,
     /// the lock test's rollback of a dead holder and a COMMIT's reversal use as well. It must stand on its own: a CLOSE under
     /// commit control keeps it with the state it keeps (<see cref="KeptFile.Restoring"/>), which outlives the connector's
     /// attachment to that store, so an organization takes what it needs of the file from the file it restores, never from the
     /// connector's store field.</summary>
-    private protected abstract RestoringTreesFactory Restoring { get; }
+    private protected abstract RestoreRecord Restoring { get; }
 
     /// <summary>The order of the UNDO and HOLDINGS trees the file is opened under (<see cref="HoldingsKeyOrder"/>):
     /// the organization's own key orders, so two keys the file's collating sequence makes equal are one holding.</summary>
-    private protected abstract IKeyOrder HoldingsOrder { get; }
+    private protected abstract StoreOrders Orders { get; }
 
     /// <summary>The record identity (the HOLDINGS tree's bytes) of a §2023:9.1.16 record lock identity string
     /// (<see cref="FileConnector.LastReadRecordId"/>'s form); null when it names no record the file can hold.</summary>
@@ -1008,7 +991,7 @@ internal abstract class KeyedConnector : FileConnector
             : null;
 
     /// <summary>The lock test against the transactions' holdings:
-    /// when page 2's holdings root is not empty, each
+    /// when the HOLDINGS tree is not empty, each
     /// HOLDINGS key the statement would touch (the record's identity, and for a WRITE or REWRITE each unique alternate key
     /// value it would insert) is looked up, at DOC-A.1-104's point (after the invalid key conditions, which ignore locks,
     /// §2023:14.9.51.4 GR33/GR42; before the record is touched). No entry: the identity is nobody's, and no rollback will ever
@@ -1122,13 +1105,13 @@ internal abstract class KeyedConnector : FileConnector
     /// store mutex through this connector's handle, or (a connector that is closed) through the one it kept at its CLOSE
     /// (<see cref="KeptFile.CommitTransaction"/>).</summary>
     internal CommitOutcome CommitTransaction() =>
-        _storeHandle is null && _kept is { } kept ? kept.CommitTransaction() : InStoreMutex(() => AttachedStore.Commit(Restoring, HoldingsOrder));
+        _storeHandle is null && _kept is { } kept ? kept.CommitTransaction() : InStoreMutex(() => AttachedStore.Commit(Orders));
 
     /// <summary>ROLLBACK the run unit's transaction on this connector's physical file (§2023:14.9.36.4 GR3): the
     /// statement's entry (which unwinds the claim of a COMMIT that never landed) and the ROLLBACK statement, under the
     /// store mutex, or (a connector that is closed) through the handle it kept (<see cref="KeptFile.RollbackTransaction"/>).</summary>
     internal StoreStatus RollbackTransaction() =>
-        _storeHandle is null && _kept is { } kept ? kept.RollbackTransaction() : InStoreMutex(() => AttachedStore.Rollback(Restoring, HoldingsOrder));
+        _storeHandle is null && _kept is { } kept ? kept.RollbackTransaction() : InStoreMutex(() => AttachedStore.Rollback(Restoring, Orders));
 
     // ── Coherence across run units (ISO §2023:9.1.15, §2023:9.1.16) ────────────────────────────────────
 
@@ -1143,10 +1126,9 @@ internal abstract class KeyedConnector : FileConnector
     /// <inheritdoc/>
     internal override RegionLocks? RecordLocks => _storeHandle?.Regions;
 
-    /// <summary>Enter a coherent statement. For a connector another run unit may write
-    /// (<see cref="Coherent"/>): take the store's cross-run-unit mutex (<see cref="HostRegionLocks.StoreMutexByte"/>)
-    /// (waiting for another run unit's statement to finish) and read page 2, adopting it when another run unit's
-    /// statement moved it. Every governed record statement runs inside one (<c>FileRegistry</c>), so its
+    /// <summary>Enter a coherent statement. For a connector beside which another run unit may write, or which writes beside another run unit's
+    /// (<see cref="StoreHandle.EntersStatements"/>): take the store's cross-run-unit mutex (<see cref="HostRegionLocks.StoreMutexByte"/>)
+    /// (waiting for another run unit's statement to finish) and apply what other run units' statements put into the statement log. Every governed record statement runs inside one (<c>FileRegistry</c>), so its
     /// record-lock check, its operation, its lock actions and the pages it writes are one step to every other run unit,
     /// which is what makes §2023:9.1.16's <i>"While locked by a given file connector, a record is not accessible to another
     /// file connector in the same or a different run unit"</i> enforceable, and what makes §2023:14.9.30.4 GR21's <i>"the
@@ -1155,16 +1137,16 @@ internal abstract class KeyedConnector : FileConnector
     /// permanent error condition remains in effect for all subsequent input-output operations on the file"</i>): the
     /// verb answers it first (<see cref="FileConnector.PermanentErrorReplay"/>), and the technique this processor provides
     /// (docs/conformance DOC-A.1-105) says such a statement <i>"does not touch the physical file"</i>, so it neither
-    /// waits for the store mutex nor reads page 2.</summary>
+    /// waits for the store mutex nor reads the log.</summary>
     internal override StoreStatement BeginStatement()
     {
-        if (!Coherent || PermanentErrorInEffect is not null) return default;
+        if (_storeHandle is not { EntersStatements: true } || PermanentErrorInEffect is not null) return default;
         Enter(AttachedStore);
         return new StoreStatement(this);
     }
 
     /// <summary>Whether <paramref name="failure"/> is a host failure. A host failure of a statement's own entry is a
-    /// permanent error, not an exception. Taking the mutex and reading page 2 are host I/O, and §2023:9.1.13.6 GR1's <i>"A permanent error exists and no further
+    /// permanent error, not an exception. Taking the mutex and reading the log are host I/O, and §2023:9.1.13.6 GR1's <i>"A permanent error exists and no further
     /// information is available concerning the input-output operation"</i> ('30') is what the standard gives such a
     /// failure. The statement is entered all the same, holding what it took: the status is recorded
     /// (<see cref="FileConnector.SetStatus"/>, which starts the permanent error of §2023:9.1.13.1, <i>"The permanent error
@@ -1176,7 +1158,7 @@ internal abstract class KeyedConnector : FileConnector
         failure is IOException or UnauthorizedAccessException;
 
     /// <summary>The statement entry (<see cref="BeginStatement"/>): the outermost one takes the run unit's hold on the store's mutex
-    /// (<see cref="StoreStatementMutex"/>), reads page 2 and settles the dead owners before the statement proceeds.</summary>
+    /// (<see cref="StoreStatementMutex"/>), applies what others wrote and settles the dead owners before the statement proceeds.</summary>
     private void Enter(KeyedStore store)
     {
         var statement = store.Statement;
@@ -1186,14 +1168,9 @@ internal abstract class KeyedConnector : FileConnector
             var regions = _storeHandle!.Regions;
             bool exclusive = regions.Writable;
             statement.Hold(regions);
-            // The coherent entry: page 2 read (one page) and adopted when another run unit's statement moved it
-            // (its roots, its ledger, the page cache dropped); a writer also takes the mints and, under an exclusive
-            // hold, resolves a PROMOTING flag. An INPUT connector entering the store a writable sibling opened holds the
-            // mutex shared and leaves the flag to the next exclusive entry (PagedFile.Enter's exclusive rule). A store
-            // with no file (an absent OPTIONAL file read INPUT) has nothing to enter.
-            if (store.File is { } file && file.Enter(exclusive) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
-            // The dead-owner step: an exclusive entry through a writable handle, once the entry
-            // resolved a PROMOTING flag (so a COMMIT's fate is settled before its transaction is probed), rolls back
+            // The coherent entry. A store with no file (an absent OPTIONAL file read INPUT) has nothing to enter.
+            if (store.File is { } file && file.Enter() != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
+            // The dead-owner step: an exclusive entry through a writable handle rolls back
             // every transaction whose owner's liveness byte is free before the statement proceeds.
             else if (exclusive)
             {
@@ -1201,10 +1178,9 @@ internal abstract class KeyedConnector : FileConnector
             }
             // A reader's entry owes the same step (§2023:9.1.18.5), and cannot take it through its own handle: the
             // statement enters under the shared mutex through a read-only handle. It finds a dead owner (a read: nothing is read
-            // while page 2 names no transaction, KeyedStore.FindDeadOwner) and, if there is one, lets go of the mutex, settles
+            // while the file has no transaction, KeyedStore.FindDeadOwner) and, if there is one, lets go of the mutex, settles
             // through a handle opened for the purpose (DeadOwnerSettle, which takes the mutex exclusively through its own handle,
-            // another open file description than this connector's) and enters again, page 2 read anew: the settle moved it, so
-            // the store adopts it and drops its page cache. A host refusal of the settle is the entry's host failure.
+            // another open file description than this connector's) and enters again, which applies what the settle did. A host refusal of the settle is the entry's host failure.
             // Reached only by a connector whose share mode admits another run unit's writer, since only then can an owner die
             // beside it; the owners dead before its OPEN were settled by the OPEN (SettleDeadOwnersOfTheOpen).
             else if (store.FindDeadOwner(regions, out var found) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
@@ -1213,7 +1189,7 @@ internal abstract class KeyedConnector : FileConnector
                 statement.LetGo();
                 SettleDeadOwnersBeside();
                 statement.Hold(regions);
-                if (store.File is { } settled && settled.Enter(exclusive: false) != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
+                if (store.File is { } settled && settled.Enter() != StoreStatus.Ok) SetStatus(FileStatusCode.PermanentError);
             }
         }
         catch (Exception failure) when (IsHostStoreFailure(failure))
@@ -1227,21 +1203,20 @@ internal abstract class KeyedConnector : FileConnector
         }
     }
 
-    /// <summary>Run <paramref name="body"/> (an OPEN's adoption or creation, a CLOSE's promotion, a COMMIT or a ROLLBACK)
-    /// inside the store mutex when this connector is coherent, as every record statement and the OPEN's adoption rule run
+    /// <summary>Run <paramref name="body"/> (an OPEN's adoption or creation, a CLOSE's checkpoint, a COMMIT or a ROLLBACK)
+    /// inside the store mutex when this connector is coherent, as every record statement runs
     /// (<see cref="HostRegionLocks.InStoreMutex"/>); a connector whose share mode admits no other run unit has
     /// nobody to exclude.</summary>
     private T InStoreMutex<T>(Func<T> body) => HostRegionLocks.InStoreMutex(_storeHandle is { Coherent: true } own ? own.Regions : null, body);
 
-    /// <summary>Leave the statement; the outermost leave gives the mutex back. The statement's verb wrote its own pages
-    /// and page 2 before it answered (each change is one statement of the page layer, run inside this one), so
-    /// nothing is left to write when it ends.</summary>
+    /// <summary>Leave the statement; the outermost leave gives the mutex back. The statement's verb put its change into the log
+    /// before it answered, so nothing is left to write when it ends.</summary>
     internal void EndStatement() => AttachedStore.Statement.Leave();
 
     /// <summary>Wait outside the mutex. A statement that meets another run unit's record lock and carries a RETRY
     /// phrase waits for that run unit to give the lock back (§2023:14.7.9.3), which it can only do by executing a
     /// statement of its own, inside this same mutex. So the wait lets go of the mutex, and the statement re-enters
-    /// (re-reading page 2 if it changed) before its next attempt. Nothing has been written when a conflict is
+    /// (applying what others wrote) before its next attempt. Nothing has been written when a conflict is
     /// being retried: every conflict check precedes its operation.</summary>
     internal override void WaitOutsideStatement(Action wait)
     {
@@ -1278,7 +1253,7 @@ internal abstract class KeyedConnector : FileConnector
         bool found = false;
         var status = InStoreMutex(() =>
         {
-            var entered = store.File is { } file ? file.Enter(exclusive: false) : StoreStatus.Ok;
+            var entered = store.File is { } file ? file.Enter() : StoreStatus.Ok;
             return entered != StoreStatus.Ok ? entered : store.FindDeadOwner(_storeHandle!.Regions, out found);
         });
         if (status != StoreStatus.Ok) return Failed(status);
@@ -1286,7 +1261,7 @@ internal abstract class KeyedConnector : FileConnector
         if (_kept is { Handle: not null })   // adopted, or still on the file beside the OPEN's own handle: settle beside it
         {
             SettleDeadOwnersBeside();
-            return Failed(InStoreMutex(() => store.File is { } file ? file.Enter(exclusive: false) : StoreStatus.Ok));
+            return Failed(InStoreMutex(() => store.File is { } file ? file.Enter() : StoreStatus.Ok));
         }
         // The record locks a CLOSE under COMMIT control kept (§2023:14.9.6.4 GR9) leave the host with the handle they are held through
         // and stay this run unit's, in its table (AbandonOpen's rule for the same step): this OPEN
@@ -1299,7 +1274,7 @@ internal abstract class KeyedConnector : FileConnector
         // the rest of what the kept state holds, for AbandonOpen to publish through the kept handle it retakes.
         List<string>? carried = _kept is { Handle: null } && Physical is { } physical && _storeHandle is { } own ? physical.Locks.Unpublish(own.Regions) : null;
         _unpublishedBySettle = carried;
-        try { _ = Detach(); }
+        try { Detach(); }
         finally { ReleaseFileLock(); }
         SettleDeadOwnersBeside();
         var retaken = Lock(FileTaking.Existing) ?? Attach(create: false);
@@ -1326,5 +1301,5 @@ internal abstract class KeyedConnector : FileConnector
     /// holdings order and trees (<see cref="Restoring"/>). Throws what an OPEN's host open throws, for the caller's status.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
     private void SettleDeadOwnersBeside() =>
-        DeadOwnerSettle.Settle(HostPath, NewStore, AreaPages, DeclaredAttributes, HoldingsOrder, Restoring);
+        DeadOwnerSettle.Settle(HostPath, NewStore, AreaPages, DeclaredAttributes, Orders, Restoring);
 }

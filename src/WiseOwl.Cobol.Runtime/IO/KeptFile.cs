@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// </summary>
 internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockSlot FileLock, RegionLocks Endpoint,
     string HostPath, PhysicalFileIdentity? Identity, PhysicalFileTable.State? Physical, string LockOwner, KeyedStore Store,
-    StoreTable? Table, RestoringTreesFactory Restoring, IKeyOrder HoldingsOrder)
+    StoreTable? Table, RestoreRecord Restoring, StoreOrders Orders)
 {
     /// <summary>The ROLLBACK of a capture restored the physical file this state was kept on from its before file:
     /// the store adopts it again and rolls back, as a dead owner's, the run unit's transaction the before file holds
@@ -36,7 +36,7 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// the kept one, or (a DELETE FILE gave that back to remove the file) one opened for the restore.</summary>
     internal StoreStatus AdoptRestored(FileStream through) =>
         Store.AdoptRestored(through.SafeFileHandle, ReferenceEquals(Handle?.Stream, through) ? Handle!.Regions : null, HostPath,
-            Restoring, HoldingsOrder);
+            Restoring, Orders);
 
     /// <summary>The kept handle's stream when it is writable: the handle a capture's ROLLBACK restores the file through.</summary>
     internal FileStream? WritableStream => Handle?.Stream is { CanWrite: true } stream ? stream : null;
@@ -67,11 +67,11 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
 
     /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3), under the store mutex through
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
-    internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Restoring, HoldingsOrder));
+    internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Orders));
 
     /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3), under the store mutex through
     /// the kept endpoint.</summary>
-    internal StoreStatus RollbackTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Rollback(Restoring, HoldingsOrder));
+    internal StoreStatus RollbackTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Rollback(Restoring, Orders));
 
     /// <summary>Give a kept handle back: off <paramref name="store"/>'s medium under the store mutex its endpoint holds, the
     /// liveness byte it may hold going with it (<see cref="KeyedStore.LivenessGoneWith"/>: what a death does, taken again
@@ -84,7 +84,11 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     {
         try
         {
-            _ = HostRegionLocks.InStoreMutex(kept.Regions, () => store.DetachHandle(kept.Handle));
+            HostRegionLocks.InStoreMutex(kept.Regions, () =>
+            {
+                store.DetachHandle(kept.Handle);
+                return StoreStatus.Ok;
+            });
             store.LivenessGoneWith(kept.Regions);
         }
         finally { kept.Close(); }
