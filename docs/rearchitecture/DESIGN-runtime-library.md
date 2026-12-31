@@ -2863,8 +2863,8 @@ RENAMES, LISTS OR OPENS ANYTHING FOR THE MUTEX.** The connector owns ONE endpoin
 its first statement that needs it, disposed at the CLOSE or the abandonment of its OPEN, `SequentialConnector.GiveUpEntryMutex`), and the endpoint
 keeps the mutex's lock file open. A hold is one lock call of the host (Windows `LockFileEx`, Linux an open-file-description lock, elsewhere `flock`),
 exclusive for a change and shared for a retrieval.
-*The listing* is spared by a COUNT: the length of the lock file is twice the number of transactions that have begun on the physical file since
-the lock file was made. `FileJournal.Begin` raises it under the exclusive hold before it makes any file of the transaction
+*The listing* is spared by a COUNT: the length of the lock file is twice the number of transactions that have begun on the physical file, or were refused its end because of unsent
+records (below), since the lock file was made. `FileJournal.Begin` raises it under the exclusive hold before it makes any file of the transaction
 (`EntryMutex.AnnounceTransaction`). An endpoint that listed the lock directory under a hold and met no transaction remembers the count
 (`NoteNoTransaction`), and while the count stands no transaction has begun, so the directory is not listed again (`NoTransactionSince`). The count is in the file and
 not in a lock, because a transaction whose owner died holds no lock and must be found all the same. It is remembered only from a listing made
@@ -2884,7 +2884,16 @@ finds all of it or nothing. The signal thread has an endpoint of its own for it,
 (no mutex, 2.2.2.3's refusals) the record does not wait: its WRITE sends it. A record for a device waits without the byte, because no ROLLBACK could cut a device back.
 *Nobody waits with unsent records in hand.* A statement that waits under its RETRY phrase sends the run unit's records first (`RetryDiscipline.RetryLoop`), and so does a WRITE that
 answers '51', because the holder may be waiting for them. With the points of `FileRegistry.ReleaseWaitingRecords` (an OPEN, a DELETE FILE, an ACCEPT from the console or the screen, a CONTINUE AFTER, a
-RECEIVE) a covered program is kept out only while the other one computes.
+RECEIVE) a covered program is kept out only while the other one computes or writes.
+*A program that goes on writing lets a refused transaction in* (`UnsentRest`). Its areas never become empty by themselves, because the WRITE that fills them sends the earlier records and leaves its own. So a transaction that is
+refused because of unsent records leaves a sign: it raises the count (`EntryMutex.AnnounceRefusal`), at most once in half a RETRY interval for one connector. Every WRITE reads the count for its own question, so the connector that
+holds the unsent byte finds the sign with no further call to the host (`EntryMutex.UnsentIsAwaited`). It sends its areas with its own record, gives the byte back, and begins a rest: for ten RETRY intervals (one second) nothing stays in
+its areas and each WRITE sends its record under the mutex. A transaction that waits under its RETRY phrase asks ten times in that time. A program without the phrase may ask again later than that: a sign that comes after a rest begins
+one of twice the time since the last rest began, at most a minute, so a program that asks at least once a minute is let in at its third try at the latest. The rest ends by itself, so a refused run unit that was killed leaves nothing to
+clear, and the areas are then used as before. Several writers each find the sign, and several refused transactions each leave one.
+*What this does not reach* is a run unit that leaves a record in its areas and then executes no statement of the file and none that waits: it computes, or a program in another language that it called
+waits. Nobody in its process looks at the count, and no other thread sends for it: the byte and the endpoint belong to the run unit's thread (PB11868). A covered program is then refused, or waits under RETRY, until the
+next such statement, the CLOSE or the end of that run unit.
 *The open line of a print file* is in the file already; only its end is not, and it can stay open for as long as the file does, so it keeps nobody out. Who appends a record behind a line that
 another connector left open ends that line first (`EndTheLineTheFileEndsIn`), a transaction before it reads L, so the line stays ended after a ROLLBACK; the first line of the
 appending WRITE's own advance is then behind it. The CLOSE ends the line only while the file still ends in it (`EndIsMine`), in one step under the mutex. A connector under commit control
@@ -2896,8 +2905,8 @@ a refused write, and the signal thread. It needs no lock directory, so it is the
 A host without byte-range locks (macOS) does not have it, and there the mutex alone keeps two writers apart. A device has no end to look for and takes no lock.
 *Another program's lock is not waited for.* A backup or a `lockf` locks the whole file, this byte with it, for as long as it likes. So the byte is never waited for in the host. One that is held is
 asked for again after a pause, for as long as a connector holds it, which is one write. A lock that also covers a byte no connector takes is another program's
-(`HostRegionLocks.HoldTheEnd`, `IsLockedWhole`). Then, and where the file system has no locks, the write goes on at once if the connector has the mutex or its run unit's transaction holds the end. Else
-the byte is asked for again for about half a second, because such a lock usually goes away; after that a record whose WRITE is in progress is not written and the statement answers '30', and records whose
+(`HostRegionLocks.HoldTheEnd`, `IsLockedWhole`). Then, and where the file system has no locks, the write goes on at once if the connector has the mutex or its run unit's transaction holds the end. Else, and on Windows
+whatever else is held, because Windows refuses the write itself under such a lock, the byte is asked for again for about half a second, because such a lock usually goes away; after that a record whose WRITE is in progress is not written and the statement answers '30', and records whose
 WRITE was successful are sent all the same (`SharedAppendStream.HoldTheEnd`): kept back they would be lost for certain. While a process is being ended a connector's hold has the same bound.
 The lock file of the mutex is treated alike: where another program has locked the whole of it, this process has no mutex (`EntryMutex.Ask`), and nothing is read as a connector's byte.
 What depends on the end is decided under the same hold. A line sequential WRITE beside another writer holds the end from the look for a line that is still open to the end of its own

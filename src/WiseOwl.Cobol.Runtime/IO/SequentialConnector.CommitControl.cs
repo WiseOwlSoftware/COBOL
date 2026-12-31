@@ -272,7 +272,7 @@ internal sealed partial class SequentialConnector : IJournalData
         if (!CommitControlled)
         {
             if (!sharing) return null;
-            _staysInTheAreas = !OtherConnectorsMayShare && !_lineEndOwed && !_writer!.WouldSend(_recordBytes);
+            _staysInTheAreas = !OtherConnectorsMayShare && !_rest.IsOn && !_lineEndOwed && !_writer!.WouldSend(_recordBytes);
             if (_staysInTheAreas && EnterTheAreas(out var refused))
             {
                 release = _areasEntered ??= new AreasEntered(this);
@@ -299,8 +299,12 @@ internal sealed partial class SequentialConnector : IJournalData
     /// moment and with no question: no transaction that would take the records back can have begun.</summary>
     private bool HasUnsent => _entry is { HoldsUnsent: true };
 
+    /// <summary>The time in which nothing stays in the areas, because what was there kept a transaction out.</summary>
+    private UnsentRest _rest;
+
     /// <summary>The WRITE whose record is to stay in the areas asks whether a transaction holds the end of the file, and the first record in empty areas takes the byte
-    /// that keeps the next transaction from it, under the same hold of the mutex. False when the host does not give the byte: the record may not wait.
+    /// that keeps the next transaction from it, under the same hold of the mutex. False when the record may not wait: the host does not give the byte, or a transaction was refused
+    /// because of the records that wait (<see cref="Host.EntryMutex.UnsentIsAwaited"/>).
     /// <paramref name="refused"/> is the status of a conflict, or null. Records that wait go out when this WRITE meets a transaction: it may be waiting for
     /// them.</summary>
     private bool EnterTheAreas(out string? refused)
@@ -308,16 +312,18 @@ internal sealed partial class SequentialConnector : IJournalData
         bool has = HasUnsent;
         refused = has ? JournalLockTest(null, EveryHolding, underMutex: false)
             : AttemptJournalLockTest(null, EveryHolding, EntryMutexUse.None, _ => { has = TakeUnsent(); return null; }, out _);
-        if (refused is null) return has;
+        if (refused is null) return has && _entry is not { UnsentIsAwaited: true };
         SendWaitingRecords();
         return true;
     }
 
-    /// <summary>Take the byte under the hold the connector's endpoint has. A record for a device waits without it: no transaction could take it back.</summary>
+    /// <summary>Whether what is in the areas may wait there: the connector has the byte, or takes it under the hold its endpoint has, and no transaction was refused because of it
+    /// (<see cref="UnsentRest"/>). A record for a device waits without it: no transaction could take it back.</summary>
     private bool TakeUnsent()
     {
-        if (HasUnsent || _writer!.BaseStream is SharedAppendStream { IsOnADevice: true }) return true;
-        if (_entry is not { IsHeld: true } entry || !entry.HoldUnsent()) return false;
+        if (_writer!.BaseStream is SharedAppendStream { IsOnADevice: true }) return true;
+        if (HasUnsent) return !_entry!.UnsentIsAwaited;
+        if (_rest.IsOn || _entry is not { IsHeld: true } entry || !entry.HoldUnsent()) return false;
         Transactions.NoteUnsent(this, has: true);
         return true;
     }
@@ -326,7 +332,14 @@ internal sealed partial class SequentialConnector : IJournalData
     private void GiveUnsentBack()
     {
         if (!HasUnsent || _writer is { IsEmpty: false }) return;
+        ForgetUnsent();
         _entry!.ReleaseUnsent();
+    }
+
+    /// <summary>The byte is about to go. A transaction it kept out is to find the connector at rest.</summary>
+    private void ForgetUnsent()
+    {
+        if (_entry!.UnsentIsAwaited) _rest.Begin();
         Transactions.NoteUnsent(this, has: false);
     }
 
@@ -372,16 +385,19 @@ internal sealed partial class SequentialConnector : IJournalData
 
     /// <summary>The question of a transaction that is about to take the end of the file, under the entry mutex it holds in <paramref name="mutex"/>: the unsent records of
     /// another run unit are a conflict (§2023:9.1.13.8 GR1), because a ROLLBACK would cut off records whose WRITE was successful (§2023:14.9.51.4 GR12). Those of this run unit have
-    /// gone out before (<see cref="JournalAppend"/>), so L counts them; one that the host refused to take is a conflict that no wait releases.</summary>
+    /// gone out before (<see cref="JournalAppend"/>), so L counts them; one that the host refused to take is a conflict that no wait releases. A refusal leaves a sign for
+    /// the other run unit (<see cref="UnsentRest"/>).</summary>
     private RetryAttempt? UnsentKeepsTheEnd(EntryMutex mutex)
     {
         if (Transactions.HasUnsent(HostPath)) return RetryAttempt.InRunUnit(FileStatusCode.RecordLocked);
-        return mutex.UnsentElsewhere() switch
+        switch (mutex.UnsentElsewhere())
         {
-            RegionLockResult.Ok => null,
-            RegionLockResult.Held => RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked),
-            _ => throw new IOException($"the host does not say whether another run unit has unsent records for '{HostPath}' (DOC-A.1-75)"),
-        };
+            case RegionLockResult.Ok: return null;
+            case RegionLockResult.Held:
+                if (_rest.SignIsDue()) mutex.AnnounceRefusal();
+                return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
+            default: throw new IOException($"the host does not say whether another run unit has unsent records for '{HostPath}' (DOC-A.1-75)");
+        }
     }
 
     /// <summary>The run unit's transaction takes the end of the file: its <c>L</c> is what the file holds now. A line that another connector left open is
@@ -789,7 +805,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// <summary>Close <see cref="_entry"/>: the CLOSE of a connector, or the abandonment of its OPEN.</summary>
     private void GiveUpEntryMutex()
     {
-        if (HasUnsent) Transactions.NoteUnsent(this, has: false);
+        if (HasUnsent) ForgetUnsent();
         var entry = _entry;
         (_entry, _entryLease) = (null, null);
         entry?.Dispose();

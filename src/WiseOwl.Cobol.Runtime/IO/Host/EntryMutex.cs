@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// (<see cref="WholeFileLock"/>).</para>
 /// <para><b>The file's length counts the transactions.</b> <see cref="AnnounceTransaction"/> adds to it, under the exclusive hold and before the
 /// transaction's first file is made. An endpoint that listed the lock directory and found no transaction (<see cref="NoteNoTransaction"/>) need not
-/// list it again until the length moves (<see cref="NoTransactionSince"/>). The count is in the file and not in a lock, so a transaction whose owner
+/// list it again until the length moves (<see cref="NoTransactionSince"/>). A transaction that is refused the end of the file counts too
+/// (<see cref="AnnounceRefusal"/>). The count is in the file and not in a lock, so a transaction whose owner
 /// died, which holds no lock, is found all the same.</para>
 /// <para><b>Making and retiring the file.</b> An endpoint holds <see cref="UseByte"/> shared for as long as it has the file open. One that closes gives it back
 /// and asks for it exclusively, without waiting: a refusal means that another endpoint stays, or that another one is taking the file away. The one that
@@ -32,7 +33,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <para><b>Unsent records.</b> A connector that leaves the record of a successful WRITE in its input-output areas holds <see cref="UnsentByte"/> shared until the areas
 /// are sent (<see cref="HoldUnsent"/>), and a transaction does not take the end of the file while another endpoint holds it (<see cref="UnsentElsewhere"/>). So whoever
 /// holds it may send at any time and meets no transaction that would take the records back. It is taken under a hold of the mutex, shared or exclusive, and asked
-/// about under the exclusive one, so no record comes to wait between the question and what it decides.</para>
+/// about under the exclusive one, so no record comes to wait between the question and what it decides. A refused transaction moves the count
+/// (<see cref="AnnounceRefusal"/>), which every WRITE reads for its own question: the holder finds that it is waited for with no further call
+/// (<see cref="UnsentIsAwaited"/>).</para>
 /// <para><b>Another version of the runtime.</b> Previews 1 and 2 hold the mutex by renaming a file per endpoint and know no other form of it. The directory the
 /// lock file is in has the name of a transaction's holder, and it is no file, which they read as a transaction whose owner they cannot observe: it holds the
 /// whole file. So while an endpoint of this version stands, a statement of theirs is refused ('51'; '61' or '62' for an OPEN or a DELETE FILE)
@@ -80,6 +83,10 @@ internal sealed class EntryMutex : IDisposable
     /// <summary>Whether this endpoint holds <see cref="UnsentByte"/>.</summary>
     internal bool HoldsUnsent { get; private set; }
 
+    /// <summary>Whether the count has moved since this endpoint took <see cref="UnsentByte"/>, as its last reading found: another run unit was refused the end of the file, or has begun
+    /// a transaction that has not asked for it yet.</summary>
+    internal bool UnsentIsAwaited => HoldsUnsent && _count != _countAtUnsent;
+
     /// <summary>The host refused this endpoint the lock at its last hold. A denial that was made certain once, by asking again after a pause, is then believed at once.</summary>
     private bool _refused;
 
@@ -97,6 +104,9 @@ internal sealed class EntryMutex : IDisposable
 
     /// <summary>The transactions the last reading of the file counted, and the count at which the directory held none.</summary>
     private long _count = Unknown, _clearAt = Unknown;
+
+    /// <summary>The count when the endpoint took <see cref="UnsentByte"/>.</summary>
+    private long _countAtUnsent = Unknown;
 
     private EntryMutex(string hostPath)
     {
@@ -208,6 +218,7 @@ internal sealed class EntryMutex : IDisposable
     {
         if (HoldsUnsent) return true;
         if (!_held) throw new InvalidOperationException("A record comes to wait under the entry mutex.");
+        _countAtUnsent = _count;
         return HoldsUnsent = OpenUnsent() && Ask(UnsentFile, UnsentByte, exclusive: false, wait: false) == RegionLockResult.Ok;
     }
 
@@ -276,9 +287,15 @@ internal sealed class EntryMutex : IDisposable
 
     /// <summary>A transaction is about to begin: every endpoint lists the lock directory again. The caller holds the mutex exclusively. Throws when the
     /// host refuses it: the transaction does not begin.</summary>
-    internal void AnnounceTransaction()
+    internal void AnnounceTransaction() => MoveTheCount();
+
+    /// <summary>A transaction was refused the end of the file because of another endpoint's unsent records (<see cref="UnsentElsewhere"/>): that endpoint finds the count moved
+    /// (<see cref="UnsentIsAwaited"/>). The caller holds the mutex exclusively.</summary>
+    internal void AnnounceRefusal() => MoveTheCount();
+
+    private void MoveTheCount()
     {
-        if (!_held || !_exclusive) throw new InvalidOperationException("A transaction begins under the entry mutex.");
+        if (!_held || !_exclusive) throw new InvalidOperationException("The count moves under the entry mutex.");
         _count += 2;
         RandomAccess.SetLength(_file!, _count);
     }

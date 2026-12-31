@@ -329,6 +329,21 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         Assert.Equal("C1X1", Content(f));
     });
 
+    /// <summary>The CLOSE of a COBOL-85 program sends the records of successful WRITEs. It asks again as long, where the host refuses the write itself, and answers '00' when the other
+    /// program's lock goes within that time: its records are in the file, each once.</summary>
+    [Fact]
+    public void A_close_is_successful_when_another_programs_lock_goes_in_time() => OnAFile("C1", f =>
+    {
+        if (!HostHasByteLocks) return;
+        var u = new Unit(f, covered: false, edition: 85);
+        Ok(u.Open(FileOpenMode.Extend));
+        Ok(u.Write("X1"));
+        using var locked = new AnotherProgramsLock(f, exclusive: true);
+        SidecarLockFiles.PauseObserver.Value = retry => { if (retry == SidecarLockFiles.PublishAttempts - 1) locked.Dispose(); };
+        Ok(u.Close());
+        Assert.Equal("C1X1", Content(f));
+    });
+
     /// <summary>A backup locks the data file and the lock file of the mutex. The records whose WRITE was successful wait in the areas; the CLOSE, or the WRITE that fills the areas, sends
     /// them after a bounded time, with its own: kept back they would be lost for certain. Where the host refuses the write itself the statement says so.</summary>
     [Theory]

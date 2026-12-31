@@ -243,6 +243,62 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         .. Tail,
     ]);
 
+    /// <summary>A COBOL-85 program that appends records of its tag without any pause until the file <c>stop.dat</c> is there, and shows how many. It has no RETRY phrase, so it
+    /// repeats a WRITE that met a transaction.</summary>
+    private static string Unceasing() => Cobol(
+    [
+        .. Head("RACEUNC", ["               ORGANIZATION IS SEQUENTIAL"], sharing: false)
+            .Select(line => line == "       DATA DIVISION." ? "           SELECT S ASSIGN TO \"stop.dat\" FILE STATUS IS SS.\n" + line
+                : line == "       WORKING-STORAGE SECTION." ? "       FD S.\n       01 S-REC PIC X.\n" + line + "\n       01 SS PIC XX VALUE \"35\"." : line),
+        "           OPEN EXTEND F.",
+        "           PERFORM CHECK-IT.",
+        "           MOVE 0 TO I.",
+        "           PERFORM UNTIL SS = \"00\"",
+        "               PERFORM 5000 TIMES",
+        "                   ADD 1 TO I",
+        "                   MOVE TAG TO REC-TAG",
+        "                   MOVE I TO REC-NUM",
+        "                   MOVE \"93\" TO ST",
+        "                   PERFORM UNTIL ST NOT = \"93\"",
+        "                       WRITE REC",
+        "                   END-PERFORM",
+        "                   PERFORM CHECK-IT",
+        "               END-PERFORM",
+        "               OPEN INPUT S",
+        "           END-PERFORM.",
+        "           CLOSE S.",
+        "           CLOSE F.",
+        "           PERFORM CHECK-IT.",
+        "           MOVE I TO REC-NUM.",
+        "           DISPLAY \"WROTE \" REC-NUM.",
+        .. Tail,
+    ]);
+
+    /// <summary>Appends <c>RUNS</c> transactions of one record beside <see cref="Unceasing"/>; without the RETRY phrase it repeats the refused WRITE.</summary>
+    private static string Insistent(string id, bool retries) => Cobol(
+    [
+        .. Head(id, ["               ORGANIZATION IS SEQUENTIAL"], covered: true),
+        "           OPEN EXTEND F.",
+        "           PERFORM CHECK-IT.",
+        "           COMMIT.",
+        "           PERFORM VARYING I FROM 1 BY 1 UNTIL I > RUNS",
+        "               MOVE TAG TO REC-TAG",
+        "               MOVE I TO REC-NUM",
+        .. retries
+            ? new[] { "               WRITE REC RETRY FOREVER" }
+            : ["               MOVE \"51\" TO ST", "               PERFORM UNTIL ST NOT = \"51\"", "                   WRITE REC", "               END-PERFORM"],
+        "               PERFORM CHECK-IT",
+        "               IF FUNCTION MOD(I, 2) = 1",
+        "                   ROLLBACK",
+        "               ELSE",
+        "                   COMMIT",
+        "               END-IF",
+        "           END-PERFORM.",
+        "           CLOSE F.",
+        "           COMMIT.",
+        .. Tail,
+    ]);
+
     private string SharedFile => Path.Combine(_work, "shared.dat");
 
     private LiveProcess Start(string dll)
@@ -555,6 +611,49 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
             records.Where(r => r[0] == 'T'));
         Assert.Equal((2 * Times) + (Groups / 2 * 3), records.Count);
         TheLastProcessTookTheLockDirectoryAway();
+    }
+
+    /// <summary>Two COBOL-85 programs write without any pause, so each always has a record in its areas. The programs under commit control beside them, with RETRY FOREVER and with a WRITE
+    /// that is repeated, all come to their end; a run unit that was killed while it was refused changes nothing. Nobody's record is lost.</summary>
+    [Fact]
+    public void Processes_that_write_without_a_pause_keep_no_transaction_out_for_good()
+    {
+        const int Times = 6;
+        File.WriteAllBytes(SharedFile, []);
+        string unceasing = programs.Build("race_unceasing", Unceasing(), 85),
+            retrying = programs.Build("race_retrying", Insistent("RACERTY", retries: true)), repeating = programs.Build("race_repeating", Insistent("RACEREP", retries: false));
+        LiveProcess[] writers = [Start(unceasing), Start(unceasing)];
+        try
+        {
+            for (int i = 0; i < writers.Length; i++) Begin(writers[i], "AB"[i], 1);
+            SpinWait.SpinUntil(() => new FileInfo(SharedFile).Length > 100_000);
+            using (var killed = Start(retrying))
+            {
+                Begin(killed, 'K', 99_999);
+                Thread.Sleep(50);
+                killed.Kill();
+            }
+            Race((retrying, 'S', Times), (repeating, 'T', Times), (retrying, 'U', Times));
+            File.WriteAllBytes(Path.Combine(_work, "stop.dat"), []);
+            var records = new Dictionary<char, List<string>>();
+            int[] written = [.. writers.Select(w => int.Parse(w.ExpectLine().AsSpan("WROTE ".Length), System.Globalization.CultureInfo.InvariantCulture))];
+            foreach (var writer in writers)
+            {
+                Assert.Equal("BAD 0000000 00", writer.ExpectLine());
+                Assert.Equal(0, writer.WaitForExit());
+            }
+            foreach (var record in File.ReadAllText(SharedFile, Encoding.Latin1).Chunk(8))
+                (records.TryGetValue(record[0], out var of) ? of : records[record[0]] = []).Add(new string(record));
+            for (int i = 0; i < writers.Length; i++) Assert.Equal(Enumerable.Range(1, written[i]).Select(n => $"{"AB"[i]}{n:D7}"), records["AB"[i]]);
+            foreach (char tag in "STU") Assert.Equal(from n in Enumerable.Range(1, Times) where n % 2 == 0 select $"{tag}{n:D7}", records[tag]);
+        }
+        finally { foreach (var writer in writers) writer.Dispose(); }
+
+        static void Begin(LiveProcess process, char tag, int times)
+        {
+            process.Send(tag.ToString());
+            process.Send($"{times:D5}");
+        }
     }
 
     /// <summary>A process whose record waits in its areas keeps a transaction from the end of the file for as long as it lives, and no longer.</summary>

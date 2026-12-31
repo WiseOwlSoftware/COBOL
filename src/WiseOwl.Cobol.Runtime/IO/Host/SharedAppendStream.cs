@@ -60,11 +60,12 @@ internal sealed class SharedAppendStream(FileStream inner) : Stream
     }
 
     /// <summary>Hold the end of the file until the answer is disposed: a caller that asks a question about it, and writes what the answer decides, does both under one hold. Holds of
-    /// this stream nest, on any of its threads. Throws <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).</summary>
+    /// this stream nest, on any of its threads. Another program's lock on the whole file is waited out for a bounded time, except where the entry mutex or the transaction serves as well and
+    /// the host lets the write through such a lock; Windows refuses the write itself. Throws <see cref="IOException"/> where nothing keeps another writer from the end (the class remarks).</summary>
     internal IDisposable HoldTheEnd()
     {
         if (_end is null) return new EndHeld(null);
-        if (HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isPatient: () => !HoldsApart(), isEnding: () => IsEnding) == RegionLockResult.Ok) return new EndHeld(this);
+        if (HostRegionLocks.HoldTheEnd(_end, AskForTheEnd, isPatient: () => HostFile.ShareModesAreMandatory || !HoldsApart(), isEnding: () => IsEnding) == RegionLockResult.Ok) return new EndHeld(this);
         if (HoldsApart() || OwesRecords()) return new EndHeld(null);
         throw new IOException($"nothing keeps two writers of '{_inner.Name}' apart: the host gives no lock, or another program has locked the whole file (DOC-A.1-75)");
     }

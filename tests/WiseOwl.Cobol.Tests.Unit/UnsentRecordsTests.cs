@@ -37,6 +37,7 @@ public sealed class UnsentRecordsTests : SequentialCommitControlHarness
         finally
         {
             RetryDiscipline.PauseObserver.Value = null;
+            UnsentRest.Clock.Value = null;
             ScratchDirectory.Remove(dir);
         }
     }
@@ -142,6 +143,148 @@ public sealed class UnsentRecordsTests : SequentialCommitControlHarness
         Ok(t.Close());
         Ok(u.Close());
         Assert.Equal("C1X1", Content(f));
+    });
+
+    // ── A run unit that writes without a pause ──────────────────────────────────────────────────────────────────────
+
+    /// <summary>A program that goes on writing always has a record in its areas. The WRITE after a refused transaction sends all of them, with its own, and so does every WRITE in
+    /// the rest that follows, so the transaction gets the end of the file at its next try. Its RETRY phrase or a repeated WRITE are the same to it (§2023:14.7.9.3 GR1, GR3).
+    /// After the rest the records wait again.</summary>
+    [Theory]
+    [MemberData(nameof(Of), 2)]
+    public void A_run_unit_that_never_pauses_lets_a_refused_transaction_in(bool wholeFile, bool retries) => OnAFile(wholeFile, "C1", f =>
+    {
+        long now = 1_000;
+        UnsentRest.Clock.Value = () => now;
+        var u = Plain(f);
+        var t = Covered(f);
+        Ok(u.Write("X1"));
+        if (retries)
+        {
+            int waits = 0;
+            RetryDiscipline.PauseObserver.Value = _ =>
+            {
+                Assert.Equal(1, ++waits);
+                Ok(u.Write("X2"));
+                Ok(u.Write("X3"));
+            };
+            Ok(t.Write("T1", FileRetryKind.Forever));
+            Assert.Equal(1, waits);
+        }
+        else
+        {
+            Assert.Equal("51", t.Write("T1"));
+            Ok(u.Write("X2"));
+            Ok(u.Write("X3"));
+            Assert.Equal("C1X1X2X3", Content(f));
+            Ok(t.Write("T1"));
+        }
+        OkCommit(t);
+        now += (long)UnsentRest.Shortest.TotalMilliseconds - 1;
+        Ok(u.Write("X4"));
+        Assert.Equal("C1X1X2X3T1X4", Content(f));
+        now++;
+        Ok(u.Write("X5"));
+        Assert.Equal("C1X1X2X3T1X4", Content(f));   // the areas are used again
+        Ok(u.Close());
+        Ok(t.Close());
+        OkCommit(t);
+        Assert.Equal("C1X1X2X3T1X4X5", Content(f));
+    });
+
+    /// <summary>The WRITE that fills the areas finds the refusal too: it does not leave its own record behind.</summary>
+    [Fact]
+    public void A_write_that_fills_the_areas_leaves_nothing_in_them_after_a_refusal() => OnAFile(wholeFile: false, "", f =>
+    {
+        const int Width = 1_000;
+        var reg = new FileRegistry();
+        reg.Registration.Register("F", f, recordWidth: Width, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 85);
+        reg.OpenStatic("F", FileOpenMode.Extend);
+        int fit = 0;   // how many records the areas take
+        while (new FileInfo(f).Length == 0) { Write(); fit++; }
+        reg.Close("F");
+        long before = new FileInfo(f).Length;
+        reg.OpenStatic("F", FileOpenMode.Extend);
+        for (int i = 1; i < fit; i++) Write();
+        Assert.Equal(before, new FileInfo(f).Length);
+        var t = Covered(f);
+        Assert.Equal("51", t.Write("T1"));
+        Write();
+        Assert.Equal(before + (fit * Width), new FileInfo(f).Length);
+        Ok(t.Write("T1"));
+        OkRollback(t);
+        Ok(t.Close());
+        OkCommit(t);
+        reg.CloseAll();
+        Assert.Equal(before + (fit * Width), new FileInfo(f).Length);
+
+        void Write()
+        {
+            reg.Write("F", new string('X', Width), -1, page: null);
+            Ok(reg.Status("F"));
+        }
+    });
+
+    /// <summary>A program without RETRY may ask again later than the rest lasts. Each refusal that comes begins a rest of twice the time since the last, so the
+    /// program is let in at its third try at the latest; and a rest is never longer than <see cref="UnsentRest.Longest"/>, however long ago the last refusal was.</summary>
+    [Theory]
+    [InlineData(1_500)]
+    [InlineData(5_000)]
+    [InlineData(50_000)]
+    [InlineData(3_600_000)]
+    public void A_transaction_that_asks_again_after_the_rest_is_let_in(int interval) => OnAFile(wholeFile: false, "C1", f =>
+    {
+        long now = 1_000;
+        UnsentRest.Clock.Value = () => now;
+        var u = Plain(f);
+        var t = Covered(f);
+        for (int tries = 1; tries <= 2; tries++)
+        {
+            Ok(u.Write("X1"));
+            Assert.Equal("51", t.Write("T1"));
+            Ok(u.Write("X2"));                       // sends, and the rest begins
+            now += interval;
+        }
+        Ok(u.Write("X3"));
+        bool letIn = interval <= UnsentRest.Longest.TotalMilliseconds;
+        Assert.Equal(letIn ? "00" : "51", t.Write("T1"));
+        if (letIn) OkRollback(t);
+        Ok(u.Close());
+        Ok(t.Close());
+        OkCommit(t);
+        Assert.Equal("C1X1X2X1X2X3", Content(f));
+    });
+
+    /// <summary>Several run units write and several want to begin: every writer finds the refusal at its next WRITE, each transaction gets the end of the file in its turn, and a refused run
+    /// unit that is killed leaves nothing that has to be taken away.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Several_run_units_that_never_pause_let_several_transactions_in(bool wholeFile) => OnAFile(wholeFile, "C1", f =>
+    {
+        UnsentRest.Clock.Value = static () => 1_000;
+        Unit a = Plain(f), b = Plain(f), s = Covered(f), t = Covered(f);
+        Ok(a.Write("A1"));
+        Ok(b.Write("B1"));
+        Assert.Equal("51", s.Write("S1"));
+        Ok(a.Write("A2"));
+        Assert.Equal("51", s.Write("S1"));   // b has not come to a WRITE yet
+        Assert.Equal("51", t.Write("T1"));
+        Ok(b.Write("B2"));
+        Ok(a.Write("A3"));
+        Ok(s.Write("S1"));
+        Assert.Equal("51", t.Write("T1"));   // the transaction itself
+        OkCommit(s);
+        Ok(b.Write("B3"));
+        Ok(t.Write("T1"));
+        OkRollback(t);
+        Ok(a.Close());
+        Ok(b.Close());
+        Ok(s.Close());
+        Ok(t.Close());
+        OkCommit(s);
+        OkCommit(t);
+        Assert.Equal("C1A1A2B1B2A3S1B3", Content(f));
     });
 
     /// <summary>A holder that was killed keeps nobody out. Its record was still in its areas and is gone with it (docs/conformance/7/DOC-A.1-164.md).</summary>
