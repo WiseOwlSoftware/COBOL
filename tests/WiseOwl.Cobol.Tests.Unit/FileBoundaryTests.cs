@@ -575,7 +575,7 @@ public sealed class FileBoundaryTests : IDisposable
             Assert.Equal(FileStatusCode.Success, c.Close());
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));   // §2023:14.9.10.4 GR1: DELETE needs the I-O mode
             refusing = true;
-            kept = UntilRefused(n => c.Delete(Four(n) + "    "), first: 1, step: 20, out string answered);
+            kept = UntilRefused(n => c.Delete(Four(n) + "    "), first: 1, step: 1, out string answered);
             Assert.Equal(FileStatusCode.PermanentError, answered);
             Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
             refusing = false;
