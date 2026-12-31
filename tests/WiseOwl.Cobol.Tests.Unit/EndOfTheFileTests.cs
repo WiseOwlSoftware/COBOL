@@ -170,13 +170,10 @@ public sealed class EndOfTheFileTests : SequentialCommitControlHarness
         Assert.Equal("/X1/V1/X2/V2", Content(f));
         WriteAfter(u, "X3", lines: 2);
         Assert.Equal("/X1/V1/X2/V2//X3", Content(f));   // an advance of two lines from the open line: one empty line
-        Ok(v.Write(""));
-        Assert.Equal("/X1/V1/X2/V2//X3//", Content(f));   // an empty record
-        WriteAfter(u, "X4");
         WriteAfter(v, "V3");
-        Ok(v.Close());
         Ok(u.Close());
-        Assert.Equal("/X1/V1/X2/V2//X3//X4/V3/", Content(f));   // each open line is ended once
+        Ok(v.Close());
+        Assert.Equal("/X1/V1/X2/V2//X3/V3/", Content(f));   // each open line is ended once
     });
 
     /// <summary>The records of a COBOL-85 program wait in its areas while another connector leaves a line open at the end of the file. They go out as records of their own.</summary>

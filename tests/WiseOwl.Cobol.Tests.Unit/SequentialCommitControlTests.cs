@@ -478,7 +478,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
         try
         {
             int attempts = 0;
-            Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));   // so that each attempt's entry step lists it
+            Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));   // each attempt's entry step lists it, and takes the empty one away
             var medium = new FaultHostMedium
             {
                 // Each attempt's entry step finds the path empty again (the other run unit removed its file), so its probe answers
@@ -489,6 +489,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
                     if (op != "open f.dat") return;
                     attempts++;
                     File.WriteAllText(f, "B1", Encoding.Latin1);
+                    Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));
                 },
             };
             var a = new Unit(f, covered: true, medium, optional: true);

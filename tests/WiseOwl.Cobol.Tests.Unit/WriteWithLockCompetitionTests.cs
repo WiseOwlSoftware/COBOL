@@ -188,7 +188,7 @@ public sealed class WriteWithLockCompetitionTests
                     CompetingHost.OnThisFlow.Value = offset =>
                     {
                         if (HostRegionLocks.IsRecordLockByte(offset)) recordQuestions++;
-                        Step();
+                        Step(offset);
                     };
                     return Read(reader, readLocks ? FileRecordLock.WithLock : FileRecordLock.None, out _);
                 });
@@ -209,9 +209,9 @@ public sealed class WriteWithLockCompetitionTests
                 if (!stopped) break;
                 halts++;
 
-                void Step()
+                void Step(long offset)
                 {
-                    if (CompetingHost.OnThisFlow.Value is null || left-- != 0) return;
+                    if (CompetingHost.OnThisFlow.Value is null || offset == HostRegionLocks.AppendByte || left-- != 0) return;   // what holds the end of the file lets it go in time
                     halted.Set();
                     goOn.Wait();
                 }

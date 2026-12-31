@@ -120,11 +120,11 @@ public sealed class FileRemovedMeanwhileTests
         try
         {
             int attempts = 0;
-            Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f));   // so that each attempt's entry step lists it
             // Each attempt's entry step finds the file made again (the other run unit), so the probe answers Present; the column
             // request after the probe removes it before the handle.
             var medium = new FaultHostMedium { OnListing = () => File.WriteAllText(f, "AAAAAAAA", Encoding.Latin1) };
-            var log = new ColumnRequestLog { Before = _ => { attempts++; File.Delete(f); } };
+            string lockDirectory = Directory.CreateDirectory(SidecarLockFiles.LockDirectoryOf(f)).FullName;   // each attempt's entry step lists it, and takes the empty one away
+            var log = new ColumnRequestLog { Before = _ => { attempts++; File.Delete(f); Directory.CreateDirectory(lockDirectory); } };
             using var scope = log.Install();
             var reg = new FileRegistry { Medium = medium };
             Declare(reg, f, FileOrg.Sequential, covered: true, optional: false);
