@@ -12,4 +12,15 @@ namespace WiseOwl.Cobol.Runtime.IO.Host;
 /// <para>The number of a file that is gone may be given to a new one, so two identities taken at different times name one file
 /// only while a handle keeps the first one alive, which a kept handle, or the descriptor of the column lock kept with it, does.
 /// </para></summary>
-internal readonly record struct PhysicalFileIdentity(ulong Volume, UInt128 File);
+/// <param name="Volume">The volume.</param>
+/// <param name="File">The file's number on it.</param>
+/// <param name="Birth">When the file was made, in ticks of 100 ns (UTC), or 0 where the host does not tell. Linux gives the number of a removed file to the next one made, and this tells
+/// the two apart. The numbers of Windows are not used again, and it stays 0 there.</param>
+internal readonly record struct PhysicalFileIdentity(ulong Volume, UInt128 File, long Birth = 0)
+{
+    /// <summary>Whether both name one file: the birth counts where both have one.</summary>
+    public bool Equals(PhysicalFileIdentity other) => Volume == other.Volume && File == other.File && (Birth == other.Birth || Birth == 0 || other.Birth == 0);
+
+    /// <inheritdoc/>
+    public override int GetHashCode() => HashCode.Combine(Volume, File);
+}

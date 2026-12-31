@@ -5,12 +5,17 @@ using WiseOwl.Cobol.Runtime.IO.Host;
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>The run unit's transaction as it stands: its id, and its changes to each physical file (<see cref="FileChanges"/>), found by the file's path as every table of the run unit
-/// finds a physical file (<see cref="HostFile.PhysicalFileComparer"/>).</summary>
+/// finds a physical file (<see cref="HostFile.PhysicalFileComparer"/>). It keeps the log of each file from one transaction to the next, so that a COMMIT in a loop makes and removes no
+/// name.</summary>
 /// <param name="medium">The run unit's host medium.</param>
 /// <param name="nextOrder">Draws the place of a file in the order in which the run unit's files are committed.</param>
 internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
 {
+    /// <summary>A log longer than this whose transaction is over is replaced by a new one.</summary>
+    private const long LongestKeptLog = 16 * 1024 * 1024;
+
     private readonly Dictionary<string, FileChanges> _files = new(HostFile.PhysicalFileComparer);
+    private readonly Dictionary<string, TransactionLog> _logs = new(HostFile.PhysicalFileComparer);
     private TransactionId? _id;
 
     /// <summary>The run unit's transaction: drawn at its first change, the same in every file.</summary>
@@ -32,12 +37,33 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     {
         if (Of(hostPath) is { } standing) return standing;
         string full = Path.GetFullPath(hostPath);
-        return _files[full] = FileChanges.Begin(medium, full, Id, organization, identity, hostPath, nextOrder());
+        if (_logs.GetValueOrDefault(full) is { Length: > LongestKeptLog }) RemoveLog(full);
+        if (!_logs.TryGetValue(full, out var log)) _logs[full] = log = TransactionLog.Create(medium, full);
+        log.Begin(new(Id, organization, identity, hostPath));
+        return _files[full] = new(log, full, nextOrder());
     }
 
-    /// <summary>The changes to one file are over, committed or rolled back, and its log is retired or left to the next entry step.</summary>
-    internal void End(FileChanges changes) => _files.Remove(changes.HostPath);
+    /// <summary>The changes to one file are over and its log says so (<see cref="TransactionLog.Finish"/>). The log is kept while <paramref name="isInUse"/>, for the next transaction, and
+    /// removed otherwise.</summary>
+    internal void End(FileChanges changes, bool isInUse)
+    {
+        _files.Remove(changes.HostPath);
+        if (!isInUse) RemoveLog(changes.HostPath);
+    }
+
+    /// <summary>The run unit has the physical file at <paramref name="hostPath"/> open no more: remove its log, unless a transaction on the file is still open.</summary>
+    internal void Release(string hostPath)
+    {
+        if (_logs.Count == 0 || hostPath.Length == 0) return;
+        string full = Path.GetFullPath(hostPath);
+        if (!_files.ContainsKey(full)) RemoveLog(full);
+    }
 
     /// <summary>The run unit's transaction is over: its next change begins another.</summary>
     internal void NextTransaction() => _id = null;
+
+    private void RemoveLog(string full)
+    {
+        if (_logs.Remove(full, out var log)) log.Remove();
+    }
 }
