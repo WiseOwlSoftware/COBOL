@@ -136,9 +136,10 @@ internal sealed partial class SequentialConnector
     /// <summary>The file as the open connector sees it: a reader's always, a writer's under commit control.</summary>
     private FileViewStream View => (FileViewStream)(_reader?.BaseStream ?? _writer!.BaseStream);
 
-    /// <summary>The view of a handle of this connector. The handle a covered connector keeps outlives it.</summary>
+    /// <summary>The view of a handle of this connector. The handle a covered connector keeps outlives it. It asks about the COMMITs of others at every fill of the input areas, at COBOL-85 too:
+    /// that edition has no sharing facility, and so no question about a lock at each record, but its programs read files that a COMMIT of another program has left unfinished.</summary>
     private FileViewStream ViewOf(FileStream file, bool ownsFile = false) =>
-        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, SharingFacilityInEffect && HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled);
+        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled);
 
     /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
     /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,

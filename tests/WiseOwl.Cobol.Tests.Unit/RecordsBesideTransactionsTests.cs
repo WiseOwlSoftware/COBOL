@@ -180,4 +180,58 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
             _directory.SetAccessControl(acl);
         }
     }
+
+    /// <summary>A COMMIT that was decided is permanent <i>"even in the event of subsequent abnormal termination"</i> (§2023:9.1.18.3). A program that has the file open while the run unit dies in the
+    /// middle of it finds the committed records at the next fill of its input areas, at COBOL-85 too, and never a part of them.</summary>
+    [Theory]
+    [InlineData(2023)]
+    [InlineData(85)]
+    public void A_program_that_has_the_file_open_reads_the_content_of_a_commit_whose_run_unit_died_in_it(int edition)
+    {
+        string content = string.Concat(Enumerable.Range(0, 6000).Select(i => (i % 90 + 10).ToString(System.Globalization.CultureInfo.InvariantCulture)));   // more than two fills
+        int decided = 0, total = 0;
+        OnAFile(content, f => (decided, total) = CommitThatDiesAt(f, 0));
+        Assert.InRange(decided, 1, total - 1);
+        for (int n = decided + 1; n <= total; n++)
+            OnAFile(content, f =>
+            {
+                var reader = new Unit(f, covered: false, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
+                Ok(reader.Open(FileOpenMode.Input));
+                Ok(reader.Read(out string record));
+                CommitThatDiesAt(f, n);
+                var last = new List<string>();
+                while (reader.Read(out record) is var status)
+                {
+                    if (status == "10") break;
+                    Ok(status);
+                    last.Add(record);
+                }
+                Assert.Equal(6000, last.Count);
+                Assert.Equal(["ZZ", "X1"], last[^2..]);
+                Ok(reader.Close());
+            });
+    }
+
+    /// <summary>A run unit under commit control rewrites the last record, adds one and executes COMMIT, and dies at operation <paramref name="at"/> of its medium (0: it lives). Returns how many
+    /// operations made the COMMIT decided, and all of them.</summary>
+    private static (int Decided, int Total) CommitThatDiesAt(string f, int at)
+    {
+        var medium = at == 0 ? new FaultHostMedium() : new FaultHostMedium(FaultHostMedium.Fault.Die, at);
+        using var columns = medium.OwnColumnLocks();
+        var u = new Unit(f, covered: true, medium, sharing: FileSharing.AllOther);
+        try
+        {
+            Ok(u.Open(FileOpenMode.IO));
+            for (int i = 0; i < 6000; i++) Ok(u.Read(out _));
+            Ok(u.Rewrite("ZZ"));
+            Ok(u.Close());
+            Ok(u.Open(FileOpenMode.Extend));
+            Ok(u.Write("X1"));
+            OkCommit(u);
+            u.Reg.CloseAll();
+        }
+        catch (Exception) when (medium.Fired) { }
+        medium.Kill();
+        return (u.Named, medium.Operations);
+    }
 }

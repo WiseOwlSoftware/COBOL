@@ -22,7 +22,7 @@ internal sealed class FileViewStream : Stream
     private readonly bool _admitsAnotherWriter;
 
     /// <summary>The directory in which a transaction on the file leaves its log.</summary>
-    private readonly string _logDirectory = "";
+    private readonly DirectoryInfo? _logDirectory;   // asked again for each fill: it has its full path, which Directory.Exists would work out each time
 
     private readonly RegionLocks? _end;
     private long _position;
@@ -52,10 +52,12 @@ internal sealed class FileViewStream : Stream
         _fullPath = Path.GetFullPath(hostPath);
         _admitsAnotherWriter = admitsAnotherWriter && file.CanSeek;
         if (!_admitsAnotherWriter) return;
-        _logDirectory = SidecarLockFiles.LockDirectoryOf(_fullPath);
+        _logDirectory = new DirectoryInfo(SidecarLockFiles.LockDirectoryOf(_fullPath));
         _end = HostRegionLocks.OpenTheEnd(file, writable: false);
-        _replacements = ContentReplacements.CountOf(_logDirectory);
+        _replacements = CountOfReplacements();
     }
+
+    private long CountOfReplacements() => LogDirectoryExists() ? ContentReplacements.CountOf(_logDirectory!.FullName) : 0;
 
     /// <summary>The content the view reads, as the count of the replacements before it (<see cref="ContentReplacements"/>).</summary>
     private long _replacements;
@@ -63,14 +65,14 @@ internal sealed class FileViewStream : Stream
     /// <summary>Read from now on whatever content the file has. The connector's places in the content before mean nothing in it.</summary>
     internal void TakeTheContentAsItIs()
     {
-        _replacements = ContentReplacements.CountOf(_logDirectory);
+        _replacements = CountOfReplacements();
         _edge = null;
     }
 
     /// <summary>Another run unit's COMMIT can have replaced the content only where one may write beside this connector, and leaves the file's lock directory there.</summary>
-    private void RefuseReplacedContent()
+    internal void RefuseReplacedContent()
     {
-        if (_admitsAnotherWriter && ContentReplacements.CountOf(_logDirectory) != _replacements) throw new ContentReplacedException(_hostPath);
+        if (CountOfReplacements() != _replacements) throw new ContentReplacedException(_hostPath);
     }
 
     /// <summary>The connector's handle.</summary>
@@ -135,7 +137,7 @@ internal sealed class FileViewStream : Stream
         for (bool hasEntered = false; ; hasEntered = true)
         {
             using (HoldTheEnd())
-                if (!_admitsAnotherWriter || hasEntered || !Directory.Exists(_logDirectory))
+                if (!_admitsAnotherWriter || hasEntered || !LogDirectoryExists())
                 {
                     if (hasEntered) RefuseReplacedContent();   // asked under the lock that the COMMIT holds while it replaces the content
                     File.Position = position;
@@ -143,6 +145,13 @@ internal sealed class FileViewStream : Stream
                 }
             if (PendingCommits.Enter(_medium, _hostPath) is not PendingCommit.None) throw new IOException($"a COMMIT of '{_hostPath}' is unfinished (§2023:9.1.18.3)");
         }
+    }
+
+    private bool LogDirectoryExists()
+    {
+        if (_logDirectory is null) return false;
+        _logDirectory.Refresh();
+        return _logDirectory.Exists;
     }
 
     /// <summary>Nobody is in the middle of adding records until the answer is disposed. Where the byte cannot be had the file is read all the same.</summary>
@@ -231,11 +240,8 @@ internal sealed class FileViewStream : Stream
     }
 
     /// <summary>Replace the bytes at <paramref name="position"/> by the as many of <paramref name="record"/>, which are those of the file's record <paramref name="ordinal"/>.</summary>
-    /// <remarks>The record that the last READ made available is not in the file any more when a COMMIT of another run unit has replaced the content: the REWRITE has nothing to replace
-    /// (§2023:14.9.35.4 GR5), and what stands at the place is a stranger's.</remarks>
     internal void Rewrite(long position, long ordinal, ReadOnlySpan<byte> record)
     {
-        RefuseReplacedContent();
         if (_runUnit is null || !File.CanSeek)
         {
             File.Position = position;

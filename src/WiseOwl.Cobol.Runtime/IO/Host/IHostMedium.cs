@@ -4,21 +4,20 @@
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// The host medium a RUN unit's sequential files, their transaction journals and its message devices are written through:
+/// The host medium a RUN unit's sequential files, the logs of its transactions and its message devices are written through:
 /// the roles of <see cref="HostFile"/> that change a
-/// file or a name (the connector's own read and write handles, the bookkeeping handle, the journal's transient files, the
-/// lock directory, its holders and its entry mutex, the removal of a file and the sync of a directory) made instance-scoped
+/// file or a name (the connector's own read and write handles, the bookkeeping handle, a log's transient files, the
+/// lock directory and its holders, the removal of a file and the sync of a directory) made instance-scoped
 /// on the run unit (<see cref="FileRegistry.Medium"/>), exactly as <c>Store.RunUnitPageMedium</c> is the production
 /// <c>Store.IPageMedium</c> of the keyed store.
-/// <para>Why a seam. The journal's five write-ahead rules are promises about what a process death, a refused write
-/// or sync, and a power loss leave on the medium, at every operation. The executable model
-/// (<c>scripts/models/sequential_journal_model.py</c>) holds the protocol; this seam lets the same rows run over real bytes,
+/// <para>Why a seam. The rules of a transaction's log are promises about what a process death, a refused write
+/// or sync, and a power loss leave on the medium, at every operation. This seam lets them be tried over real bytes,
 /// framings and checksums: the test medium logs every operation, refuses the n-th, dies at it, or loses every write not
 /// synced, and the streams it hands out count their writes, syncs and truncations as operations
 /// (<see cref="FileStream.Flush(bool)"/> is the sync). The production medium is <see cref="HostMedium.Production"/>, which is
 /// <see cref="HostFile"/> and nothing else, so <c>SharedExtendOpenDriftTests</c>' ban on every other host-path open under
 /// <c>Runtime/IO</c> keeps the seam complete, and the sequential connector and
-/// the journal never reach past it.</para>
+/// the logs never reach past it.</para>
 /// </summary>
 internal interface IHostMedium
 {
