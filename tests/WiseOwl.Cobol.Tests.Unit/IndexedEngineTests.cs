@@ -546,11 +546,12 @@ public sealed class IndexedEngineTests
         static List<List<(string Key, string Text)>> Trees(string host)
         {
             using var handle = File.OpenHandle(host, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(handle), writable: false, coherent: false, HoldingsKeyOrder.RecordNumbers, out var file));
-            return [.. file!.Meta.AlternateRoots.Select(root =>
+            Assert.Equal(StoreStatus.Ok, PagedFile.Open(new HandlePageMedium(handle), writable: false, coherent: false,
+                new StoreOrders(KeyOrders.Ordinal, [.. Enumerable.Repeat(new CompositeKeyOrder(KeyOrders.Ordinal), 3)], HoldingsKeyOrder.RecordNumbers), out var file));
+            return [.. file!.Meta.AlternateRoots.Select((_, index) =>
             {
                 var entries = new List<(string, string)>();
-                var tree = new PagedTree(file, new CompositeKeyOrder(KeyOrders.Ordinal), root);
+                var tree = file.Tree(TreeId.Alternate(index));
                 Assert.Equal(StoreStatus.Ok, tree.First(out var cursor));
                 while (cursor.HasCurrent)
                 {
@@ -980,13 +981,11 @@ public sealed class IndexedEngineTests
         }
     }
 
-    /// <summary>⛔ THE INDEXED CONNECTOR WRITES ONLY ON AN EXCLUSIVE ENTRY (2.2.1.7; the coherent entry is <c>KeyedConnector.Enter</c>, written once for both
-    /// organizations). Run unit X holds the indexed file open twice, INPUT and I-O; run unit Y's CLOSE is refused after its
-    /// claim, so page 2 carries PROMOTING. X's INPUT connector holds the store mutex SHARED and so writes nothing, yet reads
-    /// the record Y's completed WRITE left by the alternate key ('00'); X's I-O connector's next statement, under its
-    /// EXCLUSIVE hold, resolves the flag, and the file holds every completed statement's record in both trees.</summary>
+    /// <summary>⛔ A CLOSE THAT ANSWERS '30' HAS NOT TAKEN A RECORD BACK. Run unit X holds the file open twice, INPUT and I-O; run unit Y's CLOSE is refused at the meta its
+    /// checkpoint ends with. Y's WRITE was completed ('00') and stands in the file's log: X's INPUT connector reads it and writes nothing, X's I-O connector reads it, and
+    /// X's own CLOSE makes it durable with everything else.</summary>
     [Fact]
-    public void An_input_connector_beside_its_writable_sibling_reads_a_promoting_page_2_and_writes_nothing()
+    public void A_close_whose_checkpoint_is_refused_leaves_its_records_to_every_other_connector()
     {
         using var forced = RegionHostSeam.Use(RegionHostKind.OfThisProcess);
         string host = Tmp("r1-2");
@@ -1007,9 +1006,10 @@ public sealed class IndexedEngineTests
             }
             finally { PageMediumObserver.Value = null; }
 
-            int refuseAt = int.MaxValue, seen = 0;
+            bool refuseMeta = false;
             var y = new FileRegistry();
-            PageMediumObserver.Value = inner => RefusingPageMedium.AtOperation(inner, () => refuseAt, () => seen++, () => seen);
+            PageMediumObserver.Value = inner => new RefusingPageMedium(inner,
+                write: page => refuseMeta && page < MetaPage.MetaPages ? new IOException("refused by the host") : null);
             try
             {
                 Register(y, "Y", host, FileOrg.Indexed, FileSharing.AllOther, alternateKey: true);
@@ -1018,22 +1018,19 @@ public sealed class IndexedEngineTests
             }
             finally { PageMediumObserver.Value = null; }
             Assert.Equal("00", Write(y, "Y", FileOrg.Indexed, 3, "CCCC"));
-            // The CLOSE's promotion: its claim (page 2 with PROMOTING), sync 1, then the slot write — refused.
-            refuseAt = seen + 2;
+            // The CLOSE's checkpoint: its pages, the sync, and the meta, which is refused.
+            refuseMeta = true;
             y.Close("Y");
             Assert.Equal("30", y.Status("Y"));
-            Assert.True(StoreKit.PageTwoPromoting(host), "the refused promotion left PROMOTING on page 2");
 
             int before = xWrites;
             Assert.Equal("00", ReadKey(x, "XI", 0, Rec(0, "CCCC"), out string image));
             Assert.Equal("0003CCCC", image);
-            Assert.Equal(before, xWrites);                                    // the shared entry wrote nothing
-            Assert.True(StoreKit.PageTwoPromoting(host), "the INPUT connector left the flag to an exclusive entry");
+            Assert.Equal(before, xWrites);   // an INPUT connector writes nothing
 
-            Assert.Equal("00", ReadKey(x, "XO", -1, Rec(3, "    "), out image));   // the exclusive entry resolves it (R5)
+            Assert.Equal("00", ReadKey(x, "XO", -1, Rec(3, "    "), out image));
             Assert.Equal("0003CCCC", image);
-            Assert.True(xWrites > before, "the I-O connector's entry ran the promotion again");
-            Assert.False(StoreKit.PageTwoPromoting(host), "the promotion completed");
+            Assert.Equal(before, xWrites);                        // a READ writes nothing
             x.Close("XI");
             x.Close("XO");
             Assert.Equal("00", x.Status("XO"));

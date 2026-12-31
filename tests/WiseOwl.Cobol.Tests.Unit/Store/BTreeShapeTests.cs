@@ -11,8 +11,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// <summary>
 /// ⛔ THE TREE STORE KEEPS ITS RECORDS RIGHT (docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.4 and 2.2.1.11): a page
 /// served at an older version under a stamped pointer is refused as torn at the read (R3), and so is an old or torn overflow
-/// page; a cursor re-seeks from its key after another run unit's root replaced its own, or after an edit, and agrees with a
-/// sorted model; a statement that drops a record of thousands of overflow pages reserves the ledger pages its releases take;
+/// page; a cursor goes on from its key after another run unit's changes, or after an edit, and agrees with a
+/// sorted model; the pages of a dropped record of thousands of overflow pages are free again;
 /// and the key orders, a START under a locale sequence and the key limit follow their rules.
 /// </summary>
 [Collection("process-globals")]
@@ -24,13 +24,16 @@ public sealed class BTreeShapeTests
         var (medium, _, store) = StoreKit.NewStore(coherent: false);
         for (long record = 1; record <= 400; record++)
         {
-            Assert.Equal(StoreStatus.Ok, store.Enter());
-            var t = StoreKit.Prime(store);
-            Assert.Equal(StoreStatus.Ok, t.Put(KeyOrders.RecordNumberKey((ulong)(record % 250 + 1)), Frame(record)));
-            Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, t));
+            Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, KeyOrders.RecordNumberKey((ulong)(record % 250 + 1)), Frame(record)));
+            if (record % 20 == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         }
         var root = store.Meta.PrimeRoot;
-        Assert.True(medium.Writes.Count(w => w.Page == root.Page) > 1, "the test needs a reused internal page");
+        while (medium.Writes.Count(w => w.Page == root.Page) < 2)
+        {
+            Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, KeyOrders.RecordNumberKey(1), Frame(medium.LastSeq)));
+            Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+            root = store.Meta.PrimeRoot;
+        }
         Assert.Equal(PageKind.Internal, StoreKit.ReadNode(medium, root)!.Kind);
         medium.ServeOlder(root.Page);
         store.DropCache();   // the store's page cache (2.2.1.13) holds the page as this store wrote it; the medium's version is what a COLD read meets
@@ -39,9 +42,10 @@ public sealed class BTreeShapeTests
         Assert.Equal(StoreStatus.PermanentError, tree.First(out var cursor));
         Assert.False(cursor.HasCurrent);
         Assert.Equal(StoreStatus.PermanentError, tree.Seek(KeyOrders.RecordNumberKey(9), SeekRelation.GreaterOrEqual, out _));
-        // An edit that meets the stale page changes nothing and leaves nothing pending.
-        Assert.Equal(StoreStatus.PermanentError, tree.Put(KeyOrders.RecordNumberKey(7), Frame(7)));
-        Assert.False(tree.HasPendingChanges);
+        // A statement that meets the stale page changes nothing: its record is not in the log.
+        long before = medium.LastSeq;
+        Assert.Equal(StoreStatus.PermanentError, StoreKit.PutOne(store, KeyOrders.RecordNumberKey(7), Frame(7)));
+        Assert.Equal(before, medium.LastSeq);
         Assert.Null(StoreKit.ReadAll(store));
     }
 
@@ -49,20 +53,24 @@ public sealed class BTreeShapeTests
     public void An_overflow_page_served_old_or_torn_fails_the_read_of_its_value_and_its_deletion()
     {
         var (medium, _, store) = StoreKit.NewStore(coherent: false);
-        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 1, "first", blobPages: 2));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, 1));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 2, "second", blobPages: 2));   // reuses the released chain pages
-        var head = StoreKit.ReadNode(medium, store.Meta.PrimeRoot)!.Values[0].Head;
-        Assert.True(medium.Writes.Count(w => w.Page == head.Page) > 1, "the test needs a reused overflow page");
+        PagePointer head;
+        int version = 0;
+        do
+        {
+            Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 2, $"version {++version}", blobPages: 2));
+            Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+            head = StoreKit.ReadNode(medium, store.Meta.PrimeRoot)!.Values[0].Head;
+        }
+        while (medium.Writes.Count(w => w.Page == head.Page) < 2);   // until the pages of a version before it are used again
         medium.ServeOlder(head.Page);
         store.DropCache();   // the store's page cache (2.2.1.13) holds the page as this store wrote it; the medium's version is what a COLD read meets
         Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).First(out var cursor));
         Assert.Equal(StoreStatus.PermanentError, cursor.ReadValue(out _));
-        var tree = StoreKit.Prime(store);
-        Assert.Equal(StoreStatus.PermanentError, tree.Delete(StoreKit.Key(2), out bool deleted));
-        Assert.False(deleted);
-        Assert.False(tree.HasPendingChanges);
+        long before = medium.LastSeq;
         Assert.Equal(StoreStatus.PermanentError, StoreKit.Delete(store, 2));
+        Assert.Equal(before, medium.LastSeq);
+        Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).Holds(StoreKit.Key(2), out bool there));
+        Assert.True(there, "a refused DELETE leaves the record's entry");
     }
 
     /// <summary>A read hands its caller arrays of the caller's own: a caller that changes the key or the value it was given changes
@@ -89,8 +97,10 @@ public sealed class BTreeShapeTests
         Assert.Equal(expected, value);
     }
 
-    [Fact]
-    public void A_cursor_under_a_root_another_run_unit_replaced_re_seeks_from_its_key_after_the_adoption()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_cursor_steps_on_from_its_key_through_the_changes_of_another_run_unit(bool checkpoints)
     {
         var (medium, _, store) = StoreKit.NewStore();
         for (int id = 10; id <= 2000; id += 10) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, id, $"a{id}"));
@@ -103,65 +113,63 @@ public sealed class BTreeShapeTests
         var tree = StoreKit.Prime(a);
         Assert.Equal(StoreStatus.Ok, tree.Seek(StoreKit.Key(500), SeekRelation.Equal, out var cursor));
         Assert.True(cursor.HasCurrent);
-        // B's statements change the tree around A's position and reuse the pages they release.
+        // B's statements change the tree around A's position; its checkpoints put the pages elsewhere and use the ones they left again.
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(b!, 505, "b505"));
         Assert.Equal(StoreStatus.Ok, StoreKit.Delete(b!, 510));
-        for (int id = 3000; id < 3040; id++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(b!, id, $"b{id}"));
-        // A's next statement: its coherent entry adopts page 2, the tree adopts the root, the cursor re-seeks.
+        for (int id = 3000; id < 3040; id++)
+        {
+            Assert.Equal(StoreStatus.Ok, StoreKit.Put(b!, id, $"b{id}"));
+            if (checkpoints && id % 10 == 0) Assert.Equal(StoreStatus.Ok, b!.MakeCheckpoint());
+        }
         Assert.Equal(StoreStatus.Ok, a.Enter());
-        tree.Adopt(a.Meta.PrimeRoot);
         Assert.Equal(StoreStatus.Ok, cursor.Next());
         Assert.Equal(StoreKit.Key(505), cursor.Key);
         Assert.Equal(StoreStatus.Ok, cursor.Next());
         Assert.Equal(StoreKit.Key(520), cursor.Key);
         Assert.Equal(StoreStatus.Ok, cursor.Previous());
         Assert.Equal(StoreKit.Key(505), cursor.Key);
-        StoreKit.AssertR1(medium);
-        StoreKit.AssertNoStampReused(medium);
+        StoreKit.AssertNoNeededPageWritten(medium);
     }
 
     [Fact]
-    public void A_cursor_stepped_after_an_edit_of_a_node_the_pending_edit_already_copied_re_seeks_from_its_key()
+    public void A_cursor_stepped_after_an_edit_of_the_node_it_stands_on_goes_on_from_its_key()
     {
-        // The second edit of one pending leaf changes it IN PLACE and leaves the root the same, so a
-        // cursor that compares roots steps through the shifted lists — the entry twice, or one skipped.
+        // An edit of a leaf that is only in memory changes it IN PLACE and leaves the root the same, so a
+        // cursor that compares roots steps through the shifted lists: the entry twice, or one skipped.
         var (_, _, store) = StoreKit.NewStore(coherent: false);
         var tree = StoreKit.Prime(store);
-        foreach (int id in new[] { 1, 2, 3 }) Assert.Equal(StoreStatus.Ok, tree.Put(StoreKit.Key(id), StoreKit.Value($"v{id}", 0)));
+        foreach (int id in new[] { 1, 2, 3 }) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, id, $"v{id}"));
         Assert.Equal(StoreStatus.Ok, tree.Seek(StoreKit.Key(1), SeekRelation.Equal, out var cursor));
-        Assert.Equal(StoreStatus.Ok, tree.Insert(StoreKit.Key(0), StoreKit.Value("v0", 0), out _));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 0, "v0"));
         Assert.Equal(StoreStatus.Ok, cursor.Next());
         Assert.Equal(StoreKit.Key(2), cursor.Key);                    // not 1 again
-        Assert.Equal(StoreStatus.Ok, tree.Put(StoreKit.Key(4), StoreKit.Value("v4", 0)));
-        Assert.Equal(StoreStatus.Ok, tree.Delete(StoreKit.Key(1), out _));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 4, "v4"));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, 1));
         Assert.Equal(StoreStatus.Ok, cursor.Next());
         Assert.Equal(StoreKit.Key(3), cursor.Key);                    // not 4: 3 is not skipped
-        Assert.Equal(StoreStatus.Ok, tree.Replace(StoreKit.Key(3), StoreKit.Value("w3", 0), out _));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 3, "w3"));
         Assert.Equal(StoreStatus.Ok, cursor.ReadValue(out var value));
         Assert.Equal(StoreKit.Value("w3", 0), value);                 // the current key's value as the edit left it
-        Assert.Equal(StoreStatus.Ok, tree.Delete(StoreKit.Key(3), out _));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, 3));
         Assert.Throws<InvalidOperationException>(() => cursor.ReadValue(out _));   // a deleted current entry: the caller's defect
         Assert.Equal(StoreStatus.Ok, cursor.Previous());
         Assert.Equal(StoreKit.Key(2), cursor.Key);
-        tree.Discard();                                               // the pending edit dropped: an empty tree again
-        Assert.Equal(StoreStatus.Ok, cursor.Next());
-        Assert.False(cursor.HasCurrent);
     }
 
     [Theory]
     [InlineData(3401, true)]
     [InlineData(3402, false)]
-    public void A_cursor_stepped_between_edits_and_flushes_agrees_with_a_sorted_model(int seed, bool forward)
+    public void A_cursor_stepped_between_edits_and_checkpoints_agrees_with_a_sorted_model(int seed, bool forward)
     {
         var (medium, _, store) = StoreKit.NewStore(coherent: false);
         var tree = StoreKit.Prime(store);
         var model = new SortedDictionary<int, string>();
         for (int id = 10; id <= 12000; id += 10)
         {
-            Assert.Equal(StoreStatus.Ok, tree.Put(StoreKit.Key(id), StoreKit.Value($"v{id}", 0)));
+            Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, id, $"v{id}"));
             model[id] = $"v{id}";
         }
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.True(Levels(medium, store).Count >= 2, "a tree of two levels or more");
         var random = new Random(seed);
         Assert.Equal(StoreStatus.Ok, forward ? tree.First(out var cursor) : tree.Last(out cursor));
@@ -176,17 +184,18 @@ public sealed class BTreeShapeTests
                 switch (random.Next(3))
                 {
                     case 0:
-                        Assert.Equal(StoreStatus.Ok, tree.Put(StoreKit.Key(key), StoreKit.Value($"p{key}", 0)));
+                        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, key, $"p{key}"));
                         model[key] = $"p{key}";
                         break;
                     case 1 when model.Count > 0:
                         int victim = random.Next(5) == 0 ? current : model.Keys.ElementAt(random.Next(model.Count));
-                        Assert.Equal(StoreStatus.Ok, tree.Delete(StoreKit.Key(victim), out _));
+                        Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, victim));
                         model.Remove(victim);
                         break;
                     default:
-                        Assert.Equal(StoreStatus.Ok, tree.Replace(StoreKit.Key(current), StoreKit.Value($"r{current}", 0), out bool replaced));
-                        if (replaced) model[current] = $"r{current}";
+                        if (!model.ContainsKey(current)) break;
+                        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, current, $"r{current}"));
+                        model[current] = $"r{current}";
                         break;
                 }
             }
@@ -195,7 +204,7 @@ public sealed class BTreeShapeTests
                 Assert.Equal(StoreStatus.Ok, cursor.ReadValue(out var value));
                 Assert.Equal(StoreKit.Value(text, 0), value);
             }
-            if (++steps % 97 == 0) Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));   // a flush between steps
+            if (++steps % 97 == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());   // a checkpoint between steps
             int? expected = forward ? model.Keys.Where(k => k > current).Cast<int?>().FirstOrDefault()
                 : model.Keys.Where(k => k < current).Cast<int?>().LastOrDefault();
             Assert.Equal(StoreStatus.Ok, forward ? cursor.Next() : cursor.Previous());
@@ -205,33 +214,29 @@ public sealed class BTreeShapeTests
         Assert.True(steps > 1000, $"{steps} steps");
     }
 
+    /// <summary>The record is legal (2.2.1.4: the host's record size); its pages, and a log record longer than the log's segments usually are, come and go with it.</summary>
     [Theory]
     [InlineData(1000)]   // about 4 MB
     [InlineData(2069)]   // 8 MiB
-    public void A_statement_that_drops_a_record_of_thousands_of_overflow_pages_reserves_the_ledger_pages_its_releases_take(int blobPages)
+    public void The_pages_of_a_dropped_record_of_thousands_of_overflow_pages_are_free_again(int blobPages)
     {
-        // A reservation that sizes the ledger by the pages the statement RESERVES only fails a DELETE or a
-        // shortening REWRITE of a committed record of k overflow pages — k freed ledger entries — which runs out of reserved
-        // pages and escapes as an InvalidOperationException. The record is legal (2.2.1.4: the host's record size).
         var (medium, _, store) = StoreKit.NewStore();
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 1, "big", blobPages));
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 2, "small"));
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 3, "big3", blobPages));
-        Assert.Equal(StoreStatus.Ok, store.Promote());          // the chains are COMMITTED: each page's release is one freed entry
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, 1));
-        Assert.True(StoreKit.Pages(store.LedgerEntries, LedgerState.Freed).Length >= blobPages, "the dropped chain is freed");
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 3, "short"));   // a REWRITE to a short value: the same path
         Assert.Equal("2=small;3=short;", StoreKit.Show(store));
-        // An uncommitted chain dropped by the statement after the one that wrote it: every page RELEASED.
+        // A record dropped before a checkpoint wrote it: nothing of it but its log records was ever in the file.
         Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 4, "big4", blobPages));
         Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, 4));
         Assert.Equal(StoreStatus.Ok, store.Close());
         var (_, status, opened) = StoreKit.OpenAs(medium, "B");
         Assert.Equal(StoreStatus.Ok, status);
         Assert.Equal("2=small;3=short;", StoreKit.Show(opened!));
-        Assert.True(opened!.FreePages.Count >= 2 * blobPages, $"the chains' pages are in the FREE tree: {opened.FreePages.Count}");
-        StoreKit.AssertR2(medium);
-        StoreKit.AssertNoStampReused(medium);
+        int free = opened!.Account().Count(p => p.Value is "free" or "wait");
+        Assert.True(free >= 2 * blobPages, $"{free} pages are free");
     }
 
     [Fact]
@@ -291,17 +296,10 @@ public sealed class BTreeShapeTests
     [Fact]
     public void A_START_prefix_under_a_locale_sequence_is_the_sequential_search_of_GR17()
     {
-        var (_, _, store) = StoreKit.NewStore();
         var order = new WeightedKeyOrder(null, new LocaleCollation("root"), 2);
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        foreach (var key in new[] { "ad", "áa", "ác", "ab" })
-        {
-            Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1(key), Latin1(key), out bool inserted));
-            Assert.True(inserted);
-        }
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
-        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
+        var (medium, _, store) = StoreKit.NewStore(orders: StoreKit.Under(order));
+        foreach (var key in new[] { "ad", "áa", "ác", "ab" }) Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Latin1(key), Latin1(key)));
+        var read = StoreKit.Prime(store);
         Assert.Equal(StoreStatus.Ok, read.First(out var walk));
         var inOrder = new List<string>();
         for (; walk.HasCurrent; Assert.Equal(StoreStatus.Ok, walk.Next())) inOrder.Add(Encoding.Latin1.GetString(walk.Key));
@@ -326,9 +324,9 @@ public sealed class BTreeShapeTests
         Assert.Equal(StoreStatus.Ok, after.Next());
         Assert.Equal("ab", Encoding.Latin1.GetString(after.Key));
         // A key longer than the record key is refused at the edit that would store it, before it can reach a START.
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var edit = new PagedTree(store, order, store.Meta.PrimeRoot);
-        Assert.Throws<ArgumentException>(() => edit.Insert(Latin1("abc"), Latin1("abc"), out _));
+        long before = medium.LastSeq;
+        Assert.Throws<ArgumentException>(() => { StoreKit.PutOne(store, Latin1("abc"), Latin1("abc")); });
+        Assert.Equal(before, medium.LastSeq);
     }
 
     private static byte[] Latin1(string text) => Encoding.Latin1.GetBytes(text);
@@ -337,13 +335,12 @@ public sealed class BTreeShapeTests
     public void A_key_past_the_limit_is_the_callers_defect_and_a_long_key_with_a_long_value_overflows()
     {
         var (_, _, store) = StoreKit.NewStore(coherent: false);
-        var tree = StoreKit.Prime(store);
-        Assert.Throws<ArgumentException>(() => tree.Put(new byte[BTree.MaxKeyBytes + 1], []));
+        Assert.Throws<ArgumentException>(() => { StoreKit.PutOne(store, new byte[BTree.MaxStoredKeyBytes + 1], []); });
         // A 1 016-byte key with a 1 016-byte value: inline by the value's limit, but the entry would pass half a page.
-        Assert.Equal(StoreStatus.Ok, tree.Put(new byte[BTree.MaxKeyBytes], new byte[BTree.MaxInlineValueBytes]));
-        Assert.Equal(1 + 1, tree.PagesToWrite);   // the leaf and one overflow page
-        Assert.Equal(StoreStatus.Ok, tree.Put([0x01], new byte[BTree.MaxInlineValueBytes]));
-        Assert.Equal(1 + 1, tree.PagesToWrite);   // a short key's 1 016-byte value is inline
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, new byte[BTree.MaxKeyBytes], new byte[BTree.MaxInlineValueBytes]));
+        Assert.Equal(1 + 1, store.Dirty);   // the leaf and one overflow page
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, [0x01], new byte[BTree.MaxInlineValueBytes]));
+        Assert.Equal(1 + 1, store.Dirty);   // a short key's 1 016-byte value is inline
     }
 
     /// <summary>The frame of relative record <paramref name="record"/> in these tests.</summary>

@@ -3853,24 +3853,23 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
         finally { TryDelete(host); }
     }
 
-    /// <summary>2.2.1.10's COMMIT regions, told as §2023:14.6.13.1.3 GR8's fatal condition: '30' on the refused
-    /// file. Refused at its SLOT WRITE (region 1): the transaction is intact and the unconditional ROLLBACK restores it.
-    /// Its SYNC 2 refused (region 3): the COMMIT reverses under its own mutex hold and reports failure, and every later
-    /// OPEN reads the previous COMMIT's file. In no run is a COMMIT reported failed with its transaction committed.</summary>
+    /// <summary>2.2.1.10's COMMIT, told as §2023:14.6.13.1.3 GR8's fatal condition: '30' on the refused
+    /// file. Refused before its record is in the file's log: the transaction is intact and the unconditional ROLLBACK restores it.
+    /// Its SYNC refused: nobody knows what the medium keeps, so the COMMIT is unacknowledged. The record of it is in the file, every other run unit reads the committed records, and the
+    /// ROLLBACK, which cannot take them back any more, says so with '30' once.</summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_refused_commit_is_never_reported_failed_with_its_transaction_committed(bool refuseSync)
+    public void A_refused_commit_says_by_its_rollback_whether_the_transaction_stood(bool refuseSync)
     {
         string host = Tmp($"pb3337-refused-{refuseSync}");
         try
         {
             Seed(host, FileOrg.Indexed);
             bool armed = false;
-            int syncs = 0;
             PageMediumObserver.Value = inner => new RefusingPageMedium(inner,
-                write: page => armed && !refuseSync && page < MetaPage.WorkSlot ? new IOException("slot refused") : null,
-                sync: () => armed && refuseSync && ++syncs == 2 ? new IOException("sync 2 refused") : null);
+                write: page => armed && !refuseSync ? new IOException("write refused") : null,
+                sync: () => armed && refuseSync ? new IOException("sync refused") : null);
             FileRegistry a;
             try { a = Open(host, FileOrg.Indexed, commit: true); }
             finally { PageMediumObserver.Value = null; }
@@ -3880,10 +3879,12 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             Assert.Equal("F", a.Transactions.Commit());
             Assert.Equal("30", a.Status("F"));
             armed = false;
-            Assert.Null(a.Transactions.Rollback());   // item 8's unconditional ROLLBACK
+            Assert.Equal(refuseSync ? "F" : null, a.Transactions.Rollback());   // item 8's unconditional ROLLBACK
             Assert.Equal(0ul, a.TransactionOf("F"));
             a.CloseAll();
-            Assert.Equal(Seeded(), Contents(host, FileOrg.Indexed));
+            var expected = Seeded();
+            if (refuseSync) (expected[1], expected[7]) = (Rec(1, "X001"), Rec(7, "A007"));
+            Assert.Equal(expected, Contents(host, FileOrg.Indexed));
         }
         finally { TryDelete(host); }
     }

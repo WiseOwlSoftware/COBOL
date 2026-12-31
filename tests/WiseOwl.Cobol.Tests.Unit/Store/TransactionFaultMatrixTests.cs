@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// for which there are active APPLY COMMIT clauses."</i>); §2023:14.9.7.4 GR3 and §2023:14.9.36.4 GR3 (a COMMIT applies, a
 /// ROLLBACK restores to the last COMMIT); §2023:9.1.13.6 GR1 (<i>"A permanent error exists and no further information is
 /// available concerning the input-output operation"</i>: '30' for every refusal); §2023:9.1.16's locked-record circumstance
-/// ('51', DOC-A.1-152); and 2.2.1.10's three regions of a COMMIT — decided by its slot write, answered by the sync after it.</para>
+/// ('51', DOC-A.1-152); and 2.2.1.10's COMMIT — decided by its record in the file's log, answered by the sync after it.</para>
 /// </summary>
 [Trait("Host", "ReFS")]
 public sealed class TransactionFaultMatrixTests
@@ -224,8 +224,6 @@ public sealed class TransactionFaultMatrixTests
         return u.Log.Skip(before).ToList();
     }
 
-    private static int SlotWrite(List<string> ops) => ops.FindIndex(op => op is "W0" or "W1");
-
     public static TheoryData<FileOrg, string> OrgsByContinuation()
     {
         var data = new TheoryData<FileOrg, string>();
@@ -237,28 +235,26 @@ public sealed class TransactionFaultMatrixTests
 
     // ── 2.2.1.16: COMMIT, killed at every write ─────────────────────────────────────────────────────────────────
 
-    /// <summary>2.2.1.16's COMMIT rows (round 4): the owner killed before its claim, after it (before or after sync 1),
-    /// after the slot write, after sync 2 and inside the retirement. Whole or not at all, decided by the slot alone: killed
-    /// before the slot write was handed over, the transaction is rolled back (by the next writer's dead-owner step, or the
-    /// next OPEN's fence and step 5); after it, committed (the restart rule, or the fence, completes the retirement). Under a
-    /// power loss the slot is durable only once sync 2 ran. The continuations: a live run unit's next statement, a fresh
+    /// <summary>2.2.1.16's COMMIT rows: the owner killed before the COMMIT's record is in the file's log, and behind it. Whole or not at all, decided by that record alone: killed
+    /// before it was handed over, the transaction is rolled back (by the next writer's dead-owner step, or the
+    /// next OPEN's); behind it, committed. Under a power loss the record is durable only once the sync ran, and no death inside the COMMIT is behind that. The continuations: a
+    /// live run unit's next statement, a fresh
     /// OPEN, and a power loss followed by an OPEN; every one leaves no transaction in the file.</summary>
     [Theory]
     [MemberData(nameof(OrgsByContinuation))]
-    public void A_commit_killed_at_every_write_is_rolled_back_before_its_slot_write_and_committed_after(FileOrg org,
+    public void A_commit_killed_at_every_write_is_rolled_back_before_its_record_and_committed_after(FileOrg org,
         string continuation)
     {
-        List<string> writes;
+        int writes;
         using (var m = new World("measure-commit", org).Seeded())
         {
             var a = m.Open("A", commit: true);
             if (continuation == "writer") m.Open("B", commit: false);
             Change(a);
-            writes = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit())).Where(op => op[0] == 'W').ToList();
+            writes = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit())).Count(op => op[0] == 'W');
         }
-        int slot = SlotWrite(writes);
-        Assert.True(slot > 0, $"a COMMIT writes its claim before its slot ({string.Join(' ', writes)})");
-        for (int k = 0; k <= writes.Count; k++)
+        Assert.True(writes > 0);
+        for (int k = 0; k <= writes; k++)
         {
             using var w = new World($"kill-commit-{k}", org).Seeded();
             var a = w.Open("A", commit: true);
@@ -267,7 +263,7 @@ public sealed class TransactionFaultMatrixTests
             a.Dying.DieAfter = a.Dying.Writes + k;
             _ = a.Reg.Transactions.Commit();   // its answer never reaches a program: the run unit dies inside it
             a.Kill();
-            bool committed = continuation == "power-loss" ? k >= slot + 2 : k > slot;
+            bool committed = continuation != "power-loss" && k == writes;
             var expected = committed ? Committed() : Seed();
             if (b is not null)
             {
@@ -281,15 +277,14 @@ public sealed class TransactionFaultMatrixTests
         }
     }
 
-    // ── 2.2.1.16's refused table: COMMIT refused at every operation, and the reversal ───────────────────────────
+    // ── 2.2.1.16's refused table: COMMIT refused at every operation ─────────────────────────────────────────────
 
     /// <summary>2.2.1.16's refused rows for COMMIT, at every read, write and sync it makes, the
-    /// owner alive and told '30' on the file (COMMIT has no I-O status of its own, §2023:9.1.13.1). Refused before or at the slot
-    /// write, or at sync 1 (region 1): the transaction is intact — B's statements meet its holdings ('51') — and item 8's
-    /// unconditional ROLLBACK restores it. Sync 2 refused (region 3): the COMMIT REVERSES before it gives the mutex back, so
-    /// B's next statement meets the state of the previous COMMIT ('22' for K5) and the ROLLBACK finds no transaction. Refused
-    /// in the retirement: committed, reported successful, and B's next entry completes the retirement. In no run is a COMMIT
-    /// reported failed with its transaction committed, or successful and then rolled back.</summary>
+    /// owner alive and told '30' on the file (COMMIT has no I-O status of its own, §2023:9.1.13.1). Refused before its record or at it:
+    /// the transaction is intact — B's statements meet its holdings ('51') — and item 8's
+    /// unconditional ROLLBACK restores it. The sync refused: the COMMIT is unacknowledged. Its record is in the file, so B goes on from the committed records, and A's ROLLBACK, which
+    /// finds the transaction ended without its own doing, answers '30' once. In no run is a COMMIT
+    /// reported successful and then rolled back, or a ROLLBACK reported successful with its transaction committed.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void A_commit_refused_at_every_operation_answers_by_its_region(FileOrg org)
@@ -302,8 +297,8 @@ public sealed class TransactionFaultMatrixTests
             Change(a);
             ops = Measure(a, () => Assert.Null(a.Reg.Transactions.Commit()));
         }
-        int slot = SlotWrite(ops), sync2 = ops.FindIndex(slot, op => op == "S");
-        Assert.True(slot > 0 && sync2 > slot, string.Join(' ', ops));
+        Assert.Single(ops, "S");
+        Assert.Equal("S", ops[^1]);
         for (int k = 0; k < ops.Count; k++)
         {
             using var w = new World($"refuse-commit-{k}", org).Seeded();
@@ -312,26 +307,15 @@ public sealed class TransactionFaultMatrixTests
             Change(a);
             int at = a.Log.Count + k;
             a.Refuse = (n, _) => n == at ? Refusal : null;
-            string? refused = a.Reg.Transactions.Commit();
+            Assert.Equal("F", a.Reg.Transactions.Commit());
             a.Refuse = null;
-            string?[] expected;
-            if (k > sync2)
-            {
-                Assert.Null(refused);
-                Assert.Equal(0ul, a.Transaction());
-                Assert.Equal("00", b.Write(5, "B005"));   // committed: K5 is gone and nobody holds it
-                expected = With(Committed(), 5, "B005");
-            }
-            else
-            {
-                Assert.Equal("F", refused);
-                Assert.Equal("30", a.Reg.Status("F"));
-                if (k == sync2) Assert.Equal(0ul, a.Transaction());       // reversed: nothing left to roll back
-                else Assert.NotEqual(0ul, a.Transaction());               // intact
-                Assert.Equal(k == sync2 ? "22" : "51", b.Write(5, "B005"));
-                expected = Seed();
-            }
-            Assert.Null(a.Reg.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
+            Assert.Equal("30", a.Reg.Status("F"));
+            Assert.NotEqual(0ul, a.Transaction());   // intact, or not over until a sync lands
+            bool recorded = ops[k] == "S";
+            Assert.Equal(recorded ? "00" : "51", b.Write(5, "B005"));
+            var expected = recorded ? With(Committed(), 5, "B005") : Seed();
+            Assert.Equal(recorded ? "F" : null, a.Reg.Transactions.Rollback());   // §2023:14.6.13.1.3 GR8's unconditional ROLLBACK
+            Assert.Null(a.Reg.Transactions.Rollback());
             Assert.Equal(0ul, a.Transaction());
             Assert.Equal(expected, b.Contents());
             AssertNoTransactionLeft(b.Reg);
@@ -341,227 +325,31 @@ public sealed class TransactionFaultMatrixTests
         }
     }
 
-    /// <summary>2.2.1.16's reversal rows (round 5): sync 2 refused AND the reversal refused at every one of its operations
-    /// after it — its statement's reads and writes, its promotion's claim, syncs, slot and retirement. The file is MARKED
-    /// UNACKNOWLEDGED and the COMMIT answers '30'; every ROLLBACK answers '30' while the medium refuses and success once a
-    /// promotion's sync lands, and then the file is the previous COMMIT's for every later crash: a power loss and an OPEN
-    /// find it so.</summary>
+    /// <summary>A COMMIT whose sync is refused is what the medium made of it: the power fails at once, and the file has the last COMMIT's records when nothing of the log
+    /// arrived and the new ones when all of it did, whole either way. While the medium goes on refusing, every ROLLBACK answers '30' and the transaction is not over.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_refused_reversal_marks_the_file_and_the_rollback_answers_by_its_sync(FileOrg org)
+    public void A_commit_whose_sync_is_refused_is_whole_or_not_at_all_after_a_power_loss(FileOrg org)
     {
-        List<string> ops;
-        int sync2;
-        using (var m = new World("measure-reversal", org).Seeded())
+        foreach (bool arrived in new[] { false, true })
         {
-            var a = m.Open("A", commit: true);
-            Change(a);
-            int start = a.Log.Count, syncs = -1;
-            a.Refuse = RefuseSync2(n => syncs = n);
-            ops = Measure(a, () => Assert.Equal("F", a.Reg.Transactions.Commit()));
-            sync2 = syncs - start;
-            a.Refuse = null;
-            Assert.Equal(0ul, a.Transaction());
-        }
-        Assert.True(sync2 > 0 && ops.Count > sync2 + 1, string.Join(' ', ops));
-        for (int j = sync2 + 1; j < ops.Count; j++)
-        {
-            using var w = new World($"reversal-{j}", org).Seeded();
+            using var w = new World($"refused-sync-{arrived}", org).Seeded();
             var a = w.Open("A", commit: true);
             Change(a);
-            int start = a.Log.Count;
-            a.Refuse = (n, _) => n == start + sync2 || n == start + j ? Refusal : null;
+            a.Refuse = (_, op) => op == "S" ? Refusal : null;
             Assert.Equal("F", a.Reg.Transactions.Commit());
-            Assert.Equal("30", a.Reg.Status("F"));
-            Assert.NotEqual(0ul, a.Transaction());   // UNACKNOWLEDGED: the transaction is not over until a sync lands
-            a.Refuse = (_, op) => op[0] is 'W' or 'S' ? Refusal : null;
             Assert.Equal("F", a.Reg.Transactions.Rollback());
-            a.Refuse = null;
-            Assert.Null(a.Reg.Transactions.Rollback());
-            Assert.Equal(0ul, a.Transaction());
-            AssertReopened(w, Seed());   // A's connector replays its '30' until its CLOSE (DOC-A.1-105), so another reads
-            w.PowerLoss();
-            AssertReopened(w, Seed());
+            Assert.Equal("30", a.Reg.Status("F"));
+            Assert.NotEqual(0ul, a.Transaction());
+            w.PowerLoss(keep: _ => arrived);
+            AssertReopened(w, arrived ? Committed() : Seed());
         }
-    }
-
-    /// <summary>A refusal of A's next sync 2 (the first sync after its first slot write), observed on A's seam.</summary>
-    private static Func<int, string, Exception?> RefuseSync2(Action<int>? atSync2 = null)
-    {
-        int slot = -1, sync2 = -1;
-        return (n, op) =>
-        {
-            if (slot < 0 && op is "W0" or "W1") slot = n;
-            if (slot >= 0 && op == "S" && sync2 < 0)
-            {
-                sync2 = n;
-                atSync2?.Invoke(n);
-            }
-            return n == sync2 ? Refusal : null;
-        };
-    }
-
-    /// <summary>2.2.1.16's reversal rows (round 5), the owner KILLED at every write of its reversal — its statement, its
-    /// promotion's claim, slot and retirement — after sync 2 was refused. During the reversal statement, before its page 2:
-    /// the COMMIT's slot landed in the operating environment, so the next writer's restart rule (or the next OPEN's fence
-    /// over the PROMOTION SOURCE) completes the COMMIT — committed, and the owner died untold. From the reversal's page 2 on:
-    /// page 2 is a DESCENDANT of the COMMIT's slot holding the previous COMMIT's records, which the next writer adopts and
-    /// the next OPEN adopts and fences — rolled back. A power loss that loses every unsynced write leaves the claim (sync 1)
-    /// and rolls back; one that keeps the COMMIT's slot and loses the reversal's pages finds the PROMOTION SOURCE — committed
-    /// — until the reversal's promotion's first sync makes the reversal durable, and rolled back from then on, for every
-    /// later crash.</summary>
-    [Theory]
-    [MemberData(nameof(ReversalContinuations))]
-    public void A_commit_killed_inside_its_reversal_is_committed_before_the_reversal_lands_and_rolled_back_after(FileOrg org,
-        string continuation)
-    {
-        List<string> after;
-        using (var m = new World("measure-reversal-kill", org).Seeded())
-        {
-            var a = m.Open("A", commit: true);
-            if (continuation == "writer") m.Open("B", commit: false);
-            Change(a);
-            int sync2 = -1;
-            a.Refuse = RefuseSync2(n => sync2 = n);
-            int start = a.Log.Count;
-            var ops = Measure(a, () => Assert.Equal("F", a.Reg.Transactions.Commit()));
-            a.Refuse = null;
-            after = ops.Skip(sync2 - start + 1).Where(op => op[0] == 'W').ToList();
-        }
-        int reversalPage2 = after.IndexOf("W2"), promotionClaim = after.IndexOf("W2", reversalPage2 + 1);
-        Assert.True(reversalPage2 > 0 && promotionClaim > reversalPage2, string.Join(' ', after));
-        for (int k = 0; k <= after.Count; k++)
-        {
-            using var w = new World($"reversal-kill-{k}", org).Seeded();
-            var a = w.Open("A", commit: true);
-            var b = continuation == "writer" ? w.Open("B", commit: false) : null;
-            Change(a);
-            a.Refuse = RefuseSync2(_ => a.Dying.DieAfter = a.Dying.Writes + k);
-            _ = a.Reg.Transactions.Commit();
-            a.Kill();
-            bool committed = continuation switch
-            {
-                "power-loss" => false,
-                "power-loss-keeping-the-slot" => k < promotionClaim + 2,
-                _ => k <= reversalPage2,
-            };
-            var expected = committed ? Committed() : Seed();
-            if (b is not null)
-            {
-                Assert.Equal("00", b.Write(9, "B009"));
-                Assert.Equal(With(expected, 9, "B009"), b.Contents());
-                AssertNoTransactionLeft(b.Reg);
-                continue;
-            }
-            if (continuation == "power-loss") w.PowerLoss();
-            else if (continuation == "power-loss-keeping-the-slot")
-            {
-                long slotSeq = w.Memory.Writes.Last(x => x.Unit == "A" && x.Page < MetaPage.WorkSlot).Seq;
-                w.PowerLoss(keep: x => x.Seq == slotSeq);
-            }
-            AssertReopened(w, expected);
-        }
-    }
-
-    public static TheoryData<FileOrg, string> ReversalContinuations()
-    {
-        var data = new TheoryData<FileOrg, string>();
-        foreach (var org in KeyedOrgs)
-            foreach (var continuation in new[] { "writer", "open", "power-loss", "power-loss-keeping-the-slot" })
-                data.Add(org, continuation);
-        return data;
-    }
-
-    // ── 2.2.1.17: the reversal rows beside a second run unit ─────────────────────────────────────────────────────
-
-    /// <summary>2.2.1.17, "A's COMMIT, sync 2 refused (the reversal) ∥ B's statement": B waits on the mutex A holds from its
-    /// claim through the reversal and its promotion, then adopts the reversed state — A's records as at A's previous COMMIT,
-    /// no entry of A's — so B never completes a COMMIT A was told failed.</summary>
-    [Theory]
-    [MemberData(nameof(Orgs))]
-    public void A_reversed_commit_is_never_completed_by_another_run_unit(FileOrg org)
-    {
-        using var w = new World("reversed-b", org).Seeded();
-        var a = w.Open("A", commit: true);
-        var b = w.Open("B", commit: false);
-        Change(a);
-        a.Refuse = RefuseSync2();
-        Assert.Equal("F", a.Reg.Transactions.Commit());
-        a.Refuse = null;
-        Assert.Equal("22", b.Write(5, "B005"));
-        Assert.Equal(Seed(), b.Contents());
-        AssertNoTransactionLeft(b.Reg);
-        Assert.Null(a.Reg.Transactions.Rollback());
-        w.PowerLoss();
-        AssertReopened(w, Seed());
-    }
-
-    /// <summary>2.2.1.17, "A's reversal refused at a page write (the flag left beside the landed slot) ∥ B's statement,
-    /// before A's ROLLBACK": B's entry completes A's COMMIT by the restart rule (the slot landed); A's ROLLBACK, finding the
-    /// entry gone without its own doing, answers '30' — A is told "unacknowledged", which is the truth — and once B's sync
-    /// lands the medium keeps the COMMIT.</summary>
-    [Theory]
-    [MemberData(nameof(Orgs))]
-    public void A_reversal_refused_at_its_first_write_is_completed_by_the_next_writer_and_the_rollback_answers_30(FileOrg org)
-    {
-        using var w = new World("reversal-b", org).Seeded();
-        var a = w.Open("A", commit: true);
-        var b = w.Open("B", commit: false);
-        Change(a);
-        int slot = -1, sync2 = -1;
-        a.Refuse = (n, op) =>
-        {
-            if (slot < 0 && op is "W0" or "W1") slot = n;
-            if (slot >= 0 && op == "S" && sync2 < 0) sync2 = n;
-            return n == sync2 || sync2 >= 0 && op[0] == 'W' ? Refusal : null;
-        };
-        Assert.Equal("F", a.Reg.Transactions.Commit());
-        a.Refuse = null;
-        Assert.NotEqual(0ul, a.Transaction());
-        Assert.Equal("00", b.Write(9, "B009"));     // B's entry completes A's COMMIT
-        Assert.Equal(With(Committed(), 9, "B009"), b.Contents());
-        AssertNoTransactionLeft(b.Reg);
-        Assert.Equal("F", a.Reg.Transactions.Rollback());
-        Assert.Equal("30", a.Reg.Status("F"));
-        b.End();                                    // B's CLOSE syncs: the medium is settled on the COMMIT
-        w.PowerLoss();
-        AssertReopened(w, With(Committed(), 9, "B009"));
-    }
-
-    /// <summary>2.2.1.17, "A's reversal landed, its promotion's sync refused ∥ B's promotion": B's CLOSE promotes a
-    /// descendant of the reversed state, and once B's sync lands A's next ROLLBACK answers success — never while the
-    /// medium's highest valid slot is A's COMMIT's.</summary>
-    [Theory]
-    [MemberData(nameof(Orgs))]
-    public void A_reversal_whose_promotion_sync_is_refused_is_settled_by_another_run_units_promotion(FileOrg org)
-    {
-        using var w = new World("reversal-promotion-b", org).Seeded();
-        var a = w.Open("A", commit: true);
-        var b = w.Open("B", commit: false);
-        Change(a);
-        int slot = -1, sync2 = -1, syncsAfter = 0;
-        a.Refuse = (n, op) =>
-        {
-            if (slot < 0 && op is "W0" or "W1") slot = n;
-            if (slot >= 0 && op == "S" && sync2 < 0) sync2 = n;
-            else if (sync2 >= 0 && op == "S") syncsAfter++;
-            return n == sync2 || syncsAfter > 0 && op == "S" ? Refusal : null;
-        };
-        Assert.Equal("F", a.Reg.Transactions.Commit());
-        a.Refuse = null;
-        Assert.NotEqual(0ul, a.Transaction());
-        Assert.Equal("22", b.Write(5, "B005"));     // B adopts the reversed state
-        b.End();
-        Assert.Null(a.Reg.Transactions.Rollback());
-        Assert.Equal(0ul, a.Transaction());
-        w.PowerLoss();
-        AssertReopened(w, Seed());
     }
 
     // ── 2.2.1.16: ROLLBACK and the dead-owner step ───────────────────────────────────────────────────────────────
 
-    /// <summary>2.2.1.16, "ROLLBACK (one statement)": the owner killed at every write of its ROLLBACK — before its page 2
-    /// the next writer's dead-owner step redoes it (idempotent), after it nothing is left to do; the next OPEN the same.
+    /// <summary>2.2.1.16, "ROLLBACK (one statement)": the owner killed at every write of its ROLLBACK — before its record is in the log
+    /// the next writer's dead-owner step does it, behind it nothing is left to do; the next OPEN the same.
     /// Either way the file is A's last COMMIT's (the seed's) and B's own WRITE stands.</summary>
     [Theory]
     [MemberData(nameof(OrgsByContinuation))]
@@ -660,7 +448,7 @@ public sealed class TransactionFaultMatrixTests
         int ops = measured.Count, writes = measured.Count(op => op[0] == 'W');
         for (int k = 0; k <= writes; k++)
         {
-            // Killed at every write instead: its last write is its own WRITE's page 2, so K9 stands only after it.
+            // Killed at every write instead: its last write is its own WRITE's record, so K9 stands only behind it.
             using var w = new World($"kill-dead-owner-{k}", org).Seeded();
             var a = w.Open("A", commit: true);
             var b = w.Open("B", commit: false);
@@ -697,7 +485,7 @@ public sealed class TransactionFaultMatrixTests
 
     // ── 2.2.1.16: a transaction's first change ───────────────────────────────────────────────────────────────────
 
-    /// <summary>2.2.1.16, "A transaction's first change ... before page 2": killed at every write, no entry is visible and
+    /// <summary>2.2.1.16, "A transaction's first change ... before its record": killed at every write, no entry is visible and
     /// the byte went with the handle; refused at every operation, '30', no transaction, the byte given back,
     /// and another run unit's first change draws an id with no wait and no refusal.</summary>
     [Theory]
@@ -768,13 +556,13 @@ public sealed class TransactionFaultMatrixTests
 
     /// <summary>⛔ 2.2.1.17's round-4 table: B owns a transaction holding K5 (deleted) and the unique value
     /// A001 (freed), is idle and holds no mutex, so its death can land at ANY instant of A's statement — before A's entry,
-    /// after A's entry probe, between A's lookups, after A's claim, between two of A's page writes, after A's page 2. A
+    /// after A's entry probe, between A's lookups, before A's record, behind it. A
     /// holding is a page of the file and a rollback touches holdings only, so A's WRITE K5 and WRITE K7 with A001 answer
     /// '22' (B rolled back at A's entry or test) or '51' (B alive at A's test; the next attempt rolls B back: '22'), never
     /// '00'; A's WRITE K9 answers '00' in every window and no rollback ever overwrites it; K5 reads back as at B's last
     /// COMMIT.
     /// <para>Under commit control (<paramref name="commitA"/>) A's first change DRAWS its transaction id
-    /// while B dies — the round-4 row "while A draws a transaction id (A's own first change)": A draws from page 2's mint
+    /// while B dies — the round-4 row "while A draws a transaction id (A's own first change)": A draws from the file's mint
     /// upward, so B's freed byte is never re-drawn. A's id is never B's, A's holdings are its UNDO tree's
     /// keys, and A's COMMIT makes only A's records permanent: had A taken B's id, its dead-owner step would skip B's entry
     /// and the COMMIT would make B's deletion of K5 and its REWRITE of K1 permanent.</para></summary>
@@ -968,7 +756,7 @@ public sealed class TransactionFaultMatrixTests
     }
 
     /// <summary>2.2.1.10's per-file COMMIT (kb/Work PB3454, the owner's "Per file"): one run unit's COMMIT over two
-    /// physical files, refused at the second file's slot write, answers '30' on THAT file; the first is committed — it
+    /// physical files, refused at the second file's record, answers '30' on THAT file; the first is committed — it
     /// survives a power loss — and the second is at the previous COMMIT once item 8's unconditional ROLLBACK has run.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
@@ -980,9 +768,13 @@ public sealed class TransactionFaultMatrixTests
         g.Open("A", commit: true, name: "G", into: a);
         Change(a);
         Assert.Equal("00", a.Rewrite(2, "G002", "G"));
-        // F is committed first (the order of the run unit's open stores), so the COMMIT's second slot write is G's.
-        int slots = 0;
-        a.Refuse = (_, op) => op is "W0" or "W1" && ++slots == 2 ? Refusal : null;
+        // F is committed first (the order of the run unit's open stores), so what is written behind F's sync is G's.
+        bool synced = false;
+        a.Refuse = (_, op) =>
+        {
+            synced |= op == "S";
+            return synced && op[0] == 'W' ? Refusal : null;
+        };
         Assert.Equal("G", a.Reg.Transactions.Commit());
         a.Refuse = null;
         Assert.Equal("30", a.Reg.Status("G"));

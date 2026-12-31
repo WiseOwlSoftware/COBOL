@@ -15,10 +15,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 /// TValue}"/> ordered by the same <see cref="IKeyOrder"/> with the same seeded operations — insert, replace, upsert,
 /// delete, many to a statement and one to a statement — growing the tree to three levels and shrinking it back to one
 /// and then to nothing, with values inline, at the overflow threshold (1 016 and 1 017 bytes), past one overflow page
-/// (4 065 bytes) and of 1 MiB. After every statement the tree is read back from the MEDIUM through a fresh handle:
+/// (4 065 bytes) and of 1 MiB. After every statement the tree is read as the memory has it, and after the checkpoint behind it as the MEDIUM has it:
 /// every entry forward and backward, every seek relation and a START prefix against the model's answer, and its shape
 /// by the auditor's own decoder (key order within each node, every key inside its separators, every leaf at one depth,
-/// no page over its body); the page layer's R2 and R3 hold throughout. The orders: ORDINAL bytes, the NUMERIC order of
+/// no page over its body). The orders: ORDINAL bytes, the NUMERIC order of
 /// relative record numbers (8 bytes big-endian under the ordinal order), WEIGHTED (a declared alphabet "ZYX…A", whose
 /// order is not the bytes'), LOCALE (the root locale's CLDR/UCA order, §2023:8.8.4.2.11, which is not prefix-consistent, so a
 /// START prefix is the sequential search of §2023:14.9.41.4 GR17 c) and d) — the model's own <c>FindIndex</c> and
@@ -48,7 +48,7 @@ public sealed class BTreeModelTests
         // Grow until the tree is three levels deep.
         while (run.Depth < 3) run.Statement(ops: 60, insertBias: 0.85);
         run.Statement(ops: 1, insertBias: 1);                       // one change to a statement, at depth 3
-        Assert.True(run.Model.Count > 1000, $"three levels with {run.Model.Count} entries");
+        Assert.True(run.Model.Count > 400, $"three levels with {run.Model.Count} entries");
         // Shrink until one leaf is left: merges and borrows at every level, the root collapsing twice (the odd insert
         // may grow it back a level on the way; every change of depth is one level).
         var depths = new List<int> { run.Depth };
@@ -63,8 +63,6 @@ public sealed class BTreeModelTests
         while (run.Model.Count > 0) run.Statement(ops: 1, insertBias: 0);
         Assert.True(run.Store.Meta.PrimeRoot.IsNone);
         Assert.True(run.Overflowed >= 3, "the run stored overflow values");
-        StoreKit.AssertNoStampReused(run.Medium);
-        StoreKit.AssertR2(run.Medium);
     }
 
     /// <summary>⛔ THE LOCALE ORDER'S START PREFIX IS THE SEQUENTIAL SEARCH: the same model run under
@@ -81,8 +79,6 @@ public sealed class BTreeModelTests
         Assert.True(run.Depth >= 2, $"several leaves: depth {run.Depth}");
         while (run.Model.Count > 0) run.Statement(ops: Math.Clamp(run.Model.Count / 10, 1, 40), insertBias: 0.1);
         Assert.True(run.Store.Meta.PrimeRoot.IsNone);
-        StoreKit.AssertNoStampReused(run.Medium);
-        StoreKit.AssertR2(run.Medium);
     }
 
     /// <summary>One model run: the store, the tree's order, the model, the seeded source of operations.</summary>
@@ -98,7 +94,6 @@ public sealed class BTreeModelTests
         {
             _kind = kind;
             _random = new Random(seed);
-            (Medium, _, Store) = StoreKit.NewStore();
             KeyOrder = kind switch
             {
                 Order.Weighted => new WeightedKeyOrder(null, ReversedAlphabet(), WeightedKeyLength),
@@ -106,6 +101,7 @@ public sealed class BTreeModelTests
                 Order.Composite => new CompositeKeyOrder(KeyOrders.Ordinal),
                 _ => KeyOrders.Ordinal,
             };
+            (Medium, _, Store) = StoreKit.NewStore(orders: StoreKit.Under(KeyOrder));
             Model = new SortedDictionary<byte[], byte[]>(Comparer<byte[]>.Create((a, b) => KeyOrder.Compare(a, b)));
         }
 
@@ -125,54 +121,40 @@ public sealed class BTreeModelTests
         /// <paramref name="insertBias"/>, else a replace or a delete of a present key; then the whole check.</summary>
         public void Statement(int ops, double insertBias)
         {
-            Assert.Equal(StoreStatus.Ok, Store.Enter());
-            var tree = new PagedTree(Store, KeyOrder, Store.Meta.PrimeRoot);
+            var changed = new List<(byte[] Key, byte[]? Value)>();
             for (int i = 0; i < ops; i++)
             {
+                byte[] key;
+                byte[]? value = null;
                 if (Model.Count > 0 && _random.NextDouble() >= insertBias)
                 {
-                    var present = Model.Keys.ElementAt(_random.Next(Model.Count));
-                    if (_random.Next(3) == 0)
-                    {
-                        var value = NewValue();
-                        Assert.Equal(StoreStatus.Ok, tree.Replace(present, value, out bool replaced));
-                        Assert.True(replaced);
-                        Model[present] = value;
-                    }
-                    else
-                    {
-                        Assert.Equal(StoreStatus.Ok, tree.Delete(present, out bool deleted));
-                        Assert.True(deleted);
-                        Model.Remove(present);
-                    }
-                    continue;
+                    key = Model.Keys.ElementAt(_random.Next(Model.Count));
+                    if (_random.Next(3) == 0) value = NewValue();
                 }
-                var key = NewKey();
-                var fresh = NewValue();
-                if (_random.Next(4) == 0)
-                {
-                    Assert.Equal(StoreStatus.Ok, tree.Put(key, fresh));
-                    Model[key] = fresh;
-                    continue;
-                }
-                Assert.Equal(StoreStatus.Ok, tree.Insert(key, fresh, out bool inserted));
-                Assert.Equal(!Model.ContainsKey(key), inserted);
-                if (inserted) Model[key] = fresh;
+                else (key, value) = (NewKey(), NewValue());
+                changed.Add((key, value));
+                if (value is null) Model.Remove(key);
+                else Model[key] = value;
             }
-            // The pending edit is the statement's view before anything is written.
-            if (Model.Count > 0)
+            Assert.Equal(StoreStatus.Ok, StoreKit.Execute(Store, edits =>
             {
-                var probe = Model.Keys.ElementAt(_random.Next(Model.Count));
-                Assert.Equal(StoreStatus.Ok, tree.TryGet(probe, out var pending));
-                Assert.Equal(Model[probe], pending);
-            }
-            Assert.Equal(StoreStatus.Ok, StoreKit.Commit(Store, tree));
-            Check(values: ++_statements % 8 == 0 || Model.Count < 4);
+                foreach (var (key, value) in changed)
+                    if (value is null) edits.Delete(TreeId.Prime, key);
+                    else edits.Put(TreeId.Prime, key, value);
+            }));
+            bool values = ++_statements % 8 == 0 || Model.Count < 4;
+            Check(values);
+            Assert.Equal(StoreStatus.Ok, Store.MakeCheckpoint());
+            Store.DropCache();
+            Check(values);
+            Depth = AuditShape(Medium, Store.Meta.PrimeRoot, KeyOrder, out int entries, out int overflow);
+            Assert.Equal(Model.Count, entries);
+            Overflowed = Math.Max(Overflowed, overflow);
         }
 
         private void Check(bool values)
         {
-            var reread = new PagedTree(Store, KeyOrder, Store.Meta.PrimeRoot);
+            var reread = StoreKit.Prime(Store);
             var expected = Model.Keys.ToList();
             // Forward and backward, every key; every value on every eighth statement.
             Assert.Equal(StoreStatus.Ok, reread.First(out var forward));
@@ -210,9 +192,6 @@ public sealed class BTreeModelTests
                 Assert.Equal(StoreStatus.Ok, reread.TryGet(key, out var got));
                 Assert.Equal(Model[key], got);
             }
-            Depth = AuditShape(Medium, Store.Meta.PrimeRoot, KeyOrder, out int entries, out int overflow);
-            Assert.Equal(Model.Count, entries);
-            Overflowed = Math.Max(Overflowed, overflow);
         }
 
         private void CheckSeek(BTree tree, List<byte[]> keys, byte[] probe, SeekRelation relation, bool prefix)

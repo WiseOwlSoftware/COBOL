@@ -10,31 +10,21 @@ using Xunit.Abstractions;
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
-/// ⛔ THE KEYED STORE'S PERFORMANCE BAR, MEASURED IN PAGES, NEVER IN TIME (docs/rearchitecture/DESIGN-runtime-library.md
-/// 2.2.1.11's witnesses (a) to (c)). Every case drives the REAL connectors through a
-/// <see cref="FileRegistry"/> and reads the run unit's <see cref="PagedFile.Counters"/> across one statement; the pages
-/// live in a <see cref="PageArrayMedium"/>, so a load of 4N records costs no host I/O and the counts are exact on every
-/// host. Each file shape is one derived class of <see cref="KeyedStoreStatementWitnessTests"/> and, once per sharing mode, of <see cref="KeyedStoreLoadWitnessTests"/> (this class holds the harness both share) ({RELATIVE, INDEXED with no alternate key, INDEXED with two: one WITH
-/// DUPLICATES and one unique}), and each of its cells one key order (ascending, or a fixed random permutation) × one sharing
-/// mode (<c>NO OTHER</c>, where no statement reads page 2, and <c>ALL OTHER</c>, where every statement is a coherent entry
-/// under the store mutex, 2.2.1.7). The expected values are 2.2.1.11's table rows, with d each tree's depth read from the
-/// file, and the general rules' statuses, never what the engine happens to do:
+/// ⛔ WHAT A STATEMENT COSTS THE HOST, COUNTED (docs/rearchitecture/DESIGN-runtime-library.md 2.2.1.11), through the RELATIVE and INDEXED connectors, on files of N and of 4N records,
+/// loaded in ascending and in random order, under <c>NO OTHER</c> and under <c>ALL OTHER</c>. The expected values are the design's, and the general
+/// rules' statuses, never what the engine happens to do:
 /// <list type="bullet">
-///   <item>(a) LINEARITY: a load of N and then of 4N records, the two sizes straddling a root split. Every WRITE stays
-///   within its row — (k + 1) × d for k alternate keys (none for RELATIVE), + the ledger's path copy (at most the ledger
-///   tree's pages, which R2's checkpoint bounds whatever the file's size), + 2 (the FREE batch) + 1 (meta), + 1 for the
-///   claim under the mutex, + the pages its splits add (one per level that splits, which the trees' page count gains), +
-///   the promotion row for a statement that promotes first (told apart by its syncs) — the ledger never lists more than the
-///   checkpoint, and the mean pages written per statement at 4N exceed the mean at N by at most the trees' depth growth,
-///   the ledger's growth and the FREE batch.</item>
-///   <item>(b) OPEN READS THE HEADER: after a CLOSE, an OPEN reads at most 3 + 7 pages whatever N; an INPUT OPEN writes and
-///   syncs nothing, a writable one (the fence) writes at most 8 and syncs twice; after a process death (no CLOSE) the OPEN
-///   reads the 3 slots, the ledger's pages and its fresh pages (R6's verification), and the dead run unit's completed
-///   statements are in the file (R6: a DESCENDANT whose fresh pages verify is adopted).</item>
+///   <item>(a) A CHANGING STATEMENT writes its record into the log and nothing else: no page, no sync, whatever the size of the file. Now and then it makes a checkpoint, which
+///   writes every page that changed since the last one ONCE, and syncs once.</item>
+///   <item>(b) OPEN READS THE HEADER: after a CLOSE, an OPEN reads the metas, the lists and the log's end, whatever N, and writes and syncs nothing, for INPUT and for I-O; after a process
+///   death (no CLOSE) it reads the records behind the last checkpoint and the pages they change, and the dead run unit's completed
+///   statements are in the file.</item>
 ///   <item>(c) RANDOM READ IS O(log n): 1 000 random READs by the prime key on the 4N store, the page cache dropped before
-///   each, read exactly the path (d), + 1 (page 2) under the mutex; by the unique alternate key, its tree's path and the
+///   each, read exactly the path (d); by the unique alternate key, its tree's path and the
 ///   prime tree's, + 1 when the prefix seek of a (key value, release ordinal) composite crosses into the next leaf.</item>
-///   <item>The READ NEXT walk: each statement reads at most d pages (+ 1), the walk reads
+///   <item>(d) A READ THAT NOBODY CAN INTERFERE WITH ASKS THE HOST NOTHING: an INPUT connector that admits no other writer (<c>NO OTHER</c>, <c>READ ONLY</c>) READs, STARTs and
+///   READs NEXT over pages it has without a call. Where a writer is admitted each statement asks the log whether one wrote.</item>
+///   <item>The READ NEXT walk: the walk reads
 ///   each page of the tree once, and the READ that meets the end answers '10' (ISO §2023:14.9.30.4 GR24a), the AT END
 ///   condition) within the same bound; along the alternate key WITH DUPLICATES each READ answers '02' exactly when the
 ///   next record carries the same key value (§2023:14.9.30.4 GR27a).</item>
@@ -44,7 +34,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 ///   a)); a WRITE the medium refuses answers '30' (§2023:9.1.13.6 GR1), and after the CLOSE the next run unit's WRITE is within
 ///   its row and the refused record is not in the file; the permanent error then answers every later statement on the
 ///   connector (§2023:9.1.13.1) — WRITE, READ, READ NEXT, START, REWRITE and DELETE, one case each in both sharing modes —
-///   reading, writing and syncing NOTHING, not even the coherent entry's page 2 (docs/CONFORMANCE.md DOC-A.1-105: such a
+///   asking the host NOTHING (docs/CONFORMANCE.md DOC-A.1-105: such a
 ///   statement <i>"does not touch the physical file"</i>), and outranks another run unit's lock; a READ that
 ///   meets another run unit's record lock answers '51' (§2023:9.1.13.8 GR1) writing nothing, a RETRY repeats only that bounded
 ///   statement (§2023:14.7.9.3 GR1), and a RETRY whose wait sees the lock released succeeds (§2023:14.7.9.3 GR4).</item>
@@ -63,20 +53,17 @@ public abstract class KeyedStorePerformanceWitnessTests
 
     private protected const int RecordBytes = 24;
 
-    /// <summary>The most pages the ledger tree held at R2's checkpoint in the twelve load cells (2.2.1.11's ℓ): a MEASURED
-    /// maximum for this workload, not a bound that follows from the entry count. The ledger lists at most 1 024 entries
-    /// plus the pages of the one statement that begins at the checkpoint (1 028 under two alternate keys, the largest cell).
-    /// A full leaf holds ⌊(4 096 − 32) / (6 + 4 + 9)⌋ = 213 entries, so 1 028 need at least 5 leaves; but the ledger is
-    /// keyed by page number and a scattered load splits leaves at the middle, and the tree keeps no least fill (an append split
-    /// leaves the appended entry alone in its leaf, and a leaf a deletion shrank is merged only below a quarter of a body),
-    /// so the page count depends on the fill (the measured cell is 9 pages: the root over 8 leaves, about 60 percent
-    /// full). The assertion pins the measured number: a ledger layout that let ℓ grow past it would put ℓ in every
-    /// statement's row out of line with the figure the design states. A change to the entry size, the page size or the
-    /// split rule moves the fill, and the constant is then re-measured, never re-derived from the entry count.</summary>
-    private protected const int LedgerPagesAtCheckpoint = 9;
+    /// <summary>What a statement's entry reads of the log where another writer is admitted, in reads of the host: the header of its segment and its end.</summary>
+    private protected const int EntryReads = 2;
 
-    /// <summary>The FREE batch a statement takes (2.2.1.11): at most 2 pages, at most once per statement.</summary>
-    private protected const int FreeBatchPages = 2;
+    /// <summary>What a changing statement writes, in writes of the host: its record, and now and then the header of the segment it goes on in.</summary>
+    private protected const int StatementWrites = 2;
+
+    /// <summary>What an OPEN after a CLOSE reads, in pages and reads of the log: the metas, the two lists of free pages, and the log's end.</summary>
+    private protected const int OpenReads = 12;
+
+    /// <summary>The pages of a checkpoint beside the changed ones: the meta, the lists and the head facts.</summary>
+    private protected const int CheckpointPages = 8;
 
     /// <summary>One physical file: its host path (the connectors' handles and locks), its pages, its shape, the order its
     /// records are loaded in, and the alternate key values WITH DUPLICATES it already holds (a WRITE that adds one answers
@@ -105,7 +92,7 @@ public abstract class KeyedStorePerformanceWitnessTests
         /// record n duplicates one the file holds (§2023:9.1.13.2 GR2, "a duplicate key is detected"), '00' otherwise.</summary>
         public string Written(int n) => AlternateKeys > 0 && !_duplicated.Add(n % 97) ? "02" : "00";
 
-        public void Register(FileRegistry reg, string name)
+        private void Register(FileRegistry reg, string name, FileSharing sharing)
         {
             if (Shape == Shape.Relative)
                 reg.Registration.RegisterRelative(name, Host, RecordBytes, optional: false, accessMode: FileAccessMode.Dynamic,
@@ -120,15 +107,15 @@ public abstract class KeyedStorePerformanceWitnessTests
                     reg.Registration.AddAlternateKey(name, [new(16, 8)], duplicates: false);
                 }
             }
-            reg.Sharing.RegisterSharing(name, Sharing, FileLockMode.Manual, multiple: false);
+            reg.Sharing.RegisterSharing(name, sharing, FileLockMode.Manual, multiple: false);
         }
 
         /// <summary>A new run unit with one connector on the file, opened in <paramref name="mode"/> over its own view of
         /// the pages.</summary>
-        public (FileRegistry Reg, PageArrayMedium.View View) Open(string name, FileOpenMode mode, bool commit = false)
+        public (FileRegistry Reg, PageArrayMedium.View View) Open(string name, FileOpenMode mode, bool commit = false, FileSharing? sharing = null)
         {
             var reg = new FileRegistry();
-            Register(reg, name);
+            Register(reg, name, sharing ?? Sharing);
             if (commit) reg.Transactions.RegisterCommitControl(name);
             PageArrayMedium.View? view = null;
             PageMediumObserver.Value = _ => view = Pages.Open();
@@ -245,34 +232,34 @@ public abstract class KeyedStorePerformanceWitnessTests
         return pages;
     }
 
-    private protected static int RecordTreePages(PagedFile store) => Roots(store.Meta).Sum(r => TreePages(store, r).Count);
-
-    /// <summary>2.2.1.11's WRITE row for the cell at depth <paramref name="depth"/>, before its splits: (k + 1) × d (k
-    /// alternate keys; none for RELATIVE) + the ledger's path copy — at most every page of the ledger tree, which the
-    /// ledger checkpoint bounds (<paramref name="ledgerPages"/>) — + 2 (free batch) + 1 (meta); + 1 (the claim) under the
-    /// mutex.</summary>
-    private protected static int WriteBound(Cell cell, int depth, int ledgerPages) =>
-        (cell.AlternateKeys + 1) * depth + ledgerPages + FreeBatchPages + 1 + (cell.Coherent ? 1 : 0);
-
-    /// <summary>The pages of the ledger tree the store holds.</summary>
-    private protected static int LedgerPages(PagedFile store) => TreePages(store, store.Meta.LedgerRoot).Count;
-
     private protected static IoCounters Since(PagedFile store, IoCounters before)
     {
         var now = store.Counters;
-        return new(now.PagesRead - before.PagesRead, now.PagesWritten - before.PagesWritten, now.Syncs - before.Syncs);
+        return new(now.PagesRead - before.PagesRead, now.PagesWritten - before.PagesWritten, now.Syncs - before.Syncs, now.LogWrites - before.LogWrites,
+            now.LogBytes - before.LogBytes, now.LogReads - before.LogReads, now.Growths - before.Growths, now.WriteCalls - before.WriteCalls);
     }
 
-    /// <summary>The most pages one WRITE can add to the ledger: every record tree's path copied with a split at every
-    /// level, its released pages and its fresh ones.</summary>
-    private protected static int MostPagesOfOneStatement(Cell cell, int depth) => 2 * 2 * (cell.AlternateKeys + 1) * depth + 8;
+    /// <summary>A statement changed nothing in the file.</summary>
+    private protected static void AssertNothingWritten(IoCounters cost)
+    {
+        Assert.Equal(0, cost.PagesWritten);
+        Assert.Equal(0, cost.LogWrites);
+        Assert.Equal(0, cost.Syncs);
+    }
 
+    /// <summary>A changing statement's row: its record, no page and no sync.</summary>
+    private protected static void AssertOneRecord(IoCounters cost)
+    {
+        Assert.Equal(0, cost.PagesWritten);
+        Assert.Equal(0, cost.Syncs);
+        Assert.InRange(cost.LogWrites, 1, StatementWrites);
+    }
 }
 
 /// <summary>
-/// THE LOAD, OPEN AND RANDOM-READ WITNESS (2.2.1.11 (a) to (c)): the linearity of a load of N
+/// THE LOAD, OPEN AND RANDOM-READ WITNESS (2.2.1.11 (a) to (c)): a load of N
 /// and then 4N records, an OPEN that reads the header whatever N, and 1 000 random READs that each read one path. It is
-/// the family's costliest case (about 12 s a cell, four cells a shape), so each (file shape, sharing mode) is a class of
+/// the family's costliest case, so each (file shape, sharing mode) is a class of
 /// its own and the classes run in parallel; the other witnesses are <see cref="KeyedStoreStatementWitnessTests"/>.
 /// </summary>
 /// <param name="shape">The file shape.</param>
@@ -281,125 +268,92 @@ public abstract class KeyedStorePerformanceWitnessTests
 public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTests.Shape shape, FileSharing sharing,
     ITestOutputHelper output) : KeyedStorePerformanceWitnessTests
 {
-    /// <summary>The promotion row's writes (2.2.1.11): the claim with PROMOTING, a committed slot, the retirement (≤ 2
-    /// ledger + 3 free tree + 1 meta).</summary>
-    private const int PromotionWrites = 1 + 1 + 2 + 3 + 1;
-
-    /// <summary>The linearity witness compares MEANS over a window of statements; the ledger's and the FREE batch's own
-    /// pages fall in a window at a rate that does not depend on the file's size, so two windows' means differ by a few
-    /// thousandths of a page whatever the depth. A cost that grew with the file would differ by whole pages.</summary>
-    private const double WindowNoise = 0.1;
-
     /// <summary>The key orders of the load (the sharing mode is the class's).</summary>
     public static TheoryData<Order> Orders() => [.. Enum.GetValues<Order>()];
 
-    /// <summary>What a load phase measured over its last window of statements that did not promote: the mean pages a
-    /// WRITE wrote, and the mean pages of the ledger tree after it.</summary>
-    private readonly record struct Phase(double MeanWritten, double MeanLedgerPages);
-
-    /// <summary>One load phase through the connector <paramref name="name"/>: WRITE the records <c>Keys[from..to)</c>,
-    /// asserting every statement against its row. A statement writes more than the row's no-split bound only by the new
-    /// pages its splits add — at most one per level of each tree it changes — so the excess summed over the phase is at
-    /// most the pages the trees gained. The ledger never lists more than R2's checkpoint (1 024 pages) and one statement's
-    /// own, whatever the file's size, and its tree never holds more than <see cref="KeyedStorePerformanceWitnessTests.LedgerPagesAtCheckpoint"/> pages (the
-    /// most this workload measured): the checkpoint is what bounds the ledger's share of every statement.</summary>
-    private Phase Load(FileRegistry reg, string name, Cell cell, int from, int to, int window, out int promoted)
+    /// <summary>One load phase through the connector <paramref name="name"/>: WRITE the records <c>Keys[from..to)</c>, asserting every statement against its row. A statement that makes a
+    /// checkpoint writes the pages that were changed, each once, and no others: the store counts them as the statements change them.</summary>
+    private void Load(FileRegistry reg, string name, Cell cell, int from, int to)
     {
         var store = Store(reg, name);
-        int pagesBefore = RecordTreePages(store);
-        var written = new Queue<long>();
-        var ledger = new Queue<int>();
-        promoted = 0;
-        long worst = 0, excess = 0;
-        int mostListed = 0, mostLedgerPages = 0;
+        int checkpoints = 0;
+        long mostWritten = 0, records = 0;
         for (int i = from; i < to; i++)
         {
             var before = store.Counters;
+            int dirty = store.Dirty;
             Assert.Equal(cell.Written(cell.Keys[i]), Write(reg, name, cell, cell.Keys[i]));
             var cost = Since(store, before);
-            int[] depths = Depths(store);
-            int ledgerPages = LedgerPages(store);
-            mostListed = Math.Max(mostListed, store.LedgerEntries.Count);
-            mostLedgerPages = Math.Max(mostLedgerPages, ledgerPages);
-            int bound = WriteBound(cell, depths.Max(), ledgerPages) + (cost.Syncs > 0 ? PromotionWrites : 0);
-            if (cost.PagesWritten > bound + depths.Sum())
-                Assert.Fail($"WRITE of record {cell.Keys[i]} (statement {i + 1}, depths [{string.Join(",", depths)}], ledger {ledgerPages} pages) wrote {cost.PagesWritten} pages; 2.2.1.11's row allows {bound} + a split at every level");
-            excess += Math.Max(0, cost.PagesWritten - bound);
-            if (cost.Syncs > 0) { promoted++; continue; }
-            worst = Math.Max(worst, cost.PagesWritten);
-            written.Enqueue(cost.PagesWritten);
-            ledger.Enqueue(ledgerPages);
-            if (written.Count > window) { written.Dequeue(); ledger.Dequeue(); }
+            records += cost.LogBytes;
+            if (cost.Syncs == 0)
+            {
+                AssertOneRecord(cost);
+                continue;
+            }
+            checkpoints++;
+            mostWritten = Math.Max(mostWritten, cost.PagesWritten);
+            Assert.Equal(1, cost.Syncs);
+            Assert.InRange(cost.PagesWritten, 1, dirty + 2 * (cell.AlternateKeys + 1) * Depths(store).Max() + CheckpointPages);
         }
-        int gained = RecordTreePages(store) - pagesBefore;
-        output.WriteLine($"{cell.Shape}/{cell.Sharing}: records {from + 1}..{to}: worst WRITE {worst} pages, mean of the last {written.Count} {written.Average():0.###} (ledger {ledger.Average():0.##} pages), {promoted} promoted, {excess} pages over the no-split row, the trees gained {gained}, depths [{string.Join(",", Depths(store))}], the ledger at most {mostListed} entries on {mostLedgerPages} pages");
-        Assert.InRange(excess, 0, gained);
-        Assert.InRange(mostListed, 0, PagedFile.LedgerCheckpoint + MostPagesOfOneStatement(cell, Depths(store).Max()));
-        Assert.InRange(mostLedgerPages, 1, LedgerPagesAtCheckpoint);
-        return new(written.Average(), ledger.Average());
+        output.WriteLine($"{cell.Shape}/{cell.Sharing}: records {from + 1}..{to}: {records / (to - from)} bytes of log a record, {checkpoints} checkpoints of at most {mostWritten} pages, {store.Dirty} pages wait, depths [{string.Join(",", Depths(store))}]");
+        Assert.InRange(checkpoints, 0, 1 + (to - from) / 1_000);
     }
 
-    /// <summary>The OPEN row (2.2.1.11) after a CLOSE: reads ≤ 3 + 7; INPUT writes and syncs nothing; a writable OPEN (the
-    /// fence) writes ≤ 8 and syncs twice. Answers the pages the INPUT OPEN read.</summary>
+    /// <summary>The OPEN row (2.2.1.11) after a CLOSE: it reads the header and writes nothing, for INPUT and for I-O, and a CLOSE of a file nobody changed is as quiet. Answers what
+    /// the INPUT OPEN read.</summary>
     private long OpenAfterClose(Cell cell, string tag)
     {
-        var (reader, _) = cell.Open("I", FileOpenMode.Input);
-        var input = Store(reader, "I").Counters;
-        reader.Close("I");
-        Assert.Equal("00", reader.Status("I"));
-        var (writer, _) = cell.Open("W", FileOpenMode.IO);
-        var writable = Store(writer, "W").Counters;
-        writer.Close("W");
-        Assert.Equal("00", writer.Status("W"));
-        output.WriteLine($"OPEN after a CLOSE at {tag}: INPUT {input}; I-O {writable}");
-        Assert.InRange(input.PagesRead, 3, 3 + 7);
-        Assert.Equal(0, input.PagesWritten);
-        Assert.Equal(0, input.Syncs);
-        Assert.InRange(writable.PagesRead, 3, 3 + 7);
-        Assert.InRange(writable.PagesWritten, 1, 8);
-        Assert.Equal(2, writable.Syncs);
-        return input.PagesRead;
+        long read = 0;
+        foreach (var mode in new[] { FileOpenMode.IO, FileOpenMode.Input })
+        {
+            var (reg, _) = cell.Open("O", mode);
+            var store = Store(reg, "O");
+            var open = store.Counters;
+            output.WriteLine($"OPEN {mode} after a CLOSE at {tag}: {open}");
+            read = open.PagesRead + open.LogReads;
+            Assert.InRange(read, 1, OpenReads);
+            AssertNothingWritten(open);
+            reg.Close("O");
+            Assert.Equal("00", reg.Status("O"));
+            AssertNothingWritten(store.Counters);
+        }
+        return read;
     }
 
     [Theory]
     [MemberData(nameof(Orders))]
-    public void A_load_is_linear_an_open_reads_the_header_and_a_random_read_reads_one_path(Order order)
+    public void A_write_is_one_record_an_open_reads_the_header_and_a_random_read_reads_one_path(Order order)
     {
         using var cell = new Cell(shape, order, sharing);
 
         // (a) The load of N through OPEN OUTPUT, then of 4N through OPEN I-O.
         var (loader, _) = cell.Open("L", FileOpenMode.Output);
-        var atN = Load(loader, "L", cell, 0, N, window: 2_000, out int promotedAtN);
+        Load(loader, "L", cell, 0, N);
         int[] depthsAtN = Depths(Store(loader, "L"));
         loader.Close("L");
         Assert.Equal("00", loader.Status("L"));
-        Assert.Equal(1, promotedAtN);   // R2's ceiling: the 4 097th statement after a promotion promotes first
 
         // (b) at N.
         long openReadsAtN = OpenAfterClose(cell, "N");
 
         (loader, _) = cell.Open("L", FileOpenMode.IO);
-        var at4N = Load(loader, "L", cell, N, 4 * N, window: 2_000, out _);
+        Load(loader, "L", cell, N, 4 * N);
         int[] depthsAt4N = Depths(Store(loader, "L"));
+        var closing = Store(loader, "L");
+        var beforeClose = closing.Counters;
         loader.Close("L");
         Assert.Equal("00", loader.Status("L"));
+        Assert.Equal(1, Since(closing, beforeClose).Syncs);
         Assert.Equal(depthsAtN[0] + 1, depthsAt4N[0]);   // the sizes straddle the prime tree's root split
         Assert.All(depthsAt4N.Zip(depthsAtN), d => Assert.InRange(d.First - d.Second, 0, 1));
-        // What may grow between the sizes: the trees' depth; the ledger, which the checkpoint bounds (Load asserts it); and
-        // the FREE batch (≤ 2), which a load meets once a promotion has freed pages. Nothing that grows with the file.
-        int growth = depthsAt4N.Zip(depthsAtN, (big, small) => big - small).Sum();
-        double ledgerGrowth = Math.Max(0, at4N.MeanLedgerPages - atN.MeanLedgerPages);
-        Assert.True(at4N.MeanWritten <= atN.MeanWritten + growth + ledgerGrowth + FreeBatchPages + WindowNoise,
-            $"a WRITE at 4N wrote {at4N.MeanWritten:0.###} pages on average, at N {atN.MeanWritten:0.###}: more than the depth growth {growth}, the ledger's {ledgerGrowth:0.##} and the FREE batch's {FreeBatchPages}");
 
         // (b) at 4N: the same bound, whatever N.
-        long openReadsAt4N = OpenAfterClose(cell, "4N");
-        Assert.InRange(openReadsAt4N, 3, openReadsAtN + 7);
+        Assert.InRange(OpenAfterClose(cell, "4N"), 1, openReadsAtN + 2);
 
         // (c) 1 000 random READs by key on the 4N store, each with the cache cold.
         var (reader, _) = cell.Open("R", FileOpenMode.Input);
         var store = Store(reader, "R");
-        int entry = cell.Coherent ? 1 : 0;
+        int entry = cell.Coherent ? EntryReads : 0;
         int[] depths = Depths(store);
         var random = new Random(1000);
         for (int i = 0; i < 1_000; i++)
@@ -410,9 +364,9 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
             Assert.Equal("00", Read(reader, "R", cell, n, out string image));
             Assert.Equal(Rec(n), image);
             var cost = Since(store, before);
-            Assert.Equal(depths[0] + entry, cost.PagesRead);
-            Assert.Equal(0, cost.PagesWritten);
-            Assert.Equal(0, cost.Syncs);
+            Assert.Equal(depths[0], cost.PagesRead);
+            Assert.InRange(cost.LogReads, 0, entry);
+            AssertNothingWritten(cost);
         }
         // By the unique alternate key: its own tree's path, then the prime tree's (the record lives in the prime tree). The
         // alternate tree holds (key value, release ordinal) composites (2.2.1.3), so the seek for a key value is a prefix
@@ -428,9 +382,9 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
                 Assert.Equal("00", Read(reader, "R", cell, n, out string image, key: 2));
                 Assert.Equal(Rec(n), image);
                 var cost = Since(store, before);
-                Assert.InRange(cost.PagesRead, depths[2] + depths[0] + entry, depths[2] + depths[0] + entry + 1);
-                if (cost.PagesRead > depths[2] + depths[0] + entry) crossed++;
-                Assert.Equal(0, cost.PagesWritten);
+                Assert.InRange(cost.PagesRead, depths[2] + depths[0], depths[2] + depths[0] + 1);
+                if (cost.PagesRead > depths[2] + depths[0]) crossed++;
+                AssertNothingWritten(cost);
             }
             output.WriteLine($"{shape}/{order}/{sharing}: {crossed} of 1 000 READs by the unique alternate key crossed a leaf");
             Assert.InRange(crossed, 0, 100);   // only the values that begin a leaf: a few in a hundred
@@ -469,7 +423,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
 
         var (reader, _) = cell.Open("R", FileOpenMode.Input);
         var store = Store(reader, "R");
-        int entry = cell.Coherent ? 1 : 0;
+        int entry = cell.Coherent ? EntryReads : 0;
         int[] depths = Depths(store);
         int treePages = TreePages(store, store.Meta.PrimeRoot).Count;
         store.DropCache();
@@ -482,8 +436,9 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
             var before = store.Counters;
             status = ReadNext(reader, "R", out string image);
             var cost = Since(store, before);
-            Assert.InRange(cost.PagesRead, 0, 1 + depths[0] + entry);
-            Assert.Equal(0, cost.PagesWritten);
+            Assert.InRange(cost.PagesRead, 0, 1 + depths[0]);
+            Assert.InRange(cost.LogReads, 0, entry);
+            AssertNothingWritten(cost);
             if (status != "00") break;
             Assert.Equal(Rec(held[seen++]), image);
         }
@@ -491,7 +446,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         Assert.Equal(N, seen);
         var walk = Since(store, walkFrom);
         output.WriteLine($"{shape}/{order}/{sharing}: READ NEXT walk of {N} records read {walk.PagesRead} pages; the tree has {treePages}");
-        Assert.InRange(walk.PagesRead, treePages, treePages + (long)(N + 1) * entry);
+        Assert.Equal(treePages, walk.PagesRead);
 
         // Along the alternate key WITH DUPLICATES: its tree's walk and one prime lookup per record; '02' exactly when the
         // next record in that key's order carries the same value (§2023:14.9.30.4 GR27a).
@@ -505,11 +460,50 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
                 var before = store.Counters;
                 walked.Add((ReadNext(reader, "R", out string image), image));
                 var cost = Since(store, before);
-                Assert.InRange(cost.PagesRead, 0, 1 + depths[1] + depths[0] + entry);
-                Assert.Equal(0, cost.PagesWritten);
+                Assert.InRange(cost.PagesRead, 0, 1 + depths[1] + depths[0]);
+                AssertNothingWritten(cost);
             }
             for (int i = 0; i + 1 < walked.Count; i++)
                 Assert.Equal(walked[i].Image[8..16] == walked[i + 1].Image[8..16] ? "02" : "00", walked[i].Status);
+        }
+        reader.Close("R");
+        Assert.Equal("00", reader.Status("R"));
+    }
+
+    /// <summary>⛔ A READ, a START and a READ NEXT of an INPUT connector over pages in memory ask the host NOTHING when its sharing admits no writer (§2023:9.1.15 GR1 and GR2: <c>NO OTHER</c>
+    /// and <c>READ ONLY</c>): nobody can have changed the file since. Where a writer is admitted (<c>ALL OTHER</c>) each asks the log, and reads no page.</summary>
+    [Theory]
+    [InlineData(FileSharing.NoOther)]
+    [InlineData(FileSharing.ReadOnly)]
+    [InlineData(FileSharing.AllOther)]
+    public void An_input_statement_over_cached_pages_asks_the_host_nothing_when_no_writer_is_admitted(FileSharing admitted)
+    {
+        using var cell = new Cell(shape, Order.Ascending, FileSharing.NoOther);
+        cell.Load(0, 2_000);
+        var (reader, _) = cell.Open("R", FileOpenMode.Input, sharing: admitted);
+        var store = Store(reader, "R");
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var before = store.Counters;
+            int statements = 0;
+            foreach (int n in new[] { 1, 700, 1_999, 2_000, 350 })
+            {
+                Assert.Equal("00", Read(reader, "R", cell, n, out string image));
+                Assert.Equal(Rec(n), image);
+                Assert.Equal("23", Read(reader, "R", cell, 9_000, out _));
+                Assert.Equal("00", cell.Shape == Shape.Relative ? reader.StartRelative("R", ">=", n)
+                    : reader.StartIndexed("R", -1, ">=", TransferRecord.Undivided(Rec(n)), StartKeyLength.OfWidth(8)));
+                Assert.Equal("00", ReadNext(reader, "R", out image));
+                Assert.Equal(Rec(n), image);
+                statements += 4;
+            }
+            var cost = Since(store, before);
+            output.WriteLine($"{shape}/{admitted}, pass {pass}: {statements} statements, {cost}");
+            AssertNothingWritten(cost);
+            if (pass == 0) continue;   // the pages are read
+            Assert.Equal(0, cost.PagesRead);
+            if (admitted == FileSharing.AllOther) Assert.InRange(cost.LogReads, statements, statements * EntryReads);
+            else Assert.Equal(0, cost.Calls);
         }
         reader.Close("R");
         Assert.Equal("00", reader.Status("R"));
@@ -525,15 +519,13 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         var (writer, view) = cell.Open("W", FileOpenMode.IO);
         var store = Store(writer, "W");
         int depth = Depths(store).Max();
-        int entry = cell.Coherent ? 1 : 0;
-        int readBound = (cell.AlternateKeys + 1) * depth + entry;
+        int readBound = (cell.AlternateKeys + 1) * depth;
 
         // A WRITE of a record whose key the file holds: '22', the INVALID KEY branch, and nothing written.
         var before = store.Counters;
         Assert.Equal("22", Write(writer, "W", cell, cell.Keys[7]));
         var cost = Since(store, before);
-        Assert.Equal(0, cost.PagesWritten);
-        Assert.Equal(0, cost.Syncs);
+        AssertNothingWritten(cost);
         Assert.InRange(cost.PagesRead, 0, readBound);
         if (cell.AlternateKeys > 0)
         {
@@ -543,7 +535,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
             before = store.Counters;
             Assert.Equal("22", Write(writer, "W", cell, n, clash));
             cost = Since(store, before);
-            Assert.Equal(0, cost.PagesWritten);
+            AssertNothingWritten(cost);
             Assert.InRange(cost.PagesRead, 0, readBound);
         }
 
@@ -553,15 +545,14 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         before = store.Counters;
         Assert.Equal("23", Read(writer, "W", cell, absent, out _));
         cost = Since(store, before);
-        Assert.Equal(0, cost.PagesWritten);
-        Assert.Equal(Depths(store)[0] + entry, cost.PagesRead);
+        AssertNothingWritten(cost);
+        Assert.Equal(Depths(store)[0], cost.PagesRead);
         before = store.Counters;
         Assert.Equal("23", Delete(writer, "W", cell, absent));
         cost = Since(store, before);
-        Assert.Equal(0, cost.PagesWritten);
-        Assert.Equal(0, cost.Syncs);
+        AssertNothingWritten(cost);
 
-        // A WRITE the medium refuses at its first page write: '30' (§2023:9.1.13.6 GR1); the CLOSE ends the permanent error
+        // A WRITE the medium refuses at its record: '30' (§2023:9.1.13.6 GR1); the CLOSE ends the permanent error
         // (DOC-A.1-105's technique). Its replay on every verb is A_replayed_permanent_error_touches_nothing.
         view.RefuseWrite = _ => new IOException("the medium is full");
         Assert.Equal("30", Write(writer, "W", cell, cell.Keys[N]));
@@ -575,11 +566,8 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         before = store.Counters;
         Assert.Equal(cell.Written(cell.Keys[N + 1]), Write(writer, "W", cell, cell.Keys[N + 1]));
         cost = Since(store, before);
-        int[] depths = Depths(store);
-        int ledgerPages = LedgerPages(store);
         output.WriteLine($"{shape}/{order}/{sharing}: the WRITE after the refusal: {cost}");
-        Assert.InRange(cost.PagesWritten, 1, WriteBound(cell, depths.Max(), ledgerPages) + depths.Sum());
-        Assert.Equal(0, cost.Syncs);
+        AssertOneRecord(cost);
         writer.Close("W");
         Assert.Equal("00", writer.Status("W"));
         var (reader, _) = cell.Open("R", FileOpenMode.Input);
@@ -589,51 +577,41 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         reader.Close("R");
     }
 
+    /// <summary>An OPEN after a process death reads the header, the dead run unit's records, and the pages they change: never the file. It writes nothing, for INPUT and for I-O, and every
+    /// completed statement is there.</summary>
     [Theory]
     [MemberData(nameof(Cells))]
-    public void An_open_after_a_process_death_reads_the_header_and_the_fresh_pages_and_keeps_the_completed_statements(
+    public void An_open_after_a_process_death_replays_the_log_and_keeps_the_completed_statements(
         Order order, FileSharing sharing)
     {
         using var cell = new Cell(shape, order, sharing);
         cell.Load(0, N);
 
-        // A run unit WRITEs 500 records and dies: no CLOSE reaches the file (its handle and locks go with it).
+        // A run unit WRITEs 100 records and dies: no CLOSE reaches the file (its handle and locks go with it).
+        const int completed = 100;
         var (dying, view) = cell.Open("D", FileOpenMode.IO);
-        for (int i = N; i < N + 500; i++) Assert.Equal(cell.Written(cell.Keys[i]), Write(dying, "D", cell, cell.Keys[i]));
+        for (int i = N; i < N + completed; i++) Assert.Equal(cell.Written(cell.Keys[i]), Write(dying, "D", cell, cell.Keys[i]));
         view.Die();
         dying.Close("D");
 
-        var (reader, _) = cell.Open("R", FileOpenMode.Input);
-        var store = Store(reader, "R");
-        var open = store.Counters;
-        Assert.True(store.Adoption.WorkAdopted, "the dead run unit's verified DESCENDANT is adopted (2.2.1.6 R6)");
-        var verified = TreePages(store, store.Meta.LedgerRoot);
-        verified.UnionWith(store.LedgerEntries.Where(e => e.Value.State == LedgerState.Fresh).Select(e => e.Key));
-        output.WriteLine($"{shape}/{order}/{sharing}: OPEN INPUT after a death: {open}; the ledger's pages and its fresh pages: {verified.Count}");
-        Assert.InRange(open.PagesRead, 3 + verified.Count, 3 + verified.Count + 2);
-        Assert.InRange(TreePages(store, store.Meta.LedgerRoot).Count, 1, LedgerPagesAtCheckpoint);
-        Assert.Equal(0, open.PagesWritten);
-        Assert.Equal(0, open.Syncs);
-        // The fresh pages it verified are bounded by R2's checkpoint plus the one statement that began at it (2.2.1.11's
-        // OPEN row): PagedFile.Begin promotes only a ledger that already lists more than LedgerCheckpoint.
-        Assert.InRange(store.LedgerEntries.Count(e => e.Value.State == LedgerState.Fresh), 1,
-            PagedFile.LedgerCheckpoint + MostPagesOfOneStatement(cell, Depths(store).Max()));
-        foreach (int i in new[] { N, N + 1, N + 250, N + 499 })
+        foreach (var mode in new[] { FileOpenMode.Input, FileOpenMode.IO, FileOpenMode.Input })
         {
-            Assert.Equal("00", Read(reader, "R", cell, cell.Keys[i], out string image));
-            Assert.Equal(Rec(cell.Keys[i]), image);
+            var (reader, _) = cell.Open("R", mode);
+            var store = Store(reader, "R");
+            var open = store.Counters;
+            int touched = completed * (cell.AlternateKeys + 1) * 2 + 2 * Depths(store).Sum();
+            output.WriteLine($"{shape}/{order}/{sharing}: OPEN {mode} after a death: {open}; the statements touch at most {touched} pages");
+            Assert.InRange(open.PagesRead, 3, OpenReads + touched);
+            Assert.InRange(open.LogReads, 1, OpenReads);
+            AssertNothingWritten(open);
+            foreach (int i in new[] { N, N + 1, N + completed / 2, N + completed - 1 })
+            {
+                Assert.Equal("00", Read(reader, "R", cell, cell.Keys[i], out string image));
+                Assert.Equal(Rec(cell.Keys[i]), image);
+            }
+            reader.Close("R");
+            Assert.Equal("00", reader.Status("R"));
         }
-        reader.Close("R");
-
-        // The writable OPEN fences: it reads the same, and writes the fence's claim, slot and retirement.
-        var (writer, _) = cell.Open("W", FileOpenMode.IO);
-        var fenced = Store(writer, "W").Counters;
-        output.WriteLine($"{shape}/{order}/{sharing}: OPEN I-O after a death: {fenced}");
-        Assert.InRange(fenced.PagesRead, 3 + verified.Count, 3 + verified.Count + 2 + 3);
-        Assert.InRange(fenced.PagesWritten, 1, 8);
-        Assert.Equal(2, fenced.Syncs);
-        writer.Close("W");
-        Assert.Equal("00", writer.Status("W"));
     }
 
     /// <summary>The statements a replayed permanent error is witnessed on, one case each.</summary>
@@ -654,7 +632,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
     /// §2023:9.1.13.1 keeps the condition <i>"in effect for all subsequent input-output operations on the file"</i>, and the
     /// technique this processor provides (docs/CONFORMANCE.md DOC-A.1-105) says such a statement <i>"does not touch the
     /// physical file, it sets the same I-O status again"</i>: the verb answers '30', with the page cache cold, reading,
-    /// writing and syncing nothing — not the coherent entry's page 2, so it takes no store mutex either
+    /// writing and syncing nothing — not the coherent entry's log, so it takes no store mutex either
     /// (<c>KeyedConnector.BeginStatement</c>; 2.2.1.11's unsuccessful row) — and the file is as it was: the CLOSE ends the
     /// condition, the record the verb named is unchanged, and the refused record is absent.</summary>
     [Theory]
@@ -705,12 +683,9 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
     private static string Changed(int n) => $"{n:D8}{(n + 1) % 97:D8}{99_999_999 - n:D8}";
 
     /// <summary>⛔ WITNESS (e) OF 2.2.1.11: A TRANSACTION COSTS ITS OWN RECORDS ONLY. Run unit A under commit
-    /// control REWRITEs m records of the loaded file and B, beside it, REWRITEs others. A's ROLLBACK writes at most
-    /// m × ((k + 1) × d) + the HOLDINGS pages its entries sit on + the statement's own bookkeeping (the WRITE row's ledger
-    /// path copy, FREE batch, page 2 and claim, which one statement pays once) — never a cost that grows with the file —
+    /// control REWRITEs m records of the loaded file and B, beside it, REWRITEs others. A's ROLLBACK is one record of the log, with no page and no sync,
     /// and leaves every record of B's byte-identical (§2023:14.9.36.4 GR3, the run unit's OWN changes). A's COMMIT after m more
-    /// changes reads its UNDO tree once (u + its leaves: one walk lists every R and V holding) besides the
-    /// promotion's own reads, never a page per holding.</summary>
+    /// changes is one record and one sync, and reads no page it has.</summary>
     [Fact]
     public void A_transaction_costs_its_own_records_only()
     {
@@ -726,14 +701,12 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         foreach (int n in ours) Assert.Matches("^0[02]$", Rewrite(a, "A", cell, n, Changed(n)));
 
         var store = Store(a, "A");
-        int depth = Depths(store).Max(), holdings = TreePages(store, store.Meta.HoldingsRoot).Count;
-        int bound = M * ((cell.AlternateKeys + 1) * depth) + holdings + WriteBound(cell, depth: 0, LedgerPages(store));
         var before = store.Counters;
         Assert.Null(a.Transactions.Rollback());
         var cost = Since(store, before);
-        output.WriteLine($"{shape}: ROLLBACK of {M} records wrote {cost.PagesWritten} pages (d {depth}, holdings {holdings}, bound {bound})");
-        Assert.InRange(cost.PagesWritten, 1, bound);
-        Assert.Equal(0, cost.Syncs);
+        output.WriteLine($"{shape}: ROLLBACK of {M} records: {cost}");
+        AssertOneRecord(cost);
+        Assert.Equal(0, cost.PagesRead);
         foreach (int n in ours)
         {
             Assert.Equal("00", Read(b, "B", cell, n, out string image));
@@ -746,18 +719,14 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         }
 
         foreach (int n in ours) Assert.Matches("^0[02]$", Rewrite(a, "A", cell, n, Changed(n)));
-        int undo = TransactionTrees.UndoRoots(store).Sum(root => TreePages(store, root).Count);
-        holdings = TreePages(store, store.Meta.HoldingsRoot).Count;
-        int ledger = LedgerPages(store);
-        store.DropCache();
         before = store.Counters;
         Assert.Null(a.Transactions.Commit());
         cost = Since(store, before);
-        // page 2 + the TRANSACTIONS tree (at most 2) + the UNDO tree once + the HOLDINGS pages the retirement edits + the
-        // promotion's reads (both slots, the ledger, the FREE tree's path: 2.2.1.11's promotion row).
-        int reads = 1 + 2 + undo + holdings + 2 + ledger + 3;
-        output.WriteLine($"{shape}: COMMIT of {M} records read {cost.PagesRead} pages (UNDO {undo}, holdings {holdings}, bound {reads})");
-        Assert.InRange(cost.PagesRead, undo, reads);
+        output.WriteLine($"{shape}: COMMIT of {M} records: {cost}");
+        Assert.Equal(1, cost.Syncs);
+        Assert.Equal(0, cost.PagesWritten);
+        Assert.Equal(0, cost.PagesRead);
+        Assert.InRange(cost.LogWrites, 1, StatementWrites);
         a.Close("A");
         b.Close("B");
         Assert.Equal("00", a.Status("A"));
@@ -775,14 +744,14 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         int n = cell.Keys[123];
         Assert.Equal("00", Read(a, "A", cell, n, out _, phrase: FileRecordLock.WithLock));
         var store = Store(b, "B");
-        int bound = Depths(store)[0] + 1;
+        int bound = Depths(store)[0];
 
         store.DropCache();
         var before = store.Counters;
         Assert.Equal("51", Read(b, "B", cell, n, out _));
         var cost = Since(store, before);
         Assert.InRange(cost.PagesRead, 0, bound);
-        Assert.Equal(0, cost.PagesWritten);
+        AssertNothingWritten(cost);
 
         var pauses = new List<TimeSpan>();
         RetryDiscipline.PauseObserver.Value = pauses.Add;
@@ -794,7 +763,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
             cost = Since(store, before);
             Assert.Equal(3, pauses.Count);
             Assert.InRange(cost.PagesRead, 0, 4 * bound);
-            Assert.Equal(0, cost.PagesWritten);
+            AssertNothingWritten(cost);
 
             // The lock is released during the second wait: the next attempt reads the record.
             pauses.Clear();
