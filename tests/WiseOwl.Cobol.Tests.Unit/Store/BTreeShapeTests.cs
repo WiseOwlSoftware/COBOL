@@ -345,7 +345,6 @@ public sealed class BTreeShapeTests(ITestOutputHelper output)
         Assert.Equal(1 + 1, store.Dirty);   // a short key's 1 016-byte value is inline
     }
 
-    /// <summary>The frame of relative record <paramref name="record"/> in these tests.</summary>
     /// <summary>Runs of rising keys fill the leaves they leave behind, wherever they are in the tree and however many go on beside each other: an alternate key WITH DUPLICATES has a run for every value,
     /// its release ordinals, and a load meets the values in any order. Every page is dropped from memory now and then, so what a leaf knows of its run is what its page says.</summary>
     [Theory]
@@ -387,6 +386,7 @@ public sealed class BTreeShapeTests(ITestOutputHelper output)
         Assert.InRange(fill, 0.85, 1);
     }
 
+    /// <summary>The frame of relative record <paramref name="record"/> in these tests.</summary>
     private static byte[] Frame(long record) => KeyOrders.RecordNumberKey((ulong)record * 7);
 
     /// <summary>The prime tree's node count per level, root first, read from the raw medium.</summary>

@@ -50,23 +50,26 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
         return host;
     }
 
-    /// <summary>Every meta page of <paramref name="file"/> rewritten to record all but <paramref name="headroom"/> of the
-    /// format's 2^32 pages as used, with empty lists of free pages: no page to reuse, the records' pages still reachable.</summary>
-    private static byte[] AtTheBoundary(byte[] file, ulong headroom)
+    /// <summary>The file at <paramref name="host"/> made as long as the file system and the format's 2^32 pages let it be, every meta page rewritten to record all its pages
+    /// as used, with empty lists of free pages: no page to reuse and none to add, the records' pages still reachable.</summary>
+    private static void PutAtTheBoundary(string host)
     {
-        var forged = (byte[])file.Clone();
+        ulong pages = LargestFile.Lengthen(host);
+        using var file = File.OpenHandle(host, FileMode.Open, FileAccess.ReadWrite);
+        var forged = new byte[MetaPage.MetaPages * PageHeader.PageSize];
+        RandomAccess.Read(file, forged, 0);
         for (uint p = 0; p < MetaPage.MetaPages; p++)
         {
             var page = forged.AsSpan((int)p * PageHeader.PageSize, PageHeader.PageSize);
             if (MetaPage.Decode(page, p) is not { } meta) continue;
-            (meta with { PageCount = PagedFile.FormatPages - headroom, FreeList = PagePointer.None, PendingList = PagePointer.None })
+            (meta with { PageCount = pages, FreeList = PagePointer.None, PendingList = PagePointer.None })
                 .Encode(p).CopyTo(page);
         }
-        return forged;
+        RandomAccess.Write(file, forged, 0);
     }
 
     /// <summary>A file AT ITS BOUNDARY (2.2.1.9): the store's records 0001AAAA and 0002BBBB, its meta pages recording
-    /// every one of the format's 2^32 pages as used. An OPEN needs no page. The precondition is
+    /// every page the file can have as used. An OPEN needs no page. The precondition is
     /// measured through the connector on a copy, never assumed: the OPEN I-O answers '00', and then a WRITE of a new
     /// record answers the boundary's '24' and a DELETE '30' — every changing statement needs a page past the boundary —
     /// while a READ answers '00'.</summary>
@@ -74,8 +77,9 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
     {
         string host = NewFile(tag), probe = NewFile(tag + "-probe");
         FileHarness.Seed(host, FileOrg.Indexed, ["AAAA", "BBBB"], alternateKey: true);
-        byte[] boundary = AtTheBoundary(File.ReadAllBytes(host), headroom: 0);
-        File.WriteAllBytes(probe, boundary);
+        File.Copy(host, probe);
+        PutAtTheBoundary(host);
+        PutAtTheBoundary(probe);
         var reg = new FileRegistry();
         FileHarness.Register(reg, "IX", probe, FileOrg.Indexed, sharing: null, alternateKey: true);
         reg.OpenStatic("IX", FileOpenMode.IO);
@@ -85,7 +89,6 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
         Assert.Equal("24", reg.WriteShared("IX", TransferRecord.Undivided("0003CCCC"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         Assert.Equal("30", reg.DeleteShared("IX", TransferRecord.Undivided("0002    "), FileRetryKind.None, 0));
         reg.Close("IX");
-        File.WriteAllBytes(host, boundary);
         return host;
     }
 

@@ -92,6 +92,12 @@ internal sealed class StatementLog
     private ILogView? _view;
     private bool _viewAsked;
 
+    /// <summary>The view a run unit that has not written into the segment looks through for the records of the others, and how often it has asked without one: a file opened for a few statements
+    /// is not worth a view.</summary>
+    private ILogView? _look;
+    private int _asked;
+    private const int AsksWithoutView = 4;
+
     /// <summary>The segment this store made last: nobody has a copy of it.</summary>
     private LogSegment _made;
     private readonly List<ILogView> _behind = [];
@@ -170,7 +176,7 @@ internal sealed class StatementLog
     /// <summary>The value the header of the segment written now has: what led to it.</summary>
     public uint Lead => _lead;
 
-    /// <summary>The first segment of a new store, at <paramref name="segment"/>, whose pages are on the medium and zero.</summary>
+    /// <summary>The first segment of a new store, at <paramref name="segment"/>, whose pages are on the medium.</summary>
     public void Create(LogSegment segment, Guid storeId) =>
         Start([segment], held: 1, new LogPosition(0, SegmentHeaderBytes, 1, LogRecord.FirstChain(storeId)), lead: 0);
 
@@ -231,6 +237,8 @@ internal sealed class StatementLog
     /// find another one there. False when the medium refused the read, which is no answer.</summary>
     public bool TryAskItsSegment(out bool stands)
     {
+        if (_view is null && _asked <= AsksWithoutView && _asked++ == AsksWithoutView)
+            _look = _io.Map(_segments[_at.Segment].Offset, _segments[_at.Segment].Bytes, storedFrom: null);
         Span<byte> head = stackalloc byte[SegmentHeaderBytes];
         bool read = Fetch(_segments[_at.Segment], 0, head);
         stands = read && HeaderIs(head, _lead);
@@ -307,7 +315,7 @@ internal sealed class StatementLog
 
     private bool Fetch(LogSegment segment, int at, Span<byte> into)
     {
-        if (_view is { } view && segment == _segments[_at.Segment])
+        if ((_view ?? _look) is { } view && segment == _segments[_at.Segment])
         {
             view.Read(at, into);
             return true;
@@ -368,7 +376,8 @@ internal sealed class StatementLog
     {
         if (_viewAsked) return;
         var segment = _segments[_at.Segment];
-        (_view, _viewAsked) = (_io.Map(segment.Offset, segment.Bytes, from: segment == _made ? segment.Bytes : _at.Offset), true);
+        (_view, _viewAsked) = (_io.Map(segment.Offset, segment.Bytes, storedFrom: segment == _made ? segment.Bytes : _at.Offset), true);
+        if (_view is not null) StopLooking();
     }
 
     /// <summary>A new segment at the real end of the file, as large as all there are together: a log of n bytes has made log n segments.</summary>
@@ -472,11 +481,19 @@ internal sealed class StatementLog
         foreach (var view in _behind) view.Dispose();
         _behind.Clear();
         (_view, _viewAsked) = (null, false);
+        StopLooking();
+    }
+
+    private void StopLooking()
+    {
+        _look?.Dispose();
+        (_look, _asked) = (null, 0);
     }
 
     private void LetGoOfView()
     {
         if (_view is { } view) _behind.Add(view);
         (_view, _viewAsked) = (null, false);
+        StopLooking();
     }
 }

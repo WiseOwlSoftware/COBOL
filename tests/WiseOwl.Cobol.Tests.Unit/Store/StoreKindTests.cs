@@ -203,7 +203,7 @@ public sealed class StoreKindTests
         public void Allocate(long length) => inner.Allocate(length);
 
         /// <summary>None: the log is written, so that this medium sees every record.</summary>
-        public ILogView? Map(long offset, int length, int from) => null;
+        public ILogView? Map(long offset, int length, int? storedFrom) => null;
         public void Sync() => inner.Sync();
         public void SetLength(long bytes) => inner.SetLength(bytes);
 

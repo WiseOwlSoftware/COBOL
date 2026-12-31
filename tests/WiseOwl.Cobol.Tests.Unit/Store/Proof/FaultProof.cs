@@ -344,7 +344,7 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
         Do(() => handle.Allocate(length));
     }
 
-    public ILogView? Map(long offset, int length, int from) => Dead || handle.Map(offset, length, from) is not { } view ? null : new View(this, view);
+    public ILogView? Map(long offset, int length, int? storedFrom) => Dead || handle.Map(offset, length, storedFrom) is not { } view ? null : new View(this, view);
 
     public void Sync() => Do(() =>
     {

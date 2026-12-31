@@ -66,6 +66,12 @@ internal sealed class PageCache
         return entry;
     }
 
+    /// <summary>Forget <paramref name="page"/>, which no tree leads to any more: it would take the place of one that is read.</summary>
+    public void Forget(uint page)
+    {
+        if (_byPage.Remove(page, out var entry)) Unlink(entry);
+    }
+
     private void LinkNewest(CachedPage entry)
     {
         (entry.Newer, entry.Older) = (null, _newest);

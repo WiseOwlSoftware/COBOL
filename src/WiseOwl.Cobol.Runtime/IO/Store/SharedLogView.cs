@@ -14,13 +14,13 @@ internal sealed class SharedLogView : ILogView
 
     private SharedLogView(MemoryMappedViewAccessor view) => (_view, _start) = (view, (ulong)view.PointerOffset);
 
-    /// <summary>A view of <paramref name="length"/> bytes of <paramref name="file"/> at <paramref name="offset"/>; null when the host makes none.</summary>
-    public static SharedLogView? Of(SafeFileHandle file, long offset, int length)
+    /// <summary>A view of <paramref name="length"/> bytes of <paramref name="file"/> at <paramref name="offset"/>, to store through or to look through only (<paramref name="access"/>); null when the host makes none.</summary>
+    public static SharedLogView? Of(SafeFileHandle file, long offset, int length, MemoryMappedFileAccess access)
     {
         try
         {
-            using var mapping = MemoryMappedFile.CreateFromFile(file, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, leaveOpen: true);
-            return new SharedLogView(mapping.CreateViewAccessor(offset, length, MemoryMappedFileAccess.ReadWrite));
+            using var mapping = MemoryMappedFile.CreateFromFile(file, null, 0, access, HandleInheritability.None, leaveOpen: true);
+            return new SharedLogView(mapping.CreateViewAccessor(offset, length, access));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
     }

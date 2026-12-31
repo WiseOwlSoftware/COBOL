@@ -10,14 +10,14 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal sealed class PageIo(IPageMedium medium, int cachePages)
 {
     private readonly PageCache _cache = new(cachePages);
-    private long _reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls;
+    private long _reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls, _decodes, _searches;
 
     /// <summary>What the last refused write answers at a changing statement: the boundary when the host said the file
     /// cannot grow further, else '30'.</summary>
     public StoreStatus LastRefusal { get; private set; } = StoreStatus.PermanentError;
 
     /// <summary>The page I/O performed so far.</summary>
-    public IoCounters Counters => new(_reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls);
+    public IoCounters Counters => new(_reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths, _writeCalls, _decodes, _searches);
 
     /// <summary>A refusal of the medium: what every operation of the store answers as '30' (or the boundary) rather than
     /// letting it escape.</summary>
@@ -122,7 +122,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     }
 
     /// <summary>A view of a segment of the log, or null where it is written instead: <see cref="IPageMedium.Map"/>.</summary>
-    public ILogView? Map(long offset, int length, int from) => medium.Map(offset, length, from);
+    public ILogView? Map(long offset, int length, int? storedFrom) => medium.Map(offset, length, storedFrom);
 
     /// <summary>Count <paramref name="bytes"/> stored through a view.</summary>
     public void CountStored(int bytes) => _logBytes += bytes;
@@ -158,6 +158,9 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
 
     /// <summary>Hold <paramref name="page"/>, which a checkpoint of this store wrote, in the cache, as the node <paramref name="node"/> when it is one.</summary>
     public void Keep(uint number, byte[] page, BTreeNode? node) => _cache.Put(number, page).Node = node;
+
+    /// <inheritdoc cref="PageCache.Forget"/>
+    public void Forget(uint page) => _cache.Forget(page);
 
     /// <summary>The most pages the cache holds.</summary>
     public int CachePages => _cache.Capacity;
@@ -218,7 +221,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         if (pointer.IsNone) throw new ArgumentException("no page", nameof(pointer));
         if (Cached(pointer) is { } cached)
         {
-            node = cached.Node ??= BTreeNode.Decode(cached.Bytes, pointer);
+            node = cached.Node ??= Decode(cached.Bytes, pointer);
             return PageCheck.Whole;
         }
         node = null;
@@ -226,9 +229,18 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
         var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
         if (check != PageCheck.Whole) return check;
-        node = _cache.Put(pointer.Page, page).Node = BTreeNode.Decode(page, pointer);
+        node = _cache.Put(pointer.Page, page).Node = Decode(page, pointer);
         return check;
     }
+
+    private BTreeNode? Decode(byte[] page, PagePointer pointer)
+    {
+        _decodes++;
+        return BTreeNode.Decode(page, pointer);
+    }
+
+    /// <summary>Count the searches of <paramref name="nodes"/> nodes for a key.</summary>
+    public void CountSearches(int nodes) => _searches += nodes;
 
     /// <summary>The cached page <paramref name="pointer"/> stamps: held under its own <c>self</c> and generation (verified
     /// when it entered), or null.</summary>

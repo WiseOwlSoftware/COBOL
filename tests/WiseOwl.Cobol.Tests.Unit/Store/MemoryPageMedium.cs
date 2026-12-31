@@ -369,7 +369,7 @@ internal sealed class MemoryPageMedium
         }
 
         /// <inheritdoc/>
-        public ILogView? Map(long offset, int length, int from)
+        public ILogView? Map(long offset, int length, int? storedFrom)
         {
             ThrowIfDead();
             if (!Maps) return null;

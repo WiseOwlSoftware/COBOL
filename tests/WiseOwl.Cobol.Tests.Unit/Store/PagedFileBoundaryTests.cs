@@ -24,6 +24,7 @@ public sealed class PagedFileBoundaryTests
     private static MemoryPageMedium NearTheEnd(ulong headroom, params string[] records)
     {
         var medium = StoreKit.ClosedStore(records);
+        medium.Open("host").Allocate((long)(PagedFile.FormatPages - headroom) * PageHeader.PageSize);   // a meta that counts more pages than the file has is not read
         for (uint p = 0; p < MetaPage.MetaPages; p++)
             if (MetaPage.Decode(medium.Snapshot(p), p) is { } meta)
                 medium.Poke(p, (meta with { PageCount = PagedFile.FormatPages - headroom, FreeList = PagePointer.None, PendingList = PagePointer.None }).Encode(p));
