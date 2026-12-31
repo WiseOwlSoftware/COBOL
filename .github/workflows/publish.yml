@@ -96,6 +96,7 @@ jobs:
         with:
           name: release-files
           path: ${{ runner.temp }}/release/
+          retention-days: 7
 
   prove:
     name: Prove the release files (${{ matrix.os }})

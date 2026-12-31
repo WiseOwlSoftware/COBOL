@@ -34,7 +34,7 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         if-no-files-found: ignore
-        retention-days: 14
+        retention-days: 3
     - if: ${{ always() && steps.attempt1.outcome == 'failure' }}
       shell: bash
       env:
@@ -48,7 +48,7 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         if-no-files-found: ignore
-        retention-days: 14
+        retention-days: 3
         overwrite: true
     - if: ${{ always() && steps.attempt2.outcome == 'failure' }}
       shell: bash
@@ -63,7 +63,7 @@ runs:
         name: ${{ inputs.name }}
         path: ${{ inputs.path }}
         if-no-files-found: ignore
-        retention-days: 14
+        retention-days: 3
         overwrite: true
     - if: ${{ always() && steps.attempt3.outcome == 'failure' }}
       shell: bash
