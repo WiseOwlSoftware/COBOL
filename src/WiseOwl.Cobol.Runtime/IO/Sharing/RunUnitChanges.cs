@@ -24,6 +24,9 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         return new(HostMedium.Production, () => ++order);
     }
 
+    /// <summary>Whether a COMMIT of the run unit over the file at a path did not end, and does not end now either (<see cref="TransactionCoordinator.CannotBeUsed"/>).</summary>
+    internal Func<string, bool> CannotBeUsed { get; init; } = static _ => false;
+
     private readonly Dictionary<string, FileChanges> _files = new(HostFile.PhysicalFileComparer);
     private readonly Dictionary<string, TransactionLog> _logs = new(HostFile.PhysicalFileComparer);
     private TransactionId? _id;
@@ -61,6 +64,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal void End(FileChanges changes, bool isInUse)
     {
         _files.Remove(changes.HostPath);
+        changes.LetGo();
         if (!isInUse) RemoveLog(changes.HostPath);
     }
 
@@ -72,11 +76,30 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         if (!_files.ContainsKey(full)) RemoveLog(full);
     }
 
+    /// <summary>The run unit ends: a log whose transaction is not over stays, for the entry step of the next program, and the others go.</summary>
+    internal void Leave()
+    {
+        foreach (var (path, log) in _logs)
+            if (_files.ContainsKey(path)) log.Abandon();
+            else Remove(log);
+        foreach (var changes in _files.Values) changes.LetGo();
+        _logs.Clear();
+        _files.Clear();
+        _id = null;
+    }
+
     /// <summary>The run unit's transaction is over: its next change begins another.</summary>
     internal void NextTransaction() => _id = null;
 
     private void RemoveLog(string full)
     {
-        if (_logs.Remove(full, out var log)) log.Remove();
+        if (_logs.Remove(full, out var log)) Remove(log);
+    }
+
+    /// <summary>A log that is over and that the host does not give up is left to the entry step, which finds nothing to do in it.</summary>
+    private static void Remove(TransactionLog log)
+    {
+        try { log.Remove(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log.Abandon(); }
     }
 }

@@ -109,13 +109,18 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         return status;
     }
 
-    /// <summary>DELETE FILE of a file under commit control. §2023:14.9.10.4 GR15's conflict is a file <i>"locked by another file connector"</i>, which the handle that this connector's CLOSE
-    /// kept is not. That handle is given back for the question, because its own share mode refuses the host's probe, and for the removal, because a Windows handle that was not opened for
-    /// deletion refuses it; whatever does not remove the file takes it back, and the file lock with it.</summary>
+    /// <summary>DELETE FILE of a file under commit control. §2023:14.9.10.4 GR15's NOTE lets a ROLLBACK restore the file, so it stays until the COMMIT: the statement tells the transaction
+    /// that it is removed (<see cref="TransactionLog.Removed"/>), after which the run unit's connectors under commit control do not find it, and the transaction holds it against everybody else
+    /// (<see cref="FileChanges.HoldAlone"/>). What would refuse the removal is therefore asked here.
+    /// <para>GR15's conflict is a file <i>"locked by another file connector"</i>, which the handle that this connector's CLOSE kept is not. That handle is given back for the question, because its
+    /// own share mode refuses the host's probe; whatever does not remove the file takes it back, and the file lock with it.</para></summary>
     private string DeleteCovered(FileConnector covered)
     {
         string path = Path.GetFullPath(covered.HostPath);
+        var transaction = registry.Transactions.Changes;
+        if (transaction.Of(path) is { Changes.Removed: not null }) return FileStatusCode.OptionalFileNotFound;   // '05' GR14
         KeptHandleGiveBack? givenBack = null;
+        FileChanges? changes = null;
         try
         {
             string sharing = RetryDiscipline.RetryLoop(() =>
@@ -134,15 +139,22 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
                 case FilePresence.Absent: return FileStatusCode.OptionalFileNotFound;     // '05' GR14
                 case FilePresence.Unauthorized: return FileStatusCode.PermissionDenied;   // '37' GR16
             }
-            givenBack?.SuspendFileLock();   // a column published through a handle on the file blocks the removal
-            registry.Medium.DeleteFile(path);
+            if (!HostFile.PermitsRemoval(path)) return FileStatusCode.PermissionDenied;   // '37' GR16, GR17
+            var identity = HostFile.IdentityAt(path);
+            changes = transaction.Begin(path, covered is KeyedConnector ? LoggedOrganization.Keyed : LoggedOrganization.Plain, identity);
+            givenBack?.SuspendFileLock();   // a column published through a handle on the file is another handle on it
+            changes.HoldAlone(registry.Medium);
+            changes.Log.Removed(identity);
             givenBack?.Removed();
-            registry.Medium.SyncDirectory(Path.GetDirectoryName(path)!);
             return FileStatusCode.Success;
         }
         catch (UnauthorizedAccessException) { return FileStatusCode.PermissionDenied; }   // '37' GR16
         catch (IOException ex) { return HostFaultStatus.DeleteFileStatus(ex); }          // '37' GR17 / '30'
-        finally { givenBack?.Dispose(); }
+        finally
+        {
+            if (changes is { Changes.Removed: null }) changes.LetGo();
+            givenBack?.Dispose();
+        }
     }
 
     /// <summary>§2023:14.9.10.4 GR18: the fixed-file-attribute match a DELETE FILE performs when the OVERRIDE phrase

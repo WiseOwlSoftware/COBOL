@@ -44,9 +44,16 @@ internal abstract class CommitPart(string hostPath)
     /// is decided.</summary>
     internal abstract void Withdraw(bool wasDeciding);
 
+    /// <summary>The COMMIT is decided, and <see cref="Finish"/> follows, perhaps beside that of other files: what touches more than this file is done here.</summary>
+    internal virtual void BeforeFinish() { }
+
     /// <summary>The COMMIT is decided: bring the changes into the file. Can be called again after a refusal, which it throws. <paramref name="hasDecideFile"/>: the end must be durable, for the decide
     /// file is removed after it.</summary>
     internal abstract void Finish(bool hasDecideFile);
+
+    /// <summary>The transaction is not committed: take its changes back. The run unit has no handle on a file that the transaction created. Throws what the host refuses, and can be called again.
+    /// <paramref name="isPrepared"/>: a refused COMMIT has prepared it, so the end must be durable before the decide file goes.</summary>
+    internal abstract void RollBack(bool isPrepared);
 }
 
 /// <summary>A file whose changes are in a log.</summary>
@@ -73,13 +80,10 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
             var file = Open();
             try
             {
-                file.SyncBefore();
                 // One file: where its records will go is measured now, and one sync makes that and the decision durable.
-                if (decision is null && what is { Replaced: null, AppendedCount: > 0 })
-                {
-                    file.MeasureAhead();
-                    (_measured, file) = (file, null);
-                }
+                bool isMeasured = decision is null && what is { Replaced: null, AppendedCount: > 0 };
+                file.SyncBefore(isMeasured);
+                if (isMeasured) (_measured, file) = (file, null);
             }
             finally { file?.Dispose(); }
         }
@@ -97,6 +101,12 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     }
 
     /// <inheritdoc/>
+    internal override void BeforeFinish()
+    {
+        if (Log.Changes.Removed is not null) releaseHandles();
+    }
+
+    /// <inheritdoc/>
     internal override void Finish(bool hasDecideFile)
     {
         if (!_isApplied) Apply();
@@ -106,11 +116,20 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         IsFinished = true;
     }
 
+    /// <inheritdoc/>
+    internal override void RollBack(bool isPrepared)
+    {
+        if (Log.Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
+        if (!Log.Changes.IsFinished) Log.Finish();
+        if (isPrepared) Log.Sync();
+        IsFinished = true;
+    }
+
     private void Apply()
     {
         if (Log.Changes.Removed is { } removed)
         {
-            releaseHandles();
+            changes.LetGo();
             RemoveTheFile(medium, HostPath, removed.Identity);
         }
         else
@@ -143,17 +162,32 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
 
 /// <summary>A relative or indexed file, whose transaction is in its own pages.</summary>
 /// <param name="hostPath">The physical file's absolute path.</param>
-/// <param name="prepare">Prepares the run unit's transaction on it.</param>
+/// <param name="commitAlone">Commits the run unit's transaction on it, which no other file is in: the store's own COMMIT.</param>
+/// <param name="prepare">Prepares the transaction for a COMMIT over several files.</param>
 /// <param name="commit">Commits the prepared transaction.</param>
-internal sealed class StoreCommitPart(string hostPath, Func<PreparedCommit, StoreStatus> prepare, Func<StoreStatus> commit) : CommitPart(hostPath)
+/// <param name="rollBack">Takes the transaction back, durably where it was prepared.</param>
+internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commitAlone, Func<PreparedCommit, StoreStatus> prepare, Func<StoreStatus> commit, Func<StoreStatus> rollBack)
+    : CommitPart(hostPath)
 {
+    private bool _isCommitted;
+
     internal override CommitParticipant Participant => new(IsStore: true, HostFile.IdentityAt(HostPath), HostPath);
+
+    /// <summary>The store's own COMMIT was refused in a way that only a ROLLBACK can follow: the medium may hold it, or its reversal is not complete.</summary>
+    internal bool MustBeRolledBack { get; private set; }
 
     /// <inheritdoc/>
     internal override void Prepare(PreparedCommit? decision)
     {
-        if (decision is null) throw new InvalidOperationException("a store that is alone in a COMMIT decides it itself");
-        Require(prepare(decision));
+        if (decision is not null)
+        {
+            Require(prepare(decision));
+            return;
+        }
+        var outcome = commitAlone();
+        _isCommitted = outcome is CommitOutcome.Committed;
+        MustBeRolledBack = outcome is CommitOutcome.Unacknowledged or CommitOutcome.Reversed;
+        if (!_isCommitted) Require(StoreStatus.PermanentError);
     }
 
     /// <inheritdoc/>
@@ -162,13 +196,20 @@ internal sealed class StoreCommitPart(string hostPath, Func<PreparedCommit, Stor
     /// <inheritdoc/>
     internal override void Finish(bool hasDecideFile)
     {
-        Require(commit());
+        if (!_isCommitted) Require(commit());
+        IsFinished = true;
+    }
+
+    /// <inheritdoc/>
+    internal override void RollBack(bool isPrepared)
+    {
+        Require(rollBack());
         IsFinished = true;
     }
 
     private void Require(StoreStatus status)
     {
-        if (status != StoreStatus.Ok) throw new IOException($"the medium refused the COMMIT of '{HostPath}'");
+        if (status != StoreStatus.Ok) throw new IOException($"the medium refused a step of the COMMIT or ROLLBACK of '{HostPath}'");
     }
 }
 
@@ -249,18 +290,21 @@ internal sealed class RunUnitCommit(IHostMedium medium, IReadOnlyList<CommitPart
     private CommitProgress Finish()
     {
         var unfinished = Parts.Where(p => !p.IsFinished).ToList();
+        foreach (var part in unfinished) part.BeforeFinish();
         Each(unfinished, (part, _) => part.Finish(_decision is not null), stopsAtTheFirst: false);
         Failed = Parts.FirstOrDefault(p => !p.IsFinished) ?? Parts.FirstOrDefault(p => p.IsLeftAlone);
         if (_decision is { } decision)
         {
+            bool isDone = Parts.All(p => p.IsFinished);
             try
             {
-                for (int i = 0; i < Parts.Count; i++)
-                    if (Parts[i].IsFinished) decision.NoteSettled(i);
-                if (decision.IsDone) decision.Remove();
+                if (isDone) decision.Remove();
+                else
+                    for (int i = 0; i < Parts.Count; i++)
+                        if (Parts[i].IsFinished) decision.NoteSettled(i);
             }
             catch (Exception e) when (IsRefusal(e)) { }   // a note that is missing, and a file that stays, are the entry step's
-            if (Parts.All(p => p.IsFinished))
+            if (isDone)
             {
                 decision.Dispose();
                 _decision = null;
@@ -276,11 +320,27 @@ internal sealed class RunUnitCommit(IHostMedium medium, IReadOnlyList<CommitPart
         _decision = null;
     }
 
-    /// <summary>Nothing names the decide file at <paramref name="undecidedPath"/> any more, and the medium holds it so: remove it.</summary>
+    /// <summary>Execute a ROLLBACK of the parts (§2023:14.9.36.4 GR3), every one whatever becomes of another; it can be repeated for those that the host refused, which are not
+    /// <see cref="CommitPart.IsFinished"/>. <paramref name="isPrepared"/>: a refused COMMIT has prepared some of them (<see cref="UndecidedPath"/>).</summary>
+    internal static void RollBack(IReadOnlyList<CommitPart> parts, bool isPrepared)
+    {
+        foreach (var part in parts.Where(p => !p.IsFinished))
+        {
+            try { part.RollBack(isPrepared); }
+            catch (Exception e) when (IsRefusal(e)) { }
+        }
+    }
+
+    /// <summary>No log and no store names the decide file at <paramref name="undecidedPath"/> any more, and the medium holds it so: remove it. One that the host does not give up is the entry
+    /// step's of the file it lies beside.</summary>
     internal static void ForgetTheDecision(IHostMedium medium, string undecidedPath)
     {
-        medium.RetireName(undecidedPath);
-        medium.RetireDirectory(Path.GetDirectoryName(undecidedPath)!);
+        try
+        {
+            medium.RetireName(undecidedPath);
+            medium.RetireDirectory(Path.GetDirectoryName(undecidedPath)!);
+        }
+        catch (Exception e) when (IsRefusal(e)) { }
     }
 
     /// <summary>Do <paramref name="step"/> for each part, on several threads where the medium allows it: the parts are different files, so their syncs need not wait for each other. Returns what the

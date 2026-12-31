@@ -38,17 +38,15 @@ internal static class PendingCommits
     /// costs one question.</summary>
     internal static PendingCommit Enter(IHostMedium medium, string hostPath)
     {
-        string full, directory;
-        try
-        {
-            full = Path.GetFullPath(hostPath);
-            directory = SidecarLockFiles.LockDirectoryOf(full);
-        }
-        catch (Exception e) when (e is PathTooLongException or ArgumentException or NotSupportedException) { return PendingCommit.None; }   // no such file can be: the OPEN's own look for it says so
+        string full = Path.GetFullPath(hostPath);
+        if (Path.GetFileName(full).Length == 0) return PendingCommit.None;   // a directory: no file, and no transaction on one
+        string directory = SidecarLockFiles.LockDirectoryOf(full);
         if (!Directory.Exists(directory)) return PendingCommit.None;
         try
         {
-            if (Find(medium, directory).Count == 0) return PendingCommit.None;
+            var names = medium.ListNames(directory, "");
+            if (names.Count == 0) medium.RetireDirectory(directory);   // its last user died before it could
+            if (AllLive(medium, directory, names)) return PendingCommit.None;
             using var settle = TakeTheTurn(medium, directory);
             if (settle is null) return PendingCommit.Held;
             var worst = PendingCommit.None;
@@ -74,6 +72,33 @@ internal static class PendingCommits
     {
         LostRecords.ReportUnfinishable(hostPath);
         return PendingCommit.CannotBeFinished;
+    }
+
+    /// <summary>Whether something may have to be ended or cleared here: a log, a decide file, or the turn of one who died with it.</summary>
+    private static bool IsOfATransaction(string name) =>
+        name == SettleName || name.StartsWith(TransactionLogFormat.LogPrefix, StringComparison.Ordinal) || name.StartsWith(TransactionLogFormat.DecisionPrefix, StringComparison.Ordinal);
+
+    /// <summary>Whether nothing among <paramref name="names"/> is to be ended: every log and decide file is held by a run unit that lives. Asked without the turn, for a reader asks at each of its
+    /// fills. One who holds the turn also holds, for a moment, what it ends; its turn was there before that, so it is looked for afterwards.</summary>
+    private static bool AllLive(IHostMedium medium, string directory, IReadOnlyList<string> names)
+    {
+        if (!names.Any(IsOfATransaction)) return true;
+        return !names.Contains(SettleName)
+            && names.Where(IsOfATransaction).All(n => medium.ProbeHolder(Path.Combine(directory, n)) is HostFile.LockFileState.Live)
+            && !File.Exists(Path.Combine(directory, SettleName));
+    }
+
+    /// <summary>Take over the log at <paramref name="path"/> if its owner is dead. Another program that only asks whether the owner lives refuses it for a moment, and the same question tells that
+    /// from an owner who lives.</summary>
+    private static HostFile.LockFileState TakeOver(IHostMedium medium, string path, out TransactionLog? log)
+    {
+        for (int attempt = 0; ; attempt++)
+        {
+            var state = TransactionLog.TakeOver(medium, path, out log);
+            if (state is not HostFile.LockFileState.Live || medium.ProbeHolder(path) is HostFile.LockFileState.Live) return state;
+            if (attempt == SidecarLockFiles.PublishAttempts) return HostFile.LockFileState.Unobservable;
+            SidecarLockFiles.PauseBeforeRetry(attempt);
+        }
     }
 
     /// <summary>The logs first, then the decide files, which the logs may let go of.</summary>
@@ -105,7 +130,7 @@ internal static class PendingCommits
 
     private static PendingCommit SettleLog(IHostMedium medium, string hostPath, string logPath)
     {
-        switch (TransactionLog.TakeOver(medium, logPath, out var log))
+        switch (TakeOver(medium, logPath, out var log))
         {
             case HostFile.LockFileState.Unobservable: return CannotFinish(hostPath);
             case HostFile.LockFileState.Dead: break;
@@ -212,12 +237,18 @@ internal static class PendingCommits
 
     // ── The decide file of a dead run unit ────────────────────────────────────────────────────────────────────────
 
+    /// <summary>Whether what is not in <paramref name="directory"/> is not there at all. The directory of a volume that is not mounted is empty or missing.</summary>
+    private static bool IsReachable(string directory)
+    {
+        try { return Directory.EnumerateFileSystemEntries(directory).Any(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+
     /// <summary>Whether <paramref name="participant"/> may still ask the decide file at <paramref name="decidePath"/>; true when that cannot be told.</summary>
     private static bool MayNeed(IHostMedium medium, CommitParticipant participant, string decidePath)
     {
         string directory = SidecarLockFiles.LockDirectoryOf(participant.Path);
-        bool isBeside = HostFile.PhysicalFileComparer.Equals(directory, Path.GetDirectoryName(decidePath));
-        if (HostFile.IdentityAt(participant.Path) is null && !isBeside) return true;   // out of reach, perhaps: its volume may not be there
+        if (HostFile.IdentityAt(participant.Path) is null && !IsReachable(Path.GetDirectoryName(participant.Path)!)) return true;
         if (participant.IsStore) return true;                                          // its own entry step notes it
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.LogPrefix))
         {

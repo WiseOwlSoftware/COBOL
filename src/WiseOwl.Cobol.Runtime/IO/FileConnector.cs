@@ -200,8 +200,9 @@ internal abstract class FileConnector
     /// <see cref="Open"/>, and the registry's UNLOCK and DELETE FILE). The statement is unsuccessful, touches
     /// nothing, and sets the same I-O status again, which §2023:9.1.13.1 also makes raise that status's exception
     /// condition again. Returns the status, or <see langword="null"/> when no permanent error is in effect. Assigns
-    /// nothing: the caller owns the single <see cref="Status"/> assignment (the '43' gate drops exactly once).</summary>
-    protected string? PermanentErrorReplay() => _permanentError;
+    /// nothing: the caller owns the single <see cref="Status"/> assignment (the '43' gate drops exactly once).
+    /// <para>A COMMIT over the physical file that did not end refuses every statement in the same place (<see cref="RunUnitChanges.CannotBeUsed"/>).</para></summary>
+    protected string? PermanentErrorReplay() => _permanentError ?? (RunUnitChanges.CannotBeUsed(HostPath) ? FileStatusCode.PermanentError : null);
 
     /// <summary>The last check of a WRITE or REWRITE, asked by the organization itself. The
     /// registry sets it for the statement when the statement requests a NEW record lock
@@ -1131,6 +1132,21 @@ internal abstract class FileConnector
         again = OpenAgain.No;
         if (Modes.Transition(FileOperation.Open) is { } alreadyOpen) return Status = PermanentErrorReplay() ?? alreadyOpen;   // §2023:9.1.13.1 before '41'
         if (EnterPhysicalFile() is { } refused) return Status = refused;
+        bool mayCreate = mode is FileOpenMode.Output || (mode is not FileOpenMode.Input && IsOptional);
+        if (!mayCreate || Changes is not { Changes.Removed: not null } removing) return OpenOnceHeld(mode, ownedWritesAdmitted, out again);
+        // The transaction holds the file that it removes. This OPEN creates one in its place, and has the file itself.
+        removing.LetGo();
+        try { return OpenOnceHeld(mode, ownedWritesAdmitted, out again); }
+        finally
+        {
+            if (removing.Changes.Removed is not null)
+                try { removing.HoldAlone(Medium); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // another program opened it meanwhile
+        }
+    }
+
+    private string OpenOnceHeld(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)
+    {
         try { return OpenOnceEntered(mode, ownedWritesAdmitted, out again); }
         finally { OpenEnded(); }
     }
@@ -1139,7 +1155,7 @@ internal abstract class FileConnector
     /// that every rule reads is the presence after it. One question for a file no transaction has been on. Null to go on; '61' (§2023:9.1.13.9 GR1), or '30' where the edition has no
     /// sharing facility, while another program holds what is needed for it; '30' (§2023:9.1.13.6 GR1) when this process cannot finish a COMMIT that was decided. The file is unaffected
     /// (§2023:14.9.27.4 GR25).</summary>
-    private string? EnterPhysicalFile() => HostPath.Length == 0 ? null : PendingCommits.Enter(Medium, HostPath) switch
+    private string? EnterPhysicalFile() => HostPath.Length == 0 ? null : RunUnitChanges.CannotBeUsed(HostPath) ? FileStatusCode.PermanentError : PendingCommits.Enter(Medium, HostPath) switch
     {
         PendingCommit.None => null,
         PendingCommit.Held when SharingFacilityInEffect => FileStatusCode.FileSharingConflict,
@@ -1612,6 +1628,7 @@ internal abstract class FileConnector
             // starts clean (docs/conformance DOC-A.1-105). A CLOSE that itself fails '30' does not
             // restart the condition: the connector is already closed, which the Status setter's Modes.IsOpen test reads.
             _permanentError = null;
+            RunUnitChanges.Release(HostPath);
         }
         return Status = s;
     }
