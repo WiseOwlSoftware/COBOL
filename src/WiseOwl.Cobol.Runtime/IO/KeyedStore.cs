@@ -141,8 +141,22 @@ internal closed class KeyedStore
     private protected StoreStatus Begin(bool entered, out PagedFile file, out StatementEdits edits)
     {
         file = File ?? throw new InvalidOperationException("a keyed store with no file changes nothing");
-        edits = _edits.Clear();
+        edits = NewStatement(file);
         return entered ? StoreStatus.Ok : file.Enter();
+    }
+
+    /// <summary>No edit yet, of a tree or of a slot.</summary>
+    private StatementEdits NewStatement(PagedFile file)
+    {
+        file.Slots?.Forget();
+        return _edits.Clear();
+    }
+
+    /// <summary>Hand <paramref name="edits"/> to the store, with what they make of a relative file's extents.</summary>
+    private static StoreStatus Execute(PagedFile file, StatementEdits edits, out bool done)
+    {
+        done = false;
+        return file.Slots is { } slots && !slots.Finish(edits) ? file.Pages.LastRefusal : file.Execute(edits, out done);
     }
 
     /// <summary>Do the change <paramref name="edits"/>, one statement of the store however many trees it is of (an INDEXED record is
@@ -169,7 +183,7 @@ internal closed class KeyedStore
                 return held;
             }
         }
-        var status = file.Execute(edits, out done);
+        var status = Execute(file, edits, out done);
         if (done && drawn != 0) (Transaction, _liveness) = (drawn, work!.Drawer);
         else if (!done) GiveBack(work?.Drawer, drawn);
         return status;
@@ -404,7 +418,7 @@ internal closed class KeyedStore
         if (standing.State == TransactionState.Committed) restoring = null;   // decided: what is left is given back
         while (true)
         {
-            var edits = _edits.Clear();
+            var edits = NewStatement(file);
             status = file.Tree(TreeId.Undo).Seek(owner, SeekRelation.GreaterOrEqual, out var cursor);
             bool all = false;
             while (status == StoreStatus.Ok && edits.Payload.Length < LargestSettlement)
@@ -429,7 +443,7 @@ internal closed class KeyedStore
                 edits.Put(TreeId.Transactions, owner, TransactionKeys.Entry(TransactionState.Committed));
                 standing = standing with { State = TransactionState.Committed };
             }
-            if ((status = file.Execute(edits, out _)) != StoreStatus.Ok || all) return status;
+            if ((status = Execute(file, edits, out _)) != StoreStatus.Ok || all) return status;
         }
     }
 
@@ -563,39 +577,34 @@ internal closed class KeyedStore
 
     /// <summary>Make everything found in the store durable before something is decided by it.</summary>
     internal StoreStatus Sync() => throw new NotImplementedException();
-
-    /// <summary>The record a cursor stands on, in two parts: its key and, when <paramref name="withValue"/>, its value
-    /// bytes (null with no current entry).</summary>
-    private protected static StoreStatus Current(BTreeCursor cursor, bool withValue, out byte[]? key, out byte[]? value)
-    {
-        key = null;
-        value = null;
-        if (!cursor.HasCurrent) return StoreStatus.Ok;
-        key = cursor.Key;
-        if (!withValue) return StoreStatus.Ok;
-        var status = cursor.ReadValue(out var read);
-        value = read;
-        return status;
-    }
 }
 
-/// <summary>The run unit's relative store for one physical file, the keyed store engine's view of it:
-/// one B+ tree keyed by the relative record
-/// number, 8 bytes big-endian, so the ordinal byte order is numeric order (a RELATIVE record is one
-/// entry), whose value is the record's frame (<see cref="RecordFraming.EncodeFrame"/>, the one codec).
-/// <para>The sparse key space costs nothing: an empty slot is no entry, and a record at a key in the
-/// billions is one leaf. Every positional question (the first record at or after a position, the last before it, the
-/// highest record number) is a seek on the tree, O(log n) pages, not a walk over every key.</para></summary>
+/// <summary>The run unit's relative store for one physical file, the keyed store engine's view of it: every record in a slot at a calculated place (<see cref="RecordSlots"/>), under its relative record
+/// number. A record is its frame (<see cref="RecordFraming.EncodeFrame"/>, the one codec).
+/// <para>A gap in the numbers costs nothing, however long: it takes no room in the file, and every positional question (the first record at or after a position, the last before it, the highest
+/// record number) passes it in one step.</para>
+/// <para>A file of the form before this one, opened by a connector that only reads, has its records in a tree under their numbers and is read there (<see cref="FormatSix"/>); the first OPEN that may
+/// write gives it slots.</para></summary>
 internal sealed class RelativeStore : KeyedStore
 {
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>Whether record <paramref name="rrn"/> is there: no record is read for it.</summary>
+    public StoreStatus Holds(long rrn, out bool holds)
+    {
+        holds = false;
+        if (File is not { } file || rrn < 1) return StoreStatus.Ok;
+        return file.Slots is { } slots ? slots.Holds(rrn, out holds) : file.Tree(TreeId.Prime).Holds(Key(rrn), out holds);
+    }
+
     /// <summary>The frame bytes of record <paramref name="rrn"/>; null when the file holds none.</summary>
-    public StoreStatus Get(long rrn, out byte[]? value)
+    public StoreStatus Get(long rrn, out byte[]? value) => Get(rrn, inOrder: false, out value);
+
+    private StoreStatus Get(long rrn, bool inOrder, out byte[]? value)
     {
         value = null;
-        if (File is null || rrn < 1) return StoreStatus.Ok;
-        return Tree().TryGet(Key(rrn), out value);
+        if (File is not { } file || rrn < 1) return StoreStatus.Ok;
+        return file.Slots is { } slots ? slots.Get(rrn, inOrder, out value) : file.Tree(TreeId.Prime).TryGet(Key(rrn), out value);
     }
 
     /// <summary>The record the seek <paramref name="relation"/> <paramref name="probe"/> finds (a probe below 1 seeks from
@@ -605,9 +614,11 @@ internal sealed class RelativeStore : KeyedStore
     {
         rrn = null;
         value = null;
-        if (File is null) return StoreStatus.Ok;
-        var status = Tree().Seek(Key(Math.Max(probe, 0)), relation, out var cursor);
-        return status == StoreStatus.Ok ? Number(cursor, withValue, out rrn, out value) : status;
+        if (File is not { } file) return StoreStatus.Ok;
+        BTreeCursor? cursor = null;
+        var status = file.Slots is { } slots ? slots.Seek(probe, relation, out rrn) : file.Tree(TreeId.Prime).Seek(Key(Math.Max(probe, 0)), relation, out cursor);
+        if (cursor is not null) rrn = NumberAt(cursor);
+        return status == StoreStatus.Ok && withValue && rrn is { } found ? Get(found, inOrder: true, out value) : status;
     }
 
     /// <summary>The lowest (<paramref name="last"/> false) or highest record number the file holds; null when none: the
@@ -615,18 +626,15 @@ internal sealed class RelativeStore : KeyedStore
     public StoreStatus Edge(bool last, out long? rrn)
     {
         rrn = null;
-        if (File is null) return StoreStatus.Ok;
-        var tree = Tree();
+        if (File is not { } file) return StoreStatus.Ok;
+        if (file.Slots is { } slots) return slots.Edge(last, out rrn);
+        var tree = file.Tree(TreeId.Prime);
         var status = last ? tree.Last(out var cursor) : tree.First(out cursor);
-        return status == StoreStatus.Ok ? Number(cursor, withValue: false, out rrn, out _) : status;
-    }
-
-    private static StoreStatus Number(BTreeCursor cursor, bool withValue, out long? rrn, out byte[]? value)
-    {
-        var status = Current(cursor, withValue, out var key, out value);
-        rrn = key is null ? null : (long)BinaryPrimitives.ReadUInt64BigEndian(key);
+        rrn = NumberAt(cursor);
         return status;
     }
+
+    private static long? NumberAt(BTreeCursor cursor) => cursor.HasCurrent ? (long)BinaryPrimitives.ReadUInt64BigEndian(cursor.Key) : null;
 
     // ── Changes: one statement each ─────────────────────────────────────────────────────────────────────────────
 
@@ -648,29 +656,24 @@ internal sealed class RelativeStore : KeyedStore
         done = false;
         var status = Begin(entered, out var file, out var edits);
         if (status != StoreStatus.Ok) return status;
-        Span<byte> key = stackalloc byte[sizeof(ulong)];
-        BinaryPrimitives.WriteUInt64BigEndian(key, (ulong)rrn);
-        status = file.Tree(TreeId.Prime).Holds(key, out bool there);
+        status = SlotsOf(file).Holds(rrn, out bool there);
         if (status != StoreStatus.Ok || there != exists) return status;
-        if (value is null) edits.Delete(TreeId.Prime, key);
-        else edits.Put(TreeId.Prime, key, value);
-        return Complete(file, edits, ordinals: 0, work, out done);
+        status = Edit(file, edits, rrn, value);
+        return status == StoreStatus.Ok ? Complete(file, edits, ordinals: 0, work, out done) : status;
     }
 
-    private BTree Tree() => File!.Tree(TreeId.Prime);
+    private static StoreStatus Edit(PagedFile file, StatementEdits edits, long rrn, byte[]? value) =>
+        value is null ? SlotsOf(file).Delete(edits, rrn) : SlotsOf(file).Put(edits, rrn, value);
 
-    /// <summary>A record's identity in the transaction trees and its key in the record-number tree: the 8-byte big-endian
-    /// relative record number.</summary>
+    private static RecordSlots SlotsOf(PagedFile file) => file.Slots ?? throw new InvalidOperationException("a relative file that may be written has slots");
+
+    /// <summary>A record's identity in the transaction trees and in the log: the 8-byte big-endian relative record number.</summary>
     public static byte[] Key(long rrn) => KeyOrders.RecordNumberKey((ulong)rrn);
 
     /// <summary>A ROLLBACK's part of a relative file: a before-image written back under its record
     /// number, or the record taken out.</summary>
-    public static StoreStatus Restore(PagedFile file, StatementEdits edits, byte[] identity, byte[]? image)
-    {
-        if (image is null) edits.Delete(TreeId.Prime, identity);
-        else edits.Put(TreeId.Prime, identity, image);
-        return StoreStatus.Ok;
-    }
+    public static StoreStatus Restore(PagedFile file, StatementEdits edits, byte[] identity, byte[]? image) =>
+        Edit(file, edits, (long)BinaryPrimitives.ReadUInt64BigEndian(identity), image);
 }
 
 /// <summary>The key orders an INDEXED connector's trees are searched and changed under, chosen once at its OPEN:

@@ -1,0 +1,367 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
+using System.Runtime.InteropServices;
+
+namespace WiseOwl.Cobol.Runtime.IO.Store;
+
+/// <summary>The records of a relative file: which there are, what each holds, and the edits a statement makes of them. A record's place is calculated (<see cref="SlotLayout"/>); which extents
+/// exist, where they lie and which of their slots hold a record is in the store's prime tree (<see cref="ExtentEntry"/>), so numbers that were never written take no room, and finding the
+/// next record behind a gap of any length is one step in that tree.</summary>
+/// <param name="file">The store.</param>
+/// <param name="layout">The file's layout.</param>
+internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
+{
+    private const int KeyBytes = sizeof(ulong);
+
+    private readonly ChangedSlots _changed = new();
+    private readonly byte[] _slot = new byte[layout.SlotBytes];
+    private readonly Dictionary<long, ExtentChange> _building = [];
+    private uint? _seed;
+
+    /// <summary>The entry looked up last, and the version of the tree it is of.</summary>
+    private long _entryOf = -1, _entryVersion;
+    private byte[]? _entry;
+
+    /// <summary>The extent a run of READs in order has in memory, and how many such READs came one after the other.</summary>
+    private byte[]? _extent;
+    private uint _extentAt;
+    private int _inOrder;
+
+    /// <summary>What a checksum of this store's slots begins from: a slot another store wrote in the same place is not one of ours.</summary>
+    private uint Seed => _seed ??= LogRecord.FirstChain(file.Meta.StoreId);
+
+    private BTree Extents => file.Tree(TreeId.Prime);
+
+    private BTree LongFrames => file.Tree(TreeId.LongFrames);
+
+    // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Whether record <paramref name="number"/> is there.</summary>
+    public StoreStatus Holds(long number, out bool holds)
+    {
+        var status = Find(layout.ExtentOf(number), out var entry);
+        holds = entry is not null && new ExtentEntry(entry).Holds(layout.SlotOf(number));
+        return status;
+    }
+
+    /// <summary>The frame of record <paramref name="number"/>, null when there is none. <paramref name="inOrder"/>: the READ goes through the file, so the extent is worth reading whole.</summary>
+    public StoreStatus Get(long number, bool inOrder, out byte[]? frame)
+    {
+        frame = null;
+        _inOrder = inOrder ? _inOrder + 1 : 0;
+        var status = Find(layout.ExtentOf(number), out var found);
+        if (status != StoreStatus.Ok || found is null) return status;
+        var entry = new ExtentEntry(found);
+        int slot = layout.SlotOf(number);
+        if (!entry.Holds(slot)) return StoreStatus.Ok;
+        StoredHow how;
+        ReadOnlySpan<byte> stored;
+        if (_changed.TryGet(number, out var changed))
+        {
+            if (changed.Holds != SlotHolds.Record) return StoreStatus.PermanentError;
+            (how, stored) = (changed.How, changed.Stored.Span);
+        }
+        else if (!TryFetch(entry.First, slot, out var bytes) || !Slot.TryRead(bytes, Seed, number, out how, out stored)) return StoreStatus.PermanentError;
+        if (how == StoredHow.Whole)
+        {
+            frame = stored.ToArray();
+            return StoreStatus.Ok;
+        }
+        status = LongFrames.TryGet(KeyOrders.RecordNumberKey((ulong)number), out frame);
+        return status == StoreStatus.Ok && frame is null ? StoreStatus.PermanentError : status;
+    }
+
+    /// <summary>The bytes of a slot as the medium has them. A slot is written only by a checkpoint, and until every run unit has met the end of that one it is in the table of changed slots: so an extent
+    /// that was read stays right until <see cref="Settle"/> or <see cref="Clear"/>.</summary>
+    private bool TryFetch(uint first, int slot, out ReadOnlySpan<byte> bytes)
+    {
+        if (_extent is not null && _extentAt == first)
+        {
+            bytes = _extent.AsSpan(slot * layout.SlotBytes, layout.SlotBytes);
+            return true;
+        }
+        bytes = default;
+        if (_inOrder > 1)
+        {
+            var extent = _extent ?? new byte[layout.SlotBytes * layout.SlotsPerExtent];
+            _extent = null;
+            if (!file.Pages.TryReadAt(layout.OffsetOf(first, 0), extent)) return false;
+            (_extent, _extentAt) = (extent, first);
+            bytes = extent.AsSpan(slot * layout.SlotBytes, layout.SlotBytes);
+            return true;
+        }
+        if (!file.Pages.TryReadAt(layout.OffsetOf(first, slot), _slot)) return false;
+        bytes = _slot;
+        return true;
+    }
+
+    /// <summary>The first record that stands in <paramref name="relation"/> to <paramref name="probe"/>, searching up for the greater relations and down for the less ones; null when there is
+    /// none.</summary>
+    public StoreStatus Seek(long probe, SeekRelation relation, out long? number)
+    {
+        number = null;
+        bool forward = relation is SeekRelation.GreaterOrEqual or SeekRelation.GreaterThan;
+        long from = relation switch
+        {
+            SeekRelation.GreaterThan when probe == long.MaxValue => 0,
+            SeekRelation.GreaterThan => Math.Max(probe, 0) + 1,
+            SeekRelation.GreaterOrEqual => Math.Max(probe, 1),
+            SeekRelation.LessThan => probe < 1 ? 0 : probe - 1,
+            _ => probe,
+        };
+        if (from < 1) return StoreStatus.Ok;
+        if (relation == SeekRelation.Equal)
+        {
+            var asked = Holds(from, out bool holds);
+            if (holds) number = from;
+            return asked;
+        }
+        long extent = layout.ExtentOf(from);
+        var status = Find(extent, out var entry);
+        if (status != StoreStatus.Ok) return status;
+        int slot = entry is null ? -1 : forward ? new ExtentEntry(entry).Next(layout.SlotOf(from)) : new ExtentEntry(entry).Previous(layout.SlotOf(from));
+        if (slot < 0)
+        {
+            status = Extents.Seek(KeyOrders.RecordNumberKey((ulong)extent), forward ? SeekRelation.GreaterThan : SeekRelation.LessThan, out var cursor);
+            if (status != StoreStatus.Ok || !cursor.HasCurrent) return status;
+            return At(cursor, first: forward, out number);
+        }
+        number = layout.NumberOf(extent, slot);
+        return StoreStatus.Ok;
+    }
+
+    /// <summary>The lowest or the highest record there is; null in an empty file.</summary>
+    public StoreStatus Edge(bool last, out long? number)
+    {
+        number = null;
+        var status = last ? Extents.Last(out var cursor) : Extents.First(out cursor);
+        return status != StoreStatus.Ok || !cursor.HasCurrent ? status : At(cursor, first: !last, out number);
+    }
+
+    /// <summary>The first or the last record of the extent <paramref name="cursor"/> stands on.</summary>
+    private StoreStatus At(BTreeCursor cursor, bool first, out long? number)
+    {
+        number = null;
+        var status = cursor.ReadValue(out var value);
+        if (status != StoreStatus.Ok) return status;
+        if (!IsEntry(value)) return StoreStatus.PermanentError;
+        long extent = NumberIn(cursor.Key);
+        Remember(extent, value);
+        int slot = first ? new ExtentEntry(value).Next(0) : new ExtentEntry(value).Previous(layout.SlotsPerExtent - 1);
+        if (slot < 0) return StoreStatus.PermanentError;
+        number = layout.NumberOf(extent, slot);
+        return StoreStatus.Ok;
+    }
+
+    private static long NumberIn(ReadOnlySpan<byte> key) => (long)BinaryPrimitives.ReadUInt64BigEndian(key);
+
+    private bool IsEntry(byte[] value) => value.Length == ExtentEntry.BytesFor(layout);
+
+    private void Remember(long extent, byte[]? entry) => (_entryOf, _entry, _entryVersion) = (extent, entry, Extents.Version);
+
+    /// <summary>The entry of <paramref name="extent"/>, null when it holds no record.</summary>
+    private StoreStatus Find(long extent, out byte[]? entry)
+    {
+        if (extent == _entryOf && Extents.Version == _entryVersion)
+        {
+            entry = _entry;
+            return StoreStatus.Ok;
+        }
+        var status = Extents.TryGet(KeyOrders.RecordNumberKey((ulong)extent), out entry);
+        if (status == StoreStatus.Ok && entry is not null && !IsEntry(entry)) status = StoreStatus.PermanentError;
+        if (status == StoreStatus.Ok) Remember(extent, entry);
+        else entry = null;
+        return status;
+    }
+
+    // ── The edits of a statement ────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>What the statement that is being built makes of an extent.</summary>
+    private struct ExtentChange
+    {
+        /// <summary>The entry as it is going to be, and whether there is one now.</summary>
+        public byte[] Entry;
+        public bool Exists;
+
+        /// <summary>How many of its bits changed, and which one did last.</summary>
+        public int Changes, Slot;
+    }
+
+    /// <summary>Put <paramref name="frame"/> under <paramref name="number"/>, whether a record is there or not. The statement is complete with <see cref="Finish"/>.</summary>
+    public StoreStatus Put(StatementEdits edits, long number, ReadOnlySpan<byte> frame)
+    {
+        var status = Change(number, holds: true);
+        if (status != StoreStatus.Ok) return status;
+        Span<byte> key = stackalloc byte[KeyBytes];
+        BinaryPrimitives.WriteUInt64BigEndian(key, (ulong)number);
+        bool fits = frame.Length <= layout.Room;
+        if (fits)
+        {
+            status = TakeLongFrame(edits, key);
+            if (status != StoreStatus.Ok) return status;
+        }
+        else edits.Put(TreeId.LongFrames, key, frame);
+        var value = edits.PutRoom(TreeId.Slots, key, 1 + (fits ? frame.Length : 0));
+        value[0] = (byte)(fits ? StoredHow.Whole : StoredHow.Elsewhere);
+        if (fits) frame.CopyTo(value[1..]);
+        return StoreStatus.Ok;
+    }
+
+    /// <summary>Take record <paramref name="number"/> out; nothing happens when it is not there. The statement is complete with <see cref="Finish"/>.</summary>
+    public StoreStatus Delete(StatementEdits edits, long number)
+    {
+        var status = Change(number, holds: false);
+        if (status != StoreStatus.Ok) return status;
+        Span<byte> key = stackalloc byte[KeyBytes];
+        BinaryPrimitives.WriteUInt64BigEndian(key, (ulong)number);
+        status = TakeLongFrame(edits, key);
+        if (status == StoreStatus.Ok) edits.Delete(TreeId.Slots, key);
+        return status;
+    }
+
+    private StoreStatus TakeLongFrame(StatementEdits edits, ReadOnlySpan<byte> key)
+    {
+        if (LongFrames.IsEmpty) return StoreStatus.Ok;
+        var status = LongFrames.Holds(key, out bool there);
+        if (there) edits.Delete(TreeId.LongFrames, key);
+        return status;
+    }
+
+    private StoreStatus Change(long number, bool holds)
+    {
+        long extent = layout.ExtentOf(number);
+        int slot = layout.SlotOf(number);
+        ref var change = ref CollectionsMarshal.GetValueRefOrAddDefault(_building, extent, out bool known);
+        if (!known)
+        {
+            var status = Find(extent, out var entry);
+            if (status != StoreStatus.Ok)
+            {
+                _building.Clear();
+                return status;
+            }
+            change = new ExtentChange { Entry = entry?.AsSpan().ToArray() ?? new byte[ExtentEntry.BytesFor(layout)], Exists = entry is not null };
+        }
+        if (new ExtentEntry(change.Entry).Holds(slot) == holds) return StoreStatus.Ok;
+        ExtentEntry.Set(change.Entry, slot, holds);
+        change.Changes++;
+        change.Slot = slot;
+        return StoreStatus.Ok;
+    }
+
+    /// <summary>Add what the statement makes of the extents: one bit where one changed, the whole entry where the extent is new or more did, and no entry where the last record went. An extent that is
+    /// new gets its pages here; false when there is no room for it (<see cref="PageIo.LastRefusal"/>).</summary>
+    public bool Finish(StatementEdits edits)
+    {
+        int needed = 0;
+        foreach (var change in _building.Values)
+            if (!change.Exists && new ExtentEntry(change.Entry).Next(0) >= 0) needed++;
+        Span<uint> first = needed == 0 ? [] : needed <= 16 ? stackalloc uint[needed] : new uint[needed];
+        bool room = needed == 0 || file.TryTakeExtents(layout.PagesPerExtent, first);
+        int taken = 0;
+        if (room)
+        {
+            Span<byte> key = stackalloc byte[KeyBytes];
+            foreach (var (extent, change) in _building)
+            {
+                BinaryPrimitives.WriteUInt64BigEndian(key, (ulong)extent);
+                var entry = new ExtentEntry(change.Entry);
+                if (entry.Next(0) < 0)
+                {
+                    if (change.Exists) edits.Delete(TreeId.Prime, key);
+                }
+                else if (change.Exists && change.Changes == 1)
+                {
+                    if (entry.Holds(change.Slot)) edits.SetBit(TreeId.Prime, key, change.Slot);
+                    else edits.ClearBit(TreeId.Prime, key, change.Slot);
+                }
+                else if (!change.Exists || change.Changes > 1)
+                {
+                    if (!change.Exists) BinaryPrimitives.WriteUInt32LittleEndian(change.Entry, first[taken++]);
+                    edits.Put(TreeId.Prime, key, change.Entry);
+                }
+            }
+        }
+        _building.Clear();
+        return room;
+    }
+
+    /// <summary>The statement is not going to be made.</summary>
+    public void Forget() => _building.Clear();
+
+    // ── What the store asks (ISlots) ────────────────────────────────────────────────────────────────────────────
+
+    /// <inheritdoc/>
+    public int Changed => _changed.Count;
+
+    /// <inheritdoc/>
+    public void Clear()
+    {
+        _changed.Clear();
+        (_extent, _entryOf) = (null, -1);
+    }
+
+    /// <inheritdoc/>
+    public void Apply(ulong sequence, ReadOnlySpan<byte> key, bool delete, ReadOnlySpan<byte> value)
+    {
+        if (delete) _changed.Set(NumberIn(key), sequence, SlotHolds.Deleted, StoredHow.Whole, default);
+        else _changed.Set(NumberIn(key), sequence, SlotHolds.Record, (StoredHow)value[0], value[1..]);
+    }
+
+    /// <inheritdoc/>
+    public void BeforeExtentEdit(in StatementEdits.Reader edit)
+    {
+        if (edit.IsBit) return;
+        if (Find(NumberIn(edit.Key), out var before) != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
+        uint? old = before is null ? null : new ExtentEntry(before).First, now = edit.IsDelete ? null : new ExtentEntry(edit.Value).First;
+        if (old == now) return;
+        if (old is { } gone)
+        {
+            file.GiveUp(new PageRun(gone, layout.PagesPerExtent));
+            if (_extentAt == gone) _extent = null;
+        }
+        if (now is { } taken) file.ExtentTaken(new PageRun(taken, layout.PagesPerExtent));
+    }
+
+    /// <inheritdoc/>
+    public SlotWrites Begin(ulong before)
+    {
+        var changed = _changed.Before(before);
+        var slots = new List<(long Offset, long Number, ChangedSlot Slot)>(changed.Count);
+        long extent = -1;
+        uint? first = null;
+        foreach (var (number, slot) in changed)
+        {
+            if (layout.ExtentOf(number) != extent)
+            {
+                extent = layout.ExtentOf(number);
+                if (Find(extent, out var entry) != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
+                first = entry is null ? null : new ExtentEntry(entry).First;
+            }
+            // An extent that lost its last record has no place any more.
+            if (first is { } at) slots.Add((layout.OffsetOf(at, layout.SlotOf(number)), number, slot));
+        }
+        slots.Sort(static (x, y) => x.Offset.CompareTo(y.Offset));
+        return new SlotWrites(layout, Seed, slots);
+    }
+
+    /// <inheritdoc/>
+    public void Settle(ulong before)
+    {
+        _changed.Settle(before);
+        _extent = null;
+    }
+
+    /// <inheritdoc/>
+    public void Reach(Action<PageRun> visit)
+    {
+        for (var status = Extents.First(out var cursor); ; status = cursor.Next())
+        {
+            if (status != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
+            if (!cursor.HasCurrent) return;
+            if (cursor.ReadValue(out var value) != StoreStatus.Ok || !IsEntry(value)) throw new TornPage(PageCheck.ChecksumFails);
+            visit(new PageRun(new ExtentEntry(value).First, layout.PagesPerExtent));
+        }
+    }
+}
