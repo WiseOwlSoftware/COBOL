@@ -41,6 +41,7 @@ The [SET statement](../../procedure-division/set-statement/) with `SET LAST EXCE
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **D-EXCEPTION-STATUS-LONG-NAME** (determination): EXCEPTION-STATUS returns the first 31 characters of a longer exception-name
 - **D-LAST-EXCEPTION-NEWEST** (determination): EXCEPTION-STATUS names the newest condition, also inside a declarative or WHEN phrase
 <!-- /generated:specifics -->
 

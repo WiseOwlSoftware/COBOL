@@ -64,6 +64,7 @@ A report item that a function-identifier or an inline method invocation referenc
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **D-CONSTANT-REPORT-ITEM** (determination): a constant may take the length of a report item
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 <!-- /generated:specifics -->

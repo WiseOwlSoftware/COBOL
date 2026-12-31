@@ -616,14 +616,16 @@ The **Gating status index** below is GENERATED from those anchors + the catalogu
 > draft in this project's words; its text is ISO's and is not in the repository.
 
 **How it was made.** The draft's whole text was compared with the 2023 text, and every difference of clauses 1 to 15 and of
-annexes A, B, E and F was read in both; annexes C, D and G were not. 193 substantive differences were found. The draft's own change list (its Annex E) is
+annexes A, B, E and F was read in both. Annex D, the explanations and examples, was read in both too, and "Annex D" below lists what changed there.
+The letter mappings of annex C and the known errors of annex G are the same in both. 193 substantive differences were found. The draft's own change list (its Annex E) is
 incomplete, one of its lists being still open: it does not list 117 of these rows. General formats were compared by their
 words, so a change of brackets alone can be missing.
 
 **How far to trust it.** The late draft of the 2023 edition (CD2.2, 2021) was compared with the published text the same
 way: in a random sample of 45 of its 527 differences in clauses 7 to 15, none was seen to change a rule; they were notes, wording,
-formats and extraction. That speaks for a late draft. CD 1.3 looks earlier in its cycle: it contradicts itself in places, and 69 rows
-are marked unsure, each with the reason.
+formats and extraction. That speaks for a late draft. CD 1.3 looks earlier in its cycle: it contradicts itself in many places, and 69 rows
+are marked unsure, each with the reason. `docs/COBOL-2027-draft-contradictions.md` lists the 221 contradictions that a reading of the whole
+draft found, 81 of them serious, and says for each whether the 2023 standard already has it.
 
 **The large additions.** JSON GENERATE and JSON PARSE; UTF-8 as a class of data (literals, USAGE, PICTURE symbol U,
 functions); nullable data items; macros in text manipulation; derived files; explicit file locks (LOCK, UNLOCK FILE); USAGE
@@ -851,6 +853,28 @@ BINARY-QUAD; the MODE function. 23 rows can change the meaning or validity of a 
 | D.191 | Subclauses that moved | 7.3.15 to 7.3.25; 8.3.3.6; 8.4.3.4 to 8.4.3.15; 9.1.16 to 9.1.18; 12.4.5.1 to 12.4.5.14; 13.18.38 to 13.18.64 | 7.3.14; 7.3.16 to 7.3.26; 8.3.3.7; 8.4.3.5 to 8.4.3.16; 9.1.17 to 9.1.19; 12.4.5.2 to 12.4.5.15; 13.18.39 to 13.18.65 | New subclauses push the later ones on by one: UTF-8 literals, the NULL specifier, file locking, CONTAINS NULLABLE DATA and NULLABLE. In 7.3, FLAG-02 leaves, and FLAG-23 and MACRO enter. In 7.2 and 13 to 13.17 the old numbers stay. | no | documentation | no | sure |
 | D.192 | REPOSITORY specifiers regrouped | 12.3.8.2; 12.3.8.3 | 12.3.8.2; 12.3.8.3 | The function specifier is split into an intrinsic and a user-defined one, and the rules of the second move to the end. The rules themselves are the same. | no | documentation | no | sure |
 | D.193 | Clauses 14 and 15 renumbered | 14.9.24 to 14.9.51; 15.14.4 to 15.100 | 14.9.27 to 14.9.54; 15.15 to 15.102 | JSON GENERATE, JSON PARSE and LOCK push MERGE and every later statement up by three. In clause 15 the returned value rules of BYTE-LENGTH are numbered 15.15, so CHAR to MOD move up by one, and MODE moves MODULE-NAME and later functions up by two. | no |  | no | unsure: the 15.15 heading looks like an error of the draft, so the clause 15 numbers may move again |
+
+### Annex D (explanations and examples)
+
+Annex D is informative and changes no rule; the rows above hold the rules. No section of the 2023 annex is dropped. The new D.17 moves
+the later sections up by one, as far as D.33. Where the annex and the rules of the draft disagree, the document of contradictions says so.
+
+| Draft section | What is new or different |
+|---|---|
+| D.2.4 | The introduction covers record locks and file locks. New D.2.4.4 explains file locks with LOCK and UNLOCK FILE; the text on RETRY is now D.2.4.5. |
+| D.2.5 | The sample of commit and rollback turns on the check for the exception that it raises. |
+| D.7 | D.7.1 holds the examples of CONVERT, which 2023 has in notes of the function, with new cases for HEX, justification to the right and UTF-8, and a table of the format pairs. D.7.2 is for the new MODE function and D.7.3 for TRIM with ANYCASE. |
+| D.12 | COBOL-WORDS: the LOCAL and RESET options, UNDEFINE by edition with NEW-FUNCTIONS and ONLY, and the order in which the options are taken (EQUATE, RESET, RESERVE, SUBSTITUTE, UNDEFINE). A word named again in a later directive replaces the earlier use, which 2023 does not allow. |
+| D.16 | EC-ALL-FATAL and the three levels of exception-names are explained at more length, with what follows a USE procedure at each level; the printed list of level-2 names is gone. An exception condition is "raised", where 2023 says that it exists. |
+| D.17 | New: nullable data items, with the null indicator, the tests for null, files and parameters. |
+| D.18 | Under PROHIBITED rounding the exception condition is raised only if it is enabled. |
+| D.20.3.5 | The end marker of a factory has another wording. |
+| D.24 | Advice to test an item for null, or for numeric content, before it is used. |
+| D.34 to D.38 | New: derived files, UTF-8 data items, UTF-8 literals, JSON GENERATE and JSON PARSE, and macros. |
+
+Four explanations do not follow the changed rules: the clauses that make up a type (D.8.1) lack NULLABLE, D.11 knows two classes of
+character data and not UTF-8, D.14.2.3 uses the letter u as a currency symbol, which the rules now bar, and D.2.3.4.2 does not name LOCK among the
+statements that set the I-O status.
 
 ## Appendix — spec citations (for jump-to-spec)
 

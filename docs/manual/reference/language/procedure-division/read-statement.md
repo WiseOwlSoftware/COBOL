@@ -253,6 +253,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **D-READ-INTO-WARNING** (determination): a successful READ with the INTO phrase that sets EC-I-O-WARNING to exist ([§2023:14.9.30.4 GR4](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr4) against GR13 b) and c))
 - **D-READ-KEY-ACCESS** (determination): a READ with a KEY phrase on a file whose access mode is SEQUENTIAL is refused
+- **D-READ-RELATIVE-KEY-SIZE-STATUS** (determination): a relative record number too large for the RELATIVE KEY item gives the I-O status 14
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **READ-STATUS-46** (determination): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
 - **DOC-A.1-115** (Annex A.1, implementor-defined): Line sequential character set

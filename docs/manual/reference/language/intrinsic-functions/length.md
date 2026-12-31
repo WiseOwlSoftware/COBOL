@@ -67,6 +67,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
+- **D-LENGTH-DYNAMIC-NATIONAL** (determination): FUNCTION LENGTH of a dynamic-length national item is a number of bytes
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
 - **D-RW3** (determination): the COBOL-85, 2002 and 2014 reservation flags, and how they meet the removed-construct rows
 - **LENGTH-PHYSICAL** (determination): FUNCTION LENGTH's PHYSICAL argument ([§2023:15.50.4 RV8](../../../../standard/2023/clause-15/#15-50-4-rv8), [§2014:15.46.3 RV8](../../../../standard/2014/clause-15/#15-46-3-rv8))

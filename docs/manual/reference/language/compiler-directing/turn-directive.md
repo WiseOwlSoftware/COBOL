@@ -86,6 +86,8 @@ it, the implementor states whether the information is available
 The conformance statement records these entries for this entry's rules:
 
 - **D-MCS-NR** (determination): the exception-name is EC-MCS-NO-REQUESTER; the standard's other spelling EC-MCS-NO-REQUESTOR is not a name
+- **D-NONFATAL-UNCHECKED** (determination): a nonfatal exception condition whose checking is not enabled changes nothing
+- **D-TURN-IN-EXCEPTION-PERFORM** (determination): a TURN directive inside an exception-checking PERFORM is reported and takes effect
 - **A.4.3** (Annex A.4, optional module): Commit and rollback
 - **DOC-A.1-139** (Annex A.1, implementor-defined): PERFORM statement — whether location information is available when the LOCATION phrase is not specified
 - **DOC-A.1-204** (Annex A.1, implementor-defined): TURN directive — whether location information is available when the LOCATION phrase is not specified
