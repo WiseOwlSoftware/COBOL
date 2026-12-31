@@ -850,8 +850,8 @@ internal sealed class PagedFile
                 case RegionLockResult.Held: return wait ? Sync() : StoreStatus.Ok;
                 case RegionLockResult.Unavailable: turn = false; break;
             }
-        // The others can use a spare segment that this checkpoint would give up.
-        wait |= Coherent && (!turn || _log.IsNearlyFull);
+        // The others can use a spare segment or a spare extent that this checkpoint would give up.
+        wait |= Coherent && (!turn || _log.IsNearlyFull || _spare.Count > SlotState.MostSpare);
         var status = WriteCheckpoint(wait);
         if (_pending is null) Turn?.GiveBack();
         return status;
@@ -874,7 +874,13 @@ internal sealed class PagedFile
         if (!SeeGrowth()) return StoreStatus.PermanentError;
         // The file cannot grow while the host writes it to its disk, so what the statements will need meanwhile is made now. They can do without: it is no error when there is no room for that.
         if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 4, (ulong)(MostDirtyCaches * Pages.CachePages / 2)), ahead: false);
-        if (!wait && Meta.Kind.Slots is { } layout) _ = MakeExtents(Math.Clamp(_extentsTaken, LeastSpare, SlotState.MostSpare) - _spare.Count, layout.PagesPerExtent);
+        if (Meta.Kind.Slots is { } layout)
+        {
+            // The extents that were emptied come back here, as every page does that no meta needs any more, so records that move through the numbers do not make the file longer.
+            int spares = Math.Clamp(_extentsTaken, LeastSpare, SlotState.MostSpare);
+            _free.TakePieces(spares - _spare.Count, layout.PagesPerExtent, _spare);
+            if (!wait) _ = MakeExtents(spares - _spare.Count, layout.PagesPerExtent);
+        }
         if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         // The slots of the records the meta has proven, at their places of now. Those of the records behind it wait for the next checkpoint.
         SlotWrites? changed;
