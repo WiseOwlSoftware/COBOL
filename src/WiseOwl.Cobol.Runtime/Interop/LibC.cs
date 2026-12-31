@@ -93,8 +93,20 @@ internal static partial class LibC
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int Fcntl(int fd, int command, ref Flock request);
 
-    /// <summary><see cref="Fcntl"/> with no <c>errno</c>: for a question that is asked per input-output statement and seldom fails. A caller that is answered
-    /// -1 asks <see cref="Fcntl"/> for the reason.</summary>
+    /// <summary><c>fcntl(2)</c> with a whole number for its argument, or with a command that reads none: the status flags of a descriptor. The argument is
+    /// a variadic one, which Apple's arm64 reads from the stack; <see cref="AppleArmFcntl"/> is that host's.</summary>
+    [LibraryImport(Library, EntryPoint = "fcntl", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int Fcntl(int fd, int command, nint argument);
+
+    /// <summary><see cref="Fcntl(int, int, nint)"/> of Apple's arm64: six arguments that nothing reads fill the registers, so that <paramref name="argument"/> is on the stack, where the variadic
+    /// function looks for it.</summary>
+    [LibraryImport(Library, EntryPoint = "fcntl", SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+    internal static partial int AppleArmFcntl(int fd, int command, nint unused2, nint unused3, nint unused4, nint unused5, nint unused6, nint unused7, nint argument);
+
+    /// <summary><see cref="Fcntl(int, int, ref Flock)"/> with no <c>errno</c>: for a question that is asked per input-output statement and seldom fails. A caller that is answered
+    /// -1 asks the other for the reason.</summary>
     [LibraryImport(Library, EntryPoint = "fcntl")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
     internal static partial int FcntlWithoutErrno(int fd, int command, ref Flock request);
