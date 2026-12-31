@@ -341,11 +341,10 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// cursor was entered at is displaced by (<see cref="FirstBit"/>). Null when there is none.</param>
     /// <param name="occursBitTerms">The <c>(index − 1) × bits</c> terms for each OCCURS level crossed within
     /// the class, already in bit units (<see cref="BitLayout.StrideBits"/> per level). Null or empty when none.</param>
-    /// <param name="cell">The structural path to the class's backing <c>StorageCell</c>: supplied only by the
-    /// three cell-backed surfaces (BASED, EXTERNAL, ADDRESS OF; <c>RedefinesClass.BackingCellClrName</c>) and
-    /// null for a REDEFINES class, whose backing is a stored <c>CharacterArea</c>. It is what a
-    /// <see cref="SlotWindow"/> member needs; see <see cref="SlotWindow.CarriedBySlot"/> for
-    /// why a REDEFINES class can never hold one.</param>
+    /// <param name="cell">The structural path to the class's backing <c>StorageCell</c>: supplied only by a
+    /// cell-backed class (<c>RedefinesClass.IsCellBacked</c>, <c>RedefinesClass.BackingCellClrName</c>) and
+    /// null for one whose backing is a stored <c>CharacterArea</c>. It is what a
+    /// <see cref="SlotWindow"/> member needs; see <see cref="SlotWindow.CarriedBySlot"/>.</param>
     /// <param name="dynOrdinal">The member's first component ordinal, typed (a <see cref="PositionOffset"/>), in its
     /// scope's cell (<see cref="CellComponents"/>): what a dynamic-length member's slot and a
     /// variable-length group's first component are numbered by. Null when no table level displaces it: the
@@ -366,9 +365,8 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
         // A pointer-class member's VALUE is not in the BYTES, the pointer third: it is the
         // managed slot of the same area at the same byte offset, so its bytes stay reserved (§2023:14.9.3.4 GR3's
         // byte quantity, and every following member's offset, are unaffected) and its value rides
-        // StorageCell.SlotAt. `cell` is null exactly for a REDEFINES class, which cannot hold such a member on
-        // conforming source, see SlotWindow.CarriedBySlot, and its class is Rejected before any place is
-        // built for it. Falling through to the plain byte window would alias the member onto its own reserved
+        // StorageCell.SlotAt. `cell` is null for a class no cell holds, and one with such a member has a cell or
+        // is Rejected before any place is built for it (SlotWindow.CarriedBySlot). Falling through to the plain byte window would alias the member onto its own reserved
         // placeholder characters, silently; this backstop makes that a compile-time internal error instead.
         if (SlotWindow.CarriedBySlot(item))
             return cell is not null
@@ -511,8 +509,7 @@ public closed record CellWindowCoding(AccessPath Cell) : WindowCoding;
 /// <c>CobolPtr.SlotRead</c>/<c>SlotWrite</c>.
 /// <para><paramref name="Cell"/> is the structural path to the class's backing <c>StorageCell</c>: a second path
 /// beside <see cref="RedefViewPlace.Backing"/> because the slots and the byte image are two halves of one storage
-/// area and only the cell holds both. It is available exactly on the three cell-backed surfaces (BASED, EXTERNAL,
-/// ADDRESS OF).</para>
+/// area and only the cell holds both.</para>
 /// <para>GR9 is satisfied by construction, not by a seeding loop: an unwritten slot reads null, so "data items
 /// of class object or class pointer in the allocated storage are initialized to null" holds for every allocation
 /// path that exists or will exist, and the read renders the item's own <c>PicInfo.InitialState</c> as the
@@ -524,7 +521,8 @@ public sealed record SlotWindow(AccessPath Cell) : CellWindowCoding(Cell)
     /// about the population). It is the PICTURE categories the model gives a managed carrier: data-pointer,
     /// program-pointer, function-pointer, object reference and message-tag (USAGE MESSAGE-TAG; the
     /// slot rule DOC-A.1-212).
-    /// <para>A REDEFINES class can never contain such a member on conforming source, which is why
+    /// <para>A class of a REDEFINES clause contains such a member only where a relaxed rule accepts a pointer in a plain group
+    /// (<see cref="DataItem.IsPointerOfPlainGroup"/>), and <c>PtrBindBasedAndAddressablesPass</c> gives that class a cell. Conforming source has none, so
     /// <see cref="RedefViewPlace.For"/> may treat a missing cell as an internal error: §2023:13.18.44.3 SR12 bars the
     /// REDEFINES subject from being "of class object, message-tag, or pointer or a strongly-typed group item",
     /// SR14 bars data-name-2 from the same list plus "an item subordinate to a strongly-typed group item", and

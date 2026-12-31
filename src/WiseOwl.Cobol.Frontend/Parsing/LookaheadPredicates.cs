@@ -134,13 +134,13 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     internal bool callStaticHere() =>
         parser.Words.wordAhead("STATIC") && TokenStream.LA(2) == CobolLexer.STRINGLIT;
 
-    /// <summary>The left edge of FOREVER in <c>PERFORM FOREVER</c>, Micro Focus' and GnuCOBOL's loop: the word where the program declares no item and no procedure of the name.</summary>
+    /// <summary>The left edge of FOREVER in <c>PERFORM FOREVER</c>, Micro Focus' and GnuCOBOL's loop: the word where the program names nothing with it.</summary>
     internal bool foreverHere() =>
-        TokenStream.LA(1) == CobolLexer.FOREVER && !parser.Declared.Contains("FOREVER") && !parser.Declared.NamesAProcedure("FOREVER");
+        TokenStream.LA(1) == CobolLexer.FOREVER && !parser.OwnWords.AreTheProgramsOwn(TokenStream.LT(1));
 
-    /// <summary>The left edge of NOTHING in <c>CALL ... RETURNING NOTHING</c>, GnuCOBOL's spelling of RETURNING OMITTED: the word where the program declares no data item of
-    /// the name.</summary>
-    internal bool returningNothingHere() => parser.Words.wordAhead("NOTHING") && !parser.Declared.Contains("NOTHING");
+    /// <summary>The left edge of NOTHING in <c>CALL ... RETURNING NOTHING</c>, GnuCOBOL's spelling of RETURNING OMITTED: the word where the program names nothing
+    /// with it.</summary>
+    internal bool returningNothingHere() => parser.Words.wordAhead("NOTHING") && !parser.OwnWords.AreTheProgramsOwn(TokenStream.LT(1));
 
     /// <summary><c>INVALID WHEN</c> after a VALUE clause is the content-validation phrase only on a level-88 entry: the predicate on
     /// <c>valueClause</c>'s format-5 tail. ISO §2023:13.18.63.3 SR33: "Formats 3 and 5 may be specified only when the level-number of the

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -28,7 +29,7 @@ public sealed class WarningSuppressionTests
 
     private static (bool Ok, IReadOnlyList<Diagnostic> Errors, IReadOnlyList<Diagnostic> Warnings, IReadOnlyList<Diagnostic> Records) Compile(
         string source, int edition, IReadOnlyList<string>? suppress, InitialReferenceFormat format = TestSourceFormat.Inline) =>
-        EditionHarness.CompileStaged(source, edition, permissive: false, copybooks: null, flagExtensions: false,
+        EditionHarness.CompileStaged(source, EditionInfo.Of(edition), copybooks: null, flagExtensions: false,
             static (_, r) => (r.Success, r.Diagnostics.Errors(), r.Diagnostics.Warnings(), r.Diagnostics), format, suppress);
 
     [Fact]

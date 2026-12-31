@@ -90,6 +90,9 @@ public static class ValidationSchedule
         // when the source carries no >>FLAG directive: the zero-overhead invariant.
         FlagConformancePass.Run(group, FlagState.Build(flagEvents), edition);
 
+        // The operands of more digits than the ARITHMETIC clause keeps, which only a relaxed rule accepts: no walk without one.
+        ArithmeticPrecisionPass.Run(group, edition);
+
         // The expression-formation pass (ISO §2023:8.8.1.2 Table 3 / §2023:8.8.2 Table 4): a third sibling on the same
         // "orthogonal axis ⇒ separate pass" precedent. It is not edition gating (the tables have no introducedIn:
         // an invalid symbol pair is invalid in 1985, 2002, 2014 and 2023 alike) and not directive-state flagging,

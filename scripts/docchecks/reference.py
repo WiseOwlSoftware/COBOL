@@ -51,7 +51,9 @@ DIAGNOSTIC_PAGES = "reference/diagnostics/"
 DIAGNOSTIC_FACTS = "tests/doc-facts/diagnostics"
 CODE = re.compile(r"^[A-Z]+[0-9]{4}$")
 #: The keys an example's info string may state.
-INFO_KEYS = ("edition", "format", "expect")
+INFO_KEYS = ("edition", "format", "option", "expect")
+#: The value of `option=`: the program is compiled with --strict, which makes an error of each code it draws.
+STRICT = "strict"
 #: The line a diagnostics page's Example region carries in place of its two programs when no single source file compiled
 #: with no option can draw the diagnostic (a command-line option, a second compilation unit, a source file's bytes):
 #: `<!-- example: none: the reason -->`.
@@ -227,8 +229,8 @@ def _info(info: list[str]) -> dict[str, str] | None:
     return dict(pairs)
 
 
-def _expected_diagnostics(codes_text: str, own: str | None, severity: dict[str, set[str]]) -> tuple[list[dict], str]:
-    """The diagnostics an `expect=` value names, each with its one severity, or the finding that refuses it."""
+def _expected_diagnostics(codes_text: str, own: str | None, severity: dict[str, set[str]], strict: bool) -> tuple[list[dict], str]:
+    """The diagnostics an `expect=` value names, each with its one severity (an error in a `strict` compile), or the finding that refuses it."""
     codes = codes_text.split(",")
     if any(not CODE.match(c) for c in codes) or len(set(codes)) != len(codes):
         return [], f"expect= lists diagnostic codes as their pages write them, upper case, comma-separated, each once: " \
@@ -236,12 +238,12 @@ def _expected_diagnostics(codes_text: str, own: str | None, severity: dict[str, 
     unknown = [c for c in codes if c not in severity]
     if unknown:
         return [], f"expect= names {', '.join(unknown)}, which no diagnostic of the compiler has ({DIAGNOSTIC_FACTS})"
-    split = [c for c in codes if len(severity[c]) != 1]
+    split = [] if strict else [c for c in codes if len(severity[c]) != 1]
     if split:
         return [], f"the descriptors of {', '.join(split)} disagree on the severity, so the example cannot state one"
     if own is not None and own not in codes:
         return [], f"an example on the page of {own} draws {own}, not only {', '.join(codes)}"
-    return [{"code": c, "severity": next(iter(severity[c]))} for c in codes], ""
+    return [{"code": c, "severity": "error" if strict else next(iter(severity[c]))} for c in codes], ""
 
 
 def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list[dict], list[dict], list[str]]:
@@ -251,7 +253,8 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
     ```text title="Output" block of what it displays follows it (only blank lines between). With
     `expect=CODE[,CODE...]` it draws
     exactly those diagnostics, each at the severity its descriptors state (`severity`, the facts its page is generated
-    from), and no output block follows it. On a diagnostics page every `expect=` names the page's own code, every
+    from), and no output block follows it. `option=strict` beside it compiles it with --strict, for source the compiler accepts
+    with a warning, and each code is an error. On a diagnostics page every `expect=` names the page's own code, every
     example that runs is a corrected form and must compile with no diagnostic at all (`clean`), and a written Example
     region prints at least one of each, or carries the NOT_DRAWABLE line with its reason."""
     found: list[dict] = []
@@ -267,9 +270,10 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
                 continue
             attrs = _info(info[1:])
             where = f"{page}: example {n + 1}"
-            if attrs is None or attrs.get("edition") not in EDITIONS or attrs.get("format") not in FORMATS:
+            if (attrs is None or attrs.get("edition") not in EDITIONS or attrs.get("format") not in FORMATS
+                    or attrs.get("option", STRICT) != STRICT or ("option" in attrs and "expect" not in attrs)):
                 problems.append(f"{where}: its info string must state edition=85|2002|2014|2023 and format=fixed|free, "
-                                f"may state expect=CODE[,CODE...], each once, and nothing else: not {f.group('info')!r}")
+                                f"may state expect=CODE[,CODE...] and with it option=strict, each once, and nothing else: not {f.group('info')!r}")
                 continue
             nxt = fences[i + 1] if i + 1 < len(fences) else None
             between = text[f.end():nxt.start()] if nxt else ""
@@ -277,7 +281,7 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
             example = {"name": f"{page[:-3].replace('/', '_')}_{n}", "page": f"{MANUAL}/{page}",
                        "edition": EDITIONS[attrs["edition"]], "format": attrs["format"], "source": f.group("body")}
             if "expect" in attrs:
-                expected, refusal = _expected_diagnostics(attrs["expect"], own, severity)
+                expected, refusal = _expected_diagnostics(attrs["expect"], own, severity, "option" in attrs)
                 if refusal:
                     problems.append(f"{where}: {refusal}")
                     continue
@@ -285,7 +289,7 @@ def examples(pages: dict[str, str], severity: dict[str, set[str]]) -> tuple[list
                     problems.append(f"{where}: a program that draws a diagnostic has no output block; its corrected form, "
                                     "an example that runs, carries the output")
                     continue
-                diagnosed.append({**example, "diagnostics": expected})
+                diagnosed.append({**example, **({"strict": True} if "option" in attrs else {}), "diagnostics": expected})
                 drawn += 1
             else:
                 if not output_follows:
@@ -473,6 +477,11 @@ def self_test() -> list[str]:
         ("a diagnostic example is read with its codes and their severities",
          [(e["name"], e["edition"], e["diagnostics"]) for e in d_diagnosed],
          [("reference_diagnostics_cobol1639_0", 85, [{"code": "COBOL1639", "severity": "error"}])]),
+        ("a program compiled with --strict draws each code as an error",
+         [(e.get("strict"), e["diagnostics"]) for e in examples({"a.md": drawing.replace("expect=COBOL1639", "option=strict expect=COBOL7609")}, sev)[1]],
+         [(True, [{"code": "COBOL7609", "severity": "error"}])]),
+        ("an option other than strict is a finding", n_problems({"a.md": drawing.replace("expect=", "option=permissive expect=")}), 1),
+        ("a program that runs has no option", n_problems({"a.md": example.replace("format=fixed", "format=fixed option=strict")}), 1),
         ("a page's drawing program and its corrected form have no finding", d_problems, []),
         ("the corrected form on a diagnostics page must compile clean", [e.get("clean") for e in d_found], [True]),
         ("several codes are read in order",

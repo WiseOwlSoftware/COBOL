@@ -10,9 +10,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (GnuCOBOL; <c>ExtensionIds.BritishSpelling</c>: every edition of the standard spells the words one way, §2023:8.9) and the usages no reserved word
 /// names (<see cref="NonstandardExtensionRegister.ContextualUsages"/>). The token becomes the keyword's own token, still spelled as the program spells
 /// it, so every reader reads one word.
-/// <para>No edition reserves such a word, so a program may name something with it, and one word has one meaning in a program: it is the keyword only
-/// where every occurrence of it in the text stands where the keyword can. One occurrence elsewhere (the entry that declares a data item, a
-/// paragraph's header, a program-name) makes every occurrence the program's own word.</para>
+/// <para>No edition reserves such a word, so a program may name something with it: the word is the keyword only where the keyword can stand and the program
+/// names nothing with it (<see cref="ProgramWords"/>).</para>
 /// </summary>
 public static class VendorWordRewriter
 {
@@ -40,10 +39,10 @@ public static class VendorWordRewriter
         && (at.Previous == CobolLexer.IS && at.BeforePrevious == CobolLexer.USAGE || !TakesName(at.Previous));
 
     /// <summary>Retypes the words of <paramref name="tokens"/>, the whole text no parse has read.</summary>
-    public static void Rewrite(CommonTokenStream tokens)
+    internal static void Rewrite(CommonTokenStream tokens, Lazy<ProgramWords> own)
     {
         tokens.Fill();
-        List<(IToken Token, Place At)>? found = null;
+        tokens.Seek(0);
         var words = tokens.GetTokens();
         int division = 0, beforePrevious = 0, previous = CobolLexer.DOT;
         bool select = false, screens = false, dynamicTable = false, allocate = false, afterLevel = false;
@@ -59,20 +58,13 @@ public static class VendorWordRewriter
                 case CobolLexer.SELECT: select = division == CobolLexer.ENVIRONMENT; break;
                 case CobolLexer.DYNAMIC: dynamicTable = division == CobolLexer.DATA && previous == CobolLexer.OCCURS; break;
                 case CobolLexer.ALLOCATE: allocate = division == CobolLexer.PROCEDURE; break;
-                case CobolLexer.IDENTIFIER when Words.ContainsKey(token.Text):
-                    (found ??= []).Add((token, new(division, select, screens, dynamicTable, allocate, beforePrevious, previous, afterLevel, NextType(words, i))));
+                case CobolLexer.IDENTIFIER when Words.TryGetValue(token.Text, out var row)
+                    && row.Fits(new(division, select, screens, dynamicTable, allocate, beforePrevious, previous, afterLevel, NextType(words, i))) && !own.Value.AreTheProgramsOwn(token):
+                    ((IWritableToken)token).Type = row.Word;
                     break;
             }
             afterLevel = token.Type == CobolLexer.INTEGERLIT && previous == CobolLexer.DOT;
             (beforePrevious, previous) = (previous, token.Type);
-        }
-        tokens.Seek(0);
-        if (found is null) return;
-        foreach (var word in found.GroupBy(static f => f.Token.Text, CobolKeywords.Comparer))
-        {
-            var (type, fits) = Words[word.Key];
-            if (word.All(f => fits(f.At)))
-                foreach (var (token, _) in word) ((IWritableToken)token).Type = type;
         }
     }
 

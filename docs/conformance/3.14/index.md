@@ -14,12 +14,13 @@ any other syntax rule or general format is refused with an error.
 - `--permissive`: the form can hide a mistake. It has one meaning too, but the programmer may have meant something else, so without the option it is an
   error.
 
-| Option | A rule with no option | A rule with `--permissive` | An extension (section 3.2) | A construct the edition removed |
-|---|---|---|---|---|
-| none | warning | error | accepted; a warning with `--flag-extensions` | error |
-| `--permissive` | warning | warning | the same | warning |
-| `--compat gnucobol` | warning | warning | the same | warning |
-| `--strict` | error | error | error | error |
+What each option does with a rule of either class, with an extension (section 3.2) and with a construct the edition removed:
+
+- none: a rule with no option is a warning, and one with `--permissive` an error. An extension is accepted, with a warning under `--flag-extensions`. A
+  removed construct is an error.
+- `--permissive`: a rule of either class and a removed construct are warnings. An extension is as without it.
+- `--compat gnucobol`: as `--permissive`.
+- `--strict`: each of them is an error.
 
 `--strict` is refused together with `--permissive` or `--compat`.
 

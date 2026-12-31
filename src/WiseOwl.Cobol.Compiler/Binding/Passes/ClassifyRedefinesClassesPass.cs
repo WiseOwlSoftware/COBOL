@@ -43,7 +43,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // a strongly-typed group. SR14 bars data-name-2 (the direct target as written) likewise, and also an item
         // "subordinate to a strongly-typed group item". Both name the entry-level items only (SR9, by contrast, says
         // "nor any entry subordinate to it"); a nested pointer leaf falls under §2023:13.18.60.3 SR14, which
-        // CheckUsageDeclarations screens at the leaf's own declaration (COBOL1724).
+        // CheckUsageDeclarations screens at the leaf's own declaration (COBOL1724, which a relaxed rule turns into a warning).
         if (Sr12Sr14Violation(item, target, binder.Edition.Edition) is { Violating: var violating, Message: var srv })
         {
             using var atViolating = binder.Edition.At(PositionOf(violating));
@@ -350,7 +350,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
 
     /// <summary>Assign a redefines class its tier: rejected, alias (Tier A) or string-canonical (Tier B). Every numeric
     /// leaf kind's byte form is pinned, so a mixed-USAGE pun is an ordinary byte-window class. Rejected are a leaf with
-    /// no byte window form, and a pointer-class or dynamic-length leaf in a class that has no storage cell.</summary>
+    /// no byte window form, and a dynamic-length leaf, or a pointer-class one other than a pointer of a plain group, in a class that has no storage cell.</summary>
     // A dynamic table's subordinate half is §2023:13.18.44.3 SR17's, screened per written entry through
     // RecordTree.HasVariableLengthSubordinate (§2023:8.5.1.12.1's definition of "variable-length group"); its
     // self half is the `m.IsDynamicTable` test at the COBOL1525 arm in Run.
@@ -367,8 +367,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // category and usage that have no pinned byte image. It is the gate this screen shares with the cell forcer
         // (ForceStringCanonical), so the two surfaces cannot drift apart: a BASED, EXTERNAL or ADDRESS-OF spelling of a
         // record is accepted or refused as its REDEFINES spelling is (ByteWindowResidueDriftTests pins the routing).
-        // A pointer-class leaf passes this gate; its carrier is asked below. A nested pointer declaration that
-        // §2023:13.18.60.3 SR14 forbids is rejected earlier by CheckUsageDeclarations (COBOL1724).
+        // A pointer-class leaf passes this gate; its carrier is asked below.
         // The class's area is named by the construct that shares it: a REDEFINES clause, or the file section's
         // implicit redefinition, which has no REDEFINES to name.
         string where = cls.Members.Any(m => m.RedefinesImplicitly)
@@ -383,22 +382,17 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // The second, different question: the carrier. ByteWindowResidueOf
         // answers "may this leaf ride a shared byte-window area?", and a pointer-class leaf may: its
         // bytes are reserved and its value rides the area's managed slots (Place.SlotWindow). Those slots live on
-        // a StorageCell, which the three cell surfaces have (RedefinesClass.IsCellBacked, set by the one forcer
+        // a StorageCell, which the cell surfaces have (RedefinesClass.IsCellBacked, set by the one forcer
         // ForceStringCanonical) and a REDEFINES class's plain stored character area does not. That is a property
         // of the carrier, not of the leaf, so it is asked here rather than put back into the shared gate,
         // which would let the two surfaces diverge.
-        // Unreachable through a REDEFINES clause on conforming source, by three rules: §2023:13.18.44.3 SR12 ("The REDEFINES clause shall not be specified for a data item
-        // of class object, message-tag, or pointer or a strongly-typed group item"), SR14 "Data-name-2 shall not
-        // be of class object, message-tag, or pointer, a strongly-typed group item, or an item subordinate to a
-        // strongly-typed group item"; and §2023:13.18.60.3 SR14, which admits a pointer USAGE "only for an elementary
-        // data item at level 1 or an elementary data item subordinate to a type declaration that includes the
-        // STRONG phrase". The FILE SECTION's implicit area does not reach it either (a level-1
-        // `USAGE POINTER` record beside another record of the same FD is legal by that third rule and joined by
-        // §2023:13.18.33.4 GR3 with no REDEFINES clause for SR12/SR14 to bar): a
-        // pointer-class record is an out-of-line record (RecordLayout.IsOutOfLineRecord, determination D-FRA) that
-        // LinkImplicitRecordArea never links. The arm stays the loud guard for any path that would alias a
-        // managed slot over a stored character area, never a silent alias of reserved bytes.
-        if (!cls.IsCellBacked && leaves.FirstOrDefault(SlotWindow.CarriedBySlot) is { } managed)
+        // A pointer in a group that is no strongly-typed one, which a relaxed rule accepts (RelaxedRules.PointerInGroup), makes the area one a
+        // cell holds: PtrBindBasedAndAddressablesPass claims it, as it claims an area whose address is taken, so the characters of every
+        // description are the pointer's image and a pointer read from characters that are no address is one the program cannot follow (DOC-A.1-216).
+        // No other pointer-class leaf reaches this line in conforming source: §2023:13.18.44.3 SR12 and SR14 bar it and a strongly-typed group from both
+        // sides of a REDEFINES clause, §2023:13.18.60.3 SR14 (COBOL1724) allows it nowhere else in a group, and a level-1 pointer record of a file is
+        // out of line (RecordLayout.IsOutOfLineRecord, determination D-FRA). The arm is the guard against an alias of the reserved bytes.
+        if (!cls.IsCellBacked && leaves.FirstOrDefault(static leaf => SlotWindow.CarriedBySlot(leaf) && !leaf.IsPointerOfPlainGroup) is { } managed)
         {
             reject = $"'{managed.DisplayName}' is of a pointer class, whose value rides the storage "
                 + "area's managed slots (the implementor-defined D-SLOT representation, DOC-A.1-210 and DOC-A.1-216), and a shared area's stored backing has none "

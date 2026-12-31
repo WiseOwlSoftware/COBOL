@@ -275,7 +275,8 @@ Each generator writes its chapter from the source it names, so a generated regio
 - an example whose info string adds `expect=CODE[,CODE...]` is a program that draws diagnostics: it is extracted to the
   same file (`diagnostic_examples`, each code with the severity of its `tests/doc-facts/diagnostics/<CODE>.json`), and
   `ReferenceExamplesTests` requires its compilation to report exactly those codes at those severities, failing when one
-  is an error and succeeding when all are warnings. On a diagnostics page every `expect=` names the page's own code,
+  is an error and succeeding when all are warnings. `option=strict` beside it compiles the program with `--strict` and makes each code an
+  error, for source the compiler accepts without an option. On a diagnostics page every `expect=` names the page's own code,
   the example that runs is the corrected form and must compile with no diagnostic, and a written Example region prints
   both, or carries `<!-- example: none: reason -->` for a code no single source file can draw (CONTRIBUTING.md,
   "Diagnostics pages").

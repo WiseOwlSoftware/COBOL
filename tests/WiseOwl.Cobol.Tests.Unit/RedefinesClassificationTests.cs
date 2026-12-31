@@ -201,25 +201,16 @@ public sealed class RedefinesClassificationTests
         Assert.Contains("SR14", a.Class.RejectReason);
     }
 
-    /// <summary>A pointer leaf NESTED inside a redefining group is NOT SR12/SR14's letter (those bar the
-    /// entry-level items) — it takes the staged-loud Tier-D arm: Rejected, never a silent zero-width Tier-B
-    /// alias.
-    /// <para>⛔ THE ASSERTION FOLLOWS THE REASON rather than the wording. It is not "no byte-window overlay": a pointer-class leaf DOES ride a
-    /// shared storage area, on that area's MANAGED SLOTS (Place.SlotWindow / StorageCell.SlotAt), which is
-    /// where §2023:14.9.3.4 GR9's null-seeding writes. What a REDEFINES class lacks is the CARRIER — the slots live
-    /// on a StorageCell, which the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) have and a stored string
-    /// backing does not. That is a property of the carrier, not of the leaf, so it is a SECOND question asked
-    /// in ComputeTier rather than a residue in the shared gate RedefinesClassLayout.ByteWindowResidueOf, which
-    /// refuses nothing.</para></summary>
+    /// <summary>A pointer in a redefining group is not what §2023:13.18.44.3 SR12 and SR14 bar (they name the entry-level items): §2023:13.18.60.3 SR14
+    /// refuses the entry (COBOL1724), and where a relaxed rule accepts it the area is one a storage cell holds, which carries the pointer beside
+    /// the characters. A class of the ordinary character area with a pointer in it would alias the pointer's reserved positions.</summary>
     [Fact]
-    public void TierD_NestedPointerLeaf_StagedLoud()
+    public void PointerInAPlainGroup_TheAreaIsACells()
     {
         var d = Bind("01 WS-A PIC X(8).\n01 WS-G REDEFINES WS-A.\n   05 WS-G-X PIC X(3).\n   05 WS-G-P USAGE POINTER.");
         var g = Item(d, "WS-G");
-        Assert.Equal(RedefinesTier.Rejected, g.Class!.Tier);
-        Assert.Contains("managed slots", g.Class.RejectReason);
-        Assert.Contains("D-SLOT representation, DOC-A.1-210 and DOC-A.1-216", g.Class.RejectReason);
-        Assert.DoesNotContain("14.9.3.4 GR9", g.Class.RejectReason);
+        Assert.Equal(RedefinesTier.StringCanonical, g.Class!.Tier);
+        Assert.True(g.Class.IsCellBacked);
     }
 
     [Fact]

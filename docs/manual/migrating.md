@@ -65,7 +65,7 @@ Each place that breaks a rule draws a warning that names the rule and says what 
 | `DISPLAY IX`, `MOVE IX TO N` | The operand is the occurrence number the index holds, a signed integer of nine digits |
 | `OCCURS 5 DEPENDING ON N` | The table has as many elements as the item says, up to the number written |
 | `01 T PIC 9 OCCURS 5.` | The entry describes a table, as an entry of level 02 does |
-| `PIC 9(38)`, an item or literal of 32 to 38 digits, from COBOL-2002 | Every digit is kept and arithmetic is exact |
+| `PIC 9(38)`, an item or literal of 32 to 38 digits, from COBOL-2002 | Every digit is kept and native arithmetic is exact. `ARITHMETIC IS STANDARD-DECIMAL` keeps 34 digits and `STANDARD` 32 (31 where the result is stored without ROUNDED), with the warning COBOL3150, and a function such as SQRT or MEAN gives 34 digits at most |
 | `05 P USAGE POINTER` in a group | The group holds the pointer: a MOVE of the group copies it, and a MOVE of LOW-VALUES to the group makes it NULL |
 | paragraphs before the first section | They are executed in the order written, before the sections, and PERFORM and GO TO reach the paragraphs |
 | `STRING A DELIMITED BY SIZE INTO B(3:4)` | The characters go into that part of the item alone |
@@ -208,7 +208,7 @@ standard form. [Editions](../user-guide/editions/#nonstandard-extensions) lists 
 | `FUNCTION SUBSTITUTE-CASE (A "x" "y")` | `FUNCTION SUBSTITUTE (A ANYCASE "x" "y")` | 2023 |
 | `FUNCTION STORED-CHAR-LENGTH (A)` | `FUNCTION LENGTH (FUNCTION TRIM (A TRAILING))`, which gives 1 for an item that is all spaces | 2014 |
 | `FUNCTION HEX-OF (A)`, `FUNCTION HEX-TO-CHAR (A)` | `FUNCTION CONVERT (A ANY ANUM HEX)`, `FUNCTION CONVERT (A HEX ANUM)` | 2023 |
-| `FUNCTION MODULE-ID` | `FUNCTION MODULE-NAME (CURRENT)` | 2023 |
+| `FUNCTION MODULE-ID` | `FUNCTION MODULE-NAME (CURRENT)`, in a contained program `(NESTED)` | 2023 |
 | `FUNCTION MODULE-DATE`, `FUNCTION MODULE-TIME` | `FUNCTION WHEN-COMPILED (1:8)`, `FUNCTION WHEN-COMPILED (9:6)` | 85 |
 | `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
 | `SIGNED-INT`, `UNSIGNED-INT`, `BINARY-INT` | `BINARY-LONG SIGNED`, `BINARY-LONG UNSIGNED`, `BINARY-LONG` | 2002 |

@@ -771,12 +771,12 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:IV.2.1");
 
     /// <summary>COBOL3147: a form of <see cref="RelaxedRules"/> that the grammar does not read and <c>RelaxedTextReading</c> turns into the standard's.
-    /// A rule the compiler checks after the parse keeps the code of its refusal in the mode, as a warning; these have a code of their own, because
-    /// without the mode the parser says what it expected there.</summary>
+    /// A rule the compiler checks after the parse keeps the code of its refusal as a warning; these have a code of their own, because
+    /// where the rule is enforced the parser says what it expected there.</summary>
     public static readonly DiagnosticDescriptor RelaxedSourceForm = new(
         "COBOL3147", "relaxed-source-form", DiagnosticSeverity.Warning,
-        "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message "
-        + "names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement "
+        "A source form that the standard does not have is accepted because its meaning is clear: the message "
+        + "names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement "
         + "lists the forms (section 3.14).",
         "ISO §2023:4.2.2",
         No1985Rule: No1985Warning);
@@ -1767,6 +1767,13 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor PositionedScreenOperand = new(
         "COBOL9851", "positioned-screen-operand", DiagnosticSeverity.Error,
         "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    /// <summary>COBOL9852: the GIVING item of CALL, a nonstandard extension, for a program that has no RETURNING item.</summary>
+    public static readonly DiagnosticDescriptor CallGivingReceiver = new(
+        "COBOL9852", "call-giving-receiver", DiagnosticSeverity.Error,
+        "The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
 }

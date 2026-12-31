@@ -7804,6 +7804,24 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol3147_1",
+      "page": "docs/manual/reference/diagnostics/cobol3147.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5\n               CONTINUE\n           END-PERFORM\n           DISPLAY N\n           STOP RUN.\n",
+      "expected": "05\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol3150_1",
+      "page": "docs/manual/reference/diagnostics/cobol3150.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LEDGER.\n       OPTIONS.\n           ARITHMETIC IS STANDARD-DECIMAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 TOTAL-IN  PIC 9(31) VALUE 12.\n       01 TOTAL-OUT PIC 9(31).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL-OUT = TOTAL-IN\n           DISPLAY TOTAL-OUT\n           STOP RUN.\n",
+      "expected": "0000000000000000000000000000012\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3317_1",
       "page": "docs/manual/reference/diagnostics/cobol3317.md",
       "edition": 85,
@@ -9826,6 +9844,15 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ATPOS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"ORDER\" AT 0510.\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
       "expected": "DONE\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9852_1",
+      "page": "docs/manual/reference/diagnostics/cobol9852.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASKER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RESULT-TEXT PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"GIVER\" GIVING RESULT-TEXT.\n           DISPLAY RESULT-TEXT.\n           STOP RUN.\n       END PROGRAM ASKER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GIVER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 4 TO RETURN-CODE.\n           EXIT PROGRAM.\n       END PROGRAM GIVER.\n",
+      "expected": "0004\n",
       "clean": true
     },
     {
@@ -22075,6 +22102,36 @@
       ]
     },
     {
+      "name": "reference_diagnostics_cobol3147_0",
+      "page": "docs/manual/reference/diagnostics/cobol3147.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5\n           END-PERFORM\n           DISPLAY N\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3147",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol3150_0",
+      "page": "docs/manual/reference/diagnostics/cobol3150.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LEDGER.\n       OPTIONS.\n           ARITHMETIC IS STANDARD-DECIMAL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 TOTAL-IN  PIC 9(38) VALUE 12.\n       01 TOTAL-OUT PIC 9(38).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL-OUT = TOTAL-IN\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3150",
+          "severity": "warning"
+        },
+        {
+          "code": "COBOL0801",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "name": "reference_diagnostics_cobol3317_0",
       "page": "docs/manual/reference/diagnostics/cobol3317.md",
       "edition": 85,
@@ -25093,6 +25150,19 @@
       "diagnostics": [
         {
           "code": "COBOL9851",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9852_0",
+      "page": "docs/manual/reference/diagnostics/cobol9852.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASKER.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 RESULT-TEXT PIC X(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CALL \"GIVER\" GIVING RESULT-TEXT.\n           DISPLAY RESULT-TEXT.\n           STOP RUN.\n       END PROGRAM ASKER.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GIVER.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 4 TO RETURN-CODE.\n           EXIT PROGRAM.\n       END PROGRAM GIVER.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9852",
           "severity": "error"
         }
       ]

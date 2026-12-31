@@ -166,7 +166,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
+- **D-CALLV** (determination): the vendor spellings in the USING phrase of a CALL that names no program prototype
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

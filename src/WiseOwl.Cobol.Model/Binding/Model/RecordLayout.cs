@@ -220,9 +220,11 @@ internal static class RecordLayout
         => InNationalGroup(group) ? ExactImageWidth(child) : StorageCharacters(child);
 
     /// <summary>One occurrence of <paramref name="item"/> in storage characters: its <see cref="ImageWidth"/>, a national position counted as the
-    /// pair it is stored as.</summary>
+    /// pair it is stored as, and a pointer's as the positions reserved for it (DOC-A.1-210, DOC-A.1-216), which its PICTURE-less description does
+    /// not give.</summary>
     public static long StorageCharacters(DataItem item) =>
-        IsNationalClass(item) ? Product(ExactImageWidth(item), PicInfo.BytesPerPositionOf(Usage.National)) : ExactImageWidth(item);
+        SlotWindow.CarriedBySlot(item) ? DataItemLayout.PointerByteWidth
+        : IsNationalClass(item) ? Product(ExactImageWidth(item), PicInfo.BytesPerPositionOf(Usage.National)) : ExactImageWidth(item);
 
     /// <summary>A national item is an elementary item of usage national or a national group
     /// (§2023:13.18.29.4 GR2b treats the group as an elementary national item).</summary>

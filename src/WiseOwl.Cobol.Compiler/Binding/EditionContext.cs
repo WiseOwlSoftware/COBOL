@@ -121,6 +121,10 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// (<see cref="Frontend.Pipeline.FrontendResult.Sources"/>).</summary>
     public IReadOnlyList<Frontend.Pipeline.SourcePart> Sources { get; init; } = [];
 
+    /// <summary>The source file whose text, with the library text its COPY statements bring in, holds the resultant line <paramref name="resultantLine"/>:
+    /// never a copybook, unlike the file of <see cref="OriginOf"/>.</summary>
+    public string SourceAt(int resultantLine) => Sources.LastOrDefault(s => s.FirstLine <= resultantLine)?.Path ?? SourceFile;
+
     /// <summary>Whether a REPOSITORY specifier finds a definition of a later source of <see cref="Sources"/>, as one of the external repository: only a
     /// compilation that updates the repository has it there (§2023:8.4.6.7). The option as given, unlike <see cref="RepositoryUpdate"/>: a
     /// compilation that only checks answers as the one that writes.</summary>
@@ -881,11 +885,11 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
             Error(DiagnosticArms.DigitCapacityUnder1.DigitPositionsNumberDigitPositionsNumeric, what, digits);
             return true;
         }
-        if (Edition.DigitCapacityExcess(digits) is not { } excess) return false;
+        if (Edition.DigitCapacityFinding(digits) is not { } excess) return false;
         if (excess == DiagnosticCatalog.DigitCapacityOver31)
-            return !Relaxed(Edition.DigitCapacityRelaxation(digits), DiagnosticArms.DigitCapacityOver31.DigitPositions.For(excess).With(what, digits));
+            Relaxed(Edition.DigitCapacityRelaxation(digits), DiagnosticArms.DigitCapacityOver31.DigitPositions.For(excess).With(what, digits));
         else
             Error(DiagnosticArms.DigitCapacityOver31.DigitPositionsCobol85LimitsFixed.For(excess), what, digits, DialectLevel);
-        return true;
+        return !Edition.AcceptsDigits(digits);
     }
 }

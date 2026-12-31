@@ -78,7 +78,8 @@
       "COBOL2633",
       "COBOL2993",
       "COBOL5506"
-     ]
+     ],
+     "stdout": "N IS 004\n"
     }
    ]
   },
@@ -325,6 +326,22 @@
    ]
   },
   {
+   "section": "user-guide/editions.md#source-outside-the-standard",
+   "files": [],
+   "programs": [
+    {
+     "file": "total7.cob",
+     "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TOTAL7.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 9 VALUE 7.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY\"Total: \" N\n           STOP RUN.\n",
+     "edition": 2023,
+     "format": "fixed",
+     "expect": [
+      "COBOL2633"
+     ],
+     "stdout": "Total: 7\n"
+    }
+   ]
+  },
+  {
    "section": "user-guide/editions.md#a-paragraph-whose-clause-order-changed",
    "files": [],
    "programs": [
@@ -336,7 +353,7 @@
      "expect": [
       "COBOL2987"
      ],
-     "messages": "  names.cob(7,12): error COBOL2987: SPECIAL-NAMES paragraph: 'CURRENCY SIGN IS \"<\"' is written after 'SWITCH-1 IS PRICES-ON', but ISO §2023:12.3.7.2's general format prints it before — ...\n"
+     "messages": "  names.cob(7,12): warning COBOL2987: SPECIAL-NAMES paragraph: 'CURRENCY SIGN IS \"<\"' is written after 'SWITCH-1 IS PRICES-ON', but ISO §2023:12.3.7.2's general format prints it before — ...\n"
     }
    ]
   },

@@ -44,6 +44,14 @@ internal static partial class NumericLanes
         return NumericLane.Scaled;
     }
 
+    /// <summary>The lane an Int128 operand has beside <paramref name="partner"/>: the wide form when its digit bound <paramref name="digits"/>
+    /// (<see cref="DigitBound(ExactFacts)"/>, zero for none stated) is past the SDIDI's 34 and the partner is an SDIDI or an approximation, because the SDIDI
+    /// would round it. <see cref="Combine"/> then keeps the operation exact, so no digit of the operand is lost to a function's value beside it
+    /// (DOC-A.1-82).</summary>
+    internal static NumericLane Beside(NumericLane partner, NumericLane lane, int digits) =>
+        lane == NumericLane.Scaled && Lifted(partner) == NumericLane.Sdidi && (digits > 0 ? digits : PicInfo.CarrierDigitBound) > ArithmeticModes.SdidiDigits
+            ? NumericLane.Wide : lane;
+
     /// <summary>The lane of one addition or subtraction of an ADD or SUBTRACT statement under native arithmetic
     /// (<c>NumericRenderer.SumCore</c>), which is not <see cref="Combine"/>, the operation of an arithmetic expression: §2023:14.9.2.4 GR4 and
     /// §2023:14.9.44.4 GR4 require "enough places … so as not to lose any significant digits" unless an operand has a usage they list.

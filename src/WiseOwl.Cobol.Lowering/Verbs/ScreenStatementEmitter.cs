@@ -195,14 +195,15 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
     private IEnumerable<EmitStmt> Place(Local screen, ScreenPlacing placing)
     {
         var b = Tree.Builder;
-        EmitExpr Value(BoundOperand? operand) =>
-            operand is null ? b.Constant(Long, PositionedScreen.Unwritten) : NumericRenderer.HostInt64Node(num.AsNum(operand, ReceiverContext.None));
+        EmitExpr Value(BoundOperand operand) => NumericRenderer.HostInt64Node(num.AsNum(operand, ReceiverContext.None));
         if (placing.Cell is not null)
             yield return b.Do(b.Call(RuntimeRefs.PositionedScreen.AtCell, b.Load(b.LocalAt(screen)), Value(placing.Cell), b.Constant(Int, placing.CellColumns)));
-        else if (placing.Line is not null || placing.Column is not null)
-            yield return b.Do(b.Call(RuntimeRefs.PositionedScreen.At, b.Load(b.LocalAt(screen)), Value(placing.Line), Value(placing.Column)));
-        if (placing.Foreground is not null || placing.Background is not null)
-            yield return b.Do(b.Call(RuntimeRefs.PositionedScreen.Colors, b.Load(b.LocalAt(screen)), Value(placing.Foreground), Value(placing.Background)));
+        foreach (var (method, written) in new[]
+        {
+            (RuntimeRefs.PositionedScreen.AtLine, placing.Line), (RuntimeRefs.PositionedScreen.AtColumn, placing.Column),
+            (RuntimeRefs.PositionedScreen.Foreground, placing.Foreground), (RuntimeRefs.PositionedScreen.Background, placing.Background),
+        })
+            if (written is not null) yield return b.Do(b.Call(method, b.Load(b.LocalAt(screen)), Value(written)));
     }
 
     /// <summary>SET screen-name ATTRIBUTE (§2023:14.9.39.4 GR11): one call for each attribute phrase, in the order written.</summary>

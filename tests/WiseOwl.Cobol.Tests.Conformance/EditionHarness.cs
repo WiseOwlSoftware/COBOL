@@ -33,7 +33,7 @@ public static class EditionHarness
         string source, int edition, bool permissive = false, IReadOnlyDictionary<string, string>? copybooks = null,
         bool flagExtensions = false, InitialReferenceFormat format = TestSourceFormat.Inline,
         IReadOnlyList<string>? suppress = null, bool conformanceChecking = true) =>
-        CompileStaged(source, edition, permissive, copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress,
+        CompileStaged(source, EditionInfo.Of(edition, permissive), copybooks, flagExtensions, static (_, r) => Outcome(r), format, suppress,
             conformanceChecking);
 
     /// <summary>
@@ -43,7 +43,7 @@ public static class EditionHarness
     /// is removed — so a caller that needs more than the verdict (the architecture review's oracle reads the emitted
     /// <c>.g.cs</c>) observes the very compile the tests assert on, not a re-implementation of it.
     /// </summary>
-    internal static T CompileStaged<T>(string source, int edition, bool permissive,
+    internal static T CompileStaged<T>(string source, EditionInfo edition,
         IReadOnlyDictionary<string, string>? copybooks, bool flagExtensions,
         Func<string, CompilerDriver.Result, T> observe, InitialReferenceFormat format = TestSourceFormat.Inline,
         IReadOnlyList<string>? suppress = null, bool conformanceChecking = true)
@@ -55,7 +55,7 @@ public static class EditionHarness
             src = CompiledProgramCache.StageSource(src, source,   // copybooks staged WITH it
                 copybooks?.ToDictionary(c => c.Key, c => Encoding.UTF8.GetBytes(c.Value), StringComparer.Ordinal));
             var r = CompiledProgramCache.Compile(new CompilerDriver.Options(
-                src, EditionInfo.Of(edition, permissive), Path.Combine(dir, "prog.dll"),
+                src, edition, Path.Combine(dir, "prog.dll"),
                 CopyPaths: copybooks is null ? null : [Path.GetDirectoryName(src)!], SourceFormat: format,
                 FlagExtensions: flagExtensions, Suppress: suppress, ConformanceChecking: conformanceChecking));
             return observe(dir, r);

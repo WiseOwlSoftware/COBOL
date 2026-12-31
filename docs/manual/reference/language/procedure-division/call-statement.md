@@ -178,7 +178,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
-- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
+- **D-CALLV** (determination): the vendor spellings in the USING phrase of a CALL that names no program prototype
 - **D-DYNREF** (determination): which references create an element of a dynamic-capacity table: the receiving ones, and an operand that is also sending is read first
 - **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE
 - **D-FUNCTION-ADDRESS-POSITION** (determination): ADDRESS OF FUNCTION is an identifier, written wherever an operand of class pointer is
@@ -224,7 +224,8 @@ The conformance statement records these entries for this entry's rules:
 (return-code). `USING BY CONTENT LENGTH OF X` passes the size of X in bytes as a four-byte binary integer (length-of).
 
 **Extensions of Micro Focus and GnuCOBOL**, accepted at every edition: `CALL STATIC "P"` is `CALL "P"` (call-static). `GIVING X` is `RETURNING X`, and when the called
-program has no RETURNING item, a numeric X gets the value the program left in its `RETURN-CODE` (call-giving). `RETURNING OMITTED` and `RETURNING NOTHING` drop
+program has no RETURNING item, a numeric or numeric-edited X gets the value the program left in its `RETURN-CODE` (call-giving). An X of another class can hold no number: the
+compiler refuses it when the program called is in the same source text (COBOL9852); otherwise X keeps its value, and the value is in the caller's `RETURN-CODE`. `RETURNING OMITTED` and `RETURNING NOTHING` drop
 that value and leave the caller's `RETURN-CODE` as it was (call-returning-omitted).
 <!-- /hand:specifics -->
 

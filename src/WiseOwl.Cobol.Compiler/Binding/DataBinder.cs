@@ -533,8 +533,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         ScreenIndexNameUniqueness();
     }
 
-    /// <summary>The special register TALLY (the nonstandard extension <c>ExtensionIds.Tally</c>), when this outermost program or one it contains refers to it and none
-    /// declares the word (<see cref="TallyWords"/>). The vendors describe it as the record <c>01 TALLY GLOBAL PICTURE 9(5) USAGE BINARY VALUE ZERO</c>, so it is that
+    /// <summary>The special register TALLY (the nonstandard extension <c>ExtensionIds.Tally</c>), when this outermost program or one it contains refers to it
+    /// (<see cref="TallyWords"/>). The vendors describe it as the record <c>01 TALLY GLOBAL PICTURE 9(5) USAGE BINARY VALUE ZERO</c>, so it is that
     /// record of the working-storage section, and every statement and every contained program takes it as it takes a record the program wrote.</summary>
     private void BindTallyRegister(Core.ProgramUnitContext program)
     {

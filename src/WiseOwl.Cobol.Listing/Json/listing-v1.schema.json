@@ -639,16 +639,17 @@
             ],
             "properties": {
               "kind": {
-                "description": "Archaic, obsolete, removed or extension. Archaic: The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no schedule for its removal. Obsolete: The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
+                "description": "Archaic, obsolete, removed, extension or relaxed. Archaic: The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no schedule for its removal. Obsolete: The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions, and an error under --strict (COBOL2894). Relaxed: The program breaks a rule of the edition compiled to that the compiler need not enforce: a warning that says what the program does, or an error (section 3.14 of the conformance statement).",
                 "enum": [
                   "Archaic",
                   "Obsolete",
                   "Removed",
-                  "Extension"
+                  "Extension",
+                  "Relaxed"
                 ]
               },
               "construct": {
-                "description": "The identifier of the construct in the compiler's register of constructs or of nonstandard extensions (exit-program-archaic-2023, usage-comp-3).",
+                "description": "The identifier of the construct in the compiler's register of constructs, of nonstandard extensions or of relaxed rules (exit-program-archaic-2023, usage-comp-3, empty-perform).",
                 "type": "string"
               },
               "description": {
@@ -656,7 +657,7 @@
                 "type": "string"
               },
               "edition": {
-                "description": "The edition, as --std spells its year (85, 2002, 2014, 2023), that made the construct obsolete or removed it; for an extension, the edition compiled to, whose standard does not define it.",
+                "description": "The edition, as --std spells its year (85, 2002, 2014, 2023), that made the construct obsolete or removed it; for an extension and a relaxed rule, the edition compiled to, whose standard does not define it or has the rule.",
                 "type": "integer"
               }
             },
@@ -689,12 +690,13 @@
             "type": "integer"
           },
           "kind": {
-            "description": "Archaic, obsolete, removed or extension. Archaic: The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no schedule for its removal. Obsolete: The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions (COBOL2894).",
+            "description": "Archaic, obsolete, removed, extension or relaxed. Archaic: The construct is archaic in the edition compiled to: still conforming, flagged by a warning (COBOL0903), with no schedule for its removal. Obsolete: The construct is obsolete in the edition compiled to: still conforming, flagged by a warning (COBOL0903). Removed: The edition compiled to removed the construct: an error, or under --permissive a warning that keeps the meaning the construct had before (COBOL0902, or the code its construct pins). Extension: The construct is a nonstandard extension the compiler accepts, flagged under --flag-extensions, and an error under --strict (COBOL2894). Relaxed: The program breaks a rule of the edition compiled to that the compiler need not enforce: a warning that says what the program does, or an error (section 3.14 of the conformance statement).",
             "enum": [
               "Archaic",
               "Obsolete",
               "Removed",
-              "Extension"
+              "Extension",
+              "Relaxed"
             ]
           },
           "construct": {
