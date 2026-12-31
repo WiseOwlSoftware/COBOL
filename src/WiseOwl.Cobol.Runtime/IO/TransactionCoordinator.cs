@@ -191,7 +191,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     }
 
     /// <summary>The holders of this run unit's open transactions (one per physical file) in the order of the run unit's
-    /// open stores (files are committed one at a time in that order): the
+    /// open stores: the
     /// place <see cref="StoreTable"/> stamped on each file's store (<see cref="KeyedStore.OpenOrder"/>), whoever holds the
     /// transaction now, so a state a CLOSE kept and the registry retired (<see cref="_retired"/>: its connector displaced, or
     /// associated with another file and perhaps holding a later file's transaction open) keeps the place of its file. Neither
@@ -434,18 +434,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         string? failed = null;
         if (files.Count > 0)
         {
-            var commit = new RunUnitCommit(Medium, [.. files.Select(f => f.Part)]);
-            var progress = commit.Run();
-            failed = commit.Failed is { } part ? files.Find(f => ReferenceEquals(f.Part, part))!.Name : null;
-            foreach (var file in files)
-                if (file.Part is StoreCommitPart { MustBeRolledBack: true }) _rollbackOwed.Add(file.Identity);
-            Conclude(commit);
-            if (progress is CommitProgress.Refused or CommitProgress.Unknown) return Refuse(failed!);
-            foreach (var part2 in commit.Parts)
-            {
-                if (part2.IsLeftAlone) LostRecords.ReportLeftAlone(part2.HostPath);
-                else if (!part2.IsFinished) LostRecords.ReportOwed(part2.HostPath);
-            }
+            failed = CommitTogether(files, out isDecided);
+            if (!isDecided) return Refuse(failed!);
         }
         ReleaseCommitLocks();
         foreach (var (name, c) in registry.Connectors)
@@ -458,6 +448,26 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <inheritdoc cref="Commit(out bool)"/>
     public string? Commit() => Commit(out _);
+
+    /// <summary>Commit the changes to <paramref name="files"/> with one decision (<see cref="RunUnitCommit"/>): which files a decision reaches is the caller's to say, here and nowhere else.
+    /// Returns the name of the first that is refused or has its changes not yet, or null.</summary>
+    private string? CommitTogether(IReadOnlyList<ChangedFile> files, out bool isDecided)
+    {
+        var commit = new RunUnitCommit(Medium, [.. files.Select(f => f.Part)]);
+        var progress = commit.Run();
+        string? failed = commit.Failed is { } first ? files.First(f => ReferenceEquals(f.Part, first)).Name : null;
+        foreach (var file in files)
+            if (file.Part is StoreCommitPart { MustBeRolledBack: true }) _rollbackOwed.Add(file.Identity);
+        Conclude(commit);
+        isDecided = progress is CommitProgress.Owed or CommitProgress.Committed;
+        if (!isDecided) return failed;
+        foreach (var part in commit.Parts)
+        {
+            if (part.IsLeftAlone) LostRecords.ReportLeftAlone(part.HostPath);
+            else if (!part.IsFinished) LostRecords.ReportOwed(part.HostPath);
+        }
+        return failed;
+    }
 
     // ── ROLLBACK ──────────────────────────────────────────────────────────────────────────────────────────────────
 

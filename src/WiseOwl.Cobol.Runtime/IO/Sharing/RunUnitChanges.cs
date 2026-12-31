@@ -59,6 +59,33 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         return _files[full] = new(log, full, nextOrder());
     }
 
+    /// <summary>Create the physical file at <paramref name="hostPath"/> with <paramref name="create"/>, which refuses a file that is there. The log says so before there is a file: a run unit
+    /// that is killed at any moment leaves no file that nothing accounts for, and a log that the host refuses leaves none either (§2023:14.9.27.4 GR25). The identity follows with the next
+    /// unit that is sent; without it, an empty file at the path that nobody has open is the one.</summary>
+    internal FileStream Create(string hostPath, LoggedOrganization organization, Func<FileStream> create)
+    {
+        bool isNew = Of(hostPath) is null;
+        var changes = Begin(hostPath, organization, identity: null);
+        try
+        {
+            if (isNew)
+            {
+                changes.Log.Created(null);
+                changes.Log.Send();
+            }
+            var file = create();
+            changes.Log.Created(HostFile.IdentityOf(file.SafeFileHandle));
+            // What the transaction had to do to a file that is not there any more is not to be done to this one.
+            if (!isNew) changes.Log.Replaced(new(organization, ContentSignature.Of(file), NewContentName: null));
+            return file;
+        }
+        catch when (isNew)
+        {
+            End(changes, isInUse: false);
+            throw;
+        }
+    }
+
     /// <summary>The changes to one file are over and its log says so (<see cref="TransactionLog.Finish"/>). The log is kept while <paramref name="isInUse"/>, for the next transaction, and
     /// removed otherwise.</summary>
     internal void End(FileChanges changes, bool isInUse)

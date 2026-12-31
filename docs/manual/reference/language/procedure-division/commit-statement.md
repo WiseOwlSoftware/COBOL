@@ -65,8 +65,8 @@ The conformance statement records these entries for this entry's rules:
 - **Which files** (A.4.3): every organization that APPLY COMMIT admits: sequential, line sequential, relative, indexed and
   the print stream.
 - **A refused COMMIT:** when the storage medium refuses it, the fatal EC-I-O-PERMANENT-ERROR exception condition exists
-  for the refused file, and its FILE STATUS item holds 30. Files are committed one at a time, so files committed before
-  the refused one stay committed.
+  for the refused file, and its FILE STATUS item holds 30. A COMMIT of several files changes all of them or none, also
+  when the program or the computer stops inside it.
 - **File sharing** (DOC-A.1-75): a CLOSE under commit control keeps the file lock until the COMMIT or ROLLBACK.
 <!-- /hand:specifics -->
 

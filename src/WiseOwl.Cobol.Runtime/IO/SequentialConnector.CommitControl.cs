@@ -118,9 +118,13 @@ internal sealed partial class SequentialConnector
     /// (<see cref="HostFile.IsAlreadyExists"/>).</summary>
     private FileStream TakeHeld(FileMode mode, FileAccess access, FileShare share)
     {
-        _held = Medium.OpenConnectorStream(HostPath, mode, access, share, FileOptions.None);
+        _held = mode is FileMode.CreateNew
+            ? RunUnitChanges.Create(HostPath, LoggedOrganization.Plain, Open)
+            : Open();
         _heldShare = share;
         return _held;
+
+        FileStream Open() => Medium.OpenConnectorStream(HostPath, mode, access, share, FileOptions.None);
     }
 
     // ── The view ──
@@ -138,27 +142,21 @@ internal sealed partial class SequentialConnector
 
     /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
     /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,
-    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, which replaces what the file holds when the COMMIT comes. A file that the transaction removes is
+    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT of a file found present, which replaces what the file holds when the COMMIT comes, and refuses the same. A file that the transaction removes is
     /// there until then, so a creation replaces it too.</summary>
     private FileViewStream HeldWriteView(ref FileMode mode)
     {
         bool isRemoved = Changes is { Changes.Removed: not null };
-        var held = HeldStream(mode switch
-        {
-            FileMode.CreateNew when !isRemoved => FileMode.CreateNew,
-            FileMode.Create when !isRemoved => FileMode.OpenOrCreate,
-            _ => FileMode.Open,
-        });
+        var held = HeldStream(mode is FileMode.CreateNew && !isRemoved ? FileMode.CreateNew : FileMode.Open);
         if (isRemoved) mode = FileMode.Create;
         return ViewOf(held);
     }
 
-    /// <summary>Tell the transaction what the OPEN in <paramref name="mode"/> does to the file: it created it, or it replaces its content.</summary>
-    private static void NoteCreation(FileViewStream view, FileMode mode)
+    /// <summary>Tell the transaction that the OPEN in <paramref name="mode"/> replaces what the file holds. That an OPEN creates the file it has been told before
+    /// (<see cref="RunUnitChanges.Create"/>).</summary>
+    private static void NoteReplacement(FileViewStream view, FileMode mode)
     {
-        if (!view.CanSeek) return;
-        if (mode is FileMode.CreateNew) view.NoteCreated();
-        else if (mode is FileMode.Create) view.NoteReplaced();
+        if (view.CanSeek && mode is FileMode.Create) view.NoteReplaced();
     }
 
     /// <summary>Count through the covered connector's view (over its own handle, which refuses another handle under a share mode that admits no

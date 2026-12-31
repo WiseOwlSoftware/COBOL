@@ -113,12 +113,12 @@ public sealed class RunUnitProtocolKeyedTests : CommitRollbackRuntimeHarness
 [Trait("Host", "ReFS")]
 public sealed class RunUnitProtocolSequentialTests : SequentialCommitControlHarness
 {
-    private static FileRegistry Open(string f, string form, FileOpenMode mode)
+    private static FileRegistry Open(string f, string form, FileOpenMode mode, bool covered = true)
     {
         var reg = new FileRegistry();
         reg.Registration.Register("F", f, recordWidth: 4, lineSequential: form == "line", optional: false, varyMin: form == "varying" ? 2 : -1, varyMax: form == "varying" ? 4 : -1);
         reg.Sharing.RegisterSharing("F", FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
-        reg.Transactions.RegisterCommitControl("F");
+        if (covered) reg.Transactions.RegisterCommitControl("F");
         reg.OpenStatic("F", mode);
         Assert.Equal("00", reg.Status("F"));
         return reg;
@@ -130,8 +130,8 @@ public sealed class RunUnitProtocolSequentialTests : SequentialCommitControlHarn
     private static string Rewrite(FileRegistry reg, string record) =>
         reg.RewriteShared("F", TransferRecord.Undivided(record), -1, FileRecordLock.None, FileRetryKind.None, 0);
 
-    /// <summary>The second record rewritten after a COMMIT is refused with '51' to a forward and to a backward READ of another run unit, passed over by ADVANCING ON LOCK and delivered by
-    /// IGNORING LOCK, and after the ROLLBACK every READ finds what was there before.</summary>
+    /// <summary>The second record rewritten after a COMMIT is refused with '51' to a forward and to a backward READ of another run unit, passed over by ADVANCING ON LOCK; IGNORING LOCK
+    /// delivers what the last COMMIT left, and after the ROLLBACK every READ finds what was there before.</summary>
     [Theory]
     [InlineData("fixed")]
     [InlineData("varying")]
@@ -163,9 +163,12 @@ public sealed class RunUnitProtocolSequentialTests : SequentialCommitControlHarn
             for (int i = 1; i < target; i++) Assert.Equal("00", Read(b, out _));
             Assert.Equal("51", Read(b, out _));
             Assert.Equal("51", Read(b, out _));                             // the file position indicator is unchanged (§2023:14.9.30.4 GR10)
-            Assert.Equal("00", Read(b, out var ignored, ignoring: true));
-            Assert.Equal("zzzz", ignored);
-            Assert.Equal("00", Read(b, out var last));
+            var peek = Open(f, form, FileOpenMode.Input, covered: false);   // §2023:14.9.30.3 SR5: no IGNORING LOCK under an APPLY COMMIT clause
+            string ignored = "";
+            for (int i = 1; i <= target; i++) Assert.Equal("00", Read(peek, out ignored, ignoring: true));
+            Assert.Equal($"r{target}xx", ignored);                          // the file has the change when the COMMIT comes (§2023:9.1.18.3)
+            peek.CloseAll();
+            Assert.Equal("00", Read(b, out var last, advancing: true));
             Assert.Equal($"r{target + 1}xx", last);
             Assert.Null(b.Transactions.Commit());
             bool backward = form != "line";                                 // §2023:14.9.30.3 SR7: a line sequential file has no PREVIOUS

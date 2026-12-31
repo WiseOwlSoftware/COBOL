@@ -973,12 +973,10 @@ public sealed partial class TransactionFaultMatrixTests
         }
     }
 
-    /// <summary>2.2.1.10's per-file COMMIT (kb/Work PB3454, the owner's "Per file"): one run unit's COMMIT over two
-    /// physical files, refused at the second file's slot write, answers '30' on THAT file; the first is committed — it
-    /// survives a power loss — and the second is at the previous COMMIT once item 8's unconditional ROLLBACK has run.</summary>
+    /// <summary>One run unit's COMMIT over two physical files, refused at the second page that makes a preparation current, answers '30' and commits neither (kb/Work PB3454): after the ROLLBACK both are at the previous COMMIT, a power loss included.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_commit_over_two_files_refused_at_the_second_leaves_the_first_committed(FileOrg org)
+    public void A_commit_over_two_files_refused_at_the_second_commits_neither(FileOrg org)
     {
         using var f = new World("two-files-f", org).Seeded();
         using var g = new World("two-files-g", org).Seeded();
@@ -986,19 +984,16 @@ public sealed partial class TransactionFaultMatrixTests
         g.Open("A", commit: true, name: "G", into: a);
         Change(a);
         Assert.Equal("00", a.Rewrite(2, "G002", "G"));
-        // F is committed first (the order of the run unit's open stores), so the COMMIT's second slot write is G's.
         int slots = 0;
-        a.Refuse = (_, op) => op is "W0" or "W1" && ++slots == 2 ? Refusal : null;
-        Assert.Equal("G", a.Reg.Transactions.Commit());
+        a.Refuse = (_, op) => op is "W0" or "W1" && Interlocked.Increment(ref slots) == 2 ? Refusal : null;   // the two are prepared side by side: either may be the second
+        string? refused = a.Reg.Transactions.Commit();
         a.Refuse = null;
-        Assert.Equal("30", a.Reg.Status("G"));
-        Assert.Equal(0ul, a.Transaction("F"));
-        Assert.NotEqual(0ul, a.Transaction("G"));
+        Assert.True(refused is "F" or "G", refused);
+        Assert.Equal("30", a.Reg.Status(refused));
         Assert.Null(a.Reg.Transactions.Rollback());
-        AssertReopened(g, Seed());   // G's connector replays its '30' until its CLOSE (DOC-A.1-105)
         f.PowerLoss();
         g.PowerLoss();
-        AssertReopened(f, Committed());
+        AssertReopened(f, Seed());
         AssertReopened(g, Seed());
     }
 }

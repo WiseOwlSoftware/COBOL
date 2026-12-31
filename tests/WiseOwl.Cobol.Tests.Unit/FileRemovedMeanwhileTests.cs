@@ -83,9 +83,13 @@ public sealed class FileRemovedMeanwhileTests
             var log = new ColumnRequestLog();
             log.Before = at => { if (at == 0) File.Delete(f); };
             using var scope = log.Install();
-            var reg = new FileRegistry();
+            // The transaction holds a keyed file that it gives new content by itself, with no column: its log begins at the point in question.
+            bool hasNoColumn = covered && mode is FileOpenMode.Output && org is not FileOrg.Sequential;
+            var medium = new FaultHostMedium { BeforeOperation = op => { if (hasNoColumn && op.Contains(" log-", StringComparison.Ordinal)) { hasNoColumn = false; File.Delete(f); } } };
+            var reg = new FileRegistry { Medium = medium };
             Declare(reg, f, org, covered, optional);
             reg.OpenStatic("F", mode);
+            Assert.False(hasNoColumn);
             string status = reg.Status("F");
             bool creates = mode is FileOpenMode.Output || optional && mode is FileOpenMode.IO or FileOpenMode.Extend;
             string expected = mode switch
