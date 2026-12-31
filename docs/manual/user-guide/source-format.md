@@ -23,7 +23,7 @@ A compilation group is written in fixed form or free form. The default is fixed 
 |---|---|
 | `fixed` | fixed form (the default) |
 | `free` | free form |
-| `auto` | the compiler detects fixed or free form from the layout of the text |
+| `auto` | the compiler detects fixed or free form from the lines of the text |
 
 A free-form program compiled in fixed form fails on its first lines, because the first letters of the program fall in
 the indicator area:
@@ -35,6 +35,25 @@ the indicator area:
 `--source-format free` (or `auto`) compiles it. `--source-format auto` is an implementor choice (Annex A.1 item 158)
 and a nonstandard extension (conformance statement section 3.2); state the format with `--source-format` or with the
 directive to stay within the standard.
+
+### How `auto` chooses
+
+`auto` counts the lines that only one of the two formats can read:
+
+| Only fixed form can read | Only free form can read |
+|---|---|
+| a sequence number in columns 1 to 6 | a character in column 7 that is no indicator, as when program text starts in columns 1 to 6 |
+| a `*` or `/` comment line with the indicator in column 7 | |
+| card tags in columns 73 to 80, on two lines or more | |
+
+The format with more such lines wins, and fixed form wins a tie. A statement that runs past column 72 does not count
+against them, because fixed form allows such text and ignores it. It decides only when no line is of either kind: `auto`
+then chooses free form, which keeps the statement whole. A text with none of these reads alike in both and is fixed form.
+Each copybook is judged by its own lines, so a fixed-form program may copy a free-form copybook; a copybook that reads
+alike in both formats takes the format of its `COPY` statement.
+
+No detection is certain. When a source compiled with `auto` is refused, the warning COBOL9850 names the format that was
+chosen, the lines it rests on, and the option that states the other one.
 
 ### The SOURCE FORMAT directive
 

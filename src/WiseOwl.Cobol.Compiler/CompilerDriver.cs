@@ -533,8 +533,18 @@ public static class CompilerDriver
         // the source: the one list every return below carries as Result.Diagnostics.
         Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) =>
             DiagnosticOrder.BySource([.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []]);
+        // Under --source-format auto a refused source says which format it was read in and why: a wrong choice shows as
+        // errors that have nothing to do with the program.
+        void NoteDetectedFormat()
+        {
+            foreach (string source in options.SourcePaths())
+                if (parsed.Listed.ReferenceFormats.TryGetValue(source, out var map) && map.Detection is { } detection)
+                    diagnostics.ReportWarning(WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.SourceFormatDetected.Code, detection.Account(),
+                        new SourceLocation(source, 0, detection.FirstDissentingLine, 0), Frontend.Common.TextSpan.Empty);
+        }
         if (tree is null || diagnostics.HasErrors)
         {
+            NoteDetectedFormat();
             if ((tree ?? parsed.RecoveredTree) is { } refused) Validation.FaultedSourceScreens.Run(refused, edition, diagnostics.Diagnostics);
             // The directive stage's verdict and the screens' reports are found after the parse, and at one position each stands before
             // the parse error it can explain.
@@ -574,8 +584,11 @@ public static class CompilerDriver
         foreach (string assembly in repositoryFiles) files.Reads("the assembly of the external repository", assembly);
         if (OutputsRefused(diagnostics.CompileOutput) is { } overARepositoryAssembly) return overARepositoryAssembly;   // a refused source has a listing and a report too
         if (edition.HasErrors)
+        {
+            NoteDetectedFormat();
             return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
+        }
 
         // A main program that --main names and the sources do not define is a fault of the command line.
         if (options.MainProgram is { } main && bound.MainUnit is null)

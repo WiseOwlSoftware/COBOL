@@ -24,21 +24,21 @@ public sealed class LibraryTextReferenceFormatTests
     public void StatedFormat_IsHandedOnFromTheLineAfterTheDirective()
     {
         var map = MapOf("       >>SOURCE FORMAT FIXED\n       COPY A.\n       >>SOURCE FORMAT FREE\nCOPY B.\n");
-        Assert.True(map.LibraryTextDefaultAt(2));
-        Assert.False(map.LibraryTextDefaultAt(4));
+        Assert.Equal((true, false), map.LibraryTextFormatAt(2));
+        Assert.Equal((false, false), map.LibraryTextFormatAt(4));
     }
 
-    [Fact] // A DETECTED fixed text hands fixed on; a text detected free (no column structure) hands nothing on.
-    public void DetectedFormat_FixedIsHandedOn_FreeIsNot()
+    [Fact] // a DETECTED format is handed on marked as detected: the library text is then read by its own lines first
+    public void DetectedFormat_IsHandedOnAsDetected()
     {
-        Assert.True(MapOf("000100 IDENTIFICATION DIVISION.\n000200 COPY A.\n").LibraryTextDefaultAt(2));
-        Assert.Null(MapOf("IDENTIFICATION DIVISION.\nCOPY A.\n").LibraryTextDefaultAt(2));
+        Assert.Equal((true, true), MapOf("000100 IDENTIFICATION DIVISION.\n000200 COPY A.\n").LibraryTextFormatAt(2));
+        Assert.Equal((false, true), MapOf("IDENTIFICATION DIVISION.\nCOPY A.\n").LibraryTextFormatAt(2));
     }
 
     [Fact] // 3): library text that INHERITED its initial format hands that format on to a COPY inside it, free included.
     public void InheritedFormat_IsHandedOn()
     {
-        Assert.False(MapOf("COPY A.\n", initialFixed: false).LibraryTextDefaultAt(1));
-        Assert.True(MapOf("       COPY A.\n", initialFixed: true).LibraryTextDefaultAt(1));
+        Assert.Equal((false, false), MapOf("COPY A.\n", initialFixed: false).LibraryTextFormatAt(1));
+        Assert.Equal((true, false), MapOf("       COPY A.\n", initialFixed: true).LibraryTextFormatAt(1));
     }
 }

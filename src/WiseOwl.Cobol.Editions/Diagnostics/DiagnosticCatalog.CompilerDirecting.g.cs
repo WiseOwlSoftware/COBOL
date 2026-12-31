@@ -423,4 +423,15 @@ public static partial class DiagnosticCatalog
         + "literal and word operands of COBOL-2002 and COBOL-2014 belong to the REPLACING phrase without LEADING and TRAILING.",
         "ISO §2023:7.2.3.2",
         No1985Rule: "The LEADING and TRAILING phrases of COPY REPLACING are not in ANSI X3.23-1985, whose REPLACING phrase replaces whole text words only (§1985:XII.2.2).");
+
+    /// <summary>COBOL9850: beside the errors of a source read under <c>--source-format auto</c>, the format the detector
+    /// (<c>ReferenceFormatDetector</c>, docs/conformance DOC-A.1-158) chose and what it rests on, so that a wrong choice
+    /// is seen as one. A source that compiles draws nothing.</summary>
+    public static readonly DiagnosticDescriptor SourceFormatDetected = new(
+        "COBOL9850", "source-format-detected", DiagnosticSeverity.Warning,
+        "--source-format auto chose the reference format of a source that is refused. No detection is certain: if the "
+        + "format named is not the one the source is written in, state it with --source-format fixed or --source-format "
+        + "free, or with a >>SOURCE FORMAT directive. ISO §2023:7.3.24.3 GR2 makes fixed form the default.",
+        "ISO §2023:7.3.24.3 GR2",
+        Rule1985: "§1985:IV.7");
 }

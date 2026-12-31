@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// was in effect for the COPY statement that resulted in processing of this library text" (§2023:7.3.24.3 GR3). The COPY
 /// statement's physical line (its <see cref="Common.SourceOrigin"/>) is looked up in the map of the text it was
 /// written in, so a COPY inside library text asks that library text's map
-/// (<see cref="LibraryTextDefaultAt"/>).</para>
+/// (<see cref="LibraryTextFormatAt"/>).</para>
 /// </summary>
 public sealed class ReferenceFormatMap
 {
@@ -101,9 +101,14 @@ public sealed class ReferenceFormatMap
     /// restored (<see cref="Saved"/>).</summary>
     public static ReferenceFormatMap Create(bool initialFixed, bool detected, IEnumerable<(int FromLine, bool Fixed)> changes,
         IEnumerable<int> directiveLines, ReadOnlySpan<PhysicalLine> lines, PhysicalLineKind[] kinds,
-        IReadOnlyDictionary<int, (int Column, SourceTextClass Class)>? discarded = null, SavedFormatWalk? saved = null)
+        IReadOnlyDictionary<int, (int Column, SourceTextClass Class)>? discarded = null, SavedFormatWalk? saved = null,
+        ReferenceFormatEvidence? detection = null)
         => new([(1, initialFixed, detected), .. changes.Select(c => (c.FromLine, c.Fixed, false))], [.. directiveLines],
-            lines, kinds, discarded) { Saved = saved };
+            lines, kinds, discarded) { Saved = saved, Detection = detection };
+
+    /// <summary>What the lines of this text said about its initial format when it was detected
+    /// (<see cref="ReferenceFormatDetector"/>); null when the format was stated.</summary>
+    public ReferenceFormatEvidence? Detection { get; private init; }
 
     /// <summary>The formats PUSH directives had saved at each line of this text, and what the text did to those saved before it;
     /// null for a map made without the conversion.</summary>
@@ -208,19 +213,16 @@ public sealed class ReferenceFormatMap
             fixedLine.BeyondMarginR.ToString().TrimSpacesEnd(), fixedLine.ProgramTextStart >= 0);
     }
 
-    /// <summary>The initial reference format of library text copied by a COPY statement at 1-based physical line
-    /// <paramref name="line"/> of this text (§2023:7.3.24.3 GR3's "reference format that was in effect for the COPY
-    /// statement"), or null when this text holds no format to hand on and the library text's own is detected.
-    /// <para>A format a directive stated, or one the library text inherited, is handed on as the rule says. A
-    /// detected format comes only from the documented <c>--source-format auto</c> extension over §2023:7.3.24.3 GR2's
-    /// fixed-form default (text is classified by its structure): a text detected FIXED showed the fixed
-    /// column structure and hands fixed form on; a text detected FREE showed only that it is not column-bound
-    /// (seven-space indentation is legal in both formats) which says nothing of the library text, so that library text
-    /// is classified by its own structure, exactly as the compilation group was.</para></summary>
-    public bool? LibraryTextDefaultAt(int line)
+    /// <summary>The reference format in effect for a COPY statement at 1-based physical line <paramref name="line"/> of
+    /// this text, which its library text starts in (§2023:7.3.24.3 GR3), and whether it was detected.
+    /// <para>A format a directive or the option stated is handed on as the rule says. A detected format comes only from
+    /// the documented <c>--source-format auto</c> extension over §2023:7.3.24.3 GR2's fixed-form default, which reads
+    /// each text by its own lines: library text is detected as the compilation group was, and one whose lines read the
+    /// same in both formats takes the format handed on here (<see cref="ReferenceFormatDetector"/>).</para></summary>
+    public (bool Fixed, bool Detected) LibraryTextFormatAt(int line)
     {
         var (_, isFixed, detected) = At(line);
-        return detected && !isFixed ? null : isFixed;
+        return (isFixed, detected);
     }
 
     private (int FromLine, bool Fixed, bool Detected) At(int line)

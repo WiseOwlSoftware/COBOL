@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9850",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "source-format-detected",
+      "severity": "warning",
+      "title": "--source-format auto chose the reference format of a source that is refused. No detection is certain: if the format named is not the one the source is written in, state it with --source-format fixed or --source-format free, or with a >>SOURCE FORMAT directive. ISO §2023:7.3.24.3 GR2 makes fixed form the default.",
+      "rule": "ISO §2023:7.3.24.3 GR2",
+      "rule1985": "§1985:IV.7"
+    }
+  ]
+}

@@ -108,5 +108,5 @@ free again
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-No diagnostic's descriptor cites a rule of this entry.
+- [COBOL9850](../../../../reference/diagnostics/cobol9850/) (warning): --source-format auto chose the reference format of a source that is refused.
 <!-- /generated:diagnostics -->
