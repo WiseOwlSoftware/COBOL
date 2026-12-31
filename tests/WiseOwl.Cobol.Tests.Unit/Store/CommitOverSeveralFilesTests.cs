@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 public sealed class CommitOverSeveralFilesTests
 {
     /// <summary>What the transaction does with a file: record 2 is rewritten and record 3 added (<see cref="Scene.HasCommitted"/> says when record 1 is); or the file is created, gets new content,
-    /// or is deleted.</summary>
+    /// or gets a record and is deleted.</summary>
     private enum Change { RewriteAndAdd, Create, Replace, Delete }
 
     private sealed record SceneFile(string Name, FileOrg Org, Change Change = Change.RewriteAndAdd)
@@ -195,6 +195,9 @@ public sealed class CommitOverSeveralFilesTests
                 var (name, org, change) = Files[file];
                 if (change is Change.Delete)
                 {
+                    OpenFile(file, FileOpenMode.Extend);
+                    Assert.Equal("00", Write(Reg, name, org, 3, "BBBB"));
+                    Reg.Close(name);
                     Assert.Equal("00", Reg.DeleteFile(name));
                     continue;
                 }

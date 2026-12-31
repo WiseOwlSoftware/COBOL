@@ -68,7 +68,8 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
 
     private LoggedChanges Changes => changes.Changes;
 
-    private bool IsPlain => Changes.Form is not null;
+    /// <summary>The COMMIT changes the content of a sequential file. Of one that it removes, written before or not, the content is of no account.</summary>
+    private bool IsPlain => Changes.Form is not null && Changes.Removed is null;
 
     private TransactionLog Log => _keeper!.Log;
 
