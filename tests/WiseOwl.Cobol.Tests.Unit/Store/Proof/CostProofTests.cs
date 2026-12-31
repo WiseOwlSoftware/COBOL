@@ -68,7 +68,7 @@ public sealed class CostProofTests
     }
 
     /// <summary>A walk goes from record to record in the leaf it is in, and searches where it comes to the next leaf.</summary>
-    [Fact(Skip = "Waits for a READ NEXT that goes on in its leaf: each searches the tree from its root.")]
+    [Fact]
     public void A_walk_searches_once_for_each_leaf()
     {
         var phases = Alone.Value;

@@ -66,7 +66,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
     /// <summary>§2023:14.9.36.4 GR3: open or closed as at the COMMIT. The text does not name the file position indicator, and docs/conformance (A.4.3,
     /// determination h) says: a connector that stayed open keeps the one it has (§2023:9.1.11), one that is opened again gets the one of the COMMIT, and
     /// the next sequential WRITE goes where it would have gone then. The last statement executed on a connector that is opened again was the CLOSE, so a
-    /// sequential REWRITE or DELETE has no READ before it (§2023:9.1.13.7 3)), and a permanent error ended with that CLOSE (DOC-A.1-105).</summary>
+    /// sequential REWRITE or DELETE has no READ before it (§2023:9.1.13.7 GR3), and a permanent error ended with that CLOSE (DOC-A.1-105).</summary>
     public void Restore(object state)
     {
         var then = (State)state;
@@ -105,7 +105,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         if (_s.Mode is not null) return EndOther("41");                                                   // §2023:14.9.27.4 GR2
         if (!file.Present && mode is not FileOpenMode.Output && !declared.Optional) return End("35");     // Table 18
         if (file.Present && !file.Openers.TrueForAll(o => Admits(declared.Sharing, mode, o.Declared.Sharing, o.Mode!.Value))) return End("61");
-        string status = !file.Present && mode is not FileOpenMode.Output ? "05" : "00";                   // §2023:9.1.13.2 4) a)
+        string status = !file.Present && mode is not FileOpenMode.Output ? "05" : "00";                   // §2023:9.1.13.2 GR4a
         var at = mode is FileOpenMode.Input or FileOpenMode.IO ? Position.AfterOpen : Position.NoValidRecord;
         if (mode is FileOpenMode.Output || !file.Present && mode is not FileOpenMode.Input)
         {
@@ -389,13 +389,13 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
             target = file.First(0, r => file.Shape.Keys[0].Compare(file.ValueOf(0, r), value) == 0);
         }
         else target = file.First(0, r => r.Number == number);
-        // the lock on the record itself goes only when the statement completes: §2023:14.9.35.4 GR12 a), §2023:14.9.10.4 GR7 a)
+        // the lock on the record itself goes only when the statement completes: §2023:14.9.35.4 GR12a, §2023:14.9.10.4 GR7a
         if (target is not null && held.Contains(Identity(target))) _locks.Add(Identity(target));
         return target is not null && LockedByAnother(target) ? EndOther("51") : null;                     // §2023:14.9.35.4 GR11, §2023:14.9.10.4 GR6
     }
 
     /// <summary>Whether an alternate key without DUPLICATES would have a value twice; <paramref name="duplicate"/>: whether the record creates a duplicate
-    /// value of a key that allows it (§2023:9.1.13.2 2) c)). A value the REWRITE does not change creates nothing.</summary>
+    /// value of a key that allows it (§2023:9.1.13.2 GR2c). A value the REWRITE does not change creates nothing.</summary>
     private bool AlternateRefused(string image, ReferenceRecord? replaced, out bool duplicate)
     {
         duplicate = false;
@@ -417,7 +417,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         file.Shape.Keys[key].Compare(file.Shape.Keys[key].Of(image), file.ValueOf(key, record)) != 0;
 
     /// <summary>The end of a statement that made no record available: it leaves the file position indicator as it is (§2023:9.1.11), and a REWRITE or a
-    /// DELETE in sequential access after it has no READ before it (§2023:9.1.13.7 3)).</summary>
+    /// DELETE in sequential access after it has no READ before it (§2023:9.1.13.7 GR3).</summary>
     private Answer EndOther(string status, long number = 0)
     {
         _s = _s with { JustRead = null };
