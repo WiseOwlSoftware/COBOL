@@ -313,7 +313,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             throw;
         }
         TakeRegions(stream);
-        if (CommitControlled && creates) NoteCreation(view, mustReplace ? FileMode.Create : FileMode.CreateNew);
+        if (mustReplace) NoteReplacement(view, FileMode.Create);
         // A brand-new handle has read nothing, so it agrees with the medium by construction.
         _coherentAt = Physical?.ReleaseGeneration ?? 0;
         return r;
@@ -361,7 +361,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             throw;
         }
         TakeRegions(HostFile.FileOf(stream));
-        if (stream is FileViewStream view) NoteCreation(view, mode);   // the last step: an OPEN that is refused has changed nothing (§2023:14.9.27.4 GR25)
+        if (stream is FileViewStream view) NoteReplacement(view, mode);   // the last step: an OPEN that is refused has changed nothing (§2023:14.9.27.4 GR25)
         return w;
     }
 
