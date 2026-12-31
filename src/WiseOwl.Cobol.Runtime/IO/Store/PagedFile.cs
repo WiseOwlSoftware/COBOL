@@ -153,6 +153,23 @@ internal sealed class PagedFile
     /// <inheritdoc cref="StorePromotion.Commit"/>
     public CommitOutcome Commit(ulong id, RestoringTreesFactory reverse) => Promotion.Commit(id, reverse);
 
+    /// <inheritdoc cref="StorePromotion.Prepare"/>
+    public StoreStatus Prepare(ulong id, PreparedCommit commit) => Promotion.Prepare(id, commit);
+
+    /// <summary>The COMMIT over several files that transaction <paramref name="id"/> is prepared for; null for an open transaction and for one
+    /// that is gone. '30' for an entry this build cannot read.</summary>
+    public StoreStatus PreparedFor(ulong id, out PreparedCommit? commit)
+    {
+        commit = null;
+        if (Meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
+        var status = new PagedTree(this, KeyOrders.Ordinal, Meta.TransactionsRoot).TryGet(TransactionKeys.Transaction(id), out var entry);
+        if (status != StoreStatus.Ok || entry is null) return status;
+        return TransactionKeys.TryReadPrepared(entry, out commit) ? StoreStatus.Ok : StoreStatus.PermanentError;
+    }
+
+    /// <inheritdoc cref="StorePromotion.CommitDecided"/>
+    public StoreStatus CommitDecided(ulong id) => Promotion.CommitDecided(id);
+
     /// <inheritdoc cref="StorePromotion.RollBackUnacknowledged"/>
     public StoreStatus RollBackUnacknowledged(ulong id, RestoringTreesFactory reverse) => Promotion.RollBackUnacknowledged(id, reverse);
 

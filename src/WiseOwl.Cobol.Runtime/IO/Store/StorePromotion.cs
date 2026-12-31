@@ -194,6 +194,39 @@ internal sealed class StorePromotion(PagedFile file)
         return outcome;
     }
 
+    /// <summary>Prepare transaction <paramref name="id"/> for a COMMIT over several files (§2023:14.9.7.4 GR3): one statement rewrites its
+    /// entry with the COMMIT that will decide it, and a promotion puts that state into a committed slot. A sync of page 2 alone would
+    /// not do: any run unit's next statement writes page 2 again, and a power loss that loses a page of that statement gives the committed
+    /// slot, which must hold the prepared transaction once the COMMIT may be decided. <see cref="StoreStatus.Ok"/> only when the medium holds
+    /// it; anything else leaves the transaction standing, for a ROLLBACK or a later COMMIT.</summary>
+    public StoreStatus Prepare(ulong id, PreparedCommit commit)
+    {
+        if (!file.Writable) throw new InvalidOperationException("an INPUT store prepares nothing");
+        if (Enter(exclusive: true) != StoreStatus.Ok) return StoreStatus.PermanentError;
+        var transactions = new PagedTree(file, KeyOrders.Ordinal, file.Meta.TransactionsRoot);
+        byte[] key = TransactionKeys.Transaction(id);
+        if (transactions.TryGet(key, out var entry) != StoreStatus.Ok || entry is null) return StoreStatus.PermanentError;
+        if (transactions.Replace(key, TransactionKeys.Prepared(TransactionKeys.PointerOf(entry), commit), out _) != StoreStatus.Ok)
+        {
+            transactions.Discard();
+            return StoreStatus.PermanentError;
+        }
+        if (StatementLanding.Complete(file, [], addition: new TransactionPreparation(transactions)) != StoreStatus.Ok)
+            return StoreStatus.PermanentError;
+        return PromoteAt(file.Meta, 0, Mints.Claim(), null);
+    }
+
+    /// <summary>COMMIT transaction <paramref name="id"/>, which a decide file has decided: <see cref="Commit"/> with no way back. A
+    /// refusal leaves the transaction, or a landed slot whose retirement the next entry completes, and the same call finishes either;
+    /// a transaction that is gone already is committed.</summary>
+    public StoreStatus CommitDecided(ulong id)
+    {
+        if (!file.Writable) throw new InvalidOperationException("an INPUT store commits nothing");
+        if (Enter(exclusive: true) != StoreStatus.Ok) return StoreStatus.PermanentError;
+        PromoteAt(file.Meta, id, Mints.Claim(), null, reverse: null, out var outcome);
+        return outcome == CommitOutcome.Committed ? StoreStatus.Ok : StoreStatus.PermanentError;
+    }
+
     /// <summary>The ROLLBACK of a file marked UNACKNOWLEDGED (a COMMIT whose second sync was refused and whose reversal was
     /// refused too): the COMMIT's slot may be the committed meta the operating environment holds, which the fence would
     /// finish, so this ROLLBACK reads page 2 under the mutex instead of entering (an entry would complete the landed COMMIT),

@@ -55,6 +55,18 @@ internal static class LostRecords
     public static void ReportUnsent(string hostPath) =>
         RunUnitReport.Write($"Wise Owl COBOL: the file '{hostPath}' could not be written at the end of the process: records the program wrote may be missing from it");
 
+    /// <summary>A COMMIT over several files whose run unit has died can be neither finished nor taken back, because the file that says which,
+    /// <paramref name="decidePath"/>, is not there or cannot be read. Told once for each.</summary>
+    public static void ReportUndecidable(string decidePath)
+    {
+        lock (Undecidable)
+            if (!Undecidable.Add(decidePath)) return;
+        RunUnitReport.Write($"Wise Owl COBOL: a program ended in the middle of a COMMIT over several files, and '{decidePath}', which says whether that COMMIT was decided, "
+            + "cannot be read: the files of that COMMIT are not opened (I-O status 30) until it is there again");
+    }
+
+    private static readonly HashSet<string> Undecidable = [];
+
     /// <summary>The OPEN of the relative or indexed file at <paramref name="hostPath"/> found that the pages of its last statements are not all on the medium, and
     /// adopted the state of the last sync point.</summary>
     public static void ReportOlderState(string hostPath) =>

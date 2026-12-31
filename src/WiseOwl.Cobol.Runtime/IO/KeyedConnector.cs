@@ -1049,7 +1049,7 @@ internal abstract class KeyedConnector : FileConnector
                     // reader is refused as by any holding, '51' (§2023:9.1.16's implementor-specified circumstance, DOC-A.1-152) and
                     // the RETRY phrase's wait lets go of the mutex; the attempt after it re-enters and settles.
                     if (!file.Writable) return RetryAttempt.OutsideRunUnit(FileStatusCode.RecordLocked);
-                    if (store.RollBack(owner, Restoring) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
+                    if (store.SettleDeadOwner(owner, Restoring) != StoreStatus.Ok) return RetryAttempt.InRunUnit(FileStatusCode.PermanentError);
                     rolledBack = true;
                 }
             return RetryAttempt.InRunUnit(FileStatusCode.Success);
@@ -1123,6 +1123,15 @@ internal abstract class KeyedConnector : FileConnector
     /// (<see cref="KeptFile.CommitTransaction"/>).</summary>
     internal CommitOutcome CommitTransaction() =>
         _storeHandle is null && _kept is { } kept ? kept.CommitTransaction() : InStoreMutex(() => AttachedStore.Commit(Restoring, HoldingsOrder));
+
+    /// <summary>Prepare the run unit's transaction on this file for a COMMIT over several files (<see cref="KeyedStore.Prepare"/>), reached as
+    /// <see cref="CommitTransaction"/> reaches it.</summary>
+    internal StoreStatus PrepareTransaction(PreparedCommit commit) =>
+        _storeHandle is null && _kept is { } kept ? kept.PrepareTransaction(commit) : InStoreMutex(() => AttachedStore.Prepare(commit, HoldingsOrder));
+
+    /// <summary>COMMIT the prepared transaction, which is decided (<see cref="KeyedStore.CommitDecided"/>).</summary>
+    internal StoreStatus CommitDecidedTransaction() =>
+        _storeHandle is null && _kept is { } kept ? kept.CommitDecidedTransaction() : InStoreMutex(() => AttachedStore.CommitDecided(HoldingsOrder));
 
     /// <summary>ROLLBACK the run unit's transaction on this connector's physical file (§2023:14.9.36.4 GR3): the
     /// statement's entry (which unwinds the claim of a COMMIT that never landed) and the ROLLBACK statement, under the

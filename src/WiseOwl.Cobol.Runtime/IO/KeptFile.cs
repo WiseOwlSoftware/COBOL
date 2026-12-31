@@ -69,6 +69,14 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
     internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Restoring, HoldingsOrder));
 
+    /// <summary>Prepare the run unit's transaction on this file for a COMMIT over several files, reached as <see cref="CommitTransaction"/>
+    /// reaches it.</summary>
+    internal StoreStatus PrepareTransaction(PreparedCommit commit) =>
+        HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Prepare(commit, HoldingsOrder));
+
+    /// <summary>COMMIT the prepared transaction, which is decided.</summary>
+    internal StoreStatus CommitDecidedTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.CommitDecided(HoldingsOrder));
+
     /// <summary>ROLLBACK the run unit's transaction on this file (§2023:14.9.36.4 GR3), under the store mutex through
     /// the kept endpoint.</summary>
     internal StoreStatus RollbackTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Rollback(Restoring, HoldingsOrder));
