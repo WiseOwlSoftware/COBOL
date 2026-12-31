@@ -380,7 +380,7 @@ internal sealed class FaultHostMedium : IHostMedium
                 medium.SyncRefused(_path);
                 throw;
             }
-            base.Flush(true);
+            base.Flush(false);   // what a power loss leaves is the medium's to say, so nothing waits for the disk
             medium.Synced(_path, Contents());
         }
 

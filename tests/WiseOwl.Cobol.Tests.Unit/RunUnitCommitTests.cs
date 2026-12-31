@@ -150,7 +150,7 @@ public sealed class RunUnitCommitTests
     [MemberData(nameof(Transactions))]
     public void A_rollback_leaves_every_file_as_it_was(Change[] changes)
     {
-        using var w = new World(changes, HostMedium.Production);
+        using var w = new World(changes, new FaultHostMedium());
         var parts = w.Make();
         RunUnitCommit.RollBack(parts, isPrepared: false);
         Assert.All(parts, p => Assert.True(p.IsFinished));
@@ -184,7 +184,7 @@ public sealed class RunUnitCommitTests
             else Assert.True(progress is CommitProgress.Committed, $"{at}, then {progress}");
             w.End();
             Assert.True((progress is CommitProgress.Refused ? AllBefore(changes) : AllAfter(changes)).SequenceEqual(w.Contents()), $"{at}: {string.Join('|', w.Contents())}");
-            w.Enter(HostMedium.Production);
+            w.Enter(new FaultHostMedium());
             Assert.True(!w.Leftovers().Any(), $"{at}: {string.Join('|', w.Leftovers())}");
         }
     }
@@ -216,7 +216,7 @@ public sealed class RunUnitCommitTests
                 Assert.True(progress is CommitProgress.Committed or CommitProgress.Refused, $"{at}, then {progress}");
                 if (progress is CommitProgress.Refused) RunUnitCommit.RollBack(parts, isPrepared: commit.UndecidedPath is not null);
                 medium.FailPower();
-                Assert.True(w.Enter(HostMedium.Production) is PendingCommit.None, at);
+                Assert.True(w.Enter(new FaultHostMedium()) is PendingCommit.None, at);
                 string?[] expected = progress is CommitProgress.Committed ? AllAfter(changes) : AllBefore(changes);
                 Assert.True(expected.SequenceEqual(progress is CommitProgress.Committed ? w.Contents() : WithoutCreated(changes, w.Contents())), $"{at}: {string.Join('|', w.Contents())}");
             }
@@ -283,7 +283,7 @@ public sealed class RunUnitCommitTests
     /// before any COMMIT could sync them.</summary>
     private static void AssertSettled(World w, Change[] changes, ref bool wasDecided, string at, bool hasLostPower)
     {
-        Assert.True(w.Enter(HostMedium.Production) is PendingCommit.None, $"{at}: not settled");
+        Assert.True(w.Enter(new FaultHostMedium()) is PendingCommit.None, $"{at}: not settled");
         string?[] contents = w.Contents();
         bool isDecided = AllAfter(changes).SequenceEqual(contents);
         Assert.True(isDecided || AllBefore(changes).SequenceEqual(hasLostPower ? WithoutCreated(changes, contents) : contents), $"{at}: {string.Join('|', contents.Select(c => c ?? "-"))}");
@@ -318,7 +318,7 @@ public sealed class RunUnitCommitTests
                     var parts = w.Make();
                     Assert.Throws<FaultHostMedium.Death>(() => new RunUnitCommit(medium, parts).Run());
                     if (!hasWritten) Assert.True(TryAppend(w.FilePath(0), records));
-                    Assert.Equal(PendingCommit.None, w.Enter(HostMedium.Production));
+                    Assert.Equal(PendingCommit.None, w.Enter(new FaultHostMedium()));
                     string found = w.Contents()[0]!;
                     Assert.True(found == before + records || found == before + records + records, $"death at {death}, another's WRITE at {moment}: {found}");
                     if (death == last) Assert.Equal(before + records + records, found);
@@ -352,7 +352,7 @@ public sealed class RunUnitCommitTests
             other.Position = 12;
             other.Write("othr"u8);
         }
-        Assert.Equal(PendingCommit.None, w.Enter(HostMedium.Production));
+        Assert.Equal(PendingCommit.None, w.Enter(new FaultHostMedium()));
         Assert.Equal("aaaaOTHRccccothr" + Long, w.Contents()[0]);
     }
 

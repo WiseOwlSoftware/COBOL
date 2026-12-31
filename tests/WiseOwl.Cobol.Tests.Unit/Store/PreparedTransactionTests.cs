@@ -27,7 +27,7 @@ public sealed partial class TransactionFaultMatrixTests
     {
         var id = new TransactionId(Guid.NewGuid());
         string host = Path.GetFullPath(w.Host);
-        CommitParticipant[] participants = [new(IsStore: true, null, host), .. Enumerable.Range(0, others).Select(n => new CommitParticipant(false, null, $"{host}.other{n}"))];
+        CommitParticipant[] participants = [new(IsStore: true, null, host), .. Enumerable.Range(0, others).Select(n => new CommitParticipant(IsStore: true, null, $"{host}.other{n}"))];
         var file = DecideFile.Create(HostMedium.Production, id, participants);
         return (file, new PreparedCommit(id.Value, file.Path, 0));
     }
