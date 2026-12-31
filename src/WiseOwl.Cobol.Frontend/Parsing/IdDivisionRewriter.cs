@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// header's, and ID everywhere else stays the program's own word. The token becomes an IDENTIFICATION token, still spelled ID, so every reader of a
 /// header, the grammar's and the parser's recovery, reads one word.
 /// </summary>
-internal static class IdDivisionRewriter
+public static class IdDivisionRewriter
 {
     /// <summary>Retypes the ID of each ID DIVISION header of <paramref name="tokens"/>, a stream no parse has read.</summary>
     public static void Rewrite(CommonTokenStream tokens)

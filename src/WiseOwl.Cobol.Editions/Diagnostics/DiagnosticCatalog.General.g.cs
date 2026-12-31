@@ -1738,4 +1738,17 @@ public static partial class DiagnosticCatalog
         + "record format it cannot choose: only a record sequential file has one of its own to choose.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
+
+    public static readonly DiagnosticDescriptor CompilerOptionsIgnored = new(
+        "COBOL9842", "compiler-options-ignored", DiagnosticSeverity.Warning,
+        "The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are ignored.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    public static readonly DiagnosticDescriptor ListingControlReadAsParagraph = new(
+        "COBOL9843", "listing-control-read-as-paragraph", DiagnosticSeverity.Warning,
+        "A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL, and a period is the header of "
+        + "a paragraph where a statement follows it, and is read as one.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
 }

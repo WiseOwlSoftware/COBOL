@@ -17,5 +17,9 @@ public partial class CobolParserCore
         /// <see cref="DebuggingLineRewriter"/>, the one decider, read them from the token stream the tree was parsed from. Set by
         /// <c>GroupParse.LexAndParse</c>.</summary>
         public DebuggingModeUnits DebuggingModeUnits { get; set; } = DebuggingModeUnits.None;
+
+        /// <summary>The listing-control lines of this tree's text (<see cref="ListingControlLines"/>), in order, which the parse did not see. Set by
+        /// <c>GroupParse.LexAndParse</c>.</summary>
+        public IReadOnlyList<ListingControlLine> ListingControls { get; set; } = [];
     }
 }

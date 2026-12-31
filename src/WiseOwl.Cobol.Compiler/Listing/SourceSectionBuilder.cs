@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
 
@@ -25,6 +26,15 @@ internal sealed class LineDraft
     public bool Omitted { get; set; }
     public bool Listed { get; set; } = true;
     public bool PageBreakBefore { get; set; }
+
+    /// <summary>What the line asks of the listing, when it is a listing-control line (<see cref="PhysicalLineKind.ListingControl"/>).</summary>
+    public ListingControlLine? Control { get; set; }
+
+    /// <summary>The blank rows a SKIP line asked for before this line, or null.</summary>
+    public int? SpaceBefore { get; set; }
+
+    /// <summary>The title a TITLE line gave the pages from this line on, or null where none changed it.</summary>
+    public string? Title { get; set; }
     public int? Program { get; set; }
     public ListingReplacement Replacement { get; set; }
     public string? Replaced { get; set; }
@@ -52,7 +62,7 @@ internal sealed class LineDraft
     /// <summary>The finished model line.</summary>
     public ListingLine ToLine() => new(Number, File, FileLine, Inclusion, Depth, Form, ListingLineKinds.Of(Kind), Text, Omitted,
         Listed, PageBreakBefore, Program, Replacement, Replaced, Diagnostics is { } ids ? ids.ToArray() : NoDiagnostics, Margin,
-        Names is { } names ? names.ToArray() : NoNames, Spans ?? NoSpans);
+        Names is { } names ? names.ToArray() : NoNames, Spans ?? NoSpans) { SpaceBefore = SpaceBefore, Title = Title };
 
     private static readonly ListingNameUse[] NoNames = [];
 
@@ -80,6 +90,8 @@ internal static class ListingLineKinds
         PhysicalLineKind.CcvsExcluded => ListingLineKind.CcvsExcluded,
         PhysicalLineKind.NotAnIndicator => ListingLineKind.NotAnIndicator,
         PhysicalLineKind.Blank => ListingLineKind.Blank,
+        PhysicalLineKind.CompilerOptions => ListingLineKind.CompilerOptions,
+        PhysicalLineKind.ListingControl => ListingLineKind.ListingControl,
         PhysicalLineKind.CommentEntryCandidate => throw new InvalidOperationException(
             "a comment-entry candidate reaches the model unsettled: SourceSectionBuilder.SettleCandidates decides it first"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a physical line kind with no listing kind"),

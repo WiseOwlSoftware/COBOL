@@ -1165,4 +1165,24 @@ public static partial class DiagnosticArms
             "file '{0}': RECORDING MODE {1} has no effect. The clause chooses between the fixed and the variable records of a record "
             + "sequential file, and this is {2}.");
     }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.CompilerOptionsIgnored"/>.</summary>
+    public static class CompilerOptionsIgnored
+    {
+        public static readonly DiagnosticArm NoneChangesResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+            "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored; none of them changes what the "
+            + "program does: {0}.");
+
+        public static readonly DiagnosticArm SomeChangeResults = new(DiagnosticCatalog.CompilerOptionsIgnored,
+            "the compiler options of the CBL or PROCESS lines are IBM Enterprise COBOL's and are ignored. These change what a program does, so "
+            + "check what this one relies on: {0}.{1}");
+    }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ListingControlReadAsParagraph"/>.</summary>
+    public static class ListingControlReadAsParagraph
+    {
+        public static readonly DiagnosticArm HeaderBeforeAStatement = new(DiagnosticCatalog.ListingControlReadAsParagraph,
+            "'{0}.' before a statement is the header of a paragraph named {0}, so the paragraph before it ends here. To control the listing, "
+            + "write {0} without the period.");
+    }
 }

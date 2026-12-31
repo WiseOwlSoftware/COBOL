@@ -1084,5 +1084,7 @@ public static partial class DiagnosticCatalog
         ValueLiteralNotEditedForm,
         RecordingModeConflict,
         RecordingModeWithoutEffect,
+        CompilerOptionsIgnored,
+        ListingControlReadAsParagraph,
     ];
 }

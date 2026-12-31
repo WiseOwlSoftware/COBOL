@@ -48,6 +48,12 @@ internal sealed class HtmlSourceSection(ListingDocument document, TextWriter pag
                 Escape(page, heading);
                 page.Write("</h3>\n");
             }
+            if (line.Title is { } title)
+            {
+                page.Write("<h3>");
+                Escape(page, title);
+                page.Write("</h3>\n");
+            }
             if (HiddenReason(line) is { } reason && !_open.Any(i => _inclusions[i].Suppress))
             {
                 int last = at;
@@ -114,6 +120,7 @@ internal sealed class HtmlSourceSection(ListingDocument document, TextWriter pag
     private static string? HiddenReason(ListingLine line) => line.Printing switch
     {
         ListingLinePrinting.NotListed => "not listed",
+        ListingLinePrinting.ActedOn => "of listing control",
         ListingLinePrinting.ReplacedWithDateCompiled => "replaced with the DATE-COMPILED paragraph",
         ListingLinePrinting.Printed => line.Omitted ? "omitted by conditional compilation" : null,
         _ => throw new InvalidOperationException($"no hidden reason for {line.Printing}"),
