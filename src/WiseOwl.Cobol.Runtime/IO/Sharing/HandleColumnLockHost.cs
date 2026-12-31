@@ -264,10 +264,13 @@ internal sealed class HandleColumnLockHost : ColumnLockProtocol
     /// <summary>The published column: disposing it unlocks its bytes (the column's and the owed-writes one) and closes the handle. Idempotent. A superseding request
     /// moves it to its own column (<see cref="Move"/>); a hold with no handle publishes nothing (a re-OPEN under SHARING
     /// WITH NO OTHER, <see cref="GiveWay"/>).</summary>
-    private sealed class Published(SafeFileHandle? handle, ExistingSharingColumn own, long publishedByte, long owedByte) : IPublishedColumn
+    private sealed class Published(SafeFileHandle? handle, ExistingSharingColumn own, long publishedByte, long owedByte) : IPublishedColumn, IHoldOnTheFile
     {
         /// <summary>The holder's handle, or null once given back (or when it publishes nothing).</summary>
         internal SafeFileHandle? Handle { get; private set; } = handle;
+
+        /// <inheritdoc/>
+        public SafeFileHandle? File => Handle;
 
         /// <summary>The column published now.</summary>
         internal ExistingSharingColumn Own { get; private set; } = own;

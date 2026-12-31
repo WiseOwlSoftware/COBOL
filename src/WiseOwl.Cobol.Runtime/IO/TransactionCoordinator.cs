@@ -304,14 +304,18 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         /// <summary>The physical file's host path: the connector's or the kept state's.</summary>
         public string HostPath => Connector?.HostPath ?? Kept!.HostPath;
 
+        /// <summary>Whether the path still leads to the file the transaction is in. A COMMIT is refused before its decision when it does not: what another program put there is not what the
+        /// transaction changed, and what it did change nobody could open any more.</summary>
+        private bool IsStillAtItsPath => Connector?.IsStillAtItsPath ?? Kept!.IsStillAtItsPath;
+
         public StoreStatus Prepare(PreparedCommit commit) =>
-            Connector is { } c ? c.PrepareTransaction(commit) : Kept!.PrepareTransaction(commit);
+            !IsStillAtItsPath ? StoreStatus.PermanentError : Connector is { } c ? c.PrepareTransaction(commit) : Kept!.PrepareTransaction(commit);
 
         public StoreStatus CommitDecided() =>
             Connector is { } c ? c.CommitDecidedTransaction() : Kept!.CommitDecidedTransaction();
 
         public CommitOutcome Commit() =>
-            Connector is { } c ? c.CommitTransaction() : Kept!.CommitTransaction();
+            !IsStillAtItsPath ? CommitOutcome.Refused : Connector is { } c ? c.CommitTransaction() : Kept!.CommitTransaction();
 
         public StoreStatus Rollback() =>
             Connector is { } c ? c.RollbackTransaction() : Kept!.RollbackTransaction();
@@ -332,7 +336,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             if (IsUnfinished(changes.HostPath)) continue;
             string path = changes.HostPath;
             var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }),
-                () => PromoteNewContent(path), () => ReleaseKeptOn(path));
+                () => changes.Alone is { } held && !HostFile.LeadsTo(path, held.SafeFileHandle) ? throw GoneFromItsPath(path) : PromoteNewContent(path), () => ReleaseKeptOn(path));
             files.Add(new(CoveredNameOf(path) ?? "", (changes, 0), changes, part));
         }
         foreach (var holder in TransactionHolders())
@@ -344,6 +348,9 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         if (_rollbackOwed.Count > 0) _rollbackOwed.IntersectWith(files.Select(f => f.Identity));
         return files;
     }
+
+    /// <summary>The refusal of a COMMIT that would bring new content into a file its path does not lead to any more.</summary>
+    private static IOException GoneFromItsPath(string path) => new($"'{path}' does not name the file that the transaction holds");
 
     private bool IsUnfinished(string fullPath) =>
         _unfinished is { } commit && commit.Parts.Any(p => !p.IsFinished && HostFile.PhysicalFileComparer.Equals(p.HostPath, fullPath));

@@ -63,6 +63,9 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// <summary>The run unit's transaction on the physical file, 0 while none.</summary>
     internal ulong OpenTransaction => Store.Transaction;
 
+    /// <summary>Whether the path still leads to the file that the kept handle is on (<see cref="HostFile.LeadsTo"/>); true without one.</summary>
+    internal bool IsStillAtItsPath => Handle is not { } own || HostFile.LeadsTo(own.Path, own.Handle);
+
     /// <summary>COMMIT the run unit's transaction on this file (§2023:14.9.7.4 GR3), under the store mutex through
     /// the kept endpoint (a kept handle given back early has none, and the body runs as a NO OTHER file's does).</summary>
     internal CommitOutcome CommitTransaction() => HostRegionLocks.InStoreMutex(Handle?.Regions, () => Store.Commit(Restoring, HoldingsOrder));

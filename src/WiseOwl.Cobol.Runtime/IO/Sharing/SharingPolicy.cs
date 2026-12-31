@@ -156,6 +156,16 @@ internal sealed class SharingPolicy(FileRegistry registry)
         return null;
     }
 
+    /// <summary>Whether a file lock that a CLOSE under commit control kept refuses an OPEN of <paramref name="name"/> by Table 19: '61' (§2023:9.1.13.9 GR1), or null. <i>"For files specified in
+    /// active APPLY COMMIT clauses that have been closed and not reopened prior to the COMMIT statement, the file locks are released"</i> by that COMMIT (§2023:14.9.7.4 GR4), so until then the lock
+    /// of the closed connector stands, for the run unit's own connectors as for others and whatever organization they describe. It is asked before the fixed file attributes ('39',
+    /// §2023:14.9.27.4 GR10): what the table refuses is no question about the file. The registry answers it and not the host, which has no lock on a file whose new content waits beside it.</summary>
+    public string? RefusalByAKeptLock(string name, FileConnector c, FileSharing sharing, FileOpenMode mode) =>
+        c.SharingFacilityInEffect && RunUnitHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode))) ? FileStatusCode.FileSharingConflict : null;
+
+    private static Func<ExistingSharingColumn?, bool> RefusedIn(OpenRequestRow row) =>
+        column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen;
+
     /// <summary>Does this run unit itself refuse an OPEN of <paramref name="name"/> in (<paramref name="sharing"/>,
     /// <paramref name="mode"/>) (§2023:14.7.9.3 GR3: a RETRY waits only for a holder outside the
     /// run unit, the one kind that can release while the statement runs; DOC-A.1-109)? Through what a CLOSE under commit
@@ -164,8 +174,7 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// transaction removes the file.</summary>
     public bool RunUnitRefusesOpen(string name, FileConnector c, FileSharing sharing, FileOpenMode mode)
     {
-        var row = Table19.Row(sharing, mode);
-        return RunUnitHoldsAgainst(name, c.HostPath, column => column is { } held && Table19.Cell(row, held) == OpenSharingOutcome.UnsuccessfulOpen)
+        return RunUnitHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode)))
             || (mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output))
             || (!c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { ExcludesOthers: true });   // held until the COMMIT (FileChanges.HoldAlone)
     }

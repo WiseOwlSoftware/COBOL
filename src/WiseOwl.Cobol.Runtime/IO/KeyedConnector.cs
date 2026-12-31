@@ -202,6 +202,9 @@ internal abstract partial class KeyedConnector : FileConnector
     /// Asked once per attachment.</summary>
     private protected PhysicalFileIdentity? HandleIdentity => _storeHandle is { } own ? HostFile.IdentityOf(own.Handle) : null;
 
+    /// <summary>Whether the path still leads to the file that this connector's handle is on (<see cref="HostFile.LeadsTo"/>); true without one.</summary>
+    internal bool IsStillAtItsPath => (_storeHandle ?? _kept?.Handle) is not { } own || HostFile.LeadsTo(own.Path, own.Handle);
+
     /// <summary>A new, empty store of this organization that no table and no connector holds yet: the store an <c>OPEN OUTPUT</c>
     /// over a file its connector's CLOSE under commit control kept is created in beside the kept one (<see cref="Recreate"/>).</summary>
     private protected abstract KeyedStore NewStore();
@@ -397,7 +400,10 @@ internal abstract partial class KeyedConnector : FileConnector
         // refused by the share mode, with its column held, and made again with FileLockPosture.WhenOwedWritesAreAdmitted
         // (FileConnector.Open), which the connector's column says by owing writes (FileConnector.OwesWrites).
         var access = HandleAccess(Modes.Mode);
-        try { TakeFileLock(taking, access); }
+        try
+        {
+            TakeFileLock(taking, access);
+        }
         catch (IOException refusal) when (HostFaultClassifier.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
         {
             // The handle this connector kept at its CLOSE under commit control may refuse the new one's share mode (§2023:9.1.15
@@ -414,6 +420,7 @@ internal abstract partial class KeyedConnector : FileConnector
             GiveBack(kept);
             TakeFileLock(taking, access);
         }
+        if (taking is FileTaking.Replacing && FileLock is { } own) RequireOneFile(own);   // before the store in it is replaced
         return null;
     }
 
