@@ -63,6 +63,7 @@ warnings are the list of what to change before you compile without the option. I
 | `DISPLAY IX`, `MOVE IX TO N` | The operand is the occurrence number the index holds, a signed integer of nine digits |
 | `OCCURS 5 DEPENDING ON N` | The table has as many elements as the item says, up to the number written |
 | `01 T PIC 9 OCCURS 5.` | The entry describes a table, as an entry of level 02 does |
+| `05 P USAGE POINTER` in a group | The group holds the pointer: a MOVE of the group copies it, and a MOVE of LOW-VALUES to the group makes it NULL |
 | `EXIT` among other statements | EXIT does nothing and control goes on with the next statement; it does not leave the paragraph |
 | a statement after `GO TO` or `STOP RUN` | The statements after it are never executed |
 | an `IF` with no `END-IF` inside an inline `PERFORM` | The statement ends where the phrase or the statement that holds it ends |

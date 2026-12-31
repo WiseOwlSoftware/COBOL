@@ -279,7 +279,7 @@ public static class RelaxedRules
         LineSequentialRecordContains, OccursAtRecordLevel, AnyLengthInOutermostProgram, AnyLengthArgument, ProgramNameReused,
         CallArgumentLiteral, CallByValue, CallArgumentOmitted, CallArgumentFunction,
         IndexNameAsOperand, ConfigurationOrder, RecordLargerThanRecordClause, ValueLongerThanItem, StringIntoPart, StringSendsFraction, UnstringEditedItem,
-        ExitNotAlone, StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
+        PointerInGroup, ExitNotAlone, StatementAfterTransfer, ConditionalAsImperative, NextSentenceWithEndIf, EmptyPerform, ParagraphOutsideSection,
     ];
 
     private static RelaxedRule Gnu(string id, string rule, string[] refusals, string accepted, string effect, string standardForm) =>
