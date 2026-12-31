@@ -353,7 +353,8 @@ public sealed class BTreeShapeTests(ITestOutputHelper output)
     [InlineData(40)]
     public void Runs_of_rising_keys_side_by_side_fill_their_leaves(int runs)
     {
-        const int records = 40_000, others = 200;
+        const int others = 200;
+        int records = 40_000 + 3_000 * runs;   // the leaf each run goes on in is part empty, whatever the rule: they are few beside the leaves left behind
         var (medium, _, store) = StoreKit.NewStore();
         byte[] Key(int run, long at)
         {

@@ -418,8 +418,8 @@ public sealed class RelativeEngineTests
     /// information required by the operating environment"</i> — and the calculation docs/CONFORMANCE.md DOC-A.1-146 (d) states
     /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages, and an
     /// 80-byte record is ONE leaf entry of 6 + 8 + (4 + 80) = 98 bytes, so a full leaf holds ⌊4,064 / 98⌋ = 41 of them and
-    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 14 pages,
-    /// 57,344 bytes — is the measured value this pins.</summary>
+    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 16 pages,
+    /// 65,536 bytes — is the measured value this pins.</summary>
     [Fact]
     public void A_relative_records_size_on_the_medium_is_the_documented_leaf_entry_in_a_file_of_whole_pages()
     {
@@ -439,7 +439,7 @@ public sealed class RelativeEngineTests
             Assert.Equal(98, entryBytes);
             byte[] file = File.ReadAllBytes(host);
             Assert.Equal(0, file.Length % PageHeader.PageSize);
-            Assert.Equal(14 * PageHeader.PageSize, file.Length);
+            Assert.Equal(16 * PageHeader.PageSize, file.Length);
             int fullestLeaf = 0;
             for (int at = 0; at < file.Length; at += PageHeader.PageSize)
                 if (file[at] == (byte)PageKind.Leaf)

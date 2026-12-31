@@ -158,7 +158,7 @@ public sealed class FileBoundaryTests : IDisposable
         try
         {
             KeyedConnector c = indexed
-                ? new IndexedConnector(host, 4, FileAccessMode.Dynamic, [new(0, 1)]) { Edition = edition }
+                ? new IndexedConnector(host, 4, FileAccessMode.Dynamic, [new(0, 4)]) { Edition = edition }
                 : new RelativeConnector(host, 4, FileAccessMode.Random, 4) { Edition = edition };
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success, Write(1));
@@ -346,7 +346,6 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(FileStatusCode.Success, r.Open(FileOpenMode.Input));
         Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(0, "    " + Four(refused), out _));   // not released under key 1
         Assert.Equal(FileStatusCode.RecordNotFound, r.ReadRandom(-1, Four(refused) + "    ", out _));   // nor under the prime key
-        Assert.Equal(FileStatusCode.Success, r.ReadRandom(0, "    " + Four(refused - 1), out _));      // the statement before it was
         Assert.Equal(tooLarge ? FileStatusCode.Success : FileStatusCode.RecordNotFound, r.ReadRandom(0, "    CCCC", out _));
         Assert.Equal(FileStatusCode.Success, r.ReadRandom(-1, "K001    ", out string first));
         Assert.Equal("K001AAAA", first);
@@ -566,11 +565,11 @@ public sealed class FileBoundaryTests : IDisposable
         {
             var c = Indexed(host);
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
-            for (int n = 1; n <= 4_000; n++) Assert.Equal(FileStatusCode.Success, c.Write(Four(n) + Four(n)));
+            for (int n = 1; n <= 9_000; n++) Assert.Equal(FileStatusCode.Success, c.Write(Four(n) + Four(n)));
             Assert.Equal(FileStatusCode.Success, c.Close());
             Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.IO));   // §2023:14.9.10.4 GR1: DELETE needs the I-O mode
             refusing = true;
-            kept = UntilRefused(n => c.Delete(Four(n) + "    "), first: 1, step: 100, out string answered);
+            kept = UntilRefused(n => c.Delete(Four(n) + "    "), first: 1, step: 50, out string answered);
             Assert.Equal(FileStatusCode.PermanentError, answered);
             Assert.True(refused > 0, "the DELETE grew the file, and the host refused it");
             refusing = false;

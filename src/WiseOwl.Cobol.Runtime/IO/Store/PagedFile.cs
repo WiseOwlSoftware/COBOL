@@ -32,7 +32,7 @@ internal sealed class PagedFile
     private const long LeastLogBytes = 4L << 20, MostLogBytes = 64L << 20;
 
     /// <summary>How many pages a file grows by: half of what it has, between these.</summary>
-    private const ulong LeastGrowth = 8, MostGrowth = 256;
+    private const ulong LeastGrowth = 10, MostGrowth = 256;
 
     private readonly StatementLog _log;
     private readonly BTree?[] _trees = new BTree?[TreeId.Count];

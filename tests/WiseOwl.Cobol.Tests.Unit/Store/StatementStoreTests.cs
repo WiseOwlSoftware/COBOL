@@ -226,7 +226,7 @@ public sealed class StatementStoreTests
         string content = StoreKit.Show(next!);
         int syncs = again.SyncsPerformed;
         Assert.Equal(StoreStatus.Ok, next!.Sync());
-        Assert.Equal(2, again.SyncsPerformed - syncs);   // the state anew, and its meta
+        Assert.Equal(1, again.SyncsPerformed - syncs);   // the meta and the log behind it are written again before it, so one is enough
         medium.PowerLoss();
         Assert.Equal(content, Reopened(medium, out _));
     }
