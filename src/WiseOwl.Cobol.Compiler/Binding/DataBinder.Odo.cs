@@ -212,13 +212,15 @@ public sealed partial class DataBinder
                     y2014: "§2014:13.18.38.1 Format 3: OCCURS [ integer-1 TO ] integer-2 TIMES "
                     + "[ DEPENDING ON data-name-1 ] [ STEP integer-3 ])"));
         bool hasTo = occ.TO() is not null, depending = occ.DEPENDING() is not null;
-        if (hasTo != depending)
-            Refuse(occ, (hasTo ? "integer-1 TO integer-2 is written without DEPENDING ON data-name-1"
+        if (hasTo == depending) return;
+        var refusal = DiagnosticArms.OccursFormatNotPrinted.OccursClause.With(where, (hasTo ? "integer-1 TO integer-2 is written without DEPENDING ON data-name-1"
                                : "DEPENDING ON data-name-1 is written without integer-1 TO")
                 + "; a data description entry's occurs-depending table is Format 2, which prints "
                 + "\"OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1\" with no part optional, and a fixed "
                 + "table is Format 1, \"OCCURS integer-2 TIMES\" ("
                 + Edition.Edition.CiteRule("§1985:VI.5.8.2", "§2023:13.18.38.2", y2002: "§2002:13.16.36.1", y2014: "§2014:13.18.38.1") + ")");
+        using var __ = Edition.At(occ);
+        if (hasTo) Edition.Error(refusal); else Edition.Relaxed(RelaxedRules.DependingWithoutTo, refusal);
     }
 
     /// <summary>§2023:13.18.38.3 SR29: "The implementor shall specify a maximum permissible value for

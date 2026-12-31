@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// unsuccessful. What the host took of a refused write is cut off again, here or, where other writers share the file, by
 /// <see cref="SharedAppendStream"/>.</para>
 /// <para>Two threads: the run unit's own appends and marks records; the operating environment's signal thread only sends whole
-/// records out. Everything that moves bytes to the host or changes the marks holds <see cref="_gate"/>, and an append touches only
+/// records out, and from then on each WRITE sends its own (<see cref="IsEnding"/>). Everything that moves bytes to the host or changes the marks holds <see cref="_gate"/>, and an append touches only
 /// bytes past the last mark, which the signal thread never reads.</para></summary>
 internal sealed class RecordWriter : IDisposable
 {
@@ -90,12 +90,26 @@ internal sealed class RecordWriter : IDisposable
         get { lock (_gate) return _whole > _start; }
     }
 
-    /// <summary>The record is whole: it may go out, and it does when the areas are full. Not <paramref name="mayBeSent"/>: it stays in them, and what is in
+    /// <summary>The process has been told to end (<see cref="ReleaseAll"/>). The run unit's thread executes statements until it does, and no other thread sends what they
+    /// leave in the areas, so nothing stays there.</summary>
+    private bool IsEnding => _isEnding || s_isEnding;
+
+    private volatile bool _isEnding;
+    private static volatile bool s_isEnding;
+
+    /// <summary>The record is whole: it may go out, and it does when the areas are full or the process is ending. Not <paramref name="mayBeSent"/>: it stays in them, and what is in
     /// them goes out with the next record that may be sent.</summary>
     public void EndRecord(bool mayBeSent = true)
     {
         lock (_gate)
         {
+            if (IsEnding)
+            {
+                Send(_end);
+                _whole = _end;
+                Compact();
+                return;
+            }
             if (!mayBeSent)
             {
                 _whole = _end;
@@ -206,6 +220,7 @@ internal sealed class RecordWriter : IDisposable
 
     private bool TrySendAtTheEnd()
     {
+        _isEnding = true;   // before the areas are looked at: a record that comes after the look is sent by its own WRITE
         var shared = BaseStream as SharedAppendStream;
         if (shared is not null) shared.IsEnding = true;   // a WRITE that waits in Send holds the gate
         try
@@ -226,9 +241,10 @@ internal sealed class RecordWriter : IDisposable
     /// writers of that file alone, for a witness in a process whose other run units go on.</summary>
     internal static void ReleaseAll(string? only = null)
     {
+        if (only is null) s_isEnding = true;   // for the files that are opened from here on
         foreach (var (writer, _) in Live)
         {
-            if (only is not null && !(writer.BaseStream is SharedAppendStream shared && shared.Host.Name == only)) continue;
+            if (only is not null && HostFile.FileOf(writer.BaseStream)?.Name != only) continue;
             if (!writer.TrySendAtTheEnd()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
         }
     }

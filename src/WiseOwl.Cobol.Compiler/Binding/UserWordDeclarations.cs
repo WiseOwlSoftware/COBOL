@@ -114,7 +114,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
     private void CheckOneTypePerWord(string word, UserWordKind kind)
     {
         if (data.WordCensus.Record(word, kind, data.Edition.Edition) is not { } first) return;
-        data.Edition.Error(UserWordCensus.Conflict(word, first, kind, data.Edition.Edition));
+        UserWordCensus.Report(data.Edition, word, first, kind);
     }
 
     /// <summary>The one refusal of a second unqualifiable declaration (ISO §2023:8.4.2.1): "In order to use a

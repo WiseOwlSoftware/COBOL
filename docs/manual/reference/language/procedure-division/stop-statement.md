@@ -54,6 +54,8 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-SEQ** (determination): the statement-sequence placement rules, and what "a discreet block of code" is
 - **D-TERMINATION-STATUS** (determination): STOP RUN / GOBACK termination status ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5) / [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10) — Annex A required items 192/193)
+- **return-code** (nonstandard extension): The special register RETURN-CODE
+- **stop-run-value** (nonstandard extension): STOP RUN with a value: STOP RUN 4, STOP RUN CODE-ITEM, STOP RUN RETURNING value, STOP RUN GIVING value
 - **DOC-A.1-192** (Annex A.1, implementor-defined): STOP and GOBACK statements — constraints on the value of the STATUS literal or on the contents of the data item referenced by the STATUS identifier
 - **DOC-A.1-193** (Annex A.1, implementor-defined): STOP and GOBACK statements — mechanism for error termination
 <!-- /generated:specifics -->
@@ -71,6 +73,10 @@ POSIX host keeps only the low 8 bits. Without a STATUS value, ERROR gives exit c
 **DOC-A.1-193**: the mechanism that indicates an error is records lost when the run ends. When the implicit CLOSE or
 commit is unsuccessful, a message on standard error names the file, and a STOP RUN with no ERROR, NORMAL or STATUS
 phrase ends with exit code 1.
+
+**Extensions** (stop-run-value, return-code): `STOP RUN 4`, `STOP RUN CODE-ITEM` and `STOP RUN RETURNING` or `GIVING` a value end the run unit with
+that exit code. A STOP RUN with no value ends it with the value of the special register `RETURN-CODE`, a `PIC S9(9) COMP-5` item that is 0 until the program
+moves a value to it. `--flag-extensions` names each use.
 <!-- /hand:specifics -->
 
 ## Editions

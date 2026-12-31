@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Cli;
 /// WiseOwl.Cobol.Compiler library (so it is testable without an exe).
 /// </summary>
 /// <remarks>
-/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--permissive]
+/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--permissive] [--compat none|gnucobol]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
 /// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
@@ -285,6 +285,11 @@ internal static class Program
             Description = "Accept constructs the targeted edition removed, warning instead of rejecting (the "
                 + "migration mode; orthogonal to --std/--nist).",
         };
+        // Whose programs are accepted, each breach of a rule with a warning (RelaxedRules). Orthogonal to --std and --permissive.
+        var compatOption = ClosedSet<CompatibilityMode>("--compat",
+            "Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a "
+                + "warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes "
+                + "--permissive and makes ascii the default of --sign-encoding. Section 3.14 of the conformance statement lists the rules.");
         var copyOption = new Option<string[]>("--copy")
         {
             Description = "A COPY library-text search directory (repeatable), searched in order after the current "
@@ -303,7 +308,8 @@ internal static class Program
         // argument error, never a COBOL#### source diagnostic (nothing about the SOURCE is wrong).
         var signEncodingOption = ClosedSet<SignEncoding>("--sign-encoding",
             "DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: "
-                + "ibm (default — {A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y).");
+                + "ibm ({A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y, as GnuCOBOL stores it). "
+                + "The default is ibm, and ascii under --compat gnucobol.");
 
         // The form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
         // §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; the default follows GnuCOBOL 3.2.0 (the
@@ -546,7 +552,7 @@ internal static class Program
             + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page. "
             + $"`cobol {McsCommand.Name} status` and `cobol {McsCommand.Name} reset` show and empty the message control system (`cobol {McsCommand.Name} --help`).")
         {
-            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
+            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, compatOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, warningAsErrorOption, warningNotAsErrorOption,
             assemblyAttributeOption, resourceOption, keyFileOption, publicSignOption, delaySignOption,
             conformanceCheckingOption, timingsOption, buildReportOption, repositoryUpdateOption,
@@ -613,11 +619,13 @@ internal static class Program
             int std = TryParseStd(parse.GetValue(stdOption), out int stdYear) ? stdYear
                 : nistEnabled ? NistEdition : EditionInfo.Latest.Year;
             // The composition root's one construction of the edition: validated here, carried as a value from here on.
-            var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption));
+            // An absent --compat is the mode None, the standard's rules.
+            _ = ClosedSetOption<CompatibilityMode>.TryParse(parse.GetValue(compatOption), out var compatibility);
+            var edition = EditionInfo.Of(std, parse.GetValue(permissiveOption), compatibility);
 
             // The validator above has already refused any unparseable value, so a false here can only be the
-            // absent option: the documented IBM default.
-            _ = ClosedSetOption<SignEncoding>.TryParse(parse.GetValue(signEncodingOption), out var signEncoding);
+            // absent option, whose default the driver knows (CompilerDriver.Options.SignEncodingInForce).
+            SignEncoding? signEncoding = ClosedSetOption<SignEncoding>.TryParse(parse.GetValue(signEncodingOption), out var writtenEncoding) ? writtenEncoding : null;
             // Likewise: false can only be the absent option, the decimal form, the documented default.
             _ = ClosedSetOption<NumericDisplayForm>.TryParse(parse.GetValue(numericDisplayOption), out var numericDisplay);
             // Likewise: false can only be the absent option, fixed form, the standard default.

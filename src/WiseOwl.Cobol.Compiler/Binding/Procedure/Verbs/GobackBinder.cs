@@ -3,13 +3,11 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>The GOBACK statement (ISO §2023:14.9.18): the phrases of every GOBACK, and the activation return of one that is in no
 /// method.</summary>
@@ -30,24 +28,8 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
         if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Goback)) return BoundRejected.Reported(ctx.Edition);
         var p = DecodeGobackPhrases(g);
         // goback-bare-2002 / goback-returning-2002: the version-conformance pass owns both edition gates.
-        BoundOperand? source = null;
-        if (p.Returning is { } dref)
-        {
-            // GOBACK RETURNING x ≡ move x into the procedure-division RETURNING item, then return (§2023:14.9.18.4 GR2,
-            // the activation result; the grammar already 2002-gates the phrase). A counter register is a sending operand with
-            // no place: the operand the MOVE statement would send.
-            if (dref.Register() != SpecialRegister.None) source = host.Operand.FieldOperand(dref);
-            else if (host.Operand.ResolveSending(dref) is var gr && gr.Place is not { } rp) return gr.Refusal(ctx.Edition);
-            else source = new BoundFieldOperand(rp);
-        }
-        // The RETURNING move is bound here: into the program's procedure-division RETURNING
-        // item, or the method's, whose value is the activation result (GR2, GR4). It is built at bind time, not by the emitter, so every
-        // bind-time MOVE screen and storage fact sees it.
-        BoundMove? returningMove = source is not null
-                                   && (host.InMethod ? ctx.CurrentMethodScope?.Returning : ctx.Data.Linkage.Returning) is { } retItem
-                                   && ctx.Refs.Places.ResolveItem(retItem) is { } retPlace
-            ? host.Move.BindMoveOf(source, [retPlace], ImplicitMovePhrase.GobackReturning)
-            : null;
+        if (BindReturned(p.Returning, "GOBACK RETURNING", ImplicitMovePhrase.GobackReturning) is not { } returned) return BoundRejected.Reported(ctx.Edition);
+        var (source, returningMove) = returned;
         if (host.InMethod) return host.MethodReturn.OoBindMethodGoback(p, returningMove);   // §2023:14.9.18.4 GR4: a METHOD return, never an activation return
         // GOBACK … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.18.2, COBOL-2023, 2023-gated in the pass). The emit passes
         // the decoded status to the OS only in a main program (§2023:14.9.18.4 GR3/GR10, a called-program status is inert).
@@ -59,7 +41,7 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
         // TerminationStatusBinder.ReturningAsStatus); a written status phrase is the standard's and wins over it.
         var status = p.Status;
         if (status is null && source is not null && returningMove is null)
-            status = host.TerminationStatus.ReturningAsStatus(source);
+            status = host.TerminationStatus.ReturningAsStatus(source, ImplicitMovePhrase.GobackReturning);
         if (p.Raising is { } raising)
             return host.Raising.EcBindRaising(raising, g.Start.Line, ctx.Enclosing.SourceElement is SourceElementKind.FunctionDefinition or SourceElementKind.FunctionPrototype
                     ? EcRaiseSite.GobackInFunction : EcRaiseSite.Goback) is { } r
@@ -68,11 +50,38 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
         return new BoundGoback(source, null, status) { ReturningMove = returningMove };
     }
 
+    /// <summary>The value the RETURNING / GIVING extension of <paramref name="statement"/>, a GOBACK or an EXIT PROGRAM, returns: x is moved into the procedure-division RETURNING
+    /// item, then the element returns (§2023:14.9.18.4 GR2, the activation result). The operand is the one the MOVE statement would send, and the move into the program's
+    /// RETURNING item, or the method's (GR4), is built at bind time, not by the emitter, so every bind-time MOVE screen and storage fact sees it. No source where the phrase is
+    /// not written, no move where the header has no RETURNING item, and null having reported.</summary>
+    private (BoundOperand? Source, BoundMove? Move)? BindReturned(Core.SendingOperandContext? written, string statement, ImplicitMovePhrase phrase)
+    {
+        if (written is null) return (null, null);
+        var source = host.TerminationStatus.ReturnedOperand(written, statement);
+        if (source is BoundOperandError) return null;
+        return (source, (host.InMethod ? ctx.CurrentMethodScope?.Returning : ctx.Data.Linkage.Returning) is { } item && ctx.Refs.Places.ResolveItem(item) is { } receiver
+            ? host.Move.BindMoveOf(source, [receiver], phrase) : null);
+    }
+
+    /// <summary>EXIT PROGRAM [RETURNING x] [RAISING …] (ISO §2023:14.9.14.2 Format 2), once the statement may stand where it does. The RETURNING / GIVING phrase is the
+    /// nonstandard extension <c>ExtensionIds.ExitProgramReturning</c>, and its value goes where GOBACK's does (<see cref="BindGoback"/>).</summary>
+    public BoundStatement BindExitProgram(Core.ExitStatementContext e)
+    {
+        if (e.sendingOperand() is not null) ctx.Edition.Extension(ExtensionIds.ExitProgramReturning, "EXIT PROGRAM RETURNING");
+        if (BindReturned(e.sendingOperand(), "EXIT PROGRAM RETURNING", ImplicitMovePhrase.ExitProgramReturning) is not { } returned) return BoundRejected.Reported(ctx.Edition);
+        var (source, move) = returned;
+        var returnCode = source is not null && move is null ? host.TerminationStatus.ReturningAsStatus(source, ImplicitMovePhrase.ExitProgramReturning) : null;
+        BoundRaising? raised = null;
+        if (e.raisingPhrase() is { } raising && (raised = host.Raising.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT PROGRAM"))) is null)
+            return BoundRejected.Reported(ctx.Edition);
+        return new BoundExitProgram(raised) { ReturningSource = source, ReturningMove = move, ReturnCode = returnCode };
+    }
+
     /// <summary><b>The one decode of every phrase §2023:14.9.18.2's general format gives GOBACK</b>, run before the
     /// program/method fork so no arm can be reached without it.
     /// <para>Why it is a decode and not two binders. A fork that handed the whole
     /// <c>GobackStatementContext</c> to <c>MethodReturnBinder.OoBindMethodGoback</c> would re-decide which phrases
-    /// exist, and could read only <c>dataReference()</c> and <c>raisingPhrase()</c>. The 2023 status phrase would
+    /// exist, and could read only <c>sendingOperand()</c> and <c>raisingPhrase()</c>. The 2023 status phrase would
     /// then be discarded in silence on the method arm: §2023:14.9.18.3 SR6/SR7/SR8 would never run there, and neither would
     /// the COBOL-2023 introduction gate (<c>GOBACK WITH ERROR STATUS ""</c> inside a method would compile
     /// and run clean at 2023, and <c>… STATUS 1.5</c> at 2014). With the decode here and the method arm
@@ -92,8 +101,8 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
         // §2023:14.9.18.2's general format has no RETURNING/GIVING phrase (the grammar's own note), so
         // writing one is a nonstandard extension (ISO §2023:4.2.10), named here (the one decode both the
         // program and the method arm read) and not at either arm.
-        if (g.dataReference() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
-        return new(g.dataReference(),
+        if (g.sendingOperand() is not null) ctx.Edition.Extension(ExtensionIds.GobackReturning, "GOBACK RETURNING");
+        return new(g.sendingOperand(),
             ChoiceIndicators.AtMostOnce(ctx.Edition, g.raisingPhrase(), "GOBACK", "the RAISING phrase", "14.9.18.2", clause2014: "14.9.17.1", clause2002: "14.8.17.1", clause1985: null, ConstructRegistry.Row(Constructs.StatementRaising2002)),
             host.TerminationStatus.BindTerminationStatus(
                 ChoiceIndicators.AtMostOnce(ctx.Edition, g.statusPhrase(), "GOBACK", "the status phrase", "14.9.18.2", clause2014: null, clause2002: null, clause1985: null, ConstructRegistry.Row(Constructs.GobackStatus2023))));
@@ -102,14 +111,14 @@ internal sealed class GobackBinder(BinderContext ctx, StatementBindContext host)
     /// <summary>The phrases of one <c>gobackStatement</c>, decoded once by <see cref="DecodeGobackPhrases"/> and
     /// consumed by both arms of the §2023:14.9.18.4 GR2/GR4 fork, the activation return (<see cref="BindGoback"/>)
     /// and the method return (<c>MethodReturnBinder.OoBindMethodGoback</c>).</summary>
-    /// <param name="Returning">RETURNING/GIVING identifier-1 (§2023:14.9.18.4 GR2's activation result), the only
-    /// direct <c>dataReference</c> child of the rule; the RAISING tail nests its own. <see cref="BindGoback"/> binds it for both arms.</param>
+    /// <param name="Returning">RETURNING/GIVING identifier or literal (§2023:14.9.18.4 GR2's activation result), the only
+    /// direct <c>sendingOperand</c> child of the rule; the RAISING tail nests its own. <see cref="BindGoback"/> binds it for both arms.</param>
     /// <param name="Raising">The RAISING phrase (§2023:14.9.18.3 SR2-SR5), unbound: the program arm binds it through
     /// <c>RaisingBinder.EcBindRaising</c> and the method arm through <c>MethodReturnBinder.OoBindMethodRaising</c>.</param>
     /// <param name="Status">The 2023 status phrase, already screened by §2023:14.9.18.3 SR6/SR7/SR8 (the shared
     /// <c>TerminationStatusBinder.BindTerminationStatus</c>), or null when the phrase is absent.</param>
     internal readonly record struct GobackPhrases(
-        Core.DataReferenceContext? Returning,
+        Core.SendingOperandContext? Returning,
         Core.RaisingPhraseContext? Raising,
         TerminationStatus? Status);
 }

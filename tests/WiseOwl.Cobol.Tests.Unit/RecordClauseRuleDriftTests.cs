@@ -266,7 +266,8 @@ public sealed class RecordClauseRuleDriftTests
         string[] arms = ["data-name-1 shall describe an elementary", "elementary unsigned integer",
                          "in the working-storage, local-storage, or linkage section"];
         var rows = RecordClauseRules.Catalog.Where(r => r.RuleId == $"SR-{Clause}-6").ToList();
-        Assert.Equal(arms.Length, rows.Count);
+        Assert.Equal(arms.Length, rows.Select(r => SpecClauseText.Norm(r.RuleText)).Distinct().Count());
+        Assert.Equal([RelaxedRules.SignedRecordDepending], rows.Select(r => r.Relaxed).OfType<RelaxedRule>());   // a signed integer is a row of its own
         foreach (string arm in arms)
         {
             Assert.Contains(SpecClauseText.Norm(arm), printed);

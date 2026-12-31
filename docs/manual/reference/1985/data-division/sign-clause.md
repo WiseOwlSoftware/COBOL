@@ -130,7 +130,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 exactly as if it said SIGN IS TRAILING (**DOC-A.1-177**). Which characters the overpunch uses is the compile option
 `--sign-encoding`. The default, `ibm`, writes a positive 0 to 9 as `{` and `A` to `I`, and a negative 0 to 9 as `}` and
 `J` to `R`, so `PIC S9(3)` holding -123 is `12L`. The option `ascii` leaves a positive digit alone and writes a negative
-digit as `p` to `y`. The choice is made when the program is compiled. All the programs of a run unit that hold such
+digit as `p` to `y`, and is the default under `--compat gnucobol`. The choice is made when the program is compiled. All the programs of a run unit that hold such
 overpunched signs must be compiled with the same option: a CALL of a program compiled with the other one fails.
 Programs that exchange signed data in files need the same option too.
 

@@ -459,10 +459,10 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    `01 GH VALUE ALL "XYZ".` over four positions is conforming source seeding `XYZX`.
             case PicCategory.Alphanumeric when lit is LiteralClass.Alphanumeric
                     && subject.SizePositions is { } alnumLimit && CobolLiteral.Decode(raw).Length > alnumLimit:
-                Edition.Error(DiagnosticArms.ValueLiteralOversize.ValueAlphanumericLiteralCharactersExceeds, where,
+                Edition.Relaxed(RelaxedRules.ValueLongerThanItem, DiagnosticArms.ValueLiteralOversize.ValueAlphanumericLiteralCharactersExceeds.With(where,
                     CobolLiteral.Decode(raw).Length, subject.IsGroup ? $"group item's {alnumLimit} character positions"
                                           : $"item's {alnumLimit} character positions indicated by its PICTURE clause",
-                    subject.CharacterSizeRule(Edition.Edition));
+                    subject.CharacterSizeRule(Edition.Edition)));
                 break;
             // ── The SAME sentence on a NUMERIC-EDITED elementary subject. SR4's size sentences name
             //    "Alphanumeric literals in the VALUE clause of an elementary item", not the categories of the sentence

@@ -87,9 +87,33 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
                     && (i + 1 >= tokens.Count || tokens[i + 1].Type != CobolLexer.RECORD)
                     && tokens[i - 2] is { Type: CobolLexer.INTEGERLIT, Text: "1" or "01" })
                     names.Add(tokens[i - 1].Text);
+                else if (tokens[i].Type == CobolLexer.VALUE && Level78NameBefore(tokens, i) is { } name78) names.Add(name78);
             return _constantEntryNames = names;
         }
     }
+
+    /// <summary>The name of the level-number 78 constant entry whose word VALUE is <c>tokens[value]</c>, or null when that word is of no such
+    /// entry: <c>78 name [IS] [GLOBAL] VALUE</c> after a separator period.</summary>
+    private static string? Level78NameBefore(IReadOnlyList<IToken> tokens, int value)
+    {
+        int name = value - 1;
+        if (name > 1 && tokens[name].Type == CobolLexer.GLOBAL)
+            name -= tokens[name - 1].Type == CobolLexer.IS ? 2 : 1;
+        return name > 1 && tokens[name - 1] is { Type: CobolLexer.INTEGERLIT, Text: "78" } && tokens[name - 2].Type == CobolLexer.DOT
+            ? tokens[name].Text : null;
+    }
+
+    /// <summary>Is the body of a data description entry read here, after its level-number and its name if it writes one, that of a
+    /// level-number 78 entry (<c>constantEntryBody</c>)?</summary>
+    internal bool level78Here() =>
+        TokenStream.LT(-1) is { } last
+        && (IsLevel78(last) || TokenStream.LT(-2) is { } first && IsLevel78(first));
+
+    /// <summary>Does a constant entry begin here, at its level-number: the word CONSTANT after it or after the name, or the level-number 78?</summary>
+    internal bool constantEntryHere() =>
+        TokenStream.LA(2) == CobolLexer.CONSTANT || TokenStream.LA(3) == CobolLexer.CONSTANT || IsLevel78(TokenStream.LT(1));
+
+    private static bool IsLevel78(IToken token) => token is { Type: CobolLexer.INTEGERLIT, Text: "78" };
 
     private Dictionary<string, List<IToken>>? _procedureHeaders;
 
@@ -112,7 +136,28 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
         return _procedureHeaders.TryGetValue(word, out var found) && found.Exists(header => !parser.ProcedureNames.SentenceIsTheVerbsStatement(header));
     }
 
-    /// <summary>Records a user-defined word the program declares (a data-name, a file-name): called by grammar
+    private HashSet<string>? _procedureReferences;
+
+    /// <summary>Does a PERFORM or a GO TO of the text name <paramref name="word"/> as its first procedure, or a PERFORM as its second? Read off the whole token stream once. The
+    /// integer of <c>PERFORM 3 TIMES</c> is no procedure-name.</summary>
+    internal bool ReferredToAsAProcedure(string word)
+    {
+        if (_procedureReferences is null)
+        {
+            _procedureReferences = new(CobolNames.Comparer);
+            var tokens = TokenSpan.DefaultChannelTokens(TokenStream);
+            for (int i = 1; i + 1 < tokens.Count; i++)
+            {
+                bool performed = tokens[i - 1].Type == CobolLexer.PERFORM && tokens[i + 1].Type != CobolLexer.TIMES;
+                if (performed || tokens[i - 1].Type == CobolLexer.GO || i > 1 && tokens[i - 1].Type == CobolLexer.TO && tokens[i - 2].Type == CobolLexer.GO)
+                    _procedureReferences.Add(tokens[i].Text);
+                if (performed && i + 2 < tokens.Count && tokens[i + 1].Type is CobolLexer.THRU or CobolLexer.THROUGH) _procedureReferences.Add(tokens[i + 2].Text);
+            }
+        }
+        return _procedureReferences.Contains(word);
+    }
+
+    /// <summary>Records a user-defined word the program declares (a data-name, an index-name, a file-name): called by grammar
     /// actions, which never run during prediction. Read by <see cref="EditionWordPredicates.IsKeywordReadingHere"/>.</summary>
     internal void declareName(IToken? name)
     {

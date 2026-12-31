@@ -179,6 +179,10 @@ public sealed class FileControlBinder
         // assignTarget() would drop the USING operand entirely AND leave a bare-USING file's target defaulted to
         // the file-name, so its records would land in `<file-name>.txt`.
         file.AssignWritten = true;
+        // ASSIGN TO DYNAMIC data-name (Micro Focus, GnuCOBOL) is ASSIGN USING data-name-1 under another spelling, and ASSIGN TO EXTERNAL name is
+        // ASSIGN TO name, the name being the file's external one whatever the program declares under it.
+        if (asg.DYNAMIC() is not null) Edition.Extension(ExtensionIds.AssignDynamic, $"file '{file.DisplayName}': {WrittenSource.Of(asg)}");
+        if (asg.EXTERNAL() is not null) Edition.Extension(ExtensionIds.AssignExternal, $"file '{file.DisplayName}': {WrittenSource.Of(asg)}");
         // The TO phrase is a LIST (§2023:12.4.5.1's ellipsis); which lists are allowable and what one names
         // is the §2023:12.4.5.2 SR5 determination, read in one place (AssignTargetRule, DOC-A.1-71).
         file.AssignTarget = asg.assignTarget() is { Length: > 0 } tgts

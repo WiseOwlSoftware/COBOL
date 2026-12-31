@@ -88,10 +88,25 @@ public static class ExtensionIds
     public const string UsageComp4 = "usage-comp-4";
     public const string UsageComp5 = "usage-comp-5";
     public const string GobackReturning = "goback-returning";
+    public const string ExitProgramReturning = "exit-program-returning";
+    public const string ReturnCode = "return-code";
+    public const string StopRunValue = "stop-run-value";
+    public const string LengthOf = "length-of";
+    public const string DeviceNameWithoutSpecialNames = "device-name-without-special-names";
+    public const string AcceptFromEnvironment = "accept-from-environment";
     public const string SetProgramPointerToEntry = "set-program-pointer-to-entry";
     public const string SourceFormatAuto = "source-format-auto";
     public const string VendorStatementWords = "vendor-statement-words";
     public const string CommentLineBeforeIdentificationHeader = "comment-line-before-identification-header";
+    public const string RecordingMode = "recording-mode";
+    public const string BlockContainsZero = "block-contains-zero";
+    public const string Level78Constant = "level-78-constant";
+    public const string IdDivision = "id-division";
+    public const string ListingControlLine = "listing-control-line";
+    public const string CompilerOptionLine = "compiler-option-line";
+    public const string AssignDynamic = "assign-dynamic";
+    public const string AssignExternal = "assign-external";
+    public const string AcceptOmitted = "accept-omitted";
 }
 
 /// <summary>
@@ -107,6 +122,11 @@ public static class ExtensionIds
 /// </summary>
 public static class NonstandardExtensionRegister
 {
+    /// <summary>The name of the <see cref="ExtensionIds.ReturnCode"/> register, which no entry of a program declares.</summary>
+    public const string ReturnCodeRegister = "RETURN-CODE";
+
+    private const string MainframeAndGnu = "IBM Enterprise COBOL and GnuCOBOL";
+    private const string MainframeAndMicroFocus = "IBM Enterprise COBOL and Micro Focus";
     private const string MainframeAndMicroFocusAndGnu = "IBM Enterprise COBOL, Micro Focus and GnuCOBOL";
 
     private static NonstandardExtension Usage(string id, string display, string standard, string n,
@@ -141,16 +161,63 @@ public static class NonstandardExtensionRegister
             + "(ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2014:13.18.60.3)"),
-        new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING identifier", ExtensionSupport.Accepted,
+        new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING value", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
-            + "the value is the main program's exit status (ISO §2023:14.9.18.2 has no RETURNING phrase)",
+            + "the value is RETURN-CODE's, the main program's exit status (ISO §2023:14.9.18.2 has no RETURNING phrase)",
             Distinguishable: true, Spellings: [], ReservedWords: [],
             // GOBACK is COBOL-2002's: COBOL-85 names the edition that introduced it.
             Standard2002: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
-            + "the value is the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
+            + "the value is RETURN-CODE's, the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
             Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
-            + "the value is the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
+            + "the value is RETURN-CODE's, the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
+        new(ExtensionIds.ExitProgramReturning, "EXIT PROGRAM RETURNING / GIVING value", ExtensionSupport.Accepted,
+            "GnuCOBOL and Micro Focus",
+            "move the value to the RETURNING item of the PROCEDURE DIVISION header, then EXIT PROGRAM; with no such item "
+            + "the value is RETURN-CODE's (ISO §2023:14.9.14.2 has no RETURNING phrase)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85, whose EXIT PROGRAM returns no value (§1985:X.5.4.2): store the value in an item of the USING phrase",
+            Standard2002: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then EXIT PROGRAM; with no such item "
+            + "the value is RETURN-CODE's (ISO §2002:14.8.13.1 has no RETURNING phrase)",
+            Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then EXIT PROGRAM; with no such item "
+            + "the value is RETURN-CODE's (ISO §2014:14.9.13.1 has no RETURNING phrase)"),
+        new(ExtensionIds.ReturnCode, "the special register RETURN-CODE", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2023:14.9.42.2), and the RETURNING item of a CALL for a value a called program "
+            + "gives its caller (ISO §2023:14.9.4.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds STOP RUN WITH NORMAL STATUS value (ISO §2002:14.8.38.1) and CALL ... RETURNING "
+            + "(ISO §2002:14.8.4.1)",
+            Standard2002: "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2002:14.8.38.1), and the RETURNING item of a CALL for a value a called "
+            + "program gives its caller (ISO §2002:14.8.4.1)",
+            Standard2014: "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2014:14.9.38.1), and the RETURNING item of a CALL for a value a called "
+            + "program gives its caller (ISO §2014:14.9.4.1)"),
+        new(ExtensionIds.StopRunValue, "STOP RUN with a value: STOP RUN 4, STOP RUN RETURNING / GIVING value", ExtensionSupport.Accepted,
+            "GnuCOBOL and Micro Focus",
+            "STOP RUN WITH NORMAL STATUS value (ISO §2023:14.9.42.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds STOP RUN WITH NORMAL STATUS value (ISO §2002:14.8.38.1)",
+            Standard2002: "STOP RUN WITH NORMAL STATUS value (ISO §2002:14.8.38.1)",
+            Standard2014: "STOP RUN WITH NORMAL STATUS value (ISO §2014:14.9.38.1)"),
+        new(ExtensionIds.LengthOf, "LENGTH OF identifier (its size in bytes)", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "FUNCTION BYTE-LENGTH (identifier) (ISO §2023:15.14.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds FUNCTION BYTE-LENGTH (identifier) (ISO §2002:15.12.1)",
+            Standard2002: "FUNCTION BYTE-LENGTH (identifier) (ISO §2002:15.12.1)",
+            Standard2014: "FUNCTION BYTE-LENGTH (identifier) (ISO §2014:15.13.1)"),
+        new(ExtensionIds.DeviceNameWithoutSpecialNames, "ACCEPT FROM / DISPLAY UPON a device-name that SPECIAL-NAMES does not name", ExtensionSupport.Accepted,
+            MainframeAndMicroFocusAndGnu,
+            "SPECIAL-NAMES. device-name IS mnemonic-name (ISO §2023:12.3.7.2), and the mnemonic-name in the statement",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "SPECIAL-NAMES. device-name IS mnemonic-name (§1985:VI.4.5.2), and the mnemonic-name in the statement",
+            Standard2002: "SPECIAL-NAMES. device-name IS mnemonic-name (ISO §2002:12.2.6.1), and the mnemonic-name in the statement",
+            Standard2014: "SPECIAL-NAMES. device-name IS mnemonic-name (ISO §2014:12.3.6.1), and the mnemonic-name in the statement"),
+        new(ExtensionIds.AcceptFromEnvironment, "ACCEPT FROM ENVIRONMENT name, and [NOT] ON EXCEPTION of an environment or command-line device", ExtensionSupport.Accepted,
+            "GnuCOBOL and Micro Focus",
+            "none: the standard has no access to the environment or the command line (ISO §2023:14.9.1.2)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none: the standard has no access to the environment or the command line (§1985:VI.6.5.2)",
+            Standard2002: "none: the standard has no access to the environment or the command line (ISO §2002:14.8.1.1)",
+            Standard2014: "none: the standard has no access to the environment or the command line (ISO §2014:14.9.1.1)"),
         new(ExtensionIds.SetProgramPointerToEntry, "SET program-pointer TO ENTRY literal-or-identifier",
             ExtensionSupport.Accepted, "IBM Enterprise COBOL and Micro Focus",
             "SET program-pointer TO ADDRESS OF PROGRAM program-name (ISO §2023:14.9.39.2 Format 9, §2023:8.4.3.13)",
@@ -169,6 +236,41 @@ public static class NonstandardExtensionRegister
             "write the comment line after the IDENTIFICATION DIVISION header (§1985:IV.7.2.4 p1); from COBOL-2002 a comment line "
             + "may be written as any line of a compilation group (§2002:6.2.6.1 p1)",
             Distinguishable: true, Spellings: [], ReservedWords: [], StandardFrom: 2002),
+        new(ExtensionIds.RecordingMode, "the RECORDING MODE clause of a file description entry", ExtensionSupport.Accepted,
+            MainframeAndGnu,
+            "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (ISO §2023:13.18.43)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (§1985:VII.3.8)",
+            Standard2002: "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (ISO §2002:13.16.41)",
+            Standard2014: "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (ISO §2014:13.18.43)"),
+        new(ExtensionIds.BlockContainsZero, "BLOCK CONTAINS 0 (the operating environment chooses the size of a block)", ExtensionSupport.Accepted,
+            MainframeAndGnu, "leave the BLOCK CONTAINS clause out", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.Level78Constant, "a level-number 78 entry (78 name VALUE value)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "the constant entry, 01 constant-name CONSTANT AS value (ISO §2023:13.10)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds the constant entry, 01 constant-name CONSTANT AS value (ISO §2002:13.9)",
+            Standard2002: "the constant entry, 01 constant-name CONSTANT AS value (ISO §2002:13.9)",
+            Standard2014: "the constant entry, 01 constant-name CONSTANT AS value (ISO §2014:13.10)"),
+        new(ExtensionIds.IdDivision, "ID DIVISION for IDENTIFICATION DIVISION", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "write IDENTIFICATION DIVISION (ISO §2023:11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "write IDENTIFICATION DIVISION (§1985:VI.3.1)", Standard2002: "write IDENTIFICATION DIVISION (ISO §2002:11.1)",
+            Standard2014: "write IDENTIFICATION DIVISION (ISO §2014:11.2)"),
+        new(ExtensionIds.ListingControlLine, "a listing-control line (EJECT, SKIP1, SKIP2, SKIP3, TITLE literal)", ExtensionSupport.Accepted,
+            MainframeAndMicroFocus, "the >>PAGE and >>LISTING directives (ISO §2023:7.3.19, §2023:7.3.18); no directive writes a title or blank rows",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "a comment line with a slant in the indicator area starts a page (§1985:IV.7.2.4); nothing writes a title or blank rows",
+            Standard2002: "the >>PAGE and >>LISTING directives (ISO §2002:7.2.16, §2002:7.2.15); no directive writes a title or blank rows",
+            Standard2014: "the >>PAGE and >>LISTING directives (ISO §2014:7.3.17, §2014:7.3.16); no directive writes a title or blank rows"),
+        new(ExtensionIds.CompilerOptionLine, "a CBL or PROCESS line (compiler options before the IDENTIFICATION DIVISION)", ExtensionSupport.Accepted,
+            "IBM Enterprise COBOL", "name the options on the compiler's command line; the options of a CBL or PROCESS line are IBM's and are ignored",
+            Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.AssignDynamic, "ASSIGN TO DYNAMIC data-name (the item holds the file's name)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "ASSIGN USING data-name (ISO §2023:12.4.5.3 GR3b)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds ASSIGN USING data-name (ISO §2002:12.3.4.3 GR3b)",
+            Standard2002: "ASSIGN USING data-name (ISO §2002:12.3.4.3 GR3b)", Standard2014: "ASSIGN USING data-name (ISO §2014:12.4.4.3 GR3b)"),
+        new(ExtensionIds.AssignExternal, "ASSIGN TO EXTERNAL name (the name is the file's external one)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "leave the word EXTERNAL out: ASSIGN TO name", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED (waits for the Enter key)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "accept into a data item the program does not use otherwise", Distinguishable: true, Spellings: [], ReservedWords: []),
         new(ExtensionIds.VendorStatementWords, "ENTRY, JSON GENERATE/PARSE, XML GENERATE/PARSE (words reserved, constructs refused)",
             ExtensionSupport.RefusedByName, MainframeAndMicroFocusAndGnu,
             "no standard construct: each statement is refused by name and no support is claimed",

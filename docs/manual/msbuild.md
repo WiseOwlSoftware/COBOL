@@ -211,8 +211,9 @@ and a semicolon that belongs to a name is written `%3B`.
 | `CobolSourceFormat` | `--source-format`: `fixed`, `free` or `auto` |
 | `CobolCopy` | `--copy`, the folders of the copybooks (a list) |
 | `CobolPermissive` | `--permissive` |
+| `CobolCompat` | `--compat`: `none` or `gnucobol`, for [programs written for GnuCOBOL](../migrating/#programs-written-for-gnucobol) |
 | `CobolBackend` | `--backend` |
-| `CobolSignEncoding`, `CobolNumericDisplay` | `--sign-encoding`, `--numeric-display` |
+| `CobolSignEncoding`, `CobolNumericDisplay` | `--sign-encoding` (`ibm`, or `ascii` where `CobolCompat` is `gnucobol`), `--numeric-display` |
 | `CobolSuppress` | `--suppress` (a list) |
 | `CobolFlagExtensions`, `CobolConformanceChecking` | `--flag-extensions`, `--conformance-checking` |
 | `CobolListing`, `CobolListingOutput`, `CobolListingFormat`, `CobolListingSections`, `CobolListingPageLength`, `CobolListingPageWidth` | the [listing](../user-guide/listing/) options; without `CobolListingOutput` the listing is in `obj/` |
@@ -245,6 +246,7 @@ Where .NET has a property for something, that one is used:
 | `TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors` | which warnings are errors |
 | `DebugType` | `none` leaves the `.pdb` file out of the output |
 | `ConcurrentGarbageCollection` | `false` unless the project sets it, as in the runtime configuration the `cobol` command writes: with `true`, a recursion of many thousand activations takes longer |
+| the item `RuntimeHostConfigurationOption` named `System.Runtime.TieredCompilation.CallCountingDelayMs` | `0` unless the project changes it, as in the runtime configuration the `cobol` command writes: .NET optimizes the code that runs often at once, not after a pause. `<RuntimeHostConfigurationOption Remove="System.Runtime.TieredCompilation.CallCountingDelayMs" />` gives the .NET default back |
 | `AssemblyName` | the name of the assembly, and so of its .NET namespace |
 | `Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`, `Company`, `Product`, `Description`, `Copyright`, `NeutralLanguage` and the `AssemblyMetadata` items | what the assembly states of itself, by the .NET SDK's rules for a C# project; `GenerateAssemblyInfo` set to `false` leaves it out |
 | `SignAssembly` with `AssemblyOriginatorKeyFile` | the assembly has the strong name of that key and is signed with it; `PublicSign` and `DelaySign` work too. The key is a file that `sn -k` writes, not a `.pfx` file or a key container |

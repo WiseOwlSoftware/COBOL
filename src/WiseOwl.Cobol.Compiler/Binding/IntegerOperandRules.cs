@@ -47,7 +47,7 @@ internal static class IntegerOperandRules
             + "§1985:XVI.3.2.3 SR3 (SegmentNumberScreen.Check, COBOL6819)")),
 
         // ── DATA DIVISION ───────────────────────────────────────────────────────────────────────────────────
-        [typeof(Core.BlockContainsClauseContext)] = Nonzero,   // §2023:13.18.10: nothing permits 0; SR1 orders them (FileSectionBinder.BindBlockContainsClause)
+        [typeof(Core.BlockContainsClauseContext)] = BlockSize,
         [typeof(Core.RecordClauseContext)] = RecordClause,
         [typeof(Core.LinageClauseContext)] = Nonzero,          // §2023:13.18.34 integer-1
         [typeof(Core.LinageFootingPhraseContext)] = Nonzero,   // §2023:13.18.34 integer-2
@@ -84,6 +84,18 @@ internal static class IntegerOperandRules
         [typeof(Core.SendAdvancingPhraseContext)] = All(IntegerSlot.Zero("ISO §2002:A.2.6.2 SR6")),
         [typeof(Core.CdClauseContext)] = All(IntegerSlot.Default),   // DESTINATION TABLE OCCURS integer-1 (ISO/IEC 1989:2002 A.1.2.1)
     };
+
+    /// <summary>§2023:13.18.10: nothing permits a zero, and SR1 orders the pair (<c>FileSectionBinder.BindBlockContainsClause</c>). One operand 0 is
+    /// the extension <see cref="ExtensionIds.BlockContainsZero"/>, no size at all.</summary>
+    private static IntegerSlot BlockSize(ParserRuleContext owner, ParserRuleContext op) =>
+        IsBlockChosenBySystem((Core.BlockContainsClauseContext)owner)
+            ? IntegerSlot.Not("BLOCK CONTAINS 0 is the extension that leaves the block to the operating environment, no integer-n")
+            : IntegerSlot.Default;
+
+    /// <summary>Is <paramref name="clause"/> <c>BLOCK CONTAINS 0</c>, which leaves the size of a block to the operating environment (IBM Enterprise COBOL,
+    /// GnuCOBOL)? The literal alone says it, never a constant-name of the value zero, and never one end of a range.</summary>
+    internal static bool IsBlockChosenBySystem(Core.BlockContainsClauseContext clause) =>
+        clause.integerOperand() is [{ } only] && only.integerLiteral() is { } literal && literal.GetText().All(static c => c == '0');
 
     /// <summary>§2023:13.18.43.2's three formats: Format 1 <c>RECORD CONTAINS integer-1</c>; Format 2 <c>RECORD IS
     /// VARYING … [FROM integer-2] [TO integer-3]</c>; Format 3 <c>RECORD CONTAINS integer-4 TO integer-5</c>.

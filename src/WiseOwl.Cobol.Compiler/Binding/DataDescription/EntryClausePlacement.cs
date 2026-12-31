@@ -26,7 +26,8 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     internal void ScreenEntry(EntryClauses clauses)
     {
         clauses.PlacementRefused = ScreenClausePlacement(clauses.Written, clauses.LevelRefused ? null : clauses.Level, clauses.IsFiller,
-            clauses.Section, clauses.Where);
+            clauses.Section, clauses.Where,
+            () => clauses is { Section: EntrySection.Linkage, CobolName: { } name } && ProcedureHeaderBinder.HeaderNames(clauses.Entry, name));
         if ((clauses.PlacementRefused & DataClauseKind.External) != 0) clauses.External = null;
         if ((clauses.PlacementRefused & DataClauseKind.Property) != 0) clauses.Property = null;   // §2023:13.16.3 SR21: no accessor from a refused clause
         if ((clauses.PlacementRefused & DataClauseKind.Based) != 0) clauses.IsBased = false;      // §2023:13.16.3 SR16: ordinary storage, never a half-based state
@@ -62,8 +63,10 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     /// <param name="section">The section the entry stands in, which decides where EXTERNAL, GLOBAL and the others are
     /// admitted.</param>
     /// <param name="entryWhere">The entry as the message names it.</param>
+    /// <param name="headerNames">Whether the procedure division header names the entry. A header passes one item and has no subscript, so no
+    /// compatibility mode accepts a table there.</param>
     private DataClauseKind ScreenClausePlacement(DataClauseKind written, int? level, bool isFiller,
-        EntrySection section, string entryWhere)
+        EntrySection section, string entryWhere, Func<bool> headerNames)
     {
         var refused = DataClauseKind.None;
         foreach (var rule in ClausePlacementRules.Rules)
@@ -77,9 +80,11 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
             }
             if (rule.Fault(written, level ?? 1, isFiller, section) is not { } why) continue;
             bool one = (subject & (subject - 1)) == 0;
-            Edition.Error(DiagnosticArms.DataClausePlacement.ClauseNotAdmittedHere.For(rule.Code), entryWhere,
+            var refusal = DiagnosticArms.DataClausePlacement.ClauseNotAdmittedHere.For(rule.Code).With(entryWhere,
                 DataClauseKinds.Name(subject), one ? " is" : "s are", why, rule.SentenceIn(Edition.Edition),
                 EditionInfo.Designated(rule.RuleIn(Edition.Edition)));
+            bool strict = rule.Relaxed is not null && ((written & rule.StrictBeside) != 0 || rule.StrictIn.HasFlag((EntrySections)(1 << (int)section)) || headerNames());
+            if (Edition.Relaxed(strict ? null : rule.Relaxed, refusal)) continue;
             refused |= subject;
         }
         return refused;

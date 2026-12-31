@@ -356,6 +356,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.3-25** (Annex A.3, processor-dependent): STANDARD-COMPARE / EC-ORDER-NOT-SUPPORTED / ORDER TABLE (ISO/IEC 14651)
 - **DOC-A.3-27** (Annex A.3, processor-dependent): CODE-SET clause
 - **D-DL3** (determination): the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the item's form in the record a file holds, and no physical-structure-name is supported
+- **device-name-without-special-names** (nonstandard extension): ACCEPT … FROM device-name and DISPLAY … UPON device-name for a device-name that no SPECIAL-NAMES entry gives a mnemonic-name: CONSOLE, SYSIN, SYSOUT, SYSERR, STDIN, STDOUT, STDERR, COMMAND-LINE…
 - **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **VALIDATE** (optional facility): facility
 - **A.4.2** (Annex A.4, optional module): ACCEPT/DISPLAY screen handling

@@ -83,6 +83,9 @@ The conformance statement records these entries for this entry's rules:
 
 **Dynamic-length national items.** The result for a dynamic-length item is in bytes, so a national item counts two for
 each character it holds. A national item of fixed length counts one.
+
+**Extension** (length-of): `LENGTH OF X`, written without FUNCTION wherever an integer may be sent, is the number of bytes X occupies, the value of
+`FUNCTION BYTE-LENGTH(X)`.
 <!-- /hand:specifics -->
 
 ## Editions

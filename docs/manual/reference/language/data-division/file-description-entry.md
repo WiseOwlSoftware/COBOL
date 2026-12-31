@@ -168,6 +168,18 @@ The conformance statement records these entries for this entry's rules:
 - The entries of one external file in one compilation group must agree, and the compiler reports a difference
   ([COBOL6847](../../../diagnostics/cobol6847/)). The ASSIGN clauses must name the same file target and the same
   data-name (**DOC-A.1-72**).
+
+**RECORDING MODE** is an extension of IBM Enterprise COBOL and GnuCOBOL, accepted at every edition. It chooses how a
+record sequential file keeps its records:
+
+- `RECORDING MODE IS F` (or `FIXED`): every record has the same length. A shorter record is filled to the longest.
+- `RECORDING MODE IS V` (or `VARIABLE`), and `S`: the file keeps the length of each record, as with `RECORD IS VARYING`.
+- `RECORDING MODE IS U`: accepted when all the records of the file have one length, which is then the length of each.
+
+A mode that contradicts the entry, such as `F` beside `RECORD IS VARYING`, is refused
+([COBOL9840](../../../../reference/diagnostics/cobol9840/)). For a line sequential, relative, indexed or report file the
+clause has no effect and draws a warning ([COBOL9841](../../../../reference/diagnostics/cobol9841/)). RECORDING is not a
+reserved word.
 <!-- /hand:specifics -->
 
 ## Editions

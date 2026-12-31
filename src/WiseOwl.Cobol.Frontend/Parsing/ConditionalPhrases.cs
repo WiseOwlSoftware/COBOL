@@ -265,6 +265,18 @@ public static class ConditionalPhraseAssociation
             && facts.ScreenNames.Names((Core.DataReferenceContext)e)),
     };
 
+    // An environment or command-line device, which the vendors' ACCEPT and DISPLAY give the exception phrases (a nonstandard extension,
+    // §2023:4.2.10; ExtensionIds.AcceptFromEnvironment): there may be no such variable or no further argument.
+    private static readonly Selector AcceptFromHost = new(Core.RULE_acceptSource, "FROM an environment or command-line device")
+    {
+        AlsoPrinted = static (e, facts) => e is Core.AcceptSourceContext source && source.ENVIRONMENT() is null
+            && !(source.cobolWord() is { } word && facts.ScreenNames.NamesHostDevice(word.GetText())),
+    };
+    private static readonly Selector DisplayUponHost = new(Core.RULE_displayUpon, "UPON an environment or command-line device")
+    {
+        AlsoPrinted = static (e, facts) => !facts.ScreenNames.NamesHostDevice(((Core.DisplayUponContext)e).cobolWord().GetText()),
+    };
+
     /// <summary>The DISPLAY statement's operands (identifier-1 / literal-1 …). A loop over the children: it runs at
     /// phrase-keyword lookahead, so it allocates nothing.</summary>
     private static int OperandCount(Core.DisplayStatementContext display)
@@ -307,10 +319,11 @@ public static class ConditionalPhraseAssociation
         [Core.RULE_deleteFileStatement] = [Pair(ConditionalPhraseFamily.Exception)],
         // §2023:14.9.1.2 / §2023:14.9.11.2: only the screen format (ACCEPT Format 3, DISPLAY Format 2) prints the pair. A
         // statement is written in it when its operand is a screen-name or it has the positioning phrase, which only that
-        // format prints.
+        // format prints. The device format of an environment or command-line device takes the pair too, by extension.
         [Core.RULE_acceptStatement] =
         [
             Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [AcceptFrom], ProvedBy = [ScreenName, ScreenPosition] },
+            Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [ScreenPosition], ProvedBy = [AcceptFromHost] },
         ],
         [Core.RULE_displayStatement] =
         [
@@ -319,6 +332,7 @@ public static class ConditionalPhraseAssociation
                 Unprinted = [DisplayLiteral, DisplayFunction, DisplayInvocation, DisplaySecondOperand, DisplayUpon, DisplayNoAdvancing],
                 ProvedBy = [ScreenName, ScreenPosition],
             },
+            Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [ScreenPosition], ProvedBy = [DisplayUponHost] },
         ],
         // §2023:14.9.30.2: Format 1 (sequential) { NEXT | PREVIOUS } … [ ADVANCING ON LOCK | … ] [| AT END | NOT AT END |];
         // Format 2 (random) … [ KEY IS … ] [| INVALID KEY | NOT INVALID KEY |]. NEXT is the default alternative of

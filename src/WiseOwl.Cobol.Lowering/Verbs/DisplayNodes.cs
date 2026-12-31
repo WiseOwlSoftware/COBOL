@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -13,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <c>Console.WriteLine</c> (the standard display device, §2023:14.9.11.4 GR8; <c>Console.Error</c>'s for a mnemonic bound to SYSERR, §2023:14.9.11.3 SR2) of the operands' characters
 /// concatenated in order (§2023:14.9.11.4 GR1 and GR6), WITH NO ADVANCING choosing <c>Write</c> (GR9 and GR10). Each operand's characters are
 /// <see cref="OperandCharacters.DeviceImage"/>'s, in the <c>--numeric-display</c> form (DOC-A.1-56) that <see cref="AcceptDisplayEmitter"/> reads; a figurative constant is one
-/// occurrence of its character (GR3).
+/// occurrence of its character (GR3). An environment or command-line device takes the same characters as one value (<c>HostEnvironment</c>).
 /// </summary>
 internal static class DisplayNodes
 {
@@ -35,6 +36,14 @@ internal static class DisplayNodes
             1 => parts[0],
             _ => b.Concat(parts),
         };
+        if (d.Host is not HostValue.None)
+            return b.Do(b.Call(d.Host switch
+            {
+                HostValue.ArgumentNumber => RuntimeRefs.HostEnvironment.SelectArgument,
+                HostValue.EnvironmentName => RuntimeRefs.HostEnvironment.NameVariable,
+                HostValue.EnvironmentValue => RuntimeRefs.HostEnvironment.SetVariable,
+                _ => throw new InvalidOperationException($"DISPLAY UPON {d.Host}: the device takes no value"),
+            }, RunUnitNodes.HostEnvironment(b), image));
         var call = d.ToStdErr
             ? b.Call(d.NoAdvancing ? RuntimeRefs.TextWriter.Write : RuntimeRefs.TextWriter.WriteLine, b.Call(RuntimeRefs.Console.get_Error, null), image)
             : b.Call(d.NoAdvancing ? RuntimeRefs.Console.Write : RuntimeRefs.Console.WriteLine, null, image);

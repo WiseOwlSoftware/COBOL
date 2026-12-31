@@ -549,7 +549,8 @@ exitStatement
     // syntactically (Formats 3/4).
     // EXIT_PERFORM is the PERFORM that follows an EXIT (ExitPerformRewriter): no statement begins with it, so no decision
     // carries the EXIT of format 1 and an inline PERFORM beside the EXIT PERFORM of format 3.
-    : EXIT ( PROGRAM raisingPhrase? | EXIT_PERFORM CYCLE? | SECTION | PARAGRAPH | methodKeyword raisingPhrase? | FUNCTION raisingPhrase? )?
+    // EXIT PROGRAM RETURNING / GIVING value is a nonstandard extension (§2023:4.2.10; ExtensionIds.ExitProgramReturning), GOBACK's phrase.
+    : EXIT ( PROGRAM ((RETURNING | GIVING) sendingOperand)? raisingPhrase? | EXIT_PERFORM CYCLE? | SECTION | PARAGRAPH | methodKeyword raisingPhrase? | FUNCTION raisingPhrase? )?
     ;
 
 // ==========================================
@@ -562,7 +563,7 @@ exitStatement
 // so without the word arm `STOP STAR.` is a parse error expecting '&'. The word arm is the superset: the binder decides what the word names
 // (ControlFlowBinder.BindStop) and the edition gate removes the statement from 2002 as it does the literal form.
 stopStatement
-    : STOP RUN (statusPhrase)?   // status phrase introduction-gated after binding (VersionConformancePass → Check(StopRunStatus2002))
+    : STOP RUN (statusPhrase | exitValuePhrase)?   // status phrase introduction-gated after binding (VersionConformancePass → Check(StopRunStatus2002))
     | STOP literal                     // STOP literal (Format 2, obsolete)
     | STOP refCobolWord1=cobolWord                   // STOP literal-1 written as a symbolic-character (Format 2, obsolete)
     ;
@@ -579,9 +580,17 @@ stopStatement
 // at §2023:14.9.42.2 carries the identical underlining, which is why one rule is right for both verbs.
 // The operand is `identifier-1 | literal-1` and the statement only reads it ("literal-1 or the contents of the data item
 // referenced by identifier-1 are passed to the operating system", §2023:14.9.42.4 GR5): the one sendingOperand, whose class
-// TerminationStatusBinder asks (§2023:14.9.42.3 SR2).
+// TerminationStatusBinder asks (§2023:14.9.42.3 SR2). A paragraph-name after a forgotten period stands where the operand, and the
+// exit value of STOP RUN below, would: CobolPrediction leaves it out of both (ProcedureNameReadings.HeaderWithoutItsPeriodHere).
 statusPhrase
     : WITH? (ERROR | NORMAL) STATUS? sendingOperand?
+    ;
+
+// The exit value of STOP RUN with no status phrase: `STOP RUN 4`, `STOP RUN RETURNING WS-RC`, `STOP RUN GIVING 8`
+// (Micro Focus, GnuCOBOL; ACUCOBOL's bare form). A nonstandard extension (§2023:4.2.10; ExtensionIds.StopRunValue): the
+// value is the run unit's exit status, as the GOBACK RETURNING extension's is (TerminationStatusBinder.ReturningAsStatus).
+exitValuePhrase
+    : (RETURNING | GIVING)? sendingOperand
     ;
 
 // ==========================================

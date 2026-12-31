@@ -115,7 +115,7 @@ internal static class InitialTextLiterals
         var after = Separators(replaced.Text, edition).Select(v => (v.Message, Place(replaced, v.At))).ToHashSet();
         foreach (var v in before)
             if (!after.Contains((v.Message, Place(initial, v.At))))
-                diagnostics.ReportError(v.Code, v.Message + " — " + FalsePathSyntax.InitialTextRule(edition)
+                diagnostics.Report(v.Code, v.Severity, v.Message + " — " + FalsePathSyntax.InitialTextRule(edition)
                     + ", before the replacing actions of COPY and REPLACE", initial.LocateAt(v.At), default);
     }
 
@@ -124,7 +124,11 @@ internal static class InitialTextLiterals
             .SelectMany(word => Separators(word, edition))];
 
     private static IEnumerable<Violation> Separators(in TextWord word, EditionInfo edition) =>
-        SeparatorRule.LiteralViolations(word.Source, word.Start, word.End - 1, edition).Select(v => new Violation(v.Descriptor.Code, v.Descriptor.Severity, v.Message, v.At));
+        SeparatorRule.LiteralViolations(word.Source, word.Start, word.End - 1, edition).Select(v =>
+        {
+            var relaxed = SeparatorRule.RelaxedBy(v.Descriptor);
+            return new Violation(v.Descriptor.Code, EditionSeverityPolicy.For(relaxed, edition), EditionSeverityPolicy.Words(relaxed, edition, v.Message), v.At);
+        });
 
     private static (string File, int Line, int Column) Place(MappedText text, int at)
     {

@@ -9784,6 +9784,42 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol9840_1",
+      "page": "docs/manual/reference/diagnostics/cobol9840.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECMODE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS V\n           RECORD IS VARYING IN SIZE FROM 4 TO 9 CHARACTERS.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "expected": "PAID\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9841_1",
+      "page": "docs/manual/reference/diagnostics/cobol9841.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\" RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n               INVALID KEY DISPLAY \"NOT WRITTEN\"\n           END-WRITE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "expected": "PAID\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9842_1",
+      "page": "docs/manual/reference/diagnostics/cobol9842.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OPTLINE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "expected": "DONE\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9843_1",
+      "page": "docs/manual/reference/diagnostics/cobol9843.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EJECTPAR.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM SHOW-BOTH.\n           STOP RUN.\n       SHOW-BOTH.\n           DISPLAY \"FIRST\".\n       EJECT\n           DISPLAY \"SECOND\".\n",
+      "expected": "FIRST\nSECOND\n",
+      "clean": true
+    },
+    {
       "name": "reference_language_compiler-directing_call-convention-directive_0",
       "page": "docs/manual/reference/language/compiler-directing/call-convention-directive.md",
       "edition": 2023,
@@ -24983,6 +25019,58 @@
       "diagnostics": [
         {
           "code": "COBOL9821",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9840_0",
+      "page": "docs/manual/reference/diagnostics/cobol9840.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECMODE.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS F\n           RECORD IS VARYING IN SIZE FROM 4 TO 9 CHARACTERS.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9840",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9841_0",
+      "page": "docs/manual/reference/diagnostics/cobol9841.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECREL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES ASSIGN TO \"notes.dat\" RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES\n           RECORDING MODE IS F.\n       01  SHORT-NOTE PIC X(4).\n       01  LONG-NOTE  PIC X(9).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES\n           MOVE \"PAID\" TO SHORT-NOTE\n           WRITE SHORT-NOTE\n               INVALID KEY DISPLAY \"NOT WRITTEN\"\n           END-WRITE\n           CLOSE NOTES\n           OPEN INPUT NOTES\n           READ NOTES\n               AT END DISPLAY \"EMPTY\"\n           END-READ\n           DISPLAY SHORT-NOTE\n           CLOSE NOTES\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9841",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9842_0",
+      "page": "docs/manual/reference/diagnostics/cobol9842.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       CBL TRUNC(BIN),LIST\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. OPTLINE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9842",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9843_0",
+      "page": "docs/manual/reference/diagnostics/cobol9843.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. EJECTPAR.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM SHOW-BOTH.\n           STOP RUN.\n       SHOW-BOTH.\n           DISPLAY \"FIRST\".\n       EJECT.\n           DISPLAY \"SECOND\".\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9843",
           "severity": "warning"
         }
       ]

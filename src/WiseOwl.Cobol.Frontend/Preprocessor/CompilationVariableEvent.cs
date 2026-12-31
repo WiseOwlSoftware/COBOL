@@ -69,17 +69,16 @@ public static class CompilationVariableTimeline
         ?? (timeline.Of(name).TryLastInEffectBefore(siteLine, ev => ev.Line, out var last)
             && last.Refused ? last : null);
 
-    /// <summary>The table the <c>&gt;&gt;DEFINE</c> directive lines <paramref name="directiveLines"/> state, read at the edition
-    /// <paramref name="dialectLevel"/> by the one directive driver that wrote them, each event placed at <paramref name="siteOfLine"/> of
+    /// <summary>The table the <c>&gt;&gt;DEFINE</c> directive lines <paramref name="directiveLines"/> state, read at
+    /// <paramref name="edition"/> by the one directive driver that wrote them, each event placed at <paramref name="siteOfLine"/> of
     /// its directive's 1-based line in <paramref name="directiveLines"/>. This is the compilation-variable table of a definition another
     /// compilation recorded (<c>RecordedVariables</c>; ISO §2023:7.3.11.4 GR1: the definition is in force in "text that follows" its DEFINE,
     /// and that text is the recorded definition's, never the reading group's).</summary>
-    public static DirectiveTimeline<CompilationVariableEvent> FromDirectiveLines(string directiveLines, int dialectLevel, bool permissive,
+    public static DirectiveTimeline<CompilationVariableEvent> FromDirectiveLines(string directiveLines, EditionInfo edition,
         Func<int, int> siteOfLine)
     {
         if (directiveLines.Length == 0) return DirectiveTimeline<CompilationVariableEvent>.Empty;
         var bag = new DiagnosticBag();
-        var edition = EditionInfo.Of(dialectLevel, permissive);
         var copy = new CopyProcessor([], bag, edition);
         var stated = TextManipulationDriver.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
             leaveDirectives: null, diagnostics: bag, sourcePath: null, edition, inputs: null, implicitOps: []);

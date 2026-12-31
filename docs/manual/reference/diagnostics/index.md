@@ -658,6 +658,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2997](cobol2997/) | error | A separator period stands before the end of its sentence, entry or header, whose format goes on with the word after it. |
 | [COBOL2998](cobol2998/) | error | An entry of the data division has no level-number. |
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
+| [COBOL3147](cobol3147/) | warning | A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the… |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
 | [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an… |
@@ -891,4 +892,8 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9819](cobol9819/) | error | A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. |
 | [COBOL9820](cobol9820/) | error | An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a… |
 | [COBOL9821](cobol9821/) | warning | The alphanumeric or national VALUE literal of a numeric-edited item is not a possible edited form of its PICTURE: no… |
+| [COBOL9840](cobol9840/) | error | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode… |
+| [COBOL9841](cobol9841/) | warning | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for… |
+| [COBOL9842](cobol9842/) | warning | The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are… |
+| [COBOL9843](cobol9843/) | warning | A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL… |
 | [COBOL9850](cobol9850/) | warning | --source-format auto chose the reference format of a source, and the choice matters: the source is refused, or it was… |

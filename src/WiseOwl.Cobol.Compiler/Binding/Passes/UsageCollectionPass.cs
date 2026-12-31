@@ -391,12 +391,13 @@ internal static class UsageCollectionPass
         public bool Visit(BoundRejected n) => false;
         public bool Visit(BoundStop n) => false;
         public bool Visit(BoundStopLiteral n) => false;
+        public bool Visit(BoundAcceptOmitted n) => false;
         public bool Visit(BoundGoTo n) => false;
         public bool Visit(BoundGoToAlterable n) => false;
         public bool Visit(BoundExitParagraph n) => false;
         public bool Visit(BoundExitSection n) => false;
         public bool Visit(BoundExitPerform n) => false;
-        public bool Visit(BoundExitProgram n) => false;
+        public bool Visit(BoundExitProgram n) { Op(n.ReturningSource); return false; }   // as GOBACK RETURNING
         public bool Visit(BoundNop n) => false;
         public bool Visit(BoundCommitRollback n) => false;   // CONTINUE-equivalent
         public bool Visit(BoundContinueAfter n) => false;

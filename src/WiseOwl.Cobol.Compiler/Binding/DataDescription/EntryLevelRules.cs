@@ -28,6 +28,7 @@ internal sealed class EntryLevelRules(DataBinder host) : DataDescriptionPart(hos
     {
         for (int i = position + 1; i < run.Count; i++)
         {
+            if (ConstantEntryBinder.StandsInsideARecord(run[i])) continue;
             int level = DataBinder.EntryLevel(run[i]);
             if (level is 1 or 66 or 77 || run[i].dataDescriptionBody().constantEntryBody() is not null) return null;
             if (level is > 1 and <= 49) return level;

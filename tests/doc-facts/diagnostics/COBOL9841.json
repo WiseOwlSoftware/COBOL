@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9841",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "recording-mode-without-effect",
+      "severity": "warning",
+      "title": "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for a file whose record format it cannot choose: only a record sequential file has one of its own to choose.",
+      "rule": "ISO §2023:4.2.10",
+      "rule1985": "§1985:I.1.5.2.5.2"
+    }
+  ]
+}

@@ -45,6 +45,7 @@ public static class SectionDataItem
         DebugRegisterPlace => "the DEBUG-ITEM special register, which no DATA DIVISION entry describes",
         ExceptionObjectPlace => "the predefined object reference EXCEPTION-OBJECT, which no DATA DIVISION entry "
             + $"describes ({edition.CiteRuleFrom2002("§2002:8.4.2.6.2 SR2", "§2023:8.4.3.6.3 SR2", y2014: "§2014:8.4.2.6.2 SR2")})",
+        ReturnCodePlace => "the RETURN-CODE special register, which no DATA DIVISION entry describes",
         _ => IsCompilerTemporary(place.Item) ? TemporaryPhrase + ", which no DATA DIVISION entry describes" : null,
     };
 

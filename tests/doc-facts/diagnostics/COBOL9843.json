@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9843",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "listing-control-read-as-paragraph",
+      "severity": "warning",
+      "title": "A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL, and a period is the header of a paragraph where a statement follows it, and is read as one.",
+      "rule": "ISO §2023:4.2.10",
+      "rule1985": "§1985:I.1.5.2.5.2"
+    }
+  ]
+}

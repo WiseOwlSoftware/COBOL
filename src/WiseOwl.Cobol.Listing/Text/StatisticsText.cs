@@ -118,6 +118,8 @@ public static class StatisticsText
         ListingLineKind.CcvsExcluded => "CCVS-excluded",
         ListingLineKind.NotAnIndicator => "not an indicator",
         ListingLineKind.Blank => "blank",
+        ListingLineKind.CompilerOptions => "compiler option",
+        ListingLineKind.ListingControl => "listing-control",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "a line kind with no word"),
     };
 }

@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -148,6 +149,63 @@ public sealed class ParseRecoveryHintTruthTests
         Assert.False(ok, $"{pid}: '{statement}' lacks the period that ends its sentence, and it compiled");
         Assert.Equal(["COBOL0307"], Codes(diagnostics));
         EditionHarness.AssertHasDiagnostic(diagnostics, $"{report}. A period may be missing");
+    }
+
+    /// <summary>A statement whose last operand is optional takes no header for it. <c>STOP RUN</c>, <c>STOP RUN WITH ERROR STATUS</c> and <c>GOBACK WITH NORMAL</c> may each end with a
+    /// value, which the header after a forgotten period would be read as. A paragraph header is a name and a period (ISO §2023:14.4.3), a section header has SECTION after its name
+    /// (§2023:14.2.1); a paragraph-name of digits is one where the program performs it. GOBACK and EXIT PROGRAM take a value only after RETURNING. In both reference formats, and at 85, whose
+    /// area A shows the header.</summary>
+    [Theory]
+    [InlineData("STOP RUN", 85, 2002, 2014, 2023)]
+    [InlineData("EXIT PROGRAM", 85, 2002, 2014, 2023)]
+    [InlineData("STOP RUN WITH ERROR STATUS", 2002, 2014, 2023)]
+    [InlineData("GOBACK", 2002, 2014, 2023)]
+    [InlineData("GOBACK WITH NORMAL", 2023)]
+    public void AHeaderAfterAStatementWithoutItsPeriod_IsNotItsOperand(string statement, params int[] editions)
+    {
+        foreach (int edition in editions)
+            foreach (var (header, name) in new[] { ("P2.", "P2"), ("S2 SECTION.\n       P3.", "S2"), ("100.", "100") })
+                foreach (bool free in edition == 85 ? new[] { false } : [false, true])
+                {
+                    var (ok, diagnostics) = CompileValueHost(statement, "       " + header, edition, free);
+                    Assert.False(ok);
+                    Assert.Equal(["COBOL0307"], Codes(diagnostics));
+                    EditionHarness.AssertHasDiagnostic(diagnostics, $"'{name}'. A period may be missing at the end of the previous sentence");
+                }
+    }
+
+    /// <summary>The value on a line of its own is the value where the program declares the word as data, since one word is of one type in a source element (ISO §2023:8.3.2.2), where the word is the
+    /// register RETURN-CODE, and where it is a number no PERFORM names. A word nothing declares, on the statement's own line, is reported by its name.</summary>
+    [Fact]
+    public void AValueOnTheNextLine_IsTheValue()
+    {
+        foreach (string value in new[] { "W-N.", "RETURN-CODE.", "16." })
+            foreach (bool free in new[] { false, true })
+            {
+                var (ok, diagnostics) = CompileValueHost("STOP RUN", "           " + value, 2023, free);
+                Assert.True(ok, value + ": " + string.Join(" | ", diagnostics));
+            }
+        var (accepted, undefined) = CompileValueHost("STOP RUN W-NN.", "       P2.", 2023, free: false);
+        Assert.False(accepted);
+        Assert.Equal(["COBOL1639"], Codes(undefined));
+    }
+
+    private static (bool Ok, IReadOnlyList<Diagnostic> Diagnostics) CompileValueHost(string statement, string next, int edition, bool free)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. PBHTVAL.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 W-N PIC 9(4) VALUE 0.
+                   PROCEDURE DIVISION.
+                   S1 SECTION.
+                   P1.
+                       IF W-N = 1 PERFORM {(next.Contains("100", StringComparison.Ordinal) ? "100" : "P1")}.
+                       {statement}
+            """.ReplaceLineEndings("\n") + "\n" + next + "\n           CONTINUE.\n";
+        return EditionHarness.Compile(free ? string.Join('\n', source.Split('\n').Select(l => l.TrimStart())) : source, edition,
+            format: free ? InitialReferenceFormat.Free : InitialReferenceFormat.Fixed);
     }
 
     /// <summary>A COMPLETE statement followed by a word its general formats do not print there is that statement written

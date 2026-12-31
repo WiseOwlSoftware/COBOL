@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9840",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "recording-mode-conflict",
+      "severity": "error",
+      "title": "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode this implementation does not know, or one that contradicts the records the entry describes.",
+      "rule": "ISO §2023:4.2.10",
+      "rule1985": "§1985:I.1.5.2.5.2"
+    }
+  ]
+}

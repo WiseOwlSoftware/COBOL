@@ -119,6 +119,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-GLOBAL-EXIT** (determination): EC-FLOW-GLOBAL-EXIT is set at 2002 and 2014, and never from 2023
 - **D-SEQ** (determination): the statement-sequence placement rules, and what "a discreet block of code" is
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
+- **exit-program-returning** (nonstandard extension): EXIT PROGRAM RETURNING / GIVING value, a literal or an identifier
 - **DOC-A.1-65** (Annex A.1, implementor-defined): EXIT PROGRAM and GOBACK — how execution continues in a non-COBOL activating runtime element
 <!-- /generated:specifics -->
 
@@ -129,6 +130,9 @@ The conformance statement records these entries for this entry's rules:
 - **A .NET host** (DOC-A.1-65). When a host activates a program that executes EXIT PROGRAM, the host's call returns
   normally. The [.NET interoperability](../../../../dotnet-interop/) chapter describes the entry point.
 - **Archaic feature.** With `--std 2023`, EXIT PROGRAM draws the warning COBOL0903.
+- **EXIT PROGRAM RETURNING or GIVING** a literal or an identifier is an extension (exit-program-returning). The value goes to the RETURNING item of the
+  PROCEDURE DIVISION header or, in a program without one, to the special register `RETURN-CODE`, where the caller finds it. A program that no element
+  called stores the value and goes on.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -159,6 +159,7 @@ internal static class RepositoryAttributes
         named.Texts(nameof(CobolDefinitionAttribute.ResolutionIdentity), d.Resolutions.Select(r => r.Identity));
         named.Number(nameof(CobolDefinitionAttribute.Edition), d.State.Edition);
         named.Flag(nameof(CobolDefinitionAttribute.Permissive), d.State.Permissive);
+        named.Text(nameof(CobolDefinitionAttribute.Compatibility), d.State.CompatibilitySpelling);
         named.Kind(nameof(CobolDefinitionAttribute.SignEncoding), d.State.SignEncoding);
         named.Flag(nameof(CobolDefinitionAttribute.FlagExtensions), d.State.FlagExtensions);
         named.Kind(nameof(CobolDefinitionAttribute.NumericDisplay), d.State.NumericDisplay);

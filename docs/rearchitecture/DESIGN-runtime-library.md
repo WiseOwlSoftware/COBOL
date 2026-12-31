@@ -911,20 +911,21 @@ never tears the file, which is Berkeley DB's `DB_TXN_WRITE_NOSYNC` contract ("tr
 not D") made explicit in the format rather than in a flag.
 
 **The pages of a WRITE are written by that WRITE, and no log takes their place.** A WRITE writes a new copy of the path of every tree it
-changes, the ledger's path and page 2. Measured in a Release build over 20,000 records of 200 bytes under SHARING WITH NO OTHER:
+changes, the ledger's path and page 2. Measured in a Release build on Windows over 20,000 records of 200 bytes under SHARING WITH NO OTHER (the time is the median of
+three runs over the last 15,000):
 
 | Load | pages per WRITE | of them the ledger's | time per WRITE | of it page writes |
 |---|---|---|---|---|
-| ascending, no alternate key | 5.1 | 1.2 | 163 µs | 18 µs |
-| random, no alternate key | 6.9 | 2.7 | 121 µs | 19 µs |
-| ascending, three alternate keys | 15.5 | 4.4 | 287 µs | 56 µs |
+| ascending, no alternate key | 5.1 | 1.2 | 23 µs | 18 µs |
+| random, no alternate key | 6.9 | 2.7 | 103 µs, checkpoints included | 24 µs |
+| ascending, three alternate keys | 15.5 | 4.4 | 69 µs | 54 µs |
 
-A page write costs 3.5 µs, so a design that wrote no page at all in a statement would save 11 to 20 percent of a WRITE. Three designs write fewer
+A page write costs 3.5 µs, so the page writes are most of what a WRITE costs, and only fewer of them would make it much faster. Three designs write fewer
 pages. Holding the pages of several statements in memory loses completed statements when the program is killed, which this engine never does.
 Rewriting a page of the work tree in place breaks the last completed state when the program dies between that page and page 2. A redo log (one
 appended record per statement, the pages written once per group, the log replayed by the next OPEN) keeps the guarantee, but it adds a replay
-that must repeat every statement exactly, a new format, and a second protocol beside the one that a coherent connector needs, for at most those 11 to 20
-percent. So the engine keeps one protocol. Its price is the volume written: 21 KB for a WRITE without alternate keys and 63 KB with three, whatever
+that must repeat every statement exactly, a new format, and a second protocol beside the one that a coherent connector needs, for at most some tens of
+microseconds a statement. So the engine keeps one protocol. Its price is the volume written: 21 KB for a WRITE without alternate keys and 63 KB with three, whatever
 the size of the file.
 
 **2.2.1.3 The decisions, in one place.** (2.2.1.6, 2.2.1.7 and 2.2.1.10 carry each rule's evidence,
@@ -1210,19 +1211,21 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   case, `BTreeCrashTests`). The LEDGER is a RESIDENT instance (every node in memory, read whole at each
   adoption, R6 step 3 needing all of it anyway); every other tree reads the pages a walk needs.
 - **The tree's types.** `BTree` is the edit engine both arrangements share (the path copy, split, rebalance,
-  root, flush and discard, `TryGet` and the cursor entry points); what differs is only the reference a flush leaves to a
-  written node (`BTree.Retained`): `PagedTree` keeps the page alone and adopts a root (`PagedTree.Adopt`), `ResidentTree`
-  keeps the node too and lists its own pages and entries and forks (`ResidentTree.Pages`, `Entries`, `Fork`), so no operation
-  of one arrangement can be called on the other. The page codec is `BTreeNodeCodec` (the INTERNAL and LEAF bodies of 2.2.1.4
-  and the entry sizes the split arithmetic reads), the node shapes `BTreeNode`, `BTreeSlot` and `BTreeChild`, a leaf's value
-  inline or as an overflow chain `ValueStore`, the binary search and its probes `KeySearch`, and the cursor `BTreeCursor`,
+  root, flush and discard, `TryGet` and the cursor entry points); what differs is only whether a flush leaves the written node
+  in memory (`BTree.KeepsNodes`): `PagedTree` keeps the page alone and adopts a root (`PagedTree.Adopt`), `ResidentTree`
+  keeps the node too and lists its own pages and leaves and forks (`ResidentTree.Pages`, `Leaves`, `Fork`), so no operation
+  of one arrangement can be called on the other. **A node is its page** (`BTreeNode`): the INTERNAL and LEAF bodies of 2.2.1.4 as they
+  lie on the medium, with the offset of each entry beside them. An edit moves the bytes of the entries behind it, a copy is one copy of the
+  page and of the offsets, and a flush hands over the page itself, so what a statement costs in memory follows the pages it changes and not
+  the entries they hold. `BTreeSlot` and `BTreeChild` are views of one entry; a leaf's value
+  inline or as an overflow chain is `ValueStore`, the binary search and its probes `KeySearch`, and the cursor `BTreeCursor`,
   which reads the tree through its internal view (`ViewRoot`, `Order`, `Version`, `Load`, `ValueOf`) and no private field.
 - **A cached tree page keeps its decoded node.** A walk asks the store for a NODE (`PagedFile.ReadNode`), not for
-  bytes: the first read of a page through its stamp decodes it once (`BTreeNodeCodec.Decode`) into the page cache's entry beside
+  bytes: the first read of a page through its stamp decodes it once (`BTreeNode.Decode`, which finds the entries) into the page cache's entry beside
   the verified bytes (`CachedPage.Node`), and every later read through the same stamp is served that node, so a warm TryGet or
   cursor step allocates no page buffer and decodes no entry (`BTreeShapeTests`' warm-read witness). This is sound because a node
-  that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load sets its
-  in-memory children on a copy. The node is the page's at its generation and leaves with its bytes — replaced when the store
+  that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load gives its
+  in-memory children to another node over the same page (`BTreeNode.WithChildren`). The node is the page's at its generation and leaves with its bytes — replaced when the store
   writes the page again, evicted with it, dropped with the cache at an adoption (2.2.1.7) — and the key and value arrays a read
   returns are copies of the node's (`BTree.TryGet`, `BTreeCursor.Key`, `BTreeCursor.ReadValue`), so nothing a caller does to one
   reaches the cached node.
@@ -1286,7 +1289,9 @@ under the rule (R1, R2, R3, R5, R6 and 2.2.1.7).
   state: `fresh` (referenced by the work tree), `released` (allocated since, referenced by no tree now; reusable by any statement
   later than the one that released it), `freed` (a committed page released since; quarantined, R4).** The ledger is a small
   B+ tree of the same engine whose root pointer is in the work meta; it is path-copied by the statement that changes it, like
-  every tree, so the work meta and the ledger always agree. The ledger does not list its own pages: they are verified through
+  every tree, so the work meta and the ledger always agree. In memory the tree is the list too: a statement holds what it changes beside the
+  tree until it writes the ledger (`LedgerChanges`), and the `released` pages in order (`PageList`), and never copies the list
+  (`KeyedStoreStatementCostTests`). The ledger does not list its own pages: they are verified through
   their stamped pointers (R3) when the ledger is walked. The pages of the ledger a statement SUPERSEDES — the previous
   statement's ledger, allocated since the base — are `released` in the new one, and a `released` page the statement reuses
   for its own ledger leaves the list (without the removal the ledger would list its own page as
@@ -1479,7 +1484,8 @@ under the rule (R1, R2, R3, R5, R6 and 2.2.1.7).
   generation it read). **A connector whose sharing mode admits ANY other run unit's connector — every mode but `SHARING WITH NO
   OTHER`** (`HostFile.AdmitsAnotherRunUnit`; the keyed connector's `StoreHandle.Coherent` is derived from it, 2.2.1.13) — runs
   every record statement, and its OPEN's adoption rule (R6), inside the store mutex (`HostRegionLocks.StoreMutexByte`,
-  exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read; a page 2
+  exclusive through a writable handle, shared through a reader's), and enters by reading page 2 — ONE page read, decoded only when its
+  bytes are not those this store last read or wrote there (`PageIo.TryReadWork`); a page 2
   that does not validate under a live store is answered '30' by a writer, which cannot know what another run unit
   completed, and leaves a reader on the tree it holds, since nothing it can follow moved. The READER is the entry, not
   the store: an INPUT connector's statement entering the writable store its run unit's I-O sibling opened holds the mutex
@@ -1598,7 +1604,7 @@ tables only those. **The TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte pe
 operating environment releases it with the handle when the owner dies, and the lock-file host already deletes a dead holder's
 file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this transaction's owner alive" is one test of one
 byte on every host, by the same primitive and with the same liveness the record locks have. **On Windows, the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
-number × 2^32), and the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`),** each published as one random exclusive byte of
+number × 2^32), the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`), a range that nothing takes at base + 6 × 2^32 (`UnusedRangeStart`), and the two ranges of the claims on the end of a sequential file from base + 7 × 2^32 (`EndClaimsStart`, 2.2.2.3),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
 for writing, 2.2.1.10 As built (3)). **For the sequential organization (2.2.2.4), the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, of a lock file in the lock directory (`EntryMutex`)** — so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
@@ -2479,7 +2485,7 @@ every connector's areas.
 `KeySegment`); it uses the host
 adapter `IO/Host/` and no type of `IO/` itself — with the simulator and its cases (the crash
 matrix) under `tests/WiseOwl.Cobol.Tests.Unit/Store/`. The B+ tree over it:
-`BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNodeCodec`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
+`BTree`, `PagedTree`, `ResidentTree`, `BTreeCursor`, `BTreeNode`, `ValueStore`, `IKeyOrder`, `KeyOrders`, `OverflowChain`, with the LEDGER a resident tree and the FREE
 set the FREE tree, and its model, shape and crash cases beside the page layer's. The two organizations: `RelativeConnector`
 over `RelativeStore` and `IndexedConnector` over `IndexedStore`, both stores in `IO/KeyedStore.cs` over the
 engine handle `KeyedStore`, with `KeyedStore.Change` the one multi-tree statement and
@@ -2891,9 +2897,25 @@ holds the unsent byte finds the sign with no further call to the host (`EntryMut
 its areas and each WRITE sends its record under the mutex. A transaction that waits under its RETRY phrase asks ten times in that time. A program without the phrase may ask again later than that: a sign that comes after a rest begins
 one of twice the time since the last rest began, at most a minute, so a program that asks at least once a minute is let in at its third try at the latest. The rest ends by itself, so a refused run unit that was killed leaves nothing to
 clear, and the areas are then used as before. Several writers each find the sign, and several refused transactions each leave one.
-*What this does not reach* is a run unit that leaves a record in its areas and then executes no statement of the file and none that waits: it computes, or a program in another language that it called
-waits. Nobody in its process looks at the count, and no other thread sends for it: the byte and the endpoint belong to the run unit's thread (PB11868). A covered program is then refused, or waits under RETRY, until the
-next such statement, the CLOSE or the end of that run unit.
+*A program that computes lets a refused transaction in* as well, though it executes no statement that would find the sign. While a connector of the run unit has unsent records a timer (`FileJournals.NoteUnsent`) looks at the
+count of its lock file once in a RETRY interval, and where a transaction was refused it sends the areas and gives the byte back, as the next WRITE would have (`SequentialConnector.SendIfAwaited`). It does so only between two
+statements: each statement that can find or leave records in the areas (WRITE, CLOSE, an OPEN that is abandoned, one that sends them) holds the connector's own lock, the timer's thread takes that lock only when it is free, and it does not wait
+for the mutex, so it is in no cycle. With no refused transaction it sends nothing, and with no unsent records it does not run.
+*A file has more than one name.* The lock directory belongs to the file's name, so a connector that came through a hard link has another mutex, and one whose user may make no file in the directory has none. What the two sides
+of a ROLLBACK have to know of each other is therefore said on the data file too, by a CLAIM (`EndClaim`): a byte of a range of the region map, chosen at random and held exclusively on the connector's own handle, as a Windows column is.
+There are two. A connector claims that it has UNSENT RECORDS while it holds the unsent byte. A transaction claims the END OF THE FILE from its first append, or from the OPEN that created or replaced the file, until its COMMIT is
+done or its ROLLBACK has cut the file; it claims through the connector's kept handle, so a CLOSE leaves the claim, and a handle that an OPEN takes in its place claims again (`ClaimWhatTheTransactionHas`). Each side asks for the other's
+claim under the end of the file (`AppendByte`) and keeps that until its own claim is made or its record is written: a WRITE that sends (`AddAtTheEnd`), the first record that is to wait (`FirstRecordInTheAreas`), and a transaction before
+it reads L (`TakeTheEnd`). A claim that stands is the conflict '51', and the RETRY phrase applies. A run unit that has the file by two names does not wait for itself: its own transaction is told by the identity of the
+physical file (`FileJournals.ClaimsTheEndOf`), and its own unsent records are sent first.
+*What a claim does not reach.* It goes with its handle, so a transaction whose run unit was killed claims nothing until somebody who has the first name settles it, and records that are added by another name meanwhile lie behind its L (PB11869). A host without byte-range locks (macOS) has no claims.
+*A file with more than one name leaves nothing in the areas.* The sign of a refusal is in the lock file, so a connector by another name would not find it and would keep the transaction out until its CLOSE. `TakeUnsent` therefore asks
+the host for the number of the file's names (`HostFileIdentity.HasAnotherName`) before a record comes to wait, and begins a rest when there is more than one: that is one question for each filling of the areas, and one for each rest. The timer
+asks it too, for a name that the file gets while records wait. A sign beside the claim, on the data file, was not chosen: it would be a lock and go with its handle, so a program that closes the file after a '51' and tries again later
+would take its sign away each time. A name that the host does not count (a single file mounted into a container) still meets the claims, and loses no record; it waits until the areas are sent.
+*A transaction has its claim or does not begin.* Another program's lock on the whole file covers the claims' bytes. `TakeTheEnd` answers '51' then, although the mutex would let the write through, because a connector by another name would see
+nothing of the transaction and its ROLLBACK would take that connector's records. An OPEN OUTPUT claims before it captures the file (`BeginCoveredOpen`) and is unsuccessful without the claim. A handle that an OPEN took while such a
+lock stood owes its claim, and the transaction's next statement that changes the file makes it or answers '51' (`ClaimIsOwed`).
 *The open line of a print file* is in the file already; only its end is not, and it can stay open for as long as the file does, so it keeps nobody out. Who appends a record behind a line that
 another connector left open ends that line first (`EndTheLineTheFileEndsIn`), a transaction before it reads L, so the line stays ended after a ROLLBACK; the first line of the
 appending WRITE's own advance is then behind it. The CLOSE ends the line only while the file still ends in it (`EndIsMine`), in one step under the mutex. A connector under commit control
@@ -2902,7 +2924,7 @@ whose line the last COMMIT left open begins a transaction for the line end, whic
 handle, `HostRegionLocks.AppendByte`. `SharedAppendStream.Write` takes it, the one place where the end is found, so every send has it: the WRITE that fills the areas, the CLOSE and the
 implicit CLOSE of a STOP RUN, the points where the run unit waits, an append and a COMMIT under commit control (which hold no mutex: their transaction holds the end), a second try after
 a refused write, and the signal thread. It needs no lock directory, so it is there where the mutex cannot be had. It is the innermost lock: nothing is asked for under it, so it is in no cycle.
-A host without byte-range locks (macOS) does not have it, and there the mutex alone keeps two writers apart. A device has no end to look for and takes no lock.
+A host without byte-range locks (macOS) does not have it, and there the mutex alone keeps two writers, and a writer and a ROLLBACK, apart; a WRITE that has neither the byte nor the mutex nor a transaction is unsuccessful ('30') on every host. A device has no end to look for and takes no lock.
 *Another program's lock is not waited for.* A backup or a `lockf` locks the whole file, this byte with it, for as long as it likes. So the byte is never waited for in the host. One that is held is
 asked for again after a pause, for as long as a connector holds it, which is one write. A lock that also covers a byte no connector takes is another program's
 (`HostRegionLocks.HoldTheEnd`, `IsLockedWhole`). Then, and where the file system has no locks, the write goes on at once if the connector has the mutex or its run unit's transaction holds the end. Else, and on Windows
@@ -2921,7 +2943,7 @@ closes gives it back and asks for it exclusively without waiting; the one that g
 retires the directories. What processes left there that were killed as they published or removed a name goes first (`SidecarLockFiles.RetireDirectory`). An endpoint that opened the file in between has the lock of a file nobody else will open. So once it has the lock it opens the name again and asks the host whether both handles
 are on one file (`HostFileIdentity.AreOneFile`: device and inode, or volume and file id). A lock that is met under the name proves nothing about that, because it may be another endpoint's on the
 new file. When they are one file, the lock asked for through the second handle is refused, which proves that this host carries it on this file system.
-A race that is lost is no finding about the host: the endpoint tries again, with growing pauses. A try that waited for an endpoint taking the file away starts the count of the lost ones again;
+A race that is lost is no finding about the host: the endpoint tries again, with growing pauses. A try that waited for another endpoint (for the lock, or for one taking the file away) starts the count of the lost ones again, on every kind of host;
 `EntryMutex.LostTries` in a row that waited for nobody are a finding, because a name that leads nowhere, or a file that another program has open and does not share, loses every one of them. `Unavailable` is said then, and of
 a lock file the host refuses, of a name that is no regular file's, of a lock that is not met on the one file, and of a host that does not tell which file a handle is on (a Unix for which the runtime has no binding of
 `statx` or `fstat`): there an endpoint cannot tell its own lock from another's, so none holds the mutex, no transaction begins ('30' for the OPEN under commit control), and two never hold it. Windows needs

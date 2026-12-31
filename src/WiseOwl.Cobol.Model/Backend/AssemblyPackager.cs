@@ -238,6 +238,10 @@ public static class AssemblyPackager
     /// survives, so the collections of a recursion are as many as its depth and each costs its depth; the other one lets that budget grow with what survives, and the time of a
     /// recursion then follows its depth. A run unit is one thread, which a collection on a thread of its own would not spare much. A .NET application that calls COBOL keeps
     /// its own configuration.</para>
+    /// <para>A method that is called often is compiled again, optimized, at once. The .NET runtime starts to count calls only when no method has been called for the first time for 100 ms, and
+    /// begins that wait anew whenever one is. A COBOL program of a second or two would spend most of its life in the code of the first, quick compilation. The setting is no
+    /// documented one: the runtime reads it from this file (<c>src/coreclr/vm/eeconfig.cpp</c>), and one that no longer knows it runs the program as if it were not
+    /// there.</para>
     /// </summary>
     private static string WriteRuntimeConfig(string outputDllPath)
     {
@@ -251,7 +255,8 @@ public static class AssemblyPackager
               "version": "{{v.Major}}.{{v.Minor}}.0"
             },
             "configProperties": {
-              "System.GC.Concurrent": false
+              "System.GC.Concurrent": false,
+              "System.Runtime.TieredCompilation.CallCountingDelayMs": 0
             }
           }
         }

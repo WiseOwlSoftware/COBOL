@@ -27,7 +27,7 @@ internal sealed record CompileInputs(EditionContext Edition, CobolWordsMap Words
 {
     /// <summary>The state a source element beginning on <paramref name="line"/> (a resultant line, the parse tokens' frame) is
     /// compiled under.</summary>
-    public CompileState At(int line) => new(Edition.DialectLevel, Edition.Permissive, Edition.SignEncoding, Edition.FlagExtensions,
+    public CompileState At(int line) => new(Edition.DialectLevel, Edition.Permissive, Edition.Edition.Compatibility, Edition.SignEncoding, Edition.FlagExtensions,
         RepositoryVocabulary.Persisted(Edition.NumericDisplay), Words.DirectiveText, FoldsAt(line), VariablesAt(line));
 
     /// <summary>The state a parameterized definition is published under: <see cref="At"/> its first line, its compilation variables

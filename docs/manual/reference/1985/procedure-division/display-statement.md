@@ -105,6 +105,13 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
   (`PIC 9(3)V99` holding 12.5 shows `012.50`). A signed item shows a leading `+` or `-` (`PIC S9(3)` holding -5 shows
   `-005`), or a trailing sign when its SIGN clause is TRAILING SEPARATE. The compiler option `--numeric-display digits`
   selects the digit image instead.
+
+**Extensions**
+
+- A device-name needs no SPECIAL-NAMES entry: `DISPLAY X UPON SYSERR` (device-name-without-special-names). A mnemonic-name of the program's own with that
+  name is what the word means.
+- `DISPLAY` upon `ENVIRONMENT-NAME`, `ENVIRONMENT-VALUE` or `ARGUMENT-NUMBER` names a variable, sets it, or selects an argument, with ON EXCEPTION and NOT ON
+  EXCEPTION (accept-from-environment). See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
 <!-- /hand:specifics -->
 
 ## Editions

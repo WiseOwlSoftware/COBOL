@@ -1058,8 +1058,12 @@ setIndexStatement
 // format 3, `ACCEPT screen-name-1`, is token-identical to the format-1 device ACCEPT: the binder's screen-name
 // test tells them apart. The positioning phrase lives in CobolScreen.g4; the exception phrases are the
 // statement's own `conditionalPhrases`, printed independently of it (see screenPositionPhrase).
+//
+// ACCEPT OMITTED is GnuCOBOL's (NonstandardExtension accept-omitted): it waits for the Enter key and stores nothing. OMITTED
+// is a reserved word of every edition, so it names no item.
 acceptStatement
-    : ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in ProcedureConstructGate.CheckAcceptStatement)
+    : ACCEPT OMITTED END_ACCEPT?
+    | ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in ProcedureConstructGate.CheckAcceptStatement)
     ;
 
 // The FORMAT-1 slot is a word, NOT A dataReference. §2023:14.9.1.2 Format 1 prints
@@ -1078,6 +1082,7 @@ acceptSource
     | DAY YYYYDDD
     | nnDay1=DAY
     | nnDayOfWeek1=DAY_OF_WEEK
+    | ENVIRONMENT sendingOperand   // the value of an environment variable: a nonstandard extension (§2023:4.2.10; ExtensionIds.AcceptFromEnvironment)
     | refCobolWord1=cobolWord
     ;
 
@@ -1146,7 +1151,7 @@ displayNoAdvancing
 // two alternatives. It is kept (the `goback-returning` registry row records the latitude and its authority);
 // what it may not do is cite a GOBACK clause as if the standard printed it.
 gobackStatement
-    : GOBACK ((RETURNING | GIVING) refDataReference1=dataReference)? (raisingPhrase | statusPhrase)*
+    : GOBACK ((RETURNING | GIVING) sendingOperand)? (raisingPhrase | statusPhrase)*
     ;
 
 // ==========================================

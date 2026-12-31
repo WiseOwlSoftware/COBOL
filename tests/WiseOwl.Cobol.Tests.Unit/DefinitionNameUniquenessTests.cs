@@ -247,10 +247,10 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
     [Fact]
     public void UnderPermissive_AMethodNamedLikeAProgramIsAWarning()
     {
-        var member = Compile(ClassWith(Method("DNUX"), Program("DNUX")), EditionInfo.Of(2023) with { Permissive = true });
+        var member = Compile(ClassWith(Method("DNUX"), Program("DNUX")), EditionInfo.Of(2023, permissive: true));
         Assert.True(member.Success, string.Join("\n", member.Diagnostics.Errors()));
         Assert.Contains(member.Diagnostics.Warnings(), w => w.Code == "COBOL2213");
-        Assert.False(Compile(ClassWith(Method("DNUM"), Program("DNUK")), EditionInfo.Of(2023) with { Permissive = true }).Success);
+        Assert.False(Compile(ClassWith(Method("DNUM"), Program("DNUK")), EditionInfo.Of(2023, permissive: true)).Success);
     }
 
     // ── ACCEPT (the complement — legal source a wider check would refuse) ──────────────────────────────────

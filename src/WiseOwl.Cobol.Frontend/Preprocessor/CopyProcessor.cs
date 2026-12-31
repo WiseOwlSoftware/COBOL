@@ -93,7 +93,7 @@ public sealed class CopyProcessor(
     /// instance when the caller passes it, else this processor's own, built from its edition, so library text is always
     /// read under the edition the processor claims, never under a conversion without one.</summary>
     private readonly ReferenceFormatDiagnostics _referenceFormatGates =
-        referenceFormatGates ?? new ReferenceFormatDiagnostics(edition.Year, edition.Permissive, diagnostics);
+        referenceFormatGates ?? new ReferenceFormatDiagnostics(edition.Year, edition.Permissive, diagnostics, edition.Compatibility);
 
     /// <summary>The reference format each text was read in, by file: the compilation group's, which
     /// the caller registers after normalizing it, and each library text's, registered as it is normalized, so a

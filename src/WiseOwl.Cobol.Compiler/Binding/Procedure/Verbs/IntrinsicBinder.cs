@@ -49,8 +49,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
         return (BindIntrinsicCall(fc, resultModified) with { NativeArithmeticOperation = native }).PlacedAt(fc);
     }
 
+    /// <summary>The value of a LENGTH OF phrase, an integer.</summary>
+    internal BoundExpr LengthOf(Core.LengthOfPhraseContext phrase) => Calls.LengthOf(phrase);
+
     private BoundExpr BindIntrinsicCall(Core.FunctionCallContext fc, bool resultModified)
     {
+        if (fc.lengthOfPhrase() is { } lengthOf) return Calls.LengthOf(lengthOf);
         // The keyword-omitted alternative for a reserved intrinsic name (RANDOM / SIGN / SUM,
         // §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names). §2023:8.4.3.2.3 SR2 permits the omission
         // only when the REPOSITORY declares the function, which the grammar cannot know; enforce it here.
@@ -308,7 +312,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     internal BoundOperand ScreenIdentifierPlacement(Core.FunctionCallContext fc, BoundExpr bound)
     {
         var operand = OperandOf(bound, functionValue: true);
-        if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.NumericFunctionIdentifierOperand2002)
+        if (fc.lengthOfPhrase() is null   // LENGTH OF is no function of the standard, and its vendors write it wherever an integer item is
+            && !ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.NumericFunctionIdentifierOperand2002)
             && OperandClass.OperandCategory(operand) is PicCategory.Numeric)
         {
             using var _ = ctx.Edition.At(fc);
@@ -665,6 +670,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
     {
         switch (reference)
         {
+            case Core.FunctionCallContext { } lengthOf when lengthOf.lengthOfPhrase() is not null: return LengthBinder.ByteLength;
             case Core.FunctionCallContext call when (call.functionName()?.Start ?? call.reservedIntrinsicArgFn()?.Start ?? call.RANDOM()?.Symbol) is { } name:
                 return IntrinsicNamedBy(FunctionWord.OfToken(name, ctx.CobolWords), name);
             case Core.DataReferenceContext dref when dref.cobolWord() is { } word

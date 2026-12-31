@@ -312,7 +312,8 @@ public static class BoundStores
         public StoreKind Visit(BoundRejected n) => StoreKind.None;
         public StoreKind Visit(BoundStop n) => StoreKind.None;
         public StoreKind Visit(BoundStopLiteral n) => StoreKind.None;
-        public StoreKind Visit(BoundDisplay n) => StoreKind.None;
+        public StoreKind Visit(BoundAcceptOmitted n) => StoreKind.None;
+        public StoreKind Visit(BoundDisplay n) => Kids(n.OnException, n.NotOnException);
         // DISPLAY screen stores into no data item of the program: its transfers go into the screen items (§2023:14.9.11.4 GR13),
         // whose temporaries the load steps name. The steps are the statement's own transfers, so every query descends them.
         public StoreKind Visit(BoundDisplayScreen n) =>
@@ -450,7 +451,7 @@ public static class BoundStores
             n.AtEnd, [.. n.Whens.SelectMany(w => w.Statements)]);
 
         // ── ACCEPT / STRING / UNSTRING / INSPECT ────────────────────────────────────────────────────────
-        public StoreKind Visit(BoundAccept n) => Hit(n.Target) ? StoreKind.Write : StoreKind.None;
+        public StoreKind Visit(BoundAccept n) => StoreOrKids(Hit(n.Target), StoreKind.Write, n.OnException, n.NotOnException);
         // identifier-4 (POINTER) is read (GR4) and written back, so it is read-modify-write. identifier-3 (INTO) is
         // a receiving operand (§2023:14.9.43.3 SR10, "The data item referenced by identifier-3 is the receiving
         // operand"), so a property with no get method is legal there (§2023:8.4.3.9.3 SR3 asks for a GET only of a sending use;

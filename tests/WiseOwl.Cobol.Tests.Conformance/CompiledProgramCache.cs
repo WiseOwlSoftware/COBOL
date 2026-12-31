@@ -356,7 +356,7 @@ internal static class CompiledProgramCache
         (_, string s) => "s:" + s,
         (_, bool or int or long or Enum) => value.GetType().Name + ":" + Convert.ToString(value, CultureInfo.InvariantCulture),
         (_, WiseOwl.Cobol.Editions.EditionInfo edition) => string.Create(CultureInfo.InvariantCulture,
-            $"edition:{edition.Year}\u001f{edition.Permissive}"),
+            $"edition:{edition.Year}\u001f{edition.Permissive}\u001f{edition.Compatibility}"),
         (_, IEnumerable<string> list) => "[" + string.Join("\u001f", list) + "]",
         (_, WiseOwl.Cobol.Listing.ListingRequest listing) => string.Create(CultureInfo.InvariantCulture,
             $"listing:{listing.OutputBase ?? "null"}\u001f{listing.PageLength}\u001f{listing.PageWidth}"),

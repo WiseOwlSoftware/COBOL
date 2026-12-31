@@ -46,9 +46,7 @@ internal sealed class StorePromotion(PagedFile file)
     public StoreStatus Enter(bool exclusive)
     {
         if (!file.Coherent && !_promotionPending) return StoreStatus.Ok;
-        var page = new byte[PageHeader.PageSize];
-        if (!Pages.TryReadRaw(MetaPage.WorkSlot, page)) return StoreStatus.PermanentError;
-        var work = MetaPage.Decode(page, MetaPage.WorkSlot);
+        if (!Pages.TryReadWork(out var work)) return StoreStatus.PermanentError;
         // A torn page 2 under a live store: a reader's entry (a read-only store's, or the shared entry of an INPUT
         // connector into the writable store its sibling opened) keeps the tree it holds (nothing it can follow moved; the
         // statement writes nothing), so its READ answers as any other run unit's reader would; an exclusive entry of a
@@ -96,12 +94,12 @@ internal sealed class StorePromotion(PagedFile file)
                 return PromoteAt(work with { Promoting = false }, work.Committing, Mints.Claim(), null);
             ulong claim = Mints.Claim();
             var reclaimed = Mints.With(work);
-            if (!Pages.TryWrite(MetaPage.WorkSlot, reclaimed.Encode(MetaPage.WorkSlot))) return StoreStatus.PermanentError;
+            if (!Pages.TryWriteWork(reclaimed)) return StoreStatus.PermanentError;
             return Retire(work, claim, null);
         }
         if (work.Committing == 0) return PromoteAt(work with { Promoting = false }, 0, Mints.Claim(), null);
         var unwound = Mints.With(work with { Promoting = false, Committing = 0 });
-        if (!Pages.TryWrite(MetaPage.WorkSlot, unwound.Encode(MetaPage.WorkSlot))) return StoreStatus.PermanentError;
+        if (!Pages.TryWriteWork(unwound)) return StoreStatus.PermanentError;
         file.Meta = unwound;
         _promotionPending = false;
         return StoreStatus.Ok;
@@ -157,7 +155,7 @@ internal sealed class StorePromotion(PagedFile file)
         ulong retirement = Mints.Claim();
         var claim = Mints.With(state with { Generation = p, Promoting = true, Committing = committing });
         _promotionPending = true;
-        if (!Pages.TryWrite(MetaPage.WorkSlot, claim.Encode(MetaPage.WorkSlot))) return StoreStatus.PermanentError;
+        if (!Pages.TryWriteWork(claim)) return StoreStatus.PermanentError;
         Mints.LastSeen = p;
         if (!Pages.TrySync()) return StoreStatus.PermanentError;
         if (!Pages.TryReadSlots(out var a, out var b)) return StoreStatus.PermanentError;
@@ -207,8 +205,7 @@ internal sealed class StorePromotion(PagedFile file)
     public StoreStatus RollBackUnacknowledged(ulong id, RestoringTreesFactory reverse)
     {
         bool reversed = _reversalLanded;
-        var page = new byte[PageHeader.PageSize];
-        if (!Pages.TryReadRaw(MetaPage.WorkSlot, page) || MetaPage.Decode(page, MetaPage.WorkSlot) is not { } work)
+        if (!Pages.TryReadWork(out var read) || read is not { } work)
             return StoreStatus.PermanentError;
         if (Ledger.Load(file, work.LedgerRoot, out var ledger) != PageCheck.Whole) return StoreStatus.PermanentError;
         file.SetState(work, ledger!);
@@ -300,7 +297,7 @@ internal sealed class StorePromotion(PagedFile file)
             LedgerRoot = ledgerRoot,
             PageCount = Math.Max(promoted.PageCount, s.Reservation.GrownTo),
         });
-        if (!Pages.TryWrite(MetaPage.WorkSlot, retired.Encode(MetaPage.WorkSlot))) return StoreStatus.PermanentError;
+        if (!Pages.TryWriteWork(retired)) return StoreStatus.PermanentError;
         file.SetState(retired, ledger);
         Mints.LastSeen = retired.Generation;
         _promotionPending = false;

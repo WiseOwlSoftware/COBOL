@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Text;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Oo;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -45,10 +46,10 @@ internal static class RecordedVariables
 
     /// <summary>The table <paramref name="recorded"/> states, read under the recorded edition, each event placed at the ordinal of the token
     /// it precedes (an event in force at the first token at 0): <see cref="SiteOf"/> a token is where a use of a name there reads it.</summary>
-    public static DirectiveTimeline<CompilationVariableEvent> Timeline(string recorded, int dialectLevel, bool permissive)
+    public static DirectiveTimeline<CompilationVariableEvent> Timeline(string recorded, EditionInfo edition)
     {
         var lines = Lines(recorded).ToList();
-        return CompilationVariableTimeline.FromDirectiveLines(string.Concat(lines.Select(l => l.Directive + "\n")), dialectLevel, permissive,
+        return CompilationVariableTimeline.FromDirectiveLines(string.Concat(lines.Select(l => l.Directive + "\n")), edition,
             line => lines[line - 1].Ordinal ?? 0);
     }
 

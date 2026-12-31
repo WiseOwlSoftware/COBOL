@@ -123,44 +123,44 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm ConstantEntryLevelNumber101 = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: a constant entry shall have level-number 1 or 01 ({rule0})",
-            new ArmCitation("§2023:13.10.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
 
         public static readonly DiagnosticArm ConstantEntryNamedConstantName1 = new(DiagnosticCatalog.ConstantEntryRule,
             "a constant entry shall be named — constant-name-1 is required ({rule0})",
-            new ArmCitation("§2023:13.10.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
 
         public static readonly DiagnosticArm DuplicatesConstantNameDifferentSpecificationWhere = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: duplicates constant-name '{1}' with a different specification ('{2}', where the other entry specifies '{3}') — a "
             + "duplicated constant-name shall carry the same specification ({rule0})",
-            new ArmCitation("§2023:13.10.3 SR9", "§2023:13.10.3 SR9", "§2002:13.9.2 SR9", "§2014:13.10.2 SR9"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR9", "§2002:13.9.2 SR9", "§2014:13.10.2 SR9"));
 
         public static readonly DiagnosticArm CircularDependenceLengthLengthByteLength = new(DiagnosticCatalog.ConstantEntryRule,
             "constant entry '{0}': circular dependence ({1}) — the length of the LENGTH OF / BYTE-LENGTH OF operand depends, "
             + "directly or indirectly, on the value of '{0}' ({rule0})",
-            new ArmCitation("§2023:13.10.3 SR4", "§2023:13.10.3 SR4", "§2002:13.9.2 SR4", "§2014:13.10.2 SR4"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR4", "§2002:13.9.2 SR4", "§2014:13.10.2 SR4"));
 
         public static readonly DiagnosticArm CircularDependenceValueDependsDirectlyIndirectly = new(DiagnosticCatalog.ConstantEntryRule,
             "constant entry '{0}': circular dependence ({1}) — its value depends, directly or indirectly, on the value of '{0}' "
             + "itself ({rule0})",
-            new ArmCitation("§2023:13.10.3 SR5", "§2023:13.10.3 SR5", "§2002:13.9.2 SR5", "§2014:13.10.2 SR5"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR5", "§2002:13.9.2 SR5", "§2014:13.10.2 SR5"));
 
         public static readonly DiagnosticArm OperandDataNameDataNameNot = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — the operand is {3} ({rule0}), a data-name, and a data-name is not reference-modified",
-            new ArmCitation("§2023:13.10.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
 
         public static readonly DiagnosticArm AllSubscriptsOperandLiterals = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: all subscripts of the {1} operand shall be literals ({rule0})",
-            new ArmCitation("§2023:13.10.3 SR3", "§2023:13.10.3 SR3", null, null));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR3", null, null));
 
         public static readonly DiagnosticArm FunctionReturnsNonNumericValueSubscript = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}': FUNCTION {3} returns a non-numeric value, and a subscript is an arithmetic expression whose operands "
             + "are numeric ({rule0}, {cite1})",
-            new ArmCitation("§2002:8.4.1.2.2", "§2002:8.4.1.2.2", null, null),
+            new ArmCitation("§1985:IV.4.3.8.2", "§2002:8.4.1.2.2", null, null),
             new ArmCitation("§2002:8.8.1", "§2002:8.8.1", null, null));
 
         public static readonly DiagnosticArm SubscriptNamesNoDataItemIndex = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}': the subscript '{3}' names no data item, index-name or constant-name (subscripting, {rule0})",
-            new ArmCitation("§2002:8.4.1.2.2", "§2002:8.4.1.2.2", null, null));
+            new ArmCitation("§1985:IV.4.3.8.2", "§2002:8.4.1.2.2", null, null));
 
         public static readonly DiagnosticArm ArgumentConstantNameNotClassFunction = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}': the argument constant-name '{3}' is not of a class FUNCTION {4} admits ({5})");
@@ -168,46 +168,46 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm FunctionNonNumericConstantNameReturns = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}': FUNCTION {3} of the non-numeric constant-name '{4}' returns a non-numeric value, and a subscript is "
             + "an arithmetic expression whose operands are numeric ({rule0}, {cite1})",
-            new ArmCitation("§2002:8.4.1.2.2", "§2002:8.4.1.2.2", null, null),
+            new ArmCitation("§1985:IV.4.3.8.2", "§2002:8.4.1.2.2", null, null),
             new ArmCitation("§2002:8.8.1", "§2002:8.8.1", null, null));
 
         public static readonly DiagnosticArm SubscriptConstantNameNotNumericSubscript = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}': the subscript constant-name '{3}' is not numeric, and a subscript is an arithmetic expression whose "
             + "operands are numeric ({rule0}, {cite1})",
-            new ArmCitation("§2002:8.4.1.2.2", "§2002:8.4.1.2.2", null, null),
+            new ArmCitation("§1985:IV.4.3.8.2", "§2002:8.4.1.2.2", null, null),
             new ArmCitation("§2002:8.8.1", "§2002:8.8.1", null, null));
 
         public static readonly DiagnosticArm OperandNotDescribedAnyLengthClause = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: the {1} operand shall not be described with the ANY LENGTH clause ({rule0})",
-            new ArmCitation("§2023:13.10.3 SR10", "§2023:13.10.3 SR10", "§2002:13.9.2 SR10", "§2014:13.10.2 SR10"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR10", "§2002:13.9.2 SR10", "§2014:13.10.2 SR10"));
 
         public static readonly DiagnosticArm OperandNotDynamicLengthElementaryItem = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — the operand is {3}; {4} shall not be a dynamic-length elementary item or a variable-length group "
             + "(ISO {cite0})",
-            new ArmCitation("§2014:13.10.2 SR12", "§2023:13.10.3 SR12", "§2014:13.10.2 SR12", "§2014:13.10.2 SR12"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR12", "§2014:13.10.2 SR12", "§2014:13.10.2 SR12"));
 
         public static readonly DiagnosticArm LengthNotComputableDescriptionDescribesNo = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: the length of '{1}' is not computable — its description describes no data ({rule0} GR5 — the {cite1} BYTE-LENGTH "
             + "value)",
-            new ArmCitation("§2023:13.10.4", "§2023:13.10.4", "§2002:13.9.3", "§2014:13.10.3"),
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.4", "§2002:13.9.3", "§2014:13.10.3"),
             new ArmCitation("§2023:15.14", "§2023:15.14", "§2002:15.12", "§2014:15.13"));
 
         public static readonly DiagnosticArm LengthNotComputableDescriptionDescribesNoData = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: the length of '{1}' is not computable — its description describes no data ({rule0} GR6 — the {cite1} LENGTH "
             + "value)",
-            new ArmCitation("§2023:13.10.4", "§2023:13.10.4", "§2002:13.9.3", "§2014:13.10.3"),
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.4", "§2002:13.9.3", "§2014:13.10.3"),
             new ArmCitation("§2023:15.50", "§2023:15.50", "§2002:15.39", "§2014:15.46"));
 
         public static readonly DiagnosticArm NamesCapacityRegistersMoreThanOne = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — '{3}' names the CAPACITY registers of more than one copy of its table; a data-name shall be "
             + "qualified until it is unique ({rule0})",
-            new ArmCitation("§2023:8.4.2.2.3 SR1", "§2023:8.4.2.2.3 SR1", "§2002:8.4.1.1.2 SR1", "§2014:8.4.1.1.2 SR1"));
+            new ArmCitation("§1985:IV.4.3.8.1", "§2023:8.4.2.2.3 SR1", "§2002:8.4.1.1.2 SR1", "§2014:8.4.1.1.2 SR1"));
 
         public static readonly DiagnosticArm DescriptionNotCompleteWhereReferencesLength = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — the description of '{3}' is not complete where it references '{4}', so the length of the operand "
             + "depends on the value of '{4}' ({rule0}: the length of data-name-1 or data-name-2 shall not be dependent, directly or "
             + "indirectly, upon the value of constant-name-1)",
-            new ArmCitation("§2023:13.10.3 SR4", "§2023:13.10.3 SR4", "§2002:13.9.2 SR4", "§2014:13.10.2 SR4"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR4", "§2002:13.9.2 SR4", "§2014:13.10.2 SR4"));
 
         public static readonly DiagnosticArm SubordinateEntryDescribesNoItemMeasure = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — '{3}' is subordinate to an entry that describes no item to measure it under: the entry whose "
@@ -216,73 +216,73 @@ public static partial class DiagnosticArms
             + "not computable ({rule2}/GR6)",
             new ArmCitation("§2023:13.18.40.3 SR1", "§2023:13.18.40.3 SR1", "§2002:13.16.38.2 SR1", "§2014:13.18.40.2 SR1"),
             new ArmCitation("§2023:13.18.63.3 SR13", "§2023:13.18.63.3 SR13", "§2002:13.16.61.2 SR11", "§2014:13.18.63.2 SR12"),
-            new ArmCitation("§2023:13.10.4 GR5", "§2023:13.10.4 GR5", "§2002:13.9.3 GR5", "§2014:13.10.3 GR5"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.4 GR5", "§2002:13.9.3 GR5", "§2014:13.10.3 GR5"));
 
         public static readonly DiagnosticArm DataNameNotDefinedDataName = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — the data-name is not defined ({rule0}: data-name-1 and data-name-2 name data items)",
-            new ArmCitation("§2023:13.10.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.2", "§2002:13.9.1", "§2014:13.10.1"));
 
         public static readonly DiagnosticArm NamesReportGroupDescriptionEntriesData = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — '{3}' names {4} report group description entries; a data-name shall be qualified until it is unique "
             + "({rule0})",
-            new ArmCitation("§2023:8.4.2.2.3 SR1", "§2023:8.4.2.2.3 SR1", "§2002:8.4.1.1.2 SR1", "§2014:8.4.1.1.2 SR1"));
+            new ArmCitation("§1985:IV.4.3.8.1", "§2023:8.4.2.2.3 SR1", "§2002:8.4.1.1.2 SR1", "§2014:8.4.1.1.2 SR1"));
 
         public static readonly DiagnosticArm ReportGroupDescriptionEntryReportSubordinate = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' — '{3}' is a report group description entry of report '{4}' with subordinate entries; data-name-1 and "
             + "data-name-2, if defined in the report section, shall reference elementary report items (ISO {cite0})",
-            new ArmCitation("§2023:13.10.3 SR11", "§2023:13.10.3 SR11", "§2002:13.9.2 SR11", "§2014:13.10.2 SR11"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR11", "§2002:13.9.2 SR11", "§2014:13.10.2 SR11"));
 
         public static readonly DiagnosticArm LengthNotComputableElementaryReportItem = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: the length of '{1}' is not computable — the elementary report item has no PICTURE clause and none is implied, so "
             + "it describes no data (ISO {cite0}/GR6)",
-            new ArmCitation("§2023:13.10.4 GR5", "§2023:13.10.4 GR5", "§2002:13.9.3 GR5", "§2014:13.10.3 GR5"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.4 GR5", "§2002:13.9.3 GR5", "§2014:13.10.3 GR5"));
 
         public static readonly DiagnosticArm FromCompilationVariableName1Compilation = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: FROM '{1}' — compilation-variable-name-1 shall be a compilation-variable-name for which the defined condition is "
             + "currently true ({rule0} SR8): no >>DEFINE of it precedes the entry, or the last one specified OFF ({rule1}) or "
             + "obtained no PARAMETER value (GR4)",
-            new ArmCitation("§2023:13.10.3", "§2023:13.10.3", "§2002:13.9.2", "§2014:13.10.2"),
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3", "§2002:13.9.2", "§2014:13.10.2"),
             new ArmCitation("§2023:7.3.11.4 GR2", "§2023:7.3.11.4 GR2", "§2002:7.2.9.3 GR2", "§2014:7.3.9.3 GR2"));
 
         public static readonly DiagnosticArm Literal1NotFigurativeConstant = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: literal-1 shall not be a figurative constant ({rule0}; '{1}')",
-            new ArmCitation("§2023:13.10.3 SR6", "§2023:13.10.3 SR6", "§2002:13.9.2 SR6", "§2014:13.10.2 SR6"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR6", "§2002:13.9.2 SR6", "§2014:13.10.2 SR6"));
 
         public static readonly DiagnosticArm SubscriptNotIntegerConstantNameSubscript = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: the subscript '{1}' is not an integer constant-name — subscript-1 and subscript-2 shall be integer numeric "
             + "literals ({rule0}), and only an integer constant-name stands for one ({cite1})",
             new ArmCitation("§2023:13.18.63.3 SR19", "§2023:13.18.63.3 SR19", "§2002:13.16.61.2 SR15", "§2014:13.18.63.2 SR16"),
-            new ArmCitation("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
 
         public static readonly DiagnosticArm StandsSignedLiteralIntegerNUnsigned = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' stands for the signed literal {3}: an integer-n shall be unsigned ({rule0} 1), with {cite1}'s "
             + "substitution as if the literal were written)",
-            new ArmCitation("§2023:5.5", "§2023:5.5", "§2002:5.4", "§2014:5.5"),
-            new ArmCitation("§2023:13.10.4 GR1", "§2023:13.10.4 GR1", "§2002:13.9.3 GR1", "§2014:13.10.3 GR1"));
+            new ArmCitation("§1985:III.2", "§2023:5.5", "§2002:5.4", "§2014:5.5"),
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.4 GR1", "§2002:13.9.3 GR1", "§2014:13.10.3 GR1"));
 
         public static readonly DiagnosticArm IntegerConstantNameOnlyIntegerConstant = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' shall be an INTEGER constant-name ({rule0} — only an integer constant may specify an integer-n "
             + "position)",
-            new ArmCitation("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
 
         public static readonly DiagnosticArm NotDefinedConstantNameIntegerN = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' is not a defined constant-name — an integer-n position admits an integer literal or an integer "
             + "constant-name ({rule0} 1) / {cite1})",
-            new ArmCitation("§2023:5.5", "§2023:5.5", "§2002:5.4", "§2014:5.5"),
-            new ArmCitation("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
+            new ArmCitation("§1985:III.2", "§2023:5.5", "§2002:5.4", "§2014:5.5"),
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
 
         public static readonly DiagnosticArm NotIntegerLiteralIntegerNPosition = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: {1} '{2}' is not an integer literal — an integer-n position admits an integer literal {3}");
 
         public static readonly DiagnosticArm PictureRepetitionPositionIntegerConstantName = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: '{1}' in the PICTURE repetition position shall be an INTEGER constant-name ({rule0})",
-            new ArmCitation("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
 
         public static readonly DiagnosticArm PictureRepetitionPositionNotDefinedConstant = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: '{1}' in the PICTURE repetition position is not a defined constant-name (ISO {cite0} — a repetition count is an "
             + "unsigned nonzero integer, or an integer constant-name, {cite1})",
             new ArmCitation("§2023:13.18.40.3 SR6", "§2023:13.18.40.3 SR6", "§2002:13.16.38.2 SR7", "§2014:13.18.40.2 SR6"),
-            new ArmCitation("§2023:13.10.3 SR2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", "§2002:13.9.2 SR2", "§2014:13.10.2 SR2"));
 
         public static readonly DiagnosticArm PictureRepetitionPositionNotUnsignedInteger = new(DiagnosticCatalog.ConstantEntryRule,
             "{0}: '{1}' in the PICTURE repetition position is not an unsigned integer (ISO {cite0} — a repetition count is an "

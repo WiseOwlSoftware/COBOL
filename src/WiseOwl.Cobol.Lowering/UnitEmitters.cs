@@ -160,7 +160,7 @@ internal sealed class UnitEmitters
         DivideRemainder = new DivideRemainderEmitter(Ctx, Num, Arith, SizeErrorScope, NumericStore);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
-        AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move);
+        AcceptDisplay = new AcceptDisplayEmitter(Ctx, Num, Move, Statements);
         Evaluate = new EvaluateEmitter(Cond, Statements, Debug, dispatchState);
         Initialize = new InitializeEmitter(Ctx, Move, Ptr, Debug, dispatchState, Statements);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, ecState, Statements);

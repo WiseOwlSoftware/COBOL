@@ -74,7 +74,7 @@ internal sealed class SourceJoin(FrontendOptions options)
         using var span = PhaseTimings.Begin(CompilePhase.LexParse);
         var (tree, parsed, _, _, textClasses, otherReadings, _, _) = new GroupParse(options).LexAndParse(joined.Text, parts[0].Path,
             directives.CobolWordsMap, joinedDiagnostics, areas,
-            new ReferenceFormatDiagnostics(options.Edition.Year, options.Edition.Permissive, joinedDiagnostics));
+            new ReferenceFormatDiagnostics(options.Edition.Year, options.Edition.Permissive, joinedDiagnostics, options.Edition.Compatibility));
         if (!refused && joinedDiagnostics.HasErrors)
         {
             foreach (var d in joinedDiagnostics.Diagnostics.Where(d => d.IsError)) diagnostics.Add(d);

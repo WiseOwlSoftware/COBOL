@@ -82,6 +82,11 @@ public sealed class CompileTimeExpressionEvaluator
     /// syntax rule (§2023:8.3.3.3.2), so it is not asked, and a literal past it has no value here either.</summary>
     public bool ReadsNoNames { get; init; }
 
+    /// <summary>The operators are applied in the order they are written, multiplication before no addition, and each quotient is cut to its integer part: the
+    /// arithmetic of a level-number 78 entry (Micro Focus, GnuCOBOL; <c>ExtensionIds.Level78Constant</c>), where <c>5 + 2 * 3</c> is 21 and
+    /// <c>7 / 2 * 2</c> is 6. Parentheses group as everywhere. False: the precedence of §2023:8.8.1.2.</summary>
+    public bool AppliesOperatorsInWrittenOrder { get; init; }
+
     /// <summary>The final value of one compile-time arithmetic operand (§2023:7.3.6). A single numeric literal is
     /// treated as a literal and not truncated (§2023:7.3.11.4 GR5 / §2023:13.10.3 SR1). <paramref name="Value"/> is the value in the <see cref="CtNumeric"/> carrier.
     /// <paramref name="Literal"/> is the literal the operand stands for, as source text, the substitution form a
@@ -160,7 +165,7 @@ public sealed class CompileTimeExpressionEvaluator
         {
             if (ReadsNoNames) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
-                + $"expression has {digits} digits, but it is an integer numeric literal (ISO " + _edition.CiteFrom2002("§2002:7.2.5.2 GR2", "§2023:7.3.6.3 GR3", y2014: "§2014:7.3.5.2 GR2") + $") and a "
+                + $"expression has {digits} digits, but it is an integer numeric literal (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.3 GR3", y2002: "§2002:7.2.5.2 GR2", y2014: "§2014:7.3.5.2 GR2") + $") and a "
                 + $"fixed-point numeric literal has at most {_edition.MaxDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
@@ -191,22 +196,20 @@ public sealed class CompileTimeExpressionEvaluator
             case Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext:
             {
                 Intermediate? acc = null;
-                char op = '+';
-                for (int i = 0; i < node.ChildCount; i++)
+                foreach (var (op, c) in Operands(node))
                 {
-                    var c = node.GetChild(i);
-                    if (c is Core.AddOpContext or Core.MulOpContext) { op = c.GetText()[0]; continue; }
                     if (EvalArith(c, where) is not { } v) return null;
                     if (acc is not { } left) { acc = v; continue; }
                     if (op == '/' && !v.IsUnread && v.Value.Sig == 0)
                     {
                         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the compile-time arithmetic "
                             + "expression divides by zero — the expression shall be specified in such a "
-                            + "way that a division by zero cannot occur (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1c", "§2023:7.3.6.2 SR1c", y2014: "§2014:7.3.5.1 SR1c") + ")");
+                            + "way that a division by zero cannot occur (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.2 SR1c", y2002: "§2002:7.2.5.1 SR1c", y2014: "§2014:7.3.5.1 SR1c") + ")");
                         return null;
                     }
                     if (left.IsUnread || v.IsUnread) { acc = Intermediate.Unread; continue; }
-                    if (_arithmetic.Apply(op, left.Value, v.Value) is { } applied) acc = applied;
+                    if (_arithmetic.Apply(op, left.Value, v.Value) is { } applied)
+                        acc = AppliesOperatorsInWrittenOrder && op == '/' ? applied.TruncateToInteger() : applied;
                     else
                     {
                         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: an intermediate result of the compile-time "
@@ -222,7 +225,7 @@ public sealed class CompileTimeExpressionEvaluator
                 if (bases.Length > 1)
                 {
                     _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the exponentiation operator shall not be "
-                        + "specified in a compile-time arithmetic expression (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1a", "§2023:7.3.6.2 SR1a", y2014: "§2014:7.3.5.1 SR1a") + ")");
+                        + "specified in a compile-time arithmetic expression (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.2 SR1a", y2002: "§2002:7.2.5.1 SR1a", y2014: "§2014:7.3.5.1 SR1a") + ")");
                     return null;
                 }
                 return EvalArith(bases[0], where);
@@ -275,8 +278,31 @@ public sealed class CompileTimeExpressionEvaluator
             }
             default:
                 _diag.Report(CtDiagCode.ArithmeticRule,
-                    $"{where}: unsupported compile-time arithmetic expression shape (ISO " + _edition.CiteFrom2002("§2002:7.2.5", "§2023:7.3.6", y2014: "§2014:7.3.5") + $")");
+                    $"{where}: unsupported compile-time arithmetic expression shape (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6", y2002: "§2002:7.2.5", y2014: "§2014:7.3.5") + $")");
                 return null;
+        }
+    }
+
+    /// <summary>The operands of a sum or of a product, each with the operator before it ('+' for the first), in the order they are combined: those of the node
+    /// itself, or, where the operators apply in written order (<see cref="AppliesOperatorsInWrittenOrder"/>), those of the products in it too, one after the
+    /// other.</summary>
+    private IEnumerable<(char Op, IParseTree Operand)> Operands(IParseTree node)
+    {
+        char op = '+';
+        for (int i = 0; i < node.ChildCount; i++)
+        {
+            var c = node.GetChild(i);
+            if (c is Core.AddOpContext or Core.MulOpContext) op = c.GetText()[0];
+            else if (AppliesOperatorsInWrittenOrder && c is Core.MultiplicativeExpressionContext product)
+            {
+                bool isFirst = true;
+                foreach (var (inner, operand) in Operands(product))
+                {
+                    yield return (isFirst ? op : inner, operand);
+                    isFirst = false;
+                }
+            }
+            else yield return (op, c);
         }
     }
 
@@ -293,7 +319,7 @@ public sealed class CompileTimeExpressionEvaluator
         if (!fixedPoint || !CtNumeric.TryParseLiteral(norm, out var v))
         {
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: '{text}' — all operands of a compile-time arithmetic "
-                + "expression shall be fixed-point numeric literals (ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ")");
+                + "expression shall be fixed-point numeric literals (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.2 SR1b", y2002: "§2002:7.2.5.1 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ")");
             return null;
         }
         return EnterOperand(v, text, where);

@@ -92,6 +92,7 @@ public sealed class RuntimeConfigTests
             if (n == 0) continue;
             sites += n;
             if (relative == RegistryFile) { Assert.Equal(1, n); continue; }   // the registry's one generic read
+            if (relative == "IO/HostEnvironment.cs") { Assert.Equal(1, n); continue; }   // the variable a COBOL program names (ACCEPT FROM ENVIRONMENT), no setting of the runtime
             if (!declaringFiles.Contains(relative)) offenders.Add($"{relative} ({n} read(s))");
         }
         Assert.True(sites >= RuntimeConfig.All.Count, $"expected at least one environment read per registered entry; found {sites} reads in the runtime");

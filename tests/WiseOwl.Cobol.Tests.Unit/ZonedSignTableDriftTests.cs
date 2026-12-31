@@ -111,7 +111,7 @@ public sealed class ZonedSignTableDriftTests
         Assert.False(ZonedSign.IsSignCharacter(SignEncoding.Ibm, 't'));
     }
 
-    /// <summary>THE DEFAULT IS IBM — the owner's decision, at every layer that has one: the enum's zero value, an
+    /// <summary>The default is IBM where no compatibility mode is chosen, at every layer that has one: the enum's zero value, an
     /// unstated <c>NumProfile</c>, a <c>CompilerDriver.Options</c> built without the option, and the emitted
     /// profile text, which states the convention only when it is NOT the default — so an ordinary compile's
     /// emitted PROFILES are byte-identical to what they were before the option existed.
@@ -127,7 +127,7 @@ public sealed class ZonedSignTableDriftTests
             Digits = 3, FractionDigits = 0, Signed = true,
             Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned,
         }.SignEncoding);
-        Assert.Equal(SignEncoding.Ibm, new WiseOwl.Cobol.Compiler.CompilerDriver.Options("x.cob", EditionInfo.Latest, SourceFormat: TestSourceFormat.Inline).SignEncoding);
+        Assert.Equal(SignEncoding.Ibm, new WiseOwl.Cobol.Compiler.CompilerDriver.Options("x.cob", EditionInfo.Latest, SourceFormat: TestSourceFormat.Inline).SignEncodingInForce());
 
         var pic = new PicInfo(PicCategory.Numeric, Usage.Display, Length: 3, Digits: 3, Scale: 0, Signed: true);
         Assert.DoesNotContain("SignEncoding", NumProfileText.Of(pic, SignEncoding.Ibm));

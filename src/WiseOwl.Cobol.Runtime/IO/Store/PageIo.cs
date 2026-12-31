@@ -84,6 +84,38 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         }
     }
 
+    /// <summary>Page 2 as this store last read or wrote it, and what it says. Another run unit may have written it since, so it is only what the bytes
+    /// of the next read are compared with (<see cref="TryReadWork"/>).</summary>
+    private byte[] _workPage = [];
+    private MetaPage? _work;
+
+    /// <summary>The page the next read of page 2 is made into.</summary>
+    private byte[] _workBuffer = new byte[PageHeader.PageSize];
+
+    /// <summary>Read page 2 from the medium into <paramref name="work"/> (null: it does not validate); false when the medium refused. Page 2 is read at
+    /// every statement's entry and is mostly what this store wrote there last. The bytes that are the same say the same, so they are not decoded again.</summary>
+    public bool TryReadWork(out MetaPage? work)
+    {
+        work = null;
+        if (!TryReadRaw(MetaPage.WorkSlot, _workBuffer)) return false;
+        if (!_workBuffer.AsSpan().SequenceEqual(_workPage))
+        {
+            _work = MetaPage.Decode(_workBuffer, MetaPage.WorkSlot);
+            (_workPage, _workBuffer) = (_workBuffer, new byte[PageHeader.PageSize]);
+        }
+        work = _work;
+        return true;
+    }
+
+    /// <summary>Write <paramref name="work"/> as page 2; false when the medium refused (<see cref="TryWrite"/>).</summary>
+    public bool TryWriteWork(MetaPage work)
+    {
+        var page = work.Encode(MetaPage.WorkSlot);
+        if (!TryWrite(MetaPage.WorkSlot, page)) return false;
+        (_workPage, _work) = (page, work);
+        return true;
+    }
+
     /// <summary>Sync the medium; false when it refused.</summary>
     public bool TrySync()
     {
@@ -116,7 +148,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     }
 
     /// <summary>Read a tree node through a stamped pointer: what <see cref="Read"/> would
-    /// answer, and on <see cref="PageCheck.Whole"/> the node the page decodes to (<see cref="BTreeNodeCodec.Decode"/>; null
+    /// answer, and on <see cref="PageCheck.Whole"/> the node the page decodes to (<see cref="BTreeNode.Decode"/>; null
     /// for a body that is not a node: damage). The node is decoded once per cached page and generation and served from the
     /// page cache after that, so a walk over cached pages allocates nothing; it carries <paramref name="pointer"/> as its
     /// page and is never changed (an edit copies it, <see cref="BTreeNode"/>).</summary>
@@ -125,7 +157,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         if (pointer.IsNone) throw new ArgumentException("no page", nameof(pointer));
         if (Cached(pointer) is { } cached)
         {
-            node = cached.Node ??= BTreeNodeCodec.Decode(cached.Bytes, pointer);
+            node = cached.Node ??= BTreeNode.Decode(cached.Bytes, pointer);
             return PageCheck.Whole;
         }
         node = null;
@@ -133,7 +165,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
         var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
         if (check != PageCheck.Whole) return check;
-        node = _cache.Put(pointer.Page, page).Node = BTreeNodeCodec.Decode(page, pointer);
+        node = _cache.Put(pointer.Page, page).Node = BTreeNode.Decode(page, pointer);
         return check;
     }
 

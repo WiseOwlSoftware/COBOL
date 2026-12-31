@@ -295,7 +295,7 @@ public sealed class RefusedEntryTests
     [InlineData("FD  REL-F.\n", "", "COBOL2635@9")]
     [InlineData("FD  IDX-F.", "FD  IDY-F.", "COBOL2636@34")]
     [InlineData("SD  SRT-F.", "FD  SRT-F.", "COBOL1757@91")]
-    [InlineData("BLOCK CONTAINS 10", "BLOCK CONTAINS 0", "COBOL2386@24")]
+    [InlineData("BLOCK CONTAINS 10", "BLOCK CONTAINS 0 TO 10", "COBOL2386@24")]
     [InlineData("RECORD CONTAINS 30", "RECORD CONTAINS 0", "COBOL2386@25")]
     [InlineData("RECORD CONTAINS 30", "RECORD CONTAINS 20", "COBOL2010@25")]
     [InlineData("RECORD CONTAINS 30", "RECORD CONTAINS 40 TO 30", "COBOL2009@25")]

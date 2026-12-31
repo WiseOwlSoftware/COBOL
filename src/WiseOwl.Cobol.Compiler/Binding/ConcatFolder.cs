@@ -161,6 +161,7 @@ internal static class ConcatFolder
     public static Folded? FoldAllLiteral(Core.FigurativeConstantContext fig, LiteralEnvironment env, EditionContext? report)
     {
         using var atLiteral = report?.At(fig);
+        fig = env.FigurativeOf(fig);
         if (fig.allLiteral() is { } al)
         {
             if (al.concatenationExpression() is { } ce)
@@ -189,7 +190,7 @@ internal static class ConcatFolder
         if (k.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
             ReportNumeric($"'ALL {word}': constant-name {word} is a numeric literal "
-                + $"({report?.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})", report);
+                + $"({report?.Edition.Cite("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})", report);
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
         if (k.IsZeroLength) ReportZeroLength(WrittenSource.Of(fig), report);
@@ -361,6 +362,13 @@ internal static class ConcatFolder
         // A constant-name stands for its literal, "as if literal-1 … were written" (§2023:13.10.4 GR1).
         if (env.Constant(op.cobolWord()) is { } k)
         {
+            // A level-number 78 entry that names a figurative constant is one, refused where it begins with ALL as the written one is.
+            if (k.Figurative is { } named)
+            {
+                if (named.ALL() is null) return Term.Figurative(named);
+                report?.Error(DiagnosticArms.ConcatAllFigurative.FigurativeConstantBeginningAllNotConcatenation, word);
+                return Term.Refusal(word);
+            }
             if (k.Category is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
                 return Term.Literal(k.Category, k.Text, $"constant-name {word} ({Name(k.Category)} literal {k.RawText})");
             report?.Error(DiagnosticArms.ConcatClassMismatch.ConstantNameNumericLiteralConcatenationExpression, word);

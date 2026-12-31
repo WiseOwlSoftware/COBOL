@@ -42,37 +42,36 @@ internal sealed class PageStatement : IPageSink
     internal MetaPage Meta => _meta;
 
     /// <summary>Write a new page from the reservation, stamped with the statement's generation and listed <c>fresh</c>;
-    /// the POINTER to it (none once the statement has been refused). A body longer than <see cref="PageHeader.BodyBytes"/>
-    /// is the caller's defect and is refused loudly, never cut to fit.</summary>
-    public PagePointer Write(PageKind kind, ReadOnlySpan<byte> body, byte flags = 0, ushort entries = 0, uint next = 0,
+    /// the POINTER to it (none once the statement has been refused). <paramref name="page"/> is the whole page with its body in place, and
+    /// nobody changes it afterwards (<see cref="IPageSink.Write"/>). An array of another length than a page's is the caller's defect and is
+    /// refused loudly, never cut to fit.</summary>
+    public PagePointer Write(PageKind kind, byte[] page, byte flags = 0, ushort entries = 0, uint next = 0,
         TreeMarks marks = default) =>
-        Write(kind, body, flags, entries, next, marks, listed: true);
+        Write(kind, page, flags, entries, next, marks, listed: true);
 
     /// <summary>Write one of the ledger's own pages, which the ledger never lists.</summary>
-    internal PagePointer WriteUnlisted(PageKind kind, ReadOnlySpan<byte> body, byte flags, ushort entries, uint next, TreeMarks marks) =>
-        Write(kind, body, flags, entries, next, marks, listed: false);
+    internal PagePointer WriteUnlisted(PageKind kind, byte[] page, byte flags, ushort entries, uint next, TreeMarks marks) =>
+        Write(kind, page, flags, entries, next, marks, listed: false);
 
-    private PagePointer Write(PageKind kind, ReadOnlySpan<byte> body, byte flags, ushort entries, uint next, TreeMarks marks, bool listed)
+    private PagePointer Write(PageKind kind, byte[] page, byte flags, ushort entries, uint next, TreeMarks marks, bool listed)
     {
-        if (body.Length > PageHeader.BodyBytes)
-            throw new ArgumentException($"a page body holds {PageHeader.BodyBytes} bytes, not {body.Length}", nameof(body));
+        if (page.Length != PageHeader.PageSize)
+            throw new ArgumentException($"a page has {PageHeader.PageSize} bytes, not {page.Length}", nameof(page));
         if (Refused) return PagePointer.None;
-        if (!Reservation.TryTake(out uint page))
+        if (!Reservation.TryTake(out uint number))
         {
             Refusal = StoreStatus.Boundary;   // the retirement's last page is past the format's
             return PagePointer.None;
         }
-        var bytes = new byte[PageHeader.PageSize];
-        new PageHeader(kind, flags, entries, Generation, page, next, marks).Encode(bytes);
-        body.CopyTo(bytes.AsSpan(PageHeader.Bytes));
-        PageHeader.Seal(bytes);
-        if (_store.WritePage(page, bytes) is var written && written != StoreStatus.Ok)
+        new PageHeader(kind, flags, entries, Generation, number, next, marks).Encode(page);
+        PageHeader.Seal(page);
+        if (_store.WritePage(number, page) is var written && written != StoreStatus.Ok)
         {
             Refusal = written;
             return PagePointer.None;
         }
-        if (listed) Ledger.Set(page, Generation, LedgerState.Fresh);
-        return new PagePointer(page, Generation);
+        if (listed) Ledger.Set(number, Generation, LedgerState.Fresh);
+        return new PagePointer(number, Generation);
     }
 
     /// <summary>A page the work tree stops referencing (it becomes <c>released</c> or <c>freed</c> in the ledger).</summary>

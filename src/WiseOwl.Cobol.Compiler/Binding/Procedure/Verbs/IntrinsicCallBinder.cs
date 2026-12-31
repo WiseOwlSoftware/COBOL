@@ -17,7 +17,7 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
 {
     private readonly DateTimeFormatScreen _dateTimeFormat = new(ctx);
     private readonly AlgebraicLimitBinder _algebraicLimit = new(ctx);
-    private readonly LengthBinder _length = new(ctx, arguments, tail);
+    private readonly LengthBinder _length = new(ctx, host, arguments, tail);
     private readonly TrimBinder _trim = new(ctx, arguments, tail);
     private readonly FindStringBinder _findString = new(ctx, arguments, tail);
     private readonly SubstituteBinder _substitute = new(ctx, arguments, tail);
@@ -30,6 +30,9 @@ internal sealed class IntrinsicCallBinder(BinderContext ctx, StatementBindContex
     private readonly ModuleNameBinder _moduleName = new(ctx, host, arguments, tail);
 
     internal NumvalCBinder NumvalC => _numvalC;
+
+    /// <summary>The value of the LENGTH OF phrase (<see cref="LengthBinder.BindLengthOf"/>).</summary>
+    internal BoundExpr LengthOf(Core.LengthOfPhraseContext phrase) => _length.BindLengthOf(phrase);
 
     /// <summary>Binds the call of <paramref name="sig"/> with the written arguments <paramref name="argCtxs"/>.</summary>
     internal BoundExpr Bind(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)

@@ -26,6 +26,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// The receiver resolves like any other (qualified / subscripted / ref-modified).</summary>
     public BoundStatement BindAccept(Core.AcceptStatementContext ac)
     {
+        // ACCEPT OMITTED (GnuCOBOL): waits for the Enter key and stores nothing. It is no format of the standard's statement.
+        if (ac.OMITTED() is not null)
+        {
+            ctx.Edition.Extension(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED");
+            return new BoundAcceptOmitted();
+        }
         // Format 3 (screen), told before anything else so no format-1 rule is applied to a statement that is not format 1.
         // At an edition without the format its gate is the one report (accept-screen-2002).
         if (ScreenFormatOf(ac.screenPositionPhrase(), ac.conditionalPhrases(),
@@ -35,7 +41,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.AcceptScreen2002, $"the screen format of the ACCEPT statement ({why})");
             return BoundRejected.Reported(ctx.Edition);
         }
-        if (DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
+        bool fromHost = ac.acceptSource() is { } written && (written.ENVIRONMENT() is not null || NamesHostDevice(written.cobolWord()));
+        if (!fromHost && DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
                 + " Format 1 (device)",
                 "Format 3 (screen), whose operand is screen-name-1") is { } shape)
             return BoundRejected.Report(ctx.Edition, shape);
@@ -64,7 +71,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             return BoundRejected.Reported(ctx.Edition);   // the chokepoint reported it
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
-        bool temporal = ac.acceptSource() is { } tsrc && tsrc.cobolWord() is null;
+        bool temporal = !fromHost && ac.acceptSource() is { } tsrc && tsrc.cobolWord() is null;
 
         // §2023:14.9.1.3 SR1 (identifier-1) / SR3 (identifier-2): the excluded receiver classes both formats share.
         // SR1: "neither a strongly-typed group item nor a data item of class index, message-tag, object, or
@@ -107,10 +114,18 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         if (ac.acceptSource() is not { } src)
             return new BoundAccept(target, AcceptKind.Device) { HasEndTerminator = endTerm };   // GR5: FROM omitted: the implementor default (stdin)
 
+        if (src.ENVIRONMENT() is not null)
+        {
+            ctx.Edition.Extension(ExtensionIds.AcceptFromEnvironment, "ACCEPT FROM ENVIRONMENT");
+            var variable = host.SendingId.Bind(src.sendingOperand(), "ACCEPT FROM ENVIRONMENT");
+            return BindAcceptHostValue(ac, target, AcceptKind.EnvironmentVariable, variable);
+        }
         if (src.cobolWord() is { } mnemonic)
         {
-            var accepted = BindAcceptFromMnemonic(target, mnemonic);
-            return accepted is BoundAccept mba ? mba with { HasEndTerminator = endTerm } : accepted;
+            if (AcceptDevice(mnemonic) is not { } device) return BoundRejected.Reported(ctx.Edition);   // reported: not a deferral
+            return device.Host is HostValue.None
+                ? new BoundAccept(target, AcceptKind.Device) { HasEndTerminator = endTerm }
+                : BindAcceptHostValue(ac, target, KindOf(device.Host), variable: null);
         }
 
         // Format 2: temporal. accept-four-digit-year-2002: the pass owns the edition gate.
@@ -171,12 +186,50 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// a bind-time rejection.
     /// The operand is the word the grammar admits (<c>acceptSource</c>'s <c>cobolWord</c> arm), so
     /// there is no subscript, reference modification or qualifier here to read or to lose.</summary>
-    private BoundStatement BindAcceptFromMnemonic(Place target, Core.CobolWordContext mnemonic)
+    private ImplementorName? AcceptDevice(Core.CobolWordContext mnemonic) =>
+        MnemonicDevice(mnemonic, mnemonic.GetText(), "ACCEPT FROM", new("14.9.1.3", "14.8.1.2", "14.9.1.2"), "§1985:VI.6.5.3 SR1", DeviceCapability.Input, "capable of input");
+
+    private static AcceptKind KindOf(HostValue source) => source switch
     {
-        string name = mnemonic.GetText();
-        if (MnemonicDevice(mnemonic, name, "ACCEPT FROM", new("14.9.1.3", "14.8.1.2", "14.9.1.2"), "§1985:VI.6.5.3 SR1", DeviceCapability.Input, "capable of input") is null)
-            return BoundRejected.Reported(ctx.Edition);   // reported: not a deferral
-        return new BoundAccept(target, AcceptKind.Device);
+        HostValue.CommandLine => AcceptKind.CommandLine,
+        HostValue.ArgumentNumber => AcceptKind.ArgumentNumber,
+        HostValue.ArgumentValue => AcceptKind.ArgumentValue,
+        HostValue.EnvironmentValue => AcceptKind.EnvironmentValue,
+        _ => throw new ArgumentOutOfRangeException(nameof(source), source, "no source of an ACCEPT"),
+    };
+
+    /// <summary>Whether <paramref name="word"/> is an environment or command-line device (<see cref="ImplementorName.Host"/>), under a mnemonic-name or its own name. The
+    /// binder's twin of the parser's question (<c>ScreenNameScopes.NamesHostDevice</c>).</summary>
+    private bool NamesHostDevice(Core.CobolWordContext? word) =>
+        word is not null && (ctx.Mnemonics.TryPeek(word, out var row) ? row : DeviceNamed(word)) is { Host: not HostValue.None };
+
+    /// <summary>An ACCEPT of a value of the environment or the command line: the value fills a conceptual item, the argument count an unsigned integer and every other
+    /// value an alphanumeric item of its own length, and the receiver takes it by the rules for the MOVE statement. The [NOT] ON EXCEPTION phrases ask whether
+    /// there was a value.</summary>
+    private BoundStatement BindAcceptHostValue(Core.AcceptStatementContext ac, Place target, AcceptKind kind, BoundOperand? variable)
+    {
+        var (on, notOn) = HostPhrases(ac.conditionalPhrases(), "ACCEPT");
+        var conceptual = kind is AcceptKind.ArgumentNumber ? ConceptualItem(kind, ac.Start.Line)
+            : ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForExaminedCharacters(PicCategory.Alphanumeric, $"{kind}L{ac.Start.Line}"));
+        if (conceptual is null) return BoundRejected.Reported(ctx.Edition);
+        return new BoundAccept(target, kind)
+        {
+            HasEndTerminator = AcceptHasTerminator(ac),
+            Variable = variable,
+            Conceptual = conceptual,
+            Store = host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [target], ImplicitMovePhrase.AcceptHostValue),
+            OnException = on,
+            NotOnException = notOn,
+        };
+    }
+
+    /// <summary>The exception phrases of an ACCEPT or DISPLAY of an environment or command-line device, a nonstandard extension.</summary>
+    private (IReadOnlyList<BoundStatement>? On, IReadOnlyList<BoundStatement>? NotOn) HostPhrases(Core.ConditionalPhrasesContext phrases, string verb)
+    {
+        if (ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase)
+            using (ctx.Edition.At(phrase))
+                ctx.Edition.Extension(ExtensionIds.AcceptFromEnvironment, $"{ConditionalPhrases.KindOf(phrase).Words} of the {verb} statement");
+        return PhraseBlocks.Bind(phrases, ConditionalPhraseFamily.Exception, b => host.Statements.BindBlocks([b]));
     }
 
     /// <summary>True when the statement carries an explicit <c>END-ACCEPT</c>. Detected by token scan so the
@@ -278,7 +331,8 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             return BoundRejected.Reported(ctx.Edition);
         }
         // A DISPLAY whose phrase was associated wrote exactly one data-reference operand (the selectors rule out the rest).
-        if (DeviceFormatPhrase(display.conditionalPhrases(), "DISPLAY", display.dataReference(0),
+        bool uponHost = NamesHostDevice(display.displayUpon()?.cobolWord());
+        if (!uponHost && DeviceFormatPhrase(display.conditionalPhrases(), "DISPLAY", display.dataReference(0),
                 ctx.Edition.Edition.CiteRule("§1985:VI.6.10.2", "§2023:14.9.11.2", y2002: "§2002:14.8.10.1", y2014: "§2014:14.9.10.1")
                 + " Format 1 (device)", "Format 2 (screen), whose one operand is screen-name-1") is { } shape)
             return BoundRejected.Report(ctx.Edition, shape);
@@ -306,9 +360,9 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             var op = order.Operand(bind);
             string text = child is Antlr4.Runtime.ParserRuleContext written ? WrittenSource.Of(written) : child.GetText();
             // DISPLAY is none of §2023:13.18.38.3 SR7's five index-name contexts.
-            if (child is Core.DataReferenceContext && host.Operand.ScreenIndexNameOperand(op, text, "DISPLAY"))
+            if (child is Core.DataReferenceContext && host.Operand.IndexNameOperand(op, text, "DISPLAY") is { } index)
             {
-                ops.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"DISPLAY of the index-name '{text}' (ISO §2023:13.18.38.3 r7)"));
+                ops.Add(index);
                 continue;
             }
             // The operand-class gate: every operand shape, literals and intrinsic results
@@ -320,22 +374,24 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             }
             ops.Add(op);
         }
-        bool toStdErr = display.displayUpon() is { } upon && BindDisplayUpon(upon);
-        return new BoundDisplay([.. ops.Select(o => order.Of(o))], display.displayNoAdvancing() is not null, toStdErr);
+        var device = display.displayUpon() is { } upon ? DisplayDevice(upon) : null;
+        var (on, notOn) = uponHost ? HostPhrases(display.conditionalPhrases(), "DISPLAY") : default;
+        return new BoundDisplay([.. ops.Select(o => order.Of(o))], display.displayNoAdvancing() is not null,
+            ToStdErr: device?.Device.HasFlag(DeviceCapability.StandardError) == true)
+        {
+            Host = device?.Host ?? HostValue.None,
+            OnException = on,
+            NotOnException = notOn,
+        };
     }
 
     /// <summary><c>DISPLAY … UPON mnemonic-name-1</c> (ISO §2023:14.9.11.3 SR2): the mnemonic shall be declared in
     /// SPECIAL-NAMES and associated with a device that can receive data from the program. An undeclared name or an
-    /// input-only device is a bind-time rejection. Returns true iff the resolved device is SYSERR (standard error
-    /// routing); every other output device (and every rejected case) uses the standard display device
-    /// (§2023:14.9.11.4 GR8).</summary>
-    private bool BindDisplayUpon(Core.DisplayUponContext upon)
-    {
-        string name = upon.cobolWord().GetText();
-        return MnemonicDevice(upon.cobolWord(), name, "DISPLAY UPON", new("14.9.11.3", "14.8.10.2", "14.9.10.2"), "§1985:VI.6.10.3 SR1", DeviceCapability.Output,
-                   "capable of receiving data") is { } device
-               && device.Device.HasFlag(DeviceCapability.StandardError);
-    }
+    /// input-only device is a bind-time rejection. Returns the device: SYSERR is the standard error stream, a rejected case (null) and every other stream the
+    /// standard display device (§2023:14.9.11.4 GR8), and an environment or command-line device (<see cref="ImplementorName.Host"/>) takes a value.</summary>
+    private ImplementorName? DisplayDevice(Core.DisplayUponContext upon) =>
+        MnemonicDevice(upon.cobolWord(), upon.cobolWord().GetText(), "DISPLAY UPON", new("14.9.11.3", "14.8.10.2", "14.9.10.2"), "§1985:VI.6.10.3 SR1",
+            DeviceCapability.Output, "capable of receiving data");
 
     /// <summary>The syntax-rule subclause of the statement's mnemonic-name-1 rule (its SR2) in each edition that numbers it apart from 1985.</summary>
     private readonly record struct DeviceRuleClause(string Y2023, string Y2002, string Y2014)
@@ -344,6 +400,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         public string Sr2(EditionInfo edition) =>
             edition.Cite($"§2002:{Y2002} SR2", $"§2023:{Y2023} SR2", y2002: $"§2002:{Y2002} SR2", y2014: $"§2014:{Y2014} SR2");
     }
+
+    /// <summary>The device a word of ACCEPT FROM or DISPLAY UPON names of itself, when it is a device-name of this implementation and the program gives the word no meaning
+    /// of its own (<see cref="NameTables.Declarations.GivesMeaning"/>); null for every other word.</summary>
+    private ImplementorName? DeviceNamed(Antlr4.Runtime.ParserRuleContext word) =>
+        ImplementorNames.Lookup(word.GetText()) is { Kind: SystemNameKind.Device } device
+            && !ctx.Data.Symbols.Declared.GivesMeaning(word.GetText(), ctx.ActiveScope, word) ? device : null;
 
     /// <summary>The one screen for an ACCEPT FROM / DISPLAY UPON mnemonic-name (§2023:14.9.1.3 SR2 / §2023:14.9.11.3 SR2,
     /// the mnemonic "shall be associated with" a device capable of the transfer): the mnemonic shall be declared in
@@ -360,7 +422,13 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // The SPECIAL-NAMES paragraph's general format and its SR7/SR8, numbered 12.2.6 at 2002 and 12.3.6 at 2014.
         string specialNames = edition.Choose("§2002:12.2.6", "§2023:12.3.7", y2002: "§2002:12.2.6", y2014: "§2014:12.3.6");
         string syntaxRules = specialNames + edition.Choose(".2", ".3", y2002: ".2", y2014: ".2");
-        if (!ctx.Mnemonics.TryUse(at, out var row))
+        if (!ctx.Mnemonics.TryUse(at, out var row) && DeviceNamed(at) is { } device)
+        {
+            // The vendors' form, which writes the device-name itself. Any declaration of the word by the program wins.
+            ctx.Edition.Extension(ExtensionIds.DeviceNameWithoutSpecialNames, $"{verb} {device.Name}");
+            row = device;
+        }
+        if (row is null)
         {
             // §2002:14.8.1.2 SR2 and §2002:14.8.10.2 SR2 say "a hardware device", the words 2014 replaced.
             ctx.Edition.Error(DiagnosticArms.MnemonicNameNotDevice.NotMnemonicNameDeclaredSpecialNames, verb, name, rule1985, sr2);

@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Diagnostics.CodeAnalysis;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -48,7 +49,8 @@ internal static class RecordAreaStore
 
     /// <summary>The statement that stores <paramref name="file"/>'s two-character I-O status into its FILE STATUS item <paramref name="place"/> (ISO §2023:12.4.5.8.4 GR1;
     /// §2023:9.1.13.1), or false when the place has no tree. The status is fitted to the item's width (<c>CobolString.Store</c>); a group item (an alphanumeric group of two
-    /// characters, §2023:12.4.5.8.3 SR2) takes it as its whole image (<see cref="PlaceTree.WriteFullGroupImage"/>), an elementary one as its value. A group with no image
+    /// characters, §2023:12.4.5.8.3 SR2) takes it as its whole image (<see cref="PlaceTree.WriteFullGroupImage"/>), an elementary one as
+    /// the characters of its storage, which a two-digit item of a compatibility mode decodes (<see cref="RelaxedRules.FileStatusCategory"/>). A group with no image
     /// is refused (false): the caller emits the loud Tier-C island statement for it.</summary>
     public static bool TryFileStatus(TreeEmission tree, FileModel file, Place place, DataItem item, [NotNullWhen(true)] out EmitStmt? statement)
     {
@@ -61,6 +63,6 @@ internal static class RecordAreaStore
             justified: false);
         return group
             ? PlaceTree.TryBuild(() => tree.Places.WriteFullGroupImage(place, status), out statement)
-            : tree.Places.TryWrite(place, status, out statement);
+            : (statement = ReceivingStore.StorageArea(b, tree.Places, place, status, booleanPositions: false)) is not null;
     }
 }

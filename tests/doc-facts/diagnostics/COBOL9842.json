@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9842",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "compiler-options-ignored",
+      "severity": "warning",
+      "title": "The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are ignored.",
+      "rule": "ISO §2023:4.2.10",
+      "rule1985": "§1985:I.1.5.2.5.2"
+    }
+  ]
+}

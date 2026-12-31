@@ -174,6 +174,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             LeapSecond = LeapSecond,
             UnitStaticWs = UnitStaticWs,
             HasStaticStorage = State.StorageTier.HasStaticMembers || (UnitStaticWs && (State.Files.Declared.Count > 0 || State.Screens.Declared.Count > 0)),
+            ReturnCodeRegister = State.Implicit.ReferencedReturnCodeRegister,
             DeclaredCapacityRegisterTables = [.. Symbols.CapacityRegisters.DeclaredCapacityRegisterTables],
             CellLifetimes = CellLifetimes(),
         };

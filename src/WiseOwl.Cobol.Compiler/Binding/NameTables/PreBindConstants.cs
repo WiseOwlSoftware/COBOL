@@ -132,6 +132,8 @@ internal static class PreBindConstants
         }
         if (body.constantValue()?.nonNumericLiteral() is not { } nn)
             return ConstantReading.Of(new ConcatFolder.Folded(PicCategory.Numeric, body.constantValue()?.GetText() ?? ""));
+        // A level-number 78 entry's figurative constant, which every AS phrase refuses for being one: its value is no reader's business here.
+        if (ConstantEntryBinder.IsLevel78(body) && nn.figurativeConstant() is not null) return ConstantReading.Of(default) with { IsFigurative = true };
         if (nn.figurativeConstant() is not null || nn.predefinedNull() is not null)
             return ConstantReading.Refused;   // §2023:13.10.3 SR6 / SR7, reported at the entry
         if (nn.concatenationExpression() is { } ce)

@@ -51,7 +51,9 @@ specification ([§1985:VII.3.6.3 GR4](../../../../standard/1985/section-vii/#vii
 ## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's COBOL-85 rules:
+
+- **label-record-are** (COBOL-85 statement): [§1985:VII.3.6.2](../../../../standard/1985/section-vii/#vii-3-6-2)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

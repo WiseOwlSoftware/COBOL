@@ -83,6 +83,18 @@ Accept constructs the targeted edition removed, warning instead of rejecting (th
 See [Editions](../../user-guide/editions/).
 <!-- /hand:permissive -->
 
+### --compat
+
+`--compat <none|gnucobol>`
+
+<!-- generated:compat -->
+Accept programs written for another compiler where they break rules of the standard that it does not enforce, with a warning at each place: none (default) or gnucobol (the default mode of GnuCOBOL 3.2). gnucobol includes --permissive and makes ascii the default of --sign-encoding. Section 3.14 of the conformance statement lists the rules.
+<!-- /generated:compat -->
+
+<!-- hand:compat -->
+See [Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol).
+<!-- /hand:compat -->
+
 ### --copy
 
 `--copy <DIR>`
@@ -112,7 +124,7 @@ The exit status is then the program's own; see [Exit status](../../user-guide/co
 `--sign-encoding <ibm|ascii>`
 
 <!-- generated:sign-encoding -->
-DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: ibm (default — {A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y).
+DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: ibm ({A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y, as GnuCOBOL stores it). The default is ibm, and ascii under --compat gnucobol.
 <!-- /generated:sign-encoding -->
 
 <!-- hand:sign-encoding -->

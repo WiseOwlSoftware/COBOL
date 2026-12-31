@@ -116,8 +116,8 @@ public sealed class StopGobackExitCodeTests
     }
 
     /// <summary>§2002:14.8.38.3 GR4 leaves room for an error termination "indicated by an implementor-defined mechanism". The one provided is records lost at the end of
-    /// the run unit (docs/CONFORMANCE.md 2002-DOC-B.1-157, DOC-A.1-193; <see cref="SequentialWriteBoundaryTests"/>): after a size error a STOP RUN with neither phrase is still a normal termination, and there is
-    /// no RETURN-CODE register to set. §2014:14.9.38.3 GR4 has the same words (docs/CONFORMANCE.md 2014-DOC-A.1-174).</summary>
+    /// the run unit (docs/CONFORMANCE.md 2002-DOC-B.1-157, DOC-A.1-193; <see cref="SequentialWriteBoundaryTests"/>): after a size error a STOP RUN with neither phrase is still a normal termination. A value the program
+    /// left in the extension's RETURN-CODE register is the status of a normal termination, not an indication of error (DOC-A.1-193). §2014:14.9.38.3 GR4 has the same words (docs/CONFORMANCE.md 2014-DOC-A.1-174).</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
@@ -128,9 +128,9 @@ public sealed class StopGobackExitCodeTests
         Assert.True(stdout == "ran\nSIZE ERROR", detail + stdout);
         Assert.Equal(0, exit);
 
-        var (compiled, _, refusal) = new WiseOwlCobolCompiler(edition).CompileAndRun(Prog("SGNOREG", "MOVE 5 TO RETURN-CODE. STOP RUN."));
-        Assert.False(compiled);
-        Assert.Contains("COBOL1639", refusal, StringComparison.Ordinal);
+        (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(Prog("SGREGISTER", "MOVE 5 TO RETURN-CODE. STOP RUN."));
+        Assert.True(stdout == "ran", detail);
+        Assert.Equal(5, exit);
     }
 
     /// <summary>The operands §2002:14.8.38.2 SR2 and SR3 admit beside an integer ("a data item with usage display or usage national"; a literal that is not
@@ -337,13 +337,11 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(7, exit);
     }
 
-    /// <summary>⛔ A CALLED PROGRAM'S <c>GOBACK RETURNING x</c> WITH NO HEADER ITEM HAS NO RESULT TO HAND OVER.
-    /// §2023:14.9.18.4 GR2's activation result exists only for a header RETURNING phrase, and a status is inert
-    /// in a called program (GR3 confines it to a program "not under the control of a calling runtime element"). The
-    /// activator continues and the run unit's exit status is the MAIN program's. The main program ends with a STOP RUN that names
-    /// no status, so a status the callee set would be the one the run unit ends with.</summary>
+    /// <summary>A CALLED PROGRAM'S <c>GOBACK RETURNING x</c> WITH NO HEADER ITEM IS THE CALLER'S RETURN-CODE. §2023:14.9.18.4 GR2's activation
+    /// result exists only for a header RETURNING phrase; without one the extension's value is the special register's (docs/conformance/3.2,
+    /// goback-returning and return-code), which the activator reads after the CALL and which its own STOP RUN, naming no status, returns.</summary>
     [Fact]
-    public void CalledGobackReturningWithoutAHeaderItem_IsInert_AndTheMainProgramsStatusStands()
+    public void CalledGobackReturningWithoutAHeaderItem_IsTheActivatorsReturnCode()
     {
         const string src = """
             IDENTIFICATION DIVISION.
@@ -366,7 +364,126 @@ public sealed class StopGobackExitCodeTests
             """;
         var (exit, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunExit(src);
         Assert.True(stdout == "back", detail);
-        Assert.Equal(0, exit);
+        Assert.Equal(4, exit);
+    }
+
+    /// <summary><c>EXIT PROGRAM RETURNING x</c> returns where GOBACK's phrase does (docs/conformance/3.2, exit-program-returning): the header's RETURNING item has the value, which the
+    /// caller's RETURNING item receives, and RETURN-CODE is then no part of it, so the run unit exits 0; without that item it is the caller's RETURN-CODE and exit code.</summary>
+    [Theory]
+    [InlineData(" RETURNING R", " RETURNING W", "7", 0)]
+    [InlineData("", "", "0", 7)]
+    public void CalledExitProgramReturning_ReturnsWhereGobackReturningDoes(string header, string call, string shown, int expectedExit)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. EPRCALLER.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 W PIC 9 VALUE 0.
+            PROCEDURE DIVISION.
+            MAIN.
+                CALL "EPRCALLEE"{call}.
+                DISPLAY W.
+                STOP RUN.
+            END PROGRAM EPRCALLER.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. EPRCALLEE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION{header}.
+            P.
+                EXIT PROGRAM RETURNING 7.
+            END PROGRAM EPRCALLEE.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+        {
+            var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+            Assert.True(stdout == shown, detail);
+            Assert.Equal(expectedExit, exit);
+        }
+    }
+
+    /// <summary>THE EXIT CODE OF THE VENDOR FORMS (docs/conformance/3.2, return-code and stop-run-value), one mapping with the STATUS phrase's (DOC-A.1-192): RETURN-CODE is what a STOP RUN
+    /// with no value of its own returns, a STATUS, ERROR or NORMAL phrase and a STOP RUN with a value win over it, and a value is truncated toward zero.</summary>
+    [Theory]
+    [MemberData(nameof(VendorExitForms))]
+    public void AVendorExitForm_SetsTheProcessExitCode(int edition, string proc, int expectedExit)
+    {
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(Prog("VENDOREXIT", proc));
+        Assert.True(stdout == "ran", detail);
+        Assert.Equal(expectedExit, exit);
+    }
+
+    /// <summary>The forms every edition accepts at each, and those with a status phrase or a GOBACK from the edition that has the phrase or the statement.</summary>
+    public static IEnumerable<object[]> VendorExitForms()
+    {
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+            foreach (var (proc, exit) in new (string, int)[]
+            {
+                ("STOP RUN 4.", 4), ("STOP RUN WS-CODE.", 13), ("STOP RUN RETURNING 5.", 5), ("STOP RUN GIVING WS-CODE.", 13), ("STOP RUN 7.9.", 7),
+                ("EXIT PROGRAM RETURNING WS-CODE. STOP RUN.", 13), ("EXIT PROGRAM GIVING 7.9.", 7),
+                ("MOVE 8 TO RETURN-CODE. STOP RUN.", 8), ("MOVE 8 TO RETURN-CODE.", 8), ("MOVE 8 TO RETURN-CODE. STOP RUN 0.", 0),
+                ("MOVE 8 TO RETURN-CODE. MOVE 0 TO RETURN-CODE. STOP RUN.", 0), ("STOP RUN RETURNING RETURN-CODE.", 0),
+                ("MOVE WS-CODE TO RETURN-CODE. ADD 2 TO RETURN-CODE. STOP RUN.", 15),
+            })
+                yield return [edition, proc, exit];
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            foreach (var (proc, exit) in new (string, int)[]
+            {
+                ("MOVE 8 TO RETURN-CODE. GOBACK.", 8), ("GOBACK RETURNING 6.", 6), ("GOBACK GIVING WS-CODE.", 13), ("GOBACK RETURNING RETURN-CODE.", 0),
+                ("MOVE 8 TO RETURN-CODE. STOP RUN WITH ERROR STATUS 3.", 3), ("MOVE 8 TO RETURN-CODE. STOP RUN WITH NORMAL.", 0),
+                ("MOVE 8 TO RETURN-CODE. STOP RUN WITH ERROR.", 1),
+            })
+                yield return [edition, proc, exit];
+    }
+
+    /// <summary>A CALL WITH RETURNING HAS ITS RESULT IN THAT ITEM and leaves the activator's RETURN-CODE as it was, and so does a function's reference: neither of
+    /// them is what the register reports (docs/conformance/3.2, return-code).</summary>
+    [Fact]
+    public void AnActivationWithAResultOfItsOwn_LeavesTheActivatorsReturnCode()
+    {
+        const string src = """
+            IDENTIFICATION DIVISION.
+            FUNCTION-ID. RCKEEPF.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+                MOVE 5 TO RETURN-CODE.
+                MOVE 2 TO R.
+                GOBACK.
+            END FUNCTION RCKEEPF.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RCKEEPA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                FUNCTION RCKEEPF.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 X PIC 9.
+            PROCEDURE DIVISION.
+                MOVE 9 TO RETURN-CODE.
+                CALL "RCKEEPB" RETURNING X.
+                COMPUTE X = X + FUNCTION RCKEEPF.
+                DISPLAY X.
+                STOP RUN.
+            END PROGRAM RCKEEPA.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. RCKEEPB.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9.
+            PROCEDURE DIVISION RETURNING R.
+                MOVE 4 TO RETURN-CODE.
+                MOVE 3 TO R.
+                GOBACK.
+            END PROGRAM RCKEEPB.
+            """;
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(2023).CompileAndRunExit(src);
+        Assert.True(stdout == "5", detail + stdout);
+        Assert.Equal(9, exit);
     }
 
     /// <summary>

@@ -190,6 +190,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-OO-EXCEPTION-PROPAGATED** (determination): An exception object converted to EC-OO-EXCEPTION is "propagated" (CALL / INVOKE NOT ON EXCEPTION) only when it is RAISED in the activator ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3), [§2023:14.6.13.1.5](../../../../standard/2023/clause-14-6/#14-6-13-1-5) items 1 and 4, spec…
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
+- **return-code** (nonstandard extension): The special register RETURN-CODE
 - **RETURNING-MISMATCH** (determination): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking off in either element
 - **DOC-A.1-116** (Annex A.1, implementor-defined): Linkage section — whether access to linkage items is guaranteed, and their initial value, when a non-COBOL runtime element activates the program
 - **DOC-A.1-13** (Annex A.1, implementor-defined): CALL statement — rules for program-name formation for a non-COBOL program
@@ -217,6 +218,9 @@ The conformance statement records these entries for this entry's rules:
 - **`USING N + 1`** without a BY phrase is one argument, an expression (**D-ARGEXPR**).
 - **Without a prototype**, the USING phrase takes BY REFERENCE and BY CONTENT only; vendor forms are refused, also under
   `--permissive` (**D-CALLV**).
+
+**Extensions**: after a CALL without RETURNING, the special register `RETURN-CODE` holds what the called program left in it, 0 when it left nothing
+(return-code). `USING BY CONTENT LENGTH OF X` passes the size of X in bytes as a four-byte binary integer (length-of).
 <!-- /hand:specifics -->
 
 ## Editions

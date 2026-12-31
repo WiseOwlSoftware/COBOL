@@ -6,16 +6,16 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <see cref="BTreeCursor"/>'s, and the probes it compares a stored key with.</summary>
 internal static class KeySearch
 {
-    /// <summary>The number of <paramref name="keys"/> below <paramref name="probe"/> (or at or below it when
+    /// <summary>The number of keys of <paramref name="node"/> below <paramref name="probe"/> (or at or below it when
     /// <paramref name="orEqual"/>) a lower or upper bound, by binary search; the probe says what a stored key is compared
     /// by (<see cref="IProbe"/>).</summary>
-    public static int Bound<TProbe>(List<byte[]> keys, scoped in TProbe probe, bool orEqual) where TProbe : IProbe, allows ref struct
+    public static int Bound<TProbe>(BTreeNode node, scoped in TProbe probe, bool orEqual) where TProbe : IProbe, allows ref struct
     {
-        int lo = 0, hi = keys.Count;
+        int lo = 0, hi = node.Count;
         while (lo < hi)
         {
             int mid = (lo + hi) >>> 1;
-            int c = probe.Against(keys[mid]);
+            int c = probe.Against(node.Key(mid));
             if (c < 0 || (orEqual && c == 0)) lo = mid + 1;
             else hi = mid;
         }
@@ -26,7 +26,7 @@ internal static class KeySearch
     /// positive, monotone in the tree's order.</summary>
     public interface IProbe
     {
-        int Against(byte[] stored);
+        int Against(ReadOnlySpan<byte> stored);
     }
 
     /// <summary>A whole key, or a START's partial key under the order's prefix comparison (items c) and d) of §2023:14.9.41.4 GR17),
@@ -36,7 +36,7 @@ internal static class KeySearch
         private readonly ReadOnlySpan<byte> _key = key;
         private readonly PreparedProbe? _prepared = order.Prepare(key, prefix);
 
-        public int Against(byte[] stored) =>
+        public int Against(ReadOnlySpan<byte> stored) =>
             _prepared is { } prepared ? prepared.Against(stored)
             : prefix ? order.ComparePrefix(stored, _key) : order.Compare(stored, _key);
     }
@@ -44,6 +44,6 @@ internal static class KeySearch
     /// <summary>A partial key's primary-level bound (<see cref="IKeyOrder.BoundOf"/>).</summary>
     public readonly struct BoundProbe(IKeyOrder order, int[] bound) : IProbe
     {
-        public int Against(byte[] stored) => order.CompareBound(stored, bound);
+        public int Against(ReadOnlySpan<byte> stored) => order.CompareBound(stored, bound);
     }
 }

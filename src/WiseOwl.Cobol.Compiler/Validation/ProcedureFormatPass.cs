@@ -101,7 +101,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
                 + "statement that is delimited by its explicit scope terminator\" (§1985:IV.6.4.2.3.1)",
                 ConditionalOperandRule("§2023:14.5.1"), ConditionalOperandRule("§2002:14.4"), ConditionalOperandRule("§2014:14.5"))
             + $".{association} Write END-{name} to close it.",
-            name, DiagnosticCatalog.ConditionalStatementAsImperative.IsoSection));
+            name, DiagnosticCatalog.ConditionalStatementAsImperative.IsoSection).Under(RelaxedRules.ConditionalAsImperative, edition));
     }
 
     /// <summary>Whose phrase a conditional phrase is, quoted from <paramref name="clause"/>: §2023:14.5.3.3, §2014:14.5.2.2 or
@@ -223,7 +223,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
             if (sentences.Length > 0)
                 ReportFormat(sentences[0],
                     $"a sentence outside every section — {why}, which prints nothing between the procedure division "
-                    + "header (or END DECLARATIVES) and the first section header");
+                    + "header (or END DECLARATIVES) and the first section header", RelaxedRules.ParagraphOutsideSection);
             var paragraphs = ctx.paragraphDefinition();
             if (paragraphs.Length > 0)
                 ReportFormat(paragraphs[0],
@@ -233,7 +233,7 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
                     + edition.Cite("§1985:IV.6.4.1.2: \"If one paragraph is in a section, all paragraphs must be in sections\"",
                         "§2023:14.4.1: \"If one paragraph is in a section, all paragraphs shall be in sections\"",
                         y2002: "§2002:14.3: \"If one paragraph is in a section, all paragraphs shall be in sections\"",
-                        y2014: "§2014:14.4: \"If one paragraph is in a section, all paragraphs shall be in sections\""));
+                        y2014: "§2014:14.4: \"If one paragraph is in a section, all paragraphs shall be in sections\""), RelaxedRules.ParagraphOutsideSection);
         }
         return true;
     }
@@ -249,12 +249,12 @@ internal sealed class ProcedureFormatPass(IDiagnosticSink sink, EditionInfo edit
         return false;
     }
 
-    private void ReportFormat(ParserRuleContext at, string detail)
+    private void ReportFormat(ParserRuleContext at, string detail, RelaxedRule? relaxed = null)
     {
         using var _ = Sink.At(at);
         Sink.Report(new EditionDiagnostic(DiagnosticCatalog.ProcedureDivisionFormatMixed.Code, DiagnosticSeverity.Error,
             DiagnosticCatalog.ProcedureDivisionFormatMixed.Id,
             $"PROCEDURE DIVISION: {detail}.", "PROCEDURE DIVISION",
-            DiagnosticCatalog.ProcedureDivisionFormatMixed.IsoSection));
+            DiagnosticCatalog.ProcedureDivisionFormatMixed.IsoSection).Under(relaxed, edition));
     }
 }

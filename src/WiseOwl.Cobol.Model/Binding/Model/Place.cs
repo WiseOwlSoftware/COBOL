@@ -1189,6 +1189,24 @@ public sealed record ExceptionObjectPlace(DataItem RegisterItem) : Place
 }
 
 /// <summary>
+/// The special register <c>RETURN-CODE</c> (the nonstandard extension <c>ExtensionIds.ReturnCode</c>, §2023:4.2.10): the run unit's exit status read and written as a
+/// signed 32-bit binary integer. A view, never storage: the run unit holds the one exit status (<c>RunUnit.ReturnCode</c>), which STOP RUN and GOBACK deliver to the
+/// operating system. <paramref name="RegisterItem"/> carries the implicit description (<c>ImplicitRegisters.ReturnCodeRegister</c>), so every screen and conversion
+/// treats it as the integer data item it is, sending and receiving.
+/// </summary>
+public sealed record ReturnCodePlace(DataItem RegisterItem) : Place
+{
+    /// <inheritdoc/>
+    public override bool OwnsStorageCell => false;
+
+    /// <inheritdoc/>
+    public override PicInfo? Pic => RegisterItem.Pic;
+
+    /// <inheritdoc/>
+    public override DataItem Item => RegisterItem;
+}
+
+/// <summary>
 /// One source reference-modification <c>(start : [length])</c>, reduced to its typed positions: the ISO §2023:8.4.3.3.2
 /// general format read off the source, independent of what is being modified. Produced by the one reader
 /// (<c>RefModBinder.ReadRefMod</c>, over the parsed <c>refModPart</c>) and consumed by the two things a ref-mod

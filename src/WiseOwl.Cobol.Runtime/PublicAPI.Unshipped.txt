@@ -1714,8 +1714,11 @@ WiseOwl.Cobol.Runtime.Control.ResultLength.AnswerCapacity(long capacity) -> void
 WiseOwl.Cobol.Runtime.Control.ResultLength.Occurrences(int minimum, int maximum, int elementBits) -> long
 WiseOwl.Cobol.Runtime.Control.ResultLength.ResultLength() -> void
 WiseOwl.Cobol.Runtime.Control.ReturningConformance
+WiseOwl.Cobol.Runtime.Control.RunUnit.HostEnvironment.get -> WiseOwl.Cobol.Runtime.IO.HostEnvironment!
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.get -> WiseOwl.Cobol.Runtime.Messaging.MessagingSettings!
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.get -> long
+WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.get -> WiseOwl.Cobol.Runtime.Screens.ITerminal!
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException
@@ -1975,6 +1978,17 @@ WiseOwl.Cobol.Runtime.IO.FileAccessMode.Dynamic = 2 -> WiseOwl.Cobol.Runtime.IO.
 WiseOwl.Cobol.Runtime.IO.FileAccessMode.Random = 1 -> WiseOwl.Cobol.Runtime.IO.FileAccessMode
 WiseOwl.Cobol.Runtime.IO.FileAccessMode.Sequential = 0 -> WiseOwl.Cobol.Runtime.IO.FileAccessMode
 WiseOwl.Cobol.Runtime.IO.FileRegistryKey
+WiseOwl.Cobol.Runtime.IO.HostEnvironment
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.ArgumentCount() -> long
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.ArgumentValue() -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.CommandLine() -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.EnvironmentValue() -> string!
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.Found.get -> bool
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.HostEnvironment() -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.NameVariable(string! name) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.SelectArgument(string! number) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.SetVariable(string! value) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.VariableNamed(string! name) -> string!
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.NationalMediumCode
 WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Ucs4 = 0 -> WiseOwl.Cobol.Runtime.IO.NationalMediumCode
@@ -2174,6 +2188,8 @@ WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolDefinitionAttribute(string! source) -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolWordsMap.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CobolWordsMap.set -> void
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Compatibility.get -> string?
+WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.Compatibility.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CompilationVariables.get -> string?
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.CompilationVariables.set -> void
 WiseOwl.Cobol.Runtime.Repository.CobolDefinitionAttribute.DirectiveFolds.get -> string?
@@ -3084,6 +3100,7 @@ const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.FactoryFileBand = "::FACT::" -> s
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.InstanceFileBand = "::INST::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.Separator = "::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.SortFileBand = "::SORT::" -> string!
+const WiseOwl.Cobol.Runtime.IO.HostEnvironment.ArgumentCountDigits = 6 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.SelectedElseFirst = -2 -> int
 const WiseOwl.Cobol.Runtime.Intrinsics.ConversionFunctions.ScaledBooleanPositions = 127 -> int
@@ -3361,6 +3378,7 @@ static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.NegativeByPattern.g
 static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.PositiveByPattern.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Globalization.MonetaryConvention>
 static WiseOwl.Cobol.Runtime.IO.AcceptSource.DeviceContent(int length, int maximum) -> string!
 static WiseOwl.Cobol.Runtime.IO.AcceptSource.DeviceNumeric(in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, int size, bool commaMode) -> System.Int128
+static WiseOwl.Cobol.Runtime.IO.AcceptSource.Discard() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, string![]! files, System.Func<WiseOwl.Cobol.Runtime.IO.CommitItem[]!>! items, System.Func<string!, bool>! storeStatus) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.Store.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? collation = null, bool national = false, string? suppress = null) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose(string! name) -> void
@@ -3425,6 +3443,7 @@ static WiseOwl.Cobol.Runtime.IO.CommitItem.Formal(WiseOwl.Cobol.Runtime.Control.
 static WiseOwl.Cobol.Runtime.IO.CommitItem.operator !=(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
 static WiseOwl.Cobol.Runtime.IO.CommitItem.operator ==(WiseOwl.Cobol.Runtime.IO.CommitItem left, WiseOwl.Cobol.Runtime.IO.CommitItem right) -> bool
 static WiseOwl.Cobol.Runtime.IO.FileRegistryKey.IsExternal(string! key) -> bool
+static WiseOwl.Cobol.Runtime.IO.HostEnvironment.NumberText(string! value) -> string!
 static WiseOwl.Cobol.Runtime.IO.RecordFormat.ByStatementOperand(WiseOwl.Cobol.Runtime.IO.RecordFormatKinds kinds, string![]! entryKeys, WiseOwl.Cobol.Runtime.IO.RecordPlan![]! plans, char[]? codeSetToNative = null) -> WiseOwl.Cobol.Runtime.IO.RecordFormat!
 static WiseOwl.Cobol.Runtime.IO.RecordPart.operator !=(WiseOwl.Cobol.Runtime.IO.RecordPart? left, WiseOwl.Cobol.Runtime.IO.RecordPart? right) -> bool
 static WiseOwl.Cobol.Runtime.IO.RecordPart.operator ==(WiseOwl.Cobol.Runtime.IO.RecordPart? left, WiseOwl.Cobol.Runtime.IO.RecordPart? right) -> bool
@@ -3742,7 +3761,7 @@ static WiseOwl.Cobol.Runtime.Messaging.MessageTagImage.Of(WiseOwl.Cobol.Runtime.
 static WiseOwl.Cobol.Runtime.Messaging.MessageTagImage.TagOf(string! image) -> WiseOwl.Cobol.Runtime.Messaging.MessageTag
 static WiseOwl.Cobol.Runtime.Messaging.MessageWait.operator !=(WiseOwl.Cobol.Runtime.Messaging.MessageWait left, WiseOwl.Cobol.Runtime.Messaging.MessageWait right) -> bool
 static WiseOwl.Cobol.Runtime.Messaging.MessageWait.operator ==(WiseOwl.Cobol.Runtime.Messaging.MessageWait left, WiseOwl.Cobol.Runtime.Messaging.MessageWait right) -> bool
-static WiseOwl.Cobol.Runtime.Repository.CopiedDefinition.Digest(string! source, int edition, bool permissive, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding, WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay numericDisplay, string? cobolWordsMap, string? directiveFolds, string? compilationVariables, System.Collections.Generic.IReadOnlyList<string!>! resolutionWords, System.Collections.Generic.IReadOnlyList<bool>! resolutionIsInterface, System.Collections.Generic.IReadOnlyList<string!>! resolutionIdentities) -> string!
+static WiseOwl.Cobol.Runtime.Repository.CopiedDefinition.Digest(string! source, int edition, bool permissive, string? compatibility, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding signEncoding, WiseOwl.Cobol.Runtime.Repository.RepositoryNumericDisplay numericDisplay, string? cobolWordsMap, string? directiveFolds, string? compilationVariables, System.Collections.Generic.IReadOnlyList<string!>! resolutionWords, System.Collections.Generic.IReadOnlyList<bool>! resolutionIsInterface, System.Collections.Generic.IReadOnlyList<string!>! resolutionIdentities) -> string!
 static WiseOwl.Cobol.Runtime.Repository.CopiedDefinition.Verify(System.Type! copied, string! digest) -> void
 static WiseOwl.Cobol.Runtime.Repository.FilePlace.KeyOf(string! path) -> string!
 static WiseOwl.Cobol.Runtime.Repository.RepositoryCompatibility.SchemaSkew(int schemaVersion) -> string?

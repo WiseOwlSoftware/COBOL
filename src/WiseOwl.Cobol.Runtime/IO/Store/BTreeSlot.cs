@@ -2,11 +2,39 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
-/// <summary>A leaf's value: inline bytes, an overflow chain on the medium (head and total length), or a value the pending
-/// edit wrote that the flush will put in a chain (<see cref="Pending"/>). <see cref="ValueStore"/> makes, reads, writes and
+/// <summary>A leaf's value, read in its page: inline bytes, an overflow chain on the medium (head and total length), or a value the pending
+/// edit wrote that the flush will put in a chain (<see cref="Pending"/>). <see cref="ValueStore"/> reads, writes and
 /// supersedes one.</summary>
-internal readonly record struct BTreeSlot(byte[]? Inline, PagePointer Head, uint Total, byte[]? Pending)
+internal readonly ref struct BTreeSlot
 {
-    /// <summary>The bytes the value takes in its leaf's page body: the inline value, or an overflow reference.</summary>
-    public int StoredBytes => Inline?.Length ?? BTreeNodeCodec.OverflowReferenceBytes;
+    /// <summary>An inline value.</summary>
+    public BTreeSlot(ReadOnlySpan<byte> inline)
+    {
+        IsInline = true;
+        Inline = inline;
+        Total = (uint)inline.Length;
+    }
+
+    /// <summary>An overflow value: on the medium at <paramref name="head"/>, or still <paramref name="pending"/>.</summary>
+    public BTreeSlot(PagePointer head, uint total, byte[]? pending)
+    {
+        Head = head;
+        Total = total;
+        Pending = pending;
+    }
+
+    /// <summary>Whether the value is in the leaf.</summary>
+    public bool IsInline { get; }
+
+    /// <summary>The value, when it is in the leaf.</summary>
+    public ReadOnlySpan<byte> Inline { get; }
+
+    /// <summary>The head of the value's chain; none for an inline or pending value.</summary>
+    public PagePointer Head { get; }
+
+    /// <summary>The value's length.</summary>
+    public uint Total { get; }
+
+    /// <summary>The value, while it waits for its chain.</summary>
+    public byte[]? Pending { get; }
 }

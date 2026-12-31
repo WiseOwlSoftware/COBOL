@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
@@ -22,7 +23,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// by the same §2023:6.5 walker) so a once-per-compilation gate fires once, not once per file. The file
 /// is therefore an argument of each report, never state of the instance.</para>
 /// </summary>
-public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive, DiagnosticBag diagnostics)
+public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive, DiagnosticBag diagnostics,
+    CompatibilityMode compatibility = CompatibilityMode.None)
 {
     private bool _col7Flagged, _wordFlagged, _characterStringFlagged, _floatingCommentFlagged, _floatingContinuationFlagged, _debuggingLineFlagged,
         _floatingDebuggingFlagged, _hiddenDebuggingSectionFlagged;
@@ -41,7 +43,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// comment treatment is decided in), where the source wrote it, and whether a character stands directly before it.</summary>
     internal readonly record struct SurvivingFloatingComment(int TextLine, string File, int Line, int Column, bool Unseparated);
 
-    private EditionInfo Edition => EditionInfo.Of(dialectLevel, permissive);
+    private EditionInfo Edition => EditionInfo.Of(dialectLevel, permissive, compatibility);
 
     /// <summary>Whether the edition has compiler directive lines (<see cref="EditionInfo.HasCompilerDirectives"/>), which decides
     /// whether a line that begins <c>&gt;&gt;</c> is a directive line or text.</summary>
@@ -58,6 +60,19 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// one comment is the floating one, so it always reads it (<see cref="LogicalLineBuilder"/>).
     /// The one answer to the question, asked by the §2023:6.5 conversion that removes comments.</summary>
     public bool FixedFormReadsFloatingComments => ConstructRegistry.IsAvailable(Edition, Constructs.FloatingCommentIndicator2002);
+
+    /// <summary>The CBL and PROCESS lines of a source text (<see cref="CompilerOptionLines"/>): one warning for all of them, at the first, naming the
+    /// <paramref name="options"/> that change what a correct program does apart from the rest.</summary>
+    internal void OnCompilerOptionLines(string file, int line, int column, IReadOnlyList<string> options)
+    {
+        var results = options.Where(CompilerOptionLines.ChangesResults).ToList();
+        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.ChangesResults(o)));
+        var message = results.Count == 0
+            ? DiagnosticArms.CompilerOptionsIgnored.NoneChangesResults.With(options.Count == 0 ? "none is named" : others)
+            : DiagnosticArms.CompilerOptionsIgnored.SomeChangeResults.With(string.Join(", ", results),
+                others.Length == 0 ? "" : $" The others change nothing of what it does: {others}.");
+        diagnostics.ReportWarning(message.Descriptor.Code, message.In(Edition), At(file, line, column), default);
+    }
 
     /// <summary>A floating comment indicator in program text (§2023:6.2.3.1): a COBOL-2002 introduction, so COBOL-85
     /// source has none (row <c>floating-comment-indicator-2002</c>). Gated once per compilation, at its first use.</summary>
@@ -211,17 +226,19 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// <summary>§2023:6.2.3.2 SR2: "The floating comment indicator of an inline comment shall be preceded by a
     /// separator space": COBOL2495. The text from the indicator on is still taken as the comment.</summary>
     public void OnUnseparatedFloatingComment(string file, int line, int column)
-        => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingCommentNotSeparated.Code,
+        => diagnostics.Report(Editions.Diagnostics.DiagnosticCatalog.FloatingCommentNotSeparated.Code,
+            EditionSeverityPolicy.For(RelaxedRules.CommentWithoutSpace, Edition), EditionSeverityPolicy.Words(RelaxedRules.CommentWithoutSpace, Edition,
             $"the floating comment indicator *> shall be preceded by a separator space ({Floating("SR2")}); write a "
-            + "space before it", At(file, line, column), default);
+            + "space before it"), At(file, line, column), default);
 
     /// <summary>§1985:IV.2.1.6: "The separator period, when used in the formats, has the status of a required word": COBOL7166,
     /// for a fixed-form comment-entry paragraph header (AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY) with no
     /// separator period after the word.</summary>
     public void OnCommentEntryHeaderWithoutPeriod(string file, int line, int column, string word)
-        => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.CommentEntryHeaderWithoutPeriod.Code,
+        => diagnostics.Report(Editions.Diagnostics.DiagnosticCatalog.CommentEntryHeaderWithoutPeriod.Code,
+            EditionSeverityPolicy.For(RelaxedRules.CommentEntryHeaderWithoutPeriod, Edition), EditionSeverityPolicy.Words(RelaxedRules.CommentEntryHeaderWithoutPeriod, Edition,
             $"the paragraph header {word.ToUpperInvariant()} has no separator period; a paragraph header is a reserved word followed by "
-            + "the separator period (§1985:IV.2.1.6)", At(file, line, column), default);
+            + "the separator period (§1985:IV.2.1.6)"), At(file, line, column), default);
 
     /// <summary>§1985:VI.3.2.1.2 SR1 (and §1985:VI.3.4.3 SR1 for DATE-COMPILED): "The continuation of the comment-entry by
     /// the use of the hyphen in the indicator area is not permitted", COBOL7165, for the continuation line of a comment-entry.

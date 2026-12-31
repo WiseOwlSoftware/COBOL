@@ -28,6 +28,7 @@ public static class CopiedDefinition
     /// <param name="source">The text of the class definition.</param>
     /// <param name="edition">The edition it is compiled at, as its year.</param>
     /// <param name="permissive">Whether it is compiled under <c>--permissive</c>.</param>
+    /// <param name="compatibility">The compatibility mode (<c>--compat</c>) as the command line spells it, or null for none.</param>
     /// <param name="signEncoding">How a zoned item carries its sign.</param>
     /// <param name="numericDisplay">How DISPLAY writes a numeric item.</param>
     /// <param name="cobolWordsMap">The <c>&gt;&gt;COBOL-WORDS</c> operations, as the lines that state them, or null for
@@ -41,7 +42,7 @@ public static class CopiedDefinition
     /// <paramref name="resolutionWords"/>.</param>
     /// <param name="resolutionIdentities">What each of them resolved to; as many as
     /// <paramref name="resolutionWords"/>.</param>
-    public static string Digest(string source, int edition, bool permissive, SignEncoding signEncoding, RepositoryNumericDisplay numericDisplay,
+    public static string Digest(string source, int edition, bool permissive, string? compatibility, SignEncoding signEncoding, RepositoryNumericDisplay numericDisplay,
         string? cobolWordsMap, string? directiveFolds, string? compilationVariables, IReadOnlyList<string> resolutionWords,
         IReadOnlyList<bool> resolutionIsInterface, IReadOnlyList<string> resolutionIdentities)
     {
@@ -50,6 +51,7 @@ public static class CopiedDefinition
         Part(source);
         Part(edition.ToString(System.Globalization.CultureInfo.InvariantCulture));
         Part(permissive ? "1" : "0");
+        Part(compatibility);
         Part(((int)signEncoding).ToString(System.Globalization.CultureInfo.InvariantCulture));
         Part(((int)numericDisplay).ToString(System.Globalization.CultureInfo.InvariantCulture));
         Part(cobolWordsMap);
@@ -73,7 +75,7 @@ public static class CopiedDefinition
     public static void Verify(Type copied, string digest)
     {
         var carried = copied.GetCustomAttribute<CobolDefinitionAttribute>(inherit: false);
-        if (carried is not null && Digest(carried.Source, carried.Edition, carried.Permissive, carried.SignEncoding, carried.NumericDisplay,
+        if (carried is not null && Digest(carried.Source, carried.Edition, carried.Permissive, carried.Compatibility, carried.SignEncoding, carried.NumericDisplay,
                 carried.CobolWordsMap, carried.DirectiveFolds, carried.CompilationVariables, carried.ResolutionWord ?? [],
                 carried.ResolutionIsInterface ?? [], carried.ResolutionIdentity ?? []) == digest)
             return;

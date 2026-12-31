@@ -446,7 +446,7 @@ internal static class OoExpansion
             var carried = found.Record.Definition;
             var state = carried.State;
             var wordsMap = CobolWordsDirectiveProcessor.ReadRecorded(state.CobolWordsMap);
-            var unit = wordsMap is null ? null : FragmentParse.ParseUnit(carried.Source, EditionInfo.Of(state.Edition, state.Permissive), wordsMap);
+            var unit = wordsMap is null ? null : FragmentParse.ParseUnit(carried.Source, state.Target, wordsMap);
             ParserRuleContext? definition = isInterface
                 ? unit?.interfaceDefinition().FirstOrDefault(d => d.ooParameterName().Length > 0)
                 : unit?.classDefinition().FirstOrDefault(d => d.classIdParagraph().ooParameterName().Length > 0);

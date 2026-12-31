@@ -26,10 +26,11 @@ public sealed class SendingOperandDriftTests
 
     /// <summary>The rules that list identifier formats of their own, each because its operand set is NOT a sending identifier: the
     /// expression tier's primary (no address is an expression operand), the object-reference receiver's term, Format 7's
-    /// identifier-3 (§2023:8.4.3.1.4 GR1's order of components), the arithmetic verbs' receiver-or-sender union, and DISPLAY,
+    /// identifier-3 (§2023:8.4.3.1.4 GR1's order of components), the arithmetic verbs' receiver-or-sender union, the LENGTH OF
+    /// extension, which measures no object-view, SELF or address, and DISPLAY,
     /// whose inline list keeps its error-recovery boundary (DESIGN-frontend-grammar §3.15).</summary>
     private static readonly string[] OwnFormatLists =
-        ["primaryExpression", "objectReferenceTerm", "propertyObject", "arithmeticPhraseOperand", "displayStatement"];
+        ["primaryExpression", "objectReferenceTerm", "propertyObject", "arithmeticPhraseOperand", "lengthOfPhrase", "displayStatement"];
 
     /// <summary>rule-name → body, over every grammar file, comments stripped.</summary>
     private static Dictionary<string, string> GrammarRules()

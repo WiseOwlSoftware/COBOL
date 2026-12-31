@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 ///
 /// <para>What it closes. A catch-all word run that matches any run of words is,
 /// wherever it sits in an alternative list, a total sink for everything the named alternatives miss. It is
-/// no vendor hook: a vendor extension is admitted only under the dialect that owns it, never by
-/// a catch-all, and this compiler declares no vendor dialect. A sink swallows: at every edition and
+/// no vendor hook: a vendor extension is accepted by its own rule, which the register of nonstandard
+/// extensions names (<c>NonstandardExtensionRegister</c>), never by a catch-all. A sink swallows: at every edition and
 /// every strictness, with no diagnostic anywhere, so §2023:4.2.2's warning obligation ("An implementation shall
 /// provide a warning mechanism … to indicate violations of the general formats and the explicit syntax rules of
 /// standard COBOL") could not be met for a construct the compiler never represented.</para>
@@ -148,9 +148,9 @@ internal sealed class ClosedFormatPass(EditionContext edition, Func<ParserRuleCo
         foreach (var period in lone.Skip(Math.Max(admitted, 0)))
         {
             using var at = _edition.At(period.Symbol);
-            _edition.Error(DiagnosticArms.ParagraphInteriorPeriod.SeparatorPeriodClosesNoClauseParagraph, row.Format.Subject,
+            _edition.Relaxed(RelaxedRules.RedundantPeriod, DiagnosticArms.ParagraphInteriorPeriod.SeparatorPeriodClosesNoClauseParagraph.With(row.Format.Subject,
                 row.Format.CitationIn(_edition.Edition), row.PrintedIn(_edition.Edition),
-                ParagraphPeriod.PunctuationRule(_edition.Edition));
+                ParagraphPeriod.PunctuationRule(_edition.Edition)));
         }
     }
 
@@ -233,9 +233,13 @@ internal sealed class ClosedFormatPass(EditionContext edition, Func<ParserRuleCo
         ParserRuleContext printedLater)
     {
         using var at = _edition.At(clause);
-        _edition.Error(DiagnosticArms.FormatElementOutOfOrder.WrittenAfterGeneralFormatPrintsBefore, format.Subject,
+        var refusal = DiagnosticArms.FormatElementOutOfOrder.WrittenAfterGeneralFormatPrintsBefore.With(format.Subject,
             OwnerSuffix(container), WrittenOpening(clause), WrittenOpening(printedLater), format.CitationIn(_edition.Edition),
             _edition.Edition.FormatSequenceRule);
+        // The paragraphs of the section and the clauses of the paragraph are each found by its own words, so their order carries no meaning.
+        if (container is CobolParserCore.SpecialNamesParagraphContext or CobolParserCore.ConfigurationSectionContext)
+            _edition.Relaxed(RelaxedRules.ConfigurationOrder, refusal);
+        else _edition.Error(refusal);
     }
 
     private static string OwnerSuffix(ParserRuleContext container)

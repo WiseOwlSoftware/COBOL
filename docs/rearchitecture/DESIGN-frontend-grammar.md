@@ -164,8 +164,8 @@ Key decisions, each expanded below:
   parse-time recogniser.
 - **D4. The canonical edition registry is its own assembly, `WiseOwl.Cobol.Editions`**, which the front end and the
   compiler both reference; below it is only the runtime.
-- **D5. Only the imported grammar fragments exist**, and nothing non-ISO is in them (a vendor JSON or XML statement is a
-  named refusal, §3.9).
+- **D5. Only the imported grammar fragments exist**, and the non-ISO text in them is the accepted
+  extensions of the register (`NonstandardExtension`); a vendor JSON or XML statement is a named refusal (§3.9).
 - **D6. The rule-bearing reads are in `Cst/`** as EXTENSION MEMBERS on the generated contexts. The binder and the
   validation passes read the generated contexts through `frontend.parse`, the boundary DESIGN-architecture-review §8.1
   approves; what crosses into `compiler.model` and `compiler.bound` is decided there (no parse context past binding).
@@ -1309,6 +1309,10 @@ reference formats, and the only place source comments are recognized. Its model:
   (`MOVE "B" TO` then `A.`): the reference format's reading wins, the word is a header and the report is the missing period
   at it (COBOL3735 "begins in area A" stays the report for every area-A operand that writes no header). From COBOL-2002 on the
   set is empty and the parse and its diagnostics are unchanged.
+  **A header where a statement's optional last operand may stand**, where no area tells it (from COBOL-2002 on, and in free form): `STOP RUN`, then
+  `P2.` on the next line, has the tokens of STOP RUN with a value. `CobolPrediction` answers the decisions of the exit value and of the STATUS phrase's value
+  by `ProcedureNameReadings.HeaderWithoutItsPeriodHere`: SECTION follows the word, or a period does and the word is not declared as data and begins its line or is named by
+  a PERFORM or a GO TO. The statement ends before it, and the report is hint 14 at the header (`OffendingPosition.CarryForward` does not move it into the statement).
   **What else a source forgot and its tokens prove** the stream carries the same way (`VirtualTokens`), put there by `NewParser`
   before the periods: the end marker of a class, interface, factory, object or method definition (`MissingEndMarkers`), the end
   marker of a program or function another unit follows (`MissingProgramMarkers`; reported by the passes that judge the units, to
@@ -1943,8 +1947,8 @@ of words at the tail of a §2023:13.16.2 Format-1 entry. Three harms, all the sa
 **The error production.** `unrecognizedDataClause` (`Core/CobolExpressions.g4`; the data division's form of the error
 production `unrecognizedClause`, below), an ERROR PRODUCTION placed LAST in the alternative list. It RECOGNIZES the word run, which keeps recovery local (one diagnostic per entry rather
 than a cascade), and every instance is REFUSED by name — **COBOL1941** for this format, naming the word and
-citing §2023:13.16.2. Refused at every edition and every strictness: **a vendor extension is admitted only under the
-dialect that owns it, never by a catch-all**, and this compiler declares no vendor dialect. The strictness axis
+citing §2023:13.16.2. Refused at every edition and every strictness: **a vendor extension is accepted by its
+own rule, which the register of nonstandard extensions names, never by a catch-all**. The strictness axis
 is for documented leniency about REMOVED constructs, which this is not.
 
 **The structural half.** Closing the list is only half the rule, because a §2023:13.16.3 permitted-set rule is incomplete when written as

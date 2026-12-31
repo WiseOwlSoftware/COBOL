@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 
@@ -20,6 +21,8 @@ using Core = CobolParserCore;
 /// §2023:13.9.3 SR1). A name declared nearer hides one declared farther out, whatever the two name: "If the name is declared in
 /// source element B, the item in source element B is the referenced item" (§2023:8.4.6.2.1 GR3a). This is the scope
 /// <c>SymbolTable.WritesScreenName</c> answers for in the binder.</para>
+/// <para>The mnemonic-names of the SPECIAL-NAMES paragraph are kept beside them, for the other operand that selects a format: an ACCEPT or DISPLAY of an environment or
+/// command-line device takes the exception phrases as well (<see cref="NamesHostDevice"/>).</para>
 /// </summary>
 public sealed class ScreenNameScopes
 {
@@ -31,6 +34,9 @@ public sealed class ScreenNameScopes
         public HashSet<string> Screens { get; } = new(CobolNames.Comparer);
         public HashSet<string> Global { get; } = new(CobolNames.Comparer);
         public bool ReachesMembers => reachesMembers;
+
+        /// <summary>The system-name each mnemonic-name of the element's SPECIAL-NAMES paragraph stands for.</summary>
+        public Dictionary<string, string> Mnemonics { get; } = new(CobolNames.Comparer);
 
         /// <summary>Whether the record the entries now being read belong to is GLOBAL.</summary>
         public bool InGlobalRecord { get; set; }
@@ -105,6 +111,25 @@ public sealed class ScreenNameScopes
         scope.Add(name);
     }
 
+    /// <summary>The parser read <paramref name="entry"/>, a SPECIAL-NAMES entry that gives a system-name a mnemonic-name.</summary>
+    public void Declare(Core.ImplementorSwitchEntryContext entry)
+    {
+        if (entry.cobolWord() is [var system, var mnemonic]) (_open.Count == 0 ? _ofDefinition : _open[^1].Mnemonics)[mnemonic.GetText()] = system.GetText();
+    }
+
+    /// <summary>The mnemonic-names of a class or interface definition, whose configuration section stands outside its factory and instance definitions.</summary>
+    private readonly Dictionary<string, string> _ofDefinition = new(CobolNames.Comparer);
+
+    /// <summary>Whether <paramref name="word"/>, written in the source element being parsed where ACCEPT and DISPLAY write a mnemonic-name, is a device of the
+    /// environment or the command line (<see cref="ImplementorName.Host"/>): the device the nearest declaration of the mnemonic-name gives it, and the
+    /// device-name the word itself is where no SPECIAL-NAMES entry in scope declares it.</summary>
+    public bool NamesHostDevice(string word)
+    {
+        string? system = null;
+        for (int i = _open.Count - 1; i >= 0 && system is null; i--) system = _open[i].Mnemonics.GetValueOrDefault(word);
+        return ImplementorNames.Lookup(system ?? _ofDefinition.GetValueOrDefault(word) ?? word) is { Host: not HostValue.None };
+    }
+
     private static bool Any<T>(T[]? clauses, Predicate<T> writes) => clauses is not null && Array.Exists(clauses, writes);
 
     /// <summary>Whether <paramref name="reference"/>, written in the source element being parsed, names a screen item: the nearest source
@@ -126,5 +151,9 @@ public sealed class ScreenNameScopes
     }
 
     /// <summary>A new pass reads the source from its start.</summary>
-    public void Clear() => _open.Clear();
+    public void Clear()
+    {
+        _open.Clear();
+        _ofDefinition.Clear();
+    }
 }

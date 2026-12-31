@@ -66,6 +66,7 @@ source                  specified  prog.cob
 --output                specified  out/prog.dll
 --std                   specified  85 (ANSI X3.23-1985)
 --permissive            default    off
+--compat                default    none
 ...
 --listing-sections      default    standard
 ...
@@ -75,7 +76,7 @@ compiler                host       1.0.0-preview.3
 ```
 
 `default` means the option has the compiler's own default value (`--std` is `2023` by default, so `--std 85` is
-`specified`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
+`specified`; `--sign-encoding` is `ibm` by default, and `ascii` under `--compat gnucobol`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
 The `--backend` row names the back end of the compilation; `auto` is a name for the default, so the row then says `csharp`. The JSON and
 HTML listings have the same row, and their header names the back end that made the assembly (`backend` in the JSON) whichever sections
 you ask for.
@@ -228,6 +229,21 @@ exception-checking PERFORM, so the items below that name them apply at `--std 20
   directive's own line (section 7.3.12.4 general rules 2, 5 and 6). Without a listing the same data goes to the compiler's
   standard output; `UPON SYSERR` goes to standard error and `UPON CONSOLE` or `SYSOUT` to standard output either way.
 
+## EJECT, SKIP and TITLE lines
+
+These lines of IBM Enterprise COBOL and Micro Focus control the source section at every edition. They are nonstandard extensions
+([Source format](../source-format/#lines-of-other-compilers) says when a line is one of them). The line itself is not
+printed.
+
+| Line | What the listing does |
+|---|---|
+| `EJECT` | the next line starts a page |
+| `SKIP1`, `SKIP2`, `SKIP3` | one, two or three blank rows come before the next line |
+| `TITLE "text"` | the next line starts a page, and *text* is printed in the heading of that page and of every later page of the source section until the next TITLE |
+
+A line that `>>LISTING OFF` or `COPY ... SUPPRESS` leaves out of the listing does nothing. The HTML listing shows a title
+as a heading and a page start as a rule, and prints no blank rows.
+
 ## Where a page starts
 
 - Before a comment line with `/` in the indicator area: "The slant in the indicator area causes page ejection prior to
@@ -235,6 +251,7 @@ exception-checking PERFORM, so the items below that name them apply at `--std 20
 - Before a listed `>>PAGE` directive line: "a PAGE directive shall cause page ejection followed by listing of the PAGE
   directive" (section 7.3.19.4 general rule 2). A `>>PAGE` line under `>>LISTING OFF` is not listed and starts no page,
   and neither does a `/` line there.
+- After a listed `EJECT` or `TITLE` line.
 - Before each separately compiled program of the source after the first, so each program starts a page.
 - When the page is full (`--listing-page-length`).
 
@@ -335,7 +352,7 @@ The document opens with the schema it follows:
 ```json
 {
   "$schema": "urn:wiseowl:cobol:listing:v1",
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "header": { "compilerVersion": "1.0.0-preview.3", "edition": 85, "editionName": "ANSI X3.23-1985", ... },
   "files": [ { "id": 1, "path": "prog.cob", "role": "Source", "sha256": "..." } ],
   "lines": [ { "number": 1, "file": 1, "fileLine": 1, "depth": 0, "form": "Fixed", "kind": "Source", "text": "...", ... } ],

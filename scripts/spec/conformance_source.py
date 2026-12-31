@@ -8,7 +8,7 @@ gitignored VIEW (`conformance_doc.py`, `rendered_views.py`) that nothing reads b
 
 THE READER KNOWS THE DOCUMENT'S SECTIONS BY NUMBER (`## 7. …`, `### 3.2 …`), never by their title: a title is prose and is
 reworded, and a number is the key every citation of the document already uses. A section runs from its heading to the next
-heading of the same or a shallower level, so section 3 holds its subsections 3.1 to 3.13 and section 3.2 does not.
+heading of the same or a shallower level, so section 3 holds its subsections 3.1 to 3.14 and section 3.2 does not.
 
 THE DOCUMENT HAS ONE REGULAR SHAPE (step B1), the one the cut into one file per entry renders back: each
 section is of a kind (`KINDS`), its own text is a preamble, its keyed entries in natural key order, a table's row bodies
@@ -51,6 +51,8 @@ A3_SECTION = "2"
 #: What a section 2 row's key is before the number of its Annex A.3 item (`DOC-A.3-<n>`, the inventory's rule-id).
 A3_KEY = "DOC-A.3-"
 EXTENSIONS_SECTION = "3.2"
+#: The section whose rows are the register of the rules a compatibility mode relaxes (`RelaxedRules`).
+RELAXED_RULES_SECTION = "3.14"
 FACILITIES_SECTION = "4"
 A4_SECTION = "5"
 A1_SECTION = "7"
@@ -96,7 +98,7 @@ _FACILITY = re.compile(r"^[0-9]+\.\s+\*\*(.+?)\*\*", re.MULTILINE)
 PROSE = "prose"
 #: A section of determinations: top-level bullets, each opening `- **<D-KEY>` (sections 3 and 3.1).
 BULLETS = "bullets"
-#: A section whose entries are the rows of one table, keyed by the first cell (sections 2, 3.2, 5, 7, 8, 9.1, and the
+#: A section whose entries are the rows of one table, keyed by the first cell (sections 2, 3.2, 3.14, 5, 7, 8, 9.1, and the
 #: older editions' annexes, `OLDER_ANNEXES`).
 TABLE = "table"
 #: A section whose entries are `#### <key>` blocks in the order written (§4, the facilities and their determinations).
@@ -104,7 +106,7 @@ BLOCKS = "blocks"
 
 #: The kind of every section that has entries; every other numbered section is PROSE. A new section with entries is a row
 #: here, read by the shape check and the cut alike.
-KINDS = {"2": TABLE, "3": BULLETS, "3.1": BULLETS, "3.2": TABLE, "4": BLOCKS, "5": TABLE, "7": TABLE, "8": TABLE,
+KINDS = {"2": TABLE, "3": BULLETS, "3.1": BULLETS, "3.2": TABLE, "3.14": TABLE, "4": BLOCKS, "5": TABLE, "7": TABLE, "8": TABLE,
          "9.1": TABLE, **{a.section: TABLE for a in OLDER_ANNEXES}}
 
 

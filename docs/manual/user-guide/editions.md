@@ -70,6 +70,11 @@ With `--permissive` the removed construct compiles at every edition and the erro
 code (`STOP "pause"`, removed by COBOL 2002, is COBOL0902 as an error and as a warning). `--permissive` is the
 migration mode: it lets a program that uses deleted constructs build under a current edition while you replace them, and the warnings are the list of what is left to replace. It works with any `--std`.
 
+`--permissive` does not relax a rule that every edition has. A program written for GnuCOBOL can break such rules, because GnuCOBOL
+does not enforce them all: `--compat gnucobol` accepts it with a warning at each place
+([Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol)). It includes `--permissive`
+and makes `ascii` the default of `--sign-encoding`.
+
 ## A paragraph whose clause order changed
 
 Every edition requires the clauses of a general format in the order the format prints them, unless a rule of that
@@ -188,6 +193,18 @@ comes from and the standard form to write instead. For example, `USAGE COMP-3` d
 PACKED-DECIMAL` (ISO section 13.18.60.4). The option is off by default, a compile without it is the same as a compile
 that never had the option, and it never changes whether a program compiles or what it does. It works with any `--std` and with
 `--permissive`.
+
+Besides the vendor usages (`COMP-1` to `COMP-5`), these features of IBM Enterprise COBOL, Micro Focus and GnuCOBOL are accepted. None reserves a
+word: a name a program declares itself is what the name means in it.
+
+| Feature | What it does |
+|---|---|
+| `RETURN-CODE` | a `PIC S9(9) COMP-5` item, 0 when the run unit starts, that becomes the exit code; after a `CALL` it holds what the called program left there |
+| `STOP RUN 4`, `STOP RUN RETURNING item`, `GOBACK RETURNING item` | ends the run unit with that exit code; from a called program, GOBACK leaves the value in the caller's `RETURN-CODE` |
+| `EXIT PROGRAM RETURNING item` | returns from a called program and leaves the value in the caller's `RETURN-CODE`; a program that was not called stores it in its own and goes on |
+| `LENGTH OF X` | the bytes `X` occupies, wherever an integer may be sent; `CALL "P" USING BY CONTENT LENGTH OF X` passes a four-byte binary integer |
+| `DISPLAY X UPON SYSERR`, `ACCEPT X FROM CONSOLE` | a device-name used without a SPECIAL-NAMES entry |
+| `ACCEPT X FROM ENVIRONMENT name`, `ACCEPT X FROM COMMAND-LINE` and the argument and environment devices | reads the environment and the command line; see [Run units](../run-units/#the-environment-and-the-command-line) |
 
 Constructs the compiler recognizes only to refuse them, such as `JSON GENERATE` or `ENTRY`, are errors, not
 extensions; see [Migrating](../../migrating/).

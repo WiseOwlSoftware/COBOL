@@ -98,12 +98,16 @@ public sealed class RunUnit
     [GeneratedCodeCallable]
     public SwitchStore Switches { get; } = new();
 
+    /// <summary>The environment and command-line devices, whose positions are the run unit's.</summary>
+    [GeneratedCodeCallable]
+    public HostEnvironment HostEnvironment { get; } = new();
+
     /// <summary>What this run unit has rendered as slot-image tokens, so a file's pointer and message-tag leaves read back as the
     /// references they were written from (<see cref="PointerImage"/>, <see cref="MessageTagImage"/>).</summary>
     internal SlotImageTable SlotImages { get; } = new();
 
     /// <summary>The run-unit file-connector registry (§2023:9.1; owns the physical-file sharing table).</summary>
-    internal FileRegistry Files { get; } = new();
+    internal FileRegistry Files { get; } = new() { SendsWhatATransactionAwaits = true };
 
     /// <summary>The run unit's commit and rollback (§2023:9.1.18): its active APPLY COMMIT clauses and the
     /// COMMIT and ROLLBACK statements over them and <see cref="Files"/>.</summary>
@@ -385,6 +389,17 @@ public sealed class RunUnit
     {
         get => _exitStatus ?? 0;
         set => _exitStatus = value;
+    }
+
+    /// <summary>The special register RETURN-CODE (a nonstandard extension, docs/conformance §3.2): <see cref="ExitStatus"/> read and written as a signed
+    /// 32-bit integer, the size of the exit code it becomes. The register and the exit status are one value, so STOP RUN and a main program's GOBACK
+    /// with no status of their own return what the register holds. A register of zero is a run unit that has given no status: an end that lost records
+    /// still ends in error (<see cref="Terminate"/>). A CALL starts the program it activates with zero (<see cref="ProgramTable"/>).</summary>
+    [GeneratedCodeCallable]
+    public long ReturnCode
+    {
+        get => CobolNum.Position32(ExitStatus);
+        set => _exitStatus = value == 0 ? null : CobolNum.Position32(value);
     }
 
     // ── Process exit ────────────────────────────────────────────────────────────────────────

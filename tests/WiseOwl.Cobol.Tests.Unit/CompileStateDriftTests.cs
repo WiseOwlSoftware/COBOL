@@ -31,7 +31,7 @@ public sealed class CompileStateDriftTests
     [Fact]
     public void TheStateAtALine_IsTheOptionsTheWordsTheFoldsAndTheVariables()
     {
-        var edition = new EditionContext(EditionInfo.Of(2014, permissive: true))
+        var edition = new EditionContext(EditionInfo.Of(2014, permissive: true, CompatibilityMode.GnuCobol))
             { SignEncoding = SignEncoding.Ascii, NumericDisplay = NumericDisplayForm.Digits, FlagExtensions = true };
         var words = new CobolWordsMap([new CobolWordsOp(CobolWordsAction.Equate, "DISPLAY", "SHOW", default),
             new CobolWordsOp(CobolWordsAction.Reserve, null, "FIDDLE", default)]);
@@ -43,7 +43,7 @@ public sealed class CompileStateDriftTests
         var before = inputs.At(3);   // a directive governs the text that FOLLOWS it (ISO §2023:7.3.4 GR5)
         var after = inputs.At(10);
 
-        Assert.Equal(new CompileState(2014, true, SignEncoding.Ascii, true, RepositoryNumericDisplay.Digits,
+        Assert.Equal(new CompileState(2014, true, CompatibilityMode.GnuCobol, SignEncoding.Ascii, true, RepositoryNumericDisplay.Digits,
             ">>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n>>COBOL-WORDS RESERVE \"FIDDLE\"\n", "", ""), before);
         Assert.Equal(">>PROPAGATE ON\n>>REF-MOD-ZERO-LENGTH OFF\n>>LEAP-SECOND ON\n", after.DirectiveFolds);
         Assert.Equal(before with { DirectiveFolds = after.DirectiveFolds }, after);
@@ -92,7 +92,9 @@ public sealed class CompileStateDriftTests
         // each stored one is a parameter of the module's registration and of the comparison
         foreach (string option in stored)
         {
-            var type = typeof(CompilerDriver.Options).GetProperty(option)!.PropertyType;
+            // an option whose default another option decides is nullable: the module registers the value in force
+            var asked = typeof(CompilerDriver.Options).GetProperty(option)!.PropertyType;
+            var type = Nullable.GetUnderlyingType(asked) ?? asked;
             Assert.Contains(typeof(ProgramTable).GetMethods().Where(m => m.Name == nameof(ProgramTable.RegisterModule)), m => m.GetParameters().Any(p => p.ParameterType == type));
             Assert.Contains(typeof(ModuleRepresentation).GetMethod(nameof(ModuleRepresentation.Conflict))!.GetParameters(), p => p.ParameterType == type);
         }

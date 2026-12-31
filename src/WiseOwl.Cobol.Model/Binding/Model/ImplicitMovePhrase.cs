@@ -103,6 +103,30 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// because SR3 is ACCEPT's own rule over the same receiver classes Table 16 refuses.</summary>
     public static readonly ImplicitMovePhrase AcceptTemporal =
         new("ACCEPT FROM DATE/DAY/DAY-OF-WEEK/TIME", "ISO §2023:14.9.1.4 GR6") { ValidityAskedByStatement = true };
+
+    /// <summary>The transfer of an environment or command-line device's value: a device is the implementor's (ISO §2023:12.3.7.3 SR8), and these give a value, not a
+    /// record of characters, so the receiver takes it by the rules for the MOVE statement, a numeric or edited one included.</summary>
+    public static readonly ImplicitMovePhrase AcceptHostValue =
+        new("ACCEPT FROM an environment or command-line device", "ISO §2023:14.9.25.3") { Cite2002 = "ISO §2002:14.8.24.2", Cite2014 = "ISO §2014:14.9.24.2" };
+
+    /// <summary>The store of <c>BY CONTENT LENGTH OF identifier</c> into the item the CALL passes: an integer into a binary integer item, valid by construction.</summary>
+    public static readonly ImplicitMovePhrase LengthArgument =
+        new("CALL … BY CONTENT LENGTH OF", "ISO §2023:14.9.25.3 (implementor extension)")
+        {
+            Cite2002 = "ISO §2002:14.8.24.2 (implementor extension)", Cite2014 = "ISO §2014:14.9.24.2 (implementor extension)",
+            ValidityAskedByStatement = true,
+        };
+
+    /// <summary>The value of <c>EXIT PROGRAM RETURNING x</c>, moved where GOBACK RETURNING's is (<see cref="GobackReturning"/>).</summary>
+    public static readonly ImplicitMovePhrase ExitProgramReturning =
+        new("EXIT PROGRAM RETURNING", "ISO §2023:14.9.25.3 (implementor extension)")
+        { Cite2002 = "ISO §2002:14.8.24.2 (implementor extension)", Cite2014 = "ISO §2014:14.9.24.2 (implementor extension)" };
+
+    /// <summary>The value of <c>STOP RUN RETURNING x</c>, moved to the exit status by the rules GOBACK RETURNING's has (<see cref="GobackReturning"/>).</summary>
+    public static readonly ImplicitMovePhrase StopRunValue =
+        new("STOP RUN with a value", "ISO §2023:14.9.25.3 (implementor extension)")
+        { Cite2002 = "ISO §2002:14.8.24.2 (implementor extension)", Cite2014 = "ISO §2014:14.9.24.2 (implementor extension)" };
+
     /// <summary>UNSTRING's store of the examined characters into identifier-4: ISO §2023:14.9.48.4 GR11c, "shall be
     /// moved into the current receiving area according to the rules for the MOVE statement". The
     /// validity question is the statement's own: §2023:14.9.48.3 SR4 names the admissible receivers (and SR10 the

@@ -743,15 +743,17 @@ public sealed class RepositoryCodecTests
     }
 
     internal static BoundCompilation BindFile(string path, int edition, InitialReferenceFormat format, bool permissive = false,
-        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null)
+        bool repositoryUpdate = true, bool conformanceChecking = true, string? repositoryDirectory = null,
+        CompatibilityMode compatibility = CompatibilityMode.None)
     {
+        var target = EditionInfo.Of(edition, permissive, compatibility);
         var diags = new DiagnosticBag();
-        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = EditionInfo.Of(edition),
+        var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = format, Edition = target,
             CopySearchPaths = [Path.GetDirectoryName(path)!] });   // the suite's library: the case's own directory
         var parsed = frontend.Parse(path, diags);
         var tree = parsed.Tree;
         Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-        var context = new EditionContext(EditionInfo.Of(edition, permissive)) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
+        var context = new EditionContext(target) { RepositoryUpdate = repositoryUpdate, ConformanceChecking = conformanceChecking };
         var driver = new CompilationGroupBinder();
         // the external repository a class of another group is imported from (DESIGN-external-repository §9.3), searched as the driver searches --repository DIR
         var repository = repositoryDirectory is null ? null

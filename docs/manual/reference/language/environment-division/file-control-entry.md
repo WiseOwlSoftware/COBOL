@@ -229,6 +229,7 @@ All the entries of a run unit for one external file connector must agree ([§202
 The conformance statement records these entries for this entry's rules:
 
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
+- **assign-dynamic** (nonstandard extension): ASSIGN TO DYNAMIC data-name in a file control entry, at every edition: the content of the item, when the file is opened, is the name of the file
 - **DOC-A.1-10** (Annex A.1, implementor-defined): ASSIGN clause, USING phrase — consistency rules between data-name-1's content and device-name-1 / literal-1
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
@@ -249,6 +250,10 @@ The conformance statement records these entries for this entry's rules:
 - Entries for an external connector must name the same file in TO and the same data-name-1 (**DOC-A.1-72**).
 - From COBOL 2002, a clause operand such as data-name-1 of ASSIGN USING may be subscripted unless the clause's own rule
   forbids it (**D-CLAUSE-SUBSCRIPT**).
+
+**ASSIGN TO DYNAMIC and ASSIGN TO EXTERNAL** are extensions of Micro Focus and GnuCOBOL, accepted at every edition.
+`ASSIGN TO DYNAMIC data-name` takes the name of the file from the item when the file is opened, as `ASSIGN USING data-name` does.
+`ASSIGN TO EXTERNAL name` uses the word itself as the name, even when the program has an item of that name.
 <!-- /hand:specifics -->
 
 ## Editions

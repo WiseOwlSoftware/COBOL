@@ -279,7 +279,8 @@ public static class EditionCitationNet
             {
                 ["COBOL0869"] = "SET ... TO ADDRESS OF PROGRAM is written, a format of COBOL-2002",
                 ["COBOL1544"] = "OMITTED is written as a function argument, a form of COBOL-2002",
-                ["COBOL1547"] = "the message says that COBOL-85 has no constant-name",
+                ["COBOL1547"] = "the message says that COBOL-85 has no constant-name, or is about a level-number 78 entry, an extension accepted at every edition",
+                ["COBOL1548"] = "the constant-name is that of a level-number 78 entry, an extension accepted at every edition",
                 ["COBOL1627"] = "the operand is described with COMP-1 or COMP-2, which the message calls an extension at COBOL-85",
                 ["COBOL2685"] = "a national literal is written, a literal of COBOL-2002",
             },

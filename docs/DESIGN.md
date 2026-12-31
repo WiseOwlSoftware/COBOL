@@ -803,7 +803,8 @@ the decoder and the NUMERIC class condition all consult (kb/Work PB803; the nume
 determination, and `docs/CONFORMANCE.md` DOC-A.1-177 / DOC-A.1-178 are the Annex A.1 rows). Under the `ibm` default: positive `0→'{',1→'A'…9→'I'`; negative `0→'}',1→'J'…9→'R'`.
 `PIC S9(3)` +42→`"04B"`, −42→`"04K"`, −150→`"0015}"`, SIGN LEADING −37→`"}37"`. The default with no SIGN
 clause is TRAILING overpunch. Under `ascii` (the compile option `--sign-encoding=ascii`) a positive digit is left
-alone and a negative digit is digit+0x40: `PIC S9(4)` −1234→`"123t"`, SIGN LEADING→`"q234"`.
+alone and a negative digit is digit+0x40: `PIC S9(4)` −1234→`"123t"`, SIGN LEADING→`"q234"`. `--compat gnucobol` makes `ascii` the default
+(`CompilerDriver.Options.SignEncodingInForce`).
 **The digit image above is not what DISPLAY shows by default** (owner decision PB3467): DISPLAY of a
 fixed-point numeric item is ISO §2023:14.9.11.4 GR1's implementor-defined conversion, and the compile option
 `--numeric-display decimal|digits` (default `decimal`, at every `--std`) selects it per compiled program, as
@@ -1314,8 +1315,10 @@ metadata** where the length is fixed (and is kept distinct from BYTE-LENGTH, whi
 The registers are the ones the standards describe: the DEBUG-ITEM family of the 1985 debug module and EXCEPTION-OBJECT, each a synthesized
 `DataItem` view over run-time state (`ImplicitRegisters`); the CAPACITY register of a dynamic-capacity table; the report section's sum
 counters; and LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER, bound as counter references (`CounterResolver`). They are resolved before ordinary
-name lookup. The vendor registers (RETURN-CODE, TALLY, SORT-RETURN, WHEN-COMPILED and LENGTH OF outside FUNCTION) are not provided: a name
-no entry declares is COBOL1639, and `docs/manual/migrating.md` gives the standard spelling of each use.
+name lookup. RETURN-CODE, a nonstandard extension, is a `DataItem` view over the run unit's exit status (`ReturnCodePlace`), resolved AFTER ordinary name
+lookup, so any declaration of the name hides it. LENGTH OF, another, is the fold of FUNCTION BYTE-LENGTH (`LengthBinder`). The other vendor registers (TALLY,
+SORT-RETURN, WHEN-COMPILED outside FUNCTION) are not provided: a name no entry declares is COBOL1639, and `docs/manual/migrating.md` gives the standard
+spelling of each use.
 **The run-unit exit code is ONE canonical field** (`RunUnit.ExitStatus`) — written by the STOP RUN /
 main-program GOBACK **WITH {NORMAL|ERROR} STATUS** phrase (§2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10). It is the RUN UNIT's state and writes no process-wide cell: a status set by a separately-compiled
 CALLed module crosses the assembly boundary because every module of the run unit writes this one shared field (STOP
@@ -1969,8 +1972,9 @@ The owner reviewed the full list. Other documents cite the items by number.
     delivers to `Environment.ExitCode` once, when the run unit has ended — runtime-side, never per-`Main` scaffolding,
     upholding §18.16; an embedding host's own exit code is never written). It is written by the STOP RUN / GOBACK
     **WITH {NORMAL|ERROR} STATUS** phrase (§2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10 — the OS termination status);
-    there is no RETURN-CODE special register (§12.2). A single cross-subsystem owner AND a single delivery, never duplicated. NOTE:
-    RETURNING / GIVING is the **activation result** (§2023:14.9.18.4 GR2 — moved into the caller's RETURNING item), a
+    the RETURN-CODE special register (§12.2, a nonstandard extension) is this field read and written as a PIC S9(9) COMP-5 item (`RunUnit.ReturnCode`), and STOP RUN
+    with a value and GOBACK RETURNING / GIVING in a program with no RETURNING item write it. `ProgramTable.Activate` starts a called program with 0. A single cross-subsystem
+    owner AND a single delivery, never duplicated. NOTE: a header RETURNING item is the **activation result** (§2023:14.9.18.4 GR2 — moved into the caller's RETURNING item), a
     DISTINCT mechanism from the OS status — it does NOT feed the exit code.
 21. **Whole-group-as-alphanumeric.** A generated `string AsImage()` / `FromImage()` per record struct is the
     PERMANENT typed-native mechanism for whole-group MOVE/compare of every image-capable group; a

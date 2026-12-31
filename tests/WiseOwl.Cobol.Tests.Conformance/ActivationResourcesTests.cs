@@ -78,14 +78,23 @@ public sealed class ActivationResourcesTests
     /// <summary>A main program runs with the collector that is not concurrent. Each collection scans the whole stack, and the concurrent collector makes as many as a
     /// recursion is deep, so the time of a deep recursion grew with the square of its depth.</summary>
     [Fact]
-    public void AMainProgram_IsConfiguredForARecursionWhoseTimeFollowsItsDepth()
+    public void AMainProgram_IsConfiguredForARecursionWhoseTimeFollowsItsDepth() =>
+        Assert.False(ConfigurationOfAMainProgram("System.GC.Concurrent").GetBoolean());
+
+    /// <summary>A main program's methods are optimized as soon as they are called often. With the runtime's own pause before it counts calls, a program of a second or two runs mostly
+    /// in unoptimized code.</summary>
+    [Fact]
+    public void AMainProgram_IsConfiguredToBeOptimizedAtOnce() =>
+        Assert.Equal(0, ConfigurationOfAMainProgram("System.Runtime.TieredCompilation.CallCountingDelayMs").GetInt32());
+
+    private static System.Text.Json.JsonElement ConfigurationOfAMainProgram(string setting)
     {
         string dir = ScratchDirectory.Create("gcconfig");
         try
         {
             CompileTo("IDENTIFICATION DIVISION.\nPROGRAM-ID. GCCONFIG.\nPROCEDURE DIVISION.\n    STOP RUN.\n", dir, "GCCONFIG");
             using var config = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "GCCONFIG.runtimeconfig.json")));
-            Assert.False(config.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties").GetProperty("System.GC.Concurrent").GetBoolean());
+            return config.RootElement.GetProperty("runtimeOptions").GetProperty("configProperties").GetProperty(setting).Clone();
         }
         finally { ScratchDirectory.Remove(dir); }
     }

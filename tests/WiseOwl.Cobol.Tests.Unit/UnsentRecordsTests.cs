@@ -124,6 +124,102 @@ public sealed class UnsentRecordsTests : SequentialCommitControlHarness
         Assert.Equal("C1X1X3", Content(f));
     });
 
+    /// <summary>A program that computes executes no statement that would send its record. Another thread of its run unit sends it once a transaction has been refused because of it, and only
+    /// then, and the program's next WRITE finds the connector as any statement leaves it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_record_that_a_refused_transaction_awaits_is_sent_beside_a_program_that_computes(bool wholeFile) => OnAFile(wholeFile, "C1", f =>
+    {
+        long now = 1_000;
+        UnsentRest.Clock.Value = () => now;
+        var u = Plain(f);
+        var t = Covered(f);
+        Ok(u.Write("X1"));
+        Look();
+        Assert.Equal("C1", Content(f));   // nobody has asked for the end of the file
+        Assert.Equal("51", t.Write("T1"));
+        Look();
+        Assert.Equal("C1X1", Content(f));
+        Ok(t.Write("T1"));
+        Look();
+        OkRollback(t);
+        Ok(u.Write("X2"));
+        Assert.Equal("C1X1X2", Content(f));   // the rest that every refusal begins
+        now += (long)UnsentRest.Longest.TotalMilliseconds;
+        Ok(u.Write("X3"));
+        Assert.Equal("C1X1X2", Content(f));
+        Assert.Equal("51", t.Write("T2"));
+        Look();
+        Ok(t.Write("T2"));
+        OkCommit(t);
+        Ok(u.Close());
+        Ok(t.Close());
+        OkCommit(t);
+        Assert.Equal("C1X1X2X3T2", Content(f));
+
+        void Look()
+        {
+            var thread = new Thread(u.Reg.Transactions.Journals.SendWhatIsAwaited);
+            thread.Start();
+            thread.Join();
+        }
+    });
+
+    /// <summary>The other thread looks without a pause while the run unit writes, closes and opens and transactions begin beside it. Every record is in the file once, in the order of its
+    /// WRITE, and none of a transaction that was rolled back.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_thread_that_sends_awaited_records_changes_nothing_a_statement_does(bool wholeFile) => OnAFile(wholeFile, "C1", f =>
+    {
+        RetryDiscipline.PauseObserver.Value = null;
+        const int Records = 600;
+        long clock = 0;
+        UnsentRest.Clock.Value = () => Interlocked.Add(ref clock, 50);   // rests are short: the areas fill, and are awaited, again and again
+        var u = Plain(f);
+        var t = Covered(f);
+        int transactions = 0;
+        bool done = false;
+        Exception? failed = null;
+        var looking = new Thread(() =>
+        {
+            try { while (!Volatile.Read(ref done)) u.Reg.Transactions.Journals.SendWhatIsAwaited(); }
+            catch (Exception e) { failed = e; }
+        });
+        var other = new Thread(() =>
+        {
+            try
+            {
+                while (!Volatile.Read(ref done))
+                {
+                    if (t.Write("TT") != "00") continue;
+                    OkRollback(t);
+                    transactions++;
+                }
+            }
+            catch (Exception e) { failed = e; }
+        });
+        looking.Start();
+        other.Start();
+        for (int i = 0; i < Records; i++)
+        {
+            while (u.Write($"{i % 100:D2}") is var status && status != "00") Assert.Equal("51", status);
+            if (i % 100 != 99) continue;
+            Ok(u.Close());
+            Ok(u.Open(FileOpenMode.Extend));
+        }
+        Volatile.Write(ref done, true);
+        looking.Join();
+        other.Join();
+        Assert.Null(failed);
+        Ok(u.Close());
+        Ok(t.Close());
+        OkCommit(t);
+        Assert.NotEqual(0, transactions);
+        Assert.Equal("C1" + string.Concat(Enumerable.Range(0, Records).Select(i => $"{i % 100:D2}")), Content(f));
+    });
+
     /// <summary>The WRITE's RETRY phrase waits for the records, one interval at a time (§2023:14.7.9.3 GR1), and the WRITE goes on once they are sent.</summary>
     [Theory]
     [InlineData(false)]

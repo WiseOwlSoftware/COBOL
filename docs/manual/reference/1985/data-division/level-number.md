@@ -80,7 +80,21 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**Level-number 78** is an extension of Micro Focus and GnuCOBOL, accepted at every edition. `78 name VALUE value` makes
+*name* a constant-name, which may be written wherever a literal of its class may, and the entry may stand anywhere among the entries of a section, inside a record too:
 
+```cobol
+       78 ROWS-PER-PAGE VALUE 60.
+       78 LAST-ROW      VALUE ROWS-PER-PAGE - 1.
+```
+
+- The value is a literal, a figurative constant, `LENGTH OF` an item, or an arithmetic expression of literals and
+  constant-names.
+- The name of a figurative constant, `ALL "text"` included, is that figurative constant wherever you write it. With
+  `78 END-KEY VALUE HIGH-VALUES`, `MOVE END-KEY TO K` fills all of K, and `IF K = END-KEY` compares all of it.
+- **An expression is worked out from left to right.** No operator comes before another, and each quotient is cut to an
+  integer: `5 + 2 * 3` is 21. Parentheses group.
+- `78 name IS GLOBAL VALUE value` makes the constant-name global. The forms with `NEXT` and `START OF` are not accepted.
 <!-- /hand:specifics -->
 
 ## Editions

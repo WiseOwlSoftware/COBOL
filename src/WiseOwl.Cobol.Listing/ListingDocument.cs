@@ -61,7 +61,7 @@ public sealed record ListingDocument(
 
     /// <summary>The schema version this compiler writes, <c>1.&lt;minor&gt;</c>: the minor grows when a property or an enum
     /// value is added, the major only when one is removed, renamed or changes meaning.</summary>
-    public const string CurrentSchemaVersion = "1.0";
+    public const string CurrentSchemaVersion = "1.1";
 
     /// <summary>The identifier of the schema the document follows: <c>urn:wiseowl:cobol:listing:v1</c> for every version of
     /// major 1.</summary>
@@ -193,6 +193,10 @@ public enum ListingLineKind
     NotAnIndicator,
     /// <summary>A blank line: nothing but spaces in its program text.</summary>
     Blank,
+    /// <summary>A CBL or PROCESS line: the compiler options of IBM Enterprise COBOL, which this compiler ignores.</summary>
+    CompilerOptions,
+    /// <summary>A line that controls the listing (EJECT, SKIP1, SKIP2, SKIP3 or TITLE), which the source section does not print.</summary>
+    ListingControl,
 }
 
 /// <summary>Which replacement, if any, the compiler made of a line's text (<see cref="ListingLine.Replaced"/>).</summary>
@@ -224,6 +228,8 @@ public enum ListingLinePrinting
     /// <summary>A further line of the comment-entry of a replaced DATE-COMPILED paragraph
     /// (<see cref="ListingReplacement.DateCompiledEntry"/>): the paragraph's replacement stands in its place.</summary>
     ReplacedWithDateCompiled,
+    /// <summary>The line controls the listing (<see cref="ListingLineKind.ListingControl"/>): what it asked for stands on the line after it.</summary>
+    ActedOn,
 }
 
 /// <summary>One physical line of the source section.</summary>
@@ -260,13 +266,20 @@ public sealed record ListingLine(int Number, int File, int FileLine, int? Inclus
     IReadOnlyList<ListingNameUse> Names, IReadOnlyList<ListingSpan> Spans)
 {
     /// <summary>The one answer to whether the source section prints the line,
-    /// read from the two facts the builder recorded: <see cref="Listed"/>, then <see cref="Replacement"/>. It is derived, not
-    /// written to the JSON listing, so a reader of a JSON listing gets the same answer from the same two facts.</summary>
+    /// read from the facts the builder recorded: <see cref="Listed"/>, then <see cref="Kind"/> and <see cref="Replacement"/>. It is derived, not
+    /// written to the JSON listing, so a reader of a JSON listing gets the same answer from the same facts.</summary>
     [JsonIgnore]
     public ListingLinePrinting Printing =>
         !Listed ? ListingLinePrinting.NotListed
+        : Kind == ListingLineKind.ListingControl ? ListingLinePrinting.ActedOn
         : Replacement == ListingReplacement.DateCompiledEntry ? ListingLinePrinting.ReplacedWithDateCompiled
         : ListingLinePrinting.Printed;
+
+    /// <summary>The blank rows a SKIP1, SKIP2 or SKIP3 line asked for before this line; absent when none did.</summary>
+    public int? SpaceBefore { get; init; }
+
+    /// <summary>The title a TITLE line gave the pages of the source section from this line on; absent on every other line.</summary>
+    public string? Title { get; init; }
 }
 
 /// <summary>One classified stretch of a listing line's text.</summary>

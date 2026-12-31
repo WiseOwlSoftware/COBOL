@@ -288,9 +288,9 @@ public static partial class DiagnosticCatalog
         + "paragraph fixes what may be accepted — \"An implementation shall accept the syntax and provide the "
         + "functionality for all standard language elements required by this Working Draft International "
         + "Standard and the optional or processor-dependent language elements for which support is claimed\" — "
-        + "and an unrecognized word run is neither. Refused at every edition and every strictness, because this "
-        + "implementation declares no vendor dialect under which an extension clause could be admitted, and a "
-        + "vendor extension is admitted only under the dialect that owns it, never by a catch-all. The clauses "
+        + "and an unrecognized word run is neither. Refused at every edition and every strictness: a "
+        + "vendor extension is accepted by its own rule, which section 3.2 of the conformance "
+        + "statement names, never by a catch-all. The clauses "
         + "each format admits are listed in its own subclause.",
         "ISO §2023:4.2.2 / §2023:13.4.5.2 / §2023:13.4.6.2 / §2023:12.4.5.1 / §2023:12.4.6.2 / §2023:12.3.7.2 / §2023:12.3.5.2 / §2023:12.3.6.2",
         Rule1985: "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.4.3.2 / §1985:VI.4.4.2 / §1985:VI.4.5.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2 / §1985:XI.3.2.2");
@@ -769,6 +769,17 @@ public static partial class DiagnosticCatalog
         + "write the elements in the printed sequence.",
         "ISO §2023:5.2.1",
         Rule1985: "§1985:IV.2.1");
+
+    /// <summary>COBOL3147: a form of <see cref="RelaxedRules"/> that the grammar does not read and <c>RelaxedTextReading</c> turns into the standard's.
+    /// A rule the compiler checks after the parse keeps the code of its refusal in the mode, as a warning; these have a code of their own, because
+    /// without the mode the parser says what it expected there.</summary>
+    public static readonly DiagnosticDescriptor RelaxedSourceForm = new(
+        "COBOL3147", "relaxed-source-form", DiagnosticSeverity.Warning,
+        "A source form that the standard does not have is accepted because of the compatibility mode (--compat gnucobol): the message "
+        + "names the rule and says what the program does. Without --compat the same source is a syntax error. The conformance statement "
+        + "lists the forms (section 3.14).",
+        "ISO §2023:4.2.2",
+        No1985Rule: No1985Warning);
 
     /// <summary>COBOL3407: an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph has a separator period its general format does not
     /// print, either one that splits the paragraph between two entries or one that closes no entry.
@@ -1724,4 +1735,31 @@ public static partial class DiagnosticCatalog
         + "compiled and the item holds the characters as written.",
         "ISO §2023:E.2 item 27 / §2023:E.2 item 29",
         No1985Rule: "The check begins with COBOL-2023; the message is never reported at another edition.");
+
+    public static readonly DiagnosticDescriptor RecordingModeConflict = new(
+        "COBOL9840", "recording-mode-conflict", DiagnosticSeverity.Error,
+        "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode this "
+        + "implementation does not know, or one that contradicts the records the entry describes.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    public static readonly DiagnosticDescriptor RecordingModeWithoutEffect = new(
+        "COBOL9841", "recording-mode-without-effect", DiagnosticSeverity.Warning,
+        "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for a file whose "
+        + "record format it cannot choose: only a record sequential file has one of its own to choose.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    public static readonly DiagnosticDescriptor CompilerOptionsIgnored = new(
+        "COBOL9842", "compiler-options-ignored", DiagnosticSeverity.Warning,
+        "The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are ignored.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    public static readonly DiagnosticDescriptor ListingControlReadAsParagraph = new(
+        "COBOL9843", "listing-control-read-as-paragraph", DiagnosticSeverity.Warning,
+        "A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL, and a period is the header of "
+        + "a paragraph where a statement follows it, and is read as one.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
 }

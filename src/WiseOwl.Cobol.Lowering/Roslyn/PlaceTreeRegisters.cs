@@ -24,6 +24,7 @@ internal sealed partial class PlaceTree
         CapacityRegisterPlace c => Capacity(Walk(c.Table, AccessDir.Sending)),
         DebugRegisterPlace d => DebugRead(d.Member),
         ExceptionObjectPlace => _b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(_b)),
+        ReturnCodePlace => _b.Call(RuntimeRefs.RunUnit.ReturnCode.Getter!, RunUnitNodes.Current(_b)),
         RenamesPlace n => n.Leaves.Count == 1 ? Read(n.Leaves[0]) : _b.Concat([.. n.Leaves.Select(Read)]),
         // an OdoGroupPlace read plainly is the struct lvalue, its inner member place
         OdoGroupPlace o => Read(o.Inner),
@@ -90,6 +91,8 @@ internal sealed partial class PlaceTree
         // §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER wherever an integer data item may appear and SR3 bars only LINE-COUNTER from the receiving side: the engine keeps it
         ReportPageCounterPlace pc => _b.Do(_b.Call(RuntimeRefs.CobolReport.SetPageCounter, ReportEngine(pc.ReportIndex, pc.Depth), PageCounterValue(image))),
         DebugRegisterPlace d => DebugWrite(d.Member, image),
+        // the register is a BINARY-LONG item (ImplicitRegisters.ReturnCodeRegister), whose carrier the property has
+        ReturnCodePlace => _b.Do(_b.Call(RuntimeRefs.RunUnit.ReturnCode.Setter!, RunUnitNodes.Current(_b), image)),
         RenamesPlace n => WriteRenames(n, image),
         CapacityRegisterPlace => throw new InvalidOperationException("the CAPACITY register is set only by SET Format 14 (ISO §2023:13.18.38.3 SR30-32); a direct store must be rejected COBOL1523 at bind time and never reach PlaceTree.Write"),
         LinageCounterPlace => throw new InvalidOperationException("LINAGE-COUNTER shall not be referenced as a receiving operand (ISO §2023:8.4.3.14.3 SR2); a store must be rejected at bind time and never reach PlaceTree.Write"),
