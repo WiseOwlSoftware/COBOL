@@ -205,6 +205,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         return owners;
     }
 
+#pragma warning disable IDE0051 // the COMMIT over the files of FileChanges asks these
     /// <summary>The name of a covered connector on the physical file at <paramref name="hostPath"/>: an open one first, then one
     /// that holds the handle its CLOSE kept, then any.</summary>
     private string? CoveredNameOf(string hostPath)
@@ -225,7 +226,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         hostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(hostPath), physical);
 
     /// <summary>Give back what every CLOSE under commit control kept of the keyed file at <paramref name="path"/> (the registered
-    /// connectors' and the retired states') before a ROLLBACK removes the file a creation made (<see cref="KeyedJournalData"/>).</summary>
+    /// connectors' and the retired states') before a ROLLBACK removes the file a creation made.</summary>
     private void ReleaseKeptOn(string path)
     {
         foreach (var (name, c) in registry.Connectors.ToArray())
@@ -239,7 +240,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>Every keyed connector of the run unit still OPEN on the keyed file at <paramref name="path"/>, one no APPLY COMMIT
     /// clause names; the others are closed (<see cref="CloseOpenedSince"/>), leaves it before a ROLLBACK removes the file a creation
-    /// made (<see cref="KeyedJournalData"/>, <see cref="KeyedConnector.LeaveTheRemovedFile"/>).</summary>
+    /// made (<see cref="KeyedConnector.LeaveTheRemovedFile"/>).</summary>
     private void LeaveTheRemovedFile(string path)
     {
         foreach (var c in registry.Connectors.Values)
@@ -254,6 +255,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             .Where(s => s.CommitControlled || _retiredSequential.Contains(s))
             .Where(s => s.HostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(s.HostPath), hostPath))
             .OrderBy(s => s.Modes.IsOpen ? 0 : 1);
+
+#pragma warning restore IDE0051
 
     /// <summary>One physical file's transaction of this run unit, the name it is told by and its file's place in the order of
     /// the open stores: the connector that holds it open, or (a connector that is closed and associated with another file, or

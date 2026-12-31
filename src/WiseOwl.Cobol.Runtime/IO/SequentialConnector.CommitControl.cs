@@ -1,28 +1,20 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO.Host;
-using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
 /// A sequential file under apply COMMIT. §2023:9.1.18.2:
 /// <i>"Apart from sort-merge files and report writer files, any type of file on a mass storage device may be specified"</i>,
-/// record sequential, line sequential and the print stream alike, so a covered connector's changes are its run
-/// unit's transaction on the physical file (<see cref="FileJournal"/>, owned by the registry's
-/// <see cref="FileJournals"/>), which COMMIT makes permanent and which ROLLBACK, the unconditional ROLLBACK of a fatal
-/// exception (§2023:14.6.13.1.3 GR8) and an abnormal termination undo.
+/// record sequential, line sequential and the print stream alike. The file holds committed records only; what the run unit's transaction changes waits in
+/// <see cref="FileChanges"/> until the COMMIT is decided, so a ROLLBACK, a fatal exception (§2023:14.6.13.1.3 GR8) and the death of the run unit leave nothing to undo in it.
 /// <para><b>The kept handle.</b> A covered connector takes one read-write host handle at its first OPEN after
 /// the last COMMIT or ROLLBACK and keeps it, across its CLOSE (§2023:14.9.6.4 GR9: <i>"Except when the file is specified in an APPLY
 /// COMMIT clause, the file lock and any record locks associated with the file connector referenced by file-name-1 are released
 /// by the execution of the CLOSE statement"</i>) and across a re-OPEN, whose reader or writer is rebuilt over it, until the
-/// COMMIT (§2023:14.9.7.4 GR4) or ROLLBACK (§2023:9.1.15) releases it (<see cref="ReleaseKept"/>); a DELETE FILE closes it before the file
-/// is removed, and a creation opens it. The capture reads F through it and the restore writes F through it.</para>
-/// <para><b>The changes.</b> A WRITE appends (<see cref="JournalAppend"/>, which journals the committed length at the first
-/// append), a REWRITE overwrites in place (<see cref="JournalImage"/> journals the record it replaces), an OPEN OUTPUT of an
-/// existing file truncates and a DELETE FILE removes it (both first capture the whole file: <see cref="BeginCoveredOpen"/>,
-/// <c>DeleteFileStatement.Execute</c>), and a creation begins a transaction with no file at its start
-/// (<see cref="FileJournal.StartState.Absent"/>).</para>
+/// COMMIT (§2023:14.9.7.4 GR4) or ROLLBACK (§2023:9.1.15) releases it (<see cref="ReleaseKept"/>). The COMMIT brings the changes into the file through it.</para>
 /// </summary>
 internal sealed partial class SequentialConnector
 {
@@ -62,9 +54,7 @@ internal sealed partial class SequentialConnector
     /// the kept one was removed or renamed away outside the run unit) or none (the kept one was removed or renamed away and nothing
     /// made in its place), and the OPEN is an ordinary OPEN of the file at the path, or of none (the keyed
     /// twin, <c>KeyedConnector.RetireWhatWasKeptOfAnotherFile</c>, asks the same two cases). A kept handle adopted on an absent path
-    /// would write the program's records to the unlinked file, where no reader of the path sees them. Unlike
-    /// the keyed connector's kept state, nothing of the transaction lives in the handle: the journal is the registry's
-    /// (<see cref="FileJournals"/>), so there is nothing to retire to it.</remarks>
+    /// would write the program's records to the unlinked file, where no reader of the path sees them. Nothing of the transaction lives in the handle.</remarks>
     private protected override void RetireWhatWasKeptOfAnotherFile(FilePresence presence)
     {
         if (!HoldsKeptHandle) return;
@@ -74,7 +64,7 @@ internal sealed partial class SequentialConnector
     }
 
     /// <inheritdoc/>
-    /// <remarks>Nothing of the transaction lives in the handle (the journal is the registry's, <see cref="FileJournals"/>),
+    /// <remarks>Nothing of the transaction lives in the handle,
     /// so taking it back (<see cref="TakeHeld"/>, with the access and share mode it had) restores the file lock that its share mode
     /// expresses, and the Table 19 one is resumed beside it. An OPEN the probe let take its own handle leaves the
     /// kept state without one (<see cref="HeldStream"/> takes a new handle).</remarks>
@@ -101,14 +91,13 @@ internal sealed partial class SequentialConnector
 
     // ── The kept handle ─────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The covered OPEN's host handle: the handle its CLOSE kept, adopted when it was taken with this OPEN's
-    /// share mode; otherwise a new READ-WRITE handle (READ alone for an INPUT OPEN the host refuses the write to, a later OPEN
-    /// OUTPUT through it is then GR3's '37'), opened in <paramref name="mode"/>, which creates the file for a creation.</summary>
+    /// <summary>The covered OPEN's host handle: the handle its CLOSE kept, adopted when it was taken with this OPEN's share mode; otherwise a new READ-WRITE handle (READ alone for an INPUT
+    /// OPEN the host refuses the write to; a later OPEN OUTPUT through it is then §2023:14.9.27.4 GR3's '37'), opened in <paramref name="mode"/>, which creates the file for a creation.</summary>
     private FileStream HeldStream(FileMode mode)
     {
         if (_held is { } held)
         {
-            if (!_kept) return held;   // this OPEN's own already (the capture took it)
+            if (!_kept) return held;
             if (_heldShare == HostShare)
             {
                 (_kept, _adoptedKept) = (false, true);
@@ -124,8 +113,7 @@ internal sealed partial class SequentialConnector
         }
     }
 
-    /// <summary>Open the covered connector's handle on the medium. A handle taken <see cref="FileMode.CreateNew"/> made the file, which
-    /// the OPEN that took it has then changed (<see cref="FileConnector._openChangedFile"/>); one the path already names is refused
+    /// <summary>Open the covered connector's handle on the medium. One taken <see cref="FileMode.CreateNew"/> makes the file, and is refused where the path already names one
     /// (<see cref="HostFile.IsAlreadyExists"/>).</summary>
     private FileStream TakeHeld(FileMode mode, FileAccess access, FileShare share)
     {
@@ -141,15 +129,9 @@ internal sealed partial class SequentialConnector
         return stream;
     }
 
-    /// <summary>The covered writer's stream over the kept handle: an OUTPUT re-open truncates it (after the capture,
-    /// <see cref="BeginCoveredOpen"/>), an EXTEND re-open writes at its end, and a posture that admits another writer gets the
-    /// repositioning stream (<see cref="HostFile.WriteStreamOf"/>, the one decision). The handle's host mode is the presence probe's:
-    /// <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe (an OUTPUT, or an EXTEND of
-    /// an absent OPTIONAL file), refusing a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose
-    /// handle is <see cref="FileMode.Open"/> and refuses a file removed since, where creating it would adopt a file that was never
-    /// there (the OPEN is made again, <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, whose handle of a
-    /// PRESENT file the capture took already (<see cref="BeginCoveredOpen"/>) and which otherwise meets a presence the host could not
-    /// tell, where the file may be there and OUTPUT replaces it.</summary>
+    /// <summary>The covered writer's stream over the kept handle. The handle's host mode is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
+    /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,
+    /// <see cref="FileConnector.Open"/>); <see cref="FileMode.Create"/> is an OUTPUT, which replaces what the file holds.</summary>
     private Stream HeldWriteStream(FileMode mode)
     {
         var held = HeldStream(mode switch

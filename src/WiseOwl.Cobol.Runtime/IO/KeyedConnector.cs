@@ -417,12 +417,9 @@ internal abstract class KeyedConnector : FileConnector
     /// on it: <see cref="Lock"/>, which opens the handle with it, and <see cref="WillTakeWritableHandle"/>, which
     /// the file lock publishes as "owes writes" when the mode is INPUT (<c>FileConnector.OwesWrites</c>). While the run unit's transaction on the file stands and the
     /// handle a CLOSE under commit control kept is writable, the re-OPEN's handle is writable whatever its mode
-    /// (<see cref="Lock"/>'s determination); otherwise it takes <see cref="HostAccess"/> of its own mode and no more.
-    /// <para>So is it while the run unit's journal on the file stands replaced: its ROLLBACK restores the
-    /// file from the before file through a handle of the run unit, and an INPUT re-OPEN's read-only handle could neither serve as
-    /// that one nor admit another beside it.</para></summary>
+    /// (<see cref="Lock"/>'s determination); otherwise it takes <see cref="HostAccess"/> of its own mode and no more.</summary>
     private FileAccess HandleAccess(FileOpenMode mode) =>
-        _kept?.Handle is { Stream.CanWrite: true } && AttachedStore.Transaction != 0 || Journal is { Replaced: true }
+        _kept?.Handle is { Stream.CanWrite: true } && AttachedStore.Transaction != 0
             ? FileAccess.ReadWrite : HostAccess(mode);
 
     /// <inheritdoc/>
@@ -565,9 +562,6 @@ internal abstract class KeyedConnector : FileConnector
     /// refusal whose UNDO the medium refused too. Were the state kept then, the transaction would stand over a store the
     /// file does not hold, and its COMMIT would promote it beside the creation's slot and answer success over a file the
     /// adoption rule reads as the empty store.
-    /// <para>Ending the kept state does not lose the transaction: the OPEN captured the file before the
-    /// creation (<see cref="JournalCapture"/>), so the before file holds the transaction as it stood, and a ROLLBACK restores the
-    /// file and rolls it back there (<see cref="AdoptRestored"/>); a COMMIT makes the replacement permanent.</para>
     /// <para>Not inside the store mutex: giving the kept handle back takes it through the kept endpoint, a different open file
     /// description from this OPEN's own.</para></summary>
     private string? Recreate()

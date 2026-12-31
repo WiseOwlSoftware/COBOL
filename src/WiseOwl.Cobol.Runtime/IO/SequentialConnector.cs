@@ -1301,7 +1301,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// the statement-level refusals first, then the record's translation and its length, the size rule ahead of the content
     /// rules, and the lock request last. Every refusal has set <see cref="FileConnector.Status"/> and is
     /// returned; <see langword="null"/> admits the record at <paramref name="len"/> bytes, with
-    /// <paramref name="recordHeld"/> what the caller holds through the release, or null (<see cref="HoldTheRecord"/>).</summary>
+    /// <paramref name="recordHeld"/> what the caller holds through the release, or null (<see cref="HoldTheRecord(Func{string}, bool, out IDisposable?)"/>).</summary>
     private string? AdmitWrite(ref string image, ref int length, ref bool national, ref RecordExtents? extents, out int len,
         out IDisposable? recordHeld, bool advancesPage)
     {

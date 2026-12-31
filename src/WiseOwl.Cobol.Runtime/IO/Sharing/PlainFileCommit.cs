@@ -224,11 +224,13 @@ internal sealed class PlainFileCommit : IDisposable
             var lead = space.Lead.AsSpan((int)at);
             if (lead.Length > into.Length) lead = lead[..into.Length];
             lead.CopyTo(into);
-            (at, into) = (at + lead.Length, into[lead.Length..]);
+            at += lead.Length;
+            into = into[lead.Length..];
         }
         at -= space.Lead.Length;
         int read = Changes.ReadAppended(at, into);
-        (at, into) = (at + read - Changes.AppendedLength, into[read..]);
+        at += read - Changes.AppendedLength;
+        into = into[read..];
         foreach (var others in Changes.Others)
         {
             if (into.IsEmpty) return;
