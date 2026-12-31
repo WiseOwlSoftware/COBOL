@@ -484,32 +484,29 @@ public sealed class McsStoreCrashMatrixTests : IDisposable
         Assert.True(refused, "the matrix refused no sync");
     }
 
-    /// <summary>The prime tree of the COMMITTED meta slot (pages 0 and 1, the state a power loss returns the store to) and of the work slot (page 2), read through a handle of their own.</summary>
-    private static (PagePointer Committed, PagePointer Work) PrimeRoots(string directory)
-    {
-        using var stream = new FileStream(System.IO.Path.Combine(directory, "mcs.store"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        var medium = new HandlePageMedium(stream.SafeFileHandle);
-        MetaPage? Slot(uint page)
-        {
-            var bytes = new byte[PageHeader.PageSize];
-            medium.Read(page, bytes);
-            return MetaPage.Decode(bytes, page);
-        }
-        var committed = MetaPage.Committed(Slot(MetaPage.SlotA), Slot(MetaPage.SlotB))!.Value.Meta;
-        return (committed.PrimeRoot, Slot(MetaPage.WorkSlot)!.PrimeRoot);
-    }
-
-    /// <summary>The seeding's DeviceEnds row is durable before any device is written (§6 "Devices"): the seeding is PROMOTED, so the committed slot, which is all a power loss keeps,
-    /// already names the seeded tree when the run unit's first statement, which changed nothing else, has answered.</summary>
+    /// <summary>The seeding's DeviceEnds row is durable before any device is written (§6 "Devices"): what a power loss leaves of the store after the run unit's first statement, which
+    /// changed nothing else, is what the medium had at the last sync, and that names the seeded rows.</summary>
     [Fact]
-    public void Seeding_IsPromoted_SoAPowerLossKeepsItsDeviceEndsRows()
+    public void Seeding_IsSynced_SoAPowerLossKeepsItsDeviceEndsRows()
     {
-        string directory = Fresh();
-        using var s = new Session(directory);
-        Assert.Equal("00", InputStatus(s.Control.AcceptMessageCount(InputArea("Q"))));
-        var (committed, work) = PrimeRoots(directory);
-        Assert.Equal(work, committed);
-        Assert.Contains(McsInspector.Rows(directory), row => row.Key[0] == (byte)'D' && row.Key.Length > 1);
+        string directory = Fresh(), store = System.IO.Path.Combine(directory, "mcs.store");
+        byte[] synced = [];
+        PageMediumObserver.Value = inner => new RefusingPageMedium(inner, sync: () =>
+        {
+            using var stream = new FileStream(store, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            synced = new byte[stream.Length];
+            stream.ReadExactly(synced);
+            return null;
+        });
+        try
+        {
+            using var s = new Session(directory);
+            Assert.Equal("00", InputStatus(s.Control.AcceptMessageCount(InputArea("Q"))));
+            string kept = Fresh();
+            File.WriteAllBytes(System.IO.Path.Combine(kept, "mcs.store"), synced);
+            Assert.Contains(McsInspector.Rows(kept), row => row.Key[0] == (byte)'D' && row.Key.Length > 1);
+        }
+        finally { PageMediumObserver.Value = null; }
     }
 
     /// <summary>A device renamed only by case is one file on a case-insensitive host, and its old row must not outlive the rename (§6 "Devices"): seeding retires the row of a

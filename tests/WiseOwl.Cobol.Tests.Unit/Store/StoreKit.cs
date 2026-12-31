@@ -50,21 +50,24 @@ internal static class StoreKit
         return medium;
     }
 
+    /// <summary>The orders of a store whose prime tree has the order <paramref name="prime"/>.</summary>
+    public static StoreOrders Under(IKeyOrder prime) => new(prime, [], HoldingsKeyOrder.RecordNumbers);
+
     /// <summary>A fresh medium holding a new empty relative store, created through <paramref name="unit"/>.</summary>
-    public static (MemoryPageMedium Medium, MemoryPageMedium.Handle Handle, PagedFile Store) NewStore(bool coherent = true, string unit = "A")
+    public static (MemoryPageMedium Medium, MemoryPageMedium.Handle Handle, PagedFile Store) NewStore(bool coherent = true, string unit = "A", StoreOrders? orders = null)
     {
         var medium = new MemoryPageMedium();
         var handle = medium.Open(unit);
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(Relative), coherent, Orders, out var store, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(Relative), coherent, orders ?? Orders, out var store, out _));
         return (medium, handle, store!);
     }
 
     /// <summary>Open the store on <paramref name="medium"/> through a new handle for <paramref name="unit"/>.</summary>
     public static (MemoryPageMedium.Handle Handle, StoreStatus Status, PagedFile? Store) OpenAs(MemoryPageMedium medium, string unit,
-        bool writable = true, bool coherent = true)
+        bool writable = true, bool coherent = true, StoreOrders? orders = null)
     {
         var handle = medium.Open(unit);
-        var status = PagedFile.Open(handle, writable, coherent, Orders, out var store);
+        var status = PagedFile.Open(handle, writable, coherent, orders ?? Orders, out var store);
         return (handle, status, store);
     }
 
@@ -111,6 +114,9 @@ internal static class StoreKit
 
     /// <summary>The store's prime tree.</summary>
     public static BTree Prime(PagedFile store) => store.Tree(TreeId.Prime);
+
+    /// <summary>The marks of <paramref name="tree"/>'s root, as the edits so far left them.</summary>
+    public static TreeMarks Marks(BTree tree) => tree.IsEmpty ? default : tree.Load(tree.ViewRoot).Marks;
 
     /// <summary>The key of record <paramref name="id"/>.</summary>
     public static byte[] Key(int id) => KeyOrders.PageKey((uint)id);

@@ -259,11 +259,12 @@ public sealed class FileBoundaryTests : IDisposable
         using var handle = File.OpenHandle(host, FileMode.Open, FileAccess.Read, FileShare.Read);
         var medium = new WiseOwl.Cobol.Runtime.IO.Store.HandlePageMedium(handle);
         Assert.Equal(WiseOwl.Cobol.Runtime.IO.Store.StoreStatus.Ok,
-            WiseOwl.Cobol.Runtime.IO.Store.PagedFile.Open(medium, writable: false, coherent: false, HoldingsKeyOrder.RecordNumbers, out var file));
+            WiseOwl.Cobol.Runtime.IO.Store.PagedFile.Open(medium, writable: false, coherent: false,
+                new StoreOrders(KeyOrders.Ordinal, [new CompositeKeyOrder(KeyOrders.Ordinal)], HoldingsKeyOrder.RecordNumbers), out var file));
         var meta = file!.Meta;
         Assert.Equal(2, meta.Kind.RequireAttributes().Keys.Count);
         Assert.Single(meta.AlternateRoots);
-        var prime = Entries(new WiseOwl.Cobol.Runtime.IO.Store.PagedTree(file, WiseOwl.Cobol.Runtime.IO.Store.KeyOrders.Ordinal, meta.PrimeRoot))
+        var prime = Entries(file.Tree(TreeId.Prime))
             .Select(e => (Key: Encoding.Latin1.GetString(e.Key), Frame: RecordFraming.DecodeFrame(e.Value, 2, null)!.Value))
             .ToList();
         Assert.Equal(["K001", "K002", "K003"], prime.Select(p => p.Key));
@@ -272,8 +273,7 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal([1L, 1L], prime[0].Frame.Ordinals!);
         Assert.Equal([0L, 3L], prime[1].Frame.Ordinals!);
         Assert.Equal([2L, 2L], prime[2].Frame.Ordinals!);
-        var alternate = Entries(new WiseOwl.Cobol.Runtime.IO.Store.PagedTree(file,
-                new WiseOwl.Cobol.Runtime.IO.Store.CompositeKeyOrder(WiseOwl.Cobol.Runtime.IO.Store.KeyOrders.Ordinal), meta.AlternateRoots[0]))
+        var alternate = Entries(file.Tree(TreeId.Alternate(0)))
             .Select(e => (IndexedStore.Split(e.Key), Encoding.Latin1.GetString(e.Value)))
             .Select(e => $"{Encoding.Latin1.GetString(e.Item1.KeyPart)}#{e.Item1.Ordinal}->{e.Item2}")
             .ToList();

@@ -509,15 +509,27 @@ internal closed class KeyedStore
     /// the execution of the last COMMIT statement or the start of the run unit if no COMMIT statements had previously been
     /// executed"</i>). Success ends the transaction and
     /// gives the byte back. A refusal ('30') leaves it standing for the next attempt or the
-    /// dead-owner step, and never committed (<c>TransactionCoordinator.CommitHolder</c>). After a COMMIT whose wait was refused the file is read again, and the answer waits for the medium. The caller holds the mutex.</summary>
+    /// dead-owner step, and never committed (<c>TransactionCoordinator.CommitHolder</c>). After a COMMIT whose wait was refused the file is read again, and the answer waits for the medium: '30' when the file has that COMMIT, because nothing
+    /// takes it back any more. The caller holds the mutex.</summary>
     internal StoreStatus Rollback(RestoreRecord restoring, StoreOrders orders)
     {
         if (Transaction == 0) return StoreStatus.Ok;
         var status = AdoptAgainForTransaction(orders);
         if (status == StoreStatus.Ok) status = File is { Writable: true } file ? file.Enter() : StoreStatus.PermanentError;   // no writable handle left: refused
+        bool stood = false;
+        if (status == StoreStatus.Ok && Unacknowledged) status = HasEnded(File!, out stood);
         if (status == StoreStatus.Ok) status = RollBack(Transaction, restoring);
         if (status == StoreStatus.Ok && Unacknowledged) status = File!.Sync();
-        if (status == StoreStatus.Ok) EndTransaction();
+        if (status != StoreStatus.Ok) return status;
+        EndTransaction();
+        return stood ? StoreStatus.PermanentError : StoreStatus.Ok;
+    }
+
+    /// <summary>Whether <paramref name="file"/> has this run unit's transaction as committed: its entry says so, or is gone.</summary>
+    private StoreStatus HasEnded(PagedFile file, out bool ended)
+    {
+        var status = file.Tree(TreeId.Transactions).TryGet(TransactionKeys.Transaction(Transaction), out var entry);
+        ended = status == StoreStatus.Ok && (entry is null || TransactionKeys.EntryOf(Transaction, entry) is { State: TransactionState.Committed });
         return status;
     }
 

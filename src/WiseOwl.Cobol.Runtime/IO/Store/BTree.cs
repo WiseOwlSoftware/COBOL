@@ -89,6 +89,13 @@ internal sealed class BTree
         Version++;
     }
 
+    /// <summary>Keep no node that is on a page as it is: the next search reads its path.</summary>
+    internal void DropClean()
+    {
+        if (_root.Node is { Dirty: false } root) _root = new BTreeChild(root.Page, null);
+        _pathKeyBytes = -1;
+    }
+
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The value under <paramref name="key"/> ; <c>null</c> when there is none.</summary>

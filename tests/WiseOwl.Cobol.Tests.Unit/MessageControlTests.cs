@@ -261,7 +261,7 @@ public sealed class MessageControlTests : IDisposable
         Session();
         using (var stream = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite))
             Assert.Equal(StoreStatus.Ok, PagedFile.Create(new HandlePageMedium(stream.SafeFileHandle), StoreKind.Of(StoreKit.Relative), coherent: true,
-                HoldingsKeyOrder.RecordNumbers, out _, out _));
+                StoreOrders.RecordNumbers, out _, out _));
         byte[] before = Bytes(path);
         var session = Open();
         Assert.Equal("92", InputStatus(session.AcceptMessageCount(InputArea("Q1"))));

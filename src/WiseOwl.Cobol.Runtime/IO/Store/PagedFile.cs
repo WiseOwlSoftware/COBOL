@@ -63,6 +63,9 @@ internal sealed class PagedFile
     /// <summary>Whether the log says that a sync was refused since the newest meta: the host may show pages it will not keep.</summary>
     private bool _doubted;
 
+    /// <summary>The highest checkpoint the log told of. Its meta may be damaged since; its number is not given again, because a run unit can still have its pages.</summary>
+    private ulong _highestMet;
+
     private PagedFile(PageIo io, bool writable, bool coherent, StoreOrders orders)
     {
         Pages = io;
@@ -321,7 +324,8 @@ internal sealed class PagedFile
                 case LogKind.Doubt:
                     _doubted = true;
                     break;
-                case LogKind.Checkpoint when BinaryPrimitives.ReadUInt64LittleEndian(payload) > Meta.Generation:
+                case LogKind.Checkpoint when BinaryPrimitives.ReadUInt64LittleEndian(payload) is var made && made > Meta.Generation:
+                    _highestMet = Math.Max(_highestMet, made);
                     // The newest metas there are: the one the record names can be written over since, or be lost.
                     if (!Pages.TryReadMetas(out var slots)) return StoreStatus.PermanentError;
                     if (slots.Newest is { } newer && newer.Generation > Meta.Generation) return Start(slots);
@@ -554,7 +558,7 @@ internal sealed class PagedFile
         given.Add(_given);
         given.Add(_lists.ConvertAll(static page => page.Page));
         if (_factsChanged && !Meta.HeadFacts.IsNone) given.Add([new PageRun(Meta.HeadFacts.Page, 1)]);
-        var checkpoint = new Checkpoint(slots.Highest + 1, _free.Copy());
+        var checkpoint = new Checkpoint(Math.Max(slots.Highest, Math.Max(Meta.Generation, _highestMet)) + 1, _free.Copy());
         var meta = Meta with
         {
             Generation = checkpoint.Generation,
@@ -627,8 +631,12 @@ internal sealed class PagedFile
     /// <inheritdoc cref="PageIo.ReadNode"/>
     public PageCheck ReadNode(PagePointer pointer, out BTreeNode? node) => Pages.ReadNode(pointer, out node);
 
-    /// <inheritdoc cref="PageIo.DropCache"/>
-    public void DropCache() => Pages.DropCache();
+    /// <summary>Forget every page as it was read: the next statement reads what it needs from the medium. What waits for a checkpoint stays.</summary>
+    public void DropCache()
+    {
+        Pages.DropCache();
+        foreach (var tree in _trees) tree?.DropClean();
+    }
 
     /// <inheritdoc cref="PageIo.ReserveCache"/>
     public void ReserveCache(int pages) => Pages.ReserveCache(pages);

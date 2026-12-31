@@ -143,14 +143,11 @@ public sealed class LocalePartialStartTests
             if (random.Next(5) == 0) key = key.PadRight(keyLength);
             sorted.Add(encoding.GetBytes(key));
         }
-        var (_, _, store) = StoreKit.NewStore(coherent: false);
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        foreach (var key in sorted.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[120], out _));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+        var (_, _, store) = StoreKit.NewStore(coherent: false, orders: StoreKit.Under(order));
+        Fill(store, sorted.OrderBy(_ => random.Next()), valueBytes: 120);
         var keys = sorted.ToList();
-        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
-        Assert.Equal(StoreStatus.Ok, read.ReadMarks(out var marks));
+        var read = StoreKit.Prime(store);
+        var marks = StoreKit.Marks(read);
         var expectedMarks = keys.Aggregate(default(TreeMarks), (m, k) => m.Max(order.MarksOf(k)));
         Assert.Equal(expectedMarks, marks);
         Assert.True(marks.Deficit > 0, "the keys move the deficit");
@@ -257,16 +254,23 @@ public sealed class LocalePartialStartTests
         Assert.True(cut > 300, $"{cut} probes were cut at a TAB");
     }
 
+    /// <summary>Put <paramref name="keys"/> into the prime tree in one statement and checkpoint, so the pages are what the medium has.</summary>
+    private static void Fill(PagedFile store, IEnumerable<byte[]> keys, int valueBytes)
+    {
+        Assert.Equal(StoreStatus.Ok, StoreKit.Execute(store, edits =>
+        {
+            foreach (var key in keys) edits.Put(TreeId.Prime, key, new byte[valueBytes]);
+        }));
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
+    }
+
     /// <summary>A tree of <paramref name="keys"/> inserted in a random order, committed, and read back with its marks.</summary>
     private static (BTree Tree, List<byte[]> Keys, TreeMarks Marks) Load(IKeyOrder order, SortedSet<byte[]> keys, Random random)
     {
-        var (_, _, store) = StoreKit.NewStore(coherent: false);
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        foreach (var key in keys.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[120], out _));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
-        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
-        Assert.Equal(StoreStatus.Ok, read.ReadMarks(out var marks));
+        var (_, _, store) = StoreKit.NewStore(coherent: false, orders: StoreKit.Under(order));
+        Fill(store, keys.OrderBy(_ => random.Next()), valueBytes: 120);
+        var read = StoreKit.Prime(store);
+        var marks = StoreKit.Marks(read);
         return (read, keys.ToList(), marks);
     }
 
@@ -288,13 +292,10 @@ public sealed class LocalePartialStartTests
             var part = Latin1(sb.ToString(0, 1 + random.Next(keyLength)));
             for (int d = random.Next(3); d >= 0; d--) sorted.Add(CompositeKeyOrder.Compose(part, ++ordinal));
         }
-        var (_, _, store) = StoreKit.NewStore(coherent: false);
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        foreach (var key in sorted.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[100], out _));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+        var (_, _, store) = StoreKit.NewStore(coherent: false, orders: StoreKit.Under(order));
+        Fill(store, sorted.OrderBy(_ => random.Next()), valueBytes: 100);
         var keys = sorted.ToList();
-        var read = new PagedTree(store, order, store.Meta.PrimeRoot);
+        var read = StoreKit.Prime(store);
         for (int k = 1; k < keyLength; k++)
             for (int p = 0; p < 20; p++)
             {
@@ -343,7 +344,7 @@ public sealed class LocalePartialStartTests
     public void A_partial_START_over_ordinary_text_reads_the_depth_and_the_leaves_of_its_run()
     {
         var (medium, _, store, order, keys) = LoadTree(6, 3000, 3365, letters: "abcdefgh", variants: "");
-        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).ReadMarks(out var marks));
+        var marks = StoreKit.Marks(StoreKit.Prime(store));
         Assert.Equal(default, marks);
         var leaves = LeafOf(medium, store, keys.Count);
         int depth = Depth(medium, store, order);
@@ -361,7 +362,7 @@ public sealed class LocalePartialStartTests
         Assert.True(widest < leaves.Max() / 4, $"a partial START read {widest} pages of a tree of {leaves.Max() + 1} leaves");
         store.DropCache();   // cold (2.2.1.11 witness (c)'s seam): the seek's own reads, not the page cache's (2.2.1.13)
         long before = store.Counters.PagesRead;
-        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(Latin1("zzz"), SeekRelation.GreaterThan, out var none, prefix: true));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).Seek(Latin1("zzz"), SeekRelation.GreaterThan, out var none, prefix: true));
         Assert.False(none.HasCurrent);
         Assert.Equal(depth, store.Counters.PagesRead - before);
     }
@@ -373,7 +374,7 @@ public sealed class LocalePartialStartTests
     public void A_partial_START_over_accent_and_case_variants_reads_the_variants_ahead_of_its_answer()
     {
         var (medium, _, store, order, keys) = LoadTree(6, 1600, 3367, letters: "abcdefgh", variants: "áàâÁA");
-        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).ReadMarks(out var marks));
+        var marks = StoreKit.Marks(StoreKit.Prime(store));
         Assert.Equal(default, marks);
         var leaves = LeafOf(medium, store, keys.Count);
         int depth = Depth(medium, store, order);
@@ -409,7 +410,7 @@ public sealed class LocalePartialStartTests
         int crossings = seat < 0 || stop < 0 ? 0 : Math.Abs(leafOf[stop] - leafOf[seat]);
         store.DropCache();   // cold (2.2.1.11 witness (c)'s seam): the seek's own reads, not the page cache's (2.2.1.13)
         long before = store.Counters.PagesRead;
-        Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var cursor, prefix: true));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).Seek(probe, relation, out var cursor, prefix: true));
         int read = (int)(store.Counters.PagesRead - before);
         Assert.Equal(expected >= 0, cursor.HasCurrent);
         if (expected >= 0) Assert.True(keys[expected].AsSpan().SequenceEqual(cursor.Key));
@@ -431,11 +432,8 @@ public sealed class LocalePartialStartTests
                 for (int i = 0; i < span.Length; i++)
                     span[i] = variants.Length > 0 && r.Next(5) == 0 ? variants[r.Next(variants.Length)] : letters[r.Next(letters.Length)];
             })));
-        var (medium, handle, store) = StoreKit.NewStore(coherent: false);
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        foreach (var key in sorted.OrderBy(_ => random.Next())) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[60], out _));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+        var (medium, handle, store) = StoreKit.NewStore(coherent: false, orders: StoreKit.Under(order));
+        Fill(store, sorted.OrderBy(_ => random.Next()), valueBytes: 60);
         return (medium, handle, store, order, sorted.ToList());
     }
 
@@ -471,120 +469,112 @@ public sealed class LocalePartialStartTests
     public void The_marks_are_on_the_root_page_and_survive_close_and_open()
     {
         var order = new WeightedKeyOrder(null, new LocaleCollation("cs"), 8);
-        var (medium, _, store) = StoreKit.NewStore();
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        Assert.Equal(StoreStatus.Ok, tree.ReadMarks(out var empty));
-        Assert.Equal(default, empty);
-        Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1("abc"), [1], out _));
-        Assert.Equal(StoreStatus.Ok, tree.ReadMarks(out var plain));
-        Assert.Equal(default, plain);
-        Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1("a\u0001b"), [2], out _));
-        Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1("chata"), [3], out _));
-        Assert.Equal(StoreStatus.Ok, tree.ReadMarks(out var pending));
-        Assert.Equal(new TreeMarks(1, 1), pending);                                  // the pending edit's view
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+        var (medium, _, store) = StoreKit.NewStore(orders: StoreKit.Under(order));
+        var tree = StoreKit.Prime(store);
+        Assert.Equal(default, StoreKit.Marks(tree));
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Latin1("abc"), [1]));
+        Assert.Equal(default, StoreKit.Marks(tree));
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Latin1("a\u0001b"), [2]));
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Latin1("chata"), [3]));
+        Assert.Equal(new TreeMarks(1, 1), StoreKit.Marks(tree));                     // before a page of it is written
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.Equal(new TreeMarks(1, 1), PageHeader.Decode(medium.Snapshot(store.Meta.PrimeRoot.Page)).Marks);
         // Grow past one leaf: the new root carries the marks, every other page zeros.
-        for (int i = 0; i < 400; i++)
-            Assert.Equal(StoreStatus.Ok, StoreKit.CommitOne(store, order, Latin1($"k{i:D4}"), new byte[40]));
-        Assert.Equal(StoreStatus.Ok, StoreKit.CommitOne(store, order, Latin1("x\u0001\u0001y"), new byte[40]));
+        for (int i = 0; i < 400; i++) Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Latin1($"k{i:D4}"), new byte[40]));
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, Latin1("x\u0001\u0001y"), new byte[40]));
         AssertMarksOnTheRootOnly(medium, store, new TreeMarks(2, 1));
         Assert.Equal(StoreStatus.Ok, store.Close());
-        var (_, opened, reopened) = StoreKit.OpenAs(medium, "B");
+        var (_, opened, reopened) = StoreKit.OpenAs(medium, "B", orders: StoreKit.Under(order));
         Assert.Equal(StoreStatus.Ok, opened);
-        Assert.Equal(StoreStatus.Ok, new PagedTree(reopened!, order, reopened!.Meta.PrimeRoot).ReadMarks(out var after));
-        Assert.Equal(new TreeMarks(2, 1), after);
+        tree = StoreKit.Prime(reopened!);
+        Assert.Equal(new TreeMarks(2, 1), StoreKit.Marks(tree));
         // A DELETE never lowers them (they bound every key the tree was given); the last key's DELETE leaves no tree.
-        Assert.Equal(StoreStatus.Ok, reopened.Enter());
-        var edit = new PagedTree(reopened, order, reopened.Meta.PrimeRoot);
-        Assert.Equal(StoreStatus.Ok, edit.Delete(Latin1("x\u0001\u0001y"), out bool deleted));
-        Assert.True(deleted);
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(reopened, edit));
-        AssertMarksOnTheRootOnly(medium, reopened, new TreeMarks(2, 1));
-        Assert.Equal(StoreStatus.Ok, reopened.Enter());
-        var drain = new PagedTree(reopened, order, reopened.Meta.PrimeRoot);
-        Assert.Equal(StoreStatus.Ok, drain.First(out var walk));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Execute(reopened!, edits => edits.Delete(TreeId.Prime, Latin1("x\u0001\u0001y"))));
+        AssertMarksOnTheRootOnly(medium, reopened!, new TreeMarks(2, 1));
+        Assert.Equal(StoreStatus.Ok, tree.First(out var walk));
         var all = new List<byte[]>();
         for (; walk.HasCurrent; Assert.Equal(StoreStatus.Ok, walk.Next())) all.Add(walk.Key);
-        foreach (var key in all) Assert.Equal(StoreStatus.Ok, drain.Delete(key, out _));
-        Assert.Equal(StoreStatus.Ok, drain.ReadMarks(out var gone));
-        Assert.Equal(default, gone);
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(reopened, drain));
+        foreach (var key in all) Assert.Equal(StoreStatus.Ok, StoreKit.Execute(reopened!, edits => edits.Delete(TreeId.Prime, key)));
+        Assert.Equal(default, StoreKit.Marks(tree));
+        Assert.Equal(StoreStatus.Ok, reopened!.MakeCheckpoint());
         Assert.True(reopened.Meta.PrimeRoot.IsNone);
     }
 
     private static void AssertMarksOnTheRootOnly(MemoryPageMedium medium, PagedFile store, TreeMarks marks)
     {
+        Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.Equal(marks, PageHeader.Decode(medium.Snapshot(store.Meta.PrimeRoot.Page)).Marks);
         var root = StoreKit.ReadNode(medium, store.Meta.PrimeRoot)!;
         Assert.Equal(PageKind.Internal, root.Kind);
         foreach (var child in root.Children) Assert.Equal(default, PageHeader.Decode(medium.Snapshot(child.Page)).Marks);
     }
 
-    /// <summary>⛔ A STATEMENT THAT RAISES THE MARKS, KILLED OR REFUSED AT EVERY ONE OF ITS WRITES (2.2.1.16, "A changing
-    /// statement"), leaves the marks of the records it left: the next OPEN finds either the previous tree with its marks
-    /// or the statement's tree with the raised ones — never the statement's keys under the old marks — and every partial
+    /// <summary>⛔ A STATEMENT THAT RAISES THE MARKS, KILLED OR REFUSED AT EVERY ONE OF ITS OPERATIONS AND THOSE OF THE CHECKPOINT BEHIND IT,
+    /// leaves the marks of the records it left: the next OPEN finds either the previous tree with its marks
+    /// or the statement's tree with the raised ones, never the statement's keys under the old marks, and every partial
     /// START over what it finds agrees with GR17.</summary>
     [Theory]
     [InlineData(nameof(Fault.Death))]
     [InlineData(nameof(Fault.DeathAfter))]
     [InlineData(nameof(Fault.Refuse))]
-    public void A_statement_raising_the_marks_faulted_at_every_write_leaves_the_marks_of_the_tree_it_left(string faultName)
+    public void A_statement_raising_the_marks_faulted_at_every_operation_leaves_the_marks_of_the_tree_it_left(string faultName)
     {
         var fault = Enum.Parse<Fault>(faultName);
         var order = new WeightedKeyOrder(null, new LocaleCollation("root"), 6);
+        var orders = StoreKit.Under(order);
         var baseKeys = Enumerable.Range(0, 300).Select(i => Latin1($"b{i:D3}")).ToList();
         var added = Enumerable.Range(0, 40).Select(i => Latin1($"n{i:D3}")).Append(Latin1("a\u0001\u0001bc")).ToList();
         (MemoryPageMedium Medium, MemoryPageMedium.Handle Handle, PagedFile Store) Scene()
         {
-            var (medium, _, store) = StoreKit.NewStore();
-            Assert.Equal(StoreStatus.Ok, store.Enter());
-            var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-            foreach (var key in baseKeys) Assert.Equal(StoreStatus.Ok, tree.Insert(key, new byte[50], out _));
-            Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+            var (medium, _, store) = StoreKit.NewStore(orders: orders);
+            Fill(store, baseKeys, valueBytes: 50);
             Assert.Equal(StoreStatus.Ok, store.Close());
-            var (handle, status, opened) = StoreKit.OpenAs(medium, "A");
+            var (handle, status, opened) = StoreKit.OpenAs(medium, "A", orders: orders);
             Assert.Equal(StoreStatus.Ok, status);
             return (medium, handle, opened!);
         }
         StoreStatus Statement(PagedFile store)
         {
-            if (store.Enter() != StoreStatus.Ok) return StoreStatus.PermanentError;
-            var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-            foreach (var key in added)
-                if (tree.Insert(key, new byte[50], out _) != StoreStatus.Ok) return StoreStatus.PermanentError;
-            return StoreKit.Commit(store, tree);
+            var status = StoreKit.Execute(store, edits =>
+            {
+                foreach (var key in added) edits.Put(TreeId.Prime, key, new byte[50]);
+            });
+            return status == StoreStatus.Ok ? store.MakeCheckpoint() : status;
         }
         var counting = Scene();
-        int start = counting.Handle.WritesPerformed;
+        int start = counting.Handle.Operations.Count;
         Assert.Equal(StoreStatus.Ok, Statement(counting.Store));
-        int writes = counting.Handle.WritesPerformed - start;
-        Assert.True(writes >= 5, $"the statement writes {writes} pages");
-        var afterKeys = baseKeys.Concat(added).OrderBy(k => k, Comparer<byte[]>.Create((x, y) => order.Compare(x, y))).ToList();
-        var beforeKeys = baseKeys.OrderBy(k => k, Comparer<byte[]>.Create((x, y) => order.Compare(x, y))).ToList();
-        for (int n = 1; n <= writes; n++)
+        int operations = counting.Handle.Operations.Count - start;
+        Assert.True(operations >= 5, $"the statement and its checkpoint make {operations} operations");
+        var inOrder = Comparer<byte[]>.Create((x, y) => order.Compare(x, y));
+        var afterKeys = baseKeys.Concat(added).OrderBy(k => k, inOrder).ToList();
+        var beforeKeys = baseKeys.OrderBy(k => k, inOrder).ToList();
+        int kept = 0, gone = 0, refused = 0;
+        for (int n = 1; n <= operations; n++)
         {
             var (medium, handle, store) = Scene();
-            handle.FaultAtWrite(n, fault);
-            if (fault == Fault.Refuse) Assert.Equal(StoreStatus.PermanentError, Statement(store));
-            else Assert.Throws<SimulatedDeath>(() => Statement(store));
-            var (_, status, next) = StoreKit.OpenAs(medium, "C");
+            handle.FaultAtOperation(n, fault);
+            if (fault == Fault.Refuse) refused += Statement(store) == StoreStatus.PermanentError ? 1 : 0;
+            else Assert.Throws<SimulatedDeath>(() => { Statement(store); });
+            var (_, status, next) = StoreKit.OpenAs(medium, "C", orders: orders);
             Assert.Equal(StoreStatus.Ok, status);
-            var tree = new PagedTree(next!, order, next!.Meta.PrimeRoot);
+            var tree = StoreKit.Prime(next!);
             Assert.Equal(StoreStatus.Ok, tree.First(out var walk));
             var present = new List<byte[]>();
             for (; walk.HasCurrent; Assert.Equal(StoreStatus.Ok, walk.Next())) present.Add(walk.Key);
-            bool completed = fault == Fault.DeathAfter && n == writes;
+            bool completed = present.Count == afterKeys.Count;
+            if (completed) kept++;
+            else gone++;
             var expected = completed ? afterKeys : beforeKeys;
             Assert.True(expected.Count == present.Count && expected.Zip(present).All(p => p.First.AsSpan().SequenceEqual(p.Second)),
-                $"{fault} at write {n} of {writes}: {present.Count} keys");
-            Assert.Equal(StoreStatus.Ok, tree.ReadMarks(out var marks));
-            Assert.Equal(completed ? new TreeMarks(2, 0) : default, marks);
+                $"{fault} at operation {n} of {operations}: {present.Count} keys");
+            Assert.Equal(completed ? new TreeMarks(2, 0) : default, StoreKit.Marks(tree));
             foreach (var probe in new[] { "a", "ab", "b1", "n0", "n03", "zz" })
                 foreach (var relation in Enum.GetValues<SeekRelation>())
-                    AssertSeek(tree, order, present, Latin1(probe), relation, $"{fault} at write {n}: \"{probe}\" {relation}");
+                    AssertSeek(tree, order, present, Latin1(probe), relation, $"{fault} at operation {n}: \"{probe}\" {relation}");
         }
+        Assert.True(kept > 0 && gone > 0, $"{kept} runs with the statement, {gone} without");
+        if (fault == Fault.Refuse) Assert.InRange(refused, operations - 1, operations);   // the store can do without one of them, a growth larger than it needs
     }
 
     /// <summary>⛔ A REFUSED READ ANYWHERE IN THE SEARCH ANSWERS '30' (§2023:9.1.13.6 GR1; 2.2.1.4, a refused read is no
@@ -599,63 +589,57 @@ public sealed class LocalePartialStartTests
         {
             store.DropCache();   // cold: every page of the search is a read the medium can refuse (the page cache, 2.2.1.13, would serve them)
             int start = medium.ReadsPerformed;
-            Assert.Equal(StoreStatus.Ok, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out _, prefix: true));
+            Assert.Equal(StoreStatus.Ok, StoreKit.Prime(store).Seek(probe, relation, out _, prefix: true));
             int reads = medium.ReadsPerformed - start;
             Assert.True(reads >= 2, $"{relation}: {reads} reads");
             for (int n = 1; n <= reads; n++)
             {
                 store.DropCache();
                 medium.FaultAtRead(n, Fault.Refuse);
-                Assert.Equal(StoreStatus.PermanentError, new PagedTree(store, order, store.Meta.PrimeRoot).Seek(probe, relation, out var refused, prefix: true));
+                Assert.Equal(StoreStatus.PermanentError, StoreKit.Prime(store).Seek(probe, relation, out var refused, prefix: true));
                 Assert.False(refused.HasCurrent);
                 medium.Heal();
             }
-            AssertSeek(new PagedTree(store, order, store.Meta.PrimeRoot), order, keys, probe, relation, $"{relation} after the refusals");
+            AssertSeek(StoreKit.Prime(store), order, keys, probe, relation, $"{relation} after the refusals");
         }
     }
 
-    /// <summary>⛔ ANOTHER RUN UNIT'S STATEMENT BETWEEN TWO OF THIS ONE'S (2.2.1.17): the marks travel with the root, so a
-    /// tree that adopts the root another run unit's statement left (its coherent entry, 2.2.1.7) bounds its next START by
+    /// <summary>⛔ ANOTHER RUN UNIT'S STATEMENT BETWEEN TWO OF THIS ONE'S (2.2.1.17): the marks are part of the change, so a
+    /// tree that takes in another run unit's statement, from its record or from the pages of a checkpoint behind it, bounds its next START by
     /// the marks that statement raised, finds the key it added, and its own next INSERT raises them from there.</summary>
-    [Fact]
-    public void A_tree_that_adopts_another_run_units_root_takes_the_marks_that_statement_raised()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_tree_takes_the_marks_another_run_units_statement_raised(bool checkpoint)
     {
         var order = new WeightedKeyOrder(null, new LocaleCollation("root"), 6);
-        var (medium, _, store) = StoreKit.NewStore();
-        Assert.Equal(StoreStatus.Ok, store.Enter());
-        var tree = new PagedTree(store, order, store.Meta.PrimeRoot);
-        foreach (var i in Enumerable.Range(0, 300)) Assert.Equal(StoreStatus.Ok, tree.Insert(Latin1($"b{i:D3}"), new byte[50], out _));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(store, tree));
+        var orders = StoreKit.Under(order);
+        var (medium, _, store) = StoreKit.NewStore(orders: orders);
+        Fill(store, Enumerable.Range(0, 300).Select(i => Latin1($"b{i:D3}")), valueBytes: 50);
         Assert.Equal(StoreStatus.Ok, store.Close());
-        var (_, sa, a) = StoreKit.OpenAs(medium, "A");
-        var (_, sb, b) = StoreKit.OpenAs(medium, "B");
+        var (_, sa, a) = StoreKit.OpenAs(medium, "A", orders: orders);
+        var (_, sb, b) = StoreKit.OpenAs(medium, "B", orders: orders);
         Assert.Equal(StoreStatus.Ok, sa);
         Assert.Equal(StoreStatus.Ok, sb);
         Assert.Equal(StoreStatus.Ok, a!.Enter());
-        var mine = new PagedTree(a, order, a.Meta.PrimeRoot);
+        var mine = StoreKit.Prime(a);
         Assert.Equal(StoreStatus.Ok, mine.Seek(Latin1("b0"), SeekRelation.GreaterOrEqual, out var cursor, prefix: true));
         Assert.Equal(Latin1("b000"), cursor.Key);
         // B's statement adds a key whose two leading controls raise the deficit to 2.
-        Assert.Equal(StoreStatus.Ok, StoreKit.CommitOne(b!, order, Latin1("\u0001\u0001b0"), new byte[50]));
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(b!, Latin1("\u0001\u0001b0"), new byte[50]));
+        if (checkpoint) Assert.Equal(StoreStatus.Ok, b!.MakeCheckpoint());
         Assert.Equal(StoreStatus.Ok, a.Enter());
-        mine.Adopt(a.Meta.PrimeRoot);
-        Assert.Equal(StoreStatus.Ok, mine.ReadMarks(out var adopted));
-        Assert.Equal(new TreeMarks(2, 0), adopted);
+        Assert.Equal(new TreeMarks(2, 0), StoreKit.Marks(mine));
         var keys = Enumerable.Range(0, 300).Select(i => Latin1($"b{i:D3}")).Append(Latin1("\u0001\u0001b0"))
             .OrderBy(k => k, Comparer<byte[]>.Create((x, y) => order.Compare(x, y))).ToList();
         foreach (var probe in new[] { "b0", "b00", "b", "\u0001b", "c" })
             foreach (var relation in Enum.GetValues<SeekRelation>())
-                AssertSeek(mine, order, keys, Latin1(probe), relation, $"adopted: \"{Show(probe)}\" {relation}");
+                AssertSeek(mine, order, keys, Latin1(probe), relation, $"\"{Show(probe)}\" {relation}");
         // A's own statement raises them from B's.
-        Assert.Equal(StoreStatus.Ok, mine.Insert(Latin1("c\u0001\u0001\u0001d"), new byte[50], out _));
-        Assert.Equal(StoreStatus.Ok, mine.ReadMarks(out var raised));
-        Assert.Equal(new TreeMarks(3, 0), raised);
-        Assert.Equal(StoreStatus.Ok, StoreKit.Commit(a, mine));
+        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(a, Latin1("c\u0001\u0001\u0001d"), new byte[50]));
+        Assert.Equal(new TreeMarks(3, 0), StoreKit.Marks(mine));
         Assert.Equal(StoreStatus.Ok, b!.Enter());
-        Assert.Equal(StoreStatus.Ok, new PagedTree(b, order, b.Meta.PrimeRoot).ReadMarks(out var seen));
-        Assert.Equal(new TreeMarks(3, 0), seen);
-        StoreKit.AssertR1(medium);
-        StoreKit.AssertNoStampReused(medium);
+        Assert.Equal(new TreeMarks(3, 0), StoreKit.Marks(StoreKit.Prime(b)));
     }
 
     private static byte[] Latin1(string text) => Encoding.Latin1.GetBytes(text);

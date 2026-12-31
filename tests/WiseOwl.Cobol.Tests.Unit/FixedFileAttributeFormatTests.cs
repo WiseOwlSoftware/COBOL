@@ -250,7 +250,7 @@ public sealed class FixedFileAttributeFormatTests : IDisposable
     private static void MakeMessageStore(string host)
     {
         var medium = new WiseOwl.Cobol.Tests.Unit.Store.MemoryPageMedium();
-        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Message, coherent: true, HoldingsKeyOrder.RecordNumbers, out _, out _));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Message, coherent: true, StoreOrders.Messages, out _, out _));
         File.WriteAllBytes(host, medium.Contents());
     }
 
