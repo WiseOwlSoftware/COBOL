@@ -22,7 +22,7 @@ internal sealed class FileViewStream : Stream
     private readonly bool _admitsAnotherWriter;
 
     /// <summary>The directory in which a transaction on the file leaves its log.</summary>
-    private readonly string _logDirectory = "";
+    private readonly DirectoryInfo? _logDirectory;   // asked again for each fill: it has its full path, which Directory.Exists would work out each time
 
     private readonly RegionLocks? _end;
     private long _position;
@@ -52,7 +52,7 @@ internal sealed class FileViewStream : Stream
         _fullPath = Path.GetFullPath(hostPath);
         _admitsAnotherWriter = admitsAnotherWriter && file.CanSeek;
         if (!_admitsAnotherWriter) return;
-        _logDirectory = SidecarLockFiles.LockDirectoryOf(_fullPath);
+        _logDirectory = new DirectoryInfo(SidecarLockFiles.LockDirectoryOf(_fullPath));
         _end = HostRegionLocks.OpenTheEnd(file, writable: false);
     }
 
@@ -118,13 +118,20 @@ internal sealed class FileViewStream : Stream
         for (bool hasEntered = false; ; hasEntered = true)
         {
             using (HoldTheEnd())
-                if (!_admitsAnotherWriter || hasEntered || !Directory.Exists(_logDirectory))
+                if (!_admitsAnotherWriter || hasEntered || !LogDirectoryExists())
                 {
                     File.Position = position;
                     return File.Read(into);
                 }
             if (PendingCommits.Enter(_medium, _hostPath) is not PendingCommit.None) throw new IOException($"a COMMIT of '{_hostPath}' is unfinished (§2023:9.1.18.3)");
         }
+    }
+
+    private bool LogDirectoryExists()
+    {
+        if (_logDirectory is null) return false;
+        _logDirectory.Refresh();
+        return _logDirectory.Exists;
     }
 
     /// <summary>Nobody is in the middle of adding records until the answer is disposed. Where the byte cannot be had the file is read all the same.</summary>
