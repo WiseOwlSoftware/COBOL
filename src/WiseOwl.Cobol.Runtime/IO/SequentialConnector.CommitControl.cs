@@ -289,8 +289,8 @@ internal sealed partial class SequentialConnector : IJournalData
     /// <summary>Whether the WRITE in progress leaves its record in the connector's areas, so that nothing of it reaches the file: it asks whether a transaction holds the
     /// end of the file, and needs no hold on the entry mutex, which a WRITE that sends the areas takes for all that is in them
     /// (<see cref="ReleaseRecord"/>). Only where no other connector is owed the record at once (<see cref="FileConnector.OtherConnectorsMayShare"/>).
-    /// A CLOSE, and the points where the run unit waits, send the areas without the mutex and ask for no transaction: what one that began meanwhile takes back can
-    /// include these records.</summary>
+    /// A CLOSE, and the points where the run unit waits, send the areas under the mutex (<see cref="HoldToSend"/>) and ask for no transaction: what one that began meanwhile
+    /// takes back can include these records.</summary>
     private bool _staysInTheAreas;
 
     /// <summary>About how many bytes the WRITE in progress adds to the areas: what decides whether it sends them (<see cref="_staysInTheAreas"/>).</summary>
@@ -642,6 +642,27 @@ internal sealed partial class SequentialConnector : IJournalData
     /// before its release cannot image the record ahead of this connector's bytes, so its rollback never writes the change away.</summary>
     private string? UncoveredChangeGuard(Func<FileJournal.Holding, bool> held, out IDisposable? release) =>
         JournalLockTest(null, held, EntryMutexUse.UntilTheRelease, proceed: null, out release);
+
+    /// <summary>Hold the entry mutex to send what waits in the areas of a connector outside commit control, beside which another writer can be, as the WRITE that sends them
+    /// does: a READ of another run unit then finds all of it or nothing, and no transaction begins while it goes out. The hold lasts as long as the write and asks for nothing else, no
+    /// transaction either. Null when nothing waits or nobody else can write, and where the mutex cannot be had: the records go out all the same, because no two
+    /// connectors add at one place without it either (<see cref="Host.SharedAppendStream"/>).</summary>
+    private EntryMutexLease? HoldToSend() =>
+        SendsBesideAnotherWriter && (_writer is { IsEmpty: false } || DeviceOnOpenLine) ? TryHoldEntry(exclusive: true) : null;
+
+    private bool SendsBesideAnotherWriter => !CommitControlled && HostPath.Length != 0 && HostFile.AdmitsAnotherWriter(HostShare);
+
+    /// <summary><see cref="HoldToSend"/> at the end of a process that closes no file (<see cref="RecordWriter.ReleaseAll"/>), on another thread than the run
+    /// unit's: through an endpoint of its own, because the connector's is the run unit's thread's, and with a bounded number of tries, because the process has been told to
+    /// end.</summary>
+    private IDisposable? HoldToSendAtTheEnd()
+    {
+        if (!SendsBesideAnotherWriter) return null;
+        var mutex = Medium.EntryMutex(HostPath);
+        for (int attempt = 1; mutex.Hold(exclusive: true, wait: false) == RegionLockResult.Held && attempt <= SidecarLockFiles.PublishAttempts; attempt++)
+            SidecarLockFiles.PauseBeforeRetry(attempt);
+        return mutex;
+    }
 
     /// <summary>The connector's endpoint on the entry mutex, kept from the first statement that needs it to the CLOSE (<see cref="GiveUpEntryMutex"/>): it holds the mutex
     /// exclusively for a change and shared for a retrieval, and remembers whether a transaction has begun on the file since the lock directory was last

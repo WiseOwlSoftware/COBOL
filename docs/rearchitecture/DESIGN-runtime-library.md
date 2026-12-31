@@ -742,7 +742,7 @@ disposal that unlocks nothing, the close before the disposal, an interrupted or 
 an unknowable owner read as dead) each RED on the row it names. The region map: `RegionBase` = 2^62; the five
 Table 19 column bytes at +0..+4 (`RunUnitFileLock`); the store mutex at +0x100; a sequential file's ENTRY MUTEX at +0x102
 (2.2.2.4, a byte of a lock file of its own: the file it guards may not exist), with the byte of a change that waits for it at +0x106 and that of an
-endpoint that has the lock file open at +0x107; the LOCK-PRESENCE byte at +0x101,
+endpoint that has the lock file open at +0x107; the end of a sequential file, held on the file itself while a connector adds to it (`SharedAppendStream`), at +0x109; the LOCK-PRESENCE byte at +0x101,
 held shared by every handle that holds at least one published record lock, so a statement asks that one byte
 (`RecordLockTable.AnotherRunUnitHoldsLocks`) before it pays for a record identity, a SHA-256 and a record byte; the
 record region at 2^62 + 2^60 for 2^60 bytes. On macOS the same bytes are lock files (`SidecarRegionLocks`; the five Table 19 column bytes likewise, `SidecarColumnLockHost`): a byte offset cannot be
@@ -2872,9 +2872,16 @@ under a hold: outside one, a transaction may have been counted whose files are n
 *What needs the hold is a transfer to or from the file.* At COBOL-85, where no other connector is owed a record at once
 (`OtherConnectorsMayShare`), a WRITE that leaves its record in the connector's areas changes nothing in the file: it asks the count alone, meets a transaction with '51' like any other
 WRITE. A WRITE that sends the areas holds the mutex and has made the test for all that is in them. A CLOSE, `FileRegistry.ReleaseWaitingRecords` and `RecordWriter.ReleaseAll`
-do neither: they send what is in the areas as it is. A transaction that another connector began after the WRITE has its records in the file by then, and its ROLLBACK,
+hold the mutex too, for as long as the write takes (`HoldToSend`), so a READ of another run unit finds all of it or nothing. The signal thread of `ReleaseAll` has an endpoint of its own
+for it and tries a bounded number of times. None of them asks for a transaction. A transaction that another connector began after the WRITE has its records in the file by then, and its ROLLBACK,
 which cuts the file back to its L, cuts off these records with them, although their WRITE and the CLOSE answered '00' (PB11862, open). The same holds for
 the end of an open print line, which the CLOSE writes at every edition.
+*Two connectors never add at one place* (§2023:14.9.51.4 GR19), whoever holds the mutex. The look for the end of the file and the write are one step under a lock on the data file's own
+handle, `HostRegionLocks.AppendByte`. `SharedAppendStream.Write` takes it, the one place where the end is found, so every send has it: the WRITE that fills the areas, the CLOSE and the
+implicit CLOSE of a STOP RUN, the points where the run unit waits, an append and a COMMIT under commit control (which hold no mutex: their transaction holds the end), a second try after
+a refused write, and the signal thread. It needs no lock directory, so it is there where the mutex cannot be had. It is the innermost lock: nothing is asked for under it, so it is in no cycle.
+A host without byte-range locks (macOS) does not have it, and there the mutex alone keeps two writers apart. An OPEN that finds the file ending inside a record asks once more under a shared
+hold of it (`SequentialConnector.IsSoBetweenWrites`), because a host may show the length of a file before all of a write is in it.
 A READ whose record is whole in the areas takes it and then asks the
 count: the areas were filled under a hold that met no transaction, so they hold committed records (`FrameInTheAreas`). Areas that were filled while a
 transaction lived are filled again before the next READ, because a ROLLBACK may have taken back what is in them.

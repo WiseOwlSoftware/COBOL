@@ -258,6 +258,213 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
     }
 
+    /// <summary>How the records of a sequential file are told apart in it.</summary>
+    public enum Form { Fixed, Varying, Line }
+
+    /// <summary>Where the records of the programs of <see cref="Processes_that_add_records_never_write_at_one_place"/> leave the input-output areas.</summary>
+    public enum Leaves
+    {
+        /// <summary>Two programs CLOSE after every record or few of them.</summary>
+        CloseAgainstClose,
+
+        /// <summary>One program closes after every record; the WRITEs of another fill its areas.</summary>
+        CloseAgainstFullAreas,
+
+        /// <summary>One program closes after every record; six others STOP RUN with the file open.</summary>
+        CloseAgainstStopRun,
+    }
+
+    /// <summary>LINE SEQUENTIAL is a phrase of COBOL-2023 (§2023:12.4.5.10), and so is SHARING, which a COBOL-85 program does without.</summary>
+    public static TheoryData<Form, int, Leaves> Additions()
+    {
+        var data = new TheoryData<Form, int, Leaves>();
+        foreach (var leaves in Enum.GetValues<Leaves>())
+            foreach (var form in Enum.GetValues<Form>())
+                foreach (int edition in form == Form.Line ? new[] { 2023 } : [85, 2023])
+                    data.Add(form, edition, leaves);
+        return data;
+    }
+
+    /// <summary>A program that adds <c>RUNS</c> records of its tag, the longest six times as long as the shortest, and closes and opens the file after every <c>PER</c> of them. With no
+    /// PER it closes nothing: the STOP RUN does. With a PER of 99999 it computes on, the file open, until something ends it.</summary>
+    private static string Adder(Form form, int edition) => Cobol(
+    [
+        "       IDENTIFICATION DIVISION.",
+        "       PROGRAM-ID. RACEADD.",
+        "       ENVIRONMENT DIVISION.",
+        "       INPUT-OUTPUT SECTION.",
+        "       FILE-CONTROL.",
+        "           SELECT F ASSIGN TO \"shared.dat\"",
+        $"               ORGANIZATION IS {(form == Form.Line ? "LINE " : "")}SEQUENTIAL",
+        .. edition == 85 ? [] : new[] { "               SHARING WITH ALL OTHER", "               LOCK MODE IS MANUAL" },
+        "               FILE STATUS IS ST.",
+        "       DATA DIVISION.",
+        "       FILE SECTION.",
+        "       FD F",
+        .. form == Form.Varying ? new[] { "           RECORD IS VARYING IN SIZE FROM 10 TO 60 CHARACTERS", "           DEPENDING ON LEN" } : [],
+        "           .",
+        "       01 REC PIC X(60).",
+        "       WORKING-STORAGE SECTION.",
+        "       01 ST PIC XX.",
+        "       01 IMAGE.",
+        "          05 IMG-TAG PIC X.",
+        "          05 IMG-NUM PIC 9(7).",
+        "          05 IMG-LEN PIC 99.",
+        "          05 IMG-FILL PIC X(50).",
+        "       01 LEN PIC 9(4).",
+        "       01 RUNS PIC 9(5).",
+        "       01 PER PIC 9(5).",
+        "       01 I PIC 9(7) COMP.",
+        "       01 Q PIC 9(7) COMP.",
+        "       01 R PIC 9(7) COMP.",
+        "       01 BAD PIC 9(7) VALUE 0.",
+        "       PROCEDURE DIVISION.",
+        "       M1.",
+        "           DISPLAY \"READY\".",
+        "           ACCEPT IMG-TAG.",
+        "           ACCEPT RUNS.",
+        "           ACCEPT PER.",
+        "           OPEN EXTEND F.",
+        "           PERFORM CHECK-IT.",
+        "           PERFORM ADD-ONE VARYING I FROM 1 BY 1 UNTIL I > RUNS.",
+        "           IF PER = 99999",
+        "               DISPLAY \"WAITS\"",
+        "               PERFORM UNTIL PER = 0",
+        "                   ADD 1 TO Q",
+        "               END-PERFORM",
+        "           END-IF.",
+        "           IF PER > 0",
+        "               CLOSE F",
+        "               PERFORM CHECK-IT",
+        "           END-IF.",
+        .. Tail,
+        "       ADD-ONE.",
+        "           MOVE I TO IMG-NUM.",
+        "           MULTIPLY I BY 7 GIVING Q.",
+        "           DIVIDE Q BY 51 GIVING Q REMAINDER R.",
+        "           MOVE R TO IMG-LEN.",
+        "           MOVE SPACES TO IMG-FILL.",
+        "           IF R > 0",
+        "               MOVE ALL \"x\" TO IMG-FILL (1:R)",
+        "           END-IF.",
+        "           ADD 10 R GIVING LEN.",
+        "           MOVE IMAGE TO REC.",
+        "           WRITE REC.",
+        "           PERFORM CHECK-IT.",
+        "           IF PER > 0",
+        "               DIVIDE I BY PER GIVING Q REMAINDER R",
+        "               IF R = 0",
+        "                   CLOSE F",
+        "                   PERFORM CHECK-IT",
+        "                   OPEN EXTEND F",
+        "                   PERFORM CHECK-IT",
+        "               END-IF",
+        "           END-IF.",
+    ]);
+
+    /// <summary>The records of the file, each without the spaces that fill a fixed one. A varying record stands behind its length in two bytes and two of zero
+    /// (docs/conformance DOC-A.1-150).</summary>
+    private List<string> RecordsAdded(Form form)
+    {
+        byte[] file = File.ReadAllBytes(SharedFile);
+        if (form == Form.Line) return [.. File.ReadAllLines(SharedFile, Encoding.Latin1)];
+        var records = new List<string>();
+        for (int at = 0; at < file.Length;)
+        {
+            int length = 60;
+            if (form == Form.Varying)
+            {
+                length = file[at] | file[at + 1] << 8;
+                at += 4;
+            }
+            records.Add(Encoding.Latin1.GetString(file, at, length).TrimEnd(' '));
+            at += length;
+        }
+        return records;
+    }
+
+    /// <summary>Programs that share a sequential file opened in the extend mode never write their records at one place, whatever statement sends the input-output areas: <i>"the added
+    /// records follow the records present in the physical file when it was opened"</i> (§2023:14.9.51.4 GR19), and a WRITE that was successful has released its record
+    /// (GR12). Every record is in the file once, whole, and in its writer's order.</summary>
+    [Theory]
+    [MemberData(nameof(Additions))]
+    public void Processes_that_add_records_never_write_at_one_place(Form form, int edition, Leaves leaves)
+    {
+        AddRecords(form, edition, leaves switch
+        {
+            Leaves.CloseAgainstClose => [('A', 800, 1), ('B', 800, 1), ('C', 3500, 7)],
+            Leaves.CloseAgainstFullAreas => [('A', 1000, 1), ('B', 20000, 15000), ('C', 20000, 15000)],
+            _ => [('A', 2000, 1), .. Enumerable.Range(0, 6).Select(i => ((char)('B' + i), 3 + i, 0))],
+        });
+        Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)), "the last process took the lock directory away");
+    }
+
+    /// <summary>The same in a directory where the user may make no new name, so that no process has the entry mutex. The programs go on without it (docs/conformance DOC-A.1-75), and
+    /// lose no record.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2023)]
+    public void Processes_that_can_make_no_lock_file_never_write_at_one_place_either(int edition)
+    {
+        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // a host with no byte locks keeps the writers apart by the mutex alone
+        if (Environment.IsPrivilegedProcess && !OperatingSystem.IsWindows()) return;   // no mode stops this user
+        File.WriteAllBytes(SharedFile, []);
+        programs.Build($"race_add_{Form.Fixed}_{edition}", Adder(Form.Fixed, edition), edition);
+        using (RecordsBesideTransactionsTests.ThatRefusesNewNames(_work))
+        {
+            Assert.Throws<UnauthorizedAccessException>(() => File.WriteAllText(Path.Combine(_work, "x"), ""));
+            AddRecords(Form.Fixed, edition, [('A', 6000, 400), ('B', 6000, 400), ('C', 6000, 400)]);
+            Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(SharedFile)));
+        }
+    }
+
+    /// <summary>The records of a process that a signal ends go out on a thread of its own, beside a program whose every CLOSE adds to the file.</summary>
+    [Fact]
+    public void Processes_that_a_signal_ends_do_not_write_over_the_records_of_another()
+    {
+        if (OperatingSystem.IsWindows()) return;   // no signal ends one process of a console there
+        AddRecords(Form.Fixed, 85, [.. Enumerable.Range(0, 6).Select(i => ((char)('B' + i), 3 + i, Endless)), ('A', 2000, 1)]);
+    }
+
+    /// <summary>The PER of a program that computes on when it has added its records.</summary>
+    private const int Endless = 99999;
+
+    /// <summary>Let a process of its own add the records of each of <paramref name="runs"/> to an empty file, all at once, and find every record in it once, whole and in its writer's
+    /// order.</summary>
+    private void AddRecords(Form form, int edition, (char Tag, int Times, int Per)[] runs)
+    {
+        File.WriteAllBytes(SharedFile, []);
+        string adder = programs.Build($"race_add_{form}_{edition}", Adder(form, edition), edition);
+        var live = new List<LiveProcess>();
+        try
+        {
+            foreach (var _ in runs) live.Add(Start(adder));
+            foreach (var (process, run) in live.Zip(runs))
+            {
+                process.Send(run.Tag.ToString());
+                process.Send($"{run.Times:D5}");
+                process.Send($"{run.Per:D5}");
+            }
+            foreach (var (process, run) in live.Zip(runs))
+            {
+                if (run.Per == Endless)
+                {
+                    Assert.Equal("WAITS", process.ExpectLine());
+                    using var kill = Process.Start("kill", $"-TERM {process.Id}");
+                    kill.WaitForExit();
+                }
+                else Assert.Equal("BAD 0000000 00", process.ExpectLine());
+            }
+            foreach (var (process, run) in live.Zip(runs)) Assert.Equal(run.Per == Endless ? 128 + 15 : 0, process.WaitForExit());
+        }
+        finally { foreach (var process in live) process.Dispose(); }
+
+        var records = RecordsAdded(form);
+        foreach (var run in runs)
+            Assert.Equal(Enumerable.Range(1, run.Times).Select(i => $"{run.Tag}{i:D7}{i * 7 % 51:D2}{new string('x', i * 7 % 51)}"), records.Where(r => r.Length > 0 && r[0] == run.Tag));
+        Assert.Equal(runs.Sum(run => run.Times), records.Count);
+    }
+
     /// <summary>A process that has a transaction on the file is killed; the next WRITE of a process that had the file open all the time takes the change back and goes on, whether it
     /// is under commit control itself, is not, or is a COBOL-85 program whose record stays in its areas. No program waits for the dead one.</summary>
     [Theory]

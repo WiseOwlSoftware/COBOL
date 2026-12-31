@@ -85,6 +85,10 @@ internal static class HostRegionLocks
     /// it takes the file away (<see cref="EntryMutex"/>).</summary>
     internal const long EntryUseByte = RegionBase + 0x107;
 
+    /// <summary>"A connector is adding at the end of this file": held exclusively, on the sequential file itself, from the look for its end to the end of the write
+    /// (<see cref="SharedAppendStream"/>). It is a byte of the file and not of the entry mutex's lock file, so it is there where the lock directory cannot be made.</summary>
+    internal const long AppendByte = RegionBase + 0x109;
+
     /// <summary>"A run unit has this message store open": held shared by every open
     /// message control system session of the run unit's host for the session's life. Held
     /// through the endpoint on <c>mcs.store</c> like <see cref="StoreMutexByte"/>; no keyed store takes it.</summary>

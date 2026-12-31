@@ -31,6 +31,7 @@ internal sealed class RecordWriter : IDisposable
     private readonly int _areas;
     private readonly bool _leaveOpen;
     private readonly bool _alone;
+    private readonly Func<IDisposable?> _holdAtTheEnd;
     private byte[] _buffer;
 
     /// <summary>The first byte not yet handed to the host; the end of the last whole record; the end of the bytes appended.</summary>
@@ -42,13 +43,16 @@ internal sealed class RecordWriter : IDisposable
     /// <param name="areaBytes">The size of the connector's input-output areas.</param>
     /// <param name="alone">No other writer can be on the file, so the end of the file is this writer's own.</param>
     /// <param name="leaveOpen">The stream outlives the writer (a CLOSE under commit control keeps the handle).</param>
-    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen)
+    /// <param name="holdAtTheEnd">Holds what the connector holds when it sends its areas (null: nothing), for <see cref="ReleaseAll"/>, on the thread that ends the
+    /// process.</param>
+    public RecordWriter(Stream stream, Encoding encoding, int areaBytes, bool alone, bool leaveOpen, Func<IDisposable?> holdAtTheEnd)
     {
         BaseStream = stream;
         _encoding = encoding;
         _areas = areaBytes;
         _alone = alone;
         _leaveOpen = leaveOpen;
+        _holdAtTheEnd = holdAtTheEnd;
         _buffer = new byte[areaBytes];
         Live.Add(this, null);
         UnwoundlessEnds.Watch();
@@ -72,6 +76,12 @@ internal sealed class RecordWriter : IDisposable
 
     /// <summary>Whether a record of about <paramref name="bytes"/> bytes would send the areas to the host (<see cref="EndRecord"/>).</summary>
     public bool WouldSend(int bytes) => (long)_end - _start + bytes >= _areas;
+
+    /// <summary>Whether nothing waits in the areas.</summary>
+    public bool IsEmpty
+    {
+        get { lock (_gate) return _end == _start; }
+    }
 
     /// <summary>The record is whole: it may go out, and it does when the areas are full. Not <paramref name="mayBeSent"/>: it stays in them, and what is in
     /// them goes out with the next record that may be sent.</summary>
@@ -187,6 +197,12 @@ internal sealed class RecordWriter : IDisposable
         lock (_gate) (_start, _whole, _end) = (0, 0, 0);
     }
 
+    private bool TrySendAtTheEnd()
+    {
+        if (IsEmpty) return true;
+        using (_holdAtTheEnd()) return TrySendWholeRecords();
+    }
+
     // ── The end of the process ──────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The writers of the process that are open; one whose connector was dropped without a CLOSE is not kept alive.</summary>
@@ -197,6 +213,6 @@ internal sealed class RecordWriter : IDisposable
     internal static void ReleaseAll()
     {
         foreach (var (writer, _) in Live)
-            if (!writer.TrySendWholeRecords()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
+            if (!writer.TrySendAtTheEnd()) LostRecords.ReportUnsent(HostFile.FileOf(writer.BaseStream).Name);
     }
 }

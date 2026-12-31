@@ -257,7 +257,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     /// <summary>Send the whole records in this connector's input-output areas to the operating environment
     /// (<c>FileRegistry.ReleaseWaitingRecords</c>); a refusal leaves them there.</summary>
-    internal void SendWaitingRecords() => _writer?.TrySendWholeRecords();
+    internal void SendWaitingRecords()
+    {
+        using (HoldToSend()) _writer?.TrySendWholeRecords();
+    }
 
     /// <summary>The records counted so far of the physical file a sharing writer appends to: the ones that START
     /// before <see cref="_countedTo"/>, which is always a record boundary (the start of this connector's previous
@@ -423,7 +426,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try
         {
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
-                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
+                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled, holdAtTheEnd: HoldToSendAtTheEnd);
         }
         catch
         {
@@ -840,7 +843,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// establishes an organization afresh (§2023:14.9.27.4 GR18). The meta-page read is the same bounded auxiliary open
     /// <c>KeyedConnector.FixedAttributeConflict</c> takes, paid only by the two writing modes.</para></remarks>
     protected override bool FixedAttributeConflict() =>
-        (Area.IsVarying && !_lineSequential && !RecordFraming.StreamFramingParses(HostPath))
+        (Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(HostPath)))
         || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath))
         || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord());
 
@@ -1090,6 +1093,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         try
         {
+            using var hold = HoldToSend();
             // An unterminated line (an AFTER write's record) is ended here; a line some travel already ended
             // gets nothing.
             if (_device != DeviceLine.Fresh)
@@ -1966,21 +1970,31 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     /// <summary>Whether an OPEN EXTEND finds the file ending inside a record: a fixed-length file that is no whole number of records, whose
     /// attributes then conflict with the description ('39'; DOC-A.1-129), or a RECORD VARYING file that ends in a torn frame ('30'). The records it adds are the successors of the last record (§2023:14.9.51.4 GR18);
-    /// after a fraction every one of them would be read shifted, or not at all. Beside a writer of another run unit an append in
-    /// progress is waited for, as <see cref="NextFrame"/> waits.</summary>
+    /// after a fraction every one of them would be read shifted, or not at all. An append in progress is not such a fraction (<see cref="IsSoBetweenWrites"/>); one of a
+    /// program that takes no lock for it is waited for, as <see cref="NextFrame"/> waits.</summary>
     private bool EndsInsideARecord()
     {
         for (int wait = 1; ; wait *= 2)
         {
-            bool fraction = Area.IsVarying && !_lineSequential
+            bool fraction = IsSoBetweenWrites(() => Area.IsVarying && !_lineSequential
                 ? RecordFraming.EndsInsideAFrame(HostPath, NationalCodeSet?.MediumLength(Area.VaryMax) ?? Area.VaryMax)
-                : LayoutDisagrees(out _);
+                : LayoutDisagrees(out _));
             if (!fraction) return false;
             if (!AnotherRunUnitMayWrite || wait > LongestTornFrameWait) break;
             Thread.Sleep(wait);
         }
         NoticeIfLayoutDisagrees();
         return true;
+    }
+
+    /// <summary>Whether <paramref name="damaged"/> is so of the file itself and not of a write that another connector is in the middle of (§2023:14.9.51.4 GR19 lets it add records beside this
+    /// one). Asked with no lock first, so that an OPEN of a sound file pays nothing.</summary>
+    private bool IsSoBetweenWrites(Func<bool> damaged)
+    {
+        if (!damaged()) return false;
+        if (!HostFile.AdmitsAnotherWriter(HostShare)) return true;
+        using var file = Medium.OpenAuxiliary(HostPath, FileMode.Open, FileAccess.Read);
+        return Host.SharedAppendStream.BetweenWrites(file, damaged);
     }
 
     string RecordCodec.IConnector.FromMedium(string mediumImage) => FromMedium(mediumImage);

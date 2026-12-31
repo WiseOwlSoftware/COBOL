@@ -105,6 +105,41 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
 
     // ── A directory this process may not write ──────────────────────────────────────────────────────────────────────
 
+    /// <summary>An OPEN EXTEND that finds the file ending inside a record because another connector is in the middle of its write waits for the end of that write: the record is whole then, and
+    /// the OPEN is successful (§2023:14.9.51.4 GR19). A file that still ends inside a record is not what the description says ('39', §2023:9.1.13.6 GR7).</summary>
+    [Theory]
+    [InlineData(85, "2", "00")]
+    [InlineData(2023, "2", "00")]
+    [InlineData(85, "", "39")]
+    public void An_open_does_not_take_a_write_in_progress_for_a_file_that_ends_inside_a_record(int edition, string rest, string expected) => OnAFile("C1C", f =>
+    {
+        if (!OperatingSystem.IsWindows() && !OfdRegionLocks.Available) return;   // a host with no byte locks waits for the write by the clock
+        Task? writer = null;
+        var medium = new FaultHostMedium
+        {
+            OnAuxiliary = () =>
+            {
+                if (writer is not null) return;
+                var file = HostFile.OpenAuxiliary(f, FileMode.Open, FileAccess.ReadWrite);
+                Assert.Equal(RegionLockResult.Ok, HandleRegionLocks.Host.Open(file.SafeFileHandle, f, writable: true).Hold(HostRegionLocks.AppendByte, exclusive: true, wait: false));
+                writer = Task.Factory.StartNew(() =>
+                {
+                    Thread.Sleep(50);   // time for an OPEN that does not wait to look at the file as it is
+                    file.Seek(0, SeekOrigin.End);
+                    file.Write(Encoding.Latin1.GetBytes(rest));
+                    file.Dispose();     // the byte goes with the handle
+                }, TaskCreationOptions.LongRunning);
+            },
+        };
+        var u = new Unit(f, covered: false, medium, sharing: edition == 85 ? null : FileSharing.AllOther, edition: edition);
+        Assert.Equal(expected, u.Open(FileOpenMode.Extend));
+        Assert.NotNull(writer);
+        if (expected != "00") return;
+        Ok(u.Write("X1"));
+        Ok(u.Close());
+        Assert.Equal("C1C2X1", File.ReadAllText(f, Encoding.Latin1));
+    });
+
     /// <summary>In a directory where this process may make no name, the entry mutex cannot be held and the statements go on without it. The first hold makes sure of the denial;
     /// from then on a hold asks the host for the lock file once and never waits. The first statement after the denial is lifted holds the mutex again, with the connector
     /// open all the time.</summary>
@@ -156,7 +191,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
             }
         }, "rbt-denied-");
 
-    private static IDisposable ThatRefusesNewNames(string dir)
+    internal static IDisposable ThatRefusesNewNames(string dir)
     {
         if (OperatingSystem.IsWindows()) return new DeniedByAccessList(dir);
         var mode = File.GetUnixFileMode(dir);
