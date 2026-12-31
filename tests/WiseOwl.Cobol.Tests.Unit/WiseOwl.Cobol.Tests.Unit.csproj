@@ -8,6 +8,8 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- The assembly is also a program: Store/Proof/ProofProgram.cs, the long runs and the killed processes of the keyed store's proof. -->
+    <GenerateProgramFile>false</GenerateProgramFile>
   </PropertyGroup>
 
   <ItemGroup>
