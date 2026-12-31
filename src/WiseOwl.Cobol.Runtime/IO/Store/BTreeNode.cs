@@ -80,6 +80,22 @@ internal sealed class BTreeNode
     /// however many others go on beside it (an alternate key WITH DUPLICATES has one for every value) and however long ago its leaf was in memory.</summary>
     public int RunGoesTo { get; private set; }
 
+    private bool _held;
+
+    /// <summary>Somebody keeps the node beyond the operation that read it: its array is not used for another page (<see cref="PageCache"/>).</summary>
+    public void Hold() => _held = true;
+
+    /// <summary>Whether the node's page left the cache and its array was given to another page: nothing can be read in it.</summary>
+    public bool IsGone => _page is null;
+
+    /// <summary>Part from the array the page is on; false for a node that is held, or has changed and is on no page.</summary>
+    public bool TryLetGo()
+    {
+        if (_held || Dirty) return false;
+        _page = null!;
+        return true;
+    }
+
     /// <summary>Whether an edit made or copied this node since the last checkpoint: it has no page, and edits change it in place.</summary>
     public bool Dirty => Page.IsNone;
 
@@ -159,12 +175,13 @@ internal sealed class BTreeNode
 
     // ── Changes, each to a node the edit owns ───────────────────────────────────────────────────────────────────
 
-    /// <summary>A copy the edit may change.</summary>
-    public BTreeNode Clone()
+    /// <summary>A copy the edit may change, in <paramref name="page"/>.</summary>
+    public BTreeNode Clone(byte[] page)
     {
+        _page.CopyTo(page, 0);
         var starts = new int[Count + 3];   // room for the entry the copy is made for, and for a split of the child below it
         Array.Copy(_starts, starts, Count + 1);
-        return new BTreeNode(IsLeaf, _page.AsSpan().ToArray(), starts, Count)
+        return new BTreeNode(IsLeaf, page, starts, Count)
         {
             Marks = Marks, RunGoesTo = RunGoesTo, _nodes = (BTreeNode?[]?)_nodes?.Clone(), _pending = (byte[]?[]?)_pending?.Clone(),
         };

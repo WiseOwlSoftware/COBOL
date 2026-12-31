@@ -222,9 +222,22 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
         }
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
         var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
-        if (check == PageCheck.Whole) _cache.Put(pointer.Page, page[..PageHeader.PageSize].ToArray());
+        if (check == PageCheck.Whole) KeepCopy(pointer.Page, page[..PageHeader.PageSize]);
         return check;
     }
+
+    private void KeepCopy(uint number, ReadOnlySpan<byte> page)
+    {
+        byte[] copy = _cache.TakeArray();
+        page.CopyTo(copy);
+        _cache.Put(number, copy);
+    }
+
+    /// <inheritdoc cref="PageCache.TakeArray"/>
+    public byte[] TakeArray() => _cache.TakeArray();
+
+    /// <inheritdoc cref="PageCache.Recycle"/>
+    public void Recycle() => _cache.Recycle();
 
     /// <summary>What <see cref="Read"/> answers for a page read once, around the cache.</summary>
     public PageCheck ReadAround(PagePointer pointer, Span<byte> page) =>
@@ -244,7 +257,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
             return PageCheck.Whole;
         }
         node = null;
-        var page = new byte[PageHeader.PageSize];
+        byte[] page = _cache.TakeArray();
         if (!TryReadRaw(pointer.Page, page)) return PageCheck.Unreadable;
         var check = PageHeader.Check(page, pointer.Page, pointer.Generation);
         if (check != PageCheck.Whole) return check;

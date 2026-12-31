@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
 
@@ -16,7 +17,7 @@ public static class ProofProgram
         if (args is not ["proof", var command, .. var rest])
         {
             Console.Error.WriteLine("usage: proof compare <kind|all> <first seed> <seeds> [steps] [synced] [strict]\n       proof faults <kind|all> <first seed> <seeds> [steps] [trace]\n"
-                + "       proof kill <kind|all> <first seed> <seeds> [rounds] [writers] [trace]");
+                + "       proof kill <kind|all> <first seed> <seeds> [rounds] [writers] [trace]\n       proof cost [records]...");
             return 64;
         }
         return command switch
@@ -24,6 +25,7 @@ public static class ProofProgram
             "compare" => Compare(rest),
             "faults" => Faults(rest),
             "kill" => Kill(rest),
+            "cost" => Costs(rest),
             KillProof.ChildCommand => KillProof.Child(rest),
             _ => 64,
         };
@@ -67,6 +69,21 @@ public static class ProofProgram
         Console.WriteLine($"{seeds * kinds.Length} scenarios of {rounds} rounds and {writers} writer(s), {kills} kills and {again} more in the recovery after one, "
             + $"{statements} statements acknowledged by the killed, {inFlight} there without an acknowledgement, {wrong} scenarios wrong");
         return wrong == 0 ? 0 : 1;
+    }
+
+    /// <summary>What the phases of a file's life ask of the medium, for files of the given numbers of records.</summary>
+    private static int Costs(string[] args)
+    {
+        foreach (string records in args)
+            foreach (var (mapped, sharing, commits) in ((bool, FileSharing, bool)[])[(true, FileSharing.NoOther, false), (true, FileSharing.AllOther, false), (false, FileSharing.AllOther, false), (true, FileSharing.AllOther, true)])
+            {
+                var (phases, pages) = CostProof.Measure(Number(records), mapped, sharing, commits: commits);
+                Console.WriteLine($"{records} records, {(mapped ? "mapped" : "written")} log, sharing with {sharing}{(commits ? ", COMMIT after 100 changes" : "")}: {pages} pages\n"
+                    + $"  {"",-18}{"page reads",11}{"page writes",12}{"metas",7}{"log reads",10}{"log writes",11}{"stores",9}{"growths",8}{"syncs",7}{"decodes",9}{"searches",10}");
+                foreach (var (name, c) in phases)
+                    Console.WriteLine($"  {name,-18}{c.PageReads,11}{c.PageWrites,12}{c.Metas,7}{c.LogReads,10}{c.LogWrites,11}{c.Stores,9}{c.Growths,8}{c.Syncs,7}{c.Decodes,9}{c.Searches,10}");
+            }
+        return 0;
     }
 
     private static int Number(string text) => int.Parse(text, CultureInfo.InvariantCulture);

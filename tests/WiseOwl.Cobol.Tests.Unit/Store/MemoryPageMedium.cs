@@ -425,6 +425,9 @@ internal sealed class MemoryPageMedium
 
         private (TaskCompletionSource Source, long UpTo, long Length)? _held;
 
+        /// <summary>Whether a sync that was begun waits for its answer.</summary>
+        public bool IsHoldingSync => _held is not null;
+
         /// <inheritdoc/>
         public Task BeginSync()
         {

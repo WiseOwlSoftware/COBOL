@@ -88,7 +88,7 @@ internal sealed class StatementLog
     private uint _lead;
     private bool _firstOfLife = true;
 
-    /// <summary>The view of the segment written now, whether one was asked for, and the views of segments before it that the next sync has to flush.</summary>
+    /// <summary>The view of the segment written now, and whether one was asked for.</summary>
     private ILogView? _view;
     private bool _viewAsked;
 
@@ -98,9 +98,9 @@ internal sealed class StatementLog
     private int _asked;
     private const int AsksWithoutView = 4;
 
-    /// <summary>The segment this store made last: nobody has a copy of it.</summary>
-    private LogSegment _made;
-    private readonly List<ILogView> _behind = [];
+    /// <summary>The views made to write through, by segment; null where the segment is written with calls. The log comes back to its segments, and a host that is writing a file to its disk lets nobody
+    /// make a view of it meanwhile: each is made once and stays until its segment leaves the table.</summary>
+    private readonly Dictionary<LogSegment, ILogView?> _views = [];
 
     /// <summary>The bytes last read ahead of the position: <see cref="_ahead"/> from <see cref="_aheadFrom"/> in the segment of the position.</summary>
     private byte[] _ahead = new byte[PageHeader.PageSize];
@@ -141,8 +141,21 @@ internal sealed class StatementLog
     /// <summary>The spare ones of <paramref name="dropped"/> are not written any more: a meta that is on its way hands their pages to somebody else.</summary>
     public void LetGo(List<LogSegment> dropped)
     {
+        if (dropped.Count == 0) return;
         for (int i = _segments.Count - 1; i >= Held; i--)
             if (dropped.Contains(_segments[i])) _segments.RemoveAt(i);
+        ForgetViews();
+    }
+
+    /// <summary>Give back the views of the segments the table does not have any more: no meta needs what they hold.</summary>
+    private void ForgetViews()
+    {
+        foreach (var (segment, view) in _views)
+            if (!_segments.Contains(segment))
+            {
+                view?.Dispose();
+                _views.Remove(segment);
+            }
     }
 
     /// <summary>The meta that says <paramref name="state"/> (<see cref="StateFrom"/>) was written, <paramref name="bytes"/> bytes after the last one, and what follows them is the log from now on. The
@@ -174,14 +187,14 @@ internal sealed class StatementLog
     /// <summary>Be at <paramref name="at"/>, the place a meta names, with its table of segments. Views are kept when they are of the same segment.</summary>
     public void Start(IReadOnlyList<LogSegment> segments, int held, LogPosition at, uint lead)
     {
-        var before = IsNowhere ? default : _segments[_at.Segment];
         _segments.Clear();
         _segments.AddRange(segments);
         Held = held;
         (_at, _lead) = (at, lead);
         BytesSinceStart = 0;
         ForgetAhead();
-        if (IsNowhere || _segments[at.Segment] != before) LetGoOfView();
+        ForgetViews();
+        LookAtSegment();
     }
 
     /// <summary>The value the header of the segment written now has: what led to it.</summary>
@@ -344,7 +357,7 @@ internal sealed class StatementLog
         _segments.Insert(Held++, segment);
         (_at, _lead) = (new LogPosition(Held - 1, SegmentHeaderBytes, next, checksum), checksum);
         ForgetAhead();
-        LetGoOfView();
+        LookAtSegment();
     }
 
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -376,9 +389,20 @@ internal sealed class StatementLog
         WriteSegmentHeader(head, checksum);
         if (!_io.TryWriteAt(next.Offset, head) || !Put(record, checksum)) return LogRoom.Refused;
         GoTo(next, _at.Next, checksum);
-        if (spare < 0) _made = next;
         ChooseForm();
         return LogRoom.Ready;
+    }
+
+    /// <summary>Have the segment the log goes on in ready before the host begins to write the file to its disk: it holds up whoever makes the file longer or maps it until it is done. A refusal is no
+    /// error of anybody: the statement that needs the segment asks for it again.</summary>
+    public void MakeNextReady()
+    {
+        if (Held == _segments.Count)
+        {
+            if (_segments.Count >= MaxSegments - 2 || !TryMake(needed: 0, out var made)) return;
+            _segments.Add(made);
+        }
+        else if (!_views.ContainsKey(_segments[Held])) _views[_segments[Held]] = _io.Map(_segments[Held].Offset, _segments[Held].Bytes, storedFrom: 0);
     }
 
     /// <summary>Decide the form the records of the current segment are written in, at the first of them. A segment another store made can share its blocks with a copy of
@@ -387,11 +411,12 @@ internal sealed class StatementLog
     {
         if (_viewAsked) return;
         var segment = _segments[_at.Segment];
-        (_view, _viewAsked) = (_io.Map(segment.Offset, segment.Bytes, storedFrom: segment == _made ? segment.Bytes : _at.Offset), true);
+        _view = _views[segment] = _io.Map(segment.Offset, segment.Bytes, storedFrom: _at.Offset);
+        _viewAsked = true;
         if (_view is not null) StopLooking();
     }
 
-    /// <summary>A new segment at the real end of the file, as large as all there are together: a log of n bytes has made log n segments.</summary>
+    /// <summary>A new segment at the real end of the file, as large as all there are together: a log of n bytes has made log n segments. Nobody has a copy of it, so its view is made at once.</summary>
     private bool TryMake(long needed, out LogSegment segment)
     {
         segment = default;
@@ -404,6 +429,7 @@ internal sealed class StatementLog
         if ((ulong)(first + pages) > PagedFile.FormatPages) return _io.Refuse(StoreStatus.Boundary);
         if (!_io.TryAllocate((first + pages) * PageHeader.PageSize)) return false;
         segment = new LogSegment((uint)first, (uint)pages);
+        _views[segment] = _io.Map(segment.Offset, segment.Bytes, storedFrom: segment.Bytes);
         return true;
     }
 
@@ -472,13 +498,7 @@ internal sealed class StatementLog
     /// <summary>Make every record durable, and every page handed over: one wait for the medium. False when it refused.</summary>
     public bool Sync()
     {
-        _view?.Flush();
-        foreach (var view in _behind)
-        {
-            view.Flush();
-            view.Dispose();
-        }
-        _behind.Clear();
+        foreach (var view in _views.Values) view?.Flush();
         if (!_io.TrySync()) return false;
         HasUnsynced = false;
         return true;
@@ -488,9 +508,8 @@ internal sealed class StatementLog
     /// with the operating environment.</summary>
     public void ReleaseViews()
     {
-        _view?.Dispose();
-        foreach (var view in _behind) view.Dispose();
-        _behind.Clear();
+        foreach (var view in _views.Values) view?.Dispose();
+        _views.Clear();
         (_view, _viewAsked) = (null, false);
         StopLooking();
     }
@@ -501,10 +520,11 @@ internal sealed class StatementLog
         (_look, _asked) = (null, 0);
     }
 
-    private void LetGoOfView()
+    /// <summary>The position is in a segment it was not in: go on with that one's view, when there is one.</summary>
+    private void LookAtSegment()
     {
-        if (_view is { } view) _behind.Add(view);
-        (_view, _viewAsked) = (null, false);
         StopLooking();
+        _view = null;
+        _viewAsked = !IsNowhere && _views.TryGetValue(_segments[_at.Segment], out _view);
     }
 }
