@@ -314,7 +314,7 @@ internal sealed class RelativeConnector : KeyedConnector
     /// status for the write file connector is set to '34'"</i>. The implementor's number (Annex A.1 item 107,
     /// docs/conformance <c>DOC-A.1-107</c>): 2 147 483 647, the §2023:12.4.5.13 key item's domain, a determination the
     /// engine (whose record numbers have 64 bits) does not require. A key above it is not a relative record
-    /// number this implementation permits at all; a key below it is one leaf entry however sparse the file.</summary>
+    /// number this implementation permits at all; a key below it costs one extent of slots at most, however sparse the file.</summary>
     public const long HighestRelativeRecordNumber = int.MaxValue;
 
     /// <summary>WRITE (§2023:14.9.51.4 GR29): sequential access releases consecutive RRNs (OUTPUT from 1, EXTEND from

@@ -74,7 +74,7 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     }
 
     /// <summary>The bytes of a slot as the medium has them. A slot is written only by a checkpoint, and until every run unit has met the end of that one it is in the table of changed slots: so an extent
-    /// that was read stays right until <see cref="Settle"/> or <see cref="Clear"/>.</summary>
+    /// that was read stays right until <see cref="Settle"/>.</summary>
     private bool TryFetch(uint first, int slot, out ReadOnlySpan<byte> bytes)
     {
         if (_extent is not null && _extentAt == first)
@@ -293,15 +293,8 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
 
     // ── What the store asks (ISlots) ────────────────────────────────────────────────────────────────────────────
 
-    /// <inheritdoc/>
+    /// <summary>How many slots wait for a checkpoint.</summary>
     public int Changed => _changed.Count;
-
-    /// <inheritdoc/>
-    public void Clear()
-    {
-        _changed.Clear();
-        (_extent, _entryOf) = (null, -1);
-    }
 
     /// <inheritdoc/>
     public void Apply(ulong sequence, ReadOnlySpan<byte> key, bool delete, ReadOnlySpan<byte> value)

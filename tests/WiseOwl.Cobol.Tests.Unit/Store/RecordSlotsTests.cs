@@ -193,6 +193,9 @@ public sealed class RecordSlotsTests
         Assert.Equal([1, 90_000_000, int.MaxValue], All(reader).Keys);
     }
 
+    /// <summary>How many slots wait for a checkpoint.</summary>
+    private static int Waiting(PagedFile store) => ((RecordSlots)store.Slots!).Changed;
+
     /// <summary>A statement makes one record of the log and touches no slot; a checkpoint writes the slots, neighbours together.</summary>
     [Fact]
     public void A_statement_writes_the_log_and_a_checkpoint_the_slots()
@@ -202,12 +205,12 @@ public sealed class RecordSlotsTests
         var store = Created(handle);
         for (int n = 1; n <= 600; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [1, 2, 3])));
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());   // it proves the log; the slots are the next one's
-        Assert.Equal(600, store.Slots!.Changed);
+        Assert.Equal(600, Waiting(store));
         int before = handle.LogWritesPerformed;
         for (int n = 1; n <= 10; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [4])));
         Assert.Equal(10, handle.LogWritesPerformed - before);
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
-        Assert.Equal(10, store.Slots.Changed);                  // proven when that checkpoint began: all but the ten
+        Assert.Equal(10, Waiting(store));                  // proven when that checkpoint began: all but the ten
         Assert.InRange(handle.LogWritesPerformed - before, 12, 16);
         Assert.Equal([4], Get(store, 10)!);
         Assert.Equal([1, 2, 3], Get(store, 11)!);
@@ -223,10 +226,10 @@ public sealed class RecordSlotsTests
         for (int n = 1; n <= 40; n++) Assert.Equal(StoreStatus.Ok, Change(store, (n, [(byte)n, 7, 7, 7])));
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
         Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
-        Assert.Equal(0, store.Slots!.Changed);
+        Assert.Equal(0, Waiting(store));
         var kind = Kind().Slots!.Value;
         uint first = 0;
-        store.Slots.Reach(run => first = run.First);
+        store.Slots!.Reach(run => first = run.First);
         var contents = medium.Contents();
         foreach (int at in (int[])[0, 9, 12, 13, 17, 20, 23])
         {

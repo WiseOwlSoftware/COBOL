@@ -6,20 +6,15 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>What a store keeps beside its trees: records in slots that are written in place (<see cref="SlotLayout"/>).
 /// <para><b>A slot is written only by a checkpoint, and only from a record of the log that a meta has proven to be on the medium; the log keeps that record until a later meta proves the slot.</b> So a
-/// power failure never leaves a slot ahead of the log, and one it tore is written again before anybody reads it.</para></summary>
+/// power failure never leaves a slot ahead of the log, and one it tore is written again before anybody reads it.</para>
+/// <para>Made new each time the store starts from a meta.</para></summary>
 internal interface ISlots
 {
-    /// <summary>The store starts from a meta: what is in memory goes.</summary>
-    void Clear();
-
     /// <summary>Take the edit of slot <paramref name="key"/> that the statement <paramref name="sequence"/> made, from the statement itself or from a recovery. The bytes are copied.</summary>
     void Apply(ulong sequence, ReadOnlySpan<byte> key, bool delete, ReadOnlySpan<byte> value);
 
     /// <summary>An edit of the tree of the extents is about to be applied: say to the store which pages it takes or gives up.</summary>
     void BeforeExtentEdit(in StatementEdits.Reader edit);
-
-    /// <summary>How many slots wait for a checkpoint.</summary>
-    int Changed { get; }
 
     /// <summary>A checkpoint begins: what the slots whose newest statement is before <paramref name="before"/> are to hold, and where. Throws <see cref="TornPage"/> when the medium will not say
     /// where.</summary>

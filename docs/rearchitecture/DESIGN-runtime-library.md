@@ -942,7 +942,7 @@ file holds after any later crash.)
 
 1. **ONE paged file, no sidecar, one engine.** The data file IS the store (owner decision: "No sidecar of any
    type"). It is a sequence of 4 KiB pages; pages 0, 1 and 2 are the three META pages (two COMMITTED slots and the WORK slot,
-   2.2.1.6); every other page is a B+ tree page, an overflow page or a free page. RELATIVE and INDEXED are the same engine with
+   2.2.1.6); every other page is a B+ tree page, an overflow page, a page of an extent of slots (2.2.1.20) or a free page. RELATIVE and INDEXED are the same engine with
    different KEY ORDERS and a different number of trees; every sharing mode runs the same statement path. There is no small-file
    path and no in-memory path. A file in any other layout, a store of an earlier format included, is `StoreFormat.Foreign`
    and its OPEN answers '39' (the meta pages carry the magic at offset 32 with version 6; `MetaPage.Describes`).
@@ -953,7 +953,8 @@ file holds after any later crash.)
    every page computation static, and a record larger than a page's payload goes to overflow pages (2.2.1.4), so no record
    size needs a bigger page. Page numbers are 32-bit, so the format addresses 2^32 × 4 KiB = 16 TiB (2.2.1.9).
 3. **Records live in B+ trees.** INDEXED: one PRIME tree (prime key → the record's frame) and one ALTERNATE tree per alternate
-   key ((alternate key, release ordinal) → prime key). RELATIVE: one tree (relative record number → the record's frame).
+   key ((alternate key, release ordinal) → prime key). RELATIVE: records in fixed slots at calculated places, and one tree that says where the slots of a range of numbers lie and which of them
+   hold a record (2.2.1.20).
    The leaf entry's value is the ONE frame shape `RecordFraming.EncodeFrameHead`/`ReadFrame` already define (length word,
    extent table, an indexed record's ordinal vector, payload), so the frame codec is the one codec. The FREE tree, the
    LEDGER tree, the TRANSACTIONS tree and every UNDO tree (2.2.1.10) are the same engine.
@@ -1037,7 +1038,7 @@ META (page 0 and page 1 = the two COMMITTED slots, written alternately; page 2 =
   60   8  release mint  an indexed store's next release ordinal; 0 relative
   68   8  page count    pages in the file (the allocation frontier)
   76   8  transaction mint   the next transaction id (2.2.1.10)
-  84  12  root[0]       POINTER to the prime tree (indexed) or the record-number tree (relative)
+  84  12  root[0]       POINTER to the prime tree (indexed) or the table of extents (relative)
   96  12  free root     POINTER to the FREE tree (page number → nothing), the same B+ tree engine
  108  12  ledger root   POINTER to the LEDGER tree (2.2.1.6): page number → (generation of last write, state)
  120  12  transactions root  POINTER to the TRANSACTIONS tree (2.2.1.10): transaction id → POINTER to its UNDO tree
@@ -1171,10 +1172,9 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
   carries the entry's ordinal under that key: the opt-out of DOC-A.1-129 (`WISEOWL_COBOL_KEYCHECK=OFF`) lets a description with a
   different key table drive the file's trees by key number, a tree it does not declare is not maintained by its statements,
   and such a tree's stale entry is passed over by every reader instead of naming a record that does not have it.
-- **A RELATIVE record is one entry.** The record number is the key; the highest one (§2023:14.9.51.4 GR29a, *"one greater than the
-  highest relative record number existing in the physical file"*) is the tree's last key; an empty slot costs nothing, so the
-  sparse case (one record at a key in the billions) is one leaf. START relational operators are seeks;
-  READ NEXT / PREVIOUS are cursor steps.
+- **A RELATIVE record is in a slot** (2.2.1.20). The highest record number (§2023:14.9.51.4 GR29a, *"one greater than the
+  highest relative record number existing in the physical file"*) is the last bit of the last entry of the table of extents; START,
+  READ NEXT and READ PREVIOUS are a seek there and the next bit.
 - **A record larger than a leaf can hold inline goes to overflow pages**: a leaf entry keeps a value inline when the value is at
   most 1 016 bytes (a quarter of the body, Berkeley DB's `page_size / (minkeys × 2)` with two keys per page) AND the whole entry
   (6 + key + value bytes) is at most half a body, 2 032 bytes, and otherwise an overflow reference of 16 bytes; the frame is read
@@ -1657,7 +1657,7 @@ reservation refuses it (measured: `PagedFileBoundaryTests`' close cases, a CLOSE
 that fits at every headroom and a CLOSE after statements spent every FREE page; no headroom made a CLOSE answer '30').
 A CLOSE whose page write the host refuses answers '30' (`KeyedClosePermanentErrorWitnessTests`).
 `RelativeConnector.HighestRelativeRecordNumber` is not the format's limit: the
-tree would hold 2^63 keys, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
+table of extents would hold numbers of 63 bits, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
 format. The meta page's kind and key descriptors are the file's §2023:9.1.6 fixed
 file attributes (*"A physical file has several attributes that apply to the file at the time it is created and cannot be changed
 throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`,
@@ -2289,7 +2289,7 @@ for a thousand open holdings), read only when page 2's holdings root is not empt
 | READ by key / by RRN | ≤ d + overflow pages of the record (+ the coherent entry when the mutex is held; + h for the holdings lookup of a READ not IGNORING LOCK, when holdings exist); by an alternate key, its tree's d + 1 when the prefix seek of its (key value, release ordinal) composite lands past a leaf's last entry (a value that begins the next leaf: 13 to 17 in 1 000 measured) + the prime tree's d | 0 | 0 |
 | READ NEXT / PREVIOUS | ≤ 1 (+ d when the cursor crosses a leaf; + d for an alternate key's prime lookup; + h as above) | 0 | 0 |
 | WRITE / REWRITE / DELETE (indexed, k alternate keys) | ≤ (k + 1) × d + h × (1 + the unique values inserted), when holdings exist | ≤ (k + 1) × d + s + ℓ + 2 (free batch) + 1 (meta) + 1 (the claim, under the mutex only); under commit control + u × (1 + the unique values freed, one path copy per leaf the UNDO entries land on) + h × (the same count, the holdings' path copies) + the before-image's overflow pages | 0 |
-| WRITE / REWRITE / DELETE (relative) | ≤ d + h when holdings exist | ≤ d + s + ℓ + 3 (+ 1 claim under the mutex); under commit control + u + h + overflow (a relative record has no unique alternate key, so one UNDO and one HOLDINGS entry) | 0 |
+| WRITE / REWRITE / DELETE (relative; 2.2.1.20) | the table of extents is in memory (+ the slot under commit control) | one record of the log; a checkpoint writes each changed slot once | 0 |
 | an unsuccessful statement: '22', '23', '51' (and each attempt of its RETRY), a replayed permanent error (§2023:9.1.13.1) | ≤ the paths it searched (+ the coherent entry); a replayed permanent error reads NOTHING — not the coherent entry's page 2, and it takes no store mutex: the statement *"does not touch the physical file"* (docs/CONFORMANCE.md DOC-A.1-105, §2023:9.1.13.1), so `KeyedConnector.BeginStatement` is inert while the condition is in effect and no lock question is asked before the verb replays it, the condition outranking a '51' | 0 | 0 |
 | a promotion (CLOSE or checkpoint; COMMIT; normal termination; the fence at OPEN) | 2 (both committed slots) + ≤ 2 (the ledger) + 3 (the free tree's path) | 1 (the claim with PROMOTING) + 1 (a committed slot) + the retirement (≤ 2 ledger + 3 free tree + 1 meta) | 2 (CLOSE: 3) |
 | COMMIT, per file with a transaction (on a store left without a file, first the OPEN row and a writable fence promotion: `AdoptAgainForTransaction`, 2.2.1.10) | ≤ 2 (the TRANSACTIONS tree) + the UNDO tree whole — u + its leaves, one walk, which lists every R and V holding | the promotion, whose retirement also removes the entry and the holdings the walk listed and releases the UNDO tree (+ ≤ 2 + the HOLDINGS pages those entries sit on, one path copy per leaf) | 2 |
@@ -2721,6 +2721,31 @@ writes nothing); a writable reopen promotes above the stamp and retires, so its 
 `Open`'s family check, the core landing and refusing at every page write for a client with no transaction, and the reopen's
 equality at every refusal point, refused before and after the write); `PagedFileCrashMatrixTests`, `TransactionFaultMatrixTests` and
 the keyed stores' tests.
+
+**2.2.1.20 Relative records in slots.** (`Store/SlotLayout.cs`, `ChangedSlots.cs`, `RecordSlots.cs`; the store's side in `PagedFile`.)
+A random statement of a relative file costs what it costs in a flat file, and does not grow with the file: a READ is one read of the
+slot, a change is one record of the log.
+
+- **The slot.** Its size is fixed at the creation from the maximum record size (`SlotLayout.For`): a head of 20 bytes, the frame's
+  length word and the longest record, rounded up to a multiple of 8, and 64 KiB at most. The head has the record number, the length of
+  what is stored, what the slot holds, how it is stored, and a CRC-32C over all of it that begins from the store's id: a torn slot,
+  another record's and another store's are '30', never a record.
+- **The extent.** The slots of neighbouring numbers, 64 KiB or fewer, on whole pages anywhere in the file. The prime tree has an entry
+  for each extent with a record in it: its first page and one bit a slot. **Only the bit says that there is a record**: a new extent can
+  have whole slots of old records in it. A gap of any length is one step in the tree.
+- **A frame longer than its slot's room** is the value of the record's number in a tree of its own (`TreeId.LongFrames`), and its slot
+  says `Elsewhere`. So no WRITE is refused for the table of a record's variable components: nothing says at the OPEN how many there can
+  be, for the file's attributes have the record's size alone, and another program, or a WRITE FILE, can have more of them.
+- **When a slot is written.** A statement puts the slot's bytes, the bit and the long frame into ONE record of the log, and changes the
+  table of changed slots and the trees in memory. A slot is written by a checkpoint, before its one sync, and only from a record that the
+  meta the checkpoint stands on has proven. So a slot that a power failure tears always has its record in a log that is durable. A meta
+  therefore has two places in the log: `SlotState.From`, from where a recovery takes the edits of slots alone, and `LogState.Start`, from
+  where it takes all. An OPEN after a CLOSE reads what is between them: at most what makes one checkpoint due, 32,768 slots or 8 MiB of
+  log, whatever the size of the file.
+- **An extent that is emptied** is given up like the pages of a tree.
+- **Version 6** (`FormatSixRecords`). The first OPEN that may write walks the old tree in order and writes each extent once, whole, on
+  pages the old state does not need; the new meta is written when all of it is durable. An OPEN INPUT reads the old tree as it is, for
+  relative files as for indexed ones, so a file on a medium that cannot be written stays readable.
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 

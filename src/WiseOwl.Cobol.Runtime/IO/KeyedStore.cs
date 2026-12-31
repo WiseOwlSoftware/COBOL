@@ -21,7 +21,7 @@ internal enum OwnerLiveness
 /// <summary>The run unit's handle on one physical file's keyed store engine:
 /// one store (<see cref="PagedFile"/>) opened through the
 /// handles of the run unit's connectors on the file (<see cref="RunUnitPageMedium"/>), and its trees, which the
-/// organization's view names (<see cref="RelativeStore"/>: one tree keyed by the relative record number;
+/// organization's view names (<see cref="RelativeStore"/>: the records in slots, and the tree that says where the slots are;
 /// <see cref="IndexedStore"/>: the prime tree and one tree per alternate key). Every connector of the run unit over the path
 /// attaches to it (<see cref="StoreTable"/>), so a sibling's change is visible at once. A statement decides what it does on the trees as they stand and then hands the store all its edits together
 /// (<see cref="Complete"/>), however many trees they are of.
