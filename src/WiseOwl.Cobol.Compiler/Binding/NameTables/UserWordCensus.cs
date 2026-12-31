@@ -80,6 +80,9 @@ internal sealed class UserWordCensus
     public int UnqualifiedDeclarations(string word, UserWordKind kind) =>
         _unqualifiedDeclarations.GetValueOrDefault((NameKeys.Key(word), kind));
 
+    /// <summary>The type <paramref name="word"/> was first recorded as in this source element, or null when nothing in it declares or uses the word.</summary>
+    public UserWordKind? TypeOf(string word) => _firstType.TryGetValue(NameKeys.Key(word), out var kind) ? kind : null;
+
     /// <summary>True when <paramref name="word"/> was first recorded in this source element as
     /// <paramref name="kind"/>.</summary>
     public bool IsDeclaredAs(string word, UserWordKind kind) =>

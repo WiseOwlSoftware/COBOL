@@ -549,7 +549,8 @@ exitStatement
     // syntactically (Formats 3/4).
     // EXIT_PERFORM is the PERFORM that follows an EXIT (ExitPerformRewriter): no statement begins with it, so no decision
     // carries the EXIT of format 1 and an inline PERFORM beside the EXIT PERFORM of format 3.
-    : EXIT ( PROGRAM raisingPhrase? | EXIT_PERFORM CYCLE? | SECTION | PARAGRAPH | methodKeyword raisingPhrase? | FUNCTION raisingPhrase? )?
+    // EXIT PROGRAM RETURNING / GIVING value is a nonstandard extension (§2023:4.2.10; ExtensionIds.ExitProgramReturning), GOBACK's phrase.
+    : EXIT ( PROGRAM ((RETURNING | GIVING) sendingOperand)? raisingPhrase? | EXIT_PERFORM CYCLE? | SECTION | PARAGRAPH | methodKeyword raisingPhrase? | FUNCTION raisingPhrase? )?
     ;
 
 // ==========================================

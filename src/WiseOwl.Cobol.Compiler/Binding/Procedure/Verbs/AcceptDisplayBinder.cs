@@ -401,10 +401,11 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
             edition.Cite($"§2002:{Y2002} SR2", $"§2023:{Y2023} SR2", y2002: $"§2002:{Y2002} SR2", y2014: $"§2014:{Y2014} SR2");
     }
 
-    /// <summary>The device a word of ACCEPT FROM or DISPLAY UPON names of itself, when it is a device-name of this implementation; null for every other word. Asked
-    /// only of a word no SPECIAL-NAMES entry in scope declares.</summary>
-    private static ImplementorName? DeviceNamed(Antlr4.Runtime.ParserRuleContext word) =>
-        ImplementorNames.Lookup(word.GetText()) is { Kind: SystemNameKind.Device } device ? device : null;
+    /// <summary>The device a word of ACCEPT FROM or DISPLAY UPON names of itself, when it is a device-name of this implementation and the program gives the word no meaning
+    /// of its own (<see cref="NameTables.Declarations.GivesMeaning"/>); null for every other word.</summary>
+    private ImplementorName? DeviceNamed(Antlr4.Runtime.ParserRuleContext word) =>
+        ImplementorNames.Lookup(word.GetText()) is { Kind: SystemNameKind.Device } device
+            && !ctx.Data.Symbols.Declared.GivesMeaning(word.GetText(), ctx.ActiveScope, word) ? device : null;
 
     /// <summary>The one screen for an ACCEPT FROM / DISPLAY UPON mnemonic-name (§2023:14.9.1.3 SR2 / §2023:14.9.11.3 SR2,
     /// the mnemonic "shall be associated with" a device capable of the transfer): the mnemonic shall be declared in
@@ -423,7 +424,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         string syntaxRules = specialNames + edition.Choose(".2", ".3", y2002: ".2", y2014: ".2");
         if (!ctx.Mnemonics.TryUse(at, out var row) && DeviceNamed(at) is { } device)
         {
-            // The vendors' form, which writes the device-name itself. A mnemonic-name of the program's own was found above and wins.
+            // The vendors' form, which writes the device-name itself. Any declaration of the word by the program wins.
             ctx.Edition.Extension(ExtensionIds.DeviceNameWithoutSpecialNames, $"{verb} {device.Name}");
             row = device;
         }

@@ -84,6 +84,8 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
         new(CobolParserCore.RULE_acceptSource, CobolLexer.ENVIRONMENT, null),
         new(CobolParserCore.RULE_gobackStatement, CobolLexer.RETURNING, null),
         new(CobolParserCore.RULE_gobackStatement, CobolLexer.GIVING, null),
+        new(CobolParserCore.RULE_exitStatement, CobolLexer.RETURNING, null),
+        new(CobolParserCore.RULE_exitStatement, CobolLexer.GIVING, null),
     ];
 
     /// <summary>The classes of literal among them. A position that takes every other literal takes "a literal" in the terms of an edition without them.</summary>

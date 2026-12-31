@@ -338,7 +338,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // ── Interprogram: CALL / CANCEL / EXIT PROGRAM / GOBACK ──────────────────────────────────────────────────
     public Lowered Visit(BoundCallProgram n) => _call.EmitCall(n);
     public Lowered Visit(BoundCancel n) => Lowered.Through(_call.EmitCancel(n));
-    public Lowered Visit(BoundExitProgram n) => Lowered.Through(TerminationNodes.ExitProgram(_ctx, _dispatchState, _u.EcState, _u.Raises, _debug, n));
+    public Lowered Visit(BoundExitProgram n)
+    {
+        var (before, after) = TerminationNodes.ExitProgram(_ctx, _dispatchState, _u.EcState, _u.Raises, _num, _debug, n);
+        ImmutableArray<EmitStmt> returning = n.ReturningMove is { } move ? _move.Emit(move) : [];
+        return Lowered.Through([.. before, .. returning, .. after]);
+    }
 
     /// <summary>GOBACK (ISO §2023:14.9.18): the statements before the RETURNING move into the header RETURNING item (GR2, the activation result), the move, then the RAISING
     /// staging, the main program's status and the return to this program's activation entry (<see cref="TerminationNodes.Goback"/>).</summary>

@@ -101,11 +101,9 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
                 .Select(written => (Written: written, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, method, contained) in targets)
         {
-            // A head several items answer takes the first candidate (a duplicate-name mis-force is
-            // loud-caught at the SET bind's cell check). Inside a METHOD the lookup runs in the
-            // method's own scope (§2023:11.7.4 GR5, a method-local name shadows object data and was never in the
+            // Inside a METHOD the lookup runs in the method's own scope (§2023:11.7.4 GR5, a method-local name shadows object data and was never in the
             // unit-wide maps), exactly as the SET bind will resolve it.
-            DataItem? hit = ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: true);
+            DataItem? hit = ResolveStorageClaimHead(binder, written, method, contained);
             if (hit is null)
                 continue;   // unresolved or ambiguous (the SET bind reports 0869 with the source text), or a container's GLOBAL item (declined, the container claims it; no 0869 follows)
             DataItem root = hit.Root;
@@ -148,7 +146,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
                 name => binder.ClaimScans.DescribesFunctionPointer(containedPrograms[0]) || ActivatesFunction(name, null), IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, invoke, slotsOnly, method, contained) in operands)
         {
-            if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is not { } hit) continue;
+            if (ResolveStorageClaimHead(binder, written, method, contained) is not { } hit) continue;
             // A group whose values ride managed slots crosses only as an AREA: a strongly-typed group
             // with an object-reference or pointer leaf has no character image, so its BY CONTENT record (§2023:14.2.3 GR9) is
             // a detached copy of its area and a CALL's RETURNING delivery (§2023:14.6.5) is a store into its receiver's area.
@@ -171,7 +169,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // clause makes subject. A formal parameter is its argument's storage already.
         var commitItems = (binder.ApplyCommit.Clause?.Items ?? []).Select(i => i.Item)
             .Concat(binder.ClaimScans.ContainedCommitOperands(containedPrograms, globalNames)
-                .Select(written => ResolveStorageClaimHead(binder, written, null, contained: true, firstOfSeveral: false)).OfType<DataItem>());
+                .Select(written => ResolveStorageClaimHead(binder, written, null, contained: true)).OfType<DataItem>());
         foreach (var root in commitItems.Select(i => i.Root).Distinct())
         {
             if (binder.State.Forest.DeclaringDepth(root) != 0 || binder.AlreadyInACell(root)
@@ -191,7 +189,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             .Concat(binder.ClaimScans.ContainedPartReferences(containedPrograms, globalNames).Select(part => (part, Method: (OoMethodSymbol?)null, Contained: true)));
         var partwise = new List<(DataItem Item, PartUse Use)>();
         foreach (var (part, method, contained) in parts)
-            if (ResolveStorageClaimHead(binder, part.Written, method, contained, firstOfSeveral: false) is { } item
+            if (ResolveStorageClaimHead(binder, part.Written, method, contained) is { } item
                 && (!contained || binder.Linkage.GlobalRoots.Contains(item.Root)))
                 partwise.Add((item, part.Use));
         PartwiseAreas.Claim(binder, partwise);
@@ -199,10 +197,9 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
 
     /// <summary>The one resolution of a scanned storage-claim head (an <c>ADDRESS OF</c> head or a BY REFERENCE operand)
     /// in the scope its statement will bind in: the owning METHOD's (§2023:11.7.4 GR5) when
-    /// <paramref name="method"/> is set, else the unit's. Null when it names nothing, or is ambiguous and
-    /// <paramref name="firstOfSeveral"/> is false: the statement's bind reports both (§2023:8.4.2.2.3 SR1), and a storage
-    /// claim never guesses between candidates, except where the SET bind's own permissive reading takes the first
-    /// declared survivor (the ADDRESS OF arm, whose mis-force is loud-caught at that bind's cell check).
+    /// <paramref name="method"/> is set, else the unit's. The item is the one the statement's bind identifies, by the one verdict over the candidates
+    /// (<see cref="ReferenceUniqueness.Referenced{T}"/>): null when the head names nothing or is ambiguous, which the bind reports (§2023:8.4.2.2.3 SR1), and under
+    /// <c>--permissive</c> the first-declared of several. A claim that asked a count of its own would leave the item the bind passes with no cell.
     /// <para>A contained program's head is resolved among this unit's GLOBAL names alone. §2023:13.18.27.4 GR2 lets it
     /// "reference that name without describing it again", and §2023:8.4.6.2.1 admits a local name only in the source element
     /// that declares it, so a container's local record that shares a name with a GLOBAL one is not a candidate: asking
@@ -217,13 +214,11 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// record's cell and backing a second time in this unit's C# type beside the GLOBAL bridge to the container's
     /// (CS0102 on <c>_scell_R2</c> / <c>_redef_R2</c>), so the answer is the head's own
     /// element only: <see cref="ForestSlice.DeclaringDepth"/> 0.</para></summary>
-    private static DataItem? ResolveStorageClaimHead(DataBinder binder, WrittenQualifiedName written, OoMethodSymbol? method, bool contained,
-        bool firstOfSeveral)
+    private static DataItem? ResolveStorageClaimHead(DataBinder binder, WrittenQualifiedName written, OoMethodSymbol? method, bool contained)
     {
         var candidates = binder.Symbols.IdentifyDataName(written, ScopeOf(method), report: false);
         if (contained) candidates = candidates.Where(c => binder.Linkage.GlobalRoots.Contains(c.Root));
-        var hit = candidates.ItemCount == 1 || (firstOfSeveral && candidates.ItemCount > 0) ? candidates.FirstWhere(static _ => true) : null;
-        return hit is not null && binder.State.Forest.DeclaringDepth(hit) == 0 ? hit : null;
+        return binder.Uniqueness.Referenced(candidates) is { } hit && binder.State.Forest.DeclaringDepth(hit) == 0 ? hit : null;
     }
 
     /// <summary>The data-names <paramref name="record"/> declares: its own, its subordinates', its level-66 entries' and those of its CAPACITY phrases.</summary>

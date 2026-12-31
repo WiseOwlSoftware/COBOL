@@ -97,6 +97,9 @@ internal static class ExplicitReferenceRules
                     return operands.IsActivation((ParserRuleContext)owner)
                         ? UserFunctionArgument(list) : "in a subscript";
                 }
+                // LENGTH OF asks the size of the item, which its description gives, and references no content of it (ExtensionIds.LengthOf).
+                case Core.LengthOfPhraseContext:
+                    return null;
                 case Core.FunctionCallContext call:
                     return operands.IntrinsicOf(call) is not null ? IntrinsicArgument(list, edition) : UserFunctionArgument(list);
                 case Core.InlineMethodInvocationContext:

@@ -36,7 +36,7 @@ cobol program.cob --std 85 --flag-extensions
 | `USAGE COMP-3`, `COMPUTATIONAL-3` | accepted extension; the standard form is `PACKED-DECIMAL`. |
 | `USAGE COMP-1`, `COMP-2` | accepted extensions; the standard forms are `FLOAT-SHORT` and `FLOAT-LONG`. |
 | `USAGE COMP`, `COMP-4`, `COMP-5` | `COMP` is the standard abbreviation of `BINARY`; `COMP-4` and `COMP-5` are accepted extensions (standard forms: `BINARY`, and the fixed-width `BINARY-CHAR`, `BINARY-SHORT`, `BINARY-LONG`, `BINARY-DOUBLE`). |
-| `GOBACK RETURNING identifier` | accepted extension (GnuCOBOL, Micro Focus); a literal, as in `GOBACK RETURNING 3`, is refused, so write `GOBACK WITH NORMAL STATUS 3` (COBOL 2023) or move the value to an item first. The statement returns the value to a caller through the PROCEDURE DIVISION RETURNING item; in a program with no such item the operand is the exit status of a main program (the GnuCOBOL use) and is ignored in a called program, which has no result to return. A written `WITH ... STATUS` phrase wins over it. |
+| `GOBACK RETURNING value`, `EXIT PROGRAM RETURNING value` | accepted extensions (GnuCOBOL, Micro Focus), for a literal or an item. The value goes to the PROCEDURE DIVISION RETURNING item; in a program with no such item it is the value of `RETURN-CODE`: the exit status of a main program, and what the caller of a called program finds there. A written `WITH ... STATUS` phrase of a GOBACK wins over it. |
 | `SET program-pointer TO ENTRY` | accepted extension (IBM, Micro Focus). |
 | `RECORDING MODE` | accepted extension; `F` keeps records of one length, `V` and `S` keep the length of each record. |
 | `BLOCK CONTAINS 0` | accepted extension; no file has blocks. |

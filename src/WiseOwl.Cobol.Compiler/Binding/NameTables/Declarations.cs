@@ -67,6 +67,25 @@ internal sealed class Declarations
         return _table.Configuration.DeclaredKind(name) is { } specialNames ? new(specialNames) : null;
     }
 
+    /// <summary>Does the program give <paramref name="name"/> a meaning of its own where <paramref name="at"/> stands, as any type of user-defined word at all? A
+    /// nonstandard extension that gives a meaning to a word no edition reserves asks it (the RETURN-CODE register, a device-name no SPECIAL-NAMES entry names): the word is the
+    /// extension's only where every type answers no. This element's own declarations are its census, which every declaration of every type is recorded in
+    /// (<see cref="UserWordDeclarations.DeclareUserWord(string, UserWordKind)"/>), for a method the object's as well; the containing elements' are the global names of the name set,
+    /// the names of their configuration sections (§2023:12.3.4 GR1), a symbolic-character among them, and those of their REPOSITORY paragraphs. A COPY statement's text-name and
+    /// library-name (COBOL-85) name a library's text and nothing a statement can refer to.</summary>
+    public bool GivesMeaning(string name, Scope scope, Antlr4.Runtime.RuleContext? at)
+    {
+        static bool Declares(UserWordCensus? words, string name) => words?.TypeOf(name) is { } kind && !UserWordKinds.IsCopyName(kind);
+        return Declares(_data.OwnWords, name)
+            || scope.Method is not null && Declares(_data.Elements?.CensusOf(at), name)
+            || _table.NameSet.NearestInNameSet(name, [], NameSetClass.All, referencedIn: null) is not null
+            || _table.Configuration.DeclaredKind(name) is not null || _table.Configuration.IsSymbolicCharacterName(name)
+            || _table.Prototypes.DeclaresPrototypeName(name, function: false) || _table.Prototypes.DeclaresPrototypeName(name, function: true)
+            || _table.DataNames.RefusedScreenDeclarationOf(name) is not null || _table.Reports.RefusedEntriesOf(name).Count > 0
+            || _data.Elements?.RepositoryScopeFor(at) is { } repository
+               && (repository.DeclaresClass(name) || repository.DeclaresInterface(name) || repository.IsFormal(name));
+    }
+
     /// <summary>What <paramref name="name"/> IS declared as, whatever the class: the nearest declaration of the spelling that the written
     /// <paramref name="qualifiers"/> reach, among every class of §1985:X.1.3.8.2 GR1's set (<see cref="NameSet.NearestInNameSet"/>), a
     /// data item included, which <see cref="OtherThanData"/> never answers. For a refusal of an operand of the wrong category, which

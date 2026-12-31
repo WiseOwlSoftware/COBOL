@@ -75,7 +75,7 @@ statement draws warning COBOL0903, because it is an obsolete element; later edit
 [Run units](../../../../user-guide/run-units/) describes how STOP RUN ends a run unit under a .NET host.
 
 **Extensions** (stop-run-value, return-code): `STOP RUN 4`, `STOP RUN CODE-ITEM` and `STOP RUN RETURNING` or `GIVING` a value end the run unit with
-that exit code. A STOP RUN with no value ends it with the value of the special register `RETURN-CODE`, a signed 32-bit integer that is 0 until the program
+that exit code. A STOP RUN with no value ends it with the value of the special register `RETURN-CODE`, a `PIC S9(9) COMP-5` item that is 0 until the program
 moves a value to it. `--flag-extensions` names each use.
 <!-- /hand:specifics -->
 

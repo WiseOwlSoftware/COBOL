@@ -458,6 +458,7 @@ public sealed class RefusedOperandSweepTests
         MOVE FUNCTION UPPER-CASE(AN)(@:1) TO A9
         COMPUTE NV = RANDOM(@)
         GOBACK RETURNING @
+        EXIT PROGRAM RETURNING @
         MOVE LENGTH OF @ TO NU
         MOVE LENGTH OF FUNCTION UPPER-CASE(@) TO NU
         MOVE LENGTH OF OBC :: "M" (@) TO NU

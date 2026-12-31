@@ -97,14 +97,17 @@ internal static class TerminationNodes
 
     /// <summary>EXIT PROGRAM [RAISING] (§2023:14.9.14 Format 2): the EXIT raise of §2002:14.8.13.3 GR2, then under <c>__asCalled</c> the after-statement debugging sections the
     /// enclosing statements owe (the return is the transfer, <see cref="DebugTriggerEmitter.OwedStatements"/>), the staging and the return (GR3); CONTINUE in a program not
-    /// under a calling runtime element, where "no exception condition is raised even if the RAISING phrase is specified" (GR2).</summary>
-    public static ImmutableArray<EmitStmt> ExitProgram(EmitContext ctx, DispatchState dispatch, EcState ecState, ConditionRaiseEmitter raises, DebugTriggerEmitter debug, BoundExitProgram ep)
+    /// under a calling runtime element, where "no exception condition is raised even if the RAISING phrase is specified" (GR2). <c>Before</c> and <c>After</c> stand around the
+    /// move of the RETURNING extension into the header's RETURNING item, as <see cref="Goback"/>'s do; its RETURN-CODE is stored first of <c>After</c>, called or not.</summary>
+    public static (ImmutableArray<EmitStmt> Before, ImmutableArray<EmitStmt> After) ExitProgram(EmitContext ctx, DispatchState dispatch, EcState ecState, ConditionRaiseEmitter raises, NumericRenderer num,
+        DebugTriggerEmitter debug, BoundExitProgram ep)
     {
         var tree = TreeOf(ctx);
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Termination);
+        ImmutableArray<EmitStmt> before = FlowGlobalExit(b, tree, dispatch, ctx.Element, ecState, ExitProgramStatement) is { } exit ? [exit] : [];
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (FlowGlobalExit(b, tree, dispatch, ctx.Element, ecState, ExitProgramStatement) is { } exit) list.Add(exit);
+        if (ep.ReturnCode is { } returnCode) list.Add(SetExitStatus(b, num, returnCode));
         var called = ImmutableArray.CreateBuilder<EmitStmt>();
         called.AddRange(debug.OwedStatements());
         if (ep.Raising is { } raising) called.Add(RaisingStage(ctx, raises, raising));
@@ -112,7 +115,7 @@ internal static class TerminationNodes
         list.Add(b.Commented(b.If(AsCalled(b, tree), b.Block(called.ToImmutable())),
             ep.Raising is null ? "ISO §2023:14.9.14.4 GR2: CONTINUE in a non-called program; GR3: return in a called one" : "GR2 — a non-called program raises nothing, even with RAISING",
             CommentPlacement.OwnLine));
-        return list.ToImmutable();
+        return (before, list.ToImmutable());
     }
 
     /// <summary>EXIT METHOD [RAISING], and a method's GOBACK [RAISING], which operates as one (§2002:14.8.17.3 GR4, §2014:14.9.17.3 GR4): the EXIT raise of §2002:14.8.13.3 GR2, then the

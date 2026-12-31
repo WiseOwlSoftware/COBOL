@@ -88,6 +88,7 @@ public static class ExtensionIds
     public const string UsageComp4 = "usage-comp-4";
     public const string UsageComp5 = "usage-comp-5";
     public const string GobackReturning = "goback-returning";
+    public const string ExitProgramReturning = "exit-program-returning";
     public const string ReturnCode = "return-code";
     public const string StopRunValue = "stop-run-value";
     public const string LengthOf = "length-of";
@@ -167,6 +168,16 @@ public static class NonstandardExtensionRegister
             + "the value is RETURN-CODE's, the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
             Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
             + "the value is RETURN-CODE's, the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
+        new(ExtensionIds.ExitProgramReturning, "EXIT PROGRAM RETURNING / GIVING value", ExtensionSupport.Accepted,
+            "GnuCOBOL and Micro Focus",
+            "move the value to the RETURNING item of the PROCEDURE DIVISION header, then EXIT PROGRAM; with no such item "
+            + "the value is RETURN-CODE's (ISO §2023:14.9.14.2 has no RETURNING phrase)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85, whose EXIT PROGRAM returns no value (§1985:X.5.4.2): store the value in an item of the USING phrase",
+            Standard2002: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then EXIT PROGRAM; with no such item "
+            + "the value is RETURN-CODE's (ISO §2002:14.8.13.1 has no RETURNING phrase)",
+            Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then EXIT PROGRAM; with no such item "
+            + "the value is RETURN-CODE's (ISO §2014:14.9.13.1 has no RETURNING phrase)"),
         new(ExtensionIds.ReturnCode, "the special register RETURN-CODE", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
             "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2023:14.9.42.2), and the RETURNING item of a CALL for a value a called program "
             + "gives its caller (ISO §2023:14.9.4.2)",

@@ -117,6 +117,11 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
             ValidityAskedByStatement = true,
         };
 
+    /// <summary>The value of <c>EXIT PROGRAM RETURNING x</c>, moved where GOBACK RETURNING's is (<see cref="GobackReturning"/>).</summary>
+    public static readonly ImplicitMovePhrase ExitProgramReturning =
+        new("EXIT PROGRAM RETURNING", "ISO §2023:14.9.25.3 (implementor extension)")
+        { Cite2002 = "ISO §2002:14.8.24.2 (implementor extension)", Cite2014 = "ISO §2014:14.9.24.2 (implementor extension)" };
+
     /// <summary>The value of <c>STOP RUN RETURNING x</c>, moved to the exit status by the rules GOBACK RETURNING's has (<see cref="GobackReturning"/>).</summary>
     public static readonly ImplicitMovePhrase StopRunValue =
         new("STOP RUN with a value", "ISO §2023:14.9.25.3 (implementor extension)")

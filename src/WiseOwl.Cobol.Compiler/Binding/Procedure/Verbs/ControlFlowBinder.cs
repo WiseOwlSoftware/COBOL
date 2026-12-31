@@ -250,11 +250,7 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBindContext 
             // §2023:14.9.33.4 GR1 dynamic-scope CONTINUE arm has no counterpart in §2023:14.9.14.4.
             if (PlacementRules.RefusedInGlobalDeclarative(ctx, EcRaiseSite.Exit("EXIT PROGRAM")))
                 return BoundRejected.Reported(ctx.Edition);
-            if (e.raisingPhrase() is { } raising)   // Format 2's RAISING tail (§2023:14.9.14.2): re-raise in the activator
-                return host.Raising.EcBindRaising(raising, e.Start.Line, EcRaiseSite.Exit("EXIT PROGRAM")) is { } r
-                    ? new BoundExitProgram(r)
-                    : BoundRejected.Reported(ctx.Edition);
-            return new BoundExitProgram();
+            return host.Goback.BindExitProgram(e);
         }
         if (e.SECTION() is not null)   // §2023:14.9.14 Format 4, GR7: transfer to the unnamed empty paragraph at the section's end
         {

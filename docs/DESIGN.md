@@ -1971,7 +1971,7 @@ The owner reviewed the full list. Other documents cite the items by number.
     delivers to `Environment.ExitCode` once, when the run unit has ended — runtime-side, never per-`Main` scaffolding,
     upholding §18.16; an embedding host's own exit code is never written). It is written by the STOP RUN / GOBACK
     **WITH {NORMAL|ERROR} STATUS** phrase (§2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10 — the OS termination status);
-    the RETURN-CODE special register (§12.2, a nonstandard extension) is this field read and written as a 32-bit integer (`RunUnit.ReturnCode`), and STOP RUN
+    the RETURN-CODE special register (§12.2, a nonstandard extension) is this field read and written as a PIC S9(9) COMP-5 item (`RunUnit.ReturnCode`), and STOP RUN
     with a value and GOBACK RETURNING / GIVING in a program with no RETURNING item write it. `ProgramTable.Activate` starts a called program with 0. A single cross-subsystem
     owner AND a single delivery, never duplicated. NOTE: a header RETURNING item is the **activation result** (§2023:14.9.18.4 GR2 — moved into the caller's RETURNING item), a
     DISTINCT mechanism from the OS status — it does NOT feed the exit code.

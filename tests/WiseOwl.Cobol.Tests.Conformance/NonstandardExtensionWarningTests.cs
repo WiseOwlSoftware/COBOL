@@ -96,6 +96,7 @@ public sealed class NonstandardExtensionWarningTests
     [Theory]
     [InlineData("MOVE 4 TO RETURN-CODE.", "RETURN-CODE")]
     [InlineData("STOP RUN 0.", "STOP RUN")]
+    [InlineData("EXIT PROGRAM RETURNING 4.", "EXIT PROGRAM RETURNING")]
     [InlineData("MOVE LENGTH OF X TO N.", "LENGTH OF X")]
     [InlineData("DISPLAY X UPON SYSERR.", "SYSERR")]
     [InlineData("ACCEPT X FROM ARGUMENT-VALUE.", "ARGUMENT-VALUE")]
