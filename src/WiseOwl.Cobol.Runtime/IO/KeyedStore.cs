@@ -595,6 +595,37 @@ internal closed class KeyedStore
         }
     }
 
+    // ── What a COMMIT over several files asks of a store ─────────────────────────────────────────────────────────
+
+    /// <summary>Prepare this run unit's transaction for the COMMIT <paramref name="tid"/>, whose participant <paramref name="participantIndex"/> this store is and which the
+    /// file at <paramref name="decidePath"/> decides. May run on a thread of the pool; one store is used by one thread at a time.</summary>
+    internal StoreStatus Prepare(Guid tid, int participantIndex, string decidePath, bool sync) => throw new NotImplementedException();
+
+    /// <summary>Commit this run unit's transaction on the store.</summary>
+    internal CommitOutcome Commit(bool sync) => throw new NotImplementedException();
+
+    /// <summary>Roll this run unit's transaction back; a prepared one is synced before the answer.</summary>
+    internal StoreStatus Rollback() => throw new NotImplementedException();
+
+    /// <summary>Every transaction in the store whose owner is dead.</summary>
+    internal IReadOnlyList<DeadTransaction> DeadTransactions() => throw new NotImplementedException();
+
+    /// <summary>End the transaction <paramref name="storeTransactionId"/> of a dead owner, committed or rolled back; a prepared one that is rolled back is synced before the
+    /// answer.</summary>
+    internal StoreStatus SettleDead(ulong storeTransactionId, bool commit) => throw new NotImplementedException();
+
+    /// <summary>Whether the store holds a prepared transaction of the COMMIT <paramref name="tid"/>, whoever owns it.</summary>
+    internal HoldsPrepared AsksFor(Guid tid) => throw new NotImplementedException();
+
+    /// <summary>What the file's head says of the COMMIT that made it and the one replacing it.</summary>
+    internal StoreStatus ReadHeadFacts(out HeadFacts facts) => throw new NotImplementedException();
+
+    /// <summary>Make <paramref name="facts"/> the file's head facts.</summary>
+    internal StoreStatus SetHeadFacts(HeadFacts facts, bool sync) => throw new NotImplementedException();
+
+    /// <summary>Make everything found in the store durable before something is decided by it.</summary>
+    internal StoreStatus Sync() => throw new NotImplementedException();
+
     /// <summary>The record a cursor stands on, in two parts: its key and, when <paramref name="withValue"/>, its value
     /// bytes (null with no current entry).</summary>
     private protected static StoreStatus Current(BTreeCursor cursor, bool withValue, out byte[]? key, out byte[]? value)

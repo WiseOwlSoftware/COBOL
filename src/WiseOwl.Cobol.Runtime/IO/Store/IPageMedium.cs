@@ -31,13 +31,50 @@ internal interface IPageMedium
     /// <see cref="Sync"/> may not.</summary>
     void Write(uint page, ReadOnlySpan<byte> source);
 
-    /// <summary>Make every write handed over so far durable (<c>FlushFileBuffers</c> / <c>fsync</c>).</summary>
+    /// <summary>Write <paramref name="pages"/>, whole pages one after the other, from page <paramref name="first"/> on: a checkpoint's neighbours in one
+    /// call of the host. What a refusal or a power loss leaves of them is any of them.</summary>
+    void WriteRun(uint first, IReadOnlyList<byte[]> pages);
+
+    /// <summary>Read the bytes at <paramref name="offset"/> into <paramref name="destination"/>: a stretch of the statement log. Bytes past
+    /// <see cref="Length"/> read as zero.</summary>
+    void ReadAt(long offset, Span<byte> destination);
+
+    /// <summary>Write <paramref name="source"/> at <paramref name="offset"/>: a record of the statement log, where the log is not mapped.</summary>
+    void WriteAt(long offset, ReadOnlySpan<byte> source);
+
+    /// <summary>Make the medium <paramref name="length"/> bytes long, with room for every byte of it: a later write or a store through a view inside that length
+    /// is never refused for want of room. The new bytes read as zero. Never shortens.</summary>
+    void Allocate(long length);
+
+    /// <summary>A view of <paramref name="length"/> bytes at <paramref name="offset"/> that the operating environment shares with every reader of the file: what
+    /// is stored through it is in the file at once, for this process and any other, and survives the death of the process as a write does. Null where the medium
+    /// has none (a file on another machine, or on a file system whose every write takes new room): the log is then written with <see cref="WriteAt"/>. The bytes from
+    /// <paramref name="from"/> on are going to be stored: where the file can share them with a copy of it, they are given room of their own first; where the medium
+    /// is too full for that there is no view.</summary>
+    ILogView? Map(long offset, int length, int from);
+
+    /// <summary>Make every write handed over so far durable (<c>FlushFileBuffers</c> / <c>fsync</c>). What was stored through a view goes with it once the view was
+    /// flushed (<see cref="ILogView.Flush"/>).</summary>
     void Sync();
 
     /// <summary>Set the medium's length to <paramref name="bytes"/>, the one truncation, <c>OPEN OUTPUT</c>'s: the
     /// created store's three pages after its commit point (§2023:14.9.27.4 GR18), or a refused creation's previous length
     /// (GR25). The bytes cut off are gone: a later write past them leaves zeros in between.</summary>
     void SetLength(long bytes);
+}
+
+/// <summary>A shared view of a segment of the statement log (<see cref="IPageMedium.Map"/>). It must be given back before the handle it was made through is.</summary>
+internal interface ILogView : IDisposable
+{
+    /// <summary>Store <paramref name="source"/> at <paramref name="at"/> bytes from the start of the view.</summary>
+    void Write(int at, ReadOnlySpan<byte> source);
+
+    /// <summary>Copy the bytes at <paramref name="at"/> into <paramref name="destination"/>.</summary>
+    void Read(int at, Span<byte> destination);
+
+    /// <summary>Hand what was stored to the file, so that the medium's next <see cref="IPageMedium.Sync"/> makes it durable. Does nothing where the sync
+    /// of the file covers its views.</summary>
+    void Flush();
 }
 
 /// <summary>The host refused a page write because the file has reached the largest size the host allows

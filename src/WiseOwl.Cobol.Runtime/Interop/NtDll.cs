@@ -7,8 +7,8 @@ using Microsoft.Win32.SafeHandles;
 namespace WiseOwl.Cobol.Runtime.Interop;
 
 /// <summary>
-/// The runtime's one binding of <c>ntdll</c>, for a question <see cref="Kernel32"/> answers only for a path and never for an open file: the allocation unit of the file's volume. The function
-/// is documented in the Windows driver kit. Declared as <see cref="Kernel32"/> declares its functions; what an answer means is decided by the class that asks (<c>WindowsFileSizeLimit</c>).
+/// The runtime's one binding of <c>ntdll</c>, for questions <see cref="Kernel32"/> does not answer for an open file: the allocation unit of the file's volume and the kind of device it is on, and the time of the machine's start. The functions
+/// are documented in the Windows driver kit. Declared as <see cref="Kernel32"/> declares its functions; what an answer means is decided by the class that asks (<c>WindowsFileSizeLimit</c>, <c>HostSpace</c>).
 /// </summary>
 [SupportedOSPlatform("windows")]
 internal static partial class NtDll
@@ -43,4 +43,41 @@ internal static partial class NtDll
     [LibraryImport(Library)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     internal static partial int NtQueryVolumeInformationFile(SafeFileHandle file, out IoStatusBlock status, out FsSizeInformation information, int length, int informationClass);
+
+    /// <summary>The information class <c>FileFsDeviceInformation</c>.</summary>
+    internal const int FileFsDeviceInformation = 4;
+
+    /// <summary>FILE_FS_DEVICE_INFORMATION.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct FsDeviceInformation
+    {
+        public uint DeviceType;
+        public uint Characteristics;
+    }
+
+    /// <summary><c>NtQueryVolumeInformationFile</c> for the <see cref="FileFsDeviceInformation"/> class: zero on success.</summary>
+    [LibraryImport(Library, EntryPoint = "NtQueryVolumeInformationFile")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int NtQueryVolumeDevice(SafeFileHandle file, out IoStatusBlock status, out FsDeviceInformation information, int length, int informationClass);
+
+    /// <summary>The information class <c>SystemTimeOfDayInformation</c>.</summary>
+    internal const int SystemTimeOfDayInformation = 3;
+
+    /// <summary>SYSTEM_TIMEOFDAY_INFORMATION.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct TimeOfDayInformation
+    {
+        public long BootTime;
+        public long CurrentTime;
+        public long TimeZoneBias;
+        public uint TimeZoneId;
+        public uint Reserved;
+        public ulong BootTimeBias;
+        public ulong SleepTimeBias;
+    }
+
+    /// <summary><c>NtQuerySystemInformation</c> for the <see cref="SystemTimeOfDayInformation"/> class: zero on success.</summary>
+    [LibraryImport(Library)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    internal static partial int NtQuerySystemInformation(int informationClass, out TimeOfDayInformation information, int length, out int returned);
 }

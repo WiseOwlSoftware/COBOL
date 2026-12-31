@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal sealed class PageIo(IPageMedium medium, int cachePages)
 {
     private readonly PageCache _cache = new(cachePages);
-    private long _reads, _writes, _syncs;
+    private long _reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths;
     private int _cacheEpoch;
 
     /// <summary>What the last refused write answers at a changing statement: the boundary when the host said the file
@@ -18,7 +18,7 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
     public StoreStatus LastRefusal { get; private set; } = StoreStatus.PermanentError;
 
     /// <summary>The page I/O performed so far.</summary>
-    public IoCounters Counters => new(_reads, _writes, _syncs);
+    public IoCounters Counters => new(_reads, _writes, _syncs, _logWrites, _logBytes, _logReads, _growths);
 
     /// <summary>One more each time the store adopted page 2 from another run unit and dropped its page cache.</summary>
     public int CacheEpoch => _cacheEpoch;
@@ -83,6 +83,58 @@ internal sealed class PageIo(IPageMedium medium, int cachePages)
             return false;
         }
     }
+
+    /// <summary>Say that a changing statement is refused with <paramref name="status"/> (<see cref="LastRefusal"/>); false.</summary>
+    public bool Refuse(StoreStatus status)
+    {
+        LastRefusal = status;
+        return false;
+    }
+
+    private bool Refuse(Exception e) => Refuse(e is MediumSizeLimitException ? StoreStatus.Boundary : StoreStatus.PermanentError);
+
+    /// <summary>Read a stretch of the statement log; false when the medium refused.</summary>
+    public bool TryReadAt(long offset, Span<byte> into)
+    {
+        try
+        {
+            medium.ReadAt(offset, into);
+            _logReads++;
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+    }
+
+    /// <summary>Write a stretch of the statement log; false when the medium refused.</summary>
+    public bool TryWriteAt(long offset, ReadOnlySpan<byte> bytes)
+    {
+        try
+        {
+            medium.WriteAt(offset, bytes);
+            _logWrites++;
+            _logBytes += bytes.Length;
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+    }
+
+    /// <summary>Make the file <paramref name="length"/> bytes long with room for all of them; false when the medium refused.</summary>
+    public bool TryAllocate(long length)
+    {
+        try
+        {
+            medium.Allocate(length);
+            _growths++;
+            return true;
+        }
+        catch (Exception e) when (IsRefusal(e)) { return Refuse(e); }
+    }
+
+    /// <summary>A view of a segment of the log, or null where it is written instead: <see cref="IPageMedium.Map"/>.</summary>
+    public ILogView? Map(long offset, int length, int from) => medium.Map(offset, length, from);
+
+    /// <summary>Count <paramref name="bytes"/> stored through a view.</summary>
+    public void CountStored(int bytes) => _logBytes += bytes;
 
     /// <summary>Page 2 as this store last read or wrote it, and what it says. Another run unit may have written it since, so it is only what the bytes
     /// of the next read are compared with (<see cref="TryReadWork"/>).</summary>

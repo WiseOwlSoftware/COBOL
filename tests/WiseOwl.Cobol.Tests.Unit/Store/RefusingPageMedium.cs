@@ -51,6 +51,17 @@ internal sealed class RefusingPageMedium(IPageMedium inner, Func<uint, Exception
         Writes++;
     }
 
+    public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+    public void ReadAt(long offset, Span<byte> destination) => PageWiseMedium.ReadAt(this, offset, destination);
+
+    public void WriteAt(long offset, ReadOnlySpan<byte> source) => PageWiseMedium.WriteAt(this, offset, source);
+
+    public void Allocate(long length) => inner.Allocate(length);
+
+    /// <summary>None: the log is written, so that this medium sees every record.</summary>
+    public ILogView? Map(long offset, int length, int from) => null;
+
     public void Sync()
     {
         if (sync?.Invoke() is { } refusal) throw refusal;

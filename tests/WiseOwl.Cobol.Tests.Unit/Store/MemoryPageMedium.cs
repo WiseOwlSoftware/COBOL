@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using WiseOwl.Cobol.Runtime.IO.Store;
+using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
 
@@ -171,10 +172,51 @@ internal sealed class MemoryPageMedium
         _writes.Add(new MediumWrite(seq, unit, page, BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(8)), (PageKind)bytes[0]));
     }
 
+    /// <summary>A stretch of bytes as a reader sees it now; zeros past the end.</summary>
+    private void ReadBytes(long offset, Span<byte> destination)
+    {
+        while (destination.Length > 0)
+        {
+            int at = (int)(offset % PageHeader.PageSize), share = Math.Min(destination.Length, PageHeader.PageSize - at);
+            if (_pages.TryGetValue((uint)(offset / PageHeader.PageSize), out var v) && v.Versions.Count > 0) v.Versions[^1].Bytes.AsSpan(at, share).CopyTo(destination);
+            else destination[..share].Clear();
+            offset += share;
+            destination = destination[share..];
+        }
+    }
+
+    /// <summary>Change a stretch of bytes: a new version of each page it lies in, as the medium writes whole pages.</summary>
+    private void ApplyBytes(string unit, long offset, ReadOnlySpan<byte> source, bool throughView)
+    {
+        while (source.Length > 0)
+        {
+            uint page = (uint)(offset / PageHeader.PageSize);
+            int at = (int)(offset % PageHeader.PageSize), share = Math.Min(source.Length, PageHeader.PageSize - at);
+            var bytes = Snapshot(page);
+            source[..share].CopyTo(bytes.AsSpan(at));
+            Apply(unit, page, bytes);
+            if (throughView) _unflushed.Add(_seq);
+            offset += share;
+            source = source[share..];
+        }
+    }
+
+    /// <summary>The writes made through a view that was not flushed since.</summary>
+    private readonly HashSet<long> _unflushed = [];
+
+    private void FlushViews(long offset, int length)
+    {
+        uint first = (uint)(offset / PageHeader.PageSize), end = (uint)((offset + length + PageHeader.PageSize - 1) / PageHeader.PageSize);
+        foreach (var w in _writes)
+            if (!w.Synced && w.Page >= first && w.Page < end) _unflushed.Remove(w.Seq);
+    }
+
     private void SyncAll(string unit)
     {
-        foreach (var v in _pages.Values) v.Durable = v.Versions.Count - 1;
-        foreach (var w in _writes) w.Synced = true;
+        foreach (var v in _pages.Values)
+            for (int i = v.Versions.Count - 1; i > v.Durable; i--)
+                if (!_unflushed.Contains(v.Versions[i].Seq)) v.Durable = i;
+        foreach (var w in _writes) w.Synced |= !_unflushed.Contains(w.Seq);
         _durableLength = _length;
         _syncs.Add(new MediumSync(_seq, unit));
     }
@@ -246,7 +288,7 @@ internal sealed class MemoryPageMedium
         public void RefuseEverything() => _refuseAll = true;
 
         /// <summary>Clear the fault plan.</summary>
-        public void Heal() => (_writeCountdown, _syncCountdown, _opCountdown, _readCountdown, _refuseAll) = (-1, -1, -1, -1, false);
+        public void Heal() => (_writeCountdown, _syncCountdown, _opCountdown, _readCountdown, _storeCountdown, _refuseAll) = (-1, -1, -1, -1, -1, false);
 
         /// <inheritdoc/>
         public long Length => medium._length;
@@ -272,6 +314,92 @@ internal sealed class MemoryPageMedium
             Operations.Add($"W{page}");
             if (dieAfter) Die();
         }
+
+        /// <inheritdoc/>
+        public void WriteRun(uint first, IReadOnlyList<byte[]> pages) => PageWiseMedium.WriteRun(this, first, pages);
+
+        /// <inheritdoc/>
+        public void ReadAt(long offset, Span<byte> destination)
+        {
+            ThrowIfDead();
+            bool dieAfter = Fire(ref _readCountdown, _readFault);
+            medium.ReadBytes(offset, destination);
+            ReadsPerformed++;
+            if (dieAfter) Die();
+        }
+
+        /// <inheritdoc/>
+        public void WriteAt(long offset, ReadOnlySpan<byte> source)
+        {
+            ThrowIfDead();
+            if (_refuseAll) throw new IOException("simulated full medium");
+            bool dieAfter = Fire(ref _writeCountdown, _writeFault) | Fire(ref _opCountdown, _opFault);
+            medium.ApplyBytes(unit, offset, source, throughView: false);
+            LogWritesPerformed++;
+            Operations.Add($"L{offset}+{source.Length}");
+            if (dieAfter) Die();
+        }
+
+        /// <summary>The stretches of the log this handle wrote.</summary>
+        public int LogWritesPerformed { get; private set; }
+
+        /// <summary>The records this handle stored through a view.</summary>
+        public int StoresPerformed { get; private set; }
+
+        /// <summary>Whether the log can be mapped.</summary>
+        public bool Maps { get; set; }
+
+        /// <summary>The views this handle made that were not given back.</summary>
+        public int ViewsOut { get; private set; }
+
+        /// <inheritdoc/>
+        public void Allocate(long length)
+        {
+            ThrowIfDead();
+            if (_refuseAll) throw new IOException("simulated full medium");
+            bool dieAfter = Fire(ref _opCountdown, _opFault);
+            medium._length = Math.Max(medium._length, length);
+            Operations.Add($"A{length}");
+            if (dieAfter) Die();
+        }
+
+        /// <inheritdoc/>
+        public ILogView? Map(long offset, int length, int from)
+        {
+            ThrowIfDead();
+            if (!Maps) return null;
+            ViewsOut++;
+            return new View(this, offset, length);
+        }
+
+        /// <summary>A view: a store through it is in the medium at once and is no operation of the host, but the next sync does not cover it before it is flushed
+        /// (what <c>FlushFileBuffers</c> leaves out). A death can meet it half way.</summary>
+        private sealed class View(Handle handle, long offset, int length) : ILogView
+        {
+            public void Write(int at, ReadOnlySpan<byte> source)
+            {
+                handle.ThrowIfDead();
+                Assert.InRange(at + source.Length, 0, length);
+                bool dieAfter = handle.Fire(ref handle._storeCountdown, handle._storeFault);
+                handle.StoresPerformed++;
+                handle.Medium.ApplyBytes(handle.Unit, offset + at, source, throughView: true);
+                if (dieAfter) handle.Die();
+            }
+
+            public void Read(int at, Span<byte> destination) => handle.Medium.ReadBytes(offset + at, destination);
+
+            public void Flush() => handle.Medium.FlushViews(offset, length);
+
+            public void Dispose() => handle.ViewsOut--;
+        }
+
+        private MemoryPageMedium Medium => medium;
+
+        private int _storeCountdown = -1;
+        private Fault _storeFault;
+
+        /// <summary>Fire <paramref name="fault"/> at this handle's <paramref name="nth"/> store through a view from now.</summary>
+        public void FaultAtStore(int nth, Fault fault) => (_storeCountdown, _storeFault) = (nth, fault);
 
         /// <inheritdoc/>
         public void Sync()

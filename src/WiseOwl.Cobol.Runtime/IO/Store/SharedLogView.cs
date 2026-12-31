@@ -1,0 +1,51 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.IO.MemoryMappedFiles;
+using Microsoft.Win32.SafeHandles;
+
+namespace WiseOwl.Cobol.Runtime.IO.Store;
+
+/// <summary>The production <see cref="ILogView"/>: a shared mapping of a stretch of the file, made through the connector's own handle.</summary>
+internal sealed class SharedLogView : ILogView
+{
+    private readonly MemoryMappedViewAccessor _view;
+    private readonly ulong _start;
+    private bool _stored;
+
+    private SharedLogView(MemoryMappedViewAccessor view) => (_view, _start) = (view, (ulong)view.PointerOffset);
+
+    /// <summary>A view of <paramref name="length"/> bytes of <paramref name="file"/> at <paramref name="offset"/>; null when the host makes none.</summary>
+    public static SharedLogView? Of(SafeFileHandle file, long offset, int length)
+    {
+        try
+        {
+            using var mapping = MemoryMappedFile.CreateFromFile(file, null, 0, MemoryMappedFileAccess.ReadWrite, HandleInheritability.None, leaveOpen: true);
+            return new SharedLogView(mapping.CreateViewAccessor(offset, length, MemoryMappedFileAccess.ReadWrite));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
+
+    /// <inheritdoc/>
+    public void Write(int at, ReadOnlySpan<byte> source)
+    {
+        _view.SafeMemoryMappedViewHandle.WriteSpan(_start + (ulong)at, source);
+        _stored = true;
+    }
+
+    /// <inheritdoc/>
+    public void Read(int at, Span<byte> destination) => _view.SafeMemoryMappedViewHandle.ReadSpan(_start + (ulong)at, destination);
+
+    /// <inheritdoc/>
+    /// <remarks>Windows writes a file's cached pages at its flush but not what views changed, which <c>FlushViewOfFile</c> hands over. Linux keeps one copy of
+    /// both, and its <c>msync</c> would be a second wait for the disk.</remarks>
+    public void Flush()
+    {
+        if (!_stored) return;
+        if (OperatingSystem.IsWindows()) _view.Flush();
+        _stored = false;
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The handle of the view, not the accessor: an accessor flushes when it goes, which waits for the disk on Linux.</remarks>
+    public void Dispose() => _view.SafeMemoryMappedViewHandle.Dispose();
+}

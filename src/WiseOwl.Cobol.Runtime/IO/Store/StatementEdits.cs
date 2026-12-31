@@ -1,0 +1,148 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Buffers.Binary;
+
+namespace WiseOwl.Cobol.Runtime.IO.Store;
+
+/// <summary>A statement that changes a store, as the edits it makes: what <see cref="PagedFile.Execute"/> takes, puts into the log as one record and then
+/// applies. The edits are written once, in the form the record has, so what a statement applies and what a recovery applies are the same bytes read by the same
+/// code (<see cref="Reader"/>).
+/// <para>The payload: release mint (8), transaction mint (8), count (4), then per edit the tree (1), the operation (1), the key's length (2), the
+/// value's length (4), the key and the value. The operation of a put also says how its value is stored: 1, the one there is, is as it stands, and a store refuses
+/// a number it does not know (<see cref="Reader.IsUnknown"/>). A put inserts or replaces; a delete of a key that is not there does nothing. Whoever builds a statement has
+/// decided on the trees as they stand that each edit is right: the store checks nothing of it again.</para>
+/// <para>One object serves statement after statement (<see cref="Clear"/>).</para></summary>
+internal sealed class StatementEdits
+{
+    private const int CountOffset = 16;
+    private const int FirstEdit = 20;
+    private const int EditHeaderBytes = 8;
+    private const byte PutOperation = 1;
+    private const byte DeleteOperation = 2;
+
+    /// <summary>The room before the payload for a record's header and its random bytes.</summary>
+    private const int Front = LogRecord.HeaderBytes + LogRecord.RandomBytes;
+
+    private byte[] _bytes = new byte[1024];
+    private int _end = Front + FirstEdit;
+
+    /// <summary>How many edits the statement has.</summary>
+    public int Count { get; private set; }
+
+    /// <summary>How many release ordinals the statement mints (§2023:14.9.51.4 GR40), from <see cref="PagedFile.ReleaseMint"/>.</summary>
+    public int Ordinals { get; set; }
+
+    /// <summary>The transaction id the statement is the first to carry, or 0.</summary>
+    public ulong DrawnTransaction { get; set; }
+
+    /// <summary>The payload as it stands.</summary>
+    public ReadOnlySpan<byte> Payload => _bytes.AsSpan(Front, _end - Front);
+
+    /// <summary>No edit.</summary>
+    public StatementEdits Clear()
+    {
+        _end = Front + FirstEdit;
+        (Count, Ordinals, DrawnTransaction) = (0, 0, 0);
+        return this;
+    }
+
+    /// <summary>Make <paramref name="value"/> the value of <paramref name="key"/> in <paramref name="tree"/>.</summary>
+    public void Put(byte tree, ReadOnlySpan<byte> key, ReadOnlySpan<byte> value) => value.CopyTo(Add(tree, PutOperation, key, value.Length));
+
+    /// <summary>Take <paramref name="key"/> out of <paramref name="tree"/>.</summary>
+    public void Delete(byte tree, ReadOnlySpan<byte> key) => Add(tree, DeleteOperation, key, 0);
+
+    private Span<byte> Add(byte tree, byte operation, ReadOnlySpan<byte> key, int valueBytes)
+    {
+        if (key.Length > BTree.MaxKeyBytes)
+            throw new ArgumentException($"a key holds at most {BTree.MaxKeyBytes} bytes, not {key.Length}; the OPEN refuses the declaration first", nameof(key));
+        int end = checked(_end + EditHeaderBytes + key.Length + valueBytes);
+        Grow(end);
+        var at = _bytes.AsSpan(_end);
+        at[0] = tree;
+        at[1] = operation;
+        BinaryPrimitives.WriteUInt16LittleEndian(at[2..], (ushort)key.Length);
+        BinaryPrimitives.WriteInt32LittleEndian(at[4..], valueBytes);
+        key.CopyTo(at[EditHeaderBytes..]);
+        _end = end;
+        Count++;
+        return _bytes.AsSpan(end - valueBytes, valueBytes);
+    }
+
+    private void Grow(int end)
+    {
+        if (end + LogRecord.ChecksumBytes > _bytes.Length)
+            Array.Resize(ref _bytes, checked((int)Math.Min(Array.MaxLength, Math.Max(2L * _bytes.Length, end + (long)LogRecord.ChecksumBytes))));
+    }
+
+    /// <summary>Set the payload's head: the two mints as the statement leaves them, and the count of its edits.</summary>
+    internal void SetMints(ulong release, ulong transaction)
+    {
+        BinaryPrimitives.WriteUInt64LittleEndian(_bytes.AsSpan(Front), release);
+        BinaryPrimitives.WriteUInt64LittleEndian(_bytes.AsSpan(Front + 8), transaction);
+        BinaryPrimitives.WriteInt32LittleEndian(_bytes.AsSpan(Front + CountOffset), Count);
+    }
+
+    /// <summary>The whole record around the payload, with nothing but the payload in place (<see cref="LogRecord.Seal"/> does the rest).</summary>
+    internal Span<byte> Record(bool random)
+    {
+        Grow(_end);
+        int start = random ? 0 : LogRecord.RandomBytes;
+        return _bytes.AsSpan(start, _end + LogRecord.ChecksumBytes - start);
+    }
+
+    /// <summary>Reads the edits of a payload in their order.</summary>
+    internal ref struct Reader
+    {
+        private ReadOnlySpan<byte> _rest;
+        private int _left;
+
+        /// <summary>A reader before the first edit of <paramref name="payload"/>.</summary>
+        public Reader(ReadOnlySpan<byte> payload)
+        {
+            ReleaseMint = BinaryPrimitives.ReadUInt64LittleEndian(payload);
+            TransactionMint = BinaryPrimitives.ReadUInt64LittleEndian(payload[8..]);
+            _left = BinaryPrimitives.ReadInt32LittleEndian(payload[CountOffset..]);
+            _rest = payload[FirstEdit..];
+        }
+
+        /// <summary>The release mint after the statement.</summary>
+        public ulong ReleaseMint { get; }
+
+        /// <summary>The transaction mint after the statement.</summary>
+        public ulong TransactionMint { get; }
+
+        /// <summary>The current edit's tree.</summary>
+        public byte Tree { get; private set; }
+
+        /// <summary>Whether the current edit is a delete.</summary>
+        public bool IsDelete { get; private set; }
+
+        /// <summary>The current edit's key.</summary>
+        public ReadOnlySpan<byte> Key { get; private set; }
+
+        /// <summary>The current edit's value.</summary>
+        public ReadOnlySpan<byte> Value { get; private set; }
+
+        /// <summary>Whether the edit last read is of a form this build does not know: nothing behind it can be read.</summary>
+        public bool IsUnknown { get; private set; }
+
+        /// <summary>Go to the next edit; false behind the last, and at one that <see cref="IsUnknown"/>.</summary>
+        public bool Next()
+        {
+            if (_left == 0) return false;
+            _left--;
+            if (_rest[1] is not (PutOperation or DeleteOperation))
+            {
+                IsUnknown = true;
+                return false;
+            }
+            int keyBytes = BinaryPrimitives.ReadUInt16LittleEndian(_rest[2..]), valueBytes = BinaryPrimitives.ReadInt32LittleEndian(_rest[4..]);
+            (Tree, IsDelete) = (_rest[0], _rest[1] == DeleteOperation);
+            Key = _rest.Slice(EditHeaderBytes, keyBytes);
+            Value = _rest.Slice(EditHeaderBytes + keyBytes, valueBytes);
+            _rest = _rest[(EditHeaderBytes + keyBytes + valueBytes)..];
+            return true;
+        }
+    }
+}
