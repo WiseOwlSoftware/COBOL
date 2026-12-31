@@ -241,11 +241,14 @@ The conformance statement records these entries for this entry's rules:
 - **D-RP1** (determination): restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
 - **set-program-pointer-to-entry** (nonstandard extension): SET program-pointer TO ENTRY literal-or-identifier (COBOL-2002 and later)
+- **usage-c-integer** (nonstandard extension): Usages named for the integers of the C language: SIGNED-SHORT, UNSIGNED-SHORT, SIGNED-INT, UNSIGNED-INT, SIGNED-LONG, UNSIGNED-LONG, BINARY-INT, BINARY-LONG-LONG, BINARY-C-LONG
 - **usage-comp-1** (nonstandard extension): USAGE COMP-1 / COMPUTATIONAL-1, single-precision floating point
 - **usage-comp-2** (nonstandard extension): USAGE COMP-2 / COMPUTATIONAL-2, double-precision floating point
 - **usage-comp-3** (nonstandard extension): USAGE COMP-3 / COMPUTATIONAL-3, packed decimal
 - **usage-comp-4** (nonstandard extension): USAGE COMP-4 / COMPUTATIONAL-4, binary
 - **usage-comp-5** (nonstandard extension): USAGE COMP-5 / COMPUTATIONAL-5, native binary
+- **usage-comp-x** (nonstandard extension): USAGE COMP-X / COMPUTATIONAL-X: a binary number without a sign of as many bytes as the PICTURE says
+- **usage-procedure-pointer** (nonstandard extension): USAGE PROCEDURE-POINTER
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-115** (Annex A.1, implementor-defined): Line sequential character set

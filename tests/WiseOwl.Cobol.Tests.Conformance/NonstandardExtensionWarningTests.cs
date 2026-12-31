@@ -39,6 +39,17 @@ public sealed class NonstandardExtensionWarningTests
     [InlineData("COMP-3", "PIC S9(4)", "USAGE COMP-3")]
     [InlineData("COMPUTATIONAL-4", "PIC S9(4)", "USAGE COMPUTATIONAL-4")]
     [InlineData("COMP-5", "PIC S9(4)", "USAGE COMP-5")]
+    [InlineData("COMP-X", "PIC X(4)", "USAGE COMP-X")]
+    [InlineData("USAGE COMPUTATIONAL-X", "PIC 9(4)", "USAGE COMPUTATIONAL-X")]
+    [InlineData("SIGNED-SHORT", "", "USAGE SIGNED-SHORT")]
+    [InlineData("UNSIGNED-SHORT", "", "USAGE UNSIGNED-SHORT")]
+    [InlineData("SIGNED-INT", "", "USAGE SIGNED-INT")]
+    [InlineData("USAGE IS UNSIGNED-INT", "", "USAGE UNSIGNED-INT")]
+    [InlineData("SIGNED-LONG", "", "USAGE SIGNED-LONG")]
+    [InlineData("UNSIGNED-LONG", "", "USAGE UNSIGNED-LONG")]
+    [InlineData("BINARY-INT UNSIGNED", "", "USAGE BINARY-INT")]
+    [InlineData("BINARY-LONG-LONG", "", "USAGE BINARY-LONG-LONG")]
+    [InlineData("BINARY-C-LONG", "", "USAGE BINARY-C-LONG")]
     public void AVendorUsageSpelling_IsNamedWithTheFlagAndSilentWithout(string spelling, string picture, string named)
     {
         string source = Prog($"       01 X {picture} {spelling}.\n", "           CONTINUE.\n");
@@ -102,6 +113,19 @@ public sealed class NonstandardExtensionWarningTests
     [InlineData("ACCEPT X FROM ARGUMENT-VALUE.", "ARGUMENT-VALUE")]
     [InlineData("ACCEPT X FROM ENVIRONMENT \"X\".", "ACCEPT FROM ENVIRONMENT")]
     [InlineData("ACCEPT N FROM OWN-COUNT ON EXCEPTION DISPLAY X.", "ON EXCEPTION")]
+    [InlineData("ADD 1 TO TALLY.", "TALLY")]
+    [InlineData("INITIALISE X.", "INITIALISE")]
+    [InlineData("COMPUTE N = FUNCTION STORED-CHAR-LENGTH (X).", "FUNCTION STORED-CHAR-LENGTH")]
+    [InlineData("MOVE FUNCTION CONCATENATE (X X) TO X.", "FUNCTION CONCATENATE")]
+    [InlineData("MOVE FUNCTION SUBSTITUTE-CASE (X \"A\" \"B\") TO X.", "FUNCTION SUBSTITUTE-CASE")]
+    [InlineData("MOVE FUNCTION HEX-OF (X) TO X.", "FUNCTION HEX-OF")]
+    [InlineData("MOVE FUNCTION HEX-TO-CHAR (\"41\") TO X.", "FUNCTION HEX-TO-CHAR")]
+    [InlineData("MOVE FUNCTION MODULE-ID TO X.", "FUNCTION MODULE-ID")]
+    [InlineData("MOVE FUNCTION MODULE-CALLER-ID TO X.", "FUNCTION MODULE-CALLER-ID")]
+    [InlineData("MOVE FUNCTION MODULE-DATE TO X.", "FUNCTION MODULE-DATE")]
+    [InlineData("MOVE FUNCTION MODULE-TIME TO X.", "FUNCTION MODULE-TIME")]
+    [InlineData("MOVE FUNCTION MODULE-FORMATTED-DATE TO X.", "FUNCTION MODULE-FORMATTED-DATE")]
+    [InlineData("MOVE FUNCTION MODULE-SOURCE TO X.", "FUNCTION MODULE-SOURCE")]
     public void AVendorFeature_IsNamedWithTheFlagAndSilentWithout(string statement, string named)
     {
         string source = ProgWithNames("           " + statement + "\n");
@@ -174,6 +198,8 @@ public sealed class NonstandardExtensionWarningTests
         { "EJECT", Prog("       01 X PIC X.\n           EJECT\n", "           CONTINUE.\n") },
         { "SKIP2", Prog("       01 X PIC X.\n           SKIP2.\n", "           CONTINUE.\n") },
         { "TITLE \"T\"", Prog("       01 X PIC X.\n           TITLE \"T\".\n", "           CONTINUE.\n") },
+        { "ORGANISATION", FileProg("\"x.dat\" ORGANISATION SEQUENTIAL", "") },
+        { "SYNCHRONISED", Prog("       01 X PIC 9(4) BINARY SYNCHRONISED.\n", "           CONTINUE.\n") },
         { "compiler option line", "       CBL LIST\n" + Prog("", "           CONTINUE.\n") },
     };
 

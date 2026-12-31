@@ -39,6 +39,10 @@ From COBOL-2002 the same code covers the clause exclusions of the newer usages
 ([§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3)), such as a VALUE clause on a usage that takes none, or a
 restricted `USAGE POINTER TO type-name` whose type has no TYPEDEF clause.
 
+The vendor usage COMP-X takes its size from the PICTURE clause, so the code also reports a COMP-X item with no PICTURE, and
+one whose PICTURE describes a size that is not 1, 2, 4 or 8 bytes, such as `PIC X(3) COMP-X`. Describe such bytes as an
+alphanumeric item.
+
 To fix it, remove the clause the usage excludes: describe an index data item as `USAGE INDEX` alone, and give a
 binary or packed item a numeric PICTURE such as `9(4)`. Keep alphanumeric data in a DISPLAY item.
 <!-- /hand:cause -->

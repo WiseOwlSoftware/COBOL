@@ -179,6 +179,17 @@ standard form. [Editions](../user-guide/editions/#nonstandard-extensions) lists 
 | `LENGTH OF X` | `FUNCTION BYTE-LENGTH(X)` for bytes, `FUNCTION LENGTH(X)` for character positions | 2002; `LENGTH` in 85 |
 | `DISPLAY X UPON SYSERR`, `ACCEPT X FROM SYSIN` | the same with a mnemonic-name that SPECIAL-NAMES declares | 85 |
 | `ACCEPT X FROM ENVIRONMENT "HOME"`, `ACCEPT X FROM COMMAND-LINE` | none | |
+| `ORGANISATION IS INDEXED`, `INITIALISE X`, `SYNCHRONISED` | the same with a Z: `ORGANIZATION`, `INITIALIZE`, `SYNCHRONIZED` | 85 |
+| `FUNCTION CONCATENATE (A B)` | `FUNCTION CONCAT (A B)` | 2023 |
+| `FUNCTION SUBSTITUTE-CASE (A "x" "y")` | `FUNCTION SUBSTITUTE (A ANYCASE "x" "y")` | 2023 |
+| `FUNCTION STORED-CHAR-LENGTH (A)` | `FUNCTION LENGTH (FUNCTION TRIM (A TRAILING))`, which gives 1 for an item that is all spaces | 2014 |
+| `FUNCTION HEX-OF (A)`, `FUNCTION HEX-TO-CHAR (A)` | `FUNCTION CONVERT (A ANY ANUM HEX)`, `FUNCTION CONVERT (A HEX ANUM)` | 2023 |
+| `FUNCTION MODULE-ID` | `FUNCTION MODULE-NAME (CURRENT)` | 2023 |
+| `FUNCTION MODULE-DATE`, `FUNCTION MODULE-TIME` | `FUNCTION WHEN-COMPILED (1:8)`, `FUNCTION WHEN-COMPILED (9:6)` | 85 |
+| `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
+| `SIGNED-INT`, `UNSIGNED-INT`, `BINARY-INT` | `BINARY-LONG SIGNED`, `BINARY-LONG UNSIGNED`, `BINARY-LONG` | 2002 |
+| `PROCEDURE-POINTER` | `PROGRAM-POINTER` | 2002 |
+| `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) BINARY VALUE 0.` | 85 |
 
 ## Vendor words that have a standard form
 
@@ -188,12 +199,10 @@ standard forms are newer than COBOL 1985: compile such a program at the edition 
 | Source construct | Standard form | From edition |
 |---|---|---|
 | `COMP-6` | `PACKED-DECIMAL WITH NO SIGN` | 2023 |
-| `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
+| `PIC X(3) COMP-X`, and the other sizes that are not 1, 2, 4 or 8 bytes | `PIC X(3)`, and compute the value of the bytes | 85 |
 | `PIC G(3) DISPLAY-1` | `PIC N(3) USAGE NATIONAL` | 2002 |
 | `Z"abc"` | `"abc" & X"00"` | 2002 |
-| `FUNCTION CONCATENATE` | `FUNCTION CONCAT` | 2023 |
 | `WHEN-COMPILED` as a special register | `FUNCTION WHEN-COMPILED` | 85 |
-| `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) COMP.` | 85 |
 | `EXHIBIT NAMED X`, `TRANSFORM X FROM "a" TO "b"` | `DISPLAY "X = " X`, `INSPECT X CONVERTING "a" TO "b"` | 85 |
 | `$SET` lines | delete them; the [command's options](../user-guide/command-line/#options) take the place of the settings | 85 |
 | `ACCEPT ... FROM COMMAND-LINE`, `ACCEPT ... FROM ENVIRONMENT` | none: a [.NET host](../dotnet-interop/) passes the values as arguments | |

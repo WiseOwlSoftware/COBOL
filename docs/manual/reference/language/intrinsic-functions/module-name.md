@@ -70,6 +70,7 @@ when the function is written within a nested program ([§2023:15.65.3 AR1](../..
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **function-module** (nonstandard extension): FUNCTION MODULE-ID, MODULE-CALLER-ID, MODULE-SOURCE, MODULE-DATE, MODULE-TIME, MODULE-FORMATTED-DATE: facts of the program that runs
 - **DOC-A.1-132** (Annex A.1, implementor-defined): MODULE-NAME function — which type of dynamic-length elementary item is the returned value
 - **DOC-A.1-133** (Annex A.1, implementor-defined): MODULE-NAME — the length of the returned value item and whether it may have trailing spaces
 - **DOC-A.1-134** (Annex A.1, implementor-defined): MODULE-NAME — what is returned if the indicated module is not COBOL
