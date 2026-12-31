@@ -47,6 +47,12 @@ internal interface IHostMedium
     /// <summary><see cref="HostFile.OpenMessageDevice"/>: the file of a message device, opened to write a statement's messages or to cut it.</summary>
     FileStream OpenMessageDevice(string hostPath, FileMode mode);
 
+    /// <summary>Whether operations on different files may be made on several threads at once.</summary>
+    bool AllowsSeveralThreads { get; }
+
+    /// <summary>Give the file at <paramref name="path"/>, which this process may hold, the name <paramref name="kept"/> in the same directory, durably.</summary>
+    void Rename(string path, string kept);
+
     /// <summary>Remove the physical file <paramref name="hostPath"/> (a DELETE FILE, a rollback of a creation). Throws what
     /// <see cref="File.Delete"/> throws: a removal the host refuses is the statement's to report.</summary>
     void DeleteFile(string hostPath);

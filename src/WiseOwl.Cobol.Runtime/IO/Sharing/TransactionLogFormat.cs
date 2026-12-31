@@ -18,7 +18,7 @@ internal static class TransactionLogFormat
     internal const string LogPrefix = "log-";
 
     private const string NewContentPrefix = "new-";
-    private const string DecisionPrefix = "decide-";
+    internal const string DecisionPrefix = "decide-";
 
     internal static ReadOnlySpan<byte> Magic => "WOLT"u8;
     internal const ushort Version = 1;
