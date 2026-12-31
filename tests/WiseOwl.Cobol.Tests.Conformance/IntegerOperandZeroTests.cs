@@ -35,7 +35,7 @@ public sealed class IntegerOperandZeroTests
 
     [Theory]
     [InlineData("PB859R1", "", "", "01 T.\n    05 E PIC X OCCURS 00 TIMES.", "DISPLAY N", "OCCURS 00 TIMES: the integer operand 00 shall be nonzero")]
-    [InlineData("PB859R2", "", "\n    BLOCK CONTAINS 0 RECORDS", "", "DISPLAY N", "BLOCK CONTAINS 0 RECORDS: the integer operand 0 shall be nonzero")]
+    [InlineData("PB859R2", "", "\n    BLOCK CONTAINS 0 TO 10 RECORDS", "", "DISPLAY N", "BLOCK CONTAINS 0 TO 10 RECORDS: the integer operand 0 shall be nonzero")]
     [InlineData("PB859R3", "", "\n    LINAGE IS 0 LINES", "", "DISPLAY N", "LINAGE IS 0 LINES: the integer operand 0 shall be nonzero")]
     [InlineData("PB859R4", "", "", "", "PERFORM 0 TIMES\n DISPLAY N\n END-PERFORM", "0 TIMES: the integer operand 0 shall be nonzero")]
     [InlineData("PB859R5", "", "\n    RECORD CONTAINS 0 CHARACTERS", "", "DISPLAY N", "RECORD CONTAINS 0 CHARACTERS: the integer operand 0 shall be nonzero")]
