@@ -506,14 +506,10 @@ internal static class HostFile
     public static FileStream OpenAuxiliary(string hostPath, FileMode mode, FileAccess access) =>
         HostStream.Open(CreatedAt(hostPath, mode), mode, access, FileShare.ReadWrite, 4096, FileOptions.SequentialScan);
 
-    /// <summary>The sixth role: a transient file of a sequential file's transaction journal in the file's lock directory,
-    /// the record <c>txn-&lt;id&gt;.journal</c> and the
-    /// before file <c>txn-&lt;id&gt;.before</c>. It is not a physical file: no file connector names it and nothing a program reads
-    /// is in it. Its share mode admits every other reader, writer and deleter, because the record of a live transaction is
-    /// read by every other run unit's lock test and entry step (its holdings, its decision) while its owner appends to it, and
+    /// <summary>The sixth role: a transient file in the file's lock directory. It is not a physical file: no file connector names it and nothing a program reads
+    /// is in it. Its share mode admits every other reader, writer and deleter, because other run units read it while its owner writes to it, and
     /// a retirement renames or deletes it while a tester may still hold it (<see cref="SidecarLockFiles.Retire"/>).
-    /// Unbuffered (<c>bufferSize: 1</c>): every append is handed to the operating environment at once, so the sync that
-    /// follows it (<see cref="FileStream.Flush(bool)"/>) is the journal's write-ahead point.</summary>
+    /// Unbuffered (<c>bufferSize: 1</c>): every write is handed to the operating environment at once.</summary>
     internal static FileStream OpenTransient(string path, FileMode mode, FileAccess access) =>
         HostStream.Open(path, mode, access, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1, FileOptions.None);
 

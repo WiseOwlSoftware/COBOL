@@ -232,7 +232,7 @@ internal sealed class FileViewStream : Stream
 
     /// <summary>Replace the bytes at <paramref name="position"/> by the as many of <paramref name="record"/>, which are those of the file's record <paramref name="ordinal"/>.</summary>
     /// <remarks>The record that the last READ made available is not in the file any more when a COMMIT of another run unit has replaced the content: the REWRITE has nothing to replace
-    /// (§2023:14.9.35.4 GR3), and what stands at the place is a stranger's.</remarks>
+    /// (§2023:14.9.35.4 GR5), and what stands at the place is a stranger's.</remarks>
     internal void Rewrite(long position, long ordinal, ReadOnlySpan<byte> record)
     {
         RefuseReplacedContent();

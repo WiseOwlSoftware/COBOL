@@ -43,7 +43,7 @@ internal sealed class FileRegistry
     private readonly PhysicalFileTable _physical = new();
 
     /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every sequential
-    /// connector of the run unit and every transaction journal writes through it. The production medium is
+    /// connector of the run unit and every log of a transaction writes through it. The production medium is
     /// <see cref="HostMedium.Production"/>; a witness gives the fault-injecting one.</summary>
     internal IHostMedium Medium { get; init; } = HostMedium.Production;
 

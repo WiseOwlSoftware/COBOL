@@ -555,7 +555,7 @@ public sealed class TransactionViewTests
         Assert.Equal("10", reader.Read("R", out string _));
     });
 
-    /// <summary>§2023:14.9.35.4 GR3: a REWRITE replaces the record that the last READ made available. It is gone, and the record that stands there now is not touched.</summary>
+    /// <summary>§2023:14.9.35.4 GR5: a REWRITE replaces the record that the last READ made available. It is gone, and the record that stands there now is not touched.</summary>
     [Theory]
     [InlineData(Form.Varying)]
     [InlineData(Form.Line)]
