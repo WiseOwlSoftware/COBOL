@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// The call of a nonstandard function (<see cref="VendorFunctions"/>, §2023:4.2.10) as the call of the standard function that gives its value, so no
 /// renderer and no runtime body knows of the function. CONCATENATE and SUBSTITUTE-CASE have the argument list of theirs and bind with it.
 /// </summary>
-internal sealed class VendorFunctionBinder(BinderContext ctx, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
+internal sealed class VendorFunctionBinder(BinderContext ctx, StatementBindContext host, IntrinsicArgumentBinder arguments, IntrinsicCallTail tail)
 {
     /// <summary>The value of <paramref name="function"/>, or null for one the standard function's own binding gives.</summary>
     internal BoundExpr? Bind(VendorFunction function, IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
@@ -26,12 +26,14 @@ internal sealed class VendorFunctionBinder(BinderContext ctx, IntrinsicArgumentB
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         return function switch
         {
-            VendorFunction.ModuleId => tail.PhraseCall(sig, []) with { ModuleNameKeyword = ModuleNameKeyword.Current },
+            // CURRENT is the outermost program of the compilation unit (§2023:15.65.4 r7), so a contained program is the one NESTED names (r8).
+            VendorFunction.ModuleId => tail.PhraseCall(sig, [])
+                with { ModuleNameKeyword = host.InNestedProgram ? ModuleNameKeyword.Nested : ModuleNameKeyword.Current },
             VendorFunction.ModuleCallerId => tail.PhraseCall(sig, []) with { ModuleNameKeyword = ModuleNameKeyword.Activating },
             VendorFunction.ModuleDate => tail.PhraseCall(sig, []) with { StampForm = CompileStampForm.Date },
             VendorFunction.ModuleTime => tail.PhraseCall(sig, []) with { StampForm = CompileStampForm.Time },
             VendorFunction.ModuleFormattedDate => tail.PhraseCall(sig, []) with { StampForm = CompileStampForm.Readable },
-            VendorFunction.ModuleSource => tail.PhraseCall(sig, []) with { SourceFile = ctx.Edition.OriginOf(ctx.Edition.Cursor.Line).File },
+            VendorFunction.ModuleSource => tail.PhraseCall(sig, []) with { SourceFile = ModuleSource(ctx.Edition.SourceAt(ctx.Edition.Cursor.Line)) },
             // CONVERT (argument-1 ANY ANUM HEX), and CONVERT (argument-1 HEX ANUM).
             VendorFunction.HexOf => tail.TypedCall(tail.PhraseCall(sig, operands, phraseType: IntrinsicType.Alphanumeric)
                 with { ConvertSource = 0, ConvertDest = 1, ConvertDestHex = true }, screened: false),
@@ -41,6 +43,10 @@ internal sealed class VendorFunctionBinder(BinderContext ctx, IntrinsicArgumentB
             _ => throw new System.Diagnostics.UnreachableException($"FUNCTION {sig.Name} has no binding"),
         };
     }
+
+    /// <summary>The text of <c>MODULE-SOURCE</c> for the source file <paramref name="source"/>: the path the compiler was given, and for one from the root of a
+    /// file system the file's name alone, because the folders are those of the machine that compiled (a project build gives the compiler such a path).</summary>
+    private static string ModuleSource(string source) => Path.IsPathRooted(source) ? Path.GetFileName(source) : source;
 
     /// <summary><c>STORED-CHAR-LENGTH (argument-1)</c>: the positions of argument-1 up to its last character that is no space, <c>LENGTH (TRIM (argument-1
     /// TRAILING))</c>, zero when it has none.</summary>
