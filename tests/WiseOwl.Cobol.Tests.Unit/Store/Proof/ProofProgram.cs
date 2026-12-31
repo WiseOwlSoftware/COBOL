@@ -79,9 +79,9 @@ public static class ProofProgram
             {
                 var (phases, pages) = CostProof.Measure(Number(records), mapped, sharing, commits: commits);
                 Console.WriteLine($"{records} records, {(mapped ? "mapped" : "written")} log, sharing with {sharing}{(commits ? ", COMMIT after 100 changes" : "")}: {pages} pages\n"
-                    + $"  {"",-18}{"page reads",11}{"page writes",12}{"metas",7}{"log reads",10}{"log writes",11}{"stores",9}{"growths",8}{"syncs",7}");
+                    + $"  {"",-18}{"page reads",11}{"page writes",12}{"metas",7}{"log reads",10}{"log writes",11}{"stores",9}{"growths",8}{"syncs",7}{"decodes",9}{"searches",10}");
                 foreach (var (name, c) in phases)
-                    Console.WriteLine($"  {name,-18}{c.PageReads,11}{c.PageWrites,12}{c.Metas,7}{c.LogReads,10}{c.LogWrites,11}{c.Stores,9}{c.Growths,8}{c.Syncs,7}");
+                    Console.WriteLine($"  {name,-18}{c.PageReads,11}{c.PageWrites,12}{c.Metas,7}{c.LogReads,10}{c.LogWrites,11}{c.Stores,9}{c.Growths,8}{c.Syncs,7}{c.Decodes,9}{c.Searches,10}");
             }
         return 0;
     }

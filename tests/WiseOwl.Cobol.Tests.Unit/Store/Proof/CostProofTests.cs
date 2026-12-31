@@ -52,8 +52,27 @@ public sealed class CostProofTests
     {
         var phases = Alone.Value;
         Assert.InRange(phases["read next"].PageReads, 1, (long)Records * (100 + CostProof.KeyBytes + EntryBytes) / FilledBytes + 1);
-        Assert.Equal(default, phases["read next again"]);
-        Assert.Equal(default, phases["read at random"]);
+        foreach (string phase in (string[])["read next again", "read at random"]) Assert.Equal(new Cost { Searches = phases[phase].Searches }, phases[phase]);
+    }
+
+    /// <summary>A READ by key searches one node on each level of the tree, and a change no more than that.</summary>
+    [Fact]
+    public void A_statement_by_key_searches_one_node_on_each_level()
+    {
+        var phases = Alone.Value;
+        long levels = phases["read at random"].Searches / Records;
+        Assert.InRange(levels, 2, 3);   // 326 leaves, and an inner page holds at least a hundred keys
+        Assert.Equal(levels * Records, phases["read at random"].Searches);
+        Assert.InRange(phases["rewrite at random"].Searches, 0, levels * Records);
+        Assert.InRange(phases["write in order"].Searches, 0, levels * Records);
+    }
+
+    /// <summary>A walk goes from record to record in the leaf it is in, and searches where it comes to the next leaf.</summary>
+    [Fact(Skip = "Waits for a READ NEXT that goes on in its leaf: each searches the tree from its root.")]
+    public void A_walk_searches_once_for_each_leaf()
+    {
+        var phases = Alone.Value;
+        Assert.InRange(phases["read next again"].Searches, 0, 4 * phases["read next"].PageReads);
     }
 
     /// <summary>A COMMIT is one sync and no page.</summary>

@@ -16,7 +16,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Store.Proof;
 /// <param name="Stores">Stores through a view of the log, which are no calls.</param>
 /// <param name="Growths">Times the file was made longer or shorter, and views made.</param>
 /// <param name="Syncs">Syncs.</param>
-internal readonly record struct Cost(long PageReads, long PageWrites, long Metas, long LogReads, long LogWrites, long Stores, long Growths, long Syncs)
+/// <param name="Decodes">Nodes of the trees decoded from their pages, by the store's own count, of a phase that leaves the file open.</param>
+/// <param name="Searches">Nodes searched for a key, by the same.</param>
+internal readonly record struct Cost(long PageReads, long PageWrites, long Metas, long LogReads, long LogWrites, long Stores, long Growths, long Syncs,
+    long Decodes = 0, long Searches = 0)
 {
     /// <summary>The calls that a statement makes between the checkpoints: the file grows and gets new views as the log does, not with each statement.</summary>
     public long OfStatements => PageReads + LogReads + LogWrites;
@@ -191,9 +194,14 @@ internal static class CostProof
             void Phase(string name, Action statements)
             {
                 var before = Sum();
+                var (store, counted) = (Store(), Store()?.Counters ?? default);
                 statements();
                 phases[name] = Sum() - before;
+                if (store is not null && ReferenceEquals(store, Store()))
+                    phases[name] = phases[name] with { Decodes = store.Counters.Decodes - counted.Decodes, Searches = store.Counters.Searches - counted.Searches };
             }
+
+            PagedFile? Store() => engine.Unit(0).PagedStoreOf(EngineSide.NameOf(0));
 
             Cost Sum() => media.Aggregate(default(Cost), (sum, medium) => sum - (default(Cost) - medium.Cost));
         }
