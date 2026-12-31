@@ -35,6 +35,8 @@ internal enum FaultKind
 /// <item>after a refusal: the statement that was told '30' (or '24', '34') is there whole or not at all, and everything before it is there;</item>
 /// <item>under commit control, all of this is said of the last COMMIT, and what a COMMIT has answered no power failure takes back.</item>
 /// </list>
+/// In half of the scenarios the host takes its time over a sync that a checkpoint between statements began: some statements later it answers, and with a refusal
+/// where that is the fault; the statement that is told of it is then not the one that began it.
 /// Then the scenario goes on from that state, each answer compared with the reference's, so that a file that only looks right does not pass.
 /// </summary>
 internal sealed class FaultProof
@@ -55,8 +57,14 @@ internal sealed class FaultProof
     private readonly bool _lying;
     private ProofMedium? _medium;
 
-    /// <summary>The syncs the medium has answered.</summary>
+    /// <summary>The pages of the store's cache: so few that some changes make a checkpoint, and the changes that a store lets wait for one are four times as many.</summary>
+    private const int CachePages = 8;
+
+    /// <summary>The syncs the store waited for: each promises something. One that a checkpoint between statements begins promises nothing.</summary>
     private int _syncs;
+
+    /// <summary>Whether the host lets a sync wait that the store does not wait for.</summary>
+    private bool Late => _scenario.Seed / 2 % 2 == 0;
 
     private FaultProof(ScenarioGenerator generator, FaultKind kind, string host, bool lying)
     {
@@ -68,7 +76,7 @@ internal sealed class FaultProof
         _random = new Random(scenario.Seed * 31 + (int)kind);
         _audit = scenario.Connectors.Length - 1;
         _reference = generator.Reference;
-        _engine = new EngineSide(scenario, host, (_, _) => _medium ??= NewMedium());
+        _engine = new EngineSide(scenario, host, (_, _) => _medium ??= NewMedium(), CachePages);
     }
 
     /// <summary>The faults that met an operation, and the times an OPEN after a fault was itself the victim of one.</summary>
@@ -125,7 +133,7 @@ internal sealed class FaultProof
                 _told.AppendLine($"    -- {_kind} is on its way");
             }
             if (Execute(step) is { } wrong) return wrong;
-            if (_medium is { Armed: true, Fired: false }) continue;
+            if (_medium is { Armed: true, Fired: false } or { Owed: true }) continue;
             _medium?.Heal();
             if (i >= next) next = i + _random.Next(1, 12);
         }
@@ -139,7 +147,11 @@ internal sealed class FaultProof
     private string? Execute(Step step)
     {
         int syncs = _syncs;
+        bool ofRecord = step.Verb is not (Verb.Open or Verb.Close or Verb.Commit or Verb.Rollback);
+        if (!ofRecord || _random.Next(6) == 0 || Changed > 2 * CachePages) AnswerSync();
+        if (_medium is not null) _medium.Holds = Late && ofRecord;
         var got = _engine.Run(step);
+        if (_medium is not null) _medium.Holds = false;
         bool died = _medium is { Dead: true };
         var expected = _reference.Run(step);
         _told.AppendLine($"    {step.Show(_scenario.Shape)} -> {(died ? "death" : got.ToString())}{(got == expected ? "" : $"   (reference {expected})")}");
@@ -163,6 +175,7 @@ internal sealed class FaultProof
         }
         else
         {
+            AnswerSync();
             if (_kind is FaultKind.FullMedium && !_scenario.Connectors[0].CommitControlled)
             {
                 _engine.Run(new Step(Verb.Close, step.Connector));
@@ -176,6 +189,17 @@ internal sealed class FaultProof
         }
         return Recover(powerFailure);
     }
+
+    /// <summary>The host answers the sync that it let wait; the statements that wait for it come after.</summary>
+    private void AnswerSync()
+    {
+        if (_medium is not { Held: true } waiting) return;
+        waiting.AnswerSync();
+        _told.AppendLine($"    -- the host answers a sync{(waiting.Owed ? ": refused" : "")}");
+    }
+
+    /// <summary>The pages that wait for the next checkpoint.</summary>
+    private int Changed => _engine.Unit(_scenario.RunUnits[0]).PagedStoreOf(EngineSide.NameOf(0))?.Dirty ?? 0;
 
     /// <summary>Whether an answer says that the host refused something.</summary>
     private static bool Refused(Step step, Answer got) => step.Verb is Verb.Commit or Verb.Rollback ? got.Status.Length > 0 : got.Status[0] == '3' || got.Status == "24";
@@ -279,6 +303,7 @@ internal sealed class FaultProof
 internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syncs) : IPageMedium
 {
     private long _room = long.MaxValue;
+    private bool _refuseSync;
 
     /// <summary>Whether a fault waits for its operation or has met it.</summary>
     public bool Armed { get; private set; }
@@ -291,6 +316,7 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     {
         Armed = true;
         Fired = false;
+        _refuseSync = kind is FaultKind.RefusedSync;
         int at = random.Next(1, random.Next(2) == 0 ? 4 : 20);   // soon, or in the middle of a checkpoint
         var how = random.Next(2) == 0 ? MemoryPageMedium.Fault.Death : MemoryPageMedium.Fault.DeathAfter;
         switch (kind)
@@ -306,13 +332,54 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     public void Heal()
     {
         handle.Heal();
-        (_room, Armed) = (long.MaxValue, false);
+        (_room, Armed, Owed) = (long.MaxValue, false, false);
+    }
+
+    /// <summary>Whether a sync that the store begins and does not wait for is answered only by <see cref="AnswerSync"/>.</summary>
+    public bool Holds { get; set; }
+
+    /// <summary>Whether such a sync has no answer yet.</summary>
+    public bool Held { get; private set; }
+
+    /// <summary>Whether it was refused, and no statement has said so yet.</summary>
+    public bool Owed { get; private set; }
+
+    /// <summary>The host answers the sync, with a refusal where that is the fault that waits.</summary>
+    public void AnswerSync()
+    {
+        bool refused = _refuseSync && Armed && !Fired;
+        if (refused) Fired = Owed = true;
+        Held = false;
+        bool fired = Fired;
+        handle.Answer(refused);
+        Owed |= Fired && !fired && !Dead;   // what is written before the sync can be refused too
+    }
+
+    public Task BeginSync(Action? before)
+    {
+        if (Dead) return Task.CompletedTask;
+        if (!Holds)
+        {
+            before?.Invoke();
+            Do(handle.Sync);
+            return Task.CompletedTask;
+        }
+        Held = true;
+        handle.HoldSyncs = true;
+        try { return handle.BeginSync(before); }
+        finally { handle.HoldSyncs = false; }
     }
 
     /// <summary>Whether the run unit is dead.</summary>
     public bool Dead { get; private set; }
 
-    public void Die() => Dead = true;
+    public void Die()
+    {
+        Dead = true;
+        if (!Held) return;
+        Held = false;
+        handle.Answer(refused: true);   // nobody waits for it any more, and nothing became durable by it
+    }
 
     public long Length => handle.Length;
 
@@ -365,7 +432,11 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     {
         if (Dead) return;
         try { operation(); }
-        catch (SimulatedDeath) { Dead = Fired = true; }
+        catch (SimulatedDeath)
+        {
+            Fired = true;
+            Die();
+        }
         catch (IOException)
         {
             Fired = true;

@@ -95,14 +95,14 @@ internal sealed class ReferenceSide
     /// <list type="bullet">
     /// <item>an OPEN while another connector of the run unit is open on the same optional file that was not present: Table 19 of §2023:14.9.27.4 is about
     /// <i>"available shared files"</i>, so Table 18 applies and the file is created; the runtime answers '61';</item>
-    /// <item>a sequential WRITE after OPEN OUTPUT of a relative file, when another connector has written the next number: by §2023:14.9.51.4 GR29 a) the numbers of a
+    /// <item>a sequential WRITE after OPEN OUTPUT of a relative file, when another connector has written the next number: by §2023:14.9.51.4 GR29a the numbers of a
     /// file that is not open in the extend mode are consecutive; the runtime skips the number;</item>
     /// <item>a WRITE or a REWRITE that gives a record the unique alternate key value at which a connector's last READ left it, after that record lost it: by
-    /// §2023:14.9.30.4 GR21 e) the next record is one with a greater value; the runtime makes the new one available;</item>
+    /// §2023:14.9.30.4 GR21e the next record is one with a greater value; the runtime makes the new one available;</item>
     /// <item>an OPEN OUTPUT under commit control while another run unit is open on the file: it is refused with '61', and then the runtime refuses the COMMIT or the
     /// ROLLBACK as well;</item>
     /// <item>a sequential READ after a READ that the record lock limit refused with '54': §2023:9.1.13.8 names '54' a record operation conflict condition, so by
-    /// §2023:14.9.30.4 GR10 a) the file position indicator is unchanged; the runtime answers '46'.</item>
+    /// §2023:14.9.30.4 GR10a the file position indicator is unchanged; the runtime answers '46'.</item>
     /// </list></summary>
     public bool Judges(Step step)
     {

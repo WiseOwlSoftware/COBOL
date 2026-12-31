@@ -86,7 +86,7 @@ internal sealed class ReferenceFile(ReferenceShape shape)
         return best;
     }
 
-    /// <summary>The records that exist for a search by <paramref name="key"/>: §2023:14.9.30.4 GR21 c), a suppressed one <i>"is not considered to
+    /// <summary>The records that exist for a search by <paramref name="key"/>: §2023:14.9.30.4 GR21c, a suppressed one <i>"is not considered to
     /// exist"</i>.</summary>
     private IEnumerable<ReferenceRecord> Visible(IEnumerable<ReferenceRecord> records, int key) =>
         records.Where(r => !Shape.Keys[key].Suppressed(ValueOf(key, r)));
@@ -97,7 +97,7 @@ internal sealed class ReferenceFile(ReferenceShape shape)
 }
 
 /// <summary>What a statement answered: the I-O status, for a READ that made a record available the record, and for a relative file the relative
-/// record number that the RELATIVE KEY item receives (§2023:14.9.30.4 GR25, §2023:14.9.51.4 GR29 a).</summary>
+/// record number that the RELATIVE KEY item receives (§2023:14.9.30.4 GR25, §2023:14.9.51.4 GR29a.</summary>
 internal readonly record struct Answer(string Status, string? Record = null, long Number = 0)
 {
     public override string ToString() =>

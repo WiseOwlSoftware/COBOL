@@ -16,6 +16,15 @@ internal sealed class RunUnitPageMedium : IPageMedium
 {
     private readonly List<(SafeFileHandle Handle, bool Writable)> _handles = [];
     private HandlePageMedium? _through;
+    private bool _othersToo;
+
+    /// <summary>Another run unit may have the file open from here on (<see cref="HandlePageMedium.Map"/>): said before the store is opened.</summary>
+    public void LetOthersIn()
+    {
+        if (_othersToo) return;
+        _othersToo = true;
+        Choose();
+    }
 
     /// <summary>Whether a writable handle is attached.</summary>
     public bool HasWritable => _handles.Any(h => h.Writable);
@@ -45,7 +54,7 @@ internal sealed class RunUnitPageMedium : IPageMedium
     private void Choose()
     {
         var chosen = _handles.FindIndex(h => h.Writable) is var w and >= 0 ? _handles[w] : _handles.FirstOrDefault();
-        _through = chosen.Handle is { } handle ? new HandlePageMedium(handle) : null;
+        _through = chosen.Handle is { } handle ? new HandlePageMedium(handle, _othersToo) : null;
     }
 
     private HandlePageMedium Through =>

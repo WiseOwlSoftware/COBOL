@@ -498,6 +498,9 @@ internal sealed class StatementLog
     /// <summary>A write of the log was refused and the file would not say whether it arrived: nothing can be written behind it.</summary>
     public bool IsInDoubt { get; private set; }
 
+    /// <summary>The views records were stored through: flushed before a sync, they make it one of the log too.</summary>
+    public IReadOnlyList<ILogView> Views => [.. _views.Values.OfType<ILogView>()];
+
     /// <summary>Make every record durable, and every page handed over: one wait for the medium. False when it refused.</summary>
     public bool Sync()
     {

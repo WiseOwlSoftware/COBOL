@@ -593,7 +593,7 @@ internal sealed class PagedFile
     private bool Lose()
     {
         IsLost = true;
-        _log.ReleaseViews();
+        if (_pending is not { Answer.IsCompleted: false }) _log.ReleaseViews();   // else the CLOSE does: the thread that waits for the host can be flushing them
         return Pages.Refuse(StoreStatus.PermanentError);
     }
 
@@ -866,7 +866,7 @@ internal sealed class PagedFile
         _proven = null;   // it counts the segments as they were
         (_dirty, _changed, _factsChanged) = (0, !wait, false);
         _slotEdits = _extentsTaken = 0;
-        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult((changed is null || Pages.TryWrite(changed)) && Wait()) : Pages.BeginSync(changed));
+        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult((changed is null || Pages.TryWrite(changed)) && Wait()) : Pages.BeginSync(changed, _log.Views));
         return StoreStatus.Ok;
     }
 

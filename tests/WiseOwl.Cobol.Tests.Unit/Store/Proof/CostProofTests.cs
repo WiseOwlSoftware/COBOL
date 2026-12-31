@@ -68,7 +68,7 @@ public sealed class CostProofTests
     }
 
     /// <summary>A walk goes from record to record in the leaf it is in, and searches where it comes to the next leaf.</summary>
-    [Fact(Skip = "Waits for a READ NEXT that goes on in its leaf: each searches the tree from its root.")]
+    [Fact]
     public void A_walk_searches_once_for_each_leaf()
     {
         var phases = Alone.Value;
@@ -94,20 +94,22 @@ public sealed class CostProofTests
         Assert.Equal(0, phase.PageReads);
     }
 
-    /// <summary>A statement on a file that others may write to looks for their statements in memory, where the log is mapped: beside its locks it asks the host
-    /// nothing.</summary>
+    /// <summary>A statement on a file that others may write to looks for their statements. Where the log of such a file is mapped (not on Windows: <c>HandlePageMedium.Map</c>) it does so in memory, and beside its
+    /// locks asks the host nothing.</summary>
     [Fact]
-    public void A_statement_on_a_shared_file_looks_at_the_mapped_log_without_the_host() => LooksAtTheLog(mapped: true, looks: 0);
+    public void A_statement_on_a_shared_file_looks_at_the_mapped_log_without_the_host() => LooksAtTheLog(mapped: true, inMemory: !OperatingSystem.IsWindows());
 
-    /// <summary>Where the log is written, it looks with one call, and a change writes its record with one more.</summary>
-    [Fact(Skip = "Waits for the store to look at a written log with one call: it reads the segment's header and the record's place, which are apart.")]
-    public void A_statement_on_a_shared_file_looks_at_the_written_log_once() => LooksAtTheLog(mapped: false, looks: Records);
+    /// <summary>Where the log is written, it looks with two calls, and a change writes its record with one more: the header of the segment, which says that the log is still there, and the place of the next
+    /// record. The place alone does not do: after two checkpoints the segment can be used again, and what lies there then can look like what lay there before.</summary>
+    [Fact]
+    public void A_statement_on_a_shared_file_looks_at_the_written_log_twice() => LooksAtTheLog(mapped: false, inMemory: false);
 
-    private static void LooksAtTheLog(bool mapped, int looks)
+    private static void LooksAtTheLog(bool mapped, bool inMemory)
     {
+        int looks = inMemory ? 0 : 2 * Records, writes = inMemory ? 0 : Records;
         var phases = CostProof.Measure(Records, mapped, FileSharing.AllOther).Phases;
         foreach (string phase in (string[])["read next again", "read at random"]) Assert.InRange(phases[phase].OfStatements, looks, looks + 40);
-        foreach (string phase in (string[])["write in order", "rewrite at random"]) Assert.InRange(phases[phase].OfStatements, 2 * looks, 2 * looks + 80);
+        foreach (string phase in (string[])["write in order", "rewrite at random"]) Assert.InRange(phases[phase].OfStatements, looks + writes, looks + writes + 80);
     }
 
     /// <summary>Twice the records ask twice as much of the medium, a tenth more or less: no statement costs more in a larger file, and a file written in key order
