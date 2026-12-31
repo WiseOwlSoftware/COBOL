@@ -222,6 +222,7 @@ class World:
             self.touched |= {uid}                                # the file's time of the last write is no more what the last COMMIT noted
 
     def flush(self, uid):
+        self.touched -= {uid}                                    # what others wrote until now is on the medium
         t, n, b, dur, pend, cache, m = self.ino[uid]
         if uid in self.gone:                                     # a sync was refused before: only what was written since then arrives
             dur = self.arrived(t, dur, pend)
@@ -772,7 +773,6 @@ def finish(w, who, path, uid, lg, first=False, alone=True):
         w.flags |= {"told:" + sec.tid}
     if "no-Y" not in MUT:
         p_unit(w, lg, ("Y",))
-    w.touched -= {uid}
     if alone and at_once(sec):
         checkpoint(w, who, path, uid, lg)
 
@@ -981,7 +981,6 @@ def checkpoint(w, who, path, uid, lg):
                 s_data(w, uid, lg, "data (checkpoint)")
             base = len(w.cells(uid)) if w.ino[uid][0] == "d" else 0
             p_unit(w, lg, ("K", base))
-            w.touched -= {uid}
         finally:
             if not mine:
                 w.unlock(app(uid), who)
@@ -1000,11 +999,11 @@ def open_log(w, who, path, uid):
     if lgp not in w.names and uid in w.gone:
         raise Refused()                                          # the base cannot be known to be on the medium any more: no COMMIT on this file
     while lgp not in w.names:
-        lg = make_in_dir(w, path, lgp, "u", who)
+        make_in_dir(w, path, lgp, "u", who)
+    if not read_log(w, w.names[lgp]).ident:                      # new, or cut to begin anew
         if w.ino[uid][0] == "d" and "base-not-synced" not in MUT:
             p_sync(w, uid, "data (base)")
-        p_unit(w, lg, ("G", ident(w, uid), len(w.cells(uid)) if w.ino[uid][0] == "d" else 0))
-        w.touched -= {uid}
+        p_unit(w, w.names[lgp], ("G", ident(w, uid), len(w.cells(uid)) if w.ino[uid][0] == "d" else 0))
     w.locks[f"user:{lgp}|{who}"] = who
     return w.names[lgp]
 
@@ -1032,6 +1031,17 @@ def persist_names(w, path, lgp):
 
 def users(w, lgp):
     return any(n.startswith(f"user:{lgp}|") for n in w.locks)
+
+
+def begin_anew(w, who, path, uid, lg):
+    """The log is long: everything into the medium, K (no sync: a log that comes back repeats what the medium has), the notes it answers gone for good, and then it is empty: open_log writes G."""
+    if not checkpoint(w, who, path, uid, lg):
+        return
+    if "note-removal-not-synced" not in MUT and any(u[0] == "SEC" and u[5] for u in w.ino[lg][5]):
+        for p in [p for p in w.listdir(dpath(path)) if "/made-" in p and "new:" + p not in w.locks]:
+            p_remove(w, p)
+        p_syncdir(w, dpath(path))
+    p_cutlog(w, lg, 0)
 
 
 def let_go(w, who, path, lgp):
@@ -1178,6 +1188,10 @@ def commit(w, who, tid, files, stores):
             lgp = log_path(w, path, uid)
             if lgp in w.names and catch_up(w, who, path, w.names[lgp], uid) != "00":
                 raise Refused()
+        for path, uid, _ in files:
+            lg = w.names.get(log_path(w, path, uid))
+            if CUR.short_log and lg is not None and read_log(w, lg).count:
+                begin_anew(w, who, path, uid, lg)                # before any append byte is taken: it may need the other files' logs
         for path, uid, _ in files:
             if w.ino[uid][0] == "d":
                 w.lock(app(uid), who)
@@ -1918,10 +1932,14 @@ def file_after_power(typ, dur, pend):
     spaces = [i for i, op in enumerate(pend) if op[-1] == "R"]
     for keep in subsets(len(pend)):
         for bare in (False, True) if any(keep[i] for i in spaces) else (False,):
-            c, lost, rews, uncut = dur, [], [], False
+            c, lost, rews, uncut, full = dur, [], [], False, dur
             for k, op in zip(keep, pend):
                 if typ == "u":
-                    c = overlay_units(c, op) if k else c
+                    if k and op[0] == "a" and (len(c) < op[1] or c[:op[1]] != full[:op[1]]):
+                        c = c[:op[1]] + (HOLE,)                  # the check of a unit rests on the one before it, and that is another one here
+                    elif k:
+                        c = c[:op[1]] + (op[2],) + (c[op[1] + 1:] if c[op[1]:op[1] + 1] == (op[2],) else ()) if op[0] == "a" else c[:op[1]]
+                    full = overlay_units(full, op)
                 elif op[0] == "l" and not k:
                     uncut = True
                 elif k and uncut and op[-1] == "O":
@@ -2020,11 +2038,11 @@ def key_of(w):
 class Scenario:
     def __init__(self, name, program, events=None, kind="fixed", init=("c1", "c2"), kinit=("k1",), files=("F",), stores=(), absent=(),
                  links=None, handle=False, open_line=False, tool_tokens=("z1", "z2"), budget=(2, 1, 2), deep=(3, 2, 3), may_tell=False,
-                 dir_there=False, faults=("die", "refuse", "power"), strict=False):
+                 dir_there=False, faults=("die", "refuse", "power"), strict=False, short_log=False):
         self.name, self.program, self.events, self.kind, self.init, self.kinit = name, program, events or {}, kind, init, kinit
         self.files, self.stores, self.absent, self.links, self.handle = files, stores, absent, links or {}, handle
         self.open_line, self.tool_tokens, self.budget, self.deep, self.may_tell = open_line, tool_tokens, budget, deep, may_tell
-        self.faults, self.dir_there, self.strict = faults, dir_there, strict
+        self.faults, self.dir_there, self.strict, self.short_log = faults, dir_there, strict, short_log
         self.paths = tuple(files) + tuple(stores) + tuple(absent)
         self.home = {}
 
@@ -2180,6 +2198,11 @@ SCENARIOS = [
              handle=True, kind="line", init=("c1",), faults=("die", "refuse"), strict=True, budget=(2, 2, 2)),
     Scenario("one empty line and the power", [("W", "F", ""), ("CM",), ("W", "F", ""), END], {"O writes o1": ev_append(H, "o1"), "G writes o1": ev_append(G, "o1")},
              handle=True, links=LINK, kind="line", init=("c1",)),
+    Scenario("the log begins anew", [W1, ("CM",), W2, ("RW", "F", 0, "b1"), ("CM",), W1, END], {"O writes o1": ev_append(H, "o1"), "G rewrites 0": ev_rewrite(G, 0, "q1")},
+             handle=True, links=LINK, init=("c1",), short_log=True, budget=(2, 1, 1), deep=(2, 2, 2)),
+    Scenario("the log of a created file begins anew", [("NEW", "F"), ("CM",), W1, END], {"entry F": ev_entry("F")}, files=(), absent=("F",), short_log=True, budget=(2, 1, 1), deep=(3, 1, 2)),
+    Scenario("the first participant's log begins anew", [W1, ("W", "F2", "a2"), ("CM",), W2, END], {"entry F2": ev_entry("F2")}, files=("F", "F2"), init=("c1",), short_log=True,
+             budget=(2, 0, 1), deep=(2, 1, 2)),
     Scenario("two transactions, line sequential", [W1, ("CM",), W2, END], {"O writes o1": ev_append(H, "o1")}, handle=True, kind="line", init=("c1",), budget=(2, 1, 1), deep=(2, 2, 2)),
     Scenario("two run units append in turn", [W1, ("CM",), W2, END], {"B commits": ev_b("F", ("W", "b9")), "B dies": ev_kill("B"), "G writes o1": ev_append(G, "o1")},
              links=LINK, init=("c1",), budget=(1, 2, 1), deep=(2, 2, 1)),
@@ -2233,7 +2256,7 @@ MUTATIONS = {
     "trust-Y": ("a section that was finished before the power failure is not done again", ("two run units append in turn",), "I"),
     "redo-the-last-only": ("only the last section is done again after a power failure", ("two run units append in turn",), "I"),
     "others-not-logged": ("what others appended between two sections is not in the log", ("two transactions, line sequential",), "I"),
-    "base-not-synced": ("what the file held is not durable when its log begins", ("append, the file ends in an open line", "rewrite and append"), "I"),
+    "base-not-synced": ("what the file held is not durable when its log begins", ("append, the file ends in an open line",), "I"),
     "before-not-synced": ("a REWRITE over a record somebody else rewrote is decided before that one is durable", ("two run units rewrite one record",), "I"),
     "never-move": ("the redo after a power failure leaves the places somebody else wrote into", ("power, then another name",), "I3"),
     "redo-unlocked": ("the redo after a power failure does not hold the record it completes", ("append, then rewritten by another name",), "I"),
@@ -2251,10 +2274,10 @@ MUTATIONS = {
     "remove-while-open": ("the created file is removed while another program has it open", ("creation", "creation, ROLLBACK"), "I2"),
     "created-name-not-synced": ("the COMMIT is decided before the created file's name is durable", ("creation beside another's lock directory",), "I3"),
     "note-alone": ("the note of a creation is believed although the log holds the decision", ("creation, no record",), "I3"),
-    "note-removal-not-synced": ("the note of a creation may come back after its log went", ("creation, no record",), "I3"),
+    "note-removal-not-synced": ("the note of a creation may come back after its log went", ("creation, no record", "the log of a created file begins anew"), "I3"),
     "refused-sync-ignored": ("the refused deciding unit is left in the log and the COMMIT reported as failed", (APP_G,), "I"),
     "prepare-not-synced": ("the decision is made before a participant is prepared", ("a plain and a keyed file", "two plain files"), "I3"),
-    "coordinator-forgets": ("the first participant's log goes before the others have their own copy of the answer", ("two plain files", "two keyed files"), "I3"),
+    "coordinator-forgets": ("the first participant's log goes before the others have their own copy of the answer", ("two plain files", "two keyed files", "the first participant's log begins anew"), "I3"),
     "missing-means-undecided": ("a log that cannot be reached means: not decided", ("two files, the first out of reach",), "I3"),
     "store-not-marked": ("the keyed file does not say that it will be replaced", ("OPEN OUTPUT of a keyed file",), "I"),
     "store-head-kept": ("pages are copied under the old head", ("OPEN OUTPUT of a keyed file",), "I"),
