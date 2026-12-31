@@ -1755,7 +1755,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about that text, not the record area's
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
-            else if (NextAskedFrame(out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
+            else if (NextAskedFrame(ref before, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return MetAnUnaskedRecord ? AskFirst(before) : ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
             // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
@@ -1799,7 +1799,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 lineBadChar = RecordAreaOutsideLineCharacterSet(Format is not null ? onMedium ?? "" : delivered.Length > Area.Width ? delivered : image, Area.National && Format is null);
             }
         }
-        else if (NextAskedFrame(out RecordExtents? extents) is { } physicalRecord)
+        else if (NextAskedFrame(ref before, out RecordExtents? extents) is { } physicalRecord)
         {
             // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3). The RECORD clause bounds the record on the medium
             // (§2023:14.9.51.4 GR14), so a longer one is truncated on the right (GR14) before its items are restored.
@@ -1855,14 +1855,44 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>The last READ step met a record that has come since <see cref="NoRecordWasThere"/>, and made it not available: the statement runs again and asks for its lock.</summary>
     internal bool MetAnUnaskedRecord { get; private set; }
 
-    /// <summary>The next physical record as the READ may make it available.</summary>
-    private string? NextAskedFrame(out RecordExtents? extents)
+    /// <summary>The next physical record as the READ may make it available. <paramref name="before"/>, the file position indicator the READ found, has its place in the content that the file has.</summary>
+    private string? NextAskedFrame(ref ReadIndicator before, out RecordExtents? extents)
     {
-        string? frame = NextFrame(out _, out extents);
+        string? frame;
+        while (true)
+        {
+            try
+            {
+                frame = NextFrame(out _, out extents);
+                break;
+            }
+            catch (ContentReplacedException) { before = before with { Position = FindTheRecordNumberAgain() }; }
+        }
         if (frame is null || !NoRecordWasThere) return frame;
         MetAnUnaskedRecord = true;
         extents = null;
         return null;
+    }
+
+    /// <summary>A COMMIT of another run unit has replaced the content of the file. The file position indicator is the number of a record (§2023:9.1.11) and only CLOSE, OPEN, READ and START
+    /// change it, so the READ goes on behind the record of that number in the content there is now (§2023:14.9.30.4 GR21), and finds none where that has no more records.</summary>
+    /// <returns>Where the next record begins.</returns>
+    private long FindTheRecordNumberAgain()
+    {
+        long number = _readOrdinal;
+        while (true)
+        {
+            View.TakeTheContentAsItIs();
+            _codec.ForgetTheFrames();
+            SeekToRecord(0, 0);
+            try
+            {
+                for (long passed = 0; passed < number && NextFrame(out _, out _) is not null; passed++) { }
+                _readOrdinal = number;
+                return _codec.ReadPosition;
+            }
+            catch (ContentReplacedException) { }   // and again
+        }
     }
 
     /// <summary>The file position indicator a READ found: the next record's place, the ordinal before it and whether a START set it.</summary>
@@ -1890,10 +1920,17 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// a second seek-and-discard here would be the same rule written twice.</para></summary>
     private bool SeekToOrdinal(long ordinal)
     {
-        if (ordinal < 1 || _reader is not { BaseStream: { CanSeek: true } stream } || !_codec.TryStartOf(stream, ordinal, out long start))
-            return false;
-        SeekToRecord(start, ordinal - 1);   // the shared read body's post-increment then lands on `ordinal`
-        return true;
+        while (true)
+        {
+            try
+            {
+                if (ordinal < 1 || _reader is not { BaseStream: { CanSeek: true } stream } || !_codec.TryStartOf(stream, ordinal, out long start))
+                    return false;
+                SeekToRecord(start, ordinal - 1);   // the shared read body's post-increment then lands on `ordinal`
+                return true;
+            }
+            catch (ContentReplacedException) { FindTheRecordNumberAgain(); }   // where the record starts was asked of the content before
+        }
     }
 
     /// <summary>The one physical framing walk for the three on-disk shapes a sequential file has: a
@@ -2218,8 +2255,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         // The read-side medium boundary (ReadFailed): the scan below reads the medium. An unsuccessful START
         // invalidates the file position indicator (§2023:14.9.41.4 GR7), exactly as ReadFailed does for a READ.
-        try { return StartFirstLastRecord(last); }
-        catch (IOException) { return Unsuccessful(FileStatusCode.PermanentError); }   // '30' §2023:9.1.13.6 GR1
+        while (true)
+        {
+            try { return StartFirstLastRecord(last); }
+            catch (ContentReplacedException) { FindTheRecordNumberAgain(); }   // the scan begins anew in the content there is now
+            catch (IOException) { return Unsuccessful(FileStatusCode.PermanentError); }   // '30' §2023:9.1.13.6 GR1
+        }
     }
 
     /// <summary>The body of <see cref="StartFirstLast"/>, inside its medium-boundary catch.</summary>

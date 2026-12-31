@@ -3,6 +3,8 @@
 using System.Buffers.Binary;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -504,5 +506,88 @@ public sealed class TransactionViewTests
         Assert.Equal("00", own.Write("W", "NEW2"));
         own.Commit();
         Assert.Equal(Bytes(form, "AAAA", "BBBB", "NEW1", "NEW2"), Content(host));
+    });
+
+    // ── A connector that stands in the content that another run unit's COMMIT replaces ──
+
+    /// <summary>What a COMMIT does to the file after an OPEN OUTPUT: it counts the replacement, cuts the file and writes the new records, with <see cref="HostRegionLocks.AppendByte"/> held.</summary>
+    private static void Replace(string host, byte[] content)
+    {
+        string directory = SidecarLockFiles.LockDirectoryOf(host);
+        Directory.CreateDirectory(directory);
+        using var file = new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
+        using var end = HostRegionLocks.OpenTheEnd(file, writable: true);
+        if (end is not null) Assert.Equal(RegionLockResult.Ok, HostRegionLocks.HoldTheEnd(end, () => end.Hold(HostRegionLocks.AppendByte, exclusive: true, wait: false)));
+        ContentReplacements.Note(HostMedium.Production, directory);
+        file.SetLength(0);
+        file.Write(content);
+        file.Flush();
+        end?.Release(HostRegionLocks.AppendByte);
+    }
+
+    /// <summary>§2023:9.1.11: the file position indicator of a sequential file is the number of the current record, and no COMMIT changes it. §2023:14.9.30.4 GR21: a sequential READ makes the
+    /// first existing record available whose number is greater. The records of the new content have other lengths, so the byte where the connector stood is inside one of them.</summary>
+    [Theory]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Fixed)]
+    public void A_reader_goes_on_with_the_next_record_number_of_the_new_content(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var reader = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
+        Assert.Equal("00", reader.Read("R", out string first));
+        Assert.Equal("AAAA", first);
+        string[] records = form is Form.Fixed ? ["NEW1", "NEW2", "NEW3"] : ["N1", "N", "NEW3"];
+        Replace(host, Bytes(form, records));
+        Assert.Equal($"{records[1]} {records[2]}", reader.Rest("R"));
+        Assert.Equal("46", reader.Read("R", out string _));   // §2023:9.1.13.7 GR6 b): the READ before was unsuccessful
+    });
+
+    /// <summary>The new content has no record of a greater number: the at end condition (§2023:14.9.30.4 GR24).</summary>
+    [Theory]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Fixed)]
+    public void A_reader_behind_the_last_record_number_of_the_new_content_is_at_end(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var reader = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
+        Assert.Equal("00", reader.Read("R", out string _));
+        Replace(host, Bytes(form, "NEW1"));
+        Assert.Equal("10", reader.Read("R", out string _));
+    });
+
+    /// <summary>§2023:14.9.35.4 GR3: a REWRITE replaces the record that the last READ made available. It is gone, and the record that stands there now is not touched.</summary>
+    [Theory]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Fixed)]
+    public void A_rewrite_of_a_record_whose_content_was_replaced_changes_nothing(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var updater = new RunUnit(host, form).With("U", FileOpenMode.IO, covered: false);
+        Assert.Equal("00", updater.Read("U", out string _));
+        byte[] content = Bytes(form, "NEW1", "NEW2");
+        Replace(host, content);
+        Assert.Equal("30", updater.Rewrite("U", "XXXX"));
+        Assert.Equal(content, Content(host));
+        Assert.Equal("NEW1 NEW2", updater.Again("U"));   // a permanent error is in effect until the CLOSE (§2023:9.1.13.1)
+    });
+
+    /// <summary>§2023:14.9.27.4 GR4, Table 19: beside a file open for OUTPUT under SHARING WITH ALL OTHER, an OPEN under the same for INPUT, I-O or EXTEND is a normal open, whatever the
+    /// organization, and §2023:9.1.13.9 GR1 has no '61' for it.</summary>
+    [Theory]
+    [InlineData(Form.Fixed)]
+    [InlineData(Form.Varying)]
+    [InlineData(Form.Line)]
+    [InlineData(Form.Relative, Skip = "OPEN OUTPUT of a keyed file under commit control holds the file alone until the COMMIT: it needs the new keyed engine")]
+    public void Another_run_unit_opens_the_file_beside_an_output_that_waits_for_its_commit(Form form) => OnAFileOfTwo(form, (host, _) =>
+    {
+        var own = new RunUnit(host, form).With("W", FileOpenMode.Output);
+        Assert.Equal("00", own.Write("W", "NEW1"));
+        var other = new RunUnit(host, form).With("R", FileOpenMode.Input, covered: false);
+        Assert.Equal("AAAA BBBB", other.Rest("R"));
+        Assert.Equal("00", other.Close("R"));
+        Assert.Equal("00", other.Open("R", FileOpenMode.IO));
+        Assert.Equal("00", other.Close("R"));
+        own.Commit();
+        Assert.Equal("NEW1", other.Again("R", isOpen: false));
     });
 }
