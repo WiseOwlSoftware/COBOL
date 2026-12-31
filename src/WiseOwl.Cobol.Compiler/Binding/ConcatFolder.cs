@@ -189,7 +189,7 @@ internal static class ConcatFolder
         if (k.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean))
         {
             ReportNumeric($"'ALL {word}': constant-name {word} is a numeric literal "
-                + $"({report?.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})", report);
+                + $"({report?.Edition.Cite("§1985:I.1.5.2.5.2", "§2023:13.10.3 SR2", y2002: "§2002:13.9.2 SR2", y2014: "§2014:13.10.2 SR2")})", report);
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
         if (k.IsZeroLength) ReportZeroLength(WrittenSource.Of(fig), report);

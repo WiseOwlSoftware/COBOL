@@ -86,6 +86,8 @@ internal sealed class GroupParse(FrontendOptions options)
         bool debuggingSectionsAreComments = ConstructRegistry.IsAvailable(edition, Constructs.UseForDebuggingRemoved2002);
         // The paragraph a debugging line must follow at this edition; null where the edition has no debugging lines.
         var placement = DebuggingLinePlacements.At(edition);
+        // The listing-control lines (an extension), taken out of the text as they are found, so no later reader sees them.
+        List<ListingControlLine> listingControls = [];
         // The stream every later step reads: the debugging-line step settles each lex's lines (a source region line's carrier
         // blanked and the text lexed again), then ZERO beside an operator and the §2023:8.9 reservation gate's retype of the
         // words the program declares where the edition frees them (the >>COBOL-WORDS retype the lexer applied
@@ -97,6 +99,13 @@ internal sealed class GroupParse(FrontendOptions options)
                 reading = DebuggingLineRewriter.Rewrite(lexed, placement, debuggingSectionsAreComments);
                 if (reading.FirstSourceRegionLine is not { } sourceRegionLine)
                 {
+                    var controls = ListingControlLines.Find(lexed);
+                    if (controls.Any(static c => !c.ReadAsParagraph))
+                    {
+                        listingControls.AddRange(controls.Where(static c => !c.ReadAsParagraph));   // the others stay in the text, for the next lex to find
+                        return ListingControlLines.Blanked(lexedText, controls);
+                    }
+                    listingControls.AddRange(controls);
                     sourceDebuggingLines.AddRange(reading.SourceLines);
                     return null;
                 }
@@ -151,6 +160,7 @@ internal sealed class GroupParse(FrontendOptions options)
             bag => new CobolErrorListener(bag, sourcePath, areas.LineMap, areas, edition));
         // The units whose mode the rewriter decided on this stream: the binder asks the tree, never the clause.
         tree.DebuggingModeUnits = reading.DebuggingModeUnits;
+        tree.ListingControls = [.. listingControls.OrderBy(static c => c.Line)];
 
         // ISO §1985:IV.7.3.3 / §1985:IV.7.4: each separator period the reference format shows forgotten before an area-A
         // opening, reported once at the opening, after the foreign run it ends refused by name, and placed among

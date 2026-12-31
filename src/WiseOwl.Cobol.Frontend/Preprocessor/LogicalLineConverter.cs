@@ -111,7 +111,21 @@ public static class LogicalLineConverter
     {
         // The line-entry stage: every line below is read from here, terminators, tabs and (under
         // --nist) archive markers are settled, so no consumer splits, trims or expands anything itself.
-        var lines = PhysicalLines.Read(sourceText, ccvsIndicators).Lines;
+        var written = PhysicalLines.Read(sourceText, ccvsIndicators).Lines;
+
+        // IBM's CBL and PROCESS lines (an extension) stand before a unit's text in any position, so they are taken out before the format is
+        // asked for: every step below reads a blank line in the place of each. A source text's alone, never a library text's.
+        var optionLines = inclusion == CommentEntryPins.SourceText ? CompilerOptionLines.In(written, initialFixed) : [];
+        var lines = written;
+        if (optionLines.Count > 0)
+        {
+            var without = written.ToArray();
+            foreach (var line in optionLines) without[line.Index] = without[line.Index] with { Text = "" };
+            lines = without;
+            var first = optionLines[0];
+            gates.OnCompilerOptionLines(sourcePath, first.Index + 1, PhysicalLine.ColumnOf(written[first.Index].Columns, first.WordAt),
+                [.. optionLines.SelectMany(static l => l.Options)]);
+        }
 
         // The initial format: the one the caller selected (fixed form by default, §2023:7.3.24.3 GR2) or inherited from the
         // COPY statement (§2023:7.3.24.3 GR3), or, only under the documented Auto extension, the one IsFixedForm detects in the text
@@ -128,7 +142,8 @@ public static class LogicalLineConverter
         {
             bool? inIdentificationDivision = startsInIdentificationDivision;
             var (wl, wo) = ConvertSegment(lines, firstFixed, gates, sourcePath, ccvsIndicators, pins, inclusion, gatesLineLength: true, paragraphWordAsReplaced, kinds, ref inIdentificationDivision);
-            formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null, [], directiveLines, lines, kinds.Kinds,
+            MarkOptionLines();
+            formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null, [], directiveLines, written, kinds.Kinds,
                 kinds.Discarded, saved);
             return Mapped(wl, wo, sourcePath);
         }
@@ -168,9 +183,15 @@ public static class LogicalLineConverter
                 segStart = segments[s].Index + 1;
             }
         }
+        MarkOptionLines();
         formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null,
-            segments.Select(s => (s.Index + 2, s.Fixed)), directiveLines, lines, kinds.Kinds, kinds.Discarded, saved);
+            segments.Select(s => (s.Index + 2, s.Fixed)), directiveLines, written, kinds.Kinds, kinds.Discarded, saved);
         return Mapped(outLines, outOrigins, sourcePath);
+
+        void MarkOptionLines()
+        {
+            foreach (var line in optionLines) kinds.Kinds[line.Index] = PhysicalLineKind.CompilerOptions;
+        }
     }
 
     /// <summary>

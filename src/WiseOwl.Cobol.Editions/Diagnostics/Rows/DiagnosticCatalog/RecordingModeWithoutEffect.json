@@ -1,0 +1,28 @@
+{
+  "name": "RecordingModeWithoutEffect",
+  "code": "COBOL9841",
+  "id": "recording-mode-without-effect",
+  "severity": "warning",
+  "title": [
+    "The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for a file whose ",
+    "record format it cannot choose: only a record sequential file has one of its own to choose."
+  ],
+  "rule1985": "§1985:I.1.5.2.5.2",
+  "arms": [
+    {
+      "name": "FileHasItsOwnFormat",
+      "template": [
+        "file '{0}': RECORDING MODE {1} has no effect. The clause chooses between the fixed and the variable records of a record ",
+        "sequential file, and this is {2} (a nonstandard extension, {rule0})."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:I.1.5.2.5.2",
+          "later": "§2023:4.2.10",
+          "y2002": "§2002:3.1.8",
+          "y2014": "§2014:3.2.9"
+        }
+      ]
+    }
+  ]
+}

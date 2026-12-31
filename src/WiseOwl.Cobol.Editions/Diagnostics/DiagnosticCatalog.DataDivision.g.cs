@@ -78,7 +78,7 @@ public static partial class DiagnosticCatalog
         + "per §2023:7.3.6.2).",
         "ISO §2023:13.10.2 / §2023:13.10.3 SR2, SR3, SR4, SR5, SR6, SR9, SR10, SR11, SR12 / §2002:8.4.1.2.2 / §2002:8.8.1 / §2023:13.10.4 GR1, GR5 / §2023:15.14 / §2023:15.50 / §2023:8.4.2.2.3 SR1 / §2023:13.18.40.3 SR1, SR6 / §2023:13.18.63.3 SR13, SR19 / §2023:7.3.11.4 GR2 / §2023:5.5"
         + " / §2023:7.3.6.2",
-        Rule1985: "§1985:III.2");
+        Rule1985: "§1985:I.1.5.2.5.2 / §1985:III.2 / §1985:IV.4.3.8.1 / §1985:IV.4.3.8.2");
 
     public static readonly DiagnosticDescriptor ConstantRecordRule = new(
         "COBOL1549", "constant-record-rule", DiagnosticSeverity.Error,
@@ -221,8 +221,8 @@ public static partial class DiagnosticCatalog
         + "TYPE, usage-clause, validation-clauses and value-clause. A misspelled clause word or an undefined COMP-n "
         + "is therefore refused, rather than discarded with its intended effect. Refused at every "
         + "edition and every strictness: §2023:4.2.2 makes a general format's syntax the definition of what may be "
-        + "written, and this implementation declares no vendor dialect under which an extension clause could be "
-        + "admitted. A vendor extension is admitted only under the dialect that owns it, never by a catch-all.",
+        + "written, and a vendor extension is accepted by its own rule, which section 3.2 of the conformance "
+        + "statement names, never by a catch-all.",
         "ISO §2023:13.16.2 / §2023:4.2.2",
         Rule1985: "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.5.3.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2");
 

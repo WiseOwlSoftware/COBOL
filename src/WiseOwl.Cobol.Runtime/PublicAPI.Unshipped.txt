@@ -3376,6 +3376,7 @@ static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.NegativeByPattern.g
 static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.PositiveByPattern.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Globalization.MonetaryConvention>
 static WiseOwl.Cobol.Runtime.IO.AcceptSource.DeviceContent(int length, int maximum) -> string!
 static WiseOwl.Cobol.Runtime.IO.AcceptSource.DeviceNumeric(in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, int size, bool commaMode) -> System.Int128
+static WiseOwl.Cobol.Runtime.IO.AcceptSource.Discard() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ActivateApplyCommit(object! owner, string![]! files, System.Func<WiseOwl.Cobol.Runtime.IO.CommitItem[]!>! items, System.Func<string!, bool>! storeStatus) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.Store.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? collation = null, bool national = false, string? suppress = null) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginClose(string! name) -> void

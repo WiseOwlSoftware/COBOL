@@ -12,12 +12,12 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// </summary>
 public sealed class PageComposerTests
 {
-    private static IReadOnlyList<string> Heading(int page, string? program) => [$"H{page} {program}", "--"];
+    private static IReadOnlyList<string> Heading(int page, string? program, string? title) => [$"H{page} {program}", title ?? "--"];
 
     private static string[] Pages(string text) => text.Split(PageComposer.FormFeed);
 
     /// <summary>The pages <see cref="PageComposer.Compose"/> writes of <paramref name="rows"/>.</summary>
-    private static string Composed(IEnumerable<ListingRow> rows, int pageLength, Func<int, string?, IReadOnlyList<string>> heading)
+    private static string Composed(IEnumerable<ListingRow> rows, int pageLength, Func<int, string?, string?, IReadOnlyList<string>> heading)
     {
         using var writer = new StringWriter();
         PageComposer.Compose(writer, rows, pageLength, heading);
@@ -50,6 +50,16 @@ public sealed class PageComposerTests
         var text = Composed(
             [new("a", false, "OUTER"), new("b", true, null), new("c", false, "INNER"), new("d", true, null)], pageLength: 0, Heading);
         Assert.Equal(["H1 OUTER\n--\na\n", "H2 INNER\n--\nb\nc\n", "H3 INNER\n--\nd\n"], Pages(text));
+    }
+
+    /// <summary>A title heads the page of the row that begins it and every page after that, a full page's included, until another begins.</summary>
+    [Fact]
+    public void ATitle_HeadsItsPageAndTheOnesAfterIt()
+    {
+        var text = Composed(
+            [new("a", false, "P"), new("b", true, "P") { Title = "ONE" }, new("c", false, "P"), new("d", false, "P"), new("e", true, "P") { Title = "TWO" }],
+            pageLength: 4, Heading);
+        Assert.Equal(["H1 P\n--\na\n", "H2 P\nONE\nb\nc\n", "H3 P\nONE\nd\n", "H4 P\nTWO\ne\n"], Pages(text));
     }
 
     /// <summary>The paginator streams: a page is written to the writer when it closes, before a row after it is

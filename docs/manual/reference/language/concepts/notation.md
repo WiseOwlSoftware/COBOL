@@ -95,6 +95,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.3-18** (Annex A.3, processor-dependent): Endianness-phrase for standard binary float
 - **DOC-A.3-43** (Annex A.3, processor-dependent): Zero-length record for relative/sequential files
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
+- **block-contains-zero** (nonstandard extension): BLOCK CONTAINS 0, with RECORDS, CHARACTERS or neither: the operating environment chooses the size of a block
 - **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **VALIDATE** (optional facility): facility
 - **DOC-A.1-124** (Annex A.1, implementor-defined): Native arithmetic — when an operand represents an integer

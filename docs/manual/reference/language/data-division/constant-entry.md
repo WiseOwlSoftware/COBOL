@@ -90,6 +90,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-CONSTANT-REPORT-ITEM** (determination): a constant may take the length of a report item
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING
 - **length-of** (nonstandard extension): LENGTH OF identifier
+- **level-78-constant** (nonstandard extension): a level-number 78 entry, 78 name [IS GLOBAL] VALUE [IS] value, at every edition: *name* is a constant-name. *value* is a literal, a figurative constant, an arithmetic expression of literals and…
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-71** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — TO phrase meaning and rules
@@ -99,6 +100,20 @@ The conformance statement records these entries for this entry's rules:
 A relation condition needs an operand that is not a literal, and a constant counts as a literal. A condition that
 compares only literals and constants draws a warning, [COBOL3146](../../../../reference/diagnostics/cobol3146/), and is
 evaluated as written (**D-RELLITERAL**).
+
+**Level-number 78** is an extension of Micro Focus and GnuCOBOL, accepted at every edition. `78 name VALUE value` makes
+*name* a constant-name, and the entry may stand anywhere among the entries of a section, inside a record too:
+
+```cobol
+       78 ROWS-PER-PAGE VALUE 60.
+       78 LAST-ROW      VALUE ROWS-PER-PAGE - 1.
+```
+
+- The value is a literal, a figurative constant, `LENGTH OF` an item, or an arithmetic expression of literals and
+  constant-names. A figurative constant is one character, and `ZERO` is the number 0.
+- **An expression is worked out from left to right.** No operator comes before another, and each quotient is cut to an
+  integer: `5 + 2 * 3` is 21. Parentheses group. `01 name CONSTANT AS 5 + 2 * 3` is 11.
+- `78 name IS GLOBAL VALUE value` makes the constant-name global. The forms with `NEXT` and `START OF` are not accepted.
 <!-- /hand:specifics -->
 
 ## Editions

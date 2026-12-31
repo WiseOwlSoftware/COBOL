@@ -61,6 +61,9 @@ public static class ValidationSchedule
         // accepted nonstandard extension, named under --flag-extensions. Pre-bind for the same reason: it needs the tree and the
         // logical conversion's record of each line, nothing the binder produces.
         CommentLinePlacementPass.Run(tree, edition);
+        // The accepted extensions the front end settled before the parse, so no gate over the tree can name them: option lines,
+        // listing-control lines and the ID DIVISION header.
+        VendorSourceLinePass.Run(tree, edition);
         // Where a directive may be written, for the placement rules that need the parse tree:
         // PUSH ALL / POP ALL (§2023:7.3.22.3 SR3, §2023:7.3.20.3 SR3), FLAG-02 / FLAG-14 (§2023:7.3.14.3 SR1,
         // §2023:7.3.15.3 SR1) between clauses and statements; LEAP-SECOND / PROPAGATE outside every compilation unit

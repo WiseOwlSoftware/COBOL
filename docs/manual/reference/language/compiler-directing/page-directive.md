@@ -45,6 +45,7 @@ characters that reference format excludes
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **listing-control-line** (nonstandard extension): a line that holds EJECT, SKIP1, SKIP2, SKIP3 or TITLE literal and nothing else, with or without a period; it acts on the source listing. No word is reserved
 - **DOC-A.1-117** (Annex A.1, implementor-defined): Listings — whether and when produced by the compiler, and the effect of logical conversion
 - **DOC-A.1-200** (Annex A.1, implementor-defined): Text manipulation — stage of processing the LISTING and PAGE directives and the SUPPRESS phrase of COPY
 <!-- /generated:specifics -->

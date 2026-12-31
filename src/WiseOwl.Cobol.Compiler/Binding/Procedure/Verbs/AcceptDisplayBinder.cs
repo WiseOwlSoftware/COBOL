@@ -26,6 +26,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// The receiver resolves like any other (qualified / subscripted / ref-modified).</summary>
     public BoundStatement BindAccept(Core.AcceptStatementContext ac)
     {
+        // ACCEPT OMITTED (GnuCOBOL): waits for the Enter key and stores nothing. It is no format of the standard's statement.
+        if (ac.OMITTED() is not null)
+        {
+            ctx.Edition.Extension(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED");
+            return new BoundAcceptOmitted();
+        }
         // Format 3 (screen), told before anything else so no format-1 rule is applied to a statement that is not format 1.
         // At an edition without the format its gate is the one report (accept-screen-2002).
         if (ScreenFormatOf(ac.screenPositionPhrase(), ac.conditionalPhrases(),

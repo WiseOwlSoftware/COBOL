@@ -91,6 +91,9 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- hand:specifics -->
 Wise Owl COBOL accepts each of the five obsolete paragraphs at `--std 85` and gives warning COBOL0903 for each one, so
 that a program that is to move to a later edition can find them.
+
+`ID DIVISION`, an extension of IBM Enterprise COBOL, Micro Focus and GnuCOBOL, may be written for `IDENTIFICATION
+DIVISION` at every edition. ID is not a reserved word.
 <!-- /hand:specifics -->
 
 ## Editions

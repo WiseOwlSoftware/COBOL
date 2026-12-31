@@ -96,7 +96,7 @@ public sealed class RefusalConsequenceTests
 
     /// <summary>An entry whose level-number is not one has no place in the hierarchy, so F1 has no subordinate entry and its PICTURE is right.</summary>
     [Theory]
-    [InlineData("78 F2 VALUE 5.")]
+    [InlineData("79 F2 VALUE 5.")]
     [InlineData("50 F2 PIC X(3).")]
     [InlineData("50 F2.")]
     public void AnInvalidLevelNumber_MakesNoGroupOfTheEntryBeforeIt(string entry) =>

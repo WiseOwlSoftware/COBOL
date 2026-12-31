@@ -582,10 +582,19 @@
   ],
   "nonstandardExtensionIds": [
     "accept-from-environment",
+    "accept-omitted",
+    "assign-dynamic",
+    "assign-external",
+    "block-contains-zero",
     "comment-line-before-identification-header",
+    "compiler-option-line",
     "device-name-without-special-names",
     "goback-returning",
+    "id-division",
     "length-of",
+    "level-78-constant",
+    "listing-control-line",
+    "recording-mode",
     "return-code",
     "set-program-pointer-to-entry",
     "source-format-auto",
@@ -1504,7 +1513,11 @@
     "COBOL9818",
     "COBOL9819",
     "COBOL9820",
-    "COBOL9821"
+    "COBOL9821",
+    "COBOL9840",
+    "COBOL9841",
+    "COBOL9842",
+    "COBOL9843"
   ],
   "cliOptions": [
     "--assembly-attribute",

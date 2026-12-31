@@ -53,6 +53,9 @@ public sealed class SourceUnitFacts
     /// <summary>Every statement the parse read, in text order, a statement nested in another included.</summary>
     public required IReadOnlyList<SourceStatement> Statements { get; init; }
 
+    /// <summary>The lines that control the listing (<see cref="ListingControlLine"/>), in text order.</summary>
+    public required IReadOnlyList<ListingControlLine> ListingControls { get; init; }
+
     /// <summary>Whether the parse recovered from a syntax error (the front end's own verdict on the pass the tree is of): the
     /// recovery may have skipped source, so a unit or statement the source holds may be missing from these facts.</summary>
     public required bool Recovered { get; init; }
@@ -68,7 +71,7 @@ public sealed class SourceUnitFacts
         return new SourceUnitFacts
         {
             Units = units, DateCompiled = dateCompiled, CommentEntryParagraphs = commentEntries, Statements = statements,
-            Recovered = recovered,
+            ListingControls = [.. tree.ListingControls.Where(static c => !c.ReadAsParagraph)], Recovered = recovered,
         };
     }
 

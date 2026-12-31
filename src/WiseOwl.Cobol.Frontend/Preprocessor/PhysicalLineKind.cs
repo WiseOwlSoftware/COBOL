@@ -49,4 +49,12 @@ public enum PhysicalLineKind : byte
 
     /// <summary>A blank line: nothing but spaces in its program text (§2023:6.3.6).</summary>
     Blank,
+
+    /// <summary>A CBL or PROCESS line, IBM's compiler options before a unit's text, which the conversion takes out
+    /// (<see cref="CompilerOptionLines"/>).</summary>
+    CompilerOptions,
+
+    /// <summary>A line that controls the source listing: EJECT, SKIP1, SKIP2, SKIP3 or TITLE. The conversion records it as program text, because only
+    /// the words of the whole program tell it from a line that uses the word as the program's own; <c>Parsing.ListingControlLines</c> decides it.</summary>
+    ListingControl,
 }

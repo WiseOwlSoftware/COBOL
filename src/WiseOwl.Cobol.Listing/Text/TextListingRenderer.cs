@@ -53,15 +53,18 @@ public static class TextListingRenderer
         {
             if (document.Sections.FirstOrDefault(s => s.Section == section) is not { } status) continue;
             string title = ListingSections.Title(section);
-            IReadOnlyList<string> Heading(int page, string? program) => section == ListingSection.Source
+            IReadOnlyList<string> Heading(int page, string? program, string? titled) => section == ListingSection.Source
                 ? [IdentificationLine(header, program, page, request.PageWidth),
-                   KeepEnd(title + "  ", header.MainSource, request.PageWidth), "", Ruler]
+                   KeepEnd(title + "  ", header.MainSource, request.PageWidth), Titled(titled, request.PageWidth), Ruler]
                 : [IdentificationLine(header, program, page, request.PageWidth), title, ""];
             IEnumerable<ListingRow> rows = status.Produced ? sections.Visit(section)
                 : sections.Rows(Indented(ListingSections.NotProduced(status.Reason), 0, 2, request.PageWidth));
             pages += PageComposer.Compose(writer, rows, request.PageLength, Heading, firstPage: pages + 1);
         }
     }
+
+    /// <summary>The third row of a source page's heading: the title a TITLE line gave the page, cut at the page width, else nothing.</summary>
+    private static string Titled(string? title, int width) => title is null ? "" : title.Length <= width ? title : title[..width];
 
     /// <summary>The text listing's rows of each produced section: the source section's here, the
     /// diagnostic summary's here, each other section's its own class's. A page outside the source section names the first
@@ -123,32 +126,34 @@ public static class TextListingRenderer
                     foreach (string row in DisplayRows(display)) yield return new ListingRow(row, false, ProgramOf(line));
                 continue;
             }
+            // The first row printed for the line opens the page it starts and carries that page's title: a blank row of a SKIP line, the banner
+            // of the inclusion, or the line's own.
             bool breakBefore = line.PageBreakBefore;
+            string? titled = line.Title;
+            ListingRow RowOf(RowText row)
+            {
+                var made = new ListingRow(row, breakBefore, ProgramOf(line)) { Title = titled };
+                (breakBefore, titled) = (false, null);
+                return made;
+            }
+            for (int blank = 0; blank < (line.SpaceBefore ?? 0); blank++) yield return RowOf("");
             if (banners.TryGetValue(line.Number, out var inclusion))
             {
-                // The banner opens the inclusion: a page the first line starts begins at the banner.
-                // It is text in the source columns like any line, so a long path wraps as a long line does.
+                // The banner opens the inclusion. It is text in the source columns like any line, so a long path wraps as a long line does.
                 bool firstPiece = true;
                 foreach (string piece in Wrap(Banner(inclusion, files)))
                 {
-                    yield return new ListingRow(firstPiece ? new string(' ', TextColumn - 1) + piece : ContinuationRow(piece),
-                        firstPiece && breakBefore, ProgramOf(line));
+                    yield return RowOf(firstPiece ? new string(' ', TextColumn - 1) + piece : ContinuationRow(piece));
                     firstPiece = false;
                 }
-                breakBefore = false;
             }
             if (SourceHeading(document, line, files) is { } heading)
-                foreach (string piece in Wrap(heading))
-                {
-                    yield return new ListingRow(new string(' ', TextColumn - 1) + piece, breakBefore, ProgramOf(line));
-                    breakBefore = false;
-                }
+                foreach (string piece in Wrap(heading)) yield return RowOf(new string(' ', TextColumn - 1) + piece);
             string text = line.Replacement == ListingReplacement.DateCompiled ? line.Replaced ?? line.Text : line.Text;
             int pieces = 0;
             foreach (string piece in Wrap(text))
             {
-                yield return new ListingRow(pieces == 0 ? WithMargin(SourceRow(line, piece), line.Margin, request.PageWidth) : ContinuationRow(piece),
-                    pieces == 0 && breakBefore, ProgramOf(line));
+                yield return RowOf(pieces == 0 ? WithMargin(SourceRow(line, piece), line.Margin, request.PageWidth) : ContinuationRow(piece));
                 pieces++;
             }
             if (line.Replacement == ListingReplacement.Replacing)

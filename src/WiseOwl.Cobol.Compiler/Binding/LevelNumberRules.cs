@@ -143,6 +143,8 @@ internal static class LevelNumberRules
     /// where the constant is bound, or an entry in a place this table does not know.</summary>
     internal static LevelNumberArm? Classify(CobolParserCore.LevelNumberContext ctx) => ctx.Parent switch
     {
+        // `78 name VALUE value` is the extension's constant entry (ExtensionIds.Level78Constant), no data description entry.
+        CobolParserCore.DataDescriptionEntryContext e when ConstantEntryBinder.StandsInsideARecord(e) => null,
         CobolParserCore.DataDescriptionEntryContext e => e.Parent switch
         {
             CobolParserCore.FileDescriptionEntryContext

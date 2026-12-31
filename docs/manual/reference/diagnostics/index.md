@@ -891,3 +891,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9819](cobol9819/) | error | A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT. |
 | [COBOL9820](cobol9820/) | error | An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a… |
 | [COBOL9821](cobol9821/) | warning | The alphanumeric or national VALUE literal of a numeric-edited item is not a possible edited form of its PICTURE: no… |
+| [COBOL9840](cobol9840/) | error | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, names a mode… |
+| [COBOL9841](cobol9841/) | warning | The RECORDING MODE clause of a file description entry, a nonstandard extension of IBM Enterprise COBOL, is written for… |
+| [COBOL9842](cobol9842/) | warning | The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are… |
+| [COBOL9843](cobol9843/) | warning | A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL… |

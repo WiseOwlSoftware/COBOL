@@ -204,6 +204,9 @@ The conformance statement records these entries for this entry's rules:
 - `--source-format` sets the format the source starts in; see [Source format](../../../../user-guide/source-format/). The
   value `auto`, which detects it, is an extension.
 - **Listings** show every physical line as read. See **DOC-A.1-117**.
+
+`EJECT`, `SKIP1`, `SKIP2`, `SKIP3` and `TITLE` lines, and `CBL` and `PROCESS` lines, are extensions of IBM Enterprise
+COBOL; see [Source format](../../../../user-guide/source-format/#lines-of-other-compilers).
 <!-- /hand:specifics -->
 
 ## Editions

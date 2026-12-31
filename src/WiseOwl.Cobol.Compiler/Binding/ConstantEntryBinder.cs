@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -187,7 +188,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         {
             d.Screened = true;
             // §2023:13.10.2: the general format admits level {1 | 01} only, and constant-name-1 is mandatory.
-            if (d.Level.GetText() is not ("1" or "01"))
+            // A level-number 78 entry is the extension's spelling of the same constant.
+            if (d.IsLevel78) owner.Edition.Extension(ExtensionIds.Level78Constant, $"the level-number 78 entry '{name ?? "?"}'");
+            else if (d.Level.GetText() is not ("1" or "01"))
                 owner.Edition.Error(DiagnosticArms.ConstantEntryRule.ConstantEntryLevelNumber101, where);
             if (name is null || CobolNames.Same(name, "FILLER"))
             {
@@ -228,7 +231,7 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             bool onRefusedDescription = d.IsLengthPhrase && Length.RestsOnRefusedDescription;
             if (onRefusedDescription) owner.Edition.NoteRestsOnRefusedClause();
             // Below COBOL-2002 the entry's gate reports the entry, and the evaluation says nothing of its operand.
-            if (onRefusedDescription || !ConstantNamesExist(owner.Edition) || owner.Edition.ErrorsRecorded != evaluated
+            if (onRefusedDescription || !d.IsLevel78 && !ConstantNamesExist(owner.Edition) || owner.Edition.ErrorsRecorded != evaluated
                 || ParseTreeWalk.Descendants(d.Body).OfType<Core.CobolWordContext>().Any(owner.Symbols.Constants.IsFailedConstant))
                 owner.Edition.NoteEntryRefusalReported(d);
             return;
@@ -310,6 +313,14 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
         BindDeclaredConstant(DeclareConstant(entry, level, nameCtx, body), demanded: false);
     }
 
+    /// <summary>Is <paramref name="body"/> the level-number 78 spelling of a constant entry, whose word is VALUE and not CONSTANT?</summary>
+    internal static bool IsLevel78(Core.ConstantEntryBodyContext body) => body.VALUE() is not null;
+
+    /// <summary>Is <paramref name="entry"/> a level-number 78 entry, which may stand between the entries of a record and leaves the record open? The
+    /// standard's constant entry ends the record description before it (§2023:13.5.2 lists it beside the record description entries).</summary>
+    internal static bool StandsInsideARecord(Core.DataDescriptionEntryContext entry) =>
+        entry.dataDescriptionBody()?.constantEntryBody() is { } body && IsLevel78(body);
+
     /// <summary>The value of one constant entry's operand (§2023:13.10.2's AS / FROM alternatives). <paramref name="waits"/>
     /// is set when a length phrase names a data item described later and the entry was reached in order
     /// (<paramref name="demanded"/> false): the entry waits rather than reorder the data division for a value nothing
@@ -327,9 +338,9 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
                 ? Length.BindConstantLength(name, isGlobal, spec, cv.dataReference(), where, bytes: false, demanded, out waits)
             : cv.constantByteLengthWord() is not null
                 ? Length.BindConstantLength(name, isGlobal, spec, cv.dataReference(), where, bytes: true, demanded, out waits)
-            : cv.nonNumericLiteral() is { } nn ? Operands.BindConstantStringLiteral(name, isGlobal, spec, nn, where)
+            : cv.nonNumericLiteral() is { } nn ? Operands.BindConstantStringLiteral(name, isGlobal, spec, nn, where, IsLevel78(body))
             : Operands.ConstantLiteralOperand(cv.arithmeticExpression()) is { } named ? named with { Name = name, IsGlobal = isGlobal, Specification = spec }
-            : Operands.BindConstantArithmetic(name, isGlobal, spec, cv.arithmeticExpression(), where);
+            : Operands.BindConstantArithmetic(name, isGlobal, spec, cv.arithmeticExpression(), where, IsLevel78(body));
     }
 
     /// <summary>The AS operand's specification as written (§2023:13.10.3 SR9's subject): its tokens' texts, one space

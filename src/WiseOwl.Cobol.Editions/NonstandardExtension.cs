@@ -97,6 +97,15 @@ public static class ExtensionIds
     public const string SourceFormatAuto = "source-format-auto";
     public const string VendorStatementWords = "vendor-statement-words";
     public const string CommentLineBeforeIdentificationHeader = "comment-line-before-identification-header";
+    public const string RecordingMode = "recording-mode";
+    public const string BlockContainsZero = "block-contains-zero";
+    public const string Level78Constant = "level-78-constant";
+    public const string IdDivision = "id-division";
+    public const string ListingControlLine = "listing-control-line";
+    public const string CompilerOptionLine = "compiler-option-line";
+    public const string AssignDynamic = "assign-dynamic";
+    public const string AssignExternal = "assign-external";
+    public const string AcceptOmitted = "accept-omitted";
 }
 
 /// <summary>
@@ -112,6 +121,8 @@ public static class ExtensionIds
 /// </summary>
 public static class NonstandardExtensionRegister
 {
+    private const string MainframeAndGnu = "IBM Enterprise COBOL and GnuCOBOL";
+    private const string MainframeAndMicroFocus = "IBM Enterprise COBOL and Micro Focus";
     private const string MainframeAndMicroFocusAndGnu = "IBM Enterprise COBOL, Micro Focus and GnuCOBOL";
 
     private static NonstandardExtension Usage(string id, string display, string standard, string n,
@@ -211,6 +222,41 @@ public static class NonstandardExtensionRegister
             "write the comment line after the IDENTIFICATION DIVISION header (§1985:IV.7.2.4 p1); from COBOL-2002 a comment line "
             + "may be written as any line of a compilation group (§2002:6.2.6.1 p1)",
             Distinguishable: true, Spellings: [], ReservedWords: [], StandardFrom: 2002),
+        new(ExtensionIds.RecordingMode, "the RECORDING MODE clause of a file description entry", ExtensionSupport.Accepted,
+            MainframeAndGnu,
+            "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (ISO §2023:13.18.43)",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (§1985:VII.3.8)",
+            Standard2002: "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (ISO §2002:13.16.41)",
+            Standard2014: "RECORD CONTAINS integer CHARACTERS for records of one length, RECORD IS VARYING IN SIZE for records of several (ISO §2014:13.18.43)"),
+        new(ExtensionIds.BlockContainsZero, "BLOCK CONTAINS 0 (the operating environment chooses the size of a block)", ExtensionSupport.Accepted,
+            MainframeAndGnu, "leave the BLOCK CONTAINS clause out", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.Level78Constant, "a level-number 78 entry (78 name VALUE value)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "the constant entry, 01 constant-name CONSTANT AS value (ISO §2023:13.10)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds the constant entry, 01 constant-name CONSTANT AS value (ISO §2002:13.9)",
+            Standard2002: "the constant entry, 01 constant-name CONSTANT AS value (ISO §2002:13.9)",
+            Standard2014: "the constant entry, 01 constant-name CONSTANT AS value (ISO §2014:13.10)"),
+        new(ExtensionIds.IdDivision, "ID DIVISION for IDENTIFICATION DIVISION", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
+            "write IDENTIFICATION DIVISION (ISO §2023:11.2)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "write IDENTIFICATION DIVISION (§1985:VI.3.1)", Standard2002: "write IDENTIFICATION DIVISION (ISO §2002:11.1)",
+            Standard2014: "write IDENTIFICATION DIVISION (ISO §2014:11.2)"),
+        new(ExtensionIds.ListingControlLine, "a listing-control line (EJECT, SKIP1, SKIP2, SKIP3, TITLE literal)", ExtensionSupport.Accepted,
+            MainframeAndMicroFocus, "the >>PAGE and >>LISTING directives (ISO §2023:7.3.19, §2023:7.3.18); no directive writes a title or blank rows",
+            Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "a comment line with a slant in the indicator area starts a page (§1985:IV.7.2.4); nothing writes a title or blank rows",
+            Standard2002: "the >>PAGE and >>LISTING directives (ISO §2002:7.2.16, §2002:7.2.15); no directive writes a title or blank rows",
+            Standard2014: "the >>PAGE and >>LISTING directives (ISO §2014:7.3.17, §2014:7.3.16); no directive writes a title or blank rows"),
+        new(ExtensionIds.CompilerOptionLine, "a CBL or PROCESS line (compiler options before the IDENTIFICATION DIVISION)", ExtensionSupport.Accepted,
+            "IBM Enterprise COBOL", "name the options on the compiler's command line; the options of a CBL or PROCESS line are IBM's and are ignored",
+            Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.AssignDynamic, "ASSIGN TO DYNAMIC data-name (the item holds the file's name)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "ASSIGN USING data-name (ISO §2023:12.4.5.3 GR3b)", Distinguishable: true, Spellings: [], ReservedWords: [],
+            Standard1985: "none in COBOL-85; COBOL-2002 adds ASSIGN USING data-name (ISO §2002:12.3.4.3 GR3b)",
+            Standard2002: "ASSIGN USING data-name (ISO §2002:12.3.4.3 GR3b)", Standard2014: "ASSIGN USING data-name (ISO §2014:12.4.4.3 GR3b)"),
+        new(ExtensionIds.AssignExternal, "ASSIGN TO EXTERNAL name (the name is the file's external one)", ExtensionSupport.Accepted, "Micro Focus and GnuCOBOL",
+            "leave the word EXTERNAL out: ASSIGN TO name", Distinguishable: true, Spellings: [], ReservedWords: []),
+        new(ExtensionIds.AcceptOmitted, "ACCEPT OMITTED (waits for the Enter key)", ExtensionSupport.Accepted, "GnuCOBOL",
+            "accept into a data item the program does not use otherwise", Distinguishable: true, Spellings: [], ReservedWords: []),
         new(ExtensionIds.VendorStatementWords, "ENTRY, JSON GENERATE/PARSE, XML GENERATE/PARSE (words reserved, constructs refused)",
             ExtensionSupport.RefusedByName, MainframeAndMicroFocusAndGnu,
             "no standard construct: each statement is refused by name and no support is claimed",

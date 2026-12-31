@@ -43,6 +43,23 @@ directive or the end of the compilation group (section 7.3.24.3 general rule 1).
 in the program-text area, from column 8 (section 7.3.3 syntax rule 3). A directive on the first line may itself be
 written in either form (section 7.3.24.3 general rule 4).
 
+## Lines of other compilers
+
+Two kinds of source line that IBM Enterprise COBOL defines are accepted at every edition, as nonstandard extensions
+(conformance statement section 3.2). Neither kind reserves a word.
+
+**Lines that control the listing.** A line that holds `EJECT`, `SKIP1`, `SKIP2`, `SKIP3` or `TITLE "text"` and nothing
+else, with or without a period, acts on the source listing and has no effect on the program; see
+[The source listing](../listing/#eject-skip-and-title-lines). A program that uses one of the words as a name of its own keeps it: a line that
+belongs to a statement or an entry is a control line only if the program writes the word nowhere else.
+`EJECT.` with a period, directly before a statement, is the header of a paragraph and is read so, with a warning
+([COBOL9843](../../reference/diagnostics/cobol9843/)): the paragraph before it ends there.
+
+**CBL and PROCESS lines.** Before the IDENTIFICATION DIVISION of a program, a line such as `CBL TRUNC(BIN),LIST` or
+`PROCESS APOST` gives IBM's compiler its options. Wise Owl COBOL ignores them and says so once
+([COBOL9842](../../reference/diagnostics/cobol9842/)). The warning names first the options that change what a program
+does or how it is read, such as TRUNC, ARITH, NUMPROC and CURRENCY; check whether the program relies on one.
+
 ## COPY libraries
 
 `COPY name.` inserts the library text `name` at that point of the source. The compiler looks for the text in this order

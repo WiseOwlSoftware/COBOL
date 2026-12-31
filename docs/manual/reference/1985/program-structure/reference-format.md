@@ -118,6 +118,9 @@ Wise Owl COBOL places margin R immediately to the right of position 72, so area 
 after position 72 is not program text (conformance statement entry DOC-A.1-158). At `--std 85` the compiler writes the
 source listing by default, each line as the file holds it (**DOC-A.1-117** above); a line with a slant in the indicator
 area starts a new page of that listing.
+
+`EJECT`, `SKIP1`, `SKIP2`, `SKIP3` and `TITLE` lines, and `CBL` and `PROCESS` lines, are extensions of IBM Enterprise
+COBOL; see [Source format](../../../../user-guide/source-format/#lines-of-other-compilers).
 <!-- /hand:specifics -->
 
 ## Editions

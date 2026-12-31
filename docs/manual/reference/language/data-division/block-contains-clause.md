@@ -52,12 +52,17 @@ integer-2 the maximum ([§2023:13.18.10.4 GR4](../../../../standard/2023/clause-
 ## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's rules:
+
+- **block-contains-zero** (nonstandard extension): BLOCK CONTAINS 0, with RECORDS, CHARACTERS or neither: the operating environment chooses the size of a block
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
 Wise Owl COBOL has no blocking model: a file holds its logical records and no physical records, so the compiler checks
 the clause and the run time ignores it. The clause does not change what OPEN, READ or WRITE does.
+
+`BLOCK CONTAINS 0`, an extension of IBM Enterprise COBOL and GnuCOBOL, leaves the size of a block to the operating
+environment. It is accepted at every edition and has no more effect than any other size.
 <!-- /hand:specifics -->
 
 ## Editions

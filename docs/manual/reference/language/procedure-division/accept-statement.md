@@ -173,6 +173,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-DL2** (determination): the SIZE of a dynamic-length RECEIVING operand is its maximum size
 - **D-SCREEN-FIRST-CONDITION** (determination): which condition EXCEPTION-STATUS reports when one screen statement sets several ([§2023:14.9.11.4 GR13](../../../../standard/2023/clause-14-9-11/#14-9-11-4-gr13), [§2023:14.9.1.4 GR22](../../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22))
 - **D-SCREEN-RESIZE** (determination): the size of the terminal changing during a screen statement ([§2023:14.9.1.4 GR15](../../../../standard/2023/clause-14-9-1/#14-9-1-4-gr15))
+- **accept-omitted** (nonstandard extension): ACCEPT OMITTED [END-ACCEPT]: the run unit waits until the operator presses the Enter key
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **A.4.2** (Annex A.4, optional module): ACCEPT/DISPLAY screen handling
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data
@@ -236,6 +237,10 @@ Where the standard leaves the choice to the implementor, Wise Owl COBOL decides 
 - `ACCEPT X FROM ENVIRONMENT "HOME"` reads an environment variable, and `COMMAND-LINE`, `ARGUMENT-NUMBER`, `ARGUMENT-VALUE` and `ENVIRONMENT-VALUE` are
   devices that give the arguments and a variable's value (accept-from-environment). The value is moved to the receiver by the MOVE rules. ON EXCEPTION
   and NOT ON EXCEPTION say whether there was a value. See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
+
+**ACCEPT OMITTED** is an extension of GnuCOBOL, accepted at every edition. The program waits until the operator presses
+the Enter key: the statement reads one line of standard input and discards it. At the end of the input the program goes
+on. `END-ACCEPT` may follow.
 <!-- /hand:specifics -->
 
 ## Editions

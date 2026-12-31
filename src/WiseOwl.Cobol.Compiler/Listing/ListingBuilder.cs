@@ -55,6 +55,12 @@ internal static class ListingBuilder
                 units.CommentEntryParagraphs.Select(p => index.Of(p.Line)).OfType<int>().ToHashSet());
             SourceSectionBuilder.ReplaceDateCompiled(drafts, DateCompiledWords(units, index, frontend), instant);
             programs = ProgramRangeBuilder.Build(units, index, drafts);
+            foreach (var control in units.ListingControls)
+                if (index.Of(control.Line) is { } controlLine)
+                {
+                    drafts[controlLine - 1].Kind = PhysicalLineKind.ListingControl;
+                    drafts[controlLine - 1].Control = control;
+                }
         }
         else SourceSectionBuilder.SettleCandidates(drafts, new HashSet<int>());
         DirectiveEffectsBuilder.MarkReplaced(frontend.Trace, index, drafts, frontend.ResultantText);

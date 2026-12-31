@@ -233,8 +233,10 @@ public sealed record ListingLine(
                                 //   offset, length and usage, or a statement line's defining listing lines
     IReadOnlyList<ListingNameUse> Names, // each name occurrence on the line: (Column, Length, Symbol, Use), the text
                                 //   margin's and the HTML links' one input
-    IReadOnlyList<ListingSpan> Spans); // what the compiler read each stretch of Text as: (Column, Length, Class),
+    IReadOnlyList<ListingSpan> Spans, // what the compiler read each stretch of Text as: (Column, Length, Class),
                                 //   made once by SyntaxSpanBuilder (section 7.2); the HTML colours by it, the text ignores it
+    int? SpaceBefore,           // the blank rows a SKIP line asked for before the line
+    string? Title);             // the title a TITLE line gave the pages from this line on
 ```
 
 `ListingMargin` and `ListingNameUse` are joins of the data map and the cross-reference onto lines. They are made ONCE,
@@ -432,7 +434,7 @@ the reader. The normalizer classifies every line it converts and keeps the answe
 
 - `src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLineKind.cs` (public):
   `enum PhysicalLineKind { Source, Comment, PageEjectComment, DebuggingLine, Continuation, Directive, CommentEntry,
-  CommentEntryCandidate, CcvsExcluded, NotAnIndicator, Blank }`. It is the one classification:
+  CommentEntryCandidate, CcvsExcluded, NotAnIndicator, Blank, CompilerOptions, ListingControl }`. It is the one classification:
   `FixedFormConverter.KindOf` returns it, `Comment` for '*' and `PageEjectComment` for '/'.
 - Recorded where the decision is made, with no new reading of any column: `FixedFormConverter.ConvertLine` (the
   indicator kind, `CommentEntry` while `_inCommentEntry`, `CommentEntryCandidate` for a carried candidate,
@@ -442,6 +444,10 @@ the reader. The normalizer classifies every line it converts and keeps the answe
   shared `LogicalLineBuilder` refines a line where IT decides it, through its one `Classify`: `Blank` (no program text),
   `Comment` (the floating comment indicator, where the edition reads it) and `Directive` (its `IsDirectiveLine`, where the
   edition has compiler directives). At `--std 85` a `>>` line is text, never `Directive`.
+- `CompilerOptions` is a CBL or PROCESS line (`CompilerOptionLines`), taken out of the text before the conversion.
+  `ListingControl` is an EJECT, SKIP or TITLE line. The conversion cannot tell it from a program's own word, so the parse
+  decides it (`ListingControlLines`, in the token stream, after COPY), and the builder sets the kind from
+  `SourceUnitFacts`.
 - `ReferenceFormatMap.KindAt(int line)` (public) answers it. Copybooks
   pass through the same `NormalizeToFreeFormMapped`, so every file read gets its kinds with no second path.
 - A `CommentEntryCandidate` (a COBOL-85 paragraph the conversion could not place, decided after COPY by
@@ -485,13 +491,16 @@ whether a page starts before it. Renderers never re-decide it.
   outermost program's listing range begins right after the previous one's last line (the first at line 1, the last ends
   at the last line), so the comment lines before an IDENTIFICATION DIVISION header are on the page of the program they
   introduce (`ProgramRangeBuilder`).
-- At `--std 85` no directive exists, so every line is listed and only '/' and program starts break pages.
+- A `ListingControl` line that is `Listed` acts and is not printed (`ListingLinePrinting.ActedOn`): EJECT and TITLE set
+  `PageBreakBefore` of the next printed line, SKIP1 to SKIP3 its `SpaceBefore`, and TITLE its `Title`, which the
+  page heading carries from that page on (`PageComposer`). One that is not `Listed` does nothing.
+- At `--std 85` no directive exists, so every line is listed and only '/', EJECT and TITLE lines and program starts break pages.
 - Whether the source section PRINTS a line is one answer, `ListingLine.Printing` (`ListingLinePrinting`:
-  `Printed`, `NotListed`, `ReplacedWithDateCompiled`), derived in the model from the two facts the builder records, `Listed`
+  `Printed`, `NotListed`, `ReplacedWithDateCompiled`, `ActedOn`), derived in the model from the facts the builder records, `Kind`, `Listed`
   (this pass) and `Replacement` (a further comment-entry line of a replaced DATE-COMPILED paragraph,
   `SourceSectionBuilder.ReplaceDateCompiled`). The text renderer's source rows, the HTML renderer's `HiddenReason` and the
   statistics' `Unlisted` count read it and nothing else; it is not written to the JSON listing (`[JsonIgnore]`), so a reader of a
-  JSON listing derives the same answer from the same two written facts. `Unlisted` counts every line that is not `Printed`
+  JSON listing derives the same answer from the same written facts. `Unlisted` counts every line that is not `Printed`
   ("not listed" is what the reader of the source section sees missing, so a further DATE-COMPILED
   comment-entry line counts with the suppressed lines, and the count agrees with the source section).
 
@@ -1715,7 +1724,7 @@ the line's program id selects), so a method's CALL or CANCEL never prints `-`.
   a malformed citation are none. The two readers share one vectors file,
   `tests/WiseOwl.Cobol.Tests.Unit/Listing/citation-vectors.json` (each text's citations written by hand from the format's
   specification), held by `ListingCitationTests` and by `citation.py --self-test`; section 13 item 3 gives the reason.
-- The schema version is `1.0`, and the releases ship it (`v1.0.0-preview.1` on), so it is frozen: a member or an enum value added
+- The schema version is `1.1`. The releases ship version 1 (`v1.0.0-preview.1` on), so it is frozen: a member or an enum value added
   to the model is a minor version, by the policy below.
 
 **Versioning and compatibility policy.** The major version changes only when a property is removed, renamed, or changes

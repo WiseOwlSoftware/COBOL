@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Runtime;
@@ -58,6 +59,19 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// one comment is the floating one, so it always reads it (<see cref="LogicalLineBuilder"/>).
     /// The one answer to the question, asked by the §2023:6.5 conversion that removes comments.</summary>
     public bool FixedFormReadsFloatingComments => ConstructRegistry.IsAvailable(Edition, Constructs.FloatingCommentIndicator2002);
+
+    /// <summary>The CBL and PROCESS lines of a source text (<see cref="CompilerOptionLines"/>): one warning for all of them, at the first, naming the
+    /// <paramref name="options"/> that change what a correct program does apart from the rest.</summary>
+    internal void OnCompilerOptionLines(string file, int line, int column, IReadOnlyList<string> options)
+    {
+        var results = options.Where(CompilerOptionLines.ChangesResults).ToList();
+        string others = string.Join(", ", options.Where(static o => !CompilerOptionLines.ChangesResults(o)));
+        var message = results.Count == 0
+            ? DiagnosticArms.CompilerOptionsIgnored.NoneChangesResults.With(options.Count == 0 ? "none is named" : others)
+            : DiagnosticArms.CompilerOptionsIgnored.SomeChangeResults.With(string.Join(", ", results),
+                others.Length == 0 ? "" : $" The others change nothing of what it does: {others}.");
+        diagnostics.ReportWarning(message.Descriptor.Code, message.In(Edition), At(file, line, column), default);
+    }
 
     /// <summary>A floating comment indicator in program text (§2023:6.2.3.1): a COBOL-2002 introduction, so COBOL-85
     /// source has none (row <c>floating-comment-indicator-2002</c>). Gated once per compilation, at its first use.</summary>

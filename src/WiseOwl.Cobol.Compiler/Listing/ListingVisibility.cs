@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Listing;
@@ -22,6 +23,9 @@ namespace WiseOwl.Cobol.Compiler.Listing;
 /// listed, so it ejects nothing.</item>
 /// <item>A page starts before the first line of each outermost program after the first, so each page heading names one
 /// program (§1985:VI.3.3.4 GR1).</item>
+/// <item>A listed listing-control line (an extension) acts on the next listed line and is not printed itself: EJECT starts a page there, SKIPn puts
+/// n blank rows before it, TITLE starts a page and titles it and those after it. One the listing leaves out does nothing, as such a PAGE directive
+/// does nothing.</item>
 /// </list>
 /// At <c>--std 85</c> no directive exists, so every line is listed and only '/' lines and program starts break pages.
 /// </summary>
@@ -34,12 +38,27 @@ internal static class ListingVisibility
         var starts = outermostStarts.Order().Skip(1).ToHashSet();
         bool on = true;
         int next = 0;
+        // What the control lines since the last listed line asked for.
+        bool eject = false;
+        int rows = 0;
+        string? title = null;
         foreach (var line in lines)
         {
             while (next < effects.States.Count && effects.States[next].From <= line.Number) on = effects.States[next++].On;
             line.Listed = !effects.Suppressed.Contains(line.Number) && (on || effects.DirectiveLines.Contains(line.Number));
-            line.PageBreakBefore = line.Listed && (line.Kind == PhysicalLineKind.PageEjectComment
+            if (line is { Listed: true, Control: { } control })
+            {
+                eject |= control.Control != ListingControl.Skip;
+                rows += control.Rows;
+                title = control.Title ?? title;
+                continue;
+            }
+            line.PageBreakBefore = line.Listed && (eject || line.Kind == PhysicalLineKind.PageEjectComment
                 || effects.PageLines.Contains(line.Number) || starts.Contains(line.Number));
+            if (!line.Listed) continue;
+            line.SpaceBefore = rows > 0 ? rows : null;
+            line.Title = title;
+            (eject, rows, title) = (false, 0, null);
         }
     }
 }

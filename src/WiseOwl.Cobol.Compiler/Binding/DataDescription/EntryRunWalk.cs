@@ -137,8 +137,9 @@ internal sealed class EntryRunWalk(DataBinder host, IReadOnlyList<Core.DataDescr
             _d.Constants.BindConstantEntry(entry, entry.levelNumber(), entry.dataName(), constant);
             // A constant entry describes no data item, so a level-88 entry written after one has no
             // conditional variable to associate with (ISO §2023:13.16.3 SR24, "the entry describing the item"); and
-            // it ends the record description before it, so nothing stays open for a 02-49 or 66 entry to join.
-            CloseRecord(null);
+            // it ends the record description before it, so nothing stays open for a 02-49 or 66 entry to join. A level-number 78 entry
+            // (an extension) stands anywhere among the entries and ends nothing.
+            if (!ConstantEntryBinder.IsLevel78(constant)) CloseRecord(null);
             return;
         }
         var place = PlaceOf(entry, position);

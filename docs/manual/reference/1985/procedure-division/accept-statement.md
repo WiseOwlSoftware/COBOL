@@ -130,6 +130,10 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
 - `ACCEPT X FROM ENVIRONMENT "HOME"` reads an environment variable, and `COMMAND-LINE`, `ARGUMENT-NUMBER`, `ARGUMENT-VALUE` and `ENVIRONMENT-VALUE` are
   devices that give the arguments and a variable's value (accept-from-environment). The value is moved to the receiver by the MOVE rules. ON EXCEPTION
   and NOT ON EXCEPTION say whether there was a value. See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
+
+**ACCEPT OMITTED** is an extension of GnuCOBOL, accepted at every edition. The program waits until the operator presses
+the Enter key: the statement reads one line of standard input and discards it. At the end of the input the program goes
+on.
 <!-- /hand:specifics -->
 
 ## Editions

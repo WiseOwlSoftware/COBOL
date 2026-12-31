@@ -163,6 +163,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-FALSE-PATH-NOT-COMPARED** (determination): the lines of a false path take no part in COPY REPLACING or REPLACE
 - **D-IGNORED-DIRECTIVES** (determination): Recognized-and-ignored compiler directives ([§2023:7.3](../../../../standard/2023/clause-7/#7-3) — the implementor-disposition set)
 - **D-RELATIONAL-OPERATOR-SPACING** (determination): a relational operator written as characters needs no space beside it from COBOL-2002
+- **level-78-constant** (nonstandard extension): a level-number 78 entry, 78 name [IS GLOBAL] VALUE [IS] value, at every edition: *name* is a constant-name. *value* is a literal, a figurative constant, an arithmetic expression of literals and…
 - **DOC-A.1-158** (Annex A.1, implementor-defined): Reference format — rightmost character position of the program-text area (margin R)
 - **DOC-A.1-29** (Annex A.1, implementor-defined): Compile-time arithmetic — mode of arithmetic used and rules for intermediate data handling
 - **DOC-A.1-30** (Annex A.1, implementor-defined): Compiler directives — the IMP directive (syntax rules and general rules)
