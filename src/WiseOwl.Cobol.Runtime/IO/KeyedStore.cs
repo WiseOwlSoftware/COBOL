@@ -437,7 +437,7 @@ internal closed class KeyedStore
         var status = file.PreparedFor(id, out var commit);
         if (status != StoreStatus.Ok) return status;
         if (commit is null) return RollBack(id, restoring);
-        status = Sharing.DecideFile.Look(host, commit) switch
+        status = Sharing.DecideFile.Look(host, commit.DecidePath) switch
         {
             CommitDecision.Committed => file.CommitDecided(id),
             CommitDecision.NotCommitted => RollBack(id, restoring) == StoreStatus.Ok ? file.Promote() : StoreStatus.PermanentError,

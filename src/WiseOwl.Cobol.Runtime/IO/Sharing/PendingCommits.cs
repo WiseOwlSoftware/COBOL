@@ -28,6 +28,9 @@ internal static class PendingCommits
     /// <summary>A WIRE VALUE: the file whose holder ends what dead run units left; every other one waits for it, or it would use a file that is half finished.</summary>
     private const string SettleName = "settle";
 
+    /// <summary>What the name of a log begins with whose changes nobody can bring in: nobody reads it again.</summary>
+    private const string OrphanPrefix = "orphan-";
+
     /// <summary>How long one waits for another: an entry step's length is that of the records it brings in.</summary>
     private static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(1);
 
@@ -105,8 +108,14 @@ internal static class PendingCommits
         bool isOver = false;
         try
         {
-            var result = Settle(medium, hostPath, log!);
-            isOver = result is PendingCommit.None;
+            var result = Settle(medium, hostPath, log!, out bool isOrphan);
+            isOver = result is PendingCommit.None && !isOrphan;
+            if (isOrphan)
+            {
+                string kept = Path.Combine(log!.Directory, OrphanPrefix + Path.GetFileName(logPath));
+                medium.Rename(logPath, kept);
+                LostRecords.ReportOrphan(hostPath, kept);
+            }
             return result;
         }
         catch (IOException e) when (HostFaultClassifier.IsSharingRefusal(e)) { return PendingCommit.Held; }
@@ -119,8 +128,13 @@ internal static class PendingCommits
     }
 
     /// <summary>End the transaction of <paramref name="log"/>; <see cref="PendingCommit.None"/> when nobody needs the log any more.</summary>
-    private static PendingCommit Settle(IHostMedium medium, string hostPath, TransactionLog log)
+    /// <param name="medium">The run unit's host medium.</param>
+    /// <param name="hostPath">The physical file.</param>
+    /// <param name="log">The log, which this process holds.</param>
+    /// <param name="isOrphan">The file is not the one the changes were made to, so they are not in it, and the log is to be kept for the user.</param>
+    private static PendingCommit Settle(IHostMedium medium, string hostPath, TransactionLog log, out bool isOrphan)
     {
+        isOrphan = false;
         var changes = log.Changes;
         if (changes.IsUnknown) return CannotFinish(hostPath);
         if (changes.Header is null) return PendingCommit.None;
@@ -146,7 +160,8 @@ internal static class PendingCommits
         else
         {
             log.Sync();
-            if (!BringIn(medium, hostPath, log)) return PendingCommit.Held;
+            if (BringIn(medium, hostPath, log) is var result && result is ApplyResult.Busy) return PendingCommit.Held;
+            isOrphan = result is ApplyResult.LeftAlone;
         }
         if (decidePath is null && (!isDecided || !changes.HasRewrites)) return PendingCommit.None;
         log.Finish();
@@ -155,36 +170,19 @@ internal static class PendingCommits
         return PendingCommit.None;
     }
 
-    /// <summary>Bring the changes of a decided COMMIT into the file they were made to. False when another program holds a record.</summary>
-    private static bool BringIn(IHostMedium medium, string hostPath, TransactionLog log)
+    /// <summary>Bring the changes of a decided COMMIT into the file they were made to. One that was removed or replaced since, by something that knows nothing of the transaction, is not touched.</summary>
+    private static ApplyResult BringIn(IHostMedium medium, string hostPath, TransactionLog log)
     {
         var changes = log.Changes;
         if (changes.Removed is { } removed)
         {
             LoggedCommitPart.RemoveTheFile(medium, hostPath, removed.Identity);
-            return true;
+            return ApplyResult.Done;
         }
         var meant = changes.Created is { } created ? created.Identity : changes.Header!.Identity;
-        if (HostFile.IdentityAt(hostPath) is not { } there || (meant is not null && there != meant))
-        {
-            // The file was removed or replaced since, by something that knows nothing of the transaction: what is there is not touched, and the records are kept for the user.
-            string kept = Path.Combine(log.Directory, $"orphan-{Path.GetFileName(log.Path)}");
-            medium.CopyFile(log.Path, kept);
-            LostRecords.ReportOrphan(hostPath, kept);
-            return true;
-        }
+        if (HostFile.IdentityAt(hostPath) is not { } there || (meant is not null && there != meant)) return ApplyResult.LeftAlone;
         using var file = new PlainFileCommit(log, hostPath, medium.OpenAuxiliary(hostPath, FileMode.Open, FileAccess.ReadWrite), ownsData: true, isOwner: false);
-        switch (file.Apply())
-        {
-            case ApplyResult.Busy: return false;
-            case ApplyResult.LeftAlone: goto default;
-            case ApplyResult.Done: return true;
-            default:
-                string kept = Path.Combine(log.Directory, $"orphan-{Path.GetFileName(log.Path)}");
-                medium.CopyFile(log.Path, kept);
-                LostRecords.ReportOrphan(hostPath, kept);
-                return true;
-        }
+        return file.Apply();
     }
 
     /// <summary>A process that may not write beside the file: whether a decided COMMIT, or one it cannot judge, waits here.</summary>
