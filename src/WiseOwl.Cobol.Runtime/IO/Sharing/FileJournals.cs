@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 /// the journaled files in. It also carries the run unit's <see cref="IHostMedium"/>, which every covered connector and every
 /// journal of the run unit writes through.
 /// </summary>
-internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
+internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder, bool watchesUnsent = false)
 {
     /// <summary>The run unit's host medium.</summary>
     internal IHostMedium Medium { get; } = medium;
@@ -65,24 +65,71 @@ internal sealed class FileJournals(IHostMedium medium, Func<long> nextOrder)
     /// <summary><paramref name="connector"/> has come to have unsent records, or has none any more.</summary>
     internal void NoteUnsent(SequentialConnector connector, bool has)
     {
-        if (has) _unsent.Add(connector); else _unsent.Remove(connector);
+        lock (_unsent)
+        {
+            if (has) _unsent.Add(connector); else _unsent.Remove(connector);
+            if (!has || !watchesUnsent || _watching) return;
+            _watching = true;
+            _watch ??= NewWatch();
+            _watch.Change(BetweenLooks, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    // A program that computes executes no statement that would send its records, however long a transaction waits for them. A timer looks for the sign of a refused transaction
+    // (EntryMutex.AnnounceRefusal) while a connector has unsent records, and only then.
+
+    /// <summary>The time between two looks: a refused transaction's own (<see cref="RetryDiscipline.RetryInterval"/>).</summary>
+    private static readonly TimeSpan BetweenLooks = RetryDiscipline.RetryInterval;
+
+    private Timer? _watch;
+
+    /// <summary>Whether <see cref="_watch"/> will look. Changed under the lock of <see cref="_unsent"/>, as that set is.</summary>
+    private bool _watching;
+
+    /// <summary>The timer does not keep a run unit alive that was dropped with its files open.</summary>
+    private Timer NewWatch()
+    {
+        using (ExecutionContext.IsFlowSuppressed() ? default : ExecutionContext.SuppressFlow())
+            return new Timer(static journals => { if (((WeakReference<FileJournals>)journals!).TryGetTarget(out var watched)) watched.Look(); }, new WeakReference<FileJournals>(this),
+                Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+    }
+
+    private void Look()
+    {
+        SendWhatIsAwaited();
+        lock (_unsent)
+        {
+            _watching = _unsent.Count != 0;
+            if (_watching) _watch!.Change(BetweenLooks, Timeout.InfiniteTimeSpan);
+        }
+    }
+
+    /// <summary>Send, from any thread, the unsent records of each connector that executes no statement and because of which a transaction was refused
+    /// (<see cref="SequentialConnector.SendIfAwaited"/>).</summary>
+    internal void SendWhatIsAwaited()
+    {
+        foreach (var connector in UnsentOf(null)) connector.SendIfAwaited();
     }
 
     /// <summary>Whether a connector of the run unit has unsent records for the physical file of <paramref name="asking"/>.</summary>
-    internal bool HasUnsent(SequentialConnector asking) => _unsent.Count != 0 && UnsentOf(asking).Any();
+    internal bool HasUnsent(SequentialConnector asking) => UnsentOf(asking).Length != 0;
 
     /// <summary>Send the records of the run unit's connectors that keep a transaction from the end of a file: those of the physical file of
     /// <paramref name="asking"/>, or all of them (null). One that the host refuses stays and goes on keeping the transaction. No entry mutex is held by the caller: each send
     /// takes the one of its file.</summary>
     internal void SendUnsent(SequentialConnector? asking = null)
     {
-        if (_unsent.Count == 0) return;
-        foreach (var connector in UnsentOf(asking).ToArray()) connector.SendWaitingRecords();
+        foreach (var connector in UnsentOf(asking)) connector.SendWaitingRecords();
     }
 
-    private IEnumerable<SequentialConnector> UnsentOf(SequentialConnector? asking) => asking is null ? _unsent
-        : _unsent.Where(connector => HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(connector.HostPath), Path.GetFullPath(asking.HostPath))
-            || AreOneFile(connector.FileLock, asking.FileLock));
+    private SequentialConnector[] UnsentOf(SequentialConnector? asking)
+    {
+        SequentialConnector[] all;
+        lock (_unsent) all = _unsent.Count == 0 ? [] : [.. _unsent];
+        return asking is null || all.Length == 0 ? all
+            : [.. all.Where(connector => HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(connector.HostPath), Path.GetFullPath(asking.HostPath))
+                || AreOneFile(connector.FileLock, asking.FileLock))];
+    }
 
     /// <summary>Whether two handles are on one physical file, which two names may have (a hard link).</summary>
     private static bool AreOneFile(FileStream? one, FileStream? other) => one is not null && other is not null

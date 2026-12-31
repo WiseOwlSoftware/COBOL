@@ -1010,6 +1010,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// refusal while a REVERSED open counts the records, say) reaches this.</remarks>
     protected override void AbandonOpen()
     {
+        lock (_statement) AbandonTheOpen();
+    }
+
+    private void AbandonTheOpen()
+    {
         // Both handles go whatever either disposal throws: a writer whose final flush is refused would otherwise
         // leave the reader held, a file lock no COBOL statement can remove (the reason for this
         // member), and FileConnector.Open reports the refusal as nothing more than the OPEN's own status. The region
@@ -1088,6 +1093,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// (<see cref="_device"/>). The report writer's lines are AFTER-placed and reach this same
     /// CLOSE. The not-open guard lives on <see cref="FileConnector.Close"/>.</summary>
     protected override string CloseCore()
+    {
+        lock (_statement) return CloseTheFile();
+    }
+
+    private string CloseTheFile()
     {
         try
         {
@@ -1316,9 +1326,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
-        _deviceBefore = _device;
-        try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
-        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30'
+        lock (_statement)
+        {
+            _deviceBefore = _device;
+            try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
+            catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30'
+        }
     }
 
     /// <summary>A WRITE the host refused: the record is withdrawn from the input-output areas, the records before it, whose WRITE was
@@ -1621,9 +1634,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     public string WriteAdvancing(string image, int lines, bool before, Func<LinagePage>? page, int length = -1, bool nationalRecord = false,
         RecordExtents? extents = null)
     {
-        _deviceBefore = _device;
-        try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
-        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
+        lock (_statement)
+        {
+            _deviceBefore = _device;
+            try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
+            catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
+        }
     }
 
     /// <summary>Write a print line of a report as a record on a line of its own, after <paramref name="blankLines"/> records that
@@ -1632,13 +1648,16 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// and a device at the start of a line needs none. One write: the records are released, or refused, together.</summary>
     internal string WriteReportLine(string line, int blankLines, string blankLine)
     {
-        _deviceBefore = _device;
-        try
+        lock (_statement)
         {
-            return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
-                extents: null, blankLines, blankLine), records: blankLines + 1);
+            _deviceBefore = _device;
+            try
+            {
+                return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
+                    extents: null, blankLines, blankLine), records: blankLines + 1);
+            }
+            catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
         }
-        catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
     }
 
     /// <summary>The body of <see cref="WriteAdvancing"/>, inside its medium-boundary catch, and the one

@@ -423,8 +423,32 @@ internal sealed partial class SequentialConnector : IJournalData
     /// <see cref="FileJournals.SendUnsent"/>); a refusal leaves them there.</summary>
     internal void SendWaitingRecords()
     {
-        using (HoldToSend()) _writer?.TrySendWholeRecords();
-        GiveUnsentBack();
+        lock (_statement)
+        {
+            using (HoldToSend()) _writer?.TrySendWholeRecords();
+            GiveUnsentBack();
+        }
+    }
+
+    /// <summary>Held by every statement that can find or leave records in the areas (WRITE, CLOSE, and one that sends them), so that <see cref="SendIfAwaited"/> finds the
+    /// connector between two statements: its writer, its endpoint of the entry mutex and its claims are then in the state that a statement left.</summary>
+    private readonly Lock _statement = new();
+
+    /// <summary><see cref="SendWaitingRecords"/> on another thread than the run unit's, when a transaction was refused because of the records and the connector executes no
+    /// statement. It waits for nothing: a statement in execution sends the records or finds the sign itself, and a mutex that is held is asked for at the next look.</summary>
+    internal void SendIfAwaited()
+    {
+        if (!_statement.TryEnter()) return;
+        try
+        {
+            if (!HasUnsent || !_entry!.FindsUnsentAwaited() || _entry.Hold(exclusive: true, wait: false) != RegionLockResult.Ok) return;
+            try { _writer?.TrySendWholeRecords(); }
+            finally { _entry.Release(); }
+            GiveUnsentBack();
+        }
+        // No statement can report it. The records stay in the areas, and the statement that sends them next does.
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ObjectDisposedException) { }
+        finally { _statement.Exit(); }
     }
 
     /// <summary>Hold the entry mutex to send what waits in the areas of a connector outside commit control, beside which another writer can be, as the WRITE that sends them

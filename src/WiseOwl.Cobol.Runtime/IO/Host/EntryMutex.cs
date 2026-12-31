@@ -87,6 +87,13 @@ internal sealed class EntryMutex : IDisposable
     /// a transaction that has not asked for it yet.</summary>
     internal bool UnsentIsAwaited => HoldsUnsent && _count != _countAtUnsent;
 
+    /// <summary><see cref="UnsentIsAwaited"/> as the lock file says it now, for a connector that executes no statement.</summary>
+    internal bool FindsUnsentAwaited()
+    {
+        if (!_held) Look();
+        return UnsentIsAwaited;
+    }
+
     /// <summary>The host refused this endpoint the lock at its last hold. A denial that was made certain once, by asking again after a pause, is then believed at once.</summary>
     private bool _refused;
 

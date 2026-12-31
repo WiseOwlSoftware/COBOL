@@ -687,7 +687,22 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
         }
     }
 
-    /// <summary>A process whose record waits in its areas keeps a transaction from the end of the file for as long as it lives, and no longer.</summary>
+    /// <summary>A COBOL-85 program writes a record and computes, with no statement that would send it. A transaction with RETRY FOREVER gets the end of the file all the same, behind the
+    /// record, while the program goes on computing.</summary>
+    [Fact]
+    public void A_process_that_computes_keeps_no_transaction_out()
+    {
+        File.WriteAllText(SharedFile, "C0000001", Encoding.Latin1);
+        using var holder = Start(programs.Build("race_holder", Holder(), 85));
+        holder.Send("H");
+        holder.Send("00001");
+        Assert.Equal("WAITS 00", holder.ExpectLine());
+        Race((programs.Build("race_retrying", Insistent("RACERTY", retries: true)), 'S', 4));
+        holder.Kill();   // it has executed no statement since
+        Assert.Equal("C0000001H0000001S0000002S0000004", File.ReadAllText(SharedFile, Encoding.Latin1));
+    }
+
+    /// <summary>A process whose record waits in its areas keeps no transaction from the end of the file once it is killed.</summary>
     [Fact]
     public void A_killed_process_with_records_in_its_areas_keeps_no_transaction_out()
     {
@@ -698,15 +713,15 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
             holder.Send("H");
             holder.Send("00001");
             Assert.Equal("WAITS 00", holder.ExpectLine());
-            survivor.Send("S");
-            survivor.Send("00001");
-            Assert.Equal("WROTE 51", survivor.ExpectLine());
             holder.Kill();
         }
         survivor.Send("S");
+        survivor.Send("00001");
+        Assert.Equal("WROTE 00", survivor.ExpectLine());
+        survivor.Send("S");
         Assert.Equal("BAD 0000000 00", survivor.ExpectLine());
         Assert.Equal(0, survivor.WaitForExit());
-        Assert.Equal("C0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
+        Assert.Equal("C0000001S0000001S0000002", File.ReadAllText(SharedFile, Encoding.Latin1));
         TheLastProcessTookTheLockDirectoryAway();
     }
 
