@@ -1059,10 +1059,10 @@ setIndexStatement
 // test tells them apart. The positioning phrase lives in CobolScreen.g4; the exception phrases are the
 // statement's own `conditionalPhrases`, printed independently of it (see screenPositionPhrase).
 //
-// ACCEPT OMITTED is GnuCOBOL's (NonstandardExtension accept-omitted): it waits for the Enter key and stores nothing. A program that
-// declares a data item OMITTED, which COBOL-85 leaves free, accepts into the item.
+// ACCEPT OMITTED is GnuCOBOL's (NonstandardExtension accept-omitted): it waits for the Enter key and stores nothing. OMITTED
+// is a reserved word of every edition, so it names no item.
 acceptStatement
-    : {Declared.acceptOmittedHere()}? ACCEPT OMITTED END_ACCEPT?
+    : ACCEPT OMITTED END_ACCEPT?
     | ACCEPT receivingIdentifier (FROM refAcceptSource1=acceptSource)? screenPositionPhrase? conditionalPhrases END_ACCEPT?   // END-ACCEPT: 2002+ (gated in ProcedureConstructGate.CheckAcceptStatement)
     ;
 

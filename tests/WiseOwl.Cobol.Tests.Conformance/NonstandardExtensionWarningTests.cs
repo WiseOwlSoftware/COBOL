@@ -107,4 +107,71 @@ public sealed class NonstandardExtensionWarningTests
         Assert.Contains(cites, warning.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain(other, warning.ToString(), StringComparison.Ordinal);
     }
+
+    private static string FileProg(string assign, string clauses) =>
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSX" + Guid.NewGuid().ToString("N")[..8] + ".\n"
+        + "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT F ASSIGN TO " + assign + ".\n"
+        + "       DATA DIVISION.\n       FILE SECTION.\n       FD  F" + clauses + ".\n       01  R PIC X(4).\n"
+        + "       WORKING-STORAGE SECTION.\n       01  N PIC X(8) VALUE \"x.dat\".\n"
+        + "       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY N.\n           STOP RUN.\n";
+
+    /// <summary>The clauses, statements and source lines of other compilers that every edition accepts: each is named with the flag, as it is
+    /// written, and draws no COBOL2894 without it.</summary>
+    public static TheoryData<string, string> AcceptedAtEveryEdition => new()
+    {
+        { "RECORDING MODE IS F", FileProg("\"x.dat\"", " RECORDING MODE IS F") },
+        { "RECORDING V", FileProg("\"x.dat\"", " RECORDING V") },
+        { "BLOCK CONTAINS 0 RECORDS", FileProg("\"x.dat\"", " BLOCK CONTAINS 0 RECORDS") },
+        { "ASSIGN TO DYNAMIC N", FileProg("DYNAMIC N", "") },
+        { "ASSIGN TO EXTERNAL N", FileProg("EXTERNAL N", "") },
+        { "level-number 78 entry 'K'", Prog("       78 K VALUE 5.\n", "           DISPLAY K.\n") },
+        { "ID DIVISION", Prog("", "           CONTINUE.\n").Replace("IDENTIFICATION", "ID", StringComparison.Ordinal) },
+        { "ACCEPT OMITTED", Prog("       01 X PIC X.\n", "           ACCEPT OMITTED.\n") },
+        { "EJECT", Prog("       01 X PIC X.\n           EJECT\n", "           CONTINUE.\n") },
+        { "SKIP2", Prog("       01 X PIC X.\n           SKIP2.\n", "           CONTINUE.\n") },
+        { "TITLE \"T\"", Prog("       01 X PIC X.\n           TITLE \"T\".\n", "           CONTINUE.\n") },
+        { "compiler option line", "       CBL LIST\n" + Prog("", "           CONTINUE.\n") },
+    };
+
+    /// <summary>See <see cref="AcceptedAtEveryEdition"/>.</summary>
+    [Theory]
+    [MemberData(nameof(AcceptedAtEveryEdition))]
+    public void AnExtensionOfEveryEdition_IsNamedWithTheFlagAndSilentWithout(string named, string source)
+    {
+        foreach (int edition in EditionHarness.Editions)
+        {
+            var flagged = Warnings(source, edition, flag: true).Where(w => w.Code == Code).ToList();
+            Assert.True(flagged.Count == 1 && flagged[0].ToString().Contains(named, StringComparison.Ordinal),
+                $"--std {edition} --flag-extensions: {named} must draw one {Code}; got [{string.Join(" | ", flagged)}]");
+            Assert.DoesNotContain(Warnings(source, edition, flag: false), w => w.Code == Code);
+        }
+    }
+
+    /// <summary>A standard form of the same clauses and entries is no extension, and neither is a word of the source lines that the program
+    /// uses as a name of its own.</summary>
+    [Fact]
+    public void TheStandardFormsAndTheUsersOwnNames_AreNeverNamed()
+    {
+        string own = Prog("       01 ID PIC X VALUE \"I\".\n       01 TITLE PIC X VALUE \"T\".\n       01 CBL PIC X VALUE \"C\".\n",
+            "           PERFORM EJECT.\n           DISPLAY\n           TITLE\n           ID CBL.\n           STOP RUN.\n       EJECT.\n           CONTINUE.\n");
+        foreach (string source in new[] { own, FileProg("\"x.dat\"", " BLOCK CONTAINS 1 RECORDS RECORD CONTAINS 4 CHARACTERS") })
+            foreach (int edition in EditionHarness.Editions)
+                Assert.DoesNotContain(Warnings(source, edition, flag: true), w => w.Code is Code or "COBOL9843");
+        Assert.DoesNotContain(Warnings(Prog("       01 K CONSTANT AS 5.\n", "           DISPLAY K.\n"), 2002, flag: true), w => w.Code == Code);
+    }
+
+    /// <summary>The warning about a CBL or PROCESS line names the options that change what a program does or how it is read apart from those
+    /// that concern the listing, the object program or debugging, and there is one for all the lines of a source.</summary>
+    [Fact]
+    public void TheOptionsThatChangeResults_AreNamedFirst()
+    {
+        string source = "       CBL LIST,TRUNC(BIN)\n       PROCESS MAP ARITH(EXTEND)\n" + Prog("", "           CONTINUE.\n");
+        foreach (int edition in EditionHarness.Editions)
+        {
+            string text = Assert.Single(Warnings(source, edition, flag: false), w => w.Code == "COBOL9842").ToString();
+            int results = Math.Max(text.IndexOf("TRUNC(BIN)", StringComparison.Ordinal), text.IndexOf("ARITH(EXTEND)", StringComparison.Ordinal));
+            int others = Math.Min(text.IndexOf("LIST", StringComparison.Ordinal), text.IndexOf("MAP", StringComparison.Ordinal));
+            Assert.True(results > 0 && others > results, text);
+        }
+    }
 }

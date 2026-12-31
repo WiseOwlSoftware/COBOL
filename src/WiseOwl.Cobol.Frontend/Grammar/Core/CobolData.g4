@@ -106,7 +106,7 @@ recordingModeClause
     ;
 
 recordingWord
-    : {Words.wordAhead("RECORDING")}? nnIdentifier1=IDENTIFIER
+    : {Words.wordAhead("RECORDING")}? IDENTIFIER
     ;
 
 // FORMAT clause (§2023:13.18.24.2, printed general format p403, rendered; ISO/IEC 1989:2002 §13.16.22).
@@ -324,8 +324,10 @@ constantEntryBody
 // list is a choice between two entry kinds, not a data description entry (§2023:13.16) with a report group body.
 // One body rule (constantEntryBody), one binder (ConstantEntryBinder.BindConstantEntry), one version gate
 // (DataConstructGate.CheckConstantEntryBody): the report section adds a host, never a second constant form.
+// The predicate asks which of the two entry kinds is written before the entry is read: a body's own predicate is past the prediction's
+// left edge, where `05 VALUE "x"`, an entry of a screen with no name, would read as a constant named by no word.
 constantEntry
-    : levelNumber defDataName1=dataName? constantEntryBody DOT
+    : {Declared.constantEntryHere()}? levelNumber defDataName1=dataName? constantEntryBody DOT
     ;
 
 // The AS operand (§2023:13.10.2). LENGTH OF and BYTE-LENGTH OF are listed FIRST so they win over arithmeticExpression's

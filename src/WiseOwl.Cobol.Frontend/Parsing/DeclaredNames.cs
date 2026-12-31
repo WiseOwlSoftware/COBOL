@@ -109,10 +109,11 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
         TokenStream.LT(-1) is { } last
         && (IsLevel78(last) || TokenStream.LT(-2) is { } first && IsLevel78(first));
 
-    private static bool IsLevel78(IToken token) => token is { Type: CobolLexer.INTEGERLIT, Text: "78" };
+    /// <summary>Does a constant entry begin here, at its level-number: the word CONSTANT after it or after the name, or the level-number 78?</summary>
+    internal bool constantEntryHere() =>
+        TokenStream.LA(2) == CobolLexer.CONSTANT || TokenStream.LA(3) == CobolLexer.CONSTANT || IsLevel78(TokenStream.LT(1));
 
-    /// <summary>Is the statement read here ACCEPT OMITTED, and not an ACCEPT into a data item the program named OMITTED?</summary>
-    internal bool acceptOmittedHere() => TokenStream.LA(2) == CobolLexer.OMITTED && !Contains("OMITTED");
+    private static bool IsLevel78(IToken token) => token is { Type: CobolLexer.INTEGERLIT, Text: "78" };
 
     private Dictionary<string, List<IToken>>? _procedureHeaders;
 

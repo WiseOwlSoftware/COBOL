@@ -70,11 +70,14 @@ METHOD-ID and INTERFACE-ID paragraphs. Each paragraph header identifies the type
 ## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+The conformance statement records these entries for this entry's rules:
+
+- **id-division** (nonstandard extension): ID DIVISION for IDENTIFICATION DIVISION, at every edition; ID stays a user-defined word everywhere else
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-
+`ID DIVISION`, an extension of IBM Enterprise COBOL, Micro Focus and GnuCOBOL, may be written for `IDENTIFICATION
+DIVISION` at every edition. ID is not a reserved word.
 <!-- /hand:specifics -->
 
 ## Editions

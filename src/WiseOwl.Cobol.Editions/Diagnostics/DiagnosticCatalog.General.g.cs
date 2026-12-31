@@ -288,9 +288,9 @@ public static partial class DiagnosticCatalog
         + "paragraph fixes what may be accepted — \"An implementation shall accept the syntax and provide the "
         + "functionality for all standard language elements required by this Working Draft International "
         + "Standard and the optional or processor-dependent language elements for which support is claimed\" — "
-        + "and an unrecognized word run is neither. Refused at every edition and every strictness, because this "
-        + "implementation declares no vendor dialect under which an extension clause could be admitted, and a "
-        + "vendor extension is admitted only under the dialect that owns it, never by a catch-all. The clauses "
+        + "and an unrecognized word run is neither. Refused at every edition and every strictness: a "
+        + "vendor extension is accepted by its own rule, which section 3.2 of the conformance "
+        + "statement names, never by a catch-all. The clauses "
         + "each format admits are listed in its own subclause.",
         "ISO §2023:4.2.2 / §2023:13.4.5.2 / §2023:13.4.6.2 / §2023:12.4.5.1 / §2023:12.4.6.2 / §2023:12.3.7.2 / §2023:12.3.5.2 / §2023:12.3.6.2",
         Rule1985: "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.4.3.2 / §1985:VI.4.4.2 / §1985:VI.4.5.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2 / §1985:XI.3.2.2");

@@ -122,6 +122,10 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
   as UTF-8. An alphanumeric receiver stores the characters as they are. A numeric receiver stores the number they
   write, so `-1.5` typed for a `PIC S9(3)V99` item stores −1.50. Only as many leftmost characters as the item's own size are
   read, and text that is not a number, or no input at all, stores zero.
+
+**ACCEPT OMITTED** is an extension of GnuCOBOL, accepted at every edition. The program waits until the operator presses
+the Enter key: the statement reads one line of standard input and discards it. At the end of the input the program goes
+on.
 <!-- /hand:specifics -->
 
 ## Editions

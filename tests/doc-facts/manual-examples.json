@@ -527,7 +527,7 @@
   {
    "section": "user-guide/listing.md#the-json-listing",
    "language": "json",
-   "text": "{\n  \"$schema\": \"urn:wiseowl:cobol:listing:v1\",\n  \"schemaVersion\": \"1.0\",\n  \"header\": { \"compilerVersion\": \"1.0.0-preview.3\", \"edition\": 85, \"editionName\": \"ANSI X3.23-1985\", ... },\n  \"files\": [ { \"id\": 1, \"path\": \"prog.cob\", \"role\": \"Source\", \"sha256\": \"...\" } ],\n  \"lines\": [ { \"number\": 1, \"file\": 1, \"fileLine\": 1, \"depth\": 0, \"form\": \"Fixed\", \"kind\": \"Source\", \"text\": \"...\", ... } ],\n  ...\n}\n"
+   "text": "{\n  \"$schema\": \"urn:wiseowl:cobol:listing:v1\",\n  \"schemaVersion\": \"1.1\",\n  \"header\": { \"compilerVersion\": \"1.0.0-preview.3\", \"edition\": 85, \"editionName\": \"ANSI X3.23-1985\", ... },\n  \"files\": [ { \"id\": 1, \"path\": \"prog.cob\", \"role\": \"Source\", \"sha256\": \"...\" } ],\n  \"lines\": [ { \"number\": 1, \"file\": 1, \"fileLine\": 1, \"depth\": 0, \"form\": \"Fixed\", \"kind\": \"Source\", \"text\": \"...\", ... } ],\n  ...\n}\n"
   },
   {
    "section": "user-guide/locale-and-collation.md#which-locale-is-current",

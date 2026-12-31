@@ -80,6 +80,9 @@ The compiler checks the external-connector rule of [§1985:VII.3.3.3 GR5](../../
 group: an entry whose integer-1 or integer-2 differs from the first entry that describes the connector draws
 [COBOL6847](../../../../reference/diagnostics/cobol6847/). Only the integers are compared, not the RECORDS or
 CHARACTERS unit (the conformance statement, section 3.6).
+
+`BLOCK CONTAINS 0`, an extension of IBM Enterprise COBOL and GnuCOBOL, leaves the size of a block to the operating
+environment. It is accepted at every edition and has no more effect than any other size.
 <!-- /hand:specifics -->
 
 ## Editions

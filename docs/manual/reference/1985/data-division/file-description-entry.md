@@ -352,6 +352,18 @@ one record: the line's character positions as plain ISO/IEC 8859-1 text, one byt
 and no file header, whatever the file's organization. Each line ends with the host's newline (CR LF on Windows, LF on
 Linux and macOS), or with a form feed when the next line begins a new page. A record is the size the RECORD clause
 gives it; a column past that size is not recorded.
+
+**RECORDING MODE** is an extension of IBM Enterprise COBOL and GnuCOBOL, accepted at every edition. It chooses how a
+record sequential file keeps its records:
+
+- `RECORDING MODE IS F` (or `FIXED`): every record has the same length. A shorter record is filled to the longest.
+- `RECORDING MODE IS V` (or `VARIABLE`), and `S`: the file keeps the length of each record, as with `RECORD IS VARYING`.
+- `RECORDING MODE IS U`: accepted when all the records of the file have one length, which is then the length of each.
+
+A mode that contradicts the entry, such as `F` beside `RECORD IS VARYING`, is refused
+([COBOL9840](../../../../reference/diagnostics/cobol9840/)). For a line sequential, relative, indexed or report file the
+clause has no effect and draws a warning ([COBOL9841](../../../../reference/diagnostics/cobol9841/)). RECORDING is not a
+reserved word.
 <!-- /hand:specifics -->
 
 ## Editions

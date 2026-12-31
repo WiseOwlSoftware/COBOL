@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 ///
 /// <para>What it closes. A catch-all word run that matches any run of words is,
 /// wherever it sits in an alternative list, a total sink for everything the named alternatives miss. It is
-/// no vendor hook: a vendor extension is admitted only under the dialect that owns it, never by
-/// a catch-all, and this compiler declares no vendor dialect. A sink swallows: at every edition and
+/// no vendor hook: a vendor extension is accepted by its own rule, which the register of nonstandard
+/// extensions names (<c>NonstandardExtensionRegister</c>), never by a catch-all. A sink swallows: at every edition and
 /// every strictness, with no diagnostic anywhere, so §2023:4.2.2's warning obligation ("An implementation shall
 /// provide a warning mechanism … to indicate violations of the general formats and the explicit syntax rules of
 /// standard COBOL") could not be met for a construct the compiler never represented.</para>

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Compiler.Listing;
@@ -111,5 +112,36 @@ public sealed class ListingVisibilityTests
         ListingVisibility.Apply(lines, [1], Effects([(2, false)], directives: [1]));
         Assert.Equal([true, false, false], lines.Select(l => l.Listed));
         Assert.All(lines, l => Assert.False(l.PageBreakBefore));
+    }
+
+    private static List<LineDraft> WithControl(int count, params (int Line, ListingControl Control, int Rows, string? Title)[] controls)
+    {
+        var lines = Sources(count);
+        foreach (var (line, control, rows, title) in controls)
+            lines[line - 1].Control = new ListingControlLine(line, 1, control, rows, title, control.ToString());
+        return lines;
+    }
+
+    /// <summary>The line after EJECT and the line after TITLE start a page, the title goes to the line after its TITLE, and the rows of
+    /// SKIP lines one after the other add up on the line after them (IBM Enterprise COBOL's EJECT, TITLE and SKIP statements). Lines:
+    /// 1 source, 2 EJECT, 3 source, 4 SKIP1, 5 SKIP3, 6 source, 7 TITLE, 8 source, 9 source.</summary>
+    [Fact]
+    public void AListingControlLine_ActsOnTheLineAfterIt()
+    {
+        var lines = WithControl(9, (2, ListingControl.Eject, 0, null), (4, ListingControl.Skip, 1, null), (5, ListingControl.Skip, 3, null),
+            (7, ListingControl.Title, 0, "T"));
+        ListingVisibility.Apply(lines, [1], DirectiveEffects.None);
+        Assert.Equal([3, 8], lines.Where(l => l.PageBreakBefore).Select(l => l.Number));
+        Assert.Equal([(6, 4)], lines.Where(l => l.SpaceBefore is not null).Select(l => (l.Number, l.SpaceBefore!.Value)));
+        Assert.Equal([(8, "T")], lines.Where(l => l.Title is not null).Select(l => (l.Number, l.Title!)));
+    }
+
+    /// <summary>A listing-control line under LISTING OFF does nothing, as a '/' line there does nothing.</summary>
+    [Fact]
+    public void AListingControlLineUnderListingOff_DoesNothing()
+    {
+        var lines = WithControl(5, (2, ListingControl.Eject, 0, null), (3, ListingControl.Title, 0, "T"));
+        ListingVisibility.Apply(lines, [1], Effects([(2, false), (4, true)]));
+        Assert.All(lines, l => Assert.True(l is { PageBreakBefore: false, SpaceBefore: null, Title: null }));
     }
 }

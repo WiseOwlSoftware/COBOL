@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) / [§2023:13.4.5.2](../../../standard/2023/clause-13-4/#13-4-5-2) / [§2023:13.4.6.2](../../../standard/2023/clause-13-4/#13-4-6-2) / [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1) / [§2023:12.4.6.2](../../../standard/2023/clause-12/#12-4-6-2) / [§2023:12.3.7.2](../../../standard/2023/clause-12/#12-3-7-2) / [§2023:12.3.5.2](../../../standard/2023/clause-12/#12-3-5-2) / [§2023:12.3.6.2](../../../standard/2023/clause-12/#12-3-6-2)
 - **At `--std 85`:** [§1985:IX.2.3.2](../../../standard/1985/section-ix/#ix-2-3-2) / [§1985:IX.2.8.2](../../../standard/1985/section-ix/#ix-2-8-2) / [§1985:IX.3.2.2](../../../standard/1985/section-ix/#ix-3-2-2) / [§1985:VI.4.3.2](../../../standard/1985/section-vi-4/#vi-4-3-2) / [§1985:VI.4.4.2](../../../standard/1985/section-vi-4/#vi-4-4-2) / [§1985:VI.4.5.2](../../../standard/1985/section-vi-4/#vi-4-5-2) / [§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2) / [§1985:VIII.2.6.2](../../../standard/1985/section-viii/#viii-2-6-2) / [§1985:VIII.3.2.2](../../../standard/1985/section-viii/#viii-3-2-2) / [§1985:XI.2.3.2](../../../standard/1985/section-xi/#xi-2-3-2) / [§1985:XI.2.4.2](../../../standard/1985/section-xi/#xi-2-4-2) / [§1985:XI.3.2.2](../../../standard/1985/section-xi/#xi-3-2-2)
 
-A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a CLOSED list: it enumerates the clauses that may be specified and admits nothing else, so a misspelled clause word or a clause written in the wrong paragraph is refused rather than discarded with its intended effect. It is an error, not the [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) warning: that subclause's second paragraph obliges an implementation to be ABLE to "indicate violations of the general formats and the explicit syntax rules of standard COBOL", which is the floor; its FIRST paragraph fixes what may be accepted — "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this Working Draft International Standard and the optional or processor-dependent language elements for which support is claimed" — and an unrecognized word run is neither. Refused at every edition and every strictness, because this implementation declares no vendor dialect under which an extension clause could be admitted, and a vendor extension is admitted only under the dialect that owns it, never by a catch-all. The clauses each format admits are listed in its own subclause.
+A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a CLOSED list: it enumerates the clauses that may be specified and admits nothing else, so a misspelled clause word or a clause written in the wrong paragraph is refused rather than discarded with its intended effect. It is an error, not the [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) warning: that subclause's second paragraph obliges an implementation to be ABLE to "indicate violations of the general formats and the explicit syntax rules of standard COBOL", which is the floor; its FIRST paragraph fixes what may be accepted — "An implementation shall accept the syntax and provide the functionality for all standard language elements required by this Working Draft International Standard and the optional or processor-dependent language elements for which support is claimed" — and an unrecognized word run is neither. Refused at every edition and every strictness: a vendor extension is accepted by its own rule, which section 3.2 of the conformance statement names, never by a catch-all. The clauses each format admits are listed in its own subclause.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -28,15 +28,16 @@ An entry contains a word that is not one of the clauses its general format lists
 control entry, the file and sort-merge file description entries, the communication and report description entries and
 the SPECIAL-NAMES paragraph are closed lists: they name every clause that may be written, and nothing else may appear.
 The usual causes are a misspelled clause word (`ORGANISATION` for `ORGANIZATION`), a clause written in the wrong entry,
-and a vendor clause that the standard does not define.
+and a vendor clause that Wise Owl COBOL does not accept.
 
 [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) requires an implementation to "accept the syntax and provide the
 functionality for all standard language elements required by this Working Draft International Standard", together with
-the optional elements it claims; a word outside the general format is neither. Wise Owl COBOL declares no vendor dialect,
-so it refuses the word at every edition rather than ignore it and run the program without the clause's effect. The
-message names the entry and the general format. For the file control entry these are
+the optional elements it claims; a word outside the general format is neither. Apart from the extensions its conformance
+statement lists, Wise Owl COBOL refuses the word at every edition rather than ignore it and run the program without the
+clause's effect. The message names the entry and the general format. For the file control entry these are
 [§2023:12.4.5.1](../../../standard/2023/clause-12/#12-4-5-1) and, at `--std 85`,
-[§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2) and its counterparts for the other file organizations.
+[§1985:VIII.2.3.2](../../../standard/1985/section-viii/#viii-2-3-2) and its counterparts for the other file
+organizations.
 
 To fix it, correct the spelling, move the clause to the entry where it belongs, or remove it. The section of the
 standard the message names lists the clauses the entry accepts.

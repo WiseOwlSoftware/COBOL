@@ -38,6 +38,14 @@ cobol program.cob --std 85 --flag-extensions
 | `USAGE COMP`, `COMP-4`, `COMP-5` | `COMP` is the standard abbreviation of `BINARY`; `COMP-4` and `COMP-5` are accepted extensions (standard forms: `BINARY`, and the fixed-width `BINARY-CHAR`, `BINARY-SHORT`, `BINARY-LONG`, `BINARY-DOUBLE`). |
 | `GOBACK RETURNING identifier` | accepted extension (GnuCOBOL, Micro Focus); a literal, as in `GOBACK RETURNING 3`, is refused, so write `GOBACK WITH NORMAL STATUS 3` (COBOL 2023) or move the value to an item first. The statement returns the value to a caller through the PROCEDURE DIVISION RETURNING item; in a program with no such item the operand is the exit status of a main program (the GnuCOBOL use) and is ignored in a called program, which has no result to return. A written `WITH ... STATUS` phrase wins over it. |
 | `SET program-pointer TO ENTRY` | accepted extension (IBM, Micro Focus). |
+| `RECORDING MODE` | accepted extension; `F` keeps records of one length, `V` and `S` keep the length of each record. |
+| `BLOCK CONTAINS 0` | accepted extension; no file has blocks. |
+| `78 name VALUE value` | accepted extension; expressions go from left to right as in Micro Focus and GnuCOBOL. The standard form is `01 name CONSTANT AS value` (COBOL 2002). |
+| `ID DIVISION` | accepted extension. |
+| `ASSIGN TO DYNAMIC name`, `ASSIGN TO EXTERNAL name` | accepted extensions; the standard forms are `ASSIGN USING name` (COBOL 2002) and `ASSIGN TO name`. |
+| `ACCEPT OMITTED` | accepted extension: waits for the Enter key. |
+| `EJECT`, `SKIP1`, `SKIP2`, `SKIP3` and `TITLE` lines | accepted extensions; they [act on the listing](../user-guide/listing/#eject-skip-and-title-lines). |
+| `CBL` and `PROCESS` lines | accepted, and the options ignored with one warning that names them ([COBOL9842](../reference/diagnostics/cobol9842/)). |
 | Signed DISPLAY numbers | both conventions, chosen with `--sign-encoding`. |
 | Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 31 (Annex A.1 item 205). |
 | COPY libraries | supported; see the search order in [Source format and COPY libraries](../user-guide/source-format/). |
@@ -88,19 +96,17 @@ standard forms are newer than COBOL 1985: compile such a program at the edition 
 
 | Source construct | Standard form | From edition |
 |---|---|---|
-| `78 name VALUE 5` | `01 name CONSTANT AS 5` | 2002 |
 | `MOVE 4 TO RETURN-CODE`, `STOP RUN 4`, `STOP RUN GIVING 4` | `STOP RUN WITH ERROR STATUS 4`, or `WITH NORMAL STATUS 4` | 2002 |
 | `LENGTH OF X` | `FUNCTION LENGTH(X)` for character positions, `FUNCTION BYTE-LENGTH(X)` (2002) for bytes | 85; there, in an arithmetic expression only |
 | `COMP-6` | `PACKED-DECIMAL WITH NO SIGN` | 2023 |
 | `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
 | `PIC G(3) DISPLAY-1` | `PIC N(3) USAGE NATIONAL` | 2002 |
 | `Z"abc"` | `"abc" & X"00"` | 2002 |
-| `ASSIGN TO DYNAMIC name` | `ASSIGN USING name` | 2002 |
 | `FUNCTION CONCATENATE` | `FUNCTION CONCAT` | 2023 |
 | `WHEN-COMPILED` as a special register | `FUNCTION WHEN-COMPILED` | 85 |
 | `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) COMP.` | 85 |
 | `EXHIBIT NAMED X`, `TRANSFORM X FROM "a" TO "b"` | `DISPLAY "X = " X`, `INSPECT X CONVERTING "a" TO "b"` | 85 |
-| `EJECT`, `SKIP1`, `CBL` and `PROCESS` lines, `$SET` lines | delete them; the [command's options](../user-guide/command-line/#options) take the place of the settings, and a comment line with `/` in column 7 starts a new page of the listing | 85 |
+| `$SET` lines | delete them; the [command's options](../user-guide/command-line/#options) take the place of the settings | 85 |
 | `ACCEPT ... FROM COMMAND-LINE`, `ACCEPT ... FROM ENVIRONMENT` | none: a [.NET host](../dotnet-interop/) passes the values as arguments | |
 
 A `CALL` of a library routine that another compiler supplies, such as `CALL "SYSTEM"` or `CALL "CBL_DELETE_FILE"`, compiles, because the

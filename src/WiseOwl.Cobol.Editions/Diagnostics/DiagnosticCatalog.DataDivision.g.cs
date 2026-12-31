@@ -221,8 +221,8 @@ public static partial class DiagnosticCatalog
         + "TYPE, usage-clause, validation-clauses and value-clause. A misspelled clause word or an undefined COMP-n "
         + "is therefore refused, rather than discarded with its intended effect. Refused at every "
         + "edition and every strictness: §2023:4.2.2 makes a general format's syntax the definition of what may be "
-        + "written, and this implementation declares no vendor dialect under which an extension clause could be "
-        + "admitted. A vendor extension is admitted only under the dialect that owns it, never by a catch-all.",
+        + "written, and a vendor extension is accepted by its own rule, which section 3.2 of the conformance "
+        + "statement names, never by a catch-all.",
         "ISO §2023:13.16.2 / §2023:4.2.2",
         Rule1985: "§1985:IX.2.3.2 / §1985:IX.2.8.2 / §1985:IX.3.2.2 / §1985:VI.5.3.2 / §1985:VIII.2.3.2 / §1985:VIII.2.6.2 / §1985:VIII.3.2.2 / §1985:XI.2.3.2 / §1985:XI.2.4.2");
 

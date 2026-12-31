@@ -258,6 +258,10 @@ compilation group
 
 **DRV-1985-GR-VII.1.3.3-p1**: every Wise Owl COBOL file is one host file on one volume. A file never spans several reels
 or units, which is why the ASSIGN clause takes one name.
+
+**ASSIGN TO DYNAMIC and ASSIGN TO EXTERNAL** are extensions of Micro Focus and GnuCOBOL, accepted at every edition.
+`ASSIGN TO DYNAMIC data-name` takes the name of the file from the item when the file is opened: its content without leading and trailing spaces, by the same naming rule.
+`ASSIGN TO EXTERNAL name` uses the word itself as the name, even when the program has an item of that name.
 <!-- /hand:specifics -->
 
 ## Editions

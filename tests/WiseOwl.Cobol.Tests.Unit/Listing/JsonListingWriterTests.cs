@@ -148,7 +148,7 @@ public sealed class JsonListingWriterTests
         Assert.Equal(["$schema", "schemaVersion", "header", "files", "inclusions", "lines", "programs", "diagnostics", "flaggedConstructs",
             "displays", "options", "statistics", "dataMap", "crossReference", "objectCode", "sections"], json.Select(p => p.Key));
         Assert.Equal("urn:wiseowl:cobol:listing:v1", (string?)json["$schema"]);
-        Assert.Equal("1.0", (string?)json["schemaVersion"]);
+        Assert.Equal("1.1", (string?)json["schemaVersion"]);
     }
 
     [Fact]
@@ -262,7 +262,7 @@ public sealed class JsonListingWriterTests
     public void TheReader_ReadsAnEnumValueOfALaterMinor_AsTheUnknownValue()
     {
         var json = Written(EveryMember());
-        json["schemaVersion"] = "1.1";
+        json["schemaVersion"] = "1.2";
         json["lines"]![0]!["kind"] = "AKindOfALaterMinor";
         json["sections"]![1]!["section"] = "ASectionOfALaterMinor";
         var read = JsonListingWriter.Read(json.ToJsonString());
@@ -367,7 +367,7 @@ public sealed class JsonListingWriterTests
     public void TheReader_RefusesAPropertyWrittenTwice()
     {
         string text = ListingRendering.Json(EveryMember());
-        string twice = text.Replace("\"schemaVersion\": \"1.0\",", "\"schemaVersion\": \"1.0\", \"$schema\": \"urn:wiseowl:cobol:listing:v1\",",
+        string twice = text.Replace("\"schemaVersion\": \"1.1\",", "\"schemaVersion\": \"1.1\", \"$schema\": \"urn:wiseowl:cobol:listing:v1\",",
             StringComparison.Ordinal);
         Assert.NotEqual(text, twice);
         Assert.Throws<JsonException>(() => JsonListingWriter.Read(twice));
