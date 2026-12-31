@@ -18,7 +18,8 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 ///   writes every page that changed since the last one ONCE, and syncs once.</item>
 ///   <item>(b) OPEN READS THE HEADER: after a CLOSE, an OPEN reads the metas, the lists and the log's end, whatever N, and writes and syncs nothing, for INPUT and for I-O; after a process
 ///   death (no CLOSE) it reads the records behind the last checkpoint and the pages they change, and the dead run unit's completed
-///   statements are in the file.</item>
+///   statements are in the file. A relative file has its records in slots, which are written by the checkpoint after the one that proved them in the log, so its OPEN reads that part of
+///   the log as well: at most what one checkpoint is made for (<see cref="SlotLogReads"/>), whatever N.</item>
 ///   <item>(c) RANDOM READ IS O(log n): 1 000 random READs by the prime key on the 4N store, the page cache dropped before
 ///   each, read exactly the path (d); by the unique alternate key, its tree's path and the
 ///   prime tree's, + 1 when the prefix seek of a (key value, release ordinal) composite crosses into the next leaf.</item>
@@ -62,6 +63,9 @@ public abstract class KeyedStorePerformanceWitnessTests
     /// <summary>What an OPEN after a CLOSE reads, in pages and reads of the log: the metas, the two lists of free pages, and the log's end.</summary>
     private protected const int OpenReads = 12;
 
+    /// <summary>What an OPEN of a relative file reads of the log for its slots at most: the 8 MiB after which a checkpoint is due, 64 KiB at a time.</summary>
+    private protected const int SlotLogReads = 128;
+
     /// <summary>The pages of a checkpoint beside the changed ones: the meta, the lists and the head facts.</summary>
     private protected const int CheckpointPages = 8;
 
@@ -75,6 +79,10 @@ public abstract class KeyedStorePerformanceWitnessTests
         public readonly Shape Shape = shape;
         public readonly FileSharing Sharing = sharing;
         public bool Coherent => Sharing != FileSharing.NoOther;
+
+        /// <summary>What an OPEN after a CLOSE reads at most.</summary>
+        public int OpenReads => KeyedStorePerformanceWitnessTests.OpenReads + (Shape == Shape.Relative ? SlotLogReads : 0);
+
         public int AlternateKeys => Shape == Shape.IndexedTwoAlternates ? 2 : 0;
         private readonly HashSet<int> _duplicated = [];
 
@@ -321,7 +329,7 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
             var open = store.Counters;
             output.WriteLine($"OPEN {mode} after a CLOSE at {tag}: {open}");
             read = open.PagesRead + open.LogReads;
-            Assert.InRange(read, 1, OpenReads);
+            Assert.InRange(read, 1, cell.OpenReads);
             AssertNothingWritten(open);
             reg.Close("O");
             Assert.Equal("00", reg.Status("O"));
@@ -354,11 +362,12 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
         loader.Close("L");
         Assert.Equal("00", loader.Status("L"));
         Assert.Equal(1, Since(closing, beforeClose).Syncs);
-        Assert.Equal(depthsAtN[0] + 1, depthsAt4N[0]);   // the sizes straddle the prime tree's root split
+        if (shape != Shape.Relative) Assert.Equal(depthsAtN[0] + 1, depthsAt4N[0]);   // the sizes straddle the prime tree's root split
         Assert.All(depthsAt4N.Zip(depthsAtN), d => Assert.InRange(d.First - d.Second, 0, 1));
 
         // (b) at 4N: the same bound, whatever N.
-        Assert.InRange(OpenAfterClose(cell, "4N"), 1, openReadsAtN + 2);
+        long openReadsAt4N = OpenAfterClose(cell, "4N");
+        if (shape != Shape.Relative) Assert.InRange(openReadsAt4N, 1, openReadsAtN + 2);
 
         // (c) 1 000 random READs by key on the 4N store, each with the cache cold.
         var (reader, _) = cell.Open("R", FileOpenMode.Input);
@@ -374,8 +383,9 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
             Assert.Equal("00", Read(reader, "R", cell, n, out string image));
             Assert.Equal(Rec(n), image);
             var cost = Since(store, before);
-            Assert.Equal(depths[0], cost.PagesRead);
-            Assert.InRange(cost.LogReads, 0, entry);
+            // A relative record is one read of its slot, and none while it waits for its checkpoint; the way through the table of the extents is known when the last READ was in the same one.
+            Assert.InRange(cost.PagesRead, shape == Shape.Relative ? 0 : depths[0], depths[0]);
+            Assert.InRange(cost.LogReads, 0, entry + (shape == Shape.Relative ? 1 : 0));
             AssertNothingWritten(cost);
         }
         // By the unique alternate key: its own tree's path, then the prime tree's (the record lives in the prime tree). The
@@ -612,7 +622,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
             int touched = completed * (cell.AlternateKeys + 1) * 2 + 2 * Depths(store).Sum();
             output.WriteLine($"{shape}/{order}/{sharing}: OPEN {mode} after a death: {open}; the statements touch at most {touched} pages");
             Assert.InRange(open.PagesRead, 3, OpenReads + touched);
-            Assert.InRange(open.LogReads, 1, OpenReads);
+            Assert.InRange(open.LogReads, 1, cell.OpenReads);
             AssertNothingWritten(open);
             foreach (int i in new[] { N, N + 1, N + completed / 2, N + completed - 1 })
             {

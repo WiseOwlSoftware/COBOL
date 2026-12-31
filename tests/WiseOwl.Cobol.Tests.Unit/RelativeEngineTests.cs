@@ -366,7 +366,7 @@ public sealed class RelativeEngineTests
         finally { FileHarness.TryDelete(host); }
     }
 
-    /// <summary>A relative file round-trips through CLOSE and OPEN with gaps (a record in the billions is one leaf entry),
+    /// <summary>A relative file round-trips through CLOSE and OPEN with gaps (a record in the billions takes one extent),
     /// RECORD VARYING frames at their exact lengths (§2023:13.18.43.4 GR13/GR15), an extent table (D-FRA (v)), and
     /// a CODE-SET (§2023:13.18.13.4 GR6: the payload in the file's character set on the medium, the native one in the record
     /// area; the framing never converted, 2.2.1.5).</summary>
@@ -390,7 +390,7 @@ public sealed class RelativeEngineTests
             }
             Assert.Equal("00", w.Close());
             byte[] file = File.ReadAllBytes(host);
-            Assert.True(file.Length <= 18 * PageHeader.PageSize, $"{file.Length} bytes for three records");
+            Assert.True(file.Length <= (2 * 16 + 18) * PageHeader.PageSize, $"{file.Length} bytes for three records in two extents");
             Assert.True(Contains(file, [0xC1, 0xC2, 0xC3, 0xC4]), "the payload is in the CODE-SET (CCSID 37 'ABCD')");
             Assert.False(Contains(file, "ABCDEFGHIJ"u8.ToArray()), "no native image of the record reaches the medium");
 
@@ -416,38 +416,48 @@ public sealed class RelativeEngineTests
 
     /// <summary>⛔ ISO §2023:13.18.43.4 GR2 — <i>"The size of records on physical storage media may be different due to control
     /// information required by the operating environment"</i> — and the calculation docs/CONFORMANCE.md DOC-A.1-146 (d) states
-    /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages, and an
-    /// 80-byte record is ONE leaf entry of 6 + 8 + (4 + 80) = 98 bytes, so a full leaf holds ⌊4,064 / 98⌋ = 41 of them and
-    /// no leaf holds more. The determination's example — 100 such records written in record-number order make 18 pages,
-    /// 73,728 bytes — is the measured value this pins.</summary>
+    /// for it (Annex A.1 item 146, required + documented): a relative file is a whole number of 4,096-byte pages; an 80-byte record is in a slot of 20 + (4 + 80) = 104 bytes, a
+    /// multiple of 8; the slots of 630 neighbouring record numbers are one extent of 65,536 bytes, which is there when one of them is.</summary>
     [Fact]
-    public void A_relative_records_size_on_the_medium_is_the_documented_leaf_entry_in_a_file_of_whole_pages()
+    public void A_relative_records_size_on_the_medium_is_the_documented_slot_in_a_file_of_whole_pages()
     {
         string host = FileHarness.Tmp("recsize");
         try
         {
             var w = new RelativeConnector(host, 80, FileAccessMode.Random, 4);
-            Assert.Equal("00", w.Open(FileOpenMode.Output));
-            for (int key = 1; key <= 100; key++)
+            void Write(int key)
             {
                 w.SetPendingKey(key);
                 Assert.Equal("00", w.Write(new string('R', 80), 80, null));
             }
+            Assert.Equal("00", w.Open(FileOpenMode.Output));
+            Write(1);
             Assert.Equal("00", w.Close());
+            long one = new FileInfo(host).Length;
+            Assert.Equal("00", w.Open(FileOpenMode.IO));
+            for (int key = 2; key <= 630; key++) Write(key);
+            Assert.Equal("00", w.Close());
+            Assert.Equal("00", w.Open(FileOpenMode.IO));
+            Write(631);
+            Assert.Equal("00", w.Close());     // the slots of the records before have their places now
 
-            const int entryBytes = 2 + 4 + 8 + (4 + 80);   // key length, value length, record number, frame
-            Assert.Equal(98, entryBytes);
             byte[] file = File.ReadAllBytes(host);
+            Assert.Equal(0, one % PageHeader.PageSize);
             Assert.Equal(0, file.Length % PageHeader.PageSize);
-            Assert.Equal(18 * PageHeader.PageSize, file.Length);
-            int fullestLeaf = 0;
-            for (int at = 0; at < file.Length; at += PageHeader.PageSize)
-                if (file[at] == (byte)PageKind.Leaf)
-                    fullestLeaf = Math.Max(fullestLeaf, BitConverter.ToUInt16(file, at + 2));
-            Assert.Equal(PageHeader.BodyBytes / entryBytes, fullestLeaf);
-            Assert.Equal(41, fullestLeaf);
+            int first = SlotOf(file, 1);
+            Assert.Equal(0, first % PageHeader.PageSize);
+            for (int key = 2; key <= 630; key++) Assert.Equal(first + (key - 1) * 104, SlotOf(file, key));
         }
         finally { FileHarness.TryDelete(host); }
+    }
+
+    /// <summary>Where the slot of record <paramref name="number"/> is: its number, then the length word of its frame. The log has the same record in another form.</summary>
+    private static int SlotOf(byte[] file, long number)
+    {
+        byte[] head = [.. BitConverter.GetBytes(number), .. BitConverter.GetBytes(84), (byte)SlotHolds.Record];
+        for (int page = 0; page < file.Length; page += 8)
+            if (file.AsSpan(page).StartsWith(head)) return page;
+        return -1;
     }
 
     /// <summary>A file of the whole-store format (version 5, its magic at offset 0, kb/Work PB1099) is not a paged store:
@@ -470,10 +480,10 @@ public sealed class RelativeEngineTests
 
     /// <summary>The rows of 2.2.1.12's tree cases through the connector: a WRITE of a present record number is
     /// declined ('22', §2023:14.9.51.4 GR33a) and an absent one released ('00'); a READ, REWRITE and DELETE of a key the tree
-    /// does not hold answer '23' (§2023:9.1.13.5 3) a)); and a record statement whose tree read meets a TORN page answers '30'
+    /// does not hold answer '23' (§2023:9.1.13.5 3) a)); and a record statement that meets a DAMAGED slot answers '30'
     /// (§2023:9.1.13.6 GR1, 2.2.1.6 R3) with the file unchanged and §2023:9.1.13.1's permanent error in effect until the CLOSE.</summary>
     [Fact]
-    public void Present_and_absent_keys_and_a_torn_page_answer_the_general_rules_statuses()
+    public void Present_and_absent_keys_and_a_damaged_slot_answer_the_general_rules_statuses()
     {
         string host = FileHarness.Tmp("keys");
         try
@@ -491,14 +501,16 @@ public sealed class RelativeEngineTests
             Assert.Equal("23", c.Delete());
             Assert.Equal("00", c.Close());
 
-            // Tear the record's leaf (the only tree page): the first page past the three meta pages that the tree uses.
+            // The next run unit that changes the file writes the record into its slot, which is damaged then. The log has the record in another form, without the slot's head.
+            Assert.Equal("00", c.Open(FileOpenMode.IO));
+            c.SetPendingKey(9);
+            Assert.Equal("00", c.Write("0009NNNN"));
+            Assert.Equal("00", c.Close());
             var t = new RelativeConnector(host, 8, FileAccessMode.Random, 4);
             byte[] file = File.ReadAllBytes(host);
-            int leaf = Enumerable.Range(3, file.Length / PageHeader.PageSize - 3)
-                .Single(p => file[p * PageHeader.PageSize] == (byte)PageKind.Leaf
-                    && PageHeader.ChecksumHolds(file.AsSpan(p * PageHeader.PageSize, PageHeader.PageSize))
-                    && file.AsSpan(p * PageHeader.PageSize, PageHeader.PageSize).IndexOf("DDDD"u8) >= 0);
-            file[leaf * PageHeader.PageSize + 100] ^= 0xFF;
+            byte[] slot = [.. BitConverter.GetBytes(4L), .. BitConverter.GetBytes(12), (byte)SlotHolds.Record];
+            int at = Enumerable.Range(0, file.Length / 8).Select(static n => n * 8).Single(p => file.AsSpan(p).StartsWith(slot) && file.AsSpan(p + 24, 8).SequenceEqual("0004DDDD"u8));
+            file[at + 30] ^= 0xFF;
             File.WriteAllBytes(host, file);
             Assert.Equal("00", t.Open(FileOpenMode.IO));
             t.SetPendingKey(4);

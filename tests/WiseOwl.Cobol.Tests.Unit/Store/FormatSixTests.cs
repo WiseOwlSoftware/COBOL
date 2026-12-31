@@ -3,6 +3,7 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 
@@ -35,6 +36,16 @@ public class FormatSixTests
     private static string Show(PagedFile store, string name)
     {
         var text = new StringBuilder();
+        if (RelativeStore.SlotsIn(store) is { } slots)
+        {
+            for (long at = 0; ;)
+            {
+                Assert.Equal(StoreStatus.Ok, slots.Seek(at, SeekRelation.GreaterThan, out var found));
+                if (found is not { } number) return text.Append("--\n").ToString();
+                Assert.Equal(StoreStatus.Ok, slots.Get(at = number, inOrder: true, out var frame));
+                text.Append(Convert.ToHexString(KeyOrders.RecordNumberKey((ulong)number))).Append('=').Append(Convert.ToHexString(SHA256.HashData(frame!))).Append('\n');
+            }
+        }
         foreach (var id in name.StartsWith("indexed", StringComparison.Ordinal) ? new[] { TreeId.Prime, TreeId.Alternate(0) } : [TreeId.Prime])
         {
             Assert.Equal(StoreStatus.Ok, store.Tree(id).First(out var cursor));
@@ -82,18 +93,29 @@ public class FormatSixTests
         AssertRecords(store!, name);
         Assert.Equal(medium.Length / PageHeader.PageSize, store!.Account().Count);
         string before = Show(store, name);
-        var key = StoreKit.Key(9_999);
-        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(store, key, new byte[90]));
-        Assert.Equal(StoreStatus.Ok, StoreKit.Execute(store, edits => edits.Delete(TreeId.Prime, key)));
+        Assert.Equal(StoreStatus.Ok, Change(store, new byte[90]));
+        Assert.Equal(StoreStatus.Ok, Change(store, null));
         Assert.Equal(StoreStatus.Ok, store.Close());
         medium.PowerLoss();
         Assert.Contains(MetaPage.FormatVersion, Versions(medium));
         Assert.Equal(StoreStatus.Ok, Open(medium.Open("B"), name, writable: true, out var again));
         Assert.Equal(before, Show(again!, name));
         Assert.Equal(medium.Length / PageHeader.PageSize, again!.Account().Count);
-        Assert.Equal(StoreStatus.Ok, StoreKit.PutOne(again, key, new byte[90]));
+        Assert.Equal(StoreStatus.Ok, Change(again, new byte[90]));
         Assert.Equal(StoreStatus.Ok, again.Close());
         Assert.Equal([MetaPage.FormatVersion, MetaPage.FormatVersion], Versions(medium));   // nothing of version 6 is left to be taken for the file
+    }
+
+    /// <summary>One statement: a record that none of the files has, put or taken out.</summary>
+    private static StoreStatus Change(PagedFile store, byte[]? frame)
+    {
+        const int Number = 9_999;
+        if (RelativeStore.SlotsIn(store) is null)
+            return frame is null ? StoreKit.Delete(store, Number) : StoreKit.PutOne(store, StoreKit.Key(Number), frame);
+        if (store.Enter() is var entered and not StoreStatus.Ok) return entered;
+        var (slots, edits) = (RelativeStore.SlotsIn(store)!, new StatementEdits().Clear());
+        var built = frame is null ? slots.Delete(edits, Number) : slots.Put(edits, Number, frame);
+        return built != StoreStatus.Ok ? built : slots.Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
     }
 
     private static byte[] Versions(MemoryPageMedium medium) => [MetaPage.VersionOf(medium.Snapshot(MetaPage.SlotA)), MetaPage.VersionOf(medium.Snapshot(MetaPage.SlotB))];
