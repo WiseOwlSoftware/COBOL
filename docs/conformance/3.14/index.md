@@ -17,6 +17,11 @@ draws **COBOL3147**; without the mode it is a syntax error. An element that is n
 **The mode includes `--permissive`,** because GnuCOBOL has the elements that later editions removed. `--permissive` alone relaxes none of these
 rules; it accepts a word that only a later edition reserves, as a program-name too.
 
+**The mode makes `ascii` the default of `--sign-encoding`,** because programs written for GnuCOBOL come with data files in which GnuCOBOL stored
+the signs. That is the implementor's choice in both forms (Annex A.1 items 177 and 178), so no rule is relaxed and nothing is reported. An explicit
+`--sign-encoding` wins. All programs of a run unit, and all programs that share a file, need the same encoding: a CALL between programs compiled with
+different ones fails, and a file is not checked.
+
 **What a program does** follows what GnuCOBOL 3.2 was observed to do. Where Wise Owl COBOL differs, the row or the text after the table says so.
 <!-- maintainers: The register is `RelaxedRules` (`WiseOwl.Cobol.Editions`); `RelaxedRuleRegisterDriftTests` holds this table equal to it and refuses a row that no
 compiler source names. -->

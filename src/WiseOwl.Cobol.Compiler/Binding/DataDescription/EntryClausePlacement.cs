@@ -83,7 +83,7 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
             var refusal = DiagnosticArms.DataClausePlacement.ClauseNotAdmittedHere.For(rule.Code).With(entryWhere,
                 DataClauseKinds.Name(subject), one ? " is" : "s are", why, rule.SentenceIn(Edition.Edition),
                 EditionInfo.Designated(rule.RuleIn(Edition.Edition)));
-            bool strict = rule.Relaxed is not null && ((written & rule.StrictBeside) != 0 || headerNames());
+            bool strict = rule.Relaxed is not null && ((written & rule.StrictBeside) != 0 || rule.StrictIn.HasFlag((EntrySections)(1 << (int)section)) || headerNames());
             if (Edition.Relaxed(strict ? null : rule.Relaxed, refusal)) continue;
             refused |= subject;
         }

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -149,19 +150,24 @@ internal sealed class CallArgumentSpellings(BinderContext ctx, StatementBindCont
             : operand.Bool is not null || operand is { Reference: null, Arith: { } arithmetic } && !CallArgumentBinder.IsSoleIdentifierExpression(arithmetic) ? null
             : RelaxedRules.CallArgumentLiteral;
 
-        // What §2023:14.9.4.3 SR22 and SR23 let the program-prototype CALL pass by value, an expression and a larger number apart.
+        // Of what §2023:14.9.4.3 SR22 and SR23 let the program-prototype CALL pass by value: an address, an item, a constant, a numeric function and a 32-bit integer.
         bool CrossesByValue(Core.CallByValueContext value)
         {
             if (value.addressIdentifier() is not null) return true;
             var operand = ActivationArguments.Reduce(value.literal(), null, null, value.arithmeticExpression());
             if (NumericLiteralText(operand) is { } number) return IsBinaryInteger(number);
             if (operand.Literal is { } literal) return CallOperandScreens.ByValueLiteralAdmitted(literal);
-            if (operand.Reference is not { } reference) return operand.Arith is { } arithmetic && CallArgumentBinder.IsSoleIdentifierExpression(arithmetic);
+            if (operand.Reference is not { } reference) return SoleOperand.FunctionCall(operand.Arith) is { } function && IsNumericFunction(function);
             if (host.Literal.LiteralAliasOf(reference) is { } alias) return alias.IsNumeric;
             // An operand that identifies nothing is reported for that.
             return ctx.Refs.Probe(reference) is not { } item || item.OperandCategory is PicCategory.Numeric or PicCategory.Pointer or PicCategory.ProgramPointer
                 or PicCategory.FunctionPointer or PicCategory.ObjectReference;
         }
+
+        bool IsNumericFunction(Core.FunctionCallContext function) =>
+            function.lengthOfPhrase() is not null
+            || function.refFunctionName1 is { } name && FunctionWord.OfToken(name.Start, ctx.Data.CobolWords).Canonical is { } canonical
+                && IntrinsicCatalog.TryGet(canonical, out var signature) && signature.Type is (IntrinsicType.Numeric or IntrinsicType.Integer);
 
         static bool IsBinaryInteger(string number) =>
             int.TryParse(number, System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out _);

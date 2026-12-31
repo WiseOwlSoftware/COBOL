@@ -76,7 +76,7 @@ compiler                host       1.0.0-preview.3
 ```
 
 `default` means the option has the compiler's own default value (`--std` is `2023` by default, so `--std 85` is
-`specified`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
+`specified`; `--sign-encoding` is `ibm` by default, and `ascii` under `--compat gnucobol`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
 The `--backend` row names the back end of the compilation; `auto` is a name for the default, so the row then says `csharp`. The JSON and
 HTML listings have the same row, and their header names the back end that made the assembly (`backend` in the JSON) whichever sections
 you ask for.

@@ -56,7 +56,7 @@ public static class RelaxedRules
     public static readonly RelaxedRule KeyCategory = Gnu("record-key-category", "§2023:12.4.5.12.3 SR2",
         [DiagnosticCatalog.FileKeyClauseRule.Code],
         "A RECORD KEY or ALTERNATE RECORD KEY that is a numeric or an edited item.",
-        "the records are ordered by the bytes of the key as it is stored. A key without a sign orders by its value; one with a sign does not.",
+        "the records are ordered by the bytes of the key as it is stored: keys of zero and above are in the order of their values, and negative keys are not.",
         "A key of category alphanumeric or national; redefine a numeric item as one.");
 
     public static readonly RelaxedRule CallArgumentLiteral = Gnu("call-argument-literal", "§2023:14.9.4.2",
@@ -67,7 +67,7 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule CallByValue = Gnu("call-by-value", "§2023:14.9.4.2",
         [DiagnosticCatalog.CallContentOperandFormat.Code],
-        "BY VALUE in a CALL that names no program-prototype, of an integer literal or an item of class numeric, object or pointer.",
+        "BY VALUE in a CALL that names no program-prototype, of an integer literal, a numeric function, or an item of class numeric, object or pointer.",
         "the value is converted to the parameter, which the called program must describe with BY VALUE.",
         "CALL ... AS NESTED or a program-prototype-name.");
 
@@ -79,7 +79,7 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule CallArgumentFunction = Gnu("call-argument-function", "§2023:14.9.4.3 SR3",
         [DiagnosticCatalog.CallOperandSection.Code],
-        "A function-identifier as an argument of a CALL that names no program-prototype.",
+        "A function-identifier, or the vendor form `LENGTH OF`, as an argument of a CALL that names no program-prototype.",
         "the value of the function is passed in storage of its own, and what the called program stores in it is lost.",
         "A data item that holds the value, CALL ... AS NESTED, or a program-prototype-name.");
 
@@ -103,7 +103,7 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule OccursAtRecordLevel = Gnu("occurs-at-record-level", "§2023:13.18.38.3 SR1",
         [DiagnosticCatalog.DataClausePlacement.Code],
-        "An OCCURS clause in a data description entry of level 01 or 77. It stays refused beside EXTERNAL, BASED or TYPEDEF, and for an item that the procedure division header names.",
+        "An OCCURS clause in a data description entry of level 01 or 77. It stays refused in the FILE SECTION, beside EXTERNAL, BASED or TYPEDEF, and for an item that the procedure division header names.",
         "the entry describes a table, as an entry of level 02 does.",
         "A group of level 01 that holds the table at level 02.");
 
@@ -151,7 +151,7 @@ public static class RelaxedRules
 
     public static readonly RelaxedRule FileStatusCategory = Gnu("file-status-category", "§2023:12.4.5.8.3 SR2",
         [DiagnosticCatalog.FileStatusItemRule.Code],
-        "A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`.",
+        "A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`. An item with an OCCURS or a BASED clause stays refused.",
         "the two digits of the I-O status are stored in it.",
         "A two-character item of category alphanumeric: `PIC XX`.");
 
@@ -198,7 +198,7 @@ public static class RelaxedRules
         "ALTERNATE RECORD KEY.");
 
     public static readonly RelaxedRule RedundantPeriod = Gnu("redundant-period", "§2023:14.5.1",
-        ["COBOL9641"],
+        ["COBOL9641", DiagnosticCatalog.ParagraphInteriorPeriod.Code],
         "A period that ends no statement or entry: a second period, or a period alone.",
         "the period is ignored.",
         "One period after the sentence or entry.");
@@ -248,7 +248,7 @@ public static class RelaxedRules
     public static readonly RelaxedRule StringSendsFraction = Gnu("string-sends-fraction", "§2023:14.9.43.3 SR8",
         [DiagnosticCatalog.StringUnstringOperandRule.Code],
         "A numeric item with a fraction as a sending operand of STRING: `PIC 9(3)V99`.",
-        "its digits are sent and no decimal point: 12.34 in `PIC 9(3)V99` is sent as 01234.",
+        "its digits are sent and no decimal point: 12.34 in `PIC 9(3)V99` is sent as 01234. The last character of a negative value is its digit with the sign, as the item stores it.",
         "A MOVE to a numeric-edited item, which has the decimal point, and STRING of that item.");
 
     public static readonly RelaxedRule UnstringEditedItem = Gnu("unstring-edited-item", "§2023:14.9.48.3 SR2",

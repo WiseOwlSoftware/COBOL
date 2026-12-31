@@ -68,8 +68,8 @@ public readonly partial record struct EditionInfo
 {
     private EditionInfo(int year, bool permissive, CompatibilityMode compatibility) { … }   // refuses a year that All does not hold
     public int Year { get; }                                 // throws on default(EditionInfo)
-    public bool Permissive { get; init; }                    // true in a compatibility mode too
-    public CompatibilityMode Compatibility { get; init; }    // None is the standard's rules
+    public bool Permissive { get; }                          // true in a compatibility mode too
+    public CompatibilityMode Compatibility { get; }          // None is the standard's rules
     public bool Relaxes(RelaxedRule rule) => …               // §2.12
     public static readonly EditionInfo Latest = new(2023, permissive: false);
     public static EditionInfo Of(int year, bool permissive = false, CompatibilityMode compatibility = None) => …;
@@ -261,7 +261,7 @@ does the construct exist" (the construct catalogue) and not "is this construct o
 
 - **The value.** `CompatibilityMode` is part of `EditionInfo`, so every stage that knows the edition knows the mode and no stage has a second
   setting. A mode includes `Permissive`: the compiler it stands for has the elements later editions removed. What `--permissive` alone accepts
-  does not depend on the mode. The mode is part of `CompileState`, so an external repository and a copied definition remember it as they
+  does not depend on the mode. `EditionInfo.Of` is the one way to a value and no property is settable, so a mode without what it includes cannot exist. The mode is part of `CompileState`, so an external repository and a copied definition remember it as they
   remember the edition.
 - **The register.** `RelaxedRules` has one row per rule: id, clause, the codes that refuse it without the mode, what is accepted, what the
   program then does, and the standard form. `docs/conformance/3.14` is its documentation, and `RelaxedRuleRegisterDriftTests` holds the two equal
@@ -270,7 +270,11 @@ does the construct exist" (the construct catalogue) and not "is this construct o
   to the refusal's own text. The binder asks it through `EditionContext.Relaxed(rule, refusal)`, which reports and returns whether the source
   is accepted; a screen that reports a record uses `EditionDiagnostic.Under(rule, edition)`; the parse layer's `ScreenViolation` carries the
   rule. A rule table (`FileControlKeyRules`, `ClausePlacementRules`, `RecordClauseRules`, `StatementPosition`) names the relaxed rule in the row it
-  relaxes. A site never tests the mode to choose a severity.
+  relaxes. A site never tests the mode to choose a severity. The rule a site passes is null where the relaxation does not describe the source.
+- **One cause, one row.** A diagnostic can have several causes (COBOL2455: the item is numeric, it stands in a table, it is BASED), and a row relaxes the one
+  whose meaning was established. The site tells the causes apart before it asks.
+- **Implementor latitude.** A mode may choose another default for an option the standard leaves to the implementor. `--compat gnucobol` does so for
+  `--sign-encoding` (`CompilerDriver.Options.SignEncodingInForce`), and an explicit option wins.
 - **Forms the grammar does not read** (`LABEL RECORD ARE`, a literal program-name, `ALTERNATE KEY`, a second period, an empty inline PERFORM,
   `1,2` as two operands) are rewritten to the standard's form in the token stream, before the first parse, by `RelaxedTextReading`, and
   reported as COBOL3147. The grammar holds the standard's formats alone, and binder and lowering see one program.

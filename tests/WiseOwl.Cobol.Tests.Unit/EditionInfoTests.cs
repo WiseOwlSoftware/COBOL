@@ -47,7 +47,7 @@ public sealed class EditionInfoTests
         Assert.Throws<InvalidOperationException>(() => none.HasClassNational);
         Assert.Throws<InvalidOperationException>(() => none.MaxDigits);
         Assert.Throws<InvalidOperationException>(() => none.Cite("§1985:X.5.4.3 SR2", "§2023:14.9.14.3 SR2", y2002: "§2002:14.8.13.2 SR2", y2014: "§2014:14.9.13.2 SR2"));
-        Assert.Equal("EditionInfo { Year = 0, Permissive = False }", none.ToString());
+        Assert.Equal("EditionInfo { Year = 0, Permissive = False, Compatibility = None }", none.ToString());
     }
 
     /// <summary>the one constructor is private, so the only way to an edition value is <see cref="EditionInfo.Of"/>

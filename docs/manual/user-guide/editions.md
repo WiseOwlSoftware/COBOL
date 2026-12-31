@@ -72,7 +72,8 @@ migration mode: it lets a program that uses deleted constructs build under a cur
 
 `--permissive` does not relax a rule that every edition has. A program written for GnuCOBOL can break such rules, because GnuCOBOL
 does not enforce them all: `--compat gnucobol` accepts it with a warning at each place
-([Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol)). It includes `--permissive`.
+([Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol)). It includes `--permissive`
+and makes `ascii` the default of `--sign-encoding`.
 
 ## A paragraph whose clause order changed
 

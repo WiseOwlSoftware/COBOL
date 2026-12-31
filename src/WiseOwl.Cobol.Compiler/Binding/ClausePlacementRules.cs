@@ -135,7 +135,7 @@ internal static class ClausePlacementRules
             Rule1985: "§1985:VI.5.8.3 SR1",   // the quotation is SR1's lead-in with its item a
             Sentence1985: "The OCCURS clause must not be specified in a data description entry that: a. Has a level-number of 01, 66, 77, or 88",
             Relaxed: RelaxedRules.OccursAtRecordLevel)
-            { StrictBeside = DataClauseKind.External | DataClauseKind.Based | DataClauseKind.Typedef },
+            { StrictBeside = DataClauseKind.External | DataClauseKind.Based | DataClauseKind.Typedef, StrictIn = EntrySections.File | EntrySections.Communication },
         // §2023:13.16.3 SR7. The FD-record half is ScreenFileRecordEntryNames.
         new(DataClauseKind.External | DataClauseKind.Global, ClausePlacementKind.DataNameRequired, "§2023:13.16.3 SR7",
             "The data-name format of the entry-name clause shall be specified for any entry containing the GLOBAL "
