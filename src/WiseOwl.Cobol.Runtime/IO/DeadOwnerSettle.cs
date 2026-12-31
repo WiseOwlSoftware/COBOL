@@ -45,6 +45,7 @@ internal static class DeadOwnerSettle
             var regions = settling.Regions;
             var scratch = newStore();
             scratch.AttachHandle(settling.Handle, writable: true, cachePages);
+            scratch.EnterThrough(regions);
             status = HostRegionLocks.InStoreMutex(regions, () =>
             {
                 var settled = scratch.Open(writable: true, coherent: true, declared, orders);
