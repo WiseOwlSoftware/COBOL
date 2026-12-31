@@ -341,7 +341,15 @@ internal sealed class PagedFile
             switch (kind)
             {
                 case LogKind.Statement:
-                    if (!Apply(payload)) return StoreStatus.PermanentError;
+                    Pages.Recycle();
+                    if (!Apply(payload))
+                    {
+                        // Who slept while others made checkpoints meets records of a time before them, and the pages those records are for have been used again. The newest meta knows better.
+                        bool startedNewer = false;
+                        var answer = sharing ? StartFromNewer(out startedNewer) : StoreStatus.Ok;
+                        if (answer == StoreStatus.Ok && !startedNewer) Lose();
+                        return startedNewer ? answer : StoreStatus.PermanentError;
+                    }
                     _applied = true;
                     break;
                 case LogKind.HeadFacts:
@@ -409,6 +417,7 @@ internal sealed class PagedFile
         done = false;
         if (!Writable) throw new InvalidOperationException("an INPUT store changes nothing");
         if (IsLost) return StoreStatus.PermanentError;
+        Pages.Recycle();
         if (edits.Count == 0)
         {
             done = true;
@@ -428,7 +437,11 @@ internal sealed class PagedFile
             return Pages.LastRefusal;
         }
         done = _changed = true;
-        if (!Apply(edits.Payload)) return StoreStatus.PermanentError;
+        if (!Apply(edits.Payload))
+        {
+            Lose();
+            return StoreStatus.PermanentError;
+        }
         return KeepUp();
     }
 
@@ -497,7 +510,7 @@ internal sealed class PagedFile
     }
 
     /// <summary>Apply the edits of a statement that is in the log. The one place the trees change: <see cref="Execute"/> and <see cref="CatchUp"/> both come here with the bytes the log
-    /// has. False when a page the edits need cannot be read, or a record is of a form this build does not know: the memory is of no use then.</summary>
+    /// has. False when a page the edits need cannot be read, or a record is of a form this build does not know: what is in memory is of no use then.</summary>
     private bool Apply(ReadOnlySpan<byte> payload)
     {
         var edits = new StatementEdits.Reader(payload);
@@ -505,12 +518,12 @@ internal sealed class PagedFile
         {
             while (edits.Next())
             {
-                if (_trees[edits.Tree] is not { } tree) return Lose();
+                if (_trees[edits.Tree] is not { } tree) return false;
                 tree.Apply(edits.IsDelete, edits.Key, edits.Value);
             }
         }
-        catch (TornPage) { return Lose(); }
-        if (edits.IsUnknown) return Lose();
+        catch (TornPage) { return false; }
+        if (edits.IsUnknown) return false;
         (ReleaseMint, TransactionMint) = (edits.ReleaseMint, Math.Max(1, edits.TransactionMint));
         return true;
     }
@@ -622,6 +635,12 @@ internal sealed class PagedFile
     /// The views of the log are given back, whatever the answer: one of them keeps the file open. The log makes another at its next record.</summary>
     public StoreStatus Close()
     {
+        if (!_changed && _pending is null)
+        {
+            // It promises nothing, so it asks for nothing: what other run units wrote is theirs to make durable.
+            ReleaseViews();
+            return StoreStatus.Ok;
+        }
         var status = IsLost ? StoreStatus.PermanentError : Enter();
         if (status == StoreStatus.Ok) status = FinishCheckpoint();
         if (status == StoreStatus.Ok && _changed) status = MakeCheckpoint();
@@ -677,7 +696,13 @@ internal sealed class PagedFile
         }
         // A statement found the room before it was done; what a recovery applied did not.
         // The log's record of the sync has its place before that: a segment made for it later would be behind the back of the free list.
-        if (_log.Reserve(0) != LogRoom.Ready || !SeeGrowth() || !HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
+        wait |= Coherent || IsInDoubt || _nameOwed;
+        if (_log.Reserve(0) != LogRoom.Ready) return StoreStatus.PermanentError;
+        if (!wait) _log.MakeNextReady();
+        if (!SeeGrowth()) return StoreStatus.PermanentError;
+        // The file cannot grow while the host writes it to its disk, so what the statements will need meanwhile is made now. They can do without: it is no error when there is no room for that.
+        if (!wait) _ = HaveRoom((int)Math.Min(_pageCount / 4, (ulong)(MostDirtyCaches * Pages.CachePages / 2)), ahead: false);
+        if (!HaveRoom(0, ahead: false)) return StoreStatus.PermanentError;
         var given = new PageSet();
         given.Add(_given);
         given.Add(_lists.ConvertAll(static page => page.Page));
@@ -720,7 +745,6 @@ internal sealed class PagedFile
         _lists.AddRange(lists);
         _log.LetGo(dropped);
         _proven = null;   // it counts the segments as they were
-        wait |= Coherent || IsInDoubt || _nameOwed;
         (_dirty, _changed, _factsChanged) = (0, !wait, false);
         _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult(Wait()) : Pages.BeginSync());
         return StoreStatus.Ok;

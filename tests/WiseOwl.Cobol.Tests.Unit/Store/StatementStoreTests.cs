@@ -283,6 +283,38 @@ public sealed class StatementStoreTests
             Assert.True(medium.Snapshot(page).AsSpan().SequenceEqual(copy.Snapshot(page)), $"page {page} ({owner}) differs at byte {PageHeader.Bytes + medium.Snapshot(page).AsSpan(PageHeader.Bytes).CommonPrefixLength(copy.Snapshot(page).AsSpan(PageHeader.Bytes))}");
     }
 
+    /// <summary>A run unit that slept while another one made checkpoints finds records in the log for pages that have been used again since. It starts from the newest meta, and answers what the file has;
+    /// so does one that changes something next.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(6)]
+    public void Who_slept_through_checkpoints_goes_on_from_the_newest_meta(int checkpoints)
+    {
+        var (medium, _, awake) = StoreKit.NewStore();
+        var script = new Script();
+        for (int n = 0; n < 60; n++) Assert.Equal(StoreStatus.Ok, script.Statement(awake, n));
+        Assert.Equal(StoreStatus.Ok, awake.MakeCheckpoint());
+        var (_, opened, asleep) = StoreKit.OpenAs(medium, "B");
+        Assert.Equal(StoreStatus.Ok, opened);
+        for (int n = 60, made = 0; made < checkpoints; n++)
+        {
+            Assert.Equal(StoreStatus.Ok, script.Statement(awake, n));
+            if (n % 10 != 0) continue;
+            Assert.Equal(StoreStatus.Ok, awake.MakeCheckpoint());
+            made++;
+        }
+        asleep!.DropCache();   // it has no page of the time before in memory
+        Assert.Equal(StoreStatus.Ok, asleep.Enter());
+        Assert.Equal(StoreKit.Show(awake), StoreKit.Show(asleep));
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(asleep, 9_000, "mine"));
+        Assert.Equal(StoreStatus.Ok, awake.Enter());
+        Assert.Equal(StoreKit.Show(asleep), StoreKit.Show(awake));
+        asleep.Account();
+        StoreKit.AssertNoNeededPageWritten(medium);
+    }
+
     /// <summary>The nodes and overflow pages a store counts as changed are the pages its checkpoint writes for the trees: a statement takes room for them before it is made.</summary>
     [Fact]
     public void The_count_of_changed_pages_is_what_a_checkpoint_writes()

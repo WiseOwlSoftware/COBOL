@@ -95,6 +95,25 @@ internal sealed class BTreeCursor
         }
     }
 
+    /// <summary>Take the place of the entry whose key is <paramref name="probe"/> from <paramref name="last"/>, when that one stands on it or beside it in its leaf and the tree has not changed since:
+    /// the entry <paramref name="relation"/> asks for is that one or a step away, and no node is searched. False: the seek is made from the root.</summary>
+    internal bool TryGoOnFrom(BTreeCursor last, ReadOnlySpan<byte> probe, SeekRelation relation, out StoreStatus status)
+    {
+        status = StoreStatus.Ok;
+        if (!last.HasCurrent || last._positionedAt != _tree.Version) return false;
+        var (leaf, at, _) = last._path.Last;
+        int found = Holds(leaf, at, probe) ? at : Holds(leaf, at - 1, probe) ? at - 1 : Holds(leaf, at + 1, probe) ? at + 1 : -1;
+        if (found < 0) return false;
+        _path.Take(last._path);
+        _path.MoveLast(found);
+        _positionedAt = _tree.Version;
+        Settle(forward: true);
+        if (relation is SeekRelation.GreaterThan or SeekRelation.LessThan) status = Step(relation == SeekRelation.GreaterThan);
+        return true;
+    }
+
+    private static bool Holds(BTreeNode leaf, int at, ReadOnlySpan<byte> key) => at >= 0 && at < leaf.Count && leaf.Key(at).SequenceEqual(key);
+
     internal void Position(byte[] probe, SeekRelation relation, bool prefix)
     {
         if (prefix && !_tree.Order.PrefixNarrows(probe.Length))
@@ -174,10 +193,10 @@ internal sealed class BTreeCursor
         while (!node.IsLeaf)
         {
             int child = KeySearch.Bound(node, probe, internalOrEqual);
-            _path.Add(node, child);
+            StandOn(node, child);
             node = _tree.Load(node.Child(child));
         }
-        _path.Add(node, KeySearch.Bound(node, probe, leafOrEqual));
+        StandOn(node, KeySearch.Bound(node, probe, leafOrEqual));
         _tree.CountSearches(_path.Count);
         Settle(forward: true);
     }
@@ -276,15 +295,22 @@ internal sealed class BTreeCursor
         return false;
     }
 
+    /// <summary>Go down to <paramref name="node"/>. A cursor outlives the operation that moved it.</summary>
+    private void StandOn(BTreeNode node, int index)
+    {
+        node.Hold();
+        _path.Add(node, index);
+    }
+
     private void Descend(BTreeChild from, bool leftmost)
     {
         var node = _tree.Load(from);
         while (!node.IsLeaf)
         {
             int child = leftmost ? 0 : node.Count;
-            _path.Add(node, child);
+            StandOn(node, child);
             node = _tree.Load(node.Child(child));
         }
-        _path.Add(node, leftmost ? 0 : node.Count - 1);
+        StandOn(node, leftmost ? 0 : node.Count - 1);
     }
 }

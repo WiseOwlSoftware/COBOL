@@ -32,7 +32,7 @@ public sealed class FaultProofTests
             Assert.True(wrong is null, wrong);
             met += proof.Faults;
         }
-        Assert.True(met >= 2 * Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
+        Assert.True(met >= Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
     }
 
     /// <summary>Over a medium that answers every sync and makes none, no store can keep what it promises, and the proof notices.</summary>

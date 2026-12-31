@@ -17,13 +17,22 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para>Its capacity is §2023:12.4.5.14.3 GR1's floor, <i>"If the RESERVE clause is specified, the number of input-output
 /// areas allocated is equal to the value of integer-1"</i>, at least one page per input-output area of the attached
 /// connectors, and never below <see cref="DefaultPages"/>, the run unit's default. A checkpoint is due when half as many nodes as this are changed, so it also says how much a run unit
-/// holds that has no page.</para></summary>
+/// holds that has no page.</para>
+/// <para><b>Arrays are used again.</b> A page's array lives as long as the cache holds the page, long enough to be moved by a garbage collection and moved again, and a store that is larger than the
+/// cache needs one at every miss and at every first change of a node. An array has one owner, its cached page. When that page leaves the cache the array waits (<see cref="_left"/>), because the
+/// operation under way can still read it; <see cref="Recycle"/>, at the start of the next operation, takes it from the node that was on it and hands it out again (<see cref="TakeArray"/>). So
+/// a node has its bytes or none, and never those of another page. What outlives an operation is not on an array that comes back: a node a cursor stands on and the root of a tree are held
+/// (<see cref="BTreeNode.Hold"/>), and the path of a tree's last search is walked again when one of its nodes is gone.</para></summary>
 internal sealed class PageCache
 {
     /// <summary>The run unit's default capacity, in pages: 4 096 pages of 4 096 bytes, 16 MiB.</summary>
     public const int DefaultPages = 4096;
 
     private readonly Dictionary<uint, CachedPage> _byPage = [];
+
+    /// <summary>The pages that left the cache since the last <see cref="Recycle"/>, and the arrays nobody has.</summary>
+    private readonly List<CachedPage> _left = [];
+    private readonly Stack<byte[]> _arrays = [];
 
     /// <summary>The most and the least recently used page.</summary>
     private CachedPage? _newest, _oldest;
@@ -53,14 +62,14 @@ internal sealed class PageCache
     /// decoded node yet; the entry.</summary>
     public CachedPage Put(uint page, byte[] bytes)
     {
-        if (_byPage.TryGetValue(page, out var replaced)) Unlink(replaced);
+        if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced);
         var entry = new CachedPage(page, bytes);
         LinkNewest(entry);
         _byPage[page] = entry;
         while (_byPage.Count > Capacity)
         {
             var oldest = _oldest!;
-            Unlink(oldest);
+            Leave(oldest);
             _byPage.Remove(oldest.Page);
         }
         return entry;
@@ -69,7 +78,31 @@ internal sealed class PageCache
     /// <summary>Forget <paramref name="page"/>, which no tree leads to any more: it would take the place of one that is read.</summary>
     public void Forget(uint page)
     {
-        if (_byPage.Remove(page, out var entry)) Unlink(entry);
+        if (_byPage.Remove(page, out var entry)) Leave(entry);
+    }
+
+    private void Leave(CachedPage entry)
+    {
+        Unlink(entry);
+        _left.Add(entry);
+    }
+
+    /// <summary>An array for a whole page, whatever is in it.</summary>
+    public byte[] TakeArray() => _arrays.TryPop(out byte[]? array) ? array : new byte[PageHeader.PageSize];
+
+    /// <summary>An operation on the store begins, so nothing reads the pages that left the cache in those before it: their arrays are free, but for the ones of nodes that are held.</summary>
+    public void Recycle()
+    {
+        if (_left.Count == 0) return;
+        foreach (var entry in _left)
+            if (_arrays.Count < Capacity && entry.GiveArray() is { } array)
+            {
+#if DEBUG
+                Array.Fill(array, (byte)0xDB);   // a late reader finds no record
+#endif
+                _arrays.Push(array);
+            }
+        _left.Clear();
     }
 
     private void LinkNewest(CachedPage entry)
@@ -92,6 +125,7 @@ internal sealed class PageCache
     public void Clear()
     {
         _byPage.Clear();
+        _left.Clear();
         _newest = _oldest = null;
     }
 }
@@ -105,7 +139,16 @@ internal sealed class CachedPage(uint page, byte[] bytes)
     public uint Page { get; } = page;
 
     /// <summary>The whole page as verified or written.</summary>
-    public byte[] Bytes { get; } = bytes;
+    public byte[] Bytes { get; private set; } = bytes;
+
+    /// <summary>The page's array, which neither this nor its node has from now on; null when the node is held.</summary>
+    public byte[]? GiveArray()
+    {
+        if (Node is { } node && !node.TryLetGo()) return null;
+        byte[] array = Bytes;
+        Bytes = null!;
+        return array;
+    }
 
     /// <summary>The page used next after this one, and the one used last before it (<see cref="PageCache"/>'s order of recency).</summary>
     public CachedPage? Newer { get; set; }
