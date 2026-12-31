@@ -6,8 +6,7 @@ using WiseOwl.Cobol.Runtime.IO.Store;
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
-/// WIRE FORMAT of the files that a COMMIT is read from after a death, the transaction log (<see cref="TransactionLogFormat"/>) and the decide file (<c>DecideFile</c>): one unit
-/// after another, each <c>kind (1) | length of the payload (4) | payload | check (4)</c>, little-endian. The check is the CRC-32C of kind, length and payload, begun with the check of the
+/// WIRE FORMAT of a transaction log (<see cref="TransactionLogFormat"/>), from which a COMMIT is read after a death: one unit after another, each <c>kind (1) | length of the payload (4) | payload | check (4)</c>, little-endian. The check is the CRC-32C of kind, length and payload, begun with the check of the
 /// unit before it (0 for the first one). A unit therefore counts only when every unit before it is whole: the first one that is short or whose check fails ends the file, whatever
 /// follows it.
 /// </summary>
@@ -29,6 +28,11 @@ internal static class ChainedUnits
         check = PageHeader.Crc32C(unit[..^CheckBytes], check);
         BinaryPrimitives.WriteUInt32LittleEndian(unit[^CheckBytes..], check);
     }
+
+    /// <summary>Whether <paramref name="unit"/> is one of <paramref name="kind"/> with a payload of <paramref name="payload"/> bytes, behind a unit with the check <paramref name="before"/>.</summary>
+    internal static bool IsUnit(ReadOnlySpan<byte> unit, byte kind, int payload, uint before) =>
+        unit.Length == Overhead + payload && unit[0] == kind && BinaryPrimitives.ReadInt32LittleEndian(unit[1..]) == payload
+        && BinaryPrimitives.ReadUInt32LittleEndian(unit[^CheckBytes..]) == PageHeader.Crc32C(unit[..^CheckBytes], before);
 
     /// <summary>One unit found in a file: its kind, where its payload is, how long it is, and its check.</summary>
     internal readonly record struct Found(byte Kind, long PayloadAt, int Length, uint Check)

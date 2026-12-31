@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Store;
 
 /// <summary>
 /// The keyed file's part in a COMMIT over several files (§2023:9.1.18.1, <i>"the changes to the records in those files are interdependent for that unit of work"</i>): once its transaction is
-/// prepared, whoever finds it after its run unit has died commits it exactly when the decide file says that the COMMIT was decided, rolls it back when the decide file says that it was not, and
+/// prepared, whoever finds it after its run unit has died commits it exactly when the log of the COMMIT's first file says that the COMMIT was decided, rolls it back when no log there says so, and
 /// answers '30' when it cannot be asked. The cases go through the four operations alone (prepare, commit, roll back, settle a dead owner's) and are killed and refused at every operation of
 /// the medium, with the power lost or not.
 /// </summary>
@@ -22,31 +22,62 @@ public sealed partial class TransactionFaultMatrixTests
 
     private static KeyedConnector Connector(Unit u) => (KeyedConnector)u.Reg.Connectors["F"];
 
-    /// <summary>The decide file of a COMMIT over <paramref name="w"/>'s file, which is the first, and <paramref name="others"/> more.</summary>
-    private static (DecideFile File, PreparedCommit Commit) Decide(World w, int others = 0)
+    /// <summary>The first file of a COMMIT over the world's file, a plain one in a directory of its own, whose log decides.</summary>
+    private sealed class FirstFile
     {
-        var id = new TransactionId(Guid.NewGuid());
-        string host = Path.GetFullPath(w.Host);
-        CommitParticipant[] participants = [new(IsStore: true, null, host), .. Enumerable.Range(0, others).Select(n => new CommitParticipant(IsStore: true, null, $"{host}.other{n}"))];
-        var file = DecideFile.Create(HostMedium.Production, id, participants);
-        return (file, new PreparedCommit(id.Value, file.Path, 0));
+        private readonly string _path, _store;
+        private readonly MemoryPageMedium _pages;
+
+        internal FirstFile(World w)
+        {
+            (_store, _pages) = (Path.GetFullPath(w.Host), w.Memory);
+            Directory.CreateDirectory(DirectoryPath = _store + ".first");
+            File.WriteAllBytes(_path = Path.Combine(DirectoryPath, "PLAIN"), []);
+            Commit = new(TransactionId.Draw(), FirstParticipant.At(_path));
+        }
+
+        internal string DirectoryPath { get; }
+
+        internal PreparedCommit Commit { get; }
+
+        internal bool HasLog => Directory.EnumerateDirectories(DirectoryPath).Any();
+
+        /// <summary>Write the section that decides, as a run unit that dies at once.</summary>
+        internal void Decide()
+        {
+            using var locks = new LogLocks(HostMedium.Production);
+            string directory = SidecarLockFiles.LockDirectoryOf(_path);
+            locks.Take(directory, makes: true);
+            using var log = TransactionLog.Create(HostMedium.Production, directory, HostFile.IdentityAt(_path));
+            log.Begin(HostFile.IdentityAt(_path), 0);
+            using var none = new ChangeBuffer(HostMedium.Production, _path);
+            log.AppendSection(Commit.Id, HostMedium.Production.BootId, none.Changes, (0, []), space: null, first: null, [CommitParticipant.At(isStore: true, _store)]);
+            log.Sync();
+        }
+
+        /// <summary>Another program opens the first file: it finishes what is left, and forgets the answer when nobody needs it.</summary>
+        internal PendingCommit Enter()
+        {
+            PageMediumObserver.AtPath = path => path == _store ? _pages.Open(Guid.NewGuid().ToString("N")) : null;
+            try { return PendingCommits.Enter(HostMedium.Production, _path); }
+            finally { PageMediumObserver.AtPath = null; }
+        }
     }
 
-    /// <summary>The run unit that owns the decide file dies with it <paramref name="decided"/>.</summary>
-    private static void Leave(DecideFile file, Decided decided)
+    /// <summary>The run unit of the COMMIT dies with it <paramref name="decided"/>.</summary>
+    private static void Leave(FirstFile file, Decided decided)
     {
         if (decided is Decided.Yes) file.Decide();
-        file.Dispose();
     }
 
     private static string?[] Outcome(Decided decided) => decided is Decided.Yes ? Committed() : Seed();
 
-    private static (Unit A, DecideFile File) Prepared(World w)
+    private static (Unit A, FirstFile File) Prepared(World w)
     {
         var a = w.Open("A", commit: true);
         Change(a);
-        var (file, commit) = Decide(w);
-        Assert.Equal(StoreStatus.Ok, Connector(a).PrepareTransaction(commit));
+        var file = new FirstFile(w);
+        Assert.Equal(StoreStatus.Ok, Connector(a).PrepareTransaction(file.Commit));
         return (a, file);
     }
 
@@ -75,45 +106,49 @@ public sealed partial class TransactionFaultMatrixTests
                 Leave(file, decided);
                 w.PowerLoss();
                 AssertReopened(w, Outcome(decided));
-                Assert.False(File.Exists(file.Path));
+                Assert.Equal(PendingCommit.None, file.Enter());
+                Assert.False(file.HasLog);
                 w.PowerLoss();
-                AssertReopened(w, Outcome(decided));   // the decide file is gone, and nothing asks for it
+                AssertReopened(w, Outcome(decided));   // the log is gone, and nothing asks for it
             }
     }
 
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void A_prepared_transaction_whose_decide_file_is_gone_is_neither_committed_nor_rolled_back(FileOrg org)
+    public void A_prepared_transaction_whose_first_file_cannot_be_reached_is_neither_committed_nor_rolled_back(FileOrg org)
     {
         using var w = new World("undecidable", org).Seeded();
         var b = w.Open("B", commit: false);
         var (a, file) = Prepared(w);
         Leave(file, Decided.Yes);
-        byte[] kept = File.ReadAllBytes(file.Path);
-        File.Delete(file.Path);
+        Directory.Move(file.DirectoryPath, file.DirectoryPath + ".kept");
+        Directory.CreateDirectory(file.DirectoryPath);   // what the place of a volume shows that is not mounted
         a.Kill();
         Assert.Equal("30", b.Write(9, "B009"));
         b.Kill();
-        Directory.CreateDirectory(Path.GetDirectoryName(file.Path)!);
-        File.WriteAllBytes(file.Path, kept);   // the volume is mounted again
+        Directory.Delete(file.DirectoryPath);
+        Directory.Move(file.DirectoryPath + ".kept", file.DirectoryPath);   // the volume is mounted again
         AssertReopened(w, Committed());
     }
 
     [Theory]
     [MemberData(nameof(Orgs))]
-    public void The_decide_file_stays_while_another_file_of_the_commit_needs_it(FileOrg org)
+    public void The_first_file_forgets_the_answer_only_when_the_store_has_it(FileOrg org)
     {
         using var w = new World("two-participants", org).Seeded();
-        var a = w.Open("A", commit: true);
-        Change(a);
-        var (file, commit) = Decide(w, others: 1);
-        Assert.Equal(StoreStatus.Ok, Connector(a).PrepareTransaction(commit));
+        var (a, file) = Prepared(w);
         Leave(file, Decided.Yes);
+        string host = Path.GetFullPath(w.Host);
         a.Kill();
+        using (new FileStream(host, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Equal(PendingCommit.None, file.Enter());
+            Assert.True(file.HasLog);   // a program holds the store, which has not the answer yet
+        }
+        Assert.Equal(PendingCommit.None, file.Enter());
+        Assert.False(file.HasLog);
+        w.PowerLoss();
         AssertReopened(w, Committed());
-        Assert.True(File.Exists(file.Path));
-        DecideFile.NoteSettled(HostMedium.Production, commit with { Index = 1 });
-        Assert.False(File.Exists(file.Path));
     }
 
     /// <summary>Killed or refused at any point of the preparation, the COMMIT was not decided: the file is as before the transaction, whether or not the medium has the preparation.</summary>
@@ -126,10 +161,9 @@ public sealed partial class TransactionFaultMatrixTests
         {
             var a = m.Open("A", commit: true);
             Change(a);
-            var (file, commit) = Decide(m);
-            measured = Measure(a, () => Assert.Equal(StoreStatus.Ok, Connector(a).PrepareTransaction(commit)));
+            var file = new FirstFile(m);
+            measured = Measure(a, () => Assert.Equal(StoreStatus.Ok, Connector(a).PrepareTransaction(file.Commit)));
             Assert.Equal(2, measured.Count(op => op == "S"));
-            file.Remove();
         }
         int writes = measured.Count(op => op[0] == 'W');
         for (int k = 0; k <= writes; k++)
@@ -138,9 +172,9 @@ public sealed partial class TransactionFaultMatrixTests
                 using var w = new World($"kill-prepare-{k}-{power}", org).Seeded();
                 var a = w.Open("A", commit: true);
                 Change(a);
-                var (file, commit) = Decide(w);
+                var file = new FirstFile(w);
                 a.Dying.DieAfter = a.Dying.Writes + k;
-                _ = Connector(a).PrepareTransaction(commit);
+                _ = Connector(a).PrepareTransaction(file.Commit);
                 a.Kill();
                 Leave(file, Decided.No);
                 if (power) w.PowerLoss();
@@ -151,14 +185,13 @@ public sealed partial class TransactionFaultMatrixTests
             using var w = new World($"refuse-prepare-{k}", org).Seeded();
             var a = w.Open("A", commit: true);
             Change(a);
-            var (file, commit) = Decide(w);
+            var file = new FirstFile(w);
             int at = a.Log.Count + k;
             a.Refuse = (n, _) => n == at ? Refusal : null;
-            _ = Connector(a).PrepareTransaction(commit);
+            _ = Connector(a).PrepareTransaction(file.Commit);
             a.Refuse = null;
             Assert.Null(a.Reg.Transactions.Rollback());
             Assert.Equal(0ul, a.Transaction());
-            file.Remove();
             AssertReopened(w, Seed());
         }
     }
@@ -175,7 +208,6 @@ public sealed partial class TransactionFaultMatrixTests
             file.Decide();
             measured = Measure(a, () => Assert.Equal(StoreStatus.Ok, Connector(a).CommitDecidedTransaction()));
             Assert.Equal(2, measured.Count(op => op == "S"));
-            file.Remove();
         }
         int writes = measured.Count(op => op[0] == 'W');
         for (int k = 0; k <= writes; k++)
@@ -187,7 +219,6 @@ public sealed partial class TransactionFaultMatrixTests
                 a.Dying.DieAfter = a.Dying.Writes + k;
                 _ = Connector(a).CommitDecidedTransaction();
                 a.Kill();
-                file.Dispose();
                 if (power) w.PowerLoss();
                 AssertReopened(w, Committed());
             }
@@ -202,14 +233,13 @@ public sealed partial class TransactionFaultMatrixTests
             a.Refuse = null;
             Assert.Equal(StoreStatus.Ok, Connector(a).CommitDecidedTransaction());
             Assert.Equal(Committed(), a.Contents());
-            file.Remove();
             w.PowerLoss();
             AssertReopened(w, Committed());
         }
     }
 
     /// <summary>The second death: the run unit that settles the dead one's prepared transaction dies, with the power or without, or is refused, at every point; the next one arrives at the same
-    /// file, and never finds a transaction whose decide file is gone.</summary>
+    /// file, and never finds a transaction whose answer is gone.</summary>
     [Theory]
     [MemberData(nameof(Orgs))]
     public void The_settle_of_a_prepared_transaction_killed_or_refused_at_every_point_is_finished_by_the_next_run_unit(FileOrg org)

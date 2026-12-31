@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
 using System.Text;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
@@ -88,24 +89,24 @@ internal static class TransactionKeys
     public static PagePointer PointerOf(ReadOnlySpan<byte> value) => PagePointer.Read(value);
 
     /// <summary>State 1 is an open transaction's, which is never written.</summary>
-    private const byte PreparedState = 2;
+    private const byte PreparedState = 2, DecidedState = 3;
     private const int StateOffset = PagePointer.Bytes;
     private const int CommitOffset = StateOffset + 1;
-    private const int IndexOffset = CommitOffset + 16;
-    private const int PathLengthOffset = IndexOffset + sizeof(int);
+    private const int DirectoryOffset = CommitOffset + TransactionId.Bytes;
+    private const int PathLengthOffset = DirectoryOffset + TransactionLogFormat.IdentityBytes;
     private const int PathOffset = PathLengthOffset + sizeof(ushort);
 
-    /// <summary>The TRANSACTIONS value of a transaction that is prepared to commit: the POINTER to its UNDO tree, the state (2), the 16 bytes
-    /// of the COMMIT's id, this file's number in the decide file (4), and the decide file's path with its length (2) in front. An open transaction's value is the pointer alone
+    /// <summary>The TRANSACTIONS value of a transaction that is prepared to commit: the POINTER to its UNDO tree, the state (2, or 3 when the COMMIT is known to be decided), the 16 bytes
+    /// of the transaction's id, the identity of the directory of the file whose log decides, and that file's path with its length (2) in front. An open transaction's value is the pointer alone
     /// (<see cref="Pointer"/>).</summary>
     public static byte[] Prepared(PagePointer undo, PreparedCommit commit)
     {
-        byte[] path = Encoding.UTF8.GetBytes(commit.DecidePath);
+        byte[] path = Encoding.UTF8.GetBytes(commit.First.Path);
         var bytes = new byte[PathOffset + path.Length];
         undo.Write(bytes);
-        bytes[StateOffset] = PreparedState;
-        commit.Id.TryWriteBytes(bytes.AsSpan(CommitOffset), bigEndian: true, out _);
-        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(IndexOffset), commit.Index);
+        bytes[StateOffset] = commit.IsDecided ? DecidedState : PreparedState;
+        commit.Id.WriteTo(bytes.AsSpan(CommitOffset, TransactionId.Bytes));
+        TransactionLogFormat.WriteIdentity(bytes.AsSpan(DirectoryOffset), commit.First.Directory);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(PathLengthOffset), checked((ushort)path.Length));
         path.CopyTo(bytes, PathOffset);
         return bytes;
@@ -117,10 +118,10 @@ internal static class TransactionKeys
     {
         commit = null;
         if (value.Length == PagePointer.Bytes) return true;
-        if (value.Length < PathOffset || value[StateOffset] != PreparedState) return false;
+        if (value.Length < PathOffset || value[StateOffset] is not (PreparedState or DecidedState)) return false;
         if (value.Length != PathOffset + BinaryPrimitives.ReadUInt16LittleEndian(value[PathLengthOffset..])) return false;
-        commit = new(new Guid(value.Slice(CommitOffset, 16), bigEndian: true), Encoding.UTF8.GetString(value[PathOffset..]),
-            BinaryPrimitives.ReadInt32LittleEndian(value[IndexOffset..]));
+        commit = new(TransactionId.ReadFrom(value[CommitOffset..]), new(Encoding.UTF8.GetString(value[PathOffset..]), TransactionLogFormat.ReadIdentity(value[DirectoryOffset..])),
+            value[StateOffset] == DecidedState);
         return true;
     }
 
@@ -139,21 +140,20 @@ internal static class TransactionKeys
     public static byte[]? ImageOf(byte[] value) => value.Length > 0 && value[0] == Present ? value[1..] : null;
 }
 
-/// <summary>The COMMIT over several files that a keyed store's transaction is prepared for (§2023:14.9.7.4 GR3): its id, the same in every
-/// file of the COMMIT, the absolute path of the decide file, which says how the COMMIT went, and this file's number in it.</summary>
-internal sealed record PreparedCommit(Guid Id, string DecidePath, int Index);
+/// <summary>The COMMIT over several files that a keyed store's transaction is prepared for (§2023:14.9.7.4 GR3): the transaction's id, the same in every
+/// file of the COMMIT, and the file whose log says how the COMMIT went. <paramref name="IsDecided"/>: that it was decided is known, and nobody has to ask any more.</summary>
+internal sealed record PreparedCommit(TransactionId Id, FirstParticipant First, bool IsDecided = false);
 
 /// <summary>What is known of a <see cref="PreparedCommit"/> whose run unit has died.</summary>
 internal enum CommitDecision
 {
-    /// <summary>The decide file says so: every file of the COMMIT is committed.</summary>
+    /// <summary>The log of the first file says so: every file of the COMMIT is committed.</summary>
     Committed,
 
-    /// <summary>The decide file is there and says nothing: the COMMIT was never decided, and no file of it is committed.</summary>
+    /// <summary>The place of that log can be reached, and no log there says so: the COMMIT was never decided, and no file of it is committed.</summary>
     NotCommitted,
 
-    /// <summary>The decide file is not there or cannot be read. A volume that is not mounted looks like an empty directory, so its absence says
-    /// nothing, and nobody here can know.</summary>
+    /// <summary>The place cannot be reached, or a log there cannot be read. A volume that is not mounted looks like an empty directory, which is another one, and nobody here can know.</summary>
     Unknown,
 }
 

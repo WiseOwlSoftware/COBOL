@@ -163,8 +163,8 @@ internal static class SidecarLockFiles
     /// Throws what a file operation throws where the directory cannot be made or written, and <see cref="IOException"/> in the last case.</summary>
     /// <param name="directory">The directory beside the physical file.</param>
     /// <param name="name">The log's name.</param>
-    /// <param name="create">The medium's <see cref="HostFile.CreateTransactionLog"/>.</param>
-    internal static FileStream CreateTransactionLog(string directory, string name, Func<string, FileStream> create)
+    /// <param name="create">The medium's <see cref="HostFile.CreateHeldFile"/>.</param>
+    internal static FileStream CreateHeldFile(string directory, string name, Func<string, FileStream> create)
     {
         string path = Path.Combine(directory, name);
         for (int attempt = 0; attempt < PublishAttempts; attempt++)

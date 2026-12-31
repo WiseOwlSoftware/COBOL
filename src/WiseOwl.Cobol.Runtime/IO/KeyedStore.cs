@@ -382,23 +382,21 @@ internal closed class KeyedStore
     /// <summary>Settle transaction <paramref name="id"/>, whose run unit has died: roll it back, unless it was prepared for a COMMIT over several
     /// files that was decided (§2023:9.1.18.3: the changes <i>"will remain in that state even in the event of subsequent abnormal
     /// termination"</i>); then commit it. Where the
-    /// decide file cannot be read, nobody here can know, and the transaction stays as it is: '30', and standard error
-    /// says why (<see cref="Sharing.DecideFile.Look"/>). A prepared transaction's end is promoted, because the file that decides it may be
-    /// removed then: the committed slot must not need it any more. The caller's entry ran.</summary>
+    /// log that says so cannot be read, nobody here can know, and the transaction stays as it is: '30', and standard error
+    /// says why (<see cref="Sharing.CommitAnswers.Ask"/>). The end of a decided one is promoted, because that log may
+    /// forget it then: the committed slot must not need it any more. The caller's entry ran.</summary>
     internal StoreStatus SettleDeadOwner(ulong id, RestoringTreesFactory restoring, IHostMedium host)
     {
         var file = File ?? throw new InvalidOperationException("a keyed store with no file settles nothing");
         var status = file.PreparedFor(id, out var commit);
         if (status != StoreStatus.Ok) return status;
         if (commit is null) return RollBack(id, restoring);
-        status = Sharing.DecideFile.Look(host, commit.DecidePath) switch
+        return commit.IsDecided ? file.CommitDecided(id) : Sharing.CommitAnswers.Ask(host, commit.First, commit.Id) switch
         {
             CommitDecision.Committed => file.CommitDecided(id),
-            CommitDecision.NotCommitted => RollBack(id, restoring) == StoreStatus.Ok ? file.Promote() : StoreStatus.PermanentError,
+            CommitDecision.NotCommitted => RollBack(id, restoring),
             _ => StoreStatus.PermanentError,
         };
-        if (status == StoreStatus.Ok) Sharing.DecideFile.NoteSettled(host, commit);
-        return status;
     }
 
     /// <summary>The dead-owner step (§2023:9.1.18.5: <i>"When a run unit terminates abnormally, all file changes made since
@@ -436,7 +434,7 @@ internal closed class KeyedStore
     }
 
     /// <summary>The ids of the transactions page 2 names, in the order of the TRANSACTIONS tree (one read of its few pages).</summary>
-    private static StoreStatus TransactionIds(PagedFile file, out List<ulong> ids)
+    internal static StoreStatus TransactionIds(PagedFile file, out List<ulong> ids)
     {
         ids = [];
         if (file.Meta.TransactionsRoot.IsNone) return StoreStatus.Ok;
@@ -468,7 +466,7 @@ internal closed class KeyedStore
         return outcome;
     }
 
-    /// <summary>The COMMIT of this run unit's transaction was decided by a decide file and the medium has refused to carry it out here. The
+    /// <summary>The COMMIT of this run unit's transaction was decided by the log of another file and the medium has refused to carry it out here. The
     /// transaction is committed: it is never rolled back, and every entry tries again.</summary>
     internal bool CommitOwed { get; private set; }
 

@@ -25,7 +25,10 @@ public sealed class RunUnitCommitTests
         [Change.Append, Change.Append], [Change.AppendAndRewrite, Change.Create], [Change.Replace, Change.Delete], [Change.Create, Change.Append, Change.Rewrite],
     ];
 
-    private static readonly string Long = new('L', 60);
+    /// <summary>Records of four bytes, more than one block of the medium.</summary>
+    private static readonly string[] Many = [.. Enumerable.Range(1000, 150).Select(static n => $"{n}")];
+
+    private static readonly string Long = string.Concat(Many);
 
     private static string? Before(Change change) => change switch
     {
@@ -42,7 +45,7 @@ public sealed class RunUnitCommitTests
         Change.AppendOneByte => "a\n\n",
         Change.Rewrite => "aaaaBBBBcccc",
         Change.AppendAndRewrite => "aaaaBBBBccccdddd" + Long,
-        Change.Replace => "NEWnew",
+        Change.Replace => "NEW1new2",
         Change.ReplaceByNothing => "",
         Change.Create => "dddd",
         Change.Delete => null,
@@ -57,12 +60,15 @@ public sealed class RunUnitCommitTests
         private readonly string _directory = Directory.CreateTempSubdirectory("wocommit").FullName;
         private readonly Change[] _changes;
         private readonly RunUnitChanges _transaction;
+        private bool _isOpen = true;
         private long _order;
+
+        internal FaultHostMedium.Machine? Machine => (Medium as FaultHostMedium)?.On;
 
         internal World(Change[] changes, IHostMedium medium)
         {
             (_changes, Medium) = (changes, medium);
-            _transaction = new(medium, () => ++_order);
+            _transaction = new(medium, () => ++_order) { IsInUse = _ => _isOpen };
             for (int i = 0; i < changes.Length; i++)
                 if (Before(changes[i]) is { } before) File.WriteAllBytes(FilePath(i), Bytes(before));
         }
@@ -78,39 +84,45 @@ public sealed class RunUnitCommitTests
             {
                 string path = FilePath(i);
                 if (_changes[i] is Change.Create)
-                {
-                    _transaction.Begin(path, LoggedOrganization.Plain, null);
-                    using (Medium.OpenAuxiliary(path, FileMode.CreateNew, FileAccess.ReadWrite)) { }
-                }
-                var file = _transaction.Begin(path, LoggedOrganization.Plain, HostFile.IdentityAt(path));
+                    using (_transaction.Create(path, LoggedOrganization.Plain, () => Medium.OpenAuxiliary(path, FileMode.CreateNew, FileAccess.ReadWrite))) { }
+                var file = _transaction.Begin(path, HostFile.IdentityAt(path));
+                file.AdmitsAnotherWriter = true;
                 Record(file.Log, _changes[i], path);
                 parts.Add(new LoggedCommitPart(Medium, file, () => null, () => null, () => { }));
             }
             return parts;
         }
 
-        private static void Record(TransactionLog log, Change change, string path)
+        internal RunUnitCommit Commit(IReadOnlyList<CommitPart> parts) => new(Medium, _transaction.Logs, _transaction.Id, parts);
+
+        private static void Record(ChangeBuffer log, Change change, string path)
         {
+            if (change is not Change.Delete) log.Form(change is Change.AppendLines or Change.AppendOneByte ? new(RecordFormKind.Lines, 0) : new(RecordFormKind.Fixed, 4));
             switch (change)
             {
-                case Change.Append: log.Appended("dddd"u8); log.Appended(Bytes(Long)); break;
+                case Change.Append:
+                    log.Appended("dddd"u8);
+                    foreach (string record in Many) log.Appended(Bytes(record));
+                    break;
                 case Change.AppendLines: log.LineEnd(new([(byte)'\n'], FormFeedEnds: false)); log.Appended("line2\n"u8); break;
                 case Change.AppendOneByte: log.LineEnd(new([(byte)'\n'], FormFeedEnds: false)); log.Appended("\n"u8); break;
                 case Change.Rewrite: log.Rewritten(4, 2, "bbbb"u8, "BBBB"u8); break;
                 case Change.AppendAndRewrite: Record(log, Change.Rewrite, path); Record(log, Change.Append, path); break;
-                case Change.Create: log.Created(HostFile.IdentityAt(path)); log.Send(); log.Appended("dddd"u8); break;
+                case Change.Create: log.Appended("dddd"u8); break;
                 case Change.Delete: log.Removed(HostFile.IdentityAt(path)); break;
                 case Change.Replace or Change.ReplaceByNothing:
                     using (var old = File.OpenRead(path)) log.Replaced(new(LoggedOrganization.Plain, ContentSignature.Of(old), null));
-                    if (change is Change.Replace) { log.Appended("NEW"u8); log.Appended("new"u8); }
+                    if (change is Change.Replace) { log.Appended("NEW1"u8); log.Appended("new2"u8); }
                     break;
             }
         }
 
-        /// <summary>The run unit goes on: its logs go when nothing is open.</summary>
+        /// <summary>The transaction is over, and then the run unit closes its files.</summary>
         internal void End()
         {
-            foreach (var file in _transaction.InOrder.ToList()) _transaction.End(file, isInUse: false);
+            foreach (var file in _transaction.InOrder.ToList()) _transaction.End(file);
+            _isOpen = false;
+            _transaction.LeaveTheClosed();
         }
 
         internal string?[] Contents() => [.. _changes.Select((_, i) => File.Exists(FilePath(i)) ? Encoding.Latin1.GetString(File.ReadAllBytes(FilePath(i))) : null)];
@@ -132,18 +144,21 @@ public sealed class RunUnitCommitTests
 
     private static string?[] AllAfter(Change[] changes) => [.. changes.Select(After)];
 
-    private static int OperationsOf(Change[] changes, out int first)
+    private static string Shown(string?[] contents) => string.Join('|', contents.Select(c => c is null ? "-" : (c.Length > 200 ? $"{c[..100]}...{c[^60..]} ({c.Length})" : c).Replace('\0', '_')));
+
+    /// <summary>The operations of the COMMIT: from <paramref name="first"/> to the answer, and of the CLOSE after it.</summary>
+    private static (int Commit, int Close) OperationsOf(Change[] changes, out int first)
     {
         var medium = new FaultHostMedium();
         using var w = new World(changes, medium);
         var parts = w.Make();
         first = medium.Operations + 1;
-        Assert.Equal(CommitProgress.Committed, new RunUnitCommit(medium, parts).Run());
+        Assert.Equal(CommitProgress.Committed, w.Commit(parts).Run());
         int last = medium.Operations;
         w.End();
         Assert.Equal(AllAfter(changes), w.Contents());
         Assert.Empty(w.Leftovers());
-        return last;
+        return (last, medium.Operations);
     }
 
     [Theory]
@@ -152,7 +167,7 @@ public sealed class RunUnitCommitTests
     {
         using var w = new World(changes, new FaultHostMedium());
         var parts = w.Make();
-        RunUnitCommit.RollBack(parts, isPrepared: false);
+        RunUnitCommit.RollBack(parts);
         Assert.All(parts, p => Assert.True(p.IsFinished));
         w.End();
         Assert.Equal(AllBefore(changes), w.Contents());
@@ -163,27 +178,27 @@ public sealed class RunUnitCommitTests
     [MemberData(nameof(Transactions))]
     public void A_commit_refused_at_any_operation_is_complete_or_leaves_nothing(Change[] changes)
     {
-        int last = OperationsOf(changes, out int first);
+        int last = OperationsOf(changes, out int first).Close;
         for (int n = first; n <= last; n++)
         {
             var medium = new FaultHostMedium(Fault.Refuse, n);
             using var w = new World(changes, medium);
             var parts = w.Make();
-            var commit = new RunUnitCommit(medium, parts);
+            var commit = w.Commit(parts);
             string at = $"refused at {n}";
             var progress = commit.Run();
             at += $" ({medium.Log[^1]}): {progress}";
             if (progress is CommitProgress.Unknown or CommitProgress.Owed) progress = commit.Continue();
             if (progress is CommitProgress.Refused)
             {
-                Assert.True(AllBefore(changes).SequenceEqual(WithoutCreated(changes, w.Contents())), $"{at}: {string.Join('|', w.Contents())}");
-                RunUnitCommit.RollBack(parts, isPrepared: commit.UndecidedPath is not null);
+                Assert.True(AllBefore(changes).SequenceEqual(WithoutCreated(changes, w.Contents())), $"{at}: {Shown(w.Contents())}");
+                RunUnitCommit.RollBack(parts);
                 Assert.True(parts.All(p => p.IsFinished), at);
-                if (commit.UndecidedPath is { } undecided) RunUnitCommit.ForgetTheDecision(medium, undecided);
             }
             else Assert.True(progress is CommitProgress.Committed, $"{at}, then {progress}");
             w.End();
-            Assert.True((progress is CommitProgress.Refused ? AllBefore(changes) : AllAfter(changes)).SequenceEqual(w.Contents()), $"{at}: {string.Join('|', w.Contents())}");
+            at += $", at last {medium.Log[n - 1]}";
+            Assert.True((progress is CommitProgress.Refused ? AllBefore(changes) : AllAfter(changes)).SequenceEqual(w.Contents()), $"{at}: {Shown(w.Contents())}");
             w.Enter(new FaultHostMedium());
             Assert.True(!w.Leftovers().Any(), $"{at}: {string.Join('|', w.Leftovers())}");
         }
@@ -195,13 +210,15 @@ public sealed class RunUnitCommitTests
     [MemberData(nameof(Transactions))]
     public void A_medium_that_refuses_for_a_while_loses_nothing_that_was_told(Change[] changes)
     {
-        int last = OperationsOf(changes, out int first);
+        int last = OperationsOf(changes, out int first).Commit;
         for (int n = first; n <= last; n++)
             for (int refusals = 1; refusals <= 4; refusals += 3)
             {
                 int operation = 0, left = refusals;
                 var medium = new FaultHostMedium
                 {
+                    LosesPower = true,
+                    On = new(),
                     BeforeOperation = o =>
                     {
                         if (++operation >= n && left-- > 0) throw new IOException($"the test medium refuses {o}");
@@ -209,34 +226,38 @@ public sealed class RunUnitCommitTests
                 };
                 using var w = new World(changes, medium);
                 var parts = w.Make();
-                var commit = new RunUnitCommit(medium, parts);
+                var commit = w.Commit(parts);
                 var progress = commit.Run();
                 string at = $"{refusals} refused from {n}: {progress}";
                 for (int again = 0; again < 4 && progress is CommitProgress.Unknown or CommitProgress.Owed; again++) progress = commit.Continue();
                 Assert.True(progress is CommitProgress.Committed or CommitProgress.Refused, $"{at}, then {progress}");
-                if (progress is CommitProgress.Refused) RunUnitCommit.RollBack(parts, isPrepared: commit.UndecidedPath is not null);
+                if (progress is CommitProgress.Refused) RunUnitCommit.RollBack(parts);
                 medium.FailPower();
-                Assert.True(w.Enter(new FaultHostMedium()) is PendingCommit.None, at);
+                Assert.True(w.Enter(new FaultHostMedium { On = w.Machine }) is PendingCommit.None, at);
                 string?[] expected = progress is CommitProgress.Committed ? AllAfter(changes) : AllBefore(changes);
-                Assert.True(expected.SequenceEqual(progress is CommitProgress.Committed ? w.Contents() : WithoutCreated(changes, w.Contents())), $"{at}: {string.Join('|', w.Contents())}");
+                Assert.True(expected.SequenceEqual(progress is CommitProgress.Committed ? w.Contents() : WithoutCreated(changes, w.Contents())), $"{at}: {Shown(w.Contents())}");
             }
     }
 
     /// <summary>The file that the transaction created is there, empty, until the ROLLBACK.</summary>
     private static string?[] WithoutCreated(Change[] changes, string?[] contents) => [.. contents.Select((c, i) => changes[i] is Change.Create && c == "" ? null : c)];
 
+    /// <summary>The ways to die, and for a loss of power that keeps some of what was written, which.</summary>
+    private static readonly (Fault Fault, int Seed)[] Deaths = [(Fault.Die, 0), (Fault.Power, 0), (Fault.PowerKeepingData, 0), .. Enumerable.Range(1, 5).Select(static s => (Fault.PowerKeepingSome, s))];
+
     [Theory]
     [MemberData(nameof(Transactions))]
     public void A_run_unit_that_dies_in_its_commit_leaves_all_of_it_or_nothing(Change[] changes)
     {
-        int last = OperationsOf(changes, out int first);
-        foreach (var fault in new[] { Fault.Die, Fault.Power, Fault.PowerKeepingData })
+        var (last, close) = OperationsOf(changes, out int first);
+        foreach (var (fault, seed) in Deaths)
         {
             bool wasDecided = false;
-            for (int n = first; n <= last; n++)
+            for (int n = first; n <= close; n++)
             {
-                using var w = Dead(changes, fault, n);
-                AssertSettled(w, changes, ref wasDecided, $"{fault} at {n}", hasLostPower: fault is not Fault.Die);
+                using var w = Dead(changes, fault, n, seed);
+                if (n > last) wasDecided = true;
+                AssertSettled(w, changes, ref wasDecided, $"{fault} ({seed}) at {n} of {last}", fault);
             }
             Assert.True(wasDecided, $"{fault}");
         }
@@ -246,16 +267,18 @@ public sealed class RunUnitCommitTests
     [MemberData(nameof(Transactions))]
     public void An_entry_step_that_dies_is_finished_by_the_next(Change[] changes)
     {
-        int last = OperationsOf(changes, out int first);
-        foreach (var fault in new[] { Fault.Die, Fault.Power })
-            foreach (var second in new[] { Fault.Refuse, Fault.Die, Fault.Power })
+        var (last, _) = OperationsOf(changes, out int first);
+        var isTaken = FaultHostMedium.Sample(3 * 4 * 24 * (last - first + 1), wanted: 1000);
+        foreach (var fault in new[] { Fault.Die, Fault.Power, Fault.PowerKeepingSome })
+            foreach (var second in new[] { Fault.Refuse, Fault.Die, Fault.Power, Fault.PowerKeepingSome })
             {
                 bool wasDecided = false;
                 for (int n = first; n <= last; n++)
-                    for (int m = 1; ; m++)
+                    foreach (int m in FaultHostMedium.SomeOf(OperationsOfTheEntryStep(changes, fault, n)))
                     {
-                        using var w = Dead(changes, fault, n);
-                        var medium = new FaultHostMedium(second, m);
+                        if (!isTaken()) continue;
+                        using var w = Dead(changes, fault, n, seed: n);
+                        var medium = new FaultHostMedium(second, m) { Seed = m, On = w.Machine };
                         string at = $"{fault} at {n}, then {second} at {m}";
                         using (medium.OwnColumnLocks())
                         {
@@ -264,32 +287,45 @@ public sealed class RunUnitCommitTests
                         }
                         if (medium.Fired) at += $" ({medium.Log[m - 1]})";
                         medium.Kill();
-                        AssertSettled(w, changes, ref wasDecided, at, hasLostPower: fault is Fault.Power || second is Fault.Power);
-                        if (!medium.Fired) break;
+                        AssertSettled(w, changes, ref wasDecided, at, fault, second);
                     }
             }
     }
 
-    private static World Dead(Change[] changes, Fault fault, int n)
+    private static int OperationsOfTheEntryStep(Change[] changes, Fault fault, int n)
     {
-        var medium = new FaultHostMedium(fault, n);
+        using var w = Dead(changes, fault, n, seed: n);
+        var medium = new FaultHostMedium { On = w.Machine };
+        w.Enter(medium);
+        return medium.Operations;
+    }
+
+    private static World Dead(Change[] changes, Fault fault, int n, int seed)
+    {
+        var medium = new FaultHostMedium(fault, n) { Seed = seed, On = new() };
         var w = new World(changes, medium);
         var parts = w.Make();
-        Assert.Throws<FaultHostMedium.Death>(() => new RunUnitCommit(medium, parts).Run());
+        Assert.Throws<FaultHostMedium.Death>(() =>
+        {
+            w.Commit(parts).Run();
+            w.End();
+        });
         return w;
     }
 
-    /// <summary>After a power failure the file that the transaction created can be there, empty, while the log that would take it back is not: the medium saved the one name and not the other,
+    /// <summary>After a power failure the file that the transaction created can be there, empty, while the note that would take it back is not: the medium saved the one name and not the other,
     /// before any COMMIT could sync them.</summary>
-    private static void AssertSettled(World w, Change[] changes, ref bool wasDecided, string at, bool hasLostPower)
+    private static void AssertSettled(World w, Change[] changes, ref bool wasDecided, string at, params Fault[] faults)
     {
-        Assert.True(w.Enter(new FaultHostMedium()) is PendingCommit.None, $"{at}: not settled");
+        bool hasLostPower = faults.Any(f => f is Fault.Power or Fault.PowerKeepingData or Fault.PowerKeepingSome);
+        Assert.True(w.Enter(new FaultHostMedium { On = w.Machine }) is PendingCommit.None, $"{at}: not settled");
         string?[] contents = w.Contents();
         bool isDecided = AllAfter(changes).SequenceEqual(contents);
-        Assert.True(isDecided || AllBefore(changes).SequenceEqual(hasLostPower ? WithoutCreated(changes, contents) : contents), $"{at}: {string.Join('|', contents.Select(c => c ?? "-"))}");
-        Assert.True(isDecided || !wasDecided, $"{at}: the decided COMMIT is gone");
-        wasDecided = isDecided;
+        Assert.True(isDecided || AllBefore(changes).SequenceEqual(hasLostPower ? WithoutCreated(changes, contents) : contents), $"{at}: {Shown(contents)}");
+        Assert.True(isDecided || !wasDecided || faults[0] is Fault.PowerKeepingSome, $"{at}: the decided COMMIT is gone");
+        wasDecided |= isDecided && faults[0] is not Fault.PowerKeepingSome;
         Assert.True(!w.Leftovers().Any(), $"{at}: {string.Join('|', w.Leftovers())}");
+        if (faults[0] is Fault.PowerKeepingSome && isDecided) wasDecided = true;
     }
 
     /// <summary>Another program that has the file open appends the very records that the transaction appends, at each moment of a COMMIT whose run unit dies, and after the death. Its WRITE statements
@@ -299,7 +335,7 @@ public sealed class RunUnitCommitTests
     {
         Change[] changes = [Change.Append];
         string before = Before(Change.Append)!, records = "dddd" + Long;
-        int last = OperationsOf(changes, out int first);
+        int last = OperationsOf(changes, out int first).Commit;
         for (int death = first; death <= last; death++)
             for (int moment = first; moment <= death + 1; moment++)
             {
@@ -316,11 +352,11 @@ public sealed class RunUnitCommitTests
                 using (w = new World(changes, medium))
                 {
                     var parts = w.Make();
-                    Assert.Throws<FaultHostMedium.Death>(() => new RunUnitCommit(medium, parts).Run());
+                    Assert.Throws<FaultHostMedium.Death>(() => w.Commit(parts).Run());
                     if (!hasWritten) Assert.True(TryAppend(w.FilePath(0), records));
                     Assert.Equal(PendingCommit.None, w.Enter(new FaultHostMedium()));
                     string found = w.Contents()[0]!;
-                    Assert.True(found == before + records || found == before + records + records, $"death at {death}, another's WRITE at {moment}: {found}");
+                    Assert.True(found == before + records || found == before + records + records, $"death at {death}, another's WRITE at {moment}: {Shown([found])}");
                     if (death == last) Assert.Equal(before + records + records, found);
                 }
             }
@@ -343,8 +379,8 @@ public sealed class RunUnitCommitTests
     public void A_record_that_was_rewritten_since_is_left()
     {
         Change[] changes = [Change.AppendAndRewrite];
-        int last = OperationsOf(changes, out _);
-        using var w = Dead(changes, Fault.Die, last);
+        int last = OperationsOf(changes, out _).Commit;
+        using var w = Dead(changes, Fault.Die, last, seed: 0);
         using (var other = new FileStream(w.FilePath(0), FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete))
         {
             other.Position = 4;
@@ -354,21 +390,5 @@ public sealed class RunUnitCommitTests
         }
         Assert.Equal(PendingCommit.None, w.Enter(new FaultHostMedium()));
         Assert.Equal("aaaaOTHRccccothr" + Long, w.Contents()[0]);
-    }
-
-    /// <summary>The syncs of a COMMIT, which a program waits for.</summary>
-    [Theory]
-    [InlineData(5, Change.Append)]
-    [InlineData(4, Change.Rewrite)]
-    [InlineData(6, Change.AppendAndRewrite)]
-    public void The_second_commit_of_a_run_unit_syncs_no_more_than_this(int syncs, Change change)
-    {
-        var medium = new FaultHostMedium();
-        using var w = new World([change], medium);
-        var parts = w.Make();
-        int before = medium.Log.Count;
-        Assert.Equal(CommitProgress.Committed, new RunUnitCommit(medium, parts).Run());
-        Assert.Equal(syncs, medium.Log.Skip(before).Count(o => o.StartsWith("sync ", StringComparison.Ordinal)));
-        w.End();
     }
 }

@@ -1,36 +1,26 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
-using System.Buffers.Binary;
-using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Host;
-using Unit = WiseOwl.Cobol.Runtime.IO.Sharing.TransactionLogFormat.Unit;
 
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
-/// <summary>The bytes of a log, wherever they are: in the file, or still in its owner's buffer.</summary>
+/// <summary>The bytes of changes, wherever they are: in the run unit's memory (<see cref="ChangeBuffer"/>), or in a log (<see cref="TransactionLog"/>).</summary>
 internal interface ITransactionLogBytes
 {
-    /// <summary>Fill <paramref name="into"/> from byte <paramref name="position"/> of the log on.</summary>
+    /// <summary>Fill <paramref name="into"/> from byte <paramref name="position"/> on.</summary>
     void Read(long position, Span<byte> into);
 }
 
-/// <summary>What begins a transaction in a log (<see cref="TransactionLogFormat.Unit.Header"/>).</summary>
-internal sealed record TransactionLogHeader(TransactionId Id, LoggedOrganization Organization, PhysicalFileIdentity? Identity, string Path);
-
-/// <summary>The file a transaction created (<see cref="TransactionLogFormat.Unit.Created"/>), or removes (<see cref="TransactionLogFormat.Unit.Removed"/>). The identity is null where the
-/// host does not tell it.</summary>
+/// <summary>The file a transaction created, or removes. The identity is null where the host does not tell it.</summary>
 internal sealed record LoggedFile(PhysicalFileIdentity? Identity);
 
-/// <summary>What the file held when a transaction replaced its content, and where the new content is (<see cref="TransactionLogFormat.Unit.Replaced"/>).</summary>
+/// <summary>What the file held when a transaction replaced its content, and where the new content is.</summary>
 /// <param name="Organization">The organization of the new content.</param>
 /// <param name="Before">What the file held.</param>
 /// <param name="NewContentName">The name, in the log's directory, of the paged store that a relative or indexed file will consist of; null for a plain file.</param>
 internal sealed record LoggedReplacement(LoggedOrganization Organization, ContentSignature Before, string? NewContentName);
 
-/// <summary>The transaction asked to commit (<see cref="TransactionLogFormat.Unit.Asked"/>): <paramref name="DecisionPath"/> is null when its log decides alone.</summary>
-internal sealed record LoggedRequest(string? DecisionPath);
-
-/// <summary>A place in the file that a transaction rewrote: <paramref name="Length"/> bytes at <paramref name="Offset"/>. The bytes the file holds there are in the log at
+/// <summary>A place in the file that a transaction rewrote: <paramref name="Length"/> bytes at <paramref name="Offset"/>. The bytes the file holds there are kept at
 /// <paramref name="At"/>, and the ones that replace them behind those. <paramref name="Ordinal"/> is the number of the record in the file, from 1, by which it is locked
 /// (<see cref="HostRegionLocks.RecordLockByte"/>).</summary>
 internal readonly record struct LoggedRewrite(long Offset, long Ordinal, long At, int Length)
@@ -40,16 +30,16 @@ internal readonly record struct LoggedRewrite(long Offset, long Ordinal, long At
     internal long AfterAt => At + Length;
 }
 
-/// <summary>Where the appended records go, or went (<see cref="TransactionLogFormat.Unit.Space"/>): the <paramref name="Length"/> bytes at <paramref name="Offset"/> are
+/// <summary>Where the appended records go, or went: the <paramref name="Length"/> bytes at <paramref name="Offset"/> are
 /// <paramref name="Lead"/> and then the records.</summary>
 /// <param name="Offset">The length the file had.</param>
 /// <param name="Length">The bytes of the lead and of all records.</param>
 /// <param name="Random">What marks the space as this transaction's (<see cref="LoggedSpace.RandomBytes"/>).</param>
 /// <param name="Lead">What ends the line the file ended in; empty when it ended in none.</param>
-/// <param name="IsDurable">A <see cref="TransactionLogFormat.Unit.SpaceDurable"/> follows it, and nothing
-/// says since that it was given back.</param>
-/// <param name="IsGivenBack">A <see cref="TransactionLogFormat.Unit.SpaceGivenBack"/> follows it, and nothing says since that it is durable (the cut can be refused, and then the space stays).</param>
-internal sealed record LoggedSpace(long Offset, long Length, byte[] Random, byte[] Lead, bool IsDurable = false, bool IsGivenBack = false)
+/// <param name="IsMade">A <see cref="TransactionLogFormat.Unit.SpaceMade"/> follows it, and nothing says since that it was given back.</param>
+/// <param name="IsGivenBack">A <see cref="TransactionLogFormat.Unit.SpaceGivenBack"/> follows it, and nothing says since that it is there (the cut can be refused, and then the space stays).</param>
+/// <param name="IsGone">A <see cref="TransactionLogFormat.Unit.SpaceIsGone"/> follows that: the medium has the cut.</param>
+internal sealed record LoggedSpace(long Offset, long Length, byte[] Random, byte[] Lead, bool IsMade = false, bool IsGivenBack = false, bool IsGone = false)
 {
     /// <summary>A WIRE VALUE: how many random bytes a space has.</summary>
     internal const int RandomBytes = 16;
@@ -57,16 +47,14 @@ internal sealed record LoggedSpace(long Offset, long Length, byte[] Random, byte
     internal long End => Offset + Length;
 }
 
-/// <summary>Records of others that stood at <paramref name="Offset"/> of the replaced content: <paramref name="Length"/> bytes, in the log at <paramref name="At"/>
-/// (<see cref="TransactionLogFormat.Unit.Others"/>).</summary>
+/// <summary>Records that others put into the file at <paramref name="Offset"/>: <paramref name="Length"/> bytes, in the log at <paramref name="At"/>.</summary>
 internal readonly record struct LoggedOthers(long Offset, long At, int Length);
 
 /// <summary>
-/// What a transaction has done to one file, as its section of the log says: the one meaning of the units (<see cref="TransactionLogFormat.Unit"/>), for the run unit that writes them and
-/// for whoever finishes a COMMIT that stopped, since both get it from <see cref="Take"/>. It keeps the places of the bytes and not the bytes: 16 bytes for an appended record, 24 for a
-/// rewritten one, so no transaction is too large.
+/// What a transaction has done to one file (§2023:9.1.18): the same for the run unit that is still at it, whose bytes are in memory, and for whoever reads the section of a COMMIT in a log. It keeps
+/// the places of the bytes and not the bytes: 16 bytes for an appended record, 32 for a rewritten one, so no transaction is too large.
 /// </summary>
-internal sealed class LoggedChanges(ITransactionLogBytes log)
+internal sealed class LoggedChanges(ITransactionLogBytes bytes)
 {
     /// <summary>The largest piece in which the appended records are handed on (<see cref="CopyAppended"/>).</summary>
     internal const int LargestPiece = 16 * 1024 * 1024;
@@ -75,8 +63,6 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
 
     private readonly List<AppendedRecord> _appended = [];
     private readonly RewriteTable _rewrites = new();
-
-    internal TransactionLogHeader? Header { get; private set; }
 
     /// <summary>The file was not there, and an OPEN of the transaction created it empty; null when it was there.</summary>
     internal LoggedFile? Created { get; private set; }
@@ -87,28 +73,11 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
     /// <summary>The file is removed; null while it is not.</summary>
     internal LoggedFile? Removed { get; private set; }
 
-    /// <summary>What ends the file's last line before the first appended record; null for a file without lines.</summary>
+    /// <summary>What ends the file's last record before the first appended one; null while there is none.</summary>
     internal LineEndRule? LineEnd { get; private set; }
 
-    /// <summary>The space for the appended records; null while no COMMIT has measured one.</summary>
-    internal LoggedSpace? Space { get; private set; }
-
-    private readonly List<LoggedOthers> _others = [];
-
-    /// <summary>Records of others that follow the appended ones, in the order found.</summary>
-    internal IReadOnlyList<LoggedOthers> Others => _others;
-
-    /// <summary>The transaction is over here, committed or rolled back.</summary>
-    internal bool IsFinished { get; private set; }
-
-    /// <summary>How many units the section has.</summary>
-    internal long Units { get; private set; }
-
-    /// <summary>The transaction asked to commit; null while it has not.</summary>
-    internal LoggedRequest? Asked { get; private set; }
-
-    /// <summary>The log has a whole unit that this version of the runtime does not know: another version wrote it. Nobody may take it for a transaction that was never committed.</summary>
-    internal bool IsUnknown { get; private set; }
+    /// <summary>How the records of a plain file lie in it; null for a file that is only removed, and for one that is not plain.</summary>
+    internal RecordForm? Form { get; private set; }
 
     /// <summary>How many records go behind the last one of the file.</summary>
     internal int AppendedCount => _appended.Count;
@@ -132,6 +101,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
         return (from, (int)(_appended[number].End - from));
     }
 
+    /// <summary>Where the bytes of appended record <paramref name="number"/> are kept.</summary>
+    internal long AppendedLogAt(int number) => _appended[number].At;
+
     /// <summary>The number of the appended record that holds byte <paramref name="offset"/> of the appended bytes.</summary>
     internal int AppendedRecordAt(long offset)
     {
@@ -146,12 +118,7 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
     }
 
     /// <summary>The bytes of appended record <paramref name="number"/>.</summary>
-    internal byte[] AppendedBytes(int number)
-    {
-        byte[] bytes = new byte[AppendedExtent(number).Length];
-        log.Read(_appended[number].At, bytes);
-        return bytes;
-    }
+    internal byte[] AppendedBytes(int number) => Bytes(_appended[number].At, AppendedExtent(number).Length);
 
     /// <summary>Fill <paramref name="into"/> with the appended bytes from <paramref name="offset"/> on; returns how many there were, 0 at their end.</summary>
     internal int ReadAppended(long offset, Span<byte> into)
@@ -161,7 +128,7 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
         {
             var (start, length) = AppendedExtent(number);
             int skipped = (int)(offset + read - start), wanted = Math.Min(length - skipped, into.Length - read);
-            log.Read(_appended[number].At + skipped, into.Slice(read, wanted));
+            bytes.Read(_appended[number].At + skipped, into.Slice(read, wanted));
             read += wanted;
         }
         return read;
@@ -185,9 +152,6 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
 
     internal delegate void SpanAction(ReadOnlySpan<byte> piece);
 
-    /// <summary>Fill <paramref name="into"/> from byte <paramref name="from"/> of <paramref name="others"/> on.</summary>
-    internal void ReadOthers(LoggedOthers others, int from, Span<byte> into) => log.Read(others.At + from, into);
-
     /// <summary>The bytes the file held at <paramref name="rewrite"/>.</summary>
     internal byte[] BytesBefore(LoggedRewrite rewrite) => Bytes(rewrite.BeforeAt, rewrite.Length);
 
@@ -196,134 +160,64 @@ internal sealed class LoggedChanges(ITransactionLogBytes log)
 
     private byte[] Bytes(long at, int length)
     {
-        byte[] bytes = new byte[length];
-        log.Read(at, bytes);
-        return bytes;
+        byte[] image = new byte[length];
+        bytes.Read(at, image);
+        return image;
     }
 
-    /// <summary>Put what the transaction rewrote over <paramref name="bytes"/>, which the file holds at <paramref name="offset"/>.</summary>
-    internal void Overlay(long offset, Span<byte> bytes)
+    /// <summary>Put what the transaction rewrote over <paramref name="image"/>, which the file holds at <paramref name="offset"/>.</summary>
+    internal void Overlay(long offset, Span<byte> image)
     {
-        foreach (var rewrite in _rewrites.Overlapping(offset, offset + bytes.Length))
+        foreach (var rewrite in _rewrites.Overlapping(offset, offset + image.Length))
         {
-            long from = Math.Max(rewrite.Offset, offset), to = Math.Min(rewrite.End, offset + bytes.Length);
-            log.Read(rewrite.AfterAt + (from - rewrite.Offset), bytes[(int)(from - offset)..(int)(to - offset)]);
+            long from = Math.Max(rewrite.Offset, offset), to = Math.Min(rewrite.End, offset + image.Length);
+            bytes.Read(rewrite.AfterAt + (from - rewrite.Offset), image[(int)(from - offset)..(int)(to - offset)]);
         }
     }
 
     /// <summary>The rewritten places that have a byte in [<paramref name="from"/>, <paramref name="to"/>), by offset.</summary>
     internal List<LoggedRewrite> RewritesIn(long from, long to) => _rewrites.Overlapping(from, to);
 
-    // ── What each unit does ───────────────────────────────────────────────────────────────────────────────────────
+    // ── What each statement does ──────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Take the next unit of the section, whose <paramref name="payload"/> is in the log at <paramref name="at"/>. One that this version does not know, or whose payload says nothing
-    /// it could mean, makes the section <see cref="IsUnknown"/>, and nothing behind it is taken.</summary>
-    internal void Take(Unit kind, ReadOnlySpan<byte> payload, long at)
+    /// <summary>The file was not there: an OPEN of the transaction created it, empty.</summary>
+    internal void NoteCreated(LoggedFile created) => Created = created;
+
+    /// <summary>The content is replaced: every change of it before is void, and so is a removal.</summary>
+    internal void NoteReplaced(LoggedReplacement replacement)
     {
-        if (IsUnknown) return;
-        IsUnknown = !IsTaken(kind, payload, at);
-        Units++;
+        VoidTheContent();
+        (Replaced, Removed) = (replacement, null);
     }
 
-    private bool IsTaken(Unit kind, ReadOnlySpan<byte> payload, long at)
+    /// <summary>The same, as a section of a log says it, which has only the changes made since.</summary>
+    internal void NoteReplacedHere(LoggedReplacement replacement) => Replaced = replacement;
+
+    /// <summary>The file is removed: every change of its content before is void.</summary>
+    internal void NoteRemoved(LoggedFile removed)
     {
-        if (Header is null != (kind is Unit.Header)) return false;
-        switch (kind)
-        {
-            case Unit.Header:
-                return (Header = DecodeHeader(payload)) is not null;
-            case Unit.Created when payload.Length == TransactionLogFormat.IdentityBytes:
-                Created = new(TransactionLogFormat.ReadIdentity(payload));
-                return true;
-            case Unit.Removed when payload.Length == TransactionLogFormat.IdentityBytes:
-                VoidTheContent();
-                (Replaced, Removed) = (null, new(TransactionLogFormat.ReadIdentity(payload)));
-                return true;
-            case Unit.Replaced when payload.Length >= 1 + ContentSignature.Bytes && payload[0] <= (byte)LoggedOrganization.Keyed:
-                var name = payload[(1 + ContentSignature.Bytes)..];
-                VoidTheContent();
-                (Replaced, Removed) = (new((LoggedOrganization)payload[0], ContentSignature.ReadFrom(payload[1..]), name.IsEmpty ? null : Encoding.UTF8.GetString(name)), null);
-                return true;
-            case Unit.LineEnd when LineEndRule.FromPayload(payload) is { } rule:
-                LineEnd = rule;
-                return true;
-            case Unit.Append:
-                _appended.Add(new(at, AppendedLength + payload.Length));
-                return true;
-            case Unit.AppendAgain when payload.Length >= 8 && BinaryPrimitives.ReadInt64LittleEndian(payload) is >= 0 and var number && number < AppendedCount
-                && AppendedExtent((int)number).Length == payload.Length - 8:
-                _appended[(int)number] = _appended[(int)number] with { At = at + 8 };
-                return true;
-            case Unit.Rewrite when payload.Length >= RewriteHeadBytes && BinaryPrimitives.ReadInt32LittleEndian(payload[16..]) is > 0 and var length
-                && payload.Length - RewriteHeadBytes == 2L * length && BinaryPrimitives.ReadInt64LittleEndian(payload) is >= 0 and var offset:
-                _rewrites.Put(new(offset, BinaryPrimitives.ReadInt64LittleEndian(payload[8..]), at + RewriteHeadBytes, length));
-                return true;
-            case Unit.Asked when payload.Length >= 8 && BinaryPrimitives.ReadInt64LittleEndian(payload) == Units:
-                Asked = new(payload.Length == 8 ? null : Encoding.UTF8.GetString(payload[8..]));
-                return true;
-            case Unit.Space when payload.Length >= SpaceHeadBytes:
-                Space = new(BinaryPrimitives.ReadInt64LittleEndian(payload), BinaryPrimitives.ReadInt64LittleEndian(payload[8..]),
-                    payload.Slice(16, LoggedSpace.RandomBytes).ToArray(), payload[SpaceHeadBytes..].ToArray());
-                return true;
-            case Unit.SpaceDurable when payload.IsEmpty && Space is not null:
-                Space = Space with { IsDurable = true, IsGivenBack = false };
-                return true;
-            case Unit.SpaceGivenBack when payload.IsEmpty && Space is not null:
-                Space = Space with { IsDurable = false, IsGivenBack = true };
-                return true;
-            case Unit.Others when payload.Length >= 8:
-                _others.Add(new(BinaryPrimitives.ReadInt64LittleEndian(payload), at + 8, payload.Length - 8));
-                return true;
-            case Unit.Finished when payload.IsEmpty:
-                IsFinished = true;
-                return true;
-            default:
-                return false;
-        }
+        VoidTheContent();
+        (Replaced, Removed) = (null, removed);
     }
 
-    /// <summary>WIRE VALUES: the bytes before the records of a <see cref="Unit.Rewrite"/>, and before the lead of a <see cref="Unit.Space"/>.</summary>
-    internal const int RewriteHeadBytes = 8 + 8 + 4, SpaceHeadBytes = 8 + 8 + LoggedSpace.RandomBytes;
+    internal void NoteForm(RecordForm form) => Form = form;
 
-    /// <summary>The last unit was the request to commit, and it is taken back (<see cref="TransactionLog.Withdraw"/>).</summary>
-    internal void WithdrawTheRequest()
-    {
-        Asked = null;
-        Units--;
-    }
+    internal void NoteLineEnd(LineEndRule rule) => LineEnd = rule;
+
+    /// <summary>One more record behind the last one, of <paramref name="length"/> bytes, which are at <paramref name="at"/>.</summary>
+    internal void AddAppended(long at, int length) => _appended.Add(new(at, AppendedLength + length));
+
+    /// <summary>Appended record <paramref name="number"/> has other bytes, as many, which are at <paramref name="at"/>.</summary>
+    internal void MoveAppended(int number, long at) => _appended[number] = _appended[number] with { At = at };
+
+    /// <summary>A place in the file is rewritten: in place of every earlier rewrite that it overlaps.</summary>
+    internal void AddRewrite(LoggedRewrite rewrite) => _rewrites.Put(rewrite);
 
     private void VoidTheContent()
     {
         _appended.Clear();
         _rewrites.Clear();
         LineEnd = null;
-    }
-
-    private static readonly int HeaderHeadBytes = TransactionLogFormat.Magic.Length + sizeof(ushort) + TransactionId.Bytes + 1 + TransactionLogFormat.IdentityBytes;
-
-    /// <summary>The payload of <paramref name="header"/>.</summary>
-    internal static byte[] Encode(TransactionLogHeader header)
-    {
-        byte[] payload = new byte[HeaderHeadBytes + Encoding.UTF8.GetByteCount(header.Path)];
-        var rest = payload.AsSpan();
-        TransactionLogFormat.Magic.CopyTo(rest);
-        rest = rest[TransactionLogFormat.Magic.Length..];
-        BinaryPrimitives.WriteUInt16LittleEndian(rest, TransactionLogFormat.Version);
-        rest = rest[sizeof(ushort)..];
-        header.Id.WriteTo(rest);
-        rest[TransactionId.Bytes] = (byte)header.Organization;
-        TransactionLogFormat.WriteIdentity(rest[(TransactionId.Bytes + 1)..], header.Identity);
-        Encoding.UTF8.GetBytes(header.Path, payload.AsSpan(HeaderHeadBytes));
-        return payload;
-    }
-
-    private static TransactionLogHeader? DecodeHeader(ReadOnlySpan<byte> payload)
-    {
-        var magic = TransactionLogFormat.Magic;
-        if (payload.Length < HeaderHeadBytes || !payload.StartsWith(magic) || BinaryPrimitives.ReadUInt16LittleEndian(payload[magic.Length..]) != TransactionLogFormat.Version) return null;
-        var rest = payload[(magic.Length + sizeof(ushort))..];
-        return new(TransactionId.ReadFrom(rest), (LoggedOrganization)rest[TransactionId.Bytes], TransactionLogFormat.ReadIdentity(rest[(TransactionId.Bytes + 1)..]),
-            Encoding.UTF8.GetString(payload[HeaderHeadBytes..]));
     }
 
     /// <summary>The rewritten places of a file, kept by the block of the file in which they begin, so that neither a new one nor a question about a place looks at more than a few blocks,

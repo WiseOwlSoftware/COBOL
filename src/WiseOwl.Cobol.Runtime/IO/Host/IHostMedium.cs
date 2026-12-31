@@ -34,11 +34,11 @@ internal interface IHostMedium
     /// <summary><see cref="HostFile.OpenTransient"/>: a journal's record or before file.</summary>
     FileStream OpenTransient(string path, FileMode mode, FileAccess access);
 
-    /// <summary><see cref="SidecarLockFiles.CreateTransactionLog"/>: the log of the run unit's own transaction on a file, held exclusively until it is closed.</summary>
-    FileStream CreateTransactionLog(string directory, string name);
+    /// <summary><see cref="SidecarLockFiles.CreateHeldFile"/>: the log of the run unit's own transaction on a file, held exclusively until it is closed.</summary>
+    FileStream CreateHeldFile(string directory, string name);
 
-    /// <summary><see cref="HostFile.TakeTransactionLog"/>: the log of a transaction whose owner is dead, held exclusively from then on.</summary>
-    HostFile.LockFileState TakeTransactionLog(string path, out FileStream? log);
+    /// <summary><see cref="HostFile.TakeHeldFile"/>: the log of a transaction whose owner is dead, held exclusively from then on.</summary>
+    HostFile.LockFileState TakeHeldFile(string path, out FileStream? log);
 
     /// <summary><see cref="HostFile.OpenRerunDevice"/>: the device of a RERUN clause's integer-1 RECORDS form, opened to append one
     /// rerun point.</summary>
@@ -50,8 +50,11 @@ internal interface IHostMedium
     /// <summary>Whether operations on different files may be made on several threads at once.</summary>
     bool AllowsSeveralThreads { get; }
 
-    /// <summary>Give the file at <paramref name="path"/>, which this process may hold, the name <paramref name="kept"/> in the same directory, durably.</summary>
-    void Rename(string path, string kept);
+    /// <summary>This start of the machine (<see cref="HostBoot.Id"/>); null where it cannot be told from another.</summary>
+    Guid? BootId { get; }
+
+    /// <summary>Whether what is in <paramref name="directory"/> can be lost while this machine runs (<see cref="HostBoot.IsKeptByAnotherMachine"/>).</summary>
+    bool IsKeptByAnotherMachine(string directory);
 
     /// <summary>Remove the physical file <paramref name="hostPath"/> (a DELETE FILE, a rollback of a creation). Throws what
     /// <see cref="File.Delete"/> throws: a removal the host refuses is the statement's to report.</summary>

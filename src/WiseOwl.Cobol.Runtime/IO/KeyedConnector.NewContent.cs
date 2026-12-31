@@ -65,12 +65,15 @@ internal abstract partial class KeyedConnector
             begun.HasMadeTheFile = true;
         }
         FileChanges changes;
-        try { begun.Changes = changes = RunUnitChanges.Begin(HostPath, LoggedOrganization.Keyed, identity); }
-        catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // no log can be made beside the file: '30' (§2023:9.1.13.6 GR1)
+        try
+        {
+            begun.Changes = changes = RunUnitChanges.Begin(HostPath, identity);
+            changes.HoldTheNote(RunUnitChanges.Id);   // a run unit that is killed leaves the new store, and whoever comes next removes it by this
+        }
+        catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // nothing can be made beside the file: '30' (§2023:9.1.13.6 GR1)
         var file = changes.HoldAlone(Medium, FileMode.Open, FileAccess.ReadWrite);
         changes.Log.Replaced(new(LoggedOrganization.Keyed, ContentSignature.Of(file), TransactionLogFormat.NewContentName(RunUnitChanges.Id)));
         if (File.Exists(changes.NewContentPath)) Medium.DeleteFile(changes.NewContentPath!);   // of an earlier OPEN of the transaction, which could not remove it
-        changes.Log.Send();   // a run unit that is killed leaves the new store, and whoever comes next removes it by this
         return null;
     }
 
@@ -105,11 +108,13 @@ internal abstract partial class KeyedConnector
         }
         else
         {
-            changes.Log.Finish();
-            RunUnitChanges.End(changes, isInUse: false);
+            changes.LetGo();
         }
         if (newContent is not null) FileChanges.RemoveNewContent(Medium, newContent);
         if (begun.HasMadeTheFile) CreatedFile.Remove(Medium, HostPath, created?.Identity);
+        if (begun.Removed is not null) return;
+        changes.RemoveTheNote();
+        RunUnitChanges.End(changes);
     }
 
     // ── The COMMIT ────────────────────────────────────────────────────────────────────────────────────────────────

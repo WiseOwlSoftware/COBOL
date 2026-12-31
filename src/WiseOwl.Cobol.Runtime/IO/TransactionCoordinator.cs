@@ -47,16 +47,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private readonly HashSet<(object Store, ulong Id)> _rollbackOwed = [];
 
     /// <summary>The run unit's changes to its files, which the files get at the COMMIT.</summary>
-    internal RunUnitChanges Changes => _changes ??= new RunUnitChanges(Medium, registry.Stores.NextOrder) { CannotBeUsed = CannotBeUsed };
+    internal RunUnitChanges Changes => _changes ??= new RunUnitChanges(Medium, registry.Stores.NextOrder) { CannotBeUsed = CannotBeUsed, IsInUse = IsInUse };
 
     private RunUnitChanges? _changes;
 
     /// <summary>The COMMIT that did not end: the medium has not said whether it is decided, or it is decided and not yet in every file (<see cref="RunUnitCommit.Progress"/>). Every statement on
     /// one of its files tries again first (<see cref="CannotBeUsed"/>), and so does every COMMIT and ROLLBACK.</summary>
     private RunUnitCommit? _unfinished;
-
-    /// <summary>The decide files of refused COMMITs, which the logs and stores of the transaction may still name.</summary>
-    private readonly List<string> _undecided = [];
 
     /// <summary>The run unit's host medium: every transaction journal writes through it (<see cref="FileRegistry.Medium"/>).</summary>
     private IHostMedium Medium => registry.Medium;
@@ -96,7 +93,6 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     {
         _unfinished?.Abandon();
         _unfinished = null;
-        _undecided.Clear();
         Changes.Leave();
     }
 
@@ -235,9 +231,10 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     }
 
     /// <summary>Whether <paramref name="hostPath"/> (a connector's, possibly relative or empty) names the physical file at the absolute
-    /// <paramref name="physical"/> (<see cref="HostFile.PhysicalFileComparer"/>).</summary>
-    private static bool OnPhysicalFile(string hostPath, string physical) =>
-        hostPath.Length > 0 && HostFile.PhysicalFileComparer.Equals(Path.GetFullPath(hostPath), physical);
+    /// <paramref name="physical"/> (<see cref="HostFile.PhysicalFileComparer"/>), or is another name of it by which the transaction changes it.</summary>
+    private bool OnPhysicalFile(string hostPath, string physical) =>
+        hostPath.Length > 0 && Path.GetFullPath(hostPath) is var full
+        && (HostFile.PhysicalFileComparer.Equals(full, physical) || (Changes.OfFull(full) is { } changes && HostFile.PhysicalFileComparer.Equals(changes.HostPath, physical)));
 
     /// <summary>The keyed connectors under commit control that are open on the new content of the physical file at <paramref name="path"/>.</summary>
     private IEnumerable<KeyedConnector> OnNewContentOf(string path) =>
@@ -327,7 +324,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private List<ChangedFile> ChangedFiles()
     {
         var files = new List<ChangedFile>();
-        foreach (var changes in Changes.InOrder)
+        foreach (var changes in Changes.InOrder.ToArray())
         {
             if (IsUnfinished(changes.HostPath)) continue;
             string path = changes.HostPath;
@@ -370,7 +367,6 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private void Conclude(RunUnitCommit commit)
     {
         _unfinished = commit.Progress is CommitProgress.Unknown or CommitProgress.Owed ? commit : null;
-        if (commit.UndecidedPath is { } undecided && !_undecided.Contains(undecided)) _undecided.Add(undecided);
         if (commit.Progress is CommitProgress.Refused or CommitProgress.Unknown) return;
         foreach (var part in commit.Parts)
         {
@@ -379,22 +375,17 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             {
                 if (changes.NewContentPath is not null) GoOnInTheFile(changes);
                 foreach (var s in CoveredOn(part.HostPath)) s.AfterCommit();
-                Changes.End(changes, isInUse: IsOpen(part.HostPath));
+                Changes.End(changes);
             }
             foreach (var (name, c) in registry.Connectors)
                 if (c.CommitControlled && OnPhysicalFile(c.HostPath, part.HostPath)) c.NoteCommitted(registry.IsClosedWithLock(name));
         }
-        if (_unfinished is null) ForgetTheUndecided();
     }
 
-    private bool IsOpen(string path) => registry.Connectors.Values.Any(c => c is SequentialConnector { CommitControlled: true, Modes.IsOpen: true } && OnPhysicalFile(c.HostPath, path));
-
-    /// <summary>The transaction whose COMMITs were refused is over, and nothing names their decide files any more.</summary>
-    private void ForgetTheUndecided()
-    {
-        foreach (string path in _undecided) RunUnitCommit.ForgetTheDecision(Medium, path);
-        _undecided.Clear();
-    }
+    /// <summary>Whether the run unit has the physical file at <paramref name="path"/> open under commit control, or holds what a CLOSE under it kept (<see cref="RunUnitChanges.IsInUse"/>).</summary>
+    private bool IsInUse(string path) =>
+        registry.Connectors.Values.Any(c => c.CommitControlled && (c.Modes.IsOpen || c.KeepsTheFile) && OnPhysicalFile(c.HostPath, path))
+        || _retiredSequential.Exists(s => OnPhysicalFile(s.HostPath, path)) || _retired.Exists(r => OnPhysicalFile(r.Kept.HostPath, path));
 
     // ── COMMIT ────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -453,7 +444,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// Returns the name of the first that is refused or has its changes not yet, or null.</summary>
     private string? CommitTogether(IReadOnlyList<ChangedFile> files, out bool isDecided)
     {
-        var commit = new RunUnitCommit(Medium, [.. files.Select(f => f.Part)]);
+        var commit = new RunUnitCommit(Medium, Changes.Logs, Changes.Id, [.. files.Select(f => f.Part)]);
         var progress = commit.Run();
         string? failed = commit.Failed is { } first ? files.First(f => ReferenceEquals(f.Part, first)).Name : null;
         foreach (var file in files)
@@ -519,7 +510,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             CloseOpenedSince(changes.HostPath);   // what the CLOSE writes, a print file's last line end, goes with the changes
             if (changes.Changes.Created is not null || changes.NewContentPath is not null) ReleaseKeptOn(changes.HostPath);
         }
-        RunUnitCommit.RollBack([.. files.Select(f => f.Part)], isPrepared: _undecided.Count > 0);
+        RunUnitCommit.RollBack([.. files.Select(f => f.Part)]);
         foreach (var file in files)
         {
             if (!file.Part.IsFinished)
@@ -532,14 +523,10 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
             }
             _rollbackOwed.Remove(file.Identity);
             if (file.Logged is not { } changes) continue;
-            Changes.End(changes, isInUse: IsOpen(changes.HostPath));
+            Changes.End(changes);
             foreach (var s in CoveredOn(changes.HostPath)) s.AfterRollback();
         }
-        if (files.TrueForAll(f => f.Part.IsFinished))
-        {
-            ForgetTheUndecided();
-            Changes.NextTransaction();
-        }
+        if (files.TrueForAll(f => f.Part.IsFinished)) Changes.NextTransaction();
         return unrestored;
     }
 
@@ -599,6 +586,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     {
         List<Exception>? failures = null;
         ReleaseAllKept(ref failures);
+        Changes.LeaveTheClosed();
         Throw(failures);
     }
 

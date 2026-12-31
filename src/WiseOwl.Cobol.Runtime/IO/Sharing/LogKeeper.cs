@@ -1,0 +1,268 @@
+// Copyright (c) 2026 Brent Rector.
+// Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO.Host;
+
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
+
+/// <summary>
+/// What is done with the log of one physical file by whoever holds the lock of its directory: carry out its last COMMIT (<see cref="Finish"/>), carry out what somebody left who died, or what a
+/// power failure took (<see cref="CatchUp"/>), bring everything to the medium so that the log may forget it (<see cref="Checkpoint"/>), and remove it (<see cref="LetGo"/>). Every COMMIT holds that
+/// lock from its section to the end of the section's work, so a section whose work is not done has no owner who is still at it.
+/// </summary>
+internal sealed class LogKeeper : IDisposable
+{
+    /// <summary>More bytes of others than this between two COMMITs are not copied into the log: they are brought to the medium instead.</summary>
+    internal const int LongestBefore = 1024 * 1024;
+
+    private readonly IHostMedium _medium;
+    private readonly LogLocks _locks;
+    private readonly string _hostPath, _directory;
+    private readonly FileStream? _borrowed;
+    private PlainFile? _file;
+
+    /// <param name="medium">The run unit's host medium.</param>
+    /// <param name="hostPath">The physical file's absolute path.</param>
+    /// <param name="locks">The locks that the caller holds, that of the file's directory among them.</param>
+    /// <param name="log">The log, which stays the caller's.</param>
+    /// <param name="borrowed">A handle of the run unit on the file that reads and writes, which stays its connector's; null: one is opened when it is needed.</param>
+    internal LogKeeper(IHostMedium medium, string hostPath, LogLocks locks, TransactionLog log, FileStream? borrowed = null)
+    {
+        (_medium, _hostPath, _locks, Log, _borrowed) = (medium, hostPath, locks, log, borrowed);
+        _directory = Path.GetDirectoryName(hostPath)!;
+    }
+
+    internal TransactionLog Log { get; }
+
+    /// <summary>The physical file, which is a plain one.</summary>
+    internal PlainFile File => _file ??= _borrowed is { } own ? new(_hostPath, own, isBorrowed: true) : new(_hostPath, _medium.OpenAuxiliary(_hostPath, FileMode.Open, FileAccess.ReadWrite), isBorrowed: false);
+
+    /// <summary>The changes of a COMMIT are not in the file, because another program has changed what they were made to.</summary>
+    internal bool HasLeftAlone { get; private set; }
+
+    /// <summary>Whether a COMMIT since the last checkpoint has changed records of the file, so that a sync of the file is owed.</summary>
+    private bool HasRecords => Log.Sections.Exists(s => s.Changes.Form is not null);
+
+    /// <summary>Whether the log is of the file that the caller means: the one he has open, or the one at the path.</summary>
+    private bool IsOfTheFile => Log.Identity is not { } meant || (_borrowed is { } own ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(_hostPath)) == meant;
+
+    /// <summary>Whether what the COMMIT wrote is still there for every program: the machine has not been started since. A machine that shares the volume with others does not know when another one was, so
+    /// there a living user of the log answers.</summary>
+    private bool IsOfThisStart(LogSection section) =>
+        section.Boot is { } boot && (boot == _medium.BootId || (_medium.IsKeptByAnotherMachine(_directory) && Log.HasOtherUsers));
+
+    /// <summary>Whether a COMMIT must be brought to the medium before it ends: nobody could tell later whether the machine has failed since.</summary>
+    internal static bool MustCheckpointAtOnce(IHostMedium medium, string hostPath) => medium.BootId is null || medium.IsKeptByAnotherMachine(Path.GetDirectoryName(hostPath)!);
+
+    // ── Carrying out ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Carry out what is not done in the log, before anything is added to it and before the file is used: after a kill the last COMMIT, after a power failure every one since the last checkpoint.
+    /// What is found was perhaps never synced, so it is, before it is acted on.</summary>
+    internal PendingCommit CatchUp()
+    {
+        Log.Refresh();
+        if (Log.IsUnknown) return PendingCommit.CannotBeFinished;
+        Log.CutTheTornEnd();
+        if (Log.Last is not { } last) return PendingCommit.None;
+        if (last.IsApplied && IsOfThisStart(last))
+        {
+            if (last.IsRedo) Checkpoint();
+            return PendingCommit.None;
+        }
+        Log.Sync();
+        if (last is { First: { } first, IsCommitted: false, IsNotCommitted: false })
+            switch (CommitAnswers.Ask(_medium, first, last.Id))
+            {
+                case Store.CommitDecision.Unknown: return PendingCommit.CannotBeFinished;
+                case Store.CommitDecision.Committed: Log.Append(TransactionLogFormat.Unit.Committed); break;
+                default: Log.Append(TransactionLogFormat.Unit.NotCommitted); break;
+            }
+        if (!IsOfTheFile) return ForgetTheFile(last);
+        if (IsOfThisStart(last))
+        {
+            if (last.IsNotCommitted) Log.Append(TransactionLogFormat.Unit.Applied);
+            else if (Finish(isFirst: false) is ApplyResult.Busy) return PendingCommit.Held;
+            if (last.IsRedo) Checkpoint();
+            return PendingCommit.None;
+        }
+        if (last.IsNotCommitted)
+        {
+            if (Log.Sections.Count == 1)
+            {
+                Log.NoteCheckpoint(Log.Base);
+                return PendingCommit.None;
+            }
+            Log.Append(TransactionLogFormat.Unit.Applied);
+        }
+        if (IsDoneByLooking(last) ? Finish(isFirst: false) is ApplyResult.Busy : HasRecords && new PowerFailureRedo(_medium, _hostPath, Log, File).Run() is ApplyResult.Busy) return PendingCommit.Held;
+        Checkpoint();
+        return PendingCommit.None;
+    }
+
+    /// <summary>Whether the COMMIT removed the file or replaced its content and did not come to an end: what is to be done is seen in the file itself.</summary>
+    private static bool IsDoneByLooking(LogSection section) => !section.IsNotCommitted && section.Changes is var changes
+        && (changes.Removed is not null || (changes.Replaced is { } replaced && (replaced.NewContentName is not null || !section.IsCutDurable || section is { Space: null, HasRecords: true })));
+
+    /// <summary>The file that the log is of is not at the path any more. A removal that the COMMIT owed is done. Anything else goes into the file by another name that it has (a hard link), where one is
+    /// found; where none is, it was done to a file that is gone, and the user is told where it is kept.</summary>
+    private PendingCommit ForgetTheFile(LogSection last)
+    {
+        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && HostFile.AnotherNameOf(_hostPath, Log.Identity!.Value) is { } name)
+        {
+            using var there = new LogKeeper(_medium, name, _locks, Log);
+            var found = there.CatchUp();
+            if (found is PendingCommit.None && Log.Sections.Count > 0) there.Checkpoint();   // the next one who comes to this path does not have the file
+            return found;
+        }
+        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.Exists(s => !s.IsNotCommitted && !s.Changes.IsEmpty)) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+        Checkpoint();
+        return PendingCommit.None;
+    }
+
+    /// <summary>Carry out the last COMMIT of the log. Throws what the host refuses. <paramref name="isFirst"/>: its owner does it, for the first time (<see cref="PlainFileCommit.Apply"/>).</summary>
+    internal ApplyResult Finish(bool isFirst)
+    {
+        var section = Log.Last!;
+        var changes = section.Changes;
+        var result = ApplyResult.Done;
+        if (changes.Removed is { } removed) RemoveTheFile(removed.Identity);
+        else if (changes.Replaced?.NewContentName is { } content) result = BringTheNewContent(Path.Combine(Path.GetDirectoryName(Log.Path)!, content));
+        else if (changes.Form is not null)
+            using (File.HoldTheEnd())
+                result = new PlainFileCommit(Log, File, machineHasFailed: !IsOfThisStart(section)).Apply(isFirst);
+        if (result is ApplyResult.Busy) return result;
+        if (result is ApplyResult.LeftAlone)
+        {
+            HasLeftAlone = true;
+            if (_borrowed is null) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+        }
+        Log.Append(TransactionLogFormat.Unit.Applied);
+        if (changes.Replaced?.NewContentName is not null) Log.Sync();   // the new content is removed after this, and without it nobody could tell that the file has it
+        return result;
+    }
+
+    private void RemoveTheFile(PhysicalFileIdentity? identity)
+    {
+        if (HostFile.IdentityAt(_hostPath) is { } there && (identity is null || there == identity)) _medium.DeleteFile(_hostPath);
+    }
+
+    private ApplyResult BringTheNewContent(string content)
+    {
+        if (!System.IO.File.Exists(content)) return ApplyResult.LeftAlone;   // it is removed after the log says that the COMMIT is over
+        using var opened = _borrowed is null ? _medium.OpenConnectorStream(_hostPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None, FileOptions.None) : null;
+        NewContentCommit.Apply(_medium, content, _borrowed ?? opened!);
+        return ApplyResult.Done;
+    }
+
+    // ── Forgetting ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Bring everything that the log's COMMITs did to the medium, and note that: nothing of it is ever done again. False when the log must stay all the same, because another file of one of them
+    /// still needs its answer. <paramref name="hasTheFileChanged"/>: somebody has cut the file or written it anew since, so its length counts, and not what the log says of it.</summary>
+    internal bool Checkpoint(bool hasTheFileChanged = false)
+    {
+        var unsettled = Unsettled();
+        bool isRemoved = Log.Last is { Changes.Removed: not null, IsNotCommitted: false };
+        if (isRemoved) _medium.SyncDirectory(_directory);
+        if (isRemoved || !IsOfTheFile) NoteTheCheckpoint(0, unsettled);
+        else if (HasRecords || hasTheFileChanged)
+            using (File.HoldTheEnd())
+            {
+                File.Sync(Log);
+                NoteTheCheckpoint(File.Length, unsettled);
+            }
+        else if (unsettled.Count == 0 || Log.Last is not { IsRedo: true, IsApplied: true }) NoteTheCheckpoint(KnownEnd(), unsettled);
+        return unsettled.Count == 0;
+    }
+
+    /// <summary>With <paramref name="unsettled"/> files the note is a section without changes that stands for everything before it: it names them, and the log keeps its answers.</summary>
+    private void NoteTheCheckpoint(long length, List<CommitParticipant> unsettled)
+    {
+        if (unsettled.Count == 0)
+        {
+            Log.NoteCheckpoint(length);
+            return;
+        }
+        using var none = new ChangeBuffer(_medium, _hostPath);
+        Log.AppendSection(LogSection.RedoId, _medium.BootId, none.Changes, (0, []), new(length, 0, new byte[LoggedSpace.RandomBytes], []), first: null, unsettled);
+        Log.Append(TransactionLogFormat.Unit.Applied);
+    }
+
+    /// <summary>The log says of several files that their COMMIT was decided, and forgets it only when each of them has its own copy of the answer on the medium. Those that have not, because they cannot
+    /// be reached now.</summary>
+    private List<CommitParticipant> Unsettled() =>
+        [.. Log.Sections.SelectMany(s => s.Others.Where(o => !(o.IsStore && s.AreItsStoresSettled))).Distinct().Where(o => !CommitAnswers.Settle(_medium, _locks, o, Log))];
+
+    /// <summary>The log has become long: everything goes to the medium, and the log begins again. The notes that it answers go for good before the answer does.</summary>
+    internal void BeginAnew()
+    {
+        if (!Checkpoint()) return;
+        if (Log.HasHadCreations) TransactionNote.RemoveTheAnswered(_medium, _hostPath, Log.HasDecided);
+        Log.Empty();
+    }
+
+    /// <summary>Nobody has the file open for its next COMMIT: bring everything to the medium and remove the log.</summary>
+    internal void LetGo()
+    {
+        if (Log.Sections.Count > 0 && !Checkpoint()) return;
+        if (Log.HasHadSections) Log.Sync();   // a log that came back without its last checkpoint would do old COMMITs again over later changes
+        Log.Remove();
+    }
+
+    // ── Its next section ──────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Whether somebody has cut the file or written it anew since the last COMMIT: what the log holds must not be done again. The end of the file is held.</summary>
+    internal bool IsFileOlderThanTheLog()
+    {
+        if (File.Length < KnownEnd()) return true;
+        if (Log.Sections.FindLast(s => s is { Space.Length: > 0, IsNotCommitted: false }) is not { } last) return false;
+        Span<byte> there = stackalloc byte[1];
+        return File.ReadAt(last.Space!.End - 1, there) == 0 || there[0] != PlainFileCommit.LastByteOf(Log, last);
+    }
+
+    /// <summary>The end of what the medium or the log holds of the file: what stands behind it, others have appended since.</summary>
+    internal long KnownEnd()
+    {
+        long end = Log.Base;
+        foreach (var section in Log.Sections)
+            if (!section.IsNotCommitted) end = section.Space?.End ?? (section.Before is { } before ? before.Offset + before.Length : end);
+        return end;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _file?.Dispose();
+        _file = null;
+    }
+}
+
+/// <summary>The locks of the directories beside physical files that one step holds: a COMMIT those of all its files, taken in the order of their paths, and a log that answers for several files those of the
+/// others.</summary>
+internal sealed class LogLocks(IHostMedium medium) : IDisposable
+{
+    private readonly Dictionary<string, LogLock> _held = new(HostFile.PhysicalFileComparer);
+
+    /// <summary>Hold the lock of <paramref name="directory"/>. False when there is no such directory and <paramref name="makes"/> is false.</summary>
+    internal bool Take(string directory, bool makes)
+    {
+        if (_held.ContainsKey(directory)) return true;
+        if (LogLock.Hold(medium, directory, makes) is not { } held) return false;
+        _held[directory] = held;
+        return true;
+    }
+
+    /// <summary>Whether the lock of <paramref name="directory"/> is held here.</summary>
+    internal bool Has(string directory) => _held.ContainsKey(directory);
+
+    /// <summary>Give back the lock of <paramref name="directory"/>, and remove what is left there when nothing else is.</summary>
+    internal void ReleaseAndTidy(string directory)
+    {
+        if (_held.Remove(directory, out var held)) held.ReleaseAndTidy();
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        foreach (var held in _held.Values) held.Dispose();
+        _held.Clear();
+    }
+}

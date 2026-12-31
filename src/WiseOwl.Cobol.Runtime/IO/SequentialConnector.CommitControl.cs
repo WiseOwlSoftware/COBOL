@@ -138,7 +138,12 @@ internal sealed partial class SequentialConnector
 
     /// <summary>The view of a handle of this connector. The handle a covered connector keeps outlives it.</summary>
     private FileViewStream ViewOf(FileStream file, bool ownsFile = false) =>
-        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, SharingFacilityInEffect && HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled);
+        new(file, HostPath, CommitControlled ? RunUnitChanges : null, Medium, SharingFacilityInEffect && HostFile.AdmitsAnotherWriter(HostShare), ownsFile || !CommitControlled) { Form = FormInTheFile };
+
+    /// <summary>How the records lie in the file, for whoever finishes a COMMIT of this run unit without knowing its file description.</summary>
+    private RecordForm FormInTheFile =>
+        _lineSequential || IsRecordSequentialPrintFile || (!Area.IsVarying && FixedRecordLength == 0) ? new(RecordFormKind.Lines, 0)
+        : Area.IsVarying ? new(RecordFormKind.Framed, 0) : new(RecordFormKind.Fixed, FixedRecordLength);
 
     /// <summary>The covered writer's view over the kept handle. <paramref name="mode"/> is the presence probe's: <see cref="FileMode.CreateNew"/> is a creation decided on an absent probe and
     /// refuses a file made since; <see cref="FileMode.Append"/> is the EXTEND of a file found present, whose handle refuses a file removed since (the OPEN is made again,

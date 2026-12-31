@@ -22,9 +22,9 @@ internal sealed class HostMedium : IHostMedium
 
     public FileStream OpenTransient(string path, FileMode mode, FileAccess access) => HostFile.OpenTransient(path, mode, access);
 
-    public FileStream CreateTransactionLog(string directory, string name) => SidecarLockFiles.CreateTransactionLog(directory, name, HostFile.CreateTransactionLog);
+    public FileStream CreateHeldFile(string directory, string name) => SidecarLockFiles.CreateHeldFile(directory, name, HostFile.CreateHeldFile);
 
-    public HostFile.LockFileState TakeTransactionLog(string path, out FileStream? log) => HostFile.TakeTransactionLog(path, HostFile.OpenTransactionLog, out log);
+    public HostFile.LockFileState TakeHeldFile(string path, out FileStream? log) => HostFile.TakeHeldFile(path, HostFile.OpenHeldFile, out log);
 
     public FileStream OpenRerunDevice(string hostPath) => HostFile.OpenRerunDevice(hostPath);
 
@@ -32,11 +32,9 @@ internal sealed class HostMedium : IHostMedium
 
     public bool AllowsSeveralThreads => true;
 
-    public void Rename(string path, string kept)
-    {
-        File.Move(path, kept);
-        HostFile.SyncDirectory(Path.GetDirectoryName(kept)!);
-    }
+    public Guid? BootId => HostBoot.Id;
+
+    public bool IsKeptByAnotherMachine(string directory) => HostBoot.IsKeptByAnotherMachine(directory);
 
     public void DeleteFile(string hostPath) => File.Delete(hostPath);
 

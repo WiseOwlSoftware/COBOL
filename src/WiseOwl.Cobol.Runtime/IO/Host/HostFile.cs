@@ -68,6 +68,14 @@ internal static class HostFile
     /// open handle (Linux) permits whatever the handle's share mode.</summary>
     internal static PhysicalFileIdentity? IdentityOf(Microsoft.Win32.SafeHandles.SafeFileHandle handle) => HostFileIdentity.Of(handle);
 
+    /// <summary>Another name, in the directory of <paramref name="path"/>, of the physical file with <paramref name="identity"/> (a hard link, or the name it was given instead); null when there is
+    /// none. It looks at every file of the directory, so it is asked only when the file is not at the path where it was.</summary>
+    internal static string? AnotherNameOf(string path, PhysicalFileIdentity identity)
+    {
+        try { return Directory.EnumerateFiles(Path.GetDirectoryName(path)!).FirstOrDefault(name => IdentityAt(name) == identity); }
+        catch (Exception e) when (e is DirectoryNotFoundException or UnauthorizedAccessException) { return null; }
+    }
+
     /// <summary>Which physical file <paramref name="hostPath"/> names now (<see cref="IdentityOf"/>), or null when it names none
     /// or the host cannot tell. It opens nothing another handle could refuse, or be refused by.</summary>
     internal static PhysicalFileIdentity? IdentityAt(string hostPath) => HostFileIdentity.At(hostPath);
@@ -519,21 +527,21 @@ internal static class HostFile
 
     /// <summary>What a transaction's log refuses to every other handle: any of them where share modes are mandatory, with the deletion admitted so that its holder can rename it away
     /// (<see cref="SidecarLockFiles.Retire"/>); elsewhere <see cref="FileShare.None"/> is the exclusive lock.</summary>
-    internal static FileShare TransactionLogShare => ShareModesAreMandatory ? FileShare.Delete : FileShare.None;
+    internal static FileShare HeldFileShare => ShareModesAreMandatory ? FileShare.Delete : FileShare.None;
 
     /// <summary>Make the log of a transaction (<see cref="TransactionLog"/>) and hold it: no other handle on it can be had while the stream is open, which is how every other program knows
-    /// that the owner lives (<see cref="TakeTransactionLog"/>). Unbuffered.</summary>
-    internal static FileStream CreateTransactionLog(string path) =>
-        HostStream.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, TransactionLogShare, bufferSize: 1, FileOptions.None);
+    /// that the owner lives (<see cref="TakeHeldFile"/>). Unbuffered.</summary>
+    internal static FileStream CreateHeldFile(string path) =>
+        HostStream.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, HeldFileShare, bufferSize: 1, FileOptions.None);
 
     /// <summary>Open a transaction's log that is there, and hold it. Unbuffered.</summary>
-    internal static FileStream OpenTransactionLog(string path, FileAccess access) =>
-        HostStream.Open(path, FileMode.Open, access, TransactionLogShare, bufferSize: 1, FileOptions.None);
+    internal static FileStream OpenHeldFile(string path, FileAccess access) =>
+        HostStream.Open(path, FileMode.Open, access, HeldFileShare, bufferSize: 1, FileOptions.None);
 
     /// <summary>Take over the log at <paramref name="path"/> if its owner is dead: <see cref="LockFileState.Dead"/> with <paramref name="log"/> held exclusively, which can write unless
     /// this process may only read it. <see cref="LockFileState.Live"/> while its owner, or another program that took it over, holds it. <see cref="LockFileState.Unobservable"/> when the
-    /// host does not tell. <paramref name="open"/> is the medium's <see cref="OpenTransactionLog"/>.</summary>
-    internal static LockFileState TakeTransactionLog(string path, Func<string, FileAccess, FileStream> open, out FileStream? log)
+    /// host does not tell. <paramref name="open"/> is the medium's <see cref="OpenHeldFile"/>.</summary>
+    internal static LockFileState TakeHeldFile(string path, Func<string, FileAccess, FileStream> open, out FileStream? log)
     {
         log = null;
         try

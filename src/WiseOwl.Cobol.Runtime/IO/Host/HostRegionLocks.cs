@@ -74,6 +74,13 @@ internal static class HostRegionLocks
     /// (<see cref="SharedAppendStream"/>), and while a COMMIT puts a transaction's records there.</summary>
     internal const long AppendByte = RegionBase + 0x109;
 
+    /// <summary>"I read and write the transaction logs of this directory": held exclusively on the file that stands for the directory (<see cref="Sharing.LogLock"/>).</summary>
+    internal const long LogLockByte = RegionBase + 0x10A;
+
+    /// <summary>"I have the physical file open and commit changes to it": held shared on the file's transaction log (<see cref="Sharing.TransactionLog.BecomeUser"/>), which nobody removes
+    /// meanwhile.</summary>
+    internal const long LogUserByte = RegionBase + 0x10B;
+
     /// <summary>The endpoint of <see cref="AppendByte"/> on <paramref name="file"/>'s own handle. Null where there is nothing to lock: a device or a pipe has no end that two writers
     /// could both find, and a host without byte locks puts each write at the end itself (<see cref="SharedAppendStream"/>, docs/conformance DOC-A.1-75).</summary>
     internal static RegionLocks? OpenTheEnd(FileStream file, bool writable)

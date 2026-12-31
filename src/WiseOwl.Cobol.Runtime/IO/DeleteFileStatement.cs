@@ -110,7 +110,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     }
 
     /// <summary>DELETE FILE of a file under commit control. §2023:14.9.10.4 GR15's NOTE lets a ROLLBACK restore the file, so it stays until the COMMIT: the statement tells the transaction
-    /// that it is removed (<see cref="TransactionLog.Removed"/>), after which the run unit's connectors under commit control do not find it, and the transaction holds it against everybody else
+    /// that it is removed (<see cref="ChangeBuffer.Removed"/>), after which the run unit's connectors under commit control do not find it, and the transaction holds it against everybody else
     /// (<see cref="FileChanges.HoldAlone"/>). What would refuse the removal is therefore asked here.
     /// <para>GR15's conflict is a file <i>"locked by another file connector"</i>, which the handle that this connector's CLOSE kept is not. That handle is given back for the question, because its
     /// own share mode refuses the host's probe; whatever does not remove the file takes it back, and the file lock with it.</para></summary>
@@ -142,7 +142,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
             }
             if (!HostFile.PermitsRemoval(path)) return FileStatusCode.PermissionDenied;   // '37' GR16, GR17
             var identity = HostFile.IdentityAt(path);
-            changes = transaction.Begin(path, covered is KeyedConnector ? LoggedOrganization.Keyed : LoggedOrganization.Plain, identity);
+            changes = transaction.Begin(path, identity);
             givenBack?.SuspendFileLock();   // a column published through a handle on the file is another handle on it
             changes.HoldAlone(registry.Medium);
             string? newContent = changes.NewContentPath;

@@ -1,242 +1,496 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
-using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using Unit = WiseOwl.Cobol.Runtime.IO.Sharing.TransactionLogFormat.Unit;
 
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
-/// A transaction log (<see cref="TransactionLogFormat"/>) and what its last section says (<see cref="Changes"/>): the run unit's own, or that of a run unit which died
-/// (<see cref="TakeOver"/>). Whoever has it holds it exclusively, so a log that can be had is one whose owner is dead.
-/// <para>Units are appended through a buffer and are not synced: before the COMMIT nobody needs them but this run unit. <see cref="Sync"/> makes them durable. A write that the host
-/// refuses leaves in the buffer what earlier statements put there, and withdraws the unit of the statement in progress, which is unsuccessful.</para>
+/// The transaction log of one physical file (<see cref="TransactionLogFormat"/>), and what it says since its last checkpoint. All run units that commit changes to the file write to it, one at a time:
+/// whoever reads or writes it holds the lock of its directory (<see cref="LogLock"/>), and reads first what the others have added (<see cref="Refresh"/>).
+/// <para>Units go to the host as they are appended, and are not synced: another program sees them at once, and a run unit that dies loses none. <see cref="Sync"/> makes them durable, which is what
+/// decides a COMMIT.</para>
 /// </summary>
-internal sealed class TransactionLog : ITransactionLogBytes
+internal sealed class TransactionLog : ITransactionLogBytes, IDisposable
 {
-    private const int BufferBytes = 64 * 1024;
+    /// <summary>How many bytes of records go into one unit, but for a larger record; and what is written to the host at once.</summary>
+    private const int PieceBytes = 1024 * 1024;
 
     private readonly IHostMedium _medium;
     private readonly FileStream _file;
-    private readonly byte[] _buffer = new byte[BufferBytes];
+    private readonly RegionLocks _users;
+    private readonly string _doubt;
+    private bool _isUser;
 
-    /// <summary>How many bytes of the log are in the file, and how many bytes of <see cref="_buffer"/> wait to follow them.</summary>
-    private long _sent;
-    private int _waiting;
-
-    /// <summary>The check of the last unit (<see cref="ChainedUnits"/>).</summary>
+    /// <summary>Where the last statement of the log ends and the check of its last unit: a section whose closing unit is missing is behind it, and counts for nothing.</summary>
+    private long _end;
     private uint _check;
 
-    /// <summary>The file may have bytes behind <see cref="_sent"/>, of a write that did not end or was refused. They can be whole units, so they are cut off before anything is appended or
-    /// synced.</summary>
+    /// <summary>The file may have bytes behind <see cref="_end"/>, which are cut off before anything is written.</summary>
     private bool _hasTornEnd;
 
-    /// <summary>The last sync of the file was refused (<see cref="WriteAgain"/>).</summary>
-    private bool _wasSyncRefused;
-
-    /// <summary>The names of the log and of its directory are on the medium.</summary>
-    private bool _nameIsDurable;
-
-    /// <summary>What was last read back from the file, so that a reader of small records does not ask the host for each.</summary>
-    private byte[]? _window;
-    private long _windowAt;
-    private int _windowLength;
-
-    /// <summary>Where the request to commit begins and the check of the unit before it, while that request is the last unit; null otherwise.</summary>
-    private (long At, uint CheckBefore)? _request;
+    private Guid _name;
+    private LoggedChanges? _open;
 
     private TransactionLog(IHostMedium medium, string path, FileStream file)
     {
         (_medium, Path, _file) = (medium, path, file);
-        Changes = new(this);
+        _users = HostRegionLocks.Open(file.SafeFileHandle, path, file.CanWrite);
+        _doubt = DoubtfulSyncs.KeyOf(file, path);
     }
 
     /// <summary>The log's own path.</summary>
     internal string Path { get; }
 
-    /// <summary>The directory the log is in, beside the physical file.</summary>
-    internal string Directory => System.IO.Path.GetDirectoryName(Path)!;
+    /// <summary>The physical file the log is of.</summary>
+    internal PhysicalFileIdentity? Identity { get; private set; }
 
-    /// <summary>What the last section says. A log without a whole header says nothing (<see cref="LoggedChanges.Header"/> is null).</summary>
-    internal LoggedChanges Changes { get; private set; }
+    /// <summary>How many of the file's first bytes were on the medium at the last checkpoint.</summary>
+    internal long Base { get; private set; }
+
+    /// <summary>The log has a whole unit that this version of the runtime does not know: another version wrote it. Nobody may take it for a log in which nothing is to be done.</summary>
+    internal bool IsUnknown { get; private set; }
+
+    /// <summary>The COMMITs since the last checkpoint.</summary>
+    internal List<LogSection> Sections { get; } = [];
+
+    /// <summary>The last of them, or null.</summary>
+    internal LogSection? Last => Sections.Count == 0 ? null : Sections[^1];
+
+    /// <summary>Whether the log has ever had a section: the names of the log and its directory were durable before that.</summary>
+    internal bool HasHadSections { get; private set; }
+
+    /// <summary>Whether one of them created the file: the note of the creation must be gone before the log is (<see cref="TransactionNote"/>).</summary>
+    internal bool HasHadCreations { get; private set; }
+
+    /// <summary>Whether the last checkpoint is not known to be durable.</summary>
+    internal bool HasUnsyncedUnits { get; private set; }
+
+    /// <summary>A sync of the file or of the log was refused since the last checkpoint, by whichever run unit.</summary>
+    internal bool HasRefusedSync { get; private set; }
+
+    private readonly HashSet<TransactionId> _decided = [];
+
+    /// <summary>Whether the log says that transaction <paramref name="id"/> was committed, before the last checkpoint or since.</summary>
+    internal bool HasDecided(TransactionId id) => _decided.Contains(id);
 
     /// <summary>The bytes of the log.</summary>
-    internal long Length => _sent + _waiting;
+    internal long Length => _end;
 
-    /// <summary>Whether this process may append to the log. It may not where the log of a dead run unit belongs to a user whose files it can only read.</summary>
-    internal bool CanAppend => _file.CanWrite;
+    /// <summary>Whether the log has its first unit. One that has not is being made, or is begun anew.</summary>
+    internal bool HasBegun => _name != Guid.Empty;
 
-    /// <summary>Make a log for the physical file at the absolute path <paramref name="hostPath"/>. Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> where the host
-    /// makes none, or cannot hold it against another program.</summary>
-    internal static TransactionLog Create(IHostMedium medium, string hostPath)
+    // ── Opening ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Open the log at <paramref name="path"/> and read it; null when there is none. Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> when the host does not
+    /// give it.</summary>
+    internal static TransactionLog? Open(IHostMedium medium, string path, FileAccess access = FileAccess.ReadWrite)
     {
-        string directory = SidecarLockFiles.LockDirectoryOf(hostPath), name = TransactionLogFormat.DrawLogName();
-        return new(medium, System.IO.Path.Combine(directory, name), medium.CreateTransactionLog(directory, name));
+        FileStream file;
+        try { file = medium.OpenTransient(path, FileMode.Open, access); }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
+        return Of(medium, path, file);
     }
 
-    /// <summary>Take over the log at <paramref name="path"/> if its owner is dead, without waiting: <see cref="HostFile.LockFileState.Dead"/> with <paramref name="log"/>, which is the caller's
-    /// to <see cref="Remove"/> or <see cref="Abandon"/>. Any other answer is <see cref="IHostMedium.TakeTransactionLog"/>'s, and
-    /// <see cref="HostFile.LockFileState.Unobservable"/> also when the host does not give the log's bytes, which says nothing about the transaction.</summary>
-    internal static HostFile.LockFileState TakeOver(IHostMedium medium, string path, out TransactionLog? log)
+    /// <summary>Make the log of the file with <paramref name="identity"/> in <paramref name="directory"/>, whose lock the caller holds. It has no unit yet.</summary>
+    internal static TransactionLog Create(IHostMedium medium, string directory, PhysicalFileIdentity? identity)
     {
-        log = null;
-        var state = medium.TakeTransactionLog(path, out var file);
-        if (state is not HostFile.LockFileState.Dead) return state;
-        var taken = new TransactionLog(medium, path, file!);
-        try { taken.ReadUnits(); }
-        catch (IOException)
+        string path = System.IO.Path.Combine(directory, TransactionLogFormat.LogName(identity));
+        var file = medium.OpenTransient(path, FileMode.CreateNew, FileAccess.ReadWrite);
+        if (!OperatingSystem.IsWindows()) HostFile.GiveTheDirectorysMode(file.SafeFileHandle, path);
+        return Of(medium, path, file);
+    }
+
+    private static TransactionLog Of(IHostMedium medium, string path, FileStream file)
+    {
+        TransactionLog? log = null;
+        try
         {
-            taken.Abandon();
-            return HostFile.LockFileState.Unobservable;
+            log = new(medium, path, file);
+            log.ReadFrom(0, 0);
+            return log;
         }
-        log = taken;
-        return state;
-    }
-
-    private void ReadUnits()
-    {
-        (_sent, _check) = ChainedUnits.Read(_file, 0, 0, (unit, payload) =>
+        catch
         {
-            if ((Unit)unit.Kind is Unit.Header) Changes = new(this);
-            Changes.Take((Unit)unit.Kind, payload, unit.PayloadAt);
+            if (log is null) file.Dispose();
+            else log.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>Read what other run units have done to the log since this one last looked.</summary>
+    internal void Refresh()
+    {
+        long length = _file.Length;
+        if (length == _end && !_hasTornEnd && StandsAtTheEnd()) return;
+        if (length > _end && _end > 0 && StandsAtTheEnd() && NameInTheFile() == _name) ReadFrom(_end, _check);
+        else ReadFrom(0, 0);
+    }
+
+    private bool StandsAtTheEnd()
+    {
+        if (_end == 0) return true;
+        Span<byte> check = stackalloc byte[ChainedUnits.CheckBytes];
+        _file.Position = _end - check.Length;
+        return _file.ReadAtLeast(check, check.Length, throwOnEndOfStream: false) == check.Length && BinaryPrimitives.ReadUInt32LittleEndian(check) == _check;
+    }
+
+    private static readonly int NameAt = ChainedUnits.HeadBytes + TransactionLogFormat.Magic.Length + sizeof(ushort);
+
+    private Guid NameInTheFile()
+    {
+        Span<byte> name = stackalloc byte[16];
+        _file.Position = NameAt;
+        return _file.ReadAtLeast(name, name.Length, throwOnEndOfStream: false) == name.Length ? new(name) : Guid.Empty;
+    }
+
+    private void ReadFrom(long at, uint check)
+    {
+        if (at == 0) Forget();
+        _open = null;
+        (_end, _check) = (at, check);
+        ChainedUnits.Read(_file, at, check, (unit, payload) =>
+        {
+            Take((Unit)unit.Kind, payload, unit.PayloadAt);
+            if (_open is null) (_end, _check) = (unit.End, unit.Check);
         });
-        _hasTornEnd = _file.Length > _sent;
+        _open = null;
+        _hasTornEnd = _file.Length > _end;
+        HasUnsyncedUnits = true;   // whoever wrote them may have died before his sync
     }
 
-    // ── The transaction and its changes ───────────────────────────────────────────────────────────────────────────
-
-    /// <summary>Begin the section of the run unit's next transaction, which is <see cref="Changes"/> from then on. The one before is finished.</summary>
-    internal void Begin(TransactionLogHeader header)
+    private void Forget()
     {
-        if (Changes is { Header: not null, IsFinished: false }) throw new InvalidOperationException("the log's transaction is not over");
-        Append(Unit.Header, LoggedChanges.Encode(header));
+        Sections.Clear();
+        _decided.Clear();
+        (Identity, Base, _name, IsUnknown, HasHadSections, HasHadCreations, HasRefusedSync) = (null, 0, Guid.Empty, false, false, false, false);
     }
 
-    /// <summary>An OPEN created the file, empty, with <paramref name="identity"/>.</summary>
-    internal void Created(PhysicalFileIdentity? identity) => AppendIdentity(Unit.Created, identity);
+    // ── What each unit says ───────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The content is replaced: what the transaction did to it before is void.</summary>
-    internal void Replaced(LoggedReplacement replacement)
+    /// <summary>Take the next unit, whose <paramref name="payload"/> is in the log at <paramref name="at"/>. One that this version does not know, or that says nothing it could mean, makes the log
+    /// <see cref="IsUnknown"/>, and nothing behind it is taken.</summary>
+    private void Take(Unit kind, ReadOnlySpan<byte> payload, long at)
     {
-        Span<byte> head = stackalloc byte[1 + ContentSignature.Bytes];
-        head[0] = (byte)replacement.Organization;
-        replacement.Before.WriteTo(head[1..]);
-        Append(Unit.Replaced, head, Encoding.UTF8.GetBytes(replacement.NewContentName ?? ""));
+        if (!IsUnknown) IsUnknown = !IsTaken(kind, payload, at);
     }
 
-    /// <summary>The file with <paramref name="identity"/> is removed.</summary>
-    internal void Removed(PhysicalFileIdentity? identity) => AppendIdentity(Unit.Removed, identity);
-
-    private void AppendIdentity(Unit kind, PhysicalFileIdentity? identity)
+    private bool IsTaken(Unit kind, ReadOnlySpan<byte> payload, long at)
     {
-        Span<byte> payload = stackalloc byte[TransactionLogFormat.IdentityBytes];
-        TransactionLogFormat.WriteIdentity(payload, identity);
-        Append(kind, payload);
+        if (HasBegun == kind is Unit.Header) return false;
+        switch (kind)
+        {
+            case Unit.Header: return TakesHeader(payload);
+            case Unit.Records: return TakesRecords(payload, at);
+            case Unit.Rewrites: return TakesRewrites(payload, at);
+            case Unit.Section:
+                if (LogSection.Decode(payload.ToArray(), at, _open ?? new(this)) is not { } section) return false;
+                _open = null;
+                if (section.IsRedo)
+                {
+                    Sections.Clear();
+                    Base = section.Before?.Offset ?? section.Space?.Offset ?? Base;
+                }
+                Sections.Add(section);
+                _decided.Add(section.Id);
+                HasHadSections = true;
+                HasHadCreations |= section.Changes.Created is not null;
+                return true;
+            case Unit.Checkpoint when payload.Length == 8 && _open is null:
+                Base = BinaryPrimitives.ReadInt64LittleEndian(payload);
+                Sections.Clear();
+                HasRefusedSync = false;
+                return true;
+            case Unit.SyncRefused when _open is null: return HasRefusedSync = true;
+        }
+        if (_open is not null || Last is not { } last) return false;
+        switch (kind)
+        {
+            case Unit.Space when LogSection.DecodeSpace(payload.ToArray()) is { } space:
+                last.Space = space;
+                return true;
+            case Unit.SpaceMade when last.Space is { } made:
+                last.Space = made with { IsMade = true, IsGivenBack = false, IsGone = false };
+                return true;
+            case Unit.SpaceGivenBack when last.Space is { } given:
+                last.Space = given with { IsMade = false, IsGivenBack = true };
+                return true;
+            case Unit.SpaceIsGone when last.Space is { } gone:
+                last.Space = gone with { IsGone = true };
+                return true;
+            case Unit.Others when payload.Length > 0:
+                last.Followers.Add(new(last.Changes.Replaced?.Before.Length + last.Followers.Sum(f => (long)f.Length) ?? 0, at, payload.Length));
+                return true;
+            case Unit.CutBegins: return last.HasCutBegun = true;
+            case Unit.CutDurable: return last.IsCutDurable = true;
+            case Unit.Committed: return last.IsCommitted = true;
+            case Unit.NotCommitted:
+                _decided.Remove(last.Id);
+                return last.IsNotCommitted = true;
+            case Unit.Applied: return last.IsApplied = true;
+            default: return false;
+        }
     }
 
-    /// <summary>What ends the file's last line before the first appended record.</summary>
-    internal void LineEnd(LineEndRule rule) => Append(Unit.LineEnd, rule.ToPayload());
-
-    /// <summary>One more record behind the last one, as its bytes go into the file.</summary>
-    internal void Appended(ReadOnlySpan<byte> record) => Append(Unit.Append, record);
-
-    /// <summary>Appended record <paramref name="number"/> is rewritten: <paramref name="record"/> is all of it, as long as before.</summary>
-    internal void AppendedAgain(int number, ReadOnlySpan<byte> record)
+    private bool TakesHeader(ReadOnlySpan<byte> payload)
     {
-        Span<byte> head = stackalloc byte[8];
-        BinaryPrimitives.WriteInt64LittleEndian(head, number);
-        Append(Unit.AppendAgain, head, record);
+        var magic = TransactionLogFormat.Magic;
+        if (payload.Length != HeaderBytes || !payload.StartsWith(magic) || BinaryPrimitives.ReadUInt16LittleEndian(payload[magic.Length..]) != TransactionLogFormat.Version) return false;
+        var rest = payload[(magic.Length + sizeof(ushort))..];
+        (_name, Identity, Base) = (new(rest[..16]), TransactionLogFormat.ReadIdentity(rest[16..]), BinaryPrimitives.ReadInt64LittleEndian(rest[(16 + TransactionLogFormat.IdentityBytes)..]));
+        return true;
     }
 
-    /// <summary>The bytes at <paramref name="offset"/> of the file, <paramref name="before"/>, in the record with number <paramref name="ordinal"/>, are rewritten to
-    /// <paramref name="after"/>, which has as many.</summary>
-    internal void Rewritten(long offset, long ordinal, ReadOnlySpan<byte> before, ReadOnlySpan<byte> after)
+    private static readonly int HeaderBytes = TransactionLogFormat.Magic.Length + sizeof(ushort) + 16 + TransactionLogFormat.IdentityBytes + 8 + 8;
+
+    private bool TakesRecords(ReadOnlySpan<byte> payload, long at)
     {
-        Span<byte> head = stackalloc byte[LoggedChanges.RewriteHeadBytes];
-        BinaryPrimitives.WriteInt64LittleEndian(head, offset);
-        BinaryPrimitives.WriteInt64LittleEndian(head[8..], ordinal);
-        BinaryPrimitives.WriteInt32LittleEndian(head[16..], before.Length);
-        Append(Unit.Rewrite, head, before, after);
+        if (payload.Length < 4 || BinaryPrimitives.ReadInt32LittleEndian(payload) is not (>= 0 and var count) || payload.Length < 4 + (4L * count)) return false;
+        _open ??= new(this);
+        long bytes = 4 + (4L * count);
+        for (int i = 0; i < count; i++)
+        {
+            int length = BinaryPrimitives.ReadInt32LittleEndian(payload[(4 + (4 * i))..]);
+            if (length < 0 || bytes + length > payload.Length) return false;
+            _open.AddAppended(at + bytes, length);
+            bytes += length;
+        }
+        return bytes == payload.Length;
     }
 
-    // ── The COMMIT and its end ────────────────────────────────────────────────────────────────────────────────────
+    /// <summary>A WIRE VALUE: the bytes before the images of a rewrite.</summary>
+    private const int RewriteHeadBytes = 8 + 8 + 4;
 
-    /// <summary>The transaction asks to commit: with no <paramref name="decisionPath"/> the next <see cref="Sync"/> that returns is the decision (§2023:14.9.7.4 GR3), else the decide file
-    /// at that absolute path has it.</summary>
-    internal void Ask(string? decisionPath)
+    private bool TakesRewrites(ReadOnlySpan<byte> payload, long at)
     {
-        Span<byte> head = stackalloc byte[8];
-        BinaryPrimitives.WriteInt64LittleEndian(head, Changes.Units);
-        byte[] path = Encoding.UTF8.GetBytes(decisionPath ?? "");
-        uint before = _check;
-        Append(Unit.Asked, head, path);
-        _request = (Length - ChainedUnits.Overhead - head.Length - path.Length, before);
+        if (payload.Length < 4) return false;
+        _open ??= new(this);
+        int from = 4;
+        for (int i = BinaryPrimitives.ReadInt32LittleEndian(payload); i > 0; i--)
+        {
+            if (payload.Length - from < RewriteHeadBytes) return false;
+            var head = payload[from..];
+            int length = BinaryPrimitives.ReadInt32LittleEndian(head[16..]);
+            from += RewriteHeadBytes;
+            if (length <= 0 || 2L * length > payload.Length - from) return false;
+            _open.AddRewrite(new(BinaryPrimitives.ReadInt64LittleEndian(head), BinaryPrimitives.ReadInt64LittleEndian(head[8..]), at + from, length));
+            from += 2 * length;
+        }
+        return from == payload.Length;
     }
 
-    /// <summary>Take the request back, which is still the last unit, so that no one who reads the log finds it: the COMMIT was refused, and the transaction stands as it was. Throws
-    /// <see cref="IOException"/> when the host refuses: nobody can then say whether the request is on the medium.</summary>
-    internal void Withdraw()
+    // ── Writing ───────────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Begin the log of the file with <paramref name="identity"/>, whose first <paramref name="durable"/> bytes are on the medium.</summary>
+    internal void Begin(PhysicalFileIdentity? identity, long durable)
     {
-        if (_request is not var (at, before)) throw new InvalidOperationException("the request to commit is not the last unit");
-        if (at >= _sent) _waiting = (int)(at - _sent);
-        else (_sent, _waiting, _windowLength, _hasTornEnd) = (at, 0, 0, true);
-        (_check, _request) = (before, null);
-        Changes.WithdrawTheRequest();
+        byte[] payload = new byte[HeaderBytes];
+        var rest = payload.AsSpan();
+        TransactionLogFormat.Magic.CopyTo(rest);
+        BinaryPrimitives.WriteUInt16LittleEndian(rest[TransactionLogFormat.Magic.Length..], TransactionLogFormat.Version);
+        rest = rest[(TransactionLogFormat.Magic.Length + sizeof(ushort))..];
+        Guid.NewGuid().TryWriteBytes(rest);
+        TransactionLogFormat.WriteIdentity(rest[16..], identity);
+        BinaryPrimitives.WriteInt64LittleEndian(rest[(16 + TransactionLogFormat.IdentityBytes)..], durable);
+        Append(Unit.Header, payload);
+    }
+
+    /// <summary>Append the unit <paramref name="kind"/> without a payload.</summary>
+    internal void Append(Unit kind) => Append(kind, []);
+
+    /// <summary>Append one unit about the last section. A refusal leaves the log as it was.</summary>
+    internal void Append(Unit kind, byte[] payload)
+    {
+        byte[] unit = new byte[ChainedUnits.Overhead + payload.Length];
+        uint check = _check;
+        ChainedUnits.Encode(unit, (byte)kind, ref check, payload);
+        Write(_end, unit);
+        long at = _end + ChainedUnits.HeadBytes;
+        (_end, _check, _hasTornEnd) = (_end + unit.Length, check, false);
+        Take(kind, payload, at);
+    }
+
+    /// <summary>The medium has everything before, and the file has <paramref name="length"/> bytes.</summary>
+    internal void NoteCheckpoint(long length)
+    {
+        byte[] payload = new byte[8];
+        BinaryPrimitives.WriteInt64LittleEndian(payload, length);
+        Append(Unit.Checkpoint, payload);
+    }
+
+    /// <summary>Where the log ends now, for <see cref="CutBackTo"/>.</summary>
+    internal readonly record struct Place(long End, uint Check);
+
+    /// <summary>Where the log ends.</summary>
+    internal Place End => new(_end, _check);
+
+    /// <summary>Append the section of one COMMIT: its changes, then the unit that closes it. Nothing of it counts before that one. A refusal leaves what is written behind the end, where nobody
+    /// reads it.</summary>
+    /// <param name="id">The transaction.</param>
+    /// <param name="boot">This start of the machine.</param>
+    /// <param name="changes">The changes to the file.</param>
+    /// <param name="before">What others appended to the file since the section before, and where it stands.</param>
+    /// <param name="space">Where the appended records go.</param>
+    /// <param name="first">The file whose log decides; null when it is this one.</param>
+    /// <param name="others">The other files of the COMMIT, in the log of the first.</param>
+    internal LogSection AppendSection(TransactionId id, Guid? boot, LoggedChanges changes, (long Offset, byte[] Bytes) before, LoggedSpace? space, FirstParticipant? first,
+        IReadOnlyList<CommitParticipant> others)
+    {
+        var writer = new SectionWriter(this);
+        try
+        {
+            for (int number = 0; number < changes.AppendedCount;) number = writer.Records(changes, number);
+            writer.Rewrites(changes);
+            writer.Unit(Unit.Section, LogSection.Encode(id, boot, changes, before.Offset, before.Bytes, space, first, others));
+            writer.Send();
+        }
+        finally { _open = null; }
+        return Last!;
+    }
+
+    /// <summary>The units of one section on their way to the file, in as few writes as they need.</summary>
+    private sealed class SectionWriter(TransactionLog log)
+    {
+        private readonly MemoryStream _waiting = new();
+        private readonly List<(Unit Kind, int PayloadAt, int Length)> _units = [];
+        private long _at = log._end;
+        private uint _chained = log._check;
+
+        internal void Unit(Unit kind, ReadOnlySpan<byte> payload)
+        {
+            byte[] unit = new byte[ChainedUnits.Overhead + payload.Length];
+            ChainedUnits.Encode(unit, (byte)kind, ref _chained, payload);
+            if (_waiting.Length > 0 && _waiting.Length + unit.Length > PieceBytes) Flush();
+            _units.Add((kind, (int)_waiting.Length + ChainedUnits.HeadBytes, payload.Length));
+            _waiting.Write(unit);
+            if (_waiting.Length > PieceBytes) Flush();
+        }
+
+        /// <summary>One unit with the appended records from <paramref name="from"/> on, as many as go into a piece; returns the number of the next one.</summary>
+        internal int Records(LoggedChanges changes, int from)
+        {
+            long start = changes.AppendedExtent(from).Offset;
+            int next = from + 1;
+            while (next < changes.AppendedCount && changes.AppendedExtent(next) is var (offset, length) && offset + length - start <= PieceBytes) next++;
+            int count = next - from, head = 4 + (4 * count);
+            var (last, lastLength) = changes.AppendedExtent(next - 1);
+            byte[] payload = new byte[checked(head + (int)(last + lastLength - start))];
+            BinaryPrimitives.WriteInt32LittleEndian(payload, count);
+            for (int i = 0; i < count; i++) BinaryPrimitives.WriteInt32LittleEndian(payload.AsSpan(4 + (4 * i)), changes.AppendedExtent(from + i).Length);
+            changes.ReadAppended(start, payload.AsSpan(head));
+            Unit(TransactionLogFormat.Unit.Records, payload);
+            return next;
+        }
+
+        internal void Rewrites(LoggedChanges changes)
+        {
+            using var group = new MemoryStream();
+            int count = 0;
+            Span<byte> head = stackalloc byte[RewriteHeadBytes];
+            foreach (var rewrite in changes.Rewrites)
+            {
+                if (count == 0) group.Write(head[..4]);   // the place of the count
+                BinaryPrimitives.WriteInt64LittleEndian(head, rewrite.Offset);
+                BinaryPrimitives.WriteInt64LittleEndian(head[8..], rewrite.Ordinal);
+                BinaryPrimitives.WriteInt32LittleEndian(head[16..], rewrite.Length);
+                group.Write(head);
+                group.Write(changes.BytesBefore(rewrite));
+                group.Write(changes.BytesAfter(rewrite));
+                count++;
+                if (group.Length > PieceBytes) Close();
+            }
+            if (count > 0) Close();
+
+            void Close()
+            {
+                byte[] payload = group.ToArray();
+                BinaryPrimitives.WriteInt32LittleEndian(payload, count);
+                Unit(TransactionLogFormat.Unit.Rewrites, payload);
+                group.SetLength(0);
+                count = 0;
+            }
+        }
+
+        /// <summary>Hand what waits to the host, and take it: nothing of it counts before the closing unit.</summary>
+        private void Flush()
+        {
+            byte[] bytes = _waiting.ToArray();
+            log.Write(_at, bytes);
+            foreach (var (kind, payloadAt, length) in _units) log.Take(kind, bytes.AsSpan(payloadAt, length), _at + payloadAt);
+            _at += bytes.Length;
+            _waiting.SetLength(0);
+            _units.Clear();
+        }
+
+        /// <summary>The section is whole: it is the log's from here on.</summary>
+        internal void Send()
+        {
+            if (_waiting.Length > 0) Flush();
+            (log._end, log._check, log._hasTornEnd) = (_at, _chained, false);
+        }
+    }
+
+    private void Write(long position, ReadOnlySpan<byte> bytes)
+    {
+        if (position == _end) CutTheTornEnd();
+        _hasTornEnd = true;
+        _file.Position = position;
+        _file.Write(bytes);
+        HasUnsyncedUnits = true;
+    }
+
+    /// <summary>What stands behind the last whole statement of the log was never finished: whoever holds the lock removes it.</summary>
+    internal void CutTheTornEnd()
+    {
+        if (!_hasTornEnd) return;
+        _file.SetLength(_end);
+        _hasTornEnd = false;
+    }
+
+    /// <summary>Take back everything behind <paramref name="place"/>, durably: the COMMIT whose section it was is not decided. Throws <see cref="IOException"/> when the host refuses, and then nobody
+    /// can say whether it is.</summary>
+    internal void CutBackTo(Place place)
+    {
+        _file.SetLength(place.End);
+        ReadFrom(0, 0);
         Sync();
     }
 
-    /// <summary>The appended records go, behind <paramref name="lead"/>, into the <paramref name="length"/> bytes at <paramref name="offset"/> of the file, which
-    /// <paramref name="random"/> marks (<see cref="LoggedSpace"/>).</summary>
-    internal void Space(long offset, long length, ReadOnlySpan<byte> random, ReadOnlySpan<byte> lead)
+    /// <summary>Everything before is over, and the medium knows it: the log is empty, and <see cref="Begin"/> follows.</summary>
+    internal void Empty()
     {
-        Span<byte> head = stackalloc byte[LoggedChanges.SpaceHeadBytes];
-        BinaryPrimitives.WriteInt64LittleEndian(head, offset);
-        BinaryPrimitives.WriteInt64LittleEndian(head[8..], length);
-        random[..LoggedSpace.RandomBytes].CopyTo(head[16..]);
-        Append(Unit.Space, head, lead);
+        _file.SetLength(0);
+        ReadFrom(0, 0);
     }
 
-    /// <summary>The space is durable.</summary>
-    internal void SpaceDurable() => Append(Unit.SpaceDurable, default);
-
-    /// <summary>The space is given back: append and sync this before the file is cut.</summary>
-    internal void SpaceGivenBack() => Append(Unit.SpaceGivenBack, default);
-
-    /// <summary>Records of others that stood at <paramref name="offset"/> of the replaced content follow the appended ones.</summary>
-    internal void Others(long offset, ReadOnlySpan<byte> records)
-    {
-        Span<byte> head = stackalloc byte[8];
-        BinaryPrimitives.WriteInt64LittleEndian(head, offset);
-        Append(Unit.Others, head, records);
-    }
-
-    /// <summary>The transaction is over here, committed or rolled back.</summary>
-    internal void Finish() => Append(Unit.Finished, default);
-
-    /// <summary>Make every unit so far durable, whoever wrote it, with the names of the log and of its directory. Throws <see cref="IOException"/> when the host refuses a write or a
-    /// sync.</summary>
+    /// <summary>Make every unit so far durable, whoever wrote it. Throws <see cref="IOException"/> when the host refuses.</summary>
     internal void Sync()
     {
-        Send();
-        CutTornEnd();
-        if (_wasSyncRefused) WriteAgain();
-        _wasSyncRefused = true;
-        _file.Flush(flushToDisk: true);
-        _wasSyncRefused = false;
-        if (_nameIsDurable) return;
-        _medium.SyncDirectory(Directory);
-        _medium.SyncDirectory(System.IO.Path.GetDirectoryName(Directory)!);
-        _nameIsDurable = true;
+        CutTheTornEnd();
+        try { DoubtfulSyncs.Sync(_file, _doubt, HasRefusedSync, WriteAgain); }
+        catch (IOException)
+        {
+            NoteTheRefusedSync();
+            throw;
+        }
+        HasUnsyncedUnits = false;
     }
 
-    /// <summary>Write all of the log where it stands: an operating system may forget what a refused sync did not write, and answer the next sync with success.</summary>
+    /// <summary>The host has refused a sync of the file or of the log. This process remembers it by itself; the other run units read it here, if the host takes the note.</summary>
+    internal void NoteTheRefusedSync()
+    {
+        if (HasRefusedSync || !HasBegun) return;
+        try { Append(Unit.SyncRefused); }
+        catch (IOException) { }
+    }
+
     private void WriteAgain()
     {
-        byte[] piece = new byte[(int)Math.Min(_sent, 1024 * 1024)];
-        for (long at = 0; at < _sent; at += piece.Length)
+        byte[] piece = new byte[(int)Math.Min(_end, PieceBytes)];
+        for (long at = 0; at < _end; at += piece.Length)
         {
-            var part = piece.AsSpan(0, (int)Math.Min(piece.Length, _sent - at));
+            var part = piece.AsSpan(0, (int)Math.Min(piece.Length, _end - at));
             _file.Position = at;
             _file.ReadExactly(part);
             _file.Position = at;
@@ -244,102 +498,130 @@ internal sealed class TransactionLog : ITransactionLogBytes
         }
     }
 
-    /// <summary>Remove the log, and its directory when nothing else is in it. It is held until its name is gone, so nobody takes it for a dead owner's.</summary>
-    internal void Remove()
+    /// <summary>The names of the log and of its directory are on the medium from here on.</summary>
+    internal void SyncNames()
     {
-        _medium.RetireName(Path);
-        Abandon();
-        _medium.RetireDirectory(Directory);
-    }
-
-    /// <summary>Close the log and leave it where it is, for whoever finishes the COMMIT.</summary>
-    internal void Abandon() => _file.Dispose();
-
-    // ── The bytes ─────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>Append one unit whose payload is the three parts, and take it into <see cref="Changes"/>. A refusal leaves the log as it was before the unit.</summary>
-    private void Append(Unit kind, ReadOnlySpan<byte> first, ReadOnlySpan<byte> second = default, ReadOnlySpan<byte> third = default)
-    {
-        int length = checked(ChainedUnits.Overhead + first.Length + second.Length + third.Length);
-        if (length > _buffer.Length - _waiting) Send();
-        long at = Length;
-        bool isBuffered = length <= _buffer.Length;
-        var unit = isBuffered ? _buffer.AsSpan(_waiting, length) : new byte[length];
-        uint check = _check;
-        ChainedUnits.Encode(unit, (byte)kind, ref check, first, second, third);
-        if (isBuffered) _waiting += length;
-        else
-        {
-            WriteAt(_sent, unit);
-            _sent += length;
-        }
-        (_check, _request) = (check, null);
-        if (kind is Unit.Header) Changes = new(this);
-        Changes.Take(kind, unit[ChainedUnits.HeadBytes..^ChainedUnits.CheckBytes], at + ChainedUnits.HeadBytes);
-    }
-
-    /// <summary>Send what waits in the buffer to the host. A refusal leaves it there.</summary>
-    internal void Send()
-    {
-        if (_waiting == 0) return;
-        WriteAt(_sent, _buffer.AsSpan(0, _waiting));
-        _sent += _waiting;
-        _waiting = 0;
-    }
-
-    /// <summary>Write at <paramref name="position"/>, where the log ends.</summary>
-    private void WriteAt(long position, ReadOnlySpan<byte> bytes)
-    {
-        CutTornEnd();
-        _hasTornEnd = true;
-        _file.Position = position;
-        _file.Write(bytes);
-        _hasTornEnd = false;
-    }
-
-    private void CutTornEnd()
-    {
-        if (!_hasTornEnd || !CanAppend) return;
-        _file.SetLength(_sent);
-        _hasTornEnd = false;
+        string directory = System.IO.Path.GetDirectoryName(Path)!;
+        _medium.SyncDirectory(directory);
+        _medium.SyncDirectory(System.IO.Path.GetDirectoryName(directory)!);
     }
 
     /// <inheritdoc/>
     public void Read(long position, Span<byte> into)
     {
-        while (into.Length > 0)
-        {
-            int taken;
-            if (position >= _sent)
-            {
-                taken = into.Length;
-                _buffer.AsSpan((int)(position - _sent), taken).CopyTo(into);
-            }
-            else if (into.Length >= BufferBytes)
-            {
-                taken = (int)Math.Min(into.Length, _sent - position);
-                _file.Position = position;
-                _file.ReadExactly(into[..taken]);
-            }
-            else
-            {
-                if (_window is null || position < _windowAt || position >= _windowAt + _windowLength) FillWindow(position);
-                taken = (int)Math.Min(into.Length, _windowAt + _windowLength - position);
-                _window.AsSpan((int)(position - _windowAt), taken).CopyTo(into);
-            }
-            position += taken;
-            into = into[taken..];
-        }
+        _file.Position = position;
+        _file.ReadExactly(into);
     }
 
-    /// <summary>What was sent is not changed while it stands, so the window stays true.</summary>
-    private void FillWindow(long position)
+    // ── Who uses it ───────────────────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>This run unit has the file open and will commit to it again: the log stays while there is such a one. The caller holds the directory's lock.</summary>
+    internal void BecomeUser()
     {
-        _window ??= new byte[BufferBytes];
-        _windowLength = 0;
-        _file.Position = position;
-        int length = (int)Math.Min(_window.Length, _sent - position);
-        _file.ReadExactly(_window, 0, length);
-        (_windowAt, _windowLength) = (position, length);
+        if (!_isUser) _isUser = _users.Hold(HostRegionLocks.LogUserByte, exclusive: false, wait: false) is RegionLockResult.Ok;
+    }
+
+    /// <summary>This run unit has the file open no more.</summary>
+    internal void StopBeingUser()
+    {
+        if (_isUser) _users.Release(HostRegionLocks.LogUserByte);
+        _isUser = false;
+    }
+
+    /// <summary>Whether another run unit uses the log. Not asked while this one does.</summary>
+    internal bool HasOtherUsers => _users.HeldByAnother(HostRegionLocks.LogUserByte) is not RegionLockResult.Ok;
+
+    /// <summary>Whether the log still has its name: a program of the operating system can have removed it.</summary>
+    internal bool HasItsName => HostFile.IdentityAt(Path) is { } there ? there == HostFile.IdentityOf(_file.SafeFileHandle) : File.Exists(Path);
+
+    /// <summary>Remove the log.</summary>
+    internal void Remove() => _medium.RetireName(Path);
+
+    /// <summary>Copy the log to a file beside it that nobody reads again, for the user, and say where.</summary>
+    internal string KeepACopy()
+    {
+        string kept = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, TransactionLogFormat.OrphanPrefix + Guid.NewGuid().ToString("N"));
+        using var copy = _medium.OpenTransient(kept, FileMode.CreateNew, FileAccess.ReadWrite);
+        byte[] piece = new byte[(int)Math.Max(1, Math.Min(_end, PieceBytes))];
+        for (long at = 0; at < _end; at += piece.Length)
+        {
+            var part = piece.AsSpan(0, (int)Math.Min(piece.Length, _end - at));
+            Read(at, part);
+            copy.Write(part);
+        }
+        copy.Flush(flushToDisk: true);
+        return kept;
+    }
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        try { _users.Dispose(); }
+        finally { _file.Dispose(); }
+    }
+
+    // ── A look without the lock ───────────────────────────────────────────────────────────────────────────────────
+
+    /// <summary>Whether nothing is left to do in the log at <paramref name="path"/>, as its last unit says: everything of the last COMMIT is in the file. Asked by a program that has the file open since
+    /// this start of the machine, before it reads what a COMMIT may be in the middle of writing, so it reads the end of the log alone and takes no lock. False when it cannot be told.</summary>
+    internal static bool IsQuiet(IHostMedium medium, string path)
+    {
+        if (!File.Exists(path)) return true;
+        try
+        {
+            using var file = medium.OpenTransient(path, FileMode.Open, FileAccess.Read);
+            long length = file.Length;
+            if (length == 0) return true;
+            foreach (var (kind, payload) in new[] { (Unit.Applied, 0), (Unit.Checkpoint, 8) })
+            {
+                byte[] end = new byte[ChainedUnits.CheckBytes + ChainedUnits.Overhead + payload];
+                if (length < end.Length) continue;
+                file.Position = length - end.Length;
+                file.ReadExactly(end);
+                if (ChainedUnits.IsUnit(end.AsSpan(ChainedUnits.CheckBytes), (byte)kind, payload, BinaryPrimitives.ReadUInt32LittleEndian(end))) return true;
+            }
+            return false;
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return true; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+}
+
+/// <summary>
+/// The files whose sync the host has refused. An operating system may forget what a refused sync did not write and answer the next one with success, so the next sync of such a file, by whichever part
+/// of this process, first writes again what it is to make durable. The one place where that is remembered.
+/// </summary>
+internal static class DoubtfulSyncs
+{
+    private static readonly HashSet<string> Refused = [];
+
+    /// <summary>What a file is remembered by.</summary>
+    internal static string KeyOf(FileStream file, string path) => KeyOf(HostFile.IdentityOf(file.SafeFileHandle), path);
+
+    /// <summary>What the file with <paramref name="identity"/> at <paramref name="path"/> is remembered by.</summary>
+    internal static string KeyOf(PhysicalFileIdentity? identity, string path) => identity?.ToString() ?? path;
+
+    private static bool Has(string key)
+    {
+        lock (Refused) return Refused.Contains(key);
+    }
+
+    /// <summary>Sync <paramref name="file"/>, after <paramref name="writeAgain"/> when its last sync was refused, here or, as its log says, in another process.</summary>
+    internal static void Sync(FileStream file, string key, bool wasRefusedElsewhere, Action writeAgain)
+    {
+        if (wasRefusedElsewhere || Has(key)) writeAgain();
+        try { file.Flush(flushToDisk: true); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            lock (Refused) Refused.Add(key);
+            throw;
+        }
+        Forget(key);
+    }
+
+    /// <summary>Nothing rests on what the medium has of the file any more: it is as every file that no COMMIT has changed.</summary>
+    internal static void Forget(string key)
+    {
+        lock (Refused) Refused.Remove(key);
     }
 }

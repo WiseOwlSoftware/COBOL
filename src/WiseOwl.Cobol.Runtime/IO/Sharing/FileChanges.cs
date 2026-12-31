@@ -10,24 +10,25 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 /// <para>A ROLLBACK drops it (§2023:14.9.36.4 GR3): the file was never changed, except that a file the transaction created is there, empty, so that its file lock has something to
 /// hold.</para>
 /// </summary>
-internal sealed class FileChanges
+/// <param name="medium">The run unit's host medium.</param>
+/// <param name="hostPath">The physical file's absolute host path.</param>
+/// <param name="order">The place of the file in the order in which the run unit came to its files.</param>
+internal sealed class FileChanges(IHostMedium medium, string hostPath, long order) : IDisposable
 {
-    private readonly TransactionLog _log;
-
-    /// <summary>The changes of a transaction whose section <paramref name="log"/> has begun.</summary>
-    internal FileChanges(TransactionLog log, string hostPath, long order) => (_log, Changes, HostPath, Order) = (log, log.Changes, hostPath, order);
-
     /// <summary>The physical file's absolute host path.</summary>
-    internal string HostPath { get; }
+    internal string HostPath { get; } = hostPath;
 
-    /// <summary>The place of the file in the order in which the run unit's files are committed.</summary>
-    internal long Order { get; }
+    /// <summary>The place of the file in the order in which the run unit came to its files.</summary>
+    internal long Order { get; } = order;
 
     /// <summary>What is to be done to the file.</summary>
-    internal LoggedChanges Changes { get; }
+    internal LoggedChanges Changes => Log.Changes;
 
-    /// <summary>The log, whose last section is this transaction's until it is over (<see cref="TransactionLog.Finish"/>).</summary>
-    internal TransactionLog Log => _log;
+    /// <summary>Takes each change as a statement makes it. Nobody else sees one before the COMMIT.</summary>
+    internal ChangeBuffer Log { get; } = new(medium, hostPath);
+
+    /// <summary>Another run unit may have written to the file since this one came to it: what the file held where a record is rewritten was perhaps never on the medium.</summary>
+    internal bool AdmitsAnotherWriter { get; set; }
 
     /// <summary>Where the COMMIT put the first appended record: the file's length then, behind what ended its last line. Told by the COMMIT (<see cref="NoteApplied"/>), for the connectors
     /// that stay open and whose position is in the appended records.</summary>
@@ -38,6 +39,20 @@ internal sealed class FileChanges
 
     /// <summary>The view through which the last record was added (<see cref="FileViewStream"/>): of the connectors that write a line sequential or print file, the one whose line may be open.</summary>
     internal object? LastAppender { get; set; }
+
+    // ── What the transaction did beside the file ──────────────────────────────────────────────────────────────────
+
+    private TransactionNote? _note;
+
+    /// <summary>Make the note of transaction <paramref name="id"/>, by which its death is known (<see cref="TransactionNote"/>), unless it is there.</summary>
+    internal TransactionNote HoldTheNote(TransactionId id) => _note ??= TransactionNote.Create(medium, HostPath, id);
+
+    /// <summary>The transaction was not committed, and what it did beside the file is undone: nothing is left to tell.</summary>
+    internal void RemoveTheNote()
+    {
+        _note?.Remove();
+        _note = null;
+    }
 
     /// <summary>The handle by which the transaction holds the physical file alone (<see cref="HoldAlone"/>); null when it does not.</summary>
     internal FileStream? Alone { get; private set; }
@@ -62,7 +77,7 @@ internal sealed class FileChanges
 
     /// <summary>The path of the paged store that a relative or indexed file consists of in the run unit's view; null while its own content stands.</summary>
     internal string? NewContentPath =>
-        Changes.Replaced?.NewContentName is { } name ? Path.Combine(_log.Directory, name) : null;
+        Changes.Replaced?.NewContentName is { } name ? Path.Combine(SidecarLockFiles.LockDirectoryOf(HostPath), name) : null;
 
     /// <summary>The paged store with the new content is needed no more: remove it. One that the host does not give up is the entry step's (<see cref="PendingCommits"/>).</summary>
     internal void RemoveNewContent(IHostMedium medium)
@@ -75,5 +90,15 @@ internal sealed class FileChanges
     {
         try { medium.DeleteFile(path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    /// <summary>The transaction is over, or its run unit is. A note that still says something stays beside the file.</summary>
+    public void Dispose()
+    {
+        LetGo();
+        _note?.Dispose();
+        _note = null;
+        try { Log.Dispose(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the entry step removes it
     }
 }

@@ -38,6 +38,7 @@ public sealed class CommitOverSeveralFilesTests
 
         internal World()
         {
+            PageMediumObserver.AtPath = path => Array.FindIndex(Names, n => path == Path.GetFullPath(Path.Combine(_directory, n + ".dat"))) is > Plain and var file ? Pages(file, Guid.NewGuid().ToString("N")) : null;
             var seed = new RunUnit(this, covered: false, new FaultHostMedium(), FileOpenMode.Output);
             foreach (int file in new[] { Plain, Relative, Indexed })
                 for (int n = 1; n <= 2; n++) Assert.Equal("00", Write(seed.Reg, Names[file], Orgs[file], n, "AAAA"));
@@ -66,12 +67,15 @@ public sealed class CommitOverSeveralFilesTests
             return found;
         }
 
-        /// <summary>What a transaction leaves beside the files, but for the decide file: one that no file asks stays when a store was among its files, for the store cannot be asked yet.</summary>
+        /// <summary>What a transaction leaves beside the files.</summary>
         internal IEnumerable<string> Leftovers() =>
-            Directory.EnumerateFileSystemEntries(_directory, "*", SearchOption.AllDirectories).Select(p => Path.GetFileName(p)!)
-                .Where(n => n.StartsWith("log-", StringComparison.Ordinal) || n.StartsWith("new-", StringComparison.Ordinal));
+            Directory.EnumerateFileSystemEntries(_directory, "*", SearchOption.AllDirectories).Select(p => Path.GetFileName(p)!).Where(n => !n.EndsWith(".dat", StringComparison.Ordinal));
 
-        public void Dispose() => ScratchDirectory.Remove(_directory);
+        public void Dispose()
+        {
+            PageMediumObserver.AtPath = null;
+            ScratchDirectory.Remove(_directory);
+        }
     }
 
     /// <summary>A run unit with the three files open. Every operation of any medium goes through <see cref="AtOperation"/> with the file it is for: the files that a transaction has beside them
@@ -193,7 +197,7 @@ public sealed class CommitOverSeveralFilesTests
         for (int at = 0; at < ops.Count; at++)
         {
             using var w = new World();
-            var medium = new FaultHostMedium();
+            var medium = new FaultHostMedium { LosesPower = losesPower };
             var a = new RunUnit(w, covered: true, medium, FileOpenMode.IO);
             a.Change();
             int seen = 0;

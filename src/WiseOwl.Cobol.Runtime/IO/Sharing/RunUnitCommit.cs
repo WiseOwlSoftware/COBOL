@@ -28,7 +28,7 @@ internal abstract class CommitPart(string hostPath)
 {
     internal string HostPath { get; } = hostPath;
 
-    /// <summary>The changes are in the file, and the medium has them.</summary>
+    /// <summary>The changes are in the file.</summary>
     internal bool IsFinished { get; private protected set; }
 
     /// <summary>Another program has changed what the changes were made to, so the file was left as it is, though the COMMIT was decided.</summary>
@@ -36,24 +36,16 @@ internal abstract class CommitPart(string hostPath)
 
     internal abstract CommitParticipant Participant { get; }
 
-    /// <summary>Make everything the COMMIT needs of this file durable. <paramref name="decision"/> is the decide file and this file's number in it; with null this is the COMMIT's one file, and the
-    /// return of this call is the decision. Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> where the host refuses.</summary>
-    internal abstract void Prepare(PreparedCommit? decision);
+    /// <summary>Make everything this file needs durable, for a COMMIT that the log of another file decides. Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> where the host
+    /// refuses.</summary>
+    internal abstract void Prepare(TransactionId id, FirstParticipant first);
 
-    /// <summary>The COMMIT was refused: give up what was held for it. Where this file alone would have decided, take that back; throws where the host refuses, and nobody can then say whether the COMMIT
-    /// is decided.</summary>
-    internal abstract void Withdraw(bool wasDeciding);
+    /// <summary>The COMMIT is decided: bring the changes into the file. Can be called again after a refusal, which it throws.</summary>
+    internal abstract void Finish();
 
-    /// <summary>The COMMIT is decided, and <see cref="Finish"/> follows, perhaps beside that of other files: what touches more than this file is done here.</summary>
-    internal virtual void BeforeFinish() { }
-
-    /// <summary>The COMMIT is decided: bring the changes into the file. Can be called again after a refusal, which it throws. <paramref name="hasDecideFile"/>: the end must be durable, for the decide
-    /// file is removed after it.</summary>
-    internal abstract void Finish(bool hasDecideFile);
-
-    /// <summary>The transaction is not committed: take its changes back. The run unit has no handle on a file that the transaction created. Throws what the host refuses, and can be called again.
-    /// <paramref name="isPrepared"/>: a refused COMMIT has prepared it, so the end must be durable before the decide file goes.</summary>
-    internal abstract void RollBack(bool isPrepared);
+    /// <summary>The transaction is not committed: take its changes back. The run unit has no handle on a file that the transaction created. Throws what the host refuses, and can be called
+    /// again.</summary>
+    internal abstract void RollBack();
 }
 
 /// <summary>A file whose changes are in a log.</summary>
@@ -64,106 +56,180 @@ internal abstract class CommitPart(string hostPath)
 /// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
 internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Func<FileStream?> promoteNewContent, Action releaseHandles) : CommitPart(changes.HostPath)
 {
-    private PlainFileCommit? _measured;
-    private bool _isApplied, _wasRefused;
+    /// <summary>What the COMMIT holds of the file, from <see cref="Enter"/> to <see cref="LetGo"/>.</summary>
+    private LogKeeper? _keeper;
+    private PlainFile.EndHold? _end;
 
-    private TransactionLog Log => changes.Log;
+    private TransactionLog.Place _place;
+    private LogSection? _section;
+    private PhysicalFileIdentity? _identity;
+    private TransactionId _id;
+    private bool _hasSection, _isTried, _wasKept;
 
-    internal override CommitParticipant Participant => new(IsStore: false, HostFile.IdentityAt(HostPath), HostPath);
+    private LoggedChanges Changes => changes.Changes;
+
+    private bool IsPlain => Changes.Form is not null;
+
+    private TransactionLog Log => _keeper!.Log;
+
+    internal override CommitParticipant Participant => CommitParticipant.At(isStore: false, HostPath);
+
+    /// <summary>The directory whose lock the COMMIT holds for this file.</summary>
+    internal string Directory { get; } = SidecarLockFiles.LockDirectoryOf(changes.HostPath);
+
+    /// <summary>The lock of the directory is held: take the log, and finish what somebody has left in it. <paramref name="again"/>: the COMMIT is decided and was refused, and this finishes it.</summary>
+    internal void Enter(LogLocks locks, RunUnitLogs logs, bool again = false)
+    {
+        var own = Changes.Removed is not null ? null : changes.NewContentPath is not null ? changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite)
+            : IsPlain && handle() is { CanRead: true, CanWrite: true } open ? open : null;
+        _identity = Changes.Removed is { } removed ? removed.Identity : own is not null ? HostFile.IdentityOf(own.SafeFileHandle) : HostFile.IdentityAt(HostPath);
+        var log = logs.Of(HostPath, _identity, out _wasKept);
+        _keeper = new(medium, HostPath, locks, log, own);
+        if (again && Changes.Removed is not null) GiveTheHandlesBack();
+        if (_keeper.CatchUp() is not PendingCommit.None) throw new IOException($"an earlier COMMIT of '{HostPath}' cannot be finished (§2023:9.1.18.3)");
+        if (again)
+        {
+            Conclude();
+            return;
+        }
+        if (log.Length > LongestLog) _keeper.BeginAnew();
+    }
+
+    /// <summary>Every log of the COMMIT is taken: hold the end of the file, and see that the medium has what the section will rest on.</summary>
+    internal void TakeTheEnd()
+    {
+        var (keeper, log) = (_keeper!, _keeper!.Log);
+        if (IsPlain) _end = keeper.File.HoldTheEnd();
+        if (!log.HasBegun)
+        {
+            if (IsPlain) keeper.File.Sync(null);
+            log.Begin(_identity, IsPlain ? keeper.File.Length : 0);
+        }
+        else if (IsPlain && keeper.IsFileOlderThanTheLog()) keeper.Checkpoint(hasTheFileChanged: true);
+        else if (IsPlain && (Changes.HasRewrites || Changes.Replaced is not null) && (changes.AdmitsAnotherWriter || !_wasKept)) keeper.File.Sync(log);   // what is there may be what others wrote
+        if (Changes.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
+        if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
+        if (!log.HasHadSections) log.SyncNames();
+    }
+
+    /// <summary>A log longer than this is begun anew.</summary>
+    private const long LongestLog = 16 * 1024 * 1024;
 
     /// <inheritdoc/>
-    internal override void Prepare(PreparedCommit? decision)
+    internal override void Prepare(TransactionId id, FirstParticipant first) => Write(id, first, []);
+
+    /// <summary>The section of the first file: its sync is the decision for all.</summary>
+    internal void Decide(TransactionId id, IReadOnlyList<CommitParticipant> others) => Write(id, null, others);
+
+    private void Write(TransactionId id, FirstParticipant? first, IReadOnlyList<CommitParticipant> others)
     {
-        var what = Log.Changes;
-        if (what.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
-        if (changes.NewContentPath is { } newContent) NewContentCommit.Sync(medium, newContent, promoteNewContent());
-        else if (what.Removed is null)
+        var before = (Offset: 0L, Bytes: Array.Empty<byte>());
+        LoggedSpace? space = null;
+        if (IsPlain && Changes.Replaced is null)
         {
-            var file = Open(writesAgain: false);
-            try
+            before.Offset = _keeper!.KnownEnd();
+            long theirs = _keeper.File.Length - before.Offset;
+            if (theirs > LogKeeper.LongestBefore)
             {
-                // One file: where its records will go is measured now, and one sync makes that and the decision durable.
-                bool isMeasured = decision is null && what is { Replaced: null, AppendedCount: > 0 };
-                file.SyncBefore(isMeasured);
-                if (isMeasured) (_measured, file) = (file, null);
+                _keeper.Checkpoint();
+                theirs = 0;
             }
-            finally { file?.Dispose(); }
+            if (theirs > 0)
+            {
+                before.Bytes = new byte[theirs];
+                if (_keeper.File.ReadAt(before.Offset, before.Bytes) < theirs) throw new EndOfStreamException("a file became shorter while its end was held");
+            }
+            if (Changes.AppendedCount > 0) space = PlainFileCommit.Measure(_keeper.File, Changes, Changes.AppendedLength);
         }
-        Log.Ask(decision?.DecidePath);
+        _id = id;
+        _place = Log.End;
+        _hasSection = true;
+        _section = Log.AppendSection(id, medium.BootId, Changes, before, space, first, others);
         Log.Sync();
     }
 
-    /// <inheritdoc/>
-    internal override void Withdraw(bool wasDeciding)
+    /// <summary>The COMMIT is not decided: take the section of the first file back. Throws where the host refuses, and nobody can then say whether it is decided.</summary>
+    internal void TakeTheDecisionBack()
     {
-        DropTheMeasure();
-        if (!wasDeciding) return;
-        if (Log.Changes.Asked is not null) Log.Withdraw();
-        else Log.Sync();   // a withdrawal that was not acknowledged is asked for again
+        if (_hasSection) Log.CutBackTo(_place);
+        _hasSection = false;
+    }
+
+    /// <summary>The COMMIT is not decided, and the first file's log does not say otherwise any more: note it here. What is missing of this, the next one who comes to the log adds.</summary>
+    internal void NoteNotCommitted()
+    {
+        if (!_hasSection) return;
+        _hasSection = false;
+        try
+        {
+            if (Log.Last is not { } last || !ReferenceEquals(last, _section)) return;
+            Log.Append(TransactionLogFormat.Unit.NotCommitted);
+            Log.Append(TransactionLogFormat.Unit.Applied);
+        }
+        catch (IOException) { }
+    }
+
+    /// <summary>The COMMIT is decided, and <see cref="Finish"/> follows, perhaps beside that of other files: what touches more than this file is done here.</summary>
+    internal void GiveTheHandlesBack()
+    {
+        if (Changes.Removed is null) return;
+        releaseHandles();
+        changes.LetGo();
     }
 
     /// <inheritdoc/>
-    internal override void BeforeFinish()
+    internal override void Finish()
     {
-        if (Log.Changes.Removed is not null) releaseHandles();
+        if (_section is { First: not null, IsCommitted: false }) Log.Append(TransactionLogFormat.Unit.Committed);
+        bool isFirst = !_isTried;
+        _isTried = true;
+        try
+        {
+            if (_keeper!.Finish(isFirst) is ApplyResult.Busy) throw new IOException($"another program keeps a record of '{HostPath}'");
+            Conclude();
+        }
+        finally { ReleaseTheEnd(); }   // refused too: whoever finishes it asks for the end again
     }
 
-    /// <inheritdoc/>
-    internal override void Finish(bool hasDecideFile)
+    private void Conclude()
     {
-        if (!_isApplied) Apply();
-        if (!Log.Changes.IsFinished) Log.Finish();
-        // A later change may give a rewritten record its old bytes again: a log that came back without its end would then rewrite it once more.
-        // And the new content that follows it, once it is in the file, is removed.
-        if (hasDecideFile || Log.Changes.HasRewrites || changes.NewContentPath is not null) Log.Sync();
+        IsLeftAlone = _keeper!.HasLeftAlone;
+        if ((Log.Sections.Find(s => s.Id == _section?.Id)?.Space ?? _section?.Space) is { } space) changes.NoteApplied(space.Offset + space.Lead.Length);
         IsFinished = true;
     }
 
+    /// <summary>Every file has its changes: what must not wait for a later checkpoint is brought to the medium. What the host refuses here stays in the log.</summary>
+    internal void BringAtOnce()
+    {
+        if (_keeper is null) return;
+        foreach (var section in Log.Sections.Where(s => s.Id == _id)) section.AreItsStoresSettled = true;
+        if (IsLeftAlone || Log.Last is not { } last || !(last.IsBroughtAtOnce || LogKeeper.MustCheckpointAtOnce(medium, HostPath))) return;
+        try { _keeper.Checkpoint(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
+    private void ReleaseTheEnd()
+    {
+        _end?.Dispose();
+        _end = null;
+    }
+
+    /// <summary>Give back what is held of the file. The log stays the run unit's.</summary>
+    internal void LetGo()
+    {
+        ReleaseTheEnd();
+        _keeper?.Dispose();
+        _keeper = null;
+    }
+
     /// <inheritdoc/>
-    internal override void RollBack(bool isPrepared)
+    internal override void RollBack()
     {
         changes.LetGo();
-        if (Log.Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
-        if (!Log.Changes.IsFinished) Log.Finish();
-        if (isPrepared) Log.Sync();
+        if (Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
         changes.RemoveNewContent(medium);
+        changes.RemoveTheNote();
         IsFinished = true;
-    }
-
-    private void Apply()
-    {
-        if (Log.Changes.Removed is { } removed)
-        {
-            changes.LetGo();
-            RemoveTheFile(medium, HostPath, removed.Identity);
-        }
-        else if (changes.NewContentPath is { } newContent) NewContentCommit.Apply(medium, newContent, changes.HoldAlone(medium, FileMode.Open, FileAccess.ReadWrite));
-        else
-        {
-            var file = _measured ?? Open(writesAgain: _wasRefused);
-            _measured = null;
-            _wasRefused = true;
-            using (file) IsLeftAlone = file.Apply() is ApplyResult.LeftAlone;
-            if (Log.Changes.Space is { } space) changes.NoteApplied(space.Offset + space.Lead.Length);
-        }
-        _isApplied = true;
-    }
-
-    private PlainFileCommit Open(bool writesAgain) => handle() is { CanRead: true, CanWrite: true } own
-        ? new(Log, HostPath, own, ownsData: false, isOwner: true, writesAgain)
-        : new(Log, HostPath, medium.OpenAuxiliary(HostPath, FileMode.Open, FileAccess.ReadWrite), ownsData: true, isOwner: true, writesAgain);
-
-    private void DropTheMeasure()
-    {
-        _measured?.Dispose();
-        _measured = null;
-    }
-
-    /// <summary>Remove the file at <paramref name="hostPath"/> if it is the one with <paramref name="identity"/>, durably.</summary>
-    internal static void RemoveTheFile(IHostMedium medium, string hostPath, PhysicalFileIdentity? identity)
-    {
-        if (HostFile.IdentityAt(hostPath) is { } there && (identity is null || there == identity)) medium.DeleteFile(hostPath);
-        medium.SyncDirectory(Path.GetDirectoryName(hostPath)!);
     }
 }
 
@@ -171,44 +237,37 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
 /// <param name="hostPath">The physical file's absolute path.</param>
 /// <param name="commitAlone">Commits the run unit's transaction on it, which no other file is in: the store's own COMMIT.</param>
 /// <param name="prepare">Prepares the transaction for a COMMIT over several files.</param>
-/// <param name="commit">Commits the prepared transaction.</param>
-/// <param name="rollBack">Takes the transaction back, durably where it was prepared.</param>
+/// <param name="commit">Commits the prepared transaction, durably.</param>
+/// <param name="rollBack">Takes the transaction back.</param>
 internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commitAlone, Func<PreparedCommit, StoreStatus> prepare, Func<StoreStatus> commit, Func<StoreStatus> rollBack)
     : CommitPart(hostPath)
 {
-    private bool _isCommitted;
-
-    internal override CommitParticipant Participant => new(IsStore: true, HostFile.IdentityAt(HostPath), HostPath);
+    internal override CommitParticipant Participant => CommitParticipant.At(isStore: true, HostPath);
 
     /// <summary>The store's own COMMIT was refused in a way that only a ROLLBACK can follow: the medium may hold it, or its reversal is not complete.</summary>
     internal bool MustBeRolledBack { get; private set; }
 
-    /// <inheritdoc/>
-    internal override void Prepare(PreparedCommit? decision)
+    /// <summary>The COMMIT has no other file: the store decides.</summary>
+    internal void CommitAlone()
     {
-        if (decision is not null)
-        {
-            Require(prepare(decision));
-            return;
-        }
         var outcome = commitAlone();
-        _isCommitted = outcome is CommitOutcome.Committed;
         MustBeRolledBack = outcome is CommitOutcome.Unacknowledged or CommitOutcome.Reversed;
-        if (!_isCommitted) Require(StoreStatus.PermanentError);
-    }
-
-    /// <inheritdoc/>
-    internal override void Withdraw(bool wasDeciding) { }
-
-    /// <inheritdoc/>
-    internal override void Finish(bool hasDecideFile)
-    {
-        if (!_isCommitted) Require(commit());
+        if (outcome is not CommitOutcome.Committed) Require(StoreStatus.PermanentError);
         IsFinished = true;
     }
 
     /// <inheritdoc/>
-    internal override void RollBack(bool isPrepared)
+    internal override void Prepare(TransactionId id, FirstParticipant first) => Require(prepare(new(id, first)));
+
+    /// <inheritdoc/>
+    internal override void Finish()
+    {
+        Require(commit());
+        IsFinished = true;
+    }
+
+    /// <inheritdoc/>
+    internal override void RollBack()
     {
         Require(rollBack());
         IsFinished = true;
@@ -222,47 +281,90 @@ internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commi
 
 /// <summary>
 /// A COMMIT over the files of one transaction (§2023:14.9.7.4 GR3), all of them or none (§2023:9.1.18.1: <i>"the changes to the records in those files are interdependent for that unit of work"</i>).
-/// Its steps are kept apart: every file is PREPARED, so that the medium has all that is needed to finish without this run unit; one sync DECIDES; then each file is FINISHED. Before the decision
-/// no file is touched and a refusal takes all back; after it nothing is ever taken back, and what the medium refuses is owed.
-/// <para>One file decides with the request in its log. Several decide with a file of their own (<see cref="DecideFile"/>).</para>
+/// Its steps are kept apart: every file but the first is PREPARED, so that the medium has all that is needed to finish without this run unit; the sync of the first file's section DECIDES; then each
+/// file is FINISHED. Before the decision no file is touched and a refusal takes all back; after it nothing is ever taken back, and what the medium refuses is owed.
+/// <para>One relative or indexed file alone decides by its own COMMIT. Several of them and no other file have a log beside the first of them that has nothing but the decision.</para>
+/// <para>The locks of all logs are taken before the end of any file is held, each in the order of the paths, so that no two COMMITs wait for each other.</para>
 /// </summary>
-internal sealed class RunUnitCommit(IHostMedium medium, IReadOnlyList<CommitPart> parts)
+internal sealed class RunUnitCommit
 {
-    private DecideFile? _decision;
-    private bool _wasDeciding;
+    private readonly IHostMedium _medium;
+    private readonly RunUnitLogs _logs;
+    private readonly TransactionId _id;
 
-    internal IReadOnlyList<CommitPart> Parts { get; } = parts;
+    /// <summary>The files with a log, in the order of their paths; the first of them decides.</summary>
+    private readonly List<LoggedCommitPart> _logged;
+
+    private readonly bool _isAlone;
+    private LogLocks? _locks;
+
+    /// <param name="medium">The run unit's host medium.</param>
+    /// <param name="logs">The run unit's logs.</param>
+    /// <param name="id">The transaction.</param>
+    /// <param name="parts">Its files, at least one.</param>
+    internal RunUnitCommit(IHostMedium medium, RunUnitLogs logs, TransactionId id, IReadOnlyList<CommitPart> parts)
+    {
+        (_medium, _logs, _id, Parts) = (medium, logs, id, parts);
+        _isAlone = parts is [StoreCommitPart];
+        _logged = [.. parts.OfType<LoggedCommitPart>()];
+        if (_logged.Count == 0 && !_isAlone)
+        {
+            string beside = parts.Select(static p => p.HostPath).Order(HostFile.PhysicalFileComparer).First();
+            _logged.Add(new(medium, new(medium, beside, 0), static () => null, static () => null, static () => { }));
+        }
+        _logged.Sort((a, b) => HostFile.PhysicalFileComparer.Compare(a.HostPath, b.HostPath));
+    }
+
+    internal IReadOnlyList<CommitPart> Parts { get; }
 
     internal CommitProgress Progress { get; private set; } = CommitProgress.Refused;
 
     /// <summary>The file at which the COMMIT was refused, or the first in which it is owed; null when it is complete.</summary>
     internal CommitPart? Failed { get; private set; }
 
-    /// <summary>The decide file of a refused COMMIT, which the logs and the stores still name: it goes once none of them does (<see cref="ForgetTheDecision"/>).</summary>
-    internal string? UndecidedPath { get; private set; }
+    private LoggedCommitPart Decider => _logged[0];
 
     /// <summary>Execute the COMMIT.</summary>
     internal CommitProgress Run()
     {
+        CommitPart at = _isAlone ? Parts[0] : Decider;
         try
         {
-            if (Parts.Count > 1) _decision = DecideFile.Create(medium, TransactionId.Draw(), [.. Parts.Select(p => p.Participant)]);
-            _wasDeciding = _decision is null;
-            var refusals = Each(Parts, (part, number) => part.Prepare(_decision is { } d ? new(d.Id.Value, d.Path, number) : null), stopsAtTheFirst: true);
-            if (Array.FindIndex(refusals, r => r is not null) is >= 0 and var at)
+            if (_isAlone)
             {
-                Failed = Parts[at];
-                return Withdraw();
+                ((StoreCommitPart)Parts[0]).CommitAlone();
+                return Progress = CommitProgress.Committed;
             }
-            if (_decision is not null)
+            _locks = new(_medium);
+            foreach (var part in _logged)
             {
-                _wasDeciding = true;
-                _decision.Decide();
+                at = part;
+                _locks.Take(part.Directory, makes: true);
             }
+            foreach (var part in _logged)
+            {
+                at = part;
+                part.Enter(_locks, _logs);
+            }
+            foreach (var part in _logged)
+            {
+                at = part;
+                part.TakeTheEnd();
+            }
+            at = Decider;
+            var others = Parts.Where(p => !ReferenceEquals(p, Decider)).ToList();
+            var first = FirstParticipant.At(Decider.HostPath);
+            var refusals = Each(others, part => part.Prepare(_id, first), stopsAtTheFirst: true);
+            if (Array.FindIndex(refusals, static r => r is not null) is >= 0 and var refused)
+            {
+                at = others[refused];
+                throw refusals[refused]!;
+            }
+            Decider.Decide(_id, [.. others.Select(p => p.Participant)]);
         }
         catch (Exception e) when (IsRefusal(e))
         {
-            Failed = Parts[0];
+            Failed = Parts.Contains(at) ? at : Parts[0];
             return Withdraw();
         }
         return Finish();
@@ -272,100 +374,92 @@ internal sealed class RunUnitCommit(IHostMedium medium, IReadOnlyList<CommitPart
     internal CommitProgress Continue() => Progress switch
     {
         CommitProgress.Unknown => Withdraw(),
-        CommitProgress.Owed => Finish(),
+        CommitProgress.Owed => FinishAgain(),
         _ => Progress,
     };
 
+    /// <summary>A refusal that has passed is not worth telling, so what is not taken back is tried twice. So is what is not finished.</summary>
     private CommitProgress Withdraw() => WithdrawOnce() is CommitProgress.Unknown ? WithdrawOnce() : Progress;
 
-    /// <summary>A refusal that has passed is not worth telling, so what is not taken back is tried twice. So is <see cref="Finish"/>.</summary>
     private CommitProgress WithdrawOnce()
     {
-        try
+        if (!_isAlone)
         {
-            foreach (var part in Parts) part.Withdraw(_wasDeciding && _decision is null);
-            if (_decision is { } decision)
-            {
-                if (_wasDeciding) decision.Withdraw();
-                UndecidedPath = decision.Path;
-                decision.Dispose();   // whoever settles a file of a run unit that died after this must be able to read that nothing was decided
-                _decision = null;
-            }
-            _wasDeciding = false;
-            return Progress = CommitProgress.Refused;
+            // While nobody can say whether the COMMIT is decided, its locks are kept: no other program may finish it, or build on it.
+            try { Decider.TakeTheDecisionBack(); }
+            catch (Exception e) when (IsRefusal(e)) { return Progress = CommitProgress.Unknown; }
+            foreach (var part in _logged.Skip(1)) part.NoteNotCommitted();
+            LetGo();
         }
-        catch (Exception e) when (IsRefusal(e)) { return Progress = CommitProgress.Unknown; }
+        return Progress = CommitProgress.Refused;
     }
 
-    private CommitProgress Finish() => FinishOnce() is CommitProgress.Owed ? FinishOnce() : Progress;
-
-    private CommitProgress FinishOnce()
+    private CommitProgress Finish()
     {
-        var unfinished = Parts.Where(p => !p.IsFinished).ToList();
-        foreach (var part in unfinished) part.BeforeFinish();
-        Each(unfinished, (part, _) => part.Finish(_decision is not null), stopsAtTheFirst: false);
-        Failed = Parts.FirstOrDefault(p => !p.IsFinished) ?? Parts.FirstOrDefault(p => p.IsLeftAlone);
-        if (_decision is { } decision)
+        foreach (var part in _logged) part.GiveTheHandlesBack();
+        var all = Parts.Contains(Decider) ? Parts : [Decider, .. Parts];
+        Each(all, static part => part.Finish(), stopsAtTheFirst: false);
+        return Settle() is CommitProgress.Owed ? FinishAgain() : Progress;
+    }
+
+    private CommitProgress FinishAgain()
+    {
+        _locks = new(_medium);
+        foreach (var part in _logged)
         {
-            bool isDone = Parts.All(p => p.IsFinished);
             try
             {
-                if (isDone) decision.Remove();
-                else
-                    for (int i = 0; i < Parts.Count; i++)
-                        if (Parts[i].IsFinished) decision.NoteSettled(i);
+                _locks.Take(part.Directory, makes: true);
+                part.Enter(_locks, _logs, again: true);
             }
-            catch (Exception e) when (IsRefusal(e)) { }   // a note that is missing, and a file that stays, are the entry step's
-            if (isDone)
-            {
-                decision.Dispose();
-                _decision = null;
-            }
+            catch (Exception e) when (IsRefusal(e)) { }
         }
-        return Progress = Parts.All(p => p.IsFinished) ? CommitProgress.Committed : CommitProgress.Owed;
+        Each([.. Parts.OfType<StoreCommitPart>().Where(p => !p.IsFinished)], static part => part.Finish(), stopsAtTheFirst: false);
+        return Settle();
     }
 
-    /// <summary>The run unit ends while the COMMIT is owed: let go of the decide file, so that the entry step can finish what is left.</summary>
-    internal void Abandon()
+    private CommitProgress Settle()
     {
-        _decision?.Dispose();
-        _decision = null;
+        bool isComplete = Parts.All(p => p.IsFinished) && Decider.IsFinished;
+        if (isComplete)   // before that no log may forget the answer
+            foreach (var part in _logged) part.BringAtOnce();
+        LetGo();
+        Failed = Parts.FirstOrDefault(p => !p.IsFinished) ?? Parts.FirstOrDefault(p => p.IsLeftAlone);
+        return Progress = isComplete ? CommitProgress.Committed : CommitProgress.Owed;
     }
+
+    private void LetGo()
+    {
+        foreach (var part in _logged) part.LetGo();
+        _locks?.Dispose();
+        _locks = null;
+    }
+
+    /// <summary>The run unit ends while the COMMIT did not: let go of what it holds, so that the entry step can finish what is left.</summary>
+    internal void Abandon() => LetGo();
 
     /// <summary>Execute a ROLLBACK of the parts (§2023:14.9.36.4 GR3), every one whatever becomes of another; it can be repeated for those that the host refused, which are not
-    /// <see cref="CommitPart.IsFinished"/>. <paramref name="isPrepared"/>: a refused COMMIT has prepared some of them (<see cref="UndecidedPath"/>).</summary>
-    internal static void RollBack(IReadOnlyList<CommitPart> parts, bool isPrepared)
+    /// <see cref="CommitPart.IsFinished"/>.</summary>
+    internal static void RollBack(IReadOnlyList<CommitPart> parts)
     {
         foreach (var part in parts.Where(p => !p.IsFinished))
         {
-            try { part.RollBack(isPrepared); }
+            try { part.RollBack(); }
             catch (Exception e) when (IsRefusal(e)) { }
         }
     }
 
-    /// <summary>No log and no store names the decide file at <paramref name="undecidedPath"/> any more, and the medium holds it so: remove it. One that the host does not give up is the entry
-    /// step's of the file it lies beside.</summary>
-    internal static void ForgetTheDecision(IHostMedium medium, string undecidedPath)
-    {
-        try
-        {
-            medium.RetireName(undecidedPath);
-            medium.RetireDirectory(Path.GetDirectoryName(undecidedPath)!);
-        }
-        catch (Exception e) when (IsRefusal(e)) { }
-    }
-
     /// <summary>Do <paramref name="step"/> for each part, on several threads where the medium allows it: the parts are different files, so their syncs need not wait for each other. Returns what the
     /// host refused of each.</summary>
-    private Exception?[] Each(IReadOnlyList<CommitPart> among, Action<CommitPart, int> step, bool stopsAtTheFirst)
+    private Exception?[] Each(IReadOnlyList<CommitPart> among, Action<CommitPart> step, bool stopsAtTheFirst)
     {
         var refusals = new Exception?[among.Count];
         void Do(int number)
         {
-            try { step(among[number], number); }
+            try { step(among[number]); }
             catch (Exception e) when (IsRefusal(e)) { refusals[number] = e; }
         }
-        if (among.Count > 1 && medium.AllowsSeveralThreads) Parallel.For(0, among.Count, Do);
+        if (among.Count > 1 && _medium.AllowsSeveralThreads) Parallel.For(0, among.Count, Do);
         else
             for (int i = 0; i < among.Count && !(stopsAtTheFirst && i > 0 && refusals[i - 1] is not null); i++) Do(i);
         return refusals;

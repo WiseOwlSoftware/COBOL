@@ -24,6 +24,8 @@ internal sealed class FileViewStream : Stream
     /// <summary>The directory in which a transaction on the file leaves its log.</summary>
     private readonly string _logDirectory = "";
 
+    private readonly PhysicalFileIdentity? _identity;
+
     private readonly RegionLocks? _end;
     private long _position;
 
@@ -53,6 +55,7 @@ internal sealed class FileViewStream : Stream
         _admitsAnotherWriter = admitsAnotherWriter && file.CanSeek;
         if (!_admitsAnotherWriter) return;
         _logDirectory = SidecarLockFiles.LockDirectoryOf(_fullPath);
+        _identity = HostFile.IdentityOf(file.SafeFileHandle);
         _end = HostRegionLocks.OpenTheEnd(file, writable: false);
     }
 
@@ -61,6 +64,9 @@ internal sealed class FileViewStream : Stream
 
     /// <summary>What ends the last line of the file before the first record added to it; null for a file without lines. The connector's, told before it adds one.</summary>
     internal LineEndRule? LineEnd { get; set; }
+
+    /// <summary>How the connector's records lie in the file: told before it changes one.</summary>
+    internal RecordForm Form { get; set; }
 
     /// <summary>Where in the file the line ends that this connector left open at the last COMMIT; null when it left none.</summary>
     internal long? OpenLineEnd { get; set; }
@@ -118,7 +124,7 @@ internal sealed class FileViewStream : Stream
         for (bool hasEntered = false; ; hasEntered = true)
         {
             using (HoldTheEnd())
-                if (!_admitsAnotherWriter || hasEntered || !Directory.Exists(_logDirectory))
+                if (!_admitsAnotherWriter || hasEntered || PendingCommits.IsQuiet(_medium, _logDirectory, _identity))
                 {
                     File.Position = position;
                     return File.Read(into);
@@ -181,8 +187,10 @@ internal sealed class FileViewStream : Stream
     /// <summary>The changes of the transaction, begun when there are none.</summary>
     private FileChanges Begin()
     {
-        try { return Changes ?? _runUnit!.Begin(_hostPath, LoggedOrganization.Plain, HostFile.IdentityOf(File.SafeFileHandle)); }
-        catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // no log can be made beside the file: the WRITE or REWRITE is unsuccessful, '30' (§2023:9.1.13.6 GR1)
+        var changes = Changes ?? _runUnit!.Begin(_hostPath, HostFile.IdentityOf(File.SafeFileHandle));
+        changes.Log.Form(Form);
+        changes.AdmitsAnotherWriter |= _admitsAnotherWriter;
+        return changes;
     }
 
     /// <summary>The OPEN that made the handle replaces what the file holds.</summary>

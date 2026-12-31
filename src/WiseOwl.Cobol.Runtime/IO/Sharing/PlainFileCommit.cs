@@ -1,14 +1,13 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Security.Cryptography;
-using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>How the changes of a decided COMMIT went into one file.</summary>
 internal enum ApplyResult
 {
-    /// <summary>They are in the file, and the medium has them.</summary>
+    /// <summary>They are in the file.</summary>
     Done,
 
     /// <summary>Another program has changed what they were made to, so that nobody can tell what is right. The file is left as it is.</summary>
@@ -19,189 +18,216 @@ internal enum ApplyResult
 }
 
 /// <summary>
-/// The changes of a decided transaction go into the physical file (§2023:14.9.7.4 GR3, <i>"permanently applies any changes made to the files"</i>): one routine for the run unit's own COMMIT, for
-/// its later tries after a refusal, and for whoever finishes the COMMIT of a run unit that died (<see cref="PendingCommits"/>). It can stop at any point and be run again.
+/// The changes of a decided COMMIT, the last section of a log, go into the physical file (§2023:14.9.7.4 GR3, <i>"permanently applies any changes made to the files"</i>): one routine for the run
+/// unit's own COMMIT, for its later tries after a refusal, and for whoever finishes the COMMIT of a run unit that died while the machine ran on (<see cref="LogKeeper"/>). It can stop at any point and
+/// be run again. After a power failure it is <see cref="PowerFailureRedo"/>'s. The lock of the log and the end of the file are held.
 /// <para>THE APPENDED RECORDS go into a space that is made first and completed in place (<see cref="LoggedSpace"/>). Programs outside the transaction append to the file at any time, so records
 /// that stand in it cannot be told from equal ones of theirs, and what a stopped COMMIT left cannot be cut off once something follows it. The space can: it is made by one write that lengthens the
-/// file to its end, its last bytes are a mark that only this transaction has, and whatever others append lands behind it. While it is made and completed the byte at the end of the file
-/// (<see cref="HostRegionLocks.AppendByte"/>) is held.</para>
+/// file to its end, its last bytes are a tag that only this transaction has, and whatever others append lands behind it.</para>
+/// <para>A COMMIT whose machine does not fail needs no sync here: the section, which is on the medium, has every byte and its place.</para>
 /// </summary>
-internal sealed class PlainFileCommit : IDisposable
+/// <param name="log">The log.</param>
+/// <param name="file">The physical file.</param>
+/// <param name="machineHasFailed">Whether the machine has been started since the COMMIT.</param>
+internal sealed class PlainFileCommit(TransactionLog log, PlainFile file, bool machineHasFailed)
 {
-    /// <summary>A WIRE VALUE: how many bytes at the end of the space mark it at most, the last being the true last byte of the records: a program that appends asks it whether the last line is
+    /// <summary>A WIRE VALUE: how many bytes at the end of the space tag it at most, the last being the true last byte of the records: a program that appends asks it whether the last line is
     /// ended.</summary>
-    private const int LongestMark = LoggedSpace.RandomBytes + 1;
+    private const int LongestTag = LoggedSpace.RandomBytes + 1;
 
-    private readonly TransactionLog _log;
-    private readonly FileStream _data;
-    private readonly bool _ownsData, _isOwner, _writesAgain;
-    private readonly RegionLocks? _end;
-    private readonly string _hostPath;
-    private readonly long _position;
-    private bool _holdsTheEnd, _isMeasured;
+    private LogSection Section => log.Last ?? throw new InvalidOperationException("the log has no COMMIT to carry out");
 
-    /// <param name="log">The transaction's log.</param>
-    /// <param name="hostPath">The physical file's absolute path.</param>
-    /// <param name="data">A handle on it that reads and writes.</param>
-    /// <param name="ownsData">Whether to close the handle at the end; one that is a connector's gets its position back.</param>
-    /// <param name="writesAgain">A try before this one was refused. An operating system may forget what a refused sync did not write, and answer the next sync with success; so what stands in the
-    /// file already is written once more.</param>
-    /// <param name="isOwner">Whether the run unit of the transaction does it, which holds the locks of the records it rewrote.</param>
-    internal PlainFileCommit(TransactionLog log, string hostPath, FileStream data, bool ownsData, bool isOwner, bool writesAgain = false)
+    private LoggedChanges Changes => Section.Changes;
+
+    /// <summary>Bring every change into the file. Throws what the host refuses: the COMMIT is decided, so it is owed and tried again. <paramref name="isFirst"/>: the owner's own first try, under the
+    /// hold of the end of the file in which the space was measured.</summary>
+    internal ApplyResult Apply(bool isFirst)
     {
-        (_log, _hostPath, _data, _ownsData, _isOwner, _writesAgain) = (log, hostPath, data, ownsData, isOwner, writesAgain);
-        _position = ownsData || !data.CanSeek ? 0 : data.Position;
-        _end = HostRegionLocks.OpenTheEnd(data, writable: true);
-    }
-
-    private LoggedChanges Changes => _log.Changes;
-
-    /// <summary>What the medium must hold before the COMMIT may be decided: the images before, the replaced content, and what stands before the space for the appended records.
-    /// <paramref name="measuresTheSpace"/>: that space is measured too, so that it and the decision are durable with one sync of the log, and the end of the file is held from here until the space is
-    /// complete (<see cref="Apply"/>), or until this is disposed.</summary>
-    internal void SyncBefore(bool measuresTheSpace)
-    {
-        if (measuresTheSpace) HoldTheEnd();   // first: what somebody appends after the sync would stand before the space and not be on the medium
-        _data.Flush(flushToDisk: true);
-        if (!measuresTheSpace) return;
-        Measure();
-        _isMeasured = true;
-    }
-
-    /// <summary>Bring every change into the file, and have the medium acknowledge it. Throws what the host refuses: the COMMIT is decided, so it is owed and tried again.</summary>
-    internal ApplyResult Apply()
-    {
-        if (Changes.Replaced is not null || Changes.AppendedCount > 0)
+        if (Changes.Replaced is { } replaced)
         {
-            HoldTheEnd();
-            try
+            if (!Section.IsCutDurable && !CutTheReplacedContent(replaced)) return ApplyResult.LeftAlone;
+            if (Section is { Space: null, HasRecords: true })
             {
-                if (Changes is { Replaced: { } replaced, Space: null } && !CutTheReplacedContent(replaced)) return ApplyResult.LeftAlone;
-                BringTheAppendedRecords();
+                log.Append(TransactionLogFormat.Unit.Space, LogSection.EncodeSpace(Measure(file, Changes, Section.RecordsLength)));
+                log.Sync();   // nothing of the new content is in the file while the log does not say that the old one is cut off
+                isFirst = true;
             }
-            finally { ReleaseTheEnd(); }
         }
-        if (Rewrite() is var result and not ApplyResult.Done) return result;
-        _data.Flush(flushToDisk: true);
-        return ApplyResult.Done;
+        return !Section.HasRecords || BringTheRecords(isFirst) ? Rewrite() : ApplyResult.Busy;
     }
 
     // ── The appended records ──────────────────────────────────────────────────────────────────────────────────────
 
-    private void Measure()
+    /// <summary>The space for <paramref name="length"/> bytes of records behind the last one of <paramref name="file"/> as it is now.</summary>
+    internal static LoggedSpace Measure(PlainFile file, LoggedChanges changes, long length)
     {
-        long length = _data.Length;
-        byte[] lead = Changes.AppendedCount == 0 || Changes.LineEnd is not { } rule ? [] : rule.OwedBehind(_data, length).ToArray();
-        long records = Changes.AppendedLength + Changes.Others.Sum(o => (long)o.Length);
-        _log.Space(length, lead.Length + records, RandomNumberGenerator.GetBytes(LoggedSpace.RandomBytes), lead);
+        long at = file.Length;
+        byte[] lead = changes.Form?.LackingBehind(at) is > 0 and var lacking ? new byte[lacking]
+            : changes.LineEnd is { } rule ? rule.OwedBehind(file.Handle, at).ToArray() : [];
+        return new(at, lead.Length + length, RandomNumberGenerator.GetBytes(LoggedSpace.RandomBytes), lead);
     }
 
-    private void BringTheAppendedRecords()
+    /// <summary>False when another program keeps the lock of a record.</summary>
+    private bool BringTheRecords(bool isFirst)
     {
-        bool isMeasured = _isMeasured;
-        _isMeasured = false;
-        bool isMade = !isMeasured && Changes.Space is { } known && IsMade(known);
-        if (!isMade && !isMeasured)
+        bool isMade = !isFirst && IsMade(Section.Space!);
+        if (!isMade && !isFirst)
         {
-            if (Changes.Space is { } torn) CutATornMark(torn);
-            if (Changes.Replaced is null) _data.Flush(flushToDisk: true);
-            Measure();
-            _log.Sync();
+            // Nothing of it is in the file, and others may have written since: it gets a new place, and the log says so first.
+            var old = Section.Space!;
+            if (EndsInsideTheTag(old, Tag())) file.SetLength(old.Offset);
+            file.Sync(log);
+            log.Append(TransactionLogFormat.Unit.Space, LogSection.EncodeSpace(Measure(file, Changes, Section.RecordsLength)));
+            log.Sync();
         }
-        var space = Changes.Space!;
-        if (space.Length == 0) return;
-        byte[] mark = MarkOf(space);
+        var space = Section.Space!;
+        if (space.Length == 0) return true;
+        byte[] tag = Tag();
         try
         {
-            if (!isMade) WriteAt(space.End - mark.Length, mark);
-            if (!space.IsDurable)
+            if (!isMade) file.WriteAt(space.End - tag.Length, tag);
+            if (!space.IsMade) log.Append(TransactionLogFormat.Unit.SpaceMade);
+            if (isMade)
             {
-                _data.Flush(flushToDisk: true);
-                _log.SpaceDurable();
+                if (!HasAPieceOf(tag, space)) return true;   // the tag goes last, so without it everything was completed once
+                if (Stands(tag, space) && !StandsAt(space.End - tag.Length, tag)) file.WriteAt(space.End - tag.Length, tag);
+                return Complete(space, tag);
             }
-            _log.Sync();
-            if (isMade) Complete(space, mark);
-            else Fill(space, mark);
+            Fill(space, tag);
+            return true;
         }
         catch (IOException) when (!isMade)
         {
-            GiveBack(space, mark);
+            GiveBack(space, tag);
             throw;
         }
     }
 
-    /// <summary>Whether the space was made in this file, by whoever tried before.</summary>
+    /// <summary>What an empty line has for a tag: a line sequential record cannot begin with this character (§2023:9.1.13.8 '71').</summary>
+    private const byte NoLineBeginsWith = 0x1A;
+
+    /// <summary>The tag of the space of <paramref name="section"/>: random bytes, then the true last byte. One byte has no room for both: then the tag is a byte that is not the true one, and a
+    /// program that finds it there before it appends carries the COMMIT out first.</summary>
+    internal static byte[] TagOf(TransactionLog log, LogSection section)
+    {
+        var space = section.Space!;
+        byte[] tag = new byte[(int)Math.Min(LongestTag, space.Length)];
+        ReadBody(log, section, space.Length - 1, tag.AsSpan(tag.Length - 1));
+        if (tag.Length == 1) tag[0] = section.Changes.Form is { Kind: RecordFormKind.Lines } && tag[0] != NoLineBeginsWith ? NoLineBeginsWith : (byte)(tag[0] ^ 0xFF);
+        else space.Random.AsSpan(0, tag.Length - 1).CopyTo(tag);
+        return tag;
+    }
+
+    private byte[] Tag() => TagOf(log, Section);
+
+    /// <summary>The last byte that the COMMIT of <paramref name="section"/> put into its space.</summary>
+    internal static byte LastByteOf(TransactionLog log, LogSection section)
+    {
+        Span<byte> last = stackalloc byte[1];
+        ReadBody(log, section, section.Space!.Length - 1, last);
+        return last[0];
+    }
+
+    /// <summary>Whether the space was made in this file, by whoever tried before. This is the question on which everything rests.</summary>
     private bool IsMade(LoggedSpace space)
     {
         if (space.Length == 0) return true;
-        bool isWhole = _data.Length >= space.End;
-        byte[] mark = MarkOf(space);
-        if (isWhole && mark.Length > 1 && StandsAt(space.End - mark.Length, mark)) return true;
-        if (space.IsGivenBack) return false;
-        if (space.IsDurable) return true;
-        // The power failed: the length of the file was saved and the mark was not.
-        if (isWhole && IsZero(space)) return true;
-        return isWhole && mark.Length == 1 && StandsAt(space.Offset, mark);   // one byte has no room for a mark
+        byte[] tag = Tag();
+        return Stands(tag, space) || (!space.IsGivenBack && space.IsMade);
     }
 
-    private byte[] MarkOf(LoggedSpace space)
+    /// <summary>Whether the tag stands in the file, whole, or as far as the host took the write that makes the space (<see cref="CacheBlock"/>) and with zeros for the rest, which another program put there
+    /// to end the record before it added its own.</summary>
+    private bool Stands(byte[] tag, LoggedSpace space)
     {
-        byte[] mark = new byte[(int)Math.Min(LongestMark, space.Length)];
-        space.Random.AsSpan(0, mark.Length - 1).CopyTo(mark);
-        ReadBody(space, space.Length - 1, mark.AsSpan(mark.Length - 1));
-        return mark;
+        long at = space.End - tag.Length;
+        if (file.Length < space.End) return false;
+        int first = (int)Math.Min(tag.Length, ((at / CacheBlock) + 1) * CacheBlock - at);
+        return StandsAt(at, tag.AsSpan(0, first)) && (StandsAt(at + first, tag.AsSpan(first)) || StandsAt(at + first, new byte[tag.Length - first]));
     }
+
+    /// <summary>The host took a part of the write that makes the space (a full disk): the file ends inside the tag, and nothing of others stands behind it.</summary>
+    private bool EndsInsideTheTag(LoggedSpace space, byte[] tag)
+    {
+        long at = space.End - tag.Length, have = file.Length - at;
+        return tag.Length > 1 && have > 0 && have < tag.Length && StandsAt(at, tag.AsSpan(0, (int)have));
+    }
+
+    /// <summary>Whether something of the tag still stands in the space, so that the space is not complete. The write that ends it can be refused in the middle, between two blocks of the file, and other
+    /// programs rewrite whole records, so the tag is looked at in pieces: what each record has of it in each block.</summary>
+    private bool HasAPieceOf(byte[] tag, LoggedSpace space)
+    {
+        long tagAt = space.Length - tag.Length;
+        foreach (var (at, length) in Slots(space))
+            for (long from = Math.Max(at, tagAt), to; from < at + length; from = to)
+            {
+                to = Math.Min(at + length, ((space.Offset + from) / CacheBlock + 1) * CacheBlock - space.Offset);
+                var piece = tag.AsSpan((int)(from - tagAt), (int)(to - from));
+                if (StandsAt(space.Offset + from, piece) && !piece.SequenceEqual(Body(from, piece.Length))) return true;
+            }
+        return false;
+    }
+
+    /// <summary>The unit in which an operating system takes a write: whole, or not at all.</summary>
+    private const int CacheBlock = 4096;
 
     private bool StandsAt(long offset, ReadOnlySpan<byte> bytes)
     {
         byte[] have = new byte[bytes.Length];
-        _data.Position = offset;
-        return _data.ReadAtLeast(have, have.Length, throwOnEndOfStream: false) == have.Length && bytes.SequenceEqual(have);
+        return file.ReadAt(offset, have) == have.Length && bytes.SequenceEqual(have);
     }
 
-    private bool IsZero(LoggedSpace space)
+    /// <summary>This call made the space, and nothing stands in it but zeros and the tag: write it all, the tag's bytes last.</summary>
+    private void Fill(LoggedSpace space, byte[] tag)
     {
-        byte[] piece = new byte[(int)Math.Min(space.Length, 1024 * 1024)];
-        _data.Position = space.Offset;
-        for (long at = 0; at < space.Length; at += piece.Length)
+        long beforeTheTag = space.Length - tag.Length;
+        for (long at = 0, end; at < space.Length; at = end)
         {
-            var part = piece.AsSpan(0, (int)Math.Min(piece.Length, space.Length - at));
-            if (_data.ReadAtLeast(part, part.Length, throwOnEndOfStream: false) < part.Length || part.ContainsAnyExcept((byte)0)) return false;
+            end = at < beforeTheTag ? Math.Min(at + LoggedChanges.LargestPiece, beforeTheTag) : space.Length;
+            byte[] piece = new byte[(int)(end - at)];
+            ReadBody(log, Section, at, piece);
+            file.WriteAt(space.Offset + at, piece);
+        }
+    }
+
+    /// <summary>The space was there, and its tag stands: complete it, one record at a time, front to back. What stands before the last byte that is ours was whole once, and is not looked at again. A
+    /// record that another program has rewritten since is left, and what somebody has cut off since is not made again. False when another program keeps the lock of a record.</summary>
+    private bool Complete(LoggedSpace space, byte[] tag)
+    {
+        long tagAt = space.Length - tag.Length;
+        var ordinals = new OrdinalCounter(Changes.Form ?? default, file.ReadAt);
+        var slots = Slots(space).ToList();
+        for (int number = Math.Max(0, slots.FindLastIndex(HasBeenBegun)); number < slots.Count; number++)
+        {
+            var (at, length) = slots[number];
+            byte[] ours = Body(at, length);
+            if (StandsAt(space.Offset + at, ours)) continue;
+            if (!file.WithTheRecord(ordinals.At(space.Offset + at), () =>
+                {
+                    byte[] have = new byte[length];
+                    if (file.ReadAt(space.Offset + at, have) < length) return;
+                    for (int i = 0; i < length; i++)
+                        if (have[i] != ours[i] && have[i] != 0 && !(at + i >= tagAt && have[i] == tag[(int)(at + i - tagAt)])) return;
+                    file.WriteAt(space.Offset + at, ours);
+                })) return false;
         }
         return true;
-    }
 
-    /// <summary>This call made the space, and nothing stands in it but zeros and the mark: write it all, the mark's bytes last.</summary>
-    private void Fill(LoggedSpace space, byte[] mark)
-    {
-        long beforeTheMark = space.Length - mark.Length;
-        for (long at = 0; at < space.Length;)
+        bool HasBeenBegun((long At, int Length) slot)
         {
-            long end = at < beforeTheMark ? Math.Min(at + LoggedChanges.LargestPiece, beforeTheMark) : space.Length;
-            byte[] piece = new byte[(int)(end - at)];
-            ReadBody(space, at, piece);
-            WriteAt(space.Offset + at, piece);
-            at = end;
+            byte[] have = new byte[(int)Math.Clamp(tagAt - slot.At, 0, slot.Length)], ours = Body(slot.At, have.Length);
+            int read = file.ReadAt(space.Offset + slot.At, have);
+            for (int i = 0; i < read; i++)
+                if (have[i] != 0 && have[i] == ours[i]) return true;
+            return false;
         }
     }
 
-    /// <summary>The space was there: complete it, one record at a time, front to back. One that another program has rewritten since is left, and what somebody has cut off since is not made
-    /// again.</summary>
-    private void Complete(LoggedSpace space, byte[] mark)
+    private byte[] Body(long at, int length)
     {
-        long markAt = space.Length - mark.Length;
-        foreach (var (at, length) in Slots(space))
-        {
-            byte[] ours = new byte[length], have = new byte[length];
-            _data.Position = space.Offset + at;
-            if (_data.ReadAtLeast(have, length, throwOnEndOfStream: false) < length) return;
-            ReadBody(space, at, ours);
-            if (have.AsSpan().SequenceEqual(ours) && !_writesAgain) continue;
-            bool isUnfinished = true;
-            for (int i = 0; i < length && isUnfinished; i++)
-                isUnfinished = have[i] == ours[i] || have[i] == 0 || (at + i >= markAt && have[i] == mark[(int)(at + i - markAt)]);
-            if (isUnfinished) WriteAt(space.Offset + at, ours);
-        }
+        byte[] ours = new byte[length];
+        ReadBody(log, Section, at, ours);
+        return ours;
     }
 
     /// <summary>The lead, the transaction's records and those of others behind them, as places in the space.</summary>
@@ -214,16 +240,17 @@ internal sealed class PlainFileCommit : IDisposable
             if (length > 0) yield return (space.Lead.Length + offset, length);
         }
         long at = space.Lead.Length + Changes.AppendedLength;
-        foreach (var others in Changes.Others)
+        foreach (var others in Section.Followers)
         {
             yield return (at, others.Length);
             at += others.Length;
         }
     }
 
-    /// <summary>Fill <paramref name="into"/> with what belongs into the space from its byte <paramref name="at"/> on.</summary>
-    private void ReadBody(LoggedSpace space, long at, Span<byte> into)
+    /// <summary>Fill <paramref name="into"/> with what belongs into the space of <paramref name="section"/> from its byte <paramref name="at"/> on.</summary>
+    private static void ReadBody(TransactionLog log, LogSection section, long at, Span<byte> into)
     {
+        var (space, changes) = (section.Space!, section.Changes);
         if (at < space.Lead.Length)
         {
             var lead = space.Lead.AsSpan((int)at);
@@ -233,16 +260,16 @@ internal sealed class PlainFileCommit : IDisposable
             into = into[lead.Length..];
         }
         at -= space.Lead.Length;
-        int read = Changes.ReadAppended(at, into);
-        at += read - Changes.AppendedLength;
+        int read = changes.ReadAppended(at, into);
+        at += read - changes.AppendedLength;
         into = into[read..];
-        foreach (var others in Changes.Others)
+        foreach (var others in section.Followers)
         {
             if (into.IsEmpty) return;
             if (at < others.Length)
             {
                 int taken = (int)Math.Min(others.Length - at, into.Length);
-                Changes.ReadOthers(others, (int)at, into[..taken]);
+                log.Read(others.At + at, into[..taken]);
                 into = into[taken..];
                 at += taken;
             }
@@ -251,143 +278,107 @@ internal sealed class PlainFileCommit : IDisposable
         if (!into.IsEmpty) throw new InvalidOperationException("the space is longer than what goes into it");
     }
 
-    /// <summary>A refusal in the call that made the space, whose hold of the end still stands: while the space is the end of the file and its mark is whole, the file gets its old length, so that
-    /// a full disk leaves it as it was. The log says so first: records that others write there later must not be taken for the space.</summary>
-    private void GiveBack(LoggedSpace space, byte[] mark)
+    /// <summary>A refusal in the call that made the space, so that a full disk leaves the file as it was. The end of the file has been held since then, so nobody has read a record of the space and
+    /// nobody can hold one; while the space is the end of the file and holds nothing of others it is cut off again. The log says so before, and again when the medium has the cut: records that others
+    /// write there later must not be taken for the space.</summary>
+    private void GiveBack(LoggedSpace space, byte[] tag)
     {
         try
         {
-            if (mark.Length == 1 || !(HoldsATornMark(space, mark) || (_data.Length == space.End && StandsAt(space.End - mark.Length, mark)))) return;
-            _log.SpaceGivenBack();
-            _log.Sync();
-            _data.SetLength(space.Offset);
+            bool isTorn = EndsInsideTheTag(space, tag), isNothing = file.Length == space.Offset;
+            if (!isTorn && !isNothing && !(file.Length == space.End && StandsAt(space.End - tag.Length, tag) && HoldsNothingOfOthers(space, tag))) return;
+            log.Append(TransactionLogFormat.Unit.SpaceGivenBack);
+            try
+            {
+                if (!isNothing) file.SetLength(space.Offset);
+            }
+            catch (IOException)
+            {
+                if (!isTorn) log.Append(TransactionLogFormat.Unit.SpaceMade);   // it is still there
+                throw;
+            }
+            file.Sync(log);   // before anybody writes where our bytes stood
+            log.Append(TransactionLogFormat.Unit.SpaceIsGone);
+            log.Sync();
         }
-        catch (IOException) { }   // the space stays, and the next try completes it
+        catch (IOException) { }   // the space stays, or has no place: the next try goes on from what the log says
     }
 
-    /// <summary>Whether the file ends in the middle of the mark: the host took a part of the write that makes the space, or a power failure left a part of it. Nothing of others stands behind
-    /// it, and random bytes are nobody else's.</summary>
-    private bool HoldsATornMark(LoggedSpace space, byte[] mark)
+    private bool HoldsNothingOfOthers(LoggedSpace space, byte[] tag)
     {
-        long at = space.End - mark.Length, have = _data.Length - at;
-        return have > 0 && have < mark.Length && StandsAt(at, mark.AsSpan(0, (int)have));
-    }
-
-    private void CutATornMark(LoggedSpace space)
-    {
-        if (space.Length > 0 && HoldsATornMark(space, MarkOf(space))) _data.SetLength(space.Offset);
+        long tagAt = space.Length - tag.Length;
+        for (long at = 0; at < tagAt; at += LoggedChanges.LargestPiece)
+        {
+            byte[] ours = Body(at, (int)Math.Min(LoggedChanges.LargestPiece, tagAt - at)), have = new byte[ours.Length];
+            if (file.ReadAt(space.Offset + at, have) < have.Length) return false;
+            for (int i = 0; i < have.Length; i++)
+                if (have[i] != 0 && have[i] != ours[i]) return false;
+        }
+        return true;
     }
 
     // ── Replaced content ──────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>OPEN OUTPUT replaced the content: cut it. What others have appended behind it since is no part of it (their WRITE statements were successful) and follows the transaction's
-    /// records. A file that is shorter than the replaced content has been cut already, and what it holds came later. False when the file holds something else than the replaced content.</summary>
+    /// records. A file that is shorter than the replaced content has been cut already, and what it holds came later. False when nobody can tell whether the file was cut: it holds something else, and the
+    /// cut was begun or the machine has failed since.</summary>
     private bool CutTheReplacedContent(LoggedReplacement replaced)
     {
-        long length = _data.Length, old = replaced.Before.Length;
+        long length = file.Length, old = replaced.Before.Length;
         if (old > 0 && length >= old)
         {
-            if (!replaced.Before.IsPartlyAtTheStartOf(_data)) return false;
-            long known = old + Changes.Others.Sum(o => (long)o.Length);
+            if ((Section.HasCutBegun || machineHasFailed) && !replaced.Before.IsPartlyAtTheStartOf(file.Handle)) return false;
+            long known = old + Section.Followers.Sum(o => (long)o.Length);
             if (length > known)
             {
-                _data.Flush(flushToDisk: true);
+                file.Sync(log);
                 for (long at = known; at < length;)
                 {
                     byte[] piece = new byte[(int)Math.Min(length - at, LoggedChanges.LargestPiece)];
-                    _data.Position = at;
-                    _data.ReadExactly(piece);
-                    _log.Others(at, piece);
+                    if (file.ReadAt(at, piece) < piece.Length) throw new EndOfStreamException("a file became shorter while its end was held");
+                    log.Append(TransactionLogFormat.Unit.Others, piece);
                     at += piece.Length;
                 }
-                _log.Sync();
+                log.Sync();
             }
-            _data.SetLength(0);
+            log.Append(TransactionLogFormat.Unit.CutBegins);
+            file.SetLength(0);
         }
-        _data.Flush(flushToDisk: true);
+        file.Sync(log);
+        log.Append(TransactionLogFormat.Unit.CutDurable);
         return true;
     }
 
     // ── Rewritten records ─────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Write each rewritten place that still holds what it held before. One that holds something else has been rewritten since. The settler of a dead run unit's COMMIT asks for the lock
-    /// of each record, one at a time, so that the look and the write are one step for every other program.</summary>
+    /// <summary>Write each rewritten place that still holds what it held before. One that holds something else has been rewritten since. The look and the write are one step for every other
+    /// program.</summary>
     private ApplyResult Rewrite()
     {
-        if (!Changes.HasRewrites) return ApplyResult.Done;
-        using var locks = _isOwner ? null : HostRegionLocks.Open(_data.SafeFileHandle, _hostPath, writable: true);
         foreach (var rewrite in Changes.Rewrites)
-        {
-            long record = HostRegionLocks.RecordLockByte(rewrite.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            if (locks is not null && !HoldTheRecord(locks, record)) return ApplyResult.Busy;
-            try
-            {
-                byte[] after = Changes.BytesAfter(rewrite);
-                if (IsStillToBeRewritten(rewrite.Offset, Changes.BytesBefore(rewrite), after)) WriteAt(rewrite.Offset, after);
-            }
-            finally { locks?.Release(record); }
-        }
+            if (!file.WithTheRecord(rewrite.Ordinal, () =>
+                {
+                    byte[] after = Changes.BytesAfter(rewrite);
+                    if (IsStillToBeRewritten(rewrite.Offset, Changes.BytesBefore(rewrite), after)) file.WriteAt(rewrite.Offset, after);
+                })) return ApplyResult.Busy;
         return ApplyResult.Done;
     }
 
-    /// <summary>Whether the place holds the bytes <paramref name="before"/>, or a part of the medium's blocks of them and the rest of <paramref name="after"/>, which a power failure in the write
-    /// leaves.</summary>
+    /// <summary>Whether the place holds the bytes <paramref name="before"/>, or a part of the medium's blocks of them and the rest of <paramref name="after"/>, which a write that the host refused in
+    /// the middle leaves.</summary>
     private bool IsStillToBeRewritten(long offset, byte[] before, byte[] after)
     {
         byte[] have = new byte[before.Length];
-        _data.Position = offset;
-        if (_data.ReadAtLeast(have, have.Length, throwOnEndOfStream: false) < have.Length) return false;
+        if (file.ReadAt(offset, have) < have.Length || have.AsSpan().SequenceEqual(after)) return false;
         for (int at = 0, end; at < have.Length; at = end)
         {
-            end = (int)Math.Min(have.Length, ((offset + at) / MediumBlock + 1) * MediumBlock - offset);
+            end = (int)Math.Min(have.Length, (((offset + at) / MediumBlock + 1) * MediumBlock) - offset);
             var block = have.AsSpan(at..end);
             if (!block.SequenceEqual(before.AsSpan(at..end)) && !block.SequenceEqual(after.AsSpan(at..end))) return false;
         }
-        return _writesAgain || !have.AsSpan().SequenceEqual(after);
+        return true;
     }
 
     /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
     private const int MediumBlock = 512;
-
-    private static bool HoldTheRecord(RegionLocks locks, long record)
-    {
-        for (int attempt = 0; attempt < SidecarLockFiles.PublishAttempts; attempt++)
-        {
-            SidecarLockFiles.PauseBeforeRetry(attempt);
-            if (locks.Hold(record, exclusive: true, wait: false) != RegionLockResult.Held) return true;   // held, or a host without record locks
-        }
-        return false;
-    }
-
-    // ── The handle ────────────────────────────────────────────────────────────────────────────────────────────────
-
-    private void WriteAt(long offset, ReadOnlySpan<byte> bytes)
-    {
-        _data.Position = offset;
-        _data.Write(bytes);
-        _data.Flush(flushToDisk: false);
-    }
-
-    private void HoldTheEnd()
-    {
-        if (_holdsTheEnd || _end is null) return;
-        var answer = HostRegionLocks.HoldTheEnd(_end, () => _end.Hold(HostRegionLocks.AppendByte, exclusive: true, wait: false), isPatient: () => true);
-        if (answer == RegionLockResult.Held) throw new IOException($"another program has locked '{_hostPath}'");
-        _holdsTheEnd = answer == RegionLockResult.Ok;
-    }
-
-    private void ReleaseTheEnd()
-    {
-        if (!_holdsTheEnd) return;
-        _holdsTheEnd = false;
-        _end!.Release(HostRegionLocks.AppendByte);
-    }
-
-    public void Dispose()
-    {
-        ReleaseTheEnd();
-        _end?.Dispose();
-        if (_ownsData) _data.Dispose();
-        else if (_data.CanSeek) _data.Position = _position;
-    }
 }

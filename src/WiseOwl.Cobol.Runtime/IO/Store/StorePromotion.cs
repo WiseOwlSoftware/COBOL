@@ -216,7 +216,7 @@ internal sealed class StorePromotion(PagedFile file)
         return PromoteAt(file.Meta, 0, Mints.Claim(), null);
     }
 
-    /// <summary>COMMIT transaction <paramref name="id"/>, which a decide file has decided: <see cref="Commit"/> with no way back. A
+    /// <summary>COMMIT transaction <paramref name="id"/>, which the log of another file has decided: <see cref="Commit"/> with no way back. A
     /// refusal leaves the transaction, or a landed slot whose retirement the next entry completes, and the same call finishes either;
     /// a transaction that is gone already is committed.</summary>
     public StoreStatus CommitDecided(ulong id)
