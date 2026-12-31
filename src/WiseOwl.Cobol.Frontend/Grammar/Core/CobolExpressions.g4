@@ -669,8 +669,10 @@ functionCall
 // at every edition and no general format writes it before OF here (the constant entry's LENGTH OF has its own rule, listed
 // first), so the alternative takes nothing from the standard's forms. A program that frees the word with
 // >>COBOL-WORDS writes a user-defined word, never this token, and keeps its `LENGTH OF group` qualification.
+// It lists its identifier formats: an object-view, SELF and an address have no length to ask, and a view admitted here would make
+// `X AS UNIVERSAL` after another operand ambiguous.
 lengthOfPhrase
-    : LENGTH OF sendingIdentifier
+    : LENGTH OF (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
     ;
 
 // The §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names AND require arguments (RANDOM, the fourth

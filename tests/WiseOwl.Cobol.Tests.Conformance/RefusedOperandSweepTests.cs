@@ -70,6 +70,8 @@ public sealed class RefusedOperandSweepTests
         ACCEPT @
         ACCEPT @ FROM DATE
         ACCEPT @ FROM TIME
+        ACCEPT @ FROM ENVIRONMENT "HOME"
+        ACCEPT AN FROM ENVIRONMENT @
         ADD @ TO NU
         ADD 1 TO @
         ADD 1 NU GIVING @
@@ -253,6 +255,8 @@ public sealed class RefusedOperandSweepTests
         INVOKE OBR "M" RETURNING @
         ALLOCATE @
         STOP RUN WITH ERROR STATUS @
+        STOP RUN @
+        STOP RUN GIVING @
         SORT @ ASCENDING
         SORT TE1 ON ASCENDING KEY @
         IF @ OR BO = B"1" CONTINUE END-IF
@@ -454,6 +458,9 @@ public sealed class RefusedOperandSweepTests
         MOVE FUNCTION UPPER-CASE(AN)(@:1) TO A9
         COMPUTE NV = RANDOM(@)
         GOBACK RETURNING @
+        MOVE LENGTH OF @ TO NU
+        MOVE LENGTH OF FUNCTION UPPER-CASE(@) TO NU
+        MOVE LENGTH OF OBC :: "M" (@) TO NU
         GOBACK WITH ERROR STATUS @
         INVOKE OBR @
         INVOKE OBR "M" USING BY REFERENCE @

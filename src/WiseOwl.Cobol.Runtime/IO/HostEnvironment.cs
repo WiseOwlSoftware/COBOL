@@ -26,7 +26,8 @@ public sealed class HostEnvironment
     [GeneratedCodeCallable]
     public bool Found { get; private set; } = true;
 
-    private static ReadOnlySpan<string> Arguments => Environment.GetCommandLineArgs().AsSpan(1);
+    // The first element is the program's own name; a host that gives none has no arguments either.
+    private static ReadOnlySpan<string> Arguments => Environment.GetCommandLineArgs() is [_, ..] line ? line.AsSpan(1) : [];
 
     /// <summary>ACCEPT FROM COMMAND-LINE: the arguments, one space between two.</summary>
     [GeneratedCodeCallable]
