@@ -186,6 +186,9 @@ Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides
   abnormally, and the message names the program and the reason. For a program that is not found it reads
   `abnormal run-unit termination: CALL 'NOSUCH': program not found in the run unit`, followed by the rule it cites. Write
   ON EXCEPTION or ON OVERFLOW when a program may be missing.
+
+**Extensions**: after a CALL without RETURNING, the special register `RETURN-CODE` holds what the called program left in it, 0 when it left nothing
+(return-code). `USING BY CONTENT LENGTH OF X` passes the size of X in bytes as a four-byte binary integer (length-of).
 <!-- /hand:specifics -->
 
 ## Editions

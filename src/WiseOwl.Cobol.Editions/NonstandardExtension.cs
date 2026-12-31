@@ -146,16 +146,16 @@ public static class NonstandardExtensionRegister
             + "(ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2002:13.16.58.3)",
             "the fixed-width USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE (ISO §2014:13.18.60.3)"),
-        new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING identifier", ExtensionSupport.Accepted,
+        new(ExtensionIds.GobackReturning, "GOBACK RETURNING / GIVING value", ExtensionSupport.Accepted,
             "GnuCOBOL and Micro Focus",
             "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
-            + "the value is the main program's exit status (ISO §2023:14.9.18.2 has no RETURNING phrase)",
+            + "the value is RETURN-CODE's, the main program's exit status (ISO §2023:14.9.18.2 has no RETURNING phrase)",
             Distinguishable: true, Spellings: [], ReservedWords: [],
             // GOBACK is COBOL-2002's: COBOL-85 names the edition that introduced it.
             Standard2002: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
-            + "the value is the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
+            + "the value is RETURN-CODE's, the main program's exit status (ISO §2002:14.8.17.1 has no RETURNING phrase)",
             Standard2014: "move the value to the RETURNING item of the PROCEDURE DIVISION header, then GOBACK; with no such item "
-            + "the value is the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
+            + "the value is RETURN-CODE's, the main program's exit status (ISO §2014:14.9.17.1 has no RETURNING phrase)"),
         new(ExtensionIds.ReturnCode, "the special register RETURN-CODE", ExtensionSupport.Accepted, MainframeAndMicroFocusAndGnu,
             "STOP RUN WITH NORMAL STATUS value for the exit status (ISO §2023:14.9.42.2), and the RETURNING item of a CALL for a value a called program "
             + "gives its caller (ISO §2023:14.9.4.2)",

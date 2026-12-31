@@ -170,7 +170,8 @@ The conformance statement records these entries for this entry's rules:
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
 - **D-NATIONAL-GROUP-TO-NUMERIC-EDITED** (determination): a national group item moved to a numeric-edited item is edited ([§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6); [§2014:14.9.24.3 GR6](../../../../standard/2014/clause-14-9-24/#14-9-24-3-gr6); [§2002:14.8.24.3 GR4](../../../../standard/2002/clause-14-8-24/#14-8-24-3-gr4))
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
-- **goback-returning** (nonstandard extension): GOBACK RETURNING / GIVING identifier (COBOL-2002 and later, where GOBACK is)
+- **goback-returning** (nonstandard extension): GOBACK RETURNING / GIVING value, a literal or an identifier (COBOL-2002 and later, where GOBACK is)
+- **stop-run-value** (nonstandard extension): STOP RUN with a value: STOP RUN 4, STOP RUN CODE-ITEM, STOP RUN RETURNING value, STOP RUN GIVING value
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-176** (Annex A.1, implementor-defined): SET statement — the value in a NaN PAYLOAD
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data

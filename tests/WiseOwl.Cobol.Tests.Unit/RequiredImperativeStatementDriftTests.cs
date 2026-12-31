@@ -157,11 +157,11 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
         "           IF X = 1\n               DISPLAY \"A\"\n           ELSE IF X = 2\n               DISPLAY \"B\"\n"
         + "           END-IF\n";
 
-    /// <summary>A statement that fails INSIDE a block: LENGTH is reserved (§2023:8.9), and `LENGTH OF` is no ISO
-    /// register, so the condition fails at OF.</summary>
-    private const string FailsInside = "IF LENGTH OF X = 4 DISPLAY \"C\" END-IF";
+    /// <summary>A statement that fails INSIDE a block: SIGN is reserved (§2023:8.9), and in a condition only the function of that
+    /// name begins with it, so the condition fails at OF.</summary>
+    private const string FailsInside = "IF SIGN OF X = 4 DISPLAY \"C\" END-IF";
 
-    /// <summary>The one diagnostic <see cref="FailsInside"/> draws at OF: where the reserved LENGTH stands in a condition
+    /// <summary>The one diagnostic <see cref="FailsInside"/> draws at OF: where the reserved SIGN stands in a condition
     /// the parse expects only the opening parenthesis of its argument list, and COBOL5506 says so.</summary>
     private const string FailsInsideCode = "COBOL5506";
 

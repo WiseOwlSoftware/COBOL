@@ -581,10 +581,15 @@
     }
   ],
   "nonstandardExtensionIds": [
+    "accept-from-environment",
     "comment-line-before-identification-header",
+    "device-name-without-special-names",
     "goback-returning",
+    "length-of",
+    "return-code",
     "set-program-pointer-to-entry",
     "source-format-auto",
+    "stop-run-value",
     "usage-comp-1",
     "usage-comp-2",
     "usage-comp-3",
@@ -594,7 +599,15 @@
   ],
   "implementorNameElements": {
     "Device": [
+      "ARGUMENT-NUMBER",
+      "ARGUMENT-VALUE",
+      "COMMAND-LINE",
       "CONSOLE",
+      "ENVIRONMENT-NAME",
+      "ENVIRONMENT-VALUE",
+      "STDERR",
+      "STDIN",
+      "STDOUT",
       "SYSERR",
       "SYSIN",
       "SYSOUT"

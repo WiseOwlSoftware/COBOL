@@ -61,6 +61,7 @@ number of occurrences.
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **length-of** (nonstandard extension): LENGTH OF identifier
 - **DOC-A.1-209** (Annex A.1, implementor-defined): USAGE DISPLAY — size and representation of characters
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
@@ -74,6 +75,9 @@ two bytes. An object reference takes 8 bytes (entry **DOC-A.1-214**).
 
 Wise Owl COBOL stores a variable-length group where it is defined, so PHYSICAL gives the same value as the call without it
 (entry **LENGTH-PHYSICAL**).
+
+**Extension** (length-of): `LENGTH OF X`, written without FUNCTION wherever an integer may be sent, is the number of bytes X occupies, the value of
+`FUNCTION BYTE-LENGTH(X)`.
 <!-- /hand:specifics -->
 
 ## Editions

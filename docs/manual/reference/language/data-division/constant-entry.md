@@ -89,6 +89,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
 - **D-CONSTANT-REPORT-ITEM** (determination): a constant may take the length of a report item
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING
+- **length-of** (nonstandard extension): LENGTH OF identifier
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-71** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — TO phrase meaning and rules

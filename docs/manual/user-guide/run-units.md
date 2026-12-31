@@ -20,6 +20,8 @@ A program built by `cobol` and started with `dotnet program.dll`, or with `cobol
 | the same with no phrase, when the end of the run unit could not write the last records of a file ([Files](../files/#closing-files)) | 1 |
 | `STOP RUN` with a `STATUS n`, after `WITH ERROR` or `WITH NORMAL` | n, whichever of ERROR or NORMAL was written |
 | `STOP RUN WITH ERROR`, with no status | 1 |
+| `STOP RUN n`, `STOP RUN RETURNING n` (an extension) | n |
+| the main program's GOBACK or `STOP RUN` with none of these, after a value was moved to `RETURN-CODE` (an extension) | that value |
 | a fatal exception condition (an abnormal termination) | 1 |
 
 A status value, when one is present, wins over ERROR and NORMAL: `STOP RUN WITH ERROR STATUS 0` ends with 0 and
@@ -55,6 +57,32 @@ other time, so it costs a running program nothing.
 
 In a procedure that ran often enough for .NET to compile it again for speed, the exact statement is sometimes not recorded. The report then says what is known:
 `in program PICK, in a procedure executed by pick.cob(12,12)` names the PERFORM.
+
+## The environment and the command line
+
+These are extensions, in the form GnuCOBOL and Micro Focus have them. The standard has no way to read either.
+
+| Statement | What it does |
+|---|---|
+| `ACCEPT X FROM ENVIRONMENT "HOME"` | the value of the environment variable that a literal or an identifier names |
+| `DISPLAY "HOME" UPON ENVIRONMENT-NAME` | names a variable for the two statements below |
+| `ACCEPT X FROM ENVIRONMENT-VALUE` | the value of that variable |
+| `DISPLAY X UPON ENVIRONMENT-VALUE` | sets that variable for this process and the ones it starts |
+| `ACCEPT X FROM COMMAND-LINE` | all arguments, with one space between two |
+| `ACCEPT N FROM ARGUMENT-NUMBER` | the number of arguments |
+| `ACCEPT X FROM ARGUMENT-VALUE` | the next argument, the first one at first |
+| `DISPLAY 2 UPON ARGUMENT-NUMBER` | makes the second argument the next one |
+
+The receiver takes the value as a `MOVE` gives it, so a numeric item takes a number. Each statement can have `ON EXCEPTION` and `NOT ON
+EXCEPTION`: the exception is that there is no such variable or no such argument.
+
+```cobol
+ACCEPT WORK-DIR FROM ENVIRONMENT "WORKDIR"
+    ON EXCEPTION MOVE "/tmp" TO WORK-DIR
+END-ACCEPT
+```
+
+Under a .NET host the command line is the host's. The position in the arguments and the named variable belong to the run unit.
 
 ## A program called from a .NET host
 

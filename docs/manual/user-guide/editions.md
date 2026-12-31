@@ -189,6 +189,17 @@ PACKED-DECIMAL` (ISO section 13.18.60.4). The option is off by default, a compil
 that never had the option, and it never changes whether a program compiles or what it does. It works with any `--std` and with
 `--permissive`.
 
+Besides the vendor usages (`COMP-1` to `COMP-5`), these features of IBM Enterprise COBOL, Micro Focus and GnuCOBOL are accepted. None reserves a
+word: a name a program declares itself is what the name means in it.
+
+| Feature | What it does |
+|---|---|
+| `RETURN-CODE` | a signed 32-bit integer, 0 when the run unit starts, that becomes the exit code; after a `CALL` it holds what the called program left there |
+| `STOP RUN 4`, `STOP RUN RETURNING item`, `GOBACK RETURNING item` | ends the run unit with that exit code; from a called program, GOBACK leaves the value in the caller's `RETURN-CODE` |
+| `LENGTH OF X` | the bytes `X` occupies, wherever an integer may be sent; `CALL "P" USING BY CONTENT LENGTH OF X` passes a four-byte binary integer |
+| `DISPLAY X UPON SYSERR`, `ACCEPT X FROM CONSOLE` | a device-name used without a SPECIAL-NAMES entry |
+| `ACCEPT X FROM ENVIRONMENT name`, `ACCEPT X FROM COMMAND-LINE` and the argument and environment devices | reads the environment and the command line; see [Run units](../run-units/#the-environment-and-the-command-line) |
+
 Constructs the compiler recognizes only to refuse them, such as `JSON GENERATE` or `ENTRY`, are errors, not
 extensions; see [Migrating](../../migrating/).
 

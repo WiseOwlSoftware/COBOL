@@ -228,6 +228,14 @@ Where the standard leaves the choice to the implementor, Wise Owl COBOL decides 
 - When one statement sets several screen conditions, EXCEPTION-STATUS reports the first in the order of declaration of
   the items, placement conditions before overlap (D-SCREEN-FIRST-CONDITION).
 - If the terminal changes size during the statement, the screen is redrawn clipped to the new size (D-SCREEN-RESIZE).
+
+**Extensions**
+
+- A device-name needs no SPECIAL-NAMES entry: `ACCEPT X FROM SYSIN` (device-name-without-special-names). A mnemonic-name of the program's own with that
+  name is what the word means.
+- `ACCEPT X FROM ENVIRONMENT "HOME"` reads an environment variable, and `COMMAND-LINE`, `ARGUMENT-NUMBER`, `ARGUMENT-VALUE` and `ENVIRONMENT-VALUE` are
+  devices that give the arguments and a variable's value (accept-from-environment). The value is moved to the receiver by the MOVE rules. ON EXCEPTION
+  and NOT ON EXCEPTION say whether there was a value. See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
 <!-- /hand:specifics -->
 
 ## Editions

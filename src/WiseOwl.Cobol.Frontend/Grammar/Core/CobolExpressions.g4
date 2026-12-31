@@ -670,7 +670,7 @@ functionCall
 // first), so the alternative takes nothing from the standard's forms. A program that frees the word with
 // >>COBOL-WORDS writes a user-defined word, never this token, and keeps its `LENGTH OF group` qualification.
 lengthOfPhrase
-    : LENGTH OF (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+    : LENGTH OF sendingIdentifier
     ;
 
 // The §2023:8.9-reserved words that are also §2023:8.11 intrinsic function names AND require arguments (RANDOM, the fourth

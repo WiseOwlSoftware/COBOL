@@ -92,6 +92,49 @@ public sealed class NonstandardExtensionWarningTests
         Assert.DoesNotContain(Warnings(standard, edition, flag: true), w => w.Code == Code);
     }
 
+    /// <summary>The features with run-time behavior, at all four editions: each use is named once with the flag and is silent without it.</summary>
+    [Theory]
+    [InlineData("MOVE 4 TO RETURN-CODE.", "RETURN-CODE")]
+    [InlineData("STOP RUN 0.", "STOP RUN")]
+    [InlineData("MOVE LENGTH OF X TO N.", "LENGTH OF X")]
+    [InlineData("DISPLAY X UPON SYSERR.", "SYSERR")]
+    [InlineData("ACCEPT X FROM ARGUMENT-VALUE.", "ARGUMENT-VALUE")]
+    [InlineData("ACCEPT X FROM ENVIRONMENT \"X\".", "ACCEPT FROM ENVIRONMENT")]
+    [InlineData("ACCEPT N FROM OWN-COUNT ON EXCEPTION DISPLAY X.", "ON EXCEPTION")]
+    public void AVendorFeature_IsNamedWithTheFlagAndSilentWithout(string statement, string named)
+    {
+        string source = ProgWithNames("           " + statement + "\n");
+        foreach (int edition in EditionHarness.Editions)
+        {
+            var flagged = Warnings(source, edition, flag: true).Where(w => w.Code == Code).ToList();
+            Assert.Contains(named, Assert.Single(flagged).Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(Warnings(source, edition, flag: false), w => w.Code == Code);
+        }
+    }
+
+    /// <summary>The same words as the program's own names, and the standard's statements of the same kind, are never named.</summary>
+    [Theory]
+    [InlineData("DISPLAY X UPON OWN-ERROR.")]
+    [InlineData("ACCEPT N FROM OWN-COUNT.")]
+    [InlineData("DISPLAY X UPON SYSOUT.")]
+    [InlineData("DISPLAY ENVIRONMENT-NAME.")]
+    [InlineData("COMPUTE N = FUNCTION LENGTH (X).")]
+    [InlineData("ACCEPT X.")]
+    public void AStandardFormOrTheProgramsOwnName_IsNeverNamed(string statement)
+    {
+        string source = ProgWithNames("           " + statement + "\n");
+        foreach (int edition in EditionHarness.Editions)
+            Assert.DoesNotContain(Warnings(source, edition, flag: true), w => w.Code == Code);
+    }
+
+    private static string ProgWithNames(string procedure) =>
+        "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NSV" + Guid.NewGuid().ToString("N")[..8] + ".\n"
+        + "       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n"
+        + "           SYSERR IS OWN-ERROR ARGUMENT-NUMBER IS OWN-COUNT\n           CONSOLE IS SYSOUT.\n"
+        + "       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 X PIC X(4).\n       01 N PIC 9(4).\n"
+        + "       01 ENVIRONMENT-NAME PIC X VALUE \"E\".\n"
+        + "       PROCEDURE DIVISION.\n       MAIN-P.\n" + procedure;
+
     /// <summary>⛔ THE WARNING CITES THE STANDARD OF THE EDITION IN FORCE: the warning mechanism of COBOL-85 is
     /// §1985:I.1.5.2.5.2's, and the standard that does not define the extension is ANSI X3.23-1985; from COBOL-2002 on it is
     /// ISO/IEC 1989 and that edition's clause on nonstandard extensions (§2002:3.1.8, §2014:3.2.9, §2023:4.2.10). Asked of the one seam every extension passes (<c>EditionContext.Extension</c>).</summary>

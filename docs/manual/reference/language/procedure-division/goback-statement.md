@@ -125,7 +125,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-RETURN-TO-NON-COBOL** (determination): Return to a NON-COBOL activating runtime element ([§2023:14.9.18.4 GR1a](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr1) — "If the activating runtime element is a non-COBOL element, execution continues in the activating element in an…
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **D-TERMINATION-STATUS** (determination): STOP RUN / GOBACK termination status ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5) / [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10) — Annex A required items 192/193)
-- **goback-returning** (nonstandard extension): GOBACK RETURNING / GIVING identifier (COBOL-2002 and later, where GOBACK is)
+- **goback-returning** (nonstandard extension): GOBACK RETURNING / GIVING value, a literal or an identifier (COBOL-2002 and later, where GOBACK is)
 - **DOC-A.1-192** (Annex A.1, implementor-defined): STOP and GOBACK statements — constraints on the value of the STATUS literal or on the contents of the data item referenced by the STATUS identifier
 - **DOC-A.1-193** (Annex A.1, implementor-defined): STOP and GOBACK statements — mechanism for error termination
 - **DOC-A.1-65** (Annex A.1, implementor-defined): EXIT PROGRAM and GOBACK — how execution continues in a non-COBOL activating runtime element
@@ -144,8 +144,9 @@ The conformance statement records these entries for this entry's rules:
 - **A .NET caller.** When .NET code called the program, GOBACK is an ordinary return: the call returns, the
   RETURNING item's value is its result, and no exception condition or .NET exception reaches the caller (DOC-A.1-65,
   D-RETURN-TO-NON-COBOL).
-- **GOBACK RETURNING or GIVING** an identifier is an extension that the compiler flags (goback-returning). Standard
-  COBOL names the returned item in the PROCEDURE DIVISION header.
+- **GOBACK RETURNING or GIVING** a literal or an identifier is an extension (goback-returning). The value goes to the
+  RETURNING item of the PROCEDURE DIVISION header, which is how standard COBOL returns one. In a program without that item it is the value of the special register
+  `RETURN-CODE`: the exit code of a main program, and what the caller of a called program finds in the register.
 <!-- /hand:specifics -->
 
 ## Editions

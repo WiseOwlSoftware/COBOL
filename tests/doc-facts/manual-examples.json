@@ -535,6 +535,11 @@
    "text": "$ dotnet loc.dll                              (no variables set)\nn-tilde sorts first\n$ WISEOWL_COBOL_USER_LOCALE=es-ES dotnet loc.dll\nnz sorts first\n$ WISEOWL_COBOL_USER_LOCALE=de-DE dotnet loc.dll\nn-tilde sorts first\n"
   },
   {
+   "section": "user-guide/run-units.md#the-environment-and-the-command-line",
+   "language": "cobol",
+   "text": "ACCEPT WORK-DIR FROM ENVIRONMENT \"WORKDIR\"\n    ON EXCEPTION MOVE \"/tmp\" TO WORK-DIR\nEND-ACCEPT\n"
+  },
+  {
    "section": "user-guide/run-units.md#a-program-called-from-a-net-host",
    "language": "csharp",
    "text": "Parallel.ForEach(orders, order =>\n    RunUnit.Run(_ => order.Total = Cobol.pricing.PRICING.Call(order.Quantity)));\n"

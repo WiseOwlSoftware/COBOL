@@ -81,6 +81,18 @@ For example, this program is refused:
   migentry.cob(6,12): error COBOL2269: ENTRY: ISO/IEC 1989 defines no ENTRY statement — a secondary entry point is a vendor extension, and this implementation admits none (ISO §2023:4.2.2). Make the entry point a separate program, or a nested program, and CALL it ...
 ```
 
+## Vendor features the compiler accepts
+
+These compile at every `--std` and do what the compiler they come from does. `--flag-extensions` names each use and its
+standard form. [Editions](../user-guide/editions/#nonstandard-extensions) lists them all.
+
+| Source construct | Standard form | From edition |
+|---|---|---|
+| `MOVE 4 TO RETURN-CODE`, `STOP RUN 4`, `STOP RUN RETURNING 4` | `STOP RUN WITH NORMAL STATUS 4`, or `WITH ERROR STATUS 4` | 2002 |
+| `LENGTH OF X` | `FUNCTION BYTE-LENGTH(X)` for bytes, `FUNCTION LENGTH(X)` for character positions | 2002; `LENGTH` in 85 |
+| `DISPLAY X UPON SYSERR`, `ACCEPT X FROM SYSIN` | the same with a mnemonic-name that SPECIAL-NAMES declares | 85 |
+| `ACCEPT X FROM ENVIRONMENT "HOME"`, `ACCEPT X FROM COMMAND-LINE` | none | |
+
 ## Vendor words that have a standard form
 
 These are common in programs for other compilers. Each is an error here, because the standard does not define it. Most of the
@@ -89,8 +101,6 @@ standard forms are newer than COBOL 1985: compile such a program at the edition 
 | Source construct | Standard form | From edition |
 |---|---|---|
 | `78 name VALUE 5` | `01 name CONSTANT AS 5` | 2002 |
-| `MOVE 4 TO RETURN-CODE`, `STOP RUN 4`, `STOP RUN GIVING 4` | `STOP RUN WITH ERROR STATUS 4`, or `WITH NORMAL STATUS 4` | 2002 |
-| `LENGTH OF X` | `FUNCTION LENGTH(X)` for character positions, `FUNCTION BYTE-LENGTH(X)` (2002) for bytes | 85; there, in an arithmetic expression only |
 | `COMP-6` | `PACKED-DECIMAL WITH NO SIGN` | 2023 |
 | `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
 | `PIC G(3) DISPLAY-1` | `PIC N(3) USAGE NATIONAL` | 2002 |

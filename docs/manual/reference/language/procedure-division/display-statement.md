@@ -151,6 +151,13 @@ The conformance statement records these entries for this entry's rules:
   the user guide describes how screens behave on a terminal, through a pipe and under a .NET host. When one screen
   statement detects several exception conditions, the D-SCREEN-FIRST-CONDITION entry says which one EXCEPTION-STATUS
   reports.
+
+**Extensions**
+
+- A device-name needs no SPECIAL-NAMES entry: `DISPLAY X UPON SYSERR` (device-name-without-special-names). A mnemonic-name of the program's own with that
+  name is what the word means.
+- `DISPLAY` upon `ENVIRONMENT-NAME`, `ENVIRONMENT-VALUE` or `ARGUMENT-NUMBER` names a variable, sets it, or selects an argument, with ON EXCEPTION and NOT ON
+  EXCEPTION (accept-from-environment). See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
 <!-- /hand:specifics -->
 
 ## Editions
