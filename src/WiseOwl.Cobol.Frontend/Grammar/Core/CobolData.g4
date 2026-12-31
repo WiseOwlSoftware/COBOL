@@ -783,7 +783,8 @@ occursClause
 // subscripted operand whose GetText() glues the tokens (`INDEXED BY IX OF G` would declare an index named IXOFG); the
 // general format makes a qualifier or subscript a syntax error. The comma is the §2023:8.3.5 separator.
 indexNameList
-    : defCobolWord1=cobolWord ({!EditionWords.keywordContinuesHere()}? COMMA? defCobolWord2=cobolWord)*
+    : defCobolWord1=cobolWord { Declared.declareName(TokenStream.LT(-1)); }
+      ({!EditionWords.keywordContinuesHere()}? COMMA? defCobolWord2=cobolWord { Declared.declareName(TokenStream.LT(-1)); })*
     ;
 
 // OCCURS … STEP integer-3: the report-writer format's own phrase (ISO §2023:13.18.38.2 Format 3:

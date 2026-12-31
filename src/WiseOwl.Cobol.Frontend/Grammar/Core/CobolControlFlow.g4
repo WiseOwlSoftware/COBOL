@@ -580,7 +580,8 @@ stopStatement
 // at §2023:14.9.42.2 carries the identical underlining, which is why one rule is right for both verbs.
 // The operand is `identifier-1 | literal-1` and the statement only reads it ("literal-1 or the contents of the data item
 // referenced by identifier-1 are passed to the operating system", §2023:14.9.42.4 GR5): the one sendingOperand, whose class
-// TerminationStatusBinder asks (§2023:14.9.42.3 SR2).
+// TerminationStatusBinder asks (§2023:14.9.42.3 SR2). A paragraph-name after a forgotten period stands where the operand, and the
+// exit value of STOP RUN below, would: CobolPrediction leaves it out of both (ProcedureNameReadings.HeaderWithoutItsPeriodHere).
 statusPhrase
     : WITH? (ERROR | NORMAL) STATUS? sendingOperand?
     ;

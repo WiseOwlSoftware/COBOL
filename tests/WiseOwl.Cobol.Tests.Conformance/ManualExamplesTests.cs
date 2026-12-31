@@ -40,6 +40,7 @@ public sealed class ManualFragmentTests
 {
     private const string CompilerMessage = "getting-started.md#read-a-compiler-message";
     private const string LocaleRuns = "user-guide/locale-and-collation.md#which-locale-is-current";
+    private const string EnvironmentValue = "user-guide/run-units.md#the-environment-and-the-command-line";
     private const string ParallelHost = "user-guide/run-units.md#a-program-called-from-a-net-host";
 
     /// <summary>Every fragment the pages print, and the test that completes it or the reason it does not run.</summary>
@@ -48,6 +49,7 @@ public sealed class ManualFragmentTests
         [CompilerMessage] = nameof(TheGettingStartedMessage_IsTheCompilersMessage),
         [LocaleRuns] = nameof(TheLocaleRuns_PrintWhatThePageShows),
         [ParallelHost] = nameof(TheParallelHost_PricesEveryOrder),
+        [EnvironmentValue] = nameof(TheEnvironmentValue_IsTheVariablesOrThePagesDefault),
         ["user-guide/listing.md#the-json-listing"] = "not run: an outline of the JSON listing with values left out; the listing tests hold the document to its schema",
     };
 
@@ -87,6 +89,33 @@ public sealed class ManualFragmentTests
                     new Dictionary<string, string?> { [run.Groups["variable"].Value] = run.Groups["value"].Value });
                 Assert.True(ok, detail);
                 Assert.Equal(run.Groups["output"].Value, stdout);
+            }
+        });
+    }
+
+    /// <summary>The ACCEPT the page prints, completed as a program: the variable's value where it is set, and the page's own where it is not.</summary>
+    [Fact]
+    public void TheEnvironmentValue_IsTheVariablesOrThePagesDefault()
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. WORKDIR.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 WORK-DIR PIC X(20).
+            PROCEDURE DIVISION.
+            {ManualExamples.Fragment(EnvironmentValue)}
+            DISPLAY WORK-DIR
+            STOP RUN.
+            """;
+        ManualExamples.InDirectory(dir =>
+        {
+            Assert.True(ManualExamples.Compile(dir, "workdir.cob", source, 2023, "free").Success);
+            foreach (var (value, shown) in new[] { ("/data/in", "/data/in"), (null, "/tmp") })
+            {
+                var (ok, stdout, detail) = CutRunner.Run(Path.Combine(dir, "workdir.dll"), dir, null, new Dictionary<string, string?> { ["WORKDIR"] = value });
+                Assert.True(ok, detail);
+                Assert.Equal(shown, stdout.TrimEnd());
             }
         });
     }

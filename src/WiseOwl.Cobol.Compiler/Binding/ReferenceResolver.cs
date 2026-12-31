@@ -520,7 +520,7 @@ public sealed class ReferenceResolver
         }
         if (item is null && Site is not null && ReturnCodeRegisterFor(reference, name) is { } returnCode)
         {
-            if (report) _data.Edition.Extension(ExtensionIds.ReturnCode, ImplicitRegisters.ReturnCodeName);
+            if (report) _data.Edition.Extension(ExtensionIds.ReturnCode, NonstandardExtensionRegister.ReturnCodeRegister);
             return Ends(Resolved(new ReturnCodePlace(returnCode)));
         }
         if (item is null)
@@ -552,7 +552,7 @@ public sealed class ReferenceResolver
         name == ReturnCodeKey && reference.IsBareWord && !_data.Symbols.Declared.GivesMeaning(name, _data.ActiveScope, reference.Node)
             ? _data.State.Implicit.ReturnCodeRegister(_data.TakeUid) : null;
 
-    private static readonly string ReturnCodeKey = WiseOwl.Cobol.Runtime.CobolNames.UpperFold(ImplicitRegisters.ReturnCodeName);
+    private static readonly string ReturnCodeKey = WiseOwl.Cobol.Runtime.CobolNames.UpperFold(NonstandardExtensionRegister.ReturnCodeRegister);
 
     /// <summary>The place for an already-resolved <paramref name="item"/> using the subscripts of
     /// <paramref name="reference"/>, the condition-name-with-subscripts form (ISO §2023:8.4.2.3 Format 2): a level-88

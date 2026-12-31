@@ -122,6 +122,9 @@ public static class ExtensionIds
 /// </summary>
 public static class NonstandardExtensionRegister
 {
+    /// <summary>The name of the <see cref="ExtensionIds.ReturnCode"/> register, which no entry of a program declares.</summary>
+    public const string ReturnCodeRegister = "RETURN-CODE";
+
     private const string MainframeAndGnu = "IBM Enterprise COBOL and GnuCOBOL";
     private const string MainframeAndMicroFocus = "IBM Enterprise COBOL and Micro Focus";
     private const string MainframeAndMicroFocusAndGnu = "IBM Enterprise COBOL, Micro Focus and GnuCOBOL";

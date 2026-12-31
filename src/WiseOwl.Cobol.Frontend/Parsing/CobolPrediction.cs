@@ -52,6 +52,11 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
     private readonly int[] _fileNameLoops = [.. generated.atn.decisionToState.Where(state => state is StarLoopEntryState
         && state.ruleIndex is CobolParserCore.RULE_sameClause or CobolParserCore.RULE_multipleFileClause).Select(state => state.decision)];
 
+    /// <summary>The decisions whether the optional last operand of a statement is written: the exit value of STOP RUN and the value of a STATUS phrase.</summary>
+    private readonly int[] _optionalValues = [.. generated.atn.decisionToState.Where(state => state is BlockStartState
+        && state.ruleIndex is CobolParserCore.RULE_stopStatement or CobolParserCore.RULE_statusPhrase
+        && generated.atn.NextTokens(state) is var ahead && ahead.Contains(CobolLexer.INTEGERLIT) && ahead.Contains(TokenConstants.EPSILON)).Select(state => state.decision)];
+
     /// <summary>The decision between the inline formats of PERFORM and the one that names a procedure.</summary>
     private readonly int _performFormats = ((DecisionState)generated.atn.ruleToStartState[CobolParserCore.RULE_performStatement].Transition(0).target).decision;
     private const int OutOfLine = 2;
@@ -77,6 +82,9 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
             && cobol.Declared.NamesAProcedure(name.Text)) return OutOfLine;
         // A second loop phrase is refused by name (COBOL2117). A word that no TIMES follows begins none: it stands where a statement is due.
         if (Array.IndexOf(_loopPhraseLoops, decision) >= 0 && input.LA(1) == CobolLexer.IDENTIFIER && !IsACountOfTimes(input)) return Leave;
+        // A header after a statement whose period is forgotten is no operand of it. Answered as a predicate of the grammar the refusal would be a prediction with no alternative,
+        // and the fault would be reported inside the statement, not as the period that is missing after it.
+        if (Array.IndexOf(_optionalValues, decision) >= 0 && cobol.ProcedureNames.HeaderWithoutItsPeriodHere()) return atn.GetDecisionState(decision).NumberOfTransitions;
         return base.AdaptivePredict(input, decision, outerContext);
     }
 

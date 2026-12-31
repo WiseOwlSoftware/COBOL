@@ -1309,6 +1309,10 @@ reference formats, and the only place source comments are recognized. Its model:
   (`MOVE "B" TO` then `A.`): the reference format's reading wins, the word is a header and the report is the missing period
   at it (COBOL3735 "begins in area A" stays the report for every area-A operand that writes no header). From COBOL-2002 on the
   set is empty and the parse and its diagnostics are unchanged.
+  **A header where a statement's optional last operand may stand**, where no area tells it (from COBOL-2002 on, and in free form): `STOP RUN`, then
+  `P2.` on the next line, has the tokens of STOP RUN with a value. `CobolPrediction` answers the decisions of the exit value and of the STATUS phrase's value
+  by `ProcedureNameReadings.HeaderWithoutItsPeriodHere`: SECTION follows the word, or a period does and the word is not declared as data and begins its line or is named by
+  a PERFORM or a GO TO. The statement ends before it, and the report is hint 14 at the header (`OffendingPosition.CarryForward` does not move it into the statement).
   **What else a source forgot and its tokens prove** the stream carries the same way (`VirtualTokens`), put there by `NewParser`
   before the periods: the end marker of a class, interface, factory, object or method definition (`MissingEndMarkers`), the end
   marker of a program or function another unit follows (`MissingProgramMarkers`; reported by the passes that judge the units, to

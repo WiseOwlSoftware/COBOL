@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -51,14 +52,11 @@ public sealed class ImplicitRegisters
     internal DataItem ReturnCodeRegister(Func<ItemUid> takeUid) => ReferencedReturnCodeRegister ??= new DataItem
     {
         Level = 1,
-        CobolName = ReturnCodeName,
+        CobolName = NonstandardExtensionRegister.ReturnCodeRegister,
         ClrName = "__returnCode",
         Pic = new PicInfo(PicCategory.Numeric, Usage.Comp5, Length: 9, Digits: 9, Scale: 0, Signed: true) { SignKind = PicInfo.SignKindFor(Usage.Comp5, signed: true, sign: null) },
         Uid = takeUid(),
     };
-
-    /// <summary>The register's name.</summary>
-    internal const string ReturnCodeName = "RETURN-CODE";
 
     /// <summary>The RETURN-CODE register when the element has a reference to it, else null.</summary>
     internal DataItem? ReferencedReturnCodeRegister { get; private set; }

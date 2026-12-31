@@ -136,7 +136,28 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
         return _procedureHeaders.TryGetValue(word, out var found) && found.Exists(header => !parser.ProcedureNames.SentenceIsTheVerbsStatement(header));
     }
 
-    /// <summary>Records a user-defined word the program declares (a data-name, a file-name): called by grammar
+    private HashSet<string>? _procedureReferences;
+
+    /// <summary>Does a PERFORM or a GO TO of the text name <paramref name="word"/> as its first procedure, or a PERFORM as its second? Read off the whole token stream once. The
+    /// integer of <c>PERFORM 3 TIMES</c> is no procedure-name.</summary>
+    internal bool ReferredToAsAProcedure(string word)
+    {
+        if (_procedureReferences is null)
+        {
+            _procedureReferences = new(CobolNames.Comparer);
+            var tokens = TokenSpan.DefaultChannelTokens(TokenStream);
+            for (int i = 1; i + 1 < tokens.Count; i++)
+            {
+                bool performed = tokens[i - 1].Type == CobolLexer.PERFORM && tokens[i + 1].Type != CobolLexer.TIMES;
+                if (performed || tokens[i - 1].Type == CobolLexer.GO || i > 1 && tokens[i - 1].Type == CobolLexer.TO && tokens[i - 2].Type == CobolLexer.GO)
+                    _procedureReferences.Add(tokens[i].Text);
+                if (performed && i + 2 < tokens.Count && tokens[i + 1].Type is CobolLexer.THRU or CobolLexer.THROUGH) _procedureReferences.Add(tokens[i + 2].Text);
+            }
+        }
+        return _procedureReferences.Contains(word);
+    }
+
+    /// <summary>Records a user-defined word the program declares (a data-name, an index-name, a file-name): called by grammar
     /// actions, which never run during prediction. Read by <see cref="EditionWordPredicates.IsKeywordReadingHere"/>.</summary>
     internal void declareName(IToken? name)
     {

@@ -193,7 +193,7 @@ internal ref struct BooleanExpressionLookahead
         return true;
     }
 
-    private static bool IsWord(int type) => type == CobolLexer.IDENTIFIER || ParserGrammarFacts.IsKeywordNameToken(type);
+    internal static bool IsWord(int type) => type == CobolLexer.IDENTIFIER || ParserGrammarFacts.IsKeywordNameToken(type);
 
     /// <summary>Step over what follows an identifier's first word and belongs to it, in any order (the grammar's superset,
     /// whose refusals are the binder's): subscripts, arguments and a reference modifier; OF or IN with a qualifier or the
