@@ -1246,6 +1246,9 @@ internal abstract class FileConnector
     /// <summary>What the run unit's transaction has changed on this connector's physical file, while it is under commit control; null when nothing.</summary>
     private protected FileChanges? Changes => CommitControlled ? RunUnitChanges.Of(HostPath) : null;
 
+    /// <summary>The last APPLY COMMIT clause that names the connector is deactivated (<c>TransactionCoordinator.ReleaseCommitControl</c>), at the end of a COMMIT or ROLLBACK.</summary>
+    internal virtual void LeaveCommitControl() => CommitControlled = false;
+
     /// <summary>A DELETE FILE's GR15 question under commit control (<c>DeleteFileStatement.DeleteCovered</c>): is the file held by another
     /// handle than this connector's own? Asked once the kept handle is given back for the removal (<see cref="GiveBackForRemoval"/>),
     /// because its own share mode refuses the host's probe; the kept file lock stays held through the question, which the probe
@@ -1295,6 +1298,7 @@ internal abstract class FileConnector
         try
         {
             presence = HostFile.Probe(HostPath);
+            if (presence is FilePresence.Present && Changes is { Changes.Removed: not null }) presence = FilePresence.Absent;   // for this run unit, whose transaction has removed it
             // §2023:14.9.27.4 GR3: "If the file associated with file-name-1 is present and insufficient authority
             // exists to open the file, the execution of the OPEN statement is unsuccessful, and the I-O status
             // value in the file connector referenced by file-name-1 is set to '37'." (§2023:9.1.13.6 item 6 b)

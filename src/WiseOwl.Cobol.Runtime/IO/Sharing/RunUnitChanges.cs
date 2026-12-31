@@ -36,7 +36,10 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
 
     /// <summary>The changes to the physical file at <paramref name="hostPath"/>, or null when the transaction has none.</summary>
     internal FileChanges? Of(string hostPath) =>
-        _files.Count == 0 || hostPath.Length == 0 ? null : _files.GetValueOrDefault(Path.GetFullPath(hostPath));
+        _files.Count == 0 || hostPath.Length == 0 ? null : OfFull(Path.GetFullPath(hostPath));
+
+    /// <summary><see cref="Of"/> for an absolute path.</summary>
+    internal FileChanges? OfFull(string fullPath) => _files.GetValueOrDefault(fullPath);
 
     /// <summary>The changes to the physical file at <paramref name="hostPath"/>, begun when there are none. Throws <see cref="IOException"/> or <see cref="UnauthorizedAccessException"/> where
     /// the host makes no log for them: the statement is unsuccessful and has changed nothing.</summary>

@@ -196,7 +196,9 @@ internal readonly struct GovernedStatement : IDisposable
         // position indicator untouched, which holds because nothing has been committed yet.
         if (target.Length > 0 && ConflictOnLockedRecord(target, ignoringLock: false) is { } conflict) return conflict;
         var (medium, mediumExtents) = c.Area.FixedForm(image, extents);   // D-FRA (vi), as Write
-        bool setsLock = target.Length > 0 && phrase == FileRecordLock.WithLock && LocksEffective;
+        // Under commit control a changed record of a plain file is locked until the COMMIT or ROLLBACK, whatever the statement says (§2023:9.1.16: "A COMMIT statement releases all record locks for files
+        // subject to commit and rollback"): the file still holds what it was before the change.
+        bool setsLock = target.Length > 0 && LocksEffective && (phrase == FileRecordLock.WithLock || c is SequentialConnector { CommitControlled: true });
         // Post-conflict-check any surviving lock on the target is this connector's own: re-lock is idempotent per §2023:9.1.16
         // (a locked record "may be re-accessed by the same file connector that holds the lock"), so only a genuinely NEW
         // lock is gated.

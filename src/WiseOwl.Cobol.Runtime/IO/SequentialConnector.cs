@@ -170,13 +170,14 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// moves by exactly one record. The remaining precondition beyond
     /// <c>SequentialReadReachesRetrieval</c> is a live stream.</remarks>
     public override string PeekSequentialRecordId(bool previous) =>
-        SequentialReadReachesRetrieval && _reader is not null && TargetReadOrdinal(previous) is > 0 and var t
+        SequentialReadReachesRetrieval && _reader is not null && TargetReadOrdinal(previous) is > 0 and var t && !(TryStartOfTheNext(previous, out long start) && View.IsNextAdded(start))
             ? t.ToString(System.Globalization.CultureInfo.InvariantCulture)
             : "";   // ordinal 0 is GR21 rule e)'s beginning-of-file, no record, so nothing to conflict with
 
     /// <inheritdoc/>
+    /// <remarks>A record that the run unit's own transaction added has none: no other file connector finds it, so none can ask for it.</remarks>
     public override string LastReadRecordId =>
-        _readOrdinal > 0 ? _readOrdinal.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
+        _readOrdinal > 0 && !_lastReadIsAdded ? _readOrdinal.ToString(System.Globalization.CultureInfo.InvariantCulture) : "";
 
     /// <inheritdoc/>  (a sequential REWRITE replaces the record obtained by the last successful READ, §2023:14.9.35)
     protected override string MutationTargetRecordIdCore(string recordImage, RecordExtents? recordExtents) => SequentialMutationTarget;
@@ -188,7 +189,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// are full, the CLOSE, or a point where the run unit waits.</para></summary>
     private void ReleaseRecord()
     {
-        if (OtherConnectorsMayShare)
+        if (IsCovered || OtherConnectorsMayShare)   // under commit control the statement ends when the transaction has the record
         {
             _writer!.Flush();
             NoteRelease();
@@ -258,6 +259,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // on the file beside this one (§1985:VII.1.3.5's '41'), so the generation is all this reader compares.
         if (!AnotherRunUnitMayWrite && physical.ReleaseGeneration == _coherentAt) return;
         _coherentAt = physical.ReleaseGeneration;
+        FillAgain();
+    }
+
+    /// <summary>The next read begins at the file position indicator, with nothing read ahead.</summary>
+    private void FillAgain()
+    {
         if (_reader is not { BaseStream.CanSeek: true } reader) return;
         reader.BaseStream.Seek(_codec.ReadPosition, SeekOrigin.Begin);
         reader.DiscardBufferedData();
@@ -289,22 +296,24 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // from its start, and leaves it open at the CLOSE (HeldStream). An I-O OPEN of an
         // absent OPTIONAL file (GR17) creates it through that handle, which refuses a file made since the probe; every
         // other OPEN found the file present and takes it FileMode.Open, which refuses a file removed since.
+        bool mustReplace = creates && Changes is { Changes.Removed: not null };   // the file that the transaction removes is there until the COMMIT
         var stream = CommitControlled
-            ? AtStart(HeldStream(creates ? FileMode.CreateNew : FileMode.Open))
+            ? HeldStream(creates && !mustReplace ? FileMode.CreateNew : FileMode.Open)
             : Medium.OpenConnectorStream(HostPath, FileMode.Open, HostAccess(Modes.Mode), HostShare,
                 Modes.Mode == FileOpenMode.IO ? FileOptions.None : FileOptions.SequentialScan);
+        var view = ViewOf(stream);
         StreamReader r;
         try
         {
-            r = new StreamReader(stream, Encoding.Latin1, detectEncodingFromByteOrderMarks: false,
-                IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas), leaveOpen: CommitControlled);
+            r = new StreamReader(view, Encoding.Latin1, detectEncodingFromByteOrderMarks: false, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas));
         }
         catch
         {
-            if (!CommitControlled) stream.Dispose();   // the areas could not be allocated: the handle must not outlive the failed OPEN
+            view.Dispose();   // the areas could not be allocated: the handle must not outlive the failed OPEN
             throw;
         }
         TakeRegions(stream);
+        if (CommitControlled && creates) NoteCreation(view, mustReplace ? FileMode.Create : FileMode.CreateNew);
         // A brand-new handle has read nothing, so it agrees with the medium by construction.
         _coherentAt = Physical?.ReleaseGeneration ?? 0;
         return r;
@@ -326,7 +335,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // the guard that keeps that refusal the only answer, never Latin-1's silent '?'.
         FileAccess access = HostAccess(Modes.Mode);
         Stream stream;
-        if (CommitControlled) stream = HeldWriteStream(mode);   // over the kept handle
+        if (CommitControlled) stream = HeldWriteView(ref mode);   // over the kept handle
         else try { stream = Medium.OpenConnectorWriteStream(HostPath, mode, access, HostShare); }
         // A write-only file is not '37' to an OUTPUT open. The read half of a record-locking
         // writer's handle is the lock ANNOUNCEMENT's need (HostAccess), not the open mode's: OUTPUT creates the file,
@@ -344,14 +353,15 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try
         {
             w = new RecordWriter(stream, FileCharacterSet.Medium, IoAreaSizing.InputOutputAreaBuffer(InputOutputAreas),
-                alone: !HostFile.AdmitsAnotherWriter(HostShare), leaveOpen: CommitControlled);
+                alone: !CommitControlled && !HostFile.AdmitsAnotherWriter(HostShare));
         }
         catch
         {
-            if (!CommitControlled) stream.Dispose();   // the areas could not be allocated: the handle must not outlive the failed OPEN
+            stream.Dispose();   // the areas could not be allocated: the handle must not outlive the failed OPEN
             throw;
         }
         TakeRegions(HostFile.FileOf(stream));
+        if (stream is FileViewStream view) NoteCreation(view, mode);   // the last step: an OPEN that is refused has changed nothing (§2023:14.9.27.4 GR25)
         return w;
     }
 
@@ -760,7 +770,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// establishes an organization afresh (§2023:14.9.27.4 GR18). The meta-page read is the same bounded auxiliary open
     /// <c>KeyedConnector.FixedAttributeConflict</c> takes, paid only by the two writing modes.</para></remarks>
     protected override bool FixedAttributeConflict() =>
-        (Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(HostPath)))
+        // Content that the run unit's transaction has replaced has the attributes its OPEN gave it, and not those of the bytes that the file still holds.
+        Changes is { Changes.Replaced: { } replaced } ? replaced.Organization is LoggedOrganization.Keyed
+        : (Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(HostPath)))
         || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath))
         || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord());
 
@@ -787,7 +799,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         _printControl = false;
         _device = DeviceLine.Fresh;
-        _lineEndOwed = _lineEndWritten = _lineEndedAhead = false;
+        _lineEndOwed = _lineEndWritten = _lineEndedAhead = _lastReadIsAdded = false;
+        _openLineEnd = null;
         _lineEnd = SelectLineEnd();   // the registry told HasLinageClause before this OPEN's body ran
         _codec.Open();   // at the start of this open's physical file, a RECORD VARYING file's frame index new
         _readOrdinal = 0;
@@ -857,7 +870,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                     // A fixed-length file that is no whole number of records was refused before this body (FixedAttributeConflict). A RECORD
                     // VARYING file whose framing agrees with the description and that ends inside a record is damaged: the permanent error
                     // its READ answers (§2023:9.1.13.6 GR1).
-                    if (exists && Area.IsVarying && !_lineSequential && EndsInsideARecord()) return FileStatusCode.PermanentError;
+                    if (exists && Area.IsVarying && !_lineSequential && Changes is not { Changes.Replaced: not null } && EndsInsideARecord()) return FileStatusCode.PermanentError;
                     _lineEndOwed = exists && _lineSequential && WithCountingStream(EndsInAnOpenLine);   // before the writer's handle, as the count below
                     // the write-ordinal base is measured here, before the writer handle exists. §2023:14.9.51.4 GR19 ("the added records follow the records present in the physical
                     // file when it was opened") is what makes this point the right one, and an OPEN EXTEND
@@ -984,7 +997,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // answer the very next one already gives). HostFile.LengthOf raises FileNotFoundException for an
             // absent file and UnauthorizedAccessException for a refused one, and both catches below mean the
             // same thing here: no notice. A notice is never worth failing an OPEN over.
-            length = HostFile.LengthOf(HostPath);
+            length = CommitControlled ? WithCountingStream(static view => view.Length) : HostFile.LengthOf(HostPath);
             return FixedRecordLength is > 0 and var record && length % record != 0;
         }
         catch (IOException) { return false; }              // absent, or unreadable: either way, nothing to report
@@ -1224,7 +1237,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
-        _deviceBefore = _device;
+        _deviceBefore = (_device, _lineEndedAhead);
         try { return RecordProcessed(WriteRecord(image, length, page, extents, nationalRecord)); }
         catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30'
     }
@@ -1235,7 +1248,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         string status = StatusOfRefusedWrite(refused);
         if (_writer is null || !_writer.Withdraw()) return status;
-        _device = _deviceBefore;
+        (_device, _lineEndedAhead) = _deviceBefore;
         if (_lineEndWritten) (_lineEndOwed, _lineEndWritten) = (true, false);
         return status;
     }
@@ -1245,7 +1258,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// bytes inside the file and has no writer: it can reach no size limit.</summary>
     private string StatusOfRefusedWrite(IOException refused)
     {
-        if (_writer is null || HostFile.FileOf(_writer.BaseStream) is not { CanSeek: true } file) return HostFaultStatus.WriteStatus(refused);
+        if (_writer is null || IsCovered || HostFile.FileOf(_writer.BaseStream) is not { CanSeek: true } file) return HostFaultStatus.WriteStatus(refused);
         return HostFaultStatus.WriteStatus(refused, new RefusedWrite(file.SafeFileHandle, file.Position + _writer.RefusedBytes));
     }
 
@@ -1354,7 +1367,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private string? HoldTheRecord(Func<string> recordId, bool isAdded, out IDisposable? held)
     {
         held = null;
-        return RecordHold is { } hold ? HoldTheRecord(hold, recordId, isAdded, out held) : null;
+        return RecordHold is { } hold && !(isAdded && IsCovered) ? HoldTheRecord(hold, recordId, isAdded, out held) : null;
     }
 
     private string? HoldTheRecord(IRecordHold hold, Func<string> recordId, bool isAdded, out IDisposable? held)
@@ -1402,7 +1415,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     }
 
     /// <summary>Where the device stood when the WRITE in execution began (<see cref="WriteRefused"/>).</summary>
-    private DeviceLine _deviceBefore;
+    private (DeviceLine Device, bool LineEndedAhead) _deviceBefore;
 
     /// <summary>The file this OPEN EXTEND found ends in a line with no delimiter: the first WRITE ends it. <see cref="_lineEndWritten"/> while
     /// that WRITE has not released its record.</summary>
@@ -1421,6 +1434,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// open there meanwhile.</returns>
     private SharedAppendStream.EndHeld EndTheLineTheFileEndsIn()
     {
+        if (IsCovered)
+        {
+            EndTheLineOfTheView();
+            return default;
+        }
         if (!HostFile.AdmitsAnotherWriter(HostShare))
         {
             if (!_lineEndOwed) return default;
@@ -1455,6 +1473,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// behind that record would be a line of its own.</summary>
     private void EndTheOpenLine(RecordWriter writer)
     {
+        if (IsCovered)
+        {
+            TellTheLineEnd(View);
+            if (!View.HasAdded || View.AddedLast) writer.Write(_lineEnd);
+            return;
+        }
         if (!HostFile.AdmitsAnotherWriter(HostShare) || !writer.IsEmpty)   // what waits in the areas ends with the open line
         {
             writer.Write(_lineEnd);
@@ -1526,7 +1550,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     public string WriteAdvancing(string image, int lines, bool before, Func<LinagePage>? page, int length = -1, bool nationalRecord = false,
         RecordExtents? extents = null)
     {
-        _deviceBefore = _device;
+        _deviceBefore = (_device, _lineEndedAhead);
         try { return RecordProcessed(WriteAdvancingRecord(image, length, lines, before, page, nationalRecord, extents)); }
         catch (IOException refused) { return Status = WriteRefused(refused); }   // '34' / '30': see Write
     }
@@ -1537,7 +1561,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// and a device at the start of a line needs none. One write: the records are released, or refused, together.</summary>
     internal string WriteReportLine(string line, int blankLines, string blankLine)
     {
-        _deviceBefore = _device;
+        _deviceBefore = (_device, _lineEndedAhead);
         try
         {
             return RecordProcessed(WriteAdvancingRecord(line, -1, DeviceOnOpenLine ? 1 : 0, before: false, page: null, national: false,
@@ -1855,14 +1879,20 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         try
         {
-            long start = _codec.ReadPosition;
-            if (MovesBackward(previous) && !(TargetReadOrdinal(previous) is > 0 and var ordinal && _reader is { BaseStream: { CanSeek: true } stream }
-                && _codec.TryStartOf(stream, ordinal, out start))) return false;
+            if (!TryStartOfTheNext(previous, out long start)) return false;
             // In every record form any byte behind the last record is part of one. The unread rest of a line is part of a record that is there, and a device that has no length
             // (a FIFO) is asked by reading it.
             return _codec is LineRecordCodec { Remainder: not null } || _reader?.BaseStream is not { CanSeek: true } data || start < data.Length;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    /// <summary>Where the record begins that the next READ would make available, if there is one.</summary>
+    private bool TryStartOfTheNext(bool previous, out long start)
+    {
+        start = _codec.ReadPosition;
+        return !MovesBackward(previous) || (TargetReadOrdinal(previous) is > 0 and var ordinal && _reader is { BaseStream: { CanSeek: true } stream }
+            && _codec.TryStartOf(stream, ordinal, out start));
     }
 
     /// <summary>The READ in progress found no record there (<see cref="RecordIsThere"/>) and asked for no lock.</summary>
@@ -1934,7 +1964,12 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         for (int wait = 1; ; wait *= 2)
         {
             EnsureReaderCoherent();   // a sibling's release since the buffer was filled
-            try { return _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents); }
+            try
+            {
+                string? record = _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents);
+                _lastReadIsAdded = View.WasAdded(frameStart);
+                return record;
+            }
             // Beside a writer of another run unit a RECORD may be seen in part while the host completes the one write that brings it
             // (RecordWriter): the frame is read again from its start, for about a second in all, before it is called torn.
             catch (TornRecordException) when (AnotherRunUnitMayWrite && wait <= LongestTornFrameWait) { Thread.Sleep(wait); }
@@ -1984,7 +2019,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     long RecordCodec.IConnector.CountThrough(Func<Stream, long> count) => WithCountingStream(count);
 
-    long RecordCodec.IConnector.FileLength => HostFile.LengthOf(HostPath);
+    long RecordCodec.IConnector.FileLength => CommitControlled ? WithCountingStream(static view => view.Length) : HostFile.LengthOf(HostPath);
 
     // ── REWRITE ──────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -2139,8 +2174,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// record anchor exists and the stream can seek and write) else <see langword="null"/>, which every REWRITE arm answers
     /// with <see cref="NotRewritableInPlace"/> (the one guard the three arms ask, each at its own point in
     /// its rule's order).</summary>
-    private Stream? InPlaceStream(long anchor) =>
-        anchor >= 0 && _reader is { BaseStream: { CanSeek: true, CanWrite: true } stream } ? stream : null;
+    private FileViewStream? InPlaceStream(long anchor) =>
+        anchor >= 0 && _reader is { BaseStream: FileViewStream { CanSeek: true, CanWrite: true } stream } ? stream : null;
 
     /// <summary>The one in-place overwrite: the record-sequential and the line-sequential REWRITE arms
     /// differ in the rules that VALIDATE the replacement (§2023:14.9.35.4 GR16/GR20 versus GR17 a)-d)) and not at
@@ -2151,17 +2186,16 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// environment"</i>: the '00' this returns is a promise that the record is IN the physical file, not that
     /// it is queued. <see cref="NoteRelease"/> then tells the physical file's other connectors, whose
     /// read-ahead would otherwise keep serving the image this call just superseded.</para>
-    /// <para>The base stream is left where it was found. It is the buffer-fill boundary of the
-    /// <see cref="StreamReader"/> above it, not the file position indicator, so restoring it is what keeps
-    /// this connector's own buffered characters valid across its own REWRITE.</para></summary>
-    private string OverwriteInPlace(Stream stream, long anchor, string content, bool national) =>
+    /// <para>The view's position stays where it was. It is the buffer-fill boundary of the
+    /// <see cref="StreamReader"/> above it, not the file position indicator, so this connector's own buffered characters stay valid across its own REWRITE.</para></summary>
+    private string OverwriteInPlace(FileViewStream stream, long anchor, string content, bool national) =>
         OverwriteInPlace(stream, anchor, [], content, national);
 
-    /// <summary><see cref="OverwriteInPlace(Stream, long, string, bool)"/> with a frame part ahead of the record: the
+    /// <summary><see cref="OverwriteInPlace(FileViewStream, long, string, bool)"/> with a frame part ahead of the record: the
     /// replacing record's extent table (D-FRA (v)), which is framing, not data of the record, so it
     /// goes to the medium as the one encoder's bytes (<see cref="RecordFraming.EncodeExtentTable"/>) and is never
     /// converted to the file's coded character set.</summary>
-    private string OverwriteInPlace(Stream stream, long anchor, ReadOnlySpan<byte> framing, string content, bool national)
+    private string OverwriteInPlace(FileViewStream stream, long anchor, ReadOnlySpan<byte> framing, string content, bool national)
     {
         // Every REWRITE arm's validation has run; the lock request is the last check, asked here once.
         if (RefusedAtCommit() is { } lockRefused) return Status = lockRefused;   // '54' / '53'
@@ -2172,11 +2206,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         if (HoldTheRecord(() => LastReadRecordId, isAdded: false, out var recordHeld) is { } locked) return Status = locked;   // '51': another connector locked it after the statement's own test
         using var held = recordHeld;
         byte[] whole = framing.Length == 0 ? bytes : [.. framing, .. bytes];   // one write: a reader beside this connector never meets a part of it
-        long resume = stream.Position;
-        stream.Seek(anchor, SeekOrigin.Begin);
-        stream.Write(whole, 0, whole.Length);
-        stream.Flush();                 // §2023:14.9.35.4 GR4: released to the operating environment
-        stream.Seek(resume, SeekOrigin.Begin);
+        stream.Rewrite(anchor, _readOrdinal, whole);
         NoteRelease();                  // …and announced, so no sibling reader serves the superseded image
         return Status = FileStatusCode.Success;
     }

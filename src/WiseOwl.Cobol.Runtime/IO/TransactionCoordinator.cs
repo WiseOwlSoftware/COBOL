@@ -128,7 +128,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     {
         if (registry.Connectors.TryGetValue(name, out var c))
         {
-            c.CommitControlled = false;
+            c.LeaveCommitControl();
             c.ForgetCommitted();
         }
         registry.Sharing.TakeOutOfCommitControl(name);
