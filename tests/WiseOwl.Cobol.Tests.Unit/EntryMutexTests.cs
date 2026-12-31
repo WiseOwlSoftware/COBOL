@@ -153,6 +153,44 @@ public sealed class EntryMutexTests : SequentialCommitControlHarness
         finally { SidecarLockFiles.PauseObserver.Value = null; }
     });
 
+    /// <summary>Other endpoints take the file away again and again while this one waits for its lock. Each wait is another's progress and no sign of a host without the lock, so there is no
+    /// number of them after which the statement would go on without the mutex.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Tries_that_wait_for_another_endpoint_are_not_counted_as_lost(bool wholeFile) => OnAFile(wholeFile, f =>
+    {
+        if (OperatingSystem.IsWindows()) return;   // it removes no file that is open
+        int left = 2 * EntryMutex.LostTries;
+        var threads = new List<Thread>();
+        using EntryMutex late = EntryMutex.For(f);
+        SidecarLockFiles.PauseObserver.Value = _ => Thread.Yield();
+        try
+        {
+            late.Observer = moment =>
+            {
+                if (moment != EntryMutex.Moment.Opened || left-- <= 0) return;
+                var holder = EntryMutex.For(f);
+                Granted(holder, exclusive: true);
+                var taking = new Thread(() =>
+                {
+                    Thread.Sleep(5);   // the endpoint asks for the lock meanwhile; one that comes later has lost a try, and the next wait forgives it
+                    File.Delete(LockFileOf(f));
+                    holder.DropAsADeathDoes();
+                });
+                threads.Add(taking);
+                taking.Start();
+            };
+            Assert.Equal(RegionLockResult.Ok, late.Hold(exclusive: true));
+            Assert.True(left <= 0);
+        }
+        finally
+        {
+            SidecarLockFiles.PauseObserver.Value = null;
+            threads.ForEach(thread => thread.Join());
+        }
+    });
+
     /// <summary>What stands at the name of the lock file and never becomes a lock: a link to nowhere, a pipe, a file that another program shares with nobody. No statement waits
     /// for it. A connector outside commit control goes on without the mutex, the byte at the end of the file keeps its records apart from others', and a transaction does
     /// not begin.</summary>

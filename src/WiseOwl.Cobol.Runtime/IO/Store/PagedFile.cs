@@ -181,13 +181,13 @@ internal sealed class PagedFile
         if ((Mints.NextClaim() > Meta.CommittedGeneration + GenerationCeiling || _ledger.Count > LedgerCheckpoint)
             && Promotion.PromoteAt(Meta, 0, Mints.Claim(), null) != StoreStatus.Ok)
             return StoreStatus.PermanentError;
-        var ledger = _ledger.Clone();
+        var ledger = _ledger.Fork();
         var free = new PagedTree(this, KeyOrders.Ordinal, Meta.FreeRoot);
         if (Reserve(bound, ledger, free, Meta.PageCount, BoundaryAt.Reservation, out var reservation) is var reserved && reserved != StoreStatus.Ok)
             return reserved;
         ulong claim = Mints.Claim();
         Mints.Draw(Meta, ordinals, drawnTransaction);
-        if (_coherent && !Pages.TryWrite(MetaPage.WorkSlot, Mints.With(Meta).Encode(MetaPage.WorkSlot)))
+        if (_coherent && !Pages.TryWriteWork(Mints.With(Meta)))
             return Pages.LastRefusal;
         _active = statement = new PageStatement(this, claim, ledger, free, reservation, Meta);
         return StoreStatus.Ok;
@@ -209,7 +209,7 @@ internal sealed class PagedFile
             PageCount = Math.Max(s.Meta.PageCount, s.Reservation.GrownTo),
             Promoting = false,
         });
-        if (!Pages.TryWrite(MetaPage.WorkSlot, completed.Encode(MetaPage.WorkSlot))) return Pages.LastRefusal;
+        if (!Pages.TryWriteWork(completed)) return Pages.LastRefusal;
         SetState(completed, s.Ledger);
         Mints.LastSeen = completed.Generation;
         Promotion.NoteStatementCompleted();
@@ -283,7 +283,7 @@ internal sealed class PagedFile
         out Reservation reservation)
     {
         reservation = null!;
-        var released = ledger.Pages(LedgerState.Released).ToList();
+        var released = ledger.Released;
         var fromFree = new List<uint>();
         bool exhausted = false;
         int need = 0;
@@ -292,16 +292,17 @@ internal sealed class PagedFile
             int next = bound.Pages + free.PagesToWrite + ledger.WriteBound(need, bound.Releases + free.Superseded.Count);
             if (next <= need) break;
             need = next;
-            int wanted = need - Math.Min(released.Count, need);
+            int wanted = need - Math.Min(released.Length, need);
             if (!exhausted && fromFree.Count < wanted && TakeLowest(free, wanted - fromFree.Count, fromFree, ref exhausted) != StoreStatus.Ok)
                 return StoreStatus.PermanentError;
         }
-        var reserved = new List<(uint Page, PageOrigin Origin)>(need);
-        foreach (uint p in released.Take(need)) reserved.Add((p, PageOrigin.Released));
-        foreach (uint p in fromFree.Take(need - reserved.Count)) reserved.Add((p, PageOrigin.Free));
-        if (boundaryAt == BoundaryAt.Reservation && pageCount + (ulong)(need - reserved.Count) > FormatPages) return StoreStatus.Boundary;
-        for (ulong p = pageCount; reserved.Count < need; p++)
-            reserved.Add(p < FormatPages ? ((uint)p, PageOrigin.Growth) : (Reservation.BeyondPage, PageOrigin.Beyond));
+        var reserved = new ReservedPage[need];
+        int at = 0;
+        for (; at < need && at < released.Length; at++) reserved[at] = new(released[at], PageOrigin.Released);
+        for (int i = 0; at < need && i < fromFree.Count; i++, at++) reserved[at] = new(fromFree[i], PageOrigin.Free);
+        if (boundaryAt == BoundaryAt.Reservation && pageCount + (ulong)(need - at) > FormatPages) return StoreStatus.Boundary;
+        for (ulong p = pageCount; at < need; p++, at++)
+            reserved[at] = p < FormatPages ? new((uint)p, PageOrigin.Growth) : new(Reservation.BeyondPage, PageOrigin.Beyond);
         reservation = new Reservation(reserved, pageCount);
         return StoreStatus.Ok;
     }

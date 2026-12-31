@@ -3,12 +3,18 @@
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>A statement's reservation: its pages, taken in order; what is left at the end is recorded, never lost.</summary>
-internal sealed class Reservation(List<(uint Page, PageOrigin Origin)> pages, ulong pageCount)
+internal sealed class Reservation(ReservedPage[] pages, ulong pageCount)
 {
     private int _next;
 
     /// <summary>How many reserved pages have been taken.</summary>
     public int Position => _next;
+
+    /// <summary>How many pages are reserved, the taken ones included.</summary>
+    public int Count => pages.Length;
+
+    /// <summary>The reserved page <paramref name="index"/>, in the order they are taken.</summary>
+    public ReservedPage this[int index] => pages[index];
 
     /// <summary>The number a <see cref="PageOrigin.Beyond"/> entry carries: page 0 is a meta page, which no reservation
     /// ever lists, and the ledger never lists it either.</summary>
@@ -19,7 +25,7 @@ internal sealed class Reservation(List<(uint Page, PageOrigin Origin)> pages, ul
     /// reservation is a caller defect.</summary>
     public bool TryTake(out uint page)
     {
-        if (_next >= pages.Count) throw new InvalidOperationException("the statement wrote more pages than it reserved");
+        if (_next >= pages.Length) throw new InvalidOperationException("the statement wrote more pages than it reserved");
         var (number, origin) = pages[_next];
         page = number;
         if (origin == PageOrigin.Beyond) return false;
@@ -27,10 +33,18 @@ internal sealed class Reservation(List<(uint Page, PageOrigin Origin)> pages, ul
         return true;
     }
 
-    /// <summary>The pages not taken yet, in the order they will be taken.</summary>
-    public List<(uint Page, PageOrigin Origin)> Remaining() => pages.GetRange(_next, pages.Count - _next);
-
     /// <summary>The page count after the pages taken so far: one past the highest grown page used.</summary>
-    public ulong GrownTo => pages.Take(_next).Where(p => p.Origin == PageOrigin.Growth)
-        .Select(p => (ulong)p.Page + 1).DefaultIfEmpty(pageCount).Max();
+    public ulong GrownTo
+    {
+        get
+        {
+            ulong grown = pageCount;
+            for (int i = 0; i < _next; i++)
+                if (pages[i].Origin == PageOrigin.Growth) grown = Math.Max(grown, (ulong)pages[i].Page + 1);
+            return grown;
+        }
+    }
 }
+
+/// <summary>A page of a <see cref="Reservation"/>, and where it comes from.</summary>
+internal readonly record struct ReservedPage(uint Page, PageOrigin Origin);

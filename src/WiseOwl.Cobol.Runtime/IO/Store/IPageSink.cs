@@ -8,8 +8,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal interface IPageSink
 {
     /// <summary>Write a new page; its POINTER, or <see cref="PagePointer.None"/> once the medium has refused a write.
+    /// <paramref name="page"/> is the whole page with its body in place; the sink writes the header into it and nobody changes it afterwards.
     /// <paramref name="marks"/> are the header's tree marks: a tree's own on its root, zeros on every other page.</summary>
-    PagePointer Write(PageKind kind, ReadOnlySpan<byte> body, byte flags, ushort entries, uint next, TreeMarks marks);
+    PagePointer Write(PageKind kind, byte[] page, byte flags, ushort entries, uint next, TreeMarks marks);
 
     /// <summary>A page the tree stops referencing.</summary>
     void Release(PagePointer page);

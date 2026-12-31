@@ -70,6 +70,30 @@ internal static class HostFileIdentity
         && (BitConverter.ToUInt32(status, StatxMaskOffset) & STATX_NLINK) != 0
         && BitConverter.ToUInt32(status, StatxLinksOffset) > 1;
 
+    /// <summary>Whether the file <paramref name="handle"/> is open on has another name too; false when the host does not tell. Nothing is allocated: a connector asks it once for each
+    /// filling of its input-output areas.</summary>
+    internal static bool HasAnotherName(SafeFileHandle handle)
+    {
+        if (OperatingSystem.IsWindows())
+            return Kernel32.GetFileInformationByHandleEx(handle, FileStandardInfoClass, out Kernel32.FileStandardInfo info, Marshal.SizeOf<Kernel32.FileStandardInfo>()) && info.NumberOfLinks > 1;
+        bool added = false;
+        try
+        {
+            handle.DangerousAddRef(ref added);
+            if (OperatingSystem.IsMacOS())
+            {
+                Span<byte> apple = stackalloc byte[AppleStatBytes];
+                return AppleStatus(handle, apple) && BitConverter.ToUInt16(apple[AppleLinksOffset..]) > 1;
+            }
+            if (!HostAbi.IsLinux64) return false;
+            Span<byte> status = stackalloc byte[StatxBytes];
+            return LibC.StatxWithoutErrno((int)handle.DangerousGetHandle(), "\0"u8, AT_EMPTY_PATH, STATX_NLINK, status) == 0
+                && (BitConverter.ToUInt32(status[StatxMaskOffset..]) & STATX_NLINK) != 0 && BitConverter.ToUInt32(status[StatxLinksOffset..]) > 1;
+        }
+        catch (EntryPointNotFoundException) { return false; }   // a libc without statx (before glibc 2.28)
+        finally { if (added) handle.DangerousRelease(); }
+    }
+
     /// <summary>The length of the file <paramref name="handle"/> is open on, or null when the file has no name left (it was removed while it was open). A host that
     /// does not tell how many names a file has answers its length alone, and so does this for a witness of such a host (<paramref name="countsNames"/> false). A
     /// network file system may keep a removed file under a name of its own for as long as this computer has it open: it has a name then. Nothing is allocated: it
@@ -159,14 +183,14 @@ internal static class HostFileIdentity
             : null;
 
     // ── Windows: the volume serial number and the 128-bit file id ────────────────────────────────────────────────────────
-    private const int FileIdInfoClass = 18;   // FILE_INFO_BY_HANDLE_CLASS.FileIdInfo
+    private const int FileStandardInfoClass = 1, FileIdInfoClass = 18;   // FILE_INFO_BY_HANDLE_CLASS
     private const uint FILE_SHARE_ALL = 0x1 | 0x2 | 0x4;   // read, write, delete: the identity open refuses no other handle
     private const uint OPEN_EXISTING = 3;
     private const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
 
     [SupportedOSPlatform("windows")]
     private static PhysicalFileIdentity? WindowsIdentity(SafeFileHandle handle) =>
-        Kernel32.GetFileInformationByHandleEx(handle, FileIdInfoClass, out var info, Marshal.SizeOf<Kernel32.FileIdInfo>())
+        Kernel32.GetFileInformationByHandleEx(handle, FileIdInfoClass, out Kernel32.FileIdInfo info, Marshal.SizeOf<Kernel32.FileIdInfo>())
             ? new PhysicalFileIdentity(info.VolumeSerialNumber, new UInt128(info.FileIdHigh, info.FileIdLow))
             : null;   // a file system that keeps no file ids answers no identity
 

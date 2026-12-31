@@ -49,7 +49,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private readonly HashSet<(object Store, ulong Id)> _rollbackOwed = [];
 
     /// <summary>The run unit's transaction journals (<see cref="FileJournals"/>).</summary>
-    internal FileJournals Journals => _journals ??= new FileJournals(Medium, registry.Stores.NextOrder);
+    internal FileJournals Journals => _journals ??= new FileJournals(Medium, registry.Stores.NextOrder, registry.SendsWhatATransactionAwaits);
 
     private FileJournals? _journals;
 

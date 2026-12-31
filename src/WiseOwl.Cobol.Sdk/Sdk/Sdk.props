@@ -20,6 +20,14 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
   <!--
+    The other setting the cobol command writes: a method that is called often is compiled again, optimized, at once and not after a pause. The .NET SDK has no
+    property for it. A project takes it out with Remove, or gives another value with Update.
+  -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Runtime.TieredCompilation.CallCountingDelayMs" Value="0" />
+  </ItemGroup>
+
+  <!--
     The sources are every .cob and .cbl file of the project's folders. The .NET SDK takes .cob (DefaultLanguageSourceExtension). MSBuild compares a
     pattern with a file's name without regard to case on every platform, so one pattern finds .CBL too.
   -->

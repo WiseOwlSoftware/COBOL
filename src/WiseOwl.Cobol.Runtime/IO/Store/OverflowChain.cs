@@ -30,15 +30,14 @@ internal static class OverflowChain
         if (payload.IsEmpty) throw new ArgumentException("an empty value is stored inline", nameof(payload));
         int pages = PagesFor(payload.Length);
         var next = PagePointer.None;
-        var body = new byte[PageHeader.BodyBytes];
         for (int i = pages - 1; i >= 0; i--)
         {
             int at = i * PayloadBytes;
             int share = Math.Min(PayloadBytes, payload.Length - at);
-            Array.Clear(body);
-            BinaryPrimitives.WriteUInt64LittleEndian(body, next.Generation);
-            payload.Slice(at, share).CopyTo(body.AsSpan(NextGenerationBytes));
-            next = sink.Write(PageKind.Overflow, body, next.IsNone ? LastFlag : (byte)0, (ushort)share, next.Page, default);
+            var page = new byte[PageHeader.PageSize];
+            BinaryPrimitives.WriteUInt64LittleEndian(page.AsSpan(PageHeader.Bytes), next.Generation);
+            payload.Slice(at, share).CopyTo(page.AsSpan(PageHeader.Bytes + NextGenerationBytes));
+            next = sink.Write(PageKind.Overflow, page, next.IsNone ? LastFlag : (byte)0, (ushort)share, next.Page, default);
             if (next.IsNone) return PagePointer.None;
         }
         return next;

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 internal sealed class BTreeCursor
 {
     private readonly BTree _tree;
-    private readonly List<(BTreeNode Node, int Index)> _path = [];
+    private readonly TreePath _path = new();
     private long _positionedAt;
 
     internal BTreeCursor(BTree tree) => _tree = tree;
@@ -20,11 +20,17 @@ internal sealed class BTreeCursor
     /// <summary>Whether the cursor is on an entry.</summary>
     public bool HasCurrent { get; private set; }
 
-    /// <summary>The current entry's key as its leaf holds it (empty with no current entry).</summary>
-    private byte[] _key = [];
+    /// <summary>The leaf that holds the current entry's key, and where. A leaf that has its page is never changed, so the key is read in it whatever the
+    /// tree does next; a leaf the pending edit still changes is not kept, and its key is copied (<see cref="_copied"/>).</summary>
+    private BTreeNode? _leaf;
+    private int _at;
+    private byte[]? _copied;
+
+    /// <summary>The current entry's key as its leaf held it when the cursor was positioned (empty with no current entry).</summary>
+    private ReadOnlySpan<byte> CurrentKey => _leaf is { } leaf ? leaf.Key(_at) : _copied;
 
     /// <summary>The current entry's key in an array of the caller's own (empty with no current entry).</summary>
-    public byte[] Key => [.. _key];
+    public byte[] Key => CurrentKey.ToArray();
 
     /// <summary>The current entry's value, its overflow chain read and verified when it has one. When the tree changed
     /// since the cursor was positioned the value is looked up by the current key (the path's nodes may have changed
@@ -34,7 +40,7 @@ internal sealed class BTreeCursor
         if (!HasCurrent) throw new InvalidOperationException("the cursor has no current entry");
         if (_tree.Version != _positionedAt)
         {
-            var looked = _tree.TryGet(_key, out var current);
+            var looked = _tree.TryGet(CurrentKey, out var current);
             if (looked == StoreStatus.Ok && current is null)
                 throw new InvalidOperationException("the cursor's current entry was deleted after it was positioned");
             value = current ?? [];
@@ -43,8 +49,8 @@ internal sealed class BTreeCursor
         byte[] read = [];
         var status = Guard(() =>
         {
-            var (leaf, at) = _path[^1];
-            read = _tree.ValueOf(leaf.Slots[at]);
+            var (leaf, at, _) = _path.Last;
+            read = _tree.ValueOf(leaf.Slot(at));
         }, keepPosition: true);
         value = read;
         return status;
@@ -59,15 +65,20 @@ internal sealed class BTreeCursor
     private StoreStatus Step(bool forward)
     {
         if (!HasCurrent) return StoreStatus.Ok;
-        var key = _key;
         if (_tree.Version != _positionedAt)
-            return Guard(() => Position(key, forward ? SeekRelation.GreaterThan : SeekRelation.LessThan, prefix: false));
-        return Guard(() =>
         {
-            var (leaf, at) = _path[^1];
-            _path[^1] = (leaf, forward ? at + 1 : at - 1);
-            Settle(forward);
-        });
+            var key = Key;
+            return Guard(() => Position(key, forward ? SeekRelation.GreaterThan : SeekRelation.LessThan, prefix: false));
+        }
+        return Guard(forward ? _forward ??= () => Advance(true) : _backward ??= () => Advance(false));
+    }
+
+    private Action? _forward, _backward;
+
+    private void Advance(bool forward)
+    {
+        _path.MoveLast(_path.Last.Index + (forward ? 1 : -1));
+        Settle(forward);
     }
 
     internal StoreStatus Guard(Action move, bool keepPosition = false)
@@ -102,7 +113,7 @@ internal sealed class BTreeCursor
         switch (relation)
         {
             case SeekRelation.Equal:
-                if (HasCurrent && search.Against(_key) != 0) Clear();
+                if (HasCurrent && search.Against(CurrentKey) != 0) Clear();
                 break;
             case SeekRelation.LessThan or SeekRelation.LessOrEqual:
                 StepBackFromSeat();
@@ -135,12 +146,12 @@ internal sealed class BTreeCursor
         var exact = new KeySearch.KeyProbe(_tree.Order, probe, prefix: true);   // GR17's comparison, its probe prepared once for the walk
         while (HasCurrent)
         {
-            if (bound.Against(_key) != 0)
+            if (bound.Against(CurrentKey) != 0)
             {
                 if (relation == SeekRelation.Equal) Clear();
                 return;
             }
-            int c = exact.Against(_key);
+            int c = exact.Against(CurrentKey);
             bool satisfied = relation switch
             {
                 SeekRelation.Equal => c == 0,
@@ -150,9 +161,7 @@ internal sealed class BTreeCursor
                 _ => c <= 0,
             };
             if (satisfied) return;
-            var (leaf, at) = _path[^1];
-            _path[^1] = (leaf, forward ? at + 1 : at - 1);
-            Settle(forward);
+            Advance(forward);
         }
     }
 
@@ -164,12 +173,11 @@ internal sealed class BTreeCursor
         var node = root;
         while (!node.IsLeaf)
         {
-            if (_path.Count > BTree.MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
-            int child = KeySearch.Bound(node.Keys, probe, internalOrEqual);
-            _path.Add((node, child));
-            node = _tree.Load(node.Children[child]);
+            int child = KeySearch.Bound(node, probe, internalOrEqual);
+            _path.Add(node, child);
+            node = _tree.Load(node.Child(child));
         }
-        _path.Add((node, KeySearch.Bound(node.Keys, probe, leafOrEqual)));
+        _path.Add(node, KeySearch.Bound(node, probe, leafOrEqual));
         Settle(forward: true);
     }
 
@@ -177,12 +185,7 @@ internal sealed class BTreeCursor
     /// when the seat fell past the end.</summary>
     private void StepBackFromSeat()
     {
-        if (HasCurrent)
-        {
-            var (leaf, at) = _path[^1];
-            _path[^1] = (leaf, at - 1);
-            Settle(forward: false);
-        }
+        if (HasCurrent) Advance(forward: false);
         else PositionLast();
     }
 
@@ -212,7 +215,7 @@ internal sealed class BTreeCursor
     {
         _path.Clear();
         HasCurrent = false;
-        _key = [];
+        (_leaf, _copied) = (null, null);
     }
 
     /// <summary>From a leaf position that may lie past either end of its leaf, move to the nearest entry in the
@@ -221,11 +224,13 @@ internal sealed class BTreeCursor
     {
         while (true)
         {
-            var (leaf, at) = _path[^1];
-            if (at >= 0 && at < leaf.Keys.Count)
+            var (leaf, at, _) = _path.Last;
+            if (at >= 0 && at < leaf.Count)
             {
                 HasCurrent = true;
-                _key = leaf.Keys[at];
+                _leaf = leaf.Dirty ? null : leaf;
+                _at = at;
+                _copied = leaf.Dirty ? leaf.Key(at).ToArray() : null;
                 return;
             }
             if (!(forward ? CrossForward() : CrossBackward()))
@@ -238,34 +243,34 @@ internal sealed class BTreeCursor
 
     private bool CrossForward()
     {
-        _path.RemoveAt(_path.Count - 1);
+        _path.RemoveLast();
         while (_path.Count > 0)
         {
-            var (node, at) = _path[^1];
-            if (at + 1 < node.Children.Count)
+            var (node, at, _) = _path.Last;
+            if (at + 1 < node.ChildCount)
             {
-                _path[^1] = (node, at + 1);
-                Descend(node.Children[at + 1], leftmost: true);
+                _path.MoveLast(at + 1);
+                Descend(node.Child(at + 1), leftmost: true);
                 return true;
             }
-            _path.RemoveAt(_path.Count - 1);
+            _path.RemoveLast();
         }
         return false;
     }
 
     private bool CrossBackward()
     {
-        _path.RemoveAt(_path.Count - 1);
+        _path.RemoveLast();
         while (_path.Count > 0)
         {
-            var (node, at) = _path[^1];
+            var (node, at, _) = _path.Last;
             if (at > 0)
             {
-                _path[^1] = (node, at - 1);
-                Descend(node.Children[at - 1], leftmost: false);
+                _path.MoveLast(at - 1);
+                Descend(node.Child(at - 1), leftmost: false);
                 return true;
             }
-            _path.RemoveAt(_path.Count - 1);
+            _path.RemoveLast();
         }
         return false;
     }
@@ -275,11 +280,10 @@ internal sealed class BTreeCursor
         var node = _tree.Load(from);
         while (!node.IsLeaf)
         {
-            if (_path.Count > BTree.MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
-            int child = leftmost ? 0 : node.Children.Count - 1;
-            _path.Add((node, child));
-            node = _tree.Load(node.Children[child]);
+            int child = leftmost ? 0 : node.Count;
+            _path.Add(node, child);
+            node = _tree.Load(node.Child(child));
         }
-        _path.Add((node, leftmost ? 0 : node.Keys.Count - 1));
+        _path.Add(node, leftmost ? 0 : node.Count - 1);
     }
 }

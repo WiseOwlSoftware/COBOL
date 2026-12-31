@@ -32,12 +32,58 @@ internal sealed class ResidentTree : BTree
         }
     }
 
-    /// <summary>The page and the node: the tree keeps every node in memory.</summary>
-    private protected override BTreeChild Retained(BTreeChild flushed) => flushed;
+    /// <summary>The tree keeps every node in memory.</summary>
+    private protected override bool KeepsNodes => true;
 
     /// <summary>A second handle on this tree as its last flush left it, whose edits leave this one untouched (the nodes are
     /// shared and never changed in place).</summary>
-    public ResidentTree Fork() => new(File, Order, FlushedRoot);
+    public ResidentTree Fork() => new(File, Order, FlushedRoot) { _countedRoot = _countedRoot, _pageCount = _pageCount };
+
+    /// <summary><see cref="BTree.Put(ReadOnlySpan{byte}, ReadOnlySpan{byte})"/>; true when the key was absent. The tree reads nothing, so the change cannot be refused.</summary>
+    public bool Set(ReadOnlySpan<byte> key, ReadOnlySpan<byte> value)
+    {
+        if (Put(key, value, out bool isNew) != StoreStatus.Ok) throw new InvalidOperationException("a resident tree's change was refused");
+        return isNew;
+    }
+
+    /// <summary>Delete <paramref name="key"/>; false when it is absent.</summary>
+    public bool Remove(ReadOnlySpan<byte> key)
+    {
+        if (Delete(key, out bool deleted) != StoreStatus.Ok) throw new InvalidOperationException("a resident tree's change was refused");
+        return deleted;
+    }
+
+    /// <summary>The leaf that holds <paramref name="key"/> in the pending edit's view, and where; null when the key is absent.</summary>
+    public BTreeNode? Holding(ReadOnlySpan<byte> key, out int index)
+    {
+        index = 0;
+        if (ViewRoot.Node is not { } node) return null;
+        var probe = new KeySearch.KeyProbe(Order, key, prefix: false);
+        while (!node.IsLeaf) node = node.Child(KeySearch.Bound(node, probe, orEqual: true)).Node!;
+        index = KeySearch.Bound(node, probe, orEqual: false);
+        return index < node.Count && probe.Against(node.Key(index)) == 0 ? node : null;
+    }
+
+    /// <summary>The number of the tree's pages, as its last flush left it: counted once for each flush.</summary>
+    public int PageCount
+    {
+        get
+        {
+            var root = FlushedRoot.Node;
+            if (!ReferenceEquals(root, _countedRoot)) (_countedRoot, _pageCount) = (root, root is null ? 0 : CountPages(root));
+            return _pageCount;
+        }
+    }
+
+    private BTreeNode? _countedRoot;
+    private int _pageCount;
+
+    private static int CountPages(BTreeNode node)
+    {
+        int pages = 1;
+        for (int i = 0; !node.IsLeaf && i < node.ChildCount; i++) pages += CountPages(node.Child(i).Node!);
+        return pages;
+    }
 
     /// <summary>The tree's pages, as its last flush left it.</summary>
     public List<PagePointer> Pages()
@@ -47,23 +93,20 @@ internal sealed class ResidentTree : BTree
         return pages;
     }
 
-    /// <summary>The tree's entries in key order, as its last flush left it; an overflow value (which the ledger's short
-    /// values never are) is <c>null</c>.</summary>
-    public IEnumerable<(byte[] Key, byte[]? Value)> Entries() => Entries(FlushedRoot);
+    /// <summary>The tree's leaves in key order, in the pending edit's view.</summary>
+    public IEnumerable<BTreeNode> Leaves() => ViewRoot.Node is { } root ? Leaves(root) : [];
 
     /// <summary>The subtree at <paramref name="pointer"/>, every node read into memory. A node read from a page is never
-    /// changed, so an internal node's in-memory children are set on a copy that carries the same page.</summary>
+    /// changed, so an internal node's in-memory children are set on another node over the same page.</summary>
     private static BTreeChild LoadAll(PagedFile file, PagePointer pointer, int depth)
     {
         if (depth > MaxDepth) throw new TornPage(PageCheck.ChecksumFails);
         var node = Fetch(file, pointer);
         if (!node.IsLeaf)
         {
-            var whole = node.Clone();
-            whole.Page = pointer;
-            for (int i = 0; i < whole.Children.Count; i++)
-                whole.Children[i] = LoadAll(file, whole.Children[i].Pointer, depth + 1);
-            node = whole;
+            var children = new BTreeNode[node.ChildCount];
+            for (int i = 0; i < children.Length; i++) children[i] = LoadAll(file, node.Child(i).Pointer, depth + 1).Node!;
+            node = node.WithChildren(children);
         }
         return new BTreeChild(pointer, node);
     }
@@ -73,18 +116,17 @@ internal sealed class ResidentTree : BTree
         if (c.Node is not { } node) return;
         into.Add(c.Pointer);
         if (!node.IsLeaf)
-            foreach (var child in node.Children) CollectPages(child, into);
+            for (int i = 0; i < node.ChildCount; i++) CollectPages(node.Child(i), into);
     }
 
-    private static IEnumerable<(byte[] Key, byte[]? Value)> Entries(BTreeChild c)
+    private static IEnumerable<BTreeNode> Leaves(BTreeNode node)
     {
-        if (c.Node is not { } node) yield break;
         if (node.IsLeaf)
         {
-            for (int i = 0; i < node.Keys.Count; i++) yield return (node.Keys[i], node.Slots[i].Inline);
+            yield return node;
             yield break;
         }
-        foreach (var child in node.Children)
-            foreach (var entry in Entries(child)) yield return entry;
+        for (int i = 0; i < node.ChildCount; i++)
+            foreach (var leaf in Leaves(node.Child(i).Node!)) yield return leaf;
     }
 }

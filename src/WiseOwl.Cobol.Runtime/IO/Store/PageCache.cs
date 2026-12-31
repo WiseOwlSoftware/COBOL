@@ -24,8 +24,10 @@ internal sealed class PageCache
     /// <summary>The run unit's default capacity, in pages: 256 pages of 4 096 bytes, 1 MiB.</summary>
     public const int DefaultPages = 256;
 
-    private readonly Dictionary<uint, LinkedListNode<CachedPage>> _byPage = [];
-    private readonly LinkedList<CachedPage> _recency = new();
+    private readonly Dictionary<uint, CachedPage> _byPage = [];
+
+    /// <summary>The most and the least recently used page.</summary>
+    private CachedPage? _newest, _oldest;
 
     /// <summary>A cache of <paramref name="capacity"/> pages (at least <see cref="DefaultPages"/>).</summary>
     public PageCache(int capacity = DefaultPages) => Capacity = Math.Max(DefaultPages, capacity);
@@ -39,39 +41,58 @@ internal sealed class PageCache
     /// <summary>The cached page <paramref name="page"/>, made the most recently used; null when not cached.</summary>
     public CachedPage? Get(uint page)
     {
-        if (!_byPage.TryGetValue(page, out var node)) return null;
-        _recency.Remove(node);
-        _recency.AddFirst(node);
-        return node.Value;
+        if (!_byPage.TryGetValue(page, out var entry)) return null;
+        if (!ReferenceEquals(entry, _newest))
+        {
+            Unlink(entry);
+            LinkNewest(entry);
+        }
+        return entry;
     }
 
     /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>, with no
     /// decoded node yet; the entry.</summary>
     public CachedPage Put(uint page, byte[] bytes)
     {
-        if (_byPage.TryGetValue(page, out var node)) _recency.Remove(node);
+        if (_byPage.TryGetValue(page, out var replaced)) Unlink(replaced);
         var entry = new CachedPage(page, bytes);
-        node = _recency.AddFirst(entry);
-        _byPage[page] = node;
+        LinkNewest(entry);
+        _byPage[page] = entry;
         while (_byPage.Count > Capacity)
         {
-            var oldest = _recency.Last!;
-            _recency.RemoveLast();
-            _byPage.Remove(oldest.Value.Page);
+            var oldest = _oldest!;
+            Unlink(oldest);
+            _byPage.Remove(oldest.Page);
         }
         return entry;
+    }
+
+    private void LinkNewest(CachedPage entry)
+    {
+        (entry.Newer, entry.Older) = (null, _newest);
+        if (_newest is { } next) next.Newer = entry;
+        else _oldest = entry;
+        _newest = entry;
+    }
+
+    private void Unlink(CachedPage entry)
+    {
+        if (entry.Newer is { } newer) newer.Older = entry.Older;
+        else _newest = entry.Older;
+        if (entry.Older is { } older) older.Newer = entry.Newer;
+        else _oldest = entry.Newer;
     }
 
     /// <summary>Forget every page (another run unit's statement was adopted, or a witness asks for a cold cache).</summary>
     public void Clear()
     {
         _byPage.Clear();
-        _recency.Clear();
+        _newest = _oldest = null;
     }
 }
 
 /// <summary>One page of a <see cref="PageCache"/>: the bytes a stamped read verified or a statement of the store wrote, and
-/// (for a tree page a walk has read) the node they decode to (<see cref="BTreeNodeCodec.Decode"/>), made at the first such
+/// (for a tree page a walk has read) the node they decode to (<see cref="BTreeNode.Decode"/>), made at the first such
 /// read and never changed.</summary>
 internal sealed class CachedPage(uint page, byte[] bytes)
 {
@@ -80,6 +101,12 @@ internal sealed class CachedPage(uint page, byte[] bytes)
 
     /// <summary>The whole page as verified or written.</summary>
     public byte[] Bytes { get; } = bytes;
+
+    /// <summary>The page used next after this one, and the one used last before it (<see cref="PageCache"/>'s order of recency).</summary>
+    public CachedPage? Newer { get; set; }
+
+    /// <inheritdoc cref="Newer"/>
+    public CachedPage? Older { get; set; }
 
     /// <summary>The tree node the bytes decode to, once a walk has asked (<see cref="PagedFile.ReadNode"/>).</summary>
     public BTreeNode? Node { get; set; }

@@ -91,10 +91,12 @@ A program that is killed loses at most the records in the buffer. The file it le
 
 A COBOL-85 program can add records to a file that another program has under APPLY COMMIT. While records of the COBOL-85 program
 are in the buffer, the first WRITE of the other program's transaction gets the I-O status `51`. Give that WRITE a RETRY phrase, or
-repeat it: the next WRITE of the COBOL-85 program sends its buffer, and for at least one second its records go to the file at once,
-so the transaction can begin. A COBOL-85 program that writes a record and then computes for a long time without another WRITE keeps
-the transaction out until its next WRITE, its CLOSE or its end. With `RETRY FOREVER` the other program waits for as long; with
-`RETRY FOR n SECONDS` it can go on with something else.
+repeat it: the COBOL-85 program sends its buffer at its next WRITE, or after about a tenth of a second when it computes or waits, and
+for at least one second its records go to the file at once, so the transaction can begin. A file that also has another name (a hard
+link) has no records in the buffer: each WRITE sends its own.
+
+That first WRITE also gets `51` while a program that is not COBOL, such as a backup, has locked the whole file, and an OPEN OUTPUT
+under APPLY COMMIT gets `30` or `61`. RETRY waits for the lock to go.
 
 To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
 WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. Surviving a power failure takes APPLY COMMIT and a COMMIT, which wait for the
@@ -112,6 +114,11 @@ disk.
 | one of the first two pages of a relative or indexed file is damaged, or the third in a file that was closed | nothing: these three pages describe the file, any two of them are enough, and the next OPEN that can write repairs the third |
 | the third page is damaged in a file whose program did not close it, or two of the three are | `30` at OPEN. The program's last records may be in the file, but nothing names them |
 | a relative or indexed file is cut short | `30` at OPEN, or at the statement that needs a missing page |
+
+A status that begins with `3` stays with the open file. After a READ, WRITE, REWRITE, DELETE or START has given `30` or `34`, every later statement for that
+file gives the same status and does nothing, until the program closes the file and opens it again. That is so when the cause is gone, too: a WRITE that
+found the disk full gives `30` or `34`, and so does the next one after you have made space. CLOSE the file, OPEN it, and go on with the record that was refused. The CLOSE
+also sends the records that were still in the buffer, so look at its status as well.
 
 An OPEN that is refused leaves the file as it was. To go on, restore the file from a backup, or start again with an empty one: OPEN OUTPUT creates the
 file anew whatever its state, and DELETE FILE removes it, after which an OPTIONAL file is created by OPEN I-O. A file of 0 bytes is an empty file.

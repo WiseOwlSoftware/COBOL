@@ -111,8 +111,8 @@ public sealed class PageLayoutGoldenTests
     {
         var (_, _, store) = StoreKit.NewStore();
         Assert.Equal(StoreStatus.Ok, store.Begin(new StatementBound(1, 0), out var st));
-        Assert.Throws<ArgumentException>(() => st!.Write(PageKind.Leaf, new byte[PageHeader.BodyBytes + 1]));
-        Assert.False(st!.Write(PageKind.Leaf, new byte[PageHeader.BodyBytes]).IsNone);
+        Assert.Throws<ArgumentException>(() => st!.Write(PageKind.Leaf, new byte[PageHeader.PageSize + 1]));
+        Assert.False(st!.Write(PageKind.Leaf, new byte[PageHeader.PageSize]).IsNone);
         st.Abandon();
     }
 

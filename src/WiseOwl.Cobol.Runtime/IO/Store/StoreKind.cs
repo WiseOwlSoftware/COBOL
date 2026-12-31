@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// OUTPUT replaces the file, as for any other file. <see cref="PagedFile.Open"/> refuses a store of the other family.</para></summary>
 internal sealed record StoreKind
 {
-    private StoreKind(FixedFileAttributes? file) => File = file;
+    private StoreKind(FixedFileAttributes? file) => (File, Fits) = (file, file is null || MetaPage.Fits(file));
 
     /// <summary>The message store: no attributes, no keys, no alternate roots.</summary>
     public static StoreKind Message { get; } = new((FixedFileAttributes?)null);
@@ -40,7 +40,7 @@ internal sealed record StoreKind
     public static int AlternateKeysOf(FixedFileAttributes attributes) => Math.Max(0, attributes.Keys.Count - 1);
 
     /// <summary>Whether the kind's meta fits its page: a file store's key descriptors must; the message store has none.</summary>
-    public bool Fits => File is null || MetaPage.Fits(File);
+    public bool Fits { get; }
 
     /// <summary>Whether <paramref name="other"/> cannot interpret this kind's pages: a different family, or file attributes
     /// that conflict (<see cref="FixedFileAttributes.Conflicts"/>).</summary>

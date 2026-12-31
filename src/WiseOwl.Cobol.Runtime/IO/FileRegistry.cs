@@ -62,6 +62,11 @@ internal sealed class FileRegistry
     /// of the open stores.</summary>
     internal StoreTable Stores => _stores;
 
+    /// <summary>Whether the records that wait in the areas of a connector are sent, when a transaction of another run unit was refused because of them, while the program executes no statement
+    /// that would send them (<see cref="FileJournals"/>). It is so in a run unit; a registry made by itself sends them when it is told to
+    /// (<see cref="FileJournals.SendWhatIsAwaited"/>).</summary>
+    internal bool SendsWhatATransactionAwaits { get; init; }
+
     public FileRegistry()
     {
         Registration = new FileRegistration(this);

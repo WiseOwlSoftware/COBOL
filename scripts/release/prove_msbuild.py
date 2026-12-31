@@ -182,6 +182,7 @@ def one_program(p: Projects) -> None:
             raise NotProven(f"the build made no {name}: {sorted(made)}")
     configured = json.loads((at / "bin/Debug/net11.0/hello.runtimeconfig.json").read_text(encoding="utf-8-sig"))["runtimeOptions"]
     expect("the garbage collector is concurrent", configured.get("configProperties", {}).get("System.GC.Concurrent"), False)
+    expect("the delay before .NET counts calls is", configured.get("configProperties", {}).get("System.Runtime.TieredCompilation.CallCountingDelayMs"), 0)
     # What the .NET SDK would do for the C# compiler, asked of a whole solution on the command line.
     p.dotnet(at, "build", "-p:ProduceReferenceAssembly=true", "-p:ImplicitUsings=enable", "-p:GenerateDocumentationFile=true", "-p:DebugType=embedded")
     p.dotnet(at, "publish", "-o", at / "out")

@@ -85,6 +85,21 @@ internal static partial class Kernel32
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, out FileIdInfo info, int size);
 
+    /// <summary><c>FILE_STANDARD_INFO</c>.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal struct FileStandardInfo
+    {
+        internal long AllocationSize, EndOfFile;
+        internal uint NumberOfLinks;
+        internal byte DeletePending, Directory;
+    }
+
+    /// <summary><c>GetFileInformationByHandleEx</c> for the <c>FileStandardInfo</c> class.</summary>
+    [LibraryImport(Library, SetLastError = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetFileInformationByHandleEx(SafeFileHandle file, int infoClass, out FileStandardInfo info, int size);
+
     /// <summary><c>GetVolumeInformationByHandleW</c>, asked for the name of the file system alone.</summary>
     [LibraryImport(Library, EntryPoint = "GetVolumeInformationByHandleW", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

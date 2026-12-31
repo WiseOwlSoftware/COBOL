@@ -13,7 +13,7 @@ internal sealed class PagedTree : BTree
     }
 
     /// <summary>The page alone: the node is read again from it when a walk needs it.</summary>
-    private protected override BTreeChild Retained(BTreeChild flushed) => new(flushed.Pointer, null);
+    private protected override bool KeepsNodes => false;
 
     /// <summary>Take <paramref name="root"/>, the root the store adopted at a coherent entry (another run unit's
     /// statement moved page 2), as this tree's. A cursor positioned under the old root re-seeks from its key at its
