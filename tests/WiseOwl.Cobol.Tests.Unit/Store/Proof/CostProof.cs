@@ -139,7 +139,7 @@ internal static class CostProof
             {
                 media.Add(new CountingMedium(inner, mapped));
                 return media[^1];
-            });
+            }, cachePages: StoreMemory.OfProcess.Limit);   // as much as a program has, and its own: the stores of other tests would take pages from it
             var order = Enumerable.Range(0, records).ToArray();
             var mixed = (int[])order.Clone();
             new Random(1).Shuffle(mixed);
