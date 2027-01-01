@@ -149,6 +149,20 @@ free again, together at most about 120 MB however large the file is: 60 to 75 MB
 The pages that a program uses stay in memory: at most an eighth of the memory of the machine and at most 256 MB, for all its files together. The program itself takes memory beside them. `WISEOWL_COBOL_STORE_CACHE` sets another limit
 ([Environment variables](../environment-variables/#files)). A program that reads a large file in random order is faster with more.
 
+What a statement takes depends on the disk, on what else the computer does, and on how many keys the file has. The table has measured times, in microseconds (millionths of a second) for one statement,
+from the fastest run to the slowest. Each run loaded an indexed file of 1,000,000 records of 80 bytes in random order, and then read, rewrote and deleted 100,000 records chosen at random. Nobody else had the file
+open. The computer had an Intel Core i9-13900K, 128 GB of memory and NVMe solid-state disks. Linux ran in WSL 2 on it. Other programs were busy at the time, so the ranges are wide.
+
+| | WRITE | READ | REWRITE | DELETE |
+|---|---|---|---|---|
+| Linux (ext4), prime key only | 8 to 17 | 3 to 9 | 8 to 18 | 7 to 14 |
+| Linux (ext4), one alternate key | 14 to 34 | 3 to 6 | 9 to 26 | 14 to 41 |
+| Linux (ext4), three alternate keys | 42 to 69 | 5 to 14 | 12 to 25 | 42 to 71 |
+| Windows (NTFS), prime key only | 14 to 16 | 6 to 7 | 19 to 27 | 19 to 34 |
+| Windows (NTFS), one alternate key | 32 to 45 | 7 to 10 | 20 to 52 | 40 to 62 |
+
+The REWRITE statements left the alternate keys as they were. One that changes an alternate key takes longer. When the disk cannot take the changed pages as fast as the program changes them, the program waits for it.
+
 The limits are the host's: a WRITE or REWRITE that would take the file past the largest file the file system holds, or
 past 16 TiB, is status `24`, and the file is unchanged (Annex A.1 item 107).
 

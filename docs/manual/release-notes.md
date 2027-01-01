@@ -27,8 +27,9 @@ Each release adds a section to this page, newest first, headed with the version 
 - Reading and writing a sequential file that other programs may share is much faster. In COBOL-85 every sequential file is open to other
   programs unless it says otherwise, so this is where it shows most: a test program that writes and reads back a large file takes 2
   seconds on Windows, where it took 23, and 0.8 seconds on Linux, where it took 16. Compile your programs again to get it.
-- Relative and indexed files have a new engine and a new format. Reading and writing them is much faster, in files that other programs share as well, and a statement is still in the file when the program is
-  killed the next moment.
+- Relative and indexed files have a new engine and a new format. A statement is still in the file when the program is killed the next moment. Changing records in random order is much faster: in a file of
+  1,000,000 records with only a prime key, on Linux, a WRITE took 8 microseconds where preview.2 took 124 to 292, a REWRITE 9 where it took 198 to 237, and a DELETE 7 to 9 where it took 161 to 170. A READ took 4, where it
+  took 8 to 21. [Times of other files](../user-guide/file-types/#how-relative-and-indexed-files-are-stored) are in the user guide.
   - A file made with preview.1 or preview.2 is read as it is by OPEN INPUT. The first OPEN that may write converts it, and after that the programs of those previews refuse it with status `39`.
     Compile all programs that use a file again before the first of them opens it for writing, and keep a copy of the file if you may want to go back.
   - Do not use a file with a program of an earlier preview and one of this version at the same time.
