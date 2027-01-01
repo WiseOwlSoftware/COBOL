@@ -133,6 +133,9 @@ public sealed class CommitOverSeveralFilesTests
 
         internal Action<int, string>? AtOperation { get; set; }
 
+        /// <summary>The operations of its OPENs.</summary>
+        internal int Operations { get; private set; }
+
         /// <summary>It died while it opened the files.</summary>
         internal bool IsDead { get; private set; }
 
@@ -141,10 +144,9 @@ public sealed class CommitOverSeveralFilesTests
         internal RunUnit(World world, bool covered, FaultHostMedium medium, FileOpenMode mode, int[] opens, int diesAt = int.MaxValue)
         {
             (_world, world.Current) = (world, this);
-            int seen = 0;
             AtOperation = (_, op) =>
             {
-                if (seen++ < diesAt) return;
+                if (Operations++ < diesAt) return;
                 IsDead = true;
                 throw new IOException($"the run unit is dead at {op}");
             };
@@ -352,6 +354,66 @@ public sealed class CommitOverSeveralFilesTests
             using var w = new World(scene);
             DieInTheCommit(w, at, losesPower);
             return w.Found(0).SequenceEqual(scene.After);
+        }
+    }
+
+    /// <summary>The COMMIT has answered, and its run unit dies before it does anything more. The next one dies at every operation of the OPENs that find the COMMIT, and the one after it at every
+    /// operation of its own: the changes are <i>"permanently"</i> applied (§2023:14.9.7.4 GR3), to every file of the COMMIT. Of the pairs a sample is run, all of them in a whole sweep.</summary>
+    [Theory]
+    [InlineData("one of each", false, false)]
+    [InlineData("one of each, again", true, false)]
+    [InlineData("one of each, again", true, true)]
+    [InlineData("no plain file", false, false)]
+    [InlineData("no plain file, again", true, true)]
+    [InlineData("two plain files, again", true, true)]
+    [InlineData("created, replaced, deleted", false, false)]
+    [InlineData("created, replaced, deleted", true, true)]
+    public void A_commit_that_was_answered_survives_a_death_in_the_next_open_and_in_the_one_after(string name, bool losesPower, bool losesPowerAgain)
+    {
+        var scene = Scenes[name];
+        int[] all = [.. Enumerable.Range(0, scene.Files.Length)];
+        int count = OperationsOfTheOpens();
+        Assert.True(count > 3, "the next OPENs have something to do");
+        var takes = FaultHostMedium.Sample((count + 1) * (count + 1), 60);
+        for (int second = 0; second <= count; second++)
+            for (int third = 0; third <= count; third++)
+            {
+                if (!takes()) continue;
+                using var w = new World(scene);
+                CommitAndDie(w);
+                Assert.True(DiesInTheOpens(w, second) || second == count);
+                DiesInTheOpens(w, third);
+                string where = $"dead in the next OPENs at {second} and in those after at {third}";
+                string[] found = w.Found((second + third) % scene.Files.Length);
+                Assert.True(found.SequenceEqual(scene.After), $"{where}: {string.Join(" | ", found)}");
+                Assert.True(!w.Leftovers().Any(), $"{where}: {string.Join(", ", w.Leftovers())}");
+            }
+
+        int OperationsOfTheOpens()
+        {
+            using var w = new World(scene);
+            CommitAndDie(w);
+            var next = new RunUnit(w, covered: false, new FaultHostMedium(), FileOpenMode.IO, all);
+            next.Reg.CloseAll();
+            return next.Operations;
+        }
+
+        void CommitAndDie(World w)
+        {
+            var medium = new FaultHostMedium { LosesPower = losesPower };
+            var a = w.Changed(medium);
+            Assert.Null(a.Reg.Transactions.Commit());
+            a.Die(medium);
+            if (losesPower) w.LosePower(medium);
+        }
+
+        bool DiesInTheOpens(World w, int at)
+        {
+            var medium = new FaultHostMedium { LosesPower = losesPowerAgain };
+            var next = new RunUnit(w, covered: false, medium, FileOpenMode.IO, all, at);
+            next.Die(medium);
+            if (losesPowerAgain) w.LosePower(medium);
+            return next.IsDead;
         }
     }
 

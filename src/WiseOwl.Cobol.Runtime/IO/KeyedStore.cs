@@ -738,6 +738,18 @@ internal sealed class RelativeStore : KeyedStore
         return status == StoreStatus.Ok && !taken && Beside(covered) is { } beside ? new RelativeRecords(beside).Holds(rrn, out taken) : status;
     }
 
+    /// <summary>The highest number in the contents that a WRITE goes into, 0 when there is none: one greater is free in all of them.</summary>
+    public StoreStatus Highest(bool covered, out long rrn)
+    {
+        rrn = 0;
+        var status = Records(covered).Edge(last: true, out var seen);
+        if (status != StoreStatus.Ok) return status;
+        long? other = null;
+        if (Beside(covered) is { } beside) status = new RelativeRecords(beside).Edge(last: true, out other);
+        rrn = Math.Max(seen ?? 0, other ?? 0);
+        return status;
+    }
+
     // ── Changes: one statement each ─────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Release record <paramref name="rrn"/> (<paramref name="done"/> false when it exists: nothing changes).</summary>

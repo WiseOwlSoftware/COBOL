@@ -191,8 +191,8 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
     }
 
     /// <summary>Table 19 refuses an OUTPUT open beside any other connector (§2023:9.1.13.9 GR1e), and
-    /// the refusal precedes the OPEN body: the existing connector keeps every record. The OPTIONAL-absent shape is
-    /// the one place a connector is attached with a status other than '00', and it is registered all the same.</summary>
+    /// the refusal precedes the OPEN body: the existing connector keeps every record. A connector whose optional file was not present has
+    /// no file (§2023:14.9.27.4 GR4), so the OPEN beside it is Table 18's: it creates the file, and the first connector still has none (GR13).</summary>
     [Theory]
     [InlineData(FileOrg.Relative)]
     [InlineData(FileOrg.Indexed)]
@@ -223,7 +223,9 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             opt.OpenStatic("A", FileOpenMode.Input);
             Assert.Equal("05", opt.Status("A"));
             opt.OpenStatic("B", FileOpenMode.Output);
-            Assert.Equal("61", opt.Status("B"));
+            Assert.Equal("00", opt.Status("B"));
+            Assert.Equal("00", Write(opt, "B", org, 1, "CCCC"));
+            Assert.Equal("10", ReadNext(opt, "A", out _));
             opt.CloseAll();
             TryDelete(absent);
         }

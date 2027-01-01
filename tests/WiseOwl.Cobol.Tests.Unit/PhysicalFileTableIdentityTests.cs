@@ -29,7 +29,7 @@ public sealed class PhysicalFileTableIdentityTests
         var table = new PhysicalFileTable();
         var original = table.For("/d/p.dat", First);
         Assert.Equal("00", original.Locks.Acquire("F", "7", holder: null));
-        original.Open["F"] = (FileSharing.NoOther, FileOpenMode.IO);
+        original.Open["F"] = (FileSharing.NoOther, FileOpenMode.IO, false);
 
         var replacement = table.For("/d/p.dat", Second);   // the first file was renamed away; another was made at the path
         Assert.NotSame(original, replacement);
@@ -72,7 +72,7 @@ public sealed class PhysicalFileTableIdentityTests
     {
         var table = new PhysicalFileTable();
         var a = table.For("/d/a.dat", First);
-        a.Open["F"] = (FileSharing.NoOther, FileOpenMode.IO);
+        a.Open["F"] = (FileSharing.NoOther, FileOpenMode.IO, false);
         table.Learn(a, Second);
         Assert.Equal(First, a.Identity);
         var b = table.For("/d/b.dat", null);
@@ -97,7 +97,7 @@ public sealed class PhysicalFileTableIdentityTests
 
         var made = table.For("/d/s.dat", null);   // OPEN OUTPUT of the absent path: a state of its own ...
         Assert.NotSame(removed, made);
-        made.Open["F"] = (FileSharing.NoOther, FileOpenMode.Output);
+        made.Open["F"] = (FileSharing.NoOther, FileOpenMode.Output, false);
         table.Learn(made, First);                // ... and the host gave the new file the removed file's number
 
         Assert.Equal(First, made.Identity);

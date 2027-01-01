@@ -19,7 +19,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
 
     /// <summary>The whole state of the connector; <c>Opening</c> counts its OPEN statements, so it says by which of them it is open.</summary>
     private sealed record State(int Opening, FileOpenMode? Mode, Position At, int KeyOfReference, string Value, long Arrival, long Number,
-        bool LastReadOrStartFailed, ReferenceRecord? JustRead, string? HighestWritten, long LastNumberWritten, string? Permanent, string Status, bool RefusedAtLockLimit = false);
+        bool LastReadOrStartFailed, ReferenceRecord? JustRead, string? HighestWritten, long LastNumberWritten, string? Permanent, string Status);
 
     private static readonly State Closed = new(0, null, Position.NoValidRecord, 0, "", 0, 0, false, null, null, 0, null, "00");
 
@@ -31,22 +31,6 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
     private HashSet<object> _locks = [];
 
     public string Name => name;
-
-    /// <summary>Whether the next sequential WRITE after an OPEN OUTPUT of a relative file has the number of a record that is there: another connector wrote it.</summary>
-    public bool NextNumberIsTaken => !file.Shape.Indexed && declared.Access is FileAccessMode.Sequential && _s.Mode is FileOpenMode.Output
-        && file.First(0, r => r.Number > _s.LastNumberWritten) is not null;
-
-    /// <summary>Whether the last READ was by an alternate key without DUPLICATES and <paramref name="image"/> has the value of that key in the record it made
-    /// available.</summary>
-    public bool StandsAtUniqueValueOf(string image)
-    {
-        if (_s.At is not Position.AfterRead || _s.KeyOfReference == 0 || image.Length < file.Shape.Minimum) return false;
-        var key = file.Shape.Keys[_s.KeyOfReference];
-        return !key.Duplicates && key.Compare(key.Of(image), _s.Value) == 0;
-    }
-
-    /// <summary>Whether a READ was refused with '54' since the file position indicator was set.</summary>
-    public bool RefusedAtLockLimit => _s.RefusedAtLockLimit;
 
     /// <summary>Whether the connector is open on an optional file that was not present.</summary>
     public bool WithoutFile => _s.At is Position.OptionalFileNotPresent;
@@ -149,7 +133,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         if (_s.At is Position.NoNextOrPrevious) return Failed("10", Position.NoNextOrPrevious);
         var found = file.Shape.Indexed ? NextIndexed(previous) : NextRelative(previous);
         if (found is null) return Failed("10", Position.NoNextOrPrevious);                                // GR24
-        if (Conflicts(found, phrase, ignoringLock) is { } conflict) return Conflict(conflict);            // before '14': DOC-A.1-104
+        if (LockRefused(found, phrase, ignoringLock) is { } noLock) return noLock;                        // before '14': DOC-A.1-104
         if (!file.Shape.Indexed && TooLargeForItsKey(found.Number)) return Failed("14", Position.NoNextOrPrevious);   // GR21, relative d)
         return MadeAvailable(found, _s.KeyOfReference, phrase, ignoringLock, sequential: true, previous);
     }
@@ -191,7 +175,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
             found = file.First(key, r => file.Shape.Keys[key].Compare(file.ValueOf(key, r), value) == 0);   // GR32: the first that was released
         }
         if (found is null) return Failed("23");
-        if (Conflicts(found, phrase, ignoringLock) is { } conflict) return Conflict(conflict);
+        if (LockRefused(found, phrase, ignoringLock) is { } noLock) return noLock;
         return MadeAvailable(found, key, phrase, ignoringLock, sequential: false, previous: false);
     }
 
@@ -219,7 +203,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         _s = _s with
         {
             At = Position.AfterRead, KeyOfReference = key, Value = value, Arrival = arrival, Number = found.Number,   // GR21 g), relative f), GR29, GR32
-            LastReadOrStartFailed = false, JustRead = found, RefusedAtLockLimit = false,
+            LastReadOrStartFailed = false, JustRead = found,
         };
         return End(new Answer(duplicate ? "02" : "00", found.Image, found.Number));
     }
@@ -233,17 +217,11 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         return End(status);
     }
 
-    /// <summary>GR10: the file position indicator and the key of reference are unchanged, so the statement can be executed again.</summary>
-    private Answer Conflict(string status)
-    {
-        _s = _s with { RefusedAtLockLimit = _s.RefusedAtLockLimit || status == "54" };
-        return EndOther(status);
-    }
-
-    /// <summary>The record operation conflict (§2023:9.1.13.8) a READ of <paramref name="found"/> meets. The text gives no order for a record that another
-    /// connector has locked when this one also has no lock left to give; the runtime names its own limit first.</summary>
-    private string? Conflicts(ReferenceRecord found, FileRecordLock phrase, bool ignoringLock) =>
-        TakesLock(phrase, ignoringLock) && LockLimitReached(Identity(found)) ? "54" : LockedByAnother(found) && !ignoringLock ? "51" : null;
+    /// <summary>What a READ of <paramref name="found"/> answers when it is refused a record lock, or null. A record another connector has locked is the record operation conflict
+    /// (§2023:9.1.13.1: <i>"as a result of the record being locked by another file connector"</i>, and GR9), and GR10 leaves the file position indicator and the key of reference as they
+    /// are. A connector at its own limit meets no such conflict: the READ is unsuccessful like any other (§2023:12.4.5.9.4 GR7, GR18). The text gives no order for a record that meets both.</summary>
+    private Answer? LockRefused(ReferenceRecord found, FileRecordLock phrase, bool ignoringLock) =>
+        TakesLock(phrase, ignoringLock) && LockLimitReached(Identity(found)) ? Failed("54") : LockedByAnother(found) && !ignoringLock ? EndOther("51") : null;
 
     private bool TakesLock(FileRecordLock phrase, bool ignoringLock) =>
         Locking && !ignoringLock && (declared.LockMode is FileLockMode.Automatic ? phrase is not FileRecordLock.WithNoLock : phrase is FileRecordLock.WithLock);
@@ -284,7 +262,7 @@ internal sealed class ReferenceConnector(string name, ReferenceFile file, Declar
         _s = _s with
         {
             At = Position.AfterStart, KeyOfReference = key, Value = file.Shape.Indexed ? file.ValueOf(key, found) : "", Number = found.Number,
-            LastReadOrStartFailed = false, JustRead = null, RefusedAtLockLimit = false,
+            LastReadOrStartFailed = false, JustRead = null,
         };
         return End("00");
     }

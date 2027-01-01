@@ -367,8 +367,11 @@ internal sealed class RelativeConnector : KeyedConnector
                 // §1985:VIII.1.3.4 GRL2.3c)
                 return Status = DialectBehaviors.IsActive(DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError, Edition)
                     ? FileStatusCode.PermanentBoundary : FileStatusCode.BoundaryViolation;
+        }
+        if (Modes.Mode is not FileOpenMode.Extend)   // an extend release takes a number above every record's
+        {
             if (_st.IsTaken(slot, CommitControlled, out bool present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
-            if (present) return Status = FileStatusCode.DuplicateKey;   // '22' §2023:14.9.51.4 GR33a
+            if (present) return Status = FileStatusCode.DuplicateKey;      // '22' §2023:14.9.51.4 GR33a
         }
         var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
         // The transactions' HOLDINGS: after the invalid key conditions (GR33, which ignore locks), before the
@@ -392,22 +395,19 @@ internal sealed class RelativeConnector : KeyedConnector
     /// file. Subsequent records released have relative record numbers that are ascending ordinal numbers.
     /// If the physical file is shared and the open mode is extend, the record numbers are not necessarily
     /// consecutive. Otherwise, they are consecutive."</i>
-    /// <para>One expression answers all four sentences, so no base is captured at the OPEN.
-    /// The store's last record is the highest RRN existing in the physical file at this moment,
-    /// so OPEN OUTPUT (which empties the store) yields 1, OPEN EXTEND yields highest+1, an unshared file
-    /// yields consecutive numbers because nothing else releases between two of this connector's writes, and
-    /// a shared file yields the non-consecutive-but-ascending sequence the rule's own last two sentences
-    /// describe, the other connector's release has already raised the highest record number.</para>
-    /// <para><c>_lastReleasedSlot</c> is the "ascending" clamp, and it is not redundant: a connector open
-    /// I-O may DELETE the top record (§2023:14.9.10.4 GR5) while this one is extending, which lowers the
-    /// highest existing number below one this connector already used. The record numbers it releases still
-    /// have to ascend.</para>
+    /// <para>In the output mode the number is the one after the last this connector released. Another connector can have written it
+    /// since: consecutive numbers leave no other one to take, so the WRITE meets the invalid key condition of a record that exists
+    /// ('22', GR33 a)), releases nothing, and the next WRITE asks for the same number.</para>
+    /// <para>In the extend mode it is one greater than the highest number in the file at this moment, so what other connectors add
+    /// is passed over, and greater than the last number this connector released: a connector open I-O may DELETE the
+    /// top record (§2023:14.9.10.4 GR5), and the numbers released here still ascend.</para>
     /// Returns '30' for a torn page, or null.</summary>
     private string? NextSequentialSlot(out long slot)
     {
-        slot = 0;
-        if (Records.Edge(last: true, out var highest) != StoreStatus.Ok) return FileStatusCode.PermanentError;
-        slot = Math.Max(highest ?? 0, _lastReleasedSlot) + 1;
+        slot = _lastReleasedSlot + 1;
+        if (Modes.Mode is not FileOpenMode.Extend) return null;
+        if (_st.Highest(CommitControlled, out long highest) != StoreStatus.Ok) return FileStatusCode.PermanentError;
+        slot = Math.Max(slot, highest + 1);
         return null;
     }
 

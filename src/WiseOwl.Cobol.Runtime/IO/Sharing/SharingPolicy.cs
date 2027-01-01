@@ -144,12 +144,14 @@ internal sealed class SharingPolicy(FileRegistry registry)
         // statement" (§1985:VII.4.3.4 GR5), and its status 41 is "An OPEN statement is attempted for a file in the open mode"
         // (§1985:VII.1.3.5). So at --std 85 an OPEN of a physical file another connector of the run unit holds open answers '41'
         // whatever the two modes, and the file is not affected.
+        // A connector whose optional file was absent at its OPEN is associated with no physical file (§2023:14.9.27.4 GR4, §2002:14.8.26.3 GR2), so from
+        // 2002 Table 18 answers the next OPEN, not Table 19. At 85 the file itself is in the open mode after such an OPEN (§1985:VII.4.3.4 GR1).
         // Two ASSIGN values name one physical file exactly when they reach one host path, Wise Owl's mapping (§1985:VII.2.3.3 SR3).
         foreach (var (other, existing) in file.Open)
         {
             if (CobolNames.Same(other, name)) continue;
             string? refusal = !c.SharingFacilityInEffect ? FileStatusCode.FileAlreadyOpen                  // 41: §1985:VII.1.3.5
-                : Table19.Conflicts(request: (sharing, mode), existing) ? FileStatusCode.FileSharingConflict   // 61: §2023:9.1.13.9 GR1
+                : !existing.WithoutFile && Table19.Conflicts(request: (sharing, mode), (existing.Sharing, existing.Mode)) ? FileStatusCode.FileSharingConflict   // 61: §2023:9.1.13.9 GR1
                 : null;
             if (refusal is not null) return refusal;
         }
