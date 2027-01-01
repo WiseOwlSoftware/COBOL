@@ -89,7 +89,8 @@ the next moment does not lose it. The same holds for a sequential or line sequen
 at each COMMIT. A sequential file that no one shares, which is the default, keeps its last records in a buffer of 4,096 bytes
 (`RESERVE n AREAS` makes it n times that). The buffer goes to the file when it is full, at CLOSE, when the program opens another
 file or waits in an ACCEPT or a CONTINUE AFTER, and when the program ends, also when a runtime error or Ctrl+C ends it.
-A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
+A program that is killed loses at most the records in the buffer. The file it leaves nearly always ends after a whole record. A kill in the middle of a write can leave a part of one at the end
+([Files that are damaged or incomplete](#files-that-are-damaged-or-incomplete) says what the next program gets then).
 
 To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
 WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. To survive a power failure as well, use APPLY COMMIT and COMMIT, which wait for the
@@ -139,16 +140,31 @@ program has open under APPLY COMMIT: its OPEN gives `61`.
 
 | What is wrong | What the program gets |
 |---|---|
-| a file of variable-length records ends inside a record, because a program was killed while it wrote that record | the records before it. READ gives `10` there, and a message on the standard error stream says how many bytes are left out. That WRITE never ended, so no program was told `00` for it. OPEN EXTEND, or the next WRITE of a program that has the file open, removes the unfinished record and adds its own |
+| a file of variable-length records ends inside a record, because a program was killed while it wrote that record | the records before it. READ gives `10` there, and a message on the standard error stream says how many bytes are left out. That WRITE never ended, so no program was told `00` for it. OPEN EXTEND, or the next WRITE of a program that has the file open, removes the unfinished record and adds its own. Before that it watches the file for two seconds. When the file grows meanwhile, another tool is still writing it: nothing is removed, and the statement gives `30` unless the last record is whole by then |
+| such a file holds only the beginning of its first record, and no whole one | no record: READ gives `10`, with the same message. Nothing shows that this is a file of variable-length records at all, so nothing is removed: OPEN EXTEND gives `39`, or `30` when there are fewer than four bytes, and so does any other attempt to add a record (`30`). OPEN OUTPUT, or removing the file, starts it anew |
 | a record length in the middle of such a file is damaged | `30` at the READ that reaches it, never the end-of-file status `10`, and nothing is removed. OPEN EXTEND gives `30` too when it finds the damage; in a large file it reads only the end, and may not. A wrong length that happens to end where another record ends cannot be told from a right one, and a wrong length of the very last record cannot be told from a record that was not finished |
 | the first record length of such a file is larger than the file, and no length that the program describes | `39` at any OPEN but OUTPUT |
-| the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, a notice on the standard error stream at the OPEN, and `04` at the READ of the incomplete last record |
+| the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, a notice on the standard error stream at the OPEN, and `04` at the READ of the incomplete last record. See below for what to do |
 | the last line of a line sequential file has no line end | nothing: it is a record, and an EXTEND ends it before it adds one |
 | a page of a relative or indexed file is damaged | `30` at the statement that reads it |
 | one of the first two pages of a relative or indexed file is damaged | nothing: each of the two describes the file, one is enough, and no record is lost. A program that changes the file writes the other again |
 | both of them are damaged | `30` at OPEN |
 | a program was killed with a relative or indexed file open, and after that the part with its last changes was damaged | nothing: the file has the changes up to the damage. It looks like a file whose last changes a power failure took |
 | a relative or indexed file is cut short | `30` at OPEN, or at the statement that needs a missing page |
+
+**A file of fixed-length records that gives `39` at OPEN EXTEND** was written with another record length or with `WRITE ... ADVANCING` (see below), or it ends in a part of a record, because a program was killed in a write.
+First check that the record length in the program is the one the file was written with. Divide the size of the file by it: when the whole number that results is the number of records you expect, the
+rest is the part of the last one. That WRITE never ended. Make a copy of the file, and then cut the part off. For a record of 80 bytes this is `truncate -s /80 stock.dat` on Linux, and in PowerShell:
+
+```powershell
+$f = [IO.File]::Open("C:\data\stock.dat", "Open")
+$f.SetLength($f.Length - $f.Length % 80)
+$f.Close()
+```
+
+A program can do the same: it reads the file with OPEN INPUT, writes every record whose READ gives `00` to a new file, and stops at `04` or `10`.
+
+Do not add records to a file while another tool is copying it. A tool that pauses for more than two seconds in the middle of a record looks like a program that was killed.
 
 A status that begins with `3` stays with the open file. After a READ, WRITE, REWRITE, DELETE or START has given `30` or `34`, every later statement for that
 file gives the same status and does nothing, until the program closes the file and opens it again. That is so when the cause is gone, too: a WRITE that

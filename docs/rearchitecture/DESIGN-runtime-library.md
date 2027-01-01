@@ -294,27 +294,34 @@ has no delimiter gets it from the first WRITE; and a RECORD VARYING file that en
 
 **An unfinished record** is what a writer leaves that ends in the middle of its write: the beginning of a frame at the end of a
 RECORD VARYING file. Its WRITE was never answered, so it is a record of nobody. `RecordFraming.EndOfTheRecords` is the one place
-that tells it from damage. Both must hold:
+that tells it from damage for who adds records. All must hold:
 - its head, as far as it is there, names a size that the file description allows (a size is a fixed file attribute,
   §2023:9.1.6), and the file ends before that size is reached;
 - from no place behind the head does a whole frame end exactly at the end of the file. So a length word that is damaged in the
-  middle of the file is never taken for the end: whole records stand behind it.
+  middle of the file is never taken for the end: whole records stand behind it;
+- a whole record stands before it, or a COMMIT that was decided has its records there. A few bytes of any file look like
+  the beginning of a record, and nothing else shows that the file is one of these. A reader asks only the first two: it changes
+  nothing, and there is no next record either way.
 
 Everything else is damage, a `TornRecordException`, which every reader's medium-boundary catch makes '30'. Nothing is cut there,
 and no record is added. A READ, a START, the record count and the REVERSED count find the end of the data at an unfinished
 record: "no next or prior logical record exists" (§2023:9.1.13.4 GR1), and one report for the file tells how many bytes are left out
 (`LostRecords.ReportUnfinishedRecord`). Beside a writer of another run unit they first read it again for about a second, because
-that writer's append may be partly visible. Who adds records cuts it off:
+that writer's append may be partly visible. Who adds records cuts it off, in one place (`EndOfTheRecords.Cut`). The append byte keeps the writers of this runtime away, but not another
+tool that is still copying the file and has come to the middle of a record. So the file is watched for two seconds first, twice as
+long as a reader waits, because a cut cannot be taken back. A file that grows is not cut: when its last record is whole by then the
+new one goes behind it, and otherwise the statement is '30'. Where nothing is to be cut nothing is waited for.
 - A writer that shares the end holds the append byte (2.2.2.10). Every writer holds it until its last byte, so a part of a record
   that is found under it has a dead writer. It is cut, the file is synced, and then the record is written: without the sync a
   power failure could bring the old bytes back behind a shorter new record. A COMMIT that may have left the part is finished
   first (2.2.2.6).
 - Where the host has no such lock, or the process is ending and cannot wait for it, nothing proves the writer dead. The WRITE
   waits about a second for the end to become whole, and then it is '30'.
-- OPEN EXTEND cuts at once, under the append byte or with the file to itself. Under commit control the COMMIT does it.
+- OPEN EXTEND cuts too, under the append byte or with the file to itself. Under commit control the COMMIT does it.
 - OPEN I-O cuts nothing: no statement of that open mode adds a record to a sequential file, and the READ ends there without it.
 
-Limits: a part whose own bytes look as if a whole record ended with them is '30' (binary data only). A damaged length of the
+Limits: a writer that dies inside the very first record of a file leaves a file that takes no more records ('39' or '30') until an OPEN
+OUTPUT or its removal. A tool that pauses for more than two seconds inside a record is taken for a dead writer. A part whose own bytes look as if a whole record ended with them is '30' (binary data only). A damaged length of the
 very last record cannot be told from an unfinished one. Neither can a damaged record whose whole successors are followed by an
 unfinished one within the largest record's length of it; the cut then begins at the damaged record. A record of more than 16 MB
 is not recognized when it is unfinished ('30'). `UnfinishedRecordTests` cuts each form of record at each byte, before each kind

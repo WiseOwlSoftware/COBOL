@@ -102,7 +102,7 @@ internal static class LostRecords
         lock (Unfinished)
             if (!Unfinished.Add(Path.GetFullPath(hostPath))) return;
         RunUnitReport.Write($"Wise Owl COBOL: the file '{hostPath}' ended in {bytes} bytes of a record whose writing was interrupted: the program that wrote it was ended in the middle. They are no "
-            + "record: a READ finds the end of the file there, and the next record that is added takes their place");
+            + "record: a READ finds the end of the file there, and the next record that is added behind a whole one takes their place");
     }
 
     private static readonly HashSet<string> Unfinished = [];

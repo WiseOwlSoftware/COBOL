@@ -254,13 +254,14 @@ internal static class RecordFraming
     /// completion that a '39' at the OPEN would make unreachable.</para>
     /// <para>Only the first frame is tested of a file that is read: a damaged frame further on is the permanent error of the READ
     /// that meets it ('30', <see cref="TornRecordException"/>), and a full walk would cost every OPEN a pass over the file. It is
-    /// also what the surveyed implementation does. A file that holds nothing but the beginning of a record, whose writer died, is such a file without a record.
+    /// also what the surveyed implementation does. A file that holds nothing but the beginning of a record, whose writer died, is such a file without a record for who reads it, and a READ finds the
+    /// end of the file. Nothing proves it, so for who <paramref name="adds"/> records to it, and would cut that beginning off, it is none.
     /// What an OPEN EXTEND asks besides is <see cref="EndOfTheRecords(string, RecordForm)"/>. An I/O failure likewise answers "no conflict": the authority
     /// statuses are the connector's own stream's to raise.</para></summary>
-    public static bool StreamFramingParses(string path, RecordForm form) => Answered(path, whenRefused: true, fs =>
+    public static bool StreamFramingParses(string path, RecordForm form, bool adds = false) => Answered(path, whenRefused: true, fs =>
     {
         var first = new StreamMedium(fs, form);
-        if (first.Holds(4)) ReadStreamFrame(ref first, out _);   // fewer than a length word: nothing is claimed
+        if (first.Holds(4) && !ReadStreamFrame(ref first, out _) && adds) return false;   // fewer than a length word: nothing is claimed
         return true;
     }, whenDamaged: false);
 
@@ -269,30 +270,33 @@ internal static class RecordFraming
     public static (long End, long Length)? EndOfTheRecords(string path, RecordForm form) => Answered<(long, long)?>(path, whenRefused: (-1, -1), fs =>
     {
         long length = fs.Length;
-        return (EndOfTheRecords(PlacesOf(fs), 0, length, form), length);
+        return (EndOfTheRecords(PlacesOf(fs), from: null, length, form), length);
     }, whenDamaged: null);
 
-    /// <summary>Where the last whole record of a framed file of <paramref name="length"/> bytes ends, in which a record begins at <paramref name="from"/>: at the end of the file, or before the record
-    /// that a dead writer left unfinished there. Throws <see cref="TornRecordException"/> for a file that is damaged.
+    /// <summary>Where the last whole record of a framed file of <paramref name="length"/> bytes ends: at the end of the file, or before the record that a dead writer left unfinished there. Throws
+    /// <see cref="TornRecordException"/> for a file that is damaged. Something known says that a record begins at <paramref name="from"/>: a record found whole before it, or a COMMIT that was decided. Null when nothing
+    /// does. Then a file that holds the beginning of one record and no whole one counts as damaged: whoever asks adds records, and nothing shows that the file is one of records with a length word. Any
+    /// few bytes look like that beginning.
     /// <para>The cost is the tail's where the tail says it (<see cref="TailEndsAtAFrame"/>), whatever the size of the file; the format
     /// holds no frame's end, so where the tail can be read in more than one way the whole file is walked, through one buffer. A head damaged
     /// further forward is not this question's: the READ that meets it is the permanent error.</para></summary>
-    internal static long EndOfTheRecords(RecordForm.ReadAt file, long from, long length, RecordForm form)
+    internal static long EndOfTheRecords(RecordForm.ReadAt file, long? from, long length, RecordForm form)
     {
+        long begin = from ?? 0;
         int window = TailWindow(form);
         long largestFrame = LargestFrame(form);
-        if (length - from > window && 4 * largestFrame <= window)
+        if (length - begin > window && 4 * largestFrame <= window)
         {
             var tail = new byte[window];
             if (file(length - window, tail) == window && TailEndsAtAFrame(tail, (int)largestFrame)) return length;
         }
-        var medium = new WalkedMedium(file, from, length);
+        var medium = new WalkedMedium(file, begin, length);
         while (medium.At < length)
         {
             long at = medium.At;
             if (ReadFrame(ref medium, ordinalSlots: 0, out _)) continue;
-            if (from > 0) return EndOfTheRecords(file, 0, length, form);   // other content since, perhaps, in which no record begins at that place
-            return EndsInAnUnfinishedRecord(file, at, length, form) ? at : throw new TornRecordException();
+            if (begin > 0) return EndOfTheRecords(file, from: null, length, form);   // other content since, perhaps, in which no record begins at that place
+            return (at > 0 || from is not null) && EndsInAnUnfinishedRecord(file, at, length, form) ? at : throw new TornRecordException();
         }
         return length;
     }

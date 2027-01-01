@@ -409,9 +409,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         }
         else if (mode is FileMode.Append && stream is not FileViewStream && FormInTheFile is { Kind: RecordFormKind.Framed } form && HostFile.FileOf(stream) is { CanRead: true, CanSeek: true } file)
         {
-            long length = file.Length, end = _records.Of(EndOfTheRecords.Places(file), length, form);
-            if (end < length) EndOfTheRecords.Cut(file, end, HostPath, () => file.Flush(flushToDisk: true));
-            file.Position = end;
+            long length = file.Length, end = EndBehind(length);
+            file.Position = end < length ? EndOfTheRecords.Cut(file, end, EndBehind, HostPath, () => file.Flush(flushToDisk: true)) : end;
+
+            long EndBehind(long all) => _records.Of(EndOfTheRecords.Places(file), all, form);
         }
         return stream;
     }
@@ -830,7 +831,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     protected override bool FixedAttributeConflict() =>
         // Content that the run unit's transaction has replaced has the attributes its OPEN gave it, and not those of the bytes that the file still holds.
         Changes is not { Changes.Replaced: not null }
-        && ((Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(StoredAt, FormInTheFile)))
+        && ((Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(StoredAt, FormInTheFile, adds: Modes.Mode is FileOpenMode.Extend)))
         || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(StoredAt))
         || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord()));
 

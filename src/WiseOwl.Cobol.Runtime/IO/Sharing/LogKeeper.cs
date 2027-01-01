@@ -211,10 +211,11 @@ internal sealed class LogKeeper : IDisposable
             using (File.HoldTheEnd())
             {
                 // What the log says of the file from now on begins where a record does.
-                try { File.CutTheUnfinishedRecord(hasTheFileChanged ? 0 : KnownEnd(), Log.Sections.Form, Log); }
-                catch (TornRecordException) { }   // it is damaged: the READ that comes there says so
+                bool isWhole = true;
+                try { File.CutTheUnfinishedRecord(hasTheFileChanged ? null : KnownEndOfARecord(), Log.Sections.Form, Log); }
+                catch (TornRecordException) { isWhole = false; }   // it is damaged: the READ that comes there says so, and whoever adds records behind the known end finds it again
                 File.Sync(Log);
-                NoteTheCheckpoint(File.Length, unsettled);
+                NoteTheCheckpoint(isWhole ? File.Length : hasTheFileChanged ? 0 : KnownEnd(), unsettled);
             }
         else if (unsettled.Count == 0 || Log.Last is not { IsRedo: true, IsApplied: true }) NoteTheCheckpoint(KnownEnd(), unsettled);
         return unsettled.Count == 0;
@@ -293,6 +294,9 @@ internal sealed class LogKeeper : IDisposable
 
     /// <summary>The end of what the medium or the log holds of the file: what stands behind it, others have appended since.</summary>
     internal long KnownEnd() => Log.Sections.KnownEnd;
+
+    /// <summary>The same where a record ends there; null when the log does not show that the file has one. Then nothing tells a few bytes of something else from the beginning of a record.</summary>
+    internal long? KnownEndOfARecord() => Log.HasBegun && KnownEnd() is > 0 and var known ? known : null;
 
     /// <inheritdoc/>
     public void Dispose()

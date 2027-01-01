@@ -114,8 +114,8 @@ internal sealed class SharedAppendStream : Stream
         }
     }
 
-    /// <summary>The end is held, so no living program is in the middle of its write there. That holds for one that takes no byte too: only a program that no lock keeps away writes without it, and then
-    /// this one does not have the byte either.</summary>
+    /// <summary>The end is held, so no living program of this runtime is in the middle of its write there. That holds for one that takes no byte too: only a program that no lock keeps away writes
+    /// without it, and then this one does not have the byte either. Another tool is seen by what it writes (<see cref="EndOfTheRecords.Cut"/>).</summary>
     private void MakeTheLastRecordWhole(LastRecord last, long length)
     {
         if (last.LackingBehind(length) is > 0 and var lacking)
@@ -125,11 +125,7 @@ internal sealed class SharedAppendStream : Stream
             _inner.Flush();
             _writtenTo = length + lacking;
         }
-        else if (last.EndBehind(_inner, length) is var end && end < length)
-        {
-            last.CutBehind(_inner, end);
-            _writtenTo = end;
-        }
+        else if (last.EndBehind(_inner, length) is var end && end < length) _writtenTo = last.CutBehind(_inner, end);
     }
 
     /// <summary>Without the byte nobody knows whether an unfinished record at the end has a living writer: it is waited for, for about a second in all, and never cut off.</summary>

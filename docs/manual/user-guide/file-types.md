@@ -161,7 +161,7 @@ open. The computer had an Intel Core i9-13900K, 128 GB of memory and NVMe solid-
 | Windows (NTFS), prime key only | 14 to 16 | 6 to 7 | 19 to 27 | 19 to 34 |
 | Windows (NTFS), one alternate key | 32 to 45 | 7 to 10 | 20 to 52 | 40 to 62 |
 
-The REWRITE statements left the alternate keys as they were. One that changes an alternate key takes longer. When the disk cannot take the changed pages as fast as the program changes them, the program waits for it.
+The REWRITE statements left the alternate keys as they were. One that changes an alternate key takes longer. When the disk cannot take the changed pages as fast as the program changes them, the program waits for it. On a disk that is fully busy a single statement or CLOSE on a relative or indexed file can take seconds, because the changes are brought to the disk in between: up to 9 seconds were measured while two programs wrote gigabytes to the same disk.
 
 The limits are the host's: a WRITE or REWRITE that would take the file past the largest file the file system holds, or
 past 16 TiB, is status `24`, and the file is unchanged (Annex A.1 item 107).
