@@ -3,7 +3,6 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
-using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 
@@ -36,7 +35,7 @@ public class FormatSixTests
     private static string Show(PagedFile store, string name)
     {
         var text = new StringBuilder();
-        if (RelativeStore.SlotsIn(store) is { } slots)
+        if (store.Current.Slots is { } slots)
         {
             for (long at = 0; ;)
             {
@@ -110,10 +109,10 @@ public class FormatSixTests
     private static StoreStatus Change(PagedFile store, byte[]? frame)
     {
         const int Number = 9_999;
-        if (RelativeStore.SlotsIn(store) is null)
+        if (store.Current.Slots is null)
             return frame is null ? StoreKit.Delete(store, Number) : StoreKit.PutOne(store, StoreKit.Key(Number), frame);
         if (store.Enter() is var entered and not StoreStatus.Ok) return entered;
-        var (slots, edits) = (RelativeStore.SlotsIn(store)!, new StatementEdits().Clear());
+        var (slots, edits) = (store.Current.Slots!, new StatementEdits().Clear());
         var built = frame is null ? slots.Delete(edits, Number) : slots.Put(edits, Number, frame);
         return built != StoreStatus.Ok ? built : slots.Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
     }

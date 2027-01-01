@@ -10,15 +10,16 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// written in one place so the writer of a holding and every reader of it agree:
 /// <list type="bullet">
 /// <item>the TRANSACTIONS tree: the 8-byte big-endian transaction id → the transaction's state (<see cref="Entry"/>);</item>
-/// <item>the UNDO tree: the transaction id, then (kind, identity): under <see cref="RecordKind"/> a record identity (the prime key's channel
+/// <item>the UNDO tree: the transaction id, then (kind, content, identity): under <see cref="RecordKind"/> a record identity (the prime key's channel
 /// bytes, or the 8-byte relative record number) → the record's before-image as of the run unit's last COMMIT (the whole
 /// frame, ordinal vector included) or the absent marker for a record the transaction created; under
 /// <see cref="ValueKind"/> a unique alternate key value the transaction's change freed (the key's index and the value's
 /// channel bytes) → nothing;</item>
-/// <item>the HOLDINGS tree: (kind, identity) → the 8-byte id of the transaction
+/// <item>the HOLDINGS tree: (kind, content, identity) → the 8-byte id of the transaction
 /// that holds them. It is the file's index, by identity, of every open transaction's UNDO entries: after every statement its keys are those of the UNDO tree
 /// without the ids.</item>
 /// </list>
+/// The content is the number of the one the record is or was in (<see cref="StoreContent"/>): after a COMMIT that gave the file another content, what a transaction holds of the old one is of no record of the new one.
 /// The UNDO and HOLDINGS trees are ordered by <see cref="HoldingsKeyOrder"/>, the file's own key orders (§2023:12.4.5.12.4
 /// GR1: <i>"The equality or inequality is based on the collating sequence used for the file according to the rules for a
 /// relation condition"</i>): two key images the file's collating sequence makes equal are one identity, whatever their
@@ -35,26 +36,39 @@ internal static class TransactionKeys
     private const byte Absent = 0;
     private const byte Present = 1;
 
-    /// <summary>The longest record identity a holding can carry: the tree's key bound less the kind byte. An INDEXED
+    private const int ContentAt = 1, IdentityAt = ContentAt + sizeof(uint), ValueAt = IdentityAt + sizeof(ushort);
+
+    /// <summary>The longest record identity a holding can carry. An INDEXED
     /// declaration whose prime key is longer cannot be put under commit control (<c>KeyedConnector.FormatHolds</c>).</summary>
     public const int MaxIdentityBytes = BTree.MaxKeyBytes - 1;
 
-    /// <summary>The key of the holding of record <paramref name="identity"/>.</summary>
+    /// <summary>The key of the holding of record <paramref name="identity"/>, of no content yet (<see cref="In"/>).</summary>
     public static byte[] Record(ReadOnlySpan<byte> identity)
     {
-        var key = new byte[1 + identity.Length];
+        var key = new byte[IdentityAt + identity.Length];
         key[0] = RecordKind;
-        identity.CopyTo(key.AsSpan(1));
+        identity.CopyTo(key.AsSpan(IdentityAt));
         return key;
     }
 
-    /// <summary>The key of the holding of <paramref name="value"/> under alternate key <paramref name="keyIndex"/>.</summary>
+    /// <summary>The holding <paramref name="key"/> in the content <paramref name="content"/>.</summary>
+    public static byte[] In(uint content, byte[] key)
+    {
+        var of = (byte[])key.Clone();
+        BinaryPrimitives.WriteUInt32BigEndian(of.AsSpan(ContentAt), content);
+        return of;
+    }
+
+    /// <summary>The content the holding <paramref name="key"/> is in.</summary>
+    public static uint ContentOf(ReadOnlySpan<byte> key) => BinaryPrimitives.ReadUInt32BigEndian(key[ContentAt..]);
+
+    /// <summary>The key of the holding of <paramref name="value"/> under alternate key <paramref name="keyIndex"/>, of no content yet (<see cref="In"/>).</summary>
     public static byte[] Value(int keyIndex, ReadOnlySpan<byte> value)
     {
-        var key = new byte[3 + value.Length];
+        var key = new byte[ValueAt + value.Length];
         key[0] = ValueKind;
-        BinaryPrimitives.WriteUInt16BigEndian(key.AsSpan(1), checked((ushort)keyIndex));
-        value.CopyTo(key.AsSpan(3));
+        BinaryPrimitives.WriteUInt16BigEndian(key.AsSpan(IdentityAt), checked((ushort)keyIndex));
+        value.CopyTo(key.AsSpan(ValueAt));
         return key;
     }
 
@@ -62,7 +76,7 @@ internal static class TransactionKeys
     public static bool IsRecord(ReadOnlySpan<byte> key) => key.Length > 0 && key[0] == RecordKind;
 
     /// <summary>The record identity of a record holding's key.</summary>
-    public static byte[] IdentityOf(byte[] key) => key[1..];
+    public static byte[] IdentityOf(byte[] key) => key[IdentityAt..];
 
     /// <summary>The TRANSACTIONS tree's key for transaction <paramref name="id"/>, and a HOLDINGS value naming it.</summary>
     public static byte[] Transaction(ulong id)
@@ -82,18 +96,21 @@ internal static class TransactionKeys
     public static byte[] HoldingOf(ReadOnlySpan<byte> undoKey) => undoKey[sizeof(ulong)..].ToArray();
 
     private const byte OpenState = 1, PreparedState = 2, DecidedState = 3, CommittedState = 4;
-    private const int CommitOffset = 1;
+    private const int NewContentOffset = 1;
+    private const int CommitOffset = NewContentOffset + sizeof(uint);
     private const int DirectoryOffset = CommitOffset + TransactionId.Bytes;
     private const int PathLengthOffset = DirectoryOffset + TransactionLogFormat.IdentityBytes;
     private const int PathOffset = PathLengthOffset + sizeof(ushort);
 
-    /// <summary>A TRANSACTIONS value: the state (1), and of a prepared transaction the id of the COMMIT's transaction (16), the identity of the directory of the file whose log decides, and that file's
+    /// <summary>A TRANSACTIONS value: the state (1), the number of the content the transaction is going to give the file (4; 0: none), and of a prepared transaction the id of the COMMIT's transaction (16), the identity of the directory of the file whose log decides, and that file's
     /// path with its length (2) in front.</summary>
     public static byte[] Entry(TransactionEntry entry)
     {
-        if (entry.Prepared is not { } commit) return [entry.State is TransactionState.Committed ? CommittedState : OpenState];
-        byte[] path = Encoding.UTF8.GetBytes(commit.First.Path);
-        var bytes = new byte[PathOffset + path.Length];
+        byte[] path = entry.Prepared is null ? [] : Encoding.UTF8.GetBytes(entry.Prepared.First.Path);
+        var bytes = new byte[entry.Prepared is null ? CommitOffset : PathOffset + path.Length];
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(NewContentOffset), entry.NewContent);
+        bytes[0] = entry.State is TransactionState.Committed ? CommittedState : OpenState;
+        if (entry.Prepared is not { } commit) return bytes;
         bytes[0] = commit.IsDecided ? DecidedState : PreparedState;
         commit.Id.WriteTo(bytes.AsSpan(CommitOffset, TransactionId.Bytes));
         TransactionLogFormat.WriteIdentity(bytes.AsSpan(DirectoryOffset), commit.First.Directory);
@@ -105,11 +122,13 @@ internal static class TransactionKeys
     /// <summary>What a TRANSACTIONS value says; null for a value of a form this build does not know, about which nothing may be done.</summary>
     public static TransactionEntry? EntryOf(ReadOnlySpan<byte> value)
     {
-        if (value.Length == 1) return value[0] switch { OpenState => TransactionEntry.Open, CommittedState => TransactionEntry.Committed, _ => null };
+        if (value.Length < CommitOffset) return null;
+        uint content = BinaryPrimitives.ReadUInt32LittleEndian(value[NewContentOffset..]);
+        if (value.Length == CommitOffset) return value[0] switch { OpenState => TransactionEntry.Open with { NewContent = content }, CommittedState => TransactionEntry.Committed, _ => null };
         if (value.Length < PathOffset || value[0] is not (PreparedState or DecidedState)) return null;
         if (value.Length != PathOffset + BinaryPrimitives.ReadUInt16LittleEndian(value[PathLengthOffset..])) return null;
         return new(TransactionState.Prepared, new(TransactionId.ReadFrom(value[CommitOffset..]),
-            new(Encoding.UTF8.GetString(value[PathOffset..]), TransactionLogFormat.ReadIdentity(value[DirectoryOffset..])), value[0] == DecidedState));
+            new(Encoding.UTF8.GetString(value[PathOffset..]), TransactionLogFormat.ReadIdentity(value[DirectoryOffset..])), value[0] == DecidedState), content);
     }
 
     /// <summary>An UNDO value of a record holding: the before-image <paramref name="frame"/>, or the absent marker
@@ -140,8 +159,9 @@ internal enum TransactionState
     Committed,
 }
 
-/// <summary>What the file says of a transaction. <paramref name="Prepared"/>: the COMMIT it is prepared for.</summary>
-internal sealed record TransactionEntry(TransactionState State, PreparedCommit? Prepared = null)
+/// <summary>What the file says of a transaction. <paramref name="Prepared"/>: the COMMIT it is prepared for. <paramref name="NewContent"/>: the number of the content that its COMMIT gives the file
+/// (<see cref="PagedFile.New"/>); 0: the file keeps the one it has.</summary>
+internal sealed record TransactionEntry(TransactionState State, PreparedCommit? Prepared = null, uint NewContent = 0)
 {
     public static readonly TransactionEntry Open = new(TransactionState.Open), Committed = new(TransactionState.Committed);
 
@@ -177,7 +197,7 @@ internal enum CommitDecision
 }
 
 /// <summary>The order of the UNDO and HOLDINGS trees' keys: a
-/// holding key is a kind byte and then an identity, and two keys are the same holding exactly when the file says they are
+/// holding key is a kind byte, the number of a content and then an identity, and two keys are the same holding exactly when the file says they are
 /// the same key. A <see cref="TransactionKeys.RecordKind"/> key compares its record identity through
 /// <paramref name="records"/>, the order of the prime tree (the record's identity is its prime key, and §2023:12.4.5.12.4
 /// GR1 decides the equality of two prime keys by <i>"the collating sequence used for the file according to the rules for a
@@ -197,16 +217,19 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
     /// <summary>The order of a RELATIVE file's holdings: record numbers, big-endian, so the bytes are the numeric order.</summary>
     public static HoldingsKeyOrder RecordNumbers { get; } = new(KeyOrders.Ordinal, []);
 
+    /// <summary>What is before a record's identity, and before an alternate key's value: the kind and the content, and the number of the key.</summary>
+    private const int RecordHead = 1 + sizeof(uint), ValueHead = RecordHead + sizeof(ushort);
+
     /// <inheritdoc/>
     public int Compare(ReadOnlySpan<byte> left, ReadOnlySpan<byte> right)
     {
-        int kinds = left[0].CompareTo(right[0]);
-        if (kinds != 0) return kinds;
-        if (left[0] == TransactionKeys.RecordKind) return records.Compare(left[1..], right[1..]);
-        int index = BinaryPrimitives.ReadUInt16BigEndian(left[1..]);
-        int keys = index.CompareTo(BinaryPrimitives.ReadUInt16BigEndian(right[1..]));
+        int heads = left[..RecordHead].SequenceCompareTo(right[..RecordHead]);
+        if (heads != 0) return heads;
+        if (left[0] == TransactionKeys.RecordKind) return records.Compare(left[RecordHead..], right[RecordHead..]);
+        int index = BinaryPrimitives.ReadUInt16BigEndian(left[RecordHead..]);
+        int keys = index.CompareTo(BinaryPrimitives.ReadUInt16BigEndian(right[RecordHead..]));
         if (keys != 0) return keys;
-        return (index < values.Count ? values[index] : KeyOrders.Ordinal).Compare(left[3..], right[3..]);
+        return (index < values.Count ? values[index] : KeyOrders.Ordinal).Compare(left[ValueHead..], right[ValueHead..]);
     }
 
     /// <summary>The identity's order's prepared probe (the record's or the alternate key's), behind the kind byte and the
@@ -215,14 +238,14 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
     {
         if (prefix) throw new NotSupportedException("a holding key is never a partial key");
         if (probe[0] == TransactionKeys.RecordKind)
-            return records.Prepare(probe[1..], prefix: false) is { } record ? new HoldingProbe(probe[..1].ToArray(), record) : null;
-        int index = BinaryPrimitives.ReadUInt16BigEndian(probe[1..]);
-        return (index < values.Count ? values[index] : KeyOrders.Ordinal).Prepare(probe[3..], prefix: false) is { } value
-            ? new HoldingProbe(probe[..3].ToArray(), value)
+            return records.Prepare(probe[RecordHead..], prefix: false) is { } record ? new HoldingProbe(probe[..RecordHead].ToArray(), record) : null;
+        int index = BinaryPrimitives.ReadUInt16BigEndian(probe[RecordHead..]);
+        return (index < values.Count ? values[index] : KeyOrders.Ordinal).Prepare(probe[ValueHead..], prefix: false) is { } value
+            ? new HoldingProbe(probe[..ValueHead].ToArray(), value)
             : null;
     }
 
-    /// <summary>A holding key prepared: its head (the kind byte, and a value's key number), compared as <see cref="Compare"/>
+    /// <summary>A holding key prepared: its head (the kind byte, the content, and a value's key number), compared as <see cref="Compare"/>
     /// compares it, then its identity through the identity's prepared probe.</summary>
     private sealed class HoldingProbe : PreparedProbe
     {
@@ -237,14 +260,9 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
 
         public override int Against(ReadOnlySpan<byte> stored)
         {
-            int kinds = stored[0].CompareTo(_head[0]);
-            if (kinds != 0) return kinds;
-            if (_head.Length > 1)
-            {
-                int keys = BinaryPrimitives.ReadUInt16BigEndian(stored[1..]).CompareTo(BinaryPrimitives.ReadUInt16BigEndian(_head.AsSpan(1)));
-                if (keys != 0) return keys;
-            }
-            return _identity.Against(stored[_head.Length..]);
+            // Every number in the head is big-endian, and a key of another kind differs in the first byte.
+            int heads = stored[..Math.Min(stored.Length, _head.Length)].SequenceCompareTo(_head);
+            return heads != 0 ? heads : _identity.Against(stored[_head.Length..]);
         }
     }
 
@@ -268,10 +286,10 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
 }
 
 /// <summary>Adds to <paramref name="edits"/> what puts the record under <paramref name="identity"/> back to <paramref name="image"/> (null: there was no record) in the trees of
-/// <paramref name="file"/> as they stand: the organization's part of a ROLLBACK. A frame goes back with its old ordinals, and the alternate trees' entries follow from it. No uniqueness check and no lock test
+/// <paramref name="content"/> as they stand: the organization's part of a ROLLBACK. A frame goes back with its old ordinals, and the alternate trees' entries follow from it. No uniqueness check and no lock test
 /// is made: every identity and unique value a rollback puts back is a holding of the transaction, which no writer passed
 /// while its owner lived and none after its death without this rollback having run first.</summary>
-internal delegate StoreStatus RestoreRecord(PagedFile file, StatementEdits edits, byte[] identity, byte[]? image);
+internal delegate StoreStatus RestoreRecord(StoreContent content, StatementEdits edits, byte[] identity, byte[]? image);
 
 /// <summary>What a COMMIT did on a file: it committed, was refused with the transaction intact, had its decision
 /// refused and reversed, or its outcome is not known.</summary>

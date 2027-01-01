@@ -9,8 +9,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// exist, where they lie and which of their slots hold a record is in the store's prime tree (<see cref="ExtentEntry"/>), so numbers that were never written take no room, and finding the
 /// next record behind a gap of any length is one step in that tree.</summary>
 /// <param name="file">The store.</param>
+/// <param name="content">The content the records are.</param>
 /// <param name="layout">The file's layout.</param>
-internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
+internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayout layout)
 {
     private const int KeyBytes = sizeof(ulong);
 
@@ -31,9 +32,9 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     /// <summary>What a checksum of this store's slots begins from: a slot another store wrote in the same place is not one of ours.</summary>
     private uint Seed => _seed ??= LogRecord.FirstChain(file.Meta.StoreId);
 
-    private BTree Extents => file.Tree(TreeId.Prime);
+    private BTree Extents => content.Tree(TreeId.Prime);
 
-    private BTree LongFrames => file.Tree(TreeId.LongFrames);
+    private BTree LongFrames => content.Tree(TreeId.LongFrames);
 
     // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -192,6 +193,7 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     /// <summary>Put <paramref name="frame"/> under <paramref name="number"/>, whether a record is there or not. The statement is complete with <see cref="Finish"/>.</summary>
     public StoreStatus Put(StatementEdits edits, long number, ReadOnlySpan<byte> frame)
     {
+        edits.In(content.Number);
         var status = Change(number, holds: true);
         if (status != StoreStatus.Ok) return status;
         Span<byte> key = stackalloc byte[KeyBytes];
@@ -212,6 +214,7 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     /// <summary>Take record <paramref name="number"/> out; nothing happens when it is not there. The statement is complete with <see cref="Finish"/>.</summary>
     public StoreStatus Delete(StatementEdits edits, long number)
     {
+        edits.In(content.Number);
         var status = Change(number, holds: false);
         if (status != StoreStatus.Ok) return status;
         Span<byte> key = stackalloc byte[KeyBytes];
@@ -264,6 +267,7 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
         if (room)
         {
             Span<byte> key = stackalloc byte[KeyBytes];
+            if (_building.Count > 0) edits.In(content.Number);
             foreach (var (extent, change) in _building)
             {
                 BinaryPrimitives.WriteUInt64BigEndian(key, (ulong)extent);
@@ -291,19 +295,20 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
     /// <summary>The statement is not going to be made.</summary>
     public void Forget() => _building.Clear();
 
-    // ── What the store asks (ISlots) ────────────────────────────────────────────────────────────────────────────
+    // ── What the store asks ────────────────────────────────────────────────────────────────────────────
 
     /// <summary>How many slots wait for a checkpoint.</summary>
     public int Changed => _changed.Count;
 
-    /// <inheritdoc/>
+    /// <summary>Take the edit of slot <paramref name="key"/> that the statement <paramref name="sequence"/> made, from the statement itself or from a recovery. The bytes are copied.</summary>
     public void Apply(ulong sequence, ReadOnlySpan<byte> key, bool delete, ReadOnlySpan<byte> value)
     {
         if (delete) _changed.Set(NumberIn(key), sequence, SlotHolds.Deleted, StoredHow.Whole, default);
         else _changed.Set(NumberIn(key), sequence, SlotHolds.Record, (StoredHow)value[0], value[1..]);
     }
 
-    /// <inheritdoc/>
+    /// <summary>An edit of the tree of the extents is about to be applied: say to the store which pages it takes or gives up, and give the value the tree is to have. A statement does not know the number
+    /// its record in the log is going to have, so an extent it makes gets the number here: <paramref name="sequence"/>.</summary>
     public ReadOnlySpan<byte> TakeExtentEdit(scoped in StatementEdits.Reader edit, ulong sequence)
     {
         if (edit.IsBit) return edit.Value;
@@ -322,7 +327,8 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
         return made;
     }
 
-    /// <inheritdoc/>
+    /// <summary>A checkpoint begins: what the slots whose newest statement is before <paramref name="before"/> are to hold, and where. Throws <see cref="TornPage"/> when the medium will not say
+    /// where.</summary>
     public SlotWrites Begin(ulong before)
     {
         var changed = _changed.Before(before);
@@ -344,14 +350,14 @@ internal sealed class RecordSlots(PagedFile file, SlotLayout layout) : ISlots
         return new SlotWrites(layout, Seed, slots);
     }
 
-    /// <inheritdoc/>
+    /// <summary>The checkpoint's meta is written: the slots of <see cref="Begin"/> are what the file says.</summary>
     public void Settle(ulong before)
     {
         _changed.Settle(before);
         _extent = null;
     }
 
-    /// <inheritdoc/>
+    /// <summary>Hand every run of pages that holds slots to <paramref name="visit"/>.</summary>
     public void Reach(Action<PageRun> visit)
     {
         for (var status = Extents.First(out var cursor); ; status = cursor.Next())

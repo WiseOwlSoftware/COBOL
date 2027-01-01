@@ -145,18 +145,18 @@ internal static class FormatSix
         var made = AsToday(slots, state) with { StoreId = Guid.NewGuid(), Generation = generation };
         if (state.Kind.File is { Organization: FixedFileAttributes.Relative } attributes)
         {
-            made = made with { Kind = StoreKind.ToCreate(attributes), PrimeRoot = PagePointer.None, Slots = new SlotState(PagePointer.None, default, 0, []) };
+            made = made with { Kind = StoreKind.ToCreate(attributes), PrimeRoot = PagePointer.None, Slots = new SlotState(default, 0, []) };
             var records = new FormatSixRecords(io, PagedFile.Over(io, orders, AsToday(slots, state)).Tree(TreeId.Prime), PagedFile.Over(io, orders, made), generation, Free(end, used), end);
             status = records.Run();
             if (status != StoreStatus.Ok) return status;
-            made = made with { PrimeRoot = records.Extents, Slots = made.Slots! with { LongFrames = records.LongFrames } };
+            made = made with { PrimeRoot = records.Extents, LongFrames = records.LongFrames };
             end = records.End;
             given.Add(used);
             var file = PagedFile.Over(io, orders, made);
             try
             {
                 foreach (byte tree in (byte[])[TreeId.Prime, TreeId.LongFrames]) file.Tree(tree).Reach(page => used.Add(new PageRun(page.Page, 1)));
-                file.Slots!.Reach(used.Add);
+                file.Current.Slots!.Reach(used.Add);
             }
             catch (TornPage) { return StoreStatus.PermanentError; }
         }

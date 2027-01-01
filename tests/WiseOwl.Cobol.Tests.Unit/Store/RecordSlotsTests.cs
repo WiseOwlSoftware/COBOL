@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using System.Buffers.Binary;
-using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
 using Xunit;
 
@@ -42,7 +41,7 @@ public sealed class RecordSlotsTests
         return Slots(store).Finish(edits) ? store.Execute(edits, out _) : store.Pages.LastRefusal;
     }
 
-    private static RecordSlots Slots(PagedFile store) => RelativeStore.SlotsIn(store)!;
+    private static RecordSlots Slots(PagedFile store) => store.Current.Slots!;
 
     private static byte[]? Get(PagedFile store, long number)
     {
@@ -194,7 +193,7 @@ public sealed class RecordSlotsTests
     }
 
     /// <summary>How many slots wait for a checkpoint.</summary>
-    private static int Waiting(PagedFile store) => ((RecordSlots)store.Slots!).Changed;
+    private static int Waiting(PagedFile store) => ((RecordSlots)store.Current.Slots!).Changed;
 
     /// <summary>A statement makes one record of the log and touches no slot; a checkpoint writes the slots, neighbours together.</summary>
     [Fact]
@@ -229,7 +228,7 @@ public sealed class RecordSlotsTests
         Assert.Equal(0, Waiting(store));
         var kind = Kind().Slots!.Value;
         uint first = 0;
-        store.Slots!.Reach(run => first = run.First);
+        store.Current.Slots!.Reach(run => first = run.First);
         var contents = medium.Contents();
         foreach (int at in (int[])[0, 9, 17, 20, 21, 25, 28, 31])
         {
@@ -284,7 +283,7 @@ public sealed class RecordSlotsTests
         Assert.Equal(0, Waiting(store));
         var layout = Kind().Slots!.Value;
         uint first = 0;
-        store.Slots!.Reach(run => first = run.First);
+        store.Current.Slots!.Reach(run => first = run.First);
         Assert.Equal(StoreStatus.Ok, store.Tree(TreeId.Prime).TryGet(KeyOrders.RecordNumberKey(0), out var entry));
         ulong birth = new ExtentEntry(entry).Birth;
         foreach (var (age, expected) in ((ulong, StoreStatus)[])[(0, StoreStatus.Ok), (1, StoreStatus.PermanentError)])
@@ -299,7 +298,7 @@ public sealed class RecordSlotsTests
     }
 
     /// <summary>A file that is used as a queue: a record is added at the end of the numbers and the oldest one is deleted, so extents are emptied all the time. The new ones get the pages of those, and the
-    /// file is as long after many of them as after few. No slot of an extent that lay there before is taken for a record.</summary>
+    /// file is hardly longer after many of them than after few: by less than it grows by at once, when the pages of the checkpoints leave no run long enough free. No slot of an extent that lay there before is taken for a record.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(100)]
@@ -317,7 +316,7 @@ public sealed class RecordSlotsTests
             if (n % 100 == 0) Assert.Equal(StoreStatus.Ok, store.MakeCheckpoint());
             if (n == statements / 4) length = medium.Length;
         }
-        Assert.Equal(length, medium.Length);
+        Assert.InRange(medium.Length, length, length + 256 * PageHeader.PageSize);
         store.Account();
         Assert.Equal(StoreStatus.Ok, store.Close());
         var left = All(Opened(medium.Open("B")));

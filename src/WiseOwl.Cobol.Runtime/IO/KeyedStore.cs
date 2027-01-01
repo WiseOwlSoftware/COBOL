@@ -180,7 +180,9 @@ internal closed class KeyedStore
     /// <summary>No edit yet, of a tree or of a slot.</summary>
     private StatementEdits NewStatement(PagedFile file)
     {
-        RelativeStore.SlotsIn(file)?.Forget();
+        file.BeginStatement();
+        file.Current.Slots?.Forget();
+        file.New?.Slots?.Forget();
         return _edits.Clear();
     }
 
@@ -188,7 +190,69 @@ internal closed class KeyedStore
     private static StoreStatus Execute(PagedFile file, StatementEdits edits, out bool done)
     {
         done = false;
-        return RelativeStore.SlotsIn(file) is { } slots && !slots.Finish(edits) ? file.Pages.LastRefusal : file.Execute(edits, out done);
+        if (file.Current.Slots is { } slots && !slots.Finish(edits) || file.New?.Slots is { } begun && !begun.Finish(edits)) return file.Pages.LastRefusal;
+        return file.Execute(edits, out done);
+    }
+
+    // ── The contents: OPEN OUTPUT inside a transaction ──────────────────────────────────────────────────────────
+
+    /// <summary>The number of the content that this run unit's transaction gives the file at its COMMIT (<see cref="ReplaceContent"/>); 0 for none.</summary>
+    private uint _replaces;
+
+    /// <summary>The content that the statements of a connector see: the one the run unit's transaction is going to give the file, when the connector is under commit control
+    /// (<paramref name="covered"/>); in every other case the current one. Null while the file holds no store.</summary>
+    private protected StoreContent? Seen(bool covered) =>
+        File is not { } file ? null : covered && _replaces != 0 && file.New is { } begun && begun.Number == _replaces ? begun : file.Current;
+
+    /// <summary>The other content that a statement of a connector has to ask and, for an insertion, to change: while a transaction replaces the content, what another program writes goes into both, because it stays when
+    /// the old content goes. Null for the replacing transaction itself, which works in its own alone, and when no content is being replaced.</summary>
+    private protected StoreContent? Beside(bool covered) => File?.New is { } begun && !ReferenceEquals(Seen(covered), begun) ? begun : null;
+
+    /// <summary><see cref="Beside"/> for a REWRITE or DELETE of the record <paramref name="identity"/>: null too when the record there is not one that other programs wrote since the content was begun. The
+    /// transaction's own, which has the same key by chance, is left alone.</summary>
+    private protected StoreStatus BesideOf(bool covered, byte[] identity, out StoreContent? beside)
+    {
+        beside = Beside(covered);
+        if (beside is null) return StoreStatus.Ok;
+        var status = beside.Tree(TreeId.Since).Holds(identity, out bool since);
+        if (!since) beside = null;
+        return status;
+    }
+
+    /// <summary>Whether the file's content is not what <paramref name="attributes"/> describe: an OPEN OUTPUT is going to replace it by one that is.</summary>
+    internal bool DescribesAnother(FixedFileAttributes attributes) => File is { } file && file.Current.Kind.RequireAttributes().Conflicts(attributes);
+
+    /// <summary>OPEN OUTPUT under commit control of a file that holds a store (§2023:14.9.27.4 GR18: <i>"After the creation of the file, the file contains no records"</i>): one record of the log, however many
+    /// records the file has. The run unit's transaction, which begins here when there is none, has an empty content from now on. Everybody else goes on with the file as it is until the COMMIT, which makes
+    /// the new content, with what others have written since, the file's; a ROLLBACK or the death of the run unit drops it. A second one in the same transaction drops the first one's. What the
+    /// transaction writes needs no before-image and holds nothing.
+    /// <para><see cref="StoreStatus.UnfinishedTransaction"/> when another transaction is open in the file: its owner has the file open, or keeps it from a CLOSE (Table 19). Dead owners were settled at the
+    /// OPEN, but for those of a content this program does not describe; they go with it, or stay as they are after a ROLLBACK.</para></summary>
+    internal StoreStatus ReplaceContent(FixedFileAttributes attributes, StoreOrders orders, RegionLocks drawer)
+    {
+        var file = File ?? throw new InvalidOperationException("a keyed store with no file has no content to replace");
+        bool another = DescribesAnother(attributes);
+        var status = TransactionIds(file, out var ids);
+        if (status != StoreStatus.Ok) return status;
+        if (ids.Any(id => id != Transaction && !(another && MayRollBack(drawer, id)))) return StoreStatus.UnfinishedTransaction;
+        ulong drawn = 0;
+        if (Transaction == 0 && (drawn = Draw(file, drawer)) == 0) return StoreStatus.PermanentError;
+        ulong id = drawn != 0 ? drawn : Transaction;
+        var edits = NewStatement(file);
+        edits.DrawnTransaction = drawn;
+        if (file.New is { } before) edits.Drop(before.Number);
+        uint number = file.Begin(edits, StoreKind.ToCreate(attributes), orders).Number;
+        (TransactionEntry.Open with { NewContent = number }).PutInto(edits, id);
+        status = file.Execute(edits, out bool done);
+        if (!done)
+        {
+            GiveBack(drawer, drawn);
+            return status;
+        }
+        if (drawn != 0) (Transaction, _liveness) = (drawn, drawer);
+        _replaces = number;
+        // Who opens the file asks the meta which attributes it has, and looks further when the meta tells of a content with others (KeyedStore.Describes).
+        return status == StoreStatus.Ok && another ? file.MakeCheckpoint() : status;
     }
 
     /// <summary>Do the change <paramref name="edits"/>, one statement of the store however many trees it is of (an INDEXED record is
@@ -199,8 +263,9 @@ internal closed class KeyedStore
     /// the one to restore), a V entry for every unique alternate key value the change frees, and the same keys → the
     /// transaction id in the file's HOLDINGS tree, so the transaction's locks are in the file and outlive its
     /// handle. A first change draws the transaction's id by taking its liveness byte (<see cref="Draw"/>); one that is refused gives the byte back, since no entry
-    /// carries the id.</para></summary>
-    private protected StoreStatus Complete(PagedFile file, StatementEdits edits, int ordinals, TransactionWork? work, out bool done)
+    /// carries the id.</para>
+    /// <para><paramref name="beside"/>: the other content the edits are of as well (<see cref="Beside"/>); the transaction holds the record in both.</para></summary>
+    private protected StoreStatus Complete(PagedFile file, StatementEdits edits, int ordinals, TransactionWork? work, StoreContent? beside, out bool done)
     {
         done = false;
         edits.Ordinals = ordinals;
@@ -208,7 +273,7 @@ internal closed class KeyedStore
         if (work is not null)
         {
             if (Transaction == 0 && (drawn = Draw(file, work.Drawer)) == 0) return StoreStatus.PermanentError;
-            var held = AddHoldings(file, edits, drawn, work);
+            var held = AddHoldings(file, edits, drawn, work, Seen(covered: true)!, beside);
             if (held != StoreStatus.Ok)
             {
                 GiveBack(work.Drawer, drawn);
@@ -221,7 +286,7 @@ internal closed class KeyedStore
         return status;
     }
 
-    private StoreStatus AddHoldings(PagedFile file, StatementEdits edits, ulong drawn, TransactionWork work)
+    private StoreStatus AddHoldings(PagedFile file, StatementEdits edits, ulong drawn, TransactionWork work, StoreContent seen, StoreContent? beside)
     {
         byte[] owner = TransactionKeys.Transaction(drawn != 0 ? drawn : Transaction);
         if (drawn != 0)
@@ -233,9 +298,18 @@ internal closed class KeyedStore
             // A live transaction's entry is removed only by its own COMMIT or ROLLBACK, never by another run unit
             // (its byte is held), so a missing one is a file this run unit cannot trust: '30'.
             return StoreStatus.PermanentError;
-        var status = Hold(file, edits, owner, TransactionKeys.Record(work.Identity), TransactionKeys.BeforeImage(work.BeforeImage));
+        // In the content it gives the file the transaction holds only what others wrote there: its own records are nobody else's before the COMMIT, and a ROLLBACK drops them with the content.
+        bool holds = true;
+        var status = ReferenceEquals(seen, file.New) ? seen.Tree(TreeId.Since).Holds(work.Identity, out holds) : StoreStatus.Ok;
+        if (holds && status == StoreStatus.Ok) status = Hold(file, edits, owner, seen, work);
+        return beside is not null && status == StoreStatus.Ok ? Hold(file, edits, owner, beside, work) : status;
+    }
+
+    private static StoreStatus Hold(PagedFile file, StatementEdits edits, byte[] owner, StoreContent content, TransactionWork work)
+    {
+        var status = Hold(file, edits, owner, TransactionKeys.In(content.Number, TransactionKeys.Record(work.Identity)), TransactionKeys.BeforeImage(work.BeforeImage));
         foreach (var value in work.FreedValues)
-            if (status == StoreStatus.Ok) status = Hold(file, edits, owner, value, []);
+            if (status == StoreStatus.Ok) status = Hold(file, edits, owner, TransactionKeys.In(content.Number, value), []);
         return status;
     }
 
@@ -333,7 +407,7 @@ internal closed class KeyedStore
     private void EndTransaction()
     {
         GiveBack(_liveness, Transaction);
-        (Transaction, _liveness, Unacknowledged, CommitOwed) = (0, null, false, false);
+        (Transaction, _liveness, Unacknowledged, CommitOwed, _replaces) = (0, null, false, false, 0);
     }
 
     /// <summary>The run unit's transaction is in a file that an OPEN OUTPUT or a DELETE FILE under commit control replaces or removes at the COMMIT. The COMMIT has nothing of it to promote; after a
@@ -349,15 +423,21 @@ internal closed class KeyedStore
         _liveness = null;
     }
 
-    /// <summary>The transaction holding HOLDINGS key <paramref name="key"/> (0: none), the lookup of the lock test (made by
+    /// <summary>The transaction holding <paramref name="key"/> (0: none) in a content that a connector's statement asks (<see cref="Seen"/>, <see cref="Beside"/>), the lookup of the lock test (made by
     /// every writer and by every reader not IGNORING LOCK): nothing to look at while the HOLDINGS tree
     /// is empty.</summary>
-    internal StoreStatus HolderOf(byte[] key, out ulong owner)
+    internal StoreStatus HolderOf(byte[] key, bool covered, out ulong owner)
     {
         owner = 0;
         if (File is not { } file) return StoreStatus.Ok;
-        var status = file.Tree(TreeId.Holdings).TryGet(key, out var value);
-        if (value is not null) owner = TransactionKeys.TransactionOf(value);
+        var status = HolderIn(file, Seen(covered)!, key, out owner);
+        return status == StoreStatus.Ok && owner == 0 && Beside(covered) is { } beside ? HolderIn(file, beside, key, out owner) : status;
+    }
+
+    private static StoreStatus HolderIn(PagedFile file, StoreContent content, byte[] key, out ulong owner)
+    {
+        var status = file.Tree(TreeId.Holdings).TryGet(TransactionKeys.In(content.Number, key), out var value);
+        owner = value is null ? 0 : TransactionKeys.TransactionOf(value);
         return status;
     }
 
@@ -404,20 +484,40 @@ internal closed class KeyedStore
         var status = TransactionEntry.Of(file, id, out var standing);
         if (status != StoreStatus.Ok || standing is null) return status;
         if (standing.State == TransactionState.Committed) restoring = null;   // decided: what is left is given back
+        var begun = standing.NewContent != 0 && file.New is { } other && other.Number == standing.NewContent ? other : null;
+        if (begun is not null && restoring is not null)
+        {
+            // What the transaction did in the content it began goes with that, and what it did in the current one before is undone below.
+            var drop = NewStatement(file);
+            drop.Drop(begun.Number);
+            (standing = TransactionEntry.Open).PutInto(drop, id);
+            if ((status = Execute(file, drop, out _)) != StoreStatus.Ok) return status;
+            begun = null;
+        }
         while (true)
         {
             var edits = NewStatement(file);
-            status = file.Tree(TreeId.Undo).Seek(owner, SeekRelation.GreaterOrEqual, out var cursor);
             bool all = false;
-            while (status == StoreStatus.Ok && edits.Payload.Length < LargestSettlement)
+            if (begun is not null)
+            {
+                edits.Take(begun.Number);
+                // Of a content with other attributes nothing is left that a transaction could hold (PagedFile.ChangeContent).
+                all = begun.Kind.Conflicts(file.Current.Kind);
+            }
+            status = file.Tree(TreeId.Undo).Seek(owner, SeekRelation.GreaterOrEqual, out var cursor);
+            while (!all && status == StoreStatus.Ok && edits.Payload.Length < LargestSettlement)
             {
                 all = !cursor.HasCurrent || TransactionKeys.TransactionOf(cursor.Key) != id;
                 if (all) break;
                 byte[] undo = cursor.Key, holding = TransactionKeys.HoldingOf(undo);
-                if (restoring is not null && TransactionKeys.IsRecord(holding))
+                // A content that is gone took the record with it.
+                if (restoring is not null && TransactionKeys.IsRecord(holding) && file.ContentOf(TransactionKeys.ContentOf(holding)) is { } content)
                 {
-                    if ((status = cursor.ReadValue(out var image)) != StoreStatus.Ok) break;
-                    if ((status = restoring(file, edits, TransactionKeys.IdentityOf(holding), TransactionKeys.ImageOf(image))) != StoreStatus.Ok) break;
+                    if ((status = cursor.ReadValue(out var value)) != StoreStatus.Ok) break;
+                    byte[] identity = TransactionKeys.IdentityOf(holding);
+                    byte[]? image = TransactionKeys.ImageOf(value);
+                    if ((status = restoring(content, edits, identity, image)) != StoreStatus.Ok) break;
+                    if (ReferenceEquals(content, file.New)) MarkSince(edits, content, identity, image is not null);
                 }
                 edits.Delete(TreeId.Holdings, holding);
                 edits.Delete(TreeId.Undo, undo);
@@ -432,7 +532,16 @@ internal closed class KeyedStore
                 standing.PutInto(edits, id);
             }
             if ((status = Execute(file, edits, out _)) != StoreStatus.Ok || all) return status;
+            begun = null;
         }
+    }
+
+    /// <summary>Note in <paramref name="edits"/> whether the record <paramref name="identity"/> of the content that is being given to the file is one that other programs wrote (<see cref="TreeId.Since"/>).</summary>
+    private protected static void MarkSince(StatementEdits edits, StoreContent begun, byte[] identity, bool isThere)
+    {
+        edits.In(begun.Number);
+        if (isThere) edits.Put(TreeId.Since, identity, []);
+        else edits.Delete(TreeId.Since, identity);
     }
 
     /// <inheritdoc cref="Settle"/>
@@ -542,7 +651,7 @@ internal closed class KeyedStore
         var status = Ready(orders, out var file);
         if (status != StoreStatus.Ok) return status;
         var edits = _edits.Clear();
-        new TransactionEntry(TransactionState.Prepared, commit).PutInto(edits, Transaction);
+        new TransactionEntry(TransactionState.Prepared, commit, _replaces).PutInto(edits, Transaction);
         status = file!.Execute(edits, out _);
         return status == StoreStatus.Ok ? file.Sync() : status;
     }
@@ -608,54 +717,15 @@ internal closed class KeyedStore
 /// write gives it slots.</para></summary>
 internal sealed class RelativeStore : KeyedStore
 {
-    // ── Reads ───────────────────────────────────────────────────────────────────────────────────────────────────
+    /// <summary>The records as a connector sees them; <paramref name="covered"/>: it is under commit control (<see cref="KeyedStore.Seen"/>).</summary>
+    public RelativeRecords Records(bool covered) => new(Seen(covered));
 
-    /// <summary>Whether record <paramref name="rrn"/> is there: no record is read for it.</summary>
-    public StoreStatus Holds(long rrn, out bool holds)
+    /// <summary>Whether number <paramref name="rrn"/> is taken for a WRITE: a record has it in a content that the WRITE goes into, whoever wrote it and whether it is committed or not.</summary>
+    public StoreStatus IsTaken(long rrn, bool covered, out bool taken)
     {
-        holds = false;
-        if (File is not { } file || rrn < 1) return StoreStatus.Ok;
-        return RelativeStore.SlotsIn(file) is { } slots ? slots.Holds(rrn, out holds) : file.Tree(TreeId.Prime).Holds(Key(rrn), out holds);
+        var status = Records(covered).Holds(rrn, out taken);
+        return status == StoreStatus.Ok && !taken && Beside(covered) is { } beside ? new RelativeRecords(beside).Holds(rrn, out taken) : status;
     }
-
-    /// <summary>The frame bytes of record <paramref name="rrn"/>; null when the file holds none.</summary>
-    public StoreStatus Get(long rrn, out byte[]? value) => Get(rrn, inOrder: false, out value);
-
-    private StoreStatus Get(long rrn, bool inOrder, out byte[]? value)
-    {
-        value = null;
-        if (File is not { } file || rrn < 1) return StoreStatus.Ok;
-        return RelativeStore.SlotsIn(file) is { } slots ? slots.Get(rrn, inOrder, out value) : file.Tree(TreeId.Prime).TryGet(Key(rrn), out value);
-    }
-
-    /// <summary>The record the seek <paramref name="relation"/> <paramref name="probe"/> finds (a probe below 1 seeks from
-    /// 0, below every record number): its number, and its frame bytes when <paramref name="withValue"/>; null when no
-    /// record satisfies it.</summary>
-    public StoreStatus Seek(long probe, SeekRelation relation, bool withValue, out long? rrn, out byte[]? value)
-    {
-        rrn = null;
-        value = null;
-        if (File is not { } file) return StoreStatus.Ok;
-        BTreeCursor? cursor = null;
-        var status = RelativeStore.SlotsIn(file) is { } slots ? slots.Seek(probe, relation, out rrn) : file.Tree(TreeId.Prime).Seek(Key(Math.Max(probe, 0)), relation, out cursor);
-        if (cursor is not null) rrn = NumberAt(cursor);
-        return status == StoreStatus.Ok && withValue && rrn is { } found ? Get(found, inOrder: true, out value) : status;
-    }
-
-    /// <summary>The lowest (<paramref name="last"/> false) or highest record number the file holds; null when none: the
-    /// highest is §2023:14.9.51.4 GR29a's <i>"the highest relative record number existing in the physical file"</i>.</summary>
-    public StoreStatus Edge(bool last, out long? rrn)
-    {
-        rrn = null;
-        if (File is not { } file) return StoreStatus.Ok;
-        if (RelativeStore.SlotsIn(file) is { } slots) return slots.Edge(last, out rrn);
-        var tree = file.Tree(TreeId.Prime);
-        var status = last ? tree.Last(out var cursor) : tree.First(out cursor);
-        rrn = NumberAt(cursor);
-        return status;
-    }
-
-    private static long? NumberAt(BTreeCursor cursor) => cursor.HasCurrent ? (long)BinaryPrimitives.ReadUInt64BigEndian(cursor.Key) : null;
 
     // ── Changes: one statement each ─────────────────────────────────────────────────────────────────────────────
 
@@ -677,27 +747,87 @@ internal sealed class RelativeStore : KeyedStore
         done = false;
         var status = Begin(entered, out var file, out var edits);
         if (status != StoreStatus.Ok) return status;
-        status = SlotsOf(file).Holds(rrn, out bool there);
+        bool covered = work is not null;
+        var seen = Seen(covered)!;
+        status = SlotsOf(seen).Holds(rrn, out bool there);
         if (status != StoreStatus.Ok || there != exists) return status;
-        status = Edit(file, edits, rrn, value);
-        return status == StoreStatus.Ok ? Complete(file, edits, ordinals: 0, work, out done) : status;
+        var beside = Beside(covered);
+        if (exists) status = BesideOf(covered, Key(rrn), out beside);
+        else if (beside is not null && ((status = SlotsOf(beside).Holds(rrn, out bool taken)) != StoreStatus.Ok || taken)) return status;
+        if (status == StoreStatus.Ok) status = Edit(seen, edits, rrn, value);
+        if (status == StoreStatus.Ok && beside is not null)
+        {
+            status = Edit(beside, edits, rrn, value);
+            if (value is null || !exists) MarkSince(edits, beside, Key(rrn), value is not null);
+        }
+        else if (value is null && ReferenceEquals(seen, file.New)) MarkSince(edits, seen, Key(rrn), false);
+        return status == StoreStatus.Ok ? Complete(file, edits, ordinals: 0, work, beside, out done) : status;
     }
 
-    private static StoreStatus Edit(PagedFile file, StatementEdits edits, long rrn, byte[]? value) =>
-        value is null ? SlotsOf(file).Delete(edits, rrn) : SlotsOf(file).Put(edits, rrn, value);
+    private static StoreStatus Edit(StoreContent content, StatementEdits edits, long rrn, byte[]? value) =>
+        value is null ? SlotsOf(content).Delete(edits, rrn) : SlotsOf(content).Put(edits, rrn, value);
 
-    /// <summary>The slots of <paramref name="file"/>; null when it has none.</summary>
-    internal static RecordSlots? SlotsIn(PagedFile file) => (RecordSlots?)file.Slots;
-
-    private static RecordSlots SlotsOf(PagedFile file) => SlotsIn(file) ?? throw new InvalidOperationException("a relative file that may be written has slots");
+    private static RecordSlots SlotsOf(StoreContent content) => content.Slots ?? throw new InvalidOperationException("a relative file that may be written has slots");
 
     /// <summary>A record's identity in the transaction trees and in the log: the 8-byte big-endian relative record number.</summary>
     public static byte[] Key(long rrn) => KeyOrders.RecordNumberKey((ulong)rrn);
 
     /// <summary>A ROLLBACK's part of a relative file: a before-image written back under its record
     /// number, or the record taken out.</summary>
-    public static StoreStatus Restore(PagedFile file, StatementEdits edits, byte[] identity, byte[]? image) =>
-        Edit(file, edits, (long)BinaryPrimitives.ReadUInt64BigEndian(identity), image);
+    public static StoreStatus Restore(StoreContent content, StatementEdits edits, byte[] identity, byte[]? image) =>
+        Edit(content, edits, (long)BinaryPrimitives.ReadUInt64BigEndian(identity), image);
+}
+
+/// <summary>The records of a relative file as one connector sees them (<see cref="RelativeStore.Records"/>). <paramref name="content"/>: null while the file holds no store, and then there are none.</summary>
+internal readonly struct RelativeRecords(StoreContent? content)
+{
+    private BTree Numbers => content!.Tree(TreeId.Prime);
+
+    /// <summary>Whether record <paramref name="rrn"/> is there: no record is read for it.</summary>
+    public StoreStatus Holds(long rrn, out bool holds)
+    {
+        holds = false;
+        if (content is null || rrn < 1) return StoreStatus.Ok;
+        return content.Slots is { } slots ? slots.Holds(rrn, out holds) : Numbers.Holds(RelativeStore.Key(rrn), out holds);
+    }
+
+    /// <summary>The frame bytes of record <paramref name="rrn"/>; null when the file holds none.</summary>
+    public StoreStatus Get(long rrn, out byte[]? value) => Get(rrn, inOrder: false, out value);
+
+    private StoreStatus Get(long rrn, bool inOrder, out byte[]? value)
+    {
+        value = null;
+        if (content is null || rrn < 1) return StoreStatus.Ok;
+        return content.Slots is { } slots ? slots.Get(rrn, inOrder, out value) : Numbers.TryGet(RelativeStore.Key(rrn), out value);
+    }
+
+    /// <summary>The record the seek <paramref name="relation"/> <paramref name="probe"/> finds (a probe below 1 seeks from
+    /// 0, below every record number): its number, and its frame bytes when <paramref name="withValue"/>; null when no
+    /// record satisfies it.</summary>
+    public StoreStatus Seek(long probe, SeekRelation relation, bool withValue, out long? rrn, out byte[]? value)
+    {
+        rrn = null;
+        value = null;
+        if (content is null) return StoreStatus.Ok;
+        BTreeCursor? cursor = null;
+        var status = content.Slots is { } slots ? slots.Seek(probe, relation, out rrn) : Numbers.Seek(RelativeStore.Key(Math.Max(probe, 0)), relation, out cursor);
+        if (cursor is not null) rrn = NumberAt(cursor);
+        return status == StoreStatus.Ok && withValue && rrn is { } found ? Get(found, inOrder: true, out value) : status;
+    }
+
+    /// <summary>The lowest (<paramref name="last"/> false) or highest record number the file holds; null when none: the
+    /// highest is §2023:14.9.51.4 GR29a's <i>"the highest relative record number existing in the physical file"</i>.</summary>
+    public StoreStatus Edge(bool last, out long? rrn)
+    {
+        rrn = null;
+        if (content is null) return StoreStatus.Ok;
+        if (content.Slots is { } slots) return slots.Edge(last, out rrn);
+        var status = last ? Numbers.Last(out var cursor) : Numbers.First(out cursor);
+        rrn = NumberAt(cursor);
+        return status;
+    }
+
+    private static long? NumberAt(BTreeCursor cursor) => cursor.HasCurrent ? (long)BinaryPrimitives.ReadUInt64BigEndian(cursor.Key) : null;
 }
 
 /// <summary>The key orders an INDEXED connector's trees are searched and changed under, chosen once at its OPEN:
@@ -706,38 +836,19 @@ internal sealed class RelativeStore : KeyedStore
 /// the key's order, then the release ordinal).</summary>
 internal sealed record IndexedKeyOrders(IKeyOrder Prime, IKeyOrder[] Alternates, IKeyOrder[] Trees);
 
-/// <summary>The run unit's INDEXED store for one physical file, the keyed store engine's view of it:
-/// the prime tree (the
-/// prime key's channel bytes → the record's frame, which carries its ordinal vector), and per alternate key a
-/// composite tree ((the alternate key's bytes, its 8-byte big-endian release ordinal) → the prime key's bytes). A record is n + 1 entries, one per tree, none in an alternate tree
-/// whose key equals its SUPPRESS WHEN value (§2023:12.4.5.6.4 GR6), and every change to them is one statement of the store
-/// (<see cref="KeyedStore.Complete"/>). The release mint (§2023:14.9.51.4 GR40) is the file's
-/// (<see cref="PagedFile.ReleaseMint"/>), so a WRITE in either run unit takes the next ordinal of the file.
-/// <para>The file's key table is the trees' (DOC-A.1-129): a store has exactly one alternate tree per alternate key its
-/// meta page records (<see cref="AlternateTrees"/>) and every frame carries one ordinal per recorded key
-/// (<see cref="FrameSlots"/>). Under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out a connector whose description declares a
-/// different key table drives these trees by key NUMBER: a declared alternate key with no tree provides no access path,
-/// and a tree the description does not declare is not maintained by that connector's statements.</para></summary>
-internal sealed class IndexedStore : KeyedStore
+/// <summary>The records of an INDEXED file as one connector sees them (<see cref="IndexedStore.Records"/>). <paramref name="content"/>: null while the file holds no store, and then there are none.</summary>
+internal readonly struct IndexedRecords(StoreContent? content)
 {
     /// <summary>The alternate trees the file holds: one per alternate key its meta page records.</summary>
-    public int AlternateTrees => File?.Meta.AlternateRoots.Count ?? 0;
+    public int AlternateTrees => content?.Alternates ?? 0;
 
     /// <summary>The release ordinals each record's frame carries: one per key the meta page records (the prime key's
     /// first, §2023:14.9.30.4 GR26, §2023:14.9.35.4 GR24).</summary>
-    public int FrameSlots => File?.Meta.Kind.RequireAttributes().Keys.Count ?? 1;
+    public int FrameSlots => content?.Kind.RequireAttributes().Keys.Count ?? 1;
 
-    /// <summary>What names the prime key where an alternate key's index does an alternate key.</summary>
-    public const int PrimeKey = -1;
-
-    /// <summary>The tree of key <paramref name="key"/> (<see cref="PrimeKey"/>, else an
+    /// <summary>The tree of key <paramref name="key"/> (<see cref="IndexedStore.PrimeKey"/>, else an
     /// alternate key's index); null when the file holds no store, or no such tree.</summary>
-    public BTree? Tree(int key)
-    {
-        if (File is not { } file) return null;
-        byte id = key == PrimeKey ? TreeId.Prime : TreeId.Alternate(key);
-        return key < AlternateTrees && file.HasTree(id) ? file.Tree(id) : null;
-    }
+    public BTree? Tree(int key) => key < AlternateTrees ? content?.Find(key == IndexedStore.PrimeKey ? TreeId.Prime : TreeId.Alternate(key)) : null;
 
     /// <summary>The frame of the record whose prime key is <paramref name="prime"/>; null when the file holds none.</summary>
     public StoreStatus Get(ReadOnlySpan<byte> prime, out byte[]? frame) =>
@@ -750,7 +861,7 @@ internal sealed class IndexedStore : KeyedStore
     public StoreStatus Get(ReadOnlySpan<byte> prime, out byte[]? stored, out byte[]? frame)
     {
         stored = frame = null;
-        return Tree(PrimeKey) is { } tree ? tree.TryGet(prime, out stored, out frame) : StoreStatus.Ok;
+        return Tree(IndexedStore.PrimeKey) is { } tree ? tree.TryGet(prime, out stored, out frame) : StoreStatus.Ok;
     }
 
     /// <summary>A cursor of tree <paramref name="key"/> positioned by <paramref name="relation"/> against
@@ -777,6 +888,38 @@ internal sealed class IndexedStore : KeyedStore
         cursor = c;
         return status;
     }
+}
+
+/// <summary>The run unit's INDEXED store for one physical file, the keyed store engine's view of it:
+/// the prime tree (the
+/// prime key's channel bytes → the record's frame, which carries its ordinal vector), and per alternate key a
+/// composite tree ((the alternate key's bytes, its 8-byte big-endian release ordinal) → the prime key's bytes). A record is n + 1 entries, one per tree, none in an alternate tree
+/// whose key equals its SUPPRESS WHEN value (§2023:12.4.5.6.4 GR6), and every change to them is one statement of the store
+/// (<see cref="KeyedStore.Complete"/>). The release mint (§2023:14.9.51.4 GR40) is the file's
+/// (<see cref="PagedFile.ReleaseMint"/>), so a WRITE in either run unit takes the next ordinal of the file.
+/// <para>The file's key table is the trees' (DOC-A.1-129): a store has exactly one alternate tree per alternate key its
+/// meta page records (<see cref="IndexedRecords.AlternateTrees"/>) and every frame carries one ordinal per recorded key
+/// (<see cref="IndexedRecords.FrameSlots"/>). Under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out a connector whose description declares a
+/// different key table drives these trees by key NUMBER: a declared alternate key with no tree provides no access path,
+/// and a tree the description does not declare is not maintained by that connector's statements.</para></summary>
+internal sealed class IndexedStore : KeyedStore
+{
+    /// <summary>What names the prime key where an alternate key's index does an alternate key.</summary>
+    public const int PrimeKey = -1;
+
+    /// <summary>The records as a connector sees them; <paramref name="covered"/>: it is under commit control (<see cref="KeyedStore.Seen"/>).</summary>
+    public IndexedRecords Records(bool covered) => new(Seen(covered));
+
+    /// <summary>The records of the other content that a WRITE goes into, and that it asks for its keys (<see cref="KeyedStore.Beside"/>); null for none.</summary>
+    public IndexedRecords? RecordsBeside(bool covered) => Beside(covered) is { } beside ? new(beside) : null;
+
+    /// <summary><see cref="RecordsBeside(bool)"/> for a REWRITE or DELETE of the record <paramref name="identity"/> (<see cref="KeyedStore.BesideOf"/>).</summary>
+    public StoreStatus RecordsBeside(bool covered, byte[] identity, out IndexedRecords? records)
+    {
+        var status = BesideOf(covered, identity, out var beside);
+        records = beside is null ? null : new(beside);
+        return status;
+    }
 
     /// <summary>The key part and the release ordinal of an alternate tree's entry key.</summary>
     public static (byte[] KeyPart, ulong Ordinal) Split(byte[] entry) =>
@@ -796,13 +939,28 @@ internal sealed class IndexedStore : KeyedStore
         done = false;
         var status = Begin(entered, out var file, out var edits);
         if (status != StoreStatus.Ok) return status;
-        status = file.Tree(TreeId.Prime).Holds(prime, out bool there);
+        bool covered = work is not null;
+        var (seen, beside) = (Seen(covered)!, Beside(covered));
+        status = seen.Tree(TreeId.Prime).Holds(prime, out bool there);
+        if (status == StoreStatus.Ok && !there && beside is not null) status = beside.Tree(TreeId.Prime).Holds(prime, out there);
         if (status != StoreStatus.Ok || there) return status;
         ulong ordinal = file.ReleaseMint;
-        edits.Put(TreeId.Prime, prime, frameOf(ordinal));
-        for (int i = 0; i < alternates.Count && i < AlternateTrees; i++)
-            if (alternates[i] is { } value) edits.Put(TreeId.Alternate(i), CompositeKeyOrder.Compose(value, ordinal), prime);
-        return Complete(file, edits, ordinals: 1, work, out done);
+        byte[] frame = frameOf(ordinal);
+        // One ordinal in both contents: the record has one place among its duplicates.
+        void Put(StoreContent content)
+        {
+            edits.In(content.Number);
+            edits.Put(TreeId.Prime, prime, frame);
+            for (int i = 0; i < alternates.Count && i < content.Alternates; i++)
+                if (alternates[i] is { } value) edits.Put(TreeId.Alternate(i), CompositeKeyOrder.Compose(value, ordinal), prime);
+        }
+        Put(seen);
+        if (beside is not null)
+        {
+            Put(beside);
+            MarkSince(edits, beside, prime, true);
+        }
+        return Complete(file, edits, ordinals: 1, work, beside, out done);
     }
 
     /// <summary>Replace a record (§2023:14.9.35.4 GR24): its prime entry's frame and, per alternate key the REWRITE changed
@@ -816,17 +974,26 @@ internal sealed class IndexedStore : KeyedStore
         done = false;
         var status = Begin(entered, out var file, out var edits);
         if (status != StoreStatus.Ok) return status;
-        status = file.Tree(TreeId.Prime).Holds(prime, out bool there);
+        bool covered = work is not null;
+        var seen = Seen(covered)!;
+        status = seen.Tree(TreeId.Prime).Holds(prime, out bool there);
         if (status != StoreStatus.Ok || !there) return status;
+        status = BesideOf(covered, prime, out var beside);
+        if (status != StoreStatus.Ok) return status;
         ulong ordinal = file.ReleaseMint;
-        edits.Put(TreeId.Prime, prime, frameOf(ordinal));
-        foreach (var (key, old, now) in moves)
+        byte[] frame = frameOf(ordinal);
+        foreach (var content in beside is null ? [seen] : new[] { seen, beside })
         {
-            if (key >= AlternateTrees) continue;
-            if (old is not null) edits.Delete(TreeId.Alternate(key), old);
-            if (now is not null) edits.Put(TreeId.Alternate(key), CompositeKeyOrder.Compose(now, ordinal), prime);
+            edits.In(content.Number);
+            edits.Put(TreeId.Prime, prime, frame);
+            foreach (var (key, old, now) in moves)
+            {
+                if (key >= content.Alternates) continue;
+                if (old is not null) edits.Delete(TreeId.Alternate(key), old);
+                if (now is not null) edits.Put(TreeId.Alternate(key), CompositeKeyOrder.Compose(now, ordinal), prime);
+            }
         }
-        return Complete(file, edits, ordinals, work, out done);
+        return Complete(file, edits, ordinals, work, beside, out done);
     }
 
     /// <summary>Remove a record (§2023:14.9.10.4 GR5): its prime entry and every alternate entry it has
@@ -838,12 +1005,21 @@ internal sealed class IndexedStore : KeyedStore
         done = false;
         var status = Begin(entered, out var file, out var edits);
         if (status != StoreStatus.Ok) return status;
-        status = file.Tree(TreeId.Prime).Holds(prime, out bool there);
+        bool covered = work is not null;
+        var seen = Seen(covered)!;
+        status = seen.Tree(TreeId.Prime).Holds(prime, out bool there);
         if (status != StoreStatus.Ok || !there) return status;
-        edits.Delete(TreeId.Prime, prime);
-        foreach (var (key, entry) in entries)
-            if (key < AlternateTrees) edits.Delete(TreeId.Alternate(key), entry);
-        return Complete(file, edits, ordinals: 0, work, out done);
+        status = BesideOf(covered, prime, out var beside);
+        if (status != StoreStatus.Ok) return status;
+        foreach (var content in beside is null ? [seen] : new[] { seen, beside })
+        {
+            edits.In(content.Number);
+            edits.Delete(TreeId.Prime, prime);
+            foreach (var (key, entry) in entries)
+                if (key < content.Alternates) edits.Delete(TreeId.Alternate(key), entry);
+            if (ReferenceEquals(content, file.New)) MarkSince(edits, content, prime, false);
+        }
+        return Complete(file, edits, ordinals: 0, work, beside, out done);
     }
 
     /// <summary>A ROLLBACK's part of an indexed file. A before-image is written back under its prime key with its old ordinal vector, and the
@@ -852,11 +1028,12 @@ internal sealed class IndexedStore : KeyedStore
     /// COMMIT (the release mint only ever grows). <paramref name="entriesOf"/> is the connector's: a frame's alternate
     /// entries (its key values and ordinals, suppression applied) given the number of release ordinals the file's frames
     /// carry (its meta page's key table, which the file being restored states), null for a frame it cannot decode ('30').</summary>
-    public static RestoreRecord Restoring(Func<int, byte[], IReadOnlyList<(int Key, byte[] Entry)>?> entriesOf) => (file, edits, identity, image) =>
+    public static RestoreRecord Restoring(Func<int, byte[], IReadOnlyList<(int Key, byte[] Entry)>?> entriesOf) => (content, edits, identity, image) =>
     {
-        int slots = file.Meta.Kind.RequireAttributes().Keys.Count, trees = file.Meta.AlternateRoots.Count;
-        var status = file.Tree(TreeId.Prime).TryGet(identity, out var current);
+        int slots = content.Kind.RequireAttributes().Keys.Count, trees = content.Alternates;
+        var status = content.Tree(TreeId.Prime).TryGet(identity, out var current);
         if (status != StoreStatus.Ok) return status;
+        edits.In(content.Number);
         if (current is not null)
         {
             if (entriesOf(slots, current) is not { } entries) return StoreStatus.PermanentError;

@@ -27,6 +27,9 @@ internal sealed class RelativeConnector : KeyedConnector
     /// statement of the page layer; there is no second way to change it.</summary>
     private RelativeStore _st = new();
 
+    /// <summary>The records this connector sees.</summary>
+    private RelativeRecords Records => _st.Records(CommitControlled);
+
     private long _fpi;                   // file position indicator: the current slot (§2023:9.1.11); its validity is FpiValid
     /// <summary>Which arm of §2023:14.9.30.4 GR21's relative selection governs the next sequential READ: true while
     /// the file position indicator "was established by a prior successful OPEN or START statement" (rule b, the
@@ -231,7 +234,7 @@ internal sealed class RelativeConnector : KeyedConnector
                 ? SeekRelation.LessOrEqual                                  // §2002:14.8.29.3 GR18c.2: PREVIOUS compares "less than or equal to"
                 : SeekRelation.GreaterOrEqual                               // rule b): ascending, direction ignored
             : previous ? SeekRelation.LessThan : SeekRelation.GreaterThan;  // rule c)
-        return _st.Seek(_fpi, relation, withValue, out slot, out value);
+        return Records.Seek(_fpi, relation, withValue, out slot, out value);
     }
 
     /// <inheritdoc/>
@@ -254,7 +257,7 @@ internal sealed class RelativeConnector : KeyedConnector
     {
         _ = keyIndex; _ = recordImage;
         return ReadOpenModeGuard() is null && !OptionalAbsent
-            && _st.Get(_pendingKey, out var value) == StoreStatus.Ok && value is not null
+            && Records.Get(_pendingKey, out var value) == StoreStatus.Ok && value is not null
             ? _pendingKey.ToString(System.Globalization.CultureInfo.InvariantCulture)
             : "";
     }
@@ -290,7 +293,7 @@ internal sealed class RelativeConnector : KeyedConnector
         image = Area.BlankRecordArea();
         if (ReadOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);            // '47' §2023:14.9.30.4 GR2
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3) b)
-        if (_st.Get(_pendingKey, out var value) != StoreStatus.Ok)
+        if (Records.Get(_pendingKey, out var value) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);            // a torn page: '30' §2023:9.1.13.6 GR1
         if (value is null) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' §2023:9.1.13.5 3a
         if (Decoded(value) is not { } rec) return Unsuccessful(FileStatusCode.PermanentError);
@@ -364,7 +367,7 @@ internal sealed class RelativeConnector : KeyedConnector
                 // §1985:VIII.1.3.4 GRL2.3c)
                 return Status = DialectBehaviors.IsActive(DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError, Edition)
                     ? FileStatusCode.PermanentBoundary : FileStatusCode.BoundaryViolation;
-            if (_st.Holds(slot, out bool present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
+            if (_st.IsTaken(slot, CommitControlled, out bool present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if (present) return Status = FileStatusCode.DuplicateKey;   // '22' §2023:14.9.51.4 GR33a
         }
         var frame = RecordFraming.EncodeFrame(RecordArea.Framed(rec, image, extents), 0, CodeSet);
@@ -403,7 +406,7 @@ internal sealed class RelativeConnector : KeyedConnector
     private string? NextSequentialSlot(out long slot)
     {
         slot = 0;
-        if (_st.Edge(last: true, out var highest) != StoreStatus.Ok) return FileStatusCode.PermanentError;
+        if (Records.Edge(last: true, out var highest) != StoreStatus.Ok) return FileStatusCode.PermanentError;
         slot = Math.Max(highest ?? 0, _lastReleasedSlot) + 1;
         return null;
     }
@@ -470,8 +473,8 @@ internal sealed class RelativeConnector : KeyedConnector
     private StoreStatus IsThere(long slot, out bool present, out byte[]? before)
     {
         before = null;
-        if (!CommitControlled) return _st.Holds(slot, out present);
-        var status = _st.Get(slot, out before);
+        if (!CommitControlled) return Records.Holds(slot, out present);
+        var status = Records.Get(slot, out before);
         present = before is not null;
         return status;
     }
@@ -499,7 +502,7 @@ internal sealed class RelativeConnector : KeyedConnector
         // A key below 1 names no record: = and the reverse comparisons find none, and the forward ones start below the
         // lowest record number, where the seek from 0 starts too.
         if (operand < 1 && relation is SeekRelation.Equal) return StartFail();
-        if (_st.Seek(operand, relation, withValue: false, out var found, out _) != StoreStatus.Ok)
+        if (Records.Seek(operand, relation, withValue: false, out var found, out _) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);           // a torn page: '30' §2023:9.1.13.6 GR1
         return found is { } f ? StartAt(f) : StartFail();
     }
@@ -529,7 +532,7 @@ internal sealed class RelativeConnector : KeyedConnector
     {
         if (StartOpenModeGuard() is { } notOpen) return Unsuccessful(notOpen);   // '47' §2023:14.9.41.4 GR1 + GR7
         if (OptionalAbsent) return StartFail();
-        if (_st.Edge(last, out var edge) != StoreStatus.Ok) return Unsuccessful(FileStatusCode.PermanentError);
+        if (Records.Edge(last, out var edge) != StoreStatus.Ok) return Unsuccessful(FileStatusCode.PermanentError);
         return edge is { } e ? StartAt(e) : StartFail();
     }
 
