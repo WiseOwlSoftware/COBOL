@@ -108,7 +108,7 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         if (holder?.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId))
         {
             long recordByte = HostRegionLocks.RecordLockByte(recId);
-            switch (Publish(regions, recordByte))
+            switch (PublishAfterAnyChange(regions, recordByte, holder))
             {
                 case RegionLockResult.Held: return FileStatusCode.RecordLocked;   // 51: another run unit holds it
                 case RegionLockResult.Ok: Announce(recId, new Publication(regions, recordByte)); break;
@@ -137,13 +137,38 @@ internal sealed class RecordLockTable(PhysicalFileTable files)
         return RegionLockResult.Held;
     }
 
+    /// <summary><see cref="Publish"/>, when the change of another run unit that has the byte for a moment (<see cref="HoldForChange"/>) has ended. Such a change is no record lock, so no statement
+    /// answers '51' for it (§2023:14.9.35.4 GR11, §2023:14.9.30.4 GR10 speak of a locked record). While no other run unit has a lock on the file (its presence byte, which a lock's owner takes
+    /// just after the record's) the byte can only be a change, and the statement waits for it, as long as for the end of a file (<see cref="LogLocks.LongestWait"/>). While one has, the
+    /// byte may be that lock: it is asked for again a few times, a matter of milliseconds. A relative or indexed file changes under its store mutex, so there the byte is always a lock.</summary>
+    private static RegionLockResult PublishAfterAnyChange(RegionLocks regions, long recordByte, FileConnector holder)
+    {
+        long started = 0;
+        for (int tries = 1, besideLocks = 0; ; tries++)
+        {
+            var taken = Publish(regions, recordByte);
+            if (taken != RegionLockResult.Held || holder is KeyedConnector) return taken;
+            if (tries == 1) started = Environment.TickCount64;
+            else if (Environment.TickCount64 - started > LogLocks.LongestWait.TotalMilliseconds) return taken;
+            if (regions.HeldByAnother(HostRegionLocks.LockPresenceByte) == RegionLockResult.Held && ++besideLocks > TriesBesideLocks) return taken;
+            SidecarLockFiles.PauseBeforeRetry(Math.Min(tries, LongestPauseForAChange));
+        }
+    }
+
+    /// <summary>How often a record's byte is asked for again while another run unit has locks on the file.</summary>
+    private const int TriesBesideLocks = 3;
+
+    /// <summary>The retry whose pause is the longest one while another run unit changes the record.</summary>
+    private const int LongestPauseForAChange = 4;
+
     /// <summary>Hold the record for the length of a change that sets no lock: its byte, through <paramref name="holder"/>'s handle, exactly
     /// as <see cref="Acquire"/> takes it, so another run unit's lock and this hold exclude each other. It is no record lock (§2023:12.4.5.9.4
     /// GR5): no ceiling, no entry in this table, and no presence byte, so a run unit that finds no lock on the file goes on
-    /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked;
+    /// asking nothing about the record. <see cref="RegionLockResult.Held"/>: another run unit has the record locked
+    /// (<see cref="PublishAfterAnyChange"/>);
     /// <see cref="RegionLockResult.Ok"/>: held until <see cref="EndChange"/>.</summary>
     public static RegionLockResult HoldForChange(string recId, FileConnector holder) =>
-        holder.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId) ? Publish(regions, HostRegionLocks.RecordLockByte(recId)) : RegionLockResult.Unavailable;
+        holder.RecordLocks is { } regions && !holder.IsOfTheRunUnitAlone(recId) ? PublishAfterAnyChange(regions, HostRegionLocks.RecordLockByte(recId), holder) : RegionLockResult.Unavailable;
 
     /// <summary>Give back the record <see cref="HoldForChange"/> held.</summary>
     public static void EndChange(string recId, FileConnector holder)

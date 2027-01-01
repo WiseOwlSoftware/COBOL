@@ -38,6 +38,9 @@ public sealed class WriteWithLockCompetitionTests
         /// <summary>A record lock was taken through some endpoint.</summary>
         internal readonly ManualResetEventSlim RecordLockTaken = new();
 
+        /// <summary>A record's byte was refused, because somebody has it.</summary>
+        internal readonly ManualResetEventSlim RecordLockRefused = new();
+
         /// <summary>Starts the READ WITH LOCK of another run unit that competes with the statement the case executes next, in a thread of its own, because its retrieval waits for a
         /// change in progress. It has found its record there and unchanged and is about to ask for the lock when this returns; it asks, and has the lock, at the instant the
         /// statement is about to ask for it (<see cref="BeforeNextRecordLock"/>).</summary>
@@ -78,6 +81,7 @@ public sealed class WriteWithLockCompetitionTests
                     if (Interlocked.Exchange(ref host.BeforeNextRecordLock, null) is { } compete) compete();
                 }
                 var answer = inner.Hold(offset, exclusive, wait);
+                if (IsRecordByte(offset) && answer == RegionLockResult.Held) host.RecordLockRefused.Set();
                 if (IsRecordByte(offset) && answer == RegionLockResult.Ok)
                 {
                     host.RecordLockTaken.Set();
@@ -90,6 +94,7 @@ public sealed class WriteWithLockCompetitionTests
             internal override RegionLockResult HeldByAnother(long offset)
             {
                 OnThisFlow.Value?.Invoke(offset);
+                if (offset == HostRegionLocks.LockPresenceByte && host.RefuseRecordLocks) return RegionLockResult.Held;   // whoever has the records' locks says so
                 var answer = inner.HeldByAnother(offset);
                 OnThisFlow.Value?.Invoke(offset);
                 if (IsRecordByte(offset) == host.QuestionIsAboutARecord
@@ -314,8 +319,12 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(one, FileRecordLock.None, out _));
             Assert.Equal("00", Read(two, FileRecordLock.None, out _));
             Task<string>? second = null;
-            medium.AfterNextRecordLock = () =>   // the first has the record, so the second's change comes after it
+            medium.AfterNextRecordLock = () =>   // the first has the record, so the second's change comes after it, and it meets the first's
+            {
+                medium.RecordLockRefused.Reset();
                 second = Task.Run(() => two.RewriteShared("F", TransferRecord.Undivided("REWRITE2"), -1, FileRecordLock.None, FileRetryKind.None, 0));
+                Assert.Equal(0, Task.WaitAny(Task.Run(medium.RecordLockRefused.Wait), second));
+            };
             Assert.Equal("00", one.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             Assert.NotNull(second);   // the first statement held the record for its change
             Assert.Equal("00", await second);
