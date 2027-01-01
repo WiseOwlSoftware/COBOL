@@ -13,6 +13,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <para>A file that holds something else than such a store, the records of a sequential file, what another program wrote or a store that is damaged, has no place for it. The transaction then does what a DELETE FILE and a
 /// creation do: it removes the file, which stays where it is until the COMMIT, and makes another one beside it (<see cref="FileChanges.MakeTheNewFile"/>), which takes its path with the COMMIT. An OPEN OUTPUT
 /// does not ask what the file held (§2023:14.9.27.4 GR18), with or without commit control.</para>
+/// <para>The same is done with an indexed file of other attributes in whose log a run unit that is gone has left changes: only who knows that file's keys can bring them into its trees, and until then
+/// the log of the store would grow with everything the transaction writes. Where somebody has the file open it is not done: he makes the checkpoints.</para>
 /// </summary>
 internal abstract partial class KeyedConnector
 {
@@ -29,15 +31,22 @@ internal abstract partial class KeyedConnector
         var standing = Changes;
         // Where the transaction has changed the file through a connector of another organization the body refuses the OPEN.
         if (!CommitControlled || !creates || !FormatHolds() || standing is { Changes: { NewFile: not null } or { Removed: null, Form: not null } }
-            || StoreFormatAt(HostPath, out _) is StoreFormat.Empty or StoreFormat.Described) return false;
+            || StoreFormatAt(HostPath, out var recorded) is var format && format is StoreFormat.Empty) return false;
+        bool isStore = format is StoreFormat.Described;
+        if (isStore && !(recorded!.Conflicts(DeclaredAttributes, KeyCheck) && Asks(HostPath, PagedFile.IsLeftBehindFor))) return false;
         if (!HostFile.PermitsRemoval(HostPath) || (presence is FilePresence.Present && !HostFile.PermitsWrite(HostPath)))
             throw new UnauthorizedAccessException($"'{HostPath}' is not to be replaced");   // '37' (§2023:14.9.27.4 GR3)
         var identity = HostFile.IdentityAt(HostPath);
         var changes = RunUnitChanges.Begin(HostPath, identity);
         _putInPlace = (changes, standing is { Changes.Removed: not null }, Physical?.Identity);
+        try { changes.HoldAlone(Medium); }
+        catch (IOException refusal) when (isStore && HostFaultClassifier.IsSharingRefusal(refusal))
+        {
+            TakeBackWhatWasPutInPlace();
+            return false;
+        }
         try { changes.HoldTheNote(RunUnitChanges.Id); }   // by it the next program removes the new file when this run unit dies
         catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // nothing can be made beside the file: '30' (§2023:9.1.13.6 GR1)
-        changes.HoldAlone(Medium);
         changes.Log.Removed(identity);
         Physical?.StandFor(changes.MakeTheNewFile(RunUnitChanges.Id));
         return true;

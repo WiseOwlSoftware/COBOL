@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Store;
@@ -370,6 +371,40 @@ public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
         own.CloseAll();
         other.CloseAll();
     });
+
+    /// <summary>A run unit was killed and left changes of an indexed file in the log, whose keys the program that makes the file anew with others does not know. Its transaction goes on for as long as it likes all
+    /// the same: the store makes its checkpoints, so the log does not grow with what is written. The ROLLBACK gives back the file with what the killed one did, for it has the changes still.</summary>
+    [Theory]
+    [InlineData("commit")]
+    [InlineData("rollback")]
+    public void New_content_over_what_a_killed_run_unit_left_has_its_checkpoints(string ending) => On(FileOrg.Indexed, seeded: true, host => On(FileOrg.Indexed, seeded: false, left =>
+    {
+        var killed = Other(host, FileOrg.Indexed);
+        Assert.Equal("00", Write(killed, FileOrg.Indexed, 8, "B008", "B"));
+        File.WriteAllBytes(left, CompilationInputs.ReadShared(host));
+        killed.CloseAll();
+        const int Width = 20_000;
+        var own = new FileRegistry();
+        own.Registration.RegisterIndexed("L", left, recordWidth: Width, optional: false, accessMode: FileAccessMode.Dynamic, primeKey: [new(4, 4)], varyMin: -1, varyMax: -1);
+        own.Transactions.RegisterCommitControl("L");
+        own.OpenStatic("L", FileOpenMode.Output);
+        Assert.Equal("00", own.Status("L"));
+        var store = ((KeyedConnector)own.Connectors["L"]).TransactionStore!;
+        ulong atFirst = store.File!.Meta.Generation;
+        for (int n = 1; n <= 1_000; n++)   // 20 MB, and a log of 4 MiB makes a checkpoint due
+            Assert.Equal("00", own.WriteShared("L", TransferRecord.Undivided($"L   {n:0000}".PadRight(Width)), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.True(store.File.Meta.Generation > atFirst, "no checkpoint was made");
+        Assert.Null(ending == "commit" ? own.Transactions.Commit() : own.Transactions.Rollback());
+        own.CloseAll();
+        if (ending == "rollback")
+        {
+            Assert.Equal(Records((1, "A001"), (2, "A002"), (3, "A003"), (4, "A004"), (5, "A005"), (8, "B008")), Settled(left, FileOrg.Indexed));
+            return;
+        }
+        var after = new FileRegistry();
+        Declare(after, left, FileOrg.Indexed, commit: false);
+        Assert.Equal("39", StatusOfOpen(after, "F", FileOpenMode.Input));
+    }));
 
     /// <summary>What the removal of a created file asks (<see cref="PagedFile.HasNoRecords"/>), of the file as a killed run unit leaves it: a record that only the statement log has is a record, one of the
     /// transaction's new content is none.</summary>

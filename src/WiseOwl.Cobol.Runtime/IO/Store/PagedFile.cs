@@ -193,6 +193,12 @@ internal sealed class PagedFile
         Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok
         && new[] { store!.Current, store.New }.Any(content => content is not null && !content.Kind.RequireAttributes().Conflicts(attributes, areKeysValidated));
 
+    /// <summary>Whether the current content of the store in the file behind <paramref name="medium"/> contradicts <paramref name="attributes"/> and the log has changes of it that its trees have not. Who knows
+    /// only the keys of <paramref name="attributes"/> cannot bring those in, so he can make no checkpoint beside them (<see cref="KnowsAll"/>). The keys of a relative file are known to everybody.</summary>
+    internal static bool IsLeftBehindFor(IPageMedium medium, FixedFileAttributes attributes, bool areKeysValidated) =>
+        Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok
+        && store!.Current is { IsBehind: true, Kind.Slots: null } current && current.Kind.RequireAttributes().Conflicts(attributes, areKeysValidated);
+
     /// <summary>Whether the store in the file behind <paramref name="medium"/> has never had a record that everybody could see, and no transaction has committed a content: then only a transaction that did
     /// not end can have created the file. A file with no store in it has none; one that cannot be read may have.</summary>
     internal static bool HasNoRecords(IPageMedium medium)

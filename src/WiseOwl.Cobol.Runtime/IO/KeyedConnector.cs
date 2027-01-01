@@ -85,12 +85,14 @@ internal abstract partial class KeyedConnector : FileConnector
         };
 
     /// <summary><see cref="PagedFile.HasContentOf"/> of the physical file at <paramref name="path"/> for this connector's description, through a handle of its own; false when the host refuses it.</summary>
-    private bool HasContentOf(string path)
+    private bool HasContentOf(string path) => Asks(path, PagedFile.HasContentOf);
+
+    private bool Asks(string path, Func<IPageMedium, FixedFileAttributes, bool, bool> question)
     {
         try
         {
             using var file = HostFile.OpenAuxiliary(path, FileMode.Open, FileAccess.Read);
-            return PagedFile.HasContentOf(new HandlePageMedium(file.SafeFileHandle), DeclaredAttributes, KeyCheck);
+            return question(new HandlePageMedium(file.SafeFileHandle), DeclaredAttributes, KeyCheck);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
     }

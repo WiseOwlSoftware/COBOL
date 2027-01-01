@@ -2758,6 +2758,8 @@ control gives a file that stands a new content, and the old one has to come back
 - **Other attributes.** A new content with other attributes than the current one refuses every other OPEN with '39' until the transaction ends, for a record of one content could not be put into the other. A program
   that does not know the collating sequences of a content passes over its edits; the content is then behind (`StoreContent.IsBehind`), and the log keeps them until somebody who knows the
   sequences has made a checkpoint. The order of record numbers needs no description, so slots are never passed over.
+  A run unit that was killed can have left such edits, and nobody else may come: the transaction of an OPEN OUTPUT that finds them (`PagedFile.IsLeftBehindFor`) then does not begin a content in that store, whose log
+  would grow until the OPEN OUTPUT's transaction ends, but puts another file in its place, as it does for a file that holds no store. Where the file is open elsewhere, that run unit makes the checkpoints.
 - **A file that is not there** is made with an empty store first and noted as made by the transaction. Its store's part of the COMMIT or ROLLBACK is the whole of it (`StoreCreation`): the directory is synced before
   the COMMIT, and a ROLLBACK removes the file unless it is another program's now or has a record of one (`PagedFile.HasNoRecords`). The death of the run unit does the same at the next entry.
 - **After a DELETE FILE** in the same transaction the OPEN OUTPUT takes the removal back and replaces the content.
