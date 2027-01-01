@@ -27,6 +27,9 @@ internal sealed class ProgramWords
         public HashSet<string> Own { get; } = new(CobolNames.Comparer);
         public HashSet<string> Reaching { get; } = new(CobolNames.Comparer);
 
+        /// <summary>The words <see cref="VendorWordRewriter.BeginsAnEntrysClause"/> knows that the element refers to, and the elements in it.</summary>
+        public HashSet<string> Written { get; } = new(CobolNames.Comparer);
+
         public bool Declares(string word)
         {
             if (Own.Contains(word)) return true;
@@ -54,26 +57,34 @@ internal sealed class ProgramWords
         _edition = edition;
         var tokens = TokenSpan.DefaultChannelTokens(stream);
         Read(tokens);
-        UnusedIndexNamesLikeClauses = _indexNamesLikeClauses.Count == 0 ? [] : [.. _indexNamesLikeClauses.Where(index => !IsReferredTo(index.Word, index.Element, tokens)).Select(index => index.Word)];
+        UnusedIndexNamesLikeClauses = _indexNamesLikeClauses.Count == 0 ? [] : UnusedOf(_indexNamesLikeClauses, tokens);
     }
 
-    /// <summary>Does the procedure division of <paramref name="element"/> or of an element in it, or a subscript, write the index-name <paramref name="index"/>?</summary>
-    private bool IsReferredTo(IToken index, Element element, List<IToken> tokens)
+    /// <summary>Those of <paramref name="indexes"/> that neither the procedure division of their element or of an element in it nor a subscript writes. The text is read once, whatever the number of
+    /// the indexes and the elements: each element is given the words of such a spelling that it and the elements in it write.</summary>
+    private IReadOnlyList<IToken> UnusedOf(List<(IToken Word, Element Element)> indexes, List<IToken> tokens)
     {
+        var declared = indexes.Select(static index => index.Word).ToHashSet();
         bool procedure = false;
-        int depth = 0;
-        for (int i = 0; i < tokens.Count; i++)
+        int depth = 0, extent = 0, previous = CobolLexer.DOT;
+        foreach (var token in tokens)
         {
-            var token = tokens[i];
-            if (token.Type == CobolLexer.DIVISION) procedure = i > 0 && tokens[i - 1].Type == CobolLexer.PROCEDURE;
-            else if (token.Type == CobolLexer.DOT) depth = 0;
-            else if (TokenSpan.IsLeftParenthesis(token.Type)) depth++;
-            else if (TokenSpan.IsRightParenthesis(token.Type)) depth--;
-            else if ((procedure || depth > 0) && token != index && CobolNames.Comparer.Equals(token.Text, index.Text))
-                for (var around = At(token.StartIndex); around is not null; around = around.Around)
-                    if (around == element) return true;
+            int type = token.Type;
+            if (type == CobolLexer.DIVISION) procedure = previous == CobolLexer.PROCEDURE;
+            else if (type == CobolLexer.DOT) depth = 0;
+            else if (TokenSpan.IsLeftParenthesis(type)) depth++;
+            else if (TokenSpan.IsRightParenthesis(type)) depth--;
+            else if ((procedure || depth > 0) && VendorWordRewriter.BeginsAnEntrysClause(token.Text) && !declared.Contains(token))
+            {
+                while (extent + 1 < _extents.Count && _extents[extent + 1].Start <= token.StartIndex) extent++;
+                _extents[extent].Element.Written.Add(token.Text);
+            }
+            previous = type;
         }
-        return false;
+        // An element begins after the one around it, so from the last to the first each has what the elements in it write.
+        for (int i = _extents.Count - 1; i > 0; i--)
+            if (_extents[i].Element is { Around: { } around } element) around.Written.UnionWith(element.Written);
+        return [.. indexes.Where(static index => !index.Element.Written.Contains(index.Word.Text)).Select(static index => index.Word)];
     }
 
     /// <summary>Does the source element that holds <paramref name="word"/> name something with it, or an element around it whose name reaches it?</summary>
@@ -123,6 +134,7 @@ internal sealed class ProgramWords
         var part = Part.Elsewhere;
         List<string> record = [];                                   // the names of the record description entry, or of the file and its records
         bool recordIsGlobal = false, fileIsGlobal = false;
+        bool dynamicTable = false;                                  // after OCCURS DYNAMIC, before the clause's keys and indexes
 
         void Declare(IToken word, bool reaching)
         {
@@ -170,7 +182,7 @@ internal sealed class ProgramWords
             int previous = i > 0 ? tokens[i - 1].Type : CobolLexer.DOT, next = i + 1 < tokens.Count ? tokens[i + 1].Type : TokenConstants.EOF;
             bool begins = previous == CobolLexer.DOT;
 
-            if ((begins || previous == CobolLexer.DIVISION) && next == CobolLexer.DOT && DefinitionExtents.KindOpenedBy(token.Type) is { } kind
+            if ((begins || previous == CobolLexer.DIVISION) && next == CobolLexer.DOT && DefinitionExtents.KindOpenedBy(token.Type) is { } kind && !CanBeAName(token)
                 && (kind is not (CobolLexer.FACTORY or CobolLexer.OBJECT) || element.Kind == CobolLexer.CLASS))
             {
                 EndSection();
@@ -214,8 +226,8 @@ internal sealed class ProgramWords
                         _ => Part.Elsewhere,
                     };
                     break;
-                // CURSOR IS and CRT STATUS IS refer to a data item.
-                case Part.SpecialNames when token.Type == CobolLexer.CURSOR || token.Type == CobolLexer.STATUS && previous == CobolLexer.CRT:
+                // CURSOR IS and CRT STATUS IS refer to a data item. COBOL-85 does not reserve CURSOR, so there it can be a name of the paragraph (SYMBOLIC CHARACTERS CURSOR …).
+                case Part.SpecialNames when token.Type == CobolLexer.CURSOR && !CanBeAName(token) || token.Type == CobolLexer.STATUS && previous == CobolLexer.CRT:
                     i += next == CobolLexer.IS ? 2 : 1;
                     break;
                 case Part.SpecialNames or Part.Repository when token.Type != CobolLexer.DOT:
@@ -231,7 +243,14 @@ internal sealed class ProgramWords
                     if (NamesTheEntry(tokens, i + 1, part)) DeclareInRecord(tokens[++i]);
                     break;
                 // OCCURS DYNAMIC CAPACITY IN data-name: the item that holds the capacity (§2023:13.18.38.4 GR15).
-                case Part.Data or Part.Reports when token.Type == CobolLexer.CAPACITY && (previous == CobolLexer.DYNAMIC || next == CobolLexer.IN):
+                // Everywhere else CAPACITY is a name of the program (DEPENDING ON CAPACITY IN G).
+                case Part.Data or Part.Reports when token.Type == CobolLexer.DYNAMIC && previous == CobolLexer.OCCURS:
+                    dynamicTable = true;
+                    break;
+                case Part.Data or Part.Reports when dynamicTable && token.Type is CobolLexer.DOT or CobolLexer.ASCENDING or CobolLexer.DESCENDING or CobolLexer.KEY:
+                    dynamicTable = false;
+                    break;
+                case Part.Data or Part.Reports when dynamicTable && token.Type == CobolLexer.CAPACITY:
                     if (next == CobolLexer.IN) i++;
                     if (i + 1 < tokens.Count && CanBeAName(tokens[i + 1])) DeclareInRecord(tokens[++i]);
                     break;
@@ -249,6 +268,7 @@ internal sealed class ProgramWords
                     recordIsGlobal = true;
                     break;
                 case Part.Data or Part.Reports when token.Type == CobolLexer.INDEXED:
+                    dynamicTable = false;
                     // Every word that can be a name is an index-name, one a vendor has for a usage too: the clause after the list begins with a word that cannot.
                     if (next == CobolLexer.BY) i++;
                     for (bool first = true; i + 1 < tokens.Count && (tokens[i + 1].Type == CobolLexer.COMMA || CanBeAName(tokens[i + 1])); first = false)

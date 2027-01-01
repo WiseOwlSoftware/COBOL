@@ -182,6 +182,122 @@ public sealed class ProgramWordsDefiningPlaceDriftTests
         Assert.Equal([], NoVendorWordStandsThere.Keys.Where(place => !places.Contains(place) || written.Contains(place)));
     }
 
+    /// <summary>Where a name stands after another word of the program, the edition the place came with, and the program: % is the other word and W-X the name, or a word that is none there.</summary>
+    private static readonly (string Place, int Edition, string Program)[] AfterAnotherWord =
+    [
+        ("a symbolic character after another", 85, Names("SYMBOLIC CHARACTERS % W-X ARE 66 67")),
+        ("the condition-name of a switch with a mnemonic-name", 85, Names("SWITCH-1 IS % ON STATUS IS W-X")),
+        ("a mnemonic-name after another", 85, Names("SWITCH-1 IS % SWITCH-2 IS W-X")),
+        ("an item after another", 85, Storage("01 %.\n   05 W-X PIC X.")),
+        ("an item that redefines another", 85, Storage("01 % PIC X.\n01 W-X REDEFINES % PIC X.")),
+        ("an index after another", 85, Storage("01 G.\n   05 E PIC X OCCURS 3 INDEXED BY % W-X.")),
+        ("an index of a table that depends on an item", 85, Storage("01 G.\n   05 E PIC X OCCURS 1 TO 3 DEPENDING ON % INDEXED BY W-X.")),
+        ("an item that qualifies another", 85, Storage("01 G.\n   05 E PIC X OCCURS 1 TO 3 DEPENDING ON % IN W-X.")),
+        ("an item that qualifies a key", 85, Storage("01 G.\n   05 E OCCURS 3 ASCENDING KEY IS % IN W-X.\n      10 K PIC X.")),
+        ("an item that qualifies a key of a dynamic table", 2014, Storage("01 G.\n   05 E OCCURS DYNAMIC CAPACITY IN C1 ASCENDING KEY IS % IN W-X.\n      10 K PIC X.")),
+        ("the capacity of a table after its size", 2014, Storage("01 %.\n   05 E PIC X OCCURS DYNAMIC FROM 3 TO 9 CAPACITY IN W-X.")),
+        ("a counter after another", 2002, Storage("01 G.\n   05 E PIC 9 OCCURS 3 VARYING % W-X.")),
+        ("a report group after another", 85, Report("01 % TYPE DETAIL LINE 1.\n   05 W-X COLUMN 1 PIC X SOURCE %.")),
+        ("an item that qualifies the operand of a sum", 85, Report("01 TYPE CONTROL FOOTING FINAL LINE 1.\n   05 COLUMN 1 PIC 99 SUM % IN W-X.")),
+        ("a record after its file", 85, Program("INPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT % ASSIGN TO \"F\".", "FILE SECTION.\nFD %.\n01 W-X PIC X.")),
+        ("a paragraph after another", 85, Program(procedure: Statement + "%.\n    CONTINUE.\nW-X.\n    CONTINUE.\n")),
+        ("a paragraph after a section", 85, Program(procedure: "PROCEDURE DIVISION.\n% SECTION.\nW-X.\n    STOP RUN.\n")),
+    ];
+
+    public static TheoryData<string, int> PlacesAfterAnotherWord
+    {
+        get
+        {
+            TheoryData<string, int> rows = [];
+            foreach (var (place, from, _) in AfterAnotherWord)
+                foreach (int edition in (int[])[85, 2002, 2014, 2023])
+                    if (edition == 85 ? from == 85 : edition >= from) rows.Add(place, edition);
+            return rows;
+        }
+    }
+
+    /// <summary>A word that begins a clause at one edition is a name a program may give at another (CURSOR, CRT, CAPACITY, METHOD-ID). <c>ProgramWords</c> reads the clauses by such words, so each
+    /// word with a token of its own that the edition lets a program define stands before the name here, and the parse says whether the name is one.</summary>
+    [Theory]
+    [MemberData(nameof(PlacesAfterAnotherWord))]
+    public void ANameAfterAWordOfAClauseOfAnotherEdition_IsTheProgramsOwn(string place, int year)
+    {
+        var edition = EditionInfo.Of(year);
+        string program = AfterAnotherWord.Single(candidate => candidate.Place == place).Program;
+        List<string> wrong = [];
+        int compared = 0;
+        foreach (string word in WordsWithATokenAt(edition))
+        {
+            string text = program.Replace("%", word, StringComparison.Ordinal).Replace("@", "", StringComparison.Ordinal);
+            if (Parse(text, edition) is not { } tree) continue;      // the word begins a clause there at every edition
+            compared++;
+            bool defined = PlacesOf(tree, "W-X").Count > 0, own = new ProgramWords(TokensOf(text, edition), edition).Declares(text.LastIndexOf("W-X", StringComparison.Ordinal), "W-X");
+            if (own != defined) wrong.Add($"{word}: {(own ? "the program's own, and the parse defines no such name" : "no name of the program, and the parse defines it")}");
+        }
+        Assert.True(compared > 10, $"{compared} words compared");
+        Assert.True(wrong.Count == 0, $"{place}, {year}: {string.Join("; ", wrong)}");
+    }
+
+    /// <summary>The words with a token of their own that <paramref name="edition"/> lets a program define.</summary>
+    private static IEnumerable<string> WordsWithATokenAt(EditionInfo edition) => Enumerable.Range(1, CobolParserCore._ATN.maxTokenType)
+        .Where(type => ParserGrammarFacts.IsKeywordNameToken(type) || CobolLexerWordSet.IsReservationGated(type))
+        .Select(type => CobolLexer.DefaultVocabulary.GetLiteralName(type)?.Trim('\'')).OfType<string>().Where(word => ReservedWordSet.Default.AdmitsAsUserWord(word, edition));
+
+    /// <summary>A token that counts how often its type is read.</summary>
+    private sealed class CountedToken(IToken token, int[] reads) : CommonToken(token)
+    {
+        public override int Type
+        {
+            get { reads[0]++; return base.Type; }
+            set => base.Type = value;
+        }
+    }
+
+    /// <summary>How often the types of the tokens of <paramref name="text"/> are read for the program's words, and how many index-names read like a clause and are not referred to.</summary>
+    private static (int Reads, int Unused) ReadsOf(string text)
+    {
+        var edition = EditionInfo.Of(2023);
+        int[] reads = [0];
+        var tokens = new CommonTokenStream(new ListTokenSource([.. TokensOf(text, edition).GetTokens().Select(token => new CountedToken(token, reads))]));
+        tokens.Fill();
+        reads[0] = 0;
+        return (new ProgramWords(tokens, edition) is var words ? reads[0] : 0, words.UnusedIndexNamesLikeClauses.Count);
+    }
+
+    [Fact]
+    public void TheReadingOfTheProgramsWords_GrowsWithTheText_NotWithItsSquare()
+    {
+        const string Table = "01 G.\n   05 E PIC X OCCURS 3 INDEXED BY IX COMP-X.\n";
+        static string Many(int count, Func<int, string> part) => string.Concat(Enumerable.Range(0, count).Select(part));
+        static string Opened(int i) => $"IDENTIFICATION DIVISION.\nPROGRAM-ID. P{i}.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n{Table}PROCEDURE DIVISION.\nM-P.\n    DISPLAY E (1).\n";
+        (string Shape, Func<int, string> Text)[] shapes =
+        [
+            ("programs one after another", count => Many(count, i => Opened(i) + $"END PROGRAM P{i}.\n")),
+            ("programs in one another", count => Many(count, Opened) + Many(count, i => $"END PROGRAM P{count - 1 - i}.\n")),
+            ("tables of one program", count => Storage(Many(count, _ => Table))),
+        ];
+        foreach (var (shape, text) in shapes)
+        {
+            var (ten, tenUnused) = ReadsOf(text(10));
+            var (eighty, eightyUnused) = ReadsOf(text(80));
+            Assert.Equal((10, 80), (tenUnused, eightyUnused));
+            Assert.True(ten > 0 && eighty < 9 * ten, $"{shape}: 10 read {ten} token types and 80 read {eighty}");
+        }
+    }
+
+    [Theory]
+    [InlineData("DISPLAY E (COMP-X).", "", 0)]
+    [InlineData("SET COMP-X TO 1.", "", 0)]
+    [InlineData("DISPLAY E (1).", "", 1)]
+    [InlineData("DISPLAY E (1).", "SET COMP-X TO 1.", 0)]      // a contained program writes the word
+    public void AnIndexNameLikeAClause_IsReferredToByItsElementAndTheElementsInIt(string statement, string contained, int unused)
+    {
+        string text = Storage("01 G GLOBAL.\n   05 E PIC X OCCURS 3 INDEXED BY IX COMP-X.").Replace("DISPLAY \"A\" @.", statement, StringComparison.Ordinal)
+            + (contained.Length > 0 ? $"IDENTIFICATION DIVISION.\nPROGRAM-ID. IN1.\nPROCEDURE DIVISION.\nM-P.\n    {contained}\nEND PROGRAM IN1.\n" : "") + "END PROGRAM PWDP.\n"
+            + "IDENTIFICATION DIVISION.\nPROGRAM-ID. NEXT1.\nPROCEDURE DIVISION.\nM-P.\n    SET COMP-X TO 1.\nEND PROGRAM NEXT1.\n";      // another program's word is no reference
+        Assert.Equal(unused, ReadsOf(text).Unused);
+    }
+
     public static TheoryData<string> Places => [.. Programs.Select(program => program.Place)];
 
     [Theory]
