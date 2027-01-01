@@ -41,10 +41,11 @@ internal sealed record LifePlan(string Name, Transaction[] Transactions, bool Ma
 /// <param name="Files">The organization of each file.</param>
 /// <param name="Units">The run units, the one that goes first before the others.</param>
 /// <param name="AreThere">The files are there before the first run unit begins, with one record each.</param>
-/// <param name="LinkedFor">The run unit that reaches each file by a symbolic link in another directory; null: nobody does.</param>
+/// <param name="LinkedFor">The names of the run units that reach each file by a symbolic link in another directory, and <see cref="LifeRun.Afterwards"/> when those who come afterwards do. The log is beside the link
+/// (DESIGN-runtime-library.md 2.2.2.13), so a scene whose run units come by different names shows that limit.</param>
 /// <param name="IsVarying">A sequential file has records of varying length, and one of them is longer than a block of the host's cache has room for.</param>
-/// <param name="IsOfAnotherForm">The relative and indexed files that are there have longer records, so an OPEN OUTPUT puts another file in their place.</param>
-internal sealed record LifeScene(FileOrg[] Files, LifePlan[] Units, bool AreThere = true, string? LinkedFor = null, bool IsVarying = false, bool IsOfAnotherForm = false);
+/// <param name="IsOfAnotherForm">What is there as a relative or indexed file is a text, so an OPEN OUTPUT puts another file in its place.</param>
+internal sealed record LifeScene(FileOrg[] Files, LifePlan[] Units, bool AreThere = true, string LinkedFor = "", bool IsVarying = false, bool IsOfAnotherForm = false);
 
 /// <summary>
 /// One run of such a scene, and the judgement of it. §2023:14.9.7.4 GR3, §2023:14.9.36.4 GR3, §2023:9.1.18.5: a transaction whose COMMIT was answered is in all its files; one that was rolled back, or
@@ -73,7 +74,10 @@ internal sealed class LifeRun
         internal int Ended { get; set; } = int.MaxValue;
     }
 
-    private const int Width = 8, OtherWidth = 12, Widest = 2000;
+    /// <summary>The name of the programs that look at the files when all is over.</summary>
+    internal const string Afterwards = "Z";
+
+    private const int Width = 8, Widest = 2000;
 
     private readonly LifeScene _scene;
     private readonly Schedule _schedule;
@@ -83,6 +87,7 @@ internal sealed class LifeRun
     private readonly string[] _paths;
     private readonly List<Work> _works = [];
     private readonly List<string> _wrong = [];
+    private bool _isARollbackRefused;
 
     private LifeRun(LifeScene scene, Schedule schedule)
     {
@@ -132,9 +137,10 @@ internal sealed class LifeRun
     {
         ScenePages.MakeInOrder(_paths, areEndsInOrder: true);
         var medium = new FaultHostMedium { On = _machine };
-        var registry = Registry(medium, isCovered: false, byLink: false, _scene.IsOfAnotherForm ? OtherWidth : Width);
+        var registry = Registry(medium, isCovered: false, byLink: false);
         for (int file = 0; file < _scene.Files.Length; file++)
-            if ((Open(registry, file, FileOpenMode.Output, actor: null), Write(registry, file, TextOf(file, 1))) is not ("00", "00") and var bad) throw new InvalidOperationException($"the seed: {bad}");
+            if (IsAText(file)) File.WriteAllText(_paths[file], TextOf(file, 1));
+            else if ((Open(registry, file, FileOpenMode.Output, actor: null), Write(registry, file, TextOf(file, 1))) is not ("00", "00") and var bad) throw new InvalidOperationException($"the seed: {bad}");
         registry.CloseAll();
         _pages.Sync();
         for (int file = 0; file < _scene.Files.Length; file++)
@@ -142,7 +148,9 @@ internal sealed class LifeRun
         medium.SyncDirectory(_directory);
     }
 
-    private FileRegistry Registry(FaultHostMedium medium, bool isCovered, bool byLink, int width = Width)
+    private bool IsAText(int file) => _scene.IsOfAnotherForm && _scene.Files[file] is not FileOrg.Sequential;
+
+    private FileRegistry Registry(FaultHostMedium medium, bool isCovered, bool byLink)
     {
         var registry = new FileRegistry { Medium = medium };
         for (int file = 0; file < _scene.Files.Length; file++)
@@ -153,7 +161,7 @@ internal sealed class LifeRun
                 registry.Registration.Register(Name(file), path, Widest, lineSequential: false, optional: true, varyMin: 1, varyMax: Widest, edition: 2023);
                 registry.Sharing.RegisterSharing(Name(file), FileSharing.AllOther, FileLockMode.Manual, multiple: false);
             }
-            else Register(registry, Name(file), path, _scene.Files[file], optional: true, recordWidth: _scene.Files[file] is FileOrg.Sequential ? Width : width);
+            else Register(registry, Name(file), path, _scene.Files[file], optional: true, recordWidth: Width);
             if (isCovered) registry.Transactions.RegisterCommitControl(Name(file));
         }
         return registry;
@@ -189,7 +197,7 @@ internal sealed class LifeRun
     {
         var works = _works.Where(w => w.Name[0] == plan.Name[0]).ToList();
         FileRegistry registry = null!;
-        all.Add(plan.Name, plan.MayDie, stopsAtReads: false, actor => registry = Registry(actor.Medium, plan.IsCovered, byLink: plan.Name == _scene.LinkedFor), actor =>
+        all.Add(plan.Name, plan.MayDie, stopsAtReads: false, actor => registry = Registry(actor.Medium, plan.IsCovered, byLink: _scene.LinkedFor.Contains(plan.Name, StringComparison.Ordinal)), actor =>
         {
             foreach (var (work, at) in works.Select(static (w, i) => (w, i)))
                 if (!Do(all, actor, registry, work, !plan.IsCovered || plan.Transactions[at].IsCommitted)) break;
@@ -210,7 +218,7 @@ internal sealed class LifeRun
             // What another one has open is not replaced or deleted, and a record that he has rolled back is not there.
             bool mayBe = actor.HasBeenRefused || all.HasRefused || (all.HasOthersThan(actor) && refused.Status is "61" or "62") || (refused.Status is "10" && !work.IsCovered);
             if (!mayBe) _wrong.Add($"{work.Name}: {refused.Message}");
-            if (work.IsCovered) _ = registry.Transactions.Rollback();
+            if (work.IsCovered) _isARollbackRefused |= registry.Transactions.Rollback() is not null;
             (work.State, work.Ended) = (work.IsCovered ? State.Undone : State.Unknown, all.Now);
             return false;
         }
@@ -219,6 +227,7 @@ internal sealed class LifeRun
         {
             string? owed = registry.Transactions.Rollback();
             if (owed is not null && !actor.HasBeenRefused) _wrong.Add($"ROLLBACK {work.Name} was refused for {owed} ({registry.Status(owed)})");
+            _isARollbackRefused |= owed is not null;
             work.State = State.Undone;
         }
         else
@@ -229,7 +238,9 @@ internal sealed class LifeRun
             if (refused is not null)
             {
                 if (!actor.HasBeenRefused) _wrong.Add($"COMMIT {work.Name} was refused for {refused} ({registry.Status(refused)})");
-                if (registry.Transactions.Rollback() is null && !isDecided) work.State = State.Undone;
+                bool isRolledBack = registry.Transactions.Rollback() is null;
+                _isARollbackRefused |= !isRolledBack;
+                if (isRolledBack && !isDecided) work.State = State.Undone;
                 work.Ended = all.Now;
                 return false;
             }
@@ -303,9 +314,11 @@ internal sealed class LifeRun
         [.. work.Deeds.Where(d => d.File == file).SelectMany(static d => d.Deed is Deed.Replace ? (Deed?[])[null, Deed.Add] : [d.Deed])];
 
     /// <summary>The file that a transaction created is there, empty, before the COMMIT, and the next program removes it by a note beside it (DESIGN-runtime-library.md 2.2.2.13): not when the run unit died at that
-    /// note, not when the power failed, because nobody waits for the note to be on the medium, and not when another run unit has the file open as the transaction ends.</summary>
+    /// note, not when the power failed, because nobody waits for the note to be on the medium, not when another run unit has the file open as the transaction ends, and not when the host refuses
+    /// the ROLLBACK or the removal.</summary>
     private bool MayStayEmpty(int file, Work[] done, Interleaving all) =>
-        (all.HasLostPower || _works.Exists(w => w.Name[0] != _works[0].Name[0] && w.Began < _works[0].Ended && w.Deeds.Any(d => d.File == file)) || all.Trace.Exists(static s => s.Contains("made#", StringComparison.Ordinal) && s.EndsWith("DEAD BEFORE IT", StringComparison.Ordinal)))
+        (all.HasLostPower || _isARollbackRefused || _works.Exists(w => w.Name[0] != _works[0].Name[0] && w.Began < _works[0].Ended && w.Deeds.Any(d => d.File == file)) || all.Trace.Exists(static s => (s.Contains("made#", StringComparison.Ordinal) && (s.EndsWith("DEAD BEFORE IT", StringComparison.Ordinal) || s.EndsWith("REFUSED", StringComparison.Ordinal)))
+            || (s.Contains(": delete f", StringComparison.Ordinal) && s.EndsWith("REFUSED", StringComparison.Ordinal))))
         && _works.Exists(w => w.State is not State.NotBegun && !done.Contains(w) && w.Deeds.Any(d => d.File == file && d.Deed is Deed.Add or Deed.Replace));
 
     /// <summary>Whether <paramref name="content"/> can become <paramref name="found"/> by the steps, those of each transaction in their order and after those of every one that had ended when it began. The one
@@ -350,15 +363,16 @@ internal sealed class LifeRun
     private List<string>?[]? Found(int first)
     {
         var found = new List<string>?[_scene.Files.Length];
+        bool byLink = _scene.LinkedFor.Contains(Afterwards, StringComparison.Ordinal);
         for (int i = 0; i < found.Length; i++)
         {
             int file = (first + i) % found.Length;
-            var registry = Registry(new FaultHostMedium { On = _machine }, isCovered: false, byLink: false);
+            var registry = Registry(new FaultHostMedium { On = _machine }, isCovered: false, byLink);
             string status = Open(registry, file, FileOpenMode.Input, actor: null);
-            if (status == "39" && _scene.IsOfAnotherForm)
+            if (IsAText(file) && status is not ("00" or "05") && File.ReadAllText(_paths[file]) == TextOf(file, 1))
             {
-                registry = Registry(new FaultHostMedium { On = _machine }, isCovered: false, byLink: false, OtherWidth);
-                status = Open(registry, file, FileOpenMode.Input, actor: null);
+                found[file] = [TextOf(file, 1)];
+                continue;
             }
             if (status == "05") continue;
             var records = found[file] = [];

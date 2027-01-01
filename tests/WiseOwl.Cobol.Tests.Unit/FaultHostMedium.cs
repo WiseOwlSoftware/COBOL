@@ -317,21 +317,33 @@ internal sealed class FaultHostMedium : IHostMedium
     /// <summary>The smallest unit that a medium writes whole or not at all.</summary>
     private const int Block = 512;
 
+    /// <summary>What the medium has of <paramref name="kept"/> and the writes <paramref name="since"/>. The host writes a block as it stands in its cache, so a write that has arrived brings with it what
+    /// was written to that block before.</summary>
     private static byte[] WithSomeOf(byte[] kept, List<(long At, byte[]? Bytes)> since, Func<bool> survives)
     {
+        var inCache = new Dictionary<long, List<(long At, byte[] Bytes)>>();
         foreach (var (at, bytes) in since)
         {
             if (bytes is null)
             {
-                if (survives()) Array.Resize(ref kept, (int)at);
+                if (!survives()) continue;
+                Array.Resize(ref kept, (int)at);
+                foreach (long block in inCache.Keys.Where(b => b >= at / Block).ToArray()) inCache.Remove(block);
                 continue;
             }
             for (int from = 0, to; from < bytes.Length; from = to)
             {
-                to = (int)Math.Min(bytes.Length, ((at + from) / Block + 1) * Block - at);
+                long block = (at + from) / Block;
+                to = (int)Math.Min(bytes.Length, (block + 1) * Block - at);
+                if (!inCache.TryGetValue(block, out var waiting)) inCache[block] = waiting = [];
+                waiting.Add((at + from, bytes[from..to]));
                 if (!survives()) continue;
-                if (kept.Length < at + to) Array.Resize(ref kept, (int)at + to);
-                bytes.AsSpan(from, to - from).CopyTo(kept.AsSpan((int)at + from));
+                foreach (var (place, written) in waiting)
+                {
+                    if (kept.Length < place + written.Length) Array.Resize(ref kept, (int)place + written.Length);
+                    written.CopyTo(kept.AsSpan((int)place));
+                }
+                waiting.Clear();
             }
         }
         return kept;
@@ -475,7 +487,9 @@ internal sealed class FaultHostMedium : IHostMedium
         if (_dead) throw new Death();
         OnListing?.Invoke();
         if (RefusesListing) throw new UnauthorizedAccessException($"the test medium refuses the listing of {directory}");
-        return HostMedium.Production.ListNames(directory, prefix);
+        var names = HostMedium.Production.ListNames(directory, prefix);
+        // Some names are random, and a run that is to repeat itself meets them in the order in which they were made.
+        return On is null || names.Count < 2 ? names : [.. names.OrderBy(n => File.GetCreationTimeUtc(Path.Combine(directory, n))).ThenBy(static n => n, StringComparer.Ordinal)];
     }
 
     public RegionLockResult PublishHolder(string directory, string name, out SidecarLockFiles.LockFileHolder? holder)
