@@ -110,8 +110,17 @@ internal abstract class FileConnector
         return null;
     }
 
-    /// <summary>Whether the name leads to another file than <see cref="HostPath"/> now, because what a dead run unit left to do was done: the removal of a link.</summary>
-    private bool LeadsElsewhere => Link is not null && HostLinks.Follow(NamedPath, out _) != HostPath;
+    /// <summary>Whether the name leads to another file than <see cref="HostPath"/> now, because what a dead run unit left to do was done, the removal of a link, or because another program changed a
+    /// link meanwhile. One that leads in a circle now does too: the OPEN begins again, and <see cref="Follow"/> says so.</summary>
+    private bool LeadsElsewhere
+    {
+        get
+        {
+            if (Link is null) return false;
+            try { return HostLinks.Follow(NamedPath, out _) != HostPath; }
+            catch (IOException) { return true; }
+        }
+    }
 
     /// <summary>The one rule for whether an ASSIGN specification can be associated (§2023:12.4.5.3 GR3 / GR4; Annex A.1
     /// items 10 and 73, docs/conformance DOC-A.1-73), a pure function of the specification, so the OPEN
