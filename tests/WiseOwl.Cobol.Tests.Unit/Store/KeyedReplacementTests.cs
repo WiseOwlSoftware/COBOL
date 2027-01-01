@@ -537,4 +537,41 @@ public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
         other.CloseAll();
         own.CloseAll();
     });
+
+    /// <summary>§2023:9.1.18.5, §2023:14.9.36.4 GR3: a run unit dies in the OPEN OUTPUT that creates a file, when the file has room and no page yet. Nobody committed the file, so the next program finds none.</summary>
+    [Theory]
+    [MemberData(nameof(Orgs))]
+    public void A_file_whose_creation_died_before_its_first_page_is_removed(FileOrg org)
+    {
+        string directory = ScratchDirectory.Create("created-"), host = Path.Combine(directory, "F.dat");
+        try
+        {
+            var medium = new FaultHostMedium();
+            var own = new FileRegistry { Medium = medium };
+            Declare(own, host, org, commit: true);
+            PageMediumObserver.Value = inner =>
+            {
+                var dying = new DyingPageMedium(inner);
+                return new RefusingPageMedium(dying, write: _ =>
+                {
+                    medium.Kill();
+                    dying.DieAfter = 0;   // this page and all that come after it
+                    return null;
+                });
+            };
+            try { own.OpenStatic("F", FileOpenMode.Output); }
+            catch (FaultHostMedium.Death) { }
+            finally { PageMediumObserver.Value = null; }
+            try { own.CloseAll(); }   // the handles of the dead process
+            catch (FaultHostMedium.Death) { }
+            var left = new FileInfo(host);
+            Assert.True(left.Exists && left.Length > 0, "the run unit did not die between the room and the first page");
+
+            var next = new FileRegistry();
+            Declare(next, host, org, commit: false);
+            Assert.Equal("35", StatusOfOpen(next, "F", FileOpenMode.Input));
+            Assert.Empty(Directory.EnumerateFiles(directory));
+        }
+        finally { ScratchDirectory.Remove(directory); }
+    }
 }
