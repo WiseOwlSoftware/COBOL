@@ -246,4 +246,32 @@ public sealed class CommitAnswersTests
 
         string Read(out string record) => registry.ReadShared(Name(1), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out record);
     });
+
+    /// <summary>A tool makes two files of a transaction into one, between the WRITEs and the COMMIT. The COMMIT would wait for the end of the file that it holds itself: it is refused at once, and
+    /// neither file has anything of it.</summary>
+    [Fact]
+    public void A_commit_over_two_files_that_have_become_one_does_not_wait_for_itself() => InADirectory(directory =>
+    {
+        string[] files = Files(directory, 2);
+        var registry = RunUnit(files);
+        for (int n = 0; n < 2; n++)
+        {
+            registry.OpenStatic(Name(n), FileOpenMode.Extend);
+            Write(registry, n);
+        }
+        string aside = Path.Combine(directory, "aside");
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Throws<IOException>(() => File.Move(files[1], aside));   // there nobody takes the name of a file that is open
+            registry.CloseAll();
+            return;
+        }
+        File.Move(files[1], aside);
+        HardLink.Create(files[1], files[0]);
+        HostRegionLocks.LongestHold.Value = TimeSpan.FromMilliseconds(500);
+        try { Assert.Equal("30", registry.Status(registry.Transactions.Commit()!)); }
+        finally { HostRegionLocks.LongestHold.Value = null; }
+        registry.CloseAll();
+        Assert.Equal(["", ""], new[] { files[0], aside }.Select(Text));
+    });
 }
