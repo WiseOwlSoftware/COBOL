@@ -297,7 +297,9 @@ internal sealed class IndexedConnector : KeyedConnector
     /// the file they restore (<see cref="IndexedStore.Restoring"/>), because a CLOSE under commit control hands this factory to the
     /// state it keeps (<c>KeptFile.Restoring</c>), and a ROLLBACK of that state runs after the connector has been displaced or
     /// associated with another file.</remarks>
-    private protected override RestoreRecord Restoring => IndexedStore.Restoring(AlternateEntries);
+    private protected override RestoreRecord Restoring => _restoring ??= IndexedStore.Restoring(AlternateEntries);
+
+    private RestoreRecord? _restoring;
 
     /// <inheritdoc/>
     private protected override StoreOrders Orders => new(_orders.Prime, _orders.Trees, new HoldingsKeyOrder(_orders.Prime, _orders.Alternates)) { For = DeclaredAttributes, AreKeysValidated = KeyCheck };
@@ -333,8 +335,17 @@ internal sealed class IndexedConnector : KeyedConnector
         : FileCharacterSet.Medium.GetBytes(FileCharacterSet.ToChannel(native, CodeSet));
 
     /// <summary>The §2023:9.1.16 lock identity of a record: its prime key in the native character set (null: none).</summary>
-    private string Identity(byte[]? prime) =>
-        prime is null ? "" : FileCharacterSet.FromChannel(FileCharacterSet.Medium.GetString(prime), CodeSet);
+    private string Identity(byte[]? prime)
+    {
+        if (prime is null) return "";
+        if (!ReferenceEquals(prime, _identified))
+            (_identified, _identity) = (prime, FileCharacterSet.FromChannel(FileCharacterSet.Medium.GetString(prime), CodeSet));
+        return _identity;
+    }
+
+    /// <summary>The prime key <see cref="Identity"/> answered last, and its answer: one statement asks several times for the record it reads.</summary>
+    private byte[]? _identified;
+    private string _identity = "";
 
     /// <summary>The order of key <paramref name="keyIndex"/>'s values (not its tree's entries: an alternate tree's
     /// composite order adds the ordinal).</summary>
@@ -424,23 +435,23 @@ internal sealed class IndexedConnector : KeyedConnector
         return record.Ordinals is { } o && (uint)slot < (uint)o.Length ? (ulong)o[slot] : 0;
     }
 
-    /// <summary>The record the cursor's entry names, or the next one in <paramref name="forward"/>'s direction that
-    /// <paramref name="satisfies"/> accepts. A prime tree entry is the record. An alternate tree entry names it by its
+    /// <summary>The record the cursor's entry names, or the next one in <paramref name="forward"/>'s direction, as long as its key begins with
+    /// <paramref name="equalTo"/> (null: whatever it is). A prime tree entry is the record. An alternate tree entry names it by its
     /// prime key, and is the record's only when the record still carries the entry's ordinal under that key, always, but
     /// under the <c>WISEOWL_COBOL_KEYCHECK</c> opt-out, where a connector whose description omits a key the file records does
     /// not maintain that key's tree (IndexedStore): such an entry is not an access path to any record and is passed
     /// over. Null when the walk runs out.</summary>
-    private StoreStatus Resolve(BTreeCursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found) =>
-        Resolve(Records, cursor, keyIndex, forward, satisfies, out found);
+    private StoreStatus Resolve(BTreeCursor cursor, int keyIndex, bool forward, byte[]? equalTo, out Found? found) =>
+        Resolve(Records, cursor, keyIndex, forward, equalTo, out found);
 
-    private StoreStatus Resolve(IndexedRecords records, BTreeCursor cursor, int keyIndex, bool forward, Func<byte[], bool>? satisfies, out Found? found)
+    private StoreStatus Resolve(IndexedRecords records, BTreeCursor cursor, int keyIndex, bool forward, byte[]? equalTo, out Found? found)
     {
         found = null;
         while (cursor.HasCurrent)
         {
             byte[] entry = cursor.Key;
             byte[] keyPart = keyIndex < 0 ? entry : IndexedStore.Split(entry).KeyPart;
-            if (satisfies is not null && !satisfies(keyPart)) return StoreStatus.Ok;
+            if (equalTo is not null && OrderOf(keyIndex).ComparePrefix(keyPart, equalTo) != 0) return StoreStatus.Ok;
             var status = cursor.ReadValue(out var value);
             if (status != StoreStatus.Ok) return status;
             byte[] prime = keyIndex < 0 ? entry : value;
@@ -477,16 +488,14 @@ internal sealed class IndexedConnector : KeyedConnector
 
     /// <summary>ISO §2023:14.9.30.4 GR21's "When the file is an indexed file" selection, rules d)/e)/f) over the key of
     /// reference's tree, one seek from the position held as values: the record to be made available (null is rule d) 3/e)
-    /// 3/f) 3's at-end condition), and, with <paramref name="lookAhead"/>, whether the next record in the walk's direction
-    /// duplicates its key (GR27's '02').
+    /// 3/f) 3's at-end condition).
     /// <para>Selection only: it commits nothing. Keeping it apart from the read is what lets
     /// <see cref="PeekSequentialRecordId"/> answer GR9's "the record identified for access" BEFORE the file
     /// position indicator and the duplicate-set ordinal move, without a second copy of these rules.</para>
     /// </summary>
-    private StoreStatus SelectSequentialRecord(bool previous, bool lookAhead, out Found? found, out bool duplicateFollows)
+    private StoreStatus SelectSequentialRecord(bool previous, out Selection? selected)
     {
-        found = null;
-        duplicateFollows = false;
+        selected = null;
         // Which rule governs this walk is decided by the previous operation, not by a stored position.
         // §2023:14.9.30.4 GR21 rule d) applies when the previous operation was an OPEN or a START:
         // the FPI then holds a KEY VALUE and nothing else (§2023:14.9.41.4 GR17e.1), so the comparison is on the
@@ -533,22 +542,42 @@ internal sealed class IndexedConnector : KeyedConnector
             status = Records.Seek(_refKey, composite ? CompositeKeyOrder.Compose(_fpiKey, _readOrdinal) : _fpiKey,
                 previous ? SeekRelation.LessThan : SeekRelation.GreaterThan, prefix: false, out cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
-        status = Resolve(cursor, _refKey, forward, null, out found);
+        status = Resolve(cursor, _refKey, forward, null, out var found);
         // §2023:14.9.30.4 GR21e (§1985:IX.4.5.4 GR4d): a key without duplicates is compared by its value alone. The entry beyond the one the READ
         // stood on can have the same value: another record was given it since, and it is not beyond the value the indicator holds.
         if (_positioner == 'R' && composite && !_alts[_refKey].Dups)
             while (status == StoreStatus.Ok && found is { } same && OrderOf(_refKey).Compare(same.KeyPart, _fpiKey) == 0)
                 if ((status = forward ? cursor.Next() : cursor.Previous()) == StoreStatus.Ok) status = Resolve(cursor, _refKey, forward, null, out found);
-        if (status != StoreStatus.Ok || found is not { } f
-            || !lookAhead || !composite)
-            return status;
-        // §2023:14.9.30.4 GR27a: '02': the key of reference is an alternate key and the next record in the walk duplicates
-        // the key just read; the ordinal order makes "next" the next entry of the same key part.
-        if ((status = forward ? cursor.Next() : cursor.Previous()) != StoreStatus.Ok) return status;
-        var keyOrder = OrderOf(_refKey);
-        status = Resolve(cursor, _refKey, forward, part => keyOrder.Compare(part, f.KeyPart) == 0, out var adjacent);
-        duplicateFollows = adjacent is not null;
+        if (status == StoreStatus.Ok && found is { } f) selected = new(f, cursor);
         return status;
+    }
+
+    /// <summary>§2023:14.9.30.4 GR27a's '02': whether the key of reference is an alternate key and the next record in the walk duplicates the key of
+    /// <paramref name="selected"/>; the ordinal order makes "next" the next entry of the same key part.</summary>
+    private StoreStatus DuplicateFollows(bool previous, Selection selected, out bool follows)
+    {
+        follows = false;
+        if (_refKey < 0) return StoreStatus.Ok;
+        var cursor = selected.Cursor!;
+        var status = previous ? cursor.Previous() : cursor.Next();
+        if (status != StoreStatus.Ok) return status;
+        status = Resolve(cursor, _refKey, !previous, selected.Record.KeyPart, out var adjacent);
+        follows = adjacent is not null;
+        return status;
+    }
+
+    /// <summary>The record a READ makes available, and where the walk stands on it (null for a random READ of the prime key).</summary>
+    private readonly record struct Selection(Found Record, BTreeCursor? Cursor);
+
+    /// <summary>What the peek of the statement being executed selected. Its retrieval makes that record available without a second search: nobody changes the file between the two,
+    /// unless the statement waits (<see cref="ForgetFound"/>).</summary>
+    private Selection? _peeked;
+
+    /// <inheritdoc/>
+    internal override void ForgetFound()
+    {
+        base.ForgetFound();
+        _peeked = null;
     }
 
     /// <summary>The key value an OPEN's file position indicator holds on an indexed file, "the characters that have the
@@ -569,8 +598,8 @@ internal sealed class IndexedConnector : KeyedConnector
     /// (a failed START leaves none, §2023:14.9.41.4 GR7). A torn page names no record; the READ itself then answers '30'.</remarks>
     public override string PeekSequentialRecordId(bool previous) =>
         SequentialReadReachesRetrieval && FpiValid
-        && SelectSequentialRecord(previous, lookAhead: false, out var found, out _) == StoreStatus.Ok && found is { } f
-            ? Identity(f.Prime)
+        && SelectSequentialRecord(previous, out _peeked) == StoreStatus.Ok && _peeked is { } peeked
+            ? Identity(peeked.Record.Prime)
             : "";
 
     /// <inheritdoc/>
@@ -580,8 +609,8 @@ internal sealed class IndexedConnector : KeyedConnector
     public override string PeekRandomReadRecordId(int keyIndex, string recordImage, RecordExtents? recordExtents)
     {
         if (ReadOpenModeGuard() is not null || OptionalAbsent) return "";
-        return FindRandom(keyIndex, KeyBytes(AreaKey(recordImage, recordExtents, keyIndex)), out var found) == StoreStatus.Ok
-            && found is { } f ? Identity(f.Prime) : "";
+        return FindRandom(keyIndex, KeyBytes(AreaKey(recordImage, recordExtents, keyIndex)), out _peeked) == StoreStatus.Ok
+            && _peeked is { } peeked ? Identity(peeked.Record.Prime) : "";
     }
 
     /// <summary>ISO §2023:14.9.30.4 GR32's record identification for a random READ, the record whose key of reference equals
@@ -589,9 +618,9 @@ internal sealed class IndexedConnector : KeyedConnector
     /// released to the operating environment"</i>: the first entry of the key's tree whose key part equals the value,
     /// because the smallest ordinal sorts first. §2023:12.4.5.6.4 GR6's SUPPRESS WHEN records have no entry. Selection
     /// only: it establishes no key of reference and moves no position.</summary>
-    private StoreStatus FindRandom(int keyIndex, byte[]? value, out Found? found)
+    private StoreStatus FindRandom(int keyIndex, byte[]? value, out Selection? selected)
     {
-        found = null;
+        selected = null;
         if (value is null) return StoreStatus.Ok;
         if (keyIndex < 0)
         {
@@ -600,13 +629,14 @@ internal sealed class IndexedConnector : KeyedConnector
             if (Decoded(frame) is not { } record) return StoreStatus.PermanentError;
             // The record is named by the spelling its prime tree holds, never the one the READ asked for it by: this key is
             // the record's §2023:9.1.16 lock identity and its HOLDINGS identity (IndexedStore.Get).
-            found = new Found(stored!, record, stored!, OrdinalOf(record, PrimeKey));
+            selected = new(new Found(stored!, record, stored!, OrdinalOf(record, PrimeKey)), Cursor: null);
             return StoreStatus.Ok;
         }
         var seek = Records.Seek(keyIndex, value, SeekRelation.Equal, prefix: true, out var cursor);
         if (seek != StoreStatus.Ok || cursor is null) return seek;
-        var order = OrderOf(keyIndex);
-        return Resolve(cursor, keyIndex, forward: true, part => order.Compare(part, value) == 0, out found);
+        var resolved = Resolve(cursor, keyIndex, forward: true, value, out var found);
+        if (found is { } f) selected = new(f, cursor);
+        return resolved;
     }
 
     private string ReadSequential(out string image, bool previous)
@@ -614,9 +644,12 @@ internal sealed class IndexedConnector : KeyedConnector
         image = Area.BlankRecordArea();
         if (SequentialReadGuard() is { } pre) return Unsuccessful(pre);   // '47'/'46'/'10': FileConnector
         if (!FpiValid) return Unsuccessful(FileStatusCode.NoValidNextRecord);   // '46' §2023:9.1.13.7 6a (failed START)
-        if (SelectSequentialRecord(previous, lookAhead: true, out var selected, out bool duplicate) != StoreStatus.Ok)
+        var selected = _peeked;
+        if (selected is null && SelectSequentialRecord(previous, out selected) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);              // a torn page: '30' §2023:9.1.13.6 GR1
-        if (selected is not { } found) return Unsuccessful(FileStatusCode.AtEnd);   // §2023:14.9.30.4 GR24b
+        if (selected is not { Record: var found } selection) return Unsuccessful(FileStatusCode.AtEnd);   // §2023:14.9.30.4 GR24b
+        if (DuplicateFollows(previous, selection, out bool duplicate) != StoreStatus.Ok)
+            return Unsuccessful(FileStatusCode.PermanentError);              // decided before anything commits: '30', the position untouched
         _fpiKey = found.KeyPart;                                           // GR21 rule g: a KEY VALUE
         _readOrdinal = found.Ordinal;                                      // GR21 e)/f), where in its set of duplicates
         FpiValid = true; _positioner = 'R';
@@ -640,13 +673,14 @@ internal sealed class IndexedConnector : KeyedConnector
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3) b)
         byte[]? value = KeyBytes(AreaKey(keyedRecordImage, areaExtents, keyIndex));
         if (value is not null && ReadKeyUnordered(keyIndex, value) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
-        if (FindRandom(keyIndex, value, out var selected) != StoreStatus.Ok)   // §2023:14.9.30.4 GR32 + §2023:12.4.5.6.4 GR6: the one copy
+        var selected = _peeked;
+        if (selected is null && FindRandom(keyIndex, value, out selected) != StoreStatus.Ok)   // §2023:14.9.30.4 GR32 + §2023:12.4.5.6.4 GR6: the one copy
             return Unsuccessful(FileStatusCode.PermanentError);            // a torn page: '30' §2023:9.1.13.6 GR1
-        if (selected is not { } found) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' GR32
+        if (selected is not { Record: var found }) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' GR32
         // §1985:IX.1.3.4 GRL2.1, '02' for any READ whose key of reference equals the same key in the next record, so a random
         // READ of an alternate key's duplicate set answers it at COBOL-85; from 2002 only the sequential READ does
         // (§2023:14.9.30.4 GR27, DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly).
-        // The look-ahead is selection, decided before anything commits, as SelectSequentialRecord's is: a torn page under
+        // The look-ahead is selection, decided before anything commits, as DuplicateFollows is: a torn page under
         // it is the READ's '30' with the file position untouched, never a quiet '00'.
         bool duplicateFollows = false;
         if (keyIndex >= 0 && !DialectBehaviors.IsActive(DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly, Edition)
@@ -673,15 +707,14 @@ internal sealed class IndexedConnector : KeyedConnector
     /// <summary>Whether the record after <paramref name="found"/> in alternate key <paramref name="keyIndex"/>'s order (key
     /// part, then release ordinal, §2023:14.9.30.4 GR26) has an equal key part: a seek strictly past the entry, selection
     /// only. Serves the COBOL-85 random READ's '02' (§1985:IX.1.3.4 GRL2.1); the sequential READ reads the same fact
-    /// through <see cref="SelectSequentialRecord"/>'s look-ahead from its own cursor.</summary>
+    /// through <see cref="DuplicateFollows"/>, from its own cursor.</summary>
     private StoreStatus NextRecordDuplicatesKey(int keyIndex, Found found, out bool duplicateFollows)
     {
         duplicateFollows = false;
         var status = Records.Seek(keyIndex, CompositeKeyOrder.Compose(found.KeyPart, found.Ordinal),
             SeekRelation.GreaterThan, prefix: false, out var cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
-        var order = OrderOf(keyIndex);
-        status = Resolve(cursor, keyIndex, forward: true, part => order.Compare(part, found.KeyPart) == 0, out var adjacent);
+        status = Resolve(cursor, keyIndex, forward: true, found.KeyPart, out var adjacent);
         duplicateFollows = adjacent is not null;
         return status;
     }
@@ -704,10 +737,9 @@ internal sealed class IndexedConnector : KeyedConnector
         exists = false;
         var status = records.Seek(keyIndex, value, SeekRelation.Equal, prefix: true, out var cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
-        var order = OrderOf(keyIndex);
         while (true)
         {
-            if ((status = Resolve(records, cursor, keyIndex, forward: true, part => order.Compare(part, value) == 0, out var found))
+            if ((status = Resolve(records, cursor, keyIndex, forward: true, value, out var found))
                 != StoreStatus.Ok || found is not { } f)
                 return status;
             if (self is null || _orders.Prime.Compare(f.Prime, self) != 0) { exists = true; return StoreStatus.Ok; }
@@ -981,9 +1013,7 @@ internal sealed class IndexedConnector : KeyedConnector
             return Unsuccessful(FileStatusCode.PermanentError);           // a torn page: '30' §2023:9.1.13.6 GR1
         if (cursor is null) return StartFail();                           // '23' - no tree, no record satisfies it
         bool forward = relation is SeekRelation.Equal or SeekRelation.GreaterThan or SeekRelation.GreaterOrEqual;
-        var order = OrderOf(keyIndex);
-        Func<byte[], bool>? satisfies = relation == SeekRelation.Equal ? part => order.ComparePrefix(part, value) == 0 : null;
-        if (Resolve(cursor, keyIndex, forward, satisfies, out var found) != StoreStatus.Ok)
+        if (Resolve(cursor, keyIndex, forward, relation == SeekRelation.Equal ? value : null, out var found) != StoreStatus.Ok)
             return Unsuccessful(FileStatusCode.PermanentError);
         if (found is not { } f) return StartFail();                       // '23' - comparison not satisfied
         // GR16: "The key specified in the KEY phrase … becomes the key of reference", and GR17 e) 1. sets the
