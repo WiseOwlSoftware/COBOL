@@ -1386,6 +1386,8 @@ power failure) and the steps of other programs at any operation. The tests run t
 (`FaultHostMedium`) in the same way.
 `CommitProofTests` runs several run units over it, each stopped before every write, sync, cut, rename, removal and lock, and
 searches the orders in which they go on, with deaths, refusals and the disk states that a power failure permits.
+The medium numbers the files in the order in which it met them and gives these numbers as their identities
+(`HostFile.IdentityObserver`), so a run goes the same way on every host.
 `FileLifeProofTests` does the same with files that a transaction creates, replaces or deletes, with symbolic links and with
 records of varying length. A test run makes a few runs of each case and repeats those in which a wrong rule was once wrong. A
 change of the protocol runs both with `WISEOWL_COBOL_TEST_WHOLE_SWEEP` set to the number of runs of each case.
