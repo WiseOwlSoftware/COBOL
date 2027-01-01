@@ -120,7 +120,30 @@ internal sealed class FileChanges(IHostMedium medium, string hostPath, long orde
     }
 
     /// <summary>Whether a connector under commit control finds the file there, which the host answers with <paramref name="isThere"/>.</summary>
-    internal bool FindsTheFile(bool isThere) => isThere && Changes.Removed is null;
+    internal bool FindsTheFile(bool isThere) => NewFilePath is not null || (isThere && Changes.Removed is null);
+
+    /// <summary>Where the file is that the transaction has put in the place of the one it removes; null when there is none. Until the COMMIT it is the run unit's alone.</summary>
+    internal string? NewFilePath => Changes.NewFile is { Name: var name } ? Path.Combine(SidecarLockFiles.LockDirectoryOf(HostPath), name) : null;
+
+    /// <summary>Put an empty file in the place of the one that the transaction removes, which <see cref="HoldAlone"/> holds. Throws what the host refuses, and then there is none.</summary>
+    internal PhysicalFileIdentity? MakeTheNewFile(TransactionId id)
+    {
+        string name = TransactionLogFormat.NewFileName(id), path = Path.Combine(SidecarLockFiles.LockDirectoryOf(HostPath), name);
+        if (File.Exists(path)) medium.DeleteFile(path);   // of an earlier OPEN of the transaction, which could not remove it
+        medium.OpenTransient(path, FileMode.CreateNew, FileAccess.ReadWrite).Dispose();
+        var identity = HostFile.IdentityAt(path);
+        Log.NewFile(new(name, identity));
+        return identity;
+    }
+
+    /// <summary>The new file is not wanted any more, and the run unit has no handle on it. One that the host does not give up is the entry step's (<see cref="TransactionNote.EndTheDead"/>).</summary>
+    internal void DropTheNewFile()
+    {
+        if (NewFilePath is not { } path) return;
+        Log.NewFile(null);
+        try { medium.DeleteFile(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
 
     /// <summary>The transaction is over, or its run unit is. A note that still says something stays beside the file.</summary>
     public void Dispose()

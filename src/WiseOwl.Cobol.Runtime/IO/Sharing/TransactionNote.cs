@@ -77,6 +77,8 @@ internal sealed class TransactionNote : IDisposable
         }
         foreach (string name in medium.ListNames(directory, ReplacementNote.Prefix))
             if (!living.Contains(name[ReplacementNote.Prefix.Length..])) medium.RetireName(Path.Combine(directory, name));
+        foreach (string name in medium.ListNames(directory, TransactionLogFormat.NewFilePrefix))   // of a COMMIT that was decided it is at the file's path by now
+            if (!living.Contains(name[TransactionLogFormat.NewFilePrefix.Length..])) medium.DeleteFile(Path.Combine(directory, name));
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.SpillPrefix))
         {
             if (medium.TakeHeldFile(Path.Combine(directory, name), out var held) is not HostFile.LockFileState.Dead || held is null) continue;

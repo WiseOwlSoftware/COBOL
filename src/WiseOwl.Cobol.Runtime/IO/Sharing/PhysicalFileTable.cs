@@ -29,6 +29,14 @@ internal sealed class PhysicalFileTable
         /// <see cref="PhysicalFileTable.Learn"/>, which also makes the state findable by it.</summary>
         public PhysicalFileIdentity? Identity { get; internal set; }
 
+        /// <summary>The run unit's transaction puts the file of <paramref name="identity"/> in the place of the one this state stood for, which no connector has open.</summary>
+        internal void StandFor(PhysicalFileIdentity? identity)
+        {
+            if (Identity is { } before && table._byIdentity.GetValueOrDefault(before) == this) table._byIdentity.Remove(before);
+            Identity = null;
+            table.Learn(this, identity);
+        }
+
         /// <summary>connector name → the (sharing mode, open mode) it is currently open under: Table 19's two
         /// conflict inputs. Every successful OPEN is here, not only the connectors that wrote a SHARING or LOCK
         /// MODE clause (§2023:9.1.15's gate is written over the physical file); a connector with

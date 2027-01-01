@@ -776,7 +776,7 @@ internal sealed class FileRegistry
     /// CLOSE under commit control keeps among them) would be invisible to it. A connector never opened through this registry has
     /// no association, and the state is the one its path names now (<see cref="PhysicalFileTable.For"/>).</summary>
     internal PhysicalFileTable.State PhysicalOf(FileConnector c) =>
-        c.Physical ?? _physical.For(c.HostPath, HostFile.IdentityAt(c.HostPath));
+        c.Physical ?? _physical.For(c.HostPath, HostFile.IdentityAt(c.StoredAt));
 
     /// <summary><see cref="PhysicalOf(FileConnector)"/> of the connector registered as <paramref name="name"/>; for a name that
     /// is none, the key stands for its own bucket (<see cref="HostPathOf"/>).</summary>

@@ -237,7 +237,7 @@ internal sealed class OpenStatement(FileRegistry registry, string name, FileOpen
     /// away outside the run unit and another made at the path is another file, with none of the first one's Table 19 entries or locks. Returns the I-O status when they do not, or null.</summary>
     private string? Admit(FileConnector c, FileSharing sharing, ConnectorShare posture)
     {
-        var st = registry.Physical.For(c.HostPath, HostFile.IdentityAt(c.HostPath));
+        var st = registry.Physical.For(c.HostPath, HostFile.IdentityAt(c.StoredAt));
         // ≤2014 CLOSE WITH LOCK: the file connector is locked from 2002, the physical file at 85.
         if (CloseStatement.LockPreventsOpen(registry, name, c, st)) return FileStatusCode.FileLocked;
         if ((SharingPolicy.Refusal(name, c, sharing, mode, st) ?? registry.Sharing.RefusalByAKeptLock(name, c, sharing, mode)) is { } refusal) return refusal;

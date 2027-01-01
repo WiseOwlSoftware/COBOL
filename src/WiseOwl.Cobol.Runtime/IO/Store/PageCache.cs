@@ -9,6 +9,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <para>A cached page is still read through its stamped pointer: a hit counts only when the cached page's
 /// <c>self</c> and <c>generation</c> are the pointer's, so a page reused since it was cached, by this run unit or another, is read from the medium
 /// again. The checksum is not recomputed on a hit: the bytes were verified when they entered.</para>
+/// <para>The pages with the slots of a relative file are here too, and count as the others do. They have no stamp, so they are told from the pages with one (<see cref="CachedPage.HoldsSlots"/>), and
+/// <see cref="RecordSlots"/> says how long one is right.</para>
 /// <para>A cached tree page keeps its decoded node. A tree walk asks for the node, not the bytes
 /// (<see cref="PagedFile.ReadNode"/>): the first read of a page decodes it once into <see cref="CachedPage.Node"/>, and every
 /// later read through the same stamp is served that node, with no page buffer and no key array allocated. The node is the
@@ -88,13 +90,16 @@ internal sealed class PageCache
     /// <summary>What the cache cannot do without: the changed nodes, and its floor.</summary>
     private int Needed => Math.Min(_byPage.Count, _floor) + _changed;
 
-    /// <summary>The cached page <paramref name="page"/>, made the most recently used; null when not cached.</summary>
+    /// <summary>The cached page <paramref name="page"/>, among the most recently used from now on; null when not cached.</summary>
     public CachedPage? Get(uint page)
     {
         lock (_gate)
         {
             if (!_byPage.TryGetValue(page, out var entry)) return null;
-            entry.UsedAt = _memory.Now;
+            // Near enough to the newest: to move it there reads and writes the entries beside it, which the processor has not at hand.
+            long now = _memory.Now;
+            if (now - entry.UsedAt <= Capacity / 8) return entry;
+            entry.UsedAt = now;
             if (!ReferenceEquals(entry, _newest))
             {
                 Unlink(entry);
@@ -106,9 +111,9 @@ internal sealed class PageCache
 
     /// <summary>Hold <paramref name="bytes"/> (owned by the cache from now on) as page <paramref name="page"/>, with no
     /// decoded node yet; the entry.</summary>
-    public CachedPage Put(uint page, byte[] bytes)
+    public CachedPage Put(uint page, byte[] bytes, bool holdsSlots = false)
     {
-        var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick() };
+        var entry = new CachedPage(page, bytes) { UsedAt = _memory.Tick(), HoldsSlots = holdsSlots };
         lock (_gate)
         {
             if (_byPage.TryGetValue(page, out var replaced)) Leave(replaced, mine: true);
@@ -154,12 +159,29 @@ internal sealed class PageCache
             var oldest = _oldest!;
             Leave(oldest, mine);
             _byPage.Remove(oldest.Page);
-            if (_gone.Count > _memory.Limit / 2)
-            {
-                (_gone, _goneBefore) = (_goneBefore, _gone);
-                _gone.Clear();
-            }
-            _gone.Add(oldest.Page);
+            RememberGone(oldest.Page);
+        }
+    }
+
+    private void RememberGone(uint page)
+    {
+        if (_gone.Count > _memory.Limit / 2)
+        {
+            (_gone, _goneBefore) = (_goneBefore, _gone);
+            _gone.Clear();
+        }
+        _gone.Add(page);
+    }
+
+    /// <summary>Whether it pays to have <paramref name="page"/> here, of which a statement needs a small part: there is room for it, or it was asked for not long ago. A page asked for once would put
+    /// another one out and be gone itself before it is wanted again, and a whole page takes the host several times as long as a slot. A no is remembered, so the next time is not the first.</summary>
+    public bool IsWorthAPlace(uint page)
+    {
+        lock (_gate)
+        {
+            if (_byPage.Count + _changed < Math.Max(Capacity, StartPages) || _gone.Contains(page) || _goneBefore.Contains(page)) return true;
+            RememberGone(page);
+            return false;
         }
     }
 
@@ -205,6 +227,22 @@ internal sealed class PageCache
     {
         lock (_gate)
             if (_byPage.Remove(page, out var entry)) Leave(entry, mine: true);
+    }
+
+    /// <summary>Forget the pages with slots, all of them.</summary>
+    public void ForgetSlots()
+    {
+        lock (_gate)
+            for (var entry = _newest; entry is not null;)
+            {
+                var older = entry.Older;
+                if (entry.HoldsSlots)
+                {
+                    _byPage.Remove(entry.Page);
+                    Leave(entry, mine: true);
+                }
+                entry = older;
+            }
     }
 
     private void Leave(CachedPage entry, bool mine)
@@ -296,6 +334,9 @@ internal sealed class CachedPage(uint page, byte[] bytes)
         Bytes = null!;
         return array;
     }
+
+    /// <summary>Whether it is a page of an extent of slots, which has no stamp of its own.</summary>
+    public bool HoldsSlots { get; init; }
 
     /// <summary>When the page was used last (<see cref="StoreMemory.Now"/>).</summary>
     public long UsedAt { get; set; }

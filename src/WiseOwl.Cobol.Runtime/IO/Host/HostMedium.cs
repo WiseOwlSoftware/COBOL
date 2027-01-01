@@ -38,6 +38,8 @@ internal sealed class HostMedium : IHostMedium
 
     public void DeleteFile(string hostPath) => File.Delete(hostPath);
 
+    public void MoveFile(string from, string to) => File.Move(from, to, overwrite: true);
+
     public void SyncDirectory(string directory) => HostFile.SyncDirectory(directory);
 
     public IReadOnlyList<string> ListNames(string directory, string prefix)

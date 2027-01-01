@@ -194,6 +194,12 @@ internal sealed class PagedFile
         Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok
         && new[] { store!.Current, store.New }.Any(content => content is not null && !content.Kind.RequireAttributes().Conflicts(attributes, areKeysValidated));
 
+    /// <summary>Whether the current content of the store in the file behind <paramref name="medium"/> contradicts <paramref name="attributes"/> and the log has changes of it that its trees have not. Who knows
+    /// only the keys of <paramref name="attributes"/> cannot bring those in, so he can make no checkpoint beside them (<see cref="KnowsAll"/>). The keys of a relative file are known to everybody.</summary>
+    internal static bool IsLeftBehindFor(IPageMedium medium, FixedFileAttributes attributes, bool areKeysValidated) =>
+        Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok
+        && store!.Current is { IsBehind: true, Kind.Slots: null } current && current.Kind.RequireAttributes().Conflicts(attributes, areKeysValidated);
+
     /// <summary>Whether the store in the file behind <paramref name="medium"/> has never had a record that everybody could see, and no transaction has committed a content: then only a transaction that did
     /// not end can have created the file. A file with no store in it has none; one that cannot be read may have.</summary>
     internal static bool HasNoRecords(IPageMedium medium)
@@ -401,6 +407,7 @@ internal sealed class PagedFile
         StandOnMeta();
         _pending = null;
         if (_wroteAhead) Pages.DropCache();
+        else Pages.ForgetSlots();
         _wroteAhead = false;
         _given.Clear();
         _givenRuns.Clear();
@@ -712,9 +719,9 @@ internal sealed class PagedFile
 
     /// <summary>The content that the statement <paramref name="edits"/> begins: empty, of <paramref name="kind"/>, its trees in <paramref name="orders"/>. It is <see cref="New"/> when the statement is done, and
     /// there is none before.</summary>
-    public ContentState Begin(StatementEdits edits, StoreKind kind, StoreOrders orders)
+    public ContentState Begin(StatementEdits edits, StoreKind kind, StoreOrders orders, bool isOnlyOne)
     {
-        var begun = ContentState.Empty(ContentMint, kind);
+        var begun = ContentState.Empty(ContentMint, kind) with { IsOnlyOne = isOnlyOne };
         _ordersOfNew = kind.Conflicts(Current.Kind) ? (begun.Number, orders) : null;
         edits.Begin(begun);
         return begun;
@@ -891,7 +898,7 @@ internal sealed class PagedFile
     /// <summary>A checkpoint whose pages are with the host: <paramref name="Meta"/> is written when the host has them for good (<paramref name="Answer"/>). Until then the meta before it and the log from
     /// that one's start are the truth, so the pages and segments they need are nobody's: <paramref name="Given"/>, which only the meta before needs from then on, <paramref name="Dropped"/>,
     /// and those that wait. <paramref name="LogBytes"/>: how much log it saves a recovery.</summary>
-    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, Task<bool> Answer)
+    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, IReadOnlyList<SlotWrites> Slots, Task<bool> Answer)
     {
         /// <summary>Other run units change the store between the beginning and the end.</summary>
         public bool OthersGoOn { get; init; }
@@ -1083,10 +1090,10 @@ internal sealed class PagedFile
         {
             var answer = new TaskCompletionSource<bool>();
             _owed = (() => Pages.TryWrite(changed) && _log.Sync(), answer);
-            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, answer.Task) { OthersGoOn = true };
+            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, answer.Task) { OthersGoOn = true };
             return StoreStatus.Ok;
         }
-        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views));
+        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views));
         return StoreStatus.Ok;
     }
 
@@ -1129,7 +1136,10 @@ internal sealed class PagedFile
         _wroteAhead = false;
         StandOnMeta();
         if (Meta.Slots is { } proven)
+        {
+            foreach (var of in pending.Slots) Pages.Settle(of);
             foreach (var of in Slots) of.Settle(proven.From.Next);
+        }
         _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
         _free.Add(_wait.Ascending);
         _free.Add(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));

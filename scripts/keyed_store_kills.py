@@ -130,7 +130,7 @@ def self_test() -> int:
         def says(mapped: list[dict], written: list[dict]) -> int:
             for log, lines in (("mapped", mapped), ("written", written)):
                 (results / f"linux-{log}.jsonl").write_text("".join(json.dumps(each) + "\n" for each in lines),
-                                                            encoding="utf-8")
+                                                            encoding="utf-8", newline="\n")
             return total(results, 100)
 
         other = dict(line, engine="b")

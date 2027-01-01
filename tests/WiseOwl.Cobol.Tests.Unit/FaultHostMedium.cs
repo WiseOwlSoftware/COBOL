@@ -60,6 +60,9 @@ internal sealed class FaultHostMedium : IHostMedium
 
         /// <summary>Where a removed file waits whose removal is not durable: a power loss brings back THAT file, with its identity.</summary>
         internal Dictionary<string, string> Removed { get; } = new(HostFile.PhysicalFileComparer);
+
+        /// <summary>The path that a file had before it was given this one, where no directory has been made durable since: a power loss gives it the old one again.</summary>
+        internal Dictionary<string, string> Moved { get; } = new(HostFile.PhysicalFileComparer);
     }
 
     private readonly Disk _own = new();
@@ -225,6 +228,12 @@ internal sealed class FaultHostMedium : IHostMedium
     private void LosePower(bool keepData, Random? dice = null)
     {
         if (On is { } machine) machine.Boot = Guid.NewGuid();
+        foreach (var (to, from) in OnDisk.Moved.ToArray())
+        {
+            if (dice is not null && dice.Next(2) == 0) MoveIsDurable(to, from);   // both names, or neither
+            else if (!File.Exists(from) && File.Exists(to)) HardLink.Create(from, to);
+        }
+        OnDisk.Moved.Clear();
         foreach (var (path, durable) in OnDisk.Durable.OrderBy(d => d.Key, StringComparer.Ordinal))
         {
             if (keepData && !InLockDirectory(path)) continue;
@@ -243,6 +252,14 @@ internal sealed class FaultHostMedium : IHostMedium
         }
         OnDisk.Unsynced.Clear();
         OnDisk.WrittenSinceARefusedSync.Clear();
+    }
+
+    private void MoveIsDurable(string to, string from)
+    {
+        OnDisk.Durable[to] = new() { Exists = true, Bytes = OnDisk.Durable[from].Bytes };
+        OnDisk.Durable[from].Exists = false;
+        if (OnDisk.Removed.Remove(to, out string? waits)) File.Delete(waits);
+        OnDisk.Moved.Remove(to);
     }
 
     private static bool InLockDirectory(string path) =>
@@ -386,9 +403,35 @@ internal sealed class FaultHostMedium : IHostMedium
         else File.Delete(hostPath);
     }
 
+    /// <summary>What the other path had stays aside by a second name until the move is durable, and the move is one step: a host gives the birth of a file that has just lost its name to the next one
+    /// of that name.</summary>
+    public void MoveFile(string from, string to)
+    {
+        Track(from);
+        Track(to);
+        Operation("move", to);
+        if (IsToLosePower)
+        {
+            if (OnDisk.Durable[to].Exists && !OnDisk.Removed.ContainsKey(to) && File.Exists(to))
+            {
+                string waits = Path.Combine(Path.GetTempPath(), $"wo-removed-{Guid.NewGuid():N}");
+                HardLink.Create(waits, to);
+                OnDisk.Removed[to] = waits;
+            }
+            OnDisk.Moved[to] = from;
+        }
+        HostMedium.Production.MoveFile(from, to);
+    }
+
     public void SyncDirectory(string directory)
     {
         Operation("syncdir", directory);
+        foreach (var (to, from) in OnDisk.Moved.ToArray())
+            if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(to), directory))
+            {
+                MoveIsDurable(to, from);
+                OnDisk.Durable[from].Exists = true;   // the other directory has the old name until it is durable too: after a power loss a copy waits there
+            }
         foreach (var (path, durable) in OnDisk.Durable)
             if (HostFile.PhysicalFileComparer.Equals(Path.GetDirectoryName(path), directory))
             {

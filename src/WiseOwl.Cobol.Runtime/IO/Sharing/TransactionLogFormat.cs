@@ -24,6 +24,9 @@ internal static class TransactionLogFormat
     /// <summary>The changes of an open transaction that are too many for memory: held while it is open (<see cref="ChangeBuffer"/>).</summary>
     internal const string SpillPrefix = "spill-";
 
+    /// <summary>What the name of a relative or indexed file begins with that waits to take the place of the one its transaction removes (<see cref="LoggedNewFile"/>).</summary>
+    internal const string NewFilePrefix = "new-";
+
     /// <summary>A log whose changes nobody can bring in, kept for the user: nobody reads it again.</summary>
     internal const string OrphanPrefix = "orphan-";
 
@@ -93,6 +96,9 @@ internal static class TransactionLogFormat
 
     /// <summary>The name of the note of transaction <paramref name="id"/>.</summary>
     internal static string NoteName(TransactionId id) => NotePrefix + id;
+
+    /// <summary>The name of the file that takes the place of one the transaction <paramref name="id"/> removes.</summary>
+    internal static string NewFileName(TransactionId id) => NewFilePrefix + id;
 
     private const byte NoIdentity = 0, PosixIdentity = 1, WindowsIdentity = 2;
 

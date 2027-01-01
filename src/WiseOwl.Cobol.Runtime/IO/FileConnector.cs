@@ -517,7 +517,7 @@ internal abstract class FileConnector
                     return null;
                 default: return null;   // this host cannot hold the lock now: the kept one stands, and ends with the success
             }
-        return RunUnitFileLock.Take(HostPath, HostSharing, mode, out _runUnitLock, owesWrites) == RunUnitFileLock.Outcome.Refused
+        return RunUnitFileLock.Take(StoredAt, HostSharing, mode, out _runUnitLock, owesWrites) == RunUnitFileLock.Outcome.Refused
             ? FileStatusCode.FileSharingConflict
             : null;
     }
@@ -583,8 +583,8 @@ internal abstract class FileConnector
     /// unlocked), so the probe is the one that admits it (<see cref="HostFile.IsWrittenOrExcludedByAnother"/>);
     /// every other run unit's connector is refused by the OUTPUT row's columns, which refuse every column.</summary>
     private protected bool ProbeHeldByAnother() => KeptFileLock is { HoldsAHandle: true }
-        ? HostFile.IsWrittenOrExcludedByAnother(HostPath)
-        : HostFile.IsHeldByAnother(HostPath);
+        ? HostFile.IsWrittenOrExcludedByAnother(StoredAt)
+        : HostFile.IsHeldByAnother(StoredAt);
 
     /// <summary>The file lock this connector's CLOSE kept (<see cref="KeepRunUnitFileLock"/>) and its re-OPEN has not yet
     /// replaced, or null. It ends when the connector is reopened (§2023:14.9.7.4 GR4, <i>"closed and not reopened"</i>): the OPEN
@@ -1147,7 +1147,7 @@ internal abstract class FileConnector
     private bool IsOfOneFile(FileStream own) =>
         (Physical?.Identity is not { } associated || HostFile.IdentityOf(own.SafeFileHandle) is not { } open || open == associated)
         && _runUnitLock?.IsOnTheFileOf(own.SafeFileHandle) is not false
-        && HostFile.LeadsTo(HostPath, own.SafeFileHandle);
+        && HostFile.LeadsTo(StoredAt, own.SafeFileHandle);
 
     /// <summary>For an OPEN that is about to take the records out of the file it has <paramref name="own"/> on: throws <see cref="AnotherFileMeanwhileException"/> when that is not the file it
     /// has locked, so the file of another program loses nothing.</summary>
@@ -1172,7 +1172,7 @@ internal abstract class FileConnector
         if (Modes.Transition(FileOperation.Open) is { } alreadyOpen) return Status = PermanentErrorReplay() ?? alreadyOpen;   // §2023:9.1.13.1 before '41'
         if (EnterPhysicalFile() is { } refused) return Status = refused;
         bool mayCreate = mode is FileOpenMode.Output || (mode is not FileOpenMode.Input && IsOptional);
-        if (!mayCreate || Changes is not { Changes.Removed: not null } removing) return OpenOnceHeld(mode, ownedWritesAdmitted, out again);
+        if (!mayCreate || Changes is not { Changes: { Removed: not null, NewFile: null } } removing) return OpenOnceHeld(mode, ownedWritesAdmitted, out again);
         // The transaction holds the file that it removes. This OPEN creates one in its place, and has the file itself.
         removing.LetGo();
         try { return OpenOnceHeld(mode, ownedWritesAdmitted, out again); }
@@ -1301,6 +1301,14 @@ internal abstract class FileConnector
     /// <summary>What the run unit's transaction has changed on this connector's physical file, while it is under commit control; null when nothing.</summary>
     private protected FileChanges? Changes => CommitControlled ? RunUnitChanges.Of(HostPath) : null;
 
+    /// <summary>Where the physical file of <see cref="HostPath"/> is for this connector: there, or, until the COMMIT, where its transaction has put another one in the place of the one it removes
+    /// (<see cref="FileChanges.NewFilePath"/>). Whatever asks the host about the file asks at this path; the run unit's own tables know the file by <see cref="HostPath"/>.</summary>
+    internal string StoredAt => Changes?.NewFilePath ?? HostPath;
+
+    /// <summary>An OPEN in <paramref name="mode"/> under commit control that creates the file where the path has one of another kind, and <paramref name="presence"/> says what the run unit finds: whether a
+    /// new file was made for it (<see cref="StoredAt"/>), which it finds absent.</summary>
+    private protected virtual bool PutsAnotherFileInPlace(FileOpenMode mode, FilePresence presence) => false;
+
     /// <summary>The last APPLY COMMIT clause that names the connector is deactivated (<c>TransactionCoordinator.ReleaseCommitControl</c>), at the end of a COMMIT or ROLLBACK.</summary>
     internal virtual void LeaveCommitControl() => CommitControlled = false;
 
@@ -1352,16 +1360,18 @@ internal abstract class FileConnector
         string? named = null;   // the condition a rule names for this OPEN's outcome (RequireOpenSequences)
         try
         {
-            presence = HostFile.Probe(HostPath);
+            presence = HostFile.Probe(StoredAt);
             // The file that the connector is associated with is gone: another program removed it, or the entry step did for a run unit that died. The OPEN is made again before it creates
             // one, which the next attempt would find present ('00' for §2023:9.1.13.2's '05').
             // A directory at the path is no file either, but it is what the association found there.
-            if (presence is FilePresence.Absent && Physical?.Identity is { } associated && HostFile.IdentityAt(HostPath) != associated)
+            if (presence is FilePresence.Absent && Physical?.Identity is { } associated && HostFile.IdentityAt(StoredAt) != associated)
             {
                 again = OpenAgain.AnotherFileMeanwhile;
                 return Status = FileStatusCode.PermanentError;
             }
-            if (presence is FilePresence.Present && Changes is { Changes.Removed: not null }) presence = FilePresence.Absent;   // for this run unit, whose transaction has removed it
+            bool isThere = presence is FilePresence.Present;
+            if (isThere && Changes is { Changes: { Removed: not null, NewFile: null } }) presence = FilePresence.Absent;   // for this run unit, whose transaction has removed it
+            if (isThere && PutsAnotherFileInPlace(mode, presence)) presence = FilePresence.Absent;
             // §2023:14.9.27.4 GR3: "If the file associated with file-name-1 is present and insufficient authority
             // exists to open the file, the execution of the OPEN statement is unsuccessful, and the I-O status
             // value in the file connector referenced by file-name-1 is set to '37'." (§2023:9.1.13.6 item 6 b)
@@ -1435,7 +1445,7 @@ internal abstract class FileConnector
             // connector's own re-OPEN) and the handle the re-OPEN takes writable asks the same
             // question, its UnauthorizedAccessException reaching the same '37' through the catch below.
             if (presence is FilePresence.Present && mode is not FileOpenMode.Input && !HoldsKeptHandle
-                && !HostFile.PermitsWrite(HostPath))
+                && !HostFile.PermitsWrite(StoredAt))
                 return Status = FileStatusCode.PermissionDenied;   // '37' §2023:14.9.27.4 GR16 / §2023:9.1.13.6 item 6 a)
             // §2023:9.1.15, "The successful opening of a file establishes a file lock for the applicable sharing
             // rules, thereby preventing other run units from opening that file with incompatible sharing rules":

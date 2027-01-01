@@ -14,6 +14,11 @@ internal interface ITransactionLogBytes
 /// <summary>The file a transaction created, or removes. The identity is null where the host does not tell it.</summary>
 internal sealed record LoggedFile(PhysicalFileIdentity? Identity);
 
+/// <summary>The file that takes the place of the one the transaction removes: a relative or indexed one, complete, which waits for the COMMIT in the log's directory.</summary>
+/// <param name="Name">Its name there (<see cref="TransactionLogFormat.NewFileName"/>).</param>
+/// <param name="Identity">Its identity, by which the COMMIT is known to be carried out; null where the host does not tell it.</param>
+internal sealed record LoggedNewFile(string Name, PhysicalFileIdentity? Identity);
+
 /// <summary>An OPEN OUTPUT of the transaction has replaced the content of the file: how much that was.</summary>
 /// <param name="Length">The length of the file at the OPEN. What came behind that since, other programs have appended, and it is not replaced.</param>
 internal sealed record LoggedReplacement(long Length);
@@ -70,6 +75,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
 
     /// <summary>The file is removed; null while it is not.</summary>
     internal LoggedFile? Removed { get; private set; }
+
+    /// <summary>What takes the place of the removed file; null when nothing does.</summary>
+    internal LoggedNewFile? NewFile { get; private set; }
 
     /// <summary>What ends the file's last record before the first appended one; null while there is none.</summary>
     internal LineEndRule? LineEnd { get; private set; }
@@ -197,6 +205,9 @@ internal sealed class LoggedChanges(ITransactionLogBytes bytes)
 
     /// <summary>The file is not removed after all, and how the records lay in what it held counts no more.</summary>
     internal void NoteNotRemoved() => (Removed, Form) = (null, null);
+
+    /// <summary>The removed file has <paramref name="newFile"/> in its place, or nothing any more.</summary>
+    internal void NoteNewFile(LoggedNewFile? newFile) => NewFile = newFile;
 
     /// <summary>The created file is gone again.</summary>
     internal void NoteNotCreated() => Created = null;

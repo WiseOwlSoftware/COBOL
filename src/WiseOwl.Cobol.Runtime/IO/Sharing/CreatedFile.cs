@@ -18,7 +18,7 @@ internal static class CreatedFile
         if (RunUnitFileLock.Take(hostPath, FileSharing.NoOther, FileOpenMode.IO, out var held) is RunUnitFileLock.Outcome.Refused) return;
         try
         {
-            if (!HasNoRecord(hostPath) || HostFile.IsWrittenOrExcludedByAnother(hostPath)) return;
+            if (!HasNoRecord(medium, hostPath) || HostFile.IsWrittenOrExcludedByAnother(hostPath)) return;
             if (!OperatingSystem.IsWindows()) medium.DeleteFile(hostPath);
         }
         catch (FileNotFoundException) { return; }   // another program removed it
@@ -28,10 +28,14 @@ internal static class CreatedFile
         medium.SyncDirectory(Path.GetDirectoryName(hostPath)!);
     }
 
-    /// <summary>A relative or indexed file has pages all the same; whether others have written to it while the transaction had it is asked of its store.</summary>
-    private static bool HasNoRecord(string hostPath)
+    /// <summary>A relative or indexed file has pages all the same; whether others have written to it while the transaction had it is asked of its store, and whether the COMMIT of the transaction, over several
+    /// files, was decided and has not come to this one.</summary>
+    private static bool HasNoRecord(IHostMedium medium, string hostPath)
     {
         using var file = HostFile.OpenAuxiliary(hostPath, FileMode.Open, FileAccess.Read);
-        return file.Length == 0 || PagedFile.HasNoRecords(new HandlePageMedium(file.SafeFileHandle));
+        var pages = PageMediumObserver.AtPath?.Invoke(hostPath);
+        if (pages is null && file.Length == 0) return true;
+        pages ??= new HandlePageMedium(file.SafeFileHandle);
+        return PagedFile.HasNoRecords(pages) && !DecidedTransactions.AreAwaited(medium, pages);
     }
 }

@@ -384,8 +384,8 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
             Assert.Equal(Rec(n), image);
             var cost = Since(store, before);
             // A relative record is one read of its slot, and none while it waits for its checkpoint; the way through the table of the extents is known when the last READ was in the same one.
-            Assert.InRange(cost.PagesRead, shape == Shape.Relative ? 0 : depths[0], depths[0]);
-            Assert.InRange(cost.LogReads, 0, entry + (shape == Shape.Relative ? 1 : 0));
+            Assert.InRange(cost.PagesRead, shape == Shape.Relative ? 0 : depths[0], depths[0] + (shape == Shape.Relative ? 1 : 0));
+            Assert.InRange(cost.LogReads, 0, entry);
             AssertNothingWritten(cost);
         }
         // By the unique alternate key: its own tree's path, then the prime tree's (the record lives in the prime tree). The

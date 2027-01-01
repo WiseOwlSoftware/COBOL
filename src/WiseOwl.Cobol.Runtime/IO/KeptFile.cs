@@ -37,9 +37,11 @@ internal sealed record KeptFile(StoreHandle? Handle, bool Adopted, KeptFileLockS
     /// The kept file's identity cannot pass to the new one meanwhile: the kept handle, or the descriptor of the column lock kept
     /// with it, keeps the kept file alive. Where the host cannot tell (no identity, or a path that names nothing), the path
     /// decides.</summary>
-    internal bool IsOfTheFileAt(string hostPath) =>
+    /// <param name="hostPath">The path.</param>
+    /// <param name="storedAt">Where the file is now that the run unit finds there (<see cref="FileConnector.StoredAt"/>).</param>
+    internal bool IsOfTheFileAt(string hostPath, string storedAt) =>
         HostFile.PhysicalFileComparer.Equals(HostPath, hostPath)
-        && (Identity is not { } kept || HostFile.IdentityAt(hostPath) is not { } now || now == kept);
+        && (Identity is not { } kept || HostFile.IdentityAt(storedAt) is not { } now || now == kept);
 
     /// <summary>Whether the state still holds the file against another opener: its handle, or its published file lock.</summary>
     internal bool HoldsTheFile => Handle is not null || FileLock.Lock?.Column is not null;

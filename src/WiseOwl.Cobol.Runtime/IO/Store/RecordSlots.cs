@@ -16,17 +16,15 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
     private const int KeyBytes = sizeof(ulong);
 
     private readonly ChangedSlots _changed = new();
-    private readonly byte[] _slot = new byte[layout.SlotBytes];
     private readonly Dictionary<long, ExtentChange> _building = [];
     private uint? _seed;
 
-    /// <summary>The entry looked up last, and the version of the tree it is of.</summary>
-    private long _entryOf = -1, _entryVersion;
-    private byte[]? _entry;
+    /// <summary>The entries looked up in the tree as it is, and the version of it that is: READs at random ask for a few extents again and again, and the way through the tree takes longer than the rest.</summary>
+    private readonly Dictionary<long, byte[]?> _entries = [];
+    private long _entriesVersion;
+    private const int MostEntries = 4096;
 
-    /// <summary>The extent a run of READs in order has in memory, and how many such READs came one after the other.</summary>
-    private byte[]? _extent;
-    private uint _extentAt;
+    /// <summary>How many READs in order came one after the other.</summary>
     private int _inOrder;
 
     /// <summary>What a checksum of this store's slots begins from: a slot another store wrote in the same place is not one of ours.</summary>
@@ -74,29 +72,12 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         return status == StoreStatus.Ok && frame is null ? StoreStatus.PermanentError : status;
     }
 
-    /// <summary>The bytes of a slot as the medium has them. A slot is written only by a checkpoint, and until every run unit has met the end of that one it is in the table of changed slots: so an extent
-    /// that was read stays right until <see cref="Settle"/>.</summary>
-    private bool TryFetch(uint first, int slot, out ReadOnlySpan<byte> bytes)
-    {
-        if (_extent is not null && _extentAt == first)
-        {
-            bytes = _extent.AsSpan(slot * layout.SlotBytes, layout.SlotBytes);
-            return true;
-        }
-        bytes = default;
-        if (_inOrder > 1)
-        {
-            var extent = _extent ?? new byte[layout.SlotBytes * layout.SlotsPerExtent];
-            _extent = null;
-            if (!file.Pages.TryReadAt(layout.OffsetOf(first, 0), extent)) return false;
-            (_extent, _extentAt) = (extent, first);
-            bytes = extent.AsSpan(slot * layout.SlotBytes, layout.SlotBytes);
-            return true;
-        }
-        if (!file.Pages.TryReadAt(layout.OffsetOf(first, slot), _slot)) return false;
-        bytes = _slot;
-        return true;
-    }
+    /// <summary>The bytes of a slot as the medium has them, from the page cache where that has them. A slot is written only by a checkpoint, and until this run unit has met the end of that one it is in the
+    /// table of changed slots. So a page with slots that was read stays right, whoever else has the file open, until then: the store's own checkpoint puts what it wrote into the page
+    /// (<see cref="PageIo.Settle"/>), and a store that goes on from another run unit's forgets these pages (<see cref="PageIo.ForgetSlots"/>). That holds for pages an extent got from one before it
+    /// too: every record of the new one was written since, so its slot comes from the table, and then from the checkpoint.</summary>
+    private bool TryFetch(uint first, int slot, out ReadOnlySpan<byte> bytes) =>
+        file.Pages.TryReadSlot(new PageRun(first, layout.PagesPerExtent), slot * layout.SlotBytes, layout.SlotBytes, whole: _inOrder > 1, out bytes);
 
     /// <summary>The first record that stands in <paramref name="relation"/> to <paramref name="probe"/>, searching up for the greater relations and down for the less ones; null when there is
     /// none.</summary>
@@ -160,16 +141,17 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
 
     private bool IsEntry(byte[] value) => value.Length == ExtentEntry.BytesFor(layout);
 
-    private void Remember(long extent, byte[]? entry) => (_entryOf, _entry, _entryVersion) = (extent, entry, Extents.Version);
+    private void Remember(long extent, byte[]? entry)
+    {
+        if (Extents.Version != _entriesVersion || _entries.Count >= MostEntries) _entries.Clear();
+        _entriesVersion = Extents.Version;
+        _entries[extent] = entry;
+    }
 
     /// <summary>The entry of <paramref name="extent"/>, null when it holds no record.</summary>
     private StoreStatus Find(long extent, out byte[]? entry)
     {
-        if (extent == _entryOf && Extents.Version == _entryVersion)
-        {
-            entry = _entry;
-            return StoreStatus.Ok;
-        }
+        if (Extents.Version == _entriesVersion && _entries.TryGetValue(extent, out entry)) return StoreStatus.Ok;
         var status = Extents.TryGet(KeyOrders.RecordNumberKey((ulong)extent), out entry);
         if (status == StoreStatus.Ok && entry is not null && !IsEntry(entry)) status = StoreStatus.PermanentError;
         if (status == StoreStatus.Ok) Remember(extent, entry);
@@ -316,10 +298,7 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         uint? old = before is null ? null : new ExtentEntry(before).First, now = edit.IsDelete ? null : new ExtentEntry(edit.Value).First;
         if (old == now) return edit.Value;
         if (old is { } gone)
-        {
             file.GiveUp(new PageRun(gone, layout.PagesPerExtent));
-            if (_extentAt == gone) _extent = null;
-        }
         if (now is not { } taken) return edit.Value;
         file.ExtentTaken(new PageRun(taken, layout.PagesPerExtent));
         var made = edit.Value.ToArray();
@@ -351,11 +330,7 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
     }
 
     /// <summary>The checkpoint's meta is written: the slots of <see cref="Begin"/> are what the file says.</summary>
-    public void Settle(ulong before)
-    {
-        _changed.Settle(before);
-        _extent = null;
-    }
+    public void Settle(ulong before) => _changed.Settle(before);
 
     /// <summary>Hand every run of pages that holds slots to <paramref name="visit"/>.</summary>
     public void Reach(Action<PageRun> visit)
