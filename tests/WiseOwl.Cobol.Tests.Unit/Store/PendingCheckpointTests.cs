@@ -185,6 +185,121 @@ public sealed class PendingCheckpointTests
         Assert.Equal(content, StoreKit.Show(Opened(medium.Open("C"))));
     }
 
+    /// <summary>The pages of the checkpoint are written where the waiting is done, here only with the answer. Until then a statement that needs one which has left the cache, much smaller than the
+    /// checkpoint, gets it as the checkpoint made it, and the arrays of the pages that left are not used for others. Each round changes and removes records on pages that are still to be written.</summary>
+    [Fact]
+    public void Pages_that_are_still_to_be_written_are_read_as_the_checkpoint_made_them()
+    {
+        var medium = new MemoryPageMedium();
+        var handle = medium.Open("A");
+        var store = Created(handle);
+        int n = 0;
+        for (; n < 600; n++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, n, Text(n)));
+        handle.HoldSyncs = true;
+        for (int round = 0; round < 4; round++)
+        {
+            n = UntilPending(store, n);
+            int writes = handle.WritesPerformed;
+            var expected = StoreKit.ReadAll(store)!;
+            Assert.Equal(n - round, expected.Count);
+            for (int i = 1 + round; i < n; i += 37)
+                if (expected.ContainsKey(i))
+                {
+                    expected[i] = Text(i + round + 1);
+                    Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, i, expected[i]));
+                }
+            expected.Remove(round * 2);
+            Assert.Equal(StoreStatus.Ok, StoreKit.Delete(store, round * 2));
+            Assert.Equal(writes, handle.WritesPerformed);
+            Assert.Equal(expected, StoreKit.ReadAll(store));
+            handle.Answer();
+            Assert.True(handle.WritesPerformed > writes);
+            Assert.Equal(expected, StoreKit.ReadAll(store));
+            Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, n, Text(n)));   // it writes the meta
+            n++;
+        }
+        if (handle.IsHoldingSync) handle.Answer();
+        handle.HoldSyncs = false;
+        string content = StoreKit.Show(store);
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        medium.PowerLoss();
+        Assert.Equal(content, StoreKit.Show(Opened(medium.Open("B"))));
+        StoreKit.AssertNoNeededPageWritten(medium);
+    }
+
+    /// <summary>A disk so slow that every statement runs while the pages of a checkpoint are still to be written, or waits for the answer: the one that waited begins the next checkpoint at once, so none
+    /// finds them written. The arrays of the pages that left the cache meanwhile are used again all the same. Otherwise the process would grow with every checkpoint.</summary>
+    [Fact]
+    public void Statements_that_only_run_while_pages_are_written_leave_no_array_behind()
+    {
+        const int records = 6_000, limit = 1_200, checkpoints = 12;
+        var handle = new MemoryPageMedium().Open("A");
+        var memory = new StoreMemory(limit, static () => false);
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(handle, StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, memory));
+        for (int i = 0; i < records; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, i, new string('x', 200)));
+        Assert.Equal(StoreStatus.Ok, store!.MakeCheckpoint());
+        int made = memory.ArraysMade, answers = 0;
+        handle.HoldSyncs = true;
+        var random = new Random(1);
+        var status = StoreStatus.Ok;
+        var statements = new Thread(() =>
+        {
+            while (Volatile.Read(ref answers) < checkpoints && status == StoreStatus.Ok) status = StoreKit.Put(store, random.Next(records), new string('y', 200));
+        }) { IsBackground = true };
+        statements.Start();
+        while (answers < checkpoints && statements.IsAlive)
+            // Only a statement that waits for the answer sleeps for long.
+            if (Waits() && Thread.Yield() && Waits())
+            {
+                handle.Answer();
+                Interlocked.Increment(ref answers);
+                while (handle.IsHoldingSync && Waits()) Thread.Yield();
+            }
+            else Thread.Sleep(1);
+        statements.Join();
+        Assert.Equal(StoreStatus.Ok, status);
+        Assert.InRange(memory.ArraysMade - made, 0, limit);
+
+        bool Waits() => handle.IsHoldingSync && (statements.ThreadState & ThreadState.WaitSleepJoin) != 0;
+    }
+
+    /// <summary>The host refuses a page of the checkpoint (the first, one in the middle) before it was asked for the sync. Nothing it had is in doubt: a statement that is refused the page again has
+    /// done nothing and answers '30', the next one writes all pages, and the store goes on. Somebody who finds the file in between has every statement.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void A_refused_page_is_written_again_by_the_next_statement(int refused)
+    {
+        var medium = new MemoryPageMedium();
+        var handle = medium.Open("A");
+        var store = Created(handle);
+        handle.HoldSyncs = true;
+        UntilPending(store);
+        string content = StoreKit.Show(store);
+        var metas = Metas(medium);
+        handle.FaultAtWrite(refused, MemoryPageMedium.Fault.Refuse);
+        handle.Answer();
+        handle.HoldSyncs = false;
+        int syncs = handle.SyncsPerformed;
+        handle.FaultAtWrite(refused, MemoryPageMedium.Fault.Refuse);
+        Assert.Equal(StoreStatus.PermanentError, StoreKit.Put(store, 9_999, "not done"));
+        Assert.Equal(syncs, handle.SyncsPerformed);
+        Assert.Equal(metas, Metas(medium));
+        Assert.False(store.IsLost);
+        Assert.Equal(content, StoreKit.Show(store));
+        Assert.Equal(StoreStatus.Ok, PagedFile.Open(medium.Open("B"), writable: false, coherent: false, StoreKit.Orders, out var reader, new(SmallCache)));
+        Assert.Equal(content, StoreKit.Show(reader!));
+
+        Assert.Equal(StoreStatus.Ok, StoreKit.Put(store, 9_999, "done"));
+        Assert.Single(Metas(medium).Except(metas));
+        store.Account();
+        content = StoreKit.Show(store);
+        Assert.Equal(StoreStatus.Ok, store.Close());
+        medium.PowerLoss();
+        Assert.Equal(content, StoreKit.Show(Opened(medium.Open("C"))));
+        StoreKit.AssertNoNeededPageWritten(medium);
+    }
+
     /// <summary>The host refuses the meta after a good sync. The statement that writes it answers '30' and has done nothing; the store stays, and the next one writes the same bytes: the
     /// first ones can have arrived.</summary>
     [Fact]

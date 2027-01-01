@@ -9,11 +9,11 @@ using WiseOwl.Cobol.Runtime.Interop;
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 
 /// <summary>
-/// What was written to a file since its last sync, so that the next one takes less time on Windows. <c>FlushFileBuffers</c> writes pages that lie here and there in the file nearly one after the other,
-/// whatever the device could do at once: 12,000 of them took 230 ms on NTFS and 810 ms on ReFS, and 100 and 220 ms when several threads had written them out before it.
-/// <para>It promises nothing. <c>FlushFileBuffers</c> follows and finds little to do, and its answer alone says that the bytes are durable. A page the device refuses here is a refusal of the sync all the
-/// same: nothing says that the host would ask the device for it again.</para>
-/// <para>It goes through a view of the file, so it is for a file held alone on a disk <see cref="HostSpace.WritesThroughMapping"/> knows: nobody can shorten a file with a view on it.</para>
+/// What was written to a file since its last sync, so that the next one takes less time. The host's sync hands pages that lie here and there in the file to the device on one thread. 12,000 of them took
+/// <c>FlushFileBuffers</c> 230 ms on NTFS and 810 ms on ReFS, and 100 and 220 ms when several threads had written them out before it; 4,000 took <c>fdatasync</c> 24 ms on ext4, and 17.
+/// <para>It promises nothing. The sync follows and finds little to do, and its answer alone says that the bytes are durable. A page the device refuses here is a refusal of the sync all the
+/// same: on Linux the sync reports it, and nothing says that Windows would ask the device for it again.</para>
+/// <para>On Windows it goes through a view of the file, so there it is for a file held alone on a disk <see cref="HostSpace.WritesThroughMapping"/> knows: nobody can shorten a file with a view on it.</para>
 /// </summary>
 internal sealed class PageWriteOut
 {
@@ -23,14 +23,16 @@ internal sealed class PageWriteOut
     /// <summary>With fewer stretches than this the threads take longer than they save.</summary>
     private const int WorthThreads = 64;
 
-    /// <summary>As many pages on their way at once. More were faster on ReFS and slower on NTFS.</summary>
+    /// <summary>As many calls at once. More were faster on ReFS and slower on NTFS.</summary>
     private const int Threads = 8;
 
     /// <summary>More stretches than this are not remembered (1 MiB of memory): the sync finds the rest itself.</summary>
     private const int MostStretches = 1 << 16;
 
     private readonly Lock _gate = new();
-    private List<(long At, long Bytes)> _written = [];
+
+    /// <summary>What was written since the last <see cref="Run"/>, and the list the run before had.</summary>
+    private List<(long At, long Bytes)> _written = [], _spare = [];
 
     /// <summary><paramref name="bytes"/> bytes were written at <paramref name="at"/>.</summary>
     public void Wrote(long at, int bytes)
@@ -46,14 +48,55 @@ internal sealed class PageWriteOut
     /// <exception cref="IOException">The device refused a page.</exception>
     public void Run(SafeFileHandle file)
     {
-        if (!OperatingSystem.IsWindows()) return;
         List<(long At, long Bytes)> written;
-        lock (_gate) (written, _written) = (_written, []);
-        if (written.Count >= WorthThreads) OnThreads(file, written);
+        lock (_gate) (written, _written, _spare) = (_written, _spare, []);
+        if (written.Count >= WorthThreads)
+            if (OperatingSystem.IsWindows()) ThroughView(file, written);
+            else if (HostAbi.IsLinux64) ByStretches(file, written);
+        written.Clear();
+        lock (_gate) _spare = written;
+    }
+
+    /// <summary>How many stretches one call of <c>sync_file_range</c> begins to write.</summary>
+    private const int StretchesPerCall = 256;
+
+    /// <summary>A call begins to write what is changed between two places, and finds that itself. A file system that has no such call says so, and the sync does all of it.</summary>
+    private static void ByStretches(SafeFileHandle file, List<(long At, long Bytes)> written)
+    {
+        written.Sort(static (x, y) => x.At.CompareTo(y.At));
+        bool added = false;
+        try
+        {
+            file.DangerousAddRef(ref added);
+            int fd = (int)file.DangerousGetHandle();
+            OnThreads((written.Count + StretchesPerCall - 1) / StretchesPerCall, i =>
+            {
+                var (from, last) = (written[i * StretchesPerCall].At, written[Math.Min(written.Count, (i + 1) * StretchesPerCall) - 1]);
+                _ = LibC.SyncFileRange(fd, from, last.At + last.Bytes - from, LibC.SYNC_FILE_RANGE_WRITE);
+                return true;
+            });
+        }
+        finally { if (added) file.DangerousRelease(); }
+    }
+
+    /// <summary>Do <paramref name="part"/> for each of <paramref name="parts"/> parts until one answers false. On threads of their own: each waits for the device nearly all the time, and the
+    /// program's own work can need every thread of the pool.</summary>
+    private static void OnThreads(int parts, Func<int, bool> part)
+    {
+        int next = -1, stopped = 0;
+        void Work()
+        {
+            for (int i; Volatile.Read(ref stopped) == 0 && (i = Interlocked.Increment(ref next)) < parts;)
+                if (!part(i)) Volatile.Write(ref stopped, 1);
+        }
+        var others = new Thread[Math.Min(Threads, parts) - 1];
+        for (int i = 0; i < others.Length; i++) (others[i] = new Thread(Work, 128 << 10) { IsBackground = true, Name = "sync" }).Start();
+        Work();
+        foreach (var other in others) other.Join();
     }
 
     [SupportedOSPlatform("windows")]
-    private static void OnThreads(SafeFileHandle file, List<(long At, long Bytes)> written)
+    private static void ThroughView(SafeFileHandle file, List<(long At, long Bytes)> written)
     {
         long from = written.Min(static w => w.At), to = written.Max(static w => w.At + w.Bytes);
         MemoryMappedViewAccessor view;
@@ -67,18 +110,15 @@ internal sealed class PageWriteOut
         try
         {
             nint start = bytes.DangerousGetHandle() + (nint)view.PointerOffset;
-            int next = -1, refused = 0;
-            void Work()
+            int refused = 0;
+            OnThreads(written.Count, i =>
             {
-                for (int i; Volatile.Read(ref refused) == 0 && (i = Interlocked.Increment(ref next)) < written.Count;)
-                    if (!Kernel32.FlushViewOfFile(start + (nint)(written[i].At - from), (nuint)written[i].Bytes) && Marshal.GetLastPInvokeError() is var error and not ERROR_LOCK_VIOLATION)
-                        Interlocked.CompareExchange(ref refused, error, 0);
-            }
-            // Threads of their own: each waits for the device nearly all the time, and the program's own work can need every thread of the pool.
-            var others = new Thread[Threads - 1];
-            for (int i = 0; i < others.Length; i++) (others[i] = new Thread(Work, 128 << 10) { IsBackground = true, Name = "sync" }).Start();
-            Work();
-            foreach (var other in others) other.Join();
+                if (Kernel32.FlushViewOfFile(start + (nint)(written[i].At - from), (nuint)written[i].Bytes)) return true;
+                int error = Marshal.GetLastPInvokeError();
+                if (error == ERROR_LOCK_VIOLATION) return true;
+                Interlocked.CompareExchange(ref refused, error, 0);
+                return false;
+            });
             if (refused != 0) throw new IOException(Marshal.GetPInvokeErrorMessage(refused), unchecked((int)0x80070000) | refused);
         }
         finally { bytes.Dispose(); }   // the handle, not the accessor, which would flush all of the view once more

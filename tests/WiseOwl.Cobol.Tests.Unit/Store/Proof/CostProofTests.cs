@@ -67,6 +67,16 @@ public sealed class CostProofTests
         Assert.InRange(phases["write in order"].Searches, 0, levels * Records);
     }
 
+    /// <summary>A REWRITE that leaves an alternate key's value as it was has nothing to ask that key's tree (§2023:14.9.35.4 GR24 a): "When the value of a specific alternate record key is not changed, the order
+    /// of retrieval when that key is the key of reference remains unchanged"): it searches as much as in a file without the key.</summary>
+    [Fact]
+    public void A_rewrite_does_not_search_an_alternate_key_it_leaves_as_it_was()
+    {
+        long levels = Alone.Value["read at random"].Searches / Records;
+        var phases = CostProof.Measure(Records, mapped: true, FileSharing.NoOther, alternate: true).Phases;
+        Assert.InRange(phases["rewrite at random"].Searches, 0, levels * Records);
+    }
+
     /// <summary>A walk goes from record to record in the leaf it is in, and searches where it comes to the next leaf.</summary>
     [Fact]
     public void A_walk_searches_once_for_each_leaf()

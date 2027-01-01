@@ -168,7 +168,7 @@ internal static class FormatSix
         if (end > PagedFile.FormatPages) return StoreStatus.PermanentError;
         if (!io.TryAllocate((long)end * PageHeader.PageSize)) return io.LastRefusal;
         free.AddBetween(before, first, []);
-        var checkpoint = new Checkpoint(generation, free);
+        var checkpoint = new Checkpoint(generation, free, new());
         var pages = new List<PagePointer>();
         var pending = FreeList.Write(checkpoint, pendingPages, () => given, pages);
         var list = FreeList.Write(checkpoint, listPages, () => free.Copy(), pages);

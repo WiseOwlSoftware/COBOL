@@ -36,6 +36,10 @@ internal enum LogEnd
     Refused,
 }
 
+/// <summary>A segment the log goes on in without a record that leads to it: the meta of a checkpoint says so (<see cref="StatementLog.TryJump"/>). <paramref name="Lead"/> is what its header says, and what its first
+/// record follows.</summary>
+internal readonly record struct LogJump(LogSegment To, uint Lead);
+
 /// <summary>The pages of the store that the log has its segments in (<see cref="PagedFile"/>).</summary>
 internal interface ILogPages
 {
@@ -58,7 +62,7 @@ internal enum LogRoom
     /// <summary>The record fits.</summary>
     Ready,
 
-    /// <summary>No segment is left that no meta needs, and the table of segments is full: two hard checkpoints give some back.</summary>
+    /// <summary>The record has no room, and no segment can be entered: the table of segments is full, or the one written now has no room for the record that leads on. Checkpoints change that.</summary>
     NeedsCheckpoint,
 
     /// <summary>The medium refused.</summary>
@@ -75,7 +79,10 @@ internal enum LogRoom
 /// last being the one written now), then the spare ones. A segment begins with 16 bytes, the magic and the checksum of the record that led to it, written before
 /// that record: who finds the record finds the segment made, and who stands in a segment that was given another use sees that it is not his.</para>
 /// <para><b>Room.</b> A record is written only where one checkpoint record, one doubt and one record leading to the next segment fit behind it, so none of
-/// these ever needs a segment of its own.</para></summary>
+/// these ever needs a segment of its own.</para>
+/// <para><b>A checkpoint needs nothing of the log</b>, so that one can always be made: it is what gives the log its segments back. The record of its sync takes the last room of the segment when there is no
+/// other, which every other record leaves (<see cref="CanLeadOn"/>). From there no record leads on. The meta of the checkpoint does, or of a later one (<see cref="TryJump"/>), and who stands there asks the
+/// metas.</para></summary>
 internal sealed class StatementLog
 {
     /// <summary>The bytes at the start of a segment.</summary>
@@ -87,8 +94,12 @@ internal sealed class StatementLog
     /// <summary>With more than these a checkpoint gives spare ones up.</summary>
     private const int FewSegments = MaxSegments - 2;
 
-    /// <summary>Whether the table is so full that a checkpoint gives spare segments up.</summary>
-    public bool IsNearlyFull => _segments.Count >= FewSegments;
+    /// <summary>Whether the log can soon go on only behind a checkpoint: the table is so full that a checkpoint gives spare segments up, or the segment written now is at its end.</summary>
+    public bool IsNearlyFull => _segments.Count >= FewSegments || !CanLeadOn;
+
+    /// <summary>The checkpoints that bring the log on from any state. Each gives back what the one before it still needed: with a full table of segments that the slots of a relative file need, the third
+    /// makes the others spare, and where the segment is at its end as well, the fourth jumps into one.</summary>
+    public const int CheckpointsToGoOn = 4;
 
     /// <summary>The first segment of a new store, in pages.</summary>
     public const uint FirstPages = 4;
@@ -97,7 +108,7 @@ internal sealed class StatementLog
 
     /// <summary>What a statement leaves behind it in its segment: room for a <see cref="LogKind.Syncing"/>, for a <see cref="LogKind.Checkpoint"/> or <see cref="LogKind.Synced"/>, and for the
     /// <see cref="LogKind.Segment"/> that leads on, each with its random bytes. A small record leaves the last of them.</summary>
-    private const int TailBytes = 32 + 40 + LeadBytes, LeadBytes = 40;
+    private const int TailBytes = SyncingBytes + 40 + LeadBytes, LeadBytes = 40, SyncingBytes = 32;
 
     private readonly PageIo _io;
     private readonly ILogPages? _pages;
@@ -139,14 +150,19 @@ internal sealed class StatementLog
     /// <summary>Whether the log has no segment: the store is of a format that has no log.</summary>
     public bool IsNowhere => _segments.Count == 0;
 
-    /// <summary>What a meta written now says of the log: it goes on at <see cref="Position"/>, and the segments before <paramref name="needed"/> are needed by
+    /// <summary>What a meta written now says of the log: it goes on at <see cref="Position"/>, or where <paramref name="jump"/> says, and the segments before <paramref name="needed"/> are needed by
     /// no meta any more. They go behind the held ones, spare. Of a table that is nearly full the smallest spare ones are handed to <paramref name="dropped"/> instead: the log has
     /// larger ones by then. The log itself is as it was until <see cref="Take"/>.</summary>
-    public LogState StateFrom(LogSegment needed, List<LogSegment> dropped)
+    public LogState StateFrom(LogSegment needed, List<LogSegment> dropped, LogJump? jump = null)
     {
         int first = _segments.IndexOf(needed);
         List<LogSegment> table = [.. _segments[first..], .. _segments[..first]];
         int held = Held - first;
+        if (jump is { } on)
+        {
+            table.Remove(on.To);
+            table.Insert(held++, on.To);
+        }
         while (table.Count > FewSegments && table.Count > held)
         {
             int smallest = held;
@@ -155,7 +171,9 @@ internal sealed class StatementLog
             dropped.Add(table[smallest]);
             table.RemoveAt(smallest);
         }
-        return new LogState(table, held, _at with { Segment = _at.Segment - first }, _lead);
+        return jump is { Lead: var lead }
+            ? new LogState(table, held, new LogPosition(held - 1, SegmentHeaderBytes, _at.Next, lead), lead)
+            : new LogState(table, held, _at with { Segment = _at.Segment - first }, _lead);
     }
 
     /// <summary>The spare ones of <paramref name="dropped"/> are not written any more: a meta that is on its way hands their pages to somebody else.</summary>
@@ -190,7 +208,19 @@ internal sealed class StatementLog
         _at = _at with { Segment = _at.Segment - first };
         BytesSinceStart -= bytes;
         LetGo(dropped);
-        // Nobody needs what the spare segments hold, so only the next one keeps its view: the process has as much of the log mapped as it writes between two checkpoints.
+        ForgetSpareViews();
+    }
+
+    /// <summary>The meta that says <paramref name="state"/> was written, and it says that the log goes on in another segment (<see cref="TryJump"/>). Nothing was written since.</summary>
+    public void Jump(LogState state)
+    {
+        Start(state.Segments, state.Held, state.Start, state.Lead);
+        ForgetSpareViews();
+    }
+
+    /// <summary>Nobody needs what the spare segments hold, so only the next one keeps its view: the process has as much of the log mapped as it writes between two checkpoints.</summary>
+    private void ForgetSpareViews()
+    {
         for (int i = Held + 1; i < _segments.Count; i++)
             if (_views.Remove(_segments[i], out var view)) view?.Dispose();
     }
@@ -219,9 +249,6 @@ internal sealed class StatementLog
         ForgetViews();
         LookAtSegment();
     }
-
-    /// <summary>What a recovery reads begins at the position: what was read up to it was for the slots.</summary>
-    public void CountFromHere() => BytesSinceStart = 0;
 
     /// <summary>The value the header of the segment written now has: what led to it.</summary>
     public uint Lead => _lead;
@@ -310,8 +337,10 @@ internal sealed class StatementLog
             payload = default;
             var segment = _segments[_at.Segment];
             int room = segment.Bytes - _at.Offset;
+            end = LogEnd.Here;
+            if (room < LogRecord.HeaderBytes) return false;
             end = LogEnd.Refused;
-            if (!Ahead(segment, Math.Min(LogRecord.HeaderBytes, room))) return false;
+            if (!Ahead(segment, LogRecord.HeaderBytes)) return false;
             int length = LogRecord.ClaimedLength(AheadOfPosition(), room);
             end = LogEnd.Here;
             if (length == 0 || BinaryPrimitives.ReadUInt64LittleEndian(AheadOfPosition()[8..]) != _at.Next) return false;
@@ -389,23 +418,29 @@ internal sealed class StatementLog
 
     // ── Writing ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>Whether a record with <paramref name="payload"/> bytes of payload fits where the log stands.</summary>
+    public bool Fits(int payload) => Needed(payload) <= _segments[_at.Segment].Bytes - _at.Offset;
+
+    private static long Needed(int payload) => LogRecord.Room(LogRecord.Length(payload, random: true)) + (long)TailBytes;
+
     /// <summary>Make sure a record with <paramref name="payload"/> bytes of payload fits at the position, going on in another segment when it does not: a spare one,
     /// or a new one at the end of the file. Where that cannot get longer, free pages of the store do if the caller says so (<paramref name="takesFree"/>); a checkpoint gives segments back and is better.
     /// Nothing of the record is written.</summary>
     public LogRoom Reserve(int payload, bool takesFree)
     {
-        long needed = LogRecord.Room(LogRecord.Length(payload, random: true)) + (long)TailBytes;
-        if (needed <= _segments[_at.Segment].Bytes - _at.Offset)
+        long needed = Needed(payload);
+        if (Fits(payload))
         {
             ChooseForm();
             return LogRoom.Ready;
         }
+        if (!CanLeadOn) return LogRoom.NeedsCheckpoint;
         needed += SegmentHeaderBytes;
         int spare = _segments.FindIndex(Held, s => s.Bytes >= needed);
         LogSegment next;
         bool wasFree = false;
         if (spare >= 0) next = _segments[spare];
-        else if (_segments.Count >= MaxSegments - (payload > 0 ? 1 : 0)) return LogRoom.NeedsCheckpoint;   // the last one is for a checkpoint's own record
+        else if (_segments.Count >= MaxSegments) return LogRoom.NeedsCheckpoint;
         else if (!TryMake(needed, out next) && !(wasFree = takesFree && TryTakeFree(needed, out next))) return LogRoom.Refused;
 
         // The header before the record that leads to it: a record is followed only into a segment that is made.
@@ -424,6 +459,42 @@ internal sealed class StatementLog
         GoTo(next, _at.Next, checksum);
         ChooseForm();
         return LogRoom.Ready;
+    }
+
+    private int RoomLeft => _segments[_at.Segment].Bytes - _at.Offset;
+
+    /// <summary>Whether the record that leads on into another segment has room at the position. Only the record of a checkpoint's sync can have taken it. Then the log goes on where the next meta says.</summary>
+    public bool CanLeadOn => RoomLeft >= LeadBytes;
+
+    /// <summary>Whether nothing can lead on behind the record of a checkpoint's sync: it takes the last room of the segment, or has none because one before it did.</summary>
+    public bool EndsWithCheckpoint => RoomLeft - LogRecord.Room(LogRecord.Length(0, _firstOfLife)) < LeadBytes;
+
+    /// <summary>Say that the sync of a checkpoint begins. It always can be said: this record alone may take the room of the one that leads on, and where there is not even that, the last record says it already.
+    /// False when the medium refused.</summary>
+    public bool AppendCheckpointSyncing()
+    {
+        var record = Small([]);
+        return LogRecord.Room(record.Length) > RoomLeft || Put(record, Seal(record, LogKind.CheckpointSyncing));
+    }
+
+    /// <summary>Whether a checkpoint can have begun its sync here without a word: some run unit had no room to say it (<see cref="AppendCheckpointSyncing"/>).</summary>
+    public bool CanHideASync => RoomLeft < SyncingBytes;
+
+    /// <summary>Where the log goes on behind a checkpoint that ends its segment (<see cref="EndsWithCheckpoint"/>): in a spare segment, which gets its header here. The log is there when the checkpoint's meta says so
+    /// (<see cref="Jump"/>), and until then the segment stays spare. Null when none is to be had: the log goes on behind a later checkpoint.</summary>
+    public LogJump? TryJump()
+    {
+        if (Held == _segments.Count)
+        {
+            if (_segments.Count >= MaxSegments || !TryMake(needed: 0, out var made) && !TryTakeFree(needed: 1, out made)) return null;
+            _segments.Add(made);
+        }
+        // A number of its own: what another life wrote behind the same jump, and lost with its meta, does not follow this one.
+        uint lead = 0;
+        while (lead == 0) lead = BinaryPrimitives.ReadUInt32LittleEndian(RandomNumberGenerator.GetBytes(sizeof(uint)));
+        Span<byte> head = stackalloc byte[SegmentHeaderBytes];
+        WriteSegmentHeader(head, lead);
+        return _io.TryWriteAt(_segments[Held].Offset, head) ? new LogJump(_segments[Held], lead) : null;
     }
 
     /// <summary>Have the segments the log goes on in ready before the host begins to write the file to its disk: it holds up whoever makes the file longer or maps it until it is done. They are for twice

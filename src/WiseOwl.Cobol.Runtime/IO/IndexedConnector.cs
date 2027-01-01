@@ -904,13 +904,15 @@ internal sealed class IndexedConnector : KeyedConnector
             // §2023:12.4.5.6.4 GR6: a key whose value equals its SUPPRESS WHEN value provides no access path, so it is
             // skipped for the uniqueness check (it can never duplicate, §2023:14.9.51.4 GR41 by parity with WRITE).
             if (now is null) continue;
-            if (Duplicates(Records, i, now, self: prime, out bool exists) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
+            // A key that keeps its value is not searched for it: no other record has a value without duplicates, and '02' is below for a changed key alone.
+            bool exists = false;
+            if (changed && Duplicates(Records, i, now, self: prime, out exists) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if (IsTakenBeside(beside, i, now, self: prime, out bool taken) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if ((exists || taken) && !_alts[i].Dups) return Status = FileStatusCode.DuplicateKey;          // '22' GR25c
             // §2023:9.1.13.2 2) c), '02' is "the record just written CREATED a duplicate key value": a key whose
             // value and suppression state this REWRITE did not change duplicated before the statement ran too,
             // so it created nothing.
-            if (exists && changed) duplicateAlt = true;
+            if (exists) duplicateAlt = true;
         }
         // The identity and each unique value this REWRITE inserts are tested against the
         // holdings; under commit control each unique value it frees becomes a holding of the transaction.

@@ -394,6 +394,34 @@ public sealed class FileBoundaryTests : IDisposable
         Assert.Equal(["5=K005", "536870888=K888", "2147483647=K647"], Records(host));
     }
 
+    /// <summary>A WRITE in sequential access releases the number behind the highest one in the file, so the number comes from no relative key, and GR29 b)'s '34' is not its status. Above the highest
+    /// number permitted it is an attempt <i>"to write outside the externally-defined boundaries of a physical relative or indexed file"</i> (§2023:9.1.13.5 GR4, §2023:14.9.51.4 GR33 b)): '24' at every
+    /// edition, nothing is released, and the next WRITE meets the same.</summary>
+    [Theory]
+    [InlineData(85)]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void RelativeWrite_InSequentialAccess_EndsAtTheHighestNumber(int edition)
+    {
+        string host = Host($"rel-extend-{edition}.dat");
+        var c = new RelativeConnector(host, 4, FileAccessMode.Random, 18) { Edition = edition };
+        Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Output));
+        c.SetPendingKey(RelativeConnector.HighestRelativeRecordNumber - 1);
+        Assert.Equal(FileStatusCode.Success, c.Write("K646"));
+        Assert.Equal(FileStatusCode.Success, c.Close());
+        foreach (int digits in new[] { 18, 0 })   // with a RELATIVE KEY item, and without
+        {
+            c = new RelativeConnector(host, 4, FileAccessMode.Sequential, digits) { Edition = edition };
+            Assert.Equal(FileStatusCode.Success, c.Open(FileOpenMode.Extend));
+            if (digits > 0) Assert.Equal(FileStatusCode.Success, c.Write("K647"));
+            Assert.Equal(FileStatusCode.BoundaryViolation, c.Write("K648"));
+            Assert.Equal(FileStatusCode.BoundaryViolation, c.Write("K648"));
+            Assert.Equal(FileStatusCode.Success, c.Close());
+        }
+        Assert.Equal(["2147483646=K646", "2147483647=K647"], Records(host));
+    }
+
     /// <summary>⛔ THE KEY RANGE'S STATUS IS THE EDITION'S. §2023:14.9.51.4 GR29b answers '34' for a key
     /// below 1 or above the highest permitted number, and so does the 2014 text (§2014:14.9.47.3 GR26b); the 2002 text
     /// (§2002:14.8.47.3 GR29b) and §1985:VIII.1.3.4 GRL2.3c

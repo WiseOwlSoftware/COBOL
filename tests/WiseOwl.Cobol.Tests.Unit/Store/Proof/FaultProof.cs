@@ -102,16 +102,13 @@ internal sealed class FaultProof
         var scenario = generator.Scenario;
         string host = FileHarness.Tmp($"proof-fault-{seed}");
         proof = new FaultProof(generator, kind, host, lying);
-        try
-        {
-            return proof.RunAll(steps) is { } wrong ? $"seed {seed}, {scenarioKind}, {kind}: {wrong}\n{Describe(scenario)}{proof._told}" : null;
-        }
-        catch (Exception e) when (e is not OutOfMemoryException) { return $"seed {seed}, {scenarioKind}, {kind}: {e}\n{Describe(scenario)}{proof._told}"; }
-        finally
-        {
-            proof.Bury();
-            FileHarness.TryDelete(host);
-        }
+        string? wrong;
+        try { wrong = proof.RunAll(steps); }
+        catch (Exception e) when (e is not OutOfMemoryException) { wrong = e.ToString(); }
+        try { proof.Bury(); }
+        catch (Exception e) when (e is not OutOfMemoryException) { wrong ??= $"the last CLOSE: {e}"; }
+        finally { FileHarness.TryDelete(host); }
+        return wrong is null ? null : $"seed {seed}, {scenarioKind}, {kind}: {wrong}\n{Describe(scenario)}{proof._told}";
     }
 
     private static string Describe(Scenario s) => $"  {(s.Shape.Indexed ? $"indexed file, {s.Shape.Keys.Length} keys" : "relative file")}, records of {s.Shape.Minimum} to {s.Shape.Maximum} bytes, {s.Connectors[0]}\n";
@@ -147,6 +144,8 @@ internal sealed class FaultProof
             if (_medium is { Armed: true, Fired: false } or { Owed: true }) continue;
             _medium?.Heal();
             if (i >= next) next = i + _random.Next(1, 12);
+            // Each page has one owner, or a later checkpoint writes over one that is in use.
+            if (Store is { IsLost: false } store) store.Account();
         }
         return null;
     }

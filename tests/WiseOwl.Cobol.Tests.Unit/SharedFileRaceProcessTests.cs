@@ -682,9 +682,22 @@ public sealed class SharedFileRaceProcessTests(RunUnitProcessBoundaryTests.Compi
                 Assert.Equal("BAD 0000000 00", writer.ExpectLine());
                 Assert.Equal(0, writer.WaitForExit());
             }
-            foreach (var record in File.ReadAllText(SharedFile, Encoding.Latin1).Chunk(8))
-                (records.TryGetValue(record[0], out var of) ? of : records[record[0]] = []).Add(new string(record));
-            for (int i = 0; i < writers.Length; i++) Assert.Equal(Enumerable.Range(1, written[i]).Select(n => $"{"AB"[i]}{n:D7}"), records["AB"[i]]);
+            int[] last = new int[writers.Length];   // the programs count in seven digits, so the number after 9999999 is 0
+            using (var file = new BufferedStream(File.OpenRead(SharedFile), 1 << 20))
+            {
+                byte[] bytes = new byte[8];
+                while (file.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false) is var read and > 0)
+                {
+                    string record = Encoding.Latin1.GetString(bytes, 0, read);
+                    if ("AB".IndexOf(record[0]) is var writer and >= 0)
+                    {
+                        last[writer] = (last[writer] + 1) % 10_000_000;
+                        if (record != $"{"AB"[writer]}{last[writer]:D7}") Assert.Equal($"{"AB"[writer]}{last[writer]:D7}", record);
+                    }
+                    else (records.TryGetValue(record[0], out var of) ? of : records[record[0]] = []).Add(record);
+                }
+            }
+            Assert.Equal(written, last);
             foreach (char tag in "STU") Assert.Equal(from n in Enumerable.Range(1, Times) where n % 2 == 0 select $"{tag}{n:D7}", records[tag]);
         }
         finally { foreach (var writer in writers) writer.Dispose(); }

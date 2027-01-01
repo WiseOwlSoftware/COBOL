@@ -3,7 +3,9 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Store;
+using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Store;
@@ -199,6 +201,146 @@ public class FormatSixTests
                 Assert.Equal(expected, Show(written!, name));
             }
     }
+
+    // ── Programs that have it open ──────────────────────────────────────────────────────────────────
+
+    /// <summary>A record number none of the files has.</summary>
+    private const int Added = 999;
+
+    private static bool IsIndexed(string name) => name.StartsWith("indexed", StringComparison.Ordinal);
+
+    /// <summary>A program with connectors for the file at <paramref name="path"/>, described as the program that made it does.</summary>
+    private static FileRegistry Program(string path, string name, bool covered, params string[] connectors)
+    {
+        var program = new FileRegistry();
+        foreach (string connector in connectors)
+        {
+            if (IsIndexed(name))
+            {
+                program.Registration.RegisterIndexed(connector, path, 6000, optional: false, accessMode: FileAccessMode.Dynamic, primeKey: [new(0, 6)], varyMin: 12, varyMax: 6000, edition: 2023);
+                program.Registration.AddAlternateKey(connector, [new(6, 6)], duplicates: true);
+            }
+            else program.Registration.RegisterRelative(connector, path, 40, optional: false, accessMode: FileAccessMode.Dynamic, relativeKeyDigits: 6, varyMin: -1, varyMax: -1, edition: 2023);
+            program.Sharing.RegisterSharing(connector, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+            if (covered) program.Transactions.RegisterCommitControl(connector);
+        }
+        return program;
+    }
+
+    private static void OpenIn(FileRegistry program, string connector, FileOpenMode mode)
+    {
+        program.OpenStatic(connector, mode);
+        Assert.Equal("00", program.Status(connector));
+    }
+
+    private static string Image(string name, int number) => IsIndexed(name) ? $"{number:D6}ALT999text" : $"RECORD {number:D6}".PadRight(40);
+
+    private static string WriteIn(FileRegistry program, string connector, string name, int number)
+    {
+        if (!IsIndexed(name)) program.SetRelativeKey(connector, number);
+        return program.WriteShared(connector, TransferRecord.Undivided(Image(name, number)), IsIndexed(name) ? Image(name, number).Length : -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+    }
+
+    private static string ReadIn(FileRegistry program, string connector, string name, int number)
+    {
+        if (!IsIndexed(name)) program.SetRelativeKey(connector, number);
+        string status = program.ReadKeyedShared(connector, -1, TransferRecord.Undivided(Image(name, number)), FileRecordLock.None, ignoringLock: true, FileRetryKind.None, 0, out string image);
+        if (status == "00") Assert.Equal(number, NumberIn(name, image));
+        return status;
+    }
+
+    private static int NumberIn(string name, string image) => int.Parse(IsIndexed(name) ? image[..6] : image[7..13], System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The numbers of the records that <paramref name="count"/> READ NEXT statements give, or of all to the end.</summary>
+    private static List<int> ReadOn(FileRegistry program, string connector, string name, int count = int.MaxValue)
+    {
+        var numbers = new List<int>();
+        while (numbers.Count < count)
+        {
+            string status = program.ReadShared(connector, false, FileRecordLock.None, false, ignoringLock: true, FileRetryKind.None, 0, out string image);
+            if (status == "10") break;
+            Assert.Equal("00", status);
+            numbers.Add(NumberIn(name, image));
+        }
+        return numbers;
+    }
+
+    private static void OnDisk(string name, Action<string> run)
+    {
+        string path = FileHarness.Tmp("six");
+        try
+        {
+            System.IO.File.WriteAllBytes(path, File(name).Contents());
+            run(path);
+            var after = Program(path, name, covered: false, "F");
+            OpenIn(after, "F", FileOpenMode.Input);
+            Assert.Equal([.. Expected(), Added], ReadOn(after, "F", name));
+            after.CloseAll();
+        }
+        finally { FileHarness.TryDelete(path); }
+    }
+
+    public static TheoryData<string, bool> FilesInPrograms()
+    {
+        var all = new TheoryData<string, bool>();
+        foreach (string name in new[] { "indexed", "indexed-killed", "relative", "relative-killed" })
+            foreach (bool covered in new[] { false, true }) all.Add(name, covered);
+        return all;
+    }
+
+    /// <summary>A program that reads the file, closes it and opens it to change it. Under APPLY COMMIT the file stays the run unit's from the CLOSE to the COMMIT, and its store with it.</summary>
+    [Theory]
+    [MemberData(nameof(FilesInPrograms))]
+    public void Read_and_then_opened_to_change(string name, bool covered) => OnDisk(name, path =>
+    {
+        var program = Program(path, name, covered, "F");
+        OpenIn(program, "F", FileOpenMode.Input);
+        Assert.Equal(Expected()[..3], ReadOn(program, "F", name, 3));
+        program.Close("F");
+        OpenIn(program, "F", FileOpenMode.IO);
+        Assert.Equal("00", WriteIn(program, "F", name, Added));
+        Assert.Equal("00", ReadIn(program, "F", name, Added));
+        if (covered) Assert.Null(program.Transactions.Commit());
+        program.CloseAll();
+    });
+
+    /// <summary>A file connector of a run unit has the file open to read when another one of it opens it to change it: both go on, and the reader from where it stood.</summary>
+    [Theory]
+    [MemberData(nameof(FilesInPrograms))]
+    public void Opened_to_change_beside_a_reader_of_the_run_unit(string name, bool covered) => OnDisk(name, path =>
+    {
+        var program = Program(path, name, covered, "R", "W");
+        OpenIn(program, "R", FileOpenMode.Input);
+        Assert.Equal(Expected()[..3], ReadOn(program, "R", name, 3));
+        OpenIn(program, "W", FileOpenMode.IO);
+        Assert.Equal("00", ReadIn(program, "W", name, 200));
+        Assert.Equal("00", WriteIn(program, "W", name, Added));
+        if (covered) Assert.Null(program.Transactions.Commit());
+        Assert.Equal([.. Expected()[3..], Added], ReadOn(program, "R", name));
+        Assert.Equal("00", ReadIn(program, "R", name, 1));
+        program.CloseAll();
+    });
+
+    /// <summary>A run unit has the file open to read when another one opens it to change it, which §2023:9.1.15 GR3 allows both: the reader goes on with what it had not read and with what is new.</summary>
+    [Theory]
+    [MemberData(nameof(FilesInPrograms))]
+    public void Opened_to_change_beside_a_reader_of_another_run_unit(string name, bool covered) => OnDisk(name, path =>
+    {
+        var reader = Program(path, name, covered, "F");
+        var writer = Program(path, name, covered, "F");
+        OpenIn(reader, "F", FileOpenMode.Input);
+        Assert.Equal(Expected()[..3], ReadOn(reader, "F", name, 3));
+        OpenIn(writer, "F", FileOpenMode.IO);
+        Assert.Equal([Expected()[3]], ReadOn(reader, "F", name, 1));
+        Assert.Equal("00", WriteIn(writer, "F", name, Added));
+        if (covered) Assert.Null(writer.Transactions.Commit());
+        Assert.Equal("00", ReadIn(reader, "F", name, Added));
+        Assert.Equal("23", ReadIn(reader, "F", name, 3));
+        Assert.Equal("00", ReadIn(reader, "F", name, 1));
+        Assert.Equal([.. Expected()[1..], Added], ReadOn(reader, "F", name));
+        writer.CloseAll();
+        reader.CloseAll();
+    });
 
     private static void AssertRecords(PagedFile store, string name)
     {
