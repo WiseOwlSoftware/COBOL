@@ -926,7 +926,7 @@ GENERATION, the number of the checkpoint that wrote it. A POINTER is 12 bytes, p
 | Kind | Meaning |
 |---|---|
 | `S` | one statement: the two mints, then each edit of a tree or a slot |
-| `N` | the log goes on in the segment named here |
+| `N` | the log goes on in the segment named here. Where a segment ends with a `B`, no record leads on: the meta says where the log goes on (2.2.1.6, rule 3) |
 | `C`, `F` | a sync of the log begins; it was answered well |
 | `B` | the sync of a checkpoint begins |
 | `E` | a checkpoint was made: its generation and slot |
@@ -958,10 +958,15 @@ another.
    In a file held alone the nodes and the lists are written behind `B` by the thread that waits for the sync (`CheckpointPages`). Until they are written a statement that needs one of them gets it from memory, and
    no array of theirs is used for another page; an edit copies a node, so their bytes do not change. A page the host refuses there puts nothing in doubt, for no sync was asked for: the next statement writes them all
    again, and answers '30' with nothing done when it is refused too. In a file others may have open the pages are written before `B` in the same hold of the mutex, because whoever meets `B` takes no free page.
+   **A checkpoint needs no room of the log**, because it is what gives the log its room back. Every other record leaves the last 40 bytes of its segment, which an `N` needs; the `B` may take them, and where there is not
+   even room for a `B` the last record is one already. Nothing leads on from there. The checkpoint is then made in one go under the mutex and its meta says in which segment the log goes on (`TryJump`), or a later one does when no segment
+   can be had yet; who stands at such an end asks the metas. From the sync of the log to a checkpoint and back there is no way: `Sync` makes a checkpoint when the log has no room for a `C`, and a checkpoint calls only
+   `SyncLog`, which calls neither. So no state of the log keeps a file from being opened once the disk has room: four checkpoints bring it on from any state (`StatementLog.CheckpointsToGoOn`). Witness: `FullLogTests`,
+   `SeveralFilesProof`.
    It is due when 2,048 pages are changed (or a quarter of a smaller memory, 2.2.1.13), when the log since the last one
    has a quarter of the file's size, at least 4 MiB and at most 16 MiB, and for slots at 32,768 changed records or 8 MiB of their images.
 4. **A statement waits for a checkpoint under way** only when 4,096 pages are changed, when the changed pages of all stores are more than the memory and it has 256 of them, or when the log is full at twice its cap.
-   Where the file cannot grow, a statement makes up to two checkpoints to get back what was given up, before it is refused (rule 9).
+   Where the file cannot grow, a statement makes up to two checkpoints to get back what was given up, and up to four when the log has all its segments in use, before it is refused (rule 9).
 5. **Three sets of pages.** FREE may be written. WAIT was given up by the newest checkpoint and is still needed by the meta before it. GIVEN was given up since. A checkpoint makes WAIT free and GIVEN waiting. It is the next
    checkpoint's sync that proves this one's meta, so a page is free one checkpoint after it was given up, and so is a segment of the log. One sync for each checkpoint is enough.
    `PageSpace` holds these sets, the spare extents (2.2.1.20) and the count of the pages, and a page is in one state and no more: every way into a state first takes the page out of the one it has. A recovery
@@ -971,7 +976,7 @@ another.
    file of a program that changes the same few records again and again has little more than its log.
 6. **The file's length says what it grew to.** Growing is in no record: whoever grows the file asks for its length under the mutex, and at an OPEN the pages behind the meta's count that are no segment are free.
 7. **After a refused sync the store is given up** by its run unit: every later statement answers '30' until the file is opened again, because a host may forget what it did not write and then say "done".
-   Whoever finds a `C` without `F`, or a `B` without its meta, is IN DOUBT: before its own next sync it writes the meta it stands on and the log since the last `F` again, the same bytes.
+   Whoever finds a `C` without `F`, or a `B` without its meta, or stands at the end of a segment that had no room for a `B`, is IN DOUBT: before its own next sync it writes the meta it stands on and the log since the last `F` again, the same bytes.
 8. **An OPEN** takes the readable meta of the highest generation and repeats the log up to the first record that does not fit. Two zero meta slots are a file that was never made durable, which is empty.
    No readable meta otherwise, and a page that fails its check, are '30' (§2023:9.1.13.6 GR1). OPEN and a CLOSE that changed nothing write nothing and wait for nothing; a CLOSE after changes makes a checkpoint and one sync.
    The first CLOSE or COMMIT of a file that this run unit created also syncs its directory on Linux.

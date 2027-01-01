@@ -37,14 +37,14 @@ public sealed class FaultProofTests
         Assert.True(met >= Seeds, $"only {met} faults met an operation in {Seeds} scenarios");
     }
 
-    /// <summary>COMMITs over several files on a disk that stays full, by programs of which most are killed.</summary>
+    /// <summary>COMMITs over several files on a disk that stays full, by programs of which most are killed: one at a time, and two or three at once.</summary>
     [Fact]
     public void Killed_commits_over_several_files_on_a_full_disk_leave_every_file_of_one_commit()
     {
         int kills = 0, refusals = 0;
-        for (int seed = 1; seed <= 30; seed++)
+        for (int seed = 1; seed <= 36; seed++)
         {
-            string? wrong = SeveralFilesProof.Run(seed, rounds: 25, out var proof);
+            string? wrong = SeveralFilesProof.Run(seed, rounds: 15, out var proof);
             Assert.True(wrong is null, wrong);
             kills += proof.Kills;
             refusals += proof.Refusals;

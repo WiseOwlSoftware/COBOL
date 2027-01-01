@@ -10,8 +10,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// PHYSICAL FILE and can no longer be accessed").
 /// Every connector of the run unit over one physical file attaches to the
 /// one keyed store engine handle for it (<see cref="KeyedStore"/>: the run unit's page I/O, the page cache, the log and
-/// the trees), keyed by resolved host path (the same key the <see cref="PhysicalFileTable"/> arbitrates sharing and locks
-/// by) so a sibling's change is visible at once: there is one cache and one set of trees. The first opener opens the
+/// the trees), found by the physical file as the <see cref="PhysicalFileTable"/> finds the one it arbitrates sharing and locks
+/// by, so a sibling's change is visible at once: there is one cache and one set of trees. The first opener opens the
 /// store through its handle, later openers attach to the live store, and the last detach drops the entry, so a later OPEN
 /// opens the file again. Position and key state (the file position indicator, the key of reference, the sequential-WRITE
 /// slot, GR38's high key) stays per connector. Two SELECTs to one ASSIGN target need no SHARING clause to reach this, so
@@ -19,25 +19,32 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// their shared store). Across run units the file is the truth, and each run unit's store follows it through the log.
 /// Owned by the <see cref="FileRegistry"/>; cleared at run-unit Reset.
 /// <para>A path names a physical file only at the instant it is asked. Each entry remembers the host's
-/// identity of the file its store was opened on (<see cref="HostFile.IdentityOf"/>, from the attaching connector's handle), and
-/// an attachment through a handle on another file at the same path (the first one removed or renamed away and another made there
-/// outside the run unit, which Linux permits under an open handle) gets a store of its own: the path's entry becomes the new
-/// file's, and the displaced store stays its connectors' alone (they reach it through their own reference, and their
-/// <see cref="Detach"/> leaves the path's entry alone). Attaching to the live store would read the removed file's
-/// records through the new file's connector.</para>
+/// identity of the file its store was opened on (<see cref="HostFile.IdentityOf"/>, from the attaching connector's handle) and is
+/// found by it, so a connector that comes by another name of the file (a hard link) attaches to the same store. The path finds an
+/// entry only while one of the two identities is not known. An attachment through a handle on another file at the same path (the
+/// first one removed or renamed away and another made there outside the run unit, which Linux permits under an open handle) gets
+/// a store of its own; the displaced store stays its connectors'. Attaching to that one would read the removed file's records
+/// through the new file's connector.</para>
 /// </summary>
 internal sealed class StoreTable
 {
     private sealed class Entry
     {
         public required KeyedStore Store;
-        public int Attached;
+        public required string Host;
+        public int Attached = 1;
         /// <summary>The host's identity of the physical file <see cref="Store"/> was opened on, or null while no attaching handle
         /// has told it (an absent OPTIONAL file's store has no file) or the host cannot.</summary>
         public PhysicalFileIdentity? Identity;
     }
 
+    /// <summary>The store last entered at each path.</summary>
     private readonly Dictionary<string, Entry> _byHost = new(HostFile.PhysicalFileComparer);
+
+    /// <summary>The store of every physical file the host could tell, whatever the file is named.</summary>
+    private readonly Dictionary<PhysicalFileIdentity, Entry> _byIdentity = [];
+
+    private readonly Dictionary<KeyedStore, Entry> _byStore = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The last <see cref="KeyedStore.OpenOrder"/> stamped: every store that becomes the run unit's for its physical
     /// file takes the next one, so the stamps are the order of the run unit's open stores.</summary>
@@ -50,18 +57,28 @@ internal sealed class StoreTable
 
     /// <summary>Make <paramref name="store"/> the run unit's for <paramref name="host"/>, the physical file of
     /// <paramref name="identity"/>, stamped with its place in the order of the open stores. An entry it displaces was of a file the
-    /// path does not name (<see cref="NamesAnotherFile"/>).</summary>
+    /// path does not name any more.</summary>
     private T Enter<T>(string host, PhysicalFileIdentity? identity, T store) where T : KeyedStore
     {
         store.OpenOrder = NextOrder();
-        _byHost[host] = new Entry { Store = store, Attached = 1, Identity = identity };
+        var entry = _byHost[host] = _byStore[store] = new Entry { Store = store, Host = host };
+        Learn(entry, identity);
         return store;
     }
 
-    /// <summary>Whether <paramref name="identity"/>, the file an attaching handle is open on, is another physical file than the
-    /// one <paramref name="e"/>'s store was opened on: both known, and different.</summary>
-    private static bool NamesAnotherFile(Entry e, PhysicalFileIdentity? identity) =>
-        e.Identity is { } held && identity is { } now && held != now;
+    private void Learn(Entry entry, PhysicalFileIdentity? identity)
+    {
+        if (entry.Identity is not null || identity is not { } file) return;
+        entry.Identity = file;
+        _byIdentity[file] = entry;
+    }
+
+    /// <summary>The entry of the physical file that an attaching handle is open on, or null.</summary>
+    private Entry? Find(string host, PhysicalFileIdentity? identity)
+    {
+        if (identity is { } file && _byIdentity.TryGetValue(file, out var known)) return known;
+        return _byHost.TryGetValue(host, out var named) && (identity is null || named.Identity is null) ? named : null;
+    }
 
     /// <summary>Attach to the store of organization <typeparamref name="T"/> for <paramref name="host"/>, through a handle on the
     /// physical file of <paramref name="identity"/>: the live store when one exists for that file (its trees are the truth,
@@ -69,13 +86,13 @@ internal sealed class StoreTable
     /// (<see cref="KeyedStore.Open"/>; a failed OPEN detaches again).</summary>
     public T Attach<T>(string host, PhysicalFileIdentity? identity) where T : KeyedStore, new()
     {
-        if (_byHost.TryGetValue(host, out var e) && !NamesAnotherFile(e, identity))
+        if (Find(host, identity) is { } e)
         {
             if (e.Store is not T live)
                 throw new InvalidOperationException(
                     $"physical file '{host}' is open under two different organizations ({e.Store.GetType().Name} vs {typeof(T).Name}) — a compiler/registration defect");
             e.Attached++;
-            e.Identity ??= identity;
+            Learn(e, identity);
             return live;
         }
         return Enter(host, identity, new T());
@@ -95,7 +112,7 @@ internal sealed class StoreTable
     /// another connector of the run unit holds open answers '41' (§1985:VII.1.3.5) before any body runs.</para></summary>
     public T AttachCreated<T>(string host, PhysicalFileIdentity? identity, T created) where T : KeyedStore
     {
-        if (_byHost.TryGetValue(host, out var e) && !NamesAnotherFile(e, identity))
+        if (Find(host, identity) is { } e)
             throw new InvalidOperationException(
                 $"physical file '{host}' is being created by OPEN OUTPUT while {e.Attached} other connector(s) of this "
                 + "run unit hold it open; Table 19 refuses that OPEN (§2023:9.1.13.9 GR1e), so reaching here is an "
@@ -103,16 +120,21 @@ internal sealed class StoreTable
         return Enter(host, identity, created);
     }
 
-    /// <summary>Detach one connector from <paramref name="store"/>, its store for <paramref name="host"/>; the last detach drops
-    /// the entry, so a later OPEN opens the file again. A store the path's entry does not hold (its file was replaced at the
-    /// path, <see cref="Attach{T}"/>) is its connectors' alone, and unbalanced detaches are ignored (a failed OPEN never
-    /// attached).</summary>
-    public void Detach(string host, KeyedStore store)
+    /// <summary>Detach one connector from <paramref name="store"/>; the last detach drops the entry, so a later OPEN opens the
+    /// file again. An unbalanced detach is ignored (a failed OPEN never attached).</summary>
+    public void Detach(KeyedStore store)
     {
-        if (!_byHost.TryGetValue(host, out var e) || !ReferenceEquals(e.Store, store)) return;
-        if (--e.Attached <= 0) _byHost.Remove(host);
+        if (!_byStore.TryGetValue(store, out var e) || --e.Attached > 0) return;
+        _byStore.Remove(store);
+        if (_byHost.GetValueOrDefault(e.Host) == e) _byHost.Remove(e.Host);
+        if (e.Identity is { } file && _byIdentity.GetValueOrDefault(file) == e) _byIdentity.Remove(file);
     }
 
     /// <summary>Run-unit start hygiene.</summary>
-    public void Clear() => _byHost.Clear();
+    public void Clear()
+    {
+        _byHost.Clear();
+        _byIdentity.Clear();
+        _byStore.Clear();
+    }
 }
