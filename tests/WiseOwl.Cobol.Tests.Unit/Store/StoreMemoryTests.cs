@@ -213,7 +213,50 @@ public sealed class StoreMemoryTests
     {
         var due = new[] { 4_096, 65_536 }.Select(pages => new PageIo(new MemoryPageMedium().Open("A"), new StoreMemory(pages))).Select(io => (io.ChangedForCheckpoint, io.ChangedForWaiting)).ToList();
         Assert.Equal(due[0], due[1]);
-        Assert.Equal((2_048, 16_384), due[0]);
+        Assert.Equal((2_048, 4_096), due[0]);
+    }
+
+    /// <summary>A program that loads a file in any order, closes it and opens the next has as many arrays of pages as the memory has pages, and not as many as it read or wrote.</summary>
+    [Fact]
+    public void The_arrays_of_pages_are_as_many_as_the_memory_has_pages()
+    {
+        const int pages = 200, records = 20_000;
+        var memory = new StoreMemory(pages, Plenty);
+        long statements = 0;
+        for (int file = 0; file < 4; file++)
+        {
+            var medium = new MemoryPageMedium();
+            Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, memory));
+            foreach (int key in Enumerable.Range(0, records).OrderBy(i => (i * 7_919L) % 20_011))
+            {
+                Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, key, "the text of record " + key));
+                statements++;
+            }
+            Assert.Equal(StoreStatus.Ok, store!.Close());
+            store.Pages.CloseCache();
+        }
+        // Each file had changed nodes beyond the memory for a while, when its host had not answered, and their arrays were too many then.
+        Assert.InRange(memory.ArraysMade, pages / 2, 4 * 2 * pages);
+        Assert.Equal(4 * records, statements);
+    }
+
+    /// <summary>What a file has beside its records is set by the changes between two checkpoints, whatever the size of the file: the pages a checkpoint writes, those it replaces and those the one before it
+    /// replaced, as many as may be changed when a statement waits; what the file grows by at once; and the log.</summary>
+    [Theory]
+    [InlineData(20_000)]
+    [InlineData(80_000)]
+    public void The_free_pages_of_a_file_do_not_grow_with_it(int records)
+    {
+        var memory = new StoreMemory(300, Plenty);
+        var medium = new MemoryPageMedium();
+        Assert.Equal(StoreStatus.Ok, PagedFile.Create(medium.Open("A"), StoreKind.Of(StoreKit.Relative), coherent: false, StoreKit.Orders, out var store, memory));
+        int step = 7_919;
+        for (int i = 0; i < records; i++) Assert.Equal(StoreStatus.Ok, StoreKit.Put(store!, (int)((long)i * step % records), "the text of a record"));
+        Assert.Equal(StoreStatus.Ok, store!.Close());
+        var owners = store.Account().Values.CountBy(static owner => owner).ToDictionary();
+        int beside = owners.GetValueOrDefault("free") + owners.GetValueOrDefault("wait") + owners.GetValueOrDefault("given up");
+        Assert.InRange(beside, 0, 3 * store.Pages.ChangedForWaiting + 512);
+        Assert.True(owners["tree"] > records / 100, $"{owners["tree"]} pages in the trees");
     }
 
     /// <summary>A RESERVE clause's areas stay (§2023:12.4.5.14.3 GR1), whoever wants the memory.</summary>

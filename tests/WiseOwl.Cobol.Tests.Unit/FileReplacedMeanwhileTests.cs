@@ -198,14 +198,14 @@ public sealed class FileReplacedMeanwhileTests
         reg.CloseAll();
     });
 
-    /// <summary>The COMMIT of the new content that an OPEN OUTPUT began for a relative or indexed file is refused when the path leads to another file than the one that the transaction holds: that
-    /// file has not one byte of the transaction, and a ROLLBACK can follow.</summary>
+    /// <summary>The COMMIT of the new content that an OPEN OUTPUT began for a relative or indexed file is of the file that the transaction changed, as every change in a file is (§2023:14.9.7.4 GR3),
+    /// wherever the path leads by then: the other file at the path has not one byte of the transaction.</summary>
     [Theory]
     [InlineData(FileOrg.Relative, true)]
     [InlineData(FileOrg.Relative, false)]
     [InlineData(FileOrg.Indexed, true)]
     [InlineData(FileOrg.Indexed, false)]
-    public void A_commit_of_new_content_is_refused_when_the_path_leads_to_another_file(FileOrg org, bool isClosed) => In((f, other) =>
+    public void A_commit_of_new_content_does_not_touch_another_file_that_the_path_leads_to(FileOrg org, bool isClosed) => In((f, other) =>
     {
         Seed(f, org, "0001AAAA");
         Seed(other, org, "0001BBBB");
@@ -215,13 +215,7 @@ public sealed class FileReplacedMeanwhileTests
         if (isClosed) reg.Close("F");
         bool isReplaced = Replaces(f, other);
         Assert.Equal(!HostFile.ShareModesAreMandatory, isReplaced);
-        if (isReplaced)
-        {
-            Assert.NotNull(reg.Transactions.Commit());
-            Assert.Equal("0001BBBB", Records(f, org));
-            Assert.Null(reg.Transactions.Rollback());
-        }
-        else Assert.Null(reg.Transactions.Commit());
+        Assert.Null(reg.Transactions.Commit());
         reg.CloseAll();
         Assert.Equal(isReplaced ? "0001BBBB" : "0001CCCC", Records(f, org));
     });

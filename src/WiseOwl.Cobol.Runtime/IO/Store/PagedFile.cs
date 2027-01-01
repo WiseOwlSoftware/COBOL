@@ -30,10 +30,11 @@ internal sealed class PagedFile
 
     /// <summary>The log between two checkpoints is at least and at most this long, and a quarter of the file in between: what an OPEN after a kill has to apply, against how often a
     /// loading program waits for the medium.</summary>
-    private const long LeastLogBytes = 4L << 20, MostLogBytes = 64L << 20;
+    private const long LeastLogBytes = 4L << 20, MostLogBytes = 16L << 20;
 
-    /// <summary>How far the changes may go while a checkpoint is on its way: nodes in memory, in caches, and bytes of the log, in what makes a checkpoint due.</summary>
-    private const int MostLogCaps = 4;
+    /// <summary>How long the log gets while a checkpoint is on its way, in what makes one due. What makes the next one due is there when the host answers, and a statement waits before there is more:
+    /// the log's segments are in the file and mapped.</summary>
+    private const int MostLogCaps = 2;
 
     /// <summary>How many pages a file grows by: half of what it has, between these.</summary>
     private const ulong LeastGrowth = 12, MostGrowth = 256;

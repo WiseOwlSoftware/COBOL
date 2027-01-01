@@ -105,7 +105,7 @@ internal sealed class StatementLog
     private const int AsksWithoutView = 4;
 
     /// <summary>The views made to write through, by segment; null where the segment is written with calls. The log comes back to its segments, and a host that is writing a file to its disk lets nobody
-    /// make a view of it meanwhile: each is made once and stays until its segment leaves the table.</summary>
+    /// make a view of it meanwhile: each stays while the records in it can be needed, and the next segment has one before a checkpoint's sync (<see cref="MakeNextReady"/>).</summary>
     private readonly Dictionary<LogSegment, ILogView?> _views = [];
 
     /// <summary>The bytes last read ahead of the position: <see cref="_ahead"/> from <see cref="_aheadFrom"/> in the segment of the position.</summary>
@@ -176,6 +176,9 @@ internal sealed class StatementLog
         _at = _at with { Segment = _at.Segment - first };
         BytesSinceStart -= bytes;
         LetGo(dropped);
+        // Nobody needs what the spare segments hold, so only the next one keeps its view: the process has as much of the log mapped as it writes between two checkpoints.
+        for (int i = Held + 1; i < _segments.Count; i++)
+            if (_views.Remove(_segments[i], out var view)) view?.Dispose();
     }
 
     /// <summary>The segments some meta may need, then the spare ones.</summary>

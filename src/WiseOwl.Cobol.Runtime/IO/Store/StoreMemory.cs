@@ -9,6 +9,8 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// pages come from the store that has gone longest without using its oldest page, so a file nobody reads any more gives its memory to the one that is read.
 /// <para>The default limit is the smaller of 256 MiB and an eighth of the memory the process may have, which in a container is the container's; <see cref="Variable"/> sets another. Under memory pressure
 /// (<see cref="GCMemoryInfo.HighMemoryLoadThresholdBytes"/>) no cache grows beyond what it starts with.</para>
+/// <para>The arrays of the pages are this memory's too. One that a cache has no use for, or that a closed store leaves, waits here for the next page of any store (<see cref="GiveArray"/>): were it left
+/// to the garbage collector, a process that opens files and closes them, or makes one checkpoint after the other, would grow to a multiple of the limit before the collector sees a reason to run.</para>
 /// <para>Order of the locks: this object's, then a cache's. A cache never calls in here with its own lock held.</para>
 /// </summary>
 internal sealed class StoreMemory
@@ -32,6 +34,7 @@ internal sealed class StoreMemory
 
     private readonly Lock _gate = new();
     private readonly List<Share> _shares = [];
+    private readonly Stack<byte[]> _arrays = [];
     private readonly Func<bool> _isScarce;
     private int _used, _lookAt = 16;
     private long _now;
@@ -97,6 +100,28 @@ internal sealed class StoreMemory
             _used += given;
             return given;
         }
+    }
+
+    /// <summary>How many arrays were made so far: what a test asks.</summary>
+    internal int ArraysMade { get; private set; }
+
+    /// <summary>An array for a whole page, whatever is in it.</summary>
+    public byte[] TakeArray()
+    {
+        lock (_gate)
+        {
+            if (_arrays.TryPop(out byte[]? array)) return array;
+            ArraysMade++;
+        }
+        // It is used again and again, so it is made where the collector moves nothing: pages copied from one generation to the next would take their size again until the collector gives the old place back.
+        return GC.AllocateUninitializedArray<byte>(PageHeader.PageSize, pinned: true);
+    }
+
+    /// <summary>Nobody reads <paramref name="array"/> any more. It is kept while the arrays that wait and the pages the stores have are not more than the limit.</summary>
+    public void GiveArray(byte[] array)
+    {
+        lock (_gate)
+            if (_used + _arrays.Count < Limit) _arrays.Push(array);
     }
 
     /// <summary><paramref name="pages"/> pages come back from <paramref name="share"/>.</summary>
