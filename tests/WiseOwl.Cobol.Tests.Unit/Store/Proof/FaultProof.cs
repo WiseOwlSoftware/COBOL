@@ -462,7 +462,7 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
     private void NeedsRoom(long end)
     {
         if (end <= _room) return;
-        if (Held) AnswerSync();   // a statement that finds no room waits for the checkpoint on its way, and the proof has one thread
+        AnswerBeforeRefusing();
         HadNoRoom = true;
         throw new IOException("simulated full medium");
     }
@@ -479,8 +479,15 @@ internal sealed class ProofMedium(MemoryPageMedium.Handle handle, Func<bool> syn
         catch (IOException)
         {
             Fired = true;
+            AnswerBeforeRefusing();
             throw;
         }
+    }
+
+    /// <summary>A statement that finds no room, or whose log cannot go on in another segment, waits for the checkpoint on its way and tries again, and the proof has one thread.</summary>
+    private void AnswerBeforeRefusing()
+    {
+        if (Held) AnswerSync();
     }
 
     private sealed class View(ProofMedium medium, ILogView view) : ILogView
