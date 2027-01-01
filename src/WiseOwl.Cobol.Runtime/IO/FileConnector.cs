@@ -34,7 +34,16 @@ internal abstract class FileConnector
     /// file can be: it carries no device-name/literal, so nothing identifies a physical file until the first
     /// OPEN/SORT/MERGE runs <see cref="Associate"/>. The setter is private and <see cref="Associate"/> is its one
     /// caller: GR3's "the association occurs at the time of execution of an OPEN, SORT, or MERGE statement".</summary>
-    public string HostPath { get; private set; }
+    public string HostPath
+    {
+        get;
+        private set
+        {
+            if (value == field) return;
+            field = value;
+            RunUnitChanges.NoteAssociation();
+        }
+    } = "";
 
     /// <summary>
     /// ISO §2023:12.4.5.3 GR3, reached from §2023:14.9.27.4 GR26: establish the connector-to-physical-file association.

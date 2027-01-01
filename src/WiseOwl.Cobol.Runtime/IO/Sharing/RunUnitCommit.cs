@@ -78,6 +78,9 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     /// <summary>The directory whose lock the COMMIT holds for this file.</summary>
     internal string Directory { get; } = SidecarLockFiles.LockDirectoryOf(changes.HostPath);
 
+    /// <summary>The identity that the file had when the COMMIT came to it; null when there was none.</summary>
+    internal PhysicalFileIdentity? Identity => _identity;
+
     /// <summary>The lock of the directory is held: take the log, and finish what somebody has left in it. <paramref name="again"/>: the COMMIT is decided and was refused, and this finishes it.</summary>
     internal void Enter(LogLocks locks, RunUnitLogs logs, bool again = false)
     {
@@ -246,7 +249,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     private void Conclude()
     {
         IsLeftAlone = _keeper!.HasLeftAlone;
-        if ((Log.Sections.Find(s => s.Id == _section?.Id)?.Space ?? _section?.Space) is { } space) changes.NoteApplied(space.Offset + space.Lead.Length + _aheadLength);
+        if (((_section is { } own ? Log.Sections.Of(own.Id) : null)?.Space ?? _section?.Space) is { } space) changes.NoteApplied(space.Offset + space.Lead.Length + _aheadLength);
         IsFinished = true;
         if (Changes.Created is null) changes.RemoveTheNote();   // that of a creation stays as long as the log
     }
@@ -255,7 +258,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     internal void BringAtOnce()
     {
         if (_keeper is null) return;
-        foreach (var section in Log.Sections.Where(s => s.Id == _id)) section.AreItsStoresSettled = true;
+        if (Log.Sections.Of(_id) is { } section) section.AreItsStoresSettled = true;
         if (IsLeftAlone || Log.Last is not { } last || !(last.IsBroughtAtOnce || LogKeeper.MustCheckpointAtOnce(medium, HostPath))) return;
         try { _keeper.Checkpoint(); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -337,7 +340,8 @@ internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commi
 /// Its steps are kept apart: every file but the first is PREPARED, so that the medium has all that is needed to finish without this run unit; the sync of the first file's section DECIDES; then each
 /// file is FINISHED. Before the decision no file is touched and a refusal takes all back; after it nothing is ever taken back, and what the medium refuses is owed.
 /// <para>One relative or indexed file alone decides by its own COMMIT. Several of them and no other file have a log beside the first of them that has nothing but the decision.</para>
-/// <para>The locks of all logs are taken before the end of any file is held, each in the order of the paths, so that no two COMMITs wait for each other.</para>
+/// <para>The locks of all logs are taken before the end of any file is held, the locks in the order of their places (<see cref="LogLockPlace"/>) and the ends in the order of the files' identities, so no
+/// two COMMITs wait for each other, whatever names they know the files by.</para>
 /// </summary>
 internal sealed class RunUnitCommit
 {
@@ -345,7 +349,7 @@ internal sealed class RunUnitCommit
     private readonly RunUnitLogs _logs;
     private readonly TransactionId _id;
 
-    /// <summary>The files with a log, in the order of their paths; the first of them decides.</summary>
+    /// <summary>The files with a log, in the order of their locks; the first of them decides.</summary>
     private readonly List<LoggedCommitPart> _logged;
 
     private readonly bool _isAlone;
@@ -362,10 +366,10 @@ internal sealed class RunUnitCommit
         _logged = [.. parts.OfType<LoggedCommitPart>()];
         if (_logged.Count == 0 && !_isAlone)
         {
-            string beside = parts.Select(static p => p.HostPath).Order(HostFile.PhysicalFileComparer).First();
+            string beside = parts.Select(static p => p.HostPath).MinBy(static path => LogLockPlace.Of(SidecarLockFiles.LockDirectoryOf(path)))!;
             _logged.Add(new(medium, new(medium, beside, 0), static () => null, static () => null, static () => { }));
         }
-        _logged.Sort((a, b) => HostFile.PhysicalFileComparer.Compare(a.HostPath, b.HostPath));
+        if (_logged.Count > 1) _logged = [.. _logged.OrderBy(static p => LogLockPlace.Of(p.Directory))];
     }
 
     internal IReadOnlyList<CommitPart> Parts { get; }
@@ -399,7 +403,7 @@ internal sealed class RunUnitCommit
                 at = part;
                 part.Enter(_locks, _logs);
             }
-            foreach (var part in _logged)
+            foreach (var part in _logged.OrderBy(static p => p.Identity, Comparer<PhysicalFileIdentity?>.Create(PhysicalFileIdentity.Order)))
             {
                 at = part;
                 part.TakeTheEnd();

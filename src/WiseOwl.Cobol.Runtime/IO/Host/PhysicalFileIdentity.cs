@@ -21,6 +21,12 @@ internal readonly record struct PhysicalFileIdentity(ulong Volume, UInt128 File,
     /// <summary>Whether both name one file: the birth counts where both have one.</summary>
     public bool Equals(PhysicalFileIdentity other) => Volume == other.Volume && File == other.File && (Birth == other.Birth || Birth == 0 || other.Birth == 0);
 
+    /// <summary>An order in which every process puts files the same way, by whatever names it knows them; those without an identity come first, all alike.</summary>
+    internal static int Order(PhysicalFileIdentity? one, PhysicalFileIdentity? other) =>
+        one is not { } a ? other is null ? 0 : -1
+        : other is not { } b ? 1
+        : a.Volume != b.Volume ? a.Volume.CompareTo(b.Volume) : a.File.CompareTo(b.File);
+
     /// <inheritdoc/>
     public override int GetHashCode() => HashCode.Combine(Volume, File);
 }

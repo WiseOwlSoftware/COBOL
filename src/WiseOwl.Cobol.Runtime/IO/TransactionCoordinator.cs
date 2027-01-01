@@ -221,9 +221,9 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private string? CoveredNameOf(string hostPath)
     {
         string? any = null;
-        foreach (var (name, c) in registry.Connectors)
+        foreach (var (name, c) in ConnectorsOn(hostPath))
         {
-            if (!c.CommitControlled || !OnPhysicalFile(c.HostPath, hostPath)) continue;
+            if (!c.CommitControlled) continue;
             if (c.Modes.IsOpen) return name;
             any ??= name;
         }
@@ -236,9 +236,33 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         hostPath.Length > 0 && Path.GetFullPath(hostPath) is var full
         && (HostFile.PhysicalFileComparer.Equals(full, physical) || (Changes.OfFull(full) is { } changes && HostFile.PhysicalFileComparer.Equals(changes.HostPath, physical)));
 
+    private readonly Dictionary<string, List<(string Name, FileConnector Connector)>> _byPath = new(HostFile.PhysicalFileComparer);
+    private int _byPathIsOf = -1;
+
+    /// <summary>The run unit's connectors on the physical file at the absolute path <paramref name="physical"/> (<see cref="OnPhysicalFile"/>), in a list of the caller's own. They are found by the
+    /// path: a COMMIT asks this of each file that it changes, and its cost must not grow with the files that are only open.</summary>
+    private List<(string Name, FileConnector Connector)> ConnectorsOn(string physical)
+    {
+        if (_byPathIsOf != Changes.Associations)
+        {
+            _byPath.Clear();
+            foreach (var (name, c) in registry.Connectors)
+            {
+                if (c.HostPath.Length == 0) continue;
+                string full;
+                try { full = Path.GetFullPath(c.HostPath); }
+                catch (Exception e) when (e is PathTooLongException or ArgumentException or NotSupportedException) { continue; }   // no path of this host: no file
+                if (!_byPath.TryGetValue(full, out var there)) _byPath[full] = there = [];
+                there.Add((name, c));
+            }
+            _byPathIsOf = Changes.Associations;
+        }
+        return [.. Changes.NamesOf(physical).SelectMany(name => _byPath.GetValueOrDefault(name) ?? [])];
+    }
+
     /// <summary>The keyed connectors under commit control that are open on the new content of the physical file at <paramref name="path"/>.</summary>
     private IEnumerable<KeyedConnector> OnNewContentOf(string path) =>
-        registry.Connectors.Values.OfType<KeyedConnector>().Where(k => k.IsOnNewContent && OnPhysicalFile(k.HostPath, path));
+        ConnectorsOn(path).Select(static on => on.Connector).OfType<KeyedConnector>().Where(static k => k.IsOnNewContent);
 
     /// <summary>Make the new content of the physical file at <paramref name="path"/> what a program that opens it finds, and give a handle on it that writes, open or kept by a CLOSE; null when
     /// every one only reads: the CLOSE of the last that wrote did it.</summary>
@@ -264,9 +288,9 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// <summary>Give back what every CLOSE under commit control kept of the physical file at <paramref name="path"/>, which is to be removed.</summary>
     private void ReleaseKeptOn(string path)
     {
-        foreach (var (name, c) in registry.Connectors.ToArray())
+        foreach (var (name, c) in ConnectorsOn(path))
         {
-            if (c.Modes.IsOpen || !OnPhysicalFile(c.HostPath, path)) continue;
+            if (c.Modes.IsOpen) continue;
             if (c is KeyedConnector or SequentialConnector { CommitControlled: true }) ReleaseKeptOf(name, c);
         }
         foreach (var s in _retiredSequential.Where(s => OnPhysicalFile(s.HostPath, path)).ToArray())
@@ -283,9 +307,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>The covered sequential connectors on the physical file at <paramref name="hostPath"/>, the retired ones included: the open ones before the closed ones that kept their handle.</summary>
     private IEnumerable<SequentialConnector> CoveredOn(string hostPath) =>
-        registry.Connectors.Values.OfType<SequentialConnector>().Concat(_retiredSequential)
-            .Where(s => s.CommitControlled || _retiredSequential.Contains(s))
-            .Where(s => OnPhysicalFile(s.HostPath, hostPath))
+        ConnectorsOn(hostPath).Select(static on => on.Connector).OfType<SequentialConnector>().Where(static s => s.CommitControlled)
+            .Union(_retiredSequential.Where(s => OnPhysicalFile(s.HostPath, hostPath)))
             .OrderBy(s => s.Modes.IsOpen ? 0 : 1);
 
     /// <summary>One physical file's transaction of this run unit, the name it is told by and its file's place in the order of
@@ -378,20 +401,21 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var part in commit.Parts)
         {
             if (!part.IsFinished) continue;
+            var connectors = ConnectorsOn(part.HostPath);
             if (Changes.Of(part.HostPath) is { } changes)
             {
                 if (changes.NewContentPath is not null) GoOnInTheFile(changes);
                 foreach (var s in CoveredOn(part.HostPath)) s.AfterCommit();
                 Changes.End(changes);
             }
-            foreach (var (name, c) in registry.Connectors)
-                if (c.CommitControlled && OnPhysicalFile(c.HostPath, part.HostPath)) c.NoteCommitted(registry.IsClosedWithLock(name));
+            foreach (var (name, c) in connectors)
+                if (c.CommitControlled) c.NoteCommitted(registry.IsClosedWithLock(name));
         }
     }
 
     /// <summary>Whether the run unit has the physical file at <paramref name="path"/> open under commit control, or holds what a CLOSE under it kept (<see cref="RunUnitChanges.IsInUse"/>).</summary>
     private bool IsInUse(string path) =>
-        registry.Connectors.Values.Any(c => c.CommitControlled && (c.Modes.IsOpen || c.KeepsTheFile) && OnPhysicalFile(c.HostPath, path))
+        ConnectorsOn(path).Exists(static on => on.Connector is { CommitControlled: true } c && (c.Modes.IsOpen || c.KeepsTheFile))
         || _retiredSequential.Exists(s => OnPhysicalFile(s.HostPath, path)) || _retired.Exists(r => OnPhysicalFile(r.Kept.HostPath, path));
 
     // ── COMMIT ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -547,8 +571,8 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     /// closed after them (<paramref name="path"/> null, every file): a keyed CLOSE promotes the store, which is then the restored one.</para></summary>
     private void CloseOpenedSince(string? path = null)
     {
-        foreach (var (name, c) in registry.Connectors.ToArray())
-            if (c.OpenedSinceTheCommit && (path is null || OnPhysicalFile(c.HostPath, path)))
+        foreach (var (name, c) in path is null ? [.. registry.Connectors.Select(static entry => (entry.Key, entry.Value))] : ConnectorsOn(path))
+            if (c.OpenedSinceTheCommit)
             {
                 c.Modes.BeginClose();
                 _ = c.OutsideTheProgram(() => registry.Close(name));   // an unsuccessful CLOSE leaves no open mode either (§2023:14.9.6.4 GR8)

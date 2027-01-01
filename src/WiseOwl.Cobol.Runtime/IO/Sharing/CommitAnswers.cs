@@ -66,7 +66,7 @@ internal static class CommitAnswers
         foreach (string name in medium.ListNames(directory, TransactionLogFormat.LogPrefix))
         {
             using var log = TransactionLog.Open(medium, Path.Combine(directory, name));
-            if (log is null || !log.Sections.Exists(s => s.First is not null)) continue;
+            if (log is null || !log.Sections.Any(s => s.First is not null)) continue;
             using var keeper = new LogKeeper(medium, hostPath, locks, log);
             if (keeper.CatchUp() is not PendingCommit.None) return false;
             log.Sync();
