@@ -8,6 +8,9 @@ namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 /// The lock of the directory beside a physical file: who holds it may read and write the transaction logs there, and remove them. A COMMIT holds it from before its section until everything is in the
 /// file, so whoever holds it and finds a section that is not applied knows that its run unit is dead. A run unit that dies gives it back.
 /// <para>The lock is a byte of the file <c>turn</c>. Whoever finds nothing else in the directory removes both, so a lock that was waited for counts only when the file still has its name.</para>
+/// <para>Who cannot have the lock at once stands in a line: it takes the last place, and gives it back when it has the next one, until it has the lock. Nobody gets a place before it has the one
+/// behind it, so nobody overtakes another in the line. Who waits says so with a byte in the file. While the file is empty nobody has had to wait, and the lock is asked for at once; from then on
+/// everybody joins the line, also the one who has just given the lock back. The places of a run unit that dies are free.</para>
 /// </summary>
 internal sealed class LogLock : IDisposable
 {
@@ -26,7 +29,12 @@ internal sealed class LogLock : IDisposable
     /// <summary>Hold the lock of <paramref name="directory"/>, waiting for its holder; null when there is no such directory and <paramref name="makes"/> is false. Throws
     /// <see cref="LogLockTimeoutException"/> when its holder keeps it longer than <paramref name="longest"/>, <see cref="IOException"/> where the host has no such lock, and what a file operation throws where the directory cannot be
     /// written.</summary>
-    internal static LogLock? Hold(IHostMedium medium, string directory, bool makes, TimeSpan longest)
+    /// <param name="medium">The run unit's host medium.</param>
+    /// <param name="directory">The lock's directory.</param>
+    /// <param name="makes">Whether the directory is made when there is none.</param>
+    /// <param name="longest">How long the lock is waited for.</param>
+    /// <param name="joinsTheLine">False for who asks against the order of the locks: what it holds may be what another one in the line waits for, so it takes no place, and asks only for the lock.</param>
+    internal static LogLock? Hold(IHostMedium medium, string directory, bool makes, TimeSpan longest, bool joinsTheLine = true)
     {
         string path = Path.Combine(directory, FileName);
         long started = Environment.TickCount64;
@@ -47,15 +55,19 @@ internal sealed class LogLock : IDisposable
             bool isHeld = false;
             try
             {
-                if (!OperatingSystem.IsWindows() && file.Length == 0 && attempt == 0) HostFile.GiveTheDirectorysMode(file.SafeFileHandle, path);
+                bool hasNobodyWaited = file.Length == 0;
+                if (!OperatingSystem.IsWindows() && hasNobodyWaited && attempt == 0) HostFile.GiveTheDirectorysMode(file.SafeFileHandle, path);
                 endpoint = HostRegionLocks.Open(file.SafeFileHandle, path, writable: true);
-                for (int asked = 1; ; asked++)
+                if (!joinsTheLine) WaitFor(endpoint, 0);
+                else if (!hasNobodyWaited || !IsGiven(endpoint, 0))
                 {
-                    var answer = endpoint.Hold(HostRegionLocks.LogLockByte, exclusive: true, wait: false);
-                    if (answer is RegionLockResult.Unavailable) throw new IOException($"the host cannot lock '{path}', so it can carry no COMMIT on that file (DOC-A.1-75)");
-                    if (answer is RegionLockResult.Ok) break;
-                    if (IsOver()) throw new LogLockTimeoutException(path);
-                    SidecarLockFiles.PauseBeforeRetry(Math.Min(asked, 4));
+                    if (hasNobodyWaited) SayThatSomebodyWaits(file);
+                    WaitFor(endpoint, HostRegionLocks.LastPlaceInTheLogLine);
+                    for (int place = HostRegionLocks.LastPlaceInTheLogLine; place > 0; place--)
+                    {
+                        WaitFor(endpoint, place - 1);
+                        endpoint.Release(HostRegionLocks.LogLineByte(place));
+                    }
                 }
                 isHeld = HostFile.LeadsTo(path, file.SafeFileHandle) && File.Exists(path);   // the second question is for a host that gives no identity
                 if (isHeld) return new(medium, directory, file, endpoint);
@@ -69,6 +81,33 @@ internal sealed class LogLock : IDisposable
                 }
             }
         }
+
+        bool IsGiven(RegionLocks endpoint, int place) => endpoint.Hold(HostRegionLocks.LogLineByte(place), exclusive: true, wait: false) switch
+        {
+            RegionLockResult.Unavailable => throw new IOException($"the host cannot lock '{path}', so it can carry no COMMIT on that file (DOC-A.1-75)"),
+            var answer => answer is RegionLockResult.Ok,
+        };
+
+        void WaitFor(RegionLocks endpoint, int place)
+        {
+            for (int asked = 1; !IsGiven(endpoint, place); asked++)
+            {
+                if (IsOver()) throw new LogLockTimeoutException(path);
+                SidecarLockFiles.PauseBeforeRetry(Math.Min(asked, 4));
+            }
+        }
+    }
+
+    /// <summary>What the host refuses here costs the one who waits only its place in the line: others may come before it.</summary>
+    private static void SayThatSomebodyWaits(FileStream file)
+    {
+        try
+        {
+            file.Position = 0;
+            file.WriteByte(1);
+            file.Flush();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     /// <summary>Give the lock back, and remove the directory when nothing but the lock is in it.</summary>

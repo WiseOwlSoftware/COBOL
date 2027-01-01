@@ -117,6 +117,65 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         Assert.True(File.Exists(log.Name));
     });
 
+    /// <summary>Programs that COMMIT without a pause take turns. Each of those that wait here is stopped in a pause, so it asks for nothing while the others go on: however often the holder gives the
+    /// lock back and asks for it again, and whoever comes new, nobody gets it before the one that came first.</summary>
+    [Fact]
+    public void Who_waits_for_a_lock_is_overtaken_by_nobody() => InADirectory(directory =>
+    {
+        const int Waiting = 4;
+        string place = SidecarLockFiles.LockDirectoryOf(Files(directory, 1)[0]);
+        var order = new List<int>();
+        var mayGoOn = new ManualResetEventSlim[Waiting];
+        var hasGone = new ManualResetEventSlim[Waiting];
+        var threads = new Thread[Waiting];
+        int overtaken = 0;
+        var held = Hold(TimeSpan.FromMinutes(1));
+        for (int i = 0; i < Waiting; i++)
+        {
+            int number = i;
+            using var waits = new ManualResetEventSlim();
+            (mayGoOn[i], hasGone[i]) = (new(), new());
+            threads[i] = new(() =>
+            {
+                SidecarLockFiles.PauseObserver.Value = retry =>
+                {
+                    if (retry < 2) return;   // the first pause of each place: it goes as far as it can
+                    waits.Set();
+                    mayGoOn[number].Wait();
+                    Thread.Sleep(1);
+                };
+                using var mine = Hold(TimeSpan.FromMinutes(1));
+                lock (order) order.Add(number);
+                hasGone[number].Set();
+            });
+            threads[i].Start();
+            waits.Wait();
+            for (int again = 0; again < 10; again++)
+            {
+                held?.Dispose();
+                held = TryHold();
+                if (held is not null) overtaken++;
+            }
+        }
+        held?.Dispose();
+        for (int i = Waiting - 1; i >= 0; i--)   // the last one asks first
+        {
+            mayGoOn[i].Set();
+            if (i > 0) Assert.False(hasGone[i].Wait(50));
+        }
+        foreach (var thread in threads) thread.Join();
+        Assert.Equal(0, overtaken);
+        Assert.Equal(Enumerable.Range(0, Waiting), order);
+
+        LogLock Hold(TimeSpan longest) => LogLock.Hold(HostMedium.Production, place, makes: true, longest)!;
+
+        LogLock? TryHold()
+        {
+            try { return Hold(TimeSpan.Zero); }
+            catch (LogLockTimeoutException) { return null; }
+        }
+    });
+
     /// <summary>Two run units commit to the same two files, which each names through links whose order is the other way round. With an order of the names each held what the other one waited for. Of
     /// relative files alone the COMMIT has a log beside the first of them.</summary>
     [Theory]

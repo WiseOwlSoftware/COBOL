@@ -77,6 +77,13 @@ internal static class HostRegionLocks
     /// <summary>"I read and write the transaction logs of this directory": held exclusively on the file that stands for the directory (<see cref="Sharing.LogLock"/>).</summary>
     internal const long LogLockByte = RegionBase + 0x10A;
 
+    /// <summary>"I wait for the log lock, and <paramref name="place"/> others at most are before me": held exclusively on the same file as <see cref="LogLockByte"/>, which is place 0. The last place
+    /// is <see cref="LastPlaceInTheLogLine"/>.</summary>
+    internal static long LogLineByte(int place) => place == 0 ? LogLockByte : RegionBase + 0x110 + place;
+
+    /// <summary>A WIRE VALUE: the place in the line for the log lock at which one joins it.</summary>
+    internal const int LastPlaceInTheLogLine = 16;
+
     /// <summary>"I have the physical file open and commit changes to it": held shared on the file's transaction log (<see cref="Sharing.TransactionLog.BecomeUser"/>), which nobody removes
     /// meanwhile.</summary>
     internal const long LogUserByte = RegionBase + 0x10B;
