@@ -273,8 +273,8 @@ internal sealed class HoldingsKeyOrder(IKeyOrder records, IReadOnlyList<IKeyOrde
 /// while its owner lived and none after its death without this rollback having run first.</summary>
 internal delegate StoreStatus RestoreRecord(PagedFile file, StatementEdits edits, byte[] identity, byte[]? image);
 
-/// <summary>What a COMMIT did on a file: it committed, was refused with the transaction intact, had its decision
-/// refused and reversed, or its outcome is not known.</summary>
+/// <summary>What a COMMIT did on a file: it committed, was refused with the transaction intact, or its outcome is not
+/// known.</summary>
 internal enum CommitOutcome
 {
     /// <summary>The decision is durable.</summary>
@@ -282,9 +282,6 @@ internal enum CommitOutcome
 
     /// <summary>Refused before the decision was written: the transaction is intact.</summary>
     Refused,
-
-    /// <summary>The sync of the decision was refused and the transaction was rolled back: every future reads it as not committed.</summary>
-    Reversed,
 
     /// <summary>The sync of the decision was refused: whether the transaction is committed is what the next OPEN finds.</summary>
     Unacknowledged,

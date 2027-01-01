@@ -296,14 +296,14 @@ internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commi
 {
     internal override CommitParticipant Participant => CommitParticipant.At(isStore: true, HostPath);
 
-    /// <summary>The store's own COMMIT was refused in a way that only a ROLLBACK can follow: the medium may hold it, or its reversal is not complete.</summary>
+    /// <summary>The store's own COMMIT was refused in a way that only a ROLLBACK can follow: the medium may hold it.</summary>
     internal bool MustBeRolledBack { get; private set; }
 
     /// <summary>The COMMIT has no other file: the store decides.</summary>
     internal void CommitAlone()
     {
         var outcome = commitAlone();
-        MustBeRolledBack = outcome is CommitOutcome.Unacknowledged or CommitOutcome.Reversed;
+        MustBeRolledBack = outcome is CommitOutcome.Unacknowledged;
         if (outcome is not CommitOutcome.Committed) Require(StoreStatus.PermanentError);
         IsFinished = true;
     }

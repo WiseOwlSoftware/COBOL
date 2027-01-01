@@ -375,7 +375,7 @@ internal closed class KeyedStore
     };
 
     /// <summary>The most a statement that gives holdings back puts into one record of the log.</summary>
-    private const int LargestSettlement = 1 << 20;
+    private readonly int _largestSettlement = PageMediumObserver.LargestSettlement ?? 1 << 20;
 
     /// <summary>Roll transaction <paramref name="id"/> back (§2023:14.9.36.4 GR3): every before-image written back through the organization's
     /// <paramref name="restoring"/>, every holding given up, and the transaction's entry removed. Without <paramref name="restoring"/> it is ended as it stands, committed. A long one takes more than one
@@ -395,7 +395,7 @@ internal closed class KeyedStore
             var edits = _edits.Clear();
             status = file.Tree(TreeId.Undo).Seek(owner, SeekRelation.GreaterOrEqual, out var cursor);
             bool all = false;
-            while (status == StoreStatus.Ok && edits.Payload.Length < LargestSettlement)
+            while (status == StoreStatus.Ok && (edits.Count == 0 || edits.Payload.Length < _largestSettlement))
             {
                 all = !cursor.HasCurrent || TransactionKeys.TransactionOf(cursor.Key) != id;
                 if (all) break;
