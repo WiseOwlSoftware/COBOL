@@ -105,6 +105,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-CONVERT-NOTE-3** (determination): CONVERT — examples b and c of NOTE 3 contradict the rules ([§2023:15.19.4](../../../../standard/2023/clause-15/#15-19-4))
 - **D-CONVERT-TYPE1** (determination): CONVERT function — Table 21's Type1 argument cell ([§2023:15.6](../../../../standard/2023/clause-15/#15-6) vs [§2023:15.19](../../../../standard/2023/clause-15/#15-19), a standard-text inconsistency)
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
+- **function-hex** (nonstandard extension): FUNCTION HEX-OF, FUNCTION HEX-TO-CHAR: the hexadecimal digits of an argument's storage, and the characters that digits stand for
 - **DOC-A.1-33** (Annex A.1, implementor-defined): Computer's coded character set — correspondence between alphanumeric and national characters
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
 - **DOC-A.1-90** (Annex A.1, implementor-defined): Function-identifier — the result when argument rules are violated and checking for EC-ARGUMENT-FUNCTION is not enabled

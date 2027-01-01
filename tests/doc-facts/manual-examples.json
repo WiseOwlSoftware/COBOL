@@ -517,6 +517,18 @@
    ]
   },
   {
+   "section": "user-guide/screens.md#display-and-accept-at-a-position",
+   "files": [],
+   "programs": [
+    {
+     "file": "ask.cob",
+     "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ASK.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER    PIC X(20).\n       01  QUANTITY    PIC 9(3) VALUE 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"ORDER\" AT 0130 WITH BLANK SCREEN HIGHLIGHT.\n           DISPLAY \"CUSTOMER:\" LINE 3 COLUMN 1.\n           DISPLAY (4, 1) \"QUANTITY:\".\n           ACCEPT CUSTOMER LINE 3 COLUMN 11.\n           ACCEPT QUANTITY AT 0411 WITH UPDATE AUTO.\n           DISPLAY \"THANK YOU\" AT 0601 FOREGROUND-COLOR 2.\n           STOP RUN.\n",
+     "edition": 85,
+     "format": "fixed"
+    }
+   ]
+  },
+  {
    "section": "user-guide/source-format.md#copy-libraries",
    "files": [
     {

@@ -571,6 +571,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **D-STRONG-TABLE-SPACES** (determination): two strongly-typed groups of one type whose OCCURS DYNAMIC tables differ in capacity ([§2023:8.8.4.2.12](../../../../standard/2023/clause-8-8/#8-8-4-2-12), [§2014:8.8.4.1.1.9](../../../../standard/2014/clause-8-8/#8-8-4-1-1-9))
 - **D-VALIDATE-CLASS-NON-CHARACTER** (determination): a group's CLASS clause over a subordinate item that holds no characters
+- **relation-equals** (nonstandard extension): EQUALS for EQUAL in a relation condition
 - **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **VALIDATE** (optional facility): facility
@@ -629,6 +630,9 @@ remaining elements of the larger table are compared with spaces.
 **D-EXPLICIT-REFERENCE.** You can test a pointer or index parameter with the OMITTED condition.
 
 Wise Owl COBOL does not support `ARITHMETIC IS STANDARD-BINARY`, so the comparison rule for that mode does not apply.
+
+**EQUALS** for EQUAL is an extension of IBM Enterprise COBOL, Micro Focus and GnuCOBOL, accepted at every edition (relation-equals): `IF A EQUALS B`, `IF A NOT EQUALS B`. An item or a
+condition-name that the program names EQUALS keeps its meaning.
 <!-- /hand:specifics -->
 
 ## Editions

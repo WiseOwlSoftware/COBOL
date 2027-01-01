@@ -76,13 +76,13 @@ internal static class OdoDependence
         // The OCCURS DYNAMIC capacity register: a dynamic-capacity table has no DEPENDING ON object.
         [typeof(CapacityRegisterPlace)] = Role.NoObject,
         // Engine state and predefined references, not data-division table occurrences: a REPORT SECTION sum counter, a
-        // report's PAGE-COUNTER, a file's LINAGE-COUNTER, the DEBUG-ITEM register family, EXCEPTION-OBJECT, RETURN-CODE.
+        // report's PAGE-COUNTER, a file's LINAGE-COUNTER, the DEBUG-ITEM register family, EXCEPTION-OBJECT, RETURN-CODE and SORT-RETURN.
         [typeof(ReportSumCounterPlace)] = Role.NoObject,
         [typeof(ReportPageCounterPlace)] = Role.NoObject,
         [typeof(LinageCounterPlace)] = Role.NoObject,
         [typeof(DebugRegisterPlace)] = Role.NoObject,
         [typeof(ExceptionObjectPlace)] = Role.NoObject,
-        [typeof(ReturnCodePlace)] = Role.NoObject,
+        [typeof(RunUnitRegisterPlace)] = Role.NoObject,
     };
 
     /// <summary>True when identifying <paramref name="place"/> reads an occurs-depending object: the same walk as

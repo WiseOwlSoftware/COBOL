@@ -70,6 +70,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-LENGTH-DYNAMIC-NATIONAL** (determination): FUNCTION LENGTH of a dynamic-length national item is a number of bytes
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
 - **D-RW3** (determination): the COBOL-85, 2002 and 2014 reservation flags, and how they meet the removed-construct rows
+- **function-stored-char-length** (nonstandard extension): FUNCTION STORED-CHAR-LENGTH: the length of an argument without its trailing spaces
 - **LENGTH-PHYSICAL** (determination): FUNCTION LENGTH's PHYSICAL argument ([§2023:15.50.4 RV8](../../../../standard/2023/clause-15/#15-50-4-rv8), [§2014:15.46.3 RV8](../../../../standard/2014/clause-15/#15-46-3-rv8))
 - **DOC-A.1-209** (Annex A.1, implementor-defined): USAGE DISPLAY — size and representation of characters
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group

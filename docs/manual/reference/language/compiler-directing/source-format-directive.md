@@ -53,6 +53,7 @@ After the copybook, the format is again the one in effect for the COPY statement
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **set-option-line** (nonstandard extension): a $SET line of compiler options, in a source text or a library text: SOURCEFORMAT acts, the other options are ignored, with one warning (COBOL9842)
 - **source-format-auto** (nonstandard extension): --source-format auto, detection of the reference format from the text's layout (Annex A.1 item 158, §7)
 - **DOC-A.1-158** (Annex A.1, implementor-defined): Reference format — rightmost character position of the program-text area (margin R)
 <!-- /generated:specifics -->

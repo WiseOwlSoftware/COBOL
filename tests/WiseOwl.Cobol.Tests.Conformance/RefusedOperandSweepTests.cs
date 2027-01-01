@@ -72,6 +72,9 @@ public sealed class RefusedOperandSweepTests
         ACCEPT @ FROM TIME
         ACCEPT @ FROM ENVIRONMENT "HOME"
         ACCEPT AN FROM ENVIRONMENT @
+        ACCEPT @ AT 0101
+        ACCEPT AN AT @
+        ACCEPT ( @ 1 ) AN
         ADD @ TO NU
         ADD 1 TO @
         ADD 1 NU GIVING @
@@ -100,6 +103,14 @@ public sealed class RefusedOperandSweepTests
         CALL "Q" RETURNING @
         CANCEL @
         DISPLAY @
+        DISPLAY @ AT 0101
+        DISPLAY AN AT @
+        DISPLAY AN LINE @ COLUMN 1
+        DISPLAY AN AT 0101 FOREGROUND-COLOR @ BACKGROUND-COLOR 1
+        DISPLAY AN AT 0101 BACKGROUND-COLOR @
+        DISPLAY ( @ 1 ) AN
+        SET ENVIRONMENT @ TO AN
+        SET ENVIRONMENT "HOME" TO @
         EVALUATE @ WHEN 1 CONTINUE END-EVALUATE
         EVALUATE @ WHEN "A" CONTINUE END-EVALUATE
         EVALUATE @ WHEN N"A" CONTINUE END-EVALUATE
@@ -603,7 +614,12 @@ public sealed class RefusedOperandSweepTests
     private static CobolParserCore.StatementContext? StatementOf(string form, int edition)
     {
         string text = form.Replace('@', 'P');
-        var statement = FragmentParse.Parse(text, EditionInfo.Of(edition), TokenRetypes.None, prime: null, rewriteZero: true, parser => parser.statement());
+        var statement = FragmentParse.Parse(text, EditionInfo.Of(edition), TokenRetypes.None, prime: null, rewriteZero: true, parser =>
+        {
+            // What the procedure division's rule does before its statements. It knows the screen-names of the data division, which is not here: SCN is the forms' one.
+            if (!form.Contains("SCN", StringComparison.Ordinal)) PositionedStatementReading.Mark(parser);
+            return parser.statement();
+        });
         return statement is not null && statement.Stop.StopIndex == text.Length - 1 ? statement : null;
     }
 

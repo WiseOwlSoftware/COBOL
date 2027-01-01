@@ -234,12 +234,16 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-INS4** (Annex A.2, undefined): an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21), [§2014:14.9.21.3 GR21](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr21), Annex A.2 item 21 f) in both editions)
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
+- **inspect-trailing** (nonstandard extension): INSPECT … TALLYING … FOR TRAILING and INSPECT … REPLACING TRAILING … BY
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
 The standard's worked examples are informative (the conformance statement's entry **DRV-1985-GR-VI.6.18.5-p1**);
 the general rules decide the results, and Wise Owl COBOL gives the results the examples print. Where operands share
 storage, the standard leaves the result undefined, and Wise Owl COBOL gives no guarantee.
+
+**TRAILING** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (inspect-trailing). `INSPECT X TALLYING N FOR TRAILING SPACES` counts the spaces at the end of X, and
+`INSPECT X REPLACING TRAILING SPACES BY "*"` replaces them: it is LEADING seen from the other end. The standard form is `INSPECT BACKWARD X ... LEADING`, from COBOL 2023 on.
 <!-- /hand:specifics -->
 
 ## Editions

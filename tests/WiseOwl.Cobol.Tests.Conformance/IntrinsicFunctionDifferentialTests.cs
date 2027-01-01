@@ -1385,15 +1385,13 @@ public sealed class IntrinsicFunctionDifferentialTests
             """), "000000001\n000000.001\n000000100", 2023);   // DISPLAY's device form of the value's own temporary
 
     [Fact]
-    public void Concatenate_NotAnIsoFunction_1501()
+    public void AVendorFunctionTheCompilerDoesNotHave_1501()
     {
-        // The P11 anchor re-scout established CONCATENATE is NOT an ISO/IEC 1989 function at any edition
-        // (CONCAT §2023:15.18 is new-in-2023; CONCATENATE has zero spec occurrences). A reference to it draws the
-        // unknown-function diagnostic, not an edition-window one — even at 2014 where the phase doc's stale
-        // premise would have accepted it.
+        // CONTENT-LENGTH is a function of GnuCOBOL that no edition of ISO/IEC 1989 has and docs/conformance/3.2 does not list, so a
+        // reference to it draws the unknown-function diagnostic, not an edition-window one.
         var (ok, _, detail) = new WiseOwlCobolCompiler(2014).CompileAndRun(
-            Program("01 R PIC X(4).", "    MOVE FUNCTION CONCATENATE(\"A\", \"B\") TO R.\n    DISPLAY R."));
-        Assert.False(ok, "CONCATENATE is not an ISO intrinsic function");
+            Program("01 R PIC X(4).", "    MOVE FUNCTION CONTENT-LENGTH(R) TO R.\n    DISPLAY R."));
+        Assert.False(ok, "CONTENT-LENGTH is no function of this compiler");
         Assert.Contains("COBOL1501", detail);
     }
 }

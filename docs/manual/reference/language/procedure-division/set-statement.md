@@ -447,6 +447,9 @@ The conformance statement records these entries for this entry's rules:
   runs out.
 - **Dynamic length** (**DOC-A.1-62**, **D-SET-SIZE-TRUNCATION**). The largest maximum size is 1,073,741,791 characters.
   SET SIZE truncates toward zero: 2.7 gives 2.
+
+**SET ENVIRONMENT** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (set-environment). `SET ENVIRONMENT "NAME" TO "value"` sets an environment variable for this
+process and the ones it starts; `ACCEPT X FROM ENVIRONMENT "NAME"` reads it. The variables `COB_...` that configure GnuCOBOL have no effect here.
 <!-- /hand:specifics -->
 
 ## Editions

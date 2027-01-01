@@ -29,7 +29,7 @@ public static partial class DiagnosticArms
         public static readonly DiagnosticArm PictureClauseSpecifiedElementaryItemMay = new(DiagnosticCatalog.UsageClauseCompatibility,
             "data item '{0}': a PICTURE clause shall be specified for an elementary item ({rule0}) — it may be omitted only for "
             + "{cite1}",
-            new ArmCitation("§1985:VI.5.3.3 SR3", "§2023:13.16.3 SR8", "§2002:13.14.2 SR8", "§2014:13.16.2 SR8"),
+            new ArmCitation("§1985:VI.5.3.3 SR3 / §1985:I.1.5.2.5.2", "§2023:13.16.3 SR8", "§2002:13.14.2 SR8", "§2014:13.16.2 SR8"),
             new ArmCitation("an index data item or the subject of the RENAMES clause", "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, message-tag, object reference, pointer, function-pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)", "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, object reference, pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)", "an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short, float-long, float-extended, index, object reference, pointer, function-pointer or program-pointer, or when a VALUE clause supplies an alphanumeric, boolean or national literal (SR9)"));
 
         public static readonly DiagnosticArm BasedRedefinesMayNotSpecifiedTogether = new(DiagnosticCatalog.UsageClauseCompatibility,
@@ -98,6 +98,14 @@ public static partial class DiagnosticArms
             "{0}: PICTURE may not be specified with USAGE MESSAGE-TAG — a message-tag item is picture-less ({rule0}; {cite1}){1}",
             new ArmCitation("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", null, null),
             new ArmCitation("§2023:13.18.60.4 GR9", "§2023:13.18.60.4 GR9", null, null));
+
+        public static readonly DiagnosticArm CompXWithoutPicture = new(DiagnosticCatalog.UsageClauseCompatibility,
+            "{0}: USAGE {1} takes its size from a PICTURE clause of the same entry, and this entry has none — write USAGE {1} in the entry of each item (a nonstandard extension, {rule0}; Wise Owl COBOL's conformance statement, section 3.2)",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
+
+        public static readonly DiagnosticArm CompXOfOtherSize = new(DiagnosticCatalog.UsageClauseCompatibility,
+            "{0}: USAGE {1} with PICTURE {2} describes a binary item of {3} bytes, and Wise Owl COBOL provides one, two, four and eight — write X, X(2), X(4) or X(8), or a numeric PICTURE of 1 to 4, 8, 9, 17 or 18 digits (a nonstandard extension, {rule0}; Wise Owl COBOL's conformance statement, section 3.2)",
+            new ArmCitation("§1985:I.1.5.2.5.2", "§2023:4.2.10", "§2002:3.1.8", "§2014:3.2.9"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.OoDataDivisionPlacement"/>.</summary>

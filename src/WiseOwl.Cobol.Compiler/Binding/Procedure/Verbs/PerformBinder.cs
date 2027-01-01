@@ -2,6 +2,7 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -169,6 +170,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     private static string PhraseName(Core.PerformOptionsContext o) =>
         o.performTimes() is not null ? "times-phrase"
         : o.performUntil() is not null ? "until-phrase"
+        : o.performForever() is not null ? "FOREVER"
         : "varying-phrase";
 
     /// <summary>Bind the optional control phrase (TIMES / UNTIL / VARYING) of a PERFORM, inline or out-of-line. Per ISO
@@ -193,6 +195,11 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             return new PerformUntil(host.Window.AttachPerEvaluation(cond, udfMark), u.AFTER() is not null);
         }
         if (opt?.performVarying() is { } v) return Varying.BindVarying(v);
+        if (opt?.performForever() is not null)
+        {
+            ctx.Edition.Extension(ExtensionIds.PerformForever, "PERFORM FOREVER");
+            return new PerformForever();
+        }
         return new PerformOnce();
     }
 

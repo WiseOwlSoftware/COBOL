@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
@@ -24,6 +25,7 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
     {
         var operands = new List<BoundOperand>();   // [source, from₁, to₁, from₂, to₂, …], or [part₀, part₁, …] when flat
         var modes = new List<int>();               // one mode per completed pair
+        int everyPair = sig.Vendor is { Function: VendorFunction.SubstituteCase } ? 4 : 0;   // SUBSTITUTE-CASE is SUBSTITUTE with ANYCASE before each pair
         int pending = 0;                           // phrase flags accumulating for the next pair
         // The place in the format of the next argument, a table(ALL) of a fixed number of elements counted as the arguments it writes
         // out: 0 is argument-1, an odd number an argument-2, an even one an argument-3. Null once a run-time number of elements stands before it.
@@ -77,8 +79,8 @@ internal sealed class SubstituteBinder(BinderContext ctx, IntrinsicArgumentBinde
             bool all = arguments.TryBindAllArgument(sig, a, operands);
             if (!all) operands.Add(arguments.BindArgOperand(a, sig));
             flat |= all;
-            partFlags.Add(pending);   // the keywords this operand carries as a part (the flat form's per-part list)
-            if (!flat && (next & 1) == 1) modes.Add(pending);   // a pair's mode is the keywords before its argument-2
+            partFlags.Add(pending | everyPair);   // the keywords this operand carries as a part (the flat form's per-part list)
+            if (!flat && (next & 1) == 1) modes.Add(pending | everyPair);   // a pair's mode is the keywords before its argument-2
             pending = 0;
             // A table(ALL) that was refused has its own report and no number of elements.
             next += all && operands[^1] is BoundOperandError ? null : ArgSchema.ElementsOf(operands[^1]);

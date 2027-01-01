@@ -384,9 +384,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <summary>The structural access path to the <c>StorageCell</c> behind a cell-backed class's backing:
     /// the second half of the one storage area, holding the managed slots a pointer-class member rides
     /// (<see cref="SlotWindow"/>). Null for a plain REDEFINES class, which has no cell.
-    /// <para>Always a bare root field: the three cell surfaces (EXTERNAL, ADDRESS OF, BASED) all force a
+    /// <para>Always a bare root field: the cell surfaces (EXTERNAL, ADDRESS OF, BASED, a redefined record with a pointer in a plain group) all force a
     /// LEVEL-1 record (§2023:13.18.22.3 SR1 puts EXTERNAL only on "level 1 data description entries", the
-    /// ADDRESS-OF forcer walks to the root before forcing, and a BASED entry is a 01/77) so there is no
+    /// ADDRESS-OF forcer walks to the root before forcing, a BASED entry is a 01/77, and the redefined record is claimed at its root) so there is no
     /// containing struct to reach through, and a canonical with a parent would mean the cell property was
     /// never emitted.</para></summary>
     internal static AccessPath? BuildCellPath(RedefinesClass? cls) =>

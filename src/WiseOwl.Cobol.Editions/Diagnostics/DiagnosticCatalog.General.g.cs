@@ -1752,7 +1752,7 @@ public static partial class DiagnosticCatalog
 
     public static readonly DiagnosticDescriptor CompilerOptionsIgnored = new(
         "COBOL9842", "compiler-options-ignored", DiagnosticSeverity.Warning,
-        "The options of a CBL or PROCESS line, a nonstandard extension of IBM Enterprise COBOL, are that compiler's and are ignored.",
+        "The options of a CBL, PROCESS or $SET line, a nonstandard extension of IBM Enterprise COBOL and Micro Focus COBOL, are those compilers' and are ignored.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
 
@@ -1760,6 +1760,20 @@ public static partial class DiagnosticCatalog
         "COBOL9843", "listing-control-read-as-paragraph", DiagnosticSeverity.Warning,
         "A line that holds a listing-control word (EJECT, SKIP1, SKIP2, SKIP3), a nonstandard extension of IBM Enterprise COBOL, and a period is the header of "
         + "a paragraph where a statement follows it, and is read as one.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    /// <summary>COBOL9851: a position, a color or a receiver of ACCEPT or DISPLAY at a screen position, a nonstandard extension.</summary>
+    public static readonly DiagnosticDescriptor PositionedScreenOperand = new(
+        "COBOL9851", "positioned-screen-operand", DiagnosticSeverity.Error,
+        "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes.",
+        "ISO §2023:4.2.10",
+        Rule1985: "§1985:I.1.5.2.5.2");
+
+    /// <summary>COBOL9852: the GIVING item of CALL, a nonstandard extension, for a program that has no RETURNING item.</summary>
+    public static readonly DiagnosticDescriptor CallGivingReceiver = new(
+        "COBOL9852", "call-giving-receiver", DiagnosticSeverity.Error,
+        "The GIVING item of a CALL can hold no number, and the program called has no RETURNING item: it gives its RETURN-CODE.",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
 }

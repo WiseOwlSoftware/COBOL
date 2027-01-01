@@ -227,6 +227,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-INS2** (Annex A.2, undefined): a FORMAT 3 INSPECT whose counter is in the storage of identifier-1 or of a REPLACING operand ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13) with GR19, [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13) with GR19)
 - **D-INS3** (Annex A.2, undefined): an INSPECT REPLACING pattern, replacement or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR18](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr18), [§2014:14.9.21.3 GR18](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr18), Annex A.2 item 21 e) in both editions)
 - **D-INS4** (Annex A.2, undefined): an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21), [§2014:14.9.21.3 GR21](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr21), Annex A.2 item 21 f) in both editions)
+- **inspect-trailing** (nonstandard extension): INSPECT … TALLYING … FOR TRAILING and INSPECT … REPLACING TRAILING … BY
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -239,6 +240,9 @@ The conformance statement records these entries for this entry's rules:
   that follow (D-INS1, D-INS2, D-INS3, D-INS4). Do not rely on it.
 - **Counters.** LINAGE-COUNTER can be a sending operand of INSPECT, but PAGE-COUNTER and LINE-COUNTER cannot
   (D-COUNTER-REGISTERS).
+
+**TRAILING** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (inspect-trailing). `INSPECT X TALLYING N FOR TRAILING SPACES` counts the spaces at the end of X, and
+`INSPECT X REPLACING TRAILING SPACES BY "*"` replaces them: it is LEADING seen from the other end. The standard form is `INSPECT BACKWARD X ... LEADING`, from COBOL 2023 on.
 <!-- /hand:specifics -->
 
 ## Editions

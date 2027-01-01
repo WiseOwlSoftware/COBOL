@@ -68,7 +68,7 @@ public static class ImageCapability
                 // point of the pipeline, resolve, procedure bind, emit). The character arm is the carrier decision's
                 // category half (PicInfo.IsStringCarrier), the numeric arm PicInfo's one derived image
                 // predicate (HasImageByteForm); never a hand-rolled category or usage union.
-                ? item.Pic is { IsStringCarrier: true } or { HasImageByteForm: true }
+                ? item.Pic is { IsStringCarrier: true } or { HasImageByteForm: true } || item.IsPointerOfPlainGroup
                 : item.IsGroup && item.Children.All(c => c.IsImageCapable);
 
         /// <summary>The image capability of what a REFERENCE to this item denotes. A reference to an item subject to OCCURS denotes one occurrence

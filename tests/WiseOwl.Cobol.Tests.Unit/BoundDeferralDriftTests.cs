@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ <c>BoundUnsupported</c>'s TWO JOBS, split into two TYPES. The deferral carrier meant both
 /// "Wise Owl COBOL has not built this" and "no general format prints this", so an ungrammatical statement and a
-/// missing feature looked the same: INSPECT … REPLACING TRAILING and SEARCH … NOT AT END compiled with a
+/// missing feature looked the same: INSPECT BACKWARD … REPLACING TRAILING and SEARCH … NOT AT END compiled with a
 /// COBOL1756 warning and aborted the run unit, where ISO §2023:4.2.2 ¶2 owes a compile-time indication of
 /// "violations of the general formats and the explicit syntax rules of standard COBOL".
 /// <para>The split: <see cref="BoundRejected"/> is a REFUSAL, obtainable only through
@@ -54,8 +54,8 @@ MAIN.
     /// it — the case the old deferral left entirely silent at run time. Each must be an ERROR under the code
     /// that names its rule, and must NOT be the deferral announce.</summary>
     [Theory]
-    [InlineData("A", "INSPECT S REPLACING TRAILING \" \" BY \"*\".", "COBOL2269", "REPLACING TRAILING")]
-    [InlineData("B", "INSPECT S TALLYING N FOR TRAILING \" \".", "COBOL2269", "FOR TRAILING")]
+    [InlineData("A", "INSPECT BACKWARD S REPLACING TRAILING \" \" BY \"*\".", "COBOL2269", "REPLACING TRAILING")]
+    [InlineData("B", "INSPECT BACKWARD S TALLYING N FOR TRAILING \" \".", "COBOL2269", "FOR TRAILING")]
     [InlineData("C", "INSPECT S TALLYING N FOR FIRST \" \".", "COBOL2269", "FOR FIRST")]
     [InlineData("D", "SEARCH E AT END DISPLAY \"N\" NOT AT END DISPLAY \"Y\" WHEN E(IX) = 1 DISPLAY \"H\" END-SEARCH.",
         "COBOL2269", "SEARCH NOT AT END")]

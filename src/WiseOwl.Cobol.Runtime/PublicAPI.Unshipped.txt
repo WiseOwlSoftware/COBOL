@@ -1014,6 +1014,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null, bool nationalRecord = false) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.FillTo(string! image, int width, bool national, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedExtents(string! name) -> WiseOwl.Cobol.Runtime.Values.RecordExtents?
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedSlots(string! name) -> object?[]?
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, string! image, int min, int max, int? size = null, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null, object?[]? slots = null, bool rangeFailsStatement = false) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Return(string! name, out string! image) -> bool
@@ -1717,8 +1718,12 @@ WiseOwl.Cobol.Runtime.Control.ReturningConformance
 WiseOwl.Cobol.Runtime.Control.RunUnit.HostEnvironment.get -> WiseOwl.Cobol.Runtime.IO.HostEnvironment!
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.get -> WiseOwl.Cobol.Runtime.Messaging.MessagingSettings!
 WiseOwl.Cobol.Runtime.Control.RunUnit.MessagingSettings.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.ResultIsReturnCode.get -> bool
 WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.get -> long
 WiseOwl.Cobol.Runtime.Control.RunUnit.ReturnCode.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.SortReturn.get -> long
+WiseOwl.Cobol.Runtime.Control.RunUnit.SortReturn.set -> void
+WiseOwl.Cobol.Runtime.Control.RunUnit.TakeReturnCode() -> void
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.get -> WiseOwl.Cobol.Runtime.Screens.ITerminal!
 WiseOwl.Cobol.Runtime.Control.RunUnit.Terminal.set -> void
 WiseOwl.Cobol.Runtime.Control.RunUnitEndedException
@@ -1988,6 +1993,7 @@ WiseOwl.Cobol.Runtime.IO.HostEnvironment.HostEnvironment() -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.NameVariable(string! name) -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.SelectArgument(string! number) -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.SetVariable(string! value) -> void
+WiseOwl.Cobol.Runtime.IO.HostEnvironment.SetVariableNamed(string! name, string! value) -> void
 WiseOwl.Cobol.Runtime.IO.HostEnvironment.VariableNamed(string! name) -> string!
 WiseOwl.Cobol.Runtime.IO.IoAreaSizing
 WiseOwl.Cobol.Runtime.IO.NationalMediumCode
@@ -2692,6 +2698,18 @@ WiseOwl.Cobol.Runtime.Screens.PlacedField.PlacedField() -> void
 WiseOwl.Cobol.Runtime.Screens.PlacedField.PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength, bool Participates, WiseOwl.Cobol.Runtime.Screens.ScreenConditions Conditions) -> void
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.get -> int
 WiseOwl.Cobol.Runtime.Screens.PlacedField.VisibleLength.init -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Accept(string! initial, string! unchanged, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, int fullDigits, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, long cursorLocator) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtCell(long position, int columns) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtColumn(long column) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.AtLine(long line) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Background(long color) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Display() -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Entered.get -> string?
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Foreground(long color) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.PositionedScreen(bool decimalPointIsComma, string! currencySigns) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Show(string! text, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior) -> void
+WiseOwl.Cobol.Runtime.Screens.PositionedScreen.Transfers.get -> bool
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributeSettings.ScreenAttributeSettings() -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
@@ -3114,8 +3132,11 @@ const WiseOwl.Cobol.Runtime.Repository.RepositoryLocator.MaxFileBytes = 26843545
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientGuardDigits = 14 -> int
+const WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.MaxWideSendingCharacterPositions = 38 -> int
 const WiseOwl.Cobol.Runtime.Values.Text.NationalImage.BytesPerNational = 2 -> int
 const WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.Positions = 65536 -> int
+const WiseOwl.Cobol.Runtime.Verbs.CobolInspect.ReplaceTrailing = 4 -> int
+const WiseOwl.Cobol.Runtime.Verbs.CobolInspect.TallyTrailing = 3 -> int
 override WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.GetHashCode() -> int
@@ -3427,8 +3448,8 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingForm(WiseOwl.Cobol.Runtime.IO.Tr
 static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingRefused(string! name, string! file, string! status, bool hasStatusItem) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturned(string! name) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CobolSort.RegisterFormat1Sort(string! name, object? useScope) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int readSize, int min, int max, object?[]? slots = null) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int min, int max, int? size = null, object?[]? slots = null, bool rangeFailsStatement = false) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int readSize, int min, int max) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int min, int max, int? size = null, bool rangeFailsStatement = false) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.Return(string! name, out WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.ReturnStatement(string! name, out WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TakeActivationReturnTermination() -> string?
@@ -3995,6 +4016,8 @@ static WiseOwl.Cobol.Runtime.Values.Numeric.NumericImage.SelectedImage(string! i
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FormatExactFunctionText(WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact value, bool deSign = false, bool commaMode = false) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FormatWideFunctionText(WiseOwl.Cobol.Runtime.Values.Numeric.CobolWide value, int scale, bool deSign = false, bool commaMode = false) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericSendingText(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText image) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericSendingWide(string! image) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericSendingWideText(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText image) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.FromAlphanumericText(WiseOwl.Cobol.Runtime.Values.Text.ExaminedText image) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.GroupDigits(string! text) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.NumericText.SignedDigits(string! text, WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding encoding) -> string!

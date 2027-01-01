@@ -170,7 +170,7 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 /// <param name="BaseOffset">The entry item's static offset in the scope, which the offset of each member reached is measured
 /// from.</param>
 /// <param name="Item">The item the cursor stands on.</param>
-/// <param name="Scope">The cursor's scope: the class backing and, for the three cell-backed surfaces, its <c>StorageCell</c>,
+/// <param name="Scope">The cursor's scope: the class backing and, for a cell-backed one, its <c>StorageCell</c>,
 /// what a pointer-class member's managed slot and a variable-length component's slot address
 /// (<see cref="SlotWindow"/>, <see cref="CellComponents"/>), or a dynamic-capacity table's element cell.</param>
 internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, WindowScope Scope) : PlaceCursor(Item)

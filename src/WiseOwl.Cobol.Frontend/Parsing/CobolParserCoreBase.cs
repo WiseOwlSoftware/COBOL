@@ -23,6 +23,7 @@ public closed class CobolParserCoreBase : Parser
         ContextWords = new(this);
         Readings = new(this);
         ProcedureNames = new(this);
+        ScreenStatements = new(this);
     }
 
     /// <summary>Predict with <see cref="CobolPrediction"/> in place of the generated parser's simulator, through the same DFA.</summary>
@@ -36,6 +37,11 @@ public closed class CobolParserCoreBase : Parser
 
     /// <summary>The names the program declares.</summary>
     internal DeclaredNames Declared { get; }
+
+    /// <summary>The words the program names something with, for the predicates of the vendors' words.</summary>
+    internal ProgramWords OwnWords => _ownWords ??= new(TokenStream, Edition);
+
+    private ProgramWords? _ownWords;
 
     /// <summary>The readings the tokens ahead tell apart.</summary>
     internal LookaheadPredicates Lookahead { get; }
@@ -54,6 +60,9 @@ public closed class CobolParserCoreBase : Parser
 
     /// <summary>The reserved words that stand for procedure-names.</summary>
     internal ProcedureNameReadings ProcedureNames { get; }
+
+    /// <summary>The vendors' ACCEPT and DISPLAY at a screen position.</summary>
+    internal ScreenStatementPredicates ScreenStatements { get; }
 
     /// <summary>What the walks after a fault have cost.</summary>
     internal WalkWork WalkWork { get; } = new();
@@ -98,6 +107,9 @@ public closed class CobolParserCoreBase : Parser
             case CobolParserCore.ScreenDescriptionEntryContext screen: _screenNames.Declare(screen); break;
             case CobolParserCore.ConstantEntryContext constant: _screenNames.Declare(constant); break;
             case CobolParserCore.ImplementorSwitchEntryContext mnemonic: _screenNames.Declare(mnemonic); break;
+            case CobolParserCore.SymbolicCharacterEntryContext symbolic:
+                foreach (var name in symbolic.cobolWord()) Declared.declareName(name.Start);
+                break;
             default: if (ScreenNameScopes.IsSourceElement(rule)) _screenNames.Exit(); break;
         }
     }
@@ -118,6 +130,7 @@ public closed class CobolParserCoreBase : Parser
         base.EnterRule(localctx, state, ruleIndex);
         _limits.Enter(localctx, CurrentToken);
         if (ScreenNameScopes.IsSourceElement(localctx)) _screenNames.Enter(localctx);
+        if (ruleIndex == CobolParserCore.RULE_procedureDivision) PositionedStatementReading.Mark(this);
     }
 
     /// <summary>The syntax errors the error strategy reported through <see cref="NotifyParseError"/> since the last
@@ -211,6 +224,7 @@ public closed class CobolParserCoreBase : Parser
         _limits.Reset();
         RestoreWordsReread();   // a new pass reads the source as written
         _screenNames.Clear();
+        _ownWords = null;
         Declared.Reset();
         EditionWords.Reset();
         Readings.Reset();

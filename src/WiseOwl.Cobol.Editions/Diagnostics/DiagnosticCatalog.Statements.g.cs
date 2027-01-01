@@ -1549,7 +1549,7 @@ public static partial class DiagnosticCatalog
         Rule1985: "§1985:VI.4.5.3 SR1 / §1985:VII.4.7.3 SR6");
 
     /// <summary>COBOL2269: a statement written in a shape that none of its general formats prints.
-    /// The grammar accepts some shapes the standard does not print: vendor extensions (INSPECT … TRAILING,
+    /// The grammar accepts some shapes the standard does not print: vendor extensions (INSPECT BACKWARD … TRAILING,
     /// SEARCH … NOT AT END, the ENTRY statement) and leftovers of a rule that parses several formats at once.
     /// They are refused here, not treated as unimplemented features (COBOL1756), because the standard gives them no meaning.
     /// ISO §2023:4.2.2 ¶1 fixes what may be accepted ("An implementation shall accept the syntax and provide the
@@ -1565,16 +1565,16 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor StatementFormatShape = new(
         "COBOL2269", "statement-format-shape", DiagnosticSeverity.Error,
         "A statement is written in a shape that none of its ISO general formats prints, so the standard gives "
-        + "it no meaning: for example INSPECT … TALLYING … FOR FIRST or FOR TRAILING and INSPECT … REPLACING "
-        + "TRAILING (§2023:14.9.22.2 prints only CHARACTERS / ALL / LEADING in a tallying-phrase and CHARACTERS / "
+        + "it no meaning: for example INSPECT … TALLYING … FOR FIRST, or TRAILING in an INSPECT BACKWARD "
+        + "(§2023:14.9.22.2 prints only CHARACTERS / ALL / LEADING in a tallying-phrase and CHARACTERS / "
         + "ALL / LEADING / FIRST in a replacing-phrase), SEARCH or SEARCH ALL with a NOT AT END phrase "
         + "(§2023:14.9.37.2 prints AT END alone), a KEY phrase or a second WHEN phrase on SEARCH ALL (§2023:14.9.37.2 "
         + "Format 2 prints one WHEN and no KEY phrase), a SEARCH or SEARCH ALL that ends before any WHEN phrase (§2023:14.9.37.2 prints the WHEN phrase unbracketed), a second receiving item after MOVE, ADD or SUBTRACT CORRESPONDING (§2023:14.9.25.2 Format 2, §2023:14.9.2.2 and §2023:14.9.44.2 Format 3 print one), NEXT SENTENCE anywhere but the whole of an IF Format-2 "
         + "THEN/ELSE phrase or a SEARCH WHEN phrase (§2023:14.9.19.2, §2023:14.9.37.2), or the ENTRY statement (ISO/IEC 1989 defines none). Refused at "
         + "every edition and every strictness: §2023:4.2.2 makes a general format the definition of what may be "
         + "written, and section 3.2 of the conformance statement holds none of these "
-        + "shapes. Rewrite the statement in a printed format — e.g. an INSPECT … REPLACING TRAILING becomes "
-        + "a reference-modified INSPECT … REPLACING ALL over the trailing span, and SEARCH … NOT AT END "
+        + "shapes. Rewrite the statement in a printed format — e.g. FOR FIRST becomes "
+        + "FOR CHARACTERS BEFORE INITIAL, which counts the characters in front of the first one, and SEARCH … NOT AT END "
         + "becomes a WHEN branch.",
         "ISO §2023:14.9.19.2 / §2023:14.9.37.2 / §2023:4.2.2 / §2023:14.9.49.2 / §2023:14.9.26.2 / §2023:14.9.12.2 / §2023:14.9.8.2 / §2023:14.9.4.2 / §2023:14.9.2.2 / §2023:14.9.44.2 / §2023:14.9.22.2 / §2023:14.9.25.2 / §2023:14.9.39.2 / §2023:5.2.6.4 / §2023:14.9.51.2 Format 1 / §1985:VI.6.7.2 / §2023:14.5.3.3"
         + " / §2023:5.2.1 / §2023:14.9 (the general format of each statement)",
@@ -2354,7 +2354,7 @@ public static partial class DiagnosticCatalog
         "COBOL9815", "screen-name-operand", DiagnosticSeverity.Error,
         "The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of one entry of "
         + "the SCREEN SECTION. Each of these formats prints screen-name-1 as its operand (ISO §2023:14.9.1.2 Format 3, §2023:14.9.11.2 "
-        + "Format 2, §2023:14.9.39.2 Format 6), and a positioning phrase (AT, LINE, COLUMN) is written in the screen formats alone. A "
+        + "Format 2, §2023:14.9.39.2 Format 6). A "
         + "screen-name takes no subscript and no reference modifier, and qualification makes it unique (ISO §2023:8.4.2.2).",
         "ISO §2023:14.9.1.2; §2023:14.9.11.2; §2023:14.9.39.2; §2023:8.4.2.2",
         No1985Rule: No1985Screen);

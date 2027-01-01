@@ -161,7 +161,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         switch (pic.Category)
         {
             case PicCategory.NumericEdited:
-                return Edited(target, new NumX(b.Call(RuntimeRefs.NumericText.FromAlphanumericSending, null, chars), 0), CobolRounding.Truncation, raiseOnSizeError: false);
+                return Edited(target, new NumX(new NumNodes(b).FromAlphanumeric(chars, sending: true, wide: SendingRefRules.MoveTo(pic) is SendingRef.MoveToWideNumeric), 0), CobolRounding.Truncation, raiseOnSizeError: false);
             case PicCategory.Boolean:   // converts, then fits (D-B5): the one boolean store, CobolBool.Store
                 if (!DialectBehaviors.IsActive(DialectBehavior.MoveToBooleanContentUnchecked, ctx.Data.DialectLevel))
                     chars = b.Call(RuntimeRefs.CobolBool.MoveSending, null, chars);   // §2002:14.8.24.3 GR4d
@@ -300,7 +300,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 // A function whose value is on the exact wide form (an exact-family call over an argument expression past the
                 // Int128 carrier) is kept exact here and transferred at the mask's scale, so the edit sees
                 // the value's own low-order digits and not its 34-digit image.
-                var sent = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
+                var sent = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRefRules.MoveTo(target.Pic), keepWide: true);
                 return Edited(target, Sent(sent, compute), rounding, raiseOnSizeError);
             // An elementary alphanumeric source into a numeric-edited receiver is a legal move (§2023:14.9.25.3
             // Table 16): the sending characters are treated as an unsigned integer and edited into the mask
@@ -384,7 +384,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
-        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(pic), SendingRef.MoveToNumeric, keepWide: true);
+        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(pic), SendingRefRules.MoveTo(pic), keepWide: true);
         SendersSignCapture? signed = SendersSignStore.CanSendNegativeZero(source) ? SendersSign(source, ref value) : null;
         if (value.Carrier is not ExactCarrier) value = NumericRenderer.LowerWide(value);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
@@ -423,7 +423,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     {
         var b = B;
         if (SendersSignStore.IsContentCopy(source, target)) return NumericMove.ContentCopy(b, Tree.Places, ((BoundFieldOperand)source).Place);
-        NumX n = Sent(AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true), compute);
+        NumX n = Sent(AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRefRules.MoveTo(target.Pic), keepWide: true), compute);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the one receiver-scale rule
         n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary,

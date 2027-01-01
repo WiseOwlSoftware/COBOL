@@ -25,7 +25,54 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     {
         string? keyword = clause is null ? null : UsageKeyword(clause);
         var usage = UsageKeywords.ParseUsage(keyword, Edition, where);
-        return new EntryUsage(clause, keyword, usage, DataDescriptionGates.UsageRefused(usage, Edition));
+        return new EntryUsage(clause, keyword, usage, !UsageKeywords.IsNonstandard(keyword) && DataDescriptionGates.UsageRefused(usage, Edition));
+    }
+
+    /// <summary>What COMP-X (an extension, <c>ExtensionIds.UsageCompX</c>) says with the PICTURE of its entry: as many bytes of binary, the most
+    /// significant first, as the picture has X's, without a sign and with the whole range of the bytes, so BINARY-CHAR, BINARY-SHORT, BINARY-LONG or
+    /// BINARY-DOUBLE UNSIGNED; or the binary item of a numeric picture, which has the bytes of BINARY where the picture has 1 to 4, 8, 9, 17 or 18
+    /// digits (<see cref="CompXDigits"/>). A picture of another size is refused, and so is the clause in an entry without a picture. Any other usage
+    /// is returned as it is.</summary>
+    internal EntryUsage SizeCompX(EntryClauses clauses, EntryUsage usage)
+    {
+        if (!UsageKeywords.IsCompX(usage.Keyword)) return usage;
+        if (clauses.PictureText is not { } picture)
+        {
+            Edition.Error(DiagnosticArms.UsageClauseCompatibility.CompXWithoutPicture, clauses.Where, usage.Keyword);
+            return usage;
+        }
+        if (XCount(picture) is not { } bytes) return usage;
+        Usage? sized = bytes switch { 1 => Usage.BinaryChar, 2 => Usage.BinaryShort, 4 => Usage.BinaryLong, 8 => Usage.BinaryDouble, _ => null };
+        if (sized is null) Edition.Error(DiagnosticArms.UsageClauseCompatibility.CompXOfOtherSize, clauses.Where, usage.Keyword, picture, bytes);
+        clauses.PictureText = null;   // the usage alone now describes the item
+        return new EntryUsage(usage.Clause, usage.Keyword, sized ?? Usage.BinaryDouble, refused: false);
+    }
+
+    /// <summary>The description of a COMP-X item with a numeric PICTURE, screened for a size BINARY does not have.</summary>
+    internal void CompXDigits(EntryClauses clauses, EntryUsage usage, PicInfo? pic)
+    {
+        if (!UsageKeywords.IsCompX(usage.Keyword) || usage.Usage is not Usage.Binary || pic is not { Category: PicCategory.Numeric, IsRecovery: false }) return;
+        int bytes = pic.Digits switch { <= 2 => 1, <= 4 => 2, <= 7 => 3, <= 9 => 4, <= 12 => 5, <= 14 => 6, <= 16 => 7, <= 18 => 8, _ => 16 };
+        if (bytes is not (1 or 2 or 4 or 8))
+            Edition.Error(DiagnosticArms.UsageClauseCompatibility.CompXOfOtherSize, clauses.Where, usage.Keyword, clauses.PictureText, bytes);
+    }
+
+    /// <summary>The character positions of a PICTURE of X's alone (X, XX, X(4)), or null for any other.</summary>
+    private static int? XCount(string picture)
+    {
+        int count = 0;
+        for (int i = 0; i < picture.Length; i++)
+        {
+            if (picture[i] is not ('X' or 'x')) return null;
+            count++;
+            if (i + 1 >= picture.Length || picture[i + 1] != '(') continue;
+            int close = picture.IndexOf(')', i);
+            if (close < 0 || !int.TryParse(picture.AsSpan(i + 2, close - i - 2), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int times))
+                return null;
+            count += times - 1;
+            i = close;
+        }
+        return count;
     }
 
     /// <summary>The §2023:13.16.3 SR8 picture-less screen: one set, one site. "The PICTURE clause shall not be
@@ -144,6 +191,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     /// whose description <see cref="PendingOf"/> leaves to the completed forest.</summary>
     internal PicInfo? PictureOfUsage(EntryUsage usage) =>
         usage.Usage is Usage.Index ? PicInfo.IndexItem
+        : usage.Usage is Usage.Binary && UsageKeywords.IsCompX(usage.Keyword) ? PicInfo.Recovery()   // refused by SizeCompX: no second report of the missing PICTURE
         : usage.Usage is Usage.Pointer ? PicInfo.PointerItem(usage.RestrictedTypeName)
         : usage.Usage is Usage.ProgramPointer ? PicInfo.ProgramPointerItem(usage.RestrictedPrototypeName)   // §2023:13.18.60.4 GR24/GR25
             // USAGE FUNCTION-POINTER (§2023:13.18.60.4 GR26): the ProgramPointer twin. The
@@ -232,13 +280,14 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
 
     /// <summary>The USAGE clause an entry binds: its one clause, or, of several (COBOL2423 refuses the repetition), the first whose
     /// usage the edition in force lacks, else the last. A clause of a usage a later edition introduced has to be the bound one: the
-    /// introduction gate is reported from the bound description (<see cref="DataDescriptionGates.Of"/>), so any other choice would
+    /// introduction gate is reported from the bound description (<see cref="DataDescriptionGates.Of(DataItem)"/>), so any other choice would
     /// leave the programmer without it (<c>USAGE POINTER USAGE DISPLAY</c> at COBOL-85).</summary>
     internal Core.UsageClauseContext? BoundUsageClause(Core.UsageClauseContext? firstUsage, List<Core.UsageClauseContext>? extraUsages)
     {
         if (firstUsage is null || extraUsages is null) return firstUsage;
         return extraUsages.Prepend(firstUsage).FirstOrDefault(u =>
-                UsageKeywords.UsageOfKeyword(UsageKeyword(u)) is { } usage && DataDescriptionGates.UsageRefused(usage, Edition))
+                !UsageKeywords.IsNonstandard(UsageKeyword(u)) && UsageKeywords.UsageOfKeyword(UsageKeyword(u)) is { } usage
+                && DataDescriptionGates.UsageRefused(usage, Edition))
             ?? extraUsages[^1];
     }
 
@@ -301,8 +350,9 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
     {
         if (clause is null) return default;
 
+        bool? signedByWord = UsageKeywords.SignedByWord(usageText);
         bool unsigned = clause.binarySign() is { } sign && Admitted(UsagePhrase.Sign)
-            && sign.UNSIGNED() is not null;
+            && sign.UNSIGNED() is not null || signedByWord is false && UsageFamilies.IsFixedWidthBinary(usage);
         bool noSign = clause.noSignPhrase() is not null && Admitted(UsagePhrase.NoSign);
 
         FloatEndianness endianness = FloatEndianness.Unspecified;
@@ -330,7 +380,7 @@ internal sealed class UsageClauseRules(DataBinder host) : DataDescriptionPart(ho
         bool Admitted(UsagePhrase written)
         {
             var rule = UsagePhraseRules.Of(written);
-            if (rule.Admits.Contains(usage)) return true;
+            if (rule.Admits.Contains(usage) && !(written is UsagePhrase.Sign && signedByWord is not null)) return true;
             // An edition older than the phrase prints it on no usage, so its message sends the program to none.
             if (!ConstructRegistry.IsAvailable(Edition.Edition, rule.Construct))
             {

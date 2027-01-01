@@ -161,23 +161,23 @@ public sealed class CompileTimeExpressionEvaluator
         if (result.IsUnread) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
         CobolDec truncated = result.Value.TruncateToInteger();
         int digits = CtNumeric.IntegerDigits(truncated);
-        if (digits > _edition.MaxDigits)
+        if (!_edition.AcceptsDigits(digits))
         {
             if (ReadsNoNames) return new CtNumber(default, "", IsInteger: true) { IsUnread = true };
             _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the final result of the compile-time arithmetic "
                 + $"expression has {digits} digits, but it is an integer numeric literal (" + _edition.CiteRule("§1985:I.1.5.2.5.2", "§2023:7.3.6.3 GR3", y2002: "§2002:7.2.5.2 GR2", y2014: "§2014:7.3.5.2 GR2") + $") and a "
-                + $"fixed-point numeric literal has at most {_edition.MaxDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
+                + $"fixed-point numeric literal has at most {_edition.MaxAcceptedDigits} digits (ISO " + _edition.CiteFrom2002("§2002:8.3.1.2.2.1", "§2023:8.3.3.3.2", y2014: "§2014:8.3.1.2.2.1") + $")");
             return null;
         }
         return new CtNumber(truncated, CtNumeric.ToIntegerText(truncated), IsInteger: true);
     }
 
     /// <summary>Whether a fixed-point numeric literal is within the digit capacity (§2023:8.3.3.3.2;
-    /// <see cref="EditionInfo.DigitCapacityExcess"/>). Reports nothing: the literal screen
+    /// <see cref="EditionInfo.AcceptsDigits"/>). Reports nothing: the literal screen
     /// (<see cref="Parsing.LiteralScreen"/>) counts the digits of every literal of a compiled text, a constant entry's and a directive's
     /// included, and has reported this one.</summary>
     private bool WithinLiteralCapacity(string written) =>
-        _edition.DigitCapacityExcess(WiseOwl.Cobol.Frontend.Common.NumericLiteral.WrittenDigits(written)) is null;
+        _edition.AcceptsDigits(WiseOwl.Cobol.Frontend.Common.NumericLiteral.WrittenDigits(written));
 
     // ── The §2023:7.3.6 raw-value recursion (the one evaluator of the constant entry and of every directive operand) ─
 
@@ -326,10 +326,12 @@ public sealed class CompileTimeExpressionEvaluator
     }
 
     /// <summary>An operand value entering the expression in the edition's mode (§2023:7.3.6.3 GR2), or
-    /// <see langword="null"/> (reported) when it lies outside the mode's range (§2023:7.3.6.2 SR2).</summary>
+    /// <see langword="null"/> (reported) when it lies outside the mode's range (§2023:7.3.6.2 SR2), or when it has more digits than a standard literal
+    /// (<see cref="RelaxedRules.MoreThan31Digits"/>) and the mode would round them away.</summary>
     private Intermediate? EnterOperand(CobolDec value, string written, string where)
     {
-        if (_arithmetic.Enter(value) is { } entered) return entered;
+        if (_arithmetic.Enter(value) is { } entered
+            && (CobolDec.Compare(entered, value) == 0 || !NumericLiteral.TryParse(written, out var parts) || parts.Digits.Length <= _edition.MaxDigits)) return entered;
         _diag.Report(CtDiagCode.ArithmeticRule, $"{where}: the operand '{written}' of the compile-time arithmetic "
             + $"expression is outside {_arithmetic.RangeDescription}");
         return null;
@@ -517,7 +519,7 @@ public sealed class CompileTimeExpressionEvaluator
         // Reduce the count to a small equivalent BEFORE the (long) cast so an astronomically large literal count
         // cannot overflow the cast: a logical shift by ≥ the length is all boolean zeros (cap at the length), and a
         // circular shift is periodic in the length (mod). A zero-length operand shifts to itself. The count is an
-        // integer of at most the edition's literal capacity (31 digits, the boundary above enforced it), so it
+        // integer of at most the edition's literal capacity (31 digits, 38 in a compatibility mode, the boundary above enforced it), so it
         // fits an Int128.
         int n = operand.Length;
         Int128 c = CtNumeric.ToInt128(count.Value);

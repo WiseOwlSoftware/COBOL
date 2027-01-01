@@ -24,7 +24,8 @@ options {
 // Virtual token: PERFORM_INLINE, a PERFORM the inline format alone may take, its reserved word being no procedure-name
 // (InlinePerformReading): see performStatement.
 // Virtual token: EXIT_PERFORM, the PERFORM of an EXIT PERFORM statement (ExitPerformRewriter): see exitStatement. No lexer rule emits any of these tokens.
-tokens { ZERO_ARITH, EMBEDDED_BLOCK, PERFORM_INLINE, EXIT_PERFORM }
+// Virtual tokens: DISPLAY_POSITIONED and ACCEPT_POSITIONED, the verb of the vendors' statement at a screen position (PositionedStatementReading): see displayStatement and acceptStatement.
+tokens { ZERO_ARITH, EMBEDDED_BLOCK, PERFORM_INLINE, EXIT_PERFORM, DISPLAY_POSITIONED, ACCEPT_POSITIONED }
 
 import CobolIdentification, CobolEnvironment, CobolData, CobolProcedure, CobolExpressions, CobolReportWriter, CobolIO,
        CobolControlFlow, CobolOO, CobolScreen, CobolValidation, CobolCommunication, CobolWords;

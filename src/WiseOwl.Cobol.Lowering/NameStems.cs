@@ -83,6 +83,7 @@ internal static class NameStems
     public static readonly NameStem MessageOutcome = new("__msg", NameSequence.Exception);
     /// <summary>The outcome of a screen statement's engine call.</summary>
     public static readonly NameStem ScreenOutcome = new("__scr", NameSequence.Exception);
+    public static readonly NameStem PositionedScreen = new("__scrAt", NameSequence.Exception);
     public static readonly NameStem ReportActive = new("__rptAct", NameSequence.Exception);
     public static readonly NameStem ReportImage = new("__rimg", NameSequence.Exception);
     public static readonly NameStem IoResult = new("__ior", NameSequence.Exception);

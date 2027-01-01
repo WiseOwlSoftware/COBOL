@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -103,8 +104,20 @@ internal sealed class FunctionSettings(EmitContext ctx)
                 ?? throw new InvalidOperationException($"FUNCTION {ic.Sig.Name} holds a locale and reads no category of it"))))
         : N.SOrNull(ic.Locale.Tag);
 
-    /// <summary>The compilation's timestamp, WHEN-COMPILED's value.</summary>
-    internal string WhenCompiledStamp => ctx.WhenCompiledStamp;
+    /// <summary>The compilation's timestamp in <paramref name="form"/>, WHEN-COMPILED's value among them.</summary>
+    internal string CompiledAt(CompileStampForm form)
+    {
+        string stamp = ctx.WhenCompiledStamp;   // YYYYMMDDhhmmsscc and the difference from Coordinated Universal Time
+        return form switch
+        {
+            CompileStampForm.WhenCompiled => stamp,
+            CompileStampForm.Date => stamp[..8],
+            CompileStampForm.Time => stamp[8..14],
+            CompileStampForm.Readable => $"{CultureInfo.InvariantCulture.DateTimeFormat.GetAbbreviatedMonthName(int.Parse(stamp[4..6], CultureInfo.InvariantCulture))} "
+                + $"{stamp[6..8].TrimStart('0'),2} {stamp[..4]} {stamp[8..10]}:{stamp[10..12]}:{stamp[12..14]}",
+            _ => throw new System.Diagnostics.UnreachableException($"{form} is no form of the compilation's timestamp"),
+        };
+    }
 
     /// <summary>The length of EXCEPTION-STATEMENT's value at the edition in force.</summary>
     [EditionDerived]

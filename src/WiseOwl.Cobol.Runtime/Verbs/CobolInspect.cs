@@ -31,20 +31,22 @@ namespace WiseOwl.Cobol.Runtime.Verbs;
 public static class CobolInspect
 {
     /// <summary>TALLYING operand kinds (§2023:14.9.22.2 Format 1): the binder's <c>InspectTallyKind</c> ordinals.</summary>
-    public const int TallyAll = 0, TallyLeading = 1, TallyCharacters = 2;
+    public const int TallyAll = 0, TallyLeading = 1, TallyCharacters = 2, TallyTrailing = 3;
 
     /// <summary>REPLACING operand kinds (§2023:14.9.22.2 Format 2): the binder's <c>InspectReplaceKind</c> ordinals.</summary>
-    public const int ReplaceAll = 0, ReplaceFirst = 1, ReplaceLeading = 2, ReplaceCharacters = 3;
+    public const int ReplaceAll = 0, ReplaceFirst = 1, ReplaceLeading = 2, ReplaceCharacters = 3, ReplaceTrailing = 4;
 
     /// <summary>The adjective an operand carries in the one comparison cycle: TALLYING's and REPLACING's kind
-    /// ordinals both normalize to it, so the cycle is written once.</summary>
-    private enum Adjective { All, First, Leading, Characters }
+    /// ordinals both normalize to it, so the cycle is written once. TRAILING (Micro Focus' and GnuCOBOL's; docs/conformance §3.2) is LEADING over the part of the region its
+    /// run of contiguous occurrences takes at the end of it.</summary>
+    private enum Adjective { All, First, Leading, Characters, Trailing }
 
     private static Adjective[] TallyAdjectives(int[] kinds) =>
         Array.ConvertAll(kinds, k => k switch
         {
             TallyAll => Adjective.All,
             TallyLeading => Adjective.Leading,
+            TallyTrailing => Adjective.Trailing,
             _ => Adjective.Characters,
         });
 
@@ -54,6 +56,7 @@ public static class CobolInspect
             ReplaceAll => Adjective.All,
             ReplaceFirst => Adjective.First,
             ReplaceLeading => Adjective.Leading,
+            ReplaceTrailing => Adjective.Trailing,
             _ => Adjective.Characters,
         });
 
@@ -122,6 +125,19 @@ public static class CobolInspect
             _window = FirstWindow;
             Live = (adjective is Adjective.Characters || !never) && (after is not { Length: > 0 } || PassAfter(ref text, after, backward, beforeFromLeftmost));
             _sought = backward ? _end - (_before?.Length ?? 0) + 1 : beforeFromLeftmost ? 0 : _start;
+            if (adjective is Adjective.Trailing && Live) KeepTrailingRun(ref text, backward);
+        }
+
+        /// <summary>TRAILING: the region becomes the run of contiguous occurrences that ends at the region's end, whose first occurrence is at the point where the scan enters it, and
+        /// the operand is a LEADING one there.</summary>
+        private void KeepTrailingRun(ref TextCursor text, bool backward)
+        {
+            Adjective = Adjective.Leading;
+            var (start, end) = Region(ref text, backward);
+            int first = end, size = Pattern.Length;
+            while (first - size >= start && text.Span(first - size, size).SequenceEqual(Pattern)) first -= size;
+            _start = first;
+            Live = first < end;
         }
 
         /// <summary>The boundary of the AFTER phrase. False when the operand is never eligible (GR9c).</summary>
