@@ -126,4 +126,25 @@ public sealed class EmptiedExtentTests
         }
         finally { TryDelete(path); }
     }
+
+    /// <summary>The log of a file that grows and grows has segments for what the next checkpoints leave behind them, and not one as large as all before it each time.</summary>
+    [Fact]
+    public void The_log_has_no_more_room_than_it_needs()
+    {
+        string path = Tmp("segments");
+        try
+        {
+            var made = Opened(path, FileOpenMode.Output, commits: false);
+            for (int n = 1; n <= 9999; n++) Assert.Equal("00", Put(made, n));
+            made.CloseAll();
+            var reg = Opened(path, FileOpenMode.IO, commits: false);
+            var file = FileOf(reg);
+            for (int round = 0; round < 12; round++)
+                for (int n = 1; n <= 9999; n++) Assert.Equal("00", Rewrite(reg, "F", FileOrg.Relative, n, new string('y', Width - 4)));
+            long log = (long)file.Account().Values.Count(static whose => whose == "log") * PageHeader.PageSize;
+            reg.CloseAll();
+            Assert.True(log <= 6 * file.LogCap, $"{log >> 20} MiB of log, and a checkpoint is due after {file.LogCap >> 20}");
+        }
+        finally { TryDelete(path); }
+    }
 }

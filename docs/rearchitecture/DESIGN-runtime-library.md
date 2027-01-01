@@ -907,8 +907,8 @@ GENERATION, the number of the checkpoint that wrote it. A POINTER is 12 bytes, p
 | `E` | a checkpoint was made: its generation and slot |
 
 **The size of a file.** The trees and slots, and beside them: at most three times the pages that may be changed when a statement waits (3 × 16 MiB: the pages of a checkpoint, those it replaces, those the one
-before it replaced), the log, and what the file grows by at once (12 to 256 pages). The log since the last checkpoint is at most 32 MiB, in segments of at most 64 MiB together; their place is used again after the
-next checkpoint. None of it grows with the file. Of 1,000,000 records of 120 bytes loaded in random order, the trees take 149 MiB, with leaves 62 % full as random insertion leaves them, and
+before it replaced), the log, and what the file grows by at once (12 to 256 pages). The log since the last checkpoint is at most 32 MiB, and 16 in a relative file. Its segments grow from 16 KiB, each as large as all before it, to what makes a
+checkpoint due, 4 to 16 MiB, so together they are at most 64 MiB; their place is used again after the next checkpoint. None of it grows with the file. Of 1,000,000 records of 120 bytes loaded in random order, the trees take 149 MiB, with leaves 62 % full as random insertion leaves them, and
 the whole file about 1.5 times that.
 
 **2.2.1.5 The code set and the character set.** The frame payload and the key bytes are the channel bytes of
@@ -1098,7 +1098,8 @@ eighth of `GCMemoryInfo.TotalAvailableMemoryBytes`, or what `WISEOWL_COBOL_STORE
   place again when a page of its path has left the cache.
 - *Beside the limit* are the changed slots of a relative file between two checkpoints (at most 65,536 images), the log's segment in use and the next one, which are mapped and are the host's memory, and the ordinary objects of a statement, which the collector keeps in a
   generation the size of the processor's cache. Loading, reading, rewriting and deleting records of an indexed file of 1,000,000 in random order, a process has at most 146 to 162 MB of its own with a limit of 16 MiB, 173 to 198 with 64 MiB and
-  293 to 312 with 256 MiB; with three alternate keys 200 to 205, 251 to 261 and 441 to 450. What is beside the limit is mostly that generation, which comes and goes.
+  293 to 312 with 256 MiB; with three alternate keys 200 to 205, 251 to 261 and 441 to 450. With an indexed file and a relative file of 1,000,000 records changed in turn it has at most 216 to 270 MB with 16 MiB, and 300 to 500
+with 256 MiB, half of the time 134 and 237 to 325. What is beside the limit is mostly that generation, which comes and goes.
 
 **2.2.1.14 Where the engine lives.** `src/WiseOwl.Cobol.Runtime/IO/Store/`, which uses the host adapter `IO/Host/` and no type of `IO/`: `PagedFile` (the statement, the checkpoint, OPEN and recovery), `StatementLog` with `LogRecord` and `SharedLogView` (the log in both forms), `Checkpoint` and `CheckpointTurn`,
 `MetaPage` and `MetaSlots`, `PageSet` (the sets of pages), `BTree`, `BTreeNode`, `BTreeCursor`, `KeyOrders` and `OverflowChain` (the trees), `PageIo`, `PageCache` and `StoreMemory` (2.2.1.13), `SlotLayout`, `RecordSlots`, `ChangedSlots` and `SlotWrites` (2.2.1.20), `StoreContent`, `ContentPage` and
@@ -1200,9 +1201,14 @@ slot, a change is one record of the log.
   therefore has two places in the log: `SlotState.From`, from where a recovery takes the edits of slots alone, and `LogState.Start`, from
   where it takes all. An OPEN after a CLOSE reads what is between them: at most what makes one checkpoint due, 32,768 slots or 8 MiB of
   log, whatever the size of the file.
-- **An extent that is emptied** is given up like the pages of a tree.
+- **An extent that is emptied** is given up like the pages of a tree when a meta can lead to it: one on the medium, or the one of a checkpoint on its way, whichever run unit makes it. Its birth says so, a
+  number below the log's place where the newest checkpoint began (`PagedFile.GiveUp`). An extent made since then is in no meta and no slot of it was ever written, so it is spare at once and the next record that
+  needs an extent gets it. A program that fills and empties a file again and again therefore stays in the same few extents, and a window of records that moves through the numbers has the room of the window.
+- **Spare extents and the checkpoint of another run unit.** What one store has as spare can be free for another, whose checkpoint may write pages there. So a store that meets the record of such a
+  checkpoint counts its own spare ones as free, and takes none of them until it stands on the new meta.
 - **Version 6** (`FormatSixRecords`). The first OPEN that may write walks the old tree in order and writes each extent once, whole, on
-  pages the old state does not need; the new meta is written when all of it is durable. An OPEN INPUT reads the old tree as it is, for
+  pages the old state does not need; the new meta is written when all of it is durable. That OPEN can be one of a run unit that has the file open to read already, through the same connector or another one
+  (`PagedFile.BecomeWriter`): the store it has goes on in the new form, as the stores of other run units do at their next statement. An OPEN INPUT reads the old tree as it is, for
   relative files as for indexed ones, so a file on a medium that cannot be written stays readable.
 
 **2.2.1.21 New content inside the store.** (`KeyedConnector.Replace.cs`, `KeyedStore.ReplaceContent`, `Store/StoreContent.cs`, `Store/ContentPage.cs`.) An OPEN OUTPUT under commit
