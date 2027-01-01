@@ -366,8 +366,8 @@ internal sealed class VersionConformancePass
     private void GateDataItem(DataItem item, string where)
     {
         using var _ = _sink.At(item);   // the entry's own position, captured when it was bound
-        string? id = DataDescriptionGates.Of(item.Pic, item.OwnUsage);
-        if (id is { } gate && !GatedAtItsGroup(item, gate) && !item.FaultIsOfCopySource(d => DataDescriptionGates.Of(d.Pic, d.OwnUsage) == gate))
+        string? id = DataDescriptionGates.Of(item);
+        if (id is { } gate && !GatedAtItsGroup(item, gate) && !item.FaultIsOfCopySource(d => DataDescriptionGates.Of(d) == gate))
             Check(gate, where);
     }
 

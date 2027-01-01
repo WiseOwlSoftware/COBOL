@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// by CALL's machinery: the invocation through the run unit's program table, the EC-PROGRAM catch arms of §2023:14.9.4.4 GR3h and the exception phrases. Its arguments are
 /// <see cref="CallArgumentRenderer"/>'s and its tail <see cref="ActivationReturnEmitter"/>'s.
 /// </summary>
-internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, OperandEvaluationEmitter operands, PtrEmitter ptr, CallArgumentRenderer arguments, ResultLengthNodes lengths, ActivationReturnEmitter returns,
+internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, OperandEvaluationEmitter operands, MoveEmitter move, PtrEmitter ptr, CallArgumentRenderer arguments, ResultLengthNodes lengths, ActivationReturnEmitter returns,
     ReceiverBracketEmitter brackets, IStatementSink statements)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
@@ -62,6 +62,16 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         var ahead = ImmutableArray.CreateBuilder<EmitStmt>();
         var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH"), length?.Asked, ahead, identified));
         ImmutableArray<EmitStmt> activated = length is null ? [.. ahead, invocation] : [length.Declaration, .. ahead, invocation, length.Received];
+        if (c.NoResult)
+        {
+            var kept = b.NewLocal(ctx.Names.Next(NameStems.HeldOperand), new PrimitiveType(Primitive.Int64));
+            activated = [b.LocalDecl(kept, b.Call(RuntimeRefs.RunUnit.ReturnCode.Getter!, RunUnitNodes.Current(b))), .. activated,
+                b.Commented(b.Do(b.Call(RuntimeRefs.RunUnit.ReturnCode.Setter!, RunUnitNodes.Current(b), b.Load(b.LocalAt(kept)))), "RETURNING OMITTED: the program called gives no RETURN-CODE")];
+        }
+        if (c is { ReturnCodeAsResult: { } register, Returning: { } edited })
+            activated = [.. activated, b.Commented(b.If(b.Call(RuntimeRefs.RunUnit.ResultIsReturnCode.Getter!, RunUnitNodes.Current(b)), b.Block(
+                [.. move.Emit(new BoundMove(new BoundFieldOperand(register), [edited])), b.Do(b.Call(RuntimeRefs.RunUnit.TakeReturnCode, RunUnitNodes.Current(b)))])),
+                "the program called has no RETURNING item: its RETURN-CODE is the result")];
         var ecProg = EnabledProgramNames();
         // ── §2023:14.9.4.4 GR3h/GR3i: the CALL statement's exception partition. ON EXCEPTION is the only phrase that diverts a failed activation: GR3h item 1 names it,
         // and §2023:14.6.13.1.3 #1 admits only "a conditional phrase WITHOUT the NOT phrase", so a CALL with only NOT ON EXCEPTION behaves exactly like one with no phrase.

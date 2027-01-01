@@ -73,13 +73,13 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
     {
         if ((uint)at >= (uint)tokens.Count) return null;
         int depth = 0;
-        for (int i = IsClose(tokens[at].Type) ? at - 1 : at; i >= 0; i--)
+        for (int i = TokenSpan.IsRightParenthesis(tokens[at].Type) ? at - 1 : at; i >= 0; i--)
         {
             var t = tokens[i];
             if (t.Channel != Lexer.DefaultTokenChannel) continue;
             if (t.Type == CobolLexer.DOT) return null;   // the entry ended before the token
-            if (IsClose(t.Type)) depth++;
-            else if (IsOpen(t.Type))
+            if (TokenSpan.IsRightParenthesis(t.Type)) depth++;
+            else if (TokenSpan.IsLeftParenthesis(t.Type))
             {
                 if (depth > 0) { depth--; continue; }
                 if (t.Type == CobolLexer.LPAREN && TokenSpan.PreviousDefault(tokenStream, i) is { Type: CobolLexer.SUM })
@@ -89,9 +89,6 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
         return null;
     }
 
-    private static bool IsOpen(int type) => type is CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN;
-
-    private static bool IsClose(int type) => type is CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN;
 
     private static int? Closing(IList<IToken> tokens, int open)
     {
@@ -100,8 +97,8 @@ internal sealed class ReportSumReading(CommonTokenStream tokenStream)
         {
             var t = tokens[i];
             if (t.Channel != Lexer.DefaultTokenChannel) continue;
-            if (IsOpen(t.Type)) depth++;
-            else if (IsClose(t.Type) && --depth == 0) return i;
+            if (TokenSpan.IsLeftParenthesis(t.Type)) depth++;
+            else if (TokenSpan.IsRightParenthesis(t.Type) && --depth == 0) return i;
             else if (t.Type == CobolLexer.DOT) return null;
         }
         return null;

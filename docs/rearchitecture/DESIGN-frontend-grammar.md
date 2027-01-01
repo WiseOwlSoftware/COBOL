@@ -1559,6 +1559,10 @@ error, so it declares no severity) of the registry `DiagnosticDescriptors` (`COB
   readings as sets in one graph (`StackGraph`: equal sets are one node, and the union of two sets costs what they differ in), and what is reached where the rules of a set of stacks end is found
   once for the set. So a token after n open statements costs what is new at its own level, and a fault in a nest costs time in proportion to its depth. `WalkWork` counts the steps, and the tests of the cost of a fault hold the count.
   The speculative readings of a sentence (`SpeculativeReadings.Reading`) predict the same way.
+- **A prediction without the context ends at the second period it reads** (`GuessingPrediction.LastPeriod`). The first may be a header's, and the word after it tells
+  what it heads. Two alternatives still alive at the second match the same entries: the second name of `INDEXED BY I J` is an index-name or, for the error production of
+  the clause list, a word no clause has, and no later entry tells which. They would be read on together to the end of the division, once for each table. The answer there is the one
+  at a conflict, the first alternative whose predicates hold, and a guess like any other. `StatementReadingCostTests` holds the count for each clause that has such a choice.
 - **Which program contains which is decided from the end markers, once per stream** (`CobolPrediction`, §2023:10.7.3 SR1): the
   two readings of `nestedProgram*` differ only at the marker, so a prediction would read the text to its end for every
   contained program. The simulator answers that one decision itself; every other

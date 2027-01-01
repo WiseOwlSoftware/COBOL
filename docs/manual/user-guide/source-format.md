@@ -79,8 +79,12 @@ and declares no paragraph (in the same Procedure Division) or index-name with it
 
 **CBL and PROCESS lines.** Before the IDENTIFICATION DIVISION of a program, a line such as `CBL TRUNC(BIN),LIST` or
 `PROCESS APOST` gives IBM's compiler its options. Wise Owl COBOL ignores them and says so once
-([COBOL9842](../../reference/diagnostics/cobol9842/)). The warning names first the options that change what a program
-does or how it is read, such as TRUNC, ARITH, NUMPROC and CURRENCY; check whether the program relies on one.
+([COBOL9842](../../reference/diagnostics/cobol9842/)). The warning names first the options that can change what a
+program does or how it is read, such as TRUNC, ARITH, NUMPROC and CURRENCY, and any option it does not know; check whether the program relies on one.
+
+**$SET lines.** A line such as `$SET SOURCEFORMAT"FREE"` gives Micro Focus' compiler its options, anywhere in a source file or a copybook. `SOURCEFORMAT"FREE"` and
+`SOURCEFORMAT"FIXED"` set the format of the lines that follow, at every edition. The format VARIABLE is not supported. Wise Owl COBOL ignores every other option and says so once, with the same warning. The lines
+`$IF`, `$ELSE` and `$END` are refused; write `>>IF`, `>>ELSE` and `>>END-IF` (COBOL 2002 on).
 
 ## COPY libraries
 

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9853",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "index-name-like-a-clause",
+      "severity": "warning",
+      "title": "An index-name that nothing refers to is spelled as a clause of other compilers, a usage such as COMP-X or the word SYNCHRONISED: after INDEXED BY every word that can be a name is an index-name.",
+      "rule": "ISO §2023:13.18.38.2",
+      "rule1985": "§1985:VI.5.8.2"
+    }
+  ]
+}

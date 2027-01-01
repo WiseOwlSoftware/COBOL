@@ -185,12 +185,24 @@ internal static class UsageCollectionPass
             return false;
         }
         public bool Visit(BoundExceptionPerform n) => false;   // no direct data operands; imp-1..5 walked via StatementChildren
-        public bool Visit(BoundDisplay n) { foreach (var o in n.Operands) Op(o); return false; }
+        public bool Visit(BoundDisplay n) { if (n.Variable is { } name) Op(name); foreach (var o in n.Operands) Op(o); return false; }
         public bool Visit(BoundAccept n) { P(n.Target); return false; }
         // The screen statements' own operands are the AT phrase's and, for ACCEPT, the two SPECIAL-NAMES items; a screen record's
         // transfers are the record's, bound once (ScreenItemModel).
         public bool Visit(BoundAcceptScreen n) { Op(n.Line); Op(n.Column); P(n.SpecialNames.CrtStatus); P(n.SpecialNames.Cursor); return false; }
         public bool Visit(BoundDisplayScreen n) { Op(n.Line); Op(n.Column); return false; }
+        public bool Visit(BoundPositionedDisplay n)
+        {
+            foreach (var shown in n.Operands) { Op(shown.Operand); Placing(shown.Placing); }
+            return false;
+        }
+        public bool Visit(BoundPositionedAccept n)
+        {
+            P(n.Target); Placing(n.Placing); P(n.SpecialNames.CrtStatus); P(n.SpecialNames.Cursor);
+            foreach (var step in (n.Load?.Steps ?? []).Concat(n.Store.Steps)) Walk(step);
+            return false;
+        }
+        private void Placing(ScreenPlacing placing) { Op(placing.Cell); Op(placing.Line); Op(placing.Column); Op(placing.Foreground); Op(placing.Background); }
         public bool Visit(BoundSetScreenAttribute n) => false;
         public bool Visit(BoundCommunicationStatement n)   // the record-area image round trip
         {

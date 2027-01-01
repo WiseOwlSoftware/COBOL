@@ -242,6 +242,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
     {
         InspectTallyKind.All => CobolInspect.TallyAll,
         InspectTallyKind.Leading => CobolInspect.TallyLeading,
+        InspectTallyKind.Trailing => CobolInspect.TallyTrailing,
         _ => CobolInspect.TallyCharacters,
     };
 
@@ -250,6 +251,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
         InspectReplaceKind.All => CobolInspect.ReplaceAll,
         InspectReplaceKind.First => CobolInspect.ReplaceFirst,
         InspectReplaceKind.Leading => CobolInspect.ReplaceLeading,
+        InspectReplaceKind.Trailing => CobolInspect.ReplaceTrailing,
         _ => CobolInspect.ReplaceCharacters,
     };
 

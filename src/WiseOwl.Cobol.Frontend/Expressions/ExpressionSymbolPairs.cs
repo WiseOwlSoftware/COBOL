@@ -134,8 +134,8 @@ internal static class ExpressionSymbolPairs
     {
         int closed = 0;
         for (var t = TokenSpan.PreviousDefault(stream, token.TokenIndex); t is not null && t.Type != Core.DOT; t = TokenSpan.PreviousDefault(stream, t.TokenIndex))
-            if (IsRightParenthesis(t)) closed++;
-            else if (t.Type is Core.LPAREN or Core.REF_LPAREN or Core.FNARG_LPAREN && closed-- == 0) return t;
+            if (TokenSpan.IsRightParenthesis(t.Type)) closed++;
+            else if (TokenSpan.IsLeftParenthesis(t.Type) && closed-- == 0) return t;
         return null;
     }
 
@@ -144,12 +144,10 @@ internal static class ExpressionSymbolPairs
     {
         int opened = 0;
         for (IToken? t = token; t is not null && t.Type is not (Core.DOT or TokenConstants.EOF); t = TokenSpan.NextDefault(stream, t.TokenIndex))
-            if (IsRightParenthesis(t) && opened-- == 0) return true;
-            else if (t.Type is Core.LPAREN or Core.REF_LPAREN or Core.FNARG_LPAREN) opened++;
+            if (TokenSpan.IsRightParenthesis(t.Type) && opened-- == 0) return true;
+            else if (TokenSpan.IsLeftParenthesis(t.Type)) opened++;
         return false;
     }
-
-    private static bool IsRightParenthesis(IToken token) => token.Type is Core.RPAREN or Core.FNARG_RPAREN or Core.REF_RPAREN;
 
     /// <summary>The table of the operator whose operand the left parenthesis <paramref name="open"/> begins, further left
     /// parentheses skipped, or null.</summary>

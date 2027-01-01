@@ -85,9 +85,8 @@ internal static class RedefinesClassLayout
         // GR9's "data items of class object or class pointer in the allocated storage are initialized to null"
         // holds by construction, since an unwritten slot reads null.
         // The carrier is a second, different question, and it is not asked here: the slots live on a
-        // StorageCell, which the three cell surfaces have and a REDEFINES class's stored character area does
-        // not. ComputeTier asks it, once, and §2023:13.18.44.3 SR12/SR14 plus §2023:13.18.60.3 SR14 make its refusal
-        // unreachable on conforming source (see Place.SlotWindow.CarriedBySlot for the three-rule derivation).
+        // StorageCell, which a REDEFINES class's stored character area does not have. ComputeTier asks it, once, and
+        // PtrBindBasedAndAddressablesPass gives the class of a pointer in a plain group its cell.
         // An elementary item with no bound representation has no image to window.
         if (leaf.Pic is not { } p)
             return $"a leaf with no bound representation ('{leaf.DisplayName}' — the staged "

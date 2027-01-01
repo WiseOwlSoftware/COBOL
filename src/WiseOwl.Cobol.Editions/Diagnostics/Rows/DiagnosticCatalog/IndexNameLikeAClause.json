@@ -1,0 +1,28 @@
+{
+  "name": "IndexNameLikeAClause",
+  "code": "COBOL9853",
+  "id": "index-name-like-a-clause",
+  "severity": "warning",
+  "title": [
+    "An index-name that nothing refers to is spelled as a clause of other compilers, a usage such as COMP-X or the word SYNCHRONISED: after INDEXED BY ",
+    "every word that can be a name is an index-name."
+  ],
+  "rule1985": "§1985:VI.5.8.2",
+  "arms": [
+    {
+      "name": "NothingRefersToIt",
+      "template": [
+        "'{0}' is an index-name here, and nothing refers to it: every word after INDEXED BY that can be a name is one ({rule0}). For the clause {0} of other compilers, ",
+        "write it before the OCCURS clause."
+      ],
+      "citations": [
+        {
+          "y1985": "§1985:VI.5.8.2",
+          "later": "§2023:13.18.38.2",
+          "y2002": "§2002:13.16.36.1",
+          "y2014": "§2014:13.18.38.1"
+        }
+      ]
+    }
+  ]
+}

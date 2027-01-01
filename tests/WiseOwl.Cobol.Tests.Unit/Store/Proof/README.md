@@ -32,7 +32,7 @@ dotnet tests/WiseOwl.Cobol.Tests.Unit/bin/Debug/net11.0/WiseOwl.Cobol.Tests.Unit
 | `cost [records]...` | The table of costs. |
 
 The kinds of `compare` and `kill` are `Alone`, `TwoConnectors`, `TwoRunUnits`, `Transactions` and `TransactionsShared` (several writers: `Alone` and `Transactions`);
-those of `faults` are `Death`, `PowerFailure`, `RefusedWrite`, `RefusedSync` and `FullMedium`. A message names the seed and the kind: the command with that seed and
+those of `faults` are `Death`, `PowerFailure`, `RefusedWrite`, `RefusedSync`, `FullMedium` and `PowerFailureWhenFull`. A message names the seed and the kind: the command with that seed and
 a count of 1 repeats the scenario. A kill is the exception: the statements are the same, the moment the process dies is not.
 
 `WISEOWL_COBOL_STORE_LOG=WRITTEN` makes the store write its log where it would map it: `compare` and `kill` are to be run both ways. In `faults` an even seed

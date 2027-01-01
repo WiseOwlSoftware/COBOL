@@ -1,0 +1,19 @@
+{
+  "name": "PositionedScreenOperand",
+  "code": "COBOL9851",
+  "id": "positioned-screen-operand",
+  "severity": "error",
+  "title": [
+    "A position, a color or the receiving item of the vendors' ACCEPT or DISPLAY at a screen position is not one the statement takes."
+  ],
+  "citation": "ISO §2023:4.2.10",
+  "rule1985": "§1985:I.1.5.2.5.2",
+  "doc": "COBOL9851: a position, a color or a receiver of ACCEPT or DISPLAY at a screen position, a nonstandard extension.",
+  "arms": [
+    {
+      "name": "OperandOfStatementAtScreenPosition",
+      "template": "{0} at a screen position: the {1} '{2}' {3}",
+      "citations": []
+    }
+  ]
+}

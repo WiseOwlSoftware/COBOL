@@ -1008,7 +1008,7 @@ record. What a checkpoint needs was taken by the statements before it, so a CLOS
 table of extents would hold numbers of 63 bits, but the number is the §2023:12.4.5.13 key item's domain, a determination apart from the
 format. The meta page's kind and key descriptors are the file's §2023:9.1.6 fixed
 file attributes (*"A physical file has several attributes that apply to the file at the time it is created and cannot be changed
-throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`,
+throughout the lifetime of the file"*), read by `FixedAttributeConflict` from the committed meta through `HostFile.OpenAuxiliary`; where that says something else than the program, the log is asked too, inside the store mutex (`KeyedConnector.Asks`),
 and `SequentialConnector` asks the same reader whether the file is a keyed store: an OPEN I-O or EXTEND of one through a
 sequential description is the conflict '39', an OPEN INPUT is not validated.
 
@@ -1039,6 +1039,8 @@ sequential description is the conflict '39', an OPEN INPUT is not validated.
 - **A CLOSE under commit control** keeps the connector's handle and locks until COMMIT or ROLLBACK (§2023:14.9.7.4 GR4): the transaction has still to be written, and its liveness byte is held through the handle. The run unit's next OPEN of the file takes a new handle first
   and gives the kept one back then, so the file lock is never free between them; where the share mode of the kept handle refuses the new one (Windows), the kept one is given back first and taken again if the OPEN is refused. While a transaction stands, the new handle is open for writing also when
   the OPEN is INPUT, and the connector publishes that it OWES WRITES (2.2.1.8).
+  Between the two handles nobody holds the liveness byte, and another run unit that enters the file then rolls the transaction back. So a COMMIT, and its preparation over several files, first looks for the
+  transaction's entry: one that is not there is refused, never taken for a COMMIT that was made.
 - **Abnormal termination** (§2023:9.1.18.5) rolls back where the runtime still runs, and by the dead owner's rule where it does not.
 
 **2.2.1.11 Performance targets, and how a test measures them without a clock.** `IoCounters` counts a store's reads and writes of pages, syncs, log records and cached reads; a test asks those, not the time (`CostProofTests`, `KeyedStorePerformanceWitnessTests`, `KeyedStoreStatementCostTests`):
@@ -1438,7 +1440,8 @@ dead run unit, or to one whose write was refused, and nobody has to be asked whe
 | from another boot | 2.2.2.7 |
 | names a first file that decides, and has no answer | asks that file's log (2.2.2.8) |
 
-It removes the notes of dead run units, and a created file whose transaction never committed. When nobody uses the log it makes
+It removes the notes of dead run units, and a created file whose transaction never committed: one that still has no record, under a lock or a handle that lets nobody open it
+between the question and the removal (`CreatedFile.Remove`). When nobody uses the log it makes
 the checkpoint and removes the log and the directory. It answers `None`; `Held`, when another run unit keeps the lock for more
 than one minute ('61'); or `CannotBeFinished` ('30', and the message names the file), which loses nothing: the log stays. A
 program that may not write to the file reads it as long as nothing has to be finished.
@@ -1469,6 +1472,31 @@ After a death, a file that was prepared asks: is this transaction's section in t
 and the directory of the first file is the one the section was written for: not committed. Cannot be reached (an unmounted
 volume): '30', and everything stays until it can. So the first file's log is kept until every other file has the answer on its own
 medium.
+
+Who asks does not take the first file's log lock: he may hold a lock that its holder waits for. So he only reads. A log has two
+types. `TransactionLogView` reads a log and has no member that changes one. `TransactionLog` is made with the locks that are held
+(`LogLocks`), and each of its changes throws when the log's lock is not among them (`TransactionLog.Held`). What the reader may
+conclude rests on this: he holds what the run unit of the COMMIT held of his own file, so that run unit has ended the COMMIT or is
+dead, and its section is whole in the log or never will be.
+
+- A torn end says nothing about that COMMIT. It may be the section that a living program writes at this moment, and only the holder
+  of the lock may cut it.
+- A section that is there stays. To remove it somebody must first bring the answer to the asker's file, and for that he needs the
+  lock that the asker holds.
+- An answer is synced before it is acted on, through a handle of its own that writes nothing (`MakeDurable`). When the host has
+  refused a sync of this log before, its sections must be written again, which needs the lock. The asker takes it if it is free
+  (`LogLocks.TakeIfFree`), and never waits. If it is not free: '30', and the next OPEN asks again.
+
+The holder of the first file's log who brings the answers to the others has his log as their decider (`LogKeeper.CatchUp`) and does
+not ask.
+
+`LogKeeper.Finish` applies the one section it is given, and requires that the log has it, before the work and after it
+(`TransactionLog.Has`: the check sum of its last unit still stands at its place). If the log has lost it, because a tool has cut or
+removed the log, the COMMIT is unsuccessful ('30' and a message) and the transaction is not told as done. Another program can have
+finished the section and emptied the log only when the run unit had to let go of the lock in between. So a run unit that lets go
+before its section is in the file holds a shared byte of the log (`LogOwedByte`, +0x10C), and nobody begins the log anew meanwhile.
+`CommitAnswersTests` and `LogLockHolderTests` hold all this, and `commit_model.py` has a second program that asks in the middle of a
+section.
 
 **2.2.2.9 What each COMMIT costs.** In syncs, which `SharedLogTests`, `RunUnitCommitTests` and `ReplacedContentTests` count. None
 is for a kill, because what is written is in the host's cache. All are for a power failure.
@@ -1502,10 +1530,10 @@ NTFS and ReFS journal a name and the next flush of any file of the volume carrie
 
 **2.2.2.10 The locks.** The LOG LOCK is a byte of `turn`, which a run unit waits for at most one minute. The APPEND BYTE is a byte
 of the data file past its contents: whoever adds at the end, in a transaction or not, holds it from the measure of the end to his
-last byte. Every run unit that commits to a file holds a shared byte of the log, which says that the log is in use. The order is
+last byte. It is waited for at most one minute too (`HostRegionLocks.HoldTheEnd`), then the statement has '30'. Every run unit that commits to a file holds a shared byte of the log, which says that the log is in use. The order is
 the log locks of all files, then the append byte of each. No path decides it, because a junction or a link gives a file several:
 the log locks go by the identity of the file's directory and the name of `D(F)` (`LogLockPlace`), the append bytes by the identity
-of the file. The log of a file whose section asks another file's log takes that lock second. Where that is against the order it
+of the file. A COMMIT in which two parts have one identity would wait for itself, and is refused at once. The log of a file whose section asks another file's log takes that lock second. Where that is against the order it
 waits a tenth of a second, and the question stays open until the next time (`LogLockTimeoutException`). Whoever takes `turn`
 looks whether the name still leads to the file that he has (`HostFile.LeadsTo`), because its last user removes it. Record locks and the use of a whole file are
 asked for with a bounded wait, so they are in no circle. None of the two is held while the program does something else: a run unit
@@ -1546,8 +1574,10 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
   keeps its position. These steps run outside the program and leave no I-O status, except that of an OPEN that could not be made
   again. An abnormal termination opens nothing. `RollbackOpenStateTests` holds it.
 - The transaction finds its changes of a file by any path that leads there (`RunUnitChanges.OfFull`): the same name in the same
-  directory, whatever link or junction the path goes through, or another hard link. So every connector of the run unit sees them.
-  Of a file that the transaction removes or creates, another hard link is another file: it is there after the COMMIT as before.
+  directory, whatever link or junction the path goes through, or another link to the file. So every connector of the run unit sees
+  them, also of a file that the transaction has created (`RunUnitChanges.Create`). One that is created through a link to no file is
+  noted under the link's target, so a ROLLBACK removes the file and leaves the link. A removal is a removal of one name: under another
+  hard link the file is there after the COMMIT as before, and the transaction does not take it for the removed one.
 - A DELETE FILE gives both back for its attempt (`FileConnector.GiveBackForRemoval`, `KeptHandleGiveBack`) and takes them again
   unless it succeeds.
 - A ROLLBACK closes the connectors of a file it removes. A connector that no APPLY COMMIT clause names is not closed: it goes on
@@ -1572,6 +1602,8 @@ the same name.
 | a refusal, a kill and a power failure, one after the other | a record in the space that was being given back is missing or damaged | any program |
 | a power failure | a record that was rewritten outside a transaction since the last checkpoint stands beside the committed one; rewritten back to an older value, it has the last committed value | programs that rewrite a file both in and out of transactions |
 | no fault | a program that has a file open by another name while an OPEN OUTPUT replaces it reads on at the same byte | hard links |
+| a kill, and a program by another name | the log directory of the first name stays until the next OPEN by that name | hard links |
+| a refused sync of the first file's log that only the asker met, his end, and a power failure | the host does not tell another program of the refusal (Linux), so the answer that he rests on is not on the medium | COMMITs over several files |
 | a power failure | bytes that a tool wrote INTO the file since the last checkpoint are taken for a record of the log | editors and scripts beside running programs |
 
 A host without byte locks (macOS) has no append byte. There a plain file under commit control is held against every other writer

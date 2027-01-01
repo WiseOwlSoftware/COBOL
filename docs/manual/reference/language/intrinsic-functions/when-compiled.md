@@ -57,6 +57,7 @@ and precision can differ ([§2023:15.99.3 RV3](../../../../standard/2023/clause-
 The conformance statement records these entries for this entry's rules:
 
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
+- **function-module** (nonstandard extension): FUNCTION MODULE-ID, MODULE-CALLER-ID, MODULE-SOURCE, MODULE-DATE, MODULE-TIME, MODULE-FORMATTED-DATE: facts of the program that runs
 - **DOC-A.1-111** (Annex A.1, implementor-defined): LEAP-SECOND directive — whether a value greater than 59 seconds may be reported, and the maximum
 
 Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:

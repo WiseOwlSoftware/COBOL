@@ -155,7 +155,7 @@ internal static class HostFile
 
     /// <summary>The path a handle opened with <paramref name="mode"/> is taken at. A creation that refuses a FILE already there
     /// (<see cref="FileMode.CreateNew"/>) is made at the end of the links: the host takes the link itself for that file, though it names none.</summary>
-    private static string CreatedAt(string hostPath, FileMode mode) =>
+    internal static string CreatedAt(string hostPath, FileMode mode) =>
         mode == FileMode.CreateNew ? MissingTarget(hostPath) ?? hostPath : hostPath;
 
     /// <summary>Whether the operating environment permits write operations on the present physical file at
@@ -551,6 +551,11 @@ internal static class HostFile
     /// that the owner lives (<see cref="TakeHeldFile"/>). Unbuffered.</summary>
     internal static FileStream CreateHeldFile(string path) =>
         HostStream.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, HeldFileShare, bufferSize: 1, FileOptions.None);
+
+    /// <summary>Open a physical file to look whether it may be removed, where share modes are mandatory: a handle that can write refuses this one, nobody opens it to write beside it, and it admits the
+    /// removal. Unbuffered.</summary>
+    internal static FileStream OpenToRemove(string hostPath) =>
+        HostStream.Open(hostPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, bufferSize: 1, FileOptions.None);
 
     /// <summary>Open a transaction's log that is there, and hold it. Unbuffered.</summary>
     internal static FileStream OpenHeldFile(string path, FileAccess access) =>

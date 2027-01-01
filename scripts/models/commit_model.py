@@ -41,7 +41,7 @@ two cells more. Two cells are enough to tear a record and to shift everything be
 '#...' the tag of a space or the mark behind an old content.
 
 BOUNDS. One run unit A with up to three transactions in up to two plain files and up to two keyed files; a second run unit's whole
-transactions; programs outside a transaction (by a handle that was open before, or by another name); one entry step
+transactions, one of which may die with its COMMIT decided and have its other file ask in the middle of A's section; programs outside a transaction (by a handle that was open before, or by another name); one entry step
 beside another; tools. Faults, events and entry steps per scenario stand with the scenario (budget, deep), in any
 order and at any operation. The power failure tries every subset of a file's unsynced writes when there are at most six, else all, none, every
 prefix, every single loss and every single survivor; for names, every point of each name's own history; across files the
@@ -541,6 +541,7 @@ def slot_off(slot):
 # The log of a file: D(F)/log, one for all run units that reach the file by this name. Its units in the model:
 #   G identity, base            the first: whose log it is; the file's first `base` cells were on the medium then
 #   SEC section                 one COMMIT, written whole and in one go (a torn one is no unit)
+#   PART, then SEC              the same in two writes, in the scenarios where others look at the log meanwhile (Scenario.in_parts)
 #   S, X, V, v                  the space of the last section: its place, made, given back, given back for good
 #   m, O                        OPEN OUTPUT: the mark behind the old content is on the medium; others' records found behind it
 #   C, U, Y                     the first participant's answer, committed or not; everything is written to the file
@@ -559,15 +560,25 @@ class Sec:
         return self.A + self.late
 
 
+def whole(units):
+    """The units a reader takes: up to the first that is missing or was never finished. A PART is nothing without its SEC right behind it."""
+    for i, u in enumerate(units):
+        if u[0] == "HOLE" or (u[0] == "PART" and (units[i + 1:i + 2] or (HOLE,))[0][:2] != ("SEC", u[1])):
+            return units[:i]
+    return units
+
+
 class Log:
     """What a reader makes of a log: the sections since the last K."""
 
     def __init__(self, units):
         self.ident, self.base, self.secs, self.count = None, 0, [], 0
-        for u in units:
+        for u in whole(units):
             k = u[0]
             if k == "G":
                 self.ident, self.base = u[1], u[2]
+            elif k == "PART":
+                pass
             elif k == "K":
                 self.base, self.secs = u[1], []
             elif k == "SEC":
@@ -858,9 +869,12 @@ def at_once(sec):
     return sec.D or sec.N or sec.T is not None
 
 
-def finish(w, who, path, uid, lg, first=False, alone=True):
-    """The last section into its file, then Y. One that made, replaced or removed a file is brought to the medium at once (K)."""
+def finish(w, who, path, uid, lg, first=False, alone=True, tid=None):
+    """The last section into its file, then Y. One that made, replaced or removed a file is brought to the medium at once (K).
+    tid: the transaction whose section it must be."""
     sec = read_log(w, lg).last
+    if tid is not None and (sec is None or sec.tid != tid):
+        raise Refused()
     st = "ok"
     if uid is not None and w.ino[uid][0] == "d":
         w.lock(app(uid), who)
@@ -997,10 +1011,18 @@ def excuse(w, uid, at, r):
         w.exc[uid] = tuple(sorted(set(w.exc.get(uid, ())) | {at + i for i, b in enumerate(r) if b == ZERO}))
 
 
-def catch_up(w, who, path, lg, uid=None):
+def cut_torn_end(w, lg):
+    units = w.ino[lg][5]
+    if len(whole(units)) < len(units):
+        p_cutlog(w, lg, len(whole(units)))
+
+
+def catch_up(w, who, path, lg, uid=None, decider=None):
     """Finish what a dead run unit or a power failure left undone in this log. The log's lock is held, and every COMMIT holds it from
     its section to its Y: a section with no Y found here has no living owner. Before anything is added to the log, and by every OPEN.
-    uid: the file the caller has open, when it is not to be the one at the path."""
+    uid: the file the caller has open, when it is not to be the one at the path. decider: the log of another file, whose lock the caller
+    holds too: what it says is on the medium."""
+    cut_torn_end(w, lg)
     log = read_log(w, lg)
     uid = w.names.get(path) if uid is None else uid
     if log.last is None:
@@ -1013,7 +1035,7 @@ def catch_up(w, who, path, lg, uid=None):
     if "act-on-the-cache" not in MUT:
         s_log(w, lg, "log (as found)")
     if sec.co and not sec.C and not sec.U:
-        says = look(w, sec.co, sec.tid)
+        says = "C" if decider is not None and sec.tid in decisions(w, decider) else look(w, sec.co, sec.tid)
         if says is None:
             return "30"
         p_unit(w, lg, (says,))
@@ -1052,18 +1074,30 @@ def catch_up(w, who, path, lg, uid=None):
 
 def look(w, co, tid):
     """Whether the first participant's log holds the transaction. Its directory is known by its own identity, so a volume that is not
-    mounted (an empty directory in its place) is not taken for a log that is not there."""
+    mounted (an empty directory in its place) is not taken for a log that is not there.
+    No lock is taken. So nothing is written: what stands behind the last whole unit may be a living program's, and it says nothing of this
+    transaction, whose run unit is dead: its section is whole, or never will be. An answer is synced before it is given; one whose sync was
+    refused before must be written again, and that is for a holder of the lock."""
     if dpath(co) in w.flags:
         return None if "missing-means-undecided" not in MUT else "U"
     for _, lg in logs_in(w, co):
         if tid in decisions(w, lg):
-            s_log(w, lg, "log (the first participant's, as found)")
+            if "asker-cuts" in MUT:
+                cut_torn_end(w, lg)
+            if lg not in w.gone:
+                p_sync(w, lg, "log (the first participant's, as found)")
+            elif f"log:{co}" in w.locks:
+                return None
+            else:                                                # nobody is at it: whoever asks takes the lock, and never waits for it
+                s_log(w, lg, "log (the first participant's, as found)")
             return "C"
     return "U"
 
 
 def settle_parts(w, who, lg):
     """A first participant's log keeps its decisions until every other participant has its own copy of the answer on the medium."""
+    if lg in w.gone and any(s.parts for s in read_log(w, lg).secs):
+        s_log(w, lg, "log (the others rest on it)")
     for s in read_log(w, lg).secs:
         for p in s.parts if "coordinator-forgets" not in MUT else ():
             if p in CUR.stores:
@@ -1078,7 +1112,7 @@ def settle_parts(w, who, lg):
             for _, o in logs_in(w, p):
                 if o == lg:
                     continue
-                if catch_up(w, who, p, o) != "00":
+                if catch_up(w, who, p, o, decider=lg) != "00":
                     return False
                 s_log(w, o, "log (another participant's)")
             if not mine:
@@ -1214,7 +1248,7 @@ def entry(w, who, path):
 def decisions(w, lg):
     """The transactions this log holds as committed, those before the last K too."""
     out = []
-    for u in w.ino[lg][5]:
+    for u in whole(w.ino[lg][5]):
         if u[0] == "SEC":
             out.append(u[1])
         elif u[0] == "U":
@@ -1248,7 +1282,7 @@ def release(w, who):
 def section_of(w, tid, uid, lg, changes, co, parts):
     """Write the section of one file. The log's lock and the append byte are held."""
     log = read_log(w, lg)
-    a, wr, t, d, n = (), {}, None, False, None
+    a, wr, t, d, new = (), {}, None, False, None
     for x in changes:
         if x[0] in "TD":
             a, wr, t, d = (), {}, x[1] if x[0] == "T" else None, x[0] == "D"
@@ -1259,7 +1293,7 @@ def section_of(w, tid, uid, lg, changes, co, parts):
         elif x[0] == "W":
             wr[x[1]] = (wr[x[1]][0] if x[1] in wr else x[2], x[3])
         else:
-            n = x[1]
+            new = x[1]
     s = o = None
     if t is not None and w.ino[uid][0] == "d":
         t = min(t, len(w.cells(uid)))                            # shorter: another tool cut it
@@ -1273,7 +1307,13 @@ def section_of(w, tid, uid, lg, changes, co, parts):
             o = (known, c[known:])                               # what others appended since the last section: the log has every byte, no hole can stay
         if a:
             s = measure(w, uid, a, log.count + 1)
-    p_unit(w, lg, ("SEC", tid, w.boot, t, d, n, a, tuple([(k, *v) for k, v in sorted(wr.items())]), o, s, co, parts))
+    if CUR.in_parts:
+        n = len(w.ino[lg][5])
+        p_unit(w, lg, ("PART", tid))
+        tick(w, "write log SEC")
+        w.op(lg, ("a", n + 1, ("SEC", tid, w.boot, t, d, new, a, tuple([(k, *v) for k, v in sorted(wr.items())]), o, s, co, parts)))   # where it belongs, whatever became of the log
+        return
+    p_unit(w, lg, ("SEC", tid, w.boot, t, d, new, a, tuple([(k, *v) for k, v in sorted(wr.items())]), o, s, co, parts))
 
 
 def stale(w, uid, lg):
@@ -1297,9 +1337,9 @@ def store_after(v):
     return tuple((Counter(v[2]) - Counter(base)).elements()) + adds
 
 
-def commit(w, who, tid, files, stores):
+def commit(w, who, tid, files, stores, dies=False):
     """files: (path, uid, changes) each, in the order of the locks, stores: (path, uid) each with an in-file transaction. '00'; '30': not committed,
-    rolled back; 'owed': committed, not yet in every file; 'unknown': the medium has not said whether it is committed."""
+    rolled back; 'owed': committed, not yet in every file; 'unknown': the medium has not said whether it is committed. dies: right after the decision."""
     if not files and len(stores) == 1:                           # one keyed file: the store's own COMMIT, as it is today
         uid = stores[0][1]
         w.tx[tid] = "maybe"
@@ -1353,6 +1393,8 @@ def commit(w, who, tid, files, stores):
         if "decision-not-synced" not in MUT:
             s_log(w, logs[path], "log (the decision)")
         w.tx[tid] = "yes"
+        if dies:
+            raise Died()
     except Refused:
         try:                                                     # take back what was to decide, and have that acknowledged
             if w.tx[tid] == "maybe" and "refused-sync-ignored" not in MUT:
@@ -1374,7 +1416,7 @@ def commit(w, who, tid, files, stores):
         try:
             if path != co:
                 p_unit(w, logs[path], ("C",))
-            finish(w, who, path, uid, logs[path], first=True, alone=False)
+            finish(w, who, path, uid, logs[path], first=True, alone=False, tid=tid)
         except Refused:
             st = "owed"
     for path, uid in stores:
@@ -1571,6 +1613,8 @@ def statement(w, who="A"):
                         w.lock("log:" + path, who)
                     for path, uid, _ in files:
                         catch_up(w, who, path, w.names[log_path(w, path, uid)], uid)
+                        if tid not in decisions(w, w.names[log_path(w, path, uid)]):
+                            raise Violation(f"I3: the log does not have the decided transaction {tid} any more that is to be carried out")
                     for path, _ in stores:
                         w.locks = {l: h for l, h in w.locks.items() if not l.startswith(("own:", "user:"))}
                         settle_store(w, who, path)
@@ -1830,6 +1874,26 @@ def ev_b(path, *changes):
             files = change(w, "B", tid, k, (path, *arg), files, alias=CUR.links.get(path, path))
         if commit(w, "B", tid, files, ()) != "00":
             raise Blocked()
+    return run
+
+
+def ev_b_decides(*changes):
+    """A second run unit's whole transaction over several files, (path, kind, token ...) each. It dies when the COMMIT is decided, before any file has it."""
+    def run(w):
+        tid = f"b{sum(1 for t in w.tx if t[0] == 'b') + 1}"
+        if any(path not in w.names or entry(w, "B", path) != "00" for path, *_ in changes):
+            raise Blocked()
+        start_tx(w, tid)
+        files = ()
+        for path, k, *arg in changes:
+            reach(w, path)
+            files = change(w, "B", tid, k, (path, *arg), files)
+        try:
+            commit(w, "B", tid, files, (), dies=True)
+        except Died:
+            w.kill("B")
+            return
+        raise Blocked()
     return run
 
 
@@ -2281,11 +2345,12 @@ def key_of(w):
 class Scenario:
     def __init__(self, name, program, events=None, kind="fixed", init=("c1", "c2"), kinit=("k1",), files=("F",), stores=(), absent=(),
                  links=None, handle=False, open_line=False, tool_tokens=("z1", "z2"), budget=(2, 1, 1), deep=((2, 2, 2), (3, 1, 1)), may_tell=False,
-                 dir_there=False, faults=("die", "refuse", "power"), strict=False, short_log=False, mixed=False):
+                 dir_there=False, faults=("die", "refuse", "power"), strict=False, short_log=False, mixed=False, in_parts=False):
         self.name, self.program, self.events, self.kind, self.init, self.kinit = name, program, events or {}, kind, init, kinit
         self.files, self.stores, self.absent, self.links, self.handle = files, stores, absent, links or {}, handle
         self.open_line, self.tool_tokens, self.budget, self.deep, self.may_tell = open_line, tool_tokens, budget, deep, may_tell
         self.faults, self.dir_there, self.strict, self.short_log = faults, dir_there, strict, short_log
+        self.in_parts = in_parts                                 # a section is two writes, and others can look between them
         self.mixed = mixed                                       # every limit is let through but this one
         self.paths = tuple(files) + tuple(stores) + tuple(absent)
         self.home, self.shared = {}, bool(self.events)           # the sharing mode: whether others may write to the file
@@ -2488,6 +2553,8 @@ SCENARIOS = [
     Scenario("a created and a removed file", [("NEW", "F"), ("DF", "F2"), END], {"entry F": ev_entry("F")}, files=("F2",), absent=("F",), init=("c1",), budget=(1, 1, 1), deep=(2, 1, 2)),
     Scenario("two files, the first out of reach", [W1, ("KW", "K", "a2"), END], {"unmounted": ev_tool("unmount", "F"), "mounted": ev_tool("mount", "F")}, stores=("K",), init=("c1",), budget=(1, 2, 3)),
     Scenario("two transactions over two files", [W1, ("W", "F2", "a2"), ("CM",), ("W", "F2", "a3"), ("RW", "F", 0, "b1"), END], {}, files=("F", "F2"), init=("c1",), budget=(1, 0, 2), deep=(2, 0, 2)),
+    Scenario("another program asks the log in the middle of a section", [W1, END], {"B decides and dies": ev_b_decides(("F", "W", "b9"), ("F2", "W", "b8")), "entry F2": ev_entry("F2")},
+             files=("F", "F2"), init=("c1",), in_parts=True, budget=(1, 2, 1), deep=(2, 2, 2)),
     # a keyed file replaced
     Scenario("OPEN OUTPUT of a keyed file", [("KOO", "K", ("a1",)), END], {"KG written": ev_store_write("KG", "o1")}, files=(), stores=("K",), links={"KG": "K"}, budget=(2, 1, 2)),
     Scenario("a keyed file replaced beside a plain one", [("KOO", "K", ("a1",)), W1, END], {"KG written": ev_store_write("KG", "o1")}, stores=("K",), links={"KG": "K"}, init=("c1",), budget=(1, 1, 2), deep=(2, 1, 2)),
@@ -2556,6 +2623,7 @@ MUTATIONS = {
     "refused-sync-ignored": ("the refused deciding unit is left in the log and the COMMIT reported as failed", (APP_G,), "I"),
     "prepare-not-synced": ("the decision is made before a participant is prepared", ("a plain and a keyed file", "two plain files"), "I3"),
     "coordinator-forgets": ("the first participant's log goes before the others have their own copy of the answer", ("two plain files", "two keyed files", "the first participant's log begins anew"), "I3"),
+    "asker-cuts": ("who asks the first participant's log, without its lock, cuts what stands behind its last whole unit", ("another program asks the log in the middle of a section",), "I"),
     "missing-means-undecided": ("a log that cannot be reached means: not decided", ("two files, the first out of reach",), "I3"),
 }
 

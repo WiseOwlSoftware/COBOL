@@ -74,6 +74,16 @@
       "reason": "The source breaks no rule: it passes a limit of this compiler, which the message states.",
       "edition": "2023",
       "witness": "expression-nested-past-the-limit"
+    },
+    "COBOL9851": {
+      "reason": "The statement is a nonstandard extension (docs/conformance section 3.2), so no edition states the rule its operand breaks; the message states what the operand must be.",
+      "edition": "2023",
+      "witness": "vendor-position-twice"
+    },
+    "COBOL9852": {
+      "reason": "The GIVING phrase is a nonstandard extension (docs/conformance section 3.2), so no edition states the rule its item breaks; the message states what the item must be.",
+      "edition": "2023",
+      "witness": "vendor-call-giving-no-number"
     }
   }
 }

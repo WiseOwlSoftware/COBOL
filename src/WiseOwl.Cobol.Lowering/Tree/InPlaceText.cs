@@ -54,6 +54,7 @@ internal static class InPlaceText
         (RuntimeRefs.CobolEdit.FormatSimpleInsertion, RuntimeRefs.CobolEdit.FormatSimpleInsertionText),
         (RuntimeRefs.NumericText.FromAlphanumeric, RuntimeRefs.NumericText.FromAlphanumericText),
         (RuntimeRefs.NumericText.FromAlphanumericSending, RuntimeRefs.NumericText.FromAlphanumericSendingText),
+        (RuntimeRefs.NumericText.FromAlphanumericSendingWide, RuntimeRefs.NumericText.FromAlphanumericSendingWideText),
         (RuntimeRefs.CobolString.SpliceInto, RuntimeRefs.CobolString.SpliceIntoText),
         (RuntimeRefs.CobolDynString.Store, RuntimeRefs.CobolDynString.StoreText),
         (RuntimeRefs.CobolBool.Store, RuntimeRefs.CobolBool.StoreText),

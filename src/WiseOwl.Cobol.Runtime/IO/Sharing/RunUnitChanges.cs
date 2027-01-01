@@ -57,7 +57,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
         _files.Count == 0 || hostPath.Length == 0 ? null : OfFull(Path.GetFullPath(hostPath));
 
     /// <summary><see cref="Of"/> for an absolute path. Another path leads to the same file when it is the same name in the same directory, which a link or a junction gives several paths, or a hard link.
-    /// The transaction's file that is removed, or not there yet for others, is that of its name only: another hard link names what the removal leaves.</summary>
+    /// The transaction's file that is removed is that of its name only: another hard link names what the removal leaves.</summary>
     internal FileChanges? OfFull(string fullPath)
     {
         if (_files.Count == 0) return null;
@@ -72,7 +72,7 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     private static LogLockPlace PlaceOf(string fullPath) => LogLockPlace.Of(SidecarLockFiles.LockDirectoryOf(fullPath));
 
     private FileChanges? OfIdentity(PhysicalFileIdentity? identity) =>
-        identity is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.Changes is { Removed: null, Created: null } && HostFile.IdentityAt(changes.HostPath) == file ? changes : null;
+        identity is { } file && _byIdentity.TryGetValue(file, out var changes) && changes.Changes.Removed is null && HostFile.IdentityAt(changes.HostPath) == file ? changes : null;
 
     /// <summary>The changes to the physical file at <paramref name="hostPath"/>, begun when there are none. A file that the transaction already changes by another name is that file.</summary>
     /// <param name="hostPath">The physical file's path as the connector has it.</param>
@@ -101,13 +101,18 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal FileStream Create(string hostPath, Func<FileStream> create)
     {
         bool isNew = Of(hostPath) is null;
-        var changes = Begin(hostPath, identity: null);
+        string full = Path.GetFullPath(hostPath);
+        string made = HostFile.CreatedAt(full, FileMode.CreateNew);   // through a link that leads to no file, its target: that is what a ROLLBACK removes again
+        var changes = Begin(made, identity: null);
+        if (_files.TryAdd(full, changes)) changes.Names.Add(full);
         try
         {
             var note = changes.HoldTheNote(Id);
             var file = create();
             var identity = HostFile.IdentityOf(file.SafeFileHandle);
             changes.Log.Created(identity);
+            if (identity is { } own) _byIdentity[own] = changes;   // from here on a link that named no file leads to this one
+            _whereTo.Clear();
             // What the transaction had to do to a file that is not there any more is not to be done to this one.
             if (!isNew) changes.Log.Replaced(new(Length: 0));
             try { note.TellTheCreated(identity); }
@@ -133,7 +138,8 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     {
         foreach (string path in changes.Names) _files.Remove(path);
         _byPlace.Remove(changes.FoundAt.Place);
-        if (changes.FoundAt.Identity is { } identity && ReferenceEquals(_byIdentity.GetValueOrDefault(identity), changes)) _byIdentity.Remove(identity);
+        foreach (var identity in new[] { changes.FoundAt.Identity, changes.Changes.Created?.Identity })   // of a file that was removed and created anew there are two
+            if (identity is { } own && ReferenceEquals(_byIdentity.GetValueOrDefault(own), changes)) _byIdentity.Remove(own);
         if (_files.Count == 0) _whereTo.Clear();
         _toLeave.Add(changes.HostPath);
         changes.Dispose();
@@ -204,17 +210,22 @@ internal sealed class RunUnitLogs(IHostMedium medium)
 
     internal IReadOnlyList<string> Paths => [.. _logs.Keys];
 
-    /// <summary>The log of the file with <paramref name="identity"/> at the absolute path <paramref name="hostPath"/>, whose directory's lock is held; made when there is none.</summary>
+    /// <summary>The log of the file with <paramref name="identity"/> at the absolute path <paramref name="hostPath"/>, whose directory's lock is among <paramref name="locks"/>; made when there is none.</summary>
     /// <param name="hostPath">The file's absolute path.</param>
     /// <param name="identity">The identity of the file.</param>
+    /// <param name="locks">The locks that the caller holds.</param>
     /// <param name="wasKept">Whether the run unit has used the log since it opened the file.</param>
-    internal TransactionLog Of(string hostPath, PhysicalFileIdentity? identity, out bool wasKept)
+    internal TransactionLog Of(string hostPath, PhysicalFileIdentity? identity, LogLocks locks, out bool wasKept)
     {
         string directory = SidecarLockFiles.LockDirectoryOf(hostPath), path = Path.Combine(directory, TransactionLogFormat.LogName(identity));
         wasKept = _logs.TryGetValue(hostPath, out var log) && log.Path == path && log.HasItsName;
-        if (wasKept) return log!;
+        if (wasKept)
+        {
+            log!.HeldBy(locks);
+            return log;
+        }
         Abandon(hostPath);
-        log = TransactionLog.Open(medium, path) ?? TransactionLog.Create(medium, directory, identity);
+        log = TransactionLog.Open(medium, path, locks) ?? TransactionLog.Create(medium, directory, identity, locks);
         log.BecomeUser();
         return _logs[hostPath] = log;
     }

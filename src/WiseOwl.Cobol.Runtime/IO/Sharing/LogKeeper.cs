@@ -29,6 +29,7 @@ internal sealed class LogKeeper : IDisposable
     {
         (_medium, _hostPath, _locks, Log, _borrowed) = (medium, hostPath, locks, log, borrowed);
         _directory = Path.GetDirectoryName(hostPath)!;
+        log.HeldBy(locks);
     }
 
     internal TransactionLog Log { get; }
@@ -56,8 +57,9 @@ internal sealed class LogKeeper : IDisposable
     // ── Carrying out ──────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Carry out what is not done in the log, before anything is added to it and before the file is used: after a kill the last COMMIT, after a power failure every one since the last checkpoint.
-    /// What is found was perhaps never synced, so it is, before it is acted on.</summary>
-    internal PendingCommit CatchUp()
+    /// What is found was perhaps never synced, so it is, before it is acted on. <paramref name="decider"/>: the log of another file that the caller holds, which may have decided the last COMMIT; what
+    /// it says is on the medium.</summary>
+    internal PendingCommit CatchUp(TransactionLog? decider = null)
     {
         Log.Refresh();
         if (Log.IsUnknown) return PendingCommit.CannotBeFinished;
@@ -70,17 +72,17 @@ internal sealed class LogKeeper : IDisposable
         }
         Log.Sync();
         if (last is { First: { } first, IsCommitted: false, IsNotCommitted: false })
-            switch (CommitAnswers.Ask(_medium, first, last.Id))
+            switch (decider?.HasDecided(last.Id) is true ? Store.CommitDecision.Committed : CommitAnswers.Ask(_medium, first, last.Id))
             {
                 case Store.CommitDecision.Unknown: return PendingCommit.CannotBeFinished;
                 case Store.CommitDecision.Committed: Log.Append(TransactionLogFormat.Unit.Committed); break;
                 default: Log.Append(TransactionLogFormat.Unit.NotCommitted); break;
             }
-        if (!IsOfTheFile) return ForgetTheFile(last);
+        if (!IsOfTheFile) return ForgetTheFile(last, decider);
         if (IsOfThisStart(last))
         {
             if (last.IsNotCommitted) Log.Append(TransactionLogFormat.Unit.Applied);
-            else if (Finish(isFirst: false) is ApplyResult.Busy) return PendingCommit.Held;
+            else if (Finish(last, isFirst: false) is ApplyResult.Busy) return PendingCommit.Held;
             if (last.IsRedo) Checkpoint();
             return PendingCommit.None;
         }
@@ -93,7 +95,7 @@ internal sealed class LogKeeper : IDisposable
             }
             Log.Append(TransactionLogFormat.Unit.Applied);
         }
-        if (IsDoneByLooking(last) ? Finish(isFirst: false) is ApplyResult.Busy : HasRecords && PowerFailureRedo.Run(_medium, _hostPath, Log, File) is ApplyResult.Busy) return PendingCommit.Held;
+        if (IsDoneByLooking(last) ? Finish(last, isFirst: false) is ApplyResult.Busy : HasRecords && PowerFailureRedo.Run(_medium, _hostPath, Log, File) is ApplyResult.Busy) return PendingCommit.Held;
         Checkpoint();
         return PendingCommit.None;
     }
@@ -104,25 +106,31 @@ internal sealed class LogKeeper : IDisposable
 
     /// <summary>The file that the log is of is not at the path any more. A removal that the COMMIT owed is done. Anything else goes into the file by another name that it has (a hard link), where one is
     /// found; where none is, it was done to a file that is gone, and the user is told where it is kept.</summary>
-    private PendingCommit ForgetTheFile(LogSection last)
+    private PendingCommit ForgetTheFile(LogSection last, TransactionLog? decider)
     {
-        if (last is { Changes: { Removed: not null, NewFile: not null }, IsNotCommitted: false }) Finish(isFirst: false);
+        if (last is { Changes: { Removed: not null, NewFile: not null }, IsNotCommitted: false }) Finish(last, isFirst: false);
         if (last is not { Changes.Removed: not null, IsNotCommitted: false } && HostFile.AnotherNameOf(_hostPath, Log.Identity!.Value) is { } name)
         {
             using var there = new LogKeeper(_medium, name, _locks, Log);
-            var found = there.CatchUp();
+            var found = there.CatchUp(decider);
+            HasLeftAlone = there.HasLeftAlone;
             if (found is PendingCommit.None && Log.Sections.Count > 0) there.Checkpoint();   // the next one who comes to this path does not have the file
             return found;
         }
-        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.HasChanges) LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+        if (last is not { Changes.Removed: not null, IsNotCommitted: false } && Log.Sections.HasChanges)
+        {
+            HasLeftAlone = true;
+            LostRecords.ReportOrphan(_hostPath, Log.KeepACopy());
+        }
         Checkpoint();
         return PendingCommit.None;
     }
 
-    /// <summary>Carry out the last COMMIT of the log. Throws what the host refuses. <paramref name="isFirst"/>: its owner does it, for the first time (<see cref="PlainFileCommit.Apply"/>).</summary>
-    internal ApplyResult Finish(bool isFirst)
+    /// <summary>Carry out <paramref name="section"/>, the last COMMIT of the log. Throws what the host refuses, and when the log does not have it any more: only what is in the log can be carried out again
+    /// after a death. <paramref name="isFirst"/>: its owner does it, for the first time (<see cref="PlainFileCommit.Apply"/>).</summary>
+    internal ApplyResult Finish(LogSection section, bool isFirst)
     {
-        var section = Log.Last!;
+        RequireTheSection(section);
         var changes = section.Changes;
         var result = ApplyResult.Done;
         if (changes is { Removed: { } replaced, NewFile: { } newFile })
@@ -142,6 +150,7 @@ internal sealed class LogKeeper : IDisposable
             HasLeftAlone = true;
             if (_borrowed is null) LostRecords.ReportOrphan(_hostPath, changes.NewFile is { } left ? KeepTheNewFile(left) : Log.KeepACopy());
         }
+        RequireTheSection(section);   // what was put into the file was read from it
         Log.Append(TransactionLogFormat.Unit.Applied);
         return result;
     }
@@ -167,6 +176,11 @@ internal sealed class LogKeeper : IDisposable
         if (!System.IO.File.Exists(waits)) return Log.KeepACopy();
         _medium.MoveFile(waits, kept);
         return kept;
+    }
+
+    private void RequireTheSection(LogSection section)
+    {
+        if (!Log.Has(section)) throw new IOException($"'{Log.Path}' does not have the COMMIT any more that is to be carried out: another program has changed it");
     }
 
     private void RemoveTheFile(PhysicalFileIdentity? identity)
@@ -210,13 +224,17 @@ internal sealed class LogKeeper : IDisposable
 
     /// <summary>The log says of several files that their COMMIT was decided, and forgets it only when each of them has its own copy of the answer on the medium. Those that have not, because they cannot
     /// be reached now.</summary>
-    private List<CommitParticipant> Unsettled() =>
-        [.. Log.Sections.Others.Where(o => !CommitAnswers.Settle(_medium, _locks, o, Log))];
+    private List<CommitParticipant> Unsettled()
+    {
+        CommitParticipant[] others = [.. Log.Sections.Others];
+        if (others.Length > 0) Log.SyncWhatIsInDoubt();
+        return [.. others.Where(o => !CommitAnswers.Settle(_medium, _locks, o, Log))];
+    }
 
     /// <summary>The log has become long: everything goes to the medium, and the log begins again. The notes that it answers go for good before the answer does.</summary>
     internal void BeginAnew()
     {
-        if (!Checkpoint()) return;
+        if (Log.IsOwedByAnother || !Checkpoint()) return;
         if (Log.HasHadCreations) TransactionNote.RemoveTheAnswered(_medium, _hostPath, Log.HasDecided);
         Log.Empty();
     }

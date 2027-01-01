@@ -83,11 +83,17 @@ public sealed class HostEnvironment
 
     /// <summary>DISPLAY … UPON ENVIRONMENT-VALUE: gives the variable ENVIRONMENT-NAME named the value <paramref name="value"/>, for this process and the ones it starts.</summary>
     [GeneratedCodeCallable]
-    public void SetVariable(string value)
+    public void SetVariable(string value) => Give(_variable, Text(value));
+
+    /// <summary>SET ENVIRONMENT <paramref name="name"/> TO <paramref name="value"/>: gives that variable the value, for this process and the ones it starts. ENVIRONMENT-NAME is as
+    /// it was, and a name or a value the environment cannot hold changes nothing.</summary>
+    [GeneratedCodeCallable]
+    public void SetVariableNamed(string name, string value) => Give(CanName(Text(name)) ? Text(name) : null, Text(value));
+
+    private void Give(string? variable, string value)
     {
-        string text = Text(value);
-        Found = _variable is not null && !text.Contains('\0');
-        if (Found) Environment.SetEnvironmentVariable(_variable!, text);
+        Found = variable is not null && !value.Contains('\0');
+        if (Found) Environment.SetEnvironmentVariable(variable!, value);
     }
 
     /// <summary><paramref name="value"/> as a numeric item receives it: a value of no characters is zero.</summary>

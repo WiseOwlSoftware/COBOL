@@ -153,6 +153,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-INITIALIZE-VALUE-OCCURRENCE** (determination): INITIALIZE with the VALUE phrase and an occurrence that the VALUE clause gives no value
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
+- **british-spelling** (nonstandard extension): British spellings: ORGANISATION, INITIALISE, INITIALISED, SYNCHRONISED, FOREGROUND-COLOUR, BACKGROUND-COLOUR
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
 <!-- /generated:specifics -->

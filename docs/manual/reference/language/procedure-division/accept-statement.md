@@ -174,6 +174,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-SCREEN-FIRST-CONDITION** (determination): which condition EXCEPTION-STATUS reports when one screen statement sets several ([§2023:14.9.11.4 GR13](../../../../standard/2023/clause-14-9-11/#14-9-11-4-gr13), [§2023:14.9.1.4 GR22](../../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22))
 - **D-SCREEN-RESIZE** (determination): the size of the terminal changing during a screen statement ([§2023:14.9.1.4 GR15](../../../../standard/2023/clause-14-9-1/#14-9-1-4-gr15))
 - **accept-omitted** (nonstandard extension): ACCEPT OMITTED [END-ACCEPT]: the run unit waits until the operator presses the Enter key
+- **positioned-accept** (nonstandard extension): ACCEPT of a data item at a screen position, with the options AUTO, SECURE, UPDATE, FULL, REQUIRED and others; ACCEPT … WITH CONVERSION
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **A.4.2** (Annex A.4, optional module): ACCEPT/DISPLAY screen handling
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data
@@ -241,6 +242,10 @@ Where the standard leaves the choice to the implementor, Wise Owl COBOL decides 
 **ACCEPT OMITTED** is an extension of GnuCOBOL, accepted at every edition. The program waits until the operator presses
 the Enter key: the statement reads one line of standard input and discards it. At the end of the input the program goes
 on. `END-ACCEPT` may follow.
+
+**ACCEPT at a screen position** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (positioned-accept). `ACCEPT X AT 0510`, `ACCEPT X LINE 5 COLUMN 10` and
+`ACCEPT (5, 10) X` read X from a field of its size there. The field is empty unless `WITH UPDATE` shows the value of X in it; AUTO, SECURE, FULL and REQUIRED may follow.
+`ACCEPT X WITH CONVERSION` alone is `ACCEPT X`. See [Screens](../../../../user-guide/screens/#display-and-accept-at-a-position).
 <!-- /hand:specifics -->
 
 ## Editions

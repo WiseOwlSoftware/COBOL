@@ -196,6 +196,7 @@ public static class ReservationGateRewriter
             // And a word whose one fault the pass reported more than once.
             if (wrongWords.Revise(parser, witness.Offenders, passDiagnostics.Diagnostics)) continue;
             inlinePerforms.Restore();
+            PositionedStatementReading.Restore(tokens);
             int parseStart = diagnostics.Diagnostics.Count;
             foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
             if (parentheses.Any || periods.Any || levelNumbers.Any || divisionHeaders.Any || wrongWords.Any)

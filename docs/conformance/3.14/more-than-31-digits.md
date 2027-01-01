@@ -1,0 +1,3 @@
+---
+cells: ["`more-than-31-digits`", "§2023:13.18.40.3 SR14", "A numeric or numeric-edited item or a numeric literal of 32 to 38 digits, and a composite of operands of more than 31 digits, at COBOL-2002 and later.", "Every digit is kept, and native arithmetic with the item is exact; only the value of a function that is an approximation or a quotient, such as SQRT or MEAN, has 34 digits. STANDARD-DECIMAL of the ARITHMETIC clause keeps 34 digits and STANDARD 31, with the warning COBOL3150. FUNCTION NUMVAL, NUMVAL-C and NUMVAL-F keep the standard's limit of 31 digits.", "An item of 31 digits at most, or two items that hold the parts of the number."]
+---

@@ -15,8 +15,8 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `usage-clause-compatibility`
-- **Rule:** ISO [§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3), SR8 / [§2023:13.18.60.3 SR3](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr3), SR5, SR12, SR18, SR19, SR20 / [§2023:13.18.60.4 GR1](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr1), GR9, GR10 / [§2023:13.18.40.3 SR30](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr30) / [§2023:13.18.63](../../../standard/2023/clause-13-18-63/#13-18-63)
-- **At `--std 85`:** [§1985:VI.5.14.3 SR3](../../../standard/1985/section-vi-5/#vi-5-14-3-sr3) / [§1985:VI.5.14.3 SR6](../../../standard/1985/section-vi-5/#vi-5-14-3-sr6) / [§1985:VI.5.14.4 GR1](../../../standard/1985/section-vi-5/#vi-5-14-4-gr1) / [§1985:VI.5.3.3 SR3](../../../standard/1985/section-vi-5/#vi-5-3-3-sr3)
+- **Rule:** ISO [§2023:13.16.3 SR3](../../../standard/2023/clause-13-16/#13-16-3-sr3), SR8 / [§2023:13.18.60.3 SR3](../../../standard/2023/clause-13-18-60/#13-18-60-3-sr3), SR5, SR12, SR18, SR19, SR20 / [§2023:13.18.60.4 GR1](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr1), GR9, GR10 / [§2023:13.18.40.3 SR30](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr30) / [§2023:4.2.10](../../../standard/2023/clause-4/#4-2-10) / [§2023:13.18.63](../../../standard/2023/clause-13-18-63/#13-18-63)
+- **At `--std 85`:** [§1985:VI.5.14.3 SR3](../../../standard/1985/section-vi-5/#vi-5-14-3-sr3) / [§1985:VI.5.14.3 SR6](../../../standard/1985/section-vi-5/#vi-5-14-3-sr6) / [§1985:VI.5.14.4 GR1](../../../standard/1985/section-vi-5/#vi-5-14-4-gr1) / [§1985:VI.5.3.3 SR3](../../../standard/1985/section-vi-5/#vi-5-3-3-sr3) / [§1985:I.1.5.2.5.2](../../../standard/1985/section-i/#i-1-5-2-5-2)
 
 A data description entry combines a USAGE with a clause its syntax rules exclude, or omits one they require (ISO [§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3) / [§2023:13.18.60.4](../../../standard/2023/clause-13-18-60/#13-18-60-4)) — a PICTURE ([§2023:13.18.40.3](../../../standard/2023/clause-13-18-40/#13-18-40-3)) or VALUE ([§2023:13.18.63](../../../standard/2023/clause-13-18-63/#13-18-63)) clause on a usage that admits neither, a restricted `USAGE POINTER TO type-name` whose subject carries no TYPEDEF clause (SR18), and the neighbouring clause exclusions. The site names the rule it caught.
 <!-- /generated:summary -->
@@ -38,6 +38,10 @@ The message names the rule. The common cases at COBOL-85:
 From COBOL-2002 the same code covers the clause exclusions of the newer usages
 ([§2023:13.18.60.3](../../../standard/2023/clause-13-18-60/#13-18-60-3)), such as a VALUE clause on a usage that takes none, or a
 restricted `USAGE POINTER TO type-name` whose type has no TYPEDEF clause.
+
+The vendor usage COMP-X takes its size from the PICTURE clause, so the code also reports a COMP-X item with no PICTURE, and
+one whose PICTURE describes a size that is not 1, 2, 4 or 8 bytes, such as `PIC X(3) COMP-X`. Describe such bytes as an
+alphanumeric item.
 
 To fix it, remove the clause the usage excludes: describe an index data item as `USAGE INDEX` alone, and give a
 binary or packed item a numeric PICTURE such as `9(4)`. Keep alphanumeric data in a DISPLAY item.

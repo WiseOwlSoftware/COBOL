@@ -125,6 +125,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **DOC-A.3-24** (Annex A.3, processor-dependent): Positioning of the DISPLAY statement
 - **D-SCREEN-FIRST-CONDITION** (determination): which condition EXCEPTION-STATUS reports when one screen statement sets several ([§2023:14.9.11.4 GR13](../../../../standard/2023/clause-14-9-11/#14-9-11-4-gr13), [§2023:14.9.1.4 GR22](../../../../standard/2023/clause-14-9-1/#14-9-1-4-gr22))
+- **positioned-display** (nonstandard extension): DISPLAY of a literal or a data item at a screen position: (line, column) before the operand, or AT llcc, LINE n, COLUMN n, POSITION n after it, with attributes; and DISPLAY ERASE
 - **A.4.2** (Annex A.4, optional module): ACCEPT/DISPLAY screen handling
 - **DOC-A.1-100** (Annex A.1, implementor-defined): Implementor-defined level-2 exception conditions, EC-level-2-IMP — specification and meaning of each specified level-2 IMP exception condition
 - **DOC-A.1-189** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, device-name (names available, restrictions on use)
@@ -158,6 +159,11 @@ The conformance statement records these entries for this entry's rules:
   name is what the word means.
 - `DISPLAY` upon `ENVIRONMENT-NAME`, `ENVIRONMENT-VALUE` or `ARGUMENT-NUMBER` names a variable, sets it, or selects an argument, with ON EXCEPTION and NOT ON
   EXCEPTION (accept-from-environment). See [Run units](../../../../user-guide/run-units/#the-environment-and-the-command-line).
+
+**DISPLAY at a screen position** is an extension of Micro Focus and GnuCOBOL, accepted at every edition (positioned-display). `DISPLAY "NAME" AT 0510`, `DISPLAY "NAME" LINE 5 COLUMN 10` and
+`DISPLAY (5, 10) "NAME"` show the literal at line 5, column 10 of the screen, and attributes may follow: `WITH HIGHLIGHT REVERSE-VIDEO FOREGROUND-COLOR 2`.
+`BLANK SCREEN` clears the screen first. The text goes to the screen that the SCREEN SECTION uses, so nothing of it is written to a redirected standard output. See
+[Screens](../../../../user-guide/screens/#display-and-accept-at-a-position).
 <!-- /hand:specifics -->
 
 ## Editions

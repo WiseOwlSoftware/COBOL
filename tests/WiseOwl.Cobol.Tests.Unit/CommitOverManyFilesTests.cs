@@ -17,9 +17,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
 {
     /// <summary>A run unit with a file connector under commit control for each of the files.</summary>
-    private static FileRegistry RunUnit(params string[] files) => RunUnit(static _ => false, recordWidth: 2, files);
+    internal static FileRegistry RunUnit(params string[] files) => RunUnit(static _ => false, recordWidth: 2, files);
 
-    private static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files, FaultHostMedium? medium = null)
+    internal static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files, FaultHostMedium? medium = null)
     {
         var registry = medium is null ? new FileRegistry() : new FileRegistry { Medium = medium };
         for (int i = 0; i < files.Length; i++)
@@ -32,9 +32,9 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         return registry;
     }
 
-    private static string Name(int i) => $"F{i}";
+    internal static string Name(int i) => $"F{i}";
 
-    private static void OpenAll(FileRegistry registry, int files)
+    internal static void OpenAll(FileRegistry registry, int files)
     {
         for (int i = 0; i < files; i++)
         {
@@ -43,17 +43,17 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         }
     }
 
-    private static void Write(FileRegistry registry, int file) =>
+    internal static void Write(FileRegistry registry, int file) =>
         Assert.Equal("00", registry.WriteShared(Name(file), TransferRecord.Undivided("ab"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
 
-    private static string[] Files(string directory, int count)
+    internal static string[] Files(string directory, int count)
     {
         string[] files = [.. Enumerable.Range(0, count).Select(i => Path.Combine(directory, $"f{i}.dat"))];
         foreach (string file in files) File.WriteAllBytes(file, []);
         return files;
     }
 
-    private static void InADirectory(Action<string> test)
+    internal static void InADirectory(Action<string> test)
     {
         string directory = ScratchDirectory.Create("many-");
         try { test(directory); }
@@ -250,7 +250,7 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
             return Of(path).Count;
         }
 
-        LogSections Of(string path) => registry.Transactions.Changes.Logs.Of(Path.GetFullPath(path), HostFile.IdentityAt(path), out _).Sections;
+        LogSections Of(string path) => registry.Transactions.Changes.Logs.Of(Path.GetFullPath(path), HostFile.IdentityAt(path), new LogLocks(HostMedium.Production), out _).Sections;
     });
 
     /// <summary>The COMMIT of one file beside 300 that are only open allocates what it does beside three, though each has been in a COMMIT before.</summary>

@@ -642,7 +642,12 @@ public sealed class ProgramTable
             if (n.Container is null) _owner.ReturnCode = 0;
             inst.Call(args, returning);
             returned = true;
-            if (n.Container is null && (asFunction || returning is not null)) _owner.ReturnCode = activatorReturnCode;
+            // A program whose header has no RETURNING item gives a CALL that asks for one its RETURN-CODE, the only value it has (Micro Focus' and GnuCOBOL's rule): the
+            // standard has no such CALL (§2023:14.8.3.1), and a site that checks EC-PROGRAM-ARG-MISMATCH has refused it. The site makes the MOVE
+            // (RunUnit.ResultIsReturnCode); an item that can hold no number leaves the value in the activator's register, as a CALL that asks for no result does.
+            bool givesReturnCode = !asFunction && n.Returning is null && returning is not null;
+            if (n.Container is null && !givesReturnCode && (asFunction || returning is not null)) _owner.ReturnCode = activatorReturnCode;
+            _owner.OfferReturnCode(givesReturnCode, n.Container is null ? activatorReturnCode : _owner.ReturnCode);
             // No §2023:14.9.40.4 GR17 question here. A USE procedure of the activated element that ended in
             // EXIT PROGRAM or GOBACK while a SORT whose range activated it is active terminates that SORT in the
             // activator (SortFileTable.AfterActivationReturn) - but only AFTER the activator has taken what the return

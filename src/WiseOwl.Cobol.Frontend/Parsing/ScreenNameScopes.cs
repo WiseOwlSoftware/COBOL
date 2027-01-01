@@ -136,14 +136,21 @@ public sealed class ScreenNameScopes
     /// element that declares its name and every qualifier it writes declares the name in its screen section.</summary>
     public bool Names(Core.DataReferenceContext reference)
     {
-        if (reference.cobolWord()?.GetText() is not { } word) return false;
+        return reference.cobolWord()?.GetText() is { } word && Names(word, reference.dataReferenceSuffix());
+    }
+
+    /// <summary>Whether <paramref name="word"/>, written without a qualifier in the source element being parsed, names a screen item.</summary>
+    public bool Names(string word) => Names(word, []);
+
+    private bool Names(string word, Core.DataReferenceSuffixContext[] suffixes)
+    {
         for (int i = _open.Count - 1; i >= 0; i--)
         {
             var scope = _open[i];
             var visible = i == _open.Count - 1 || scope.ReachesMembers ? scope.Names : scope.Global;
             if (!visible.Contains(word)) continue;
             bool reached = true;
-            foreach (var suffix in reference.dataReferenceSuffix())
+            foreach (var suffix in suffixes)
                 if (suffix.qualification()?.cobolWord()?.GetText() is { } qualifier && !scope.Names.Contains(qualifier)) reached = false;
             if (reached) return scope.Screens.Contains(word);
         }

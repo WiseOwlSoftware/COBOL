@@ -142,11 +142,11 @@ internal sealed class SortEmitter(EmitContext ctx, DispatchState dispatch, Seque
     /// running": an EC-SORT-MERGE-ACTIVE raised against a program that did nothing wrong. <c>Init</c> stays
     /// outside the <c>try</c>: its -active raise happens before this statement owns a store, and releasing one
     /// then would discard an enclosing statement's store on the same file.</summary>
-    private EmitStmt StatementBody(FileModel sd, Block body, CatchClause? landing = null)
+    private EmitStmt StatementBody(FileModel sd, Block body, CatchClause landing)
     {
         var b = B;
         var close = b.Block(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Close, null, Key(sd))), "the statement ends — whichever way it ends"));
-        return b.Try(body, landing is null ? [] : [landing], close);
+        return b.Try(body, [landing], close);
     }
 
     /// <summary>§2023:14.9.40.4 GR17's landing: "If a USE procedure invoked while a format 1 SORT
@@ -236,7 +236,8 @@ internal sealed class SortEmitter(EmitContext ctx, DispatchState dispatch, Seque
         var init = b.Commented(Init(mg.File, mg.Keys, mg.Collating),
             $"MERGE {mg.File.DisplayName} (ISO §2023:14.9.24.4; the keys, and BOTH GR5 sequences snapshotted — §2023:14.6.6 GR5)");
         var body = b.Block(Phases());
-        return [init, StatementBody(mg.File, body)];
+        // SORT-RETURN given the value that ends the statement (docs/conformance §3.2) terminates a MERGE at the next RETURN of its output procedure.
+        return [init, StatementBody(mg.File, body, TerminationLanding(mg.File, ownDeclaratives: false))];
 
         ImmutableArray<EmitStmt> Phases()
         {

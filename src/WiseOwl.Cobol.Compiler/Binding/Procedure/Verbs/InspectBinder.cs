@@ -247,10 +247,11 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
                         continue;
                     }
                     using var atPhrase = ctx.Edition.At(cp);
-                    if (cp.FIRST() is not null || cp.TRAILING() is not null)
+                    if (cp.TRAILING() is not null && ins.BACKWARD() is null) ctx.Edition.Extension(ExtensionIds.InspectTrailing, "INSPECT ... TALLYING ... FOR TRAILING");
+                    else if (cp.FIRST() is not null || cp.TRAILING() is not null)
                         return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.TallyingPhrasePrintsOnlyCharactersAll,
                             cp.FIRST() is not null ? "FIRST" : "TRAILING");
-                    InspectTallyKind kind = cp.ALL() is not null ? InspectTallyKind.All : InspectTallyKind.Leading;
+                    InspectTallyKind kind = cp.ALL() is not null ? InspectTallyKind.All : cp.TRAILING() is not null ? InspectTallyKind.Trailing : InspectTallyKind.Leading;
                     foreach (var operand in cp.inspectCountOperand())
                     {
                         var comparand = InspectCharOperand(order, operand.sendingOperand()).Op;
@@ -276,10 +277,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBindContext host
                     replacing.Add(new BoundInspectReplace(InspectReplaceKind.Characters, null, rep, cBefore, cAfter, repFigurative));
                     continue;
                 }
-                if (item.TRAILING() is not null)
+                if (item.TRAILING() is not null && ins.BACKWARD() is null) ctx.Edition.Extension(ExtensionIds.InspectTrailing, "INSPECT ... REPLACING TRAILING");
+                else if (item.TRAILING() is not null)
                     return BoundRejected.Report(ctx.Edition, DiagnosticArms.StatementFormatShape.ReplacingPhrasePrintsOnlyCharactersAll);
                 InspectReplaceKind kind = item.ALL() is not null ? InspectReplaceKind.All
                     : item.FIRST() is not null ? InspectReplaceKind.First
+                    : item.TRAILING() is not null ? InspectReplaceKind.Trailing
                     : InspectReplaceKind.Leading;
 
                 foreach (var pair in item.inspectReplacingPair())

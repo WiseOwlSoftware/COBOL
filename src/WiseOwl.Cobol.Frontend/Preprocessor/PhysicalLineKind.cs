@@ -54,6 +54,9 @@ public enum PhysicalLineKind : byte
     /// (<see cref="CompilerOptionLines"/>).</summary>
     CompilerOptions,
 
+    /// <summary>A $SET line, Micro Focus' compiler options (<see cref="CompilerOptionLines.SetLinesIn"/>), which the conversion takes out.</summary>
+    SetOptions,
+
     /// <summary>A line that controls the source listing: EJECT, SKIP1, SKIP2, SKIP3 or TITLE. The conversion records it as program text, because only
     /// the words of the whole program tell it from a line that uses the word as the program's own; <c>Parsing.ListingControlLines</c> decides it.</summary>
     ListingControl,

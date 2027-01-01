@@ -462,4 +462,28 @@ public sealed record BoundIntrinsicCall(
     /// <summary>MODULE-NAME (§2023:15.65.2): the keyword argument, the runtime's own type. Null for every other
     /// function.</summary>
     public ModuleNameKeyword? ModuleNameKeyword { get; init; }
+
+    /// <summary>WHEN-COMPILED: the text of the compilation's timestamp the call gives, its own form unless a nonstandard function reads it
+    /// (<see cref="VendorFunction"/>: MODULE-DATE, MODULE-TIME, MODULE-FORMATTED-DATE).</summary>
+    public CompileStampForm StampForm { get; init; }
+
+    /// <summary>MODULE-SOURCE (<see cref="VendorFunction.ModuleSource"/>): the source file of the program, a constant of the compilation, which the call
+    /// gives in place of the timestamp. Null for every other function.</summary>
+    public string? SourceFile { get; init; }
+}
+
+/// <summary>A form of the moment a compilation unit was compiled.</summary>
+public enum CompileStampForm
+{
+    /// <summary>The 21 characters of FUNCTION WHEN-COMPILED (§2023:15.99.3).</summary>
+    WhenCompiled,
+
+    /// <summary><c>YYYYMMDD</c>.</summary>
+    Date,
+
+    /// <summary><c>HHMMSS</c>.</summary>
+    Time,
+
+    /// <summary><c>Mmm dd yyyy hh:mm:ss</c>, the month in English and the day of the month in two positions, without a leading zero.</summary>
+    Readable,
 }
