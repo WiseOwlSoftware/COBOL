@@ -752,8 +752,8 @@ public static class CobolFile
     /// would have resolved the relative spelling against anyway. The host path is the physical file's identity to
     /// the run unit, Table 19's arbitration state and the keyed record stores are keyed on it, compared under the
     /// host's case rule (<see cref="HostFile.PhysicalFileComparer"/>), so <c>data.dat</c>, <c>./data.dat</c> and the
-    /// full path must be one key. (A symbolic or hard link is still a second spelling: the identity is the path,
-    /// docs/conformance DOC-A.1-71.)</para>
+    /// full path must be one key. Symbolic links and links to directories are followed when the connector is
+    /// associated (<see cref="FileConnector.Follow"/>); a hard link is a second path of its file (docs/conformance DOC-A.1-71).</para>
     /// <para>The method is total: it runs where no OPEN's I-O-status catch exists (at registration, and in
     /// <see cref="FileConnector.AssociationFailure"/> before the OPEN body) and the content of a data-name-1
     /// (§2023:12.4.5.3 GR3b)) is an arbitrary string, so a spelling the host cannot make absolute (a path longer than the

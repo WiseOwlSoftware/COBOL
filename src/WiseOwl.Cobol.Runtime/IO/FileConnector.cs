@@ -23,17 +23,16 @@ internal abstract class FileConnector
 {
     protected FileConnector(string hostPath, int recordWidth, int varyMin, int varyMax)
     {
-        HostPath = hostPath;
+        _named = HostPath = hostPath;
         Area = new RecordArea(recordWidth, varyMin, varyMax);
     }
 
-    /// <summary>The resolved host path of the physical file this connector is associated with: the connector's
-    /// half of ISO §2023:12.4.5.3 GR3 ("The ASSIGN clause specifies the association of the file connector referenced by
+    /// <summary>The path of the physical file this connector is associated with, with no symbolic link and no link to a directory in it (<see cref="HostLinks"/>; until the first OPEN or DELETE
+    /// FILE it is the one that the ASSIGN clause names): the connector's half of ISO §2023:12.4.5.3 GR3 ("The ASSIGN clause specifies the association of the file connector referenced by
     /// file-name-1 to a physical file identified by device-name-1, literal-1, or the content of the data item
     /// referenced by data-name-1"). Empty = not yet associated, which only a bare <c>ASSIGN USING data-name-1</c>
     /// file can be: it carries no device-name/literal, so nothing identifies a physical file until the first
-    /// OPEN/SORT/MERGE runs <see cref="Associate"/>. The setter is private and <see cref="Associate"/> is its one
-    /// caller: GR3's "the association occurs at the time of execution of an OPEN, SORT, or MERGE statement".</summary>
+    /// OPEN/SORT/MERGE runs <see cref="Associate"/>. The setter is private: GR3's "the association occurs at the time of execution of an OPEN, SORT, or MERGE statement".</summary>
     public string HostPath
     {
         get;
@@ -87,9 +86,29 @@ internal abstract class FileConnector
     {
         if (Modes.IsOpen) return null;                           // §2023:14.9.27.4 GR2/GR25: an already-open connector is untouched
         if (AssociationFailure(spec, dynamic, out string? hostPath) is { } failed) return failed;
-        if (hostPath is not null) HostPath = hostPath;
+        if (hostPath is not null) _named = hostPath;
+        try { Follow(); }
+        catch (IOException) { (HostPath, Link) = (_named, null); }   // links in a circle: the host refuses the path as it is
         return null;
     }
+
+    /// <summary>The absolute path that the ASSIGN specification of the last association names, which may lead to <see cref="HostPath"/> by links.</summary>
+    private string _named;
+
+    /// <summary>The symbolic link by which the connector came to <see cref="HostPath"/>, when the name of the file itself is one: a DELETE FILE removes the link and not the file it leads to. Null when
+    /// it is none.</summary>
+    internal string? Link { get; private set; }
+
+    /// <summary>Associate the connector with the file that its name leads to now: every link on the way can have another target than before. Throws an <see cref="IOException"/> for links in a
+    /// circle.</summary>
+    internal void Follow()
+    {
+        HostPath = HostLinks.Follow(_named, out string? link);
+        Link = link;
+    }
+
+    /// <summary>Whether the name leads to another file than <see cref="HostPath"/> now, because what a dead run unit left to do was done: the removal of a link.</summary>
+    private bool LeadsElsewhere => Link is not null && HostLinks.Follow(_named, out _) != HostPath;
 
     /// <summary>The one rule for whether an ASSIGN specification can be associated (§2023:12.4.5.3 GR3 / GR4; Annex A.1
     /// items 10 and 73, docs/conformance DOC-A.1-73), a pure function of the specification, so the OPEN
@@ -1184,6 +1203,11 @@ internal abstract class FileConnector
         again = OpenAgain.No;
         if (Modes.Transition(FileOperation.Open) is { } alreadyOpen) return Status = PermanentErrorReplay() ?? alreadyOpen;   // §2023:9.1.13.1 before '41'
         if (EnterPhysicalFile() is { } refused) return Status = refused;
+        if (LeadsElsewhere)
+        {
+            again = OpenAgain.AnotherFileMeanwhile;
+            return Status = FileStatusCode.PermanentError;
+        }
         bool mayCreate = mode is FileOpenMode.Output || (mode is not FileOpenMode.Input && IsOptional);
         if (!mayCreate || Changes is not { Changes: { Removed: not null, NewFile: null } } removing) return OpenOnceHeld(mode, ownedWritesAdmitted, out again);
         // The transaction holds the file that it removes. This OPEN creates one in its place, and has the file itself.
@@ -1242,7 +1266,7 @@ internal abstract class FileConnector
     /// <summary>Note the state a ROLLBACK restores: the connector's own now, at a COMMIT or when an APPLY COMMIT clause puts it
     /// under commit control. <paramref name="closedWithLock"/> is the registry's (<c>CloseStatement.ExecuteWithLock</c>).</summary>
     internal void NoteCommitted(bool closedWithLock) => Committed = new CommittedState(closedWithLock, Modes.IsOpen
-        ? new CommittedOpen(OpenNumber, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
+        ? new CommittedOpen(OpenNumber, _named, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
         : null);
 
     /// <summary>An input-output statement has been executed for the connector since the last COMMIT, so its state may be another than <see cref="Committed"/>, and it may hold locks. Recorded with the I-O
@@ -1264,7 +1288,7 @@ internal abstract class FileConnector
     internal bool KeptIsTheCommitsOwn => ClosedSinceTheCommit is { } open && open.Number == OpenNumber;
 
     /// <summary>Associate the connector with the physical file of the OPEN a ROLLBACK makes again.</summary>
-    internal void AssociateAsCommitted(CommittedOpen open) => HostPath = open.HostPath;
+    internal void AssociateAsCommitted(CommittedOpen open) => (_named, HostPath, Link) = (open.Named, open.HostPath, null);
 
     /// <summary>The OPEN a ROLLBACK made again is the one that stood at the COMMIT: its mode (an OUTPUT file is opened as EXTEND opens
     /// it, which keeps the committed records), whether the file was there, and the organization's position and WRITE anchor. The

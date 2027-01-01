@@ -21,8 +21,8 @@ internal abstract partial class KeyedConnector
     /// <summary>The OPEN in progress made the file.</summary>
     private bool _madeTheFile;
 
-    /// <summary>The OPEN in progress put another file in the place of the one at the path; null when it did not. <c>WasRemoved</c>: the transaction had removed that one before.</summary>
-    private (FileChanges Changes, bool WasRemoved, PhysicalFileIdentity? Before)? _putInPlace;
+    /// <summary>The OPEN in progress put another file in the place of the one at the path; null when it did not. <c>Removed</c>: what the transaction had removed before.</summary>
+    private (FileChanges Changes, LoggedFile? Removed, PhysicalFileIdentity? Before)? _putInPlace;
 
     /// <inheritdoc/>
     private protected sealed override bool PutsAnotherFileInPlace(FileOpenMode mode, FilePresence presence)
@@ -38,7 +38,7 @@ internal abstract partial class KeyedConnector
             throw new UnauthorizedAccessException($"'{HostPath}' is not to be replaced");   // '37' (§2023:14.9.27.4 GR3)
         var identity = HostFile.IdentityAt(HostPath);
         var changes = RunUnitChanges.Begin(HostPath, identity);
-        _putInPlace = (changes, standing is { Changes.Removed: not null }, Physical?.Identity);
+        _putInPlace = (changes, standing?.Changes.Removed, Physical?.Identity);
         try { changes.HoldAlone(Medium); }
         catch (IOException refusal) when (isStore && HostFaultClassifier.IsSharingRefusal(refusal))
         {
@@ -47,7 +47,7 @@ internal abstract partial class KeyedConnector
         }
         try { changes.HoldTheNote(RunUnitChanges.Id); }   // by it the next program removes the new file when this run unit dies
         catch (UnauthorizedAccessException e) { throw new IOException(e.Message, e); }   // nothing can be made beside the file: '30' (§2023:9.1.13.6 GR1)
-        changes.Log.Removed(identity);
+        changes.Log.Removed(new(identity));   // a link that the transaction had removed stays: it leads to the new file
         Physical?.StandFor(changes.MakeTheNewFile(RunUnitChanges.Id));
         return true;
     }
@@ -90,7 +90,11 @@ internal abstract partial class KeyedConnector
         if (Modes.IsOpen) return;
         put.Changes.DropTheNewFile();
         Physical?.StandFor(put.Before);
-        if (put.WasRemoved) return;
+        if (put.Removed is { } before)
+        {
+            put.Changes.Log.Removed(before);
+            return;
+        }
         put.Changes.Log.NotRemoved();
         put.Changes.LetGo();
         EndWithoutChanges(put.Changes);

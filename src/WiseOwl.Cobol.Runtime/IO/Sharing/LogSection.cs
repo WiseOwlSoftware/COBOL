@@ -84,7 +84,7 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
     // ── The payload ───────────────────────────────────────────────────────────────────────────────────────────────
 
     [Flags]
-    private enum Parts : ushort { None = 0, NewFile = 1, Removed = 2, Created = 4, Space = 8, Before = 16, LineEnd = 32, First = 64, Form = 128, Mark = 256 }
+    private enum Parts : ushort { None = 0, NewFile = 1, Removed = 2, Created = 4, Space = 8, Before = 16, LineEnd = 32, First = 64, Form = 128, Mark = 256, RemovedLink = 512 }
 
     /// <summary>The payload of the unit that closes the section of <paramref name="changes"/>, whose records and rewrites are in the units before it.</summary>
     internal static byte[] Encode(TransactionId id, Guid? boot, LoggedChanges changes, long beforeOffset, byte[] before, LoggedSpace? space, FirstParticipant? first,
@@ -96,7 +96,7 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
         id.WriteTo(name);
         writer.Write(name);
         writer.Write((boot ?? Guid.Empty).ToByteArray());
-        writer.Write((ushort)((changes.NewFile is null ? 0 : Parts.NewFile) | (mark is null ? 0 : Parts.Mark) | (changes.Removed is null ? 0 : Parts.Removed) | (changes.Created is null ? 0 : Parts.Created)
+        writer.Write((ushort)((changes.NewFile is null ? 0 : Parts.NewFile) | (mark is null ? 0 : Parts.Mark) | (changes.Removed is null ? 0 : Parts.Removed) | (changes.Removed?.Link is null ? 0 : Parts.RemovedLink) | (changes.Created is null ? 0 : Parts.Created)
             | (space is null ? 0 : Parts.Space) | (before.Length == 0 ? 0 : Parts.Before) | (changes.LineEnd is null ? 0 : Parts.LineEnd) | (first is null ? 0 : Parts.First) | (changes.Form is null ? 0 : Parts.Form)));
         if (mark is not null)
         {
@@ -104,6 +104,11 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
             writer.Write(mark.Random);
         }
         if (changes.Removed is { } removed) WriteIdentity(writer, removed.Identity);
+        if (changes.Removed?.Link is { } link)
+        {
+            writer.Write(link.Path);
+            WriteIdentity(writer, link.Identity);
+        }
         if (changes.NewFile is { } newFile)
         {
             writer.Write(newFile.Name);
@@ -157,7 +162,11 @@ internal sealed class LogSection(TransactionId id, Guid? boot, LoggedChanges cha
             var boot = new Guid(reader.ReadBytes(16));
             var parts = (Parts)reader.ReadUInt16();
             var mark = parts.HasFlag(Parts.Mark) ? new OldContentMark(reader.ReadInt64(), reader.ReadBytes(OldContentMark.RandomBytes)) : null;
-            if (parts.HasFlag(Parts.Removed)) changes.NoteRemoved(new(ReadIdentity(reader)));
+            if (parts.HasFlag(Parts.Removed))
+            {
+                var identity = ReadIdentity(reader);
+                changes.NoteRemoved(new(identity) { Link = parts.HasFlag(Parts.RemovedLink) ? new(reader.ReadString(), ReadIdentity(reader)) : null });
+            }
             if (parts.HasFlag(Parts.NewFile)) changes.NoteNewFile(new(reader.ReadString(), ReadIdentity(reader)));
             if (parts.HasFlag(Parts.Created)) changes.NoteCreated(new(ReadIdentity(reader)));
             var space = parts.HasFlag(Parts.Space) ? ReadSpace(reader) : null;

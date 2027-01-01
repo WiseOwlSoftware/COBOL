@@ -116,6 +116,7 @@ internal static class HostFileIdentity
     private const uint FILE_SHARE_ALL = 0x1 | 0x2 | 0x4;   // read, write, delete: the identity open refuses no other handle
     private const uint OPEN_EXISTING = 3;
     private const uint FILE_FLAG_BACKUP_SEMANTICS = 0x02000000;
+    private const uint FILE_FLAG_OPEN_REPARSE_POINT = 0x00200000;   // the link itself, not the file it leads to
 
     [SupportedOSPlatform("windows")]
     private static PhysicalFileIdentity? WindowsIdentity(SafeFileHandle handle) =>
@@ -126,12 +127,12 @@ internal static class HostFileIdentity
     private const uint DELETE = 0x00010000;
     private const int ERROR_ACCESS_DENIED = 5;
 
-    /// <summary>Whether the operating environment gives this process the right to delete the file at <paramref name="path"/>. A handle that refuses the deletion is another question, and no answer
+    /// <summary>Whether the operating environment gives this process the right to delete the file at <paramref name="path"/>, or the symbolic link there. A handle that refuses the deletion is another question, and no answer
     /// to this one.</summary>
     [SupportedOSPlatform("windows")]
     internal static bool GrantsDeletion(string path)
     {
-        using var probe = Kernel32.CreateFile(LongName(path), DELETE, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+        using var probe = Kernel32.CreateFile(LongName(path), DELETE, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, IntPtr.Zero);
         return !probe.IsInvalid || Marshal.GetLastPInvokeError() != ERROR_ACCESS_DENIED;
     }
 
@@ -158,13 +159,19 @@ internal static class HostFileIdentity
     /// arbitrates only read, write and delete access), so a holder under <see cref="FileShare.None"/> (the connector's own
     /// kept handle under SHARING WITH NO OTHER among them) neither refuses it nor is disturbed by it; on Linux nothing is
     /// opened.</summary>
-    internal static PhysicalFileIdentity? At(string path)
+    internal static PhysicalFileIdentity? At(string path) => At(path, followsALink: true);
+
+    /// <summary><see cref="At(string)"/>, but of a symbolic link at <paramref name="path"/> the identity of the link itself.</summary>
+    internal static PhysicalFileIdentity? OfTheNameAt(string path) => At(path, followsALink: false);
+
+    private static PhysicalFileIdentity? At(string path, bool followsALink)
     {
         if (OperatingSystem.IsWindows())
         {
-            using var probe = Kernel32.CreateFile(LongName(path), 0, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, IntPtr.Zero);
+            uint flags = FILE_FLAG_BACKUP_SEMANTICS | (followsALink ? 0 : FILE_FLAG_OPEN_REPARSE_POINT);
+            using var probe = Kernel32.CreateFile(LongName(path), 0, FILE_SHARE_ALL, IntPtr.Zero, OPEN_EXISTING, flags, IntPtr.Zero);
             return probe.IsInvalid ? null : WindowsIdentity(probe);
         }
-        return FromStatx(Statx(AT_FDCWD, path, 0, STATX_INO | STATX_BTIME));
+        return FromStatx(Statx(AT_FDCWD, path, followsALink ? 0 : AT_SYMLINK_NOFOLLOW, STATX_INO | STATX_BTIME));
     }
 }
