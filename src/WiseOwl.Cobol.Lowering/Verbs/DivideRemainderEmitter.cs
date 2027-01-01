@@ -64,11 +64,10 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             else run.AddRange(NativeSubsidiaryQuotient(d, rcv, ise, shape, out quotients));
             var (dividend, divisor, subsidiary, quotientFor) = quotients;
             subsidiary = UnsignedSubsidiary(subsidiary, shape);
-            // The back-multiply rides Combine: the native product's digit-bound arms, the Dec lane under a standard
-            // mode. A product past the Int128 carrier is the exact wide form, kept exact into the subtraction (keepWide) so the
-            // remainder is formed from the exact back-multiply and settled once, by the outer Combine.
-            NumX remainder = num.Combine(dividend, "-",
-                num.Combine(subsidiary, "*", divisor, rcv, keepWide: true), rcv);   // GR7: dividend − subsidiaryQuotient × divisor
+            // The back-multiply and the subtraction ride Combine: the native lane's digit-bound arms, the SDIDI's under a standard mode. Both keep every
+            // digit (keepWide), and the remainder leaves the exact form once, as each resultant's value does: by the transfer into identifier-4.
+            NumX remainder = num.Settle(num.Combine(dividend, "-", num.Combine(subsidiary, "*", divisor, rcv, keepWide: true), rcv, keepWide: true),
+                arith.RcvFor(new Receiver(d.Remainder, CobolRounding.Truncation, Rounded: false), ise), outermost: true);   // GR7: dividend − subsidiaryQuotient × divisor
             // The quotient store sees the whole quotient, so an over-wide one meets its size error (§2023:14.7.5) and takes the
             // statement's disposition there.
             run.AddRange(scope.GuardedStore(ise, d.Quotient.Place, d.Quotient.Rounding, at => store.StoreNodes(at, quotientFor(d.Quotient.Rounding), d.Quotient.Rounding)));

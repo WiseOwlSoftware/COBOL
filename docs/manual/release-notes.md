@@ -72,6 +72,11 @@ Each release adds a section to this page, newest first, headed with the version 
 - On Windows, no `.wolk-gone-` directory stays behind beside a shared file.
 - `OPEN EXTEND` of a file that another program is adding records to no longer answers '39' when it meets a record that is only half
   written.
+- `DIVIDE ... REMAINDER` stores the right digits when the remainder has 35 digits or more. It stored a value rounded to 34 digits. A program
+  meets this only when an operand is a function with a long product, such as `FUNCTION ABS (A * B)`.
+- An expression that has a value of 35 digits or more beside `FUNCTION NUMVAL` or `FUNCTION SQRT` keeps every digit: `A * B + FUNCTION
+  NUMVAL (X) - A * B` is the value of NUMVAL. The long value was rounded to 34 digits. This is native arithmetic, the default; the standard
+  arithmetic modes round as the standard says.
 - `INITIALIZE ... ALL TO VALUE` and `INITIALIZE ... FUNCTION-POINTER TO VALUE` set a function-pointer to NULL, as they do every other
   pointer. They left its old address.
 - `SET pointer TO ENTRY identifier` refuses an item that cannot hold a program-name, COBOL0869. It accepted numeric, floating-point and

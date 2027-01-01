@@ -83,31 +83,15 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// <summary>The SD's canonical record (the first 01; secondary 01s share its area via the synthesized
     /// REDEFINES, ISO §2023:9.1.2), or null when there is none or the sort store cannot hold it. The store carries record
     /// images, and every numeric leaf kind (zoned, radix-2, BCD, IEEE) has a fixed byte representation in the image, so the
-    /// record is usable when it is elementary, image-capable, variable-length with a current extent that composes, or
-    /// a group with managed slots (see <see cref="SortRecordCarriesSlots"/>). What is left is an SD whose record description was refused where it is
+    /// record is usable when it is elementary, a group a file's record can hold (<see cref="ImageCapability.extension(DataItem).RecordImageCapable"/>: a pointer or message-tag
+    /// leaf is in the record as its 8-position token, D-FRA) or variable-length with a current extent that composes. What is left is an SD whose record description was refused where it is
     /// written, and the caller answers with <see cref="RefusedSdRecord"/>.
     /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentRecordImageCapable"/>)
     /// is admitted: the store carries its contiguous image (ISO §2023:8.5.1.11.2, RELEASE sends
     /// <c>CurrentImage()</c>) and RETURN decomposes it back (determination D-FRA, docs/conformance/3).</para></summary>
     internal static DataItem? SortRecordOf(FileModel file) =>
-        file.Records.Count > 0 && (file.Records[0].IsElementary || file.Records[0].IsImageCapable
-            || file.Records[0].CurrentExtentRecordImageCapable || SortRecordCarriesSlots(file))
+        file.Records.Count > 0 && (file.Records[0].IsElementary || file.Records[0].RecordImageCapable || file.Records[0].CurrentExtentRecordImageCapable)
             ? file.Records[0] : null;
-
-    /// <summary>An SD RECORD that holds managed slots: the one record description of a sort-merge file,
-    /// a strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag or pointer to one) with a
-    /// message-tag or pointer leaf (the file section admits no object reference, §2023:13.18.60.3 SR15). Such a group has no character image that reads back
-    /// (<see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), so the store carries the record as its one-way transfer image (the
-    /// positions the keys are windows over) beside its leaf vector (<see cref="ActivationCrossing.LeafCarried"/>), the
-    /// carrier the managed slots of D-SLOT (DOC-A.1-210) ride in everywhere else. A second record description or a SAME RECORD AREA
-    /// peer would redefine the strongly-typed record, which §2023:13.18.57.3 SR4 forbids (COBOL5991), so the record is the only one of its area. A file whose records vary in
-    /// size releases the image cut to the record's size, and the vector whole: §2023:13.18.43.4 GR13 leaves what lies past that size out of the record, so its content
-    /// after a RETURN is no rule's. A USING, GIVING or MERGE file transfers the record as the file carries it, each pointer or
-    /// message-tag leaf as its 8-position token: USING decodes it into the SD record
-    /// (<c>SortTransferEmitter.EmitInputFile</c>) and GIVING writes the stored image, which is that token.</summary>
-    private static bool SortRecordCarriesSlots(FileModel file) =>
-        file.Records.Count == 1 && !file.SameRecordAreaPeers.Any()
-        && ActivationCrossing.LeafCarried(file.Records[0]) && file.Records[0].TransferImageCapable;
 
     /// <summary>The answer of SORT, MERGE and RETURN on an SD whose record has no form the sort store holds (<see cref="SortRecordOf"/>): the record description was refused at
     /// its entry (a pointer outside a strong type declaration, §2023:13.18.60.3 SR14; a strongly-typed record that shares its area, §2023:13.18.57.3 SR4), so the statement adds no

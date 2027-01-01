@@ -1014,6 +1014,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null, bool nationalRecord = false) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.FillTo(string! image, int width, bool national, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedExtents(string! name) -> WiseOwl.Cobol.Runtime.Values.RecordExtents?
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedSlots(string! name) -> object?[]?
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, string! image, int min, int max, int? size = null, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null, object?[]? slots = null, bool rangeFailsStatement = false) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Return(string! name, out string! image) -> bool
@@ -3447,8 +3448,8 @@ static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingForm(WiseOwl.Cobol.Runtime.IO.Tr
 static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingRefused(string! name, string! file, string! status, bool hasStatusItem) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturned(string! name) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CobolSort.RegisterFormat1Sort(string! name, object? useScope) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int readSize, int min, int max, object?[]? slots = null) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int min, int max, int? size = null, object?[]? slots = null, bool rangeFailsStatement = false) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int readSize, int min, int max) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int min, int max, int? size = null, bool rangeFailsStatement = false) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.Return(string! name, out WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.ReturnStatement(string! name, out WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TakeActivationReturnTermination() -> string?

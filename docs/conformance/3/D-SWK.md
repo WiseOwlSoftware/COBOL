@@ -27,19 +27,18 @@
   host's reason (an implementor-defined fatal stop that raises no exception condition); no record is dropped silently. **(e) Two undefined results** this storage settles: a RETURN executed
   before the sequence phase, which only unchecked EC-FLOW-RETURN admits (§2023:14.9.34.4 GR1), finds the file at end; a
   RELEASE executed after it, which only unchecked EC-FLOW-RELEASE admits (§2023:14.9.32.4 GR1), releases to no phase and
-  the record is not returned. **(f) A record that holds message tags or pointers** — a strongly-typed SD record with a
-  message-tag or pointer item (the file section admits no object reference, §2023:13.18.60.3 SR15), which has no byte form (A.1 item 210) — is kept in two parts: its characters,
-  the keys among them, as those of any other record, and the values of its message tags and pointers, which stay IN MEMORY for the
-  statement's life, because they cannot be written to a run file. RETURN gives the values back
-  with the record (§2023:14.9.32.4 GR2, §2023:14.9.34.4 GR3, GR5 b)). The memory limit of (a) therefore bounds the records' characters
-  and not these values. A variable-length SD record with such items is not admitted and the statement is refused. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted: a file record
-  carries each pointer or message-tag item as its 8-position token (A.1 items 212 and 216), so USING releases the values the
-  tokens stand for with the record, and GIVING writes the tokens. <!-- maintainers: `SortFileTable.Memory`; `SortWork._files` holds each file
-  from its creation to its close; `CobolImplementorFatalException`; `SortWork._carried` holds one small array per record with managed slots (D-SLOT), and the
-  record's frame, which can spill, only its index; `SortTransferEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`. Witnesses: `conformance-test:SortWorkSpillConformanceTests`
+  the record is not returned. **(f) A record that holds message tags or pointers** (the file section admits no object
+  reference, §2023:13.18.60.3 SR15) is released with each of them as its 8-position token (A.1 items 212 and 216), as a file
+  record carries it, and is then kept, ordered and written to a run file as any other record: the memory limit of (a) bounds all
+  of it. RETURN gives the values the tokens stand for back with the record (§2023:14.9.32.4 GR2, §2023:14.9.34.4 GR3, GR5 b)),
+  whichever record of the sort file it was released from. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file, a MERGE and an
+  SD record of varying size are all admitted. <!-- maintainers: `SortFileTable.Memory`; `SortWork._files` holds each file
+  from its creation to its close; `CobolImplementorFatalException`; `RecordAreaImage.SentExpr` renders the tokens and `EmitRecordAreaStore` decodes them.
+  Witnesses: `conformance-test:SortWorkSpillConformanceTests`
   (a SORT and a MERGE many times the limit, run as a separate process, the work directory empty afterwards),
   `conformance-test:UnreadableSettingStopsTheRunTests` (a limit that is not a size ends the run at its first SORT, after
   the statements before it ran, with the abnormal-termination report),
   `SortWorkBoundTests` (the measured bound, every key class, the extent table and the character repertoire through a run
-  file) and `SortManagedSlotTests` (a slot vector follows its record through disk runs, with an extent table, past a refused
-  RELEASE and a failing merge), with `conformance:cases/14.9.40-SORT/sort-sd-record-with-managed-slots`. -->
+  file), with `conformance:cases/14.9.40-SORT/sort-sd-record-with-managed-slots`,
+  `conformance:cases/14.9.40-SORT/sort-using-giving-record-with-managed-slots` and
+  `conformance:wiseowl/cases/13.18.60-USAGE/compat-sort-record-with-a-pointer`. -->

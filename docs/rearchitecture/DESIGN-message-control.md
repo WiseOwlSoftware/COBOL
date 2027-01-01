@@ -290,11 +290,9 @@ no parse alternative reads.
   `StorageFormPass.BaseElementary` maps the category to it and `PicInfo.Carrier` renders `MessageTag`.
 - **`SlotWindow.CarriedBySlot`** (`Place.cs`) holds `PicCategory.MessageTag`, so a message tag in a strongly-typed group, a BASED
   area or an EXTERNAL item rides the managed slot exactly as a function-pointer does, and `MembersOf` carries it through
-  SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one carries it as the record's leaf vector
-  (`PlaceTree.GroupLeaves`, `CobolSort.ReleaseStatement`'s `slots`, `CobolSort.LastReturnedSlots`) beside the one-way
-  transfer image the keys read, decided by `ReleaseReturnEmitter.HoldsSlots` (a slot leaf, never the image capability), so a
-  tag group's record struct needs the leaf-vector methods whatever image it has: the sort takes this path
-  and fails to compile, rather than lose a tag, without them.
+  SORT, MOVE and a message (§5.2). A FILE SORT over an SD record holding one releases
+  the record's image, in which the tag is its token, as a file record does, and RETURN decodes it: the sort has no second channel
+  for a managed value.
 - **The runtime type `MessageTag`** (`src/WiseOwl.Cobol.Runtime/Messaging/MessageTag.cs`): a `readonly struct`, NOT a
   record, so C# has no `==` an emitter could mistake for §2023:8.8.4.2.14's equality.
 

@@ -187,7 +187,6 @@ public static class CobolSort
         f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot(), SortKeyCheck.ForStatement(keys)));
         f.OpenTransferFile = null;
         f.LastReturned = TransferRecord.Undivided("");
-        f.LastReturnedSlots = null;
         f.Phase = ProcedurePhase.None;
         f.Format1 = null;
         f.AtEndReached = false;
@@ -306,17 +305,13 @@ public static class CobolSort
     /// <param name="max">The most bytes a record of the sort file can have.</param>
     /// <param name="size">The record's length in bytes when a DEPENDING ON item gives it, or null for the image's
     /// own.</param>
-    /// <param name="slots">The managed-slot values of a record that holds a message tag or a pointer
-    /// (the group's leaf vector), they have no place in the record's characters, so
-    /// they travel with the record beside them and <see cref="LastReturnedSlots"/> gives them back. Null for every other
-    /// record.</param>
     /// <returns><see langword="true"/> when the record was released to the sort file: the condition this
     /// implementation gates the "also available as a record of other files referenced in the same SAME RECORD AREA
     /// clause" store on (§2023:14.9.32.4 GR3 states no success condition of its own; WRITE and REWRITE name one,
     /// §2023:14.9.51.4 GR4 and §2023:14.9.35.4 GR6); <see langword="false"/> when no SORT is executing and the
     /// record is discarded, or when the statement is unsuccessful because the record is outside the range.</returns>
     [GeneratedCodeCallable]
-    public static bool ReleaseStatement(string name, TransferRecord record, int min, int max, int? size = null, object?[]? slots = null, bool rangeFailsStatement = false)
+    public static bool ReleaseStatement(string name, TransferRecord record, int min, int max, int? size = null, bool rangeFailsStatement = false)
     {
         EndIfAsked(name);
         if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Output]))
@@ -343,7 +338,7 @@ public static class CobolSort
             ReleasedToNothing(name);
             return false;
         }
-        var frame = RecordArea.Framed(size is { } s ? Released(image, s) : image, image, record.Extents) with { Carried = slots is null ? StoredFrame.NotCarried : f.Work.Carry(slots) };
+        var frame = RecordArea.Framed(size is { } s ? Released(image, s) : image, image, record.Extents);
         bool released = false;
         try { released = f.Work.Add(frame); }   // a full chunk is sorted into a run here: the SORT's sequencing, marked as its own
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }
@@ -482,29 +477,25 @@ public static class CobolSort
     /// caller passes <paramref name="min"/> 0 for a fixed-length sort-merge file. <paramref name="readSize"/> is
     /// the size the record had when it was READ, not the image's length after the fixed-length fit. A raise
     /// releases nothing and the SORT/MERGE statement's guard terminates the statement (§2023:14.6.13.1.3 GR2); with
-    /// checking off the store accepts the record as the transfer shaped it. <paramref name="slots"/> are the
-    /// managed-slot values of a record that holds a pointer or message tag (<see cref="ReleaseStatement"/>): the
-    /// transfer decoded them from the file record's tokens.</summary>
+    /// checking off the store accepts the record as the transfer shaped it.</summary>
     /// <param name="name">The key of the sort-merge file.</param>
     /// <param name="record">The record, with its extent table when it is a variable-length group's (D-FRA (v)).</param>
     /// <param name="readSize">The size the record was read with, in bytes.</param>
     /// <param name="min">The fewest bytes a record of the sort file can have, 0 for fixed-length records.</param>
     /// <param name="max">The most bytes a record of the sort file can have.</param>
-    /// <param name="slots">The values of the record's pointers and message tags, or null when it has none.</param>
     [GeneratedCodeCallable]
-    public static void Release(string name, TransferRecord record, int readSize, int min, int max, object?[]? slots = null)
+    public static void Release(string name, TransferRecord record, int readSize, int min, int max)
     {
-        try { ReleaseCore(name, record, readSize, min, max, slots); }
+        try { ReleaseCore(name, record, readSize, min, max); }
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }
     }
 
-    private static void ReleaseCore(string name, TransferRecord record, int readSize, int min, int max, object?[]? slots)
+    private static void ReleaseCore(string name, TransferRecord record, int readSize, int min, int max)
     {
         if (readSize < min || readSize > max)
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"implicit release to sort-merge file {CobolFile.SelectNameOf(name)}: a {readSize}-byte "
                 + $"record is outside the record range {min} to {max} (ISO §2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b))");
-        var work = Get(name).Work;
-        work.Add(new StoredFrame(record.Image, record.Extents, Carried: slots is null ? StoredFrame.NotCarried : work.Carry(slots)));
+        Get(name).Work.Add(new StoredFrame(record.Image, record.Extents));
     }
 
     /// <summary>The SORT/MERGE statement's own association (§2023:12.4.5.3 GR3): <i>"The association
@@ -624,12 +615,10 @@ public static class CobolSort
         {
             record = TransferRecord.Undivided("");
             f.LastReturned = TransferRecord.Undivided("");
-            f.LastReturnedSlots = null;
             return false;   // at end: the record area's content is undefined (GR3); the caller leaves it as-is
         }
         record = new TransferRecord(returned.Image, returned.Extents);
         f.LastReturned = record;
-        f.LastReturnedSlots = f.Work.CarriedAt(returned.Carried);
         return true;
     }
 
@@ -644,13 +633,6 @@ public static class CobolSort
     /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static TransferRecord LastReturned(string name) => Get(name).LastReturned;
-
-    /// <summary>The managed-slot values the most recently RETURNed record was released with: what the
-    /// record area's slot leaves take, since a message tag or pointer has no character image to
-    /// carry them. Null when the record held none.</summary>
-    /// <param name="name">The key of the sort-merge file.</param>
-    [GeneratedCodeCallable]
-    public static object?[]? LastReturnedSlots(string name) => Get(name).LastReturnedSlots;
 
     /// <summary>Rewind the return phase to the first record: emitted before each GIVING file's write-out, so
     /// every file-name-3/-4 receives the full sorted/merged result (ISO §2023:14.9.40.4 GR15 / §2023:14.9.24.4 GR12).</summary>
