@@ -1104,6 +1104,10 @@ internal abstract partial class KeyedConnector : FileConnector
         return new StoreStatement(this);
     }
 
+    /// <inheritdoc/>
+    /// <remarks>Every record lock of another run unit is taken in a statement under the store mutex, which a writable handle holds exclusively.</remarks>
+    internal override bool IsAloneInStatement => StoreHandleWritable && AttachedStore.Statement.Held;
+
     /// <summary>Whether <paramref name="failure"/> is a host failure. A host failure of a statement's own entry is a
     /// permanent error, not an exception. Taking the mutex and reading page 2 are host I/O, and §2023:9.1.13.6 GR1's <i>"A permanent error exists and no further
     /// information is available concerning the input-output operation"</i> ('30') is what the standard gives such a
@@ -1186,6 +1190,7 @@ internal abstract partial class KeyedConnector : FileConnector
     /// being retried: every conflict check precedes its operation.</summary>
     internal override void WaitOutsideStatement(Action wait)
     {
+        FoundUnlocked = null;   // another run unit may lock the record during the wait
         var store = AttachedStore;
         var statement = store.Statement;
         if (!statement.Inside || !statement.Held) { wait(); return; }
