@@ -48,8 +48,9 @@ internal sealed class LastRecord(IHostMedium medium, string hostPath, Func<Recor
         catch (Exception e) when (e is UnauthorizedAccessException or FileNotFoundException or DirectoryNotFoundException) { return length; }
     }
 
-    /// <summary>Cut the unfinished record off that <paramref name="writer"/>'s file has behind <paramref name="end"/>. The end of the file is held.</summary>
-    internal void CutBehind(FileStream writer, long end) => EndOfTheRecords.Cut(writer, end, hostPath, () => writer.Flush(flushToDisk: true));
+    /// <summary>Cut the unfinished record off that <paramref name="writer"/>'s file has behind <paramref name="end"/>, and return where the file ends then (<see cref="EndOfTheRecords.Cut"/>). The end of
+    /// the file is held.</summary>
+    internal long CutBehind(FileStream writer, long end) => EndOfTheRecords.Cut(writer, end, length => EndBehind(writer, length), hostPath, () => writer.Flush(flushToDisk: true));
 
     /// <summary>The connector has added whole records, which end the file at <paramref name="end"/>.</summary>
     internal void IsAt(long end) => records.Is(end, end);

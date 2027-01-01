@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using System.Text;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -97,7 +98,8 @@ public sealed class UnfinishedRecordTests
         foreach (var form in Enum.GetValues<Form>())
             foreach (var writer in Enum.GetValues<Writer>())
                 foreach (int before in new[] { 0, 2 })
-                    if (form is not Form.Fixed || writer is not (Writer.OpensAfterwards or Writer.IsCoveredAndOpensAfterwards)) cases.Add(form, writer, before);   // '39': the next test
+                    if (form is not Form.Fixed || writer is not (Writer.OpensAfterwards or Writer.IsCoveredAndOpensAfterwards))   // '39': the next but one
+                        if (before > 0 || form is Form.Fixed or Form.Line) cases.Add(form, writer, before);   // of the others: No_byte_is_cut_off_a_file_without_a_whole_record
         return cases;
     }
 
@@ -118,6 +120,106 @@ public sealed class UnfinishedRecordTests
         if (isCovered) Assert.Null(registry.Transactions.Commit());
         Assert.Equal([.. whole, .. Ended(form, part), .. Written(form, "ADDED.....", "BEHIND....")], CompilationInputs.ReadShared(host));
     });
+
+    /// <summary>A few bytes of any file look like the beginning of a record with a length word. Without a whole record before them nothing shows that the file has such records, so nothing is cut off and
+    /// nothing is added: OPEN EXTEND finds a length that the file does not hold ('39', §2023:14.9.27.4 GR10), or not even a length ('30'), and a WRITE or COMMIT of a program that had opened the file while
+    /// it was empty is '30' (§2023:9.1.13.6 GR1).</summary>
+    [Theory]
+    [InlineData(Form.Varying, Writer.OpensAfterwards)]
+    [InlineData(Form.Varying, Writer.WritesAfterwards)]
+    [InlineData(Form.Varying, Writer.IsCoveredAndOpensAfterwards)]
+    [InlineData(Form.Varying, Writer.IsCoveredAndWritesAfterwards)]
+    [InlineData(Form.Varying, Writer.IsCoveredAndCommitsAfterwards)]
+    [InlineData(Form.VaryingWithTable, Writer.OpensAfterwards)]
+    [InlineData(Form.VaryingWithTable, Writer.WritesAfterwards)]
+    public void No_byte_is_cut_off_a_file_without_a_whole_record(Form form, Writer writer) => ForEachPart(form, 0, (host, _, part) =>
+    {
+        bool isCovered = writer is not (Writer.OpensAfterwards or Writer.WritesAfterwards);
+        if (writer is Writer.OpensAfterwards or Writer.IsCoveredAndOpensAfterwards)
+        {
+            Die(host, part);
+            var late = RunUnit(host, form, isCovered, FileSharing.NoOther);   // nobody else can be writing, so a reader's wait is not made
+            Assert.Equal(part.Length < 4 ? "30" : "39", Open(late, FileOpenMode.Extend));
+            late.CloseAll();
+        }
+        else
+        {
+            var registry = RunUnit(host, form, isCovered);
+            bool hasALog = writer is Writer.IsCoveredAndCommitsAfterwards;   // which says that the file was empty at the last COMMIT
+            Assert.Equal("00", Open(registry, hasALog ? FileOpenMode.Output : FileOpenMode.Extend));
+            if (hasALog) Assert.Null(registry.Transactions.Commit());
+            Die(host, part);
+            Assert.Equal(isCovered ? "00" : "30", Write(registry, "ADDED.....", form));
+            if (isCovered) Assert.NotNull(registry.Transactions.Commit());
+            registry.CloseAll();
+        }
+        Assert.Equal(part, CompilationInputs.ReadShared(host));
+    });
+
+    /// <summary>A tool that no lock of this runtime keeps away is in the middle of a copy. What it has written so far is not cut off: when the copy is complete in time, the record goes behind
+    /// it.</summary>
+    [Theory]
+    [InlineData(Form.Varying, Writer.OpensAfterwards)]
+    [InlineData(Form.Varying, Writer.WritesAfterwards)]
+    [InlineData(Form.Varying, Writer.IsCoveredAndOpensAfterwards)]
+    [InlineData(Form.Varying, Writer.IsCoveredAndWritesAfterwards)]
+    [InlineData(Form.VaryingWithTable, Writer.OpensAfterwards)]
+    public void What_another_tool_completes_is_not_cut_off(Form form, Writer writer) => ForEachPart(form, 2, (host, whole, part) =>
+    {
+        byte[] all = [.. Last(form), .. Written(form, Texts[3])];
+        int pauses = 0;
+        EndOfTheRecords.Pause.Value = _ =>
+        {
+            if (++pauses == 5) Die(host, all.AsSpan(part.Length));
+        };
+        string added = Add(host, form, writer, part, out _);
+        Assert.Equal("00", added);
+        Assert.Equal(5, pauses);
+        Assert.Equal([.. whole, .. all, .. Written(form, "ADDED.....")], CompilationInputs.ReadShared(host));
+    });
+
+    /// <summary>The tool is not done in time. No record is added, and the file is as the tool left it. When it has stood still the next program cuts.</summary>
+    [Theory]
+    [InlineData(Writer.OpensAfterwards)]
+    [InlineData(Writer.WritesAfterwards)]
+    [InlineData(Writer.IsCoveredAndOpensAfterwards)]
+    [InlineData(Writer.IsCoveredAndWritesAfterwards)]
+    public void Nothing_is_added_to_a_file_that_another_tool_goes_on_writing(Writer writer) => InAFile(host =>
+    {
+        byte[] whole = Written(Form.Varying, Texts[..2]), last = Last(Form.Varying);
+        File.WriteAllBytes(host, whole);
+        int there = 1;
+        EndOfTheRecords.Pause.Value = _ => Die(host, last.AsSpan(there++, 1));
+        Assert.Equal("30", Add(host, Form.Varying, writer, last[..1], out var registry));
+        Assert.InRange(there, 2, last.Length - 1);
+        Assert.Equal([.. whole, .. last[..there]], CompilationInputs.ReadShared(host));
+
+        int waited = 0;
+        EndOfTheRecords.Pause.Value = wait => waited += wait;
+        registry.Transactions.Rollback();   // the end of the run unit would commit; it can open the file again, and that is an OPEN too
+        registry.CloseAll();
+        var next = RunUnit(host, Form.Varying, isCovered: false);
+        Assert.Equal("00", Open(next, FileOpenMode.Extend));
+        Assert.Equal(2047, waited);
+        Assert.Equal("00", Write(next, "ADDED.....", Form.Varying));
+        next.CloseAll();
+        Assert.Equal(2047, waited);   // nothing is waited for where nothing is to be cut
+        Assert.Equal([.. whole, .. Written(Form.Varying, "ADDED.....")], CompilationInputs.ReadShared(host));
+    });
+
+    /// <summary>A program adds a record to a file that ends in <paramref name="part"/>; returns the first I-O status that is not '00', '30' for a COMMIT that is refused.</summary>
+    private static string Add(string host, Form form, Writer writer, byte[] part, out FileRegistry registry)
+    {
+        bool isCovered = writer is Writer.IsCoveredAndOpensAfterwards or Writer.IsCoveredAndWritesAfterwards;
+        registry = RunUnit(host, form, isCovered);
+        if (writer is Writer.OpensAfterwards or Writer.IsCoveredAndOpensAfterwards) Die(host, part);
+        if (Open(registry, FileOpenMode.Extend) is not "00" and var refused) return refused;
+        if (writer is Writer.WritesAfterwards or Writer.IsCoveredAndWritesAfterwards) Die(host, part);
+        if (Write(registry, "ADDED.....", form) is not "00" and var unwritten) return unwritten;
+        if (isCovered && registry.Transactions.Commit() is not null) return "30";
+        registry.CloseAll();
+        return "00";
+    }
 
     /// <summary>The same for a program that lets no other one write the file: the OPEN EXTEND makes the last record whole, or the first WRITE ends the line.</summary>
     [Theory]
@@ -358,6 +460,7 @@ public sealed class UnfinishedRecordTests
     private static void InAFile(Action<string> test)
     {
         string directory = ScratchDirectory.Create("unfinished-");
+        EndOfTheRecords.Pause.Value = static _ => { };
         try { test(Path.Combine(directory, "f.dat")); }
         finally { ScratchDirectory.Remove(directory); }
     }

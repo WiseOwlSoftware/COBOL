@@ -125,14 +125,19 @@ internal sealed class PlainFile : IDisposable
         }
     }
 
-    /// <summary>Cut what a dead writer left of a record of <paramref name="form"/> at the end of the file (<see cref="EndOfTheRecords"/>). A record begins at <paramref name="from"/>, or perhaps not any
-    /// more. The end is held. Throws <see cref="TornRecordException"/> for a file that is damaged.</summary>
-    internal void CutTheUnfinishedRecord(long from, RecordForm form, TransactionLog? log)
+    /// <summary>Cut what a dead writer left of a record of <paramref name="form"/> at the end of the file (<see cref="EndOfTheRecords.Cut"/>). The end is held. Throws
+    /// <see cref="TornRecordException"/> for a file that is damaged.</summary>
+    /// <param name="from">Where the log says that a record begins, which is not so any more when somebody has written the file anew; null when no log says anything.</param>
+    /// <param name="form">What tells the records apart.</param>
+    /// <param name="log">The log of the transactions, for the sync.</param>
+    internal void CutTheUnfinishedRecord(long? from, RecordForm form, TransactionLog? log)
     {
         long length = Length;
         if (form.Kind is not RecordFormKind.Framed || from == length) return;
-        long end = RecordFraming.EndOfTheRecords(ReadAt, from < length ? from : 0, length, form);
-        if (end < length) EndOfTheRecords.Cut(_file, end, _hostPath, () => Sync(log));
+        long end = EndBehind(length);
+        if (end < length) EndOfTheRecords.Cut(_file, end, EndBehind, _hostPath, () => Sync(log));
+
+        long EndBehind(long all) => RecordFraming.EndOfTheRecords(ReadAt, from <= all ? from : null, all, form);
     }
 
     // ── Its records ───────────────────────────────────────────────────────────────────────────────────────────────
