@@ -1010,7 +1010,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private bool LayoutDisagrees(out long length)
     {
         length = 0;
-        if (_lineSequential || Area.IsVarying || !_recordDescribed || IsRecordSequentialPrintFile) return false;
+        var form = FormInTheFile;
+        if (form.Kind is not RecordFormKind.Fixed) return false;
         try
         {
             // No existence test at all, not FileInfo.Exists (which swallows an access error into "no file"
@@ -1019,7 +1020,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // absent file and UnauthorizedAccessException for a refused one, and both catches below mean the
             // same thing here: no notice. A notice is never worth failing an OPEN over.
             length = CommitControlled ? WithCountingStream(static view => view.Length) : HostFile.LengthOf(HostPath);
-            return FixedRecordLength is > 0 and var record && length % record != 0;
+            return form.LackingBehind(length) > 0;
         }
         catch (IOException) { return false; }              // absent, or unreadable: either way, nothing to report
         catch (UnauthorizedAccessException) { return false; }

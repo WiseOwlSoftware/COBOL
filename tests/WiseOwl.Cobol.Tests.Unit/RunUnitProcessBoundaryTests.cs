@@ -783,6 +783,44 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         retrying.ExpectCleanExit();
     }
 
+    /// <summary>A holder that is killed gives nothing back itself. Its lock had gone from the first record to the second (§2023:12.4.5.9.4 GR6): the other
+    /// run unit's READ WITH LOCK of the first is '00' and of the second '51' (§2023:9.1.13.8 GR1), and '00' once the holder's process is gone,
+    /// with its handles and the locks on them (docs/CONFORMANCE.md DOC-A.1-75).</summary>
+    [Theory]
+    [InlineData("SEQUENTIAL")]
+    [InlineData("RELATIVE")]
+    [InlineData("INDEXED")]
+    public void ARecordLockDiesWithItsKilledHolder(string organization)
+    {
+        string[] ReadBoth(string after) =>
+        [
+            .. new[] { 1, 2 }.SelectMany(n => new[]
+            {
+                $"           MOVE {n} TO RK. MOVE \"KEY{n}\" TO REC-KEY.",
+                "           READ F WITH LOCK.",
+                after,
+            }),
+        ];
+        string holderDll = _programs.Build($"pb2485_rec_killed_{organization}", RecordProgram($"PB2485RK{organization[0]}", organization,
+        [
+            "           OPEN OUTPUT F.",
+            "           MOVE \"KEY1DATA\" TO REC. WRITE REC.",
+            "           MOVE 2 TO RK. MOVE \"KEY2DATA\" TO REC. WRITE REC.",
+            "           CLOSE F.",
+            "           OPEN I-O F.",
+            .. ReadBoth("           IF ST NOT = \"00\" DISPLAY \"READ \" ST."),
+            "           DISPLAY \"HELD \" ST.",
+            "           ACCEPT CMD.",
+        ]));
+        string prober = _programs.Build($"pb2485_rec_both_{organization}", RecordProgram($"PB2485RB{organization[0]}", organization,
+            ["           OPEN I-O F.", .. ReadBoth("           DISPLAY \"READ \" ST.")]));
+        using var holder = StartHolder(holderDll);
+        Assert.Equal(["READ 00", "READ 51"], Run(prober));
+
+        holder.Kill();
+        Assert.Equal(["READ 00", "READ 00"], Run(prober));
+    }
+
     /// <summary>The program waits for a line before the statement and prints <paramref name="result"/> after it, so the time between the two is at
     /// least the statement's own.</summary>
     private static void AssertLasts(LiveProcess program, string result, TimeSpan atLeast)

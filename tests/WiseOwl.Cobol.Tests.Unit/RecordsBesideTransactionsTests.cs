@@ -338,8 +338,10 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
 
     /// <summary>The run unit is killed in the write that makes the place for its records, and the file ends in the middle of that place's last record. A program that knows the file by another name fills the
     /// record up with zeros and adds its own. Whoever finishes the COMMIT dies in it, anywhere, and the next one finishes it: every record is there once and whole (§2023:9.1.18.3).</summary>
-    [Fact]
-    public void A_place_that_was_made_in_part_and_filled_up_gets_all_its_records() => OnAFile("", f =>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_place_that_was_made_in_part_and_filled_up_gets_all_its_records(bool diesInAWrite) => OnAFile("", f =>
     {
         // The last of the five records goes over the end of the block, and so does the end of their place.
         string[] before = [.. Enumerable.Range(0, 815).Select(static i => $"B{i:D4}")], ours = [.. Enumerable.Range(1, 5).Select(static i => $"A{i:D4}")];
@@ -370,7 +372,7 @@ public sealed class RecordsBesideTransactionsTests : SequentialCommitControlHarn
             Assert.Equal("00", Add(other, "W0001"));
             other.CloseAll();
             if (at == 0) continue;
-            var second = new FaultHostMedium(FaultHostMedium.Fault.Die, at);
+            var second = new FaultHostMedium(diesInAWrite ? FaultHostMedium.Fault.DieInPart : FaultHostMedium.Fault.Die, at);
             try
             {
                 Assert.Equal(PendingCommit.None, PendingCommits.Enter(second, f));
