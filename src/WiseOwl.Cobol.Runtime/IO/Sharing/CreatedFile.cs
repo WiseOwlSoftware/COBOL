@@ -16,10 +16,10 @@ internal static class CreatedFile
         if (HostFile.IdentityAt(hostPath) is not { } there || (identity is not null && there != identity)) return;
         if (HostFile.ShareModesAreMandatory)
         {
-            // A handle that refuses every other one and admits the removal: nobody opens the file between the question and the removal.
+            // Nobody opens the file to write between the question and the removal, and who reads it refuses that.
             try
             {
-                using var alone = HostFile.OpenHeldFile(hostPath, FileAccess.Read);
+                using var alone = HostFile.OpenToRemove(hostPath);
                 if (!HasNoRecord(medium, hostPath, alone)) return;
                 medium.DeleteFile(hostPath);
             }

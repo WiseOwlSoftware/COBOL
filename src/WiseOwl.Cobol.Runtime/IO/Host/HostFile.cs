@@ -552,6 +552,11 @@ internal static class HostFile
     internal static FileStream CreateHeldFile(string path) =>
         HostStream.Open(path, FileMode.CreateNew, FileAccess.ReadWrite, HeldFileShare, bufferSize: 1, FileOptions.None);
 
+    /// <summary>Open a physical file to look whether it may be removed, where share modes are mandatory: a handle that can write refuses this one, nobody opens it to write beside it, and it admits the
+    /// removal. Unbuffered.</summary>
+    internal static FileStream OpenToRemove(string hostPath) =>
+        HostStream.Open(hostPath, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, bufferSize: 1, FileOptions.None);
+
     /// <summary>Open a transaction's log that is there, and hold it. Unbuffered.</summary>
     internal static FileStream OpenHeldFile(string path, FileAccess access) =>
         HostStream.Open(path, FileMode.Open, access, HeldFileShare, bufferSize: 1, FileOptions.None);
