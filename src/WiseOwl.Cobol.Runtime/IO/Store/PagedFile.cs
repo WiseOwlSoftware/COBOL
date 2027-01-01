@@ -400,6 +400,7 @@ internal sealed class PagedFile
         StandOnMeta();
         _pending = null;
         if (_wroteAhead) Pages.DropCache();
+        else Pages.ForgetSlots();
         _wroteAhead = false;
         _given.Clear();
         _givenRuns.Clear();
@@ -890,7 +891,7 @@ internal sealed class PagedFile
     /// <summary>A checkpoint whose pages are with the host: <paramref name="Meta"/> is written when the host has them for good (<paramref name="Answer"/>). Until then the meta before it and the log from
     /// that one's start are the truth, so the pages and segments they need are nobody's: <paramref name="Given"/>, which only the meta before needs from then on, <paramref name="Dropped"/>,
     /// and those that wait. <paramref name="LogBytes"/>: how much log it saves a recovery.</summary>
-    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, Task<bool> Answer)
+    private sealed record PendingCheckpoint(MetaPage Meta, PageSet Given, List<LogSegment> Dropped, long LogBytes, IReadOnlyList<SlotWrites> Slots, Task<bool> Answer)
     {
         /// <summary>Other run units change the store between the beginning and the end.</summary>
         public bool OthersGoOn { get; init; }
@@ -1082,10 +1083,10 @@ internal sealed class PagedFile
         {
             var answer = new TaskCompletionSource<bool>();
             _owed = (() => Pages.TryWrite(changed) && _log.Sync(), answer);
-            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, answer.Task) { OthersGoOn = true };
+            _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, answer.Task) { OthersGoOn = true };
             return StoreStatus.Ok;
         }
-        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views));
+        _pending = new PendingCheckpoint(meta, given, dropped, _log.BytesSinceStart, changed, wait ? Task.FromResult(Pages.TryWrite(changed) && Wait()) : Pages.BeginSync(changed, _log.Views));
         return StoreStatus.Ok;
     }
 
@@ -1128,7 +1129,10 @@ internal sealed class PagedFile
         _wroteAhead = false;
         StandOnMeta();
         if (Meta.Slots is { } proven)
+        {
+            foreach (var of in pending.Slots) Pages.Settle(of);
             foreach (var of in Slots) of.Settle(proven.From.Next);
+        }
         _nextSlot = MetaPage.SlotA + MetaPage.SlotB - _nextSlot;
         _free.Add(_wait.Ascending);
         _free.Add(pending.Dropped.Select(static segment => new PageRun(segment.First, segment.Pages)));
