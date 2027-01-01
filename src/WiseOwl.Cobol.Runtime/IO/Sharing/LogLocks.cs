@@ -38,7 +38,7 @@ internal sealed class LogLocks(IHostMedium medium) : IDisposable
         var place = LogLockPlace.Of(directory);
         if (_held.Exists(h => h.Place == place)) return true;
         bool isInOrder = _held.TrueForAll(h => h.Place.CompareTo(place) < 0);
-        if (LogLock.Hold(medium, directory, makes, isInOrder ? LongestWait : LongestWaitOutOfOrder) is not { } held) return false;
+        if (LogLock.Hold(medium, directory, makes, isInOrder ? LongestWait : LongestWaitOutOfOrder, joinsTheLine: isInOrder) is not { } held) return false;
         _held.Add((place, held));
         return true;
     }

@@ -11,12 +11,14 @@ namespace WiseOwl.Cobol.Runtime.IO.Store;
 /// <param name="file">The store.</param>
 /// <param name="content">The content the records are.</param>
 /// <param name="layout">The file's layout.</param>
-internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayout layout)
+/// <param name="before">The slots of the same content until the store started anew from another meta.</param>
+internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayout layout, RecordSlots? before = null)
 {
     private const int KeyBytes = sizeof(ulong);
 
     private readonly ChangedSlots _changed = new();
-    private readonly Dictionary<long, ExtentChange> _building = [];
+    /// <summary>What the statement that is being built makes of extents. It is of records, so it goes on from the slots before when the store starts anew from another meta meanwhile.</summary>
+    private readonly Dictionary<long, ExtentChange> _building = before?._building ?? [];
     private uint? _seed;
 
     /// <summary>The entries looked up in the tree as it is, and the version of it that is: READs at random ask for a few extents again and again, and the way through the tree takes longer than the rest.</summary>
@@ -106,9 +108,8 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
         int slot = entry is null ? -1 : forward ? new ExtentEntry(entry).Next(layout.SlotOf(from)) : new ExtentEntry(entry).Previous(layout.SlotOf(from));
         if (slot < 0)
         {
-            status = Extents.Seek(KeyOrders.RecordNumberKey((ulong)extent), forward ? SeekRelation.GreaterThan : SeekRelation.LessThan, out var cursor);
-            if (status != StoreStatus.Ok || !cursor.HasCurrent) return status;
-            return At(cursor, first: forward, out number);
+            if (!forward && extent == 0) return StoreStatus.Ok;
+            return Beside(forward ? extent + 1 : extent - 1, forward, out number);
         }
         number = layout.NumberOf(extent, slot);
         return StoreStatus.Ok;
@@ -117,31 +118,40 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
     /// <summary>The lowest or the highest record there is; null in an empty file.</summary>
     public StoreStatus Edge(bool last, out long? number)
     {
-        number = null;
-        var status = last ? Extents.Last(out var cursor) : Extents.First(out cursor);
-        return status != StoreStatus.Ok || !cursor.HasCurrent ? status : At(cursor, first: !last, out number);
+        return Beside(last ? long.MaxValue - 1 : 0, forward: !last, out number);
     }
 
-    /// <summary>The first or the last record of the extent <paramref name="cursor"/> stands on, or of the nearest behind or before it that has one: an extent can be there for the records a transaction
-    /// took out of it (<see cref="Finish"/>).</summary>
-    private StoreStatus At(BTreeCursor cursor, bool first, out long? number)
+    /// <summary>Extents from <c>First</c> to before <c>End</c> that have no record: a program that takes the lowest record of the file out again and again, in one transaction, asks the same ones each time.</summary>
+    private (long First, long End) _gap;
+
+    /// <summary>The first record at or behind extent <paramref name="from"/>, or the last one at or before it; null when there is none. An extent can be there for the records a transaction took out of it
+    /// (<see cref="Finish"/>).</summary>
+    private StoreStatus Beside(long from, bool forward, out long? number)
     {
         number = null;
-        byte[] value;
-        int slot;
-        while (true)
+        bool jumps = from >= _gap.First && from < _gap.End;
+        long start = !jumps ? from : forward ? _gap.End : _gap.First - 1, found = forward ? long.MaxValue : -1;
+        int passed = 0;
+        if (start != found)
         {
-            var status = cursor.ReadValue(out value);
+            var status = Extents.Seek(KeyOrders.RecordNumberKey((ulong)start), forward ? SeekRelation.GreaterOrEqual : SeekRelation.LessOrEqual, out var cursor);
+            for (; status == StoreStatus.Ok && cursor.HasCurrent; status = forward ? cursor.Next() : cursor.Previous(), passed++)
+            {
+                status = cursor.ReadValue(out var value);
+                if (status != StoreStatus.Ok) return status;
+                if (!IsEntry(value)) return StoreStatus.PermanentError;
+                int slot = forward ? new ExtentEntry(value).Next(0) : new ExtentEntry(value).Previous(layout.SlotsPerExtent - 1);
+                if (slot < 0) continue;
+                found = NumberIn(cursor.Key);
+                Remember(found, value);
+                number = layout.NumberOf(found, slot);
+                break;
+            }
             if (status != StoreStatus.Ok) return status;
-            if (!IsEntry(value)) return StoreStatus.PermanentError;
-            slot = first ? new ExtentEntry(value).Next(0) : new ExtentEntry(value).Previous(layout.SlotsPerExtent - 1);
-            if (slot >= 0) break;
-            status = first ? cursor.Next() : cursor.Previous();
-            if (status != StoreStatus.Ok || !cursor.HasCurrent) return status;
         }
-        long extent = NumberIn(cursor.Key);
-        Remember(extent, value);
-        number = layout.NumberOf(extent, slot);
+        if (passed == 0) return StoreStatus.Ok;
+        Extents.CountSearches(passed);
+        _gap = forward ? (jumps ? _gap.First : from, found) : (found + 1, jumps ? _gap.End : from + 1);
         return StoreStatus.Ok;
     }
 
@@ -333,6 +343,7 @@ internal sealed class RecordSlots(PagedFile file, StoreContent content, SlotLayo
     /// its record in the log is going to have, so an extent it makes gets the number here: <paramref name="sequence"/>.</summary>
     public ReadOnlySpan<byte> TakeExtentEdit(scoped in StatementEdits.Reader edit, ulong sequence)
     {
+        if (NumberIn(edit.Key) is var extent && extent >= _gap.First && extent < _gap.End && (edit.IsBit ? edit.Bit.Set : !edit.IsDelete && new ExtentEntry(edit.Value).Next(0) >= 0)) _gap = default;
         if (edit.IsBit) return edit.Value;
         if (Find(NumberIn(edit.Key), out var before) != StoreStatus.Ok) throw new TornPage(PageCheck.ChecksumFails);
         uint? old = before is null ? null : new ExtentEntry(before).First, now = edit.IsDelete ? null : new ExtentEntry(edit.Value).First;
