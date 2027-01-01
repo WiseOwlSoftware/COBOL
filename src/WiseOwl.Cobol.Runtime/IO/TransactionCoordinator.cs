@@ -171,6 +171,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         else if (c is SequentialConnector { CloseKeepsLocks: true, Modes.IsOpen: false } covered) _retiredSequential.Add(covered);
     }
 
+    /// <summary><see cref="Retire"/> what connector <paramref name="c"/>, registered as <paramref name="name"/>, kept of a file at another path than that of the one it has just been associated
+    /// with.</summary>
+    internal void RetireWhatIsOfAnotherPath(string name, FileConnector c)
+    {
+        if (c is KeyedConnector { KeptIsOfAnotherPath: true }) Retire(name, c);
+    }
+
     /// <summary>The element's next activation opens what its previous one's CLOSE kept: the
     /// connector a registration displaced is closed and of this run unit, and §2023:9.1.13.9 GR1 owes '61' only against a physical
     /// file <i>"currently open by another file connector"</i>; the handle it kept is what is left of its file lock (§2023:9.1.15),

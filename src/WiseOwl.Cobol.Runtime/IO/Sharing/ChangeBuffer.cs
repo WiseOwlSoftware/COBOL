@@ -39,8 +39,8 @@ internal sealed class ChangeBuffer(IHostMedium medium, string hostPath) : ITrans
     /// <summary>The content is replaced: what the transaction did to it before is void.</summary>
     internal void Replaced(LoggedReplacement replacement) => Changes.NoteReplaced(replacement);
 
-    /// <summary>The file with <paramref name="identity"/> is removed.</summary>
-    internal void Removed(PhysicalFileIdentity? identity) => Changes.NoteRemoved(new(identity));
+    /// <summary>The file <paramref name="removed"/> is removed, or the symbolic link that leads to it.</summary>
+    internal void Removed(LoggedFile removed) => Changes.NoteRemoved(removed);
 
     /// <summary>The file is not removed after all: an OPEN of the transaction gives its store new content.</summary>
     internal void NotRemoved() => Changes.NoteNotRemoved();

@@ -22,19 +22,6 @@ public static class FilePlace
                 return string.Create(CultureInfo.InvariantCulture, $"{identity.Volume:x}:{identity.File:x}/{HostFile.PhysicalFileKey(names)}");
             names = Path.GetFileName(at) + "/" + names;
         }
-        return HostFile.PhysicalFileKey(LinksFollowed(full));   // a host that gives no identities
-    }
-
-    /// <summary><paramref name="full"/>, a full path, with each link in it replaced by what it leads to.</summary>
-    internal static string LinksFollowed(string full)
-    {
-        string reached = Path.GetPathRoot(full) ?? "";
-        foreach (string name in full[reached.Length..].Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
-        {
-            reached = Path.Combine(reached, name);
-            FileSystemInfo entry = new FileInfo(reached);
-            if (entry.LinkTarget is not null && entry.ResolveLinkTarget(returnFinalTarget: true) is { } target) reached = target.FullName;
-        }
-        return reached;
+        return HostFile.PhysicalFileKey(HostLinks.Follow(full, out _));   // a host that gives no identities
     }
 }

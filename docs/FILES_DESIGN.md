@@ -988,8 +988,9 @@ statement.**"* §2023:9.1.21 (Dynamic file assignment) is the concepts clause th
 D.19.9.2's NOTE states the consequence outright: *"The MOVE statements only have an effect on the dynamic assignment
 when a subsequent OPEN statement for the file connector is executed."*
 
-**The shape — THE OPERANDS TRAVEL WITH THE STATEMENT.** `FileConnector.HostPath` is a settable property whose ONE
-writer is `FileConnector.Associate(spec, dynamic)`, and `OpenStatement.Execute` — the one OPEN dispatch that the plain
+**The shape — THE OPERANDS TRAVEL WITH THE STATEMENT.** `FileConnector.NamedPath` is the path that the specification names and
+`FileConnector.HostPath` the one it leads to when every link on the way is followed (`docs/rearchitecture/DESIGN-runtime-library.md`
+2.2.2.12). `FileConnector.Associate(spec, dynamic)` sets both, and `OpenStatement.Execute` — the one OPEN dispatch that the plain
 `Open`, `OpenTape`, `OpenShared` and the emitted SORT/MERGE implicit opens (§2023:14.9.40.4 GR12a/GR15a, §2023:14.9.24.4
 GR7a) all funnel through — is its only caller. `spec` is the EXECUTING element's own ASSIGN specification, rendered at
 the statement by `FileRegistrationEmitter.ExecutingAssignment` and passed as an argument of the OPEN call; `dynamic`

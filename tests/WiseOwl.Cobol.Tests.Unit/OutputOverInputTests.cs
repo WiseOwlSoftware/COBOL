@@ -11,7 +11,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
-using WiseOwl.Cobol.Runtime.Repository;
+using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -113,11 +113,11 @@ public sealed class OutputOverInputTests : WiseOwlCobolTestBase
     {
         string folder = Path.GetFullPath(Folder("links"));
         string file = Write(Path.Combine(folder, "a.cob"), "x");
-        Assert.Equal(file, FilePlace.LinksFollowed(file));
-        Assert.Equal(Path.Combine(folder, "absent", "b.cob"), FilePlace.LinksFollowed(Path.Combine(folder, "absent", "b.cob")));
+        Assert.Equal(file, HostLinks.Follow(file, out _));
+        Assert.Equal(Path.Combine(folder, "absent", "b.cob"), HostLinks.Follow(Path.Combine(folder, "absent", "b.cob"), out _));
         try { File.CreateSymbolicLink(Path.Combine(folder, "l.cob"), file); }
         catch (IOException) when (OperatingSystem.IsWindows()) { return; }   // a user without the right to make a link
-        Assert.Equal(file, FilePlace.LinksFollowed(Path.Combine(folder, "l.cob")));
+        Assert.Equal(file, HostLinks.Follow(Path.Combine(folder, "l.cob"), out _));
     }
 
     /// <summary>A library text is known when the source has been read, which is before anything is written.</summary>

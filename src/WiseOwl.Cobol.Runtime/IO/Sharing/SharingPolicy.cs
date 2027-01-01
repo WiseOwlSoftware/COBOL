@@ -179,10 +179,19 @@ internal sealed class SharingPolicy(FileRegistry registry)
     /// transaction removes the file.</summary>
     public bool RunUnitRefusesOpen(string name, FileConnector c, FileSharing sharing, FileOpenMode mode)
     {
-        return RunUnitHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode)))
-            || (mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output))
-            || (!c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { ExcludesOthers: true });   // held until the COMMIT (FileChanges.HoldAlone)
+        return IsHeldAlone(c) || RunUnitHoldsAgainst(name, c.HostPath, RefusedIn(Table19.Row(sharing, mode)))
+            || (mode is not FileOpenMode.Input && OwnTransactionRefuses(c, exclusive: mode is FileOpenMode.Output));
     }
+
+    /// <summary>Whether the run unit's transaction removes a symbolic link to the file of <paramref name="c"/>, a connector under commit control that came to the file by another name. The file stays when
+    /// the link goes, but until the COMMIT the transaction holds it alone (<see cref="FileChanges.HoldAlone"/>), for which the host refuses every other connector.</summary>
+    public bool IsHeldForARemovedLink(FileConnector c) =>
+        c.CommitControlled && registry.Transactions.Changes.Of(c.HostPath) is { Changes.Removed.Link: { } removed } && !HostFile.PhysicalFileComparer.Equals(removed.Path, c.Link);
+
+    /// <summary>Whether the run unit's transaction holds the file of <paramref name="c"/> alone until the COMMIT (<see cref="FileChanges.HoldAlone"/>), because it removes the file or a name of it by which
+    /// this connector did not come.</summary>
+    public bool IsHeldAlone(FileConnector c) => IsHeldForARemovedLink(c)
+        || (registry.Transactions.Changes.Of(c.HostPath) is { } own ? !c.CommitControlled && own.ExcludesOthers : registry.Transactions.Changes.HoldsByAnotherName(c.HostPath));
 
     /// <summary>The run unit's own hold on a PHYSICAL file (§2023:14.9.7.4 GR4: a file lock a CLOSE under commit control kept stands
     /// until the COMMIT or ROLLBACK): whether what a CLOSE kept on the physical file at <paramref name="host"/>, by any connector

@@ -751,8 +751,9 @@ public static class CobolFile
     /// association (§2023:12.4.5.3 GR3: the OPEN, SORT or MERGE that establishes it), which is the directory the host
     /// would have resolved the relative spelling against anyway. Paths are compared under the
     /// host's case rule (<see cref="HostFile.PhysicalFileComparer"/>), so <c>data.dat</c>, <c>./data.dat</c> and the
-    /// full path must be one key. (Table 19's arbitration state and the keyed record stores also know a file by the
-    /// host's identity of it, so a symbolic or hard link is another name of the same physical file, docs/conformance DOC-A.1-71.)</para>
+    /// full path must be one key. Symbolic links and links to directories are followed when the connector is
+    /// associated (<see cref="FileConnector.Follow"/>). Table 19's arbitration state and the keyed record stores also know a
+    /// file by the host's identity of it, so a hard link is another name of the same physical file (docs/conformance DOC-A.1-71).</para>
     /// <para>The method is total: it runs where no OPEN's I-O-status catch exists (at registration, and in
     /// <see cref="FileConnector.AssociationFailure"/> before the OPEN body) and the content of a data-name-1
     /// (§2023:12.4.5.3 GR3b)) is an arbitrary string, so a spelling the host cannot make absolute (a path longer than the
