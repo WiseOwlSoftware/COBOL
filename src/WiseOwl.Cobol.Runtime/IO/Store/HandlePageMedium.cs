@@ -3,6 +3,7 @@
 using System.IO.MemoryMappedFiles;
 using Microsoft.Win32.SafeHandles;
 using System.Buffers;
+using WiseOwl.Cobol.Runtime.Interop;
 using WiseOwl.Cobol.Runtime.IO.Host;
 
 namespace WiseOwl.Cobol.Runtime.IO.Store;
