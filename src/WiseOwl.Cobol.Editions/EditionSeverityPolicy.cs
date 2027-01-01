@@ -16,14 +16,16 @@ public static class EditionSeverityPolicy
     /// <item><see cref="ConstructAvailability.NotYetIntroduced"/> ⇒ <see cref="DiagnosticSeverity.Error"/> on both
     /// axes, the edition has no semantics for a construct newer than itself.</item>
     /// <item><see cref="ConstructAvailability.Removed"/> ⇒ error, and warning when
-    /// <see cref="EditionInfo.Permissive"/> (the construct keeps the meaning it had).</item>
+    /// <see cref="EditionInfo.Permissive"/> (the construct keeps the meaning it had). A construct without effect on the program
+    /// (<paramref name="withoutEffect"/>, <see cref="ConstructDialectStatus.WithoutEffect"/>) has the severity of a clear relaxed rule:
+    /// an error only in a strict compilation.</item>
     /// <item><see cref="ConstructAvailability.Obsolete"/> and <see cref="ConstructAvailability.Archaic"/> ⇒
     /// <see cref="DiagnosticSeverity.Warning"/> always, the element is still conforming.</item>
     /// </list></summary>
-    public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo edition) => verdict switch
+    public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo edition, bool withoutEffect = false) => verdict switch
     {
         ConstructAvailability.NotYetIntroduced => DiagnosticSeverity.Error,
-        ConstructAvailability.Removed => edition.Permissive ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+        ConstructAvailability.Removed => edition.Permissive || (withoutEffect && !edition.Strict) ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
         ConstructAvailability.Obsolete or ConstructAvailability.Archaic => DiagnosticSeverity.Warning,
         _ => DiagnosticSeverity.Warning,
     };

@@ -9,7 +9,8 @@
       "rule": "an obsolete element of COBOL-85 (§1985:VII.3.5.2) that ISO/IEC 1989:2002 deleted (§2023:13.4.6 admits only the record clause); obsolete element (§1985:p.XVII-84 (obsolete list item 9))",
       "introducedIn": 85,
       "removedIn": 2002,
-      "obsoleteIn": 85
+      "obsoleteIn": 85,
+      "withoutEffect": "the clause has no effect, because the record descriptions that follow the entry are the file's records"
     }
   ]
 }

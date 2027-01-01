@@ -592,7 +592,7 @@
     "| `comment-without-space` | §2023:6.2.3.2 SR2 | No option | A comment that touches the text before it: `PIC 9.*> count`. | The comment begins at `*>`. | A space before `*>`. |",
     "| `conditional-as-imperative` | §2023:14.5.1 | `--permissive` | A statement with a conditional phrase and no scope terminator where an imperative statement is required: an IF without END-IF in an inline PERFORM. | The statement ends where the phrase or the statement that holds it ends. | The scope terminator of the statement: END-IF, END-READ and so on. |",
     "| `configuration-order` | §2023:5.2.1 | No option | The paragraphs of the configuration section, or the clauses of the SPECIAL-NAMES paragraph, in another order than the format prints. | Each paragraph and clause means what it means in its place. | SOURCE-COMPUTER, OBJECT-COMPUTER, SPECIAL-NAMES, REPOSITORY; the clauses in the order of the format. |",
-    "| `empty-perform` | §2023:14.9.28.2 | No option | An inline PERFORM with no statement before END-PERFORM. | The loop runs with no statement in it: the operands of VARYING change and the condition is tested. | CONTINUE between PERFORM and END-PERFORM. |",
+    "| `empty-perform` | §2023:14.9.28.2 | `--permissive` | An inline PERFORM with no statement before END-PERFORM. | The loop runs with no statement in it: the operands of VARYING change and the condition is tested. | CONTINUE between PERFORM and END-PERFORM. |",
     "| `exit-not-alone` | §2023:14.9.14.3 SR1 | `--permissive` | An EXIT statement among other statements, or in a paragraph that has other sentences. | EXIT does nothing and control goes on with the next statement; it does not leave the paragraph. | CONTINUE for a statement that does nothing, EXIT PARAGRAPH to leave the paragraph. |",
     "| `file-status-category` | §2023:12.4.5.8.3 SR2 | No option | A FILE STATUS item that is a two-digit integer of USAGE DISPLAY: `PIC 99`. An item with an OCCURS or a BASED clause stays refused. | The two digits of the I-O status are stored in it. | A two-character item of category alphanumeric: `PIC XX`. |",
     "| `index-name-as-operand` | §2023:13.18.38.3 SR7 | No option | An index-name as an operand of DISPLAY or the sending operand of MOVE. | The operand is the occurrence number the index holds, a signed integer of nine digits. | SET an integer item TO the index-name, and that item as the operand. |",
@@ -1684,7 +1684,7 @@
       "name": "--permissive",
       "aliases": [],
       "value": "",
-      "help": "Accept, with a warning at each use, what the compiler refuses without an option: constructs the edition removed, and breaches of a rule that can hide a mistake. Section 3.14 of the conformance statement lists the rules."
+      "help": "Accept, with a warning at each use, what the compiler refuses without an option: constructs the edition removed that do something in the program, and breaches of a rule that can hide a mistake. Section 3.14 of the conformance statement lists the rules."
     },
     {
       "name": "--compat",

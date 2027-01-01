@@ -17,7 +17,8 @@ construct carries (1) its full ISO behavior in every edition that HAS it and (2)
 every edition that LACKS it — not-yet-introduced (COBOL0900), reserved spelling (0901), removed (0902),
 obsolete/archaic (0903). Severity is two-axis: **strict** (default; removals reject) vs **`--permissive`**
 (the documented migration mode, owner decision 4: removals compile with warnings and the pre-removal
-semantics).
+semantics). A removal without effect on the program compiles with a warning by default, and `--strict` refuses it
+(DESIGN-edition-framework §2.12).
 
 ## 2. Architecture
 

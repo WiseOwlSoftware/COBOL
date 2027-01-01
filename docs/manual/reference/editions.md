@@ -9,7 +9,7 @@ sidebar:
 `--std 85|2002|2014|2023` selects the edition a compile follows (the default is 2023; see [Editions](../../user-guide/editions/)). The tables list the elements whose standing differs between editions.
 
 - An element used below the edition that introduces it is an error.
-- An element used at or after the edition that removes it is an error; with `--permissive` it is a warning and the element keeps its earlier meaning.
+- An element used at or after the edition that removes it is an error; with `--permissive` it is a warning and the element keeps its earlier meaning. An element without effect on the program is a warning with no option, and an error with `--strict`.
 - An element that is archaic or obsolete at the edition compiles, and the compiler warns with [COBOL0903](../diagnostics/cobol0903/). `--suppress COBOL0903` leaves the warning out.
 
 ISO/IEC 1989:2023 clauses 4.2.12 and 4.2.13 require the documentation to identify the archaic and obsolete elements; the last table does.

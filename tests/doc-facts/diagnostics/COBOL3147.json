@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "relaxed-source-form",
       "severity": "warning",
-      "title": "A source form that the standard does not have is accepted because its meaning is clear: the message names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement lists the forms (section 3.14).",
+      "title": "A source form that the standard does not have is accepted: the message names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement lists the forms (section 3.14).",
       "rule": "ISO §2023:4.2.2",
       "no1985Rule": "ANSI X3.23-1985 asks for no warning mechanism for violations of its formats and rules. The message names the 1985 rule the source breaks."
     }

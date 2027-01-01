@@ -225,7 +225,7 @@ public static class RelaxedRules
         "the period is ignored.",
         "One period after the sentence or entry.");
 
-    public static readonly RelaxedRule EmptyPerform = Clear("empty-perform", "§2023:14.9.28.2",
+    public static readonly RelaxedRule EmptyPerform = MayHideMistake("empty-perform", "§2023:14.9.28.2",
         ["COBOL2072"],
         "An inline PERFORM with no statement before END-PERFORM.",
         "the loop runs with no statement in it: the operands of VARYING change and the condition is tested.",

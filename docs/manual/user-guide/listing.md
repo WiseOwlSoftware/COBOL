@@ -271,8 +271,8 @@ if provided in the listing of the source program", the WHEN-COMPILED function, r
 WHEN-COMPILED denotes the listing's instant at every edition (ISO/IEC 1989:2002 section 15.80.2, ISO/IEC 1989:2014
 section 15.92.2 and ISO/IEC 1989:2023 section 15.99.3, returned value 3 in each).
 
-At `--std 2002` and later the DATE-COMPILED paragraph is a removed construct (COBOL0902); under `--permissive` it is
-accepted with a warning and replaced in the listing as at `--std 85`.
+At `--std 2002` and later the DATE-COMPILED paragraph is a removed construct without effect on the program: it is
+accepted with a warning (COBOL0902) and replaced in the listing as at `--std 85`. With `--strict` it is an error.
 
 ## Diagnostics
 
@@ -307,8 +307,8 @@ only, with `-` for its line; so does a diagnostic on a line the listing does not
 edition being compiled, as on standard error.
 
 When any diagnostic is an edition flag, the summary ends with a table of the flagged constructs by edition: a construct the
-edition being compiled calls archaic or obsolete (`COBOL0903`; the kind says which), one it removed (`COBOL0902`, an error, or a warning under
-`--permissive`), a rule of the standard the source breaks where the compiler accepts it (relaxed), and, with `--flag-extensions` or `--strict`, a nonstandard extension in use (`COBOL2894`). Each row gives the edition whose
+edition being compiled calls archaic or obsolete (`COBOL0903`; the kind says which), one it removed (`COBOL0902`, an error, or a warning
+where the compilation [accepts it](../editions/#a-construct-the-edition-removed)), a rule of the standard the source breaks where the compiler accepts it (relaxed), and, with `--flag-extensions` or `--strict`, a nonstandard extension in use (`COBOL2894`). Each row gives the edition whose
 rule flags the construct (the edition that made it archaic or obsolete or removed it; for an extension or a relaxed rule, the edition being compiled), the
 kind, how many diagnostics flag it, the construct with its identifier, and the listing line of each of those diagnostics. A
 program compiled with `--std 2023 --permissive --flag-extensions` that writes a debugging line, a continued word, CLOSE WITH LOCK,

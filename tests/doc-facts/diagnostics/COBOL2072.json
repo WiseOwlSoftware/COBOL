@@ -13,6 +13,7 @@
   "relaxed": [
     {
       "id": "empty-perform",
+      "option": "--permissive",
       "accepted": "An inline PERFORM with no statement before END-PERFORM.",
       "effect": "the loop runs with no statement in it: the operands of VARYING change and the condition is tested."
     }

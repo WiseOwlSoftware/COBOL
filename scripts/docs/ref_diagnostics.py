@@ -89,7 +89,8 @@ def severity_text(entry: dict) -> str:
     if entry["source"] != "construct":
         return entry["severity"]
     if entry.get("removedIn"):
-        return f"error at `--std {entry['removedIn']}` and later (a warning with `--permissive`)"
+        accepted = "a warning unless `--strict` is given" if entry.get("withoutEffect") else "a warning with `--permissive`"
+        return f"error at `--std {entry['removedIn']}` and later ({accepted})"
     if entry.get("obsoleteIn"):
         return f"warning at `--std {entry['obsoleteIn']}` and later (the element is obsolete)"
     return f"error at an edition before {entry.get('introducedIn')} (`--std` below {entry.get('introducedIn')})"

@@ -282,7 +282,7 @@ internal static class Program
         });
         var permissiveOption = new Option<bool>("--permissive")
         {
-            Description = "Accept, with a warning at each use, what the compiler refuses without an option: constructs the edition removed, and "
+            Description = "Accept, with a warning at each use, what the compiler refuses without an option: constructs the edition removed that do something in the program, and "
                 + "breaches of a rule that can hide a mistake. Section 3.14 of the conformance statement lists the rules.",
         };
         // The other end of the scale (Acceptance).

@@ -1,6 +1,6 @@
 ---
 title: "COBOL3147"
-description: "A source form that the standard does not have is accepted because its meaning is clear: the message names the rule and says what the program does."
+description: "A source form that the standard does not have is accepted: the message names the rule and says what the program does."
 sidebar:
   order: 649
 ---
@@ -18,14 +18,14 @@ sidebar:
 - **Rule:** ISO [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
 - **At `--std 85`:** ANSI X3.23-1985 asks for no warning mechanism for violations of its formats and rules. The message names the 1985 rule the source breaks.
 
-A source form that the standard does not have is accepted because its meaning is clear: the message names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement lists the forms (section 3.14).
+A source form that the standard does not have is accepted: the message names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement lists the forms (section 3.14).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
 The source has a form that the standard does not have and whose meaning is clear, such as
-`LABEL RECORD ARE STANDARD`, a second period at the end of a sentence, or an inline PERFORM with nothing in it. The program compiles; the
+`LABEL RECORD ARE STANDARD`, a second period at the end of a sentence, or ALTERNATE KEY without the word RECORD. The program compiles; the
 message names the rule it breaks and says what the program does.
 
 To be rid of the warning, write the standard form. With `--strict` the same source is refused.
@@ -35,36 +35,33 @@ To be rid of the warning, write the standard form. With `--strict` the same sour
 ## Example
 
 <!-- hand:example -->
-The inline PERFORM has no statement:
+The MOVE statement is followed by two periods, and the second ends nothing:
 
 ```cobol edition=2023 format=fixed expect=COBOL3147
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. COUNTUP.
+       PROGRAM-ID. TWODOTS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5
-           END-PERFORM
-           DISPLAY N
+           MOVE 5 TO N. .
+           DISPLAY N.
            STOP RUN.
 ```
 
-`CONTINUE` is the statement that does nothing:
+One period ends the sentence:
 
 ```cobol edition=2023 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. COUNTUP.
+       PROGRAM-ID. ONEDOT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 99.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5
-               CONTINUE
-           END-PERFORM
-           DISPLAY N
+           MOVE 5 TO N.
+           DISPLAY N.
            STOP RUN.
 ```
 

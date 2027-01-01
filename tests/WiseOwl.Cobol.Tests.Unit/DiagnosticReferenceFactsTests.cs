@@ -42,7 +42,7 @@ public sealed class DiagnosticReferenceFactsTests
     private sealed record Entry(
         string Source, string Id, string Severity, string Title, string? Rule = null, string? Rule1985 = null,
         string? Title1985 = null, string? No1985Rule = null, string? SuppressKey = null, int? IntroducedIn = null,
-        int? RemovedIn = null, int? ObsoleteIn = null);
+        int? RemovedIn = null, int? ObsoleteIn = null, string? WithoutEffect = null);
 
     /// <summary>A relaxed rule (<see cref="RelaxedRules"/>) that accepts a form the code refuses, with <paramref name="Option"/> the option it needs.</summary>
     private sealed record RelaxedEntry(string Id, string? Option, string Accepted, string Effect);
@@ -76,7 +76,7 @@ public sealed class DiagnosticReferenceFactsTests
         foreach (var row in ConstructRegistry.Entries.Where(r => !catalogued.Contains(r.DiagnosticCode)))
         {
             Add(byCode, row.DiagnosticCode, new Entry("construct", row.Id, row.ObsoleteIn is not null && row.RemovedIn is null ? "warning" : "error",
-                row.Display, row.Citation, row.Rule1985, IntroducedIn: row.IntroducedIn, RemovedIn: row.RemovedIn, ObsoleteIn: row.ObsoleteIn));
+                row.Display, row.Citation, row.Rule1985, IntroducedIn: row.IntroducedIn, RemovedIn: row.RemovedIn, ObsoleteIn: row.ObsoleteIn, WithoutEffect: row.WithoutEffect));
         }
         return new SortedDictionary<string, string>(
             byCode.ToDictionary(kv => kv.Key, kv => JsonSerializer.Serialize(

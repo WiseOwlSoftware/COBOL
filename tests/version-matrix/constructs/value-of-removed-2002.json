@@ -6,6 +6,7 @@
  "citation": "an obsolete COBOL-85 label clause (§1985:VII.3.9.2) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-83 (obsolete list item 8))",
  "introducedIn": 85,
  "removedIn": 2002,
+ "withoutEffect": "the clause has no effect, because the files have no labels",
  "obsoleteIn": 85,
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7 (85→2002 deletions)",

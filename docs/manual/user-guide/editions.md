@@ -58,7 +58,17 @@ construct from a later edition.
 
 ## A construct the edition removed
 
-A construct a later edition deleted is an error at the editions that lack it, and the message names the
+Some elements that a later edition deleted have no effect on the program: they are comments, or they describe tapes, labels and memory that
+no longer matter. The program compiles, and each place draws a warning. They are:
+
+- the `AUTHOR`, `INSTALLATION`, `DATE-WRITTEN`, `DATE-COMPILED`, `SECURITY` and `REMARKS` paragraphs;
+- the `MEMORY SIZE` and `SEGMENT-LIMIT` clauses of the OBJECT-COMPUTER paragraph;
+- the `LABEL RECORDS`, `VALUE OF` and `DATA RECORDS` clauses of a file description, `PADDING CHARACTER` and `MULTIPLE FILE TAPE`;
+- the `>>FLAG-85` and `>>FLAG-NATIVE-ARITHMETIC` directives, which only ask for warnings.
+
+With `--strict` each is an error.
+
+Any other construct that a later edition deleted is an error at the editions that lack it, and the message names the
 edition that removed it. Most removals draw COBOL0902, and a few have a code of their own. `ALTER` is in COBOL 85 and
 was removed by COBOL 2002:
 
@@ -67,7 +77,7 @@ was removed by COBOL 2002:
 | `85` | compiles, with the warning `COBOL0903`: the statement is obsolete in COBOL-85 |
 | `2002`, `2014`, `2023` | `error COBOL0810: the ALTER statement was removed in COBOL-2002` |
 
-With `--permissive` the removed construct compiles at every edition and the error becomes a warning with the same
+With `--permissive` such a construct compiles at every edition and the error becomes a warning with the same
 code (`STOP "pause"`, removed by COBOL 2002, is COBOL0902 as an error and as a warning). `--permissive` is the
 migration mode: it lets a program that uses deleted constructs build under a current edition while you replace them, and the warnings are the list of what is left to replace. It works with any `--std`.
 
@@ -77,19 +87,19 @@ migration mode: it lets a program that uses deleted constructs build under a cur
 
 Three options decide what happens to source that the edition does not have:
 
-| Option | A broken rule, the meaning clear | A broken rule that can hide a mistake | A [vendor extension](#nonstandard-extensions) | A construct the edition removed |
-|---|---|---|---|---|
-| none | warning | error | accepted; a warning with `--flag-extensions` | error |
-| `--permissive` | warning | warning | the same | warning |
-| `--compat gnucobol` | warning | warning | the same | warning |
-| `--strict` | error | error | error | error |
+| Option | A broken rule, the meaning clear | A broken rule that can hide a mistake | A [vendor extension](#nonstandard-extensions) | A removed construct without effect | Any other removed construct |
+|---|---|---|---|---|---|
+| none | warning | error | accepted; a warning with `--flag-extensions` | warning | error |
+| `--permissive` | warning | warning | the same | warning | warning |
+| `--compat gnucobol` | warning | warning | the same | warning | warning |
+| `--strict` | error | error | error | error | error |
 
 A program of the standard means the same under each of them and compiles under `--strict`.
 
 - **The meaning is clear** when a reader has one reading of the source and the program does exactly that: `DISPLAY"A"N` with no space, `COMPUTE N = A+B`,
   `LABEL RECORD ARE STANDARD`. The program compiles, and each place draws a warning that names the rule and says what the program does.
 - **The source can hide a mistake** when it has a meaning, and the programmer may have meant something else: a statement after `GO TO`, a VALUE
-  literal longer than its item, `EXIT` among other statements. It is an error, because the program would run and might be wrong. With `--permissive` it is a
+  literal longer than its item, `EXIT` among other statements, a loop with nothing in it. It is an error, because the program would run and might be wrong. With `--permissive` it is a
   warning.
 - **`--compat gnucobol`** is `--permissive` with `ascii` as the default of `--sign-encoding`, for programs whose data files GnuCOBOL wrote. It is an option of its own because
   it changes how data is stored. See [Programs written for GnuCOBOL](../../migrating/#programs-written-for-gnucobol).
@@ -192,15 +202,15 @@ identifier as a `COPY REPLACING` operand; their obsolete elements are, for 2002,
 with the `DEBUGGING MODE` clause, and the `PADDING CHARACTER` clause, and for 2014, the `FLAG-85` and
 `FLAG-NATIVE-ARITHMETIC` directives, `ARITHMETIC IS STANDARD`, and the `MOVE` of `QUOTE` to a numeric item (archaic at
 `--std 2002`, obsolete at `--std 2014`). A construct
-that the chosen edition has removed is the previous section's error.
+that the chosen edition has removed is [treated as the section above says](#a-construct-the-edition-removed).
 
 ## The obsolete elements of COBOL-85
 
 ANSI X3.23-1985 requires the documentation to identify the obsolete language elements an implementation has and a
 warning mechanism for their use (paragraph 1.5.2.3), and lists them in Appendix C, paragraph 1, items 1 to 18. At
 `--std 85` a use of any of them draws warning COBOL0903, which does not change the program: the element compiles and
-runs as written. From `--std 2002` each is a removed construct, the previous sections' error or, with `--permissive`, its
-warning.
+runs as written. From `--std 2002` each is [a removed construct](#a-construct-the-edition-removed): items 3, 4 and 6 to 9 and SEGMENT-LIMIT compile with a warning, and
+the others are errors, or warnings with `--permissive`.
 
 | Item | Obsolete element | Construct row |
 |---|---|---|

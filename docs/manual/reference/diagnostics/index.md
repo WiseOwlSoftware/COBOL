@@ -124,7 +124,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0899](cobol0899/) | error | An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares… |
 | [COBOL0900](cobol0900/) | error | A construct is used below the edition that introduced it (requires a newer --std). |
 | [COBOL0901](cobol0901/) | error | A word reserved in the targeted edition is used as a user-defined word. |
-| [COBOL0902](cobol0902/) | error | A construct removed by the targeted edition is used (error strict / warning permissive). |
+| [COBOL0902](cobol0902/) | error | A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct. |
 | [COBOL0903](cobol0903/) | warning | An obsolete/archaic element is used (still conforming; flagged). |
 | [COBOL1501](cobol1501/) | error | FUNCTION names a word that is not an intrinsic function of ISO/IEC 1989, or a REPOSITORY FUNCTION … INTRINSIC specifier… |
 | [COBOL1502](cobol1502/) | error | An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the… |
@@ -658,7 +658,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2997](cobol2997/) | error | A separator period stands before the end of its sentence, entry or header, whose format goes on with the word after it. |
 | [COBOL2998](cobol2998/) | error | An entry of the data division has no level-number. |
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
-| [COBOL3147](cobol3147/) | warning | A source form that the standard does not have is accepted because its meaning is clear: the message names the rule and… |
+| [COBOL3147](cobol3147/) | warning | A source form that the standard does not have is accepted: the message names the rule and says what the program does. |
 | [COBOL3150](cobol3150/) | warning | An arithmetic operation names an item or a literal of more digits than the ARITHMETIC clause in force keeps: 34 under… |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |

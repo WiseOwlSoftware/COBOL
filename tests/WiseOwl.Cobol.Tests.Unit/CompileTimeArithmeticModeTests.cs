@@ -22,7 +22,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CompileTimeArithmeticModeTests
 {
     private static (CompileTimeExpressionEvaluator.CtNumber? Result, CompileTimeExpressionEvaluatorTests.CollectingDiag Diag)
-        Eval(string text, int edition) => CompileTimeExpressionEvaluatorTests.Eval(text, edition: edition);
+        Eval(string text, int edition, Acceptance acceptance = Acceptance.Default) =>
+        CompileTimeExpressionEvaluatorTests.Eval(text, edition: edition, acceptance: acceptance);
 
     /// <summary>The ONE selection, read through the ONE per-edition behaviour register.</summary>
     [Theory]
@@ -246,7 +247,7 @@ public sealed class CompileTimeArithmeticModeTests
     }
 
     /// <summary>The capacity's own edge: a 31-digit final result IS a valid integer literal and is kept (the refusal
-    /// above starts at 32).</summary>
+    /// above starts at 32, where the limit is enforced; <see cref="RelaxedRules.MoreThan31Digits"/> keeps every digit otherwise).</summary>
     [Fact]
     public void FinalResult_AtTheLiteralCapacity_IsKept()
     {
@@ -254,9 +255,10 @@ public sealed class CompileTimeArithmeticModeTests
         Assert.Empty(diag.Reports);
         Assert.Equal("9999999999999999999999999999999", r!.Value.Literal);
 
-        var (r32, diag32) = Eval("9999999999999999999999999999999 + 1", 2002);   // 10^31: 32 digits
+        var (r32, diag32) = Eval("9999999999999999999999999999999 + 1", 2002, Acceptance.Strict);   // 10^31: 32 digits
         Assert.Null(r32);
         Assert.Contains(diag32.Reports, x => x.Message.Contains("32 digits", StringComparison.Ordinal));
+        Assert.Equal("10000000000000000000000000000000", Eval("9999999999999999999999999999999 + 1", 2002).Result!.Value.Literal);
     }
 
     /// <summary>A SINGLE numeric literal is a literal, not an arithmetic expression (§2023:7.3.11.4 GR5), so no arithmetic
@@ -294,7 +296,7 @@ public sealed class CompileTimeArithmeticModeTests
     [InlineData(2023)]
     public void OperandLiteral_BeyondTheLiteralCapacity_HasNoValue(int edition)
     {
-        var (r, diag) = Eval("12345678901234567890123456789012 + 1", edition);
+        var (r, diag) = Eval("12345678901234567890123456789012 + 1", edition, Acceptance.Strict);
         Assert.Null(r);
         Assert.Empty(diag.Reports);
     }

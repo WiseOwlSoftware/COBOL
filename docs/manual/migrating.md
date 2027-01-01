@@ -20,7 +20,8 @@ cobol program.cob --std 85 --flag-extensions
 - `--std` names the edition the program was written for. Programs from the 1980s and 1990s usually need `--std 85`,
   because later editions removed constructs such as `ALTER` and `STOP "literal"`. If you would rather build under the
   current edition while you replace the removed constructs, add `--permissive`; each removed construct then becomes a
-  warning that names it (see [Editions](../user-guide/editions/)).
+  warning that names it. Removed elements without effect on the program, such as `AUTHOR` and `LABEL RECORDS`, are warnings with no option (see
+  [Editions](../user-guide/editions/#a-construct-the-edition-removed)).
 - `--flag-extensions` warns (COBOL2894) at each vendor extension the compiler accepts, and names the standard form to
   write instead. The list of warnings is your list of nonstandard constructs. The register is section 3.2 of the
   conformance statement (clause 4.2.10).
@@ -69,7 +70,6 @@ Each place that breaks a rule draws a warning that names the rule and says what 
 | `05 P USAGE POINTER` in a group | The group holds the pointer: a MOVE of the group copies it, and a MOVE of LOW-VALUES to the group makes it NULL |
 | paragraphs before the first section | They are executed in the order written, before the sections, and PERFORM and GO TO reach the paragraphs |
 | `STRING A DELIMITED BY SIZE INTO B(3:4)` | The characters go into that part of the item alone |
-| an inline `PERFORM` with no statement in it | The loop runs: the operands of VARYING change and the condition is tested |
 
 **Accepted with `--permissive` or `--compat gnucobol`.** These forms have a meaning, but they can hide a mistake, so without the option they are errors. Look at each
 place: the program may do something else than its author meant.
@@ -80,6 +80,7 @@ place: the program may do something else than its author meant.
 | `EXIT` among other statements | EXIT does nothing and control goes on with the next statement; it does not leave the paragraph |
 | `NEXT SENTENCE` in an `IF` with `END-IF` | Control goes past the next period, not to the statement after END-IF, and leaves every loop it stands in |
 | an `IF` with no `END-IF` inside an inline `PERFORM` | The statement ends where the phrase or the statement that holds it ends |
+| an inline `PERFORM` with no statement in it | The loop runs: the operands of VARYING change and the condition is tested. Nothing else is done in it |
 | `PIC X(3) VALUE "ABCDE"` | The characters beyond the size of the item are left out |
 | `STRING` of a `PIC 9(3)V99` item | Its digits are sent and no decimal point |
 | a numeric or edited RECORD KEY | The records are ordered by the bytes of the key as it is stored. Keys of zero and above are in the order of their values, and negative keys are not. A key described with S and without SIGN SEPARATE needs `--compat gnucobol` (or `--sign-encoding ascii`) for that order |
@@ -89,8 +90,8 @@ Section 3.14 of the conformance statement has the whole list, with the rule and 
 
 - **A program that keeps the rules means the same** under every option. `--compat gnucobol` changes one default: how the sign of a signed DISPLAY number is
   stored (see below).
-- **Both options accept what later editions removed.** GnuCOBOL still has `LABEL RECORDS`, `AUTHOR` and other such elements. They compile with a
-  warning.
+- **What later editions removed.** GnuCOBOL still has `LABEL RECORDS`, `AUTHOR` and other elements without effect on the program. They compile with a
+  warning and need no option. Both options also accept the removed elements that do something, such as `ALTER`.
 - **Elements newer than `--std` stay refused.** GnuCOBOL mixes the editions. Compile with the default edition, COBOL 2023, unless you have a reason not to.
 
 This program breaks four rules whose meaning is clear. It compiles with warnings:

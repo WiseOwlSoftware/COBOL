@@ -39,7 +39,7 @@ Each construct case carries metadata (from the reference doc, see §4):
 | Condition | Expected outcome at edition V |
 |---|---|
 | `V < introducedIn` | **REJECT** — diagnostic "feature requires COBOL-`introducedIn`" (introduction-gating) |
-| `removedIn ≤ V` | **REJECT / removed** — diagnostic per the reference-doc row (error in strict V; or warn under `--permissive`, §10 #1) |
+| `removedIn ≤ V` | **REJECT / removed** — diagnostic per the reference-doc row (an error; a warning under `--permissive`, and with no option where the row's `withoutEffect` says the construct has no effect on the program, §10 #1) |
 | `introducedIn ≤ V < removedIn` | **COMPILE** — and, if the construct has a confirmed `variant`, print `variant.outputs[V]` |
 
 A cell is *green* when the actual outcome equals `f(case, V)`.
@@ -445,8 +445,8 @@ The catalogue holds every edge; these are the ones whose choice is not evident f
 ### P2.7 The permissive contract
 
 A construct the targeted edition removed COMPILES under `--permissive`, with its pre-removal semantics and its diagnostic as a warning (§10
-#1): ALTER at 2002 runs as at 85. Every NIST FD writes LABEL RECORDS, so strict INV-1 cannot hold at 2002 and later: the continuity
-legs compile permissively, and a strict failure must trace to a removal or reserved-word row.
+#1): ALTER at 2002 runs as at 85. NIST programs have removed elements with an effect, so INV-1 cannot hold without an option at 2002 and later: the continuity
+legs compile permissively, and a failure without the option must trace to a removal or reserved-word row.
 
 A word's reservation interval is a catalogue row like any other: `user-word-commit-2023` (free 85 to 2014), `user-word-raising-2002` (free at 85),
 `receive-as-user-word` and `end-receive-as-user-word` (reserved at 85 and 2002, free at 2014, reserved again at 2023), one `f(case, V)` each.
@@ -524,7 +524,8 @@ latitude, read from each edition's own text (P2.9):
 ## 10. Decisions
 
 - **#1 Removed-construct outcome:** **ERROR under a strict `--std NNNN`; WARNING under `--permissive`**. The matrix's reject cells for removed
-   constructs assert an error at strict editions ≥ `removedIn`, a warning under permissive.
+   constructs assert an error at strict editions ≥ `removedIn`, a warning under permissive. A construct without effect on the program (`withoutEffect`: the comment
+   paragraphs, LABEL RECORDS and their like) is a warning with no option and an error under `--strict` (kb/Work R71).
 - **#2 Default `--std`:** **COBOL-2023** (the latest, `EditionInfo.Latest`) when no `--std` is given.
    Consequence: an unflagged compile of legacy source may hit new-2023 reserved words / removed
    constructs by default (that is intended — newest-standard-by-default). The test harnesses that target a specific

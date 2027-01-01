@@ -300,7 +300,7 @@ A
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used (error strict / warning permissive).
+- [COBOL0902](../../../../reference/diagnostics/cobol0902/) (error): A construct removed by the targeted edition is used: an error, or a warning where the compilation accepts the construct.
 - [COBOL2495](../../../../reference/diagnostics/cobol2495/) (error): A floating comment indicator *&gt; is written directly after another character.
 - [COBOL2496](../../../../reference/diagnostics/cobol2496/) (error): A continuation line completes a floating indicator (*&gt; or &gt;&gt;) begun at the end of the line it continues.
 - [COBOL2616](../../../../reference/diagnostics/cobol2616/) (error): The indicator area (column 7) of a fixed-form line holds a character that is not a fixed indicator.

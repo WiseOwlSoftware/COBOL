@@ -13,7 +13,7 @@ sidebar:
 <!-- generated:summary -->
 ### `data-records-removed-2002`
 
-- **Severity:** error at `--std 2002` and later (a warning with `--permissive`)
+- **Severity:** error at `--std 2002` and later (a warning unless `--strict` is given)
 - **Reported by:** the version-matrix construct `data-records-removed-2002`
 - **Rule:** an obsolete element of COBOL-85 ([§1985:VII.3.5.2](../../../standard/1985/section-vii/#vii-3-5-2)) that ISO/IEC 1989:2002 deleted ([§2023:13.4.6](../../../standard/2023/clause-13-4/#13-4-6) admits only the record clause); obsolete element ([§1985:p.XVII-84](../../../standard/1985/appendix-c/#p-xvii-84) (obsolete list item 9))
 
@@ -29,10 +29,10 @@ compilation targets COBOL-2002 or later. In COBOL-85 the clause
 description entries that follow the FD say the same. COBOL-85 listed it as obsolete
 ([§1985:p.XVII-84](../../../standard/1985/appendix-c/#p-xvii-84), item 9), and COBOL-2002 removed it: the file description entry of
 the current standard ([§2023:13.4.6](../../../standard/2023/clause-13-4/#13-4-6)) has no DATA RECORDS clause. At `--std 85` the clause
-compiles with the obsolete-element warning [COBOL0903](../cobol0903/). With `--permissive`, COBOL0873 is a warning
-and the program compiles.
+compiles with the obsolete-element warning [COBOL0903](../cobol0903/). Because the clause has no effect on the program, COBOL0873 is a warning at the
+later editions and the program compiles. With `--strict` it is an error.
 
-To fix it, delete the clause. The 01 entries under the FD already name the records.
+To be rid of it, delete the clause. The 01 entries under the FD already name the records.
 <!-- /hand:cause -->
 
 ## Example
@@ -40,7 +40,7 @@ To fix it, delete the clause. The 01 entries under the FD already name the recor
 <!-- hand:example -->
 This program names its record in a DATA RECORD clause, and is compiled at `--std 2002`:
 
-```cobol edition=2002 format=fixed expect=COBOL0873
+```cobol edition=2002 format=fixed expect=COBOL0873:warning
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DATAREC.
        ENVIRONMENT DIVISION.

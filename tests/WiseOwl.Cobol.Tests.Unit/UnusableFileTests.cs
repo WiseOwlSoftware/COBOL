@@ -118,12 +118,12 @@ public sealed class UnusableFileTests : WiseOwlCobolTestBase
     }
 
     /// <summary>An entry that cannot be read is a FAIL of its own, and the lines of the others stand in the order of the manifest. Each repeats the fields that
-    /// tell two entries of one source and edition apart: HIGH-VALUE in a condition that COBOL-2023 removed is accepted under permissive only.</summary>
+    /// tell two entries of one source and edition apart: STOP with a literal, which COBOL-2002 removed, is accepted under permissive only.</summary>
     [Fact]
     public void ABatch_AnswersEveryEntryInTheOrderOfItsManifest()
     {
         string good = Write("good.cob", Good), held = Write("inuse.cob", Good);
-        string removed = Write("removed.cob", Good.Replace("PROCEDURE DIVISION", "AUTHOR. ME.\n       PROCEDURE DIVISION", StringComparison.Ordinal));
+        string removed = Write("removed.cob", Good.Replace("STOP RUN.", "STOP \"PAUSE\".\n           STOP RUN.", StringComparison.Ordinal));
         var lines = new List<(string Entry, string Verdict)>();
         for (int i = 0; i < 12; i++)
             lines.AddRange([($"{good}\t2023", $"{good}\t2023\tPASS"), ($"{held}\t85", $"{held}\t85\tFAIL"), ("a\0b\t85", "a\0b\t85\tFAIL"),

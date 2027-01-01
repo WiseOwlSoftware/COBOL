@@ -24,7 +24,7 @@ An imperative-statement operand that the general format leaves unbracketed was w
 
 The compiler accepts these forms, and the code is then a warning. With `--strict` each is an error ([source outside the standard](../../../user-guide/editions/#source-outside-the-standard)).
 
-- With no option: An inline PERFORM with no statement before END-PERFORM. The loop runs with no statement in it: the operands of VARYING change and the condition is tested.
+- With `--permissive`: An inline PERFORM with no statement before END-PERFORM. The loop runs with no statement in it: the operands of VARYING change and the condition is tested.
 <!-- /generated:summary -->
 
 ## Cause and fix

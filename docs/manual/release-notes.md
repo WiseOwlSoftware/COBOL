@@ -7,14 +7,17 @@ sidebar:
 
 Each release adds a section to this page, newest first, headed with the version and its date.
 
-## 1.0.0-preview.3 (2026-12-31)
+## 1.0.0-preview.3 (2027-01-01)
 
 ### Added
 
 - Source that breaks a rule of the standard compiles where its meaning is clear: no space around a literal or an operator, `LABEL RECORD ARE`, a second
   period, a literal as the program-name or as an argument of CALL, a number of 32 to 38 digits, and more. Each place draws a warning that names the rule and says what the
   program does. See [Source outside the standard](../user-guide/editions/#source-outside-the-standard).
-- `--permissive` also accepts eight forms that have a meaning but can hide a mistake, such as a statement after `GO TO` or a VALUE literal longer than its
+- Elements that a later edition removed and that have no effect on the program compile with a warning: `AUTHOR` and the other comment paragraphs,
+  `LABEL RECORDS`, `VALUE OF`, `DATA RECORDS`, `MEMORY SIZE` and more. They were errors without `--permissive`. See
+  [A construct the edition removed](../user-guide/editions/#a-construct-the-edition-removed).
+- `--permissive` also accepts nine forms that have a meaning but can hide a mistake, such as a statement after `GO TO` or a VALUE literal longer than its
   item. Without it they are errors.
 - `--strict` refuses every use of something the standard does not have: a vendor extension, a broken rule, a removed construct. A program of the standard
   compiles under it. The project property is `CobolStrict`.

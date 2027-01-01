@@ -7808,7 +7808,7 @@
       "page": "docs/manual/reference/diagnostics/cobol3147.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5\n               CONTINUE\n           END-PERFORM\n           DISPLAY N\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONEDOT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO N.\n           DISPLAY N.\n           STOP RUN.\n",
       "expected": "05\n",
       "clean": true
     },
@@ -14475,7 +14475,7 @@
       "diagnostics": [
         {
           "code": "COBOL0873",
-          "severity": "error"
+          "severity": "warning"
         }
       ]
     },
@@ -22132,7 +22132,7 @@
       "page": "docs/manual/reference/diagnostics/cobol3147.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM VARYING N FROM 1 BY 1 UNTIL N = 5\n           END-PERFORM\n           DISPLAY N\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TWODOTS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 N PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE 5 TO N. .\n           DISPLAY N.\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL3147",

@@ -33,7 +33,7 @@ public static partial class ConstructRegistry
         Row(id).Window.IsInForceAt(edition.Year);
 
     /// <summary>The code <see cref="Check"/> reports construct <paramref name="id"/> under at <paramref name="edition"/> when that
-    /// report is an ERROR, else null (in force, obsolete, or removed under a permissive edition, all of which report a warning
+    /// report is an ERROR, else null (in force, obsolete, or removed and accepted by the compilation, all of which report a warning
     /// or nothing). The quiet twin for a binder whose construct's edition gate reports (through <see cref="Check"/>) and which
     /// also refuses the construct by its own rule: where the gate's report is an error, that error is the one report and the
     /// binder adds none of its own (the statement binder's one read of a statement gate, StatementBinder.GateRefuses,
@@ -55,14 +55,14 @@ public static partial class ConstructRegistry
         var codes = new EditionGateCodes(
             NotYetIntroduced: c.RemovedIn is null ? c.DiagnosticCode : EditionCodes.Introduction,
             Removed: c.DiagnosticCode);
-        return c.Window.VerdictAt(edition, codes, c.Id, c.Display);
+        return c.Window.VerdictAt(edition, codes, c.Id, c.Display, withoutEffect: c.WithoutEffect is not null);
     }
 
     /// <summary>
     /// The gating entry point: evaluate <paramref name="id"/> at <paramref name="edition"/> and report the
     /// verdict to <paramref name="sink"/> at the severity <see cref="EditionSeverityPolicy"/> dictates,
-    /// NotYetIntroduced ⇒ error on both axes (0900 band unless a single-edge pinned code); Removed ⇒ error
-    /// strict / warning permissive; Obsolete ⇒ 0903 warning. <paramref name="where"/> localizes the diagnostic
+    /// NotYetIntroduced ⇒ error on both axes (0900 band unless a single-edge pinned code); Removed ⇒ error,
+    /// or a warning where the compilation accepts it; Obsolete ⇒ 0903 warning. <paramref name="where"/> localizes the diagnostic
     /// ("FD OUT-FILE", "paragraph P1", …). Layer-neutral: the frontend and the compiler (through the
     /// <c>EditionContext</c> adapter, which is the sink) call this identical funnel.
     /// </summary>
@@ -82,7 +82,8 @@ public static partial class ConstructRegistry
             ConstructAvailability.NotYetIntroduced =>
                 $"{c.Display} requires COBOL-{c.IntroducedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})",
             ConstructAvailability.Removed =>
-                $"{c.Display} was removed in COBOL-{c.RemovedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})",
+                $"{c.Display} was removed in COBOL-{c.RemovedIn} (targeting COBOL-{edition.Year}) — {where} ({citation})"
+                + (verdict.Severity == DiagnosticSeverity.Warning && c.WithoutEffect is { } accepted ? $". Accepted: {accepted}." : ""),
             // An archaic element is named so: each edition's text keeps the archaic list apart from the obsolete one
             // (§2002:3.1.10, §2023:4.2.12 against §2023:4.2.13). COBOL-85 has only the obsolete list.
             ConstructAvailability.Archaic => $"{c.Display} is archaic as of COBOL-{c.ArchaicIn} — {where} ({citation})",

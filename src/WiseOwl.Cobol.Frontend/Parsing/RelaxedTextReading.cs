@@ -27,6 +27,10 @@ internal static class RelaxedTextReading
     {
         private readonly List<(int Before, IToken Token)> _inserted = [];
 
+        /// <summary>The reserved words read as the program-names of PROGRAM-ID paragraphs: an end marker has such a name only where a program has it, so
+        /// END PROGRAM DECLARATIVES is no end marker of a program.</summary>
+        private readonly HashSet<string> _reservedNames = new(StringComparer.OrdinalIgnoreCase);
+
         internal void Run(CommonTokenStream stream)
         {
             for (int i = 0; i < tokens.Count; i++)
@@ -83,7 +87,7 @@ internal static class RelaxedTextReading
         private void PassToProgramId(int at)
         {
             if (Is(at, CobolLexer.DOT)) at++;
-            if (at >= tokens.Count || !HoldsACommentEntry(tokens[at].Type) || !edition.Relaxes(RelaxedRules.ParagraphBeforeProgramId)) return;
+            if (at >= tokens.Count || !HoldsACommentEntry(at) || !edition.Relaxes(RelaxedRules.ParagraphBeforeProgramId)) return;
             int end = tokens.FindIndex(at, static t => t.Type is CobolLexer.PROGRAM_ID or CobolLexer.DIVISION);
             if (!Is(end, CobolLexer.PROGRAM_ID)) return;
             Report(RelaxedRules.ParagraphBeforeProgramId, tokens[at], $"the {tokens[at].Text} paragraph stands before the PROGRAM-ID paragraph, which is the first "
@@ -92,8 +96,12 @@ internal static class RelaxedTextReading
             tokens.RemoveRange(at, end - at);
         }
 
-        private static bool HoldsACommentEntry(int type) => type is CobolLexer.AUTHOR or CobolLexer.INSTALLATION or CobolLexer.DATE_WRITTEN
-            or CobolLexer.DATE_COMPILED or CobolLexer.SECURITY or CobolLexer.REMARKS;
+        /// <summary>Whether the word at <paramref name="at"/> heads a paragraph that is a comment-entry. Where the program also declares the word, it is a name
+        /// in the tokens, and it heads the paragraph where a period stands before it.</summary>
+        private bool HoldsACommentEntry(int at) => tokens[at].Type is CobolLexer.AUTHOR or CobolLexer.INSTALLATION or CobolLexer.DATE_WRITTEN
+                or CobolLexer.DATE_COMPILED or CobolLexer.SECURITY or CobolLexer.REMARKS
+            || tokens[at].Type == CobolLexer.IDENTIFIER && Is(at - 1, CobolLexer.DOT)
+                && tokens[at].Text.ToUpperInvariant() is "AUTHOR" or "INSTALLATION" or "DATE-WRITTEN" or "DATE-COMPILED" or "SECURITY" or "REMARKS";
 
         /// <summary>A name is a word. A literal whose characters make a word stands for it; any other gives the program a word made of its letters
         /// and digits, and its characters are the external name, as in the AS phrase. A reserved word is a name here, where only a name can
@@ -115,7 +123,8 @@ internal static class RelaxedTextReading
                 else Retype(name, CobolLexer.IDENTIFIER, word);
             }
             else if (name.Text.Length > 0 && char.IsAsciiLetter(name.Text[0]) && !ParserGrammarFacts.IsNameToken(name.Type)
-                     && name.Type is not (CobolLexer.AS or CobolLexer.IS) && edition.Relaxes(RelaxedRules.ProgramNameReservedWord))
+                     && name.Type is not (CobolLexer.AS or CobolLexer.IS) && edition.Relaxes(RelaxedRules.ProgramNameReservedWord)
+                     && (isHeader ? _reservedNames.Add(name.Text) || true : _reservedNames.Contains(name.Text)))
                 Retype(name, CobolLexer.IDENTIFIER, name.Text);   // the reserved-word gate reports it, as it does a word the grammar reads as a name
         }
 
@@ -229,7 +238,7 @@ internal static class RelaxedTextReading
         /// <summary>A second period is taken out of the default channel, so that no format meets it.</summary>
         private bool IgnoresPeriod(int period)
         {
-            if (!edition.Relaxes(RelaxedRules.RedundantPeriod) || !Is(period - 1, CobolLexer.DOT) || period >= 2 && HeadsAnEntryWithItsOwnPeriod(tokens[period - 2]))
+            if (!edition.Relaxes(RelaxedRules.RedundantPeriod) || !Is(period - 1, CobolLexer.DOT) || period >= 2 && HeadsAnEntryWithItsOwnPeriod(period - 2))
                 return false;
             Report(RelaxedRules.RedundantPeriod, tokens[period], "this separator period ends no statement and no entry: the one before it has ended it "
                 + $"({edition.CiteRule("§1985:IV.4.2.1 SR3", "§2023:8.3.5 SR3", y2002: "§2002:8.3.2 SR3", y2014: "§2014:8.3.2 SR3")})");
@@ -238,8 +247,8 @@ internal static class RelaxedTextReading
         }
 
         /// <summary>The words whose own period a second period may follow, because the first ends the paragraph header and the second its empty entry.</summary>
-        private static bool HeadsAnEntryWithItsOwnPeriod(IToken word) => word.Type is CobolLexer.SPECIAL_NAMES or CobolLexer.SOURCE_COMPUTER
-            or CobolLexer.OBJECT_COMPUTER or CobolLexer.OPTIONS or CobolLexer.REPOSITORY || HoldsACommentEntry(word.Type);
+        private bool HeadsAnEntryWithItsOwnPeriod(int word) => tokens[word].Type is CobolLexer.SPECIAL_NAMES or CobolLexer.SOURCE_COMPUTER
+            or CobolLexer.OBJECT_COMPUTER or CobolLexer.OPTIONS or CobolLexer.REPOSITORY || HoldsACommentEntry(word);
 
         private void ReadEmptyPerform(int end)
         {

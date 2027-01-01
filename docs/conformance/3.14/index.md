@@ -17,12 +17,19 @@ any other syntax rule or general format is refused with an error.
 What each option does with a rule of either class, with an extension (section 3.2) and with a construct the edition removed:
 
 - none: a rule with no option is a warning, and one with `--permissive` an error. An extension is accepted, with a warning under `--flag-extensions`. A
-  removed construct is an error.
+  removed construct that has no effect on the program is a warning, and any other removed construct an error.
 - `--permissive`: a rule of either class and a removed construct are warnings. An extension is as without it.
 - `--compat gnucobol`: as `--permissive`.
 - `--strict`: each of them is an error.
 
 `--strict` is refused together with `--permissive` or `--compat`.
+
+**The removed constructs without effect** are the AUTHOR, INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY and REMARKS paragraphs, the MEMORY SIZE,
+SEGMENT-LIMIT, MULTIPLE FILE TAPE, LABEL RECORDS, VALUE OF, DATA RECORDS and PADDING CHARACTER clauses, and the FLAG-85 and FLAG-NATIVE-ARITHMETIC directives. They are comments, or they
+describe reels, labels, blocks and memory that the compiled program does not have, or they ask for warnings, so the program does the same with and without
+them. A removed construct that does something is not among them: a segment-number (it returns altered GO TO statements to their
+initial state), a form of the RERUN clause (it writes a file), a debugging line and the WITH DEBUGGING MODE clause, STOP with a literal, ALTER and OPEN REVERSED are
+examples. <!-- maintainers: The register is the field `withoutEffect` of the construct's row in `tests/version-matrix/constructs/`. -->
 
 **In the other sections of this statement** "refused" said of source that a rule of this section describes means refused where the rule is enforced: under `--strict`,
 or without `--permissive` when the column asks for it.

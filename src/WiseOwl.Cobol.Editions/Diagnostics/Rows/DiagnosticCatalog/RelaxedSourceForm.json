@@ -4,7 +4,7 @@
   "id": "relaxed-source-form",
   "severity": "warning",
   "title": [
-    "A source form that the standard does not have is accepted because its meaning is clear: the message ",
+    "A source form that the standard does not have is accepted: the message ",
     "names the rule and says what the program does. With --strict the same source is a syntax error. The conformance statement ",
     "lists the forms (section 3.14)."
   ],

@@ -100,10 +100,10 @@ public enum DiagnosticSeverity { Info, Warning, Error }
 /// asks HERE — never a local `if (permissive)`.
 public static class EditionSeverityPolicy
 {
-    public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo ed) => verdict switch
+    public static DiagnosticSeverity For(ConstructAvailability verdict, EditionInfo ed, bool withoutEffect = false) => verdict switch
     {
         ConstructAvailability.NotYetIntroduced => DiagnosticSeverity.Error,   // both axes: nothing to run
-        ConstructAvailability.Removed          => ed.Permissive ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
+        ConstructAvailability.Removed          => ed.Permissive || (withoutEffect && !ed.Strict) ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error,
         ConstructAvailability.Obsolete or ConstructAvailability.Archaic => DiagnosticSeverity.Warning, // always: still conforming
         _                                      => DiagnosticSeverity.Warning,
     };
@@ -172,7 +172,8 @@ intrinsic-function catalog (`IntrinsicSig.Window`, the D8 window, code COBOL1502
 (`EcInfo.IntroducedIn`, COBOL0878, through `ExceptionNameRule.Window`) pass theirs, and a catalog no edition has removed an
 element of states no code for one. So a removed element is an error,
 and a warning under `--permissive`, whichever catalog holds it, and a fourth windowed catalog writes no fourth
-comparison.
+comparison. A row whose construct has no effect on the program says so in `WithoutEffect` (the text that follows "Accepted:" in the
+warning); `ConstructRegistry.VerdictAt` passes the fact on, and the construct is an error only under `--strict` (§2.12).
 
 ### 2.6 The registry is generated FROM `constructs/`
 
@@ -274,11 +275,11 @@ does the construct exist" (the construct catalogue) and not "is this construct o
 - **One decision.** `EditionSeverityPolicy` turns a class and an `Acceptance` into a severity: for a relaxed rule (`For(RelaxedRule)`), for an extension (`ForExtension`)
   and for a removed construct (`For(ConstructAvailability)`). No other code tests an option to choose a severity.
 
-  | | relaxed, clear | relaxed, may hide a mistake | extension | removed construct |
-  |---|---|---|---|---|
-  | `Default` | warning | error | found, not printed; a warning with `--flag-extensions` | error |
-  | `Permissive` | warning | warning | as above | warning |
-  | `Strict` | error | error | error | error |
+  | | relaxed, clear | relaxed, may hide a mistake | extension | removed, without effect | removed, any other |
+  |---|---|---|---|---|---|
+  | `Default` | warning | error | found, not printed; a warning with `--flag-extensions` | warning | error |
+  | `Permissive` | warning | warning | as above | warning | warning |
+  | `Strict` | error | error | error | error | error |
 
 - **An option changes the severity, never what is found.** Every use of something the standard does not have is found in every compilation and has a name:
   the row of the relaxed rule, the extension or the construct, or the code of a refusal that `--permissive` tolerates. `CompilerDriver.Result.NonstandardUses()`

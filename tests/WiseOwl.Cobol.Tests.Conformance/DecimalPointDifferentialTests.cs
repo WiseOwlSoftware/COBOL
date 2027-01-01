@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector.
 // Licensed under the Apache License, Version 2.0. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -13,8 +14,6 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class DecimalPointDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
-
     private static void AssertMatchesGolden(string source) => DifferentialGolden.Assert(source);
 
     /// <summary>Spec-pinned (no oracle): asserted against the ISO-derived expected output directly. The optional
@@ -185,11 +184,12 @@ public sealed class DecimalPointDifferentialTests
 
     /// <summary>§2023:12.3.7.4 GR14a (negative): a tight-comma decimal literal WITHOUT the clause is rejected with the
     /// specific COBOL0895 diagnostic — §2023:8.3.3.3.2 admits only the decimal point. (The legacy accepts it
-    /// unconditionally — a version-invariant non-conformance, not ported.)</summary>
+    /// unconditionally — a version-invariant non-conformance, not ported.) The rule is enforced here (<c>--strict</c>); without the option the
+    /// comma separates two operands.</summary>
     [Fact]
     public void CommaLiteral_WithoutClause_Rejected()
     {
-        var (cok, _, cdetail) = WiseOwlCobol.CompileAndRun("""
+        var (cok, errors) = EditionHarness.Compile("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. DPC8.
             DATA DIVISION.
@@ -199,9 +199,9 @@ public sealed class DecimalPointDifferentialTests
             MAIN-P.
                 MOVE 1,5 TO W.
                 STOP RUN.
-            """);
+            """, EditionInfo.Of(85, Acceptance.Strict));
         Assert.False(cok, "a tight-comma literal without DECIMAL-POINT IS COMMA must be rejected");
-        Assert.Contains("COBOL0895", cdetail);
+        Assert.Contains(errors, e => e.Code == "COBOL0895");
     }
 
     /// <summary>§2023:13.18.60.4 GR1: a group-level USAGE applies to each subordinate elementary item, and the

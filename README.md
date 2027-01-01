@@ -73,10 +73,10 @@ The options you will use most:
 | Option | Effect |
 |---|---|
 | `--run` | runs the program after a successful compile |
-| `--std 85`, `2002`, `2014` or `2023` | selects the edition (default 2023); a construct newer than the edition is rejected, and so is one the edition removed |
-| `--permissive` | accepts, with a warning at each place, a construct the targeted edition removed and source that breaks a rule and can hide a mistake; a construct newer than the edition is still rejected |
+| `--std 85`, `2002`, `2014` or `2023` | selects the edition (default 2023); a construct newer than the edition is rejected, and so is one the edition removed unless it has no effect on the program |
+| `--permissive` | accepts, with a warning at each place, every construct the targeted edition removed and source that breaks a rule and can hide a mistake; a construct newer than the edition is still rejected |
 | `--compat gnucobol` | `--permissive`, and signed numbers stored as GnuCOBOL stores them: for programs written for GnuCOBOL |
-| `--strict` | rejects every use of something the standard does not have: vendor extensions, and source that breaks a rule and is otherwise accepted with a warning |
+| `--strict` | rejects every use of something the standard does not have: vendor extensions, constructs the edition removed, and source that breaks a rule and is otherwise accepted with a warning |
 | `--source-format fixed`, `free` or `auto` | the reference format the source starts in (default fixed) |
 | `--copy DIR` | a COPY library directory; repeat it for several |
 | `--sign-encoding ibm` or `ascii` | the overpunched-sign convention for DISPLAY numerics (default ibm) |
