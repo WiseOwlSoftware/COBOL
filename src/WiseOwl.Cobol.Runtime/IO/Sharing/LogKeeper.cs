@@ -202,6 +202,9 @@ internal sealed class LogKeeper : IDisposable
         else if (HasRecords || hasTheFileChanged)
             using (File.HoldTheEnd())
             {
+                // What the log says of the file from now on begins where a record does.
+                try { File.CutTheUnfinishedRecord(hasTheFileChanged ? 0 : KnownEnd(), Log.Sections.Form, Log); }
+                catch (TornRecordException) { }   // it is damaged: the READ that comes there says so
                 File.Sync(Log);
                 NoteTheCheckpoint(File.Length, unsettled);
             }
@@ -231,12 +234,34 @@ internal sealed class LogKeeper : IDisposable
         return [.. others.Where(o => !CommitAnswers.Settle(_medium, _locks, o, Log))];
     }
 
-    /// <summary>The log has become long: everything goes to the medium, and the log begins again. The notes that it answers go for good before the answer does.</summary>
+    /// <summary>The log has become long: everything goes to the medium, and the log begins again. The notes that it answers go for good before the answer does. What a file must still be told that
+    /// cannot be reached goes to a log of its own beside this one, which nobody adds to: the file, or the directory it is in, may be gone for good.</summary>
     internal void BeginAnew()
     {
-        if (Log.IsOwedByAnother || !Checkpoint()) return;
+        if (Log.IsOwedByAnother || (!Checkpoint() && !KeepsTheAnswers())) return;
         if (Log.HasHadCreations) TransactionNote.RemoveTheAnswered(_medium, _hostPath, Log.HasDecided);
         Log.Empty();
+    }
+
+    private bool KeepsTheAnswers()
+    {
+        CommitParticipant[] unsettled = [.. Log.Sections.Others];
+        using var kept = Log.CreateForAnswers(_locks);
+        try
+        {
+            using var none = new ChangeBuffer(_medium, _hostPath);
+            kept.Begin(identity: null, durable: 0);
+            foreach (var id in Log.DecidedForOthers) kept.AppendSection(id, _medium.BootId, none.Changes, (0, []), space: null, first: null, unsettled);
+            kept.Append(TransactionLogFormat.Unit.Applied);
+            kept.Sync();
+            kept.SyncNames();
+            return true;
+        }
+        catch (IOException)
+        {
+            kept.Remove();   // the long log goes on
+            return false;
+        }
     }
 
     /// <summary>Nobody has the file open for its next COMMIT: bring everything to the medium and remove the log.</summary>

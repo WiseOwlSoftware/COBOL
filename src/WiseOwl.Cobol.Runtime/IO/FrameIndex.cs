@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// the walk resumes where it stopped, so a target that reaches them finds them. One index per OPEN; the connector drops
 /// it at the next.</para>
 /// </summary>
-internal sealed class FrameIndex(int stride = FrameIndex.DefaultStride)
+internal sealed class FrameIndex(int stride = FrameIndex.DefaultStride, Sharing.RecordForm form = default)
 {
     /// <summary>The stride of the shipped index: one checkpoint per 4096 frames, a window of at most 4096 starts (32 kb).</summary>
     public const int DefaultStride = 4096;
@@ -54,6 +54,9 @@ internal sealed class FrameIndex(int stride = FrameIndex.DefaultStride)
     /// <summary>The frames walked so far.</summary>
     public long Frames => _frames;
 
+    /// <summary>The end of the last frame walked.</summary>
+    public long End => _walkedTo;
+
     /// <summary>The checkpoints held: ⌈<see cref="Frames"/> / <see cref="Stride"/>⌉.</summary>
     public int Checkpoints => _checkpoints.Count;
 
@@ -76,7 +79,7 @@ internal sealed class FrameIndex(int stride = FrameIndex.DefaultStride)
     {
         if (_frames >= until) return _frames;
         fs.Seek(_walkedTo, SeekOrigin.Begin);
-        var medium = new RecordFraming.StreamMedium(fs);
+        var medium = new RecordFraming.StreamMedium(fs, form);
         while (_frames < until && RecordFraming.ReadStreamFrame(ref medium, out _))
             Record(_walkedTo, fs.Position);
         return _frames;
@@ -116,7 +119,7 @@ internal sealed class FrameIndex(int stride = FrameIndex.DefaultStride)
         _windowCount = 0;
         int want = (int)Math.Min(Stride, _frames - span * Stride);
         fs.Seek(_checkpoints[(int)span], SeekOrigin.Begin);
-        var medium = new RecordFraming.StreamMedium(fs);
+        var medium = new RecordFraming.StreamMedium(fs, form);
         int held = 0;
         for (long at = fs.Position; held < want && RecordFraming.ReadStreamFrame(ref medium, out _); at = fs.Position)
             _window[held++] = at;

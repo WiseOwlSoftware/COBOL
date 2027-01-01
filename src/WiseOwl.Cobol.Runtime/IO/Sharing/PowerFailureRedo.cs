@@ -104,6 +104,12 @@ internal sealed class PowerFailureRedo
     private ApplyResult Run()
     {
         using var end = _file.HoldTheEnd();
+        try
+        {
+            // A part of a record at the end is another program's, or one of ours, which is in the log whole. Left there it would be taken for a beginning of ours.
+            if (_places.Count > 0) _file.CutTheUnfinishedRecord(_places[0].At, _form, _log);
+        }
+        catch (TornRecordException) { }   // a space of ours that is not complete: the end behind it is looked at when it is
         long length = _file.Length;
         var isChanged = new bool[_places.Count];
         int moved = FindTheFirstToMove(length, isChanged);
@@ -309,6 +315,7 @@ internal sealed class PowerFailureRedo
     /// <summary>The records from place <paramref name="first"/> on go behind the last one of the file, in a section that says so before it is done.</summary>
     private void Move(int first)
     {
+        _file.CutTheUnfinishedRecord(_places[first].At, _form, _log);
         _file.Sync(_log);
         if (_places[first].IsLead) first++;   // it ended a record that is not before it any more
         using var buffer = new ChangeBuffer(_medium, _hostPath);

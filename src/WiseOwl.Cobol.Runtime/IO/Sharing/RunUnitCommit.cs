@@ -111,7 +111,12 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     internal void TakeTheEnd()
     {
         var (keeper, log) = (_keeper!, _keeper!.Log);
-        if (IsPlain) _end = keeper.File.HoldTheEnd();
+        if (IsPlain)
+        {
+            _end = keeper.File.HoldTheEnd();
+            try { keeper.File.CutTheUnfinishedRecord(log.HasBegun ? keeper.KnownEnd() : 0, Changes.Form!.Value, log); }
+            catch (TornRecordException) when (Changes.AppendedCount == 0 || Changes.Replaced is { Length: > 0 }) { }   // no record goes behind the damage
+        }
         changes.DropTheRewritesOfReplacedContent();
         if (!log.HasBegun)
         {

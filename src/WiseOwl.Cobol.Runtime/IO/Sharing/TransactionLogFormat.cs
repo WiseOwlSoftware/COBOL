@@ -18,6 +18,9 @@ internal static class TransactionLogFormat
     /// <summary>What every name of a log begins with; the identity of the physical file follows.</summary>
     internal const string LogPrefix = "log-";
 
+    /// <summary>What the name of a log begins with that only keeps answers (<see cref="LogKeeper.BeginAnew"/>).</summary>
+    internal const string AnswersPrefix = LogPrefix + "answers-";
+
     /// <summary>The note of a transaction that created F, or gives it new content: held while the transaction is open (<see cref="TransactionNote"/>).</summary>
     internal const string NotePrefix = "made-";
 

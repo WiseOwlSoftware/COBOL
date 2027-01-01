@@ -18,9 +18,12 @@ internal enum RecordFormKind : byte
 /// <summary>How the records of a plain file lie in it, which tells where one ends: whoever repairs the file after a power failure cuts nothing off in the middle of a record of another program, and
 /// locks a record by its number.</summary>
 /// <param name="Kind">The form.</param>
-/// <param name="Length">The length of a <see cref="RecordFormKind.Fixed"/> record; 0 for the others.</param>
+/// <param name="Length">The length of a <see cref="RecordFormKind.Fixed"/> record, and of the largest <see cref="RecordFormKind.Framed"/> one that the connector describes; 0 for lines.</param>
 internal readonly record struct RecordForm(RecordFormKind Kind, int Length)
 {
+    /// <summary>The length of the smallest <see cref="RecordFormKind.Framed"/> record that the connector describes.</summary>
+    internal int Smallest { get; init; }
+
     /// <summary>Fills the span from an offset on, and says how many bytes there were.</summary>
     internal delegate int ReadAt(long offset, Span<byte> into);
 

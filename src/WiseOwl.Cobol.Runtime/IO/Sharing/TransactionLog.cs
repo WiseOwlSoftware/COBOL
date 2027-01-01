@@ -54,9 +54,15 @@ internal sealed class TransactionLog : TransactionLogView
     }
 
     /// <summary>Make the log of the file with <paramref name="identity"/> in <paramref name="directory"/>, whose lock is among <paramref name="locks"/>. It has no unit yet.</summary>
-    internal static TransactionLog Create(IHostMedium medium, string directory, PhysicalFileIdentity? identity, LogLocks locks)
+    internal static TransactionLog Create(IHostMedium medium, string directory, PhysicalFileIdentity? identity, LogLocks locks) =>
+        Create(medium, System.IO.Path.Combine(directory, TransactionLogFormat.LogName(identity)), locks);
+
+    /// <summary>Make a log beside this one that only keeps answers.</summary>
+    internal TransactionLog CreateForAnswers(LogLocks locks) =>
+        Create(Medium, System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, TransactionLogFormat.AnswersPrefix + Guid.NewGuid().ToString("N")), locks);
+
+    private static TransactionLog Create(IHostMedium medium, string path, LogLocks locks)
     {
-        string path = System.IO.Path.Combine(directory, TransactionLogFormat.LogName(identity));
         var file = medium.OpenTransient(path, FileMode.CreateNew, FileAccess.ReadWrite);
         if (!OperatingSystem.IsWindows()) HostFile.GiveTheDirectorysMode(file.SafeFileHandle, path);
         return Read(file, f => new TransactionLog(medium, path, f, locks));

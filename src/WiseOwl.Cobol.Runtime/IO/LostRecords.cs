@@ -50,9 +50,9 @@ internal static class LostRecords
         RunUnitReport.Write($"Wise Owl COBOL: the implicit CLOSE of file {fileName} ('{hostPath}') failed with I-O status "
             + $"{status}: records the program wrote may be missing from the file ({RunUnit.Current.Exceptions.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})");
 
-    /// <summary>The implicit commit was refused with <paramref name="status"/> and the changes were rolled back.</summary>
-    public static void ReportCommit(string status) =>
-        RunUnitReport.Write($"Wise Owl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status {status}: the changes since the last "
+    /// <summary>The implicit commit was refused for the file <paramref name="fileName"/> with <paramref name="status"/>, and the changes were rolled back.</summary>
+    public static void ReportCommit(string fileName, string status) =>
+        RunUnitReport.Write($"Wise Owl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status {status} on file {fileName}: the changes since the last "
             + "COMMIT to the files of the APPLY COMMIT clauses are rolled back (ISO §2023:9.1.18.5)");
 
     /// <summary>The process is ending without a CLOSE and the host refused the records that waited for the file at <paramref name="hostPath"/>.</summary>
@@ -95,4 +95,15 @@ internal static class LostRecords
     /// <summary>The COMMIT of this run unit was decided, but another program had changed the file at <paramref name="hostPath"/> meanwhile, so that the changes could not be brought in.</summary>
     public static void ReportLeftAlone(string hostPath) =>
         RunUnitReport.Write($"Wise Owl COBOL: another program replaced the content of the file '{hostPath}' during a transaction on it: the changes of the COMMIT are not in the file");
+
+    /// <summary>The file at <paramref name="hostPath"/> ended in <paramref name="bytes"/> bytes of a record that its writer did not finish. Told once for each file.</summary>
+    public static void ReportUnfinishedRecord(string hostPath, long bytes)
+    {
+        lock (Unfinished)
+            if (!Unfinished.Add(Path.GetFullPath(hostPath))) return;
+        RunUnitReport.Write($"Wise Owl COBOL: the file '{hostPath}' ended in {bytes} bytes of a record whose writing was interrupted: the program that wrote it was ended in the middle. They are no "
+            + "record: a READ finds the end of the file there, and the next record that is added takes their place");
+    }
+
+    private static readonly HashSet<string> Unfinished = [];
 }

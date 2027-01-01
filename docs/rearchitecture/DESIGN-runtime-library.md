@@ -288,12 +288,37 @@ and a RECEIVE that waits. A process that ends without unwinding (SIGINT, SIGTERM
 exception no one handles) sends them through `RecordWriter.ReleaseAll`, from the signal's thread; what a kill or a crash of the
 process takes is the records still in the areas (docs/conformance/7/DOC-A.1-164.md). **The other end of the rule is OPEN
 EXTEND** (§2023:14.9.51.4 GR18, the first record written is the successor of the last): a fixed-length file that is no whole
-number of records is refused with '39' and a RECORD VARYING file that ends inside a frame with '30', before the writer exists
-(`SequentialConnector.EndsInsideARecord`), and a line sequential file whose last line has no delimiter gets it from the first
-WRITE (`EndTheLineTheFileEndsIn`). **A torn frame is no end of file**: `RecordFraming.ReadStreamFrame` answers a record, the end
-of the data at a frame boundary, or `TornRecordException`, which every reader's medium-boundary catch makes '30'
-(§2023:9.1.13.4 GR1 keeps '10' for "no next or prior logical record exists"); beside a writer of another run unit the reader
-first reads it again for about a second, because that writer's append may be partly visible. `OpenConnectorStore(path, mode, access, share)` is a
+number of records is refused with '39', because a wrong record description looks the same; a line sequential file whose last line
+has no delimiter gets it from the first WRITE; and a RECORD VARYING file that ends in an unfinished record loses that
+(`SequentialConnector.BehindTheLastRecord`).
+
+**An unfinished record** is what a writer leaves that ends in the middle of its write: the beginning of a frame at the end of a
+RECORD VARYING file. Its WRITE was never answered, so it is a record of nobody. `RecordFraming.EndOfTheRecords` is the one place
+that tells it from damage. Both must hold:
+- its head, as far as it is there, names a size that the file description allows (a size is a fixed file attribute,
+  §2023:9.1.6), and the file ends before that size is reached;
+- from no place behind the head does a whole frame end exactly at the end of the file. So a length word that is damaged in the
+  middle of the file is never taken for the end: whole records stand behind it.
+
+Everything else is damage, a `TornRecordException`, which every reader's medium-boundary catch makes '30'. Nothing is cut there,
+and no record is added. A READ, a START, the record count and the REVERSED count find the end of the data at an unfinished
+record: "no next or prior logical record exists" (§2023:9.1.13.4 GR1), and one report for the file tells how many bytes are left out
+(`LostRecords.ReportUnfinishedRecord`). Beside a writer of another run unit they first read it again for about a second, because
+that writer's append may be partly visible. Who adds records cuts it off:
+- A writer that shares the end holds the append byte (2.2.2.10). Every writer holds it until its last byte, so a part of a record
+  that is found under it has a dead writer. It is cut, the file is synced, and then the record is written: without the sync a
+  power failure could bring the old bytes back behind a shorter new record. A COMMIT that may have left the part is finished
+  first (2.2.2.6).
+- Where the host has no such lock, or the process is ending and cannot wait for it, nothing proves the writer dead. The WRITE
+  waits about a second for the end to become whole, and then it is '30'.
+- OPEN EXTEND cuts at once, under the append byte or with the file to itself. Under commit control the COMMIT does it.
+- OPEN I-O cuts nothing: no statement of that open mode adds a record to a sequential file, and the READ ends there without it.
+
+Limits: a part whose own bytes look as if a whole record ended with them is '30' (binary data only). A damaged length of the
+very last record cannot be told from an unfinished one. Neither can a damaged record whose whole successors are followed by an
+unfinished one within the largest record's length of it; the cut then begins at the damaged record. A record of more than 16 MB
+is not recognized when it is unfinished ('30'). `UnfinishedRecordTests` cuts each form of record at each byte, before each kind
+of writer and reader. `OpenConnectorStore(path, mode, access, share)` is a
 RELATIVE or INDEXED connector's long-lived store handle (below), UNBUFFERED: the store is read and
 written positionally, one 4,096-byte page per call, and every page passes through the run unit's
 page cache for the physical file, whose capacity the OPEN that attaches the connector raises to at least the
@@ -540,7 +565,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   meantime is retried, not `Unavailable`) and RENAMES it to its final name, so the testers, which read only final
   names, never see a half-published holder; a file they can open freely belongs to a dead run unit and is deleted. The
   CLOSE takes the file's name BEFORE closing the descriptor (a `fork` for `CALL "SYSTEM"` holds a copy of the description
-  until its `exec`; a name nobody can see cannot refuse a successor) and the directory with its last file. ⛔ NO NAME A PROBER READS IS DELETED IN PLACE (`SidecarLockFiles.Retire`): where share modes are mandatory a file deleted while another handle has it open stays listed, delete-pending, and every open of it is "access denied", the unobservable holder's answer, which no bound on asking again tells apart; so a lock file there is renamed to `gone-<guid>` (a wire value no tester probes) before it is deleted, and "access denied" is always an answer. ⛔ THE SAME HOLDS OF THE LOCK DIRECTORY (`SidecarLockFiles.RetireDirectory`): the last holder's CLOSE removes the empty directory, and where share modes are mandatory the directory passes through delete-pending under its own name for as long as any other handle on it is open, so a publisher's `CreateNew` inside it and a tester's listing of it are "access denied" — read as a directory this user may not write, so that a waiting region hold would answer `Unavailable` and the store mutex go untaken (measured: 11 of 3,000 two-endpoint rounds under CPU load). So there the empty directory is renamed to `.wolk-gone-<guid>` first and only that name is deleted; a directory with any entry, or one the host will not move while a holder's file is open, stays standing, and a publisher that resolved the old name finds it gone and publishes again (the residue of a kill between the rename and the delete is one empty `.wolk-gone-` directory). Where an `rmdir` is atomic the same race meets a publisher one step earlier: its `mkdir` answers `EEXIST` because a sibling had just made the directory, the sibling's CLOSE removes it before .NET's own existence check, and .NET throws the `EEXIST` — so `HostFile.CreateLockDirectory` reads `EEXIST` with no FILE at the name as that race and returns (`HostFile.IsClosingSiblingRace`), as .NET on Windows does: with nothing left at the name the publication into the missing directory publishes again, and with a directory there again (a sibling's next publication made it after the CLOSE) the directory is another holder's (14 of 24,000 waiting two-endpoint rounds under CPU load on Linux answered `Unavailable` before it; the directory-again arm covers the closing sibling's race). ⛔ A DIRECTORY IN THE MIDDLE OF ITS `rmdir` IS NOT YET GONE: the kernel marks the inode dead and the name stays resolvable until the remover finishes unlinking it, so for as long as a preempted remover is off the CPU (measured up to 17 ms, 240 consecutive refusals, 8 processes beside 24 CPU burners) the directory answers `stat` and an empty listing while every creation inside it answers `ENOENT`; eight immediate tries in `SidecarLockFiles.Publish` all fell inside that window (1 waiting hold in about 500,000 answered `Unavailable`), so a lost race that repeats is paced by TIME instead — the first retry is immediate, every later one sleeps a jittered span up to twice the longest before it, to 128 ms (`SidecarLockFiles.RetryPauseCeiling`, 12 attempts, about 0.6 s at the ceiling), spent only when the race does not end. A directory
+  until its `exec`; a name nobody can see cannot refuse a successor) and the directory with its last file. ⛔ NO NAME A PROBER READS IS DELETED IN PLACE (`SidecarLockFiles.Retire`): where share modes are mandatory a file deleted while another handle has it open stays listed, delete-pending, and every open of it is "access denied", the unobservable holder's answer, which no bound on asking again tells apart; so a lock file there is renamed to `gone-<guid>` (a wire value no tester probes) before it is deleted, and "access denied" is always an answer. ⛔ THE SAME HOLDS OF THE LOCK DIRECTORY (`SidecarLockFiles.RetireDirectory`): the last holder's CLOSE removes the empty directory, and where share modes are mandatory the directory passes through delete-pending under its own name for as long as any other handle on it is open, so a publisher's `CreateNew` inside it and a tester's listing of it are "access denied" — read as a directory this user may not write, so that a waiting region hold would answer `Unavailable` and the store mutex go untaken (measured: 11 of 3,000 two-endpoint rounds under CPU load). So there the empty directory is renamed to `.wolk-gone-0` first (the next number up to 7 when another handle still has that one) and only that name is deleted; a directory with any entry, or one the host will not move while a holder's file is open, stays standing, and a publisher that resolved the old name finds it gone and publishes again (a kill between the rename and the delete leaves an empty `.wolk-gone-` directory; the names are few, so the next lock directory that is removed beside it takes it along, with no listing of the folder). Where an `rmdir` is atomic the same race meets a publisher one step earlier: its `mkdir` answers `EEXIST` because a sibling had just made the directory, the sibling's CLOSE removes it before .NET's own existence check, and .NET throws the `EEXIST` — so `HostFile.CreateLockDirectory` reads `EEXIST` with no FILE at the name as that race and returns (`HostFile.IsClosingSiblingRace`), as .NET on Windows does: with nothing left at the name the publication into the missing directory publishes again, and with a directory there again (a sibling's next publication made it after the CLOSE) the directory is another holder's (14 of 24,000 waiting two-endpoint rounds under CPU load on Linux answered `Unavailable` before it; the directory-again arm covers the closing sibling's race). ⛔ A DIRECTORY IN THE MIDDLE OF ITS `rmdir` IS NOT YET GONE: the kernel marks the inode dead and the name stays resolvable until the remover finishes unlinking it, so for as long as a preempted remover is off the CPU (measured up to 17 ms, 240 consecutive refusals, 8 processes beside 24 CPU burners) the directory answers `stat` and an empty listing while every creation inside it answers `ENOENT`; eight immediate tries in `SidecarLockFiles.Publish` all fell inside that window (1 waiting hold in about 500,000 answered `Unavailable`), so a lost race that repeats is paced by TIME instead — the first retry is immediate, every later one sleeps a jittered span up to twice the longest before it, to 128 ms (`SidecarLockFiles.RetryPauseCeiling`, 12 attempts, about 0.6 s at the ceiling), spent only when the race does not end. A directory
   the process may not write is `Unavailable`, never an exception — except that a user who may not WRITE the lock
   directory still LOOKS: a live or unobservable conflicting holder refuses it. A user who may enter the lock directory but not LIST it cannot look: every holder is unobservable to it, so a request row that refuses any column is refused (the other user of a `0711` parent, whose mode the lock directory copies). ⛔ THE CROSS-USER MODEL: the lock
   directory is created with the permissions of the physical file's directory (`HostFile.CreateLockDirectory`) and a
@@ -1444,6 +1469,12 @@ the run unit writes them again before its next sync, and `?` tells the others to
 and after a COMMIT that created, replaced or removed the file. On a volume of another machine, and on a host that gives no boot
 id, it is made at every COMMIT, because nobody here would notice that machine's restart.
 
+*A log of more than 16 MiB begins anew* (`LogKeeper.BeginAnew`). The answers that files of a COMMIT over several may still ask for
+have to outlast it. When such a file cannot be told now, because its directory is gone or not mounted, the ids of the decided
+COMMITs go to a log of their own in the same directory, `log-answers-<guid>`, which is synced first and to which nobody adds.
+So no answer is given up, and the log that grows keeps its limit. Who asks reads every log of the directory; an OPEN that reaches
+the file again tells it and removes that log.
+
 *New content (OPEN OUTPUT).* The records that others added since the OPEN join the transaction's. A random mark goes behind the
 old content and is synced, then `m`. The file is cut to 0 and synced, then filled as above. The mark tells a later run unit
 whether the cut was made. *DELETE FILE* removes the file at the COMMIT, when the one at the path still has the log's identity.
@@ -1467,7 +1498,10 @@ than one minute ('61'); or `CannotBeFinished` ('30', and the message names the f
 program that may not write to the file reads it as long as nothing has to be finished.
 
 A WRITE in extend mode outside a transaction does the same when it finds the last record incomplete (`LastRecord`): it finishes a
-dead run unit's COMMIT first, and then ends the record with a line end or with zeros.
+dead run unit's COMMIT first. Then it ends the record with a line end or with zeros, or cuts off what is left of a record with a
+length word (`EndOfTheRecords`). Whoever gives the records of a COMMIT their place cuts it too: the COMMIT itself, the one who
+finds no space of a dead COMMIT and measures a new one, the redo after a power failure, and the checkpoint. So a section and the
+log's base always begin where a record does.
 
 **2.2.2.7 After a power failure** (`PowerFailureRedo`). The section's boot id is not this one's, so any write since the last
 checkpoint may be missing. The log knows the place of each record since then. In pieces of 512 bytes, the unit that a medium
@@ -1557,7 +1591,15 @@ of the file. A COMMIT in which two parts have one identity would wait for itself
 waits a tenth of a second, and the question stays open until the next time (`LogLockTimeoutException`). Whoever takes `turn`
 looks whether the name still leads to the file that he has (`HostFile.LeadsTo`), because its last user removes it. Record locks and the use of a whole file are
 asked for with a bounded wait, so they are in no circle. None of the two is held while the program does something else: a run unit
-waits for one COMMIT of another, never for its transaction. 
+waits for one COMMIT of another, never for its transaction.
+
+One case keeps the log locks beyond the COMMIT: the medium refused the sync of the decision, and then the sync that takes it back
+(`CommitProgress.Unknown`). After a power failure the decision could be there or not. With the lock free, a second file of that
+COMMIT would be told "not committed", and the first could come back with it. So nobody else may act on it. The COMMIT is '30',
+every later statement of the program on one of the files and every ROLLBACK asks the medium again, and the locks go when it
+answers or when the program ends. Until then a COMMIT or an OPEN of the same files in another program waits its minute and is '30'
+or '61'.
+
 The log lock is given in turns. Who cannot have it at once stands in a line of 16 bytes of `turn` (`LogLineByte`, +0x111 to
 +0x120): it takes the last place, and gives a place back when it has the next one, until it has the lock. It can have a place only
 after the one behind it, so nobody in the line is overtaken. With N programs, up to 17, at most N - 1 COMMITs on the file go ahead
@@ -1578,7 +1620,7 @@ A record lock is asked for only for a record that is there. A READ at the end na
 lock on it would refuse that WRITE. So the READ first looks whether the file has data there (`ReadHoldingsGate`).
 
 **2.2.2.11 Every framing.** Nothing above depends on the organization but the form of a record (`RecordForm`): its length, its
-length word or its line end, and what completes a torn one. The record number of a line sequential file is its line number. A
+length word or its line end, and what completes a torn one or, with a length word, cuts it off. The record number of a line sequential file is its line number. A
 print file's line ends, form feeds and LINAGE margins are added bytes.
 
 **2.2.2.12 CLOSE, a new OPEN, and a file that changes under the path.** One rule for every organization.
@@ -1617,12 +1659,14 @@ the same name.
 |---|---|---|
 | a kill between the creation in an OPEN and its note | an empty file stays | a program that creates a file |
 | a kill in the microseconds of a COMMIT, and a program by another name | its records stand before those of the COMMIT, which the next one by the first name puts there; one empty line too many; a record that it rewrote to exactly the old value gets the transaction's value; zero or tag bytes as a record, when the one write that makes the space was cut at a block's border | hard links |
-| a refused write or a full disk, and another fault | a record twice, after a tool cut the file in that moment; an added record behind a torn length word that cannot be found | a tool, hard links |
-| a power failure, and a program by another name before the first OPEN | its record is taken for ours when it is equal or differs in zeros only; a half line stays as a line of its own; a record behind a torn length word cannot be found | hard links |
+| a refused write or a full disk, and another fault | a record twice, after a tool cut the file in that moment | a tool |
+| a power failure, and a program by another name before the first OPEN | its record is taken for ours when it is equal or differs in zeros only; a half line stays as a line of its own | hard links |
 | a refusal, a kill and a power failure, one after the other | a record in the space that was being given back is missing or damaged | any program |
 | a power failure | a record that was rewritten outside a transaction since the last checkpoint stands beside the committed one; rewritten back to an older value, it has the last committed value | programs that rewrite a file both in and out of transactions |
 | no fault | a program that has a file open by another name while an OPEN OUTPUT replaces it reads on at the same byte | hard links |
 | a kill, and a program by another name | the log directory of the first name stays until the next OPEN by that name | hard links |
+| two refused syncs in one COMMIT, and a program that then does nothing with the files | other programs wait a minute for each COMMIT and OPEN of these files, which is then '30' or '61', until that program executes a statement on them or ends (2.2.2.10) | programs that share files with one whose disk refuses syncs |
+| a directory of a COMMIT over several files that never comes back | `log-answers-<guid>` stays beside the other file, a few hundred bytes for each COMMIT that the lost file could still ask for | COMMITs over several files |
 | a refused sync of the first file's log that only the asker met, his end, and a power failure | the host does not tell another program of the refusal (Linux), so the answer that he rests on is not on the medium | COMMITs over several files |
 | a power failure | bytes that a tool wrote INTO the file since the last checkpoint are taken for a record of the log | editors and scripts beside running programs |
 
