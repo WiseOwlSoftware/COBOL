@@ -476,7 +476,7 @@ internal closed class KeyedStore
     };
 
     /// <summary>The most a statement that gives holdings back puts into one record of the log.</summary>
-    private const int LargestSettlement = 1 << 20;
+    private readonly int _largestSettlement = PageMediumObserver.LargestSettlement ?? 1 << 20;
 
     /// <summary>Roll transaction <paramref name="id"/> back (§2023:14.9.36.4 GR3): every before-image written back through the organization's
     /// <paramref name="restoring"/>, every holding given up, and the transaction's entry removed. Without <paramref name="restoring"/> it is ended as it stands, committed. A long one takes more than one
@@ -512,7 +512,7 @@ internal closed class KeyedStore
                 all = begun.Kind.Conflicts(file.Current.Kind);
             }
             status = file.Tree(TreeId.Undo).Seek(owner, SeekRelation.GreaterOrEqual, out var cursor);
-            while (!all && status == StoreStatus.Ok && edits.Payload.Length < LargestSettlement)
+            while (!all && status == StoreStatus.Ok && (edits.Count == 0 || edits.Payload.Length < _largestSettlement))
             {
                 all = !cursor.HasCurrent || TransactionKeys.TransactionOf(cursor.Key) != id;
                 if (all) break;
@@ -736,6 +736,16 @@ internal sealed class RelativeStore : KeyedStore
     {
         var status = Records(covered).Holds(rrn, out taken);
         return status == StoreStatus.Ok && !taken && Beside(covered) is { } beside ? new RelativeRecords(beside).Holds(rrn, out taken) : status;
+    }
+
+    /// <summary>The highest number that is taken for a WRITE (<see cref="IsTaken"/>), the <i>"highest relative record number existing in the physical file"</i> of §2023:14.9.51.4 GR29a; null when none is.</summary>
+    public StoreStatus Highest(bool covered, out long? rrn)
+    {
+        var status = Records(covered).Edge(last: true, out rrn);
+        if (status != StoreStatus.Ok || Beside(covered) is not { } beside) return status;
+        status = new RelativeRecords(beside).Edge(last: true, out var other);
+        if (other > (rrn ?? 0)) rrn = other;
+        return status;
     }
 
     // ── Changes: one statement each ─────────────────────────────────────────────────────────────────────────────

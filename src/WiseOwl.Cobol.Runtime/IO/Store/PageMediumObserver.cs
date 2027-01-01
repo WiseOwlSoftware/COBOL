@@ -29,6 +29,15 @@ internal static class PageMediumObserver
         set => FewerPages.Value = value;
     }
 
+    private static readonly AsyncLocal<int?> SettlementBytes = new();
+
+    /// <summary>The bytes one record of the log has for the end of a transaction, where a test asks for fewer than <see cref="KeyedStore"/> gives it, so that a short transaction takes several.</summary>
+    public static int? LargestSettlement
+    {
+        get => SettlementBytes.Value;
+        set => SettlementBytes.Value = value;
+    }
+
     private static readonly AsyncLocal<Func<string, IPageMedium?>?> Pages = new();
 
     /// <summary>Gives the pages of the file at an absolute path in the calling flow, for a client that opens a file no connector of the run unit has (<see cref="DecidedTransactions"/>); null, as the

@@ -99,8 +99,8 @@ internal sealed record MetaPage(
     IReadOnlyList<PagePointer> AlternateRoots,
     SlotState? Slots = null,
     PagePointer LongFrames = default,
-    uint Content = 1,
-    uint ContentMint = 2,
+    uint Content = StoreContent.First,
+    uint ContentMint = StoreContent.First + 1,
     PagePointer NewContent = default,
     PagePointer Dropped = default)
 {

@@ -54,4 +54,4 @@ On Linux the file has to be on a file system of Linux, not on a mounted Windows 
 
 - Another statement interface: `EngineSide.cs` alone.
 - Another page medium: the wrappers `UnsyncedMedium`, `ProofMedium` and `CountingMedium`.
-- A runtime that answers one of the five left-out statements by the rule: take its line out of `ReferenceSide.Judges`; `strict` shows whether it does.
+- A runtime that answers the left-out statement by the rule: take it out of `ReferenceSide.Judges`; `strict` shows whether it does.

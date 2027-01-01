@@ -84,12 +84,15 @@ internal sealed class OfdColumnLockHost : ColumnLockProtocol
 
     /// <summary>The published column: disposing it unlocks every protocol byte, then closes the description (<see cref="Give"/>).
     /// Idempotent.</summary>
-    private sealed class Held(SafeFileHandle region, ExistingSharingColumn own) : IDisposable
+    private sealed class Held(SafeFileHandle region, ExistingSharingColumn own) : IHoldOnTheFile
     {
         private SafeFileHandle? _region = region;
 
         /// <summary>The description, or null once given back.</summary>
         internal SafeFileHandle? Region => _region;
+
+        /// <inheritdoc/>
+        public SafeFileHandle? File => _region;
 
         /// <summary>The column published on it now; a superseding request moves it.</summary>
         internal ExistingSharingColumn Own { get; set; } = own;

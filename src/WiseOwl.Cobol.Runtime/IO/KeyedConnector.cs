@@ -275,9 +275,9 @@ internal abstract partial class KeyedConnector : FileConnector
                     // No file lock: §2023:9.1.15 establishes one on a physical file, and there is none here. What a CLOSE under commit
                     // control kept belonged to a file that is not there any more (removed or renamed away outside the run unit): the
                     // OPEN handed it to the registry before this body (RetireWhatWasKeptOfAnotherFile), so nothing of its store
-                    // describes this one and this OPEN attaches to none of it.
-                    AttachStore(create: false);          // no file, no records
-                    _attached = true;
+                    // describes this one and this OPEN attaches to none of it. Nor to the run unit's store at the path: the connector has no
+                    // file (§2023:14.9.27.4 GR4), so what another connector of the run unit makes there later is not its own.
+                    ForgetStore();                       // no file, no records
                     status = FileStatusCode.OptionalFileNotFound;
                     break;
                 }
@@ -402,7 +402,10 @@ internal abstract partial class KeyedConnector : FileConnector
         // refused by the share mode, with its column held, and made again with FileLockPosture.WhenOwedWritesAreAdmitted
         // (FileConnector.Open), which the connector's column says by owing writes (FileConnector.OwesWrites).
         var access = HandleAccess(Modes.Mode);
-        try { TakeFileLock(taking, access); }
+        try
+        {
+            TakeFileLock(taking, access);
+        }
         catch (IOException refusal) when (HostFaultClassifier.IsSharingRefusal(refusal) && _kept is { Handle: { } kept, Adopted: false })
         {
             // The handle this connector kept at its CLOSE under commit control may refuse the new one's share mode (§2023:9.1.15
@@ -419,6 +422,7 @@ internal abstract partial class KeyedConnector : FileConnector
             GiveBack(kept);
             TakeFileLock(taking, access);
         }
+        if (taking is FileTaking.Replacing && FileLock is { } own) RequireOneFile(own);   // before the store in it is replaced
         return null;
     }
 

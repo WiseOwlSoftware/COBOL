@@ -26,6 +26,9 @@ internal enum PendingCommit
 /// </summary>
 internal static class PendingCommits
 {
+    /// <summary>What a statement is refused with that needs the whole content of the file at <paramref name="hostPath"/> while a COMMIT of it cannot be finished.</summary>
+    internal static IOException Unfinished(string hostPath) => new($"a COMMIT of '{hostPath}' is unfinished (§2023:9.1.18.3)");
+
     /// <summary>End what dead run units left of their transactions on the physical file at <paramref name="hostPath"/>. A file that has never been in a transaction, or whose transactions are all over,
     /// costs one question.</summary>
     internal static PendingCommit Enter(IHostMedium medium, string hostPath)

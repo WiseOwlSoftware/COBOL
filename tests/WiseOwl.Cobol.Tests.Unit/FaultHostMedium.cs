@@ -20,13 +20,16 @@ namespace WiseOwl.Cobol.Tests.Unit;
 internal sealed class FaultHostMedium : IHostMedium
 {
     /// <summary>What happens at the target operation.</summary>
-    internal enum Fault { None, Refuse, Die, Power, PowerKeepingData, PowerKeepingSome, RefuseInPart }
+    internal enum Fault { None, Refuse, Die, Power, PowerKeepingData, PowerKeepingSome, RefuseInPart, DieInPart }
 
     /// <summary>The unit in which the operating system takes a write: a write that is refused in part (<see cref="Fault.RefuseInPart"/>: a full disk) has been taken up to the first border of two.</summary>
     private const int CacheBlock = 4096;
 
     /// <summary>How many of the <paramref name="count"/> bytes at <paramref name="at"/> are taken of a write that is refused.</summary>
     private int TakenOfTheRefused(long at, int count) => _fault is Fault.RefuseInPart && Fired && _operations == _target ? (int)Math.Min(count, ((at / CacheBlock + 1) * CacheBlock) - at) % count : 0;
+
+    /// <summary>The run unit dies in the next operation (<see cref="Fault.DieInPart"/>). Of a write that goes on behind the end of a block, the part before it is in the file.</summary>
+    private bool DiesInPartOfTheNext => _fault is Fault.DieInPart && !Fired && _operations + 1 == _target;
 
     /// <summary>Which of the writes that were not synced the medium has after <see cref="Fault.PowerKeepingSome"/>: each block of each by a throw of this seed's dice.</summary>
     internal int Seed { get; init; }
@@ -137,7 +140,7 @@ internal sealed class FaultHostMedium : IHostMedium
         switch (_fault)
         {
             case Fault.Refuse or Fault.RefuseInPart: throw new IOException($"the test medium refused operation {_operations} ({kind} {Path.GetFileName(path)})");
-            case Fault.Die: Kill(); throw new Death();
+            case Fault.Die or Fault.DieInPart: Kill(); throw new Death();
             case Fault.Power: Kill(); LosePower(keepData: false); throw new Death();
             case Fault.PowerKeepingData: Kill(); LosePower(keepData: true); throw new Death();
             case Fault.PowerKeepingSome: Kill(); LosePower(keepData: false, new Random(Seed)); throw new Death();
@@ -426,8 +429,20 @@ internal sealed class FaultHostMedium : IHostMedium
             if (!_inside) medium.Operation(kind, _path);
         }
 
+        /// <summary>The run unit is to die in this write, when a part of it is in the file.</summary>
+        private void TakeAPart(ReadOnlySpan<byte> buffer)
+        {
+            if (_inside || !medium.DiesInPartOfTheNext) return;
+            long toTheBlocksEnd = CacheBlock - Position % CacheBlock;
+            if (buffer.Length <= toTheBlocksEnd) return;
+            _inside = true;
+            try { base.Write(buffer[..(int)toTheBlocksEnd]); }
+            finally { _inside = false; }
+        }
+
         public override void Write(byte[] buffer, int offset, int count)
         {
+            TakeAPart(buffer.AsSpan(offset, count));
             Count("write");
             bool outer = !_inside;
             _inside = true;
@@ -439,6 +454,7 @@ internal sealed class FaultHostMedium : IHostMedium
 
         public override void Write(ReadOnlySpan<byte> buffer)
         {
+            TakeAPart(buffer);
             try { Count("write"); }
             catch (IOException) when (!_inside && medium.TakenOfTheRefused(Position, buffer.Length) is > 0 and var taken)
             {

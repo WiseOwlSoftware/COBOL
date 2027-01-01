@@ -104,6 +104,30 @@ public sealed class KeyedReplacementTests : CommitRollbackRuntimeHarness
         Assert.Equal(Records((7, "N007"), (8, "B008")), Settled(host, org));
     });
 
+    /// <summary>§2023:14.9.51.4 GR29a: a record released in the extend mode has a number above <i>"the highest relative record number existing in the physical file"</i>. Beside an uncommitted OPEN OUTPUT the file
+    /// has the records of both contents: the number is above those of either, so the WRITE is successful and the record has one number whether the transaction is committed or not.</summary>
+    [Theory]
+    [InlineData(7, true)]
+    [InlineData(7, false)]
+    [InlineData(2, true)]
+    [InlineData(2, false)]
+    public void An_extend_beside_the_new_content_takes_a_number_above_both(int written, bool commits) => On(FileOrg.Relative, seeded: true, host =>
+    {
+        var own = Replacing(host, FileOrg.Relative);
+        Assert.Equal("00", Write(own, FileOrg.Relative, written, "N007"));
+        var other = new FileRegistry();
+        other.Registration.RegisterRelative("B", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Sequential, relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
+        other.Sharing.RegisterSharing("B", FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
+        other.OpenStatic("B", FileOpenMode.Extend);
+        Assert.Equal("00", other.Status("B"));
+        int next = Math.Max(written, 5) + 1;
+        Assert.Equal("00", other.WriteShared("B", TransferRecord.Undivided(Rec(next, "B000")), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.Null(commits ? own.Transactions.Commit() : own.Transactions.Rollback());
+        other.CloseAll();
+        own.CloseAll();
+        Assert.Equal(commits ? Records((written, "N007"), (next, "B000")) : Records((1, "A001"), (2, "A002"), (3, "A003"), (4, "A004"), (5, "A005"), (next, "B000")), Settled(host, FileOrg.Relative));
+    });
+
     /// <summary>An alternate key without DUPLICATES is unique in the file, and after the COMMIT the file has the records of both.</summary>
     [Fact]
     public void An_alternate_key_that_is_in_the_new_content_is_a_duplicate_for_both() => On(FileOrg.Indexed, seeded: true, host =>

@@ -533,7 +533,13 @@ internal sealed class IndexedConnector : KeyedConnector
             status = Records.Seek(_refKey, composite ? CompositeKeyOrder.Compose(_fpiKey, _readOrdinal) : _fpiKey,
                 previous ? SeekRelation.LessThan : SeekRelation.GreaterThan, prefix: false, out cursor);
         if (status != StoreStatus.Ok || cursor is null) return status;
-        if ((status = Resolve(cursor, _refKey, forward, null, out found)) != StoreStatus.Ok || found is not { } f
+        status = Resolve(cursor, _refKey, forward, null, out found);
+        // §2023:14.9.30.4 GR21e (§1985:IX.4.5.4 GR4d): a key without duplicates is compared by its value alone. The entry beyond the one the READ
+        // stood on can have the same value: another record was given it since, and it is not beyond the value the indicator holds.
+        if (_positioner == 'R' && composite && !_alts[_refKey].Dups)
+            while (status == StoreStatus.Ok && found is { } same && OrderOf(_refKey).Compare(same.KeyPart, _fpiKey) == 0)
+                if ((status = forward ? cursor.Next() : cursor.Previous()) == StoreStatus.Ok) status = Resolve(cursor, _refKey, forward, null, out found);
+        if (status != StoreStatus.Ok || found is not { } f
             || !lookAhead || !composite)
             return status;
         // §2023:14.9.30.4 GR27a: '02': the key of reference is an alternate key and the next record in the walk duplicates

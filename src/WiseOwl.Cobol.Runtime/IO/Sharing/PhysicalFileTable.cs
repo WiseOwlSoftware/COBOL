@@ -33,9 +33,19 @@ internal sealed class PhysicalFileTable
         /// conflict inputs. Every successful OPEN is here, not only the connectors that wrote a SHARING or LOCK
         /// MODE clause (§2023:9.1.15's gate is written over the physical file); a connector with
         /// neither clause nor phrase is recorded under the implementor default of its open mode
-        /// (<see cref="SharingPolicy.ImplementorDefaultSharing"/>).</summary>
-        public readonly Dictionary<string, (FileSharing Sharing, FileOpenMode Mode)> Open =
+        /// (<see cref="SharingPolicy.ImplementorDefaultSharing"/>).
+        /// <para><c>WithoutFile</c>: the OPEN found the optional file absent, so it associated the connector with no file: §2023:14.9.27.4
+        /// GR4 associates it <i>"with a file if the file is available"</i>. The entry stays as it is when another connector makes the file.</para></summary>
+        public readonly Dictionary<string, (FileSharing Sharing, FileOpenMode Mode, bool WithoutFile)> Open =
             new(CobolNames.Comparer);
+
+        /// <summary>Whether a connector other than <paramref name="name"/> has this physical file open.</summary>
+        public bool IsOpenByAnother(string name)
+        {
+            foreach (var (other, existing) in Open)
+                if (!existing.WithoutFile && !CobolNames.Same(other, name)) return true;
+            return false;
+        }
 
         /// <summary>The record locks on this physical file (§2023:9.1.16): who holds each, and what of them other run units see.</summary>
         public RecordLockTable Locks { get; } = new(table);

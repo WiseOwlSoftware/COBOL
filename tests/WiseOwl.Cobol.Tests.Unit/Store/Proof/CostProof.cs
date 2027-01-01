@@ -144,11 +144,7 @@ internal static class CostProof
             var mixed = (int[])order.Clone();
             new Random(1).Shuffle(mixed);
 
-            Phase("create", () =>
-            {
-                Do(new Step(Verb.Open, 0, FileOpenMode.Output));
-                End();   // the creation belongs to the COMMIT that makes it permanent
-            });
+            Phase("create", () => Do(new Step(Verb.Open, 0, FileOpenMode.Output)));
             Phase("write in order", () => Changes(Verb.Write, order, i => 2 * i));
             End();
             Phase("close", () => Do(new Step(Verb.Close, 0)));

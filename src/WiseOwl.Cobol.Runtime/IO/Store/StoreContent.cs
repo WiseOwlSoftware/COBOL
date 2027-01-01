@@ -20,6 +20,9 @@ internal sealed record ContentState(uint Number, StoreKind Kind, PagePointer Pri
 /// replaces it (§2023:14.9.27.4 GR18 under APPLY COMMIT) a second one (<see cref="PagedFile.New"/>), which that transaction alone sees. The trees of the transactions are the store's.</summary>
 internal sealed class StoreContent
 {
+    /// <summary>The number of the content a store is created with; those that transactions give it follow.</summary>
+    public const uint First = 1;
+
     private readonly PagedFile _file;
     private readonly StoreOrders? _orders;
     private readonly BTree? _prime, _longFrames, _since;

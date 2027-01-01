@@ -68,13 +68,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
 
     /// <summary>The retired half of the run unit's own hold on the physical file at <paramref name="host"/> (§2023:14.9.7.4 GR4; the
     /// registered half is <c>SharingPolicy.RunUnitHoldsAgainst</c>'s): whether a retired connector's kept handle still holds the file
-    /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks.</summary>
-    internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses)
+    /// and its Table 19 column (null when not known) is one <paramref name="refuses"/> picks. What a connector named <paramref name="except"/> kept is passed over.</summary>
+    internal bool RetiredHoldAgainst(string host, Func<ExistingSharingColumn?, bool> refuses, string? except = null)
     {
         foreach (var s in _retiredSequential)
-            if (s.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(s.HostPath, host) && refuses(s.KeptColumn)) return true;
-        foreach (var (_, kept) in _retired)
-            if (kept.HoldsTheFile && HostFile.PhysicalFileComparer.Equals(kept.HostPath, host) && refuses(kept.Column)) return true;
+            if (!CobolNames.Same(s.LockOwner, except) && s.KeepsTheFile && HostFile.PhysicalFileComparer.Equals(s.HostPath, host) && refuses(s.KeptColumn)) return true;
+        foreach (var (name, kept) in _retired)
+            if (!CobolNames.Same(name, except) && kept.HoldsTheFile && HostFile.PhysicalFileComparer.Equals(kept.HostPath, host) && refuses(kept.Column)) return true;
         return false;
     }
 
@@ -299,19 +299,30 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
     private List<ChangedFile> ChangedFiles()
     {
         var files = new List<ChangedFile>();
+        var holders = TransactionHolders();
+        var creations = new Dictionary<string, StoreCreation>(HostFile.PhysicalFileComparer);
         foreach (var changes in Changes.InOrder.ToArray())
         {
             if (IsUnfinished(changes.HostPath)) continue;
             string path = changes.HostPath;
+            if (changes.Changes is { Created: not null, Removed: null } && holders.Any(h => OnPhysicalFile(h.HostPath, path)))
+            {
+                creations[path] = new(Medium, changes, () =>
+                {
+                    CloseOpenedSince(path);
+                    ReleaseKeptOn(path);
+                });
+                continue;
+            }
             var part = new LoggedCommitPart(Medium, changes, () => CoveredOn(path).Select(s => s.HandleForCommit).FirstOrDefault(h => h is { CanRead: true, CanWrite: true }),
                 () => ReleaseKeptOn(path));
             files.Add(new(CoveredNameOf(path) ?? "", (changes, 0), changes, part));
         }
-        foreach (var holder in TransactionHolders())
+        foreach (var holder in holders)
         {
             string path = Path.GetFullPath(holder.HostPath);
             if (IsUnfinished(path)) continue;
-            files.Add(new(holder.Name, holder.Identity, null, new StoreCommitPart(path, holder.Commit, holder.Prepare, holder.CommitDecided, holder.Rollback)));
+            files.Add(new(holder.Name, holder.Identity, null, new StoreCommitPart(path, holder.Commit, holder.Prepare, holder.CommitDecided, holder.Rollback, creations.GetValueOrDefault(path))));
         }
         if (_rollbackOwed.Count > 0) _rollbackOwed.IntersectWith(files.Select(f => f.Identity));
         return files;
@@ -346,7 +357,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
         foreach (var part in commit.Parts)
         {
             if (!part.IsFinished) continue;
-            if (part is LoggedCommitPart && Changes.Of(part.HostPath) is { } changes)
+            if (Changes.Of(part.HostPath) is { } changes)
             {
                 foreach (var s in CoveredOn(part.HostPath)) s.AfterCommit();
                 Changes.End(changes);
@@ -478,14 +489,13 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
                 refused ??= name;
             }
         var files = ChangedFiles();
-        RunUnitCommit.RollBack([.. files.Where(f => f.Logged is null).Select(f => f.Part)]);   // through the handles on a file that is removed below when the transaction created it
         foreach (var file in files)
         {
             if (file.Logged is not { } changes) continue;
             CloseOpenedSince(changes.HostPath);   // what the CLOSE writes, a print file's last line end, goes with the changes
             if (changes.Changes.Created is not null) ReleaseKeptOn(changes.HostPath);
         }
-        RunUnitCommit.RollBack([.. files.Where(f => f.Logged is not null).Select(f => f.Part)]);
+        RunUnitCommit.RollBack([.. files.Select(f => f.Part)]);
         foreach (var file in files)
         {
             if (!file.Part.IsFinished)
@@ -497,7 +507,7 @@ internal sealed class TransactionCoordinator(FileRegistry registry)
                 continue;
             }
             _rollbackOwed.Remove(file.Identity);
-            if (file.Logged is not { } changes) continue;
+            if (Changes.Of(file.Part.HostPath) is not { } changes) continue;
             Changes.End(changes);
             foreach (var s in CoveredOn(changes.HostPath)) s.AfterRollback();
         }

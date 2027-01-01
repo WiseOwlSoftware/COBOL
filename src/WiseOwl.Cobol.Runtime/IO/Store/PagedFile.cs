@@ -185,12 +185,12 @@ internal sealed class PagedFile
         Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok
         && new[] { store!.Current, store.New }.Any(content => content is not null && !content.Kind.RequireAttributes().Conflicts(attributes, areKeysValidated));
 
-    /// <summary>Whether the store in the file behind <paramref name="medium"/> has never had a record that everybody could see: nothing was written to its content, for whoever wrote it. That is so of a file that a
-    /// transaction created and did not commit. A file with no store in it has none; one that cannot be read may have.</summary>
+    /// <summary>Whether the store in the file behind <paramref name="medium"/> has never had a record that everybody could see, and no transaction has committed a content: then only a transaction that did
+    /// not end can have created the file. A file with no store in it has none; one that cannot be read may have.</summary>
     internal static bool HasNoRecords(IPageMedium medium)
     {
         if (TryAskWhetherNeverMade(medium, out bool never) && never) return true;
-        return Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok && store!.Current.IsUntouched;
+        return Open(medium, writable: false, coherent: false, StoreOrders.Unknown, out var store) == StoreStatus.Ok && store!.Current is { Number: StoreContent.First, IsUntouched: true };
     }
 
     // ── Creation (§2023:14.9.27.4 GR18) ──────────────────────────────────────────────────────────────────────────
