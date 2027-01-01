@@ -593,7 +593,7 @@ internal abstract partial class KeyedConnector : FileConnector
         // A failed re-OPEN after a CLOSE under commit control leaves the attachment the CLOSE kept as it was (§2023:14.9.27.4
         // GR25, "the file is not affected"): it is still the kept one's, until the COMMIT or ROLLBACK.
         if (_kept is not null) return;
-        SharedStores?.Detach(HostPath, store);
+        SharedStores?.Detach(store);
         _attached = false;
         ForgetStore();
     }

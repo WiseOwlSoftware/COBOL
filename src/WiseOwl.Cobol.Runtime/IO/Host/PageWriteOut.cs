@@ -31,6 +31,9 @@ internal sealed class PageWriteOut
 
     private readonly Lock _gate = new();
 
+    /// <summary>A seam for tests: the error of the host for the n-th stretch that is written out through a view, 0 for none.</summary>
+    internal Func<int, int>? RefusalOf { get; set; }
+
     /// <summary>What was written since the last <see cref="Run"/>, and the list the run before had.</summary>
     private List<(long At, long Bytes)> _written = [], _spare = [];
 
@@ -96,7 +99,7 @@ internal sealed class PageWriteOut
     }
 
     [SupportedOSPlatform("windows")]
-    private static void ThroughView(SafeFileHandle file, List<(long At, long Bytes)> written)
+    private void ThroughView(SafeFileHandle file, List<(long At, long Bytes)> written)
     {
         long from = written.Min(static w => w.At), to = written.Max(static w => w.At + w.Bytes);
         MemoryMappedViewAccessor view;
@@ -113,9 +116,9 @@ internal sealed class PageWriteOut
             int refused = 0;
             OnThreads(written.Count, i =>
             {
-                if (Kernel32.FlushViewOfFile(start + (nint)(written[i].At - from), (nuint)written[i].Bytes)) return true;
-                int error = Marshal.GetLastPInvokeError();
-                if (error == ERROR_LOCK_VIOLATION) return true;
+                int error = RefusalOf?.Invoke(i) ?? 0;
+                if (error == 0 && !Kernel32.FlushViewOfFile(start + (nint)(written[i].At - from), (nuint)written[i].Bytes)) error = Marshal.GetLastPInvokeError();
+                if (error is 0 or ERROR_LOCK_VIOLATION) return true;
                 Interlocked.CompareExchange(ref refused, error, 0);
                 return false;
             });
