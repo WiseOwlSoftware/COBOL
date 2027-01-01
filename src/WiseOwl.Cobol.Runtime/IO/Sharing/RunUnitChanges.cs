@@ -101,7 +101,10 @@ internal sealed class RunUnitChanges(IHostMedium medium, Func<long> nextOrder)
     internal FileStream Create(string hostPath, LoggedOrganization organization, Func<FileStream> create)
     {
         bool isNew = Of(hostPath) is null;
-        var changes = Begin(hostPath, identity: null);
+        string full = Path.GetFullPath(hostPath);
+        string made = HostFile.CreatedAt(full, FileMode.CreateNew);   // through a link that leads to no file, its target: that is what a ROLLBACK removes again
+        var changes = Begin(made, identity: null);
+        if (_files.TryAdd(full, changes)) changes.Names.Add(full);
         try
         {
             var note = changes.HoldTheNote(Id);

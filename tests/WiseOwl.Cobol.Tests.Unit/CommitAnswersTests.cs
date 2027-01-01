@@ -247,10 +247,26 @@ public sealed class CommitAnswersTests
         string Read(out string record) => registry.ReadShared(Name(1), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out record);
     });
 
-    /// <summary>A tool makes two files of a transaction into one, between the WRITEs and the COMMIT. The COMMIT would wait for the end of the file that it holds itself: it is refused at once, and
-    /// neither file has anything of it.</summary>
+    /// <summary>A file created through a link that led to no file is taken back by the ROLLBACK; the link is not the transaction's and stays (§2023:14.9.36.4 GR3).</summary>
     [Fact]
-    public void A_commit_over_two_files_that_have_become_one_does_not_wait_for_itself() => InADirectory(directory =>
+    public void A_rollback_takes_back_the_file_that_a_link_led_to_and_not_the_link() => InADirectory(directory =>
+    {
+        string file = Path.Combine(directory, "f.dat"), link = Path.Combine(directory, "link.dat");
+        File.CreateSymbolicLink(link, file);
+        var registry = RunUnit([link, file]);
+        registry.OpenStatic(Name(0), FileOpenMode.Output);
+        Write(registry, 0);
+        registry.Close(Name(0));
+        registry.Transactions.Rollback();
+        registry.CloseAll();
+        Assert.Equal([link], Directory.EnumerateFileSystemEntries(directory));
+        Assert.Equal(file, new FileInfo(link).LinkTarget);
+    });
+
+    /// <summary>A tool gives one file of a transaction the name of the other, between the WRITEs and the COMMIT. Each record goes into the file that its connector has open, and the COMMIT does not
+    /// wait for an end that it holds itself.</summary>
+    [Fact]
+    public void A_commit_over_two_files_whose_names_have_become_one_does_not_wait_for_itself() => InADirectory(directory =>
     {
         string[] files = Files(directory, 2);
         var registry = RunUnit(files);
@@ -269,9 +285,9 @@ public sealed class CommitAnswersTests
         File.Move(files[1], aside);
         HardLink.Create(files[1], files[0]);
         HostRegionLocks.LongestHold.Value = TimeSpan.FromMilliseconds(500);
-        try { Assert.Equal("30", registry.Status(registry.Transactions.Commit()!)); }
+        try { Assert.Null(registry.Transactions.Commit()); }
         finally { HostRegionLocks.LongestHold.Value = null; }
         registry.CloseAll();
-        Assert.Equal(["", ""], new[] { files[0], aside }.Select(Text));
+        Assert.Equal(["ab", "ab"], new[] { files[0], aside }.Select(Text));
     });
 }

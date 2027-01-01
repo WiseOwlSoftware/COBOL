@@ -2971,7 +2971,8 @@ print file's line ends, form feeds and LINAGE margins are added bytes.
   again. An abnormal termination opens nothing. `RollbackOpenStateTests` holds it.
 - The transaction finds its changes of a file by any path that leads there (`RunUnitChanges.OfFull`): the same name in the same
   directory, whatever link or junction the path goes through, or another link to the file. So every connector of the run unit sees
-  them, also of a file that the transaction has created (`RunUnitChanges.Create`). A removal is a removal of one name: under another
+  them, also of a file that the transaction has created (`RunUnitChanges.Create`). One that is created through a link to no file is
+  noted under the link's target, so a ROLLBACK removes the file and leaves the link. A removal is a removal of one name: under another
   hard link the file is there after the COMMIT as before, and the transaction does not take it for the removed one.
 - A DELETE FILE gives both back for its attempt (`FileConnector.GiveBackForRemoval`, `KeptHandleGiveBack`) and takes them again
   unless it succeeds.
