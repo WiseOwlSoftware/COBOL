@@ -77,10 +77,10 @@ internal abstract partial class KeyedConnector : FileConnector
     /// <para>The store is asked again when it is open (<see cref="OtherAttributes"/>): a transaction may be giving the file a content with other attributes, or have given it one since the meta was
     /// written. For the same reason the meta alone refuses nobody: the statement log may say that the file has this connector's attributes now (<see cref="HasContentOf"/>).</para></remarks>
     protected override bool FixedAttributeConflict() =>
-        StoreFormatAt(HostPath, out var recorded) switch
+        StoreFormatAt(StoredAt, out var recorded) switch
         {
             StoreFormat.Empty or StoreFormat.Damaged => false,
-            StoreFormat.Described => recorded!.Conflicts(DeclaredAttributes, KeyCheck) && !HasContentOf(HostPath),
+            StoreFormat.Described => recorded!.Conflicts(DeclaredAttributes, KeyCheck) && !HasContentOf(StoredAt),
             _ => true,   // Foreign (not a store this build can interpret) or Message (no file of §2023:9.1.6's organizations)
         };
 
@@ -186,8 +186,11 @@ internal abstract partial class KeyedConnector : FileConnector
         }
         // Taken once: the store's pages are read and written positionally through it (never through the stream's buffer), and it is the handle the store mutex and this connector's record locks are held by. Its share mode says whether
         // every statement is serialized against other run units' (StoreHandle.Coherent).
-        else _storeHandle = StoreHandle.Take(HostPath, HostModeOf(taking), access, HostShare);
+        else _storeHandle = TakeHandle(HostModeOf(taking), access, HostShare);
     }
+
+    private StoreHandle TakeHandle(FileMode mode, FileAccess access, FileShare share) =>
+        StoredAt is var path && ReferenceEquals(path, HostPath) ? StoreHandle.Take(path, mode, access, share) : StoreHandle.Take(path, mode, access, share, isToMove: true);
 
     /// <summary>Give the file lock back: §2023:9.1.15, <i>"The file lock is removed by an explicit or implicit CLOSE
     /// statement executed for that file connector"</i>. Runs from <see cref="CloseCore"/>'s finally (whatever the
@@ -467,7 +470,7 @@ internal abstract partial class KeyedConnector : FileConnector
         bool retaken = false;
         try
         {
-            _storeHandle = StoreHandle.Take(gone.Path, FileMode.Open, gone.Access, gone.Share);   // the connector's until it is handed back
+            _storeHandle = TakeHandle(FileMode.Open, gone.Access, gone.Share);   // the connector's until it is handed back
             // The handle is retaken whether or not the medium lets the store be adopted again: the giving
             // back detached the store's last handle, so Attach reads its pages anew, and a medium that refuses that read
             // (§2023:9.1.13.6 GR1) fails the Attach before it carries the holdings across. What the CLOSE kept is a handle's
@@ -835,7 +838,7 @@ internal abstract partial class KeyedConnector : FileConnector
     /// (<see cref="InheritKept"/>) meets the same question here.</remarks>
     private protected sealed override void RetireWhatWasKeptOfAnotherFile(FilePresence presence)
     {
-        if (_kept is { } kept && (presence is FilePresence.Absent || !kept.IsOfTheFileAt(HostPath))) RetireKept();
+        if (_kept is { } kept && (presence is FilePresence.Absent || !kept.IsOfTheFileAt(HostPath, StoredAt))) RetireKept();
     }
 
     /// <summary>The connector's re-OPEN succeeded (<see cref="OpenCore"/>): what its CLOSE under commit control kept is this
@@ -1254,5 +1257,5 @@ internal abstract partial class KeyedConnector : FileConnector
     /// holdings order and trees (<see cref="Restoring"/>). Throws what an OPEN's host open throws, for the caller's status.</summary>
     /// <exception cref="IOException">The host refused the handle, or the medium refused a page of the settle.</exception>
     private void SettleDeadOwnersBeside() =>
-        DeadOwnerSettle.Settle(HostPath, NewStore, AreaPages, DeclaredAttributes, Orders, Restoring, Medium);
+        DeadOwnerSettle.Settle(StoredAt, NewStore, AreaPages, DeclaredAttributes, Orders, Restoring, Medium);
 }

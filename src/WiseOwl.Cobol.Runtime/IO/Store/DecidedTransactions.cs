@@ -19,16 +19,16 @@ internal static class DecidedTransactions
         StoreHandle handle;
         try { handle = StoreHandle.Take(path, FileMode.Open, FileAccess.ReadWrite, FileLockPosture.ForSettling); }
         catch (FileNotFoundException) { return true; }   // the file was removed, and its transactions with it
-        try { return HostRegionLocks.InStoreMutex(handle.Regions, () => Note(handle, isDecided)); }
+        try { return HostRegionLocks.InStoreMutex(handle.Regions, () => Note(path, handle, isDecided)); }
         finally { handle.Close(); }
     }
 
-    private static bool Note(StoreHandle handle, Predicate<TransactionId> isDecided)
+    private static bool Note(string path, StoreHandle handle, Predicate<TransactionId> isDecided)
     {
         var file = new RunUnitPageMedium();
         file.Attach(handle.Handle, writable: true);
         file.LetOthersIn();
-        var medium = PageMediumObserver.AtPath?.Invoke(handle.Path) ?? file;
+        var medium = PageMediumObserver.AtPath?.Invoke(path) ?? file;
         if (!PagedFile.TryAskWhetherNeverMade(medium, out bool never)) return false;
         if (never) return true;
         if (PagedFile.Open(medium, writable: true, coherent: true, StoreOrders.OfTransactions, out var store) != StoreStatus.Ok) return false;

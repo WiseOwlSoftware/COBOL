@@ -45,6 +45,9 @@ internal sealed class ChangeBuffer(IHostMedium medium, string hostPath) : ITrans
     /// <summary>The file is not removed after all: an OPEN of the transaction gives its store new content.</summary>
     internal void NotRemoved() => Changes.NoteNotRemoved();
 
+    /// <inheritdoc cref="LoggedChanges.NoteNewFile"/>
+    internal void NewFile(LoggedNewFile? newFile) => Changes.NoteNewFile(newFile);
+
     /// <summary>How the records of the file lie in it.</summary>
     internal void Form(RecordForm form) => Changes.NoteForm(form);
 

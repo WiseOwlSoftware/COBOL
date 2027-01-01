@@ -19,19 +19,19 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// state it governs: the endpoint is made with the handle and disposed before it, every byte it holds unlocked while the
 /// handle is still open, since a byte left to the close outlives it wherever another copy of the handle lives.</para>
 /// </summary>
-internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share, string Path)
+internal sealed record StoreHandle(FileStream Stream, SafeFileHandle Handle, RegionLocks Regions, FileAccess Access, FileShare Share)
 {
     /// <summary>Take a handle on <paramref name="hostPath"/> in host mode <paramref name="mode"/> with <paramref name="access"/> and
     /// <paramref name="share"/> (<see cref="HostFile.OpenConnectorStore"/>), and its region endpoint, writable as far as the host
     /// granted the handle write access (never re-derived from the open mode). Throws what the host open throws; a
     /// refused endpoint gives the handle back before the exception leaves.</summary>
-    internal static StoreHandle Take(string hostPath, FileMode mode, FileAccess access, FileShare share)
+    internal static StoreHandle Take(string hostPath, FileMode mode, FileAccess access, FileShare share, bool isToMove = false)
     {
-        var stream = HostFile.OpenConnectorStore(hostPath, mode, access, share);
+        var stream = HostFile.OpenConnectorStore(hostPath, mode, access, share, isToMove);
         try
         {
             var handle = stream.SafeFileHandle;
-            return new StoreHandle(stream, handle, HostRegionLocks.Open(handle, hostPath, writable: stream.CanWrite), access, share, hostPath);
+            return new StoreHandle(stream, handle, HostRegionLocks.Open(handle, hostPath, writable: stream.CanWrite), access, share);
         }
         catch
         {

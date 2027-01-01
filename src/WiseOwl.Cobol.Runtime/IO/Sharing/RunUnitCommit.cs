@@ -31,6 +31,9 @@ internal abstract class CommitPart(string hostPath)
     /// <summary>The changes are in the file.</summary>
     internal bool IsFinished { get; private protected set; }
 
+    /// <summary>A store's own COMMIT was refused in a way that only a ROLLBACK can follow: the medium may hold it.</summary>
+    internal bool MustBeRolledBack { get; private protected set; }
+
     /// <summary>Another program has changed what the changes were made to, so the file was left as it is, though the COMMIT was decided.</summary>
     internal bool IsLeftAlone { get; private protected set; }
 
@@ -53,7 +56,8 @@ internal abstract class CommitPart(string hostPath)
 /// <param name="changes">The changes.</param>
 /// <param name="handle">A handle of the run unit on the file that reads and writes; null when it has none. It stays its connector's.</param>
 /// <param name="releaseHandles">Gives back every handle of the run unit on the file, which is to be removed.</param>
-internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Action releaseHandles) : CommitPart(changes.HostPath)
+/// <param name="commitNewFile">Commits the run unit's transaction on the store in the new file (<see cref="LoggedChanges.NewFile"/>), which nobody else can see; null when there is nothing to commit.</param>
+internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, Func<FileStream?> handle, Action releaseHandles, Func<CommitOutcome>? commitNewFile = null) : CommitPart(changes.HostPath)
 {
     /// <summary>What the COMMIT holds of the file, from <see cref="Enter"/> to <see cref="LetGo"/>.</summary>
     private LogKeeper? _keeper;
@@ -109,7 +113,17 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
         else if (IsPlain && (Changes.HasRewrites ? changes.AdmitsAnotherWriter || !_wasKept : Changes.Replaced is { Length: > 0 }))
             keeper.File.Sync(log);   // what is there may be what others wrote; and after a power failure nobody may find the end of the file before the place of the mark, for what he adds is cut off then
         if (Changes.Created is not null) medium.SyncDirectory(Path.GetDirectoryName(HostPath)!);
+        if (Changes.NewFile is not null) BringTheNewFileToTheMedium();
         if (!log.HasHadSections) log.SyncNames();
+        else if (Changes.NewFile is not null) medium.SyncDirectory(Directory);
+    }
+
+    /// <summary>The new file is complete and durable before the COMMIT is decided, and its name is too, which leaves nothing to do but give it the other path.</summary>
+    private void BringTheNewFileToTheMedium()
+    {
+        var outcome = commitNewFile?.Invoke() ?? CommitOutcome.Committed;
+        MustBeRolledBack = outcome is CommitOutcome.Unacknowledged;
+        if (outcome is not CommitOutcome.Committed) throw new IOException($"the medium refused the new content of '{HostPath}'");
     }
 
     /// <summary>A log longer than this is begun anew.</summary>
@@ -276,6 +290,7 @@ internal sealed class LoggedCommitPart(IHostMedium medium, FileChanges changes, 
     internal override void RollBack()
     {
         changes.LetGo();
+        changes.DropTheNewFile();
         if (Changes.Created is { } created) CreatedFile.Remove(medium, HostPath, created.Identity);
         changes.RemoveTheNote();
         IsFinished = true;
@@ -316,9 +331,6 @@ internal sealed class StoreCommitPart(string hostPath, Func<CommitOutcome> commi
     : CommitPart(hostPath)
 {
     internal override CommitParticipant Participant => CommitParticipant.At(isStore: true, HostPath);
-
-    /// <summary>The store's own COMMIT was refused in a way that only a ROLLBACK can follow: the medium may hold it.</summary>
-    internal bool MustBeRolledBack { get; private set; }
 
     /// <summary>The COMMIT has no other file: the store decides.</summary>
     internal void CommitAlone()

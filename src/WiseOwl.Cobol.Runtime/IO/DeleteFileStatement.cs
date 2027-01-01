@@ -119,7 +119,8 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         string path = Path.GetFullPath(covered.HostPath);
         var transaction = registry.Transactions.Changes;
         var standing = transaction.Of(path);
-        if (standing is { Changes.Removed: not null }) return FileStatusCode.OptionalFileNotFound;   // '05' GR14
+        bool isNew = standing is { NewFilePath: not null };   // what the transaction has put in the place of the file it removes is there, and nowhere else
+        if (!isNew && standing is { Changes.Removed: not null }) return FileStatusCode.OptionalFileNotFound;   // '05' GR14
         KeptHandleGiveBack? givenBack = null;
         FileChanges? changes = null;
         try
@@ -128,13 +129,20 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
             {
                 if (OpenByAnotherConnector(covered)) return RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing);
                 givenBack = covered.GiveBackForRemoval();
-                if (standing is { Alone: not null } || !covered.HeldByAnotherAtDelete()) return RetryAttempt.InRunUnit(FileStatusCode.Success);
+                if ((standing is { Alone: not null } && !isNew) || !covered.HeldByAnotherAtDelete()) return RetryAttempt.InRunUnit(FileStatusCode.Success);
                 var held = DeleteFileHeld(covered);
                 (givenBack, var kept) = (null, givenBack);
                 kept?.Dispose();   // the RETRY wait finds what the CLOSE kept whole
                 return held;
             }, retryKind, retryAmount);
             if (sharing != FileStatusCode.Success) return sharing;   // '62' GR15: the file is not deleted
+            if (isNew)
+            {
+                givenBack?.SuspendFileLock();
+                standing!.DropTheNewFile();
+                givenBack?.Removed();
+                return FileStatusCode.Success;
+            }
             switch (HostFile.Probe(path))
             {
                 case FilePresence.Absent: return FileStatusCode.OptionalFileNotFound;     // '05' GR14
@@ -187,7 +195,7 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// (<see cref="PhysicalFileTable.State.Open"/>) until its CLOSE, so the file's state answers.</summary>
     private bool OpenByAnotherConnector(FileConnector target)
     {
-        var file = registry.Physical.For(target.HostPath, HostFile.IdentityAt(target.HostPath));
+        var file = registry.Physical.For(target.HostPath, HostFile.IdentityAt(target.StoredAt));
         return file.IsOpenByAnother(name);
     }
 

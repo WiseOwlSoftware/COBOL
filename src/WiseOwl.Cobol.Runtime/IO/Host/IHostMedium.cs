@@ -59,6 +59,10 @@ internal interface IHostMedium
     /// <see cref="File.Delete"/> throws: a removal the host refuses is the statement's to report.</summary>
     void DeleteFile(string hostPath);
 
+    /// <summary>Give the file at <paramref name="from"/> the path <paramref name="to"/>, on the same volume, in the place of a file that is there: in one step, so the path leads to one of the two whatever
+    /// happens. What has the file open keeps it.</summary>
+    void MoveFile(string from, string to);
+
     /// <summary><see cref="HostFile.SyncDirectory"/>.</summary>
     void SyncDirectory(string directory);
 

@@ -497,19 +497,20 @@ internal static class HostFile
     /// derived.
     /// <para>A handle that writes and shares with nobody is opened for overlapped calls: Windows lets the calls through any other handle wait for each other, so a page would be read or written only
     /// when the sync of a checkpoint on its way has ended (measured, a tenth of a second to a second). A page through it costs 3 to 5 microseconds more, which is why no other handle is: one that
-    /// only reads has no sync beside it, and a store that is shared waits for its syncs.</para></summary>
-    public static FileStream OpenConnectorStore(string hostPath, FileMode mode, FileAccess access, FileShare share) =>
-        HostStream.Open(CreatedAt(hostPath, mode), mode, access, share, bufferSize: 1,
+    /// only reads has no sync beside it, and a store that is shared waits for its syncs.</para>
+    /// <para>With <paramref name="isToMove"/> the file gets another path while the handle is on it, which Windows permits when every handle says so; elsewhere a path is nothing to a handle.</para></summary>
+    public static FileStream OpenConnectorStore(string hostPath, FileMode mode, FileAccess access, FileShare share, bool isToMove = false) =>
+        HostStream.Open(CreatedAt(hostPath, mode), mode, access, isToMove && OperatingSystem.IsWindows() ? share | FileShare.Delete : share, bufferSize: 1,
             OperatingSystem.IsWindows() && access != FileAccess.Read && share == FileShare.None ? FileOptions.Asynchronous : FileOptions.None);
 
     /// <summary>The handle a Table 19 COLUMN is published through where the host's locks belong to a handle and the
     /// file lock is its share mode (<see cref="HandleColumnLockHost"/>): a READ handle that admits every
-    /// other reader and writer, held for the life of the OPEN, so it adds nothing to what the connector's own handle
+    /// other reader and writer, and a removal or another path, held for the life of the OPEN, so it adds nothing to what the connector's own handle
     /// refuses, and is itself refused by exactly one posture, <see cref="FileShare.None"/>, which is §2023:9.1.15 GR1's
     /// exclusive access (a connector that holds it takes no column). Throws what <see cref="File.OpenHandle(string, FileMode,
     /// FileAccess, FileShare, FileOptions, long)"/> throws; the caller maps it.</summary>
     internal static Microsoft.Win32.SafeHandles.SafeFileHandle OpenColumnHolder(string hostPath) =>
-        File.OpenHandle(hostPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, FileOptions.None);
+        File.OpenHandle(hostPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, FileOptions.None);
 
     /// <summary>A SHORT-LIVED stream the runtime opens for its own bookkeeping over a host path: the write-base
     /// measurement of a shared <c>OPEN EXTEND</c>, the §2023:14.9.27.4 GR10 store-header read, the varying framing's

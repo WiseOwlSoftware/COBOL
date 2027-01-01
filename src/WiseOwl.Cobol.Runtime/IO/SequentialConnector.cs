@@ -793,8 +793,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     protected override bool FixedAttributeConflict() =>
         // Content that the run unit's transaction has replaced has the attributes its OPEN gave it, and not those of the bytes that the file still holds.
         Changes is not { Changes.Replaced: not null }
-        && ((Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(HostPath)))
-        || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(HostPath))
+        && ((Area.IsVarying && !_lineSequential && IsSoBetweenWrites(() => !RecordFraming.StreamFramingParses(StoredAt)))
+        || (Modes.Mode is FileOpenMode.IO or FileOpenMode.Extend && IsKeyedStore(StoredAt))
         || (Modes.Mode is FileOpenMode.Extend && !Area.IsVarying && EndsInsideARecord()));
 
     /// <summary>Whether <paramref name="path"/> holds a paged store of the engine (a RELATIVE or INDEXED file, or the message
