@@ -20,6 +20,9 @@ internal sealed class HandlePageMedium(SafeFileHandle handle, bool othersToo = f
     private readonly PageWriteOut? _unsynced =
         HostAbi.IsLinux64 || OperatingSystem.IsWindows() && !othersToo && HostSpace.WritesThroughMapping(handle) != HostSpace.MappedWrites.Unsafe ? new() : null;
 
+    /// <summary>A seam for tests (<see cref="PageWriteOut.RefusalOf"/>).</summary>
+    internal PageWriteOut? WriteOut => _unsynced;
+
     /// <inheritdoc/>
     public long Length => RandomAccess.GetLength(handle);
 

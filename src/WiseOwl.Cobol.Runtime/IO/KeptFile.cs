@@ -119,7 +119,7 @@ internal sealed record KeptFile(StoreHandle? Handle, KeptFileLockSlot FileLock, 
         finally
         {
             try { FileLock.Release(); }
-            finally { Table?.Detach(HostPath, Store); }
+            finally { Table?.Detach(Store); }
         }
     }
 }

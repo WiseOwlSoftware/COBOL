@@ -318,12 +318,12 @@ internal sealed class RelativeConnector : KeyedConnector
 
     /// <summary>WRITE (§2023:14.9.51.4 GR29): sequential access releases consecutive RRNs (OUTPUT from 1, EXTEND from
     /// highest+1); RRN digit overflow of the key item, or a number above <see cref="HighestRelativeRecordNumber"/>, which is beyond
-    /// the boundary of the file → invalid key '24' (GR29a/GR33 b) and c)). Random/dynamic writes the
+    /// the boundary of the file → invalid key '24' (GR29a, GR33b, GR33c). Random/dynamic writes the
     /// slot staged in the key item: occupied → '22' (GR33a), key &lt; 1 or above
     /// <see cref="HighestRelativeRecordNumber"/> → permanent error '34' (GR29b, from 2014; below it the invalid key '24',
     /// <see cref="DialectBehavior.RelativeWriteKeyOutOfRangeIsPermanentError"/>). A record whose pages would take the
     /// store past the boundary of the physical file (the format's 2^32 pages, or the host's maximum file size) →
-    /// invalid key '24' (GR33 b)); a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the
+    /// invalid key '24' (GR33b); a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the
     /// file as the previous statement left it; a record holding a character with no byte image → '91'
     /// (<see cref="FileConnector.RecordHasCharacterWithoutByteImage"/>). Open-mode legality per §2023:9.1.13.7 GR8 ('48').
     /// <para>The rules are tested in the order the general rules state them (docs/conformance DOC-A.1-104):
@@ -352,9 +352,9 @@ internal sealed class RelativeConnector : KeyedConnector
         if (sequentialRelease)
         {
             if (NextSequentialSlot(out slot) is { } torn) return Status = torn;
-            if (slot > HighestRelativeRecordNumber) return Status = FileStatusCode.BoundaryViolation;   // '24' §2023:14.9.51.4 GR33 b), §2023:9.1.13.5 GR4
+            if (slot > HighestRelativeRecordNumber) return Status = FileStatusCode.BoundaryViolation;   // '24' §2023:14.9.51.4 GR33b, §2023:9.1.13.5 GR4
             if (_keyDigits > 0 && slot.ToString(System.Globalization.CultureInfo.InvariantCulture).Length > _keyDigits)
-                return Status = FileStatusCode.BoundaryViolation;          // '24' §2023:14.9.51.4 GR29a / GR33 c)
+                return Status = FileStatusCode.BoundaryViolation;          // '24' §2023:14.9.51.4 GR29a, GR33c
         }
         else
         {
@@ -380,7 +380,7 @@ internal sealed class RelativeConnector : KeyedConnector
         if (RemovedFileRefusal is { } gone) return Status = gone;
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
         if (RecordWriteFailed(written) is { } refused) return Status = refused;   // '24' §2023:14.9.51.4 GR33b / '30' §2023:9.1.13.6 GR1
-        if (!inserted) return Status = FileStatusCode.DuplicateKey;        // '22' - the store declined (GR33 a))
+        if (!inserted) return Status = FileStatusCode.DuplicateKey;        // '22' - the store declined (GR33a)
         if (sequentialRelease) _lastReleasedSlot = slot;
         _lastSlot = slot;                                                  // GR29 a): MOVEd back into the key item
         return RecordProcessed(Status = FileStatusCode.Success);
@@ -395,7 +395,7 @@ internal sealed class RelativeConnector : KeyedConnector
     /// consecutive. Otherwise, they are consecutive."</i>
     /// <para>In the output mode the number is the one after the last this connector released. Another connector can have written it
     /// since: consecutive numbers leave no other one to take, so the WRITE meets the invalid key condition of a record that exists
-    /// ('22', GR33 a)), releases nothing, and the next WRITE asks for the same number.</para>
+    /// ('22', GR33a), releases nothing, and the next WRITE asks for the same number.</para>
     /// <para>In the extend mode it is one greater than the highest number in the file at this moment, so what other connectors add
     /// is passed over, and greater than the last number this connector released: a connector open I-O may DELETE the
     /// top record (§2023:14.9.10.4 GR5), and the numbers released here still ascend.</para>
