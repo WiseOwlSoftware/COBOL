@@ -159,6 +159,7 @@ internal sealed class FileViewStream : Stream
     /// <summary>Nobody is in the middle of adding records or of a COMMIT until the answer is disposed, and no COMMIT on the file is unfinished (§2023:9.1.18.3).</summary>
     private EndHeld HoldTheEndOfWholeContent()
     {
+        if (_holdsOfTheEnd > 0) return HoldTheEnd();   // asked when the outer one was taken
         for (bool hasEntered = false; ; hasEntered = true)
         {
             var held = HoldTheEnd();
@@ -170,14 +171,27 @@ internal sealed class FileViewStream : Stream
 
     private bool LogDirectoryExists() => _logDirectory is not null && _logDirectory.Exists();
 
-    /// <summary>Nobody is in the middle of adding records until the answer is disposed. Where the byte cannot be had the file is read all the same.</summary>
-    private EndHeld HoldTheEnd() =>
-        _end is not null && HostRegionLocks.HoldTheEnd(_end, () => _end.Hold(HostRegionLocks.AppendByte, exclusive: false, wait: false)) is RegionLockResult.Ok
-            ? new(_end) : default;
+    /// <summary>A record is read until the answer is disposed: no COMMIT of another run unit comes between two parts of it, so the READ gives it as it was before the COMMIT or as it is after it.</summary>
+    internal EndHeld HoldForARecord() => _admitsAnotherWriter && File.CanSeek ? HoldTheEndOfWholeContent() : default;
 
-    private readonly struct EndHeld(RegionLocks? end) : IDisposable
+    private int _holdsOfTheEnd;
+
+    /// <summary>Nobody is in the middle of adding records until the answer is disposed. Where the byte cannot be had the file is read all the same. Holds nest.</summary>
+    private EndHeld HoldTheEnd()
     {
-        public void Dispose() => end?.Release(HostRegionLocks.AppendByte);
+        if (_end is null) return default;
+        if (_holdsOfTheEnd == 0 && HostRegionLocks.HoldTheEnd(_end, () => _end.Hold(HostRegionLocks.AppendByte, exclusive: false, wait: false)) is not RegionLockResult.Ok) return default;
+        _holdsOfTheEnd++;
+        return new(this);
+    }
+
+    /// <summary>A hold of the end of the file, or none.</summary>
+    internal readonly struct EndHeld(FileViewStream? view) : IDisposable
+    {
+        public void Dispose()
+        {
+            if (view is not null && --view._holdsOfTheEnd == 0) view._end!.Release(HostRegionLocks.AppendByte);
+        }
     }
 
     private Edge LookForTheEdge(FileChanges changes)

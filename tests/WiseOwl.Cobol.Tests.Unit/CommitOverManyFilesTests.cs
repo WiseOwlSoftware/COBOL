@@ -17,12 +17,15 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
 {
     /// <summary>A run unit with a file connector under commit control for each of the files.</summary>
-    private static FileRegistry RunUnit(params string[] files)
+    private static FileRegistry RunUnit(params string[] files) => RunUnit(static _ => false, recordWidth: 2, files);
+
+    private static FileRegistry RunUnit(Predicate<int> isRelative, int recordWidth, string[] files)
     {
         var registry = new FileRegistry();
         for (int i = 0; i < files.Length; i++)
         {
-            registry.Registration.Register(Name(i), files[i], recordWidth: 2, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 2023);
+            if (isRelative(i)) registry.Registration.RegisterRelative(Name(i), files[i], recordWidth, optional: false, FileAccessMode.Sequential, relativeKeyDigits: 0, varyMin: -1, varyMax: -1);
+            else registry.Registration.Register(Name(i), files[i], recordWidth, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 2023);
             registry.Sharing.RegisterSharing(Name(i), FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
             registry.Transactions.RegisterCommitControl(Name(i));
         }
@@ -95,18 +98,27 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         Assert.True(ours.Take(places[1], makes: true));
     });
 
-    /// <summary>Two run units commit to the same two files, which each names through links whose order is the other way round. With an order of the names each held what the other one waited for.</summary>
-    [Fact]
-    public void Commits_through_different_names_of_the_directories_do_not_wait_for_each_other() => InADirectory(directory =>
+    /// <summary>Two run units commit to the same two files, which each names through links whose order is the other way round. With an order of the names each held what the other one waited for. Of
+    /// relative files alone the COMMIT has a log beside the first of them.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void Commits_through_different_names_of_the_directories_do_not_wait_for_each_other(bool firstIsRelative, bool secondIsRelative) => InADirectory(directory =>
     {
         const int Commits = 40;
         string one = Directory.CreateDirectory(Path.Combine(directory, "one")).FullName, two = Directory.CreateDirectory(Path.Combine(directory, "two")).FullName;
         foreach (var (name, target) in new[] { ("1x", one), ("2y", two), ("1y", two), ("2x", one) }) LinkDirectory(Path.Combine(directory, name), target);
-        foreach (string there in new[] { one, two }) File.WriteAllBytes(Path.Combine(there, "f.dat"), []);
+        bool[] isRelative = [firstIsRelative, secondIsRelative];
+        string[] real = [Path.Combine(one, "f.dat"), Path.Combine(two, "f.dat")];
+        var maker = RunUnit(i => isRelative[i], recordWidth: 2, real);
+        for (int i = 0; i < 2; i++) maker.OpenStatic(Name(i), FileOpenMode.Output);
+        Assert.Null(maker.Transactions.Commit());
+        maker.CloseAll();
         string?[] refused = new string?[2];
         void Work(int number, string[] names)
         {
-            var registry = RunUnit([.. names.Select(n => Path.Combine(directory, n, "f.dat"))]);
+            var registry = RunUnit(i => isRelative[i], recordWidth: 2, [.. names.Select(n => Path.Combine(directory, n, "f.dat"))]);
             OpenAll(registry, 2);
             for (int i = 0; i < Commits && refused[number] is null; i++)
             {
@@ -118,7 +130,15 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         }
         Parallel.Invoke(() => Work(0, ["1x", "2y"]), () => Work(1, ["2x", "1y"]));
         Assert.All(refused, Assert.Null);
-        foreach (string there in new[] { one, two }) Assert.Equal(2 * Commits * 2, new FileInfo(Path.Combine(there, "f.dat")).Length);
+        var reader = RunUnit(i => isRelative[i], recordWidth: 2, real);
+        for (int i = 0; i < 2; i++)
+        {
+            reader.OpenStatic(Name(i), FileOpenMode.Input);
+            int records = 0;
+            while (reader.ReadShared(Name(i), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _) == "00") records++;
+            Assert.Equal(2 * Commits, records);
+        }
+        reader.CloseAll();
     });
 
     /// <summary>A COMMIT asks for the end of the file and for its own section. It does not go through the sections of the COMMITs before it.</summary>
@@ -209,5 +229,49 @@ public sealed class CommitOverManyFilesTests : SequentialCommitControlHarness
         ours.CloseAll();
         Assert.Equal("aabb", File.ReadAllText(file));
         Assert.False(Directory.Exists(SidecarLockFiles.LockDirectoryOf(file)));
+    });
+
+    /// <summary>A READ beside the COMMITs of another program gives a long record as it was before one or as it is after it, also when it asks for no lock (§2023:14.9.30.4 GR12).</summary>
+    [Fact]
+    public void A_long_record_is_never_read_in_part_before_and_in_part_after_a_commit() => InADirectory(directory =>
+    {
+        const int Width = 200_000;
+        string file = Files(directory, 1)[0];
+        File.WriteAllText(file, new string('a', Width));
+        bool isOver = false;
+        void Write()
+        {
+            for (int i = 0; !Volatile.Read(ref isOver); i++)
+            {
+                var writer = RunUnit(static _ => false, Width, [file]);
+                writer.OpenStatic(Name(0), FileOpenMode.IO);
+                if (writer.ReadShared(Name(0), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _) == "00")
+                    _ = writer.RewriteShared(Name(0), TransferRecord.Undivided(new string((char)('a' + i % 26), Width)), -1, FileRecordLock.None, FileRetryKind.None, 0);
+                Assert.Null(writer.Transactions.Commit());
+                writer.CloseAll();
+            }
+        }
+        void Read()
+        {
+            try
+            {
+                var seen = new HashSet<char>();
+                for (int i = 0; i < 400; i++)
+                {
+                    var reader = new FileRegistry();
+                    reader.Registration.Register(Name(0), file, Width, lineSequential: false, optional: false, varyMin: -1, varyMax: -1, edition: 2023);
+                    reader.Sharing.RegisterSharing(Name(0), FileSharing.AllOther, FileLockMode.Manual, multiple: false);
+                    reader.OpenStatic(Name(0), FileOpenMode.Input);
+                    Assert.Equal("00", reader.ReadShared(Name(0), previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: true, FileRetryKind.None, 0, out string record));
+                    Assert.Equal(Width, record.Length);
+                    Assert.True(record.AsSpan().IndexOfAnyExcept(record[0]) < 0, $"READ {i}: a record of '{record[0]}' and '{record[^1]}'");
+                    seen.Add(record[0]);
+                    reader.CloseAll();
+                }
+                Assert.True(seen.Count > 3, "no COMMIT came between the READs");
+            }
+            finally { Volatile.Write(ref isOver, true); }
+        }
+        Parallel.Invoke(Write, Read);
     });
 }

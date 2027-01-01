@@ -1986,6 +1986,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             long from = _codec.ReadPosition;
             try
             {
+                using var whole = View.HoldForARecord();
                 string? record = _codec.ReadPhysicalRecord(_reader!, out frameStart, out extents);
                 _lastReadAdded = View.AddedAt(from);
                 return record;
